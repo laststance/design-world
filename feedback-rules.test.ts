@@ -60,7 +60,12 @@ test('a press shows for every reader: the shade of a pressed control stands outs
   // The shade: the rows and tiles of the indexes, and the theme's list of controls; never under the motion block
   expect(shades).toEqual([
     {
-      file: 'features/home/home.css',
+      file: 'features/entry/entry-decisions.css',
+      value: 'brightness(var(--press-brightness))',
+      isUnderNoPreference: false,
+    },
+    {
+      file: 'features/home/home-parts.css',
       value: 'brightness(var(--press-brightness))',
       isUnderNoPreference: false,
     },
@@ -127,7 +132,7 @@ test('one list of controls answers the press: the shade, the ease and the give o
   // Assert
   // The list stands once, with the shade, the ease (of the controls and of what is on them) and the give inside it
   const list =
-    "button, [role='button'], [role='tab'], summary, .pill:not(button *), [data-blume-search-open], body > a[href='#blume-content'], [data-blume-nav-tree] a, .entry-report"
+    "button, [role='button'], [role='tab'], summary, .pill:not(button *), [data-blume-search-open], body > a[href='#blume-content'], [data-blume-nav-tree] a, .entry-report, [data-blume-search-dialog] [role='option'], [data-blume-search-miss] a"
   expect(listsAndRules).toEqual([
     `${list} => &:active`,
     `${list} => &, > *`,
@@ -215,4 +220,89 @@ test('every transition of the site’s own style sheets names the properties it 
   expect(partsThatMoveEverything).toEqual([])
   expect(feedbackPartsOffTheHint).toEqual([])
   expect(hintMs).toBeLessThanOrEqual(150)
+})
+
+test('the lead of a front door is centred and balanced, so that no last line is a word or two under a centred headline', () => {
+  // Arrange
+  const openingRules = ownStyleRules().filter(
+    ({ file }) => file === 'features/page-opening/page-opening.css',
+  )
+
+  // Act
+  const textWrapOfTheLead = openingRules
+    .filter(({ selector }) => selector === '[data-page-opening] .page-lead')
+    .flatMap(({ declarations }) =>
+      declarations
+        .filter(({ property }) => property === 'text-wrap')
+        .map(({ value }) => value),
+    )
+  const alignmentOfTheOpening = openingRules
+    .filter(({ selector }) => selector === '[data-page-opening]')
+    .flatMap(({ declarations }) =>
+      declarations
+        .filter(({ property }) => property === 'text-align')
+        .map(({ value }) => value),
+    )
+
+  // Assert
+  expect(alignmentOfTheOpening).toEqual(['center'])
+  expect(textWrapOfTheLead).toEqual(['balance'])
+})
+
+test('the outline of a still’s picture rises to --image-outline-hover only where a pointer hovers, and fades over the time of a hint only where motion is welcome', () => {
+  // Arrange
+  const rules = ownStyleRules()
+  const standsUnder = (conditions: readonly string[], query: string): boolean =>
+    conditions.some(
+      (condition) =>
+        condition.startsWith('@media ') &&
+        !/\bnot\b/u.test(condition) &&
+        condition.includes(query),
+    )
+
+  // Act
+  const risesOutsideHover = rules
+    .filter(({ declarations }) =>
+      declarations.some(
+        ({ property, value }) =>
+          property === 'outline-color' &&
+          value === 'var(--image-outline-hover)',
+      ),
+    )
+    .filter(({ conditions }) => !standsUnder(conditions, '(hover: hover)'))
+    .map(({ file, selector }) => `${file}: ${selector}`)
+  const risesAnywhere = rules.filter(({ declarations }) =>
+    declarations.some(
+      ({ property, value }) =>
+        property === 'outline-color' && value === 'var(--image-outline-hover)',
+    ),
+  )
+  const fades = rules.filter(({ declarations }) =>
+    declarations.some(
+      ({ property, value }) =>
+        property === 'transition' && value.startsWith('outline-color '),
+    ),
+  )
+
+  // Assert
+  // A scan that found no rise would pass on nothing: the Atlas's tile and the Variants index's raise it
+  expect(risesAnywhere.length).toBe(2)
+  expect(risesOutsideHover).toEqual([])
+  expect(
+    fades.map(({ file, selector, conditions, declarations }) => ({
+      where: `${file}: ${selector}`,
+      isUnderNoPreference: standsUnder(
+        conditions,
+        '(prefers-reduced-motion: no-preference)',
+      ),
+      value: declarations.find(({ property }) => property === 'transition')
+        ?.value,
+    })),
+  ).toEqual([
+    {
+      where: 'theme.css: .still-picture',
+      isUnderNoPreference: true,
+      value: 'outline-color var(--dur-hint) ease-out',
+    },
+  ])
 })

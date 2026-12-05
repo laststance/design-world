@@ -151,6 +151,26 @@ test('the pill is drawn by one rule: only the pill’s rule in theme.css gives a
   ])
 })
 
+test('the pill is as high as a mouse’s target: its rule takes its height from --hit-mouse, so that the control is its own 40px target', () => {
+  // Arrange
+  const rules = ownStyleRules()
+
+  // Act
+  const heightsOfThePill = rules
+    .filter(
+      ({ file, selector }) =>
+        file === 'theme.css' && selector.startsWith('.pill, '),
+    )
+    .flatMap(({ declarations }) =>
+      declarations
+        .filter(({ property }) => property === 'height')
+        .map(({ value }) => value),
+    )
+
+  // Assert
+  expect(heightsOfThePill).toEqual(['var(--hit-mouse)'])
+})
+
 test('the theme rounds a corner by its role: 8 px for a picture, 14 px for a card, 22 px for a panel, and a control is a pill', () => {
   // Arrange
   const themeStylesheet = readFileSync(
@@ -199,4 +219,30 @@ test('the stage’s tabs fade and keep room for a focus mark as wide as the marg
     'var(--space-32)',
     [true, true, true],
   ])
+})
+
+test('the image outline is drawn by one rule: only the still picture’s rule in theme.css sets an outline of --image-outline, and no style sheet gives an image an outline of its own', () => {
+  // Arrange
+  const rules = ownStyleRules()
+
+  // Act
+  const rulesThatDrawTheOutline = rules
+    .filter(({ declarations }) =>
+      declarations.some(
+        ({ property, value }) =>
+          property === 'outline' && value.includes('var(--image-outline'),
+      ),
+    )
+    .map(({ file, selector }) => `${file}: ${selector}`)
+  const outlinesOnImages = rules
+    .filter(
+      ({ selector, declarations }) =>
+        /(?:^|[\s>+~,(])img\b/u.test(selector) &&
+        declarations.some(({ property }) => property.startsWith('outline')),
+    )
+    .map(({ file, selector }) => `${file}: ${selector}`)
+
+  // Assert
+  expect(rulesThatDrawTheOutline).toEqual(['theme.css: .still-picture'])
+  expect(outlinesOnImages).toEqual([])
 })

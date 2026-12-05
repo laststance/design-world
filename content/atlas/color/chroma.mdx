@@ -1,0 +1,147 @@
+---
+title: 'Chroma'
+description: 'Chroma is a fixed amount of colourfulness counted from neutral grey at the same lightness, so that pale and dark colours can be compared on one scale.'
+type: term
+mode: wide
+area: color
+otherNames:
+  - 'C in OKLCH'
+  - 'C in HCT'
+describedAs:
+  - 'how rich or washed-out a colour looks, whatever its brightness'
+  - 'the amount of colour a swatch has before it turns into plain grey'
+  - 'a slider that takes a pale blue to an intense electric blue without making it lighter or darker'
+  - 'the strength of a colour in a modern colour picker, next to lightness and hue'
+  - 'the difference between a dull olive and a vivid green that are equally bright'
+  - theme generator setting that keeps every palette step equally muted
+  - orange badge shouts louder than a blue one of the same brightness
+  - dragging to the middle of a colour disc until it goes neutral
+  - past a point, pushing the colour further stops changing anything on screen
+  - number that evens out punch across hues where HSL saturation fails
+describedAsJa:
+  - '明るさとは別に、色がどれだけあざやかか、くすんでいるかを表す度合い'
+  - '色が灰色に変わる手前で、どれだけ色味が残っているかの量'
+  - '明るくも暗くもせずに、淡い青を強い青に変えられるつまみ'
+  - '新しい色選択ツールで、明るさや色相の隣に並んでいる色の強さ'
+  - '同じ明るさなのに、くすんだ緑とあざやかな緑を分けている違い'
+  - テーマ生成ツールで、どの段階も同じくらい落ち着いた色味にそろえる値
+  - オレンジのバッジだけ青より主張が強いのに、明るさの数値は同じという現象
+  - 色の円盤の中心へ動かすほど、色味が抜けて無彩色に近づく軸
+  - ある値を超えると、数値を上げても画面の色がそれ以上変わらなくなる理由
+  - ブランドカラーの派手さを、明るさや色相とは別の数字で管理したい
+notTheSameAs:
+  - entry: neutral-colors
+    difference: 'the colours that carry almost no chroma, where chroma is the measure itself and can be any amount'
+usedFor: 'Design tokens, theme generators and colour pickers that work in OKLCH or HCT set chroma beside lightness and hue. Raising it makes a colour more vivid without changing its brightness, and lowering it moves the colour toward grey, so every step of a palette can stay equally calm or equally strong. A screen shows only so much chroma, so higher values are clipped.'
+checks:
+  - 'Chroma is an amount counted from grey at the same lightness, and zero is neutral grey.'
+  - 'Changing chroma alone changes how vivid the colour is and leaves its lightness and hue as they were.'
+  - 'A chroma beyond what the display can show is clipped or mapped into range, and the page says so.'
+  - 'A row of colours with one chroma looks equally strong, where a row with one HSL saturation does not.'
+  - 'Text and controls that use a colour keep their contrast whatever its chroma.'
+read:
+  - title: 'Chroma'
+    url: 'https://vocab.design/chroma'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Chroma" and the other names C in OKLCH and C in HCT'
+  - title: 'oklch() CSS function'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/oklch'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading "oklch() CSS function" and the chroma value, where 0 is no colour'
+  - title: 'Colorfulness'
+    url: 'https://en.wikipedia.org/wiki/Colorfulness'
+    publisher: 'Wikipedia'
+    kind: 'Reference'
+    lookFor: 'the heading "Colorfulness" and the parts that define chroma and saturation'
+see: []
+platform: any
+tier: 3
+search:
+  keywords:
+    - c in oklch
+    - c in hct
+    - rich
+    - washed-out
+    - colour
+    - looks
+    - whatever
+    - brightness
+    - amount
+    - swatch
+    - has
+    - turns
+    - plain
+    - grey
+    - slider
+    - takes
+    - pale
+    - blue
+    - intense
+    - electric
+    - without
+    - making
+    - lighter
+    - darker
+    - strength
+    - modern
+    - picker
+    - next
+    - lightness
+    - hue
+    - difference
+    - dull
+    - olive
+    - vivid
+    - green
+    - equally
+    - bright
+    - theme
+    - generator
+    - setting
+    - keeps
+    - every
+    - palette
+    - step
+    - muted
+    - orange
+    - badge
+    - shouts
+    - louder
+    - one
+    - same
+    - dragging
+    - middle
+    - disc
+    - goes
+    - neutral
+    - past
+    - point
+    - pushing
+    - further
+    - stops
+    - changing
+    - anything
+    - screen
+    - number
+    - evens
+    - punch
+    - across
+    - hues
+    - hsl
+    - saturation
+    - fails
+    - 明るさとは別に、色がどれだけあざやかか、くすんでいるかを表す度合い
+    - 色が灰色に変わる手前で、どれだけ色味が残っているかの量
+    - 明るくも暗くもせずに、淡い青を強い青に変えられるつまみ
+    - 新しい色選択ツールで、明るさや色相の隣に並んでいる色の強さ
+    - 同じ明るさなのに、くすんだ緑とあざやかな緑を分けている違い
+    - テーマ生成ツールで、どの段階も同じくらい落ち着いた色味にそろえる値
+    - オレンジのバッジだけ青より主張が強いのに、明るさの数値は同じという現象
+    - 色の円盤の中心へ動かすほど、色味が抜けて無彩色に近づく軸
+    - ある値を超えると、数値を上げても画面の色がそれ以上変わらなくなる理由
+    - ブランドカラーの派手さを、明るさや色相とは別の数字で管理したい
+---
+
+<EntryPage />

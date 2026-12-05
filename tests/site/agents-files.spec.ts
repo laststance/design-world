@@ -174,7 +174,7 @@ test('every page the sample publishes has a title and a description of its own: 
   expect(words).toEqual([
     [
       'Design World',
-      'Interface patterns for developers who build UI with a coding agent. Each entry names a pattern, says what it is used for and runs the variants it has.',
+      'Interface patterns for developers who build UI with a coding agent. Each entry names a pattern and says what it is used for.',
     ],
     [
       'Atlas - Design World',

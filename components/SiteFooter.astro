@@ -48,13 +48,15 @@ const columns = footerColumns(loadCatalog())
     padding-block: var(--space-48) var(--space-32);
   }
 
+  /* Three columns at every width: a phone's page is 342px wide at 390, and 103px holds the longest link ("Exhibitions") at
+     the UI step down to a 320px screen, so Project stands beside About and the footer stays short. */
   .footer-columns {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-32) var(--space-24);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-32) var(--space-16);
   }
 
-  /* From 40rem three columns, as wide as their longest link needs and no wider, at the left edge of the page's side. */
+  /* From 40rem the columns are as wide as their longest link needs and no wider, at the left edge of the page's side. */
   @media (min-width: 40rem) {
     .footer-columns {
       grid-template-columns: repeat(3, minmax(0, 12rem));
@@ -70,19 +72,25 @@ const columns = footerColumns(loadCatalog())
     line-height: 1.5;
   }
 
+  /* A link is a row as high as a mouse's target (--hit-mouse, DESIGN.md, "Hit areas"), one under another with no gap: a
+     row 21px high with a gap of 8 would be pressed over 21px. */
   .footer-links {
     display: grid;
-    gap: var(--space-8);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
   .footer-links a {
+    display: flex;
+    align-items: center;
+    min-height: var(--hit-mouse);
     color: var(--fg-2);
     font-size: var(--type-ui);
     line-height: 1.5;
     text-decoration: none;
+    /* A word wider than its column breaks rather than reach into the next one */
+    overflow-wrap: anywhere;
   }
 
   /* Only where a pointer hovers; the keyboard has the focus mark of the page. A line under the words, not colour
@@ -107,13 +115,7 @@ const columns = footerColumns(loadCatalog())
 
   /* A device with a touch screen: each link is a target 44px high and wide, the whole row of its column's width. */
   @media (any-pointer: coarse) {
-    .footer-links {
-      gap: 0;
-    }
-
     .footer-links a {
-      display: flex;
-      align-items: center;
       min-width: 44px;
       min-height: 44px;
     }

@@ -59,20 +59,11 @@
   font-weight: 400;
 }
 
-/* The list of areas takes the pill's shape and type from the pill rule; it only needs room for its arrow and its
-   longest name, and never more than the window. */
+/* The list of areas takes the pill's shape, type, chevron and 44px touch height from the pill rule (`theme.css`, `select.pill`);
+   it only needs room for its longest name, and never more than the window. */
 [data-variants-page] .variants-select {
   min-width: 12rem;
   max-width: 100%;
-  padding-right: var(--space-32);
-}
-
-/* On a device with a touch screen the list is a 44px target. WebKit sets the `min-height` of a native list back to the
-   18px of its own look whatever the pill rule asks for, and keeps the `height`, so the height is asked for here. */
-@media (any-pointer: coarse) {
-  [data-variants-page] .variants-select {
-    height: 44px;
-  }
 }
 
 [data-variants-page] .variants-status {
@@ -123,12 +114,11 @@
 }
 
 /* The still shows whole, never cropped, on a ground of its own: a phone's window is taller than a tile and stands in
-   the middle of it. A variant without a still has the ground alone. */
+   the middle of it. A variant without a still has the ground alone. The corners, the clip and the outline are the
+   still picture's own (`.still-picture`, theme.css). */
 [data-variants-page] .variants-art {
   display: block;
-  overflow: hidden;
   margin-bottom: var(--space-4);
-  border-radius: var(--r-media);
   background: var(--s2);
   aspect-ratio: 16 / 9;
 }
@@ -164,22 +154,16 @@
   }
 }
 
+/* Under a hovering pointer the title is underlined and the picture's outline rises, as an Atlas tile's does. The picture
+   itself stays where it is: a scaled image is a layer that would paint over the box's outline. */
 @media (hover: hover) {
   [data-variants-page] .variants-link:hover .variants-tile-title {
     text-decoration: underline;
     text-decoration-color: var(--fg-3);
     text-underline-offset: 3px;
   }
-}
 
-@media (prefers-reduced-motion: no-preference) {
-  [data-variants-page] .variants-art img {
-    transition: scale var(--dur-hint) var(--ease-out);
-  }
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  [data-variants-page] .variants-link:hover .variants-art img {
-    scale: 1.03;
+  [data-variants-page] .variants-link:hover .still-picture {
+    outline-color: var(--image-outline-hover);
   }
 }

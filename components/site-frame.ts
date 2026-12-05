@@ -37,3 +37,26 @@ const FRAME_LAYOUTS: Readonly<Record<SiteFrame, FrameLayout>> = {
 export function frameLayoutOf(frame: SiteFrame): FrameLayout {
   return FRAME_LAYOUTS[frame]
 }
+
+/**
+ * Gives the address that the page tree's closed groups fetch their rows from: Blume writes one prerendered fragment
+ * for each group (`/blume-nav/current/default/<id>`), and a page that names this base leaves the rows of its closed
+ * groups out of its HTML. The pages Blume builds from `content/` pass it themselves; a page of `pages/` stands in
+ * {@link SiteLayout}, which has to pass it too: Blume's build keeps each group's rendered rows in a cache shared by all
+ * pages, and a page that rendered a group with every row in it filled the cache for the pages that follow, so that 34
+ * pages carried the 788 links of the whole tree.
+ *
+ * `SiteLayout.astro` calls it while a page renders, with Astro's `BASE_URL`.
+ *
+ * @param baseUrl - The deployment's base, as Astro gives it: `/` for a site at the root of its host.
+ * @returns The address the fragments are fetched under, with no slash at its end.
+ *
+ * @example
+ * ```ts
+ * navFragmentBaseOf('/') // => '/blume-nav/current/default'
+ * navFragmentBaseOf('/docs/') // => '/docs/blume-nav/current/default'
+ * ```
+ */
+export function navFragmentBaseOf(baseUrl: string): string {
+  return `${baseUrl.replace(/\/+$/u, '')}/blume-nav/current/default`
+}

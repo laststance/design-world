@@ -14,12 +14,22 @@ describedAs:
   - "the page with 'Forgot your password?' under the password box and 'Continue with a social account' above it"
   - 'the gate of a members area where I type my email and a secret word to get in'
   - 'a small centred card on a blank background with a Remember me tick'
+  - where an existing customer proves their identity to open saved data
+  - form that only turns red when credentials are wrong, no reason given
+  - button greys out and says working while the server checks me
+  - two-field form set up so my browser can fill in saved credentials
+  - site threw me out after a timeout and wants my details again
 describedAsJa:
   - 'メール欄、パスワード欄、アカウントに入るためのボタンがあるページ'
   - 'あなたが誰かを尋ねる画面'
   - 'パスワードの欄の下に「お忘れですか」、上に「ほかのアカウントで続ける」があるページ'
   - '会員だけの場所に入るために、メールと合言葉を打つ入口'
   - '背景が空っぽで、小さなカードに「保存する」のチェックがある画面'
+  - すでに登録した利用者が本人確認をして、自分の情報に入るためのページ
+  - 間違えたときに赤くなるだけで、何が悪かったのか分からない入力画面
+  - ボタンを押すと灰色になって「処理中」に変わる、認証待ちの表示
+  - しばらく放置したら締め出されて、もう一度ユーザー名を入れ直す画面
+  - ブラウザの保存情報が自動で入るように作った、二項目だけのシンプルな入力画面
 notTheSameAs: []
 usedFor: 'A returning visitor meets this page when opening an account area, pressing Log in, or being sent back after a session ended. It asks who they are, so the site can show them their own data and keep everyone else out. Its job is protection with little friction: two labelled fields, one main button, and words that explain a wrong entry. Options for a forgotten password sit close by.'
 checks:
@@ -82,11 +92,48 @@ search:
     - remember
     - me
     - tick
+    - existing
+    - customer
+    - proves
+    - their
+    - identity
+    - open
+    - saved
+    - data
+    - only
+    - turns
+    - red
+    - credentials
+    - wrong
+    - no
+    - reason
+    - given
+    - greys
+    - says
+    - working
+    - server
+    - checks
+    - two-field
+    - set
+    - browser
+    - can
+    - fill
+    - site
+    - threw
+    - timeout
+    - wants
+    - details
+    - again
     - メール欄、パスワード欄、アカウントに入るためのボタンがあるページ
     - あなたが誰かを尋ねる画面
     - パスワードの欄の下に「お忘れですか」、上に「ほかのアカウントで続ける」があるページ
     - 会員だけの場所に入るために、メールと合言葉を打つ入口
     - 背景が空っぽで、小さなカードに「保存する」のチェックがある画面
+    - すでに登録した利用者が本人確認をして、自分の情報に入るためのページ
+    - 間違えたときに赤くなるだけで、何が悪かったのか分からない入力画面
+    - ボタンを押すと灰色になって「処理中」に変わる、認証待ちの表示
+    - しばらく放置したら締め出されて、もう一度ユーザー名を入れ直す画面
+    - ブラウザの保存情報が自動で入るように作った、二項目だけのシンプルな入力画面
 ---
 
 <EntryPage />

@@ -22,7 +22,7 @@ const SITE_PAGES = PAGES.filter((address) => !SPECIMEN_PAGE.test(address))
 
 /** The footer's words, as every page of the site reads them: three columns of links under their headings, then the licence line. */
 const FOOTER_WORDS =
-  'Browse Decisions Atlas Variants Systems Galleries Exhibitions About About Principles For agents Changelog Licence Project GitHub Issues Design World · content CC BY 4.0 · code MIT'
+  'Browse Decisions Atlas Variants Systems Galleries Exhibitions About Principles For agents Changelog Licence Project GitHub Issues Design World · content CC BY 4.0 · code MIT'
 
 /** The two addresses outside the site that the footer's Project column links. */
 const PROJECT_ADDRESSES = [
@@ -590,4 +590,134 @@ test('the words of a page are set by the type scale: its title at 40 px and its 
     // The link of the section the page is in, which "you are here" sets heavier
     '[data-blume-header] nav a[aria-current] | 14px | 19.6px | normal | 600',
   ])
+})
+
+// A card: protects = a short page is not made to scroll by its own footer (the review's C12: the sidebar was as high as
+// the window under the bar, the footer lay under it, so `/changelog` was 865px in a window of 800); fails_when = the
+// document is taller than the window, or the footer ends anywhere but at the window's foot; no_claim = a long page,
+// which scrolls by its own words.
+for (const { width, height, shortPages } of [
+  // A page with no page tree and no contents column
+  { width: 1280, height: 1000, shortPages: ['/decisions'] },
+  { width: 1440, height: 1100, shortPages: ['/decisions'] },
+  { width: 1920, height: 1080, shortPages: ['/decisions'] },
+  // A page with the sidebar alone, and a page with the sidebar and the contents column beside it (from 80rem): a window
+  // as high as the footer and the page's words together are, so that the page is the shorter
+  {
+    width: 1920,
+    height: 2200,
+    shortPages: ['/changelog', '/atlas/interactions'],
+  },
+  {
+    width: 1440,
+    height: 2600,
+    shortPages: ['/changelog', '/atlas/interactions'],
+  },
+]) {
+  test(
+    `a short page is exactly the window high at ${String(width)} by ${String(height)}: it does not scroll, and its footer ends at the window's foot`,
+    { tag: '@desktop' },
+    async ({ page }) => {
+      // Arrange
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.setViewportSize({ width, height })
+
+      // Act
+      const heights: {
+        address: string
+        document: number
+        footerEnd: number
+      }[] = []
+      // Each page that is shorter than the window
+      for (const address of shortPages) {
+        await page.goto(address)
+        heights.push(
+          await page.evaluate((pageAddress) => {
+            const footer = document.querySelector('[data-blume-footer]')
+            return {
+              address: pageAddress,
+              document: document.documentElement.scrollHeight,
+              footerEnd: Math.round(
+                footer?.getBoundingClientRect().bottom ?? 0,
+              ),
+            }
+          }, address),
+        )
+      }
+
+      // Assert
+      expect(heights).toEqual(
+        shortPages.map((address) => ({
+          address,
+          document: height,
+          footerEnd: height,
+        })),
+      )
+    },
+  )
+}
+
+// A card: protects = no empty "On this page" disclosure above the title of a page with no headings, and the page's
+// action still reachable (the review's C8: a 46px disclosure that held only "Copy page" pushed the title down);
+// fails_when = the disclosure comes back, or the action has no place once it is gone; no_claim = the look of the action.
+for (const width of [390, 768, 1100]) {
+  test(`at ${String(width)}px a page with no headings has no "On this page" disclosure above its title, and its "Copy page" stands at the end of the page`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width, height: 900 })
+
+    // Act
+    // An area's index: a title, one sentence and its entries, with no heading between
+    await page.goto('/atlas/interactions')
+    const summaries = await page
+      .locator('#blume-content details > summary')
+      .allInnerTexts()
+    const action = page.locator(
+      '#blume-content [data-blume-page-actions-mount] [data-blume-copy-page]',
+    )
+
+    // Assert
+    expect(summaries.filter((text) => text.includes('On this page'))).toEqual(
+      [],
+    )
+    await expect(action).toBeVisible()
+    await expect(action).toHaveText(/Copy page/u)
+    // The page's end holds it: it stands under the list of entries, which comes after the title
+    const titleBottom = await page
+      .getByRole('heading', { level: 1, name: 'Interactions' })
+      .evaluate((heading) => heading.getBoundingClientRect().bottom)
+    const actionTop = await action.evaluate(
+      (element) => element.getBoundingClientRect().top,
+    )
+    expect(actionTop).toBeGreaterThan(titleBottom)
+  })
+}
+
+test('a page with headings keeps its "On this page" disclosure below 1280px, and an entry page keeps its own "Copy page" where its page puts it', async ({
+  page,
+}) => {
+  // Arrange
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 768, height: 900 })
+
+  // Act
+  await page.goto('/about')
+  const summariesOfAPageWithHeadings = await page
+    .locator('#blume-content details > summary')
+    .allInnerTexts()
+  await page.goto('/atlas/components/drawer')
+  const copyPage = page.getByRole('button', { name: 'Copy page' })
+  const copyPageIsInsideTheEntryActions = await copyPage.evaluate(
+    (button) => button.closest('.entry-actions') !== null,
+  )
+
+  // Assert
+  expect(
+    summariesOfAPageWithHeadings.filter((text) =>
+      text.includes('On this page'),
+    ),
+  ).toHaveLength(1)
+  expect(copyPageIsInsideTheEntryActions).toBe(true)
 })

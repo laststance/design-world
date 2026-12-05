@@ -10,5 +10,6 @@
   "movesByItself": false,
   "stillState": "closed",
   "specimen": "animation-duration/named-durations.html",
-  "position": 2
+  "position": 2,
+  "areaCover": true
 }

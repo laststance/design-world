@@ -256,6 +256,19 @@ const buildSteps: AstroIntegration = {
         entrypoint: projectFile('./features/variant-files/still-endpoint.ts'),
         prerender: true,
       })
+      // The two front doors: a route of its own outranks Blume's page at the address, which stays for the copy, the
+      // search record and the card. They are mounted here and not as files of `pages/`, because Blume draws the card of
+      // a page it finds there from the site's one subtitle, and the card of a content page from the page's own sentence.
+      injectRoute({
+        pattern: '/',
+        entrypoint: projectFile('./pages/_front-doors/index.astro'),
+        prerender: true,
+      })
+      injectRoute({
+        pattern: '/atlas',
+        entrypoint: projectFile('./pages/_front-doors/atlas.astro'),
+        prerender: true,
+      })
       // A route with no page still has its island bundled, so a site without a variant has no specimen route
       if (variants.length > 0) {
         injectRoute({
@@ -267,6 +280,12 @@ const buildSteps: AstroIntegration = {
       injectScript('head-inline', VARIANT_ADDRESS_LINE)
       injectScript('head-inline', PAGE_MOVES_LINE)
       updateConfig({
+        // Markdown renders a page's text as written: the Sätteri processor curls `'` and `"`, and turns `--` and `...`
+        // into a dash and an ellipsis, unless smart punctuation is off. Blume gives its two processors (`.md` and
+        // `.mdx`) no setting for it, and the `.mdx` one is made in Blume's own Astro configuration, out of this file's
+        // reach: only Astro's shared `markdown.smartypants` reaches both (`@astrojs/mdx` reads it when it is done).
+        // The straight marks of `DESIGN.md` ("The site's words") hold on the page a reader sees, not in the sources only.
+        markdown: { smartypants: false },
         vite: {
           // A preview server that took the next free port without a word would let a suite test another checkout's site
           preview: { strictPort: true },
@@ -339,6 +358,10 @@ export default defineConfig({
       system: { frontmatter: SYSTEM_KEYS },
     },
   },
+  // The page tree: every group is a disclosure (`<details>`), closed unless it holds the page on screen, and the rows of
+  // a closed group are left out of the page and fetched when it first opens. With 400 entries in a dozen areas a tree
+  // of every row on every page was 20,000px tall in the menu (DESIGN.md, "The page tree").
+  navigation: { sidebar: { display: 'group' } },
   // A static build; the base address is configuration (SITE_URL) and stays unset until a domain is chosen.
   deployment: {
     site: siteUrlFrom(process.env),

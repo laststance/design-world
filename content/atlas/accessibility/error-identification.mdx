@@ -14,12 +14,22 @@ describedAs:
   - 'the sentence above a form after I press submit that tells me which boxes need fixing'
   - 'a page that only turns a box red and leaves me guessing what I typed wrong'
   - 'a roundup of problems at the top of the form, each one jumping to the faulty box when pressed'
+  - telling a shopper exactly which checkout box was rejected and why
+  - failed submit that gives a blind user no clue what to fix
+  - sentence beside a bad email entry explaining the missing @ sign
+  - attribute marking a field as invalid so assistive software announces it
+  - keeping typed values in place after the sign-up form rejects them
 describedAsJa:
   - 'どの欄が間違いかを、赤色だけでなく言葉で示すメッセージ'
   - '赤い枠と、直し方を伝える文字'
   - '送信を押したあと、どの欄を直すのかを上にまとめて教えてくれる文'
   - '枠が赤くなるだけで、何がいけないのか分からない入力画面'
   - '押すと間違った欄へ飛べる問題の一覧が、フォームの先頭に出るもの'
+  - 購入手続きでどの入力が拒否されたか、理由も含めて文章で示すこと
+  - 送信に失敗したのに、見えない人には何を直せばよいか伝わらない画面
+  - メール欄の横に、@が抜けているなどの具体的な指摘文を出す工夫
+  - 入力が不正だと支援技術に知らせるために、欄へ付ける目印
+  - 登録フォームに拒否されても、さっき打った値が消えずに残っていること
 notTheSameAs:
   - entry: inline-alert
     difference: 'a message block placed in the page flow, not the rule that an input error is named in words'
@@ -96,11 +106,46 @@ search:
     - jumping
     - faulty
     - pressed
+    - shopper
+    - exactly
+    - checkout
+    - was
+    - rejected
+    - why
+    - failed
+    - gives
+    - blind
+    - user
+    - no
+    - clue
+    - bad
+    - email
+    - entry
+    - explaining
+    - missing
+    - sign
+    - attribute
+    - marking
+    - invalid
+    - assistive
+    - software
+    - announces
+    - keeping
+    - values
+    - place
+    - sign-up
+    - rejects
+    - them
     - どの欄が間違いかを、赤色だけでなく言葉で示すメッセージ
     - 赤い枠と、直し方を伝える文字
     - 送信を押したあと、どの欄を直すのかを上にまとめて教えてくれる文
     - 枠が赤くなるだけで、何がいけないのか分からない入力画面
     - 押すと間違った欄へ飛べる問題の一覧が、フォームの先頭に出るもの
+    - 購入手続きでどの入力が拒否されたか、理由も含めて文章で示すこと
+    - 送信に失敗したのに、見えない人には何を直せばよいか伝わらない画面
+    - メール欄の横に、@が抜けているなどの具体的な指摘文を出す工夫
+    - 入力が不正だと支援技術に知らせるために、欄へ付ける目印
+    - 登録フォームに拒否されても、さっき打った値が消えずに残っていること
 ---
 
 <EntryPage />

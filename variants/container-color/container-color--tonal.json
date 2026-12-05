@@ -1,0 +1,13 @@
+{
+  "id": "container-color--tonal",
+  "entry": "container-color",
+  "title": "A fill and its container in three accents and two themes",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "Two pickers, accent and theme, that redraw a solid fill and its container with their on-colours and the measured contrast of each pair, and a region shaded by the container with a chip of the solid fill.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "container-color/tonal.html"
+}

@@ -15,12 +15,22 @@ describedAs:
   - 'a line of text with a little pencil beside it'
   - 'clicking a heading, typing a new one and pressing Enter to keep it, without opening any settings'
   - 'a field that shows "Saving…" for a second and then goes back to plain text with a Saved tick'
+  - rename a task where it sits without going to another screen
+  - text that does not look changeable so people never discover they can type
+  - keyboard route to change a cell that looks like plain text
+  - pressing Escape throws away my typing and puts back the old words
+  - empty required name rejected with a message while the box stays open
 describedAsJa:
   - 'クリックすると入力欄に変わる、ページの上のタイトル'
   - 'その場で直せて、確定と取り消しのボタンが出る名前'
   - '横に小さな鉛筆が付いた一行の文字'
   - '見出しを押して打ち直し、Enterで確定する、設定画面を開かない編集'
   - '「保存中…」と一瞬出てから、チェック付きの普通の文字に戻る欄'
+  - タスク名を、別の画面や設定フォームに行かずにその場で直したい
+  - ただの文字に見えるので、書き換えられることに誰も気づかないという問題
+  - Escapeで打ち直しを捨てて、元の言葉に戻せる一行の項目
+  - 表のマスをクリックすると、同じ大きさのまま入力欄に変わって行がずれない
+  - 空のまま確定しようとするとエラーが出て、入力欄が開いたままになる名前欄
 notTheSameAs:
   - entry: text-input
     difference: 'always an input with its own edge; inline edit is plain text until it is clicked'
@@ -93,11 +103,48 @@ search:
     - goes
     - plain
     - saved
+    - rename
+    - task
+    - sits
+    - going
+    - another
+    - screen
+    - does
+    - look
+    - changeable
+    - people
+    - never
+    - discover
+    - they
+    - type
+    - keyboard
+    - route
+    - cell
+    - looks
+    - like
+    - escape
+    - throws
+    - away
+    - my
+    - puts
+    - old
+    - words
+    - empty
+    - required
+    - rejected
+    - message
+    - stays
+    - open
     - クリックすると入力欄に変わる、ページの上のタイトル
     - その場で直せて、確定と取り消しのボタンが出る名前
     - 横に小さな鉛筆が付いた一行の文字
     - 見出しを押して打ち直し、Enterで確定する、設定画面を開かない編集
     - 「保存中…」と一瞬出てから、チェック付きの普通の文字に戻る欄
+    - タスク名を、別の画面や設定フォームに行かずにその場で直したい
+    - ただの文字に見えるので、書き換えられることに誰も気づかないという問題
+    - Escapeで打ち直しを捨てて、元の言葉に戻せる一行の項目
+    - 表のマスをクリックすると、同じ大きさのまま入力欄に変わって行がずれない
+    - 空のまま確定しようとするとエラーが出て、入力欄が開いたままになる名前欄
 ---
 
 <EntryPage />

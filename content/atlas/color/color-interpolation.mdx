@@ -17,12 +17,22 @@ describedAs:
   - 'the setting that decides whether a gradient from blue to yellow passes through green or through red'
   - 'the maths space a blend is worked out in, which changes the look of the middle of a ramp'
   - 'how the browser works out every colour between the two ends of a gradient or a mix'
+  - gradient between two company shades that accidentally cycles through a rainbow
+  - mixing two colours with a CSS function and choosing the working space
+  - perceptual space like oklch keeping a gradient lively between hues
+  - taking the long way round the wheel for a rainbow ramp
+  - same pair of colours giving different ramps in different colour spaces
 describedAsJa:
   - '青から黄色へのグラデーションが、両端は鮮やかなのに真ん中だけくすんで灰色になる理由'
   - '二つの色の間を、色相環のどちら回りで進むかを選ぶ指定'
   - '青から黄色までのグラデーションが緑を通るか、赤を通るかを決める設定'
   - 'どんな計算の空間でぼかすかによって、ぼかしの真ん中の見た目が変わる仕組み'
   - 'グラデーションや色の混ぜ合わせで、両端の色の間にある色をブラウザが割り出す方法'
+  - ブランドカラー二色のグラデが、途中で意図しない虹色になってしまう
+  - CSSで二つの色を混ぜる関数に、計算に使う色空間を指定する書き方
+  - oklchのような知覚に近い空間で、鮮やかさを保ったまま色を移り変わらせる
+  - 色相環を遠回りする向きを、虹のような帯を作るためにあえて選ぶ
+  - 同じ二色なのに、使う色空間しだいで中間の色合いが別物になる理由
 notTheSameAs:
   - entry: linear-gradient
     difference: 'the shape that places colour stops along a line at an angle; interpolation is the rule for the colours between those stops'
@@ -105,11 +115,42 @@ search:
     - works
     - every
     - mix
+    - company
+    - shades
+    - accidentally
+    - cycles
+    - rainbow
+    - mixing
+    - css
+    - function
+    - choosing
+    - working
+    - perceptual
+    - like
+    - oklch
+    - keeping
+    - lively
+    - hues
+    - taking
+    - long
+    - way
+    - round
+    - same
+    - pair
+    - giving
+    - different
+    - ramps
+    - spaces
     - 青から黄色へのグラデーションが、両端は鮮やかなのに真ん中だけくすんで灰色になる理由
     - 二つの色の間を、色相環のどちら回りで進むかを選ぶ指定
     - 青から黄色までのグラデーションが緑を通るか、赤を通るかを決める設定
     - どんな計算の空間でぼかすかによって、ぼかしの真ん中の見た目が変わる仕組み
     - グラデーションや色の混ぜ合わせで、両端の色の間にある色をブラウザが割り出す方法
+    - ブランドカラー二色のグラデが、途中で意図しない虹色になってしまう
+    - CSSで二つの色を混ぜる関数に、計算に使う色空間を指定する書き方
+    - oklchのような知覚に近い空間で、鮮やかさを保ったまま色を移り変わらせる
+    - 色相環を遠回りする向きを、虹のような帯を作るためにあえて選ぶ
+    - 同じ二色なのに、使う色空間しだいで中間の色合いが別物になる理由
 ---
 
 <EntryPage />

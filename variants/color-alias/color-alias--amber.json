@@ -1,0 +1,13 @@
+{
+  "id": "color-alias--amber",
+  "entry": "color-alias",
+  "title": "Three aliases over one amber scale in two themes",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "A table of three aliases over one amber scale with their resolved values, a theme choice that moves only the mutable alias and its banner, and a chain of two hops beside one of five.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "color-alias/amber.html"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "autosave--trip-note",
+  "entry": "autosave",
+  "title": "A trip note that saves itself, and fails offline",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "A made-up note that waits for a pause in typing, saves, and quotes the version it kept, with a connection switch that makes the next save fail so that the line says so, the words stay and Retry appears, and a key of the four states with a different dot shape for each.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "autosave/Autosave.tsx",
+  "position": 1
+}

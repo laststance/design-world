@@ -14,12 +14,22 @@ describedAs:
   - 'a count in the corner of a text area that turns orange and then red near the end'
   - 'a note that says I am 12 characters over and have to shorten it'
   - 'the little tally that lets me paste a long text but warns me that it is too long'
+  - short post box showing how much room is left before cut-off
+  - emoji and accented letters counted as one in the limit
+  - screen reader speaks only near the limit, not on every keystroke
+  - pasted text stays whole but is flagged as too long
+  - review form with a running total beside the field
 describedAsJa:
   - '打つほど増えていく「34/120」のような小さな数字'
   - '自己紹介にあと何文字書けるかを教えてくれる数'
   - '終わりに近づくとオレンジ、さらに赤に変わる、入力欄の隅の数字'
   - '「12文字オーバーです」と知らせて、短くするよう求める一言'
   - '長い文章を貼り付けてもよいが、長すぎると教えてくれる小さな数え'
+  - 短い自己紹介欄で、上限まであと何文字入るかを横に出しておく数字
+  - 絵文字やアクセント付きの文字も一文字として数える長さの表示
+  - 上限に近づいたときだけ読み上げ、キーを打つたびには喋らないようにした数
+  - 貼り付けた長文が削られずに残り、超過を示して自分で短くさせる欄
+  - 口コミ投稿の入力欄の隅で、文字の使用量を知らせてくれる表示
 notTheSameAs:
   - entry: textarea
     difference: 'the box that takes the text; the counter is the number beside it that measures what is in the box'
@@ -89,11 +99,41 @@ search:
     - long
     - warns
     - too
+    - short
+    - post
+    - showing
+    - much
+    - room
+    - cut-off
+    - emoji
+    - accented
+    - counted
+    - one
+    - screen
+    - reader
+    - speaks
+    - only
+    - every
+    - keystroke
+    - pasted
+    - stays
+    - whole
+    - flagged
+    - review
+    - form
+    - running
+    - total
+    - field
     - 打つほど増えていく「34/120」のような小さな数字
     - 自己紹介にあと何文字書けるかを教えてくれる数
     - 終わりに近づくとオレンジ、さらに赤に変わる、入力欄の隅の数字
     - 「12文字オーバーです」と知らせて、短くするよう求める一言
     - 長い文章を貼り付けてもよいが、長すぎると教えてくれる小さな数え
+    - 短い自己紹介欄で、上限まであと何文字入るかを横に出しておく数字
+    - 絵文字やアクセント付きの文字も一文字として数える長さの表示
+    - 上限に近づいたときだけ読み上げ、キーを打つたびには喋らないようにした数
+    - 貼り付けた長文が削られずに残り、超過を示して自分で短くさせる欄
+    - 口コミ投稿の入力欄の隅で、文字の使用量を知らせてくれる表示
 ---
 
 <EntryPage />

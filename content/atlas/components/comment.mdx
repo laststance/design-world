@@ -14,12 +14,22 @@ describedAs:
   - 'a row with a profile picture, how long ago it was written, and Reply and Edit buttons under it'
   - 'a conversation under a document where the answers are indented beneath the question'
   - 'a note left on a design file that says edited and folds its three replies into one line'
+  - discussion attached to a task instead of a live chat room
+  - a post that failed to send stays in the thread with Retry
+  - removed entry leaves a placeholder line so the answers below stay attached
+  - answers stop moving right after a few levels, for phones
+  - reply under a pull request or document review with an edited mark
 describedAsJa:
   - '記事の下にある、丸い顔写真と名前と時刻が付いた短い書き込み'
   - '課題やファイルに、人が互いにメモを残していく欄'
   - '誰がいつ書いたかと「返信」「編集」が下に並ぶ一件の書き込み'
   - '質問の下に返事が字下げされて続いていく会話'
   - '「編集済み」と書かれ、返信が3件と畳まれているメモ'
+  - チャットルームではなく、タスクや文書に結びついた議論の書き込み
+  - 送信に失敗した投稿は、スレッドの中に「再試行」付きで残る
+  - 削除された投稿の跡が一行残り、下の返信の位置がずれない
+  - 返信の字下げは数段で止まり、スマホでも読みやすくなっている
+  - 長いやり取りは「返信4件」のように一行へ折りたたまれる記事ページの欄
 notTheSameAs:
   - entry: chat-bubble
     difference: 'one message of a live conversation, placed left or right by its sender; a comment belongs to a page, task or document and sits in a thread under it'
@@ -102,11 +112,43 @@ search:
     - three
     - replies
     - line
+    - discussion
+    - attached
+    - instead
+    - live
+    - chat
+    - room
+    - post
+    - failed
+    - send
+    - stays
+    - retry
+    - removed
+    - entry
+    - leaves
+    - placeholder
+    - below
+    - stay
+    - stop
+    - moving
+    - right
+    - few
+    - levels
+    - phones
+    - pull
+    - request
+    - review
+    - mark
     - 記事の下にある、丸い顔写真と名前と時刻が付いた短い書き込み
     - 課題やファイルに、人が互いにメモを残していく欄
     - 誰がいつ書いたかと「返信」「編集」が下に並ぶ一件の書き込み
     - 質問の下に返事が字下げされて続いていく会話
     - 「編集済み」と書かれ、返信が3件と畳まれているメモ
+    - チャットルームではなく、タスクや文書に結びついた議論の書き込み
+    - 送信に失敗した投稿は、スレッドの中に「再試行」付きで残る
+    - 削除された投稿の跡が一行残り、下の返信の位置がずれない
+    - 返信の字下げは数段で止まり、スマホでも読みやすくなっている
+    - 長いやり取りは「返信4件」のように一行へ折りたたまれる記事ページの欄
 ---
 
 <EntryPage />

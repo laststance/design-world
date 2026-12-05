@@ -1,0 +1,13 @@
+{
+  "id": "color-token--accent",
+  "entry": "color-token",
+  "title": "One accent token moving four things",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "A choice of primitive behind the token color-accent that recolours a button, a link, a focus ring and a selected row at once while a badge that reads a primitive directly stays behind, with the three tiers written out.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "color-token/accent.html"
+}

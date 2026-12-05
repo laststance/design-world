@@ -1,0 +1,38 @@
+- main:
+  - heading "Atomic live region" [level=1]
+  - paragraph: Both boxes hold the same words. Change a part and read what a screen reader says about each.
+  - text: Example
+  - radiogroup "Example":
+    - radio "Flight status" [checked]
+    - radio "Chat lines"
+  - button "Change the gate"
+  - button "Reset"
+  - paragraph: aria-atomic="false"
+  - group "Departures, not atomic":
+    - paragraph: Flight AA21
+    - paragraph: Gate B4
+    - paragraph: Departs 14:20
+  - paragraph: A screen reader says
+  - paragraph: Nothing yet. Change a part above.
+  - paragraph: "Only the node that changed is read: B7, with nothing to say which flight moved."
+  - paragraph: aria-atomic="true"
+  - group "Departures, atomic":
+    - paragraph: Flight AA21
+    - paragraph: Gate B4
+    - paragraph: Departs 14:20
+  - paragraph: A screen reader says
+  - paragraph: Nothing yet. Change a part above.
+  - paragraph: The whole row is read, so the flight, the gate and the time arrive together.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every setting of the region, held still and named. Use Change a part above to see the first two on live regions.
+    - list:
+      - listitem:
+        - heading "Partial" [level=3]
+        - paragraph: The default. Only the node that changed is read, which is right for a log where each line stands alone.
+      - listitem:
+        - heading "Atomic" [level=3]
+        - paragraph: The whole region is one unit, so any change reads all of it again, which is right when a fragment means nothing alone.
+      - listitem:
+        - heading "Alert" [level=3]
+        - paragraph: A region with the alert role is atomic without the attribute, which is why it reads whole while a hand-made status line reads in pieces.

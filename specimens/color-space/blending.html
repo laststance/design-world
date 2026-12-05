@@ -1,0 +1,404 @@
+<main class="sp" id="sp-top">
+  <h1>Color space</h1>
+  <p class="lead">
+    A coordinate system for colour. The axes decide whether arithmetic such as
+    mixing two colours or stepping a ramp matches what the eye sees. A browser
+    must pick a space to walk in whenever it blends, so pick the space and see
+    what changes.
+  </p>
+  <fieldset class="choice">
+    <legend>Blend blue into amber in</legend>
+    <div class="opts">
+      <label class="opt"
+        ><input class="vh" type="radio" name="space" id="s-srgb" checked /><span
+          >sRGB</span
+        ></label
+      >
+      <label class="opt"
+        ><input class="vh" type="radio" name="space" id="s-oklab" /><span
+          >Oklab</span
+        ></label
+      >
+      <label class="opt"
+        ><input class="vh" type="radio" name="space" id="s-oklch" /><span
+          >OKLCH</span
+        ></label
+      >
+    </div>
+  </fieldset>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">The same two stops in the space you chose</h2>
+      <div
+        class="blend"
+        role="img"
+        aria-label="A strip that blends from blue to amber in the chosen colour space, with its midpoint shown below"
+      ></div>
+      <div class="mid-row">
+        <span class="mid" aria-hidden="true"></span>
+        <p class="cap">
+          The midpoint, <code>color-mix(in <span class="name"></span>)</code>
+        </p>
+      </div>
+      <p class="note mode m-srgb">
+        sRGB averages the raw channels, so blue and amber meet in a flat grey
+        (about <code>#888a86</code>), because the two sit on opposite sides.
+      </p>
+      <p class="note mode m-oklab">
+        Oklab blends along a straight line through its lightness and colour
+        axes. The middle is a little lighter than sRGB's, and still close to
+        grey (about <code>#8e949f</code>) for the same reason.
+      </p>
+      <p class="note mode m-oklch">
+        OKLCH travels around the hue circle, here through purple and pink (about
+        <code>#db62a3</code> in the middle), so the middle stays colourful at a
+        steady lightness.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">One colour, three ways of asking for it</h2>
+      <div class="three" aria-hidden="true">
+        <span class="t t1"></span><span class="t t2"></span
+        ><span class="t t3"></span>
+      </div>
+      <pre class="code">
+#1d63d2
+color(display-p3 0.197 0.383 0.795)
+oklch(0.524 0.185 259.8)</pre>
+      <p class="note">
+        Roughly one colour in three notations. A model such as RGB only names a
+        colour once its numbers are pinned to real light, which is what makes it
+        a space. They agree on a screen that shows all three, and behave
+        differently once anything is computed from them.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">The same lightness number, two spaces</h2>
+      <div class="rows">
+        <div class="fig">
+          <div class="pair" aria-hidden="true">
+            <span class="chip hsl-a"></span><span class="chip hsl-b"></span>
+          </div>
+          <div class="pair gray" aria-hidden="true">
+            <span class="chip hsl-a"></span><span class="chip hsl-b"></span>
+          </div>
+          <p class="cap">
+            <code>hsl(60 100% 55%)</code> and <code>hsl(240 100% 55%)</code>:
+            one lightness figure, a glaring yellow and a deep blue
+          </p>
+        </div>
+        <div class="fig">
+          <div class="pair" aria-hidden="true">
+            <span class="chip ok-a"></span><span class="chip ok-b"></span>
+          </div>
+          <div class="pair gray" aria-hidden="true">
+            <span class="chip ok-a"></span><span class="chip ok-b"></span>
+          </div>
+          <p class="cap">
+            <code>oklch(0.7 0.1 100)</code> and <code>oklch(0.7 0.1 260)</code>:
+            equal lightness looks equal, and the grey views match
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .cap {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  /* A line height under the line's, so that the mono word's box lies inside it whatever each machine rounds its face to */
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1;
+    color: #d4d4d4;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  /* The toggle: a fieldset of radio buttons or check boxes drawn as pills */
+  .sp .choice {
+    min-width: 0;
+    margin: 0;
+    border: 0;
+    padding: 0;
+  }
+  .sp .choice legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #767676;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .opt:hover,
+  .sp .opt.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .opt:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #14243a;
+  }
+  .sp .opt:has(input:focus-visible),
+  .sp .opt.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt span::before {
+    content: '' / '\25CB  ';
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 8px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    vertical-align: -1px;
+  }
+  .sp .opt input:checked + span::before {
+    content: '' / '\25CF  ';
+    background: currentColor;
+  }
+  .sp .opt.chk span::before {
+    content: '' / '\25A1  ';
+    border-radius: 2px;
+  }
+  .sp .opt.chk input:checked + span::before {
+    content: '' / '\25A0  ';
+    background: currentColor;
+  }
+
+  /* A listing of made-up markup or values */
+  .sp .code {
+    margin: 0;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0f0f0f;
+    color: #d4d4d4;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  /* The strip and its midpoint, blended in the space the radio group names. */
+  .sp {
+    --from: #1d63d2;
+    --to: #f2b23a;
+  }
+  .sp .blend {
+    height: 4rem;
+    border-radius: 8px;
+    background: linear-gradient(to right, var(--from), var(--to));
+  }
+  .sp:has(#s-srgb:checked) .blend {
+    background: linear-gradient(in srgb to right, var(--from), var(--to));
+  }
+  .sp:has(#s-oklab:checked) .blend {
+    background: linear-gradient(in oklab to right, var(--from), var(--to));
+  }
+  .sp:has(#s-oklch:checked) .blend {
+    background: linear-gradient(in oklch to right, var(--from), var(--to));
+  }
+  .sp .mid-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .sp .mid {
+    flex: none;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--from), var(--to));
+  }
+  .sp:has(#s-oklab:checked) .mid {
+    background: color-mix(in oklab, var(--from), var(--to));
+  }
+  .sp:has(#s-oklch:checked) .mid {
+    background: color-mix(in oklch, var(--from), var(--to));
+  }
+  .sp .name::before {
+    content: 'srgb';
+  }
+  .sp:has(#s-oklab:checked) .name::before {
+    content: 'oklab';
+  }
+  .sp:has(#s-oklch:checked) .name::before {
+    content: 'oklch';
+  }
+  .sp .mode {
+    display: none;
+  }
+  .sp:has(#s-srgb:checked) .m-srgb,
+  .sp:has(#s-oklab:checked) .m-oklab,
+  .sp:has(#s-oklch:checked) .m-oklch {
+    display: block;
+  }
+
+  /* One colour in three notations. */
+  .sp .three {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .sp .t {
+    display: block;
+    height: 3rem;
+    border-radius: 8px;
+  }
+  .sp .t1 {
+    background: #1d63d2;
+  }
+  .sp .t2 {
+    background: #1d63d2;
+    background: color(display-p3 0.197 0.383 0.795);
+  }
+  .sp .t3 {
+    background: #1d63d2;
+    background: oklch(0.524 0.185 259.8);
+  }
+
+  /* The same lightness figure in HSL and in OKLCH, in colour and in grey. */
+  .sp .rows {
+    display: grid;
+    gap: 14px;
+  }
+  .sp .fig {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+    min-width: 0;
+  }
+  .sp .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .sp .pair.gray {
+    filter: grayscale(1);
+  }
+  .sp .chip {
+    height: 2.25rem;
+    border-radius: 8px;
+  }
+  .sp .chip.hsl-a {
+    background: hsl(60 100% 55%);
+  }
+  .sp .chip.hsl-b {
+    background: hsl(240 100% 55%);
+  }
+  .sp .chip.ok-a {
+    background: oklch(0.7 0.1 100);
+  }
+  .sp .chip.ok-b {
+    background: oklch(0.7 0.1 260);
+  }
+</style>
