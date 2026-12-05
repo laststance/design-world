@@ -9,5 +9,6 @@
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",
-  "specimen": "focus-visible/states.html"
+  "specimen": "focus-visible/states.html",
+  "areaCover": true
 }

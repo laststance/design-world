@@ -10,5 +10,6 @@
   "movesByItself": false,
   "stillState": "closed",
   "specimen": "breakpoints/named-widths.html",
-  "position": 2
+  "position": 2,
+  "areaCover": true
 }
