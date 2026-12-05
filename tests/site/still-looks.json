@@ -79,6 +79,8 @@
   "variants/hex-color-code/hex-color-code--states.narrow.png": "ac50386a65d4e7d3",
   "variants/hover-effect/hover-effect--states.png": "c415e283735d3628",
   "variants/hover-effect/hover-effect--states.narrow.png": "d6a4e7c36ba20d78",
+  "variants/image-cropper/image-cropper--crop-box.png": "2ff897b4a0c75c74",
+  "variants/image-cropper/image-cropper--crop-box.narrow.png": "ce609f8e7bd8198d",
   "variants/inline-alert/inline-alert--states.png": "02ee123fd3cb89e4",
   "variants/inline-alert/inline-alert--states.narrow.png": "dda2ae91c421a09c",
   "variants/insertion-caret/insertion-caret--states.png": "d08a651ce35ed804",

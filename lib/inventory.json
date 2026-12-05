@@ -18113,6 +18113,21 @@
       ]
     },
     {
+      "name": "Image cropper",
+      "category": "components",
+      "spellings": ["Image crop", "Cropper", "Image cropping tool"],
+      "sources": [
+        {
+          "source": "entries-cited",
+          "url": "https://github.com/fengyuanchen/cropperjs"
+        },
+        {
+          "source": "entries-cited",
+          "url": "https://github.com/Mawi137/ngx-image-cropper"
+        }
+      ]
+    },
+    {
       "name": "Image views",
       "category": "components",
       "spellings": [],
