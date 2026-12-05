@@ -1,0 +1,34 @@
+- main:
+  - heading "Garden helper session" [level=1]
+  - checkbox "Name each speaker in words"
+  - text: Name each speaker in words
+  - log "Session transcript":
+    - text: Assistant
+    - paragraph: Three screens are ready to try.
+    - list:
+      - listitem: Plots - a grid of beds with the sowing dates on each
+      - listitem: Seeds - a shelf of packets sorted by season
+      - listitem: Journal - a dated list of what was watered
+    - paragraph: "Each screen keeps to the same rules:"
+    - list:
+      - listitem: "- Works with the keyboard alone"
+      - listitem: "- Holds down to a 320 px window"
+      - listitem: "- Saves on this device only"
+    - paragraph: The one thing left is the sync between devices, which would need an account. The three screens are ready to open in the preview.
+    - text: You
+    - paragraph: Thanks, that is a big step. Walk me through the Plots screen with the preview open.
+    - text: Assistant
+    - paragraph: Good idea, let's walk through Plots.
+    - paragraph: I'll open the preview in a window you can see and move through the beds one at a time, then list what each one says about
+  - heading "Person line" [level=2]
+  - paragraph: A chevron and a dimmer tone. Nothing is boxed or pushed to the side.
+  - heading "Assistant line" [level=2]
+  - paragraph: A dot, then a bold coloured lead sentence, then plain body text.
+  - heading "List reply" [level=2]
+  - paragraph: Names in the accent colour make a reply scan like a table of contents.
+  - heading "Streaming caret" [level=2]
+  - paragraph: While the reply is still being written, a block caret stands at its end.
+  - heading "Long line" [level=2]
+  - paragraph: A line that does not fit wraps under its own words, never under the glyph.
+  - heading "Speaker words" [level=2]
+  - paragraph: "Tick the box above to print \"You\" and \"Assistant\" before each turn. A screen reader hears them either way. The toggle's own states, held on:"

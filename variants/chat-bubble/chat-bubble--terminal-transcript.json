@@ -1,0 +1,14 @@
+{
+  "id": "chat-bubble--terminal-transcript",
+  "entry": "chat-bubble",
+  "title": "Transcript marked by glyphs, no bubbles",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A conversation with no bubble at all: a chevron and a dim tone mark the person, a dot and a bold coloured lead mark the assistant, and every glyph has a word for a reader who cannot see it.",
+  "platform": "terminal",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "chat-bubble/terminal-transcript.html",
+  "sourceHash": "3ea943012f9398b108e645deb98c8a10778f80a02f63f7c6bf466956121bb19f"
+}

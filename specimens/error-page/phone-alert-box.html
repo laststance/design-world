@@ -1,0 +1,389 @@
+<main class="sp" id="sp-top">
+  <div class="ep-phone">
+    <header class="ep-head">
+      <span class="ep-brand">
+        <svg class="ep-logo" viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="3" y="3" width="26" height="26" rx="7" fill="#2f5d50" />
+          <path d="M9 21V13l7-5 7 5v8z" fill="#f6d34a" />
+        </svg>
+        Town Desk
+      </span>
+      <span class="ep-badge">Signed in</span>
+      <button class="ep-menu" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+        <span>Menu</span>
+      </button>
+    </header>
+
+    <h1 class="ep-title">Something went wrong</h1>
+
+    <div class="ep-alert" role="alert">
+      <svg class="ep-cross" viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r="24" fill="#c8372d" />
+        <path
+          d="M16 16l16 16M32 16L16 32"
+          stroke="#fff"
+          stroke-width="4"
+          stroke-linecap="round"
+        />
+      </svg>
+      <p class="ep-msg">
+        Something went wrong on our side. Close the browser completely, open it
+        again and start from the first step.
+      </p>
+    </div>
+
+    <a class="ep-pill" href="#sp-top"
+      ><span class="ep-word">Go to the forms service</span></a
+    >
+
+    <div class="ep-alert">
+      <svg class="ep-cross" viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r="24" fill="#c8372d" />
+        <path
+          d="M16 16l16 16M32 16L16 32"
+          stroke="#fff"
+          stroke-width="4"
+          stroke-linecap="round"
+        />
+      </svg>
+      <p class="ep-msg">
+        The second document did not upload. Try it again once the first step is
+        done.
+      </p>
+    </div>
+  </div>
+
+  <section class="ep-key" aria-labelledby="ep-keyhead">
+    <h2 class="ep-keyhead" id="ep-keyhead">States</h2>
+    <ul class="ep-states">
+      <li>
+        <span class="ep-minipage" aria-hidden="true"
+          ><span class="ep-minipill"
+            ><span class="ep-word">Go to the forms service</span></span
+          ></span
+        >
+        <span class="ep-state-name">Link at rest</span>
+        <span class="ep-state-note"
+          >A grey pill: a way on, but not the main message.</span
+        >
+      </li>
+      <li>
+        <span class="ep-minipage" aria-hidden="true"
+          ><span class="ep-minipill ep-m-focus"
+            ><span class="ep-word">Go to the forms service</span></span
+          ></span
+        >
+        <span class="ep-state-name">Link focus</span>
+        <span class="ep-state-note"
+          >A dark ring stands off the pill for the keyboard.</span
+        >
+      </li>
+      <li>
+        <span class="ep-minipage" aria-hidden="true"
+          ><span class="ep-minipill ep-m-press"
+            ><span class="ep-word">Go to the forms service</span></span
+          ></span
+        >
+        <span class="ep-state-name">Link press</span>
+        <span class="ep-state-note">The pill darkens while it is held.</span>
+      </li>
+      <li>
+        <span class="ep-minipage" aria-hidden="true"
+          ><span class="ep-minialert"
+            ><svg viewBox="0 0 48 48">
+              <circle cx="24" cy="24" r="24" fill="#c8372d" />
+              <path
+                d="M16 16l16 16M32 16L16 32"
+                stroke="#fff"
+                stroke-width="4"
+                stroke-linecap="round"
+              /></svg
+            ><span class="ep-minilines"></span></span
+          ><span class="ep-minialert"
+            ><svg viewBox="0 0 48 48">
+              <circle cx="24" cy="24" r="24" fill="#c8372d" />
+              <path
+                d="M16 16l16 16M32 16L16 32"
+                stroke="#fff"
+                stroke-width="4"
+                stroke-linecap="round"
+              /></svg
+            ><span class="ep-minilines"></span></span
+        ></span>
+        <span class="ep-state-name">Repeated</span>
+        <span class="ep-state-note"
+          >One box for each failure, with the same icon.</span
+        >
+      </li>
+    </ul>
+  </section>
+</main>
+<style>
+  /* A phone page runs edge to edge: it takes back the 24 px that a static specimen's window keeps round its content */
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: calc(100% + 48px);
+    max-width: none;
+    min-width: 0;
+    margin: -24px;
+    align-self: start;
+    display: grid;
+    gap: 16px;
+    text-align: left;
+    color: #f5f5f5;
+    font-family: 'Albert Sans', ui-sans-serif, system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1,
+  .sp h2,
+  .sp p,
+  .sp ul {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  /* The page of a made-up town service, on a phone */
+  .sp .ep-phone {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+    padding: 0 16px 24px;
+    background: #fff;
+    color: #1a1a1a;
+  }
+  .sp .ep-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 -16px;
+    padding: 0 0 0 16px;
+    min-height: 60px;
+    border-bottom: 1px solid #e3e3e3;
+  }
+  .sp .ep-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .sp .ep-logo {
+    flex: none;
+    width: 32px;
+    height: 32px;
+  }
+  .sp .ep-badge {
+    flex: none;
+    padding: 4px 10px;
+    border: 1px solid #e8c53a;
+    border-radius: 8px;
+    background: #fdf3c4;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .sp .ep-menu {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    flex: none;
+    width: 60px;
+    min-height: 60px;
+    border: 0;
+    background: #f6d34a;
+    color: #1a1a1a;
+    font: inherit;
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+  .sp .ep-menu svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
+  .sp .ep-title {
+    padding: 14px 16px;
+    border-left: 6px solid #f6d34a;
+    background: #f1efe8;
+    font-size: 1.375rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #2a2a2a;
+  }
+  .sp .ep-alert {
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    padding: 20px 16px;
+    border: 2px solid #d46b66;
+    border-radius: 10px;
+    background: #fde8e8;
+    color: #3b1d1d;
+    text-align: left;
+  }
+  .sp .ep-cross {
+    width: 48px;
+    height: 48px;
+  }
+  .sp .ep-msg {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+  .sp .ep-pill {
+    display: grid;
+    place-items: center;
+    min-height: 56px;
+    padding: 8px 20px;
+    border-radius: 999px;
+    background: #e6e6e6;
+    color: #4a4a52;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+  }
+  .sp .ep-pill:focus-visible {
+    outline: 3px solid #1a1a1a;
+    outline-offset: 3px;
+  }
+  .sp .ep-menu:focus-visible {
+    outline: 3px solid #1a1a1a;
+    outline-offset: -5px;
+  }
+  .sp .ep-word {
+    display: inline-block;
+  }
+
+  /* The key: each state held still on a small light page; a picture that takes no focus */
+  .sp .ep-key {
+    padding: 0 16px 24px;
+  }
+  .sp .ep-keyhead {
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .ep-states {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    align-items: start;
+  }
+  .sp .ep-states li {
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    min-width: 0;
+  }
+  .sp .ep-minipage {
+    display: grid;
+    align-content: center;
+    gap: 8px;
+    min-height: 88px;
+    padding: 10px;
+    border-radius: 10px;
+    background: #fff;
+  }
+  .sp .ep-minipill {
+    display: grid;
+    place-items: center;
+    min-height: 36px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #e6e6e6;
+    color: #4a4a52;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-align: center;
+  }
+  .sp .ep-m-focus {
+    outline: 3px solid #1a1a1a;
+    outline-offset: 2px;
+  }
+  .sp .ep-m-press {
+    filter: brightness(0.82);
+  }
+  .sp .ep-m-press .ep-word {
+    scale: 0.96;
+  }
+  .sp .ep-minialert {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border: 2px solid #d46b66;
+    border-radius: 8px;
+    background: #fde8e8;
+  }
+  .sp .ep-minialert svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+  }
+  .sp .ep-minilines {
+    flex: 1;
+    height: 8px;
+    border-radius: 4px;
+    background: #d9a8a5;
+  }
+  .sp .ep-state-name {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #fff;
+  }
+  .sp .ep-state-note {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+
+  /* A pointer that hovers darkens the grey pill a little; a tap leaves nothing lit */
+  @media (hover: hover) {
+    .sp .ep-pill:hover {
+      background: #d6d6d6;
+    }
+    .sp .ep-menu:hover {
+      background: #f0c93a;
+    }
+  }
+  /* A press darkens the control for every reader, motion or not; the give of its words is motion */
+  .sp .ep-pill:active,
+  .sp .ep-menu:active {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .ep-pill,
+    .sp .ep-menu {
+      transition:
+        background-color 150ms ease-out,
+        filter 150ms ease-out;
+    }
+    .sp .ep-word {
+      transition: scale 150ms ease-out;
+    }
+    .sp .ep-pill:active .ep-word {
+      scale: 0.96;
+    }
+  }
+</style>

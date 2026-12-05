@@ -1,0 +1,16 @@
+- main:
+  - text: Town Desk Signed in
+  - button "Menu"
+  - heading "Something went wrong" [level=1]
+  - alert:
+    - paragraph: Something went wrong on our side. Close the browser completely, open it again and start from the first step.
+  - link "Go to the forms service":
+    - /url: "#sp-top"
+  - paragraph: The second document did not upload. Try it again once the first step is done.
+  - region "States":
+    - heading "States" [level=2]
+    - list:
+      - listitem: "Link at rest A grey pill: a way on, but not the main message."
+      - listitem: Link focus A dark ring stands off the pill for the keyboard.
+      - listitem: Link press The pill darkens while it is held.
+      - listitem: Repeated One box for each failure, with the same icon.

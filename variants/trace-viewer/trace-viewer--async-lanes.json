@@ -1,0 +1,15 @@
+{
+  "id": "trace-viewer--async-lanes",
+  "entry": "trace-viewer",
+  "title": "Async lanes beside the code",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "An asynchronous chain drawn as lanes of named boxes next to the code it ran: choosing a box outlines it and boxes its line, a count says how often it ran, and a tree lists the chains.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "trace-viewer/AsyncLanes.tsx",
+  "position": 1,
+  "sourceHash": "10cebffcf90af88cc0bd1ba599acd27bd667396c931171e56bbcc6e00dff6b78"
+}

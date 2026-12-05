@@ -1,0 +1,113 @@
+---
+title: 'Trace viewer'
+description: 'A trace viewer draws the steps of one run of a program as named boxes on a shared axis, each tied to the call that made it, so that a reader follows the run instead of reading a log.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Trace view'
+  - 'Span waterfall'
+  - 'Waterfall view'
+  - 'Trace timeline'
+  - 'Distributed trace view'
+describedAs:
+  - 'a picture of one request as coloured bars, each one starting where the one that called it left off'
+  - 'the panel in a debugger where I click a box and the line of code it came from lights up'
+  - 'columns of small labelled boxes joined by dotted lines that show what waited for what'
+  - 'a timeline of function calls with a count of how often each one ran'
+  - 'the chart next to the code that shows which step of an async chain was slow'
+describedAsJa:
+  - '一つのリクエストを色付きの棒で描き、呼んだ処理の続きから次の棒が始まる図'
+  - 'デバッガで箱を押すと、その箱の元になったコードの行が囲まれて光る画面'
+  - '名前の付いた小さな箱が縦に並び、点線で「何が何を待ったか」を結んでいる図'
+  - '関数の呼び出しを時間順に並べ、それぞれが何回動いたかの数も書いてある表'
+  - 'コードの隣にあって、非同期の連なりのどこが遅かったかが分かる図'
+notTheSameAs:
+  - entry: timeline
+    difference: 'lays events of one thing along a line in order; a trace viewer nests each step under the call that made it and ties it to a line of code'
+  - entry: node-graph
+    difference: 'joins boxes by what they feed into one another, with no time axis; a trace viewer orders its boxes by when they ran'
+usedFor: 'Debuggers, test runners and monitoring tools open a trace viewer when a log is too long to follow and the question is what ran, in what order and what waited for what. Each step is a box with a name, a line reference and a count of runs. Choosing a box outlines its line in the code beside it, and keys move from step to step along each lane.'
+checks:
+  - 'Choosing a step, by click, tap or Enter, outlines the box and also boxes its line in the code, and the choice is told in words as well as by the outline.'
+  - 'Arrow keys move between steps, and the diagram is one Tab stop rather than one stop for every box.'
+  - 'Each lane has a header and a label in text, so a lane is never told apart by colour alone.'
+  - 'The count of runs and the line reference are text inside or beside the box, not only a picture.'
+  - 'On a narrow screen the tree, the code and the diagram stand one at a time behind labelled choices, with no sideways scroll of the page.'
+read:
+  - title: 'Trace viewer (trace view)'
+    url: 'https://vocab.design/trace-viewer'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Trace viewer" and the line "also called trace view, span waterfall, waterfall view, trace timeline, distributed trace view"'
+  - title: 'Traces'
+    url: 'https://opentelemetry.io/docs/concepts/signals/traces/'
+    publisher: 'OpenTelemetry'
+    kind: 'Documentation'
+    lookFor: 'the sections on spans and span context, which say that a span has a name, a parent and start and end times'
+  - title: 'Trace viewer'
+    url: 'https://playwright.dev/docs/trace-viewer'
+    publisher: 'Playwright'
+    kind: 'Documentation'
+    lookFor: 'the heading "Trace viewer", the timeline and the source tab that shows the line of code of an action'
+see: []
+platform: desktop
+tier: 3
+siteKinds:
+  - product-app
+search:
+  keywords:
+    - trace view
+    - span waterfall
+    - waterfall view
+    - trace timeline
+    - distributed trace view
+    - picture
+    - one
+    - request
+    - coloured
+    - bars
+    - each
+    - starting
+    - called
+    - left
+    - panel
+    - debugger
+    - i
+    - click
+    - box
+    - line
+    - code
+    - came
+    - lights
+    - columns
+    - small
+    - labelled
+    - boxes
+    - joined
+    - dotted
+    - lines
+    - show
+    - what
+    - waited
+    - function
+    - calls
+    - count
+    - often
+    - ran
+    - chart
+    - next
+    - shows
+    - step
+    - async
+    - chain
+    - was
+    - slow
+    - 一つのリクエストを色付きの棒で描き、呼んだ処理の続きから次の棒が始まる図
+    - デバッガで箱を押すと、その箱の元になったコードの行が囲まれて光る画面
+    - 名前の付いた小さな箱が縦に並び、点線で「何が何を待ったか」を結んでいる図
+    - 関数の呼び出しを時間順に並べ、それぞれが何回動いたかの数も書いてある表
+    - コードの隣にあって、非同期の連なりのどこが遅かったかが分かる図
+---
+
+<EntryPage />

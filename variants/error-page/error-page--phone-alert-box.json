@@ -1,0 +1,15 @@
+{
+  "id": "error-page--phone-alert-box",
+  "entry": "error-page",
+  "title": "Phone error screen with alert boxes",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "On a phone the error screen is a stack of full-width alert boxes with the icon above the words, so the signal is never colour alone and the first thing to do is said first.",
+  "platform": "mobile",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "error-page/phone-alert-box.html",
+  "sourceHash": "ee1291bbae5c81ba69c92faf7e29368e758790f1026ace3da10874b1c3b38711",
+  "position": 2
+}
