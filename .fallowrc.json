@@ -46,6 +46,7 @@
     "specimens/bulk-action-bar/ParcelTable.tsx",
     "specimens/cascader/Columns.tsx",
     "specimens/cascader/Phone.tsx",
+    "specimens/tabs/Scrollable.tsx",
     "specimens/clock-dial/Picker.tsx",
     "specimens/drill-down-menu/Slide.tsx",
     "specimens/file-upload/DropAndPaste.tsx",
