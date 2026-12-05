@@ -329,26 +329,35 @@ test('fails the run on a function whose branches the unit tests do not reach: fa
   expect(workflow.jobs.merge?.['continue-on-error']).toBeUndefined()
 })
 
-test('runs the unit tests in shards with V8 coverage measured in every shard and merged into coverage/coverage-final.json: each shard takes its total from the matrix, keeps its blob, and the merge job needs every shard', () => {
+/**
+ * Reads one job of a workflow file, which the test names because it must be there.
+ *
+ * @param file - The file's name in `.github/workflows/`.
+ * @param name - The job's name in the file.
+ * @returns The job.
+ * @throws When the file has no such job.
+ */
+function jobOf(file: string, name: string): Job {
+  const job = readWorkflow(file).jobs[name]
+  // A test that asks for a job the file lacks says so, and does not go on with nothing
+  if (job === undefined) {
+    throw new Error(`${file} has no job ${name}`)
+  }
+  return job
+}
+
+test('runs the unit tests in shards, each measuring V8 coverage and keeping it in a blob, the shards numbered 1 to the last with no gap and each taking its total from the matrix, so that a changed matrix leaves no share unrun', () => {
   // Arrange
   const scripts = packageScripts()
   const manifest: { devDependencies: Record<string, string> } = JSON.parse(
     readFileSync('package.json', 'utf8'),
   )
-  const workflow = readWorkflow('test.yml')
   const coverage = vitestConfig.test?.coverage
-  const unitJob = workflow.jobs.unit
-  const mergeJob = workflow.jobs.merge
+  const unitJob = jobOf('test.yml', 'unit')
 
   // Act
-  const shards = unitJob?.strategy?.matrix?.shard ?? []
+  const shards = unitJob.strategy?.matrix?.shard ?? []
   const shardCommands = runCommandsOf(unitJob)
-  const uploads = (unitJob?.steps ?? []).filter((step) =>
-    step.uses?.startsWith('actions/upload-artifact@'),
-  )
-  const downloads = (mergeJob?.steps ?? []).filter((step) =>
-    step.uses?.startsWith('actions/download-artifact@'),
-  )
 
   // Assert
   expect(coverage?.provider).toBe('v8')
@@ -363,25 +372,39 @@ test('runs the unit tests in shards with V8 coverage measured in every shard and
   expect(shardCommands).toEqual([
     'pnpm test:unit --shard="$SHARD" --reporter=default --reporter=blob',
   ])
-  // The shards are numbered 1 to the last with no gap, and the total comes from the matrix, so that a changed matrix
-  // leaves no share unrun
   expect(shards).toEqual(
     Array.from({ length: shards.length }, (_unused, index) => index + 1),
   )
   expect(shards.length).toBeGreaterThan(1)
-  expect(unitJob?.env?.SHARD).toBe(
+  expect(unitJob.env?.SHARD).toBe(
     '${{ matrix.shard }}/${{ strategy.job-total }}',
   )
-  expect(unitJob?.strategy).toMatchObject({ 'fail-fast': false })
-  expect(unitJob?.['timeout-minutes']).toBeLessThanOrEqual(10)
+  expect(unitJob.strategy).toMatchObject({ 'fail-fast': false })
+  expect(unitJob['timeout-minutes']).toBeLessThanOrEqual(10)
+})
+
+test('keeps the blob of every shard and merges them: one upload for each shard, one download of all of them, and a merge job that needs the shards and writes the one coverage file', () => {
+  // Arrange
+  const workflow = readWorkflow('test.yml')
+  const unitJob = jobOf('test.yml', 'unit')
+  const mergeJob = jobOf('test.yml', 'merge')
+
+  // Act
+  const uploads = unitJob.steps.filter((step) =>
+    step.uses?.startsWith('actions/upload-artifact@'),
+  )
+  const downloads = mergeJob.steps.filter((step) =>
+    step.uses?.startsWith('actions/download-artifact@'),
+  )
+
+  // Assert
   expect(uploads.map((step) => step.with?.name)).toEqual([
     'vitest-shard-${{ matrix.shard }}',
   ])
   expect(uploads.map((step) => step.with?.['include-hidden-files'])).toEqual([
     true,
   ])
-  // The merge takes every shard's blob and writes the one coverage file
-  expect(mergeJob?.needs).toBe('unit')
+  expect(mergeJob.needs).toBe('unit')
   expect(downloads.map((step) => step.with)).toEqual([
     {
       pattern: 'vitest-shard-*',
