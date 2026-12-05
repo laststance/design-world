@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test'
 import type { CDPSession, Locator, Page } from '@playwright/test'
 
-import { pressTab } from './tab-key.ts'
 import { axeResultsOf } from './axe-results.ts'
 import { hitAreaOf } from './hit-area.ts'
+import { pressTab } from './tab-key.ts'
 
 /** The page of the image cropper specimen, which the tests open on its own. */
 const CROPPER_PAGE = '/specimens/image-cropper--crop-box'

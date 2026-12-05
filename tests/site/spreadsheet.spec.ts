@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { pressTab } from './tab-key.ts'
 import { axeResultsOf } from './axe-results.ts'
+import { pressTab } from './tab-key.ts'
 
 /** The page of the spreadsheet specimen, which the tests open on its own. */
 const SHEET_PAGE = '/specimens/spreadsheet--cells-and-formulas'
