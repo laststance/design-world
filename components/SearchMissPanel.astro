@@ -1,0 +1,116 @@
+---
+/**
+ * What the search dialog says when a search finds nothing: how many results there were and for what, what to try
+ * next, and the live areas as links, each a 44px target with its number of entries. It stands where the results stand
+ * and takes the width of the whole dialog.
+ *
+ * Rendered by {@link SiteHeader} into the `miss` slot of Blume's search dialog (the site's patch of Blume gives it
+ * one), once for every page. It stays hidden until a search finds nothing; then Blume's script writes the query into
+ * the element marked `data-blume-search-miss-query` and shows the panel. Its words and areas come from
+ * {@link searchMiss}, and only live areas are linked.
+ *
+ * @example
+ * ```astro
+ * <Search><SearchMissPanel slot="miss" /></Search>
+ * ```
+ */
+import { loadCatalog } from '../lib/catalog.ts'
+import { searchMiss } from './search-dialog.ts'
+
+const miss = searchMiss(loadCatalog())
+---
+
+<div class="search-miss">
+  <p class="miss-heading">
+    {miss.heading} “<span data-blume-search-miss-query></span>”
+  </p>
+  <p class="miss-advice">{miss.advice}</p>
+  {miss.areasLabel !== null && (
+    <>
+      <p class="miss-label">{miss.areasLabel}</p>
+      <ul class="miss-areas">
+        {miss.areas.map((area) => (
+          <li>
+            <a href={area.address}>
+              <span class="area-name">{area.label}</span>
+              <span class="area-count">{area.entryCount}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+</div>
+
+<style>
+  .search-miss {
+    padding: var(--space-24);
+  }
+
+  /* The query is the reader's own words, of any length: it wraps wherever it must and never widens the dialog. */
+  .miss-heading {
+    margin: 0;
+    color: var(--fg);
+    font-size: var(--type-lead);
+    font-weight: 500;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .miss-advice {
+    max-width: 40rem;
+    margin: var(--space-8) 0 0;
+    color: var(--fg-2);
+    font-size: var(--type-compact);
+    line-height: 1.5;
+  }
+
+  .miss-label {
+    margin: var(--space-24) 0 var(--space-10);
+    color: var(--fg-3);
+    font-size: var(--type-ui);
+    line-height: 1.5;
+  }
+
+  .miss-areas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: var(--space-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* An area is a link of 44px at least, with its name and the number of its entries, on a card's corners. */
+  .miss-areas a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-8);
+    min-height: 44px;
+    padding: var(--space-10) var(--space-14);
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-card);
+    color: var(--fg);
+    text-decoration: none;
+  }
+
+  .miss-areas a:hover {
+    background: var(--s4);
+  }
+
+  .area-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: var(--type-compact);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .area-count {
+    flex-shrink: 0;
+    color: var(--fg-2);
+    font-size: var(--type-ui);
+    line-height: 1.4;
+  }
+</style>

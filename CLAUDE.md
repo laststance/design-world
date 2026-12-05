@@ -3,6 +3,7 @@
 A reference site about interface design for developers who build UI with a coding agent, on Blume 2.2.7 (Astro 7).
 `README.md` lists the commands, the one build and the content model. `DESIGN.md` holds the design values and rules.
 `ERRORS.md` explains each content problem code. `PRODUCT_GOAL.md` is the goal the owner set on 2026-12-04.
+`PR_CYCLE.md` is the procedure every pull request follows.
 
 ## Never
 
@@ -36,6 +37,17 @@ A reference site about interface design for developers who build UI with a codin
   default of 0.75 let an entry with few keywords outrank the entry a question was about), and ranks again by the
   share of the question's weight a page holds, a term weighing what its rarity in the index gives it. An upgrade of
   Blume needs it made anew; `lib/blume-search.test.ts` and `scripts/blume-search-patch.test.ts` fail without it.
+- The same patch also changes what a reader sees of a search, and none of how it ranks (the little words, the plural
+  fold and the separator moved from `orama-index.ts` to `src/search/words.ts`, which the dialog's marks read too):
+  the dialog's `highlight` marks whole words the way the index matches them, and its windows of text begin and end
+  between words (`components/layout/search/types.ts`); `Search.astro` gets a `close` slot, a `miss` slot (shown in
+  place of the results, the query written into `data-blume-search-miss-query`) and `data-blume-search-hints` on the
+  key hints; the plain text of a page (`dist/cli/chunk-mpx8er7q.js`) ends each block with a line break, which the
+  preview shows. The site fills the slots in `components/SiteHeader.astro` (`SearchClose.astro`,
+  `SearchMissPanel.astro`) and draws the dialog in `components/search-dialog.css` (`DESIGN.md`, "Search"). An upgrade
+  of Blume needs the additions made anew; `scripts/blume-search-patch.test.ts`, `lib/blume-search.test.ts`,
+  `blume-internals.test.ts` and `tests/site/search-dialog.spec.ts` fail without them. A new list of links in the dialog
+  asks `isLive`, as every list does.
 - The home page, the Atlas index and every area index carry `search: boost: 0.5` in their frontmatter, so that a
   question lands on an entry and not on a list of entries (`list-pages-search.test.ts` fails on one without it). A
   new area's index page takes the same two lines.
@@ -45,10 +57,35 @@ A reference site about interface design for developers who build UI with a codin
   React reports a root that a page swap unmounts while it still hydrates as error #424, and the patch has nothing
   reported for such a root. An upgrade of `@astrojs/react` needs that patch made anew;
   `scripts/react-renderer-patch.test.ts` and `tests/walk/moves.spec.ts` fail without it.
+- A fourth patch names Base UI's focus guards, the buttons that VoiceOver's cursor lands on, so that axe finds no
+  nameless button on Safari, iPhone and iPad (`aria-command-name`). An upgrade of `@base-ui/react` needs that patch made
+  anew, or dropped once Base UI names the guard itself; `scripts/base-ui-focus-guard-patch.test.ts` fails without it.
 - The licences are the owner's choice (2026-12-02): code under MIT (`LICENSE`), content under CC BY 4.0
   (`LICENSE-CONTENT`). `content/licence.mdx` (`/licence`), the footer's line (`LICENCE_LINE` in `lib/site.ts`),
   `package.json` and the README say the same, and `licence.test.ts` fails when one of them does not. Never change a
   licence.
+
+## The PR cycle
+
+- Every pull request follows `PR_CYCLE.md`. It starts with three skills, in this order: `/spec` files the GitHub issue,
+  `/pstack:poteto-mode` implements it (the Skill tool does not run it: read its `SKILL.md` in the `pstack` plugin and
+  follow it) and `/gstack-ship` opens the pull request, which closes the issue (`Closes #n`). Then: merge, the
+  production QA (CI's mechanical half and the four reviews of the deployed pages), the record, the closing of every
+  finding, and a version's gate. A fix for a review finding follows the same steps, and its issue names the finding's id.
+  The procedure lives there, not here.
+- Production is this project's staging: a merge to `main` is the production deploy, and the production QA is the
+  judgement. CI is a rough cutoff ahead of it, never a gate that lengthens the cycle. A pull request merges when its
+  quick checks (Build, TypeCheck, Lint, Format, Test and Fallow) are green and its diff is read. E2E and Walk run on
+  every pull request and on `main`, and are no merge gate: what they find is fixed in a later pull request. No check is
+  removed or weakened, and `main` must be all green when a version is tagged (`pnpm qa:release`).
+- Nobody answers a question in any of the three skills: take the recommended option, write the choice down, and never
+  take a destructive or irreversible option on your own.
+- The ship step leaves the version and the changelog alone (there is no `VERSION`, and a version's row in `CHANGELOG.md`
+  is written once, at its release), and never makes a `TODOS.md`: follow-up work and deferred findings go into GitHub
+  issues. A new root file or top-level folder is added to `.gstack/pregate.json` in the same pull request.
+- A review finding that is a class of fault changes `DESIGN.md` in the pull request that fixes it: a token, a rule or a
+  pattern, and a test where it can be measured (`PR_CYCLE.md`, step 7; `DESIGN.md`, "Rules"). What `DESIGN.md` lacks
+  comes back in the next pull request.
 
 ## Layout
 
@@ -76,7 +113,9 @@ A reference site about interface design for developers who build UI with a codin
   `SiteLayout.astro` is the shell of a page under `pages/`: Blume's `RootLayout` with the site's `Header` and
   `MobileNav`. Every page has this one top bar and no other (`tests/site/shell.spec.ts`), so a new page under `pages/`
   stands in `SiteLayout`. It has two frames (`site-frame.ts`): `beside-the-page-tree` and `whole-width`. A page of
-  the second frame writes its own first heading and has no second `<header>`.
+  the second frame writes its own first heading and has no second `<header>`. The search dialog is Blume's, in the
+  top bar: `search-dialog.ts` words it and lists its live areas (`liveAreas`, so `isLive`), `search-dialog.css` draws
+  it, `SearchMissPanel.astro` and `SearchClose.astro` fill the two slots the patch gives it.
 - `features/<feature>/`: a feature's own components, logic and tests.
   - `entry/`: the entry page. `stage/` holds the first screen's island (`EntryStage.tsx`) and its logic.
     `variant-address-line.ts` holds the inline head line.
@@ -145,6 +184,16 @@ no-preference`.
   `check-live-site.ts` (`pnpm live production` or `pnpm live preview <branch>`; its rules in `live-site.ts`) asks the
   deployed site what it answers. `daily-rebuild.ts` (`pnpm rebuild:daily`) asks Vercel for a new production build.
   `.fallowrc.json` names each script as an entry point, one by one.
+  - The PR cycle's scripts. `qa-production.ts` (`pnpm qa:production`; its rules in `production-qa.ts`) opens every
+    address of the deployed sitemap and every specimen page in three engines at three widths; on a deploy the workflow
+    gives it the plan of `qa-plan.ts` (the pages the merge changed and a fixed sample; rules in `production-plan.ts`),
+    and the whole sitemap on a schedule. `qa-report.ts`
+    (`pnpm qa:report`, run by the Production QA workflow) comments on the merged pull request and labels it
+    `qa: visual pending` (its rules in `pull-request-qa.ts`: which merges change what a page shows, and
+    `pageRenderingLibFiles`, which finds the files of `lib/` a page is rendered from by their imports). `qa-record.ts`
+    (`pnpm qa:record`) records a visual review as the one comment of a merged pull request and takes the label off.
+    `qa-release.ts` (`pnpm qa:release`, its rules in `release-gate.ts`) fails while a merged pull request carries the
+    label and while a workflow of `main` is not green. Each GitHub call goes through `github-cli.ts` as a function the tests replace.
 - `lib/`: pure TypeScript shared across features.
   - `catalog.ts` is the one reader of content and the one builder of addresses. No other module reads content or builds
     a site address. `catalog-boundary.test.ts` lists the few modules that do, each with its reason: add one there only
@@ -183,6 +232,13 @@ no-preference`.
     name that is no row. The file stands among the paths Tailwind leaves out (`sourcesLeftOutOfStyles`): its names
     (`container`, `table`) would write rules. A new row is a new line of the file made from the sources, never a name
     thought up.
+  - `review-record.ts` is the one reader of `reviews/v<N>.json`, the file a version gets at its release: the round's
+    date and commit, the four reviews' counts, and every finding with its status (`open`, `fixed`, `fixed-with-rule`,
+    `declined`) and its closing fields. It holds the Zod schemas of that file and of the visual-review comment
+    (`pnpm qa:record`), and fails on a wrong shape, an id used twice, a `fixed-with-rule` whose `DESIGN.md` heading or
+    test file is missing, a `declined` with no reason, and an `open` finding in a version `CHANGELOG.md` lists
+    (`review-record.test.ts`). The folder stands among the paths Tailwind leaves out, as the inventory does. No file is
+    written for a version that has not been released.
 - Root: `blume.config.ts` (with the integration that injects the variant files' routes, the specimen route and the two
   head lines, serves the specimen host its registry, and hands Tailwind the paths to leave out), `components.ts`,
   `theme.css`, `astro-components.d.ts`, `vercel.json` (the specimen pages' `frame-ancestors 'self'` beside the header
@@ -190,7 +246,10 @@ no-preference`.
   lacks a rule the build writes), `DESIGN.md` with `design-document.test.ts`, `style-sheets.ts` with
   `style-tokens.test.ts`, and the root guard tests (`package-scripts.test.ts`, `build-dependencies.test.ts`,
   `blume-config.test.ts`, `content-errors.test.ts`, `ci-workflows.test.ts`, `fallow-config.test.ts`, and the others
-  beside them).
+  beside them), `PR_CYCLE.md` with `pr-cycle-document.test.ts` (a new root document goes in `ROOT_DOCUMENTS`),
+  `.github/pull_request_template.md` (the cycle's checklist) and `.github/workflows/production-qa.yml` (the Production
+  QA workflow: after each production deploy it runs `pnpm qa:production` in three engines, split in shares, and the last
+  job reports to the pull request).
 - Every source file must be in a zone of `.fallowrc.json` (`coverage.requireAllFiles` fails on any file outside one): a
   new folder needs a zone and a rule before fallow passes.
 

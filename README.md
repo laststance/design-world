@@ -24,6 +24,9 @@ pnpm keywords:fix     # write each entry's derived search keywords
 pnpm changelog:draft  # print the next version's section for CHANGELOG.md, from the catalog and git
 pnpm search:dev       # after pnpm build: rank the development questions with the search box's engine, print the top-3 rate
 pnpm live production  # ask the deployed site what it answers (the Live workflow runs it after each deployment)
+pnpm qa:production    # open every page of the deployed site in three engines at three widths (the whole sitemap; a workflow runs a plan of it after each production deploy)
+pnpm qa:record 73 review.json  # record the visual review of merged pull request 73
+pnpm qa:release 3     # the gate before version 3's tag: no merged pull request still waits for its visual review
 ```
 
 Run by hand, `pnpm preview` serves at `http://localhost:4321`, which answers on `localhost` and not on `127.0.0.1`.
@@ -383,6 +386,24 @@ download runs beside the builds (`parallel` steps). The Live and Rebuild workflo
 
 On a new machine, `pnpm test:e2e` and `pnpm walk` need the browsers once: `pnpm exec playwright install chromium
 firefox webkit`.
+
+## The PR cycle
+
+Every pull request follows `PR_CYCLE.md`: `/spec` files the issue, `/pstack:poteto-mode` implements it from
+`DESIGN.md`, `/gstack-ship` opens the pull request that closes the issue, with its checklist
+(`.github/pull_request_template.md`) and screenshots at 390, 768 and 1280 px; then merge once the quick checks (Build,
+TypeCheck, Lint, Format, Test and Fallow) are green and the diff is read (E2E and Walk run, and are no merge gate); then
+the production QA after the deploy. It has two halves. The mechanical half is `pnpm qa:production`: it opens every address of the deployed sitemap
+and every specimen page in Chromium, Firefox and WebKit at the three widths, and fails on an answer that is not 200, an
+axe violation, horizontal overflow, a console error or a page error. Production is this project's staging, so the
+Production QA workflow (`.github/workflows/production-qa.yml`) runs after the merge and no pull request waits for it: on
+each production deploy it opens the pages the merge changed and a fixed sample, and once a day the whole sitemap. It
+comments the result on the pull request that was merged and labels it `qa: visual pending` when the merge changed what
+a page shows. The visual half is the four
+reviews of the deployed pages, recorded as one comment on the pull request (`pnpm qa:record`), which takes the label
+off. A finding that is a class of fault changes `DESIGN.md` in the pull request that fixes it. Before a version's tag,
+`pnpm qa:release <version>` fails while a merged pull request still carries the label or the version's file
+`reviews/v<N>.json` has an open finding.
 
 ## Hosting
 

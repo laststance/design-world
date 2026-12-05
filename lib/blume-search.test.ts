@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { searchRoutes } from './blume-search.ts'
+import { markedWords, searchRoutes, snippetOf } from './blume-search.ts'
 
 /** A page of a made-up index, as `blume-search.json` writes one. */
 function pageOf(
@@ -310,4 +310,129 @@ test('ranks a page that asks for a lower rank (search.boost below 1) below a pag
 
   // Assert
   expect(routes).toEqual(['/things/lamp', '/things'])
+})
+
+test('marks the words of a result that a long question matches, and none of its little words', () => {
+  // Arrange
+  const text = 'The dot on the icon shows a number in a corner.'
+
+  // Act
+  const marked = markedWords(text, 'little dot on an icon showing a number')
+
+  // Assert
+  expect(marked).toEqual(['dot', 'on', 'icon', 'number'])
+})
+
+test('marks nothing for a question made only of little words', () => {
+  // Arrange
+  const text = 'The cat sat in a box, as a cat does.'
+
+  // Act
+  const marked = markedWords(text, 'the a of an in as')
+
+  // Assert
+  expect(marked).toEqual([])
+})
+
+test('marks a finished word of the question whole and never as the letters that begin a longer word', () => {
+  // Arrange
+  const text = 'A dotted line and a dot.'
+
+  // Act
+  const marked = markedWords(text, 'dot line')
+
+  // Assert
+  expect(marked).toEqual(['line', 'dot'])
+})
+
+test('marks the whole word that the last word of the question, still being typed, begins', () => {
+  // Arrange
+  const text = 'A drawer slides over the page.'
+
+  // Act
+  const marked = markedWords(text, 'dra')
+
+  // Assert
+  expect(marked).toEqual(['drawer'])
+})
+
+test('marks a word of the result in the number that the question does not use', () => {
+  // Arrange
+  const text = 'One line and one grid, then three lines and three grids.'
+
+  // Act
+  const marked = markedWords(text, 'lines of grids')
+
+  // Assert
+  expect(marked).toEqual(['line', 'grid', 'lines', 'grids'])
+})
+
+test('marks a word whose accents the question leaves out', () => {
+  // Arrange
+  const text = 'Die Prüfung gilt für die Straße.'
+
+  // Act
+  const marked = markedWords(text, 'prufung strasse')
+
+  // Assert
+  expect(marked).toEqual(['Prüfung', 'Straße'])
+})
+
+test('marks a Japanese phrase of the question where the result writes it', () => {
+  // Arrange
+  const text = 'ボタンを押すとメニューが開く。'
+
+  // Act
+  const marked = markedWords(text, 'ボタン どこ')
+
+  // Assert
+  expect(marked).toEqual(['ボタン'])
+})
+
+test('shows a window of the result text that starts and ends at a whole word, so that no fragment of a word is shown or marked', () => {
+  // Arrange
+  const text =
+    'Pagination is a set of controls that splits a long list into numbered pages and lets a person move through them one at a time.'
+
+  // Act
+  const snippet = snippetOf(text, 'numbered', 60)
+
+  // Assert
+  expect(snippet).toBe(
+    '…a long list into numbered pages and lets a person move…',
+  )
+})
+
+test('shows the head of the result text, cut at a whole word, when the query matches nowhere in it', () => {
+  // Arrange
+  const text =
+    'Pagination is a set of controls that splits a long list into numbered pages'
+
+  // Act
+  const snippet = snippetOf(text, 'zzz', 30)
+
+  // Assert
+  expect(snippet).toBe('Pagination is a set of…')
+})
+
+test('shows a window of Japanese text as it is cut, since a Japanese phrase has no spaces to cut at', () => {
+  // Arrange
+  const text = 'ボタンを押すとメニューが開く。画面の端から出てくる'
+
+  // Act
+  const snippet = snippetOf(text, 'メニュー', 12)
+
+  // Assert
+  expect(snippet).toBe('…を押すとメニューが開く。…')
+})
+
+test('does not mark the letters of an entity that the result text turns into', () => {
+  // Arrange
+  const text = 'Fish & chips'
+
+  // Act
+  const marked = markedWords(text, 'amp')
+
+  // Assert
+  expect(marked).toEqual([])
 })
