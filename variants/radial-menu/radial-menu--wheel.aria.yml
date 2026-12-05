@@ -1,0 +1,12 @@
+- main:
+  - heading "Canvas tools" [level=1]
+  - text: Arc
+  - radiogroup "Arc":
+    - radio "Full circle" [checked]
+    - radio "Half circle"
+    - radio "Quarter circle"
+  - button "Tools"
+  - paragraph:
+    - text: "Menu:"
+    - strong: closed
+  - status: Nothing chosen yet.

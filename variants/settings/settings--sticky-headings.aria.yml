@@ -1,0 +1,102 @@
+- main:
+  - 'heading "Settings: one list with sticky headings" [level=1]'
+  - paragraph: All sections of a small settings window stand in one scrolling list. Each section heading sticks to the top while its rows pass under it.
+  - heading "Rest" [level=2]
+  - paragraph: "Every section stands in one list. Scroll it: the heading of the section in view stays at the top, so the reader always knows where they are. Tab through the switches to see the list follow."
+  - group "Fernbook settings, one list":
+    - text: Settings
+    - heading "Application" [level=3]
+    - text: Open at login Start Fernbook when you sign in.
+    - switch "Open at login Start Fernbook when you sign in."
+    - text: Show in menu bar Keep a small icon in the menu bar.
+    - switch "Show in menu bar Keep a small icon in the menu bar." [checked]
+    - text: Hide Dock icon Run without an icon in the Dock.
+    - switch "Hide Dock icon Run without an icon in the Dock."
+    - text: Keep on every desktop Stay visible when you switch desktops, full-screen ones too.
+    - switch "Keep on every desktop Stay visible when you switch desktops, full-screen ones too."
+    - text: Window size Drag an edge to resize, or go back to the first size.
+    - button "Restore default size"
+    - heading "Writing" [level=3]
+    - radiogroup "Text size":
+      - text: Text size
+      - radio "Small"
+      - text: Small
+      - radio "Medium" [checked]
+      - text: Medium
+      - radio "Large"
+      - text: Large
+    - text: Roomy lines Add space between lines.
+    - switch "Roomy lines Add space between lines."
+    - text: Check spelling Underline words that look wrong.
+    - switch "Check spelling Underline words that look wrong." [checked]
+    - text: Autosave
+    - combobox "Autosave":
+      - option "Every minute" [selected]
+      - option "Every 5 minutes"
+      - option "Never"
+    - heading "Appearance" [level=3]
+    - radiogroup "Theme":
+      - text: Theme
+      - radio "Light"
+      - text: Light
+      - radio "Dark"
+      - text: Dark
+      - radio "System" [checked]
+      - text: System
+    - text: Reduce transparency Use solid backgrounds instead of frosted ones.
+    - switch "Reduce transparency Use solid backgrounds instead of frosted ones."
+    - heading "Shortcuts" [level=3]
+    - text: Open quick note ⌥ Space
+    - button "Change"
+    - text: Hide window ⌥ H
+    - button "Change"
+    - text: Shortcuts Put every key back the way it was.
+    - button "Reset shortcuts"
+  - heading "Heading stays" [level=2]
+  - paragraph: "A picture of the list scrolled: the first rows are gone and the heading is still there, with a line under it."
+  - heading "Hover" [level=2]
+  - paragraph: The row under the pointer lightens and the switch gets a halo. The second window holds it on.
+  - group "Hover, live":
+    - text: Show in menu bar Keep a small icon in the menu bar.
+    - switch "Show in menu bar Keep a small icon in the menu bar." [checked]
+  - group "Hover, held on":
+    - text: Show in menu bar Keep a small icon in the menu bar.
+    - switch "Show in menu bar Keep a small icon in the menu bar." [checked]
+  - heading "Focus" [level=2]
+  - paragraph: Tab to a switch for the real ring. The second window holds the ring on.
+  - group "Focus, live":
+    - text: Check spelling Underline words that look wrong.
+    - switch "Check spelling Underline words that look wrong." [checked]
+  - group "Focus, held on":
+    - text: Check spelling Underline words that look wrong.
+    - switch "Check spelling Underline words that look wrong." [checked]
+  - heading "Press" [level=2]
+  - paragraph: While the switch is held down its knob stretches. The change applies when it is let go, with no Save button.
+  - group "Press, live":
+    - text: Roomy lines Add space between lines.
+    - switch "Roomy lines Add space between lines."
+  - group "Press, held on":
+    - text: Roomy lines Add space between lines.
+    - switch "Roomy lines Add space between lines."
+  - heading "Disabled" [level=2]
+  - paragraph: A setting that cannot change stays on screen and says why, so nobody hunts for it.
+  - group "Disabled":
+    - text: Keep on every desktop Not available while the window is full screen.
+    - switch "Keep on every desktop Not available while the window is full screen." [disabled]
+  - heading "Saving" [level=2]
+  - paragraph: A change that takes a moment shows the work and keeps the switch still until it ends.
+  - group "Saving":
+    - text: Open at login Start Fernbook when you sign in. Saving…
+    - switch "Open at login Start Fernbook when you sign in. Saving…" [checked] [disabled]
+  - heading "Error" [level=2]
+  - paragraph: A change that did not stick says so next to the setting and offers one way to try again.
+  - group "Error":
+    - text: Open at login Start Fernbook when you sign in.
+    - switch "Open at login Start Fernbook when you sign in."
+    - paragraph: Could not save. The change was not kept.
+    - button "Try again"
+  - heading "Long label" [level=2]
+  - paragraph: In a narrow window the words wrap under each other and the switch keeps its place.
+  - group "Long label":
+    - text: Keep on every desktop Stay visible when you switch desktops, full-screen ones too.
+    - switch "Keep on every desktop Stay visible when you switch desktops, full-screen ones too." [checked]

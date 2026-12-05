@@ -1,0 +1,71 @@
+- main:
+  - heading "Appearance" [level=1]
+  - paragraph: Choose a picture from the library, or add one by pressing Add image or dropping a picture on it.
+  - region "Settings":
+    - heading "Background image" [level=2]
+    - 'button "Background picture: Dunes"'
+    - paragraph: Press to choose a PNG, JPEG or WebP image up to 2 MB, or drop or paste one. Delete clears it.
+    - heading "Your images" [level=3]
+    - radiogroup "Your images":
+      - radio "None"
+      - radio "Dunes" [checked]
+      - radio "Harbour"
+      - radio "Meadow"
+      - radio "Paper dots"
+    - button "Add image"
+    - button "Choose image…"
+    - button "Remove image"
+    - text: Image layout
+    - radiogroup "Image layout":
+      - radio "Fill" [checked]
+      - radio "Fit"
+      - radio "Tile"
+    - text: Panel opacity 60%
+    - button "Reset"
+    - slider "Panel opacity": "60"
+    - paragraph: Lower it to show more of the picture. Text stays clear.
+    - status
+  - paragraph: Dunes · Fill
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the well and its settings, held still and named. Use the settings above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Tile at rest" [level=3]
+        - paragraph: A thumbnail over its name, in a thin outlined box; a tile is a radio choice, so the arrow keys move between tiles.
+      - listitem:
+        - heading "Tile in use" [level=3]
+        - paragraph: The picture in use has a white border and a lighter fill, and the radio group says which one it is.
+      - listitem:
+        - heading "None tile" [level=3]
+        - paragraph: The first tile is None, which takes the background picture away; it is a choice of its own, never a missing tile.
+      - listitem:
+        - heading "Add image tile" [level=3]
+        - paragraph: The last tile is a button that opens the chooser, and it takes a dropped picture too; a new picture joins the library and becomes the background.
+      - listitem:
+        - heading "Empty well" [level=3]
+        - paragraph: "No picture is in use: a dashed box says in words that an image can be dropped here or the box pressed."
+      - listitem:
+        - heading "Well with a picture" [level=3]
+        - paragraph: The well shows the picture in use, with its name on a solid chip so that it reads over any picture.
+      - listitem:
+        - heading "Well hover" [level=3]
+        - paragraph: "The pointer is over the well: its border turns white. A touch screen has no hover."
+      - listitem:
+        - heading "Well focus" [level=3]
+        - paragraph: "The keyboard is on the well: a white outline stands off it. Enter or Space opens the chooser, Delete clears it, and a paste replaces it."
+      - listitem:
+        - heading "Drop target" [level=3]
+        - paragraph: "A picture is being dragged over the well: its border turns solid white, its fill lightens and the chip says Drop to use this image."
+      - listitem:
+        - heading "File refused" [level=3]
+        - paragraph: A file that is no PNG, JPEG or WebP picture, or is over 2 MB, is refused with the reason in a dashed amber box, and the background stays as it was.
+      - listitem:
+        - heading "Layout Fill" [level=3]
+        - paragraph: The picture is cropped to cover the whole window, so that no part of the window is bare.
+      - listitem:
+        - heading "Layout Fit" [level=3]
+        - paragraph: The picture is shown whole, and the rest of the window stays plain.
+      - listitem:
+        - heading "Layout Tile" [level=3]
+        - paragraph: The picture is repeated small, side by side, to cover the window.

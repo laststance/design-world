@@ -1,0 +1,15 @@
+{
+  "id": "hud-panel--settings-menu",
+  "entry": "hud-panel",
+  "title": "Sectioned menu",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A menu above the bar with labelled sections, check items and sliders inside it, no submenu.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "hud-panel/settings-menu.html",
+  "chosen": false,
+  "sourceHash": "aad32beef91bd7b8305f92b998959691de9d826ee2c4d96477fef1a9520c5fa7"
+}

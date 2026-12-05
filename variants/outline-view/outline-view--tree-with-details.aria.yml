@@ -1,0 +1,74 @@
+- main:
+  - heading "A documentation tree with details" [level=1]
+  - paragraph: Folders and pages of a made-up manual, indented by level, with the date and the size of each at the right. Choose how the branches start, how deep the tree shows, or see the same documents as an org chart.
+  - heading "The tree" [level=2]
+  - paragraph: "Each folder is a native disclosure: press it, or press Enter or Space on it, to open or close it. The first row of each page is a link."
+  - group "Branches":
+    - text: Branches
+    - radio "As built" [checked]
+    - text: As built
+    - radio "Expand all"
+    - text: Expand all
+    - radio "Collapse all"
+    - text: Collapse all
+    - radio "One at a time"
+    - text: One at a time
+  - group "Depth shown":
+    - text: Depth shown
+    - radio "1 level"
+    - text: 1 level
+    - radio "2 levels"
+    - text: 2 levels
+    - radio "3 levels" [checked]
+    - text: 3 levels
+  - list "Documents, as built":
+    - listitem:
+      - group:
+        - text: Guide − 12 Nov 4 items
+        - list:
+          - listitem:
+            - link "Getting started 12 Nov 4 KB":
+              - /url: "#sp-top"
+          - listitem:
+            - link "Install notes 3 Nov 2 KB":
+              - /url: "#sp-top"
+          - listitem:
+            - group: Concepts + 28 Oct 2 items
+    - listitem:
+      - group: Reference + 9 Nov 3 items
+    - listitem:
+      - group: Notes + 14 Nov 1 item
+  - heading "As an org chart" [level=2]
+  - paragraph: The same hierarchy drawn as boxes joined by lines. It is still a nested list, so a screen reader hears the levels.
+  - region "The same documents as an org chart, scrolls sideways":
+    - list:
+      - listitem:
+        - text: Docs
+        - list:
+          - listitem:
+            - text: Guide
+            - list:
+              - listitem: Concepts
+          - listitem:
+            - text: Reference
+            - list:
+              - listitem: Settings
+          - listitem: Notes
+  - heading "Hover" [level=2]
+  - paragraph: A row lifts under the pointer. The second holds hover on.
+  - list:
+    - listitem:
+      - link "Commands 9 Nov 12 KB":
+        - /url: "#sp-top"
+    - listitem:
+      - link "Commands 9 Nov 12 KB":
+        - /url: "#sp-top"
+  - heading "Focus" [level=2]
+  - paragraph: Tab goes row to row. The second holds focus on.
+  - list:
+    - listitem:
+      - link "Defaults 2 Nov 5 KB":
+        - /url: "#sp-top"
+    - listitem:
+      - link "Defaults 2 Nov 5 KB":
+        - /url: "#sp-top"

@@ -1,0 +1,13 @@
+{
+  "id": "multi-column-layout--three-panes",
+  "entry": "multi-column-layout",
+  "title": "Three panes",
+  "origin": "original",
+  "credit": "Made for this site, December 2026, from the idea of a layout story in laststance/mui-storybook",
+  "added": "2026-12-06",
+  "keptBecause": "Folders, a message list and a message, a pane folded by a control, the default-collapsed state and a two-pane form.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "multi-column-layout/three-panes.html"
+}

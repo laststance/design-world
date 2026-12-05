@@ -26,6 +26,7 @@ import { FIELDS, fieldOf, layoutFor } from './keyboard-layouts.ts'
 import type { FieldId, Key } from './keyboard-layouts.ts'
 import { KeyboardPad } from './KeyboardPad.tsx'
 import { NAMED_STATES, STATES_INTRO } from './named-states.tsx'
+import { scrollDeltaToReveal } from './scroll-delta.ts'
 import {
   initialTypingState,
   returnOutcome,
@@ -65,6 +66,8 @@ export default function OnScreenKeyboard({
   const inputs = useRef(
     new Map<FieldId, HTMLInputElement | HTMLTextAreaElement>(),
   )
+  // The zone of the keyboard, which the window scrolls to when a field raises it
+  const zoneRef = useRef<HTMLElement>(null)
   // Set while the specimen puts the focus back in a field itself, so that the focus does not raise the keyboard again
   const isRestoringFocus = useRef(false)
   const activeField =
@@ -80,6 +83,22 @@ export default function OnScreenKeyboard({
           enterKeyHint: activeField.enterKeyHint,
           hasText: text.trim() !== '',
         })
+
+  // The keyboard rises below the card, which on a phone is below the window: the window scrolls to it, as a device brings
+  // its keyboard up, and scrolls no page round the frame
+  useLayoutEffect(() => {
+    const zone = zoneRef.current
+    const scroller = zone?.closest('main')
+    // Nothing is raised, or the zone is not on the page
+    if (state.activeField === null || !zone || !scroller) {
+      return
+    }
+    const delta = scrollDeltaToReveal(
+      zone.getBoundingClientRect().bottom,
+      scroller.getBoundingClientRect().bottom,
+    )
+    scroller.scrollTop += delta
+  }, [state.activeField])
 
   // After an edit by a key the caret goes where the edit left it, as it does in a field typed in by hand
   useLayoutEffect(() => {
@@ -188,6 +207,7 @@ export default function OnScreenKeyboard({
           <section
             aria-label="On-screen keyboard"
             className={KEYBOARD_ZONE_CLASS}
+            ref={zoneRef}
           >
             {activeField === null || layout === null ? (
               <p className={KEYBOARD_PLACEHOLDER_CLASS}>

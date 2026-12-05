@@ -1,0 +1,14 @@
+{
+  "id": "checkout-page--saved-payments",
+  "entry": "checkout-page",
+  "title": "Pay with a saved method",
+  "origin": "original",
+  "credit": "Made for this site, December 2026, from the idea of a page example in laststance/mui-storybook",
+  "added": "2026-12-06",
+  "keptBecause": "A payment step for a returning buyer: saved methods to pick with a default tag, a form to add one, the total beside the pay button, a field error, paying and declined states, and the past payments in a table.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "checkout-page/saved-payments.html",
+  "position": 2
+}

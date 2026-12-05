@@ -1,0 +1,14 @@
+{
+  "id": "parallax-scrolling--hero-presets",
+  "entry": "parallax-scrolling",
+  "title": "Hero presets in CSS depth",
+  "origin": "original",
+  "credit": "Made for this site, December 2026, from the idea of a layout story in laststance/mui-storybook",
+  "added": "2026-12-06",
+  "keptBecause": "Three hero presets (one image, a floating gradient, three layers) made with CSS perspective and depth alone in scrollers, flattened under reduced motion, with a switch that shows the flat form.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "position": 2,
+  "specimen": "parallax-scrolling/hero-presets.html"
+}

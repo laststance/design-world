@@ -408,6 +408,9 @@
    address (EntryFirstScreen.astro), so it is right from the first paint. */
 [data-entry-page] .stage-tabs {
   display: inline-flex;
+  /* An entry with many variants has more tabs than a phone is wide: they stand in a second row, and no tab is cut off by the window's edge */
+  flex-wrap: wrap;
+  max-width: 100%;
   gap: var(--space-2);
   padding: var(--space-4);
   border-radius: var(--r-pill);

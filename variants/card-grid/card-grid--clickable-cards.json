@@ -1,0 +1,14 @@
+{
+  "id": "card-grid--clickable-cards",
+  "entry": "card-grid",
+  "title": "Clickable cards",
+  "origin": "original",
+  "credit": "Made for this site, December 2026, from the idea of a layout story in laststance/mui-storybook",
+  "added": "2026-12-06",
+  "keptBecause": "Cards that are one press target each: one link with a stretched pseudo-element, minimal cards and cards with a separate action.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "position": 2,
+  "specimen": "card-grid/clickable-cards.html"
+}

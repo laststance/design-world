@@ -1,0 +1,16 @@
+{
+  "id": "bulk-action-bar--toolbar-swap",
+  "entry": "bulk-action-bar",
+  "title": "Toolbar swap",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "keptBecause": "The search row turns into the count and the actions the moment one row is ticked, in the same row at the same height, so nothing under it moves.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "bulk-action-bar/ToolbarSwap.tsx",
+  "added": "2026-12-06",
+  "position": 2,
+  "chosen": false,
+  "sourceHash": "d0855dc39966623c75394f8e11bbbb0b70fd58283beaf02ab4f519b4b5c31c70"
+}

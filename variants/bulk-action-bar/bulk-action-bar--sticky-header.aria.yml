@@ -1,0 +1,131 @@
+- main:
+  - heading "Template packs" [level=1]
+  - paragraph: "Scroll the list: the header stays. Tick a pack and the header turns into the count and the actions, while the search above it keeps working."
+  - status
+  - button "Reset the list"
+  - searchbox "Search packs"
+  - combobox "Shelf":
+    - option "All shelves" [selected]
+    - option "Alder shelf"
+    - option "Birch shelf"
+    - option "Cedar shelf"
+  - group "List header":
+    - checkbox "Select all packs"
+    - button "Sort by name, A to Z": Name
+    - paragraph: 24 packs
+  - list "Packs":
+    - listitem:
+      - checkbox "Select Aster ledger"
+      - text: Aster ledger Alder shelf · Linked
+    - listitem:
+      - checkbox "Select Birch notes"
+      - text: Birch notes Birch shelf · Linked
+    - listitem:
+      - checkbox "Select Cedar planner"
+      - text: Cedar planner Cedar shelf · Linked
+    - listitem:
+      - checkbox "Select Dune sketches"
+      - text: Dune sketches Alder shelf · Not linked
+    - listitem:
+      - checkbox "Select Ember stamps"
+      - text: Ember stamps Birch shelf · Linked
+    - listitem:
+      - checkbox "Select Fennel recipes"
+      - text: Fennel recipes Cedar shelf · Linked
+    - listitem:
+      - checkbox "Select Garnet charts"
+      - text: Garnet charts Alder shelf · Broken link
+    - listitem:
+      - checkbox "Select Heron journal"
+      - text: Heron journal Birch shelf · Linked
+    - listitem:
+      - checkbox "Select Iris templates"
+      - text: Iris templates Cedar shelf · Linked Locked
+    - listitem:
+      - checkbox "Select Juniper labels"
+      - text: Juniper labels Alder shelf · Linked
+    - listitem:
+      - checkbox "Select Kelp tracker"
+      - text: Kelp tracker Birch shelf · Not linked
+    - listitem:
+      - checkbox "Select Lark habits"
+      - text: Lark habits Cedar shelf · Linked
+    - listitem:
+      - checkbox "Select Maple inventory"
+      - text: Maple inventory Alder shelf · Linked
+    - listitem:
+      - checkbox "Select Nettle checklists"
+      - text: Nettle checklists Birch shelf · Broken link
+    - listitem:
+      - checkbox "Select Oak timeline"
+      - text: Oak timeline Cedar shelf · Linked
+    - listitem:
+      - checkbox "Select Pebble budget"
+      - text: Pebble budget Alder shelf · Linked Locked
+    - listitem:
+      - checkbox "Select Quill snippets"
+      - text: Quill snippets Birch shelf · Linked
+    - listitem:
+      - checkbox "Select Reed outlines"
+      - text: Reed outlines Cedar shelf · Linked
+    - listitem:
+      - checkbox "Select Sage handbook"
+      - text: Sage handbook Alder shelf · Linked
+    - listitem:
+      - checkbox "Select Tern routes"
+      - text: Tern routes Birch shelf · Not linked
+    - listitem:
+      - checkbox "Select Umber palettes"
+      - text: Umber palettes Cedar shelf · Linked
+    - listitem:
+      - checkbox "Select Vale reminders"
+      - text: Vale reminders Alder shelf · Broken link
+    - listitem:
+      - checkbox "Select Willow forms"
+      - text: Willow forms Birch shelf · Linked
+    - listitem:
+      - checkbox "Select Yarrow letters"
+      - text: Yarrow letters Cedar shelf · Linked
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the list, its check boxes and its actions, held still and named. Use the list above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Header at rest" [level=3]
+        - paragraph: "A row of the table stays at the top of the list: the master box, the sort button and the count of packs. The search above it never changes."
+      - listitem:
+        - heading "Header while ticked" [level=3]
+        - paragraph: The same row becomes the count and the actions, and the check boxes of the rows stay in sight.
+      - listitem:
+        - heading "Check box at rest" [level=3]
+        - paragraph: "An empty box: the pack is not ticked."
+      - listitem:
+        - heading "Check box hover" [level=3]
+        - paragraph: "The pointer is over the box: its border turns white. A touch screen has no hover."
+      - listitem:
+        - heading "Check box focus" [level=3]
+        - paragraph: "The keyboard is on the box: a white outline stands off it, and Space ticks it."
+      - listitem:
+        - heading "Ticked pack" [level=3]
+        - paragraph: A ticked box is white with a tick, and its row is lighter with a white edge, so that the state is never colour alone.
+      - listitem:
+        - heading "Mixed master box" [level=3]
+        - paragraph: The master box shows a dash while only some of the shown packs are ticked, and ticks every shown pack when it is pressed.
+      - listitem:
+        - heading "Action hover" [level=3]
+        - paragraph: "The pointer is over an action: it turns lighter."
+      - listitem:
+        - heading "Action focus" [level=3]
+        - paragraph: "The keyboard is on an action: a white outline stands off it."
+      - listitem:
+        - heading "Action press" [level=3]
+        - paragraph: "A mouse button or a finger is down on an action: it turns a little darker."
+      - listitem:
+        - heading "Delete asks again" [level=3]
+        - paragraph: Delete turns the bar into a question with Cancel and Delete, and the focus goes to Cancel, the safe answer.
+      - listitem:
+        - heading "Locked pack skipped" [level=3]
+        - paragraph: A locked pack can be ticked, and Delete says in words that it will be left alone; the count on the button is of the packs that go.
+      - listitem:
+        - heading "Empty list" [level=3]
+        - paragraph: A search that matches nothing, or a list every pack of which was deleted, gives way to a dashed box that says so.

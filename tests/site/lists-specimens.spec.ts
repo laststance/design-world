@@ -3,7 +3,7 @@ import type { Browser, Locator, Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
-import { pressTab } from './tab-key.ts'
+import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The five specimens this file operates: the listbox, the tree grid, the action list, the menu and the app shortcut. */
 const PAGES = {
@@ -199,7 +199,7 @@ test.describe('the listbox, Choices', () => {
     const sounds = page.getByRole('listbox', { name: 'Reminder sound' })
 
     // Act
-    await pressTab(page)
+    await pressTabToControl(page)
     await expect(sounds.getByRole('option', { name: 'Chime' })).toBeFocused()
     await page.keyboard.press('ArrowDown')
     await page.keyboard.press('ArrowDown')
@@ -230,7 +230,7 @@ test.describe('the listbox, Choices', () => {
     await openSpecimen(page, PAGES.listbox)
 
     // Act
-    await pressTab(page)
+    await pressTabToControl(page)
 
     // Assert
     const chime = page
@@ -246,7 +246,7 @@ test.describe('the listbox, Choices', () => {
     // Arrange
     await openSpecimen(page, PAGES.listbox)
     const sounds = page.getByRole('listbox', { name: 'Reminder sound' })
-    await pressTab(page)
+    await pressTabToControl(page)
 
     // Act
     await page.keyboard.press('g')
@@ -403,7 +403,7 @@ test.describe('the tree grid, Project tasks', () => {
     const design = taskRow(page, 'Design the page')
 
     // Act
-    await pressTab(page)
+    await pressTabToControl(page)
     await expect(taskRow(page, 'Launch plan')).toBeFocused()
     await page.keyboard.press('ArrowDown')
     await page.keyboard.press('ArrowDown')
@@ -448,7 +448,7 @@ test.describe('the tree grid, Project tasks', () => {
     const grid = page.getByRole('treegrid')
 
     // Act
-    await pressTab(page)
+    await pressTabToControl(page)
     await page.keyboard.press('ArrowRight')
     await page.keyboard.press('ArrowRight')
     const owner = taskRow(page, 'Launch plan').getByRole('gridcell', {
@@ -469,7 +469,7 @@ test.describe('the tree grid, Project tasks', () => {
   }) => {
     // Arrange
     await openSpecimen(page, PAGES.treeGrid)
-    await pressTab(page)
+    await pressTabToControl(page)
 
     // Act
     await page.keyboard.press('End')
@@ -499,7 +499,7 @@ test.describe('the tree grid, Project tasks', () => {
   }) => {
     // Arrange
     await openSpecimen(page, PAGES.treeGrid)
-    await pressTab(page)
+    await pressTabToControl(page)
 
     // Act
     await page.keyboard.press('Space')
@@ -590,7 +590,7 @@ test.describe('the action list, Project actions', () => {
     const rename = page.getByRole('button', { name: /^Rename project/u })
 
     // Act
-    await pressTab(page)
+    await pressTabToControl(page)
     // The switch of use stands first: its choice is a radio, so one more Tab reaches the first command
     await pressTab(page)
     await expect(rename).toBeFocused()
@@ -947,7 +947,7 @@ test.describe('the app shortcut, Home screen', () => {
     // Arrange
     await openSpecimen(page, `${PAGES.appShortcut}${CLOSED}`)
     const fernnote = page.getByRole('button', { name: 'Fernnote' })
-    await pressTab(page)
+    await pressTabToControl(page)
     await expect(fernnote).toBeFocused()
     expect(await hasFocusOutline(fernnote)).toBe(true)
 

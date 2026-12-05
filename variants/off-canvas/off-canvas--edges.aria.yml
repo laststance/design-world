@@ -1,0 +1,31 @@
+- main:
+  - heading "Studio board" [level=1]
+  - text: Mode
+  - radiogroup "Mode":
+    - radio "Drawer" [checked]
+    - radio "Persistent form"
+  - text: Edge
+  - radiogroup "Edge":
+    - radio "Left"
+    - radio "Right" [checked]
+    - radio "Bottom"
+  - button "Open the panel"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every look of the panel, held still and named. Make each one happen with the switches above.
+    - list:
+      - listitem:
+        - heading "Closed" [level=3]
+        - paragraph: The panel is off the canvas and out of the keyboard and the screen reader; only the button shows.
+      - listitem:
+        - heading "Open from the left" [level=3]
+        - paragraph: The panel slides over the page from the left edge, and the page behind it is dimmed.
+      - listitem:
+        - heading "Open from the right" [level=3]
+        - paragraph: The same panel from the right edge; Escape, Close or a press on the scrim puts it away.
+      - listitem:
+        - heading "Open from the bottom" [level=3]
+        - paragraph: A sheet rises from the bottom edge and covers about half of the window.
+      - listitem:
+        - heading "Persistent form" [level=3]
+        - paragraph: "The form stays open beside the page: no button, no scrim and nothing behind it to lock."

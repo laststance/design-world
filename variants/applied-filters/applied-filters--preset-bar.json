@@ -1,0 +1,16 @@
+{
+  "id": "applied-filters--preset-bar",
+  "entry": "applied-filters",
+  "title": "Preset bar",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "keptBecause": "The periods asked most often are one press each, the longer ones sit in a More menu, and a Clear button appears only while a filter is in force.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "applied-filters/PresetBar.tsx",
+  "added": "2026-12-06",
+  "position": 2,
+  "chosen": true,
+  "sourceHash": "bf154bd54be89ab3a3d4d9d18ba56c5c1cd28a837a77ba529631dbd2a130cf97"
+}

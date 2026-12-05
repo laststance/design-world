@@ -1,0 +1,16 @@
+{
+  "id": "dashboard--triage-lanes",
+  "entry": "dashboard",
+  "title": "Triage lanes",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Only what needs a hand is shown, in lanes that each name a next action, and every row says why in words while healthy items stay folded.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "dashboard/triage-lanes.html",
+  "position": 1,
+  "chosen": true,
+  "sourceHash": "28ff3d149feb7a12c91db732db306808dc52083875d0c753f887dfc1f1e961fe"
+}
