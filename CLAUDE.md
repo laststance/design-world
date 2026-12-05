@@ -195,7 +195,10 @@ A reference site about interface design for developers who build UI with a codin
   judged by its class), lie inside the viewport, and show at its own centre. So a bad example, such as a button with no
   ring, is a picture (`aria-hidden`, nothing focusable), never a Tab stop. A check box hidden with `.vh` fills its
   container (`.sp input.vh`), because a browser scrolls to the box and not to what draws it, and `SpecimenDocument.astro`
-  gives every scroller a `scroll-padding` so that a browser reveals a focused control whole.
+  gives every scroller a `scroll-padding` so that a browser reveals a focused control whole. The document's own block
+  padding is `min(240px, 35vh)`: Firefox reveals a control only when none of it lies inside the padded scroller, so the
+  padding must clear the tallest stop (a 224 px scroll area). `AppScreen`'s `main` draws a focus ring, because Firefox
+  makes a scrolling `main` a Tab stop of its own.
 - The entry's first screen is rendered on the server for every variant at once. CSS shows the one that the `<html>`
   attribute `data-entry-variant` names. An inline head line sets it from `?variant=` before the first paint
   (`markVariantFromAddress`), and the stage's own store reads it. The other head line (`markPageMoves`) marks `<html>`

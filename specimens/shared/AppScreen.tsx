@@ -48,7 +48,7 @@ export function AppScreen({
         <span className="size-7 rounded-lg bg-white/10" />
         <span className="size-7 rounded-lg bg-white/10" />
       </div>
-      <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto">
+      <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white">
         {children}
       </main>
       {aside}

@@ -67,6 +67,14 @@ const { title } = Astro.props
     scroll-padding: 64px;
   }
 
+  /* Firefox is looser still: it scrolls a focused control into view only when none of it lies inside the padded
+     scroller, so the page's own padding must clear the tallest control that a Tab stop can be (a scroll area of 224 px)
+     for the control to come in whole. A short window (a stage frame, a phone on its side) takes a share of its height
+     instead, so that the padding never eats the scroller. */
+  :where(:root) {
+    scroll-padding-block: min(240px, 35vh);
+  }
+
   /* A static specimen: a fragment of markup in the middle of its window, unless its own style block says otherwise. */
   .static-specimen {
     display: grid;
