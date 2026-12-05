@@ -39,6 +39,7 @@ export async function waitForScrollToSettle(page: Page): Promise<void> {
           area !== null;
           area = area.parentElement
         ) {
+          // Only an area that has something to scroll can come to rest at a place
           if (
             area.scrollHeight > area.clientHeight ||
             area.scrollWidth > area.clientWidth
