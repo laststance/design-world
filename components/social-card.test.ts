@@ -7,7 +7,7 @@ test('names the card of the home page index.png, so that a link to the site keep
   const siteUrl = 'https://design-world.example'
 
   // Act
-  const card = socialCardOf('/', siteUrl)
+  const card = socialCardOf('/', siteUrl, true)
 
   // Assert
   expect(card).toEqual({
@@ -22,7 +22,7 @@ test('names the card of the Atlas index after its address', () => {
   const siteUrl = 'https://design-world.example'
 
   // Act
-  const card = socialCardOf('/atlas', siteUrl)
+  const card = socialCardOf('/atlas', siteUrl, true)
 
   // Assert
   expect(card).toEqual({
@@ -37,7 +37,18 @@ test('names no address and no card while no domain is chosen, as Blume writes no
   const siteUrl = undefined
 
   // Act
-  const card = socialCardOf('/atlas', siteUrl)
+  const card = socialCardOf('/atlas', siteUrl, true)
+
+  // Assert
+  expect(card).toEqual({ canonical: null, ogImage: null, isGenerated: false })
+})
+
+test('names no card for a page that asks for none, though the site has an address', () => {
+  // Arrange
+  const siteUrl = 'https://design-world.example'
+
+  // Act
+  const card = socialCardOf('/404', siteUrl, false)
 
   // Assert
   expect(card).toEqual({ canonical: null, ogImage: null, isGenerated: false })

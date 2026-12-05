@@ -58,13 +58,13 @@ const {
 const { config, navigation, ui } = blumeData
 const { pageMode, isHeadingTheLayouts } = frameLayoutOf(frame)
 // A page that has a card names it and its own address; the others, as before, name neither
-const socialCard = hasSocialCard ? socialCardOf(route, config.site) : null
+const socialCard = socialCardOf(route, config.site, hasSocialCard)
 ---
 
 <RootLayout
   analytics={config.analytics}
   appleIcon={config.appleIcon}
-  canonical={socialCard?.canonical}
+  canonical={socialCard.canonical}
   banner={config.banner}
   codeWrap={config.codeWrap}
   discovery={config.discovery}
@@ -79,8 +79,8 @@ const socialCard = hasSocialCard ? socialCardOf(route, config.site) : null
   logo={config.logo}
   navigation={navigation}
   noindex={!isListed}
-  ogGenerated={socialCard?.isGenerated}
-  ogImage={socialCard?.ogImage}
+  ogGenerated={socialCard.isGenerated}
+  ogImage={socialCard.ogImage}
   page={{ title, description, route }}
   pageMode={pageMode}
   pagination={false}
