@@ -49,6 +49,12 @@ function hoverOutsideHoverMedia(
     .map(({ selector }) => `${file}: ${selector}`)
 }
 
+/**
+ * The one window whose parser reads every specimen's markup: a window of its own for each of the 318 specimens cost
+ * more than reading the markup.
+ */
+const PARSING_WINDOW = new Window()
+
 /** The elements that take the focus from a Tab or a press. */
 const FOCUSABLE =
   'button, a[href], input:not([type="hidden"]), select, textarea, summary, [tabindex]:not([tabindex="-1"]), [contenteditable=""], [contenteditable="true"], iframe, audio[controls], video[controls]'
@@ -69,26 +75,25 @@ const FOCUSABLE =
  * ```
  */
 function focusableHeldCopies(markup: string, file: string): Findings {
-  const window = new Window()
-  window.document.body.innerHTML = markup
-  const findings = [...window.document.querySelectorAll('.is-focus')].flatMap(
-    (copy) => {
-      const reachable = [
-        ...(copy.matches(FOCUSABLE) ? [copy] : []),
-        ...copy.querySelectorAll(FOCUSABLE),
-      ].filter(
-        (control) =>
-          control.closest('[inert]') === null &&
-          !control.hasAttribute('disabled'),
-      )
-      return reachable.map(
-        (control) =>
-          `${file}: <${copy.localName} class="${copy.getAttribute('class') ?? ''}"> holds <${control.localName}>`,
-      )
-    },
+  // The parser reads the markup as a browser does, and runs none of it
+  const document = new PARSING_WINDOW.DOMParser().parseFromString(
+    markup,
+    'text/html',
   )
-  void window.happyDOM.close()
-  return findings
+  return [...document.querySelectorAll('.is-focus')].flatMap((copy) => {
+    const reachable = [
+      ...(copy.matches(FOCUSABLE) ? [copy] : []),
+      ...copy.querySelectorAll(FOCUSABLE),
+    ].filter(
+      (control) =>
+        control.closest('[inert]') === null &&
+        !control.hasAttribute('disabled'),
+    )
+    return reachable.map(
+      (control) =>
+        `${file}: <${copy.localName} class="${copy.getAttribute('class') ?? ''}"> holds <${control.localName}>`,
+    )
+  })
 }
 
 /**
@@ -300,11 +305,7 @@ test('the scan of held-on focus copies names a button, a link, a field and a lab
 test('no specimen animates a layout property unless it says that property is its subject, so that a movement is drawn by the graphics processor and never lays the page out on every frame', () => {
   // Arrange
   const staticFindings = staticSpecimens().flatMap(({ file, markup, rules }) =>
-    layoutMotionWithoutSubject(
-      layoutPropertiesAnimated(rules),
-      markup,
-      file,
-    ),
+    layoutMotionWithoutSubject(layoutPropertiesAnimated(rules), markup, file),
   )
   const sources = projectFiles().filter(
     (file) => SPECIMEN_SOURCE.test(file) && !TEST_FILE.test(file),

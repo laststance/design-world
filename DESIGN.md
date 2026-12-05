@@ -924,6 +924,13 @@ no list of exceptions kept in a test.
   its words (gap 16px or less, both insets 32px or less) has 2px less between its edge and the icon than between its
   edge and the words on the other side: the icon is a mark, not text, so equal insets push it too far in (the pill's
   14 and 16, "The pill"). Test: `tests/site/specimen-controls.spec.ts`.
+- **A class of a static specimen is never drawn by a utility.** The specimen's document carries Tailwind's utilities,
+  whose names are common words (`fixed`, `blur`, `ring`, `block`, `grid`). A class of a static specimen that is also a
+  utility draws the utility's rule on the specimen's element where its own rules do not set the same property: three
+  specimens named a state `fixed` and drew `position: fixed` (the visual review of #128, finding Y5). Name a class for
+  what it is in the specimen (`set`, `flat`, `opaque`), never for a word Tailwind knows; a collision that changes
+  nothing (`.grid` beside `.sp .grid { display: grid }`) is no fault. Test: `tests/site/specimen-utilities.spec.ts`
+  takes each utility rule off an element that carries its class and fails when the element's computed style changes.
 - **A scroll never moves for a stop in view.** The specimen page's scroll padding is 64px (`scroll-padding` of every
   element), which reveals a focused control whole; the 240px that Firefox needs (it scrolls a focused control into view
   only when none of it lies inside the padded scroller) stands under `@supports (-moz-appearance: none)` and so is
