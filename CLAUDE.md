@@ -252,6 +252,9 @@ no-preference`.
     into that list.
   - `blume-command.ts` tells a command of Blume that ends (a build, a check) from `dev`: the catalog is read once for the
     first, and again at each change for the dev server.
+  - `page-overflow.ts` is `readPageOverflow`, the one measure of how far a page reaches past its window, which runs in the
+    page: `page.evaluate` takes it in `tests/site/phone-overflow.spec.ts` and in `scripts/qa-production.ts`, so it uses
+    nothing outside itself.
   - `head-line.ts` turns a function's source into an inline head line. `page-moves-line.ts` is the head line that marks
     where a move inside the site stands. `page-moves.ts` reads its marks.
   - `host-headers.ts` puts the specimen pages' `frame-ancestors 'self'` into the host files Blume writes into a build
@@ -444,6 +447,12 @@ no-preference`.
   over a target takes its part away, and a target that no finger can press (disabled, inert, `pointer-events: none`,
   off the screen) is left out. A control under 44px either way gets its hit area made (`min-width`, a stretched
   `::after`), never an exemption; its proof tests build one page wrong in one way each.
+- Phone overflow: `tests/site/phone-overflow.spec.ts` opens every built page, the specimens' pages too, as a phone (390
+  px, `isMobile`, `hasTouch`) and fails on any page wider than its window, naming the element that reaches furthest. A
+  desktop window of that width has a fine pointer and hides what a coarse one shows (a link made a 44px target is a flex
+  box, which does not break a long word), so a width is never judged in a desktop window alone. The same spec puts a word
+  of 90 characters into each kind of text and eight long tabs into the stage's row, and builds pages that are wrong in
+  one way each to prove the measure. The production QA opens its 390px width the same way (`contextOptionsOf`).
 - Use `test`, never `it`. Name each test by observable behaviour. Arrange, Act, Assert, with those three comments.
   Hard-code expected values. Prefer descriptive, repeated setup over shared helpers. Use `toBeVisible()` for what is
   on screen.

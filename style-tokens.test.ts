@@ -191,3 +191,32 @@ test('the theme rounds a corner by its role: 8 px for a picture, 14 px for a car
     '--r-pill: 999px',
   ])
 })
+
+test('the stage’s tabs fade and keep room for a focus mark as wide as the margin that a tab brought into view keeps: 32 px, the --space-32 step', () => {
+  // Arrange
+  const themeStylesheet = readFileSync(
+    new URL('./theme.css', import.meta.url),
+    'utf8',
+  )
+  const tabRules = ownStyleRules().filter(({ selector }) =>
+    selector.startsWith('[data-entry-page] .stage-tabs'),
+  )
+
+  // Act
+  const step = readCustomProperty(themeStylesheet, '--space-32')
+  const scrollPadding = tabRules
+    .flatMap(({ declarations }) => declarations)
+    .find(({ property }) => property === 'scroll-padding-inline')?.value
+  const fades = tabRules
+    .flatMap(({ declarations }) => declarations)
+    .filter(({ property }) => property === 'mask-image')
+    .map(({ value }) => value.includes('var(--space-32)'))
+
+  // Assert
+  // The sign (`TAB_REVEAL_MARGIN_PX` in `features/entry/stage/tab-scroll.ts`) is 32 px, which the three rules read as a step
+  expect([step, scrollPadding, fades]).toEqual([
+    '32px',
+    'var(--space-32)',
+    [true, true, true],
+  ])
+})
