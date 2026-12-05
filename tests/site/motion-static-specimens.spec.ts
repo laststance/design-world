@@ -80,6 +80,7 @@ function curveNumbers(text: string): number[] {
  */
 async function scrubTo(page: Page, time: number): Promise<void> {
   await page.evaluate(async (at) => {
+    // Each animation of the page is held at the time asked for
     for (const animation of document.getAnimations()) {
       // Only the motion the specimen plays: the radios' own colour fades are no part of it
       if (animation instanceof CSSAnimation) {
@@ -213,7 +214,9 @@ async function hoverRulesOutsideHoverMedia(page: Page): Promise<string[]> {
   return page.evaluate(() => {
     const found: string[] = []
     const visit = (rules: CSSRuleList, inHoverMedia: boolean): void => {
+      // Each rule of the list is a media rule, a style rule or neither
       for (const rule of Array.from(rules)) {
+        // A media rule that asks for hover makes the hover rules inside it safe
         if (rule instanceof CSSMediaRule) {
           visit(
             rule.cssRules,
@@ -228,6 +231,7 @@ async function hoverRulesOutsideHoverMedia(page: Page): Promise<string[]> {
         }
       }
     }
+    // Each style sheet of the page
     for (const sheet of Array.from(document.styleSheets)) {
       try {
         visit(sheet.cssRules, false)
@@ -252,6 +256,7 @@ async function textUnder12px(page: Page): Promise<string[]> {
       document.body,
       NodeFilter.SHOW_TEXT,
     )
+    // Each text node of the page, in order
     for (
       let node = walker.nextNode();
       node !== null;
@@ -266,6 +271,7 @@ async function textUnder12px(page: Page): Promise<string[]> {
         parent.getClientRects().length > 0
       ) {
         const size = Number.parseFloat(getComputedStyle(parent).fontSize)
+        // A text under 12px is the fault
         if (size < 12) {
           small.push(`${words} (${size}px)`)
         }
@@ -301,6 +307,7 @@ for (const [name, address] of [
     test('every control is 44px and the page is no wider than its window at 342, 390, 768 and 1280', async ({
       page,
     }) => {
+      // Each window the specimen has to hold in
       for (const width of WINDOWS) {
         // Arrange
         await openSpecimen(page, address, width)
@@ -386,6 +393,7 @@ test.describe('Arc motion', () => {
       await page.getByRole('radio', { name: 'Move' }).click()
       const duration = await firstDuration(page)
 
+      // After each eighth of the card's time, from the start to the goal
       for (let step = 0; step <= 8; step++) {
         // Act
         await scrubTo(page, (duration * step) / 8)
@@ -411,10 +419,12 @@ test.describe('Arc motion', () => {
   test('the first dot is on the card and the last dot is in the middle of the dashed goal within 0.5px at 342, 390, 768 and 1280', async ({
     page,
   }) => {
+    // Each window the specimen has to hold in
     for (const width of WINDOWS) {
       // Arrange
       await openSpecimen(page, ARC, width)
 
+      // Each of the three stages
       for (let stage = 0; stage < 3; stage++) {
         // Act
         const middles = await middlesOfStage(page, stage)
@@ -581,6 +591,7 @@ test.describe('Arc motion', () => {
 
       // Assert
       expect(animations).toBe(0)
+      // Each card stands at its goal
       for (const stage of stages) {
         expect(Math.abs(stage.card[0] - stage.goal[0])).toBeLessThanOrEqual(0.5)
         expect(Math.abs(stage.card[1] - stage.goal[1])).toBeLessThanOrEqual(0.5)
@@ -605,6 +616,7 @@ test.describe('Bounce', () => {
   test('each ball held up starts inside its frame with room above it at 342, 390, 768 and 1280', async ({
     page,
   }) => {
+    // Each window the specimen has to hold in
     for (const width of WINDOWS) {
       // Arrange
       await openSpecimen(page, BOUNCE, width)
@@ -944,6 +956,7 @@ async function sampleTurn(
             front: getComputedStyle(front).visibility,
             back: getComputedStyle(back).visibility,
           })
+          // Read on until the length asked for is over
           if (time < length) {
             requestAnimationFrame(read)
           } else {
@@ -1002,10 +1015,12 @@ async function colourCountsOf(
       context?.getImageData(0, 0, canvas.width, canvas.height).data ?? []
     let front = 0
     let back = 0
+    // Each pixel is four numbers, red to alpha
     for (let at = 0; at < data.length; at += 4) {
       const red = data[at] ?? 0
       const green = data[at + 1] ?? 0
       const blue = data[at + 2] ?? 0
+      // A pixel of the front's blue counts for the front
       if (
         Math.abs(red - 20) < 6 &&
         Math.abs(green - 36) < 6 &&
@@ -1128,6 +1143,7 @@ test.describe('Card flip', () => {
     // Act
     for (let time = 0; time <= 2400; time += 150) {
       await page.evaluate(async (at) => {
+        // Only the turn is held, whatever else animates
         for (const animation of document.getAnimations()) {
           // Only the turn is held: the faces' own transitions are not the question here
           if (
@@ -1159,9 +1175,11 @@ test.describe('Card flip', () => {
           `blank at ${frame.time} ms (${frame.angle} degrees)`,
         ).toBeGreaterThan(200)
       }
+      // The front is all there is before the edge-on sliver, so the back must be absent
       if (frame.angle < 85) {
         expect(frame.back, `back at ${frame.angle} degrees`).toBe(0)
       }
+      // The back is all there is after the sliver, so the front must be absent
       if (frame.angle > 95) {
         expect(frame.front, `front at ${frame.angle} degrees`).toBe(0)
       }
@@ -1374,6 +1392,7 @@ test.describe('Asymmetric easing', () => {
     // Arrange
     await openSpecimen(page, EASING, 1280)
 
+    // Normal speed first, then four times slower
     for (const [speed, factor] of [
       ['Normal', 1],
       ['Four times slower', 4],
@@ -1400,6 +1419,7 @@ test.describe('Asymmetric easing', () => {
       // Assert
       const lengthOf = (line: string | undefined): number =>
         Number(/(\d+) ms/u.exec(line ?? '')?.[1])
+      // Both directions of the symmetric panel run the one curve
       for (const running of [symOut, symIn]) {
         expect(running.map((entry) => curveNumbers(entry.easing))).toEqual([
           curveNumbers(symLines[0] ?? ''),
@@ -1473,6 +1493,7 @@ test.describe('Asymmetric easing', () => {
   test('while the panel is Hidden each stage frame carries a word that names it, and keeps its size, at 342, 390, 768 and 1280', async ({
     page,
   }) => {
+    // Each window the specimen has to hold in
     for (const width of WINDOWS) {
       // Arrange
       await openSpecimen(page, EASING, width)

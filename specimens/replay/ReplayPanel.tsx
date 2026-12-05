@@ -67,6 +67,11 @@ interface ReplayPanelProps {
  *
  * @param props - The words of the choices, the state, the reducer's dispatch, the status and the two notes.
  * @returns The panel.
+ *
+ * @example
+ * ```tsx
+ * <ReplayPanel groupLabel="Cards" restLabel="At rest" playLabel="Move" state={state} dispatch={dispatch} status="At rest." allowedNote="Motion is allowed." reducedNote="Reduced motion." />
+ * ```
  */
 export function ReplayPanel({
   allowedNote,
@@ -101,6 +106,11 @@ interface StageCellProps {
  *
  * @param props - The name, whether it is wide and what it holds.
  * @returns The panel.
+ *
+ * @example
+ * ```tsx
+ * <StageCell title="Straight"><div aria-hidden="true" /></StageCell>
+ * ```
  */
 export function StageCell({
   title,

@@ -20,9 +20,13 @@ const BALL_PX = 36
 /** How many times the bounce rebounds. */
 const REBOUNDS = 2
 
-/** How long each ball takes at normal speed, in milliseconds. */
+/** How long the bounce ball takes at normal speed, in milliseconds. */
 export const BOUNCE_MS = 600
+
+/** How long the elastic ball takes at normal speed, in milliseconds. */
 export const ELASTIC_MS = 700
+
+/** How long the ease-out ball takes at normal speed, in milliseconds. */
 export const EASE_MS = 300
 
 /** How far the elastic ball sinks past the line on its first swing, in pixels. */
