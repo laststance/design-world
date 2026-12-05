@@ -480,6 +480,17 @@
     filter: brightness(0.82);
   }
 
+  /* On a phone the panel and the cards give up some of their room, so that no button label breaks */
+  @media (max-width: 479px) {
+    .pd-panel,
+    .pd-card {
+      padding: 16px;
+    }
+    .pd-btn {
+      padding: 0 10px;
+    }
+  }
+
   @media (min-width: 720px) {
     .pd-panel {
       padding: 32px;
