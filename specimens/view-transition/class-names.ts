@@ -78,19 +78,37 @@ export const MINI_OUTLINE_CLASS =
   'absolute block rounded border border-dashed border-white/50'
 
 /**
- * The style sheet of the pictures a view transition takes. The shared tile is named `hero` in both views, so the browser
- * moves it from its place in the list to its place in the detail view while the rest of the page fades; the shared tile
- * takes a little longer and a soft stop, so that the eye can follow it. Everything stands under `no-preference`: a reader
- * who asked for less motion never starts a transition at all, and the rule is here as well so that no motion exists
- * outside the media query.
+ * The status panel above the settings. Its words change while a transition runs (a longer name of the state, a longer
+ * sentence), and on a phone they came to a third more lines, so that the panel grew by 18px and the chips under it
+ * jumped down and back. 7.5rem holds the longest of them (114px at 342 and 390px wide); from 640px up the panel is
+ * 96px in every state.
+ */
+export const GALLERY_STATUS_PANEL_CLASS =
+  'min-h-30 rounded-lg border border-white/10 bg-neutral-900 px-3 py-2 sm:min-h-24'
+
+/**
+ * The style sheet of the pictures a view transition takes. Only the shared tile is a picture: it is named `hero` in both
+ * views, and the browser moves it from its place in the list to its place in the detail view, taking a little longer and
+ * a soft stop so that the eye can follow it (480ms to open, 300ms to come back, since the reader knows the way back).
+ * The rest of the page is not named, so its new picture stands over the old one at once: a cross-fade of the whole page
+ * printed the old words and the new over each other for 320ms. Everything stands under `no-preference`: a reader who
+ * asked for less motion never starts a transition at all, and the rule is here as well so that no motion exists outside
+ * the media query.
  */
 export const VIEW_TRANSITION_STYLES = `@media (prefers-reduced-motion: no-preference) {
   ::view-transition-group(hero) {
     animation-duration: 480ms;
     animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   }
+  :root[data-vt-direction='back']::view-transition-group(hero) {
+    animation-duration: 300ms;
+  }
   ::view-transition-old(root),
   ::view-transition-new(root) {
-    animation-duration: 320ms;
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-old(root) {
+    display: none;
   }
 }`

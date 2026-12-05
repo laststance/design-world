@@ -427,8 +427,11 @@
     min-height: 44px;
     font-size: 1rem;
   }
+  /* The width counts the field's own padding and border: a text field is a content box in one engine and a border box in
+     another, and a field of 100% of its panel stuck out of it by 4px in WebKit */
   .sp .ad-buy select,
   .sp .ad-buy input[type='text'] {
+    box-sizing: border-box;
     width: min(100%, 18rem);
   }
   /* A select as the browser draws it takes its fill from the machine (white on one, light grey on another): the fill is
