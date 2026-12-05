@@ -55,11 +55,22 @@
   background: var(--s1);
 }
 
-/* A card the pointer or the keyboard is on takes a lighter shade with a ring of its own. */
-[data-systems-index] .systems-grid li:hover,
+/* A card the keyboard is on, or the pointer where a pointer hovers, takes a lighter shade with a ring of its own. */
 [data-systems-index] .systems-grid li:focus-within {
   background: var(--s2);
   box-shadow: inset 0 0 0 1px var(--line-2);
+}
+
+@media (hover: hover) {
+  [data-systems-index] .systems-grid li:hover {
+    background: var(--s2);
+    box-shadow: inset 0 0 0 1px var(--line-2);
+  }
+}
+
+/* A card under the press darkens as a button does (theme.css): the whole card is the link's target. */
+[data-systems-index] .systems-grid li:has(a:active) {
+  filter: brightness(var(--press-brightness));
 }
 
 [data-systems-index] .systems-maker {
@@ -108,7 +119,8 @@
 @media (prefers-reduced-motion: no-preference) {
   [data-systems-index] .systems-grid li {
     transition:
-      background-color var(--dur-answer) ease-out,
-      box-shadow var(--dur-answer) ease-out;
+      background-color var(--dur-hint) ease-out,
+      box-shadow var(--dur-hint) ease-out,
+      filter var(--dur-hint) ease-out;
   }
 }
