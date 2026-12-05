@@ -434,7 +434,7 @@ door for a reader who is lost, so it offers two ways on, a search and the sectio
   ground. Its name is its words (a name that holds the visible words, so that voice control can say them), and it
   names its shortcuts (`aria-keyshortcuts`). Where no script runs it would look as if it answered and would not, so it
   is not drawn (`scripting: none`) and the pills stay.
-- **The sections** stand 32px under the field: the words "Start from a section." (14px, the second grey; they name
+- **The sections** stand 32px under the field: the words "Start from a section." (17px, the lead step, the second grey, as every sentence is; they name
   the step the pills lead to, and stand only above a row that holds a pill), 12px lower a row of pills, one for each
   section that is live (`liveSections`, which asks `isLive`, in the top bar's order), 12px apart, wrapping in the
   middle. They are the dark pill of "The pill"; a section with nothing published has none.
@@ -582,6 +582,17 @@ characters (`DW1112`).
 - Sibling variants share one fake application (`specimens/shared/`) and its sample data, so they differ only in the
   pattern itself.
 - A specimen's overlay animates under `motion-safe` only, as the pattern would in a product.
+- **A Tab stop lies whole inside the window.** The specimen's document keeps a band of 240px above and below the middle
+  of its window (`SpecimenDocument.astro`: `scroll-padding-block: min(240px, 35vh)`), so that a control at an edge is
+  revealed whole; a stop up to 224px high comes in whole, and a taller one (a table's scrolling region of 553px, a
+  phone's screen of 544px) could only have its top put at the band's edge, with its foot below a laptop's window. A
+  specimen with such a stop sets `html { scroll-padding-block: 64px }` in its own style, the 64px every element has, which
+  Chromium, Firefox and WebKit all honour. `tests/site/specimen-keyboard.spec.ts` holds it: every stop lies inside the
+  window.
+- **What scrolls into view never takes away the control that has the focus.** A specimen that loads or changes its
+  content when something comes into view (an infinite list's end, a lazy region) lets a control that holds the focus
+  decide: the Tab key brings a button at the list's end into view, and a load that started by itself would remove that
+  button and drop the focus to the page (`specimens/infinite-scroll/LoadMore.tsx`). The reader's press loads.
 - A control's name holds the words it shows, so that voice control can say them and axe's `label-content-name-mismatch`
   finds nothing: the Filter button with a count is "Filter 2 applied" (its words, then one more), never an `aria-label`
   that rewords them ("Filter, 2 applied" broke the words apart). A control that shows no words (an icon) takes any name.

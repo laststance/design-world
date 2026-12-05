@@ -102,11 +102,13 @@
   }
 }
 
-/* The words above the pills, which name the step the pills lead to. */
+/* The words above the pills, which name the step the pills lead to. They are a sentence, so they are set as the words
+   that lead into a list are elsewhere (the home page's "Choose an area to find a pattern."): at the lead step, never the
+   14px of a label (`tests/site/site-rules.spec.ts`: every sentence is 16px or more). */
 [data-not-found-page] .not-found-sections-lead {
   margin-top: var(--space-32);
   color: var(--fg-2);
-  font-size: var(--type-ui);
+  font-size: var(--type-lead);
   line-height: 1.5;
   text-align: center;
 }
