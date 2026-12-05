@@ -1,0 +1,36 @@
+- main:
+  - heading "Heading structure" [level=1]
+  - paragraph: Heading levels h1 to h6 make the outline of a page. Here the same page is drawn with its levels in order and with one level skipped.
+  - heading "h1" [level=2]
+  - paragraph: One for the whole page. It names the page.
+  - paragraph: h1 Invoices overview
+  - heading "h2" [level=2]
+  - paragraph: The main sections under the h1.
+  - paragraph: h2 Open invoices
+  - heading "h3" [level=2]
+  - paragraph: The parts of one h2 section.
+  - paragraph: h3 Due this week
+  - heading "Levels in order" [level=2]
+  - paragraph: Each level sits one step under the one above. Close a section to see how a tree is read.
+  - list:
+    - listitem: h1 Invoices overview
+    - listitem:
+      - group:
+        - text: h2 Open invoices
+        - list:
+          - listitem: h3 Due this week
+          - listitem: h3 Overdue
+    - listitem:
+      - group:
+        - text: h2 Paid invoices
+        - list:
+          - listitem: h3 This month
+  - paragraph: "Passes: no level is skipped"
+  - heading "A level skipped" [level=2]
+  - paragraph: The h3 follows the h1 with no h2 between, so the outline has a hole.
+  - list:
+    - listitem: h1 Invoices overview
+    - listitem: "h3 Open invoices Gap: no h2"
+    - listitem: h2 Paid invoices
+    - listitem: "h5 This month Gap: no h3 or h4"
+  - paragraph: "Fails: a level jumps down by more than one"

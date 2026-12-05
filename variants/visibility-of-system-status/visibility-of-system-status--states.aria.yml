@@ -1,0 +1,36 @@
+- main:
+  - heading "Visibility of system status" [level=1]
+  - paragraph: The page says what it is doing, right after a press. The same upload in four states.
+  - checkbox "Play"
+  - text: Play
+  - heading "Idle" [level=2]
+  - paragraph: report.pdf, 2.4 MB
+  - button "Upload file"
+  - paragraph: Nothing is running. The button says what it will do.
+  - heading "Working" [level=2]
+  - paragraph: report.pdf, 2.4 MB
+  - text: Uploading, 60 percent
+  - progressbar "Uploading, 60 percent": 60%
+  - paragraph: Step 2 of 5. About 20 seconds left.
+  - button "Uploading…" [disabled]
+  - button "Cancel"
+  - paragraph: The ring turns only while Play is ticked.
+  - heading "Done" [level=2]
+  - paragraph: report.pdf, 2.4 MB
+  - status: Saved at 10:42. Shared with 4 people.
+  - button "Upload another file"
+  - paragraph: The result is stated in words, with the time.
+  - heading "No feedback (avoid)" [level=2]
+  - paragraph: report.pdf, 2.4 MB
+  - button "Upload file"
+  - paragraph: After the press nothing changes. The person cannot tell if it worked, and presses again.
+  - 'heading "Try it: pick the state of the upload" [level=2]'
+  - group "State":
+    - text: State
+    - radio "Idle" [checked]
+    - text: Idle
+    - radio "Working"
+    - text: Working
+    - radio "Done"
+    - text: Done
+  - paragraph: Ready. Press Upload.

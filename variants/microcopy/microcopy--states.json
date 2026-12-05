@@ -1,0 +1,12 @@
+{
+  "id": "microcopy--states",
+  "entry": "microcopy",
+  "title": "Vague and clear text",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Five small texts of a made-up tool, written vaguely and clearly side by side: button, hint, error, empty state and confirm.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "microcopy/states.html"
+}

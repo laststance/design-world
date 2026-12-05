@@ -1,0 +1,297 @@
+<main class="sp" id="sp-top">
+  <h1>Skip link: hidden, then focused</h1>
+  <p class="lead">
+    The link is the first stop for Tab. It stays out of sight until it has
+    focus, then it jumps past the menu.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Hidden (press Tab here)</h2>
+      <div class="page">
+        <a class="skip" href="#sp-main">Skip to main content</a>
+        <nav class="menu" aria-label="Sample menu">
+          <span class="logo">Logo</span>
+          <a href="#sp-top">Projects</a><a href="#sp-top">Invoices</a
+          ><a href="#sp-top">Tasks</a><a href="#sp-top">Files</a>
+        </nav>
+        <div class="main" id="sp-main" tabindex="-1">
+          Main content. Focus lands here after the jump.
+        </div>
+      </div>
+      <p class="note">
+        Nothing shows at rest. Press Tab once and the link appears. Press Enter
+        and focus moves to the main content, past 4 menu links.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focused (held on)</h2>
+      <div class="page">
+        <a class="skip is-focus" href="#sp-top">Skip to main content</a>
+        <div class="menu">
+          <span class="logo">Logo</span><span>Projects</span
+          ><span>Invoices</span><span>Tasks</span><span>Files</span>
+        </div>
+        <div class="main">Main content.</div>
+      </div>
+      <p class="note">
+        The link shows on top of the page with a ring around it.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">After the jump (held on)</h2>
+      <div class="page">
+        <div class="menu">
+          <span class="logo">Logo</span><span>Projects</span
+          ><span>Invoices</span><span>Tasks</span><span>Files</span>
+        </div>
+        <div class="main is-landed">Main content. Focus lands here.</div>
+      </div>
+      <p class="note">
+        Focus is in the main content with a solid ring. The menu was skipped.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.875em;
+    line-height: 1;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #8a8a8a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #d4d4d4;
+    background: #2c2c2c;
+  }
+  .sp .btn:active {
+    background: #3a3a3a;
+  }
+  .sp .btn:focus-visible,
+  .sp .btn.is-focus,
+  .sp .in:focus-visible,
+  .sp .in.is-focus,
+  .sp a:focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .in {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #8a8a8a;
+    border-radius: 8px;
+    background: #0a0a0a;
+    color: #f5f5f5;
+    font: inherit;
+  }
+  .sp .in:hover,
+  .sp .in.is-hover {
+    border-color: #d4d4d4;
+  }
+  .sp .in::placeholder {
+    color: #a3a3a3;
+    opacity: 1;
+  }
+  .sp .ctl {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 44px;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .sp .ctl input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .ctl:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .btn,
+    .sp .in {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+    }
+  }
+  .sp .page {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #4a4a4a;
+    border-radius: 8px;
+    background: #0a0a0a;
+  }
+  .sp .menu {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    min-height: 52px;
+    padding: 4px 8px;
+    border-bottom: 1px solid #2e2e2e;
+    font-size: 0.875rem;
+    color: #d4d4d4;
+  }
+  .sp .menu > span,
+  .sp .menu > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 10px;
+  }
+  .sp .menu > a {
+    border-radius: 6px;
+    color: #f5f5f5;
+    text-decoration: underline;
+  }
+  .sp .menu > a:hover {
+    background: #2c2c2c;
+  }
+  .sp .menu > .logo {
+    margin-right: auto;
+    font-weight: 700;
+    color: #f5f5f5;
+  }
+  .sp .skip {
+    position: absolute;
+    z-index: 1;
+    top: 8px;
+    left: 8px;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 8px;
+    background: #7cb7ff;
+    color: #0a0a0a;
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-decoration: underline;
+    transform: translateY(-200%);
+    /* Out of sight is out of reach: a finger cannot press a link that is not drawn, so it takes no press until it has the focus */
+    pointer-events: none;
+  }
+  .sp .skip:focus,
+  .sp .skip.is-focus {
+    transform: none;
+    pointer-events: auto;
+    outline: 3px solid #f5f5f5;
+    outline-offset: 2px;
+  }
+  .sp .main {
+    margin: 12px;
+    padding: 12px;
+    min-height: 64px;
+    border: 1px dashed #8a8a8a;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+  }
+  .sp .main:focus,
+  .sp .main:target,
+  .sp .main.is-landed {
+    border-style: solid;
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .skip {
+      transition: transform 0.15s ease;
+    }
+  }
+</style>

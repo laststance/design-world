@@ -1,0 +1,252 @@
+<main class="sp" id="sp-top">
+  <h1>Text input</h1>
+  <p class="lead">
+    One box for one line of typed text, in nine looks. Hover and focus are shown
+    twice: try them, then held on.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Rest</h2>
+      <p class="note">Empty, waiting. A grey edge and a label above.</p>
+      <div class="field">
+        <label for="sp-t1">Project name</label>
+        <input id="sp-t1" type="text" />
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">
+        Move the pointer over the box: the edge and fill get lighter.
+      </p>
+      <div class="field">
+        <label for="sp-t2">Project name</label>
+        <input id="sp-t2" type="text" />
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover (held on)</h2>
+      <p class="note">The hover look held on, so a phone shows it.</p>
+      <div class="field">
+        <label for="sp-t3">Project name</label>
+        <input id="sp-t3" type="text" class="is-hover" />
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">Press Tab to reach the box: a blue ring appears.</p>
+      <div class="field">
+        <label for="sp-t4">Project name</label>
+        <input id="sp-t4" type="text" />
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus (held on)</h2>
+      <p class="note">The focus ring held on, so a phone shows it.</p>
+      <div class="field">
+        <label for="sp-t5">Project name</label>
+        <input id="sp-t5" type="text" class="is-focus" />
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Filled</h2>
+      <p class="note">Typed text sits inside the box in full contrast.</p>
+      <div class="field">
+        <label for="sp-t6">Project name</label>
+        <input id="sp-t6" type="text" value="Spring invoices" />
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Disabled</h2>
+      <p class="note">
+        Cannot be focused or changed. The dashed edge and dim text say so.
+      </p>
+      <div class="field">
+        <label for="sp-t7">Project name</label>
+        <input id="sp-t7" type="text" value="Spring invoices" disabled />
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Read-only</h2>
+      <p class="note">
+        Can be focused and copied, but not changed. The dashed edge says so.
+      </p>
+      <div class="field">
+        <label for="sp-t8">Invoice number</label>
+        <input id="sp-t8" type="text" value="INV-1042" readonly />
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Error</h2>
+      <p class="note">A red edge plus a message in words.</p>
+      <div class="field">
+        <label for="sp-t9">Project name</label>
+        <input
+          id="sp-t9"
+          type="text"
+          aria-invalid="true"
+          aria-describedby="sp-t9-msg"
+        />
+        <p class="msg" id="sp-t9-msg">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path
+              d="M12 7v6M12 16v1"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle
+              cx="12"
+              cy="12"
+              r="9"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            /></svg
+          ><span><b>Error:</b> Enter a project name.</span>
+        </p>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp .field {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+  }
+  .sp .field label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .field input {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #8a8a8a;
+    border-radius: 8px;
+    background: #0f0f0f;
+    color: #f5f5f5;
+    font: inherit;
+  }
+  .sp .field input:hover,
+  .sp .field input.is-hover {
+    border-color: #d4d4d4;
+    background: #1a1a1a;
+  }
+  .sp .field input:focus-visible,
+  .sp .field input.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+    border-color: #7cb7ff;
+  }
+  .sp .field input[readonly],
+  .sp .field input[readonly]:hover {
+    border-style: dashed;
+    border-color: #8a8a8a;
+    background: #141414;
+  }
+  .sp .field input:disabled {
+    border-style: dashed;
+    border-color: #5a5a5a;
+    background: #141414;
+    color: #9a9a9a;
+    cursor: not-allowed;
+  }
+  .sp .field input.bad,
+  .sp .field input[aria-invalid='true'] {
+    border-color: #ff6b61;
+    box-shadow: inset 0 0 0 1px #ff6b61;
+  }
+  .sp .msg {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #ff9b93;
+  }
+  .sp .msg svg {
+    flex: none;
+    margin-top: 1px;
+  }
+  .sp .msg.ok {
+    color: #7ee0a1;
+  }
+</style>

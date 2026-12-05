@@ -1,0 +1,23 @@
+- main:
+  - heading "Gestalt principles" [level=1]
+  - paragraph: Three grouping principles, each with a small made-up example that keeps the rule and one that breaks it.
+  - checkbox "Outline the groups"
+  - text: Outline the groups
+  - heading "Proximity" [level=2]
+  - paragraph: Things that sit close together read as one group.
+  - paragraph: Rule kept
+  - paragraph: Each label sits close to its own field. A wider gap separates the two pairs.
+  - paragraph: Rule broken
+  - paragraph: "Equal gaps everywhere: a label could belong to the field above or the one below."
+  - heading "Similarity" [level=2]
+  - paragraph: Things that look alike read as one group, even when they are not side by side.
+  - paragraph: Rule kept
+  - paragraph: Every Open chip has one look and every Done chip has another, so two groups show.
+  - paragraph: Rule broken
+  - paragraph: "Six different looks: no group shows, and the words must be read one by one."
+  - heading "Common region" [level=2]
+  - paragraph: Things inside one boundary read as one group.
+  - paragraph: Rule kept
+  - paragraph: Each pair of rows sits inside its own box, so two groups show.
+  - paragraph: Rule broken
+  - paragraph: "The same rows with no box and even gaps: nothing says which rows go together."

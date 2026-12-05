@@ -1,0 +1,338 @@
+<main class="sp" id="sp-top">
+  <h1>Lists in six forms</h1>
+  <p class="lead">
+    A list groups short related items, one under another. Pick the marker by
+    what the reader needs: order, count or nothing.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Default</h2>
+      <ul class="l plain" role="list">
+        <li>Draft the plan</li>
+        <li>Share it with the team</li>
+        <li>Collect comments</li>
+        <li>Publish the final copy</li>
+      </ul>
+      <p class="note">No marker. Short rows, order does not matter.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Unordered</h2>
+      <ul class="l dots">
+        <li>Budget sheet</li>
+        <li>Kickoff notes</li>
+        <li>Brand colours</li>
+        <li>Site map</li>
+      </ul>
+      <p class="note">Bullets. A group of equals, no sequence.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Ordered</h2>
+      <ol class="l nums">
+        <li>Open the project</li>
+        <li>Add an invoice</li>
+        <li>Check the total</li>
+        <li>Send it</li>
+      </ol>
+      <p class="note">Numbers. The steps must run in this order.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Nested</h2>
+      <ul class="l dots">
+        <li>
+          Design files
+          <ul class="l circ">
+            <li>Logos</li>
+            <li>Icons</li>
+          </ul>
+        </li>
+        <li>
+          Documents
+          <ul class="l circ">
+            <li>Contracts</li>
+            <li>Receipts</li>
+          </ul>
+        </li>
+      </ul>
+      <p class="note">A list inside an item. The inner marker is a ring.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">With dividers</h2>
+      <ul class="l plain div" role="list">
+        <li>Kickoff call</li>
+        <li>Review the draft</li>
+        <li>Sign the contract</li>
+        <li>Send the invoice</li>
+      </ul>
+      <p class="note">A thin line between rows keeps long rows apart.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">With icons</h2>
+      <ul class="l plain ico" role="list">
+        <li>
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+            <circle
+              cx="10"
+              cy="10"
+              r="8.5"
+              fill="none"
+              stroke="#7cb7ff"
+              stroke-width="1.5"
+            />
+            <path
+              d="M6 10.5l3 3 5-6"
+              fill="none"
+              stroke="#7cb7ff"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            /></svg
+          ><span>Invoice sent</span><span class="st">Done</span>
+        </li>
+        <li>
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+            <circle
+              cx="10"
+              cy="10"
+              r="8.5"
+              fill="none"
+              stroke="#d4d4d4"
+              stroke-width="1.5"
+            />
+            <path
+              d="M10 5.5V10l3 2"
+              fill="none"
+              stroke="#d4d4d4"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            /></svg
+          ><span>Contract review</span><span class="st">In review</span>
+        </li>
+        <li>
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+            <circle
+              cx="10"
+              cy="10"
+              r="8.5"
+              fill="none"
+              stroke="#b3b3b3"
+              stroke-width="1.5"
+              stroke-dasharray="3 3"
+            /></svg
+          ><span>Final payment</span><span class="st">Waiting</span>
+        </li>
+      </ul>
+      <p class="note">Each icon has its own shape and a status word.</p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.875em;
+    line-height: 1;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #8a8a8a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #d4d4d4;
+    background: #2c2c2c;
+  }
+  .sp .btn:active {
+    background: #3a3a3a;
+  }
+  .sp .btn:focus-visible,
+  .sp .btn.is-focus,
+  .sp .in:focus-visible,
+  .sp .in.is-focus,
+  .sp a:focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .in {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #8a8a8a;
+    border-radius: 8px;
+    background: #0a0a0a;
+    color: #f5f5f5;
+    font: inherit;
+  }
+  .sp .in:hover,
+  .sp .in.is-hover {
+    border-color: #d4d4d4;
+  }
+  .sp .in::placeholder {
+    color: #a3a3a3;
+    opacity: 1;
+  }
+  .sp .ctl {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 44px;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .sp .ctl input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .ctl:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .btn,
+    .sp .in {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+    }
+  }
+  .sp .l {
+    margin: 0;
+    padding: 0;
+    line-height: 1.5;
+  }
+  .sp .l li {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .sp .l li + li {
+    margin-top: 8px;
+  }
+  .sp .plain {
+    list-style: none;
+  }
+  .sp .dots {
+    list-style: disc;
+    padding-left: 24px;
+  }
+  .sp .circ {
+    margin-top: 8px;
+    padding-left: 24px;
+    list-style: circle;
+  }
+  .sp .nums {
+    list-style: decimal;
+    padding-left: 28px;
+  }
+  .sp .div li {
+    margin: 0;
+    padding: 12px 0;
+    border-top: 1px solid #4a4a4a;
+  }
+  .sp .div li:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+  .sp .ico li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .sp .ico svg {
+    flex: none;
+  }
+  .sp .ico span {
+    min-width: 0;
+  }
+  .sp .st {
+    margin-left: auto;
+    font-size: 0.875rem;
+    color: #b3b3b3;
+  }
+</style>

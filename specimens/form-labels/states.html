@@ -1,0 +1,314 @@
+<main class="sp" id="sp-top">
+  <h1>Form labels in three places</h1>
+  <p class="lead">
+    Every box has visible text that names it. Click the text and the cursor
+    moves into the box.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Label above</h2>
+      <div class="field">
+        <label class="lbl" for="fl-above">Project name</label>
+        <input
+          class="in"
+          id="fl-above"
+          type="text"
+          value="Spring launch"
+          autocomplete="off"
+        />
+      </div>
+      <p class="note">The label stays above the box while you type.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Label beside</h2>
+      <div class="field row">
+        <label class="lbl" for="fl-beside">Invoice no.</label>
+        <input
+          class="in"
+          id="fl-beside"
+          type="text"
+          value="INV-2041"
+          autocomplete="off"
+        />
+      </div>
+      <p class="note">
+        The label sits to the left. It wraps above the box when the room is
+        narrow.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Floating label (at rest)</h2>
+      <div class="float">
+        <input
+          class="in"
+          id="fl-float-a"
+          type="text"
+          placeholder=" "
+          autocomplete="off"
+        />
+        <label for="fl-float-a">Team name</label>
+      </div>
+      <p class="note">
+        Empty: the label sits inside the box. Click the box and it moves up.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Floating label (filled)</h2>
+      <div class="float">
+        <input
+          class="in"
+          id="fl-float-b"
+          type="text"
+          value="Design team"
+          placeholder=" "
+          autocomplete="off"
+        />
+        <label for="fl-float-b">Team name</label>
+      </div>
+      <p class="note">
+        Filled: the label shrinks above the text and stays visible.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Label on a checkbox</h2>
+      <label class="ctl" for="fl-check"
+        ><input id="fl-check" type="checkbox" />Send me the weekly
+        summary</label
+      >
+      <p class="note">The whole text is part of the click target.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus (held on)</h2>
+      <div class="field is-focus">
+        <label class="lbl" for="fl-focus">Project name</label>
+        <input
+          class="in is-focus"
+          id="fl-focus"
+          type="text"
+          value="Spring launch"
+          autocomplete="off"
+        />
+      </div>
+      <p class="note">The box has a ring and the label turns blue.</p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.875em;
+    line-height: 1;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #8a8a8a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #d4d4d4;
+    background: #2c2c2c;
+  }
+  .sp .btn:active {
+    background: #3a3a3a;
+  }
+  .sp .btn:focus-visible,
+  .sp .btn.is-focus,
+  .sp .in:focus-visible,
+  .sp .in.is-focus,
+  .sp a:focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .in {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #8a8a8a;
+    border-radius: 8px;
+    background: #0a0a0a;
+    color: #f5f5f5;
+    font: inherit;
+  }
+  .sp .in:hover,
+  .sp .in.is-hover {
+    border-color: #d4d4d4;
+  }
+  .sp .in::placeholder {
+    color: #a3a3a3;
+    opacity: 1;
+  }
+  .sp .ctl {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 44px;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .sp .ctl input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .ctl:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .btn,
+    .sp .in {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+    }
+  }
+  .sp .lbl {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #e5e5e5;
+    cursor: pointer;
+  }
+  .sp .field:hover .lbl {
+    color: #fff;
+    text-decoration: underline;
+  }
+  .sp .field:focus-within .lbl,
+  .sp .field.is-focus .lbl {
+    color: #7cb7ff;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+  }
+  .sp .row .lbl {
+    flex: 0 0 6rem;
+    margin: 0;
+  }
+  .sp .row .in {
+    flex: 1 1 8rem;
+    width: auto;
+  }
+  .sp .float {
+    position: relative;
+  }
+  .sp .float .in {
+    min-height: 56px;
+    padding-top: 20px;
+  }
+  .sp .float label {
+    position: absolute;
+    left: 13px;
+    top: 17px;
+    max-width: calc(100% - 26px);
+    font-size: 1rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    pointer-events: none;
+  }
+  .sp .float .in:focus + label,
+  .sp .float .in:not(:placeholder-shown) + label {
+    top: 5px;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: #d4d4d4;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .float label {
+      transition:
+        top 0.15s ease,
+        font-size 0.15s ease;
+    }
+  }
+</style>

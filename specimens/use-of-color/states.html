@@ -1,0 +1,512 @@
+<main class="sp" id="sp-top">
+  <h1>Use of color</h1>
+  <p class="lead">
+    Color must never be the only way to say something. Tick greyscale to see
+    which parts survive without hue.
+  </p>
+  <label class="opt"
+    ><input type="checkbox" id="sp-grey" />View in greyscale</label
+  >
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Color only</h2>
+      <p class="note">
+        A red edge, three dots and two lines differ by hue alone. Tick greyscale
+        and the difference is gone.
+      </p>
+      <div class="demo">
+        <div class="fld" aria-hidden="true">INV-10x</div>
+        <div class="dots" aria-hidden="true">
+          <span class="dot g"></span><span class="dot r"></span
+          ><span class="dot a"></span>
+        </div>
+        <svg
+          class="chart"
+          viewBox="0 0 160 64"
+          role="img"
+          aria-label="Two lines on a chart, both solid, one green and one red"
+        >
+          <path
+            d="M4 50L40 40L80 31L120 20L156 10"
+            fill="none"
+            stroke="#3fc87a"
+            stroke-width="3"
+          />
+          <path
+            d="M4 58L40 53L80 47L120 42L156 33"
+            fill="none"
+            stroke="#ff7b7b"
+            stroke-width="3"
+          />
+        </svg>
+        <div class="leg" aria-hidden="true">
+          <span class="sw g"></span><span class="sw r"></span>
+        </div>
+      </div>
+      <p class="verdict no">
+        <svg
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M6 6l12 12M18 6L6 18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          /></svg
+        >Fails: grey leaves nothing to tell them apart
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Color and icon</h2>
+      <p class="note">
+        The same parts again, each with an icon, words or a line pattern as well
+        as colour.
+      </p>
+      <div class="demo">
+        <div class="fl">
+          <label for="uc-num">Invoice number</label
+          ><input
+            id="uc-num"
+            type="text"
+            value="INV-10x"
+            aria-invalid="true"
+            aria-describedby="uc-msg"
+          />
+        </div>
+        <p class="msg" id="uc-msg">
+          <svg
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="M12 4l9 16H3zM12 10v4M12 17h.01"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            /></svg
+          >Enter a number like INV-1042.
+        </p>
+        <ul class="chips">
+          <li class="chip g">
+            <svg
+              viewBox="0 0 24 24"
+              width="14"
+              height="14"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M5 12l5 5 9-10"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              /></svg
+            >Paid
+          </li>
+          <li class="chip r">
+            <svg
+              viewBox="0 0 24 24"
+              width="14"
+              height="14"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M6 6l12 12M18 6L6 18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              /></svg
+            >Overdue
+          </li>
+          <li class="chip a">
+            <svg
+              viewBox="0 0 24 24"
+              width="14"
+              height="14"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M12 4l9 16H3zM12 10v4M12 17h.01"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              /></svg
+            >Due soon
+          </li>
+        </ul>
+        <svg
+          class="chart"
+          viewBox="0 0 160 64"
+          role="img"
+          aria-label="Two lines on a chart, one solid and one dashed"
+        >
+          <path
+            d="M4 50L40 40L80 31L120 20L156 10"
+            fill="none"
+            stroke="#3fc87a"
+            stroke-width="3"
+          />
+          <circle cx="40" cy="40" r="3.5" fill="#3fc87a" />
+          <circle cx="80" cy="31" r="3.5" fill="#3fc87a" />
+          <circle cx="120" cy="20" r="3.5" fill="#3fc87a" />
+          <path
+            d="M4 58L40 53L80 47L120 42L156 33"
+            fill="none"
+            stroke="#ff7b7b"
+            stroke-width="3"
+            stroke-dasharray="6 5"
+          />
+          <rect x="36.5" y="49.5" width="7" height="7" fill="#ff7b7b" />
+          <rect x="76.5" y="43.5" width="7" height="7" fill="#ff7b7b" />
+          <rect x="116.5" y="38.5" width="7" height="7" fill="#ff7b7b" />
+        </svg>
+        <ul class="leg">
+          <li>
+            <svg viewBox="0 0 28 8" width="28" height="8" aria-hidden="true">
+              <path d="M0 4H28" stroke="#3fc87a" stroke-width="3" /></svg
+            >Billed, solid
+          </li>
+          <li>
+            <svg viewBox="0 0 28 8" width="28" height="8" aria-hidden="true">
+              <path
+                d="M0 4H28"
+                stroke="#ff7b7b"
+                stroke-width="3"
+                stroke-dasharray="6 4"
+              /></svg
+            >Paid, dashed
+          </li>
+        </ul>
+      </div>
+      <p class="verdict ok">
+        <svg
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M5 12l5 5 9-10"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          /></svg
+        >Passes: an icon, a word or a pattern also carries it
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp fieldset,
+  .sp legend {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .btn.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .says {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #f5f5f5;
+  }
+  .sp .verdict {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .sp .verdict svg {
+    flex: none;
+  }
+  .sp .ok {
+    color: #6fdc8c;
+  }
+  .sp .no {
+    color: #ff8a8a;
+  }
+  .sp .wn {
+    color: #fbbf24;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+  }
+
+  .sp .demo {
+    display: grid;
+    gap: 12px;
+  }
+  .sp:has(#sp-grey:checked) .demo {
+    filter: grayscale(1);
+  }
+  .sp .fld {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 2px solid #ff7b7b;
+    border-radius: 8px;
+    background: #0a0a0a;
+  }
+  .sp .dots {
+    display: flex;
+    gap: 12px;
+  }
+  .sp .dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+  }
+  .sp .sw {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+  }
+  .sp .g {
+    background: #3fc87a;
+  }
+  .sp .r {
+    background: #ff7b7b;
+  }
+  .sp .a {
+    background: #fbbf24;
+  }
+  .sp .chips,
+  .sp .leg {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+  }
+  .sp .leg li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.875rem;
+  }
+  .sp .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 28px;
+    padding: 0 10px;
+    border: 1px solid currentColor;
+    border-radius: 14px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    background: transparent;
+  }
+  .sp .chip.g {
+    color: #6fdc8c;
+  }
+  .sp .chip.r {
+    color: #ff8a8a;
+  }
+  .sp .chip.a {
+    color: #fbbf24;
+  }
+  .sp .msg {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    font-weight: 600;
+    color: #ff8a8a;
+  }
+  .sp .chart {
+    width: 100%;
+    max-width: 16rem;
+    height: auto;
+  }
+
+  .sp .fl {
+    display: grid;
+    gap: 6px;
+  }
+  .sp .fl label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .fl input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 8px;
+    background: #0a0a0a;
+    color: #f5f5f5;
+    font: inherit;
+  }
+  .sp .fl input:hover,
+  .sp .fl input.is-hover {
+    border-color: #b3b3b3;
+  }
+  .sp .fl input.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .fl input[aria-invalid='true'] {
+    border-color: #ff8a8a;
+  }
+  .sp .fl input[readonly] {
+    border-style: dashed;
+  }
+</style>

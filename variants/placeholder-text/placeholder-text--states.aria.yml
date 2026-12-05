@@ -1,0 +1,30 @@
+- main:
+  - 'heading "Placeholder: kept and broken" [level=1]'
+  - paragraph: A placeholder is a faint example inside an empty box. It goes away on the first key, so it cannot be the label.
+  - heading "Empty" [level=2]
+  - text: Work email
+  - textbox "Work email":
+    - /placeholder: name@example.com
+  - paragraph: "Kept: A label names the box. The grey example shows the shape. Type here and it vanishes."
+  - heading "Typing" [level=2]
+  - text: Work email
+  - textbox "Work email":
+    - /placeholder: name@example.com
+    - text: team@example.com
+  - paragraph: "Kept: The example is gone. The label still says what the box is for."
+  - heading "Hover (held on)" [level=2]
+  - text: Work email
+  - textbox "Work email":
+    - /placeholder: name@example.com
+  - paragraph: "Kept: The box edge is lighter. The example stays."
+  - heading "Focus (held on)" [level=2]
+  - text: Work email
+  - textbox "Work email":
+    - /placeholder: name@example.com
+  - paragraph: "Kept: The ring shows. The example stays until the first key."
+  - heading "No label, empty" [level=2]
+  - textbox "Work email"
+  - paragraph: "Broken: The placeholder is the only name for the box."
+  - heading "No label, typing" [level=2]
+  - textbox "Work email": team@example.com
+  - paragraph: "Broken: The name vanished. Nothing says what this box is for."

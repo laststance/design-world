@@ -1,0 +1,313 @@
+<main class="sp" id="sp-top">
+  <h1>Textarea</h1>
+  <p class="lead">
+    One message box in seven states. Tab into the first one for the real focus
+    ring, and drag the corner of any box that allows it.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Rest</h2>
+      <p class="note">
+        Empty, with an example in grey. The label stays visible.
+      </p>
+      <div class="fld">
+        <label for="sp-t1">Message</label
+        ><textarea
+          class="ta"
+          id="sp-t1"
+          rows="3"
+          placeholder="Say what the team needs"
+        ></textarea>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">A blue edge and a 3 px ring (focus held on).</p>
+      <div class="fld">
+        <label for="sp-t2">Message</label
+        ><textarea
+          class="ta is-focus"
+          id="sp-t2"
+          rows="3"
+          placeholder="Say what the team needs"
+        ></textarea>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Filled</h2>
+      <p class="note">
+        The text wraps inside the box. A count shows because there is a limit.
+      </p>
+      <div class="fld">
+        <label for="sp-t3">Message</label
+        ><textarea class="ta" id="sp-t3" rows="3">
+Please send the March invoice to the north team by Friday.</textarea>
+        <p class="hint">58 of 200 characters</p>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Resizing</h2>
+      <p class="note">
+        The reader drags the corner to make the box taller. The width stays
+        inside the cell.
+      </p>
+      <div class="fld">
+        <label for="sp-t4">Message (corner dragged)</label
+        ><textarea class="ta is-resizing" id="sp-t4" rows="6">
+Please send the March invoice to the north team by Friday.</textarea>
+        <p class="hint">Height now 6 rows</p>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Disabled</h2>
+      <p class="note">
+        Dim, no focus and no typing. Use it when the box cannot apply now.
+      </p>
+      <div class="fld">
+        <label for="sp-t5">Message</label
+        ><textarea class="ta" id="sp-t5" rows="3" disabled>
+Please send the March invoice to the north team by Friday.</textarea>
+        <p class="hint">Locked until the invoice is sent.</p>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Read-only</h2>
+      <p class="note">
+        Dotted edge. It takes focus and the text can be copied, but not edited.
+      </p>
+      <div class="fld">
+        <label for="sp-t6">Message</label
+        ><textarea class="ta" id="sp-t6" rows="3" readonly>
+Please send the March invoice to the north team by Friday.</textarea>
+        <p class="hint">Read-only: sent on 3 March.</p>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Error</h2>
+      <p class="note">A 2 px red border and a message that says what to do.</p>
+      <div class="fld">
+        <label for="sp-t7">Message</label
+        ><textarea
+          class="ta bad"
+          id="sp-t7"
+          rows="3"
+          aria-invalid="true"
+          aria-describedby="sp-t7m"
+        >
+Too short</textarea>
+        <p class="err" id="sp-t7m">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+            <circle
+              cx="8"
+              cy="8"
+              r="7"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            />
+            <path
+              d="M8 4v5M8 11v1"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            /></svg
+          ><span
+            ><strong>Error:</strong> Write at least 20 characters, so the team
+            knows what you need.</span
+          >
+        </p>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .grid.one {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .cell.wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .tag {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+  .sp .stack {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+  }
+  .sp :focus-visible,
+  .sp .is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  .sp .fld {
+    display: grid;
+    gap: 4px;
+    width: 100%;
+    min-width: 0;
+  }
+  .sp .fld label {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    font-weight: 500;
+    color: #d4d4d4;
+  }
+  .sp .input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #8a8a8a;
+    border-radius: 8px;
+    background: #0a0a0a;
+    color: #f5f5f5;
+    font: inherit;
+  }
+  .sp .input::placeholder {
+    color: #a3a3a3;
+  }
+  .sp .input:focus-visible,
+  .sp .input.is-focus {
+    border-color: #7cb7ff;
+  }
+  .sp .input.bad {
+    border: 2px solid #ff6b6b;
+    padding: 0 11px;
+  }
+  .sp .hint {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .err {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #ff9a9a;
+  }
+  .sp .err svg {
+    flex: none;
+    margin-top: 2px;
+  }
+
+  .sp .ta {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 96px;
+    padding: 10px 12px;
+    border: 1px solid #8a8a8a;
+    border-radius: 8px;
+    background: #0a0a0a;
+    color: #f5f5f5;
+    font: inherit;
+    resize: vertical;
+  }
+  .sp .ta::placeholder {
+    color: #a3a3a3;
+  }
+  .sp .ta:focus-visible,
+  .sp .ta.is-focus {
+    border-color: #7cb7ff;
+  }
+  .sp .ta.is-resizing {
+    min-height: 160px;
+    border: 2px dashed #7cb7ff;
+    padding: 9px 11px;
+  }
+  .sp .ta:disabled {
+    border-color: #4a4a4a;
+    background: #1a1a1a;
+    color: #8a8a8a;
+    cursor: not-allowed;
+  }
+  .sp .ta[readonly] {
+    border-style: dotted;
+    background: #1a1a1a;
+  }
+  .sp .ta.bad {
+    border: 2px solid #ff6b6b;
+    padding: 9px 11px;
+  }
+</style>

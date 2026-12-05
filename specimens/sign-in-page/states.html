@@ -1,0 +1,410 @@
+<main class="sp" id="sp-top">
+  <h1>Sign-in page</h1>
+  <p class="lead">
+    A sign-in page asks a returning person who they are. The same small form is
+    drawn in its empty, held-on, error and loading states.
+  </p>
+  <label class="opt"><input type="checkbox" id="sp-play" />Play</label>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Empty</h2>
+      <p class="note">
+        Two labelled fields, one link, one main button. Tab order: Email,
+        Password, Forgot password, Sign in.
+      </p>
+      <form class="f" aria-label="Sign in, empty" novalidate>
+        <div class="fl">
+          <label for="si-a-em">Email</label
+          ><input id="si-a-em" type="email" autocomplete="username" value="" />
+        </div>
+        <div class="fl">
+          <label for="si-a-pw">Password</label
+          ><input
+            id="si-a-pw"
+            type="password"
+            autocomplete="current-password"
+            value=""
+          />
+        </div>
+        <a class="lnk" href="#sp-top">Forgot password?</a>
+        <button type="button" class="btn pri">Sign in</button>
+      </form>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover and focus</h2>
+      <p class="note">Email holds focus on. The button holds hover on.</p>
+      <form class="f" aria-label="Sign in, held on" novalidate>
+        <div class="fl">
+          <label for="si-b-em">Email</label
+          ><input
+            id="si-b-em"
+            class="is-focus"
+            type="email"
+            autocomplete="username"
+            value="sam@example.com"
+          />
+        </div>
+        <div class="fl">
+          <label for="si-b-pw">Password</label
+          ><input
+            id="si-b-pw"
+            type="password"
+            autocomplete="current-password"
+            value=""
+          />
+        </div>
+        <a class="lnk" href="#sp-top">Forgot password?</a>
+        <button type="button" class="btn pri is-hover">Sign in</button>
+      </form>
+    </section>
+    <section class="cell">
+      <h2 class="state">Error</h2>
+      <p class="note">
+        The message uses an icon, words and a red edge, and the fields point to
+        it.
+      </p>
+      <form class="f" aria-label="Sign in, error" novalidate>
+        <div class="fl">
+          <label for="si-c-em">Email</label
+          ><input
+            id="si-c-em"
+            type="email"
+            autocomplete="username"
+            value="sam@example.com"
+            aria-invalid="true"
+            aria-describedby="si-c-msg"
+          />
+        </div>
+        <div class="fl">
+          <label for="si-c-pw">Password</label
+          ><input
+            id="si-c-pw"
+            type="password"
+            autocomplete="current-password"
+            value="wrong-pass"
+            aria-invalid="true"
+            aria-describedby="si-c-msg"
+          />
+        </div>
+        <p class="msg" id="si-c-msg">
+          <svg
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="M12 4l9 16H3zM12 10v4M12 17h.01"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            /></svg
+          >Email or password is not right. Check both and try again.
+        </p>
+        <a class="lnk" href="#sp-top">Forgot password?</a>
+        <button type="button" class="btn pri">Sign in</button>
+      </form>
+    </section>
+    <section class="cell">
+      <h2 class="state">Loading</h2>
+      <p class="note">
+        The request is on its way. The fields are read-only and the button says
+        Signing in. The ring turns only while Play is ticked and motion is
+        allowed.
+      </p>
+      <form class="f" aria-label="Sign in, loading" aria-busy="true" novalidate>
+        <div class="fl">
+          <label for="si-d-em">Email</label
+          ><input
+            id="si-d-em"
+            type="email"
+            autocomplete="username"
+            value="sam@example.com"
+            readonly
+          />
+        </div>
+        <div class="fl">
+          <label for="si-d-pw">Password</label
+          ><input
+            id="si-d-pw"
+            type="password"
+            autocomplete="current-password"
+            value="secret-pass"
+            readonly
+          />
+        </div>
+        <a class="lnk" href="#sp-top">Forgot password?</a>
+        <button type="button" class="btn pri" disabled>
+          <span class="ring" aria-hidden="true"></span>Signing in…
+        </button>
+      </form>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp fieldset,
+  .sp legend {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .btn.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .says {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #f5f5f5;
+  }
+  .sp .verdict {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .sp .verdict svg {
+    flex: none;
+  }
+  .sp .ok {
+    color: #6fdc8c;
+  }
+  .sp .no {
+    color: #ff8a8a;
+  }
+  .sp .wn {
+    color: #fbbf24;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+  }
+
+  .sp .f {
+    display: grid;
+    gap: 12px;
+  }
+  .sp .btn.pri {
+    background: #7cb7ff;
+    border-color: #7cb7ff;
+    color: #0a0a0a;
+    font-weight: 700;
+  }
+  .sp .btn.pri:hover,
+  .sp .btn.pri.is-hover {
+    background: #a5cfff;
+    border-color: #a5cfff;
+  }
+  .sp .btn.pri:disabled {
+    background: #2c2c2c;
+    border-color: #7a7a7a;
+    color: #d4d4d4;
+    cursor: not-allowed;
+  }
+  .sp .lnk {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    justify-self: start;
+    color: #7cb7ff;
+    text-decoration: underline;
+  }
+  .sp .msg {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    font-weight: 600;
+    color: #ff8a8a;
+  }
+  .sp .ring {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #7a7a7a;
+    border-top-color: #0a0a0a;
+    border-radius: 50%;
+  }
+  .sp .btn.pri:disabled .ring {
+    border-top-color: #7cb7ff;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes sp-turn {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    .sp:has(#sp-play:checked) .ring {
+      animation: sp-turn 0.9s linear infinite;
+    }
+  }
+
+  .sp .fl {
+    display: grid;
+    gap: 6px;
+  }
+  .sp .fl label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .fl input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 8px;
+    background: #0a0a0a;
+    color: #f5f5f5;
+    font: inherit;
+  }
+  .sp .fl input:hover,
+  .sp .fl input.is-hover {
+    border-color: #b3b3b3;
+  }
+  .sp .fl input.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .fl input[aria-invalid='true'] {
+    border-color: #ff8a8a;
+  }
+  .sp .fl input[readonly] {
+    border-style: dashed;
+  }
+</style>

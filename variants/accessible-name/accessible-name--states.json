@@ -1,0 +1,12 @@
+{
+  "id": "accessible-name--states",
+  "entry": "accessible-name",
+  "title": "Names for controls",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "An icon button with no name against one with an aria-label, plus names from text and from a label, the label-in-name rule and the order of sources.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "accessible-name/states.html"
+}

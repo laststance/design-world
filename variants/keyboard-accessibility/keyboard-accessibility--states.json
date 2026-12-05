@@ -1,0 +1,12 @@
+{
+  "id": "keyboard-accessibility--states",
+  "entry": "keyboard-accessibility",
+  "title": "Five keys, five controls",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Tab, Shift+Tab, Enter, Space and Esc each with a real control to try.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "keyboard-accessibility/states.html"
+}

@@ -1,0 +1,24 @@
+- main:
+  - heading "Responsive images" [level=1]
+  - paragraph: One picture is offered as three files. The browser multiplies the slot width by the screen density and takes the smallest file that is wide enough.
+  - heading "Try it" [level=2]
+  - group "Slot width on the page and screen density":
+    - text: Slot width on the page and screen density
+    - radio "320 px slot, 1x screen" [checked]
+    - text: 320 px slot, 1x screen
+    - radio "320 px slot, 2x screen"
+    - text: 320 px slot, 2x screen
+    - radio "640 px slot, 2x screen"
+    - text: 640 px slot, 2x screen
+  - paragraph: Needs 320 device pixels. The browser picks the 320 w file.
+  - paragraph:
+    - code: srcset="small 320w, medium 640w, large 1280w"
+  - heading "320 w" [level=2]
+  - paragraph: File 320 px wide, about 14 kB.
+  - paragraph: Picked for this choice
+  - heading "640 w" [level=2]
+  - paragraph: File 640 px wide, about 46 kB.
+  - paragraph: Not picked
+  - heading "1280 w" [level=2]
+  - paragraph: File 1280 px wide, about 160 kB.
+  - paragraph: Not picked

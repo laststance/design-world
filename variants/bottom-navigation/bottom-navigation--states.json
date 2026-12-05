@@ -1,0 +1,12 @@
+{
+  "id": "bottom-navigation--states",
+  "entry": "bottom-navigation",
+  "title": "Three and five items",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A phone-width bottom bar with three items, five items, count and dot badges, and hover and focus held on.",
+  "platform": "mobile",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "bottom-navigation/states.html"
+}

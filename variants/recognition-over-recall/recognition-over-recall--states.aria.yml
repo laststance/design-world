@@ -1,0 +1,35 @@
+- main:
+  - heading "Recognition rather than recall" [level=1]
+  - paragraph: Show people their choices so they can pick one, instead of making them remember a word and type it. The same job is done two ways below.
+  - heading "Command line" [level=2]
+  - paragraph: Nothing on screen lists the commands or the files. You must remember the word and the file name, and spell both right.
+  - text: Command
+  - textbox "Command"
+  - paragraph: "You typed “opn inv1041”. Result: command not found."
+  - paragraph: "You must remember: the command and the file name"
+  - heading "Menu" [level=2]
+  - paragraph: The recent files are listed. Pick one. There is no name to remember or spell.
+  - group "Recent files":
+    - text: Recent files
+    - radio "Invoice 1041 Edited today"
+    - text: Invoice 1041 Edited today
+    - radio "Project plan Edited Monday"
+    - text: Project plan Edited Monday
+    - radio "Team notes Edited last week"
+    - text: Team notes Edited last week
+  - paragraph: Nothing opened yet.
+  - paragraph: "You must remember: nothing"
+  - heading "Menu item states" [level=2]
+  - paragraph: Each row names its state in words. The first answers the real pointer and Tab.
+  - group "Item states":
+    - text: Item states
+    - radio "Team notes Rest"
+    - text: Team notes Rest
+    - radio "Project plan Hover held on"
+    - text: Project plan Hover held on
+    - radio "Invoice 1042 Focus held on"
+    - text: Invoice 1042 Focus held on
+    - radio "Invoice 1041 Selected" [checked]
+    - text: Invoice 1041 Selected
+    - radio "Old backup Disabled" [disabled]
+    - text: Old backup Disabled
