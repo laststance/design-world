@@ -53,8 +53,8 @@ export default function MenuBar(): ReactElement {
   )
   // The element inside the main area that the menus are drawn into
   const [popupHost, setPopupHost] = useState<HTMLDivElement | null>(null)
-  // Whether the last key pressed in a menu was a Left or a Right arrow, which the neighbour menu answers when it opens
-  const arrowRef = useRef(false)
+  // The bar, whose words a Left or a Right arrow in an open menu hands the reader over to
+  const barRef = useRef<HTMLDivElement | null>(null)
   return (
     <AppScreen>
       <div className="contents" ref={setPopupHost}>
@@ -73,9 +73,9 @@ export default function MenuBar(): ReactElement {
             <div aria-hidden="true" className={TITLE_STRIP_CLASS}>
               Trip notes
             </div>
-            <Menubar aria-label="Notes" className={MENU_BAR_CLASS}>
+            <Menubar aria-label="Notes" className={MENU_BAR_CLASS} ref={barRef}>
               <BarMenu
-                arrowRef={arrowRef}
+                barRef={barRef}
                 isStart
                 label="File"
                 popupHost={popupHost}
@@ -87,7 +87,7 @@ export default function MenuBar(): ReactElement {
                   rows={FILE_ROWS}
                 />
               </BarMenu>
-              <BarMenu arrowRef={arrowRef} label="Edit" popupHost={popupHost}>
+              <BarMenu barRef={barRef} label="Edit" popupHost={popupHost}>
                 <ActionItems
                   onChoose={(label) => {
                     dispatch({ type: 'choose', label })
@@ -95,7 +95,7 @@ export default function MenuBar(): ReactElement {
                   rows={EDIT_ROWS}
                 />
               </BarMenu>
-              <BarMenu arrowRef={arrowRef} label="View" popupHost={popupHost}>
+              <BarMenu barRef={barRef} label="View" popupHost={popupHost}>
                 <ViewItems onEvent={dispatch} state={state} />
               </BarMenu>
             </Menubar>

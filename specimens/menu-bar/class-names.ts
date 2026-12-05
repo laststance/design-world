@@ -51,14 +51,16 @@ export const SAMPLE_BAR_CLASS =
 /**
  * The popup of one menu of the bar: the shared surface, with two changes of the bar's own.
  *
- * - A switch from a neighbour menu (Base UI marks both popups `data-instant="group"`) has no transition: the new menu is
- *   there at once, at full strength, and the old one is gone in the same frame, so that two menus are never on the screen
- *   together and the words of the old one never show through the new one.
+ * - A switch from a neighbour menu has no transition: the new menu is there at once, at full strength, and the old one is
+ *   gone in the same frame, so that two menus are never on the screen together and the words of the old one never show
+ *   through the new one. Base UI marks the popups for it: `data-instant="group"` where the pointer or the focus moved
+ *   to the neighbour's word, `data-instant="click"` where the word was pressed with the keyboard (a Left or Right arrow,
+ *   Enter), which also opens a menu from its word with no fade.
  * - A close fades, and takes 100 ms where an opening takes 150 ms, so that the menu is out of the way sooner than it came.
  *
  * Under reduced motion no rule of the shared surface moves anything, so the close is one frame.
  */
-export const BAR_POPUP_CLASS = `group/menu ${MENU_POPUP_CLASS} motion-safe:data-ending-style:duration-100 data-[instant=group]:transition-none data-[instant=group]:data-starting-style:scale-100 data-[instant=group]:data-starting-style:opacity-100`
+export const BAR_POPUP_CLASS = `group/menu ${MENU_POPUP_CLASS} motion-safe:data-ending-style:duration-100 data-[instant=group]:transition-none data-[instant=group]:data-starting-style:scale-100 data-[instant=group]:data-starting-style:opacity-100 data-[instant=click]:transition-none data-[instant=click]:data-starting-style:scale-100 data-[instant=click]:data-starting-style:opacity-100`
 
 /** The shape of an item of the bar's menus: 36 px tall, 44 px on a device with a touch screen. */
 const BAR_ITEM_SHAPE_CLASS =

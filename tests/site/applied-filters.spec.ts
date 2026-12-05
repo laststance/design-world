@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
+import { measureHitAreas } from './hit-area.ts'
 
 /**
  * Opens one applied-filters specimen on its own page and waits until its island has run.
@@ -384,6 +385,30 @@ test.describe('with a finger', () => {
       ])
     })
   }
+
+  // protects=the chips and Clear all stay targets of 44 by 44 px for a finger while a removed chip's room stands;
+  // fails_when=a chip, Clear all or the count line is smaller, or the room covers a target; no_claim=the rail's check boxes,
+  // which the sweep of every page reads (`touch.spec.ts`)
+  test("with a removed chip's room standing, every control of the results is a target over 44 by 44 px", async ({
+    page,
+  }) => {
+    // Arrange
+    await openCatalogue(page, { width: 390, height: 844 }, true)
+    const point = await crossOf(page, 'Oak')
+    await page.touchscreen.tap(point.x, point.y)
+    await expect(page.locator('[data-room]')).toHaveCount(1)
+
+    // Act
+    const areas = await measureHitAreas(
+      page.locator('section[aria-label="Results"]'),
+    )
+
+    // Assert
+    expect(
+      areas.filter((area) => !area.isEnough).map((area) => area.target),
+    ).toEqual([])
+    expect(areas.length).toBeGreaterThanOrEqual(3)
+  })
 
   // protects=a finger's room is let go after a pause, so that the chips close up once the reader has looked at the result;
   // fails_when=the empty room stays for ever; no_claim=the 1.5 s itself

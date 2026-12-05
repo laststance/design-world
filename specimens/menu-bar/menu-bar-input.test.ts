@@ -1,42 +1,30 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, test } from 'vitest'
 
-import {
-  firstEnabledItem,
-  isSideArrow,
-  litByOpening,
-} from './menu-bar-input.ts'
+import { isSideArrow, litByOpening, neighbourWord } from './menu-bar-input.ts'
 
 afterEach(() => {
   document.body.replaceChildren()
 })
 
 /**
- * Builds a menu from the roles of its items, in order, with the given ones switched off.
+ * Builds a menu bar of the words File, Edit and View, with the given one's menu open.
  *
- * @param items - Each item's role and words, and whether it is switched off.
- * @returns The menu's box, on the page.
+ * @param openWord - The word whose menu is open; none when every menu is closed.
+ * @returns The bar, on the page.
  */
-function menuOf(
-  items: readonly {
-    readonly role: string
-    readonly text: string
-    readonly isOff?: boolean
-  }[],
-): HTMLElement {
-  const menu = document.body.appendChild(document.createElement('div'))
-  menu.setAttribute('role', 'menu')
-  // Each item becomes one element of the menu
-  for (const item of items) {
-    const element = menu.appendChild(document.createElement('div'))
-    element.setAttribute('role', item.role)
-    element.textContent = item.text
-    // A switched-off item says so as Base UI's item does
-    if (item.isOff === true) {
-      element.setAttribute('aria-disabled', 'true')
-    }
+function barWith(openWord: string | null): HTMLElement {
+  const bar = document.body.appendChild(document.createElement('div'))
+  bar.setAttribute('role', 'menubar')
+  // Each word is a button that has a menu, expanded only where it is the open one
+  for (const word of ['File', 'Edit', 'View']) {
+    const button = bar.appendChild(document.createElement('button'))
+    button.setAttribute('role', 'menuitem')
+    button.setAttribute('aria-haspopup', 'menu')
+    button.setAttribute('aria-expanded', String(word === openWord))
+    button.textContent = word
   }
-  return menu
+  return bar
 }
 
 test('the Right and Left arrows hand the reader over to the neighbour menu', () => {
@@ -93,43 +81,36 @@ test('a key, Enter on a word and the focus an arrow moved to the neighbour word 
   expect(litBy).toEqual(['keys', 'keys', 'keys', 'keys'])
 })
 
-test('the first usable item of the Edit menu is Cut, since Undo and Redo are switched off', () => {
+test('with File open, the Right arrow hands over to Edit and the Left arrow, wrapping, to View', () => {
   // Arrange
-  const menu = menuOf([
-    { role: 'menuitem', text: 'Undo', isOff: true },
-    { role: 'menuitem', text: 'Redo', isOff: true },
-    { role: 'menuitem', text: 'Cut' },
-    { role: 'menuitem', text: 'Copy' },
-  ])
+  const bar = barWith('File')
 
   // Act
-  const item = firstEnabledItem(menu)
+  const after = neighbourWord(bar, 1)?.textContent
+  const before = neighbourWord(bar, -1)?.textContent
 
   // Assert
-  expect(item?.textContent).toBe('Cut')
+  expect([after, before]).toEqual(['Edit', 'View'])
 })
 
-test('the first usable item of the View menu is its checkbox item', () => {
+test('with View open, the Right arrow wraps to File', () => {
   // Arrange
-  const menu = menuOf([
-    { role: 'menuitemcheckbox', text: 'Show ruler' },
-    { role: 'menuitemradio', text: 'Small' },
-  ])
+  const bar = barWith('View')
 
   // Act
-  const item = firstEnabledItem(menu)
+  const after = neighbourWord(bar, 1)?.textContent
 
   // Assert
-  expect(item?.textContent).toBe('Show ruler')
+  expect(after).toBe('File')
 })
 
-test('a menu that is not on the page has no first usable item', () => {
+test('with no menu open, or no bar on the page, there is no neighbour to hand over to', () => {
   // Arrange
-  const menu = null
+  const closed = barWith(null)
 
   // Act
-  const item = firstEnabledItem(menu)
+  const answers = [neighbourWord(closed, 1), neighbourWord(null, 1)]
 
   // Assert
-  expect(item).toBeNull()
+  expect(answers).toEqual([null, null])
 })
