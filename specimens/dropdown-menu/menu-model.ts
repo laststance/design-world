@@ -50,7 +50,7 @@ type MenuEvent =
   | { readonly type: 'sort'; readonly sortBy: SortKey }
 
 /** The sentence the status line starts with, before anything is chosen. */
-export const FIRST_MESSAGE = 'Nothing chosen yet.'
+const FIRST_MESSAGE = 'Nothing chosen yet.'
 
 /**
  * Gives the state the menu starts in.

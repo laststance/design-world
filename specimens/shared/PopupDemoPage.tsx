@@ -20,12 +20,13 @@ interface PopupDemoPageProps {
 /**
  * The page the popup specimens of this batch (tooltip, dropdown menu, pull-down button, account menu, chip) share:
  * a title, a sentence, a panel with the live controls, and under it the key that names each state of the thing.
- * It scrolls with the document, so a popup that opens near an edge can flip, as it would on a site.
+ * It stands inside the fake application's main area ({@link AppScreen}), which scrolls, so a popup that opens near an
+ * edge of it can flip, as it would on a site.
  *
  * Each of those specimens renders it once, around its own controls.
  *
  * @param props - The title, the lead sentence, the states and the live controls.
- * @returns The page's main landmark.
+ * @returns The page's content, for the main area of the screen.
  *
  * @example
  * ```tsx
@@ -42,7 +43,7 @@ export function PopupDemoPage({
   children,
 }: PopupDemoPageProps): ReactElement {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-6 bg-neutral-950 px-4 py-6 text-neutral-100 md:px-8">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6 md:px-8">
       <header className="flex flex-col gap-1">
         <h1 className="text-xl font-semibold text-neutral-50">{title}</h1>
         <p className="text-sm text-neutral-300">{lead}</p>
@@ -54,6 +55,6 @@ export function PopupDemoPage({
         {children}
       </section>
       <StateKeyList intro={statesIntro} states={states} />
-    </main>
+    </div>
   )
 }

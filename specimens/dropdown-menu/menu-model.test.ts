@@ -1,7 +1,6 @@
 import { expect, test } from 'vitest'
 
 import {
-  FIRST_MESSAGE,
   initialMenuState,
   isSortKey,
   menuReducer,
@@ -17,7 +16,7 @@ test('the folder starts with hidden files out of sight, sorted by name, and noth
   const names = visibleRowsOf(state).map((row) => row.name)
 
   // Assert
-  expect(state.message).toBe(FIRST_MESSAGE)
+  expect(state.message).toBe('Nothing chosen yet.')
   expect(names).toEqual(['Budget plan', 'Packing list', 'Trip notes'])
 })
 

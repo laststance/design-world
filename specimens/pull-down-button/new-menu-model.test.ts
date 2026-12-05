@@ -1,7 +1,6 @@
 import { expect, test } from 'vitest'
 
 import {
-  FIRST_MESSAGE,
   initialNewMenuState,
   labelOfCommand,
   MOST_ITEMS,
@@ -17,10 +16,11 @@ test('the window starts with an empty folder, unlocked, and a message that says 
   const summary = [state.items.length, state.isLocked, state.message]
 
   // Assert
-  expect(summary).toEqual([0, false, FIRST_MESSAGE])
-  expect(FIRST_MESSAGE).toBe(
+  expect(summary).toEqual([
+    0,
+    false,
     'No command has run yet. After one does, the button still says New.',
-  )
+  ])
 })
 
 test('New Folder makes the first untitled folder and the message says the button still says New', () => {

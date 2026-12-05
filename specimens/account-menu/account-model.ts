@@ -38,7 +38,7 @@ type AccountEvent =
   | { readonly type: 'sign-in' }
 
 /** The sentence the status line starts with, before anything is chosen. */
-export const FIRST_MESSAGE = 'Nothing chosen yet.'
+const FIRST_MESSAGE = 'Nothing chosen yet.'
 
 /**
  * Gives the state the sample app starts in.

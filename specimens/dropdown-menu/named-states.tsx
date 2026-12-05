@@ -104,7 +104,7 @@ export const NAMED_STATES: readonly NamedState[] = [
     id: 'disabled',
     name: 'Item disabled',
     description:
-      'An item that cannot be used yet is dim and the arrow keys skip it. It stays in the list so that the choice is known to exist.',
+      'An item that cannot be used yet is dim and cannot be chosen. The arrow keys still stop on it, so a keyboard reader learns that it exists and is off.',
     sample: (
       <PopupSample>
         <div className={MENU_ITEM_CLASS}>Duplicate</div>

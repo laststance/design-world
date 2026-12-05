@@ -45,7 +45,7 @@ type NewMenuEvent =
   | { readonly type: 'lock' }
 
 /** The sentence the status line starts with, before any command has run. */
-export const FIRST_MESSAGE =
+const FIRST_MESSAGE =
   'No command has run yet. After one does, the button still says New.'
 
 /**

@@ -3,7 +3,6 @@ import { expect, test } from 'vitest'
 import {
   accountReducer,
   avatarNameOf,
-  FIRST_MESSAGE,
   initialAccountState,
   PERSON,
 } from './account-model.ts'
@@ -16,7 +15,7 @@ test('the sample app starts signed in, with nothing chosen', () => {
   const summary = [state.isSignedIn, state.message]
 
   // Assert
-  expect(summary).toEqual([true, FIRST_MESSAGE])
+  expect(summary).toEqual([true, 'Nothing chosen yet.'])
 })
 
 test('the avatar is named after the person and says it opens an account menu', () => {

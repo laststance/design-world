@@ -1,6 +1,7 @@
 import { useReducer, useRef, useState } from 'react'
 import type { FormEvent, KeyboardEvent, ReactElement } from 'react'
 
+import { AppScreen } from '../shared/AppScreen.tsx'
 import {
   STATUS_LABEL_CLASS,
   STATUS_LINE_CLASS,
@@ -63,132 +64,137 @@ export default function RecipeChips(): ReactElement {
   }
 
   return (
-    <PopupDemoPage
-      lead="Press the chips: filters narrow the dishes, ingredients are added in the field and removed with their button, and the outlined chips do one thing. Nothing is saved."
-      states={NAMED_STATES}
-      statesIntro={STATES_INTRO}
-      title="Recipe finder"
-    >
-      <h2 className={GROUP_HEADING_CLASS} id="filters-heading">
-        Filter chips
-      </h2>
-      <div
-        aria-labelledby="filters-heading"
-        className="flex flex-wrap items-center gap-2"
-        role="group"
+    <AppScreen>
+      <PopupDemoPage
+        lead="Press the chips: filters narrow the dishes, ingredients are added in the field and removed with their button, and the outlined chips do one thing. Nothing is saved."
+        states={NAMED_STATES}
+        statesIntro={STATES_INTRO}
+        title="Recipe finder"
       >
-        {FILTER_CHOICES.map((choice, index) => (
-          <FilterChip
-            isSelected={state.filters.includes(choice.id)}
-            isStart={index === 0}
-            key={choice.id}
-            label={choice.label}
-            onPress={() => {
-              dispatch({ type: 'toggle', id: choice.id })
-            }}
-          />
-        ))}
-        {state.filters.length > 0 ? (
-          <ActionChip
-            onPress={() => {
-              dispatch({ type: 'clear' })
-            }}
-          >
-            Clear filters
-          </ActionChip>
-        ) : null}
-      </div>
-      {dishes.length === 0 ? (
-        <p className={NO_MATCH_CLASS}>
-          No dish has every one of these. Clear a filter to see more.
-        </p>
-      ) : (
-        <ul aria-label="Dishes" className={DISH_LIST_CLASS}>
-          {dishes.map((dish) => (
-            <li className="px-3 py-2 text-sm text-neutral-100" key={dish.name}>
-              {dish.name}
-            </li>
+        <h2 className={GROUP_HEADING_CLASS} id="filters-heading">
+          Filter chips
+        </h2>
+        <div
+          aria-labelledby="filters-heading"
+          className="flex flex-wrap items-center gap-2"
+          role="group"
+        >
+          {FILTER_CHOICES.map((choice, index) => (
+            <FilterChip
+              isSelected={state.filters.includes(choice.id)}
+              isStart={index === 0}
+              key={choice.id}
+              label={choice.label}
+              onPress={() => {
+                dispatch({ type: 'toggle', id: choice.id })
+              }}
+            />
           ))}
-        </ul>
-      )}
-      <h2 className={GROUP_HEADING_CLASS} id="ingredients-heading">
-        Input chips
-      </h2>
-      <form
-        aria-labelledby="ingredients-heading"
-        className={FIELD_CLASS}
-        onSubmit={submit}
-      >
-        {state.ingredients.length === 0 ? (
-          <p className={FIELD_EMPTY_CLASS}>No ingredients yet.</p>
+          {state.filters.length > 0 ? (
+            <ActionChip
+              onPress={() => {
+                dispatch({ type: 'clear' })
+              }}
+            >
+              Clear filters
+            </ActionChip>
+          ) : null}
+        </div>
+        {dishes.length === 0 ? (
+          <p className={NO_MATCH_CLASS}>
+            No dish has every one of these. Clear a filter to see more.
+          </p>
         ) : (
-          <ul aria-label="Ingredients" className="flex flex-wrap gap-2">
-            {state.ingredients.map((name) => (
-              <InputChip
-                key={name}
-                name={name}
-                onRemove={() => {
-                  dispatch({ type: 'remove', name })
-                  // The chip is gone from the page, so the focus goes to the text box that stays
-                  inputRef.current?.focus()
-                }}
-              />
+          <ul aria-label="Dishes" className={DISH_LIST_CLASS}>
+            {dishes.map((dish) => (
+              <li
+                className="px-3 py-2 text-sm text-neutral-100"
+                key={dish.name}
+              >
+                {dish.name}
+              </li>
             ))}
           </ul>
         )}
-        <input
-          aria-label="Add an ingredient"
-          autoComplete="off"
-          className={FIELD_INPUT_CLASS}
-          onChange={(event) => {
-            setDraft(event.currentTarget.value)
-          }}
-          onKeyDown={pressKey}
-          placeholder="Type, then press Enter"
-          ref={inputRef}
-          type="text"
-          value={draft}
-        />
-      </form>
-      <h2 className={GROUP_HEADING_CLASS} id="actions-heading">
-        Suggestion and assist chips
-      </h2>
-      <div
-        aria-labelledby="actions-heading"
-        className="flex flex-wrap items-center gap-2"
-        role="group"
-      >
-        {suggestions.map((suggestion) => (
+        <h2 className={GROUP_HEADING_CLASS} id="ingredients-heading">
+          Input chips
+        </h2>
+        <form
+          aria-labelledby="ingredients-heading"
+          className={FIELD_CLASS}
+          onSubmit={submit}
+        >
+          {state.ingredients.length === 0 ? (
+            <p className={FIELD_EMPTY_CLASS}>No ingredients yet.</p>
+          ) : (
+            <ul aria-label="Ingredients" className="flex flex-wrap gap-2">
+              {state.ingredients.map((name) => (
+                <InputChip
+                  key={name}
+                  name={name}
+                  onRemove={() => {
+                    dispatch({ type: 'remove', name })
+                    // The chip is gone from the page, so the focus goes to the text box that stays
+                    inputRef.current?.focus()
+                  }}
+                />
+              ))}
+            </ul>
+          )}
+          <input
+            aria-label="Add an ingredient"
+            autoComplete="off"
+            className={FIELD_INPUT_CLASS}
+            onChange={(event) => {
+              setDraft(event.currentTarget.value)
+            }}
+            onKeyDown={pressKey}
+            placeholder="Type, then press Enter"
+            ref={inputRef}
+            type="text"
+            value={draft}
+          />
+        </form>
+        <h2 className={GROUP_HEADING_CLASS} id="actions-heading">
+          Suggestion and assist chips
+        </h2>
+        <div
+          aria-labelledby="actions-heading"
+          className="flex flex-wrap items-center gap-2"
+          role="group"
+        >
+          {suggestions.map((suggestion) => (
+            <ActionChip
+              key={suggestion}
+              label={`Add ${suggestion}`}
+              onPress={() => {
+                dispatch({ type: 'add', text: suggestion })
+              }}
+            >
+              {suggestion}
+            </ActionChip>
+          ))}
           <ActionChip
-            key={suggestion}
-            label={`Add ${suggestion}`}
             onPress={() => {
-              dispatch({ type: 'add', text: suggestion })
+              dispatch({ type: 'timer' })
             }}
           >
-            {suggestion}
+            Start 10 min timer
           </ActionChip>
-        ))}
-        <ActionChip
-          onPress={() => {
-            dispatch({ type: 'timer' })
-          }}
-        >
-          Start 10 min timer
-        </ActionChip>
-        <ActionChip
-          isDisabled={state.ingredients.length === 0}
-          onPress={() => {
-            dispatch({ type: 'share' })
-          }}
-        >
-          Share list
-        </ActionChip>
-      </div>
-      <p className={STATUS_LINE_CLASS} role="status">
-        <span className={STATUS_LABEL_CLASS}>Last press: </span>
-        {state.message}
-      </p>
-    </PopupDemoPage>
+          <ActionChip
+            isDisabled={state.ingredients.length === 0}
+            onPress={() => {
+              dispatch({ type: 'share' })
+            }}
+          >
+            Share list
+          </ActionChip>
+        </div>
+        <p className={STATUS_LINE_CLASS} role="status">
+          <span className={STATUS_LABEL_CLASS}>Last press: </span>
+          {state.message}
+        </p>
+      </PopupDemoPage>
+    </AppScreen>
   )
 }

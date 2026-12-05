@@ -1,7 +1,6 @@
 import { expect, test } from 'vitest'
 
 import {
-  FIRST_MESSAGE,
   initialToolbarState,
   isActionReady,
   toolbarReducer,
@@ -107,5 +106,10 @@ test('Reset puts the toolbar back as it started, with the first message', () => 
   const after = toolbarReducer(busy, { type: 'reset' })
 
   // Assert
-  expect(after).toEqual({ onIds: [], isSaved: false, message: FIRST_MESSAGE })
+  expect(after).toEqual({
+    onIds: [],
+    isSaved: false,
+    message:
+      'Nothing pressed yet. A touch screen shows no tooltip: this line says what each tap did.',
+  })
 })

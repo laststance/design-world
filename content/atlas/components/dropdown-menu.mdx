@@ -24,7 +24,7 @@ notTheSameAs:
 usedFor: 'A dropdown menu keeps a handful of related actions out of sight until they are wanted: the rename, duplicate and delete of a file, the settings of a view. It saves room in a toolbar or a row by turning a crowded set of buttons into one. The list closes when a choice is made, so it fits actions and moves, not the value of a form field.'
 checks:
   - 'Enter, Space or the Down arrow on the button opens the menu, and the first item gets the focus.'
-  - 'The arrow keys move the highlight through the items and skip the one that is off, and a typed letter jumps to the item that starts with it.'
+  - 'The arrow keys move the highlight through the items, the one that is off included, which says aria-disabled and cannot be chosen, and a typed letter jumps to the item that starts with it.'
   - 'Escape closes the menu and puts the focus back on the button that opened it.'
   - 'Choosing an item that acts closes the menu, while a checkbox item or a radio item keeps it open and shows its mark.'
   - 'The button says aria-expanded, the popup is a menu of menu items, and every item is at least 44 px tall on a touch screen.'

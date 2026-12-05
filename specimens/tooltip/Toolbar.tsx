@@ -1,7 +1,8 @@
 import { Tooltip } from '@base-ui/react/tooltip'
-import { useReducer, useState } from 'react'
+import { useId, useReducer, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 
+import { AppScreen } from '../shared/AppScreen.tsx'
 import {
   STATUS_LABEL_CLASS,
   STATUS_LINE_CLASS,
@@ -50,7 +51,8 @@ interface HintButtonProps {
 
 /**
  * A button with a tooltip: it opens on hover after a short rest and at once on keyboard focus, hides on Escape and on
- * a press, and never takes focus itself. A button that is off keeps its focus and says why in the tooltip, because a
+ * a press, and never takes focus itself. The tooltip has the `tooltip` role and the button names it with
+ * `aria-describedby` while it is open, which Base UI leaves to the page. A button that is off keeps its focus and says why in the tooltip, because a
  * real `disabled` button gets neither the hover nor the focus a tooltip needs.
  *
  * The toolbar draws it once for each button.
@@ -77,14 +79,18 @@ function HintButton({
     throw new Error(`The toolbar has no button with the id ${id}.`)
   }
   const isReady = isActionReady(id, state.isSaved)
+  // The tooltip's own id, which the button names while the tooltip is open, as the ARIA pattern asks
+  const tooltipId = useId()
+  const [isOpen, setIsOpen] = useState(false)
   let content: ReactNode = <Glyph id={id} />
   // A text button writes its own name, so its name is its content
   if (action.showsName) {
     content = action.name
   }
   return (
-    <Tooltip.Root>
+    <Tooltip.Root onOpenChange={setIsOpen}>
       <Tooltip.Trigger
+        aria-describedby={isOpen ? tooltipId : undefined}
         aria-disabled={isReady ? undefined : true}
         aria-label={action.showsName ? undefined : action.name}
         aria-pressed={action.isToggle ? state.onIds.includes(id) : undefined}
@@ -105,6 +111,8 @@ function HintButton({
           <Tooltip.Popup
             className={TOOLTIP_POPUP_CLASS}
             data-specimen-overlay=""
+            id={tooltipId}
+            role="tooltip"
           >
             {tooltipTextOf(id, state.isSaved)}
           </Tooltip.Popup>
@@ -142,93 +150,95 @@ export default function Toolbar(): ReactElement {
     dispatch({ type: 'press', id })
   }
   return (
-    <PopupDemoPage
-      lead="Hover a button, or Tab to it, to read its tooltip. Nothing is saved or sent."
-      states={NAMED_STATES}
-      statesIntro={STATES_INTRO}
-      title="Note toolbar"
-    >
-      <Tooltip.Provider closeDelay={0} delay={SHOW_DELAY_MS}>
-        <div
-          aria-label="Note formatting"
-          className="flex flex-wrap items-center gap-2"
-          role="group"
-        >
-          <HintButton
-            className={ICON_BUTTON_CLASS}
-            id="bold"
-            isStart
-            onPress={press}
-            state={state}
-          />
-          <HintButton
-            className={ICON_BUTTON_CLASS}
-            id="italic"
-            onPress={press}
-            state={state}
-          />
-          <HintButton
-            className={ICON_BUTTON_CLASS}
-            id="link"
-            onPress={press}
-            state={state}
-          />
-          <HintButton
-            className={ICON_BUTTON_CLASS}
-            id="share"
-            onPress={press}
-            state={state}
-          />
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <button
-            className={PLAIN_BUTTON_CLASS}
-            onClick={() => {
-              dispatch({ type: 'save' })
-            }}
-            type="button"
+    <AppScreen>
+      <PopupDemoPage
+        lead="Hover a button, or Tab to it, to read its tooltip. Nothing is saved or sent."
+        states={NAMED_STATES}
+        statesIntro={STATES_INTRO}
+        title="Note toolbar"
+      >
+        <Tooltip.Provider closeDelay={0} delay={SHOW_DELAY_MS}>
+          <div
+            aria-label="Note formatting"
+            className="flex flex-wrap items-center gap-2"
+            role="group"
           >
-            Save note
-          </button>
-          <button
-            className={PLAIN_BUTTON_CLASS}
-            onClick={() => {
-              dispatch({ type: 'reset' })
-            }}
-            type="button"
-          >
-            Reset
-          </button>
-        </div>
-        <div className={EDGE_BOX_CLASS} ref={setBoundary}>
-          <p className="absolute inset-x-0 top-1/2 -translate-y-1/2 px-4 text-center text-sm text-neutral-300">
-            The dashed box is the edge. A tooltip that would cross it opens on
-            the other side.
+            <HintButton
+              className={ICON_BUTTON_CLASS}
+              id="bold"
+              isStart
+              onPress={press}
+              state={state}
+            />
+            <HintButton
+              className={ICON_BUTTON_CLASS}
+              id="italic"
+              onPress={press}
+              state={state}
+            />
+            <HintButton
+              className={ICON_BUTTON_CLASS}
+              id="link"
+              onPress={press}
+              state={state}
+            />
+            <HintButton
+              className={ICON_BUTTON_CLASS}
+              id="share"
+              onPress={press}
+              state={state}
+            />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              className={PLAIN_BUTTON_CLASS}
+              onClick={() => {
+                dispatch({ type: 'save' })
+              }}
+              type="button"
+            >
+              Save note
+            </button>
+            <button
+              className={PLAIN_BUTTON_CLASS}
+              onClick={() => {
+                dispatch({ type: 'reset' })
+              }}
+              type="button"
+            >
+              Reset
+            </button>
+          </div>
+          <div className={EDGE_BOX_CLASS} ref={setBoundary}>
+            <p className="absolute inset-x-0 top-1/2 -translate-y-1/2 px-4 text-center text-sm text-neutral-300">
+              The dashed box is the edge. A tooltip that would cross it opens on
+              the other side.
+            </p>
+            <div className="absolute top-2 left-2">
+              <HintButton
+                boundary={boundary}
+                className={EDGE_BUTTON_CLASS}
+                id="archive"
+                onPress={press}
+                state={state}
+              />
+            </div>
+            <div className="absolute right-2 bottom-2">
+              <HintButton
+                boundary={boundary}
+                className={EDGE_BUTTON_CLASS}
+                id="trash"
+                onPress={press}
+                state={state}
+              />
+            </div>
+          </div>
+          <p className={STATUS_LINE_CLASS} role="status">
+            <span className={STATUS_LABEL_CLASS}>Last press: </span>
+            {state.message}
           </p>
-          <div className="absolute top-2 left-2">
-            <HintButton
-              boundary={boundary}
-              className={EDGE_BUTTON_CLASS}
-              id="archive"
-              onPress={press}
-              state={state}
-            />
-          </div>
-          <div className="absolute right-2 bottom-2">
-            <HintButton
-              boundary={boundary}
-              className={EDGE_BUTTON_CLASS}
-              id="trash"
-              onPress={press}
-              state={state}
-            />
-          </div>
-        </div>
-        <p className={STATUS_LINE_CLASS} role="status">
-          <span className={STATUS_LABEL_CLASS}>Last press: </span>
-          {state.message}
-        </p>
-      </Tooltip.Provider>
-    </PopupDemoPage>
+        </Tooltip.Provider>
+      </PopupDemoPage>
+    </AppScreen>
   )
 }

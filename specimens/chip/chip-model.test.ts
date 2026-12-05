@@ -3,9 +3,7 @@ import { expect, test } from 'vitest'
 import {
   chipReducer,
   dishesFor,
-  FIRST_MESSAGE,
   initialChipState,
-  MOST_INGREDIENTS,
   suggestionsFor,
 } from './chip-model.ts'
 
@@ -57,7 +55,7 @@ test('the specimen starts with no filter, two ingredients and the first message'
   const summary = [state.filters, state.ingredients, state.message]
 
   // Assert
-  expect(summary).toEqual([[], ['Garlic', 'Lemon'], FIRST_MESSAGE])
+  expect(summary).toEqual([[], ['Garlic', 'Lemon'], 'Nothing pressed yet.'])
 })
 
 test('pressing a filter chip turns it on and says how many dishes match, and pressing it again turns it off', () => {
@@ -133,6 +131,7 @@ test('an empty text and an ingredient already in the field add nothing and say w
 test('a full field takes no more chips and says how many it holds', () => {
   // Arrange
   let state = initialChipState()
+  // Four more ingredients fill the field to its most
   for (const name of ['Salt', 'Basil', 'Pepper', 'Mint']) {
     state = chipReducer(state, { type: 'add', text: name })
   }
@@ -141,8 +140,8 @@ test('a full field takes no more chips and says how many it holds', () => {
   const after = chipReducer(state, { type: 'add', text: 'Sage' })
 
   // Assert
-  expect(state.ingredients).toHaveLength(MOST_INGREDIENTS)
-  expect(after.ingredients).toHaveLength(MOST_INGREDIENTS)
+  expect(state.ingredients).toHaveLength(6)
+  expect(after.ingredients).toHaveLength(6)
   expect(after.message).toBe(
     'The list holds 6 ingredients. Remove one to add Sage.',
   )

@@ -42,7 +42,7 @@ const FIRST_INGREDIENTS: readonly string[] = ['Garlic', 'Lemon']
 const SUGGESTED_INGREDIENTS: readonly string[] = ['Salt', 'Basil', 'Pepper']
 
 /** The most input chips the field holds: a longer row would wrap the page about. */
-export const MOST_INGREDIENTS = 6
+const MOST_INGREDIENTS = 6
 
 /** What the specimen remembers. */
 interface ChipState {
@@ -65,7 +65,7 @@ type ChipEvent =
   | { readonly type: 'share' }
 
 /** The sentence the live region starts with, before anything is pressed. */
-export const FIRST_MESSAGE = 'Nothing pressed yet.'
+const FIRST_MESSAGE = 'Nothing pressed yet.'
 
 /**
  * Gives the state the specimen starts in.
@@ -225,6 +225,7 @@ function addIngredient(state: ChipState, text: string): ChipState {
  * ```
  */
 export function chipReducer(state: ChipState, event: ChipEvent): ChipState {
+  // Each kind of press has its own effect on the state
   switch (event.type) {
     case 'toggle': {
       const wasSelected = state.filters.includes(event.id)

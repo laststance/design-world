@@ -16,7 +16,7 @@ export const MENU_POPUP_CLASS =
 /**
  * The shape and the highlight every menu item shares: 36 px tall, 44 px on a device with a touch screen. The item the
  * keyboard or the pointer is on (`data-highlighted`) lightens and takes an inset outline, and a disabled item
- * (`data-disabled`) dims and is skipped by the keys.
+ * (`data-disabled`) dims and cannot be chosen, though the keys still stop on it.
  */
 const ITEM_BASE_CLASS =
   'flex min-h-9 any-pointer-coarse:min-h-11 cursor-default select-none items-center gap-2 rounded-lg px-3 py-1.5 outline-0 data-disabled:pointer-events-none data-disabled:text-neutral-500 data-highlighted:bg-white/10 data-highlighted:outline-2 data-highlighted:-outline-offset-2 data-highlighted:outline-white/70'

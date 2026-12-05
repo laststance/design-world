@@ -41,7 +41,7 @@ export const PINNED_PULL_DOWN_POPUP_CLASS =
 
 /**
  * One command of the menu: 28 px tall, 44 px on a touch screen. The highlighted one (`data-highlighted`) fills with the
- * accent and draws an outline inside it; a disabled one (`data-disabled`) dims and is skipped by the keys.
+ * accent and draws an outline inside it; a disabled one (`data-disabled`) dims and cannot be chosen, though the keys still stop on it.
  */
 export const PULL_DOWN_ITEM_CLASS =
   'flex min-h-7 any-pointer-coarse:min-h-11 cursor-default select-none items-center gap-3 rounded-md px-2.5 py-1 text-neutral-50 outline-0 data-disabled:pointer-events-none data-disabled:text-neutral-500 data-highlighted:bg-sky-700 data-highlighted:text-white data-highlighted:outline-2 data-highlighted:-outline-offset-2 data-highlighted:outline-white/70'

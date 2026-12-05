@@ -79,7 +79,7 @@ type ToolbarEvent =
   | { readonly type: 'reset' }
 
 /** The sentence the status line starts with, before anything is pressed. */
-export const FIRST_MESSAGE =
+const FIRST_MESSAGE =
   'Nothing pressed yet. A touch screen shows no tooltip: this line says what each tap did.'
 
 /**

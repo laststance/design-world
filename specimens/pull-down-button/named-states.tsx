@@ -106,7 +106,7 @@ export const NAMED_STATES: readonly NamedState[] = [
     id: 'command-off',
     name: 'Command off',
     description:
-      'A command that cannot run now is dim and the arrow keys skip it. It stays in the menu, so people know it exists.',
+      'A command that cannot run now is dim and cannot be chosen. The arrow keys still stop on it, so people know it exists and is off.',
     sample: (
       <PopupSample>
         <div
