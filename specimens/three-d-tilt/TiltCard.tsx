@@ -1,7 +1,4 @@
-import { useRef } from 'react'
-import type { KeyboardEvent, PointerEvent, ReactElement } from 'react'
-
-import { canHover } from '../shared/pointer-kind.ts'
+import type { ReactElement } from 'react'
 
 import {
   CARD_CLASS,
@@ -13,13 +10,9 @@ import {
   STAGE_CLASS,
   STRIPES_CLASS,
 } from './class-names.ts'
-import {
-  PERSPECTIVE_PX,
-  cardTransform,
-  glareOf,
-  isTiltKey,
-} from './tilt-model.ts'
+import { PERSPECTIVE_PX, cardTransform, glareOf } from './tilt-model.ts'
 import type { Tilt, TiltAction, TiltKey } from './tilt-model.ts'
+import { useTiltHandlers } from './use-tilt-handlers.ts'
 
 /** What {@link TiltCard} draws. */
 interface TiltCardProps {
@@ -61,40 +54,8 @@ export function TiltCard({
   onRelease,
   onKey,
 }: TiltCardProps): ReactElement {
-  // A finger or a pen on the stage keeps it until it lifts
-  const isHeld = useRef(false)
+  const handlers = useTiltHandlers({ onPoint, onRelease, onKey })
   const glare = glareOf(tilt)
-
-  /**
-   * Reports where a pointer is on the stage, in the stage's own pixels.
-   *
-   * @param event - The pointer event.
-   */
-  function report(event: PointerEvent<HTMLDivElement>): void {
-    const box = event.currentTarget.getBoundingClientRect()
-    onPoint({
-      type: 'point',
-      x: event.clientX - box.left,
-      y: event.clientY - box.top,
-      width: box.width,
-      height: box.height,
-      source: event.pointerType === 'touch' ? 'touch' : 'pointer',
-    })
-  }
-
-  /**
-   * Turns the card for a key and keeps the page from scrolling under it.
-   *
-   * @param event - The keyboard event.
-   */
-  function handleKey(event: KeyboardEvent<HTMLDivElement>): void {
-    // Every other key keeps its own job
-    if (!isTiltKey(event.key)) {
-      return
-    }
-    event.preventDefault()
-    onKey(event.key)
-  }
 
   return (
     <div
@@ -102,44 +63,7 @@ export function TiltCard({
       className={STAGE_CLASS}
       data-specimen-start=""
       data-tilt-stage=""
-      onKeyDown={handleKey}
-      onPointerCancel={() => {
-        isHeld.current = false
-        onRelease()
-      }}
-      onPointerDown={(event) => {
-        // A finger cannot hover, so it holds the stage and drags
-        if (!canHover(event.pointerType)) {
-          isHeld.current = true
-          event.currentTarget.setPointerCapture(event.pointerId)
-        }
-        report(event)
-      }}
-      onPointerEnter={(event) => {
-        // Only a pointer that can hover tilts the card by arriving
-        if (canHover(event.pointerType)) {
-          report(event)
-        }
-      }}
-      onPointerLeave={(event) => {
-        // A mouse leaving lays the card flat; a held finger keeps it until it lifts
-        if (canHover(event.pointerType) && !isHeld.current) {
-          onRelease()
-        }
-      }}
-      onPointerMove={(event) => {
-        // A pointer that hovers tilts the card as it moves, and a finger only while it is down
-        if (canHover(event.pointerType) || isHeld.current) {
-          report(event)
-        }
-      }}
-      onPointerUp={(event) => {
-        // Lifting a finger lays the card flat; a mouse button coming up leaves the card where the pointer is
-        if (!canHover(event.pointerType)) {
-          isHeld.current = false
-          onRelease()
-        }
-      }}
+      {...handlers}
       role="group"
       style={{ perspective: `${String(PERSPECTIVE_PX)}px` }}
       tabIndex={0}
