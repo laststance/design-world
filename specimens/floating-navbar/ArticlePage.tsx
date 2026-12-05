@@ -4,7 +4,7 @@ import { COLUMN_CLASS } from './class-names.ts'
 
 /** The paragraphs of the made-up post, written for this specimen. */
 const PARAGRAPHS: readonly string[] = [
-  'A build used to be something you started and waited for. With Cobble 3 it is something that keeps up with you: it compiles while you type, remembers what it has already done, and tells you which step cost the most time.',
+  'A build used to be something you started and waited for. With Cindermoth 3 it is something that keeps up with you: it compiles while you type, remembers what it has already done, and tells you which step cost the most time.',
   'We rebuilt the cache from the ground up. Two machines that build the same project now share the work, so a fresh checkout on a laptop starts from the output of the office server instead of from nothing.',
   'The report page is new too. It lists every step of the last build with its time beside it, and a step that got slower since yesterday is marked, so that the reason for a long build is never a guess.',
 ]
@@ -31,10 +31,10 @@ export function ArticlePage(): ReactElement {
         Company
       </span>
       <h1 className="mt-4 text-4xl leading-[1.1] font-medium tracking-tight text-balance text-white">
-        Cobble 3 builds twice as fast, and tells you why
+        Cindermoth 3 builds twice as fast, and tells you why
       </h1>
       <p className="mt-3 text-sm text-neutral-300">
-        The Cobble team, <time dateTime="2026-03-03">3 March 2026</time>
+        The Cindermoth team, <time dateTime="2026-03-03">3 March 2026</time>
       </p>
       <div
         aria-hidden="true"

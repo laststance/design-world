@@ -100,7 +100,7 @@ export default function InsetBar({
                       strokeLinejoin="round"
                     />
                   </svg>
-                  Cobble
+                  Cindermoth
                 </span>
               </a>
               <ul className="ml-2 hidden items-center gap-0.5 md:flex">
@@ -123,7 +123,7 @@ export default function InsetBar({
                 </span>
                 <span className="hidden min-[30rem]:block">
                   <a className={BAR_MAIN_CLASS} href="#article">
-                    <span className={GIVE_CLASS}>Get Cobble</span>
+                    <span className={GIVE_CLASS}>Get Cindermoth</span>
                   </a>
                 </span>
                 <span className="md:hidden">
