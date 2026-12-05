@@ -1,0 +1,10 @@
+- alertdialog "Delete Harbor Notes?":
+  - heading "Delete Harbor Notes?" [level=2]
+  - paragraph: This removes its 48 notes and the access of 6 members for good. Projects have no bin, so nothing can be brought back.
+  - text: Type
+  - strong: harbor-notes
+  - text: to confirm
+  - textbox "Type harbor-notes to confirm"
+  - status: Delete project stays off until the name matches.
+  - button "Keep project"
+  - button "Delete project" [disabled]

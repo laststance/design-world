@@ -1,0 +1,104 @@
+---
+title: 'Icon button'
+description: 'An icon button is a button whose whole label is a glyph, so that its name has to be supplied in code and its hit area has to be larger than its drawing.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Action icon'
+  - 'Glyph button'
+  - 'Square button'
+describedAs:
+  - 'a small square button with only a picture on it and no words'
+  - 'the little pencil or trash can on each row that you press to edit or delete it'
+  - 'tiny buttons in a line along the top of a card, each with its own symbol'
+  - 'a heart or a bookmark that you tap and it stays lit'
+  - 'a magnifier or a gear in a corner that opens something when pressed'
+describedAsJa:
+  - '文字がなく、絵だけが描かれた小さな四角いボタン'
+  - '行ごとに並んでいて、押すと編集や削除ができる鉛筆やごみ箱のマーク'
+  - 'カードの上端に、それぞれ別の記号をつけて小さく並んだボタン'
+  - 'ハートやしおりの形で、押すと点いたままになるボタン'
+  - '隅にある虫めがねや歯車の形で、押すと何かが開くボタン'
+notTheSameAs:
+  - entry: button
+    difference: 'carries a visible word, and perhaps a leading icon; an icon button has only the glyph, so its name must be supplied'
+  - entry: icon
+    difference: 'a graphic that is only looked at; an icon button is a control that happens to be drawn with one'
+  - entry: floating-action-button
+    difference: 'a large raised main action that floats over the content; an icon button is a small ordinary control in a bar, a row or a card'
+usedFor: 'Toolbars, table rows, card headers and message composers use icon buttons where room is short, because six actions fit in the space two words would take. The glyph carries the whole meaning, so only a small shared vocabulary such as a magnifier, a plus, a bin or a pencil works, and a tooltip says the rest. A toggle form, such as mute or favourite, shows its state by the glyph and by aria-pressed.'
+checks:
+  - 'The button has an accessible name that says the action ("Delete note", not "trash icon"), supplied by aria-label or visually hidden text, and the title attribute is not its only source.'
+  - 'The glyph is 20 to 24 px but the hit area is at least 44 by 44 px, so that a finger lands on it and a neighbour does not take the press.'
+  - 'Sighted people see the same name in a tooltip on hover and on keyboard focus, and the tooltip is not the only way to learn the name on a touch screen.'
+  - 'A toggle form says aria-pressed and changes its glyph, outlined when off and filled when on, so that the state is not carried by colour alone.'
+  - 'A disabled button keeps its size and place, a loading one stays focusable with aria-busy, and the focus ring is visible on every look: standard, filled, tonal and outlined.'
+read:
+  - title: 'Icon button (action icon)'
+    url: 'https://vocab.design/icon-button'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the accessible name, the tooltip on hover and on focus, the hit area beyond the glyph and the toggle form'
+  - title: 'Icon buttons'
+    url: 'https://m3.material.io/components/icon-buttons/overview'
+    publisher: 'Material Design 3'
+    kind: 'Guidelines'
+    lookFor: 'the standard, filled, tonal and outlined configurations, the toggle variant and the tooltip on web'
+  - title: 'IconButton'
+    url: 'https://primer.style/product/components/icon-button/'
+    publisher: 'Primer'
+    kind: 'Documentation'
+    lookFor: 'a button that shows an icon in place of a text label, and the aria-label it needs'
+see: []
+platform: any
+tier: 1
+siteKinds:
+  - product-app
+search:
+  keywords:
+    - action icon
+    - glyph button
+    - square button
+    - small
+    - only
+    - picture
+    - no
+    - words
+    - little
+    - pencil
+    - trash
+    - can
+    - each
+    - row
+    - you
+    - press
+    - edit
+    - delete
+    - tiny
+    - buttons
+    - line
+    - along
+    - top
+    - card
+    - own
+    - symbol
+    - heart
+    - bookmark
+    - tap
+    - stays
+    - lit
+    - magnifier
+    - gear
+    - corner
+    - opens
+    - something
+    - pressed
+    - 文字がなく、絵だけが描かれた小さな四角いボタン
+    - 行ごとに並んでいて、押すと編集や削除ができる鉛筆やごみ箱のマーク
+    - カードの上端に、それぞれ別の記号をつけて小さく並んだボタン
+    - ハートやしおりの形で、押すと点いたままになるボタン
+    - 隅にある虫めがねや歯車の形で、押すと何かが開くボタン
+---
+
+<EntryPage />

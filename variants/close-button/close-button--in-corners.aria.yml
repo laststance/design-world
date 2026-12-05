@@ -1,0 +1,52 @@
+- main:
+  - heading "Close button" [level=1]
+  - paragraph: The small X that puts a surface away. It sits in the corner furthest from the content, means close and nothing else, and has a 44 px target around a 16 px cross.
+  - heading "Rest and target" [level=2]
+  - paragraph: The cross is 16 px. The dashed box is the 44 by 44 px that a finger can press. The name is Close, never X.
+  - button "Close"
+  - text: Close
+  - heading "In a dialog corner" [level=2]
+  - paragraph: The button stands in the top corner, apart from the two actions below. Escape and a click outside are the quick second ways out; the corner button is the visible one.
+  - group "Delete this draft?":
+    - button "Close dialog"
+    - heading "Delete this draft?" [level=3]
+    - paragraph: The draft and its comments are removed for everyone.
+    - button "Keep draft"
+    - button "Delete"
+  - heading "In a toast" [level=2]
+  - paragraph: A short message with a close button at its end, so the reader can dismiss it before it goes by itself.
+  - text: Draft saved to your notes.
+  - button "Close notification"
+  - heading "In a chip" [level=2]
+  - paragraph: "The same cross on a chip takes the chip off. Its name says what goes: Remove Vegan. The cross is 12 px and its target is still 44 px."
+  - list:
+    - listitem:
+      - text: Vegan
+      - button "Remove Vegan"
+    - listitem:
+      - text: Quick
+      - button "Remove Quick"
+  - heading "Names that say what closes" [level=2]
+  - paragraph: With several panels on screen, Close alone says little. Each button names its panel.
+  - region "Filters panel":
+    - text: Filters
+    - button "Close filters"
+  - region "Sort panel":
+    - text: Sort
+    - button "Close sort"
+  - heading "Hover, focus and pressed" [level=2]
+  - paragraph: The pointer lays a soft disc behind the cross, the keyboard draws a ring, and a press makes the disc darker. Each is held on.
+  - list:
+    - listitem:
+      - button "Close, hover held"
+      - text: Hover held
+    - listitem:
+      - button "Close, focus held"
+      - text: Focus held
+    - listitem:
+      - button "Close, pressed held"
+      - text: Pressed held
+  - heading "Disabled" [level=2]
+  - paragraph: While the save runs, the dialog cannot be closed. The button is dimmed, takes no focus, and the words beside it say why.
+  - text: Saving draft, one moment.
+  - button "Close dialog" [disabled]

@@ -1,0 +1,82 @@
+- main:
+  - heading "Live activity" [level=1]
+  - paragraph: "A persistent view of something that is still happening, drawn outside the app that owns it: on the lock screen, and as a compact, expanded or minimal island near the top of the display. One made-up bread delivery runs through every form. Each form is a real link that opens the app."
+  - heading "Lock screen banner" [level=2]
+  - paragraph: "The full form: what, when, one sentence of status and the stops. The stop in progress says so with aria-current."
+  - link "Bread order Arrives 12:40 Courier is 2 stops away Packed (done) Picked up (done) On the way Delivered":
+    - /url: "#sp-top"
+    - text: Bread order Arrives 12:40 Courier is 2 stops away
+    - list:
+      - listitem: Packed (done)
+      - listitem: Picked up (done)
+      - listitem: On the way
+      - listitem: Delivered
+  - 'heading "Island: compact" [level=2]'
+  - paragraph: "The one activity in the island: a glyph at the leading side and the one figure that matters at the trailing side."
+  - link "Bread order, arriving in 9 min":
+    - /url: "#sp-top"
+  - 'heading "Island: minimal" [level=2]'
+  - paragraph: "With two activities running each gets a small circle: one attached to the island, one detached beside it. A circle holds a glyph and no words."
+  - link "Bread order, 9 minutes away":
+    - /url: "#sp-top"
+  - link "Kitchen timer, 4 minutes left":
+    - /url: "#sp-top"
+  - 'heading "Island: expanded" [level=2]'
+  - paragraph: "Shown while a reader presses and holds the compact form: room for a line of status and the stops, and the same single link into the app."
+  - link "Bread order 12:40 Courier is 2 stops away Packed (done) Picked up (done) On the way Delivered":
+    - /url: "#sp-top"
+    - text: Bread order 12:40 Courier is 2 stops away
+    - list:
+      - listitem: Packed (done)
+      - listitem: Picked up (done)
+      - listitem: On the way
+      - listitem: Delivered
+  - heading "Rewritten in place" [level=2]
+  - paragraph: There is one activity and its number is always the current one. A notification would be a second message that only gets older.
+  - link "Bread order at 12:31, arriving in 9 min":
+    - /url: "#sp-top"
+  - text: 12:31
+  - link "Bread order at 12:36, arriving in 4 min":
+    - /url: "#sp-top"
+  - text: 12:36
+  - heading "Ended" [level=2]
+  - paragraph: When the delivery ends the banner says so in words and stops changing. The island lets go of the slot, and the banner soon leaves the lock screen.
+  - link "Bread order Delivered 12:38 Left at the door Packed (done) Picked up (done) On the way (done) Delivered":
+    - /url: "#sp-top"
+    - text: Bread order Delivered 12:38 Left at the door
+    - list:
+      - listitem: Packed (done)
+      - listitem: Picked up (done)
+      - listitem: On the way (done)
+      - listitem: Delivered
+  - heading "Out of date" [level=2]
+  - paragraph: No update has come for a while. The banner keeps the last known state, dimmed, and says when it was last true, so that it never passes for live.
+  - link "Bread order Arrives 12:40 Last update 12:31. May be out of date. Packed (done) Picked up (done) On the way Delivered":
+    - /url: "#sp-top"
+    - text: Bread order Arrives 12:40 Last update 12:31. May be out of date.
+    - list:
+      - listitem: Packed (done)
+      - listitem: Picked up (done)
+      - listitem: On the way
+      - listitem: Delivered
+  - heading "Long text" [level=2]
+  - paragraph: A long title stops at the edge of the card with an ellipsis, and the time at the right never moves.
+  - link "Bread order from the Marlow Quay bakery on Harbour Street Arrives 12:40 Courier is 2 stops away Packed (done) Picked up (done) On the way Delivered":
+    - /url: "#sp-top"
+    - text: Bread order from the Marlow Quay bakery on Harbour Street Arrives 12:40 Courier is 2 stops away
+    - list:
+      - listitem: Packed (done)
+      - listitem: Picked up (done)
+      - listitem: On the way
+      - listitem: Delivered
+  - heading "Hover, focus and press" [level=2]
+  - paragraph: The pointer lightens the form, Tab draws a ring and a press sinks it. Each state is held on here.
+  - link "Bread order, hover held, arriving in 9 min":
+    - /url: "#sp-top"
+  - text: Hover held
+  - link "Bread order, focus held, arriving in 9 min":
+    - /url: "#sp-top"
+  - text: Focus held
+  - link "Bread order, press held, arriving in 9 min":
+    - /url: "#sp-top"
+  - text: Press held

@@ -1,0 +1,112 @@
+---
+title: 'Blame view'
+description: 'A blame view labels each line of a file with the change that last touched it, saying who made that change, when, and with what message.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Git blame'
+  - 'Annotate view'
+  - 'Line history'
+describedAs:
+  - 'source code where every line has a name and a date printed in a column on its left'
+  - 'a file view that shows who changed each line last, with colours that fade with age'
+  - 'a coloured strip beside code that shows author initials and a short message'
+  - 'the screen you open to find out why a strange line exists and who wrote it'
+  - 'lines grouped in blocks, each block labelled with a short note like 2 weeks ago'
+describedAsJa:
+  - '各行の左に名前と日付が列で並んでいるソースコード'
+  - '行ごとに最後に変えた人が分かり、古さで色が薄くなるファイル表示'
+  - 'コードの横に、作者のイニシャルと短いメモが入った色付きの帯'
+  - '変な行がなぜあるのか、誰が書いたのかを調べるために開く画面'
+  - '行がまとまりごとに分かれ、「2週間前」のような短い注釈が付いたもの'
+notTheSameAs:
+  - entry: code-block
+    difference: 'shows lines of code to read or copy, with no history; a blame view puts the last change of each line beside it'
+  - entry: timeline
+    difference: 'lays the events of one thing along a line in order; a blame view shows only the most recent touch of each line and nothing before it'
+  - entry: table
+    difference: 'a general grid of rows and columns; a blame view is a table with a fixed meaning, where one commit cell spans the lines it changed'
+usedFor: 'Code hosts and editors open a blame view when a line looks odd and a developer wants to know why it is there. A gutter beside the code gives the author, a short message and the age of the last change, and lines from one commit share a single cell. Colour by age shows which parts were just rewritten and which have not moved for years, and a click leads from a line to the discussion behind it.'
+checks:
+  - 'Lines from the same commit share one cell, and that cell holds the author, a short message, a relative age and an abbreviated hash.'
+  - 'Age is written in words as well as shown by colour, so the heat scale is never the only sign.'
+  - 'The code stays in monospace, and a long line scrolls inside the view without widening the page.'
+  - 'The view is a table with column and row headers, and the scrolling region can take focus and has a name.'
+  - 'Lines that are not committed yet are marked as such in the gutter, not given the name of an old author.'
+read:
+  - title: 'Blame view (git blame)'
+    url: 'https://vocab.design/blame-view'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the other names annotate view and line history, the compressed gutter and colour by age'
+  - title: 'Viewing and understanding files'
+    url: 'https://docs.github.com/en/repositories/working-with-files/using-files/viewing-and-understanding-files'
+    publisher: 'GitHub Docs'
+    kind: 'Documentation'
+    lookFor: 'the section on the blame view, where each commit lists its author, description and date'
+  - title: 'git-blame'
+    url: 'https://git-scm.com/docs/git-blame'
+    publisher: 'Git'
+    kind: 'Documentation'
+    lookFor: 'what the command shows for each line, and the options for age colours and for ignoring revisions'
+see: []
+platform: web
+tier: 3
+siteKinds:
+  - product-app
+  - documentation
+search:
+  keywords:
+    - git blame
+    - annotate view
+    - line history
+    - source
+    - code
+    - every
+    - has
+    - name
+    - date
+    - printed
+    - column
+    - left
+    - file
+    - shows
+    - changed
+    - each
+    - last
+    - colours
+    - fade
+    - age
+    - coloured
+    - strip
+    - author
+    - initials
+    - short
+    - message
+    - screen
+    - you
+    - open
+    - find
+    - why
+    - strange
+    - exists
+    - wrote
+    - lines
+    - grouped
+    - blocks
+    - block
+    - labelled
+    - note
+    - like
+    - '2'
+    - weeks
+    - ago
+    - 各行の左に名前と日付が列で並んでいるソースコード
+    - 行ごとに最後に変えた人が分かり、古さで色が薄くなるファイル表示
+    - コードの横に、作者のイニシャルと短いメモが入った色付きの帯
+    - 変な行がなぜあるのか、誰が書いたのかを調べるために開く画面
+    - 行がまとまりごとに分かれ、「2週間前」のような短い注釈が付いたもの
+---
+
+<EntryPage />

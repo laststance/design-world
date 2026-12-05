@@ -1,0 +1,109 @@
+---
+title: 'Progress indicator'
+description: 'A progress indicator tells a person that work is under way and, when the total is known, how much of it is done, as a bar or a ring that either fills or keeps moving.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Progress'
+describedAs:
+  - 'a bar or a ring that shows a job is still going while I wait'
+  - 'the strip across the top of the screen that fills as a page loads'
+  - 'a circle that keeps going round when the app does not know how long it will take'
+  - 'the percentage and bar that show while a big file uploads and then go away'
+  - 'a loading sign that either fills up or just keeps moving, depending on whether anyone knows the end'
+describedAsJa:
+  - '待っている間、作業が続いていることを知らせる棒や輪'
+  - 'ページが読み込まれるにつれて、画面の上端で伸びていく線'
+  - '終わるまでの時間が分からないときに、回り続ける丸'
+  - '大きなファイルを送る間だけ出て、終わると消えるパーセントと棒'
+  - '終わりが分かるときは埋まっていき、分からないときは動き続けるだけの読み込み表示'
+notTheSameAs:
+  - entry: progress-bar
+    difference: 'one kind of indicator, the straight bar that fills; a progress indicator is the family that also holds rings and loops of unknown length, and the choice between them'
+  - entry: progress-ring
+    difference: 'the circular kind with a known total; a progress indicator asks which kind a task needs and how that task changes from queued to done'
+  - entry: spinner
+    difference: 'the loop for a wait of unknown length; a progress indicator may be a spinner or a filling shape, depending on whether the total is known'
+  - entry: skeleton
+    difference: 'a grey outline of the content that is on its way; a progress indicator reports on the work itself'
+usedFor: 'Uploads, installs, exports, sign-in checks and page loads show a progress indicator so that a person knows the app has not stalled. When the total is known, a bar or a ring that fills lets them judge whether to stay or come back later. When it is not, a looping stripe or arc still shows that the work is alive. It shows while the work runs and gives way to a clear message at the end.'
+checks:
+  - 'Each indicator names its task and gives its value in text, such as 45% or Working, beside the shape, so that the number is not carried by the fill alone.'
+  - 'A task with a known total uses a determinate indicator that only moves forward, and a task with an unknown total uses an indeterminate one that shows no number.'
+  - 'Complete, paused and failed are each told by a word and an icon as well as a colour, and a failed task offers a way to try again.'
+  - 'A looping stripe or arc moves only when the person has not asked for reduced motion, and with reduced motion it shows a still stripe or arc and the word Working.'
+  - 'The role and the value come from a native progress element (or role progressbar with aria-valuenow), which has no value attribute while the total is unknown.'
+read:
+  - title: 'Progress indicators'
+    url: 'https://developer.apple.com/design/human-interface-guidelines/progress-indicators'
+    publisher: 'Apple Human Interface Guidelines'
+    kind: 'Guidelines'
+    lookFor: 'determinate and indeterminate indicators, when to prefer a determinate one, and the circular and bar forms'
+  - title: 'Progress indicators'
+    url: 'https://m3.material.io/components/progress-indicators/overview'
+    publisher: 'Material Design 3'
+    kind: 'Guidelines'
+    lookFor: 'the two variants, linear and circular, and the advice to use one configuration for every instance of a process'
+  - title: '<progress>: the Progress Indicator element'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/progress'
+    publisher: 'MDN'
+    kind: 'Documentation'
+    lookFor: 'the value and max attributes, and the indeterminate state when no value is given'
+see: []
+platform: any
+tier: 1
+siteKinds:
+  - product-app
+search:
+  keywords:
+    - progress
+    - bar
+    - ring
+    - shows
+    - job
+    - still
+    - going
+    - i
+    - wait
+    - strip
+    - across
+    - top
+    - screen
+    - fills
+    - page
+    - loads
+    - circle
+    - keeps
+    - round
+    - app
+    - does
+    - know
+    - long
+    - will
+    - take
+    - percentage
+    - show
+    - big
+    - file
+    - uploads
+    - go
+    - away
+    - loading
+    - sign
+    - either
+    - just
+    - moving
+    - depending
+    - whether
+    - anyone
+    - knows
+    - end
+    - 待っている間、作業が続いていることを知らせる棒や輪
+    - ページが読み込まれるにつれて、画面の上端で伸びていく線
+    - 終わるまでの時間が分からないときに、回り続ける丸
+    - 大きなファイルを送る間だけ出て、終わると消えるパーセントと棒
+    - 終わりが分かるときは埋まっていき、分からないときは動き続けるだけの読み込み表示
+---
+
+<EntryPage />

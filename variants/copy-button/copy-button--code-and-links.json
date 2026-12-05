@@ -1,0 +1,13 @@
+{
+  "id": "copy-button--code-and-links",
+  "entry": "copy-button",
+  "title": "Copy an install command and a link",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "An icon copy button on a code block and a labelled one beside a link, with idle, hover, focus, press, copying, copied, failed with the text selected, and disabled.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "copy-button/CodeAndLinks.tsx",
+  "position": 1
+}
