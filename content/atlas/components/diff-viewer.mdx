@@ -1,0 +1,108 @@
+---
+title: 'Diff viewer'
+description: 'A diff viewer puts two versions of a text against each other and marks every line that was added, removed or left as it was.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Diff view'
+  - 'Unified diff'
+  - 'Side-by-side diff'
+  - 'Split diff'
+  - 'Code diff'
+describedAs:
+  - 'code where some lines are tinted red with a minus and others green with a plus'
+  - 'the screen in a pull request that shows exactly what a change did to a file'
+  - 'two numbers in the left margin of each line, one for before and one for after'
+  - 'a small plus button that pops up beside a line when I point at it so I can leave a note'
+  - 'a before and after of a document with the changed lines lit up'
+describedAsJa:
+  - '消した行は赤で「−」、足した行は緑で「＋」が付いているコード'
+  - 'プルリクエストで、ファイルに何が変わったかをそのまま見せる画面'
+  - '各行の左に、変更前と変更後の行番号が二つ並んでいる表示'
+  - '行にポインタを乗せると横に小さな「＋」が出て、そこへコメントを書ける表示'
+  - '前と後の文章を並べて、変わった行だけが光って見えるもの'
+notTheSameAs:
+  - entry: code-block
+    difference: 'shows one version of some code to read or copy; a diff viewer sets two versions against each other and marks each line'
+  - entry: blame-view
+    difference: 'labels each line with the change that last touched it; a diff viewer shows what one change did to the lines it touched'
+usedFor: 'Code hosts, editors and review tools open a diff viewer when someone has to judge a change before it lands. Each line is marked as added, removed or unchanged, so the reader sees what moved without holding two files in mind. A button beside a line starts a comment on exactly that line, and stretches of unchanged lines fold away to keep the changes in view.'
+checks:
+  - 'Added, removed and unchanged lines each carry a sign character in a column of their own, so the diff reads without any colour.'
+  - 'The old line number and the new line number stand in two gutters, and a line that exists on one side only leaves the other gutter empty.'
+  - 'The comment button of a line shows on hover and on keyboard focus, and it is a target of at least 44 px on a touch screen.'
+  - 'A long line scrolls inside the code box and never widens the page, and the box can be reached with Tab.'
+  - 'The diff is a table with the line numbers as row headers, and each row says in words whether it was added, removed or left as it was.'
+read:
+  - title: 'Diff viewer (diff view)'
+    url: 'https://vocab.design/diff-viewer'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Diff viewer" and the line "also called diff view, side-by-side diff, unified diff, split diff, code diff"'
+  - title: 'git-diff'
+    url: 'https://git-scm.com/docs/git-diff'
+    publisher: 'Git'
+    kind: 'Documentation'
+    lookFor: 'the unified diff format, with a + or - character at the start of each added or removed line, and the option for the lines of context'
+  - title: 'Comparing commits'
+    url: 'https://docs.github.com/en/pull-requests/committing-changes-to-your-project/viewing-and-comparing-commits/comparing-commits'
+    publisher: 'GitHub Docs'
+    kind: 'Documentation'
+    lookFor: 'the compare page, which shows the differences between two points of a repository'
+see: []
+platform: web
+tier: 2
+siteKinds:
+  - product-app
+  - documentation
+search:
+  keywords:
+    - diff view
+    - unified diff
+    - side-by-side diff
+    - split diff
+    - code diff
+    - some
+    - lines
+    - tinted
+    - red
+    - minus
+    - others
+    - green
+    - plus
+    - screen
+    - pull
+    - request
+    - shows
+    - exactly
+    - what
+    - change
+    - did
+    - file
+    - two
+    - numbers
+    - left
+    - margin
+    - each
+    - line
+    - one
+    - small
+    - button
+    - pops
+    - i
+    - point
+    - can
+    - leave
+    - note
+    - document
+    - changed
+    - lit
+    - 消した行は赤で「−」、足した行は緑で「＋」が付いているコード
+    - プルリクエストで、ファイルに何が変わったかをそのまま見せる画面
+    - 各行の左に、変更前と変更後の行番号が二つ並んでいる表示
+    - 行にポインタを乗せると横に小さな「＋」が出て、そこへコメントを書ける表示
+    - 前と後の文章を並べて、変わった行だけが光って見えるもの
+---
+
+<EntryPage />

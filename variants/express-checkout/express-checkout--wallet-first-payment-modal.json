@@ -1,0 +1,15 @@
+{
+  "id": "express-checkout--wallet-first-payment-modal",
+  "entry": "express-checkout",
+  "title": "Wallet-first payment modal",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Payment reduced to one decision: the wallet's one-tap button first with the saved card on it, other wallets behind See more, then email and a saved method under a labelled divider and one Pay button.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "express-checkout/WalletFirstModal.tsx",
+  "sourceHash": "028580c16accff8d7592cc3901a1afb1709c6d7e1a9007ef9006bb4c59eec2d2",
+  "position": 1
+}

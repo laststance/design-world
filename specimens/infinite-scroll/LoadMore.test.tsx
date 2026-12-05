@@ -164,6 +164,25 @@ test('the end of the list coming into view loads the next eight notes after the 
   expect(statusText()).toBe('8 more items loaded. 16 of 40 items shown.')
 })
 
+test('the end coming into view while Load more has the focus loads nothing, so that the Tab key never loses the button it reached', async () => {
+  // Arrange
+  await drawSpecimen()
+  const loadMore = buttonNamed('Load more')
+  act(() => {
+    loadMore.focus()
+  })
+
+  // Act
+  endComesIntoView()
+  wait(700)
+
+  // Assert
+  expect(rowCount()).toBe(8)
+  expect(buttonNamed('Load more')).toBe(loadMore)
+  expect(document.activeElement).toBe(loadMore)
+  expect(statusText()).toBe('8 of 40 items shown.')
+})
+
 test('with loading by view switched off no observer watches and Load more still works', async () => {
   // Arrange
   await drawSpecimen()
