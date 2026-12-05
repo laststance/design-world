@@ -1318,6 +1318,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'search-dialog.spec.ts': ['@desktop'],
     'spreadsheet-touch.spec.ts': ['@chromium', '@chromium'],
     'spreadsheet.spec.ts': ['@desktop'],
+    'site-rules.spec.ts': ['@desktop'],
     'stage-keyboard.spec.ts': ['@desktop'],
     'stage.spec.ts': ['@desktop', '@desktop'],
     'systems.spec.ts': ['@desktop'],

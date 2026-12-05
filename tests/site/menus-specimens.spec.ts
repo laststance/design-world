@@ -190,14 +190,14 @@ test('Share is focusable while it is off, and its tooltip says why; saving the n
   }
 
   // Assert
+  // The tooltips of the buttons passed on the way are still fading out in a slow browser: the open one is the one named
+  const openTooltip = page.locator('[role="tooltip"][data-open]')
   await expect(share).toBeFocused()
   await expect(share).toHaveAttribute('aria-disabled', 'true')
-  await expect(page.getByRole('tooltip')).toHaveText(
-    'Share is off until the note is saved',
-  )
+  await expect(openTooltip).toHaveText('Share is off until the note is saved')
   await page.getByRole('button', { name: 'Save note' }).click()
   await share.hover()
-  await expect(page.getByRole('tooltip')).toHaveText('Share (Ctrl+Shift+S)')
+  await expect(openTooltip).toHaveText('Share (Ctrl+Shift+S)')
 })
 
 test('the tooltip of a button at the top edge of the box opens below it, and the one at the bottom edge opens above it', async ({
