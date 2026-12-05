@@ -1,4 +1,44 @@
 <main class="sp" id="sp-top">
+  <svg
+    class="filters"
+    width="0"
+    height="0"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <filter
+      id="panel-grain"
+      color-interpolation-filters="sRGB"
+      x="0"
+      y="0"
+      width="1"
+      height="1"
+    >
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.8"
+        numOctaves="2"
+        seed="7"
+        stitchTiles="stitch"
+        result="noise"
+      />
+      <feColorMatrix
+        in="noise"
+        type="matrix"
+        values="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1"
+        result="grey"
+      />
+      <feComposite
+        in="SourceGraphic"
+        in2="grey"
+        operator="arithmetic"
+        k1="0"
+        k2="1"
+        k3="0.12"
+        k4="-0.06"
+      />
+    </filter>
+  </svg>
   <h1>Color banding</h1>
   <p class="lead">
     The visible stripes across a gradient when a display or a file cannot render
@@ -38,34 +78,44 @@
         role="img"
         aria-label="A dark panel that fades from deep indigo to near black"
       >
-        <span class="grain"></span>
+        <span class="fill"></span>
       </div>
       <p class="note mode m-smooth">
-        Smooth: the gradient uses the levels your display has. On many screens a
-        shallow dark ramp like this one still shows faint bands.
+        Smooth: the gradient uses the levels your display has. This panel is
+        <span class="fig" data-fig="panel-height">176</span> px tall and 86
+        levels deep, so a level changes every 2 px: too fine to see as a stripe.
+        A taller panel or a shallower ramp gives each level more pixels.
       </p>
       <p class="note mode m-steps">
-        Twelve levels: each stripe is one flat value, and the eye is extremely
-        good at finding the edge between two of them.
+        Twelve levels, simulated: a screen with only twelve levels across this
+        ramp, so each stripe is one flat value
+        <span class="fig" data-fig="stripe-height">14.7</span> px tall, and the
+        eye is extremely good at finding the edge between two of them.
       </p>
       <p class="note mode m-grain">
-        Twelve levels with grain: fine noise puts neighbouring pixels on both
-        sides of each step, and the eye averages them back into the colour that
-        was missing. The fix for banding is grain, not blur.
+        Twelve levels with grain: fine noise, which averages to zero and so
+        leaves the panel as light as the smooth one, puts neighbouring pixels on
+        both sides of each step, and the eye averages them back into the colour
+        that was missing. The fix for banding is grain, not blur.
       </p>
     </section>
     <section class="cell">
       <h2 class="state">The arithmetic behind the stripes</h2>
       <pre class="code">
-from #2a2f66 to #0f1330
-blue channel: 102 down to 48
-= 54 values
-panel 540 px tall
-= about 10 px for each value</pre>
+from #30387c to #0a0e26
+blue channel: 124 down to 38
+= 86 levels
+panel 176 px tall
+= about 2 px for each level</pre>
+      <pre class="code">
+twelve levels, one for each stripe
+176 px / 12 = 14.7 px for each stripe
+a stripe differs from the next by
+3.2 in red, 3.5 in green, 7.2 in blue</pre>
       <p class="note">
-        A screen stores eight bits for each channel, so only these values exist
-        between the two ends. Ten flat pixels beside ten flat pixels of the next
-        value is a stripe.
+        A screen stores eight bits for each channel, so only whole levels exist
+        between the two ends. Fourteen pixels of one flat level beside fourteen
+        pixels of the next is a stripe.
       </p>
       <p class="note">
         Shallow transitions over a large area band hardest: dark hero
@@ -94,6 +144,12 @@ panel 540 px tall
   .sp *::before,
   .sp *::after {
     box-sizing: border-box;
+  }
+  .sp .filters {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
   }
   .sp h1 {
     margin: 0;
@@ -125,9 +181,6 @@ panel 540 px tall
     background: #141414;
     overflow-wrap: anywhere;
   }
-  .sp .wide {
-    grid-column: 1 / -1;
-  }
   .sp .state {
     font-size: 0.875rem;
     line-height: 1.3;
@@ -140,16 +193,11 @@ panel 540 px tall
     color: #b3b3b3;
     overflow-wrap: anywhere;
   }
-  .sp .cap {
-    font-size: 0.8125rem;
-    line-height: 1.3;
-    color: #b3b3b3;
-    overflow-wrap: anywhere;
-  }
-  .sp code {
-    font-family: 'Geist Mono', ui-monospace, monospace;
+  .sp .fig {
+    font-family: 'Geist Mono', monospace;
     font-size: 0.8125rem;
     color: #d4d4d4;
+    white-space: nowrap;
   }
   .sp .vh {
     position: absolute;
@@ -174,7 +222,7 @@ panel 540 px tall
     outline-offset: 2px;
   }
 
-  /* The toggle: a fieldset of radio buttons or check boxes drawn as pills */
+  /* The choice: radio buttons drawn as pills of 44 px, with a ring that fills when chosen */
   .sp .choice {
     min-width: 0;
     margin: 0;
@@ -207,22 +255,25 @@ panel 540 px tall
     font-size: 0.875rem;
     cursor: pointer;
   }
-  .sp .opt:hover,
-  .sp .opt.is-hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .opt:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
+  }
+  .sp .opt:active {
+    filter: brightness(0.82);
   }
   .sp .opt:has(input:checked) {
     border-color: #7cb7ff;
     background: #14243a;
   }
-  .sp .opt:has(input:focus-visible),
-  .sp .opt.is-focus {
+  .sp .opt:has(input:focus-visible) {
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
   }
   .sp .opt span::before {
-    content: '' / '\25CB  ';
+    content: '';
     display: inline-block;
     width: 12px;
     height: 12px;
@@ -232,19 +283,24 @@ panel 540 px tall
     vertical-align: -1px;
   }
   .sp .opt input:checked + span::before {
-    content: '' / '\25CF  ';
     background: currentColor;
   }
-  .sp .opt.chk span::before {
-    content: '' / '\25A1  ';
-    border-radius: 2px;
-  }
-  .sp .opt.chk input:checked + span::before {
-    content: '' / '\25A0  ';
-    background: currentColor;
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .opt {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out;
+    }
+    .sp .opt span {
+      transition: scale 150ms ease-out;
+    }
+    .sp .opt:active span {
+      scale: 0.96;
+    }
   }
 
-  /* A listing of made-up markup or values */
+  /* A listing of made-up values */
   .sp .code {
     margin: 0;
     padding: 12px;
@@ -252,48 +308,47 @@ panel 540 px tall
     border-radius: 8px;
     background: #0f0f0f;
     color: #d4d4d4;
-    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-family: 'Geist Mono', monospace;
     font-size: 0.8125rem;
     line-height: 1.55;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
 
-  /* The panel in three drawings; the stepped one is twelve hard stops. */
+  /* The panel in three drawings: 176 px tall at every width, so that the arithmetic beside it is true at each. */
   .sp .hero {
     position: relative;
-    height: 11rem;
+    height: 176px;
     overflow: hidden;
     border-radius: 10px;
-    background: linear-gradient(to bottom, #2a2f66, #0f1330);
   }
-  .sp .grain {
-    position: absolute;
-    inset: 0;
-    display: none;
-    opacity: 0.22;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  .sp .fill {
+    display: block;
+    height: 100%;
+    background: linear-gradient(to bottom, #30387c, #0a0e26);
   }
-  .sp:has(#bd-steps:checked) .hero,
-  .sp:has(#bd-grain:checked) .hero {
+  /* Twelve flat stripes: the gradient at the middle of each twelfth, from specimens/color-banding/banding-levels.ts */
+  .sp:has(#bd-steps:checked) .fill,
+  .sp:has(#bd-grain:checked) .fill {
     background: linear-gradient(
       to bottom,
-      #292e64 0% 8.33%,
-      #272c5f 8.33% 16.67%,
-      #24295b 16.67% 25%,
-      #222756 25% 33.33%,
-      #202452 33.33% 41.67%,
-      #1e224d 41.67% 50%,
-      #1b2049 50% 58.33%,
-      #191e44 58.33% 66.67%,
-      #171b40 66.67% 75%,
-      #15193b 75% 83.33%,
-      #121637 83.33% 91.67%,
-      #101432 91.67% 100%
+      #2e3678 0% 8.333%,
+      #2b3371 8.333% 16.667%,
+      #282f6a 16.667% 25%,
+      #252c63 25% 33.333%,
+      #22285c 33.333% 41.667%,
+      #1f2555 41.667% 50%,
+      #1b214d 50% 58.333%,
+      #181e46 58.333% 66.667%,
+      #151a3f 66.667% 75%,
+      #121738 75% 83.333%,
+      #0f1331 83.333% 91.667%,
+      #0c102a 91.667% 100%
     );
   }
-  .sp:has(#bd-grain:checked) .grain {
-    display: block;
+  /* The grain: noise with a mean of zero added to the stripes, so that the panel is as light as the smooth one */
+  .sp:has(#bd-grain:checked) .fill {
+    filter: url('#panel-grain');
   }
   .sp .mode {
     display: none;

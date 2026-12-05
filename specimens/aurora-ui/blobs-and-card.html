@@ -1,4 +1,44 @@
 <main class="sp" id="sp-top">
+  <svg
+    class="filters"
+    width="0"
+    height="0"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <filter
+      id="aurora-grain"
+      color-interpolation-filters="sRGB"
+      x="0"
+      y="0"
+      width="1"
+      height="1"
+    >
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.8"
+        numOctaves="2"
+        seed="11"
+        stitchTiles="stitch"
+        result="noise"
+      />
+      <feColorMatrix
+        in="noise"
+        type="matrix"
+        values="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1"
+        result="grey"
+      />
+      <feComposite
+        in="SourceGraphic"
+        in2="grey"
+        operator="arithmetic"
+        k1="0"
+        k2="1"
+        k3="0.2"
+        k4="-0.1"
+      />
+    </filter>
+  </svg>
   <h1>Aurora UI</h1>
   <p class="lead">
     A backdrop of a few big, soft blobs of colour that overlap and glow. Switch
@@ -86,7 +126,6 @@
       <div class="aurora" aria-hidden="true">
         <span class="blob b1"></span><span class="blob b2"></span
         ><span class="blob b3"></span><span class="blob b4"></span>
-        <span class="grain"></span>
       </div>
       <div class="card">
         <p class="card-title">Weekly summary</p>
@@ -202,7 +241,7 @@
     color: #b3b3b3;
   }
   .sp .val {
-    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-family: 'Geist Mono', monospace;
     font-size: 0.8125rem;
     line-height: 1.4;
     color: #b3b3b3;
@@ -262,9 +301,14 @@
     font-size: 0.875rem;
     cursor: pointer;
   }
-  .sp .opt:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .opt:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
+  }
+  .sp .opt:active {
+    filter: brightness(0.82);
   }
   .sp .opt:has(input:checked) {
     border-color: #7cb7ff;
@@ -275,7 +319,7 @@
     outline-offset: 2px;
   }
   .sp .opt span::before {
-    content: '' / '\25CB  ';
+    content: '';
     display: inline-block;
     box-sizing: border-box;
     width: 12px;
@@ -286,8 +330,21 @@
     vertical-align: -1px;
   }
   .sp .opt input:checked + span::before {
-    content: '' / '\25CF  ';
     background: currentColor;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .opt {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out;
+    }
+    .sp .opt span {
+      transition: scale 150ms ease-out;
+    }
+    .sp .opt:active span {
+      scale: 0.96;
+    }
   }
 
   /* Only the line that matches the system's setting shows */
@@ -338,6 +395,13 @@
     position: absolute;
     inset: 0;
     overflow: hidden;
+    background: var(--base);
+  }
+  .sp .filters {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
   }
   .sp .blob {
     position: absolute;
@@ -367,16 +431,10 @@
     bottom: -40%;
     background: #db2777;
   }
-  /* The grain: a faint noise over the top, so that the smooth gradient does not band */
-  .sp .grain {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
-    mix-blend-mode: overlay;
-  }
-  .sp:has(#au-grainy:checked) .grain {
-    opacity: 0.55;
+  /* The grain: noise with a mean of zero added to the backdrop, so that the picture is as light as it was and the soft
+     gradients stop banding. The backdrop is opaque (the base colour is its own ground), so the noise has a picture to add to. */
+  .sp:has(#au-grainy:checked) .aurora {
+    filter: url('#aurora-grain');
   }
 
   /* The words sit on a surface of their own */
@@ -425,7 +483,7 @@
   }
   .sp .cap strong {
     color: #f5f5f5;
-    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-family: 'Geist Mono', monospace;
     font-weight: 600;
   }
 
