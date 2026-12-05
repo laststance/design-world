@@ -1344,6 +1344,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'first-screen.spec.ts': ['@desktop', '@desktop'],
     'header.spec.ts': ['@chromium'],
     'hide-on-scroll-header.spec.ts': ['@chromium', '@chromium'],
+    'home-parts.spec.ts': ['@desktop', '@desktop', '@chromium'],
     'image-cropper.spec.ts': [
       '@desktop',
       ...Array.from({ length: 6 }, () => '@chromium'),

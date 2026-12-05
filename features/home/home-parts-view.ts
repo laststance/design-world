@@ -62,20 +62,20 @@ interface HomePartsView {
 /**
  * Works out what the home page's stage draws, from the catalog: a part whose entry is not published is left out (a
  * part cannot be named by an entry that is not there), and the Progress bar is left out while nothing else is there to
- * count. With no part at all the answer is `null`, so that the page draws no stage.
+ * count. With no part at all the answer holds no part, so that the page draws no stage.
  *
  * `HomeParts.astro` calls it while the home page builds, and the home page's Markdown copy while Blume writes it.
  *
  * @param catalog - The catalog.
- * @returns The published parts, or `null` while none is published.
+ * @returns The published parts; none while no part is published.
  *
  * @example
  * ```ts
- * homePartsView(catalog)?.parts.map((part) => part.name)
+ * homePartsView(catalog).parts.map((part) => part.name)
  * // => ['Segmented control', 'Stepper', 'Slider', 'Switch', 'Checkbox', 'Progress bar']
  * ```
  */
-export function homePartsView(catalog: Catalog): HomePartsView | null {
+export function homePartsView(catalog: Catalog): HomePartsView {
   const published = HOME_FORM_PARTS.flatMap((formPart) => {
     const entry = entryById(catalog, formPart.id)
     // A part whose entry is not published is not drawn
@@ -94,10 +94,6 @@ export function homePartsView(catalog: Catalog): HomePartsView | null {
       definition: entry.definition,
       address: entry.address,
     }))
-  // With no part published the page has no stage
-  if (parts.length === 0) {
-    return null
-  }
   return {
     parts,
     byId: Object.fromEntries(parts.map((part) => [part.id, part])),

@@ -51,6 +51,7 @@ function openStage(): () => void {
  */
 function find(selector: string): HTMLElement {
   const found = document.querySelector<HTMLElement>(selector)
+  // A selector that finds nothing is a mistake of the test, not a result
   if (found === null) {
     throw new Error(`The stage has no ${selector}.`)
   }

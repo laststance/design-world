@@ -15,10 +15,11 @@ const WINDOW_HEIGHT_PX = 900
 
 // Each width is a set of tests of its own
 for (const width of WIDTHS_PX) {
-  // protects=a reader of the home page at any width meets one headline, a lead, the facts, one white main action beside a
-  // dark pill, and a picture of three stills that load; fails_when=the opening loses its headline or its main action, a
-  // second control is white, or a still does not load; no_claim=the words and the look are judged by a reader
-  test(`the home page opens with a headline, a lead, its facts, one white main action and three stills that load (${width}px)`, async ({
+  // protects=a reader of the home page at any width meets one headline, a lead, the facts, the search field, one white
+  // main action beside a dark pill, then the stage and the Atlas, in that order and 32, 24 and 48px apart, and no
+  // picture; fails_when=the opening loses its headline, its field or its main action, a second control is white, the
+  // order or a gap changes, or an image comes back; no_claim=the words and the look are judged by a reader
+  test(`the home page opens with a headline, a lead, its facts, the search field, one white main action and the stage, in that order, with no picture (${width}px)`, async ({
     page,
   }) => {
     // Arrange
@@ -27,16 +28,6 @@ for (const width of WIDTHS_PX) {
     // Act
     await page.goto('/')
     const opening = page.locator('[data-page-opening]')
-    const stills = page.locator('[data-home-stills] img')
-    await expect(stills).toHaveCount(3)
-    const stillsThatLoaded = await stills.evaluateAll((images) =>
-      images.map(
-        (image) =>
-          image instanceof HTMLImageElement &&
-          image.complete &&
-          image.naturalWidth > 0,
-      ),
-    )
     const whitePills = await page
       .locator('[data-home-page] .pill')
       .evaluateAll((pills) =>
@@ -47,6 +38,21 @@ for (const width of WIDTHS_PX) {
           )
           .map((pill) => pill.textContent.trim()),
       )
+    const boxes = await page.evaluate(() => {
+      const edgesOf = (selector: string): [number, number] => {
+        const box = document.querySelector(selector)?.getBoundingClientRect()
+        return [Math.round(box?.top ?? -1), Math.round(box?.bottom ?? -1)]
+      }
+      return {
+        title: edgesOf('[data-home-page] .page-title'),
+        lead: edgesOf('[data-home-page] .page-lead'),
+        facts: edgesOf('[data-home-page] .page-facts'),
+        field: edgesOf('[data-home-page] [data-open-search]'),
+        pills: edgesOf('[data-home-page] .page-actions'),
+        stage: edgesOf('[data-home-page] [data-home-parts]'),
+        atlas: edgesOf('[data-home-page] #library-heading'),
+      }
+    })
 
     // Assert
     await expect(opening.getByRole('heading', { level: 1 })).toHaveCount(1)
@@ -57,34 +63,135 @@ for (const width of WIDTHS_PX) {
       'entries in',
     )
     await expect(
+      opening.getByRole('button', { name: 'Search or describe a UI' }),
+    ).toBeVisible()
+    await expect(
       opening.getByRole('link', { name: 'Browse the Atlas' }),
     ).toHaveAttribute('href', '/atlas')
     await expect(
       opening.getByRole('link', { name: 'See every variant' }),
     ).toHaveAttribute('href', '/variants')
     expect(whitePills).toEqual(['Browse the Atlas'])
-    expect(stillsThatLoaded).toEqual([true, true, true])
+    await expect(page.locator('[data-home-page] img')).toHaveCount(0)
+    await expect(page.locator('[data-home-parts] .home-part')).toHaveCount(6)
+    // The order, top to bottom, and the gaps the design names: the field 32px under the facts, the pills 24px under the
+    // field, the stage 48px under the pills
+    expect(boxes.title[1]).toBeLessThanOrEqual(boxes.lead[0])
+    expect(boxes.lead[1]).toBeLessThanOrEqual(boxes.facts[0])
+    expect(boxes.field[0] - boxes.facts[1]).toBe(32)
+    expect(boxes.pills[0] - boxes.field[1]).toBe(24)
+    expect(boxes.stage[0] - boxes.pills[1]).toBe(48)
+    expect(boxes.atlas[0]).toBeGreaterThan(boxes.stage[1])
   })
 
-  // protects=each still of the home page opens its entry on that variant; fails_when=a tile links to a path that is not
-  // an entry on a variant; no_claim=the three entries chosen for the picture are not judged
-  test(`each still of the home page opens its entry on that variant (${width}px)`, async ({
+  // protects=the lead of the home page ends on no line shorter than a quarter of its box, which `text-wrap: balance`
+  // gives it; fails_when=the lead's last line is a word or two; no_claim=the words of the lead are judged by a reader
+  test(`the lead of the home page has no last line shorter than a quarter of its box (${width}px)`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width, height: WINDOW_HEIGHT_PX })
+
+    // Act
+    await page.goto('/')
+    const lines = await page
+      .locator('[data-home-page] .page-lead')
+      .evaluate((lead) => {
+        const range = document.createRange()
+        range.selectNodeContents(lead)
+        const rects = [...range.getClientRects()]
+        const lastLine = rects.reduce((last, rect) =>
+          rect.top > last.top ? rect : last,
+        )
+        return {
+          lineCount: new Set(rects.map((rect) => Math.round(rect.top))).size,
+          lastLineWidthPx: lastLine.width,
+          boxWidthPx: lead.getBoundingClientRect().width,
+        }
+      })
+
+    // Assert
+    expect(lines.lineCount).toBeGreaterThan(1)
+    expect(lines.lastLineWidthPx).toBeGreaterThanOrEqual(lines.boxWidthPx / 4)
+  })
+
+  // protects=the search field of the home page opens the search dialog with the cursor in its field, by a press of the
+  // mouse and by Enter on the focused field; fails_when=the field does nothing, opens the dialog twice or leaves the
+  // cursor elsewhere; no_claim=a tap is held by home-parts.spec.ts, which has a touch screen
+  test(`the search field of the home page opens the search dialog by the mouse and by Enter (${width}px)`, async ({
     page,
   }) => {
     // Arrange
     await page.setViewportSize({ width, height: WINDOW_HEIGHT_PX })
     await page.goto('/')
+    const field = page.getByRole('button', { name: 'Search or describe a UI' })
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
 
     // Act
-    const addresses = await page
-      .locator('[data-home-stills] a')
-      .evaluateAll((links) => links.map((link) => link.getAttribute('href')))
+    await field.click()
+    const openedByMouse = await dialog.isVisible()
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await field.focus()
+    await page.keyboard.press('Enter')
 
     // Assert
-    expect(addresses).toEqual([
-      '/atlas/components/image-cropper?variant=image-cropper--crop-box',
-      '/atlas/styles/liquid-glass?variant=liquid-glass--states',
-      '/atlas/components/comparison-slider?variant=comparison-slider--states',
+    expect(openedByMouse).toBe(true)
+    await expect(dialog).toBeVisible()
+    await expect(dialog.getByRole('combobox')).toBeFocused()
+  })
+
+  // protects=every sentence of the home page stands in its opening, in its stage or under the heading of a section: none
+  // stands loose between two blocks; fails_when=a paragraph appears outside them, as the directions did above the
+  // heading of the list of areas; no_claim=the words of the sentences are judged by a reader
+  test(`every paragraph of the home page is in the opening, in the stage or in a section that has a heading (${width}px)`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width, height: WINDOW_HEIGHT_PX })
+
+    // Act
+    await page.goto('/')
+    const looseParagraphs = await page
+      .locator('[data-home-page] p')
+      .evaluateAll((paragraphs) =>
+        paragraphs
+          .filter((paragraph) => {
+            const isInOpeningOrStage =
+              paragraph.closest('[data-page-opening], [data-home-parts]') !==
+              null
+            const section = paragraph.closest('section')
+            const isUnderAHeading =
+              section !== null && section.querySelector('h2') !== null
+            return !isInOpeningOrStage && !isUnderAHeading
+          })
+          .map((paragraph) => paragraph.textContent.trim()),
+      )
+    const headings = await page.locator('[data-home-page] h2').allInnerTexts()
+
+    // Assert
+    expect(looseParagraphs).toEqual([])
+    expect(headings).toEqual(['Atlas', 'Decisions'])
+  })
+
+  // protects=the home page's list of areas is headed "Atlas" and led into by one paragraph that holds the step a row
+  // leads to and the directions about an entry page; fails_when=the heading is another name, or the two sentences are
+  // two blocks again; no_claim=the rows are held by the area-sentence test below
+  test(`the Atlas section of the home page is led into by one paragraph (${width}px)`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width, height: WINDOW_HEIGHT_PX })
+
+    // Act
+    await page.goto('/')
+    const section = page.locator('[data-index-library]')
+    const leads = await section.locator('.list-lead').allInnerTexts()
+
+    // Assert
+    await expect(section.getByRole('heading', { level: 2 })).toHaveText('Atlas')
+    expect(leads).toEqual([
+      'Choose an area to find a pattern. On an entry page, read what the thing is used for and its checks.',
     ])
   })
 

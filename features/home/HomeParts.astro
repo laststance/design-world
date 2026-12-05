@@ -29,7 +29,6 @@ import {
 } from './home-parts-view.ts'
 
 const view = homePartsView(loadCatalog())
-const byId = view?.byId ?? {}
 const {
   'segmented-control': segmented,
   stepper,
@@ -37,10 +36,10 @@ const {
   switch: toggle,
   checkbox,
   'progress-bar': progress,
-} = byId
+} = view.byId
 ---
 
-{view !== null && (
+{view.parts.length > 0 && (
   <section
     aria-label={HOME_PARTS_LABEL}
     class="home-parts not-prose"

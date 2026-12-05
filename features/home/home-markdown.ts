@@ -28,12 +28,12 @@ import { HOME_ATLAS_HEADING, homeOpening } from './home-view.ts'
  * ```
  */
 export function homePartsList(catalog: Catalog, siteUrl?: string): string {
-  const view = homePartsView(catalog)
+  const { parts } = homePartsView(catalog)
   // A page that draws no stage has no words about it
-  if (view === null) {
+  if (parts.length === 0) {
     return ''
   }
-  const items = view.parts
+  const items = parts
     .map(
       (part) =>
         `- ${markdownLink(part.name, absoluteAddress(part.address, siteUrl))}: ${part.definition}`,

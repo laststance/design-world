@@ -68,7 +68,7 @@ test('draws the six parts in the form’s order, each named, defined and address
   const view = homePartsView(catalog)
 
   // Assert
-  expect(view?.parts).toEqual([
+  expect(view.parts).toEqual([
     {
       id: 'segmented-control',
       label: 'Packet size',
@@ -112,7 +112,7 @@ test('draws the six parts in the form’s order, each named, defined and address
       address: '/atlas/components/progress-bar',
     },
   ])
-  expect(view?.countable).toBe(5)
+  expect(view.countable).toBe(5)
 })
 
 test('leaves out a part whose entry is not published, and counts only the parts that are drawn', () => {
@@ -131,14 +131,14 @@ test('leaves out a part whose entry is not published, and counts only the parts 
   const view = homePartsView(catalog)
 
   // Assert
-  expect(view?.parts.map((part) => part.name)).toEqual([
+  expect(view.parts.map((part) => part.name)).toEqual([
     'Segmented control',
     'Slider',
     'Progress bar',
   ])
-  expect(view?.parts.at(-1)?.label).toBe('0 of 2 parts tried')
-  expect(view?.byId.stepper).toBeUndefined()
-  expect(view?.countable).toBe(2)
+  expect(view.parts.at(-1)?.label).toBe('0 of 2 parts tried')
+  expect(view.byId.stepper).toBeUndefined()
+  expect(view.countable).toBe(2)
 })
 
 test('draws no Progress bar while no other part is published, since it would have nothing to count', () => {
@@ -164,11 +164,11 @@ test('draws no Progress bar while no other part is published, since it would hav
   const viewWithTheBarAlone = homePartsView(withTheBarAlone)
 
   // Assert
-  expect(viewWithASwitch?.parts.map((part) => part.name)).toEqual([
+  expect(viewWithASwitch.parts.map((part) => part.name)).toEqual([
     'Switch',
     'Progress bar',
   ])
-  expect(viewWithTheBarAlone).toBeNull()
+  expect(viewWithTheBarAlone.parts).toEqual([])
 })
 
 test('draws no stage while none of the parts is published, whatever else the Atlas holds', () => {
@@ -185,5 +185,5 @@ test('draws no stage while none of the parts is published, whatever else the Atl
   const view = homePartsView(catalog)
 
   // Assert
-  expect(view).toBeNull()
+  expect(view).toEqual({ parts: [], byId: {}, countable: 0 })
 })
