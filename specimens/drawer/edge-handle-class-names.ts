@@ -13,21 +13,21 @@ const FOCUS_RING =
 
 /** The app's region: the stage, the hub and the drawer between them, which is as high as the hub makes it. */
 export const APP_CLASS =
-  'relative flex min-h-dvh w-full overflow-hidden bg-neutral-950 text-neutral-100'
+  'relative flex min-h-dvh w-full shrink-0 overflow-hidden bg-neutral-950 text-neutral-100'
 
 /** The hub: the panel the drawer hangs from. Below 768px it is the whole window, with a gutter for the handle. */
 export const HUB_CLASS =
-  'relative z-20 flex w-full shrink-0 flex-col gap-5 bg-neutral-900 py-4 pr-4 pl-9 md:w-[22rem] md:border-l md:border-white/10 md:pl-4'
+  'relative z-20 flex w-full shrink-0 flex-col gap-5 bg-neutral-900 py-4 pr-4 pl-9 md:w-[20rem] md:border-l md:border-white/10 md:pl-4 lg:w-[22rem]'
 
 /** The drawer: it hangs off the hub's left edge, behind the hub while it is back, and slides out over the stage. */
 export const DRAWER_CLASS =
-  'invisible absolute inset-y-0 right-0 z-40 w-full translate-x-full overflow-y-auto border-white/10 bg-neutral-900 py-4 pr-4 pl-9 shadow-2xl shadow-black/60 outline-none data-open:visible data-open:translate-x-0 md:right-[22rem] md:z-10 md:w-[22rem] md:border-l md:pl-4 motion-safe:transition-[translate,visibility] motion-safe:duration-300 motion-safe:ease-out'
+  'invisible absolute inset-y-0 right-0 z-40 w-full translate-x-full overflow-y-auto border-white/10 bg-neutral-900 py-4 pr-4 pl-9 shadow-2xl shadow-black/60 outline-none data-open:visible data-open:translate-x-0 md:right-[20rem] md:z-10 md:w-[20rem] md:border-l md:pl-4 lg:right-[22rem] lg:w-[22rem] motion-safe:transition-[translate,visibility] motion-safe:duration-300 motion-safe:ease-out motion-safe:data-open:transition-[translate]'
 
 /**
  * The edge handle: a small tab on the hub's inner edge that travels with the drawer's outer edge, and whose chevron
  * turns with the state. A stretched `::after` makes its target 44px wide, and `any-pointer-coarse` makes it taller.
  */
-export const HANDLE_CLASS = `group absolute top-44 left-0 z-50 grid h-16 w-8 cursor-pointer place-items-center rounded-r-xl border border-l-0 border-white/20 bg-neutral-800 text-neutral-100 after:absolute after:inset-y-0 after:left-0 after:w-11 after:content-[""] hover:bg-neutral-700 active:brightness-[.82] md:right-[22rem] md:left-auto md:w-6 md:rounded-l-xl md:rounded-r-none md:border-r-0 md:border-l md:after:-left-5 md:data-open:-translate-x-[22rem] motion-safe:transition-[translate,background-color,filter] motion-safe:duration-300 ${FOCUS_RING}`
+export const HANDLE_CLASS = `group absolute top-44 left-0 z-50 grid h-16 w-8 cursor-pointer place-items-center rounded-r-xl border border-l-0 border-white/20 bg-neutral-800 text-neutral-100 after:absolute after:inset-y-0 after:left-0 after:w-11 after:content-[""] hover:bg-neutral-700 active:brightness-[.82] md:right-[20rem] md:left-auto md:w-6 md:rounded-l-xl md:rounded-r-none md:border-r-0 md:border-l md:after:-left-5 md:data-open:-translate-x-[20rem] lg:right-[22rem] lg:data-open:-translate-x-[22rem] motion-safe:transition-[translate,background-color,filter] motion-safe:duration-300 ${FOCUS_RING}`
 
 /** The handle's chevron: it points toward the stage while the drawer is back, and away from it once it is out. */
 export const HANDLE_CHEVRON_CLASS =

@@ -112,6 +112,7 @@ for (const way of [
   'outside-press',
   'focus-left',
   'choose',
+  'scroll',
 ] as const satisfies readonly BarMenuEvent[]) {
   test(`closes a pinned panel on ${way}`, () => {
     // Arrange

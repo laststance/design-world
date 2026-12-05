@@ -10,6 +10,7 @@ import {
 import type { ReactElement } from 'react'
 
 import { isEscapeOfPage } from '../escape-key.ts'
+import { AppScreen } from '../shared/AppScreen.tsx'
 import type { SpecimenProps } from '../specimen-state.ts'
 
 import {
@@ -101,8 +102,8 @@ export default function EdgeHandle({
   }, [drawer.isOpen])
 
   return (
-    <div className="bg-neutral-950">
-      <main className={APP_CLASS}>
+    <AppScreen>
+      <div className={APP_CLASS}>
         <Stage />
         <Button
           aria-controls={drawerId}
@@ -128,12 +129,13 @@ export default function EdgeHandle({
             />
           </svg>
         </Button>
-        <aside
+        <section
           aria-labelledby={headingId}
           className={DRAWER_CLASS}
           data-open={drawer.isOpen ? '' : undefined}
           data-specimen-overlay=""
           id={drawerId}
+          inert={!drawer.isOpen}
         >
           <GameDrawerContent
             closeRef={closeRef}
@@ -145,7 +147,7 @@ export default function EdgeHandle({
               setInstalled((current) => toggleInstalled(current, game.id))
             }}
           />
-        </aside>
+        </section>
         <section
           aria-labelledby="hub-title"
           className={HUB_CLASS}
@@ -158,8 +160,8 @@ export default function EdgeHandle({
             onChoose={choose}
           />
         </section>
-      </main>
+      </div>
       <EdgeHandleKey />
-    </div>
+    </AppScreen>
   )
 }

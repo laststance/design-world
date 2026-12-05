@@ -3,7 +3,6 @@ import { expect, test } from 'vitest'
 import {
   filterGames,
   gameById,
-  GAMES,
   initialDrawerState,
   nextDrawerState,
   nextPickIndex,
@@ -100,7 +99,7 @@ test('lists every game for an empty search and no genre', () => {
   const games = filterGames(query, null)
 
   // Assert
-  expect(games).toHaveLength(GAMES.length)
+  expect(games).toHaveLength(7)
 })
 
 test('keeps only the games of the genre whose chip is on', () => {

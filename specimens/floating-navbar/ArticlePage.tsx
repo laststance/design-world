@@ -11,7 +11,8 @@ const PARAGRAPHS: readonly string[] = [
 
 /**
  * The page the bar floats over: a made-up article with a tag, a title, a byline, a large picture drawn from shapes, a
- * few paragraphs, a drawn video frame and a download link. It is tall and bright in places on purpose: the reader
+ * few paragraphs and a drawn video frame. It holds no control of its own, so that nothing of it lies under the open
+ * dropdown out of a finger's reach. It is tall and bright in places on purpose: the reader
  * scrolls it under the bar to see the bar's ground at work.
  *
  * The specimen renders it under the bar.
@@ -61,14 +62,6 @@ export function ArticlePage(): ReactElement {
           </svg>
         </span>
       </div>
-      <a
-        className="group mt-8 inline-flex h-12 min-w-44 cursor-pointer items-center justify-center rounded-lg bg-neutral-100 px-6 text-sm font-semibold text-neutral-950 hover:bg-white active:brightness-[.82] motion-safe:transition-[background-color,filter] motion-safe:duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-        href="#article"
-      >
-        <span className="motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-active:scale-[.96]">
-          Download for macOS
-        </span>
-      </a>
     </article>
   )
 }

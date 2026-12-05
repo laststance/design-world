@@ -31,7 +31,7 @@ interface BarDropdownProps {
  * over one line. It opens when a mouse or a pen hovers it, and on a press, a tap, Enter or Space; a hover that is
  * followed by a press pins it, so that the reader is not shut out of what they were reading. It stays open while the
  * pointer crosses the gap into the panel, and closes on Escape (the focus going back to the button), on a press
- * elsewhere, when the focus leaves, and when a destination is chosen.
+ * elsewhere, when the page scrolls, when the focus leaves, and when a destination is chosen.
  *
  * The bar renders it as the first item of its list at 768px and above.
  *
@@ -54,7 +54,7 @@ export function BarDropdown({ initialState }: BarDropdownProps): ReactElement {
   const leaveTimer = useRef<number | undefined>(undefined)
   const panelId = useId()
 
-  // A press anywhere else on the page puts the panel away, and the listener stands only while the panel does
+  // A press anywhere else on the page, or a scroll of it, puts the panel away; the listeners stand only while the panel does
   useEffect(() => {
     // A closed panel has nothing to put away
     if (!state.isOpen) {
@@ -70,9 +70,18 @@ export function BarDropdown({ initialState }: BarDropdownProps): ReactElement {
       }
       dispatch('outside-press')
     }
+    // A scroll does not bubble, so it is taken in the capture phase from whichever area of the page scrolls
+    const closeOnScroll = (): void => {
+      dispatch('scroll')
+    }
     document.addEventListener('pointerdown', closeOnOutsidePress)
+    document.addEventListener('scroll', closeOnScroll, {
+      capture: true,
+      passive: true,
+    })
     return (): void => {
       document.removeEventListener('pointerdown', closeOnOutsidePress)
+      document.removeEventListener('scroll', closeOnScroll, true)
     }
   }, [state.isOpen])
 
@@ -164,6 +173,7 @@ export function BarDropdown({ initialState }: BarDropdownProps): ReactElement {
         data-open={state.isOpen ? '' : undefined}
         data-specimen-overlay=""
         id={panelId}
+        inert={!state.isOpen}
       >
         <div className={PANEL_FACE_CLASS}>
           <ul aria-label="Product pages" className="grid">

@@ -3,7 +3,7 @@ import type { Browser, Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
-import { pressTab } from './tab-key.ts'
+import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The two specimens that run script: the floating bar with its dropdown, and the games hub with its edge-handle drawer. */
 const BAR_PAGE = '/specimens/floating-navbar--inset-blurred-bar'
@@ -146,7 +146,7 @@ test('the bar opens its Product dropdown on Enter, Tab walks the four destinatio
 
   // Act
   // The brand's link is the first stop, then the Product button
-  await pressTab(page)
+  await pressTabToControl(page)
   await pressTab(page)
   await expect(product).toBeFocused()
   await expect(product).toHaveAttribute('aria-expanded', 'false')
@@ -269,16 +269,17 @@ test('the bar takes a denser ground once the page has scrolled and goes back to 
   // Arrange
   await page.setViewportSize({ width: 1280, height: 720 })
   await openSpecimen(page, `${BAR_PAGE}?state=closed`)
-  const frame = page.locator('[data-scrolled], .group\\/bar').first()
+  // The bar's frame is the element that holds the navigation and carries the mark
+  const frame = page.getByRole('navigation', { name: 'Main' }).locator('..')
   const atTop = await frame.getAttribute('data-scrolled')
 
   // Act
-  await page.evaluate(() => {
-    window.scrollTo(0, 400)
+  await page.locator('main').evaluate((area) => {
+    area.scrollTo(0, 400)
   })
   await expect(frame).toHaveAttribute('data-scrolled', '')
-  await page.evaluate(() => {
-    window.scrollTo(0, 0)
+  await page.locator('main').evaluate((area) => {
+    area.scrollTo(0, 0)
   })
 
   // Assert
@@ -295,8 +296,8 @@ test('the bar stays in view 12 px under the top while the article scrolls under 
   const bar = page.getByRole('navigation', { name: 'Main' })
 
   // Act
-  await page.evaluate(() => {
-    window.scrollTo(0, 900)
+  await page.locator('main').evaluate((area) => {
+    area.scrollTo(0, 900)
   })
   await expect
     .poll(async () => (await bar.boundingBox())?.y ?? -1)
@@ -340,10 +341,10 @@ test('the hub opens its drawer from the edge handle by the keyboard, and Escape 
   await page.setViewportSize({ width: 1280, height: 720 })
   await openSpecimen(page, `${DRAWER_PAGE}?state=closed`)
   const handle = page.getByRole('button', { name: 'Game details' })
-  const drawer = page.getByRole('complementary', { name: 'Marble Mill' })
+  const drawer = page.getByRole('region', { name: 'Marble Mill' })
 
   // Act
-  await pressTab(page)
+  await pressTabToControl(page)
   await expect(handle).toBeFocused()
   const closedAtStart = await handle.getAttribute('aria-expanded')
   await page.keyboard.press('Enter')
@@ -388,14 +389,14 @@ test('a tile of the hub brings the drawer out on its game, and the tile says it 
   const tile = page.getByRole('button', { name: 'Cloud Hop' })
 
   // Act
-  await tile.click()
+  await tile.focus()
+  await page.keyboard.press('Enter')
 
   // Assert
   await expect(tile).toHaveAttribute('aria-expanded', 'true')
-  await expect(
-    page.getByRole('complementary', { name: 'Cloud Hop' }),
-  ).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Cloud Hop' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Cloud Hop' })).toBeVisible()
+  // The drawer comes out beside the list, so the focus stays on the tile that chose it
   await expect(tile).toBeFocused()
 })
 
@@ -459,13 +460,12 @@ test('on a phone the drawer is a sheet over the whole hub, the hub is out of rea
   })
   const page = await touchScreen.open(`${DRAWER_PAGE}?state=closed`)
   const handle = page.getByRole('button', { name: 'Game details' })
-  const hub = page.getByRole('region', { name: 'Playbox' })
+  // Found by its mark: while the sheet is out the hub is inert, and out of the accessibility tree too
+  const hub = page.locator('section[aria-labelledby="hub-title"]')
 
   // Act
   await handle.tap()
-  await expect(
-    page.getByRole('complementary', { name: 'Marble Mill' }),
-  ).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Marble Mill' })).toBeVisible()
   const hubInertWhileOut = await hub.evaluate((element) =>
     element.hasAttribute('inert'),
   )

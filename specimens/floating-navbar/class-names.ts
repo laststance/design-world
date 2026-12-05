@@ -49,7 +49,7 @@ export const BRAND_CLASS = `group inline-flex h-10 any-pointer-coarse:h-11 min-w
 
 /** The panel's frame: it hangs from the trigger, with a 12px bridge of its own so that a pointer crossing the gap never leaves it. */
 export const PANEL_FRAME_CLASS =
-  'invisible absolute top-full left-0 z-40 w-[min(26rem,calc(100vw-2rem))] pt-3 opacity-0 data-open:visible data-open:opacity-100 motion-safe:translate-y-1 motion-safe:transition-[opacity,translate,visibility] motion-safe:duration-150 motion-safe:data-open:translate-y-0'
+  'invisible absolute top-full left-0 z-40 w-[min(26rem,calc(100vw-2rem))] pt-3 opacity-0 data-open:visible data-open:opacity-100 motion-safe:translate-y-1 motion-safe:transition-[opacity,translate,visibility] motion-safe:duration-150 motion-safe:data-open:translate-y-0 motion-safe:data-open:transition-[opacity,translate]'
 
 /** The panel's face: the bar's material, one step denser, since it lies over whatever the page holds. */
 export const PANEL_FACE_CLASS =
@@ -75,7 +75,7 @@ export const COLUMN_CLASS = 'mx-auto w-full max-w-2xl px-4'
 
 /** The sheet that the Menu button opens below 768px: the bar's material, under the bar, holding every destination. */
 export const SHEET_CLASS =
-  'invisible absolute inset-x-0 top-full mt-2 grid gap-1 rounded-2xl border border-white/15 bg-neutral-900 p-2 opacity-0 shadow-2xl shadow-black/50 data-open:visible data-open:opacity-100 supports-[backdrop-filter]:bg-neutral-950/85 supports-[backdrop-filter]:backdrop-blur-xl motion-safe:transition-[opacity,visibility] motion-safe:duration-150 md:hidden'
+  'invisible absolute inset-x-0 top-full mt-2 grid gap-1 rounded-2xl border border-white/15 bg-neutral-900 p-2 opacity-0 shadow-2xl shadow-black/50 data-open:visible data-open:opacity-100 supports-[backdrop-filter]:bg-neutral-950/85 supports-[backdrop-filter]:backdrop-blur-xl motion-safe:transition-[opacity,visibility] motion-safe:duration-150 motion-safe:data-open:transition-opacity md:hidden'
 
 /** A link in the sheet: a row at least 44px high. */
 export const SHEET_LINK_CLASS =

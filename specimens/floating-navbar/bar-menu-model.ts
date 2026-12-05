@@ -27,6 +27,8 @@ export type BarMenuEvent =
   | 'focus-left'
   /** A destination in the panel was chosen. */
   | 'choose'
+  /** The page scrolled, which leaves the panel over content that the reader has moved on from. */
+  | 'scroll'
 
 /**
  * How far the page has scrolled before the bar counts as having content under it: the bar then takes a denser ground

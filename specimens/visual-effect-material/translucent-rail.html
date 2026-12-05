@@ -399,7 +399,7 @@
 
   .vm-window {
     --vm-text: #eef3f6;
-    --vm-dim: #bccbd5;
+    --vm-dim: #d2dee6;
     position: relative;
     display: grid;
     grid-template-columns: 5rem 17rem minmax(0, 1fr);
@@ -416,7 +416,7 @@
     position: absolute;
     inset: 0 auto 0 0;
     width: 22rem;
-    background: rgba(12, 30, 42, 0.44);
+    background: rgba(12, 30, 42, 0.54);
     backdrop-filter: blur(28px) saturate(1.5);
   }
   .vm:has(#vm-unfocused:checked) .vm-window {
@@ -665,8 +665,18 @@
     font-size: 0.9375rem;
   }
 
-  /* Below 640px the pane goes and the rail and the list fill the window */
+  /* Below 640px the pane goes and the rail and the list fill the window; the switches and the picture take less room */
   @media (max-width: 639px) {
+    .vm-controls {
+      gap: 4px 16px;
+    }
+    .vm-opt {
+      padding: 0 12px 0 10px;
+      font-size: 0.875rem;
+    }
+    .vm-desktop {
+      height: 24rem;
+    }
     .vm-window {
       grid-template-columns: 4.5rem minmax(0, 1fr);
     }
