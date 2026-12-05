@@ -291,7 +291,7 @@ export function PaymentSheet({
           <span>{payLabelOf(state.phase)}</span>
         </button>
         <p className={CHECKOUT_FOOTNOTE_CLASS}>
-          Payment is handled by Tidepool Payments. After paying you will see a
+          Payment is handled by Quillmere Payments. After paying you will see a
           thank-you page.
         </p>
       </div>

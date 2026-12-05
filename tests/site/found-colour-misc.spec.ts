@@ -437,7 +437,7 @@ test('the payment sheet starts open with the wallet button first, and Escape clo
 
   // Assert
   expect(firstName).toBe('Close')
-  expect(secondWords).toBe('Tidepool WalletCard0000, pay £5.00')
+  expect(secondWords).toBe('Quillmere WalletCard0000, pay £5.00')
   await expect(sheet).toHaveCount(0)
   await expect(
     page.getByRole('button', { name: 'Support £5.00' }),
@@ -474,7 +474,7 @@ test('See more opens the other wallets, and one press on a wallet pays and ends 
   // Act
   await more.click()
   const expanded = await more.getAttribute('aria-expanded')
-  await sheet.getByRole('button', { name: /^Tidepool Wallet/u }).click()
+  await sheet.getByRole('button', { name: /^Quillmere Wallet/u }).click()
 
   // Assert
   expect(expanded).toBe('true')
@@ -482,7 +482,7 @@ test('See more opens the other wallets, and one press on a wallet pays and ends 
     sheet.getByRole('button', { name: /^Marlow Pay/u }),
   ).toBeVisible()
   await expect(sheet.getByRole('status')).toHaveText(
-    'Paying £5.00 with Tidepool Wallet.',
+    'Paying £5.00 with Quillmere Wallet.',
   )
   await expect(sheet).toContainText('Thank you')
   await expect(sheet.getByRole('button', { name: 'Done' })).toBeFocused()

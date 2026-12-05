@@ -136,7 +136,7 @@ test('the wallet button is the first control after the close button, above the e
   // Assert
   expect(names).toEqual([
     'Close',
-    'Tidepool WalletCard0000, pay £5.00',
+    'Quillmere WalletCard0000, pay £5.00',
     'See more',
     'INPUT',
   ])
@@ -200,14 +200,14 @@ test('a wallet button pays at once with no email, and a second press while it is
   // Arrange
   vi.useFakeTimers()
   await drawSpecimen('open')
-  const wallet = sheetButton('Tidepool Wallet')
+  const wallet = sheetButton('Quillmere Wallet')
 
   // Act
   await press(wallet)
   await press(wallet)
 
   // Assert
-  expect(status()).toBe('Paying £5.00 with Tidepool Wallet.')
+  expect(status()).toBe('Paying £5.00 with Quillmere Wallet.')
   expect(wallet.getAttribute('aria-busy')).toBe('true')
 })
 

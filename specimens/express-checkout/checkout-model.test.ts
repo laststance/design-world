@@ -81,7 +81,7 @@ test('a wallet button pays at once with no email, since the wallet already holds
 
   // Assert
   expect(state.phase).toBe('paying')
-  expect(state.paidWith).toBe('Tidepool Wallet')
+  expect(state.paidWith).toBe('Quillmere Wallet')
   expect(state.emailError).toBe('')
 })
 

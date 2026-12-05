@@ -6,12 +6,15 @@ export const PAYMENT_DELAY_MS = 1200
 
 /** A wallet the buyer can pay with: its id and its name. */
 export interface Wallet {
-  readonly id: 'tidepool' | 'marlow'
+  readonly id: 'quillmere' | 'marlow'
   readonly name: string
 }
 
 /** The wallet whose button stands first, with the saved card named on it. */
-export const FIRST_WALLET: Wallet = { id: 'tidepool', name: 'Tidepool Wallet' }
+export const FIRST_WALLET: Wallet = {
+  id: 'quillmere',
+  name: 'Quillmere Wallet',
+}
 
 /** The other wallets that work on this device: they stand behind "See more". */
 export const OTHER_WALLETS: readonly Wallet[] = [
