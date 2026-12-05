@@ -1096,5 +1096,19 @@
   "variants/confirmation-page/confirmation-page--download-with-demo-loop.png": "26ca35ed383486c2",
   "variants/confirmation-page/confirmation-page--download-with-demo-loop.narrow.png": "1ef8c2dc36b7e369",
   "variants/confirmation-page/confirmation-page--post-download-steps.png": "7b343217a12161c6",
-  "variants/confirmation-page/confirmation-page--post-download-steps.narrow.png": "4f6f57bc349d03ba"
+  "variants/confirmation-page/confirmation-page--post-download-steps.narrow.png": "4f6f57bc349d03ba",
+  "variants/chat-bubble/chat-bubble--terminal-transcript.png": "840d5a5f49a8c9bd",
+  "variants/chat-bubble/chat-bubble--terminal-transcript.narrow.png": "b897b789ceab1475",
+  "variants/chat-launcher/chat-launcher--labelled-tile-launcher.png": "e8caf5a1fdaf57e8",
+  "variants/chat-launcher/chat-launcher--labelled-tile-launcher.narrow.png": "7022c4ac4ec3dd43",
+  "variants/code-block/code-block--job-log-with-digest.png": "41bc649ec646bafb",
+  "variants/code-block/code-block--job-log-with-digest.narrow.png": "a76248a8e8bd35ca",
+  "variants/diff-viewer/diff-viewer--unified-diff-gutters.png": "693f7b7bd649fb5b",
+  "variants/diff-viewer/diff-viewer--unified-diff-gutters.narrow.png": "f99ac91b08acbca6",
+  "variants/inspector/inspector--token-aware-property-inspector.png": "d87442ef9ed60e13",
+  "variants/inspector/inspector--token-aware-property-inspector.narrow.png": "c1a189ece6a8ba90",
+  "variants/status-bar/status-bar--engine-and-resource-status-bar.png": "a37ba0dbb2bba229",
+  "variants/status-bar/status-bar--engine-and-resource-status-bar.narrow.png": "49dd1b2d3439daa6",
+  "variants/trace-viewer/trace-viewer--async-lanes.png": "47ccae3e694d67d3",
+  "variants/trace-viewer/trace-viewer--async-lanes.narrow.png": "7d66756b0e7ccb8e"
 }
