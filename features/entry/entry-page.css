@@ -141,8 +141,11 @@
   content: '';
 }
 
-.entry-page[data-entry-page] .entry-near a:hover ~ .entry-near-difference {
-  color: var(--fg);
+/* The difference brightens with its row's name under a pointer; a tap leaves nothing lit ("Feedback" in DESIGN.md) */
+@media (hover: hover) {
+  .entry-page[data-entry-page] .entry-near a:hover ~ .entry-near-difference {
+    color: var(--fg);
+  }
 }
 
 [data-entry-page] .entry-near-difference {
