@@ -15,7 +15,7 @@
     - radio "○ Purple, 300"
     - text: ○ Purple, 300
   - heading "The lead and what sits opposite it" [level=2]
-  - img "A colour wheel with the lead hue marked and the hue directly opposite it marked"
+  - img "A colour wheel with the lead hue marked and named, and the hue directly opposite it marked, each with its degree": Lead 250° 70°
   - paragraph: Blue at hue 250 and orange at hue 70, 180 degrees apart.
   - heading "Equal measure against a small accent" [level=2]
   - paragraph: "Half and half at one lightness: the shared edge shimmers and each colour makes the other look stronger"

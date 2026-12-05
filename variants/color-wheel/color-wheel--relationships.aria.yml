@@ -13,7 +13,7 @@
     - radio "○ Opposite, 180 degrees"
     - text: ○ Opposite, 180 degrees
   - heading "Chosen relationship on the wheel" [level=2]
-  - img "A colour wheel with the base hue 25 marked and the colours of the chosen relationship marked around it"
+  - img "A colour wheel with the base hue 25 marked and named, and the colours of the chosen relationship marked around it, each with its degree": Base 25° 55°
   - paragraph: "Neighbour: hue 25 and hue 55, thirty degrees apart. They read as one warm family, so nothing between them clashes."
   - heading "Three wheels, three answers for red" [level=2]
   - paragraph: "Paint wheel (red, yellow, blue): green is opposite"
