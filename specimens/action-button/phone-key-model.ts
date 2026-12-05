@@ -11,7 +11,7 @@ export const HOLD_MS = 600
 export type PhoneActionId = 'silent' | 'light' | 'note' | 'timer'
 
 /** One action of the list the reader picks from. */
-export interface PhoneAction {
+interface PhoneAction {
   /** The action's id. */
   readonly id: PhoneActionId
   /**
@@ -30,7 +30,7 @@ export const PHONE_ACTIONS: readonly PhoneAction[] = [
 ]
 
 /** Where a hold on the key is. */
-export type HoldPhase = 'idle' | 'holding' | 'ran' | 'too-short'
+type HoldPhase = 'idle' | 'holding' | 'ran' | 'too-short'
 
 /** Everything the phone's rules know. */
 export interface PhoneKeyState {

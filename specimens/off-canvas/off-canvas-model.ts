@@ -8,10 +8,10 @@
 export const SLIDE_MS = 250
 
 /** One of the panel's phases. A panel that is not `open` is either on its way or off the canvas. */
-export type OffCanvasPhase = 'closed' | 'opening' | 'open' | 'closing'
+type OffCanvasPhase = 'closed' | 'opening' | 'open' | 'closing'
 
 /** Where the keyboard focus has to go after a change, which the hook acts on once. */
-export type FocusRequest = 'panel' | 'trigger'
+type FocusRequest = 'panel' | 'trigger'
 
 /** The layouts of the specimen: a narrow window, where the panel is off canvas, and a wide one, where it stands inline. */
 export type OffCanvasLayout = 'phone' | 'desktop'

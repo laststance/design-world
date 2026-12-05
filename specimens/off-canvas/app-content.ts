@@ -4,7 +4,7 @@
 export type DestinationId = 'beds' | 'harvest' | 'notes'
 
 /** One destination of the menu and the page it shows. */
-export interface Destination {
+interface Destination {
   /** The destination's id. */
   readonly id: DestinationId
   /** The label on the menu and the heading of the page. */

@@ -346,6 +346,10 @@
   .sp .fr.tablet {
     max-width: 34rem;
   }
+  .sp .fr.tablet,
+  .sp .fr.desktop {
+    container-type: inline-size;
+  }
   .sp .fr.desktop {
     max-width: 46rem;
   }
@@ -385,6 +389,11 @@
     min-width: 0;
     padding: 12px;
   }
+  .sp .tablet .pn,
+  .sp .desktop .pn {
+    gap: clamp(0.25rem, 1.4cqw, 0.5rem);
+    padding: clamp(0.35rem, 1.8cqw, 0.75rem);
+  }
   .sp .phone .pn {
     flex: 1;
   }
@@ -399,6 +408,10 @@
   .sp .support {
     background: var(--c-sup);
   }
+  .sp .tablet .rw,
+  .sp .desktop .rw {
+    height: clamp(1.2rem, 5.5cqw, 2.6rem);
+  }
   .sp .rw {
     height: 2.6rem;
     border-radius: 8px;
@@ -406,6 +419,13 @@
   }
   .sp .support .rw {
     height: 2rem;
+  }
+  .sp .desktop .support .rw {
+    height: clamp(1rem, 4.2cqw, 2rem);
+  }
+  .sp .tablet .ln,
+  .sp .desktop .ln {
+    height: clamp(0.25rem, 1.2cqw, 0.6rem);
   }
   .sp .ln {
     height: 0.6rem;
@@ -438,6 +458,17 @@
   .sp .nbadge em {
     grid-area: 1 / 1;
     visibility: hidden;
+  }
+  .sp .tablet .nbadge,
+  .sp .desktop .nbadge {
+    padding: 0.1rem clamp(0.3rem, 1.6cqw, 0.6rem);
+    font-size: clamp(0.5rem, 1.8cqw, 0.8125rem);
+  }
+  .sp .tablet .empty,
+  .sp .desktop .empty {
+    min-height: clamp(2.2rem, 11cqw, 5rem);
+    padding: 0 0.2rem;
+    font-size: clamp(0.5rem, 1.9cqw, 0.8125rem);
   }
   .sp .empty {
     display: grid;
@@ -472,31 +503,31 @@
   .sp .nav.rail {
     flex-direction: column;
     align-items: center;
-    gap: 14px;
-    width: 3.4rem;
-    padding: 14px 0;
+    gap: clamp(0.4rem, 3.2cqw, 0.9rem);
+    width: clamp(2.2rem, 10cqw, 3.4rem);
+    padding: clamp(0.5rem, 3cqw, 0.9rem) 0;
   }
   .sp .nav.rail i {
-    width: 1.7rem;
-    height: 1.7rem;
+    width: 52%;
+    aspect-ratio: 1;
   }
   .sp .nav.side {
     flex-direction: column;
-    gap: 10px;
-    width: 8.5rem;
-    padding: 14px 10px;
+    gap: clamp(0.3rem, 2.2cqw, 0.6rem);
+    width: clamp(3.2rem, 19cqw, 8.5rem);
+    padding: clamp(0.4rem, 2.6cqw, 0.9rem) clamp(0.25rem, 1.6cqw, 0.6rem);
   }
   .sp .nav.side i {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 0 8px;
-    height: 2rem;
+    padding: 0 clamp(0.2rem, 1.4cqw, 0.5rem);
+    height: clamp(1rem, 4.4cqw, 2rem);
   }
   .sp .nav.side i u {
     display: block;
     width: 70%;
-    height: 0.55rem;
+    height: clamp(0.25rem, 1.2cqw, 0.55rem);
     border-radius: 4px;
     background: var(--c-ink);
     opacity: 0.5;
@@ -508,13 +539,13 @@
     flex: 1;
   }
   .sp .desktop .list {
-    flex: 0 0 27%;
+    flex: 0 0 24%;
   }
   .sp .desktop .detail {
     flex: 1;
   }
   .sp .desktop .support {
-    flex: 0 0 22%;
+    flex: 0 0 21%;
   }
 
   /* The open note: one set of rules for the live picture and for the held ones */

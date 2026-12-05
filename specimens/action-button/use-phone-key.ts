@@ -15,7 +15,7 @@ import type { PhoneActionId, PhoneKeyState } from './phone-key-model.ts'
 const HOLD_KEYS: readonly string[] = [' ', 'Enter']
 
 /** The handlers to spread on the Action button of the phone. */
-export interface PhoneKeyProps {
+interface PhoneKeyProps {
   readonly onPointerDown: () => void
   readonly onPointerUp: () => void
   readonly onPointerCancel: () => void
@@ -28,7 +28,7 @@ export interface PhoneKeyProps {
 }
 
 /** What {@link usePhoneKey} gives the specimen. */
-export interface PhoneKeyControls {
+interface PhoneKeyControls {
   /** The phone's state. */
   readonly state: PhoneKeyState
   /** The handlers for the Action button: a pointer or a key held down starts the hold, and letting go ends it. */

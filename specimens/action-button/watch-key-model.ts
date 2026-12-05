@@ -5,10 +5,10 @@
  */
 
 /** The id of a workout the key can be assigned. */
-export type WatchActionId = 'run' | 'swim' | 'hike'
+type WatchActionId = 'run' | 'swim' | 'hike'
 
 /** One workout of the list the reader picks from. */
-export interface WatchAction {
+interface WatchAction {
   /** The workout's id. */
   readonly id: WatchActionId
   /** The label of the settings list: it begins with a verb and has at most three words. */
@@ -32,7 +32,7 @@ export const WATCH_ACTIONS: readonly WatchAction[] = [
 ]
 
 /** Where the workout is. */
-export type WorkoutPhase = 'idle' | 'active' | 'paused'
+type WorkoutPhase = 'idle' | 'active' | 'paused'
 
 /** Everything the watch's rules know. */
 export interface WatchKeyState {

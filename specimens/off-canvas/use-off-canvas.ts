@@ -17,7 +17,7 @@ import type { OffCanvasState } from './off-canvas-model.ts'
 const PANEL_CONTROL_SELECTOR = 'button:not([disabled]), a[href]'
 
 /** What {@link useOffCanvas} gives the specimen. */
-export interface OffCanvasControls {
+interface OffCanvasControls {
   /** The panel's state: its phase, and whether focus was given back. */
   readonly state: OffCanvasState
   /** Asks the panel to open: the menu button calls it. */
