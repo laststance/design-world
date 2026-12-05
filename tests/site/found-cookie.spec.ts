@@ -120,6 +120,35 @@ for (const slug of SLUGS) {
   }
 }
 
+// Each variant has no axe violation in each state the specimen names: with no notice, brought back, and with its choices open
+for (const slug of SLUGS) {
+  test(`${slug} has no axe violation with no notice, with the notice brought back by Cookie settings, and with its preference layer open`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await openSpecimen(page, slug, 'closed')
+    const found: string[] = []
+
+    // Act
+    found.push(...(await violationsIn(page, 'no notice')))
+    await page.getByRole('button', { name: 'Cookie settings' }).click()
+    found.push(...(await violationsIn(page, 'brought back')))
+    const manage = page.getByRole('button', {
+      name: /^(Customise|Customise settings|More options|Manage cookies)$/u,
+    })
+    // Only a variant whose first layer opens the choices has the button
+    if ((await manage.count()) > 0) {
+      await manage.first().click()
+      await expect(page.getByRole('dialog')).toBeVisible()
+      found.push(...(await violationsIn(page, 'preference layer open')))
+    }
+
+    // Assert
+    expect(found).toEqual([])
+  })
+}
+
 /**
  * Tabs through the open page, once round, and lists the stops that lie outside the window or that something covers.
  *
