@@ -582,6 +582,15 @@ characters (`DW1112`).
 - Sibling variants share one fake application (`specimens/shared/`) and its sample data, so they differ only in the
   pattern itself.
 - A specimen's overlay animates under `motion-safe` only, as the pattern would in a product.
+- A control's name holds the words it shows, so that voice control can say them and axe's `label-content-name-mismatch`
+  finds nothing: the Filter button with a count is "Filter 2 applied" (its words, then one more), never an `aria-label`
+  that rewords them ("Filter, 2 applied" broke the words apart). A control that shows no words (an icon) takes any name.
+- A menu or a listbox of a specimen is drawn inside the specimen's main area (the popup's `container` is an element of
+  the page, as in `PresetBar.tsx`), so that no part of the page lies outside a landmark while it is open (axe's
+  `region`). A dialog is its own landmark.
+- A specimen that has states (a popup, a chosen filter, a removed chip) has a spec that runs axe through `axeResultsOf`
+  in each of them, not only on arrival (`tests/site/applied-filters.spec.ts` is the model): the page's own sweep reads
+  the arrival state alone.
 - A specimen that cannot load says so on its page. What a reader writes in one stays with the file it was written on.
 - Read without scripts, a specimen's page says that the specimen runs only as a script, and shows the variant's still
   in its place once the variant has one; until then it promises no picture.
