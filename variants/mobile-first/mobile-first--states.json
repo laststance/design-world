@@ -1,0 +1,12 @@
+{
+  "id": "mobile-first--states",
+  "entry": "mobile-first",
+  "title": "Three screen widths",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "The same page wireframe at 390, 768 and 1280 px with the CSS that adds each layer, plus radios that add the layers one by one.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "mobile-first/states.html"
+}

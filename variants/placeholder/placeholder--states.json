@@ -1,0 +1,12 @@
+{
+  "id": "placeholder--states",
+  "entry": "placeholder",
+  "title": "Placeholder in five states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Empty, focus, filled, disabled and error fields, plus the no-label case to avoid.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "placeholder/states.html"
+}

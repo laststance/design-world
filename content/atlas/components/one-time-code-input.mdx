@@ -22,6 +22,8 @@ describedAsJa:
   - '届いた数字をコピーして貼ると、全部のマスが一度に埋まる入力欄'
   - '暗証番号を入れるときのように、1桁ずつ区切られた数字の欄'
 notTheSameAs:
+  - entry: text-input
+    difference: 'takes free text of any length in one box, where this field takes a fixed-length code shown as separate boxes'
   - entry: segmented-control
     difference: 'is a row of choices you press, where this row of boxes takes typing'
 usedFor: 'Sign-in, sign-up and payment flows show it right after a site sends a six-digit code by text message or e-mail, to prove that the person holds that phone or inbox. It saves effort by taking the code from a phone suggestion or a paste, and by moving the mark to the next box on its own. Because the code expires within minutes, it usually sits beside a resend link and an error line.'

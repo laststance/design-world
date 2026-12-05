@@ -23,6 +23,8 @@ describedAsJa:
 notTheSameAs:
   - entry: segmented-control
     difference: 'always has exactly one chosen, where a toggle group can hold several pressed buttons'
+  - entry: button
+    difference: 'does something once and forgets, where a toggle group button keeps its pressed state'
   - entry: checkbox
     difference: 'is a labelled box sent with a form, where a toggle group button applies its state at once'
 usedFor: 'Rich text editors, map tools and table toolbars use toggle groups for options that stay on after the press: bold, italic and underline together, or left, centre and right alignment. The pressed state is part of the interface, so the person can read how the current selection is set. In the pick-one mode it looks like a segmented control, and in the pick-any mode each button works on its own.'

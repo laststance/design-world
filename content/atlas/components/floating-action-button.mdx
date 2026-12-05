@@ -20,7 +20,9 @@ describedAsJa:
   - '画面の隅にある、新しく作るための丸いボタン'
   - '押すと、その上に小さな丸いボタンがいくつも伸びて出てくる'
   - 'メールやチャットのアプリの隅にある、新しく書くための大きな丸いボタン'
-notTheSameAs: []
+notTheSameAs:
+  - entry: button
+    difference: 'sits in the layout beside its neighbours, where this floats over the content as a layer of its own'
 usedFor: 'Mobile and web apps put one on list, map and inbox screens where a single action dominates, such as composing a message, adding an item or starting a document. It holds its corner while the content scrolls beneath it, and the list needs bottom padding so the last row can clear it. An extended version with a text label is used when the icon alone would be a guess.'
 checks:
   - 'There is one floating action button per screen, for the one action that dominates it.'

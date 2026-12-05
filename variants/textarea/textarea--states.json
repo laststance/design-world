@@ -1,0 +1,12 @@
+{
+  "id": "textarea--states",
+  "entry": "textarea",
+  "title": "Textarea in seven states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "One message box at rest, focus, filled, resizing, disabled, read-only and error, with the real resize corner.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "textarea/states.html"
+}

@@ -1,0 +1,86 @@
+- main:
+  - 'heading "Bar chart: invoices per month" [level=1]'
+  - paragraph: One bar for each month. The height of the bar shows how many invoices went out.
+  - heading "Default" [level=2]
+  - list:
+    - listitem: "Jan : 12 invoices"
+    - listitem: "Feb : 18 invoices"
+    - listitem: "Mar : 9 invoices"
+    - listitem: "Apr : 15 invoices"
+  - paragraph: Bars stand on one line, with the month under each.
+  - heading "With data labels" [level=2]
+  - list:
+    - listitem: "12 Jan : 12 invoices"
+    - listitem: "18 Feb : 18 invoices"
+    - listitem: "9 Mar : 9 invoices"
+    - listitem: "15 Apr : 15 invoices"
+  - paragraph: The number sits above its bar, so no one has to guess it.
+  - heading "Horizontal" [level=2]
+  - list:
+    - listitem: Jan 12
+    - listitem: Feb 18
+    - listitem: Mar 9
+    - listitem: Apr 15
+  - paragraph: The length of the strip shows the value. Good for long names.
+  - heading "Stacked" [level=2]
+  - list:
+    - listitem: "Jan : 8 paid, 4 open"
+    - listitem: "Feb : 12 paid, 6 open"
+    - listitem: "Mar : 6 paid, 3 open"
+    - listitem: "Apr : 10 paid, 5 open"
+  - list:
+    - listitem: Paid
+    - listitem: Open
+  - paragraph: Each bar is split into parts. The whole bar is the total sent.
+  - heading "Grouped" [level=2]
+  - list:
+    - listitem: "Jan : 12 sent, 8 paid"
+    - listitem: "Feb : 18 sent, 12 paid"
+    - listitem: "Mar : 9 sent, 6 paid"
+    - listitem: "Apr : 15 sent, 10 paid"
+  - list:
+    - listitem: Sent
+    - listitem: Paid
+  - paragraph: Two bars side by side for each month, to compare them.
+  - heading "Hover bar" [level=2]
+  - 'link "Jan : 12 invoices"':
+    - /url: "#sp-top"
+  - 'link "Feb : 18 invoices"':
+    - /url: "#sp-top"
+  - 'link "Mar : 9 invoices"':
+    - /url: "#sp-top"
+  - 'link "Apr : 15 invoices"':
+    - /url: "#sp-top"
+  - paragraph: "Point at a bar, or Tab to it: its value appears."
+  - heading "Hover bar (held on)" [level=2]
+  - 'link "Jan : 12 invoices"':
+    - /url: "#sp-top"
+  - 'link "Feb : 18 invoices"':
+    - /url: "#sp-top"
+  - 'link "Mar : 9 invoices"':
+    - /url: "#sp-top"
+  - 'link "Apr : 15 invoices"':
+    - /url: "#sp-top"
+  - paragraph: "Feb held in the hover state: lighter bar, value shown."
+  - heading "Focus (held on)" [level=2]
+  - 'link "Jan : 12 invoices"':
+    - /url: "#sp-top"
+  - 'link "Feb : 18 invoices"':
+    - /url: "#sp-top"
+  - 'link "Mar : 9 invoices"':
+    - /url: "#sp-top"
+  - 'link "Apr : 15 invoices"':
+    - /url: "#sp-top"
+  - paragraph: "Feb held in the focus state: ring and value shown."
+  - heading "Selected bar" [level=2]
+  - group "Pick a month":
+    - text: Pick a month
+    - radio "Jan"
+    - text: Jan
+    - radio "18 Feb" [checked]
+    - text: 18 Feb
+    - radio "Mar"
+    - text: Mar
+    - radio "Apr"
+    - text: Apr
+  - paragraph: The chosen bar turns white with a check mark. Use the arrow keys.

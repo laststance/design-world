@@ -1,0 +1,258 @@
+<main class="sp" id="sp-top">
+  <h1>Screen reader only text</h1>
+  <p class="lead">
+    Text can leave the screen and stay in the page. Turn on the check box to see
+    the words that are hidden.
+  </p>
+  <div class="tools">
+    <label class="check" for="sp-reveal"
+      ><input type="checkbox" id="sp-reveal" />Show the hidden text</label
+    >
+  </div>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Visible</h2>
+      <p class="note">The word Delete is on screen for everyone.</p>
+      <div>
+        <button type="button" class="btn">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path
+              d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            /></svg
+          >Delete
+        </button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Visually hidden</h2>
+      <p class="note">
+        Only the icon shows. A screen reader says: Delete invoice 1042. Turn on
+        the check box to see the hidden words.
+      </p>
+      <div>
+        <button type="button" class="btn">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path
+              d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            /></svg
+          ><span class="sr">Delete invoice 1042</span>
+        </button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Display none (broken)</h2>
+      <p class="note">
+        The words are removed from the page, so a screen reader says nothing for
+        this icon.
+      </p>
+      <div class="ibtn" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path
+            d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+      <code class="rule">display: none</code>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #bdbdbd;
+    background: #2c2c2c;
+  }
+  .sp .btn:focus-visible,
+  .sp .btn.is-focus,
+  .sp .tg input:focus-visible + .btn {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .tg input:checked + .btn .a,
+  .sp .tg input:not(:checked) + .btn .b {
+    display: none;
+  }
+  .sp .tg input:checked + .btn {
+    background: #f5f5f5;
+    border-color: #f5f5f5;
+    color: #0a0a0a;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .btn {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+    }
+  }
+  .sp .rule {
+    display: block;
+    padding: 8px 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0a0a0a;
+    color: #d4d4d4;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .sp .tools {
+    display: flex;
+  }
+  .sp .check {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding-right: 8px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .check input {
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .check input:focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp:has(#sp-reveal:checked) .sr {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 2px 8px;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+    border: 1px dashed #7cb7ff;
+    border-radius: 6px;
+    background: #0a0a0a;
+  }
+  .sp .ibtn {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px dashed #7a7a7a;
+    border-radius: 10px;
+    color: #b3b3b3;
+  }
+</style>

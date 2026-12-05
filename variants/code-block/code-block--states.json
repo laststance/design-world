@@ -1,0 +1,12 @@
+{
+  "id": "code-block--states",
+  "entry": "code-block",
+  "title": "Seven code boxes",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "It shows one code sample in seven forms: default, with line numbers, with highlighted lines, with a file name, with a Copy button that says Copied, wrapped and scrolling.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "code-block/states.html"
+}

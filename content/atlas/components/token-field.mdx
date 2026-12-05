@@ -26,6 +26,8 @@ notTheSameAs:
     difference: 'takes its values from a fixed list, where a token field keeps what the person types'
   - entry: tag
     difference: 'is a static label on an item, where a token lives inside an editable field'
+  - entry: text-input
+    difference: 'holds one plain string, where a token field holds separate values'
 usedFor: 'Mail composers, tagging boxes and filter bars use a token field for a short list of values that the person types, such as recipients, keywords or labels. A comma or the Return key turns the text into a token, so the field shows what is already counted and what is still being typed. Suggestions can help with known values while the field still accepts new ones.'
 checks:
   - 'A commit key such as Return or a comma turns the typed text into a token, and the caret stays after it.'

@@ -1,0 +1,12 @@
+{
+  "id": "sign-in-page--states",
+  "entry": "sign-in-page",
+  "title": "Sign-in form states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A sign-in form empty, with hover and focus held on, with an error message and while loading.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "sign-in-page/states.html"
+}

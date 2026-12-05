@@ -1,0 +1,35 @@
+- main:
+  - heading "Image" [level=1]
+  - paragraph: "One picture in six states: loaded, loading, broken, with a caption, rounded and zoomable. The pictures are drawn with CSS."
+  - checkbox "Play"
+  - text: Play
+  - heading "Loaded" [level=2]
+  - img "Hills at dusk under a low sun"
+  - paragraph: "The picture fills its box. Alt text: Hills at dusk under a low sun."
+  - heading "Loading" [level=2]
+  - text: Loading photo…
+  - paragraph: The box keeps the picture's shape, so the text below does not jump. The bars pulse only while Play is ticked.
+  - heading "Broken" [level=2]
+  - text: "Picture did not load Alt text shows instead: Hills at dusk under a low sun"
+  - paragraph: The alt text takes the place of the picture, so the meaning stays.
+  - heading "With caption" [level=2]
+  - figure "Hills at dusk, seen from the east path.":
+    - img "Hills at dusk under a low sun"
+    - text: Hills at dusk, seen from the east path.
+  - paragraph: A caption sits under the picture and belongs to it.
+  - heading "Rounded" [level=2]
+  - img "Hills at dusk under a low sun"
+  - paragraph: Square, 0 px
+  - img "Hills at dusk under a low sun"
+  - paragraph: Rounded, 12 px
+  - paragraph: Rounded corners are one radius on the picture box.
+  - heading "Zoomable" [level=2]
+  - group:
+    - img "Hills at dusk under a low sun"
+    - text: Zoom in
+  - group:
+    - text: −
+    - img "Hills at dusk under a low sun"
+    - text: Zoom out
+    - img "Hills at dusk under a low sun, enlarged"
+  - paragraph: Press Enter or Space on a row to open the larger picture, and again to close it. The second row is held open.

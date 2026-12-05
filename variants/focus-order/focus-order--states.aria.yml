@@ -1,0 +1,29 @@
+- main:
+  - heading "Focus order" [level=1]
+  - paragraph: The order in which Tab visits controls. The numbers show the stops. Press Tab from the top of this page to follow them.
+  - heading "First stop" [level=2]
+  - button "Back to projects"
+  - paragraph: The first control in the page order gets focus first.
+  - heading "Next stop" [level=2]
+  - button "Share"
+  - paragraph: Each Tab moves to the next control in reading order.
+  - heading "Last stop" [level=2]
+  - button "Save"
+  - paragraph: The final control of the page. Press Tab here to see what happens next.
+  - heading "Wraps to browser" [level=2]
+  - text: Save (last stop) Browser address bar Back to projects
+  - paragraph: After the last stop, focus leaves for the browser's own controls. One more Tab returns to the first stop.
+  - heading "Skipped hidden item" [level=2]
+  - text: "Archive display: none, so it is no stop"
+  - paragraph: A hidden control is passed over. Tick the box below to show it and see the stops renumber.
+  - heading "Out of order (avoid)" [level=2]
+  - button "Save"
+  - button "Name"
+  - button "Date"
+  - paragraph: Shown as Name, Date, Save, but Tab goes Save, Name, Date. The ring jumps. The order of the source must match the look.
+  - 'heading "Try it: show the hidden item" [level=2]'
+  - checkbox "Show Archive"
+  - text: Show Archive
+  - button "Back to projects"
+  - button "Share"
+  - button "Save"

@@ -1,0 +1,12 @@
+{
+  "id": "focus-visible--states",
+  "entry": "focus-visible",
+  "title": "Ring in four cases",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Four cells show a button, a link and a field with no focus, with focus held, after a mouse click, and with the ring removed.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "focus-visible/states.html"
+}

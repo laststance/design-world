@@ -23,6 +23,8 @@ describedAsJa:
 notTheSameAs:
   - entry: pop-up-button
     difference: 'is one target that shows the current choice, where a combo button has a separate action half'
+  - entry: button
+    difference: 'has a single target, where a combo button joins an action and a menu in one control'
 usedFor: 'Editors, mail and invoice tools use a combo button where one action is right nearly every time and a few variants exist: Save with Save as copy, Send with Schedule send, Export with other formats. The common case takes one press, and the arrow keeps the variants out of the way. The menu should hold variants of the main action, not unrelated commands.'
 checks:
   - 'A visible seam separates the two halves, and each half has its own hover, focus and pressed look.'

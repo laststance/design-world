@@ -1,0 +1,25 @@
+- main:
+  - heading "WCAG AA contrast" [level=1]
+  - paragraph: Three grey texts on white, each with its measured ratio. The numbers alone do not give the result, so each line says passes or fails for body text and for large text.
+  - heading "Below 3:1" [level=2]
+  - paragraph: 2.52:1
+  - paragraph: "Text #a3a3a3 on #ffffff"
+  - paragraph: Too faint for any text.
+  - list:
+    - listitem: "Body text, 4.5:1: fails"
+    - listitem: "Large text, 3:1: fails"
+  - heading "3:1 large text" [level=2]
+  - paragraph: 3.03:1
+  - paragraph: "Text #949494 on #ffffff"
+  - paragraph: "Enough for large text only: 24 px, or 18.5 px and up in bold."
+  - list:
+    - listitem: "Body text, 4.5:1: fails"
+    - listitem: "Large text, 3:1: passes"
+  - heading "4.5:1 text" [level=2]
+  - paragraph: 4.54:1
+  - paragraph: "Text #767676 on #ffffff"
+  - paragraph: Enough for body text. Large text passes too.
+  - list:
+    - listitem: "Body text, 4.5:1: passes"
+    - listitem: "Large text, 3:1: passes"
+  - group: + How to read the numbers

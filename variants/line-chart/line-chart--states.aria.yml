@@ -1,0 +1,36 @@
+- main:
+  - heading "Line chart" [level=1]
+  - paragraph: One made-up series of paid invoices over five weeks, drawn eight ways. Hover a point or Tab to it to read its value.
+  - heading "Default" [level=2]
+  - paragraph: One line through five weekly values, with a baseline.
+  - 'img "Line chart of invoices paid per week: 4, 6, 5, 9, 10"'
+  - heading "Hover point" [level=2]
+  - paragraph: "Hover a point or Tab to it: it grows and a label shows its value."
+  - 'img "Line chart of invoices paid per week: 4, 6, 5, 9, 10"'
+  - 'button "Week 1: 4 paid"'
+  - 'button "Week 2: 6 paid"'
+  - 'button "Week 3: 5 paid"'
+  - 'button "Week 4: 9 paid"'
+  - 'button "Week 5: 10 paid"'
+  - heading "Hover point (held on)" [level=2]
+  - paragraph: The same hover look held on for week 3, so a phone shows it.
+  - 'img "Line chart of invoices paid per week: 4, 6, 5, 9, 10"'
+  - heading "Multiple lines" [level=2]
+  - paragraph: Two series differ by dash as well as by colour.
+  - list:
+    - listitem: Paid
+    - listitem: Sent (dashed)
+  - img "Two lines, paid and sent invoices per week"
+  - heading "With markers" [level=2]
+  - paragraph: A ring marks each measured value.
+  - 'img "Line chart of invoices paid per week: 4, 6, 5, 9, 10"'
+  - heading "Smoothed" [level=2]
+  - paragraph: A curve joins the points. It can swing past a value, so show markers when exact numbers matter.
+  - 'img "Line chart of invoices paid per week: 4, 6, 5, 9, 10"'
+  - heading "With grid lines" [level=2]
+  - paragraph: Faint lines at 10, 5 and 0 make the values readable.
+  - 'img "Line chart of invoices paid per week: 4, 6, 5, 9, 10"'
+  - heading "Empty" [level=2]
+  - paragraph: "No data yet: say so in words instead of showing a bare frame."
+  - img "Empty line chart, no data"
+  - paragraph: No invoices paid yet. The line starts with the first payment.

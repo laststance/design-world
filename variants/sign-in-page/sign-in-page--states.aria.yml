@@ -1,0 +1,46 @@
+- main:
+  - heading "Sign-in page" [level=1]
+  - paragraph: A sign-in page asks a returning person who they are. The same small form is drawn in its empty, held-on, error and loading states.
+  - checkbox "Play"
+  - text: Play
+  - heading "Empty" [level=2]
+  - paragraph: "Two labelled fields, one link, one main button. Tab order: Email, Password, Forgot password, Sign in."
+  - form "Sign in, empty":
+    - text: Email
+    - textbox "Email"
+    - text: Password
+    - textbox "Password"
+    - link "Forgot password?":
+      - /url: "#sp-top"
+    - button "Sign in"
+  - heading "Hover and focus" [level=2]
+  - paragraph: Email holds focus on. The button holds hover on.
+  - form "Sign in, held on":
+    - text: Email
+    - textbox "Email": sam@example.com
+    - text: Password
+    - textbox "Password"
+    - link "Forgot password?":
+      - /url: "#sp-top"
+    - button "Sign in"
+  - heading "Error" [level=2]
+  - paragraph: The message uses an icon, words and a red edge, and the fields point to it.
+  - form "Sign in, error":
+    - text: Email
+    - textbox "Email" [invalid]: sam@example.com
+    - text: Password
+    - textbox "Password" [invalid]: wrong-pass
+    - paragraph: Email or password is not right. Check both and try again.
+    - link "Forgot password?":
+      - /url: "#sp-top"
+    - button "Sign in"
+  - heading "Loading" [level=2]
+  - paragraph: The request is on its way. The fields are read-only and the button says Signing in. The ring turns only while Play is ticked and motion is allowed.
+  - form "Sign in, loading":
+    - text: Email
+    - textbox "Email": sam@example.com
+    - text: Password
+    - textbox "Password": secret-pass
+    - link "Forgot password?":
+      - /url: "#sp-top"
+    - button "Signing in…" [disabled]

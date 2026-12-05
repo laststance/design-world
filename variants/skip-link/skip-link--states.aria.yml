@@ -1,0 +1,26 @@
+- main:
+  - 'heading "Skip link: hidden, then focused" [level=1]'
+  - paragraph: The link is the first stop for Tab. It stays out of sight until it has focus, then it jumps past the menu.
+  - heading "Hidden (press Tab here)" [level=2]
+  - link "Skip to main content":
+    - /url: "#sp-main"
+  - navigation "Sample menu":
+    - text: Logo
+    - link "Projects":
+      - /url: "#sp-top"
+    - link "Invoices":
+      - /url: "#sp-top"
+    - link "Tasks":
+      - /url: "#sp-top"
+    - link "Files":
+      - /url: "#sp-top"
+  - text: Main content. Focus lands here after the jump.
+  - paragraph: Nothing shows at rest. Press Tab once and the link appears. Press Enter and focus moves to the main content, past 4 menu links.
+  - heading "Focused (held on)" [level=2]
+  - link "Skip to main content":
+    - /url: "#sp-top"
+  - text: Logo Projects Invoices Tasks Files Main content.
+  - paragraph: The link shows on top of the page with a ring around it.
+  - heading "After the jump (held on)" [level=2]
+  - text: Logo Projects Invoices Tasks Files Main content. Focus lands here.
+  - paragraph: Focus is in the main content with a solid ring. The menu was skipped.

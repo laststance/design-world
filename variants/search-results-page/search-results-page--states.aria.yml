@@ -1,0 +1,104 @@
+- main:
+  - heading "Search results page" [level=1]
+  - paragraph: A made-up results page as a wireframe at three widths. Each region has its name. The filters move from a column to a row to a folded list.
+  - heading "At 1280 px" [level=2]
+  - paragraph: Filters stand in a column beside the count, the list and the pager.
+  - paragraph: Search box
+  - text: Search
+  - searchbox "Search": invoice
+  - paragraph: Filters
+  - list:
+    - listitem: "Type: invoices, tasks, files"
+    - listitem: "Date: any time"
+    - listitem: "Owner: anyone"
+  - paragraph: Result count
+  - paragraph: 24 results for “invoice”
+  - paragraph: Result list
+  - list:
+    - listitem:
+      - link "Invoice 1042, north team":
+        - /url: "#sp-top"
+      - paragraph:
+        - strong: Invoice
+        - text: sent 3 March, due in 14 days.
+    - listitem:
+      - link "Invoice 1038, design files":
+        - /url: "#sp-top"
+      - paragraph:
+        - strong: Invoice
+        - text: sent 21 February, paid.
+    - listitem:
+      - link "Invoice 1031, travel costs":
+        - /url: "#sp-top"
+      - paragraph:
+        - strong: Invoice
+        - text: sent 9 February, paid.
+  - paragraph: Pager
+  - link "Page 1":
+    - /url: "#sp-top"
+    - text: "1"
+  - link "Page 2":
+    - /url: "#sp-top"
+    - text: "2"
+  - link "Page 3":
+    - /url: "#sp-top"
+    - text: "3"
+  - heading "At 768 px" [level=2]
+  - paragraph: The filters become a row of buttons above the list.
+  - paragraph: Search box
+  - text: Search
+  - searchbox "Search": invoice
+  - paragraph: Filters
+  - button "Type"
+  - button "Date"
+  - button "Owner"
+  - paragraph: Result count
+  - paragraph: 24 results for “invoice”
+  - paragraph: Result list
+  - list:
+    - listitem:
+      - link "Invoice 1042, north team":
+        - /url: "#sp-top"
+      - paragraph:
+        - strong: Invoice
+        - text: sent 3 March, due in 14 days.
+    - listitem:
+      - link "Invoice 1038, design files":
+        - /url: "#sp-top"
+      - paragraph:
+        - strong: Invoice
+        - text: sent 21 February, paid.
+  - paragraph: Pager
+  - link "Page 1":
+    - /url: "#sp-top"
+    - text: "1"
+  - link "Page 2":
+    - /url: "#sp-top"
+    - text: "2"
+  - link "Page 3":
+    - /url: "#sp-top"
+    - text: "3"
+  - heading "At 390 px" [level=2]
+  - paragraph: One column. The filters fold into one control, and a button replaces the pager.
+  - paragraph: Search box
+  - text: Search
+  - searchbox "Search": invoice
+  - group: Filters
+  - paragraph: Result count
+  - paragraph: 24 results for “invoice”
+  - paragraph: Result list
+  - list:
+    - listitem:
+      - link "Invoice 1042, north team":
+        - /url: "#sp-top"
+      - paragraph:
+        - strong: Invoice
+        - text: sent 3 March, due in 14 days.
+    - listitem:
+      - link "Invoice 1038, design files":
+        - /url: "#sp-top"
+      - paragraph:
+        - strong: Invoice
+        - text: sent 21 February, paid.
+  - paragraph: Show more
+  - button "Show 10 more"

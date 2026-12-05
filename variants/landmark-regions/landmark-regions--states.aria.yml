@@ -1,0 +1,35 @@
+- main:
+  - heading "Landmark regions of a page" [level=1]
+  - paragraph: Each box is a named region. A screen reader lists them and jumps straight to one.
+  - heading "Banner" [level=2]
+  - paragraph:
+    - code: header
+    - text: "at the top of the page: site name and search. Role: banner."
+  - heading "Navigation" [level=2]
+  - paragraph:
+    - code: nav
+    - text: holds the main links. Two on one page need two different labels.
+  - heading "Main" [level=2]
+  - paragraph:
+    - code: main
+    - text: holds what only this page has. One per page.
+  - heading "Contentinfo" [level=2]
+  - paragraph:
+    - code: footer
+    - text: "at the page end: legal links and the owner of the site. Role: contentinfo."
+  - heading "No landmarks" [level=2]
+  - paragraph:
+    - text: Plain
+    - code: div
+    - text: "boxes make no regions. Regions found: none. The reader must go through every line."
+  - heading "Jump to a region" [level=2]
+  - group "Jump to":
+    - text: Jump to
+    - radio "○ banner"
+    - text: ○ banner
+    - radio "○ navigation"
+    - text: ○ navigation
+    - radio "● main" [checked]
+    - text: ● main
+    - radio "○ contentinfo"
+    - text: ○ contentinfo

@@ -1,0 +1,40 @@
+- main:
+  - heading "Text input" [level=1]
+  - paragraph: "One box for one line of typed text, in nine looks. Hover and focus are shown twice: try them, then held on."
+  - heading "Rest" [level=2]
+  - paragraph: Empty, waiting. A grey edge and a label above.
+  - text: Project name
+  - textbox "Project name"
+  - heading "Hover" [level=2]
+  - paragraph: "Move the pointer over the box: the edge and fill get lighter."
+  - text: Project name
+  - textbox "Project name"
+  - heading "Hover (held on)" [level=2]
+  - paragraph: The hover look held on, so a phone shows it.
+  - text: Project name
+  - textbox "Project name"
+  - heading "Focus" [level=2]
+  - paragraph: "Press Tab to reach the box: a blue ring appears."
+  - text: Project name
+  - textbox "Project name"
+  - heading "Focus (held on)" [level=2]
+  - paragraph: The focus ring held on, so a phone shows it.
+  - text: Project name
+  - textbox "Project name"
+  - heading "Filled" [level=2]
+  - paragraph: Typed text sits inside the box in full contrast.
+  - text: Project name
+  - textbox "Project name": Spring invoices
+  - heading "Disabled" [level=2]
+  - paragraph: Cannot be focused or changed. The dashed edge and dim text say so.
+  - text: Project name
+  - textbox "Project name" [disabled]: Spring invoices
+  - heading "Read-only" [level=2]
+  - paragraph: Can be focused and copied, but not changed. The dashed edge says so.
+  - text: Invoice number
+  - textbox "Invoice number": INV-1042
+  - heading "Error" [level=2]
+  - paragraph: A red edge plus a message in words.
+  - text: Project name
+  - textbox "Project name" [invalid]
+  - paragraph: "Error: Enter a project name."
