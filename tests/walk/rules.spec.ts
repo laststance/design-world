@@ -21,6 +21,49 @@ import { PAGES, START } from './walk-state.ts'
 // fails in one way, and expects the walker to say so
 test.use({ reducedMotion: 'reduce', viewport: { width: 1280, height: 720 } })
 
+/** How many times a press that Playwright has not yet looked at the target of may be taken again by {@link untilLooked}. */
+const MOST_PRESSES_UNTIL_LOOKED = 40
+
+/**
+ * Makes a press of the walker's one that is certain to have looked at what lies over its target. A burst gives each step
+ * a short time (`STEP_TIMEOUT_MS` of `walk-burst.ts`), and a press that runs out of it before Playwright has looked at
+ * its target is a press that missed, whatever lies over the target: on a machine that is busy, Playwright is still
+ * waiting for the target to hold still when the time is up. A page that is wrong in one way each time (a cover that
+ * stays) cannot say what the walker finds if the walker may not have looked, so the press is taken again, with a time of
+ * its own, for as long as the walker calls it a press that missed ({@link whyNotDone}); any other end of it is the end of
+ * the step. A walker that took a cover for no hindrance would never get such an end, and the step would fail.
+ *
+ * @param action - The walker's own press.
+ * @returns The same action, which presses until Playwright has looked.
+ * @throws When no press looked at its target in {@link MOST_PRESSES_UNTIL_LOOKED} tries.
+ *
+ * @example
+ * ```ts
+ * const press = untilLooked(pressOutside) // fails with what lies over the control, however slowly the browser draws
+ * ```
+ */
+function untilLooked(action: WalkAction): WalkAction {
+  return {
+    ...action,
+    perform: async (onPage, state) => {
+      // Each press is a look of its own at a page that does not change
+      for (let press = 1; press <= MOST_PRESSES_UNTIL_LOOKED; press += 1) {
+        try {
+          return await action.perform(onPage, state)
+        } catch (error) {
+          // A press that missed ran out of time before it looked: the page is the same, so it is pressed again
+          if (whyNotDone(error) !== null) {
+            throw error
+          }
+        }
+      }
+      throw new Error(
+        `No press looked at its target in ${MOST_PRESSES_UNTIL_LOOKED} tries.`,
+      )
+    },
+  }
+}
+
 test('a page that never comes to rest is reported with what it never reached: another page still asked for, a switch of the stage still under way, a document still loading, a scroll that goes on', async ({
   page,
 }) => {
@@ -48,6 +91,20 @@ test('a page that never comes to rest is reported with what it never reached: an
   await page.waitForFunction(
     () => Reflect.get(window, 'walkLastScrollAt') !== undefined,
   )
+  // A browser tells of a scroll when it draws the next frame, and a machine that is busy draws one only every few
+  // hundred milliseconds: the look would find a page that scrolled 100ms ago or more, and call the scroll over. The
+  // page's clock stands still at the moment of that last scroll, so that the look comes in the very moment of a scroll
+  await page.evaluate(() => {
+    const scrolledAt: unknown = Reflect.get(window, 'walkLastScrollAt')
+    // The wait above has seen the walker's note of a scroll, which is a time
+    if (typeof scrolledAt !== 'number') {
+      throw new Error('The walker has noted no time of a scroll.')
+    }
+    Object.defineProperty(performance, 'now', {
+      configurable: true,
+      value: () => scrolledAt,
+    })
+  })
   const broken = addressViolations(await observe(page), texts)
 
   // Assert
@@ -205,7 +262,7 @@ test('a press of a burst on a control that something else lies over fails the bu
         }),
       next: (state) => state,
     },
-    pressOutside,
+    untilLooked(pressOutside),
   ]
 
   // Act
