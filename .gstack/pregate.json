@@ -11,6 +11,8 @@
       "PR_CYCLE.md",
       "site-marks.test.ts",
       "specimen-files.test.ts",
+      "text-words.test.ts",
+      "text-words.ts",
       "vercel.json",
       "features",
       "scripts",

@@ -911,52 +911,54 @@ test('the page names all eleven states under it, each as a heading', async ({
   ).toBeVisible()
 })
 
-test('the pinned samples of idle, hover and focus look like the real handle in the same state, and the pinned sample of resizing like the handle that is held', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 900 })
-  await openCropper(page)
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  const mark = grab(page, 'nw').locator('[data-mark]')
-  const sample = (id: string, handle: string): Locator =>
-    page.locator(`[data-sample="${id}"] [data-sample-mark="${handle}"]`)
+test(
+  'the pinned samples of idle, hover and focus look like the real handle in the same state, and the pinned sample of resizing like the handle that is held',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await openCropper(page)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const mark = grab(page, 'nw').locator('[data-mark]')
+    const sample = (id: string, handle: string): Locator =>
+      page.locator(`[data-sample="${id}"] [data-sample-mark="${handle}"]`)
 
-  // Act
-  await page.mouse.move(0, 0)
-  const idle = await paintOf(mark)
-  const hovered = await centreOf(grab(page, 'nw'))
-  await page.mouse.move(hovered.x, hovered.y)
-  const hover = await paintOf(mark)
-  await page.mouse.down()
-  const resizing = await paintOf(mark)
-  await page.mouse.up()
-  await page.mouse.move(0, 0)
-  // The press focused the handle; Tab and Shift+Tab bring the keyboard back to it
-  await pressTab(page)
-  await pressTab(page, 'back')
-  await expect(grab(page, 'nw')).toBeFocused()
-  const focus = await paintOf(mark)
+    // Act
+    await page.mouse.move(0, 0)
+    const idle = await paintOf(mark)
+    const hovered = await centreOf(grab(page, 'nw'))
+    await page.mouse.move(hovered.x, hovered.y)
+    const hover = await paintOf(mark)
+    await page.mouse.down()
+    const resizing = await paintOf(mark)
+    await page.mouse.up()
+    await page.mouse.move(0, 0)
+    // The press focused the handle; Tab and Shift+Tab bring the keyboard back to it
+    await pressTab(page)
+    await pressTab(page, 'back')
+    await expect(grab(page, 'nw')).toBeFocused()
+    const focus = await paintOf(mark)
 
-  // Assert
-  expect(await paintOf(sample('idle', 'nw'))).toEqual(idle)
-  expect(await paintOf(sample('hover', 'nw'))).toEqual(hover)
-  expect(
-    await paintOf(sample('resizing', 'e')).then((paint) => paint.scale),
-  ).toBe(resizing.scale)
-  expect(
-    await paintOf(sample('resizing', 'e')).then((paint) => paint.background),
-  ).toBe(resizing.background)
-  expect(focus.outlineStyle).toBe('solid')
-  expect(await paintOf(sample('focus', 'se'))).toMatchObject({
-    outlineStyle: focus.outlineStyle,
-    outlineWidth: focus.outlineWidth,
-    outlineColor: focus.outlineColor,
-    outlineOffset: focus.outlineOffset,
-  })
-  expect(idle.scale).toBe('none')
-  expect(hover.scale).toBe('1.25')
-})
+    // Assert
+    expect(await paintOf(sample('idle', 'nw'))).toEqual(idle)
+    expect(await paintOf(sample('hover', 'nw'))).toEqual(hover)
+    expect(
+      await paintOf(sample('resizing', 'e')).then((paint) => paint.scale),
+    ).toBe(resizing.scale)
+    expect(
+      await paintOf(sample('resizing', 'e')).then((paint) => paint.background),
+    ).toBe(resizing.background)
+    expect(focus.outlineStyle).toBe('solid')
+    expect(await paintOf(sample('focus', 'se'))).toMatchObject({
+      outlineStyle: focus.outlineStyle,
+      outlineWidth: focus.outlineWidth,
+      outlineColor: focus.outlineColor,
+      outlineOffset: focus.outlineOffset,
+    })
+    expect(idle.scale).toBe('none')
+    expect(hover.scale).toBe('1.25')
+  },
+)
 
 test('the pinned samples of dragging and of the smallest size look like the real box in the same state', async ({
   page,

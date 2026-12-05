@@ -3,6 +3,7 @@ import { expect, test } from 'vitest'
 import { loadCatalog, shownEntries } from './catalog.ts'
 import {
   destinationsOf,
+  entriesCalled,
   foldName,
   namesOf,
   parseInventory,
@@ -588,4 +589,25 @@ test('folds a name the way the inventory compares names: lowercase, letters and 
     '12columngrid',
     'fittsslaw',
   ])
+})
+
+test('finds each live entry once, in the catalog’s order, for names that write the title with another letter case, punctuation or order, and finds none for a name no entry goes by', () => {
+  // Arrange
+  const catalog = loadCatalog()
+
+  // Act
+  const entriesFound = entriesCalled(catalog, [
+    'MODAL',
+    'drawer',
+    'Mo-dal',
+    'Drawer',
+    'Zzyzx',
+  ])
+  const entriesFoundForNoName = entriesCalled(catalog, ['Zzyzx'])
+  const entriesFoundWithNoNames = entriesCalled(catalog, [])
+
+  // Assert
+  expect(entriesFound.map((entry) => entry.id)).toEqual(['drawer', 'modal'])
+  expect(entriesFoundForNoName).toEqual([])
+  expect(entriesFoundWithNoNames).toEqual([])
 })
