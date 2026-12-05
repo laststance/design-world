@@ -10,8 +10,10 @@ import {
   describeEvent,
   formatTime,
   initialSchedulerState,
+  rangeOf,
   schedulerReducer,
   showsTime,
+  titleLinesOf,
   titleOf,
   visibleEvents,
 } from './scheduler-model.ts'
@@ -258,4 +260,29 @@ test('answering Yes accepts the suggestion, No or the close button puts it away,
   expect(accepted.suggestion).toBe('accepted')
   expect(dismissed.suggestion).toBe('dismissed')
   expect(again.suggestion).toBe('offered')
+})
+
+test('writes the times of a block with a dash and no space, so that a line never breaks inside them', () => {
+  // Arrange
+  const roadmap = EVENTS.find((event) => event.id === 'wed-roadmap')
+
+  // Act
+  const range = roadmap === undefined ? '' : rangeOf(roadmap)
+
+  // Assert
+  expect(range).toBe('09:30–11:00')
+})
+
+test('gives two lines of title to an event of an hour and a half and one line to an hour, so that no title is cut by its time', () => {
+  // Arrange
+  const review = EVENTS.find((event) => event.id === 'tue-review')
+  const choir = EVENTS.find((event) => event.id === 'tue-choir')
+
+  // Act
+  const lines = [review, choir].map((event) =>
+    event === undefined ? null : titleLinesOf(event),
+  )
+
+  // Assert
+  expect(lines).toEqual([2, 1])
 })

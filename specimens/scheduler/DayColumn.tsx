@@ -15,7 +15,9 @@ import {
   blockOf,
   calendarOf,
   formatTime,
+  rangeOf,
   showsTime,
+  titleLinesOf,
 } from './scheduler-model.ts'
 import type { SchedulerEvent } from './scheduler-model.ts'
 
@@ -57,7 +59,7 @@ interface EventBlockProps {
 function EventBlock({ event, isOpen, onPress }: EventBlockProps): ReactElement {
   const calendar = calendarOf(event.calendar)
   const hasTime = showsTime(event)
-  const range = `${formatTime(event.start)} to ${formatTime(event.end)}`
+  const range = rangeOf(event)
   return (
     <button
       aria-pressed={isOpen}
@@ -70,13 +72,15 @@ function EventBlock({ event, isOpen, onPress }: EventBlockProps): ReactElement {
       type="button"
     >
       <span
-        className={`block text-[13px] leading-tight font-semibold ${hasTime ? 'line-clamp-2' : 'truncate'}`}
+        className={`block text-[13px] leading-tight font-semibold ${titleLinesOf(event) === 2 ? 'line-clamp-2' : 'truncate'}`}
       >
         {event.title}
       </span>
       {/* An hour or more is tall enough to show its time under the title */}
       {hasTime ? (
-        <span className="block text-xs leading-tight">{range}</span>
+        <span className="block text-xs leading-tight whitespace-nowrap">
+          {range}
+        </span>
       ) : null}
       <span className="sr-only">
         {hasTime ? '' : `${range}, `}

@@ -49,7 +49,9 @@ function SampleEvent({ pinned }: SampleEventProps): ReactElement {
       <span className="block text-[13px] leading-tight font-semibold">
         Roadmap
       </span>
-      <span className="block text-xs leading-tight">09:30 to 11:00</span>
+      <span className="block text-xs leading-tight whitespace-nowrap">
+        09:30–11:00
+      </span>
     </span>
   )
 }

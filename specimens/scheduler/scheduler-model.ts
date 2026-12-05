@@ -350,6 +350,41 @@ export function showsTime(event: SchedulerEvent): boolean {
 }
 
 /**
+ * Writes an event's times as the block shows them: start, a dash and end, with no space that a line could break at.
+ *
+ * {@link DayColumn} puts it under the title of a block of an hour or more.
+ *
+ * @param event - The event.
+ * @returns The range, such as `09:30–11:00`.
+ *
+ * @example
+ * ```ts
+ * rangeOf({ id: 'a', title: 'A', calendar: 'home', day: 0, start: 570, end: 660 }) // => '09:30–11:00'
+ * ```
+ */
+export function rangeOf(event: SchedulerEvent): string {
+  return `${formatTime(event.start)}–${formatTime(event.end)}`
+}
+
+/**
+ * Tells how many lines of title a block can hold: an event of an hour and a half or more has the height of two lines of
+ * title and its time, and a shorter one holds a single line and cuts what does not fit.
+ *
+ * {@link DayColumn} sets the title of each block with it.
+ *
+ * @param event - The event.
+ * @returns 2 for an event of 90 minutes or more, else 1.
+ *
+ * @example
+ * ```ts
+ * titleLinesOf({ id: 'a', title: 'A', calendar: 'home', day: 0, start: 600, end: 690 }) // => 2
+ * ```
+ */
+export function titleLinesOf(event: SchedulerEvent): 1 | 2 {
+  return event.end - event.start >= 90 ? 2 : 1
+}
+
+/**
  * Writes what an event is in words: its title, its calendar, its day and its times. The reader's live region says it when
  * an event is opened, and a block's accessible name holds the same facts.
  *

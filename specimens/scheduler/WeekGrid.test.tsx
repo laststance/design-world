@@ -130,7 +130,7 @@ test('a block is named by its title, its time and its calendar, so that colour i
   const roadmap = container.querySelector('[data-event="wed-roadmap"]')
 
   // Assert
-  expect(roadmap?.textContent).toBe('Roadmap09:30 to 11:00Studio calendar')
+  expect(roadmap?.textContent).toBe('Roadmap09:30–11:00Studio calendar')
 })
 
 test('a half hour block holds its time in the name only, since it is too short to show it', async () => {
@@ -141,7 +141,7 @@ test('a half hour block holds its time in the name only, since it is too short t
   const standUp = container.querySelector('[data-event="wed-standup"]')
 
   // Assert
-  expect(standUp?.textContent).toBe('Stand-up08:30 to 09:00, Studio calendar')
+  expect(standUp?.textContent).toBe('Stand-up08:30–09:00, Studio calendar')
 })
 
 test('pressing an event opens it and says what it is, and pressing it again closes it', async () => {
