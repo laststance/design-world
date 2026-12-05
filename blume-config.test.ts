@@ -60,3 +60,49 @@ test('Blume checks an entry’s frontmatter with the schemas the catalog parses 
   ])
   expect(keysTheCatalogParsesOtherwise).toEqual([])
 })
+
+test('serves the four faces of Albert Sans for text and headings from fonts/albert-sans/, the files that carry the tnum feature, with the weights and styles of DESIGN.md', async () => {
+  // Arrange
+  const commandLine = process.argv
+  process.argv = ['node', '/project/node_modules/blume/bin/blume.mjs', 'build']
+  vi.resetModules()
+  onTestFinished(() => {
+    process.argv = commandLine
+  })
+
+  // Act
+  const { default: configuration } = await import('./blume.config.ts')
+  const { body, display } = configuration.theme?.fonts ?? {}
+  const facesOf = (
+    font: typeof body,
+  ): { src: string; weight?: number | string; style?: string }[] =>
+    font !== undefined && typeof font === 'object' && 'variants' in font
+      ? font.variants
+      : []
+
+  // Assert
+  const albertSansFaces = [
+    {
+      src: 'fonts/albert-sans/albert-sans-latin-400-normal.woff2',
+      weight: 400,
+      style: 'normal',
+    },
+    {
+      src: 'fonts/albert-sans/albert-sans-latin-400-italic.woff2',
+      weight: 400,
+      style: 'italic',
+    },
+    {
+      src: 'fonts/albert-sans/albert-sans-latin-500-normal.woff2',
+      weight: 500,
+      style: 'normal',
+    },
+    {
+      src: 'fonts/albert-sans/albert-sans-latin-600-normal.woff2',
+      weight: 600,
+      style: 'normal',
+    },
+  ]
+  expect(facesOf(body)).toEqual(albertSansFaces)
+  expect(facesOf(display)).toEqual(albertSansFaces)
+})

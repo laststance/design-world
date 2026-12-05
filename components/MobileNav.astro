@@ -80,9 +80,11 @@ const sectionLinks = liveSectionLinks(loadCatalog(), currentRoute)
       text-decoration: none;
     }
 
-    .menu-github a:hover {
-      text-decoration: underline;
-      text-underline-offset: 3px;
+    @media (hover: hover) {
+      .menu-github a:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
     }
   }
 </style>

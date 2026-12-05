@@ -333,15 +333,22 @@ test.describe('on a device with a touch screen', () => {
       focus: document.activeElement?.className ?? null,
     }))
     await page.mouse.down()
-    // The same while the pointer is down on it
-    const whilePressed = await leave.evaluate((control) => ({
-      face: getComputedStyle(control).filter,
-      label:
-        control.firstElementChild === null
-          ? null
-          : getComputedStyle(control.firstElementChild).scale,
-      focus: document.activeElement?.className ?? null,
-    }))
+    // The same while the pointer is down on it, once the press has eased in (the shade and the give run over 150ms)
+    const whilePressed = await leave.evaluate(async (control) => {
+      await Promise.allSettled(
+        control
+          .getAnimations({ subtree: true })
+          .map(async (movement) => movement.finished),
+      )
+      return {
+        face: getComputedStyle(control).filter,
+        label:
+          control.firstElementChild === null
+            ? null
+            : getComputedStyle(control.firstElementChild).scale,
+        focus: document.activeElement?.className ?? null,
+      }
+    })
     await page.mouse.up()
 
     // Assert
@@ -349,7 +356,7 @@ test.describe('on a device with a touch screen', () => {
       atRest: { face: 'none', label: 'none', focus: 'stage-frame' },
       whilePressed: {
         face: 'brightness(0.82)',
-        label: '0.97',
+        label: '0.96',
         focus: 'stage-frame',
       },
     })

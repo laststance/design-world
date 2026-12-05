@@ -48,8 +48,6 @@ interface DecisionPageView {
   readonly usedForRows: readonly DecisionUsedForRow[]
   /** "1 entry". */
   readonly usedForCount: string
-  /** "6 checks". */
-  readonly checkCount: string
   /** Where "Report a problem" leads: a new issue with this page's address filled in. */
   readonly reportProblemAddress: string
 }
@@ -124,7 +122,6 @@ export function decisionPageView(
       usedFor: entry.usedFor,
     })),
     usedForCount: countWords(usedForEntries.length, 'entry', 'entries'),
-    checkCount,
     reportProblemAddress: reportProblemAddress({
       title: decision.title,
       address: absoluteAddress(decision.address, siteUrl),

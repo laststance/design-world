@@ -1,9 +1,10 @@
 ---
 /**
  * The body of every entry page, rendered from the entry's frontmatter and the catalog: under Blume's title and
- * definition, the other names as plain text and the near entries it is not the same as, the page's actions ("Copy
- * page", "Report a problem"), the first screen ({@link EntryFirstScreen}: the stage, what the entry is used for and the
- * checks), then the Variants ({@link EntryVariants}), Read, See and Check.
+ * definition, the first screen ({@link EntryFirstScreen}: the stage, what the entry is used for and its checks), then
+ * the facts under it (the other names as plain text, the near entries it is not the same as, each a row) with the
+ * page's actions ("Copy page", "Report a problem"), then the Variants ({@link EntryVariants}), Read and See. The facts
+ * stand under the first screen because their length is not bounded, and the stage must start high on a phone.
  * Nothing about the entry is typed in the page itself, whose body is only `<EntryPage />`.
  *
  * Registered as an MDX component in components.ts; Blume renders it at build time inside each entry's page, which
@@ -27,7 +28,6 @@ import PageActionsRow from '../page-actions/PageActionsRow.astro'
 import EntryFirstScreen from './EntryFirstScreen.astro'
 import './entry-page.css'
 import { entryPageView } from './entry-view.ts'
-import EntrySection from './EntrySection.astro'
 import EntrySources from './EntrySources.astro'
 import EntryVariants from './EntryVariants.astro'
 
@@ -40,12 +40,22 @@ const { entry } = view
 ---
 
 <div class="entry-page not-prose" data-entry-page>
+  <style is:inline set:html={view.sharedTitleStyles}></style>
+  <EntryFirstScreen styles={view.firstScreenStyles} view={view.firstScreen} />
+
   <div class="entry-top">
     <dl class="entry-facts">
-      {view.otherNames && (
+      {view.otherNames.length > 0 && (
         <div class="entry-fact">
           <dt>Also called</dt>
-          <dd>{view.otherNames}</dd>
+          <dd>
+            {view.otherNames.map((name, index) => (
+              <>
+                <span class="entry-name">{name}</span>
+                {index < view.otherNames.length - 1 && ', '}
+              </>
+            ))}
+          </dd>
         </div>
       )}
       {view.nearEntries.length > 0 && (
@@ -55,7 +65,8 @@ const { entry } = view
             <ul class="entry-near">
               {view.nearEntries.map((near) => (
                 <li>
-                  <a href={near.address}>{near.title}</a>: {near.difference}
+                  <a href={near.address}>{near.title}</a>{' '}
+                  <span class="entry-near-difference">{near.difference}</span>
                 </li>
               ))}
             </ul>
@@ -69,20 +80,9 @@ const { entry } = view
     />
   </div>
 
-  <style is:inline set:html={view.sharedTitleStyles}></style>
-  <EntryFirstScreen styles={view.firstScreenStyles} view={view.firstScreen} />
-
   <EntryVariants rows={view.variantRows} variantCount={view.variantCount} />
 
   {view.sourceSections.map((section) => (
     <EntrySources section={section} />
   ))}
-
-  <EntrySection count={view.checkCount} heading="Check" id="check">
-    <ul class="entry-checks">
-      {entry.checks.map((check) => (
-        <li>{check}</li>
-      ))}
-    </ul>
-  </EntrySection>
 </div>

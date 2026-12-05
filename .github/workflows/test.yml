@@ -13,11 +13,25 @@ concurrency:
   group: test-${{ github.ref }}
   cancel-in-progress: true
 
+# The unit tests run in shards, and the coverage is measured in every shard and merged (the owner, 2026-12-05:
+# "とにかくshard数増やしてcoverage collectするしかないね": raise the number of shards and collect the coverage).
+# Whole, the job took 55 s of a runner (22 s of them the tests), and some tests ran past their 5 s on a busy runner: a
+# test file that scans the project reads every file, and the TypeScript parser runs slowly under coverage. A shard runs
+# a share of the test files, so that each runs once, and keeps its report in a blob; the merge job puts the blobs
+# together, which gives the one coverage/coverage-final.json that `pnpm health` reads. Locally `pnpm test:unit` and
+# `pnpm verify` run the suite whole.
 jobs:
   unit:
-    name: Unit tests
+    name: Unit tests (${{ matrix.shard }}/${{ strategy.job-total }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # More test files mean more shards: add a number here, and each shard takes its share of the new total
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    env:
+      SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -26,6 +40,77 @@ jobs:
       - name: Prepare environment
         uses: ./.github/actions/prepare
 
-      # Vitest with V8 coverage; the coverage summary is printed in the log.
-      - name: Run unit tests with coverage
-        run: pnpm test:unit
+      # Vitest splits the test files, not the test cases, over the shards; the blob holds the results and the coverage.
+      - name: Run this shard's unit tests with coverage
+        run: pnpm test:unit --shard="$SHARD" --reporter=default --reporter=blob
+
+      - name: Keep this shard's report and coverage
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vitest-shard-${{ matrix.shard }}
+          path: .vitest
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  merge:
+    # The one check of the unit tests: it fails when a shard failed or a shard's report is missing, since a coverage
+    # file made of fewer shards would score the project's health from less than all of its tests.
+    name: Unit tests
+    needs: unit
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Fail when a shard did not pass
+        if: ${{ needs.unit.result != 'success' }}
+        run: |
+          echo "::error::The unit test shards ended as ${{ needs.unit.result }}, so their coverage is not whole"
+          exit 1
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Prepare environment
+        uses: ./.github/actions/prepare
+
+      - name: Fetch the reports of every shard
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: vitest-shard-*
+          path: .vitest
+          merge-multiple: true
+
+      # Each blob is named blob-<shard>-<total>.json: all of the total must be here, each once
+      - name: Check that every shard's report is here
+        run: |
+          shopt -s nullglob
+          reports=(.vitest/blob/blob-*.json)
+          total="${reports[0]##*-}"
+          total="${total%.json}"
+          if [ "${#reports[@]}" -ne "$total" ]; then
+            echo "::error::Found ${#reports[@]} reports of $total shards"
+            exit 1
+          fi
+
+      # The test results and the coverage of the shards, as one run: this writes coverage/coverage-final.json.
+      - name: Merge the shards' results and coverage
+        run: pnpm test:unit --merge-reports --reporter=default --reporter=json --outputFile.json=.vitest/merged.json
+
+      # Every test file of the project ran in one shard, and in no more than one: the files of the merged run are the
+      # files that Vitest lists for the whole project, each once.
+      - name: Check that every test file ran once
+        run: |
+          listed="$(pnpm exec vitest list --filesOnly | grep -c .)"
+          ran="$(node -e "const files = require('./.vitest/merged.json').testResults.map((file) => file.name); console.log(files.length === new Set(files).size ? files.length : -1)")"
+          if [ "$listed" -ne "$ran" ]; then
+            echo "::error::Vitest lists $listed test files and the shards ran $ran (-1: a file ran twice)"
+            exit 1
+          fi
+
+      # Scores health from the merged coverage at fallow's default thresholds, with no baseline: fallow stops with an
+      # error when the coverage file is missing, so this cannot pass on a static estimate.
+      - name: Run fallow health
+        run: pnpm health

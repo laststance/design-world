@@ -9,18 +9,10 @@ import type { SpecimenWindow } from '../../../lib/specimen-window.ts'
 
 import { variantSelectionStyles } from './variant-selection.ts'
 
-/** How many checks the first screen lists before it links the rest. */
-const CHECKS_SHOWN = 5
-
-/** The anchor of the page's Check section, where "n more" leads. */
-const CHECK_SECTION_ADDRESS = '#check'
-
 /** One variant as the stage shows it: everything it needs, worked out on the server. */
 export interface StageVariantView {
   readonly id: string
   readonly title: string
-  readonly credit: string
-  readonly keptBecause: string
   /** The still's address, or `null` while the variant has no still. */
   readonly stillAddress: string | null
   /** The address of the still for a phone's stage, or `null` for a variant that has none. */
@@ -54,14 +46,10 @@ export interface FirstScreenView {
   readonly variants: readonly StageVariantView[]
   /** What the entry is used for; `null` for a decision, which is no thing with a use. */
   readonly usedFor: string | null
-  /** The checks the first screen lists: all of them up to five, else the first five. */
+  /** The checks, all of them: the first screen is the one place a page says them. */
   readonly checks: readonly string[]
   /** "4 checks". */
   readonly checkCount: string
-  /** "2 more", linking the Check section, when the entry has six checks or more; else `null`. */
-  readonly moreChecks: string | null
-  /** Where "n more" leads. */
-  readonly checksAddress: string
 }
 
 /**
@@ -111,8 +99,6 @@ function stageVariantView(
   return {
     id: variant.id,
     title: variant.title,
-    credit: variant.credit,
-    keptBecause: variant.keptBecause,
     stillAddress: variant.hasStill ? stillAddress(variant.id) : null,
     narrowStill: narrowStillOf(variant),
     stillDescription: `${entry.title}, the ${variant.title} variant, in its ${variant.stillState} state`,
@@ -126,7 +112,7 @@ function stageVariantView(
 
 /**
  * Works out a first screen: the stage's variants (every still, so that the server's HTML holds them all), what the
- * subject is used for, and the checks, the first five of six or more with a link to the rest.
+ * subject is used for, and all of its checks (a page says each check once, here).
  *
  * {@link firstScreenView} calls it for an entry, and the decision page's view for a decision.
  *
@@ -141,10 +127,6 @@ function stageVariantView(
  */
 export function firstScreenOf(subject: FirstScreenSubject): FirstScreenView {
   const { checks } = subject
-  const checkCount = countWords(checks.length, 'check', 'checks')
-  // Six checks or more: the first five, and a link to the rest
-  const hiddenCheckCount =
-    checks.length > CHECKS_SHOWN ? checks.length - CHECKS_SHOWN : 0
   return {
     subjectId: subject.id,
     subjectTitle: subject.title,
@@ -152,10 +134,8 @@ export function firstScreenOf(subject: FirstScreenSubject): FirstScreenView {
       stageVariantView(entry, variant),
     ),
     usedFor: subject.usedFor,
-    checks: checks.slice(0, CHECKS_SHOWN),
-    checkCount,
-    moreChecks: hiddenCheckCount > 0 ? `${hiddenCheckCount} more` : null,
-    checksAddress: CHECK_SECTION_ADDRESS,
+    checks,
+    checkCount: countWords(checks.length, 'check', 'checks'),
   }
 }
 

@@ -1,0 +1,113 @@
+/* The search dialog: Blume's (Orama), drawn in the site's palette (DESIGN.md, "Search"). The rules stand unlayered, so
+   that they outrank the utility classes Blume's script and markup carry (Tailwind's layer). The dialog's own parts of
+   the site, the close control and the miss state, have their style in their components. */
+
+/* The dialog is a panel: the second surface, the panel's corners and no blur. Blume's ground (the page's colour at 0.8,
+   blurred) showed blotches of the page through the dialog, and drew a card's corners on a panel. */
+[data-blume-search-dialog] {
+  border-color: var(--line);
+  border-radius: var(--r-panel);
+  background: var(--s2);
+  backdrop-filter: none;
+}
+
+/* What lies behind it is dimmed to black at 0.72, so that no row of the page stays legible beside the dialog on a
+   phone, where the dialog is narrower than the page. */
+[data-blume-search-dialog]::backdrop {
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+}
+
+/* The field's hint is a tertiary text, as the second surface holds it at 5.28:1. */
+[data-blume-search-input]::placeholder {
+  color: var(--fg-3);
+  opacity: 1;
+}
+
+/* The row the arrow keys or the pointer are on takes the fourth surface, one step above the panel: Blume's row shade
+   (the second surface) is the panel itself. */
+[data-blume-search-dialog] [role='option'][aria-selected='true'] {
+  border-color: var(--line-2);
+  background: var(--s4);
+}
+
+/* A key cap is one step above the panel too, with the border of a field. */
+[data-blume-search-dialog] kbd {
+  border-color: var(--line-2);
+  background: var(--s3);
+}
+
+/* What matched is the word's own ink in white on the border grey (11.4:1), where Blume tinted the word's grey with the
+   accent, at 3.85:1. The marks stand on whole words only (the patch of Blume's highlight). */
+[data-blume-search-dialog] mark {
+  background: var(--line-2);
+  color: var(--fg);
+}
+
+/* The count in a filter chip took the chip's colour at 0.6 of its strength, which no surface holds at 4.5:1. It has
+   its own colour instead: the tertiary text on an unselected chip, the chip's own black on the selected, white one. */
+[data-blume-search-filters] button > span {
+  color: var(--fg-3);
+  opacity: 1;
+}
+
+[data-blume-search-filters] button[aria-pressed='true'] > span {
+  color: inherit;
+}
+
+/* The preview shows the page's parts on lines of their own: the search index ends each heading, paragraph and list
+   item with a line break (the patch of Blume's plain text), and the other white space still folds. */
+[data-blume-search-preview] > div {
+  white-space: pre-line;
+}
+
+/* The preview is a glimpse, and the page is one Enter away: what does not fit in the pane fades out at its foot. The
+   pane no longer scrolls, since a region that scrolls and holds nothing the keyboard reaches is a fault (axe,
+   scrollable-region-focusable): the arrow keys belong to the list of results, so the keyboard could not scroll it. */
+[data-blume-search-preview] {
+  overflow-y: hidden;
+  mask-image: linear-gradient(
+    to bottom,
+    var(--bg) calc(100% - var(--space-32)),
+    transparent
+  );
+}
+
+/* A device with a touch screen (any pointer): every control of the dialog is a 44px target. The field is 44px high and
+   the chips are, so the chip row's cap (two full rows and the start of a third, as Blume's is for its 26px chips) and
+   the header's padding follow; a row is 44px high with room above and below its words. */
+@media (any-pointer: coarse) {
+  [data-blume-search-dialog] div:has(> [data-blume-search-input]) {
+    padding-block: var(--space-8);
+  }
+
+  [data-blume-search-input] {
+    min-height: 44px;
+  }
+
+  /* The close control takes the place of the "Esc" key cap, which no finger can press. */
+  [data-blume-search-dialog] div:has(> .search-close) > kbd {
+    display: none;
+  }
+
+  [data-blume-search-filters] {
+    max-height: 8rem;
+  }
+
+  [data-blume-search-filters] button {
+    min-height: 44px;
+    padding-inline: var(--space-14);
+  }
+
+  [data-blume-search-results] [role='option'] {
+    min-height: 44px;
+    padding-block: var(--space-12);
+  }
+}
+
+/* A touch screen as the main pointer has no arrow keys, Enter or ⌘J to name: the strip of key hints, and the row that
+   holds it, go. */
+@media (pointer: coarse) {
+  [data-blume-search-dialog] div:has(> [data-blume-search-hints]) {
+    display: none;
+  }
+}
