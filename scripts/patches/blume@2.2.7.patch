@@ -1,5 +1,5 @@
 diff --git a/dist/cli/chunk-8qc6p7b7.js b/dist/cli/chunk-8qc6p7b7.js
-index b7fe6a45a7e103b38c4faf6e299e54b768e5c878..b376aef9b46ce913ba2ecae1648e5b9bbc219654 100644
+index b7fe6a4..b376aef 100644
 --- a/dist/cli/chunk-8qc6p7b7.js
 +++ b/dist/cli/chunk-8qc6p7b7.js
 @@ -2892,7 +2892,7 @@ var readUserCss = async (file, outputDir) => {
@@ -20,11 +20,356 @@ index b7fe6a45a7e103b38c4faf6e299e54b768e5c878..b376aef9b46ce913ba2ecae1648e5b9b
      onlyFiles: true
    });
    const contents = await pMap(files, (file) => readOptional(join11(root, file)), {
+diff --git a/dist/cli/chunk-mpx8er7q.js b/dist/cli/chunk-mpx8er7q.js
+index a2716b3..5c4d7f0 100644
+--- a/dist/cli/chunk-mpx8er7q.js
++++ b/dist/cli/chunk-mpx8er7q.js
+@@ -73,6 +73,7 @@ var pageFacets = (page, config) => {
+ // src/search/documents.ts
+ var HTML_OR_JSX = /<\/?[a-zA-Z][^\n<>]*>|<\/?>/gu;
+ var WHITESPACE = /\s+/gu;
++var BLOCK_END = "\u2029";
+ var INLINE_PARENTS = new Set([
+   "delete",
+   "emphasis",
+@@ -170,7 +171,7 @@ var collectText = (node, out, walk) => {
+       collectText(child, out, walk);
+     }
+     if (separatesWords(node)) {
+-      out.push(" ");
++      out.push(BLOCK_END);
+     }
+   }
+ };
+@@ -187,7 +188,7 @@ var collectHeading = (node, out, walk) => {
+     const literal = stripped === "" && node.children.length === 1;
+     inner.push(literal ? trailing.value : stripped);
+   }
+-  out.push(inner.join("").trimEnd(), " ");
++  out.push(inner.join("").trimEnd(), BLOCK_END);
+ };
+ var toPlainText = (markdown, format, walk) => {
+   const tree = parseMarkdown(markdown, format);
+@@ -196,7 +197,7 @@ var toPlainText = (markdown, format, walk) => {
+   }
+   const out = [];
+   collectText(tree, out, walk);
+-  return out.join("").replaceAll(WHITESPACE, " ").trim();
++  return out.join("").replaceAll(WHITESPACE, (run) => run.includes(BLOCK_END) ? "\n" : " ").trim();
+ };
+ var buildCrumbIndex = (sidebar) => {
+   const index = new Map;
+diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.astro
+index a95c895..cbdc9e5 100644
+--- a/src/components/layout/Search.astro
++++ b/src/components/layout/Search.astro
+@@ -138,6 +138,9 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+         type="search"
+       />
+       <kbd class={`${kbd} text-[0.7rem]`}>Esc</kbd>
++      {/* A site's close control for a reader with no Esc key: any control that
++          closes the dialog (a button in a `<form method="dialog">`). */}
++      <slot name="close" />
+     </div>
+     <div
+       class="grid min-h-0 flex-1 md:grid-cols-[22rem_minmax(0,1fr)]"
+@@ -180,6 +183,18 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+       >
+       </div>
+     </div>
++    {/* What a site says when a search finds nothing, in place of the grid:
++        the `miss` slot, which writes the query into each element marked
++        `data-blume-search-miss-query`. Empty, the one line below the results
++        is used. */}
++    <div
++      class="min-h-0 flex-1 overflow-y-auto"
++      data-blume-search-miss
++      hidden
++      role="status"
++    >
++      <slot name="miss" />
++    </div>
+     <div
+       class="flex items-center justify-between gap-3 border-border border-t px-3 py-2 text-muted-foreground text-xs"
+     >
+@@ -211,7 +226,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+           <span />
+         )
+       }
+-      <div class="flex items-center gap-3">
++      <div class="flex items-center gap-3" data-blume-search-hints>
+         <span class="flex items-center gap-1">
+           <kbd class={`${kbd} text-[0.65rem]`}>↑</kbd>
+           <kbd class={`${kbd} text-[0.65rem]`}>↓</kbd>
+@@ -333,6 +348,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+       results!: HTMLElement;
+       message!: HTMLElement;
+       preview!: HTMLElement;
++      miss!: HTMLElement;
+       searchFn: SearchFn | null = null;
+       /** Records settled queries and picked results (search/analytics.ts). */
+       tracker!: SearchTracker;
+@@ -428,6 +444,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+         this.results = this.querySelector("[data-blume-search-results]")!;
+         this.message = this.querySelector("[data-blume-search-message]")!;
+         this.preview = this.querySelector("[data-blume-search-preview]")!;
++        this.miss = this.querySelector("[data-blume-search-miss]")!;
+         this.assistantEnabled = this.hasAttribute("data-ask");
+         // `search.analytics.queries: false` keeps query text off providers.
+         this.tracker = createSearchTracker(track, {
+@@ -605,6 +622,28 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+         this.message.hidden = !text;
+       }
+ 
++      // A search that found nothing: the site's `miss` slot in place of the
++      // grid, with the query written into each element that echoes it; Blume's
++      // one line when the site gave the slot nothing.
++      showMiss(query: string) {
++        if (this.miss.childElementCount === 0) {
++          this.setMessage(this.noResultsMsg);
++          return;
++        }
++        for (const echo of this.miss.querySelectorAll(
++          "[data-blume-search-miss-query]"
++        )) {
++          echo.textContent = query;
++        }
++        this.grid.hidden = true;
++        this.miss.hidden = false;
++      }
++
++      hideMiss() {
++        this.miss.hidden = true;
++        this.grid.hidden = false;
++      }
++
+       async render() {
+         const query = this.input.value.trim();
+         this.renderGeneration += 1;
+@@ -613,6 +652,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+         this.selectedIndex = -1;
+         this.results.replaceChildren();
+         this.setMessage("");
++        this.hideMiss();
+ 
+         if (!query) {
+           this.renderFilters([]);
+@@ -694,7 +734,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+             this.selectables.push(item);
+           }
+         } else if (!this.assistantEnabled) {
+-          this.setMessage(this.noResultsMsg);
++          this.showMiss(query);
+         }
+ 
+         this.tracker.settled(query, result.hits.length);
+diff --git a/src/components/layout/search/types.ts b/src/components/layout/search/types.ts
+index 8336f5f..9124837 100644
+--- a/src/components/layout/search/types.ts
++++ b/src/components/layout/search/types.ts
+@@ -1,6 +1,12 @@
+ import { escape } from "html-escaper";
+ 
+-import { accentInsensitive } from "../../../search/fold.ts";
++import { foldLatin } from "../../../search/fold.ts";
++import {
++  CJK_RUN,
++  LATIN_SEPARATOR,
++  STOP_WORDS,
++  foldPlural,
++} from "../../../search/words.ts";
+ 
+ /** A single result rendered in the search dialog. */
+ export interface SearchHit {
+@@ -98,38 +104,92 @@ export const SEARCH_LIMIT = 12;
+  */
+ export const RESULT_POOL = 48;
+ 
+-const WORD_BREAK = /\s+/u;
++/**
++ * A word of a Latin text as the index reads it: the letters, digits, `_`, `'`
++ * and `-` of a word (see `LATIN_SEPARATOR`), with the accents and soft hyphens
++ * that belong to its letters.
++ */
++const TEXT_WORD = /[\p{Script=Latin}\p{M}0-9_'\u00AD-]+/gu;
++
++/** A word of a query as the index reads it, and whether it is still being typed. */
++interface QueryWord {
++  /** The word, folded the way the index folds it: lowercase, no accents, a plural as its singular. */
++  term: string;
++  /** The last word of a query, which matches by its start; every other word matches whole. */
++  isTyped: boolean;
++}
+ 
+ /**
+- * Split a query into non-empty search tokens, each a regex source that
+- * matches it whatever accents the text carries: the index folds Prüfung to
+- * prufung, so a page found by `prufung` is marked and excerpted there too.
++ * The words of a query the way the index reads them (`latinTokenizer` in
++ * `search/orama-index.ts`): the little words dropped, a plural folded, the
++ * last word, which is still being typed, a start of a word and the others
++ * whole words. A word the index drops is never marked, and a word it takes
++ * for a match is marked whole.
+  */
+-const queryTokens = (query: string): string[] =>
+-  query
+-    .trim()
+-    .split(WORD_BREAK)
+-    .filter(Boolean)
+-    .map((token) => accentInsensitive(token));
++const queryWords = (query: string): QueryWord[] => {
++  const pieces = foldLatin(query.toLowerCase()).split(LATIN_SEPARATOR);
++  const words: QueryWord[] = [];
++  for (const [position, piece] of pieces.entries()) {
++    if (piece === "" || STOP_WORDS.has(piece)) {
++      continue;
++    }
++    words.push({
++      isTyped: position === pieces.length - 1,
++      term: foldPlural(piece),
++    });
++  }
++  return words;
++};
++
++/**
++ * Where the query matches in a text, as `[start, end)` pairs by start: each
++ * word of the text that one of the query's words matches ({@link queryWords}),
++ * whole, and each place where a run of Han, Hiragana or Katakana of the query
++ * stands in the text as it is written.
++ */
++const matchRanges = (text: string, query: string): [number, number][] => {
++  const words = queryWords(query);
++  const ranges: [number, number][] = [];
++  if (words.length > 0) {
++    for (const match of text.matchAll(TEXT_WORD)) {
++      const folded = foldPlural(foldLatin(match[0].toLowerCase()));
++      const isMatch = words.some(({ isTyped, term }) =>
++        isTyped ? folded.startsWith(term) : folded === term
++      );
++      if (isMatch) {
++        ranges.push([match.index, match.index + match[0].length]);
++      }
++    }
++  }
++  for (const [run] of query.normalize("NFC").matchAll(CJK_RUN)) {
++    for (let at = text.indexOf(run); at >= 0; at = text.indexOf(run, at + 1)) {
++      ranges.push([at, at + run.length]);
++    }
++  }
++  return ranges.toSorted((first, second) => first[0] - second[0]);
++};
+ 
+ /**
+  * Wrap query matches in `<mark>`, HTML-escaping the source text. Matching runs
+  * on the *raw* text and escaping on each segment — matching after escaping
+  * would let a query like "amp" or "lt" mark the inside of an entity produced
+  * from the source (`&amp;` in "a & b"), corrupting the rendered excerpt.
++ * A match is a word the index matched (see {@link queryWords}), so the little
++ * words of a question and the letters inside other words stay unmarked.
+  */
+ export const highlight = (text: string, query: string): string => {
+-  const tokens = queryTokens(query);
+-  if (tokens.length === 0) {
+-    return escape(text);
++  let marked = "";
++  let cursor = 0;
++  for (const [start, end] of matchRanges(text, query)) {
++    // A range inside the one before it (two runs of a query that overlap) has nothing new to mark
++    if (end <= cursor) {
++      continue;
++    }
++    const from = Math.max(start, cursor);
++    marked += `${escape(text.slice(cursor, from))}<mark>${escape(text.slice(from, end))}</mark>`;
++    cursor = end;
+   }
+-  const pattern = new RegExp(`(${tokens.join("|")})`, "giu");
+-  return text
+-    .split(pattern)
+-    .map((segment, index) =>
+-      index % 2 === 1 ? `<mark>${escape(segment)}</mark>` : escape(segment)
+-    )
+-    .join("");
++  return marked + escape(text.slice(cursor));
+ };
+ 
+ // Either a tag-shaped run — an opening `<` with a letter or `/` after it,
+@@ -165,33 +225,40 @@ export const sanitizeExcerpt = (html: string): string =>
+     .join("");
+ 
+ /**
+- * First index in `text` where any query token matches, ignoring case and
+- * accents.
++ * First index in `text` where the query matches ({@link matchRanges}), ignoring
++ * case and accents; -1 when nothing matches.
+  */
+-const matchIndex = (text: string, query: string): number => {
+-  const tokens = queryTokens(query);
+-  if (tokens.length === 0) {
+-    return -1;
+-  }
+-  return text.search(new RegExp(tokens.join("|"), "iu"));
+-};
++const matchIndex = (text: string, query: string): number =>
++  matchRanges(text, query)[0]?.[0] ?? -1;
++
++/** A Latin letter or a digit: what a word of a Latin text is made of. */
++const WORD_CHARACTER = /[\p{Script=Latin}0-9]/u;
++
++/** Whether a cut of `text` just before `at` falls inside a Latin word. */
++const cutsAWord = (text: string, at: number): boolean =>
++  WORD_CHARACTER.test(text[at - 1] ?? "") && WORD_CHARACTER.test(text[at] ?? "");
+ 
+ /**
+- * A plain-text window around the first query match, fenced with ellipses.
+- * Falls back to the head of the text when nothing matches.
++ * A plain-text window around the first query match, fenced with ellipses and
++ * cut between words, so that no fragment of a word ("on" of "Pagination")
++ * shows, or is marked, as a word. Falls back to the head of the text when
++ * nothing matches.
+  */
+ export const matchSnippet = (
+   text: string,
+   query: string,
+   radius: number
+ ): string => {
+-  const index = matchIndex(text, query);
+-  if (index < 0) {
+-    const head = text.slice(0, radius).trim();
+-    return head.length < text.length ? `${head}…` : head;
++  // Where the match begins, which the window keeps; the head of the text when nothing matches
++  const keep = Math.max(0, matchIndex(text, query));
++  let start = Math.max(0, keep - Math.floor(radius / 3));
++  let end = Math.min(text.length, start + radius);
++  while (start < keep && cutsAWord(text, start)) {
++    start += 1;
++  }
++  while (end > keep && cutsAWord(text, end)) {
++    end -= 1;
+   }
+-  const start = Math.max(0, index - Math.floor(radius / 3));
+-  const end = Math.min(text.length, start + radius);
+   const slice = text.slice(start, end).trim();
+   return `${start > 0 ? "…" : ""}${slice}${end < text.length ? "…" : ""}`;
+ };
 diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
-index 6023fdd59861df0bcc90889cb03610c7e24d33ff..b764561d1ebb12752f3c9d675c0bfc798b8df2ef 100644
+index 6023fdd..e28cdf9 100644
 --- a/src/search/orama-index.ts
 +++ b/src/search/orama-index.ts
-@@ -50,7 +50,12 @@ const SCHEMA = {
+@@ -9,6 +9,12 @@ import type {
+ } from "@orama/orama";
+ 
+ import { foldLatin, foldLatinTerm, stripSoftHyphens } from "./fold.ts";
++import {
++  CJK_RUN,
++  LATIN_SEPARATOR,
++  STOP_WORDS,
++  foldPlural,
++} from "./words.ts";
+ 
+ /**
+  * The minimal document shape both the client-side search dialog and the
+@@ -50,7 +56,12 @@ const SCHEMA = {
    // serves every project's facet keys, with `containsAll` matching a filter
    // set. Derived from `facets` at insert time.
    facetTerms: "enum[]",
@@ -38,7 +383,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..b764561d1ebb12752f3c9d675c0bfc79
    locale: "enum",
    route: "string",
    title: "string",
-@@ -65,7 +70,17 @@ const toFacetTerms = (facets: Record<string, string>): string[] =>
+@@ -65,7 +76,17 @@ const toFacetTerms = (facets: Record<string, string>): string[] =>
   * Title and description outrank body text, matching the search dialog; a
   * page's keywords count as much as its title, since its author chose them.
   */
@@ -57,39 +402,11 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..b764561d1ebb12752f3c9d675c0bfc79
  
  /** Databases holding a boosted page, which rank by boosted score. */
  const boostedDatabases = new WeakSet<AnyOrama>();
-@@ -186,20 +201,126 @@ const TERM =
+@@ -184,22 +205,63 @@ const BIGRAM_SCRIPTS =
+ const TERM =
+   /[\p{L}\p{M}\p{N}]+(?:(?:['’](?=\p{L})|(?<=\p{N})[.,](?=\p{N}))[\p{L}\p{M}\p{N}]+)*/gu;
  
- const LATIN_SEPARATOR = /[^\p{Script=Latin}0-9_'-]+/u;
- 
-+/**
-+ * Words that carry no meaning of their own in a question typed as a sentence
-+ * ("the little red number on an app icon"). Orama matches a query word by
-+ * prefix and sums every word's score, so left in, "a" matches every word that
-+ * starts with it and "the" the ones that start with "the", and the pages
-+ * those words happen to sit in outrank the page the question is about. Words
-+ * a reader may mean as a direction or a state (up, down, on, off, out, over,
-+ * under, no, not) stay.
-+ */
-+const STOP_WORDS: ReadonlySet<string> = new Set([
-+  "a", "about", "am", "an", "and", "any", "are", "as", "at", "be", "because",
-+  "been", "being", "both", "but", "by", "can", "could", "did", "do", "does",
-+  "doing", "during", "each", "few", "for", "from", "further", "had", "has",
-+  "have", "having", "he", "her", "here", "hers", "him", "his", "how", "i",
-+  "if", "in", "is", "it", "its", "itself", "just", "me", "more", "most", "my",
-+  "nor", "now", "of", "once", "only", "or", "other", "our", "own", "same",
-+  "she", "should", "so", "some", "such", "than", "that", "the", "their",
-+  "them", "then", "there", "these", "they", "this", "those", "too", "very",
-+  "was", "we", "were", "what", "when", "where", "which", "while", "who",
-+  "whom", "why", "will", "with", "would", "you", "your",
-+]);
-+
-+/**
-+ * Runs of Han, Hiragana and Katakana (the iteration marks and the prolonged
-+ * sound mark belong to the run), which {@link LATIN_SEPARATOR} drops.
-+ */
-+const CJK_RUN =
-+  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}々〆〇ーﾞﾟ]+/gu;
-+
+-const LATIN_SEPARATOR = /[^\p{Script=Latin}0-9_'-]+/u;
 +/** One Han character: it carries a word's meaning, and kana inflect it. */
 +const HAN_CHARACTER = /\p{Script=Han}/gu;
 +
@@ -102,41 +419,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..b764561d1ebb12752f3c9d675c0bfc79
 + * the word still being typed ("dra" finds "drawer").
 + */
 +const WORD_END = "\u0001";
-+
-+/**
-+ * Fold an English plural to its singular, so that "lines" and "line" are one
-+ * word: a question and the page it is about often differ in number, and a
-+ * whole-word match (see {@link WORD_END}) no longer lets "line" find "lines" by
-+ * its first letters. A rule of endings, not a dictionary, run on the index and
-+ * on the query alike, so a word the rule gets wrong still meets itself. Only a
-+ * word of plain letters folds, and a word that ends in ss, us or is (class,
-+ * status, analysis) is left as it is.
-+ */
-+const foldPlural = (word: string): string => {
-+  if (word.length <= 3 || !PLAIN_WORD.test(word)) {
-+    return word;
-+  }
-+  if (word.endsWith("ies")) {
-+    return `${word.slice(0, -3)}y`;
-+  }
-+  if (PLURAL_KEPT.test(word)) {
-+    return word;
-+  }
-+  if (PLURAL_ES.test(word)) {
-+    return word.slice(0, -2);
-+  }
-+  return word.endsWith("s") ? word.slice(0, -1) : word;
-+};
-+
-+/** A word of lowercase letters alone. */
-+const PLAIN_WORD = /^[a-z]+$/u;
-+
-+/** Endings of a singular that ends in s: class, status, analysis. */
-+const PLURAL_KEPT = /(?:ss|us|is)$/u;
-+
-+/** Endings of a plural made with es: boxes, matches, dishes, classes. */
-+const PLURAL_ES = /(?:ch|sh|ss|x|z)es$/u;
-+
+ 
  /**
   * Modeled on Orama's default tokenizer, with the splitter widened from the
   * accented vowels it keeps (`àèéìòóù`) to every Latin letter: Prüfung, når and
@@ -190,7 +473,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..b764561d1ebb12752f3c9d675c0bfc79
  });
  
  /**
-@@ -352,11 +473,82 @@ const dispatchingTokenizer = (
+@@ -352,11 +414,82 @@ const dispatchingTokenizer = (
    return {
      language: standard.language,
      normalizationCache: standard.normalizationCache,
@@ -275,7 +558,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..b764561d1ebb12752f3c9d675c0bfc79
  /**
   * Build an in-memory Orama full-text index from search documents. Shared by the
   * Orama client loader (browser), the MCP server, and assistant grounding (Node),
-@@ -373,9 +565,10 @@ export const buildOramaIndex = async (
+@@ -373,9 +506,10 @@ export const buildOramaIndex = async (
    documents: OramaDoc[],
    locale?: string
  ): Promise<AnyOrama> => {
@@ -289,7 +572,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..b764561d1ebb12752f3c9d675c0bfc79
    const tokenizer = segmentingTokenizer(locale);
    const translations = tokenizer ? undefined : localeTokenizers(documents);
    let db: AnyOrama;
-@@ -399,6 +592,7 @@ export const buildOramaIndex = async (
+@@ -399,6 +533,7 @@ export const buildOramaIndex = async (
    if (documents.some((doc) => (doc.boost ?? 1) !== 1)) {
      boostedDatabases.add(db);
    }
@@ -297,7 +580,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..b764561d1ebb12752f3c9d675c0bfc79
    return db;
  };
  
-@@ -474,6 +668,77 @@ const rankedHits = async (
+@@ -474,6 +609,77 @@ const rankedHits = async (
  const boostedScore = (hit: Hit): number =>
    hit.score * (hit.document.boost ?? 1);
  
@@ -375,7 +658,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..b764561d1ebb12752f3c9d675c0bfc79
  /**
   * Query the index, returning the matching documents (highest-ranked first).
   * `filters` narrows results by exact `where` matches on the enum fields:
-@@ -513,7 +778,8 @@ export const queryOramaIndex = async (
+@@ -513,7 +719,8 @@ export const queryOramaIndex = async (
    const unfiltered = {
      boost: BOOST,
      limit,
@@ -385,7 +668,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..b764561d1ebb12752f3c9d675c0bfc79
      ...(boostedDatabases.has(db) && { sortBy: byBoostedScore }),
      term,
    };
-@@ -522,8 +788,15 @@ export const queryOramaIndex = async (
+@@ -522,8 +729,15 @@ export const queryOramaIndex = async (
    const translations = translationTokenizers.get(db);
    if (!translations) {
      const bigrammed = isBigramLanguage(db.tokenizer?.language ?? "");
@@ -403,3 +686,85 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..b764561d1ebb12752f3c9d675c0bfc79
    }
    if (filters?.locale) {
      const { language = "" } = translations.get(filters.locale) ?? {};
+diff --git a/src/search/words.ts b/src/search/words.ts
+new file mode 100644
+index 0000000..a179241
+--- /dev/null
++++ b/src/search/words.ts
+@@ -0,0 +1,76 @@
++/**
++ * What the search index and the search dialog both read in a text: where a
++ * Latin word ends, which little words carry no meaning, where a run of Han,
++ * Hiragana or Katakana stands, and how a plural folds. The index
++ * (`orama-index.ts`) indexes by these, and the dialog marks a match
++ * (`components/layout/search/types.ts`) by the same ones, so that a word the
++ * index took for a match is the word the reader sees marked, and a word it
++ * dropped is never marked. This file imports nothing, so that the dialog's
++ * script does not bundle the search engine with it.
++ */
++
++/** What separates the words of a Latin text: anything but a Latin letter, a digit, `_`, `'` and `-`. */
++export const LATIN_SEPARATOR = /[^\p{Script=Latin}0-9_'-]+/u;
++
++/**
++ * Words that carry no meaning of their own in a question typed as a sentence
++ * ("the little red number on an app icon"). Orama matches a query word by
++ * prefix and sums every word's score, so left in, "a" matches every word that
++ * starts with it and "the" the ones that start with "the", and the pages
++ * those words happen to sit in outrank the page the question is about. Words
++ * a reader may mean as a direction or a state (up, down, on, off, out, over,
++ * under, no, not) stay.
++ */
++export const STOP_WORDS: ReadonlySet<string> = new Set([
++  "a", "about", "am", "an", "and", "any", "are", "as", "at", "be", "because",
++  "been", "being", "both", "but", "by", "can", "could", "did", "do", "does",
++  "doing", "during", "each", "few", "for", "from", "further", "had", "has",
++  "have", "having", "he", "her", "here", "hers", "him", "his", "how", "i",
++  "if", "in", "is", "it", "its", "itself", "just", "me", "more", "most", "my",
++  "nor", "now", "of", "once", "only", "or", "other", "our", "own", "same",
++  "she", "should", "so", "some", "such", "than", "that", "the", "their",
++  "them", "then", "there", "these", "they", "this", "those", "too", "very",
++  "was", "we", "were", "what", "when", "where", "which", "while", "who",
++  "whom", "why", "will", "with", "would", "you", "your",
++]);
++
++/**
++ * Runs of Han, Hiragana and Katakana (the iteration marks and the prolonged
++ * sound mark belong to the run), which {@link LATIN_SEPARATOR} drops.
++ */
++export const CJK_RUN =
++  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}々〆〇ーﾞﾟ]+/gu;
++
++/** A word of lowercase letters alone. */
++const PLAIN_WORD = /^[a-z]+$/u;
++
++/** Endings of a singular that ends in s: class, status, analysis. */
++const PLURAL_KEPT = /(?:ss|us|is)$/u;
++
++/** Endings of a plural made with es: boxes, matches, dishes, classes. */
++const PLURAL_ES = /(?:ch|sh|ss|x|z)es$/u;
++
++/**
++ * Fold an English plural to its singular, so that "lines" and "line" are one
++ * word: a question and the page it is about often differ in number, and a
++ * whole-word match no longer lets "line" find "lines" by its first letters. A
++ * rule of endings, not a dictionary, run on the index and on the query alike,
++ * so a word the rule gets wrong still meets itself. Only a word of plain
++ * letters folds, and a word that ends in ss, us or is (class, status,
++ * analysis) is left as it is.
++ */
++export const foldPlural = (word: string): string => {
++  if (word.length <= 3 || !PLAIN_WORD.test(word)) {
++    return word;
++  }
++  if (word.endsWith("ies")) {
++    return `${word.slice(0, -3)}y`;
++  }
++  if (PLURAL_KEPT.test(word)) {
++    return word;
++  }
++  if (PLURAL_ES.test(word)) {
++    return word.slice(0, -2);
++  }
++  return word.endsWith("s") ? word.slice(0, -1) : word;
++};

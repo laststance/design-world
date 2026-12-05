@@ -36,6 +36,17 @@ A reference site about interface design for developers who build UI with a codin
   default of 0.75 let an entry with few keywords outrank the entry a question was about), and ranks again by the
   share of the question's weight a page holds, a term weighing what its rarity in the index gives it. An upgrade of
   Blume needs it made anew; `lib/blume-search.test.ts` and `scripts/blume-search-patch.test.ts` fail without it.
+- The same patch also changes what a reader sees of a search, and none of how it ranks (the little words, the plural
+  fold and the separator moved from `orama-index.ts` to `src/search/words.ts`, which the dialog's marks read too):
+  the dialog's `highlight` marks whole words the way the index matches them, and its windows of text begin and end
+  between words (`components/layout/search/types.ts`); `Search.astro` gets a `close` slot, a `miss` slot (shown in
+  place of the results, the query written into `data-blume-search-miss-query`) and `data-blume-search-hints` on the
+  key hints; the plain text of a page (`dist/cli/chunk-mpx8er7q.js`) ends each block with a line break, which the
+  preview shows. The site fills the slots in `components/SiteHeader.astro` (`SearchClose.astro`,
+  `SearchMissPanel.astro`) and draws the dialog in `components/search-dialog.css` (`DESIGN.md`, "Search"). An upgrade
+  of Blume needs the additions made anew; `scripts/blume-search-patch.test.ts`, `lib/blume-search.test.ts`,
+  `blume-internals.test.ts` and `tests/site/search-dialog.spec.ts` fail without them. A new list of links in the dialog
+  asks `isLive`, as every list does.
 - The home page, the Atlas index and every area index carry `search: boost: 0.5` in their frontmatter, so that a
   question lands on an entry and not on a list of entries (`list-pages-search.test.ts` fails on one without it). A
   new area's index page takes the same two lines.
@@ -68,7 +79,9 @@ A reference site about interface design for developers who build UI with a codin
   `SiteLayout.astro` is the shell of a page under `pages/`: Blume's `RootLayout` with the site's `Header` and
   `MobileNav`. Every page has this one top bar and no other (`tests/site/shell.spec.ts`), so a new page under `pages/`
   stands in `SiteLayout`. It has two frames (`site-frame.ts`): `beside-the-page-tree` and `whole-width`. A page of
-  the second frame writes its own first heading and has no second `<header>`.
+  the second frame writes its own first heading and has no second `<header>`. The search dialog is Blume's, in the
+  top bar: `search-dialog.ts` words it and lists its live areas (`liveAreas`, so `isLive`), `search-dialog.css` draws
+  it, `SearchMissPanel.astro` and `SearchClose.astro` fill the two slots the patch gives it.
 - `features/<feature>/`: a feature's own components, logic and tests.
   - `entry/`: the entry page. `stage/` holds the first screen's island (`EntryStage.tsx`) and its logic.
     `variant-address-line.ts` holds the inline head line.

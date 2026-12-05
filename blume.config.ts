@@ -6,6 +6,7 @@ import { defineConfig } from 'blume'
 import type { BlumeConfig } from 'blume'
 import type { LocalFontConfig } from 'blume/theme/fonts.ts'
 
+import { searchPopularLinks } from './components/search-dialog.ts'
 import { decisionPageMarkdown } from './features/decision/decision-markdown.ts'
 import { entryPageMarkdown } from './features/entry/entry-markdown.ts'
 import { VARIANT_ADDRESS_LINE } from './features/entry/variant-address-line.ts'
@@ -301,6 +302,8 @@ export default defineConfig({
       mono: GEIST_MONO,
     },
   },
+  // What the search dialog lists before a word is typed: the areas that have an entry, not the first pages of the tree
+  search: { popular: searchPopularLinks(catalog) },
   // No "Was this page helpful?" rating: without an analytics adapter the answers would go nowhere.
   feedback: false,
   // No "Open in chat": it hands the page's public address to other products, and a page copies one way only: its
