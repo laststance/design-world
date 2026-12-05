@@ -481,8 +481,11 @@
     flex-wrap: wrap;
     gap: 14px;
   }
+  /* A field's own width comes from the machine (twenty of its letters, which each machine measures its own way: 200px on
+     one, 222px on another), and a page that is as wide as its content widened with it: the field is set to a width */
   .sp .nb-in {
     flex: 1 1 12rem;
+    width: 12rem;
     display: flex;
     align-items: center;
     min-width: 0;
@@ -553,6 +556,7 @@
   }
   .sp .nb-stage .nb-in {
     flex: 1 1 10rem;
+    width: 10rem;
   }
   .sp .nb-card.mini {
     min-height: 0;

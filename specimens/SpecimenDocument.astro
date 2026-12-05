@@ -58,6 +58,14 @@ const { title } = Astro.props
     text-rendering: geometricPrecision;
   }
 
+  /* A button, a field and the rest of the controls take `text-rendering: auto` from the browser's own sheet, not the
+     page's: on Linux their letters then have whole-pixel advances (a button's width of 45.00 where macOS has 45.72)
+     while the page's own text has the font's, so a row of buttons, and every box that stands after them, came out
+     a pixel apart. A control takes the page's. */
+  :where(button, input, select, textarea, optgroup, option, meter) {
+    text-rendering: inherit;
+  }
+
   /* A browser scrolls a focused control into view only until part of it shows: Chromium and WebKit count a control as in
      view once 32 px of it lie inside the scroller, so a control at an edge keeps its focus mark half out of view, and a
      link at the end of a strip stays half under the strip's edge. A scroll padding makes the browser count only what

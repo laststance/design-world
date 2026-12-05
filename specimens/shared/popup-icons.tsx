@@ -69,3 +69,114 @@ export function ChevronDownIcon({
     </svg>
   )
 }
+
+/**
+ * A small chevron that points right: it tells that an item has a next level behind it. It is hidden from assistive
+ * technology, because the item's own words say it.
+ *
+ * It is drawn, not typed as a character, because a character that the page's face lacks is drawn in the machine's own
+ * face, whose width differs from one machine to the next and moves what stands beside it.
+ *
+ * The cascader draws it.
+ *
+ * @param props - The classes of the icon.
+ * @returns The icon.
+ *
+ * @example
+ * ```tsx
+ * <ChevronRightIcon className="size-3.5" />
+ * ```
+ */
+export function ChevronRightIcon({
+  className = 'size-3.5',
+}: IconProps): ReactElement {
+  return (
+    <svg
+      aria-hidden="true"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="2.5"
+      viewBox="0 0 24 24"
+    >
+      <path d="m9 6 6 6-6 6" />
+    </svg>
+  )
+}
+
+/**
+ * A small chevron that points left: it tells that a button goes back a level. It is hidden from assistive technology,
+ * because the button's own words say it.
+ *
+ * It is drawn, not typed as a character, for the reason {@link ChevronRightIcon} gives.
+ *
+ * The cascader draws it.
+ *
+ * @param props - The classes of the icon.
+ * @returns The icon.
+ *
+ * @example
+ * ```tsx
+ * <ChevronLeftIcon className="size-3.5" />
+ * ```
+ */
+export function ChevronLeftIcon({
+  className = 'size-3.5',
+}: IconProps): ReactElement {
+  return (
+    <svg
+      aria-hidden="true"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="2.5"
+      viewBox="0 0 24 24"
+    >
+      <path d="m15 6-6 6 6 6" />
+    </svg>
+  )
+}
+
+/**
+ * An arrow that points up, down or right: it tells the way a page moves or what comes next. It is hidden from
+ * assistive technology, because the words beside it say it.
+ *
+ * It is drawn, not typed as a character, for the reason {@link ChevronRightIcon} gives.
+ *
+ * The hide-on-scroll header and the odometer draw it.
+ *
+ * @param props - The way the arrow points and the classes of the icon.
+ * @returns The icon.
+ *
+ * @example
+ * ```tsx
+ * <ArrowIcon className="size-4" direction="down" />
+ * ```
+ */
+export function ArrowIcon({
+  direction,
+  className = 'size-4',
+}: IconProps & { readonly direction: 'up' | 'down' | 'right' }): ReactElement {
+  const turn = { up: -90, down: 90, right: 0 }[direction]
+  return (
+    <svg
+      aria-hidden="true"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="2.5"
+      viewBox="0 0 24 24"
+    >
+      <g transform={`rotate(${String(turn)} 12 12)`}>
+        <path d="M5 12h14" />
+        <path d="m13 6 6 6-6 6" />
+      </g>
+    </svg>
+  )
+}

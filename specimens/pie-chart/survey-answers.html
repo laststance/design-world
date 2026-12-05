@@ -849,9 +849,13 @@
   .sp .sw.c5 {
     background: #b8b8b8;
   }
+  /* A box of a set width, centred on its point by a half of that width: the half of the width of its words would be a
+     length that each machine measures a little differently */
   .sp .lab {
     position: absolute;
     z-index: 2;
+    width: 3rem;
+    text-align: center;
     transform: translate(-50%, -50%);
     font-size: 0.8125rem;
     font-weight: 600;
