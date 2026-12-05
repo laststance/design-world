@@ -359,6 +359,12 @@ no-preference`.
   `specimens/`) beside the code they test. DOM tests run in happy-dom (`// @vitest-environment happy-dom`). The run
   writes `coverage/coverage-final.json`, which `pnpm health` scores from: a component with branches needs a test, or
   its CRAP score fails `pnpm health`.
+- A root guard test that parses the code of the project's files (`catalog-boundary.test.ts`, `astro-files.test.ts`)
+  parses only the files whose text can hold what it looks for: `mayHold` of `text-words.ts` takes the rule's words, and
+  the test shows with one wrong file of each kind that the words leave out none. The parser is the cost, several times
+  higher under coverage, and the specimens are nearly all of the files: a test that parses every file takes longer with
+  each entry batch and no test of the unit suite may take over 2 s in CI. Never answer a slow scan with a longer
+  timeout.
 - End-to-end tests: `pnpm test:e2e` makes the hosted build and the build (`pnpm build:e2e`), then runs Playwright
   (`pnpm test:e2e:built`) in five projects, all of them in parallel (`fullyParallel`): `chromium` (Desktop Chrome),
   `firefox` (Desktop Firefox), `webkit` (Desktop Safari), `iphone` (iPhone 15) and `ipad` (iPad Pro 11)

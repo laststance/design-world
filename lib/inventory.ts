@@ -243,10 +243,62 @@ export function entriesCalled(
   catalog: Catalog,
   names: readonly string[],
 ): Entry[] {
-  const wanted = new Set(names.map(foldName))
-  return shownEntries(catalog).filter((entry) =>
-    [entry.title, ...entry.otherNames].some((name) =>
-      wanted.has(foldName(name)),
-    ),
-  )
+  const { entries, positionsByName } = nameIndexOf(catalog)
+  const positions = new Set<number>()
+  // Each name of the lookup finds the entries that go by it, without a look at the other entries
+  for (const name of names) {
+    // The positions of the entries that go by this name, if any does
+    for (const position of positionsByName.get(foldName(name)) ?? []) {
+      positions.add(position)
+    }
+  }
+  // The entries come back in the catalog's order, each once
+  return [...positions]
+    .toSorted((first, second) => first - second)
+    .map((position) => entries[position])
+    .filter((entry) => entry !== undefined)
+}
+
+/** What {@link nameIndexOf} keeps of a catalog: its live entries, and where each folded name of theirs stands in them. */
+interface NameIndex {
+  readonly entries: readonly Entry[]
+  readonly positionsByName: ReadonlyMap<string, readonly number[]>
+}
+
+/** The name index of each catalog looked up so far, so that a catalog's entries are folded once for all the rows. */
+const nameIndexes = new WeakMap<Catalog, NameIndex>()
+
+/**
+ * Folds the title and the other names of a catalog's live entries once, and keeps where each folded name stands.
+ *
+ * {@link entriesCalled} calls it. Folding every entry's names for each of the inventory's rows cost the product of the
+ * two (2342 rows by 389 entries, 2.5 s in CI), and the entries and the rows only grow. A catalog is read once and
+ * never changed, so its index is kept for as long as the catalog lives.
+ *
+ * @param catalog - The catalog.
+ * @returns The live entries, and for each folded name the positions of the entries that go by it, in order.
+ */
+function nameIndexOf(catalog: Catalog): NameIndex {
+  const known = nameIndexes.get(catalog)
+  // A catalog that was looked up before keeps its index
+  if (known !== undefined) {
+    return known
+  }
+  const entries = shownEntries(catalog)
+  const positionsByName = new Map<string, number[]>()
+  // Every entry is folded once, whatever the number of rows
+  for (const [position, entry] of entries.entries()) {
+    // Each entry is listed once under a name, however many of its names fold to it
+    for (const name of new Set(
+      [entry.title, ...entry.otherNames].map(foldName),
+    )) {
+      positionsByName.set(name, [
+        ...(positionsByName.get(name) ?? []),
+        position,
+      ])
+    }
+  }
+  const index = { entries, positionsByName }
+  nameIndexes.set(catalog, index)
+  return index
 }

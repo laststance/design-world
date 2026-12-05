@@ -14,7 +14,7 @@ const SYSTEMS = [
   { title: 'Primer', slug: 'primer' },
 ]
 
-test('the systems’ index lists the eight systems in the order of their titles, each card a link to its page, and the top bar marks Systems as the page the reader is on', async ({
+test('the systems’ index lists the eight systems in the order of their titles, each card a link to its page', async ({
   page,
 }) => {
   // Arrange
@@ -33,12 +33,27 @@ test('the systems’ index lists the eight systems in the order of their titles,
   )
   expect(titles).toEqual(SYSTEMS.map(({ title }) => title))
   expect(hrefs).toEqual(SYSTEMS.map(({ slug }) => `/systems/${slug}`))
-  await expect(
-    page
-      .getByRole('banner')
-      .getByRole('link', { name: 'Systems', exact: true }),
-  ).toHaveAttribute('aria-current', 'true')
 })
+
+// The top bar lists its links from a width of 1024 px: below that they stand in the menu
+test(
+  'the top bar marks Systems as the page the reader is on, on the systems’ index',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 800 })
+
+    // Act
+    await page.goto('/systems')
+
+    // Assert
+    await expect(
+      page
+        .getByRole('banner')
+        .getByRole('link', { name: 'Systems', exact: true }),
+    ).toHaveAttribute('aria-current', 'true')
+  },
+)
 
 // Each system: its page and what it holds
 for (const { title, slug } of SYSTEMS) {
