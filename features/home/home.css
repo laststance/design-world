@@ -9,7 +9,7 @@
   margin-top: var(--space-32);
 }
 
-[data-home-page] [data-open-search].search-field + .page-actions {
+[data-home-page] [data-open-search].search-field ~ .page-actions {
   margin-top: var(--space-24);
 }
 

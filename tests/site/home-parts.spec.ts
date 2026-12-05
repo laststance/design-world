@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+import { waitForArrivalToEnd } from './arrival-settled.ts'
 import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
 import { pressTab } from './tab-key.ts'
@@ -42,6 +43,8 @@ async function openStage(page: Page, widthPx: number): Promise<Locator> {
   await page.goto('/')
   const stage = page.locator('[data-home-parts]')
   await expect(stage).toBeVisible()
+  // The stage rises into place as the page arrives: a control is aimed at and measured where it stays
+  await waitForArrivalToEnd(page)
   return stage
 }
 
@@ -69,20 +72,25 @@ function controlOf(stage: Locator, id: string): Locator {
 }
 
 /**
- * Reads where every control of the stage stands, and the caption's box, so that two readings can be compared.
+ * Reads where every control of the stage stands, from the panel's corner, and the caption's box, so that two readings
+ * can be compared.
  *
  * @param stage - The stage.
  * @returns One line for each control and for the caption: its tag, its words and its box as the browser gives it.
  */
 async function boxesOf(stage: Locator): Promise<string[]> {
-  return stage
-    .locator('input, button, progress, a, .home-face, .home-caption')
-    .evaluateAll((elements) =>
-      elements.map((element) => {
-        const box = element.getBoundingClientRect()
-        return `${element.localName}.${element.className} ${element.textContent.trim().slice(0, 20)} ${box.x},${box.y},${box.width},${box.height}`
-      }),
-    )
+  return stage.evaluate((panel) => {
+    const panelBox = panel.getBoundingClientRect()
+    return [
+      ...panel.querySelectorAll(
+        'input, button, progress, a, .home-face, .home-caption',
+      ),
+    ].map((element) => {
+      const box = element.getBoundingClientRect()
+      // Measured from the panel's corner, since a hover scrolls the page
+      return `${element.localName}.${element.className} ${element.textContent.trim().slice(0, 20)} ${box.x - panelBox.x},${box.y - panelBox.y},${box.width},${box.height}`
+    })
+  })
 }
 
 /**
@@ -163,10 +171,11 @@ test('by keyboard Tab reaches each part, the arrow keys and Space change it, and
   const atTheFirstLink = await namedInCaption(stage).textContent()
   await pressTab(page)
   await expect(stage.getByRole('radio', { name: 'Small' })).toBeFocused()
-  await page.keyboard.press('ArrowRight')
+  // The page's focus ring is drawn on the face of the radio button that has the focus, which the input hides
   const ringOfTheSegment = await stage
     .locator('.home-segments .home-choice input:checked ~ .home-face')
     .evaluate((face) => getComputedStyle(face).outlineStyle)
+  await page.keyboard.press('ArrowRight')
 
   // Assert
   expect(atTheFirstLink).toBe('Segmented control')
@@ -265,6 +274,7 @@ test.describe('on a touch screen', () => {
       await page.goto('/')
       const stage = page.locator('[data-home-parts]')
       await expect(stage).toBeVisible()
+      await waitForArrivalToEnd(page)
       const targets = await measureHitAreas(stage, { stopWhenEnough: true })
 
       // Act
@@ -297,6 +307,27 @@ test.describe('on a touch screen', () => {
               `${target.target}: ${String(target.hit.width)}x${String(target.hit.height)}`,
           ),
       ).toEqual([])
+    },
+  )
+
+  // protects=a tap on the search field of the home page opens the search dialog with the cursor in its field; fails_when=
+  // the field answers the mouse and the keyboard and not a finger; no_claim=the mouse and Enter are held by
+  // front-doors.spec.ts
+  test(
+    'by touch a tap on the search field of the home page opens the search dialog',
+    { tag: '@chromium' },
+    async ({ page }) => {
+      // Arrange
+      await page.goto('/')
+      await waitForArrivalToEnd(page)
+
+      // Act
+      await page.getByRole('button', { name: 'Search or describe a UI' }).tap()
+
+      // Assert
+      const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+      await expect(dialog).toBeVisible()
+      await expect(dialog.getByRole('combobox')).toBeFocused()
     },
   )
 })

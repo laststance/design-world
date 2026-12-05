@@ -89,11 +89,14 @@
   }
 }
 
-/* On a touch screen the link is a 44px target: its words are as wide as that, and the row grows to its height. */
+/* On a touch screen the link is a 44px target: it is as wide as that, with its words at the end where the row's other words
+   are not, and the row grows to its height. */
 @media (any-pointer: coarse) {
   [data-home-parts] .home-part-name {
     display: inline-flex;
     align-items: center;
+    justify-content: flex-end;
+    min-width: 44px;
     min-height: 44px;
   }
 }
