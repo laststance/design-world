@@ -21,8 +21,9 @@ interface PageOverflow {
  * window is not counted at all: neither is the cause of a page that slides sideways. The element named is a box that
  * starts inside the window and ends past it (a link, a tab: what a reader sees cut off) and, of those, the one that
  * reaches furthest; without such a box, the one that lies furthest past the window. Where two reach as far, the later
- * one in the page's order is named, which is the one inside. An element that takes no room (hidden, a script) has its
- * right edge at the page's left, so it reaches nowhere.
+ * one in the page's order is named: a child before its parent, and of two blocks that a stretched track holds at the
+ * same width the last, so the line names the place to look and the cause is one of the elements around it. An element
+ * that takes no room (hidden, a script) has its right edge at the page's left, so it reaches nowhere.
  *
  * @returns The page's overflow and its furthest element.
  *

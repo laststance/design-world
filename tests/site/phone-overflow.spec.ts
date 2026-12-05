@@ -53,14 +53,56 @@ const TEXT_OF_THE_PAGES: readonly (readonly [
   ["a cell of the decision's table", '.decision-choose tbody td'],
 ]
 
-/** The pages that hold those texts: an entry with a long source title, an entry with tabs, and one of each other kind. */
-const PAGES_WITH_TEXT = [
-  '/atlas/components/ornament',
-  '/atlas/devices/adaptive-layout',
-  '/decisions/drawer-over-or-beside',
-  '/galleries/picks/command-palettes',
-  '/exhibitions/easing-twelve-curves',
-  '/systems/primer',
+/**
+ * The pages that hold those texts, each with the kinds of text it must have to measure: a page that loses one of them
+ * (a renamed class) fails here instead of measuring nothing. An entry with a long source title, an entry with tabs, and
+ * one of each other kind.
+ */
+const PAGES_WITH_TEXT: readonly (readonly [
+  address: string,
+  kinds: readonly string[],
+])[] = [
+  [
+    '/atlas/components/ornament',
+    [
+      'the page title',
+      'the definition or the lead',
+      'an other name',
+      'a near entry',
+      'what makes a near entry another thing',
+      'the name of a variant under Variants',
+      'a source title',
+      'the publisher of a source',
+      'what to look for in a source',
+      'what the thing is used for',
+      'a check',
+    ],
+  ],
+  [
+    '/atlas/devices/adaptive-layout',
+    ['the name of a variant on its tab', 'a source title', 'a check'],
+  ],
+  [
+    '/decisions/drawer-over-or-beside',
+    [
+      'the page title',
+      'a heading of an article',
+      "a cell of the decision's table",
+      'a source title',
+    ],
+  ],
+  [
+    '/galleries/picks/command-palettes',
+    ['the page title', 'a source title', 'what the thing is used for'],
+  ],
+  [
+    '/exhibitions/easing-twelve-curves',
+    ['the page title', 'the definition or the lead', 'a source title'],
+  ],
+  [
+    '/systems/primer',
+    ['the page title', 'the definition or the lead', 'a source title'],
+  ],
 ]
 
 /**
@@ -118,7 +160,7 @@ for (const part of pagesInParts(builtAddresses('.html'))) {
 }
 
 // A long word in the text that sources, names and writers give a page, put there on the page itself, one text at a time
-for (const address of PAGES_WITH_TEXT) {
+for (const [address, kinds] of PAGES_WITH_TEXT) {
   test(`on a phone a word of 90 characters in a title, a name, a source or a check does not widen ${address}`, async ({
     page,
   }) => {
@@ -127,10 +169,11 @@ for (const address of PAGES_WITH_TEXT) {
     await openWhole(page, address)
 
     // Act
-    const widened = await page.evaluate(
+    const { widened, measured } = await page.evaluate(
       ({ texts, word }) => {
         const root = document.documentElement
         const found: string[] = []
+        const kindsMeasured = new Set<string>()
         // Each kind of text of the page
         for (const [what, selector] of texts) {
           const places = [...document.querySelectorAll(selector)].slice(0, 4)
@@ -149,6 +192,7 @@ for (const address of PAGES_WITH_TEXT) {
             if (node === null) {
               continue
             }
+            kindsMeasured.add(what)
             const original = node.textContent ?? ''
             node.textContent = word
             const widthPx = root.scrollWidth - root.clientWidth
@@ -161,13 +205,15 @@ for (const address of PAGES_WITH_TEXT) {
             }
           }
         }
-        return found
+        return { widened: found, measured: [...kindsMeasured] }
       },
       { texts: TEXT_OF_THE_PAGES, word: UNBREAKABLE_WORD },
     )
 
     // Assert
+    // No word widened the page, and every kind the page must have was there to be measured
     expect(widened).toEqual([])
+    expect(kinds.filter((kind) => !measured.includes(kind))).toEqual([])
   })
 }
 
@@ -227,6 +273,8 @@ test('on a phone the track of tabs that do not fit tells on which side there is 
   const lastId = await lastTab.getAttribute('data-variant-tab')
 
   // Act
+  // The marks are set once the island has run its effects, a moment after the island stands
+  await expect(tabs).toHaveAttribute('data-more-after', '')
   const atTheStart = await tabs.evaluate((list) => [
     list.hasAttribute('data-more-before'),
     list.hasAttribute('data-more-after'),
@@ -241,25 +289,46 @@ test('on a phone the track of tabs that do not fit tells on which side there is 
   ])
   await page.goto(`/atlas/devices/adaptive-layout?variant=${String(lastId)}`)
   await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
-  const reveal = await page.evaluate(() => {
-    const list = document.querySelector('[role="tablist"]')
-    const selected = list?.querySelector('[aria-selected="true"]')
-    const trackBox = list?.getBoundingClientRect()
-    const tabBox = selected?.getBoundingClientRect()
-    return [
-      Math.round(tabBox?.left ?? 0) >= Math.round(trackBox?.left ?? 0),
-      Math.round(tabBox?.right ?? 0) <= Math.round(trackBox?.right ?? 0),
-    ]
-  })
+  // The tab that the address names is brought into view by the island's effect, a moment after the island stands
+  await expect
+    .poll(async () =>
+      page.evaluate(() => {
+        const list = document.querySelector('[role="tablist"]')
+        const selected = list?.querySelector('[aria-selected="true"]')
+        const trackBox = list?.getBoundingClientRect()
+        const tabBox = selected?.getBoundingClientRect()
+        return [
+          // The tab lies whole inside the track, 32 px from its start: clear of the fade
+          Math.round(tabBox?.left ?? 0) >= Math.round(trackBox?.left ?? 0) + 32,
+          Math.round(tabBox?.right ?? 0) <= Math.round(trackBox?.right ?? 0),
+        ]
+      }),
+    )
+    .toEqual([true, true])
 
   // Assert
   // At the start there is more after the last tab shown; at the end more before the first; and the tab that the address
   // names lies whole inside the track
-  expect([atTheStart, atTheEnd, reveal]).toEqual([
+  expect([atTheStart, atTheEnd]).toEqual([
     [false, true],
     [true, false],
-    [true, true],
   ])
+})
+
+test('a phone window has the coarse pointer that makes the site draw its links as 44 px targets, in every engine', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/atlas/components/drawer')
+
+  // Act
+  const hasCoarsePointer = await page.evaluate(
+    () => matchMedia('(any-pointer: coarse)').matches,
+  )
+
+  // Assert
+  // A window with a fine pointer alone would pass every test above without the touch layout that they judge
+  expect(hasCoarsePointer).toBe(true)
 })
 
 // The measure is itself under test: a page built wrong in one way each must be reported, and one that is not wrong must not

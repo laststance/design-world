@@ -51,8 +51,11 @@ const { entry } = view
           <dd>
             {view.otherNames.map((name, index) => (
               <>
-                <span class="entry-name">{name}</span>
-                {index < view.otherNames.length - 1 && ', '}
+                <span class="entry-name">
+                  {name}
+                  {index < view.otherNames.length - 1 && ','}
+                </span>
+                {index < view.otherNames.length - 1 && ' '}
               </>
             ))}
           </dd>

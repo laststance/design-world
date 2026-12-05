@@ -5,8 +5,8 @@
 const TAB_REVEAL_MARGIN_PX = 32
 
 /**
- * Half a pixel's worth of room: a scroll position is a fraction of a px on a screen with a device pixel ratio of 2 or
- * 3, so "at the end" is within this of the end, not exactly at it.
+ * One pixel's worth of room: a scroll position is a fraction of a px on a screen with a device pixel ratio of 2 or 3,
+ * so "at the end" is within this of the end, not exactly at it.
  */
 const SCROLL_POSITION_TOLERANCE_PX = 1
 

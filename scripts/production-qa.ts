@@ -11,7 +11,7 @@ const QA_ENGINES = ['chromium', 'firefox', 'webkit'] as const
 export type QaEngine = (typeof QA_ENGINES)[number]
 
 /** The width of a phone's window that the production QA opens every address at, in pixels. */
-const QA_PHONE_WIDTH_PX = 390
+export const QA_PHONE_WIDTH_PX = 390
 
 /** The three widths the production QA opens every address at, in pixels: a phone, a tablet and a laptop. */
 export const QA_WIDTHS = [QA_PHONE_WIDTH_PX, 768, 1280] as const

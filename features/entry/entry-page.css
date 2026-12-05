@@ -118,7 +118,8 @@
    text. The titles stand in a column of their own, wide as the longest. */
 [data-entry-page] .entry-near {
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
+  /* The titles' column is as wide as the longest title while it fits, and shrinks (a long title breaks) when it does not */
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
   border-top: 1px solid var(--line);
 }
 

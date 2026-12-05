@@ -34,6 +34,7 @@ import {
   judgeSecondLook,
   observationProblems,
   parseQaOptions,
+  QA_PHONE_WIDTH_PX,
   QA_WIDTHS,
   runVerdict,
   shardOf,
@@ -258,6 +259,24 @@ async function observe(
 }
 
 /**
+ * Says whether a window has the coarse pointer of a touch screen, which the phone's width is opened with: the site draws
+ * its links as 44 px targets only under it, and a window without it would read a page as sound that a phone shows wide.
+ *
+ * @param context - The window of the engine and width.
+ * @returns Whether the window's pointer is coarse.
+ */
+async function hasCoarsePointer(context: BrowserContext): Promise<boolean> {
+  const page = await context.newPage()
+  try {
+    return await page.evaluate(
+      () => matchMedia('(any-pointer: coarse)').matches,
+    )
+  } finally {
+    await page.close()
+  }
+}
+
+/**
  * Opens every address in one engine at each width, a few pages at a time.
  *
  * @param engine - The engine.
@@ -280,6 +299,12 @@ async function runEngine(
     // One window for each width, whose pages are opened a few at a time; the phone's width is a phone's window
     for (const width of QA_WIDTHS) {
       const context = await browser.newContext(contextOptionsOf(engine, width))
+      // The phone's window must be a touch screen's, or the run would pass what only a touch screen shows
+      if (width === QA_PHONE_WIDTH_PX && !(await hasCoarsePointer(context))) {
+        throw new Error(
+          `The ${engine} window of ${String(width)} px has no coarse pointer: it is no phone's.`,
+        )
+      }
       await inParallel(targets, options.concurrency, async (target) => {
         const seen = await observe(context, target, options.origin, axeSource)
         const { address } = target
