@@ -13,8 +13,8 @@ test('an old link to a variant that moved, ?variant=live-activity--icon-ring on 
 
   // Assert
   await expect(
-    page.getByRole('tab', { name: 'A bread delivery' }),
-  ).toHaveAttribute('aria-selected', 'true')
+    page.locator('iframe[title*="A bread delivery variant"]'),
+  ).toBeVisible()
   await expect(page.getByRole('tab', { name: 'Icon ring' })).toHaveCount(0)
 })
 
