@@ -46,6 +46,9 @@ A reference site about interface design for developers who build UI with a codin
   React reports a root that a page swap unmounts while it still hydrates as error #424, and the patch has nothing
   reported for such a root. An upgrade of `@astrojs/react` needs that patch made anew;
   `scripts/react-renderer-patch.test.ts` and `tests/walk/moves.spec.ts` fail without it.
+- A fourth patch names Base UI's focus guards, the buttons that VoiceOver's cursor lands on, so that axe finds no
+  nameless button on Safari, iPhone and iPad (`aria-command-name`). An upgrade of `@base-ui/react` needs that patch made
+  anew, or dropped once Base UI names the guard itself; `scripts/base-ui-focus-guard-patch.test.ts` fails without it.
 - The licences are the owner's choice (2026-12-02): code under MIT (`LICENSE`), content under CC BY 4.0
   (`LICENSE-CONTENT`). `content/licence.mdx` (`/licence`), the footer's line (`LICENCE_LINE` in `lib/site.ts`),
   `package.json` and the README say the same, and `licence.test.ts` fails when one of them does not. Never change a
