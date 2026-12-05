@@ -4,6 +4,7 @@
   "title": "Three gutters",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "The same four columns with 16, 24 and 32 px amber gutters, and radios that change the gap of a real three-card grid.",
   "platform": "web",
   "movesByItself": false,

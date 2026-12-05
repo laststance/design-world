@@ -52,6 +52,15 @@ const ENTRY_FILE = /^content\/atlas\/(?<area>[^/]+)\/(?<id>[^/]+)\.mdx?$/u
 /** The folder of the content that holds the decisions, and the start of their addresses. */
 const DECISIONS_FOLDER = 'decisions'
 
+/** The address of the Decisions index: the page that lists every decision, newest first. */
+export const DECISIONS_ADDRESS = `/${DECISIONS_FOLDER}` as const
+
+/** The address of the Variants index: the page that lists every variant as a tile, newest first. */
+export const VARIANTS_ADDRESS = '/variants'
+
+/** The address of the A to Z index: the page that lists every entry by name, with its other names as pointers. */
+export const A_TO_Z_ADDRESS = `${ATLAS_ADDRESS}/a-z` as const
+
 /** A decision's own file: `content/decisions/<slug>.mdx`, the file named after the decision's id. */
 const DECISION_FILE = /^content\/decisions\/(?<id>[^/]+)\.mdx?$/u
 
@@ -179,6 +188,8 @@ export interface Decision {
   readonly title: string
   /** The decision in one sentence (its frontmatter `description`). */
   readonly description: string
+  /** The day it was published (`YYYY-MM-DD`); none while its file names none. */
+  readonly date?: string
   /** The one property being decided. */
   readonly question: string
   /** The variants compared, in the order the page shows them. */
@@ -473,7 +484,7 @@ export function stillAddress(
  * ```
  */
 export function variantDataAddress(variantId: string): `/${string}` {
-  return `/variants/${variantId}.json`
+  return `${VARIANTS_ADDRESS}/${variantId}.json`
 }
 
 /**
@@ -759,6 +770,7 @@ function readDecision(
     file: file.path,
     title: page.title,
     description: page.description,
+    date: page.date,
     question: page.question,
     variants: page.variants,
     read: page.read,
@@ -1527,10 +1539,85 @@ export function shownVariants(
 }
 
 /**
- * Says whether a section or an area of the site is live: whether a reader who opens it finds anything there. It is
- * the one judge of that, so that no navigation list, chip or list of links leads to an empty place: an area is live
- * while it holds an entry, the Atlas while one of its areas does, and the Galleries while its page lists a gallery.
- * No other section has a landing page yet, so none of them is live.
+ * What an undated page or variant is compared as: later than any day, so that it comes first when the newest are first.
+ * It was written after the days were written down.
+ */
+const UNDATED = '9999-12-31'
+
+/**
+ * Compares two days so that the later one comes first; a missing day counts as the latest ({@link UNDATED}).
+ *
+ * @param first - The first item's day (`YYYY-MM-DD`), when it has one.
+ * @param second - The second item's day, when it has one.
+ * @returns A negative number when `first` is the later, a positive number when `second` is, and 0 for one day.
+ */
+function compareNewestFirst(
+  first: string | undefined,
+  second: string | undefined,
+): number {
+  const firstDay = first ?? UNDATED
+  const secondDay = second ?? UNDATED
+  // Days of one form sort as text, the later one last: this turns that round
+  if (firstDay === secondDay) {
+    return 0
+  }
+  return firstDay < secondDay ? 1 : -1
+}
+
+/**
+ * Lists every variant, the newest first: by the day each was added, and within one day as {@link shownVariants} has
+ * them (entry by title, then the entry's own order). A variant that names no day comes before every one that does.
+ *
+ * The Variants index calls it.
+ *
+ * @param catalog - The catalog.
+ * @returns The variants with the entry each belongs to.
+ *
+ * @example
+ * ```ts
+ * variantsNewestFirst(catalog).map(({ variant }) => variant.id)
+ * // => ['file-upload--drop-and-paste', 'drawer--overlay', 'drawer--push']
+ * ```
+ */
+export function variantsNewestFirst(
+  catalog: Catalog,
+): { readonly entry: Entry; readonly variant: Variant }[] {
+  // The sort is stable, so the variants of one day keep their order
+  return shownVariants(catalog).toSorted((first, second) =>
+    compareNewestFirst(first.variant.added, second.variant.added),
+  )
+}
+
+/**
+ * How each section, and each page of a section, that is no area says whether it holds anything published: its address
+ * and the question it asks of the catalog. {@link isLive} answers from it, so a new section is one line here.
+ */
+const PLACE_HOLDS_SOMETHING: ReadonlyMap<
+  string,
+  (catalog: Catalog) => boolean
+> = new Map([
+  // The Atlas holds something while one of its areas does
+  [
+    ATLAS_ADDRESS,
+    (catalog) => AREA_IDS.some((area) => isLive(catalog, areaAddress(area))),
+  ],
+  // The A to Z index lists entries, so it holds something while the Atlas has an entry
+  [A_TO_Z_ADDRESS, (catalog) => shownEntries(catalog).length > 0],
+  // The Decisions index lists decisions
+  [DECISIONS_ADDRESS, (catalog) => shownDecisions(catalog).length > 0],
+  // The Variants index lists variants
+  [VARIANTS_ADDRESS, (catalog) => catalog.variants.length > 0],
+  // The Galleries page lists the galleries
+  [GALLERIES_ADDRESS, (catalog) => catalog.galleries.length > 0],
+])
+
+/**
+ * Says whether a section, a page of a section or an area of the site is live: whether a reader who opens it finds
+ * anything there. It is the one judge of that, so that no navigation list, chip or list of links leads to an empty
+ * place. An area is live while it holds an entry; any other place is live while what it lists is published
+ * ({@link PLACE_HOLDS_SOMETHING}): the Atlas while one of its areas is, the A to Z index while an entry is, the
+ * Decisions index while a decision is, the Variants index while a variant is, the Galleries while its page lists a
+ * gallery. A section that has no landing page yet is not live.
  *
  * {@link liveAreas} and {@link unpublishedIndexPages} ask it for the areas, and the top bar and the menu for the
  * sections ({@link liveSectionLinks}).
@@ -1539,27 +1626,25 @@ export function shownVariants(
  * @param address - The root-relative address of a section's landing page or of an area's index, with no slash at
  *   its end.
  * @returns
- * - `true` for an area with an entry, for the Atlas while one of its areas has one, and for the Galleries while its
- *   page lists a gallery
- * - `false` for any other section, for an area without an entry, and for an address that is neither's
+ * - `true` for an area with an entry, and for a section or a page of one whose list holds something
+ * - `false` for any section that has no landing page, for an empty area or list, and for an address that is none of
+ *   these
  *
  * @example
  * ```ts
  * isLive(catalog, '/atlas/components') // => true
  * isLive(catalog, '/atlas') // => true
+ * isLive(catalog, '/decisions') // => true, while a decision is written
  * isLive(catalog, '/galleries') // => true, while the Galleries page lists a gallery
- * isLive(catalog, '/decisions') // => false
+ * isLive(catalog, '/systems') // => false
  * isLive(catalogWithoutEntries, '/atlas') // => false
  * ```
  */
 export function isLive(catalog: Catalog, address: string): boolean {
-  // The Galleries are live while their page lists a gallery
-  if (address === GALLERIES_ADDRESS) {
-    return catalog.galleries.length > 0
-  }
-  // The Atlas is live while one of its areas is
-  if (address === ATLAS_ADDRESS) {
-    return AREA_IDS.some((area) => isLive(catalog, areaAddress(area)))
+  const holdsSomething = PLACE_HOLDS_SOMETHING.get(address)
+  // A section or a page of one asks what it lists
+  if (holdsSomething !== undefined) {
+    return holdsSomething(catalog)
   }
   const areaAtAddress = AREA_IDS.find((area) => areaAddress(area) === address)
   // An area is live while it holds an entry; any other address is no place that can be live
@@ -1670,6 +1755,27 @@ export function entryAtAddress(
  */
 export function shownDecisions(catalog: Catalog): Decision[] {
   return [...catalog.decisions]
+}
+
+/**
+ * Lists the decisions, the newest first: by the day each was published, and within one day by title. A decision that
+ * names no day comes before every one that does.
+ *
+ * The Decisions index calls it.
+ *
+ * @param catalog - The catalog.
+ * @returns The decisions.
+ *
+ * @example
+ * ```ts
+ * decisionsNewestFirst(catalog).map((decision) => decision.id) // => ['drawer-over-or-beside']
+ * ```
+ */
+export function decisionsNewestFirst(catalog: Catalog): Decision[] {
+  // The sort is stable, so the decisions of one day keep their order by title
+  return shownDecisions(catalog).toSorted((first, second) =>
+    compareNewestFirst(first.date, second.date),
+  )
 }
 
 /**

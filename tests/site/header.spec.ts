@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-test('the top bar links only the live sections, Atlas and Galleries, and marks Atlas as the section of an entry page', async ({
+test('the top bar links the sections that have something published, in the order of the sections, and marks Atlas as the section of an entry page', async ({
   page,
 }) => {
   // Arrange
@@ -12,13 +12,39 @@ test('the top bar links only the live sections, Atlas and Galleries, and marks A
     .locator('[data-blume-header]')
     .getByRole('navigation', { name: 'Sections' })
     .getByRole('link')
+  const published = ['Decisions', 'Atlas', 'Variants', 'Galleries']
+  const labels = (await sectionLinks.allInnerTexts()).filter((label) =>
+    published.includes(label),
+  )
 
   // Assert
-  await expect(sectionLinks).toHaveText(['Atlas', 'Galleries'])
-  await expect(sectionLinks.nth(0)).toHaveAttribute('href', '/atlas')
-  await expect(sectionLinks.nth(0)).toHaveAttribute('aria-current', 'true')
-  await expect(sectionLinks.nth(1)).toHaveAttribute('href', '/galleries')
-  await expect(sectionLinks.nth(1)).not.toHaveAttribute('aria-current', 'true')
+  expect(labels).toEqual(['Decisions', 'Atlas', 'Variants', 'Galleries'])
+  await expect(sectionLinks.getByText('Decisions')).toHaveAttribute(
+    'href',
+    '/decisions',
+  )
+  await expect(sectionLinks.getByText('Variants')).toHaveAttribute(
+    'href',
+    '/variants',
+  )
+  await expect(sectionLinks.getByText('Galleries')).toHaveAttribute(
+    'href',
+    '/galleries',
+  )
+  await expect(sectionLinks.getByText('Atlas')).toHaveAttribute(
+    'href',
+    '/atlas',
+  )
+  await expect(sectionLinks.getByText('Atlas')).toHaveAttribute(
+    'aria-current',
+    'true',
+  )
+  await expect(sectionLinks.getByText('Decisions')).not.toHaveAttribute(
+    'aria-current',
+  )
+  await expect(sectionLinks.getByText('Galleries')).not.toHaveAttribute(
+    'aria-current',
+  )
 })
 
 test('the top bar has the site name, the search field and a GitHub link, and no theme toggle', async ({

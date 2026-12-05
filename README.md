@@ -87,6 +87,8 @@ file.
   or three `variants` it compares (each an `id` and `chooseWhen`), at least four sources under `read` and at least five
   `checks`, which hold whichever variant is chosen. Its article is written once, inside the one tag `<DecisionPage>`.
   A title that is a question takes a `sidebar.label` that is none, since a row of the page tree is a label at 14px.
+  Optional: `date`, the day it was published as `YYYY-MM-DD`; the Decisions index lists the newest first, and a decision
+  with no `date` comes before every one that has one, since it was written after the days were written down.
 - **Galleries page**: `content/galleries/index.mdx`, with `type: galleries`, the page at `/galleries`. Its body is
   `<GalleryRows />` and `<PickRows />`, and its frontmatter lists the `galleries` in the order the page shows them: each
   an `id` (lowercase words and digits joined by hyphens), a `name`, its `url`, `kind` (what it holds, on one line) and
@@ -108,8 +110,9 @@ file.
   - `movesByItself`: whether the variant moves without input.
   - `stillState`: `open` or `closed`, the state the still shows and the specimen starts in.
   - `specimen`: the specimen's file under `specimens/`, such as `drawer/Push.tsx` or `badge/dot.html`.
-  - Optional: `position` (1 is first; the first variant is the one the stage opens on; those without it follow by
-    title), `chosen`, `sourceHash` and `siteKinds`.
+  - Optional: `added` (the day the variant was added, `YYYY-MM-DD`; the Variants index lists the newest first, and a
+    variant with no `added` comes before every one that has one), `position` (1 is first; the first variant is the one
+    the stage opens on; those without it follow by title), `chosen`, `sourceHash` and `siteKinds`.
 
   Beside the file stand its still (`<variant-id>.png`), the still for a phone's stage (`<variant-id>.narrow.png`) and
   its accessibility tree (`<variant-id>.aria.yml`), all written by `pnpm specimens:record` and committed.
@@ -156,6 +159,24 @@ it), and the ten picks as rows that open a pick page. A pick page (`/galleries/p
 with the address of its page for that screen, and what to look at there) and In the Atlas (the entries that carry the
 names of its parts). No page of the section shows a picture, and none names a real product as an example. `/galleries`
 is live while its page lists a gallery (`isLive`), which is what puts Galleries in the top bar.
+
+## The index pages
+
+Three pages list what the content holds. Each is a page of the site's own, a route under `pages/`, in the site's frame
+at the whole width with its own first heading, and each is live (linked from the top bar and the Atlas index) only while
+it has something to list (`isLive` in `lib/catalog.ts`):
+
+- **Decisions** (`/decisions`, `pages/decisions/index.astro`): a calm dated list of every decision, the newest first, each
+  row the day and what the decision compares and checks at the left and its question with its sentence at the right.
+- **Variants** (`/variants`, `pages/variants/index.astro`): every variant as a tile, the newest first (a still, a title and
+  one meta line in one link that opens the entry on that variant, `?variant=<id>`). Filters by origin, platform and
+  area stand above the tiles, and each offers only the values a variant has. They are one island
+  (`features/variants-index/VariantFilters.tsx`) that keeps the choice in the address (`?origin=original&area=layout`),
+  so a filtered address reloads to the same list and Back from an entry returns to it. The tiles are the page's own HTML:
+  a page without script lists every variant, and the island hides the tiles that do not match.
+- **A to Z** (`/atlas/a-z`, `pages/atlas/a-z.astro`; the design review's D19 and D24): every published entry by name, each
+  other name listed as a pointer to its entry ("slide-over", then Drawer), under the letters that have a name. The Atlas
+  index links to it with "Browse all entries".
 
 ## The entry page
 

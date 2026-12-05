@@ -2,16 +2,35 @@ import { readdirSync, readFileSync } from 'node:fs'
 
 import { parse } from 'yaml'
 
-import { TERM_PAGE } from '../../lib/schemas.ts'
+import { DECISION_PAGE, TERM_PAGE } from '../../lib/schemas.ts'
 
 /** The folder of the entries, one folder per area. */
 const ATLAS_ROOT = new URL('../../content/atlas/', import.meta.url)
 
-/** An entry's file, by its path under the Atlas: its area's folder and its id (an index page has the id `index`). */
+/** An entry's file, by its path under the Atlas: its area's folder and its id (an index page is the file named index). */
 const ENTRY_FILE = /^(?<area>[^/]+)\/(?<id>[^/]+)\.mdx$/u
+
+/** The folder of the decisions, one file for each. */
+const DECISIONS_ROOT = new URL('../../content/decisions/', import.meta.url)
 
 /** A page's frontmatter: the lines between its two lines of dashes. */
 const FRONTMATTER = /^---\r?\n(?<yaml>[\s\S]*?)\r?\n---\r?\n/u
+
+/** One decision as its file describes it. */
+interface DecisionState {
+  /** The address of the decision's page. */
+  readonly address: string
+  /** The decision's question, which is its title. */
+  readonly title: string
+  /** The decision in one sentence. */
+  readonly description: string
+  /** The day it was published, `YYYY-MM-DD`; none while its file names none. */
+  readonly date?: string
+  /** How many variants it compares. */
+  readonly variantCount: number
+  /** How many checks it has. */
+  readonly checkCount: number
+}
 
 /** One entry as its file describes it. */
 interface EntryState {
@@ -61,5 +80,42 @@ export function entryStates(): EntryState[] {
           definition: description,
         },
       ]
+    })
+}
+
+/**
+ * Reads the decisions from their files, apart from the catalog and from Blume, so that a spec can say what the
+ * Decisions index must list. Every decision is published: the site has no draft.
+ *
+ * The specs of `tests/site/` call it while they are collected, so that they stay right when a decision is added.
+ *
+ * @returns The decisions, by path.
+ * @throws When a decision's file has no frontmatter or one the schema refuses.
+ *
+ * @example
+ * ```ts
+ * decisionStates().map(({ address }) => address) // => ['/decisions/drawer-over-or-beside']
+ * ```
+ */
+export function decisionStates(): DecisionState[] {
+  return readdirSync(DECISIONS_ROOT, { encoding: 'utf8' })
+    .toSorted()
+    .filter((file) => file.endsWith('.mdx') && file !== 'index.mdx')
+    .map((file) => {
+      const text = readFileSync(new URL(file, DECISIONS_ROOT), 'utf8')
+      const yaml = FRONTMATTER.exec(text)?.groups?.yaml
+      // A decision without frontmatter is a fault of the content
+      if (yaml === undefined) {
+        throw new Error(`content/decisions/${file} has no frontmatter.`)
+      }
+      const page = DECISION_PAGE.parse(parse(yaml))
+      return {
+        address: `/decisions/${file.replace(/\.mdx$/u, '')}`,
+        title: page.title,
+        description: page.description,
+        date: page.date,
+        variantCount: page.variants.length,
+        checkCount: page.checks.length,
+      }
     })
 }
