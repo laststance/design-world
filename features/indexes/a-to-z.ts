@@ -16,6 +16,12 @@ export const BROWSE_ALL_ENTRIES = 'Browse all entries'
 /** The words that name the group of names that begin with no letter. */
 const SYMBOLS_NAME = 'Numbers and symbols'
 
+/**
+ * The numbers of columns the names of a group stand in beside one another: two from 36rem of the list's width and three
+ * from 55rem (`a-to-z.css`). Each has a custom property `--rows-<columns>` that holds the rows a group needs for it.
+ */
+const COLUMN_COUNTS = [2, 3] as const
+
 /** One name of the A to Z index: an entry's own, or another name that points to the entry. */
 interface NameRow {
   /** The name as the entry or its sources write it. */
@@ -38,6 +44,8 @@ interface LetterGroup {
   readonly name: string
   /** The group's names, in alphabetical order. */
   readonly rows: readonly NameRow[]
+  /** The `style` of the group's list: the rows the names fill down each column, for each number of columns. */
+  readonly rowsStyle: string
 }
 
 /** What the A to Z index shows. */
@@ -123,6 +131,28 @@ function nameRows(catalog: Catalog): NameRow[] {
 }
 
 /**
+ * Gives the rows a group fills down each column, for each number of columns the names can stand in, as the custom
+ * properties the style sheet reads (`grid-template-rows: repeat(var(--rows-2), auto)`). The first column holds the
+ * first names down to its last row, and the next column goes on from there, so that a column read downward is in
+ * alphabetical order. The last column is the one that may stand short.
+ *
+ * {@link aToZView} calls it for each group.
+ *
+ * @param nameCount - The number of names in the group.
+ * @returns A `style` value, `--rows-2: 4; --rows-3: 3` for seven names.
+ *
+ * @example
+ * ```ts
+ * rowsStyleOf(7) // => '--rows-2: 4; --rows-3: 3'
+ * ```
+ */
+function rowsStyleOf(nameCount: number): string {
+  return COLUMN_COUNTS.map(
+    (columns) => `--rows-${columns}: ${Math.ceil(nameCount / columns)}`,
+  ).join('; ')
+}
+
+/**
  * Works out the A to Z index from the catalog: every published entry by name, with its other names beside it as
  * pointers to the entry ("slide-over", pointing to Drawer), filed under their own letters, so that a reader who knows
  * a thing by another name finds the entry. Only the letters that have a name are listed.
@@ -147,6 +177,7 @@ export function aToZView(catalog: Catalog): AToZView {
       letter,
       name: letter === '#' ? SYMBOLS_NAME : letter,
       rows: groupRows,
+      rowsStyle: rowsStyleOf(groupRows.length),
     }))
   const entryCount = rows.filter((row) => row.kind === 'entry').length
   const pointerCount = rows.length - entryCount

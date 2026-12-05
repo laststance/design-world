@@ -191,34 +191,78 @@ field keeps its name, "Search".
 - **Words.** The dialog names itself "Search Design World" and asks "Search or describe a UI"; Blume's words for
   documentation ("Search docs", "Search documentation…", "Popular") are not heard. Before a word is typed it lists the
   areas that have an entry, under "Browse by area", and nothing else: it links to no area with nothing published
-  (`isLive`, through `liveAreas`).
+  (`isLive`, through `liveAreas`). That list needs no index, so it stands in the frame the dialog opens in: the first
+  open is never a blank panel while the client and the index arrive (350ms on a fast line, 2.8s on Slow 4G), and only a
+  word typed meanwhile waits for them (Blume's "…" line stands in its place). A page that sits in no group of the page
+  tree is filed under "About", the site's own section: no filter chip says "Docs".
 - **Ground.** The dialog is a panel: the second surface (`--s2`), the panel's corners (`--r-panel`) and no blur. The
   row the keys or the pointer are on is the fourth surface (`--s4`), a key cap the third (`--s3`). What lies behind is
-  dimmed by black (`--bg`) at 0.72, so that no row of the page stays legible beside the dialog on a phone.
+  dimmed by black (`--bg`) at 0.72 where a mouse is the pointer and the window is 64rem wide or more: a laptop's page
+  stays a dim context beside the dialog. Below 64rem, and wherever the main pointer is a finger, the dialog is as wide
+  as the window and the page's rows stand under it and in its margins: there the scrim is black at 0.92, so that the
+  page's brightest text reaches 1.3:1 against its ground at most and no row of it can be read (at 0.72 it read at 2.2:1).
+  The field is a field: `--r-card` corners (so the double focus ring has a field's corners, between the round "Close"
+  pill and the panel's) and `--space-12` at its sides.
+- **Appearance.** The dialog and its scrim open and close in one frame, with no fade, on purpose: it is a tool that a
+  key opens many times in a session and that must answer at once, and the half-faded dialog of a fade is what axe, the
+  walker and the touch measure would read. The menu (below 64rem) is a place the reader goes to, and it fades in and
+  out over `--dur-answer` and `--dur-leave`. If the dialog ever fades, it stays under those two times and only under
+  `prefers-reduced-motion: no-preference`.
 - **Marks.** A mark stands on a whole word that the index matched, in white (`--fg`) on `--line-2` (11.4:1): never on
-  a little word of a question ("the", "a", "in", "that") nor on the letters inside another word. The last word of the
+  a little word of a question ("the", "a", "in", "that"), never on a direction or a joining word the index reads
+  ("on", "off", "up", "out", "over", "to", "one", "something", "between", "after"; a word still being typed that
+  begins with one, "over" for "overlay", marks the longer word), nor on the letters inside another word. A question typed in Japanese is asked in English as well (the site's vocabulary of Japanese words and their
+  English words), and the English words it was asked as are marked like the words of an English question, each whole,
+  so that a result found through them shows its reason in its row and in its preview. The last word of the
   query, still being typed, marks the word it begins; every other word marks that word alone, a plural folded to its
   singular as the index folds it. A window of text shown under a result's title or in the preview begins and ends
-  between words. The count in a filter chip is `--fg-3` on an unselected chip and the chip's own black on the selected
+  between words: never inside a word that its hyphen or apostrophe joins ("signed-in", "person's") or a token that a dot
+  or colon joins ("4.5:1", "llms-full.txt"), and the `…` that
+  fences it stands only where the text goes on in the middle of a sentence: none after a full stop or before a line, and
+  none before a sentence's first word. The count in a filter chip is `--fg-3` on an unselected chip and the chip's own black on the selected
   one, with no opacity: Blume's count, the chip's grey at 0.6 of its strength, was 4.05:1.
 - **Preview.** The preview shows each part of an entry (its definition, its other names, its near entries, what it is
   used for, its variants) on a line of its own: the search index ends each heading, paragraph and list item with a
-  line break. It does not scroll: what does not fit fades out at its foot, since a region that scrolls and holds
-  nothing the keyboard reaches fails axe (`scrollable-region-focusable`), and the arrow keys belong to the results.
+  line break. A label (a few words with no stop in them, alone or before a colon: "Also called", "Not the same as",
+  "Used for") is set apart from its text, white and weight 500 over the grey text, and never with a colon, so that all
+  labels read alike; a label that stands alone heads the part under it with 12px above it. The two lines of an
+  entry's copy that are for a coding agent (a variant's "Address" and "Data") are left out of the preview and of a
+  row's excerpt alike: the entry page shows neither. A line with a stop in it, or
+  a line a window cut (it carries `…`), is text. It does not scroll: what does not fit fades out at its foot, since a
+  region that scrolls and holds nothing the keyboard reaches fails axe (`scrollable-region-focusable`), and the arrow
+  keys belong to the results. While it has nothing to show (before a word is typed, or while no hit stands in it) it is
+  not drawn and the list takes the dialog's whole width; the pane comes back with the first hit.
+- **Typing.** A typed query is answered once the field has rested for 150ms, and an emptied field at once: the word
+  being typed matches by its first letters, so a list that follows every key flashes entries that have nothing to do
+  with the question (the first row changed 17 times in 43 keys). Enter and the arrows wait for the answer to the words
+  typed, so that Enter opens the first result of them and never of the list before. The filter chips stand at the foot of
+  the list's column, under the list in the page as well as on the screen, so that the first key typed leaves the list
+  where it started (only its foot gives way) and the Tab key meets them where the eye does.
+- **Scrolling.** A box of the dialog that scrolls (the list of results or of areas, the miss state) fades out at its
+  foot while there is more under it, as the preview does, so that its last visible row never looks like the last; at
+  the end of the box the last row stands above the fade, and so does the row the arrow keys select (`scroll-padding`). On a finger the chips are one row that moves sideways and
+  fades out at its end in the same way.
 - **A search that finds nothing** puts a panel in the place of the results, at the dialog's whole width: "0 results
   for" and the query between straight double quotes (the lead step, 17px, white; a long query wraps), "Nothing in the atlas is described with these
-  words yet. Try other words, or browse instead." (the compact step, `--fg-2`), "Browse by area" (the UI step,
+  words yet. Try other words, or browse instead." (the compact step, `--fg-2`, `text-wrap: balance`, so that its last
+  line is more than a word in every engine), "Browse by area" (the UI step,
   `--fg-3`) and the areas that have an entry as links, each a card (`--r-card`, a border of `--line-2`) at least 44px
   high and 14rem wide, with its name and its number of entries. With no area published the advice reads "Try other
-  words." and neither the label nor a list stands. It is a status, so a screen reader hears it.
+  words." and neither the label nor a list stands. It is a status, so a screen reader hears it. None of the three keys
+  of the strip of hints does anything there (the arrows and Enter belong to the list of results, "Preview" to the pane),
+  so the strip and its row are not drawn.
 - **Touch.** On a device with a touch screen (`any-pointer: coarse`) every control of the dialog is a 44px target: the
-  field, the filter chips, the rows of results and of areas, and a "Close" pill (the pill's rule), which stands where
-  the "Esc" key cap stood. Where the main pointer is a finger (`pointer: coarse`) the strip of key hints is gone as well:
+  field, the filter chips (one row at the foot that moves sideways, never a strip that cuts a row in two), the rows of results and
+  of areas, and a "Close" pill (the pill's rule), which stands where the "Esc" key cap stood. Where the main pointer is a finger (`pointer: coarse`) the strip of key hints is gone as well:
   it names keys that a finger has not.
 - **Proof.** `tests/site/search-dialog.spec.ts` opens the dialog with a mouse, with the keyboard and by touch, on a
   word with results, a long question and a query that finds nothing, and asks axe for nothing at 390, 768 and 1280
   px; it measures where a finger lands on every control of the dialog; and it reads the dialog's ground, its corners,
-  its scrim and its marks. `lib/blume-search.test.ts` holds the rules of the marks.
+  its scrim and its marks. It also measures the page's brightest text under the scrim on a phone and on a tablet (at most
+  1.3:1), that the first open has its list in the first frame with the index held back, that no fade stands on the
+  dialog, that a press shades a row, and what the dialog's boxes do at their foot. `lib/blume-search.test.ts` holds the
+  rules of the marks, the windows and the preview, `scripts/blume-search-patch.test.ts` what the patch gives the
+  dialog, and `search-dialog-style.test.ts` what the dialog's style sheet holds.
 
 ## The decision page
 
@@ -299,9 +343,21 @@ from 64rem) and one sentence under it (17px, the second grey, at most 640px wide
   "No variant matches these filters." with "Clear filters". Where the script did not come, one line says that the filters
   may not answer, as on an entry page.
 - **A to Z**: pills of one letter (44px wide) link to the groups of the letters that have a name, then each letter as a
-  heading (the 30px step) over its names in columns 17rem wide from 40rem. A row is one link, the whole row its target: an
-  entry's name in white with its area at the end, another name in the second grey with an arrow and the entry it
-  points to ("slide-over", then Drawer). The Atlas index links to it with its white "Browse all entries" pill ("The opening of a front door").
+  heading (the 30px step) over its names in columns that read down. A column is in order: the first holds the group's
+  first names down to its last row and the next goes on with the name after it, so that a reader who knows a name
+  and runs a finger down a column finds the alphabet. The width of the list gives the columns, not the window's: one
+  below 36rem, two from 36rem, three from 55rem (17rem a column, 32px between two). The names are a grid that flows by
+  column, `grid-auto-flow: column` over a number of rows that `features/indexes/a-to-z.ts` writes for each group (the
+  names divided by the columns, rounded up: `--rows-2`, `--rows-3`), and never CSS columns: WebKit's scroll to a link
+  and to the focus ignores where a CSS column breaks, so a link of the second column was left under the top bar, out
+  of reach of a finger and of a key. The markup is in the order of the columns, so Tab goes down the first column,
+  then the second. A rule ends where its row ends: a row is as high as its tallest name, the item stretches to it and
+  the link, which carries the hairline, fills the item, so that the hairlines of a row meet and the row's whole
+  height is the target; a name that is shorter than its row stands in the middle of it. A row is one link, the whole
+  row its target: an entry's name in white with its area at the end, another name in the second grey with an arrow
+  and the entry it points to ("slide-over", then Drawer). The Atlas index links to it with its white "Browse all
+  entries" pill ("The opening of a front door"). `tests/site/a-to-z.spec.ts` reads the largest group down each column and holds every link to its
+  row's bottom.
 
 ## The opening of a front door
 
@@ -476,6 +532,17 @@ characters (`DW1112`).
   stage's view. For a
   reader who asked for reduced motion, a variant that moves by itself waits for "Play", each such variant for itself.
   While the accessibility tree shows, neither that notice nor "Play" lies over it.
+- The view is a part of the specimen, and says so while more of the specimen lies below. Once the frame is ready the stage
+  reads the running specimen's document (the frame is of the same origin): while the document is taller than the window
+  it shows, and not scrolled to its end, the view fades into its own ground (`--s2`) over its lowest `--space-64`, as a
+  window onto something taller does (`data-more-below` on the view). The fade is a picture, over the frame and under the
+  buttons, and takes no press. It is gone for a specimen that fits its window (an app screen that scrolls inside itself:
+  about one variant in six), once a reader inside has scrolled the specimen to its end, and under the accessibility
+  tree, and it is not drawn before the frame is ready, since the still does not know the specimen's height. A count of
+  what lies below is not used: it is a number that changes with every state of the specimen, set over a picture. Nor is
+  "Operate the specimen" moved to the cut: its place is the stage's keyboard stop and its strip. `tests/site/stage-more-below.spec.ts`
+  holds the mark against the frame's own document at 390, 768 and 1280px, the fade's size, and End and Home inside the
+  specimen.
 - From the page the stage is one keyboard stop, "Operate the specimen", preceded by a "Skip the specimen" link, whose
   target (the side column) shows the focus mark when the link takes the reader there; the
   frame stays inert until the reader enters it (that button, or a press on the stage), and so does the specimen
@@ -660,7 +727,9 @@ around it that Blume gives it.
 The 14px step is for labels, controls and meta lines only; nothing goes below 13px.
 Words break into lines the way `text-wrap` says: a heading is balanced, and a block of words (a paragraph, a list item
 of an entry page, a definition, a table cell, a caption) is set with `pretty`, so that none ends on one word alone
-(`feedback-rules.test.ts` fails when a documentation page or an entry page leaves one of them out).
+(`feedback-rules.test.ts` fails when a documentation page or an entry page leaves one of them out). A short note of
+two or three lines in a panel (the advice of the search dialog's miss state) is balanced instead, which Firefox draws
+too.
 Documentation pages (the entries and the indexes) take their title and section sizes from the mockups'
 `site.css` (`.doc h1`, `.doc h2`). `theme.css` raises Tailwind's smallest step, which Blume's chrome uses for small
 print, from 12px to 13px.
@@ -836,6 +905,14 @@ pill of the stage its closer sides. A pill with no ground of its own is `pill pi
 links of the top bar): transparent, and a shade (`--s4`) under the pointer, with 12px of side that a negative margin gives
 back, so that its words stand where plain words would. `style-tokens.test.ts` fails when another rule gives a control the pill's radius.
 
+A native `select` takes the pill too, as `select.pill`, with `appearance: none` and a chevron of its own (a 12px
+SVG in the background, white, 16px in from the end, with 40px of padding at the end so that no word of an option
+reaches it). WebKit (Safari, iPhone, iPad) puts a native select back to its own look, with a 5px radius and no
+padding, whatever the pill's rule asks for; Chromium and Firefox keep the radius and draw their arrow a few pixels in
+from the end. A rule of the pill's that sets `background` would reset the chevron, so the hover sets
+`background-color` alone. `tests/site/variants-index.spec.ts` reads the Variants index's Area list in the five
+projects.
+
 The **white pill** (`pill pill-main`) is the page's main action: black words on the text colour (`--bg` on `--fg`, 21:1) in
 the same shape, height, sides and type as every pill; under the pointer it falls to `--fg-2`, and a press darkens it as it
 does any pill. A page has one at most, and no control but a pill is white: `tests/site/shell.spec.ts` counts the white
@@ -898,7 +975,8 @@ What the browser draws itself takes the palette too (`theme.css`):
 
 How a control answers the reader: one rule for every control, whatever draws it: a button, a tab, a pill, a link drawn
 as a pill ("GitHub", "Open in a new tab", "Skip the specimen", "Report a problem"), Blume's search button and "Skip to
-content", a row of the page tree, a row of an index. Its values are tokens of `theme.css`:
+content", a row of the page tree, a row of an index, a row of the search dialog (a result, an area of its miss state).
+Its values are tokens of `theme.css`:
 
 | Token                | Value  | Use                                                                       |
 | -------------------- | ------ | ------------------------------------------------------------------------- |
@@ -923,7 +1001,11 @@ content", a row of the page tree, a row of an index. Its values are tokens of `t
   while another fades, and none answers with a line under its words, which no time can fade.
 - **Focus** is the double ring (below), at once, for every reader: the keyboard's answer needs no motion, and no
   `:hover` stands in for it. One shape in a bar: every control of the top bar is a pill, so its ring is a capsule inside
-  the bar, never cut by the window's top (`tests/site/header.spec.ts`).
+  the bar, never cut by the window's top (`tests/site/header.spec.ts`). A native control the site draws itself, a select
+  or a range, is `appearance: none` with a look of its own (`select.pill`, `select.drawn-select` and `input.drawn-range`
+  of `theme.css`: a chevron; a 4px track and a 20px thumb on the control's 44px height), because WebKit sets a native
+  one back to its own look and clears its `box-shadow`, which is the black inner ring: the ring would stand as a white
+  outline alone there. `tests/site/native-controls.spec.ts` reads the ring on each.
 
 `feedback-rules.test.ts` holds these: no `:hover` rule outside `(hover: hover)`, the shade outside and the give inside
 `no-preference` and both from the tokens, one list of controls for the shade, the ease and the give, and no

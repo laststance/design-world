@@ -60,7 +60,7 @@ diff --git a/dist/cli/chunk-mpx8er7q.js b/dist/cli/chunk-mpx8er7q.js
 diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.astro
 --- a/src/components/layout/Search.astro
 +++ b/src/components/layout/Search.astro
-@@ -138,6 +138,9 @@
+@@ -138,27 +138,15 @@
          type="search"
        />
        <kbd class={`${kbd} text-[0.7rem]`}>Esc</kbd>
@@ -70,7 +70,52 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
      </div>
      <div
        class="grid min-h-0 flex-1 md:grid-cols-[22rem_minmax(0,1fr)]"
-@@ -180,6 +183,18 @@
+       data-blume-search-grid
+     >
+       <div class="flex min-h-0 flex-col md:border-border md:border-e">
+-        {/* The cap shows two full rows of pills plus most of a third as the
+-            scroll cue: pills are 26px (PILL_BASE below: text-xs, py-1, 1px
+-            border — change that string and this cap together) on a 32px pitch
+-            (gap-1.5) below the row's py-2, so their tops sit at 8, 40 and 72
+-            inside the 91px scrollport 5.75rem leaves after border-b — the
+-            third row shows 19px of its pills, a recognizable cut rather than
+-            a sliver of rounded caps. Pills never wrap (whitespace-nowrap), so
+-            the arithmetic holds for long section labels; one wider than the
+-            column is clipped rather than growing a horizontal bar. */}
+-        <div
+-          class="flex max-h-[5.75rem] flex-wrap gap-1.5 overflow-x-hidden overflow-y-auto overscroll-contain border-border border-b px-3 py-2 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent"
+-          data-blume-search-filters
+-          hidden
+-        >
+-        </div>
+         <div
+           aria-label={s.label}
+           class="min-h-0 flex-1 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent overflow-y-auto p-2"
+@@ -173,6 +161,23 @@
+           hidden
+         >
+         </p>
++        {/* The chips stand under the list, not over it, so that the first key
++            typed leaves the list where it was. */}
++        {/* The cap shows two full rows of pills plus most of a third as the
++            scroll cue: pills are 26px (PILL_BASE below: text-xs, py-1, 1px
++            border — change that string and this cap together) on a 32px pitch
++            (gap-1.5) below the row's py-2, so their tops sit at 8, 40 and 72
++            inside the 91px scrollport 5.75rem leaves after border-b — the
++            third row shows 19px of its pills, a recognizable cut rather than
++            a sliver of rounded caps. Pills never wrap (whitespace-nowrap), so
++            the arithmetic holds for long section labels; one wider than the
++            column is clipped rather than growing a horizontal bar. */}
++        <div
++          class="flex max-h-[5.75rem] flex-wrap gap-1.5 overflow-x-hidden overflow-y-auto overscroll-contain border-border border-t px-3 py-2 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent"
++          data-blume-search-filters
++          hidden
++        >
++        </div>
+       </div>
+       <div
+         class="hidden min-h-0 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent overflow-y-auto p-5 md:block"
+@@ -180,6 +185,18 @@
        >
        </div>
      </div>
@@ -89,7 +134,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
      <div
        class="flex items-center justify-between gap-3 border-border border-t px-3 py-2 text-muted-foreground text-xs"
      >
-@@ -211,7 +226,7 @@
+@@ -211,7 +228,7 @@
            <span />
          )
        }
@@ -98,7 +143,27 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
          <span class="flex items-center gap-1">
            <kbd class={`${kbd} text-[0.65rem]`}>↑</kbd>
            <kbd class={`${kbd} text-[0.65rem]`}>↓</kbd>
-@@ -333,6 +348,7 @@
+@@ -249,7 +266,7 @@
+     import { track } from "./analytics-client.ts";
+     import { createSearchTracker } from "./search/analytics.ts";
+     import type { SearchTracker } from "./search/analytics.ts";
+-    import { highlight, matchSnippet } from "./search/types.ts";
++    import { matchSnippet, previewHtml } from "./search/types.ts";
+     import type { SearchFn, SearchHit } from "./search/types.ts";
+ 
+     interface Selectable {
+@@ -268,6 +285,10 @@
+     }
+ 
+     const GRID_COLS = "md:grid-cols-[22rem_minmax(0,1fr)]";
++    // How long the field rests before a typed query is answered. The word
++    // still being typed matches by its first letters, so a list that follows
++    // every key flashes entries that have nothing to do with the question.
++    const SETTLE_MS = 150;
+     const ROW_CLASS =
+       "flex w-full cursor-pointer items-start gap-2.5 rounded-blume border border-transparent px-2.5 py-2 text-start text-inherit transition-colors hover:no-underline";
+     // A transparent border sits on every row so selecting one only recolors it
+@@ -333,6 +354,7 @@
        results!: HTMLElement;
        message!: HTMLElement;
        preview!: HTMLElement;
@@ -106,7 +171,18 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
        searchFn: SearchFn | null = null;
        /** Records settled queries and picked results (search/analytics.ts). */
        tracker!: SearchTracker;
-@@ -428,6 +444,7 @@
+@@ -348,6 +370,10 @@
+       /** The section pill for `activeSection` in the current filter row. */
+       activePill: HTMLElement | undefined;
+       renderGeneration = 0;
++      /** The timer of a typed query that waits for the field to rest. */
++      settleTimer: number | undefined;
++      /** The answer to the query that is being searched for, until it is in. */
++      answer: Promise<void> | undefined;
+       /** Monotonic id source for option rows (aria-activedescendant). */
+       optionSeq = 0;
+       previewOn = true;
+@@ -428,6 +454,7 @@
          this.results = this.querySelector("[data-blume-search-results]")!;
          this.message = this.querySelector("[data-blume-search-message]")!;
          this.preview = this.querySelector("[data-blume-search-preview]")!;
@@ -114,10 +190,112 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
          this.assistantEnabled = this.hasAttribute("data-ask");
          // `search.analytics.queries: false` keeps query text off providers.
          this.tracker = createSearchTracker(track, {
-@@ -605,6 +622,28 @@
+@@ -506,11 +533,13 @@
+ 
+         document.addEventListener("keydown", this.#onDocumentKeydown);
+ 
+-        this.input.addEventListener("input", () => this.render());
++        this.input.addEventListener("input", () => this.settle());
+         this.dialog.addEventListener("keydown", (event) =>
+           this.onKeydown(event)
+         );
+         this.dialog.addEventListener("close", () => {
++          window.clearTimeout(this.settleTimer);
++          this.settleTimer = undefined;
+           this.unlockPageScroll();
+           this.tracker.closed();
+         });
+@@ -548,6 +577,10 @@
+         this.input.select();
+         if (!this.loaded) {
+           this.loading = true;
++          // What needs no index (the site's list before a word is typed)
++          // stands in the frame the dialog opens in, not once the client and
++          // the index have arrived: the first open is a blank panel until then.
++          this.render();
+           try {
+             this.searchFn = await loadSearchClient();
+             // Only latch on success — a transient failure (flaky network
+@@ -564,6 +597,12 @@
+           } finally {
+             this.loading = false;
+           }
++          // The list for an empty field stands already, and a render would
++          // rebuild it under a reader who has begun to scroll it: only a word
++          // typed meanwhile still waits for the answer.
++          if (!this.input.value.trim()) {
++            return;
++          }
+         }
+         this.render();
+       }
+@@ -576,20 +615,56 @@
+         document.documentElement.removeAttribute("data-blume-search-dialog-open");
+       }
+ 
++      // A typed query is answered once the field has rested for a moment, and
++      // at once when it is emptied.
++      settle() {
++        window.clearTimeout(this.settleTimer);
++        if (!this.input.value.trim()) {
++          this.settleTimer = undefined;
++          this.render();
++          return;
++        }
++        this.settleTimer = window.setTimeout(() => this.render(), SETTLE_MS);
++      }
++
++      // What a key does with the list waits for the answer to the words
++      // typed, while the field rests and while the search runs: Enter opens
++      // the first result of them, never of the list before. The key is
++      // dropped if a newer answer or a closed dialog comes first.
++      whenSettled(action: () => void) {
++        if (this.settleTimer === undefined && this.answer === undefined) {
++          action();
++          return;
++        }
++        const answering = this.answer ?? this.render();
++        const generation = this.renderGeneration;
++        answering.then(() => {
++          if (generation === this.renderGeneration && this.dialog.open) {
++            action();
++          }
++        });
++      }
++
+       onKeydown(event: KeyboardEvent) {
+         if (event.key === "ArrowDown") {
+           event.preventDefault();
+-          this.move(1);
++          this.whenSettled(() => this.move(1));
+         } else if (event.key === "ArrowUp") {
+           event.preventDefault();
+-          this.move(-1);
++          this.whenSettled(() => this.move(-1));
+         } else if (event.key === "Enter" && !event.isComposing) {
+           // `isComposing` guards IME input: Enter confirming a CJK conversion
+           // must commit the text, not activate the selected result.
+-          const item = this.selectables[this.selectedIndex];
+-          if (item) {
++          const answering =
++            this.settleTimer !== undefined || this.answer !== undefined;
++          if (this.selectables[this.selectedIndex] || answering) {
+             event.preventDefault();
+-            this.activate(item);
++            this.whenSettled(() => {
++              const item = this.selectables[this.selectedIndex];
++              if (item) {
++                this.activate(item);
++              }
++            });
+           }
+         } else if (
+           (event.key === "j" || event.key === "J") &&
+@@ -605,7 +680,42 @@
          this.message.hidden = !text;
        }
  
+-      async render() {
 +      // A search that found nothing: the site's `miss` slot in place of the
 +      // grid, with the query written into each element that echoes it; Blume's
 +      // one line when the site gave the slot nothing.
@@ -140,10 +318,24 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
 +        this.grid.hidden = false;
 +      }
 +
-       async render() {
++      render(): Promise<void> {
++        const run = this.search();
++        this.answer = run;
++        run.finally(() => {
++          if (this.answer === run) {
++            this.answer = undefined;
++          }
++        });
++        return run;
++      }
++
++      async search() {
++        window.clearTimeout(this.settleTimer);
++        this.settleTimer = undefined;
          const query = this.input.value.trim();
          this.renderGeneration += 1;
-@@ -613,6 +652,7 @@
+         const generation = this.renderGeneration;
+@@ -613,6 +723,7 @@
          this.selectedIndex = -1;
          this.results.replaceChildren();
          this.setMessage("");
@@ -151,7 +343,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
  
          if (!query) {
            this.renderFilters([]);
-@@ -694,7 +734,7 @@
+@@ -694,7 +805,7 @@
              this.selectables.push(item);
            }
          } else if (!this.assistantEnabled) {
@@ -160,10 +352,19 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
          }
  
          this.tracker.settled(query, result.hits.length);
+@@ -953,7 +1064,7 @@
+         const hit = item.hit;
+         const query = this.input.value.trim();
+         const body = hit.content
+-          ? highlight(matchSnippet(hit.content, query, 600), query)
++          ? previewHtml(matchSnippet(hit.content, query, 600), query)
+           : (hit.excerpt ?? "");
+         this.preview.innerHTML = `
+           <h3 class="m-0 mb-3 font-medium text-foreground text-lg ${MARK}">${hit.title}</h3>
 diff --git a/src/components/layout/search/types.ts b/src/components/layout/search/types.ts
 --- a/src/components/layout/search/types.ts
 +++ b/src/components/layout/search/types.ts
-@@ -1,6 +1,12 @@
+@@ -1,6 +1,13 @@
  import { escape } from "html-escaper";
  
 -import { accentInsensitive } from "../../../search/fold.ts";
@@ -172,28 +373,17 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
 +  CJK_RUN,
 +  LATIN_SEPARATOR,
 +  STOP_WORDS,
++  englishWordsOfJapanese,
 +  foldPlural,
 +} from "../../../search/words.ts";
  
  /** A single result rendered in the search dialog. */
  export interface SearchHit {
-@@ -98,38 +104,92 @@
+@@ -98,38 +105,134 @@
   */
  export const RESULT_POOL = 48;
  
 -const WORD_BREAK = /\s+/u;
--
--/**
-- * Split a query into non-empty search tokens, each a regex source that
-- * matches it whatever accents the text carries: the index folds Prüfung to
-- * prufung, so a page found by `prufung` is marked and excerpted there too.
-- */
--const queryTokens = (query: string): string[] =>
--  query
--    .trim()
--    .split(WORD_BREAK)
--    .filter(Boolean)
--    .map((token) => accentInsensitive(token));
 +/**
 + * A word of a Latin text as the index reads it: the letters, digits, `_`, `'`
 + * and `-` of a word (see `LATIN_SEPARATOR`), with the accents and soft hyphens
@@ -208,13 +398,54 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
 +  /** The last word of a query, which matches by its start; every other word matches whole. */
 +  isTyped: boolean;
 +}
+ 
+ /**
+- * Split a query into non-empty search tokens, each a regex source that
+- * matches it whatever accents the text carries: the index folds Prüfung to
+- * prufung, so a page found by `prufung` is marked and excerpted there too.
++ * Words the index reads (a question of "on or off" needs them) but that are no
++ * reason for a result a reader can take: the directions and joining words,
++ * and the number "one". The dialog never marks them in a text, as it never
++ * marks the little words of {@link STOP_WORDS} (a word still being typed that
++ * begins with one, "over" for "overlay", marks the longer word); the ranking
++ * is the index's alone.
+  */
+-const queryTokens = (query: string): string[] =>
+-  query
+-    .trim()
+-    .split(WORD_BREAK)
+-    .filter(Boolean)
+-    .map((token) => accentInsensitive(token));
++const NEVER_MARKED: ReadonlySet<string> = new Set([
++  "after",
++  "before",
++  "between",
++  "down",
++  "into",
++  "off",
++  "on",
++  "one",
++  "onto",
++  "out",
++  "over",
++  "something",
++  "to",
++  "up",
++  "upon",
++  "within",
++  "without",
++]);
 +
 +/**
 + * The words of a query the way the index reads them (`latinTokenizer` in
 + * `search/orama-index.ts`): the little words dropped, a plural folded, the
 + * last word, which is still being typed, a start of a word and the others
 + * whole words. A word the index drops is never marked, and a word it takes
-+ * for a match is marked whole.
++ * for a match is marked whole, unless the word of the text is a direction or
++ * a joining word ({@link NEVER_MARKED}). A question in Japanese is asked in English as well
++ * (`englishWordsOfJapanese`, as the index asks it): the English words it was
++ * asked as are marked like the words of an English question, so that a result
++ * found through them shows its reason.
 + */
 +const queryWords = (query: string): QueryWord[] => {
 +  const pieces = foldLatin(query.toLowerCase()).split(LATIN_SEPARATOR);
@@ -227,6 +458,13 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
 +      isTyped: position === pieces.length - 1,
 +      term: foldPlural(piece),
 +    });
++  }
++  // The English words of a Japanese question are whole words, never a start
++  for (const english of englishWordsOfJapanese(query.normalize("NFC"))) {
++    const term = foldPlural(foldLatin(english.toLowerCase()));
++    if (!STOP_WORDS.has(english)) {
++      words.push({ isTyped: false, term });
++    }
 +  }
 +  return words;
 +};
@@ -243,9 +481,12 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
 +  if (words.length > 0) {
 +    for (const match of text.matchAll(TEXT_WORD)) {
 +      const folded = foldPlural(foldLatin(match[0].toLowerCase()));
-+      const isMatch = words.some(({ isTyped, term }) =>
-+        isTyped ? folded.startsWith(term) : folded === term
-+      );
++      // A direction or a joining word of the text is never the reason for a result
++      const isMatch =
++        !NEVER_MARKED.has(folded) &&
++        words.some(({ isTyped, term }) =>
++          isTyped ? folded.startsWith(term) : folded === term
++        );
 +      if (isMatch) {
 +        ranges.push([match.index, match.index + match[0].length]);
 +      }
@@ -271,14 +512,6 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
 -  const tokens = queryTokens(query);
 -  if (tokens.length === 0) {
 -    return escape(text);
--  }
--  const pattern = new RegExp(`(${tokens.join("|")})`, "giu");
--  return text
--    .split(pattern)
--    .map((segment, index) =>
--      index % 2 === 1 ? `<mark>${escape(segment)}</mark>` : escape(segment)
--    )
--    .join("");
 +  let marked = "";
 +  let cursor = 0;
 +  for (const [start, end] of matchRanges(text, query)) {
@@ -289,47 +522,80 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
 +    const from = Math.max(start, cursor);
 +    marked += `${escape(text.slice(cursor, from))}<mark>${escape(text.slice(from, end))}</mark>`;
 +    cursor = end;
-+  }
+   }
+-  const pattern = new RegExp(`(${tokens.join("|")})`, "giu");
+-  return text
+-    .split(pattern)
+-    .map((segment, index) =>
+-      index % 2 === 1 ? `<mark>${escape(segment)}</mark>` : escape(segment)
+-    )
+-    .join("");
 +  return marked + escape(text.slice(cursor));
  };
  
  // Either a tag-shaped run — an opening `<` with a letter or `/` after it,
-@@ -165,33 +225,40 @@
+@@ -165,37 +268,146 @@
      .join("");
  
  /**
 - * First index in `text` where any query token matches, ignoring case and
 - * accents.
-- */
++ * First index in `text` where the query matches ({@link matchRanges}), ignoring
++ * case and accents; -1 when nothing matches.
+  */
 -const matchIndex = (text: string, query: string): number => {
 -  const tokens = queryTokens(query);
 -  if (tokens.length === 0) {
 -    return -1;
 -  }
 -  return text.search(new RegExp(tokens.join("|"), "iu"));
--};
--
--/**
-- * A plain-text window around the first query match, fenced with ellipses.
-- * Falls back to the head of the text when nothing matches.
-+ * First index in `text` where the query matches ({@link matchRanges}), ignoring
-+ * case and accents; -1 when nothing matches.
-+ */
 +const matchIndex = (text: string, query: string): number =>
 +  matchRanges(text, query)[0]?.[0] ?? -1;
 +
-+/** A Latin letter or a digit: what a word of a Latin text is made of. */
-+const WORD_CHARACTER = /[\p{Script=Latin}0-9]/u;
-+
-+/** Whether a cut of `text` just before `at` falls inside a Latin word. */
-+const cutsAWord = (text: string, at: number): boolean =>
-+  WORD_CHARACTER.test(text[at - 1] ?? "") && WORD_CHARACTER.test(text[at] ?? "");
-+
 +/**
-+ * A plain-text window around the first query match, fenced with ellipses and
-+ * cut between words, so that no fragment of a word ("on" of "Pagination")
-+ * shows, or is marked, as a word. Falls back to the head of the text when
-+ * nothing matches.
++ * A character a word of a Latin text is made of: a letter, a digit, and the
++ * `_`, `'` and `-` that join the parts of one word ("signed-in", "don't").
++ */
++const WORD_CHARACTER = /[\p{Script=Latin}\p{M}0-9_'\u2019\u00AD-]/u;
++
++/** A mark that joins two parts of one token when a word character stands on each side: "4.5:1", "llms-full.txt". */
++const JOINING_MARK = /[.:]/u;
++
++/** Whether `character` is one a Latin word is made of. */
++const isWordCharacter = (character: string | undefined): boolean =>
++  WORD_CHARACTER.test(character ?? "");
++
++/** Whether a cut of `text` just before `at` falls inside a Latin word or a token that a dot or colon joins. */
++const cutsAWord = (text: string, at: number): boolean => {
++  const before = text[at - 1];
++  const after = text[at];
++  // Inside a word, or between a word and the mark that joins it to the next part
++  return (
++    (isWordCharacter(before) && isWordCharacter(after)) ||
++    (isWordCharacter(before) &&
++      JOINING_MARK.test(after ?? "") &&
++      isWordCharacter(text[at + 1])) ||
++    (JOINING_MARK.test(before ?? "") &&
++      isWordCharacter(text[at - 2]) &&
++      isWordCharacter(after))
++  );
+ };
+ 
++/** A mark that closes a sentence or a phrase: it belongs to the words before it. */
++const CLOSING_MARK = /[.,;:!?)\]}]/u;
++
++/** A full stop, an exclamation mark or a question mark: where a sentence is whole. */
++const SENTENCE_END = /[.!?\u3002\uFF01\uFF1F]$/u;
++
+ /**
+- * A plain-text window around the first query match, fenced with ellipses.
+- * Falls back to the head of the text when nothing matches.
++ * A plain-text window around the first query match, cut between words, so
++ * that no fragment of a word ("on" of "Pagination", "in" of "signed-in")
++ * shows, or is marked, as a word. It is fenced with an ellipsis where the text
++ * goes on in the middle of a sentence; a window that starts or ends where a
++ * sentence or a line does is whole there, and its ellipsis would only follow a
++ * full stop (".…"). Falls back to the head of the text when nothing matches.
   */
  export const matchSnippet = (
    text: string,
@@ -340,22 +606,113 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
 -  if (index < 0) {
 -    const head = text.slice(0, radius).trim();
 -    return head.length < text.length ? `${head}…` : head;
--  }
--  const start = Math.max(0, index - Math.floor(radius / 3));
--  const end = Math.min(text.length, start + radius);
 +  // Where the match begins, which the window keeps; the head of the text when nothing matches
 +  const keep = Math.max(0, matchIndex(text, query));
 +  let start = Math.max(0, keep - Math.floor(radius / 3));
 +  let end = Math.min(text.length, start + radius);
 +  while (start < keep && cutsAWord(text, start)) {
 +    start += 1;
+   }
+-  const start = Math.max(0, index - Math.floor(radius / 3));
+-  const end = Math.min(text.length, start + radius);
+-  const slice = text.slice(start, end).trim();
+-  return `${start > 0 ? "…" : ""}${slice}${end < text.length ? "…" : ""}`;
++  // A window never opens on the mark that closes the sentence before it
++  while (start < keep && CLOSING_MARK.test(text[start] ?? "")) {
++    start += 1;
 +  }
 +  while (end > keep && cutsAWord(text, end)) {
 +    end -= 1;
 +  }
-   const slice = text.slice(start, end).trim();
-   return `${start > 0 ? "…" : ""}${slice}${end < text.length ? "…" : ""}`;
++  const window = text.slice(start, end);
++  const slice = window.trim();
++  // What stands before the first word of the window, the white space the cut fell in included
++  const before = text.slice(0, start + window.length - window.trimStart().length);
++  // A window that opens on a line or after a full stop begins a sentence
++  const beginsASentence =
++    before.trim() === "" ||
++    /\n\s*$/u.test(before) ||
++    SENTENCE_END.test(before.trimEnd());
++  // A window that closes on a full stop or before a line break ends a sentence
++  const endsASentence =
++    text.slice(end).trim() === "" ||
++    SENTENCE_END.test(slice) ||
++    /^\s*\n/u.test(text.slice(end));
++  return `${beginsASentence ? "" : "…"}${slice}${endsASentence ? "" : "…"}`;
  };
+ 
++/**
++ * How the preview shows one line of a page's plain text: a label that stands
++ * alone ("Used for", "Not the same as:"), a label before its text ("Also
++ * called: side panel"), or text. A label is a few words with no stop in them:
++ * at most 40 characters, the colon aside. A line with a stop or an ellipsis in
++ * it (a window's cut edge), or a longer one, is text.
++ */
++const PREVIEW_LABEL =
++  /^(?<label>[^.!?:;\u2026\u3002\uFF01\uFF1F\uFF1A]{1,40})(?::(?:\s+(?<rest>\S.*))?)?$/u;
++
++/**
++ * The two lines of an entry's copy that are for a coding agent: the address of
++ * a variant and the address of its data. The entry's page shows neither, so
++ * the preview does not either.
++ */
++const FOR_AGENTS = /^(?:Address|Data): /u;
++
++/**
++ * A page's plain text without the lines that are for a coding agent
++ * ({@link FOR_AGENTS}), so that neither a row's excerpt nor the preview shows
++ * what the entry's page does not.
++ */
++export const withoutAgentLines = (text: string): string =>
++  text
++    .split("\n")
++    .filter((line) => !FOR_AGENTS.test(line.trim()))
++    .join("\n");
++
++/**
++ * The preview pane's body for a window of a page's plain text, one block for
++ * each line, with the query marked ({@link highlight}). A line that is a
++ * label or starts with one is set as a part of the entry, its label apart
++ * from its text and with no colon, so that "Also called", "Not the same as"
++ * and "Used for" read alike and no label looks like the words it names.
++ */
++export const previewHtml = (text: string, query: string): string =>
++  text
++    .split("\n")
++    .map((line) => line.trim())
++    .filter(Boolean)
++    .map((line) => {
++      const parts = PREVIEW_LABEL.exec(line)?.groups;
++      // Text: no label to set apart
++      if (parts?.label === undefined) {
++        return `<div data-preview-line>${highlight(line, query)}</div>`;
++      }
++      const label = `<span data-preview-label>${highlight(parts.label.trim(), query)}</span>`;
++      // A label that stands alone is a heading of the part that follows
++      if (parts.rest === undefined) {
++        return `<div data-preview-line="heading">${label}</div>`;
++      }
++      return `<div data-preview-line="labelled">${label} ${highlight(parts.rest, query)}</div>`;
++    })
++    .join("");
++
+ /** Build the excerpt shown under a result title. */
+ export const excerptFor = (
+   description: string,
+@@ -239,8 +451,11 @@
+     : docs;
+   const hits = filtered.slice(0, SEARCH_LIMIT).map((doc) => ({
+     breadcrumb: doc.breadcrumb ?? [],
+-    content: doc.content,
+-    excerpt: highlight(excerptFor(doc.description, doc.content, query), query),
++    content: withoutAgentLines(doc.content),
++    excerpt: highlight(
++      excerptFor(doc.description, withoutAgentLines(doc.content), query),
++      query
++    ),
+     section: doc.section ?? "",
+     title: highlight(doc.title, query),
+     url: doc.route,
 diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 --- a/src/search/orama-index.ts
 +++ b/src/search/orama-index.ts
@@ -1574,3 +1931,47 @@ index 477584d..b65dc92 100644
                    {/* A closed group's children are deferred (fetched into this
                        element on first open) when it has a fragment. */}
                    {!open && fragmentFor(item, id) ? null : active ? (
+diff --git a/dist/cli/chunk-vnr4fm5s.js b/dist/cli/chunk-vnr4fm5s.js
+--- a/dist/cli/chunk-vnr4fm5s.js
++++ b/dist/cli/chunk-vnr4fm5s.js
+@@ -14956,7 +14956,7 @@
+     assistantHint: z68.string().default("Get an instant answer from AI"),
+     button: z68.string().default("Search"),
+     devOnly: z68.string().default("Search is available in the production build."),
+-    docs: z68.string().default("Docs"),
++    docs: z68.string().default("About"),
+     error: z68.string().default("Something went wrong. Please try again."),
+     label: z68.string().default("Search docs"),
+     latest: z68.string().default("latest"),
+diff --git a/dist/types/components/layout/search/types.d.ts b/dist/types/components/layout/search/types.d.ts
+--- a/dist/types/components/layout/search/types.d.ts
++++ b/dist/types/components/layout/search/types.d.ts
+@@ -105,6 +105,16 @@
+  * Falls back to the head of the text when nothing matches.
+  */
+ export declare const matchSnippet: (text: string, query: string, radius: number) => string;
++/**
++ * The preview pane's body for a window of a page's plain text, one block for
++ * each line, with the query marked and a label set apart from its text.
++ */
++export declare const previewHtml: (text: string, query: string) => string;
++/**
++ * A page's plain text without the lines that are for a coding agent, so that
++ * neither a row's excerpt nor the preview shows what the entry's page does not.
++ */
++export declare const withoutAgentLines: (text: string) => string;
+ /** Build the excerpt shown under a result title. */
+ export declare const excerptFor: (description: string, content: string, query?: string) => string;
+ /**
+diff --git a/src/core/i18n-ui.ts b/src/core/i18n-ui.ts
+--- a/src/core/i18n-ui.ts
++++ b/src/core/i18n-ui.ts
+@@ -487,7 +487,7 @@
+         .string()
+         .default("Search is available in the production build."),
+       // The section a hit falls under when its page sits in no sidebar group.
+-      docs: z.string().default("Docs"),
++      docs: z.string().default("About"),
+       error: z.string().default("Something went wrong. Please try again."),
+       label: z.string().default("Search docs"),
+       // The version tag on a result from the current docs in an all-versions
