@@ -39,4 +39,4 @@
     - listitem:
       - code: color.primary.new.2
     - listitem: five aliases to reach one hex value
-  - paragraph: The same set also has to reach CSS custom properties, Figma variables and native code, which is why tokens have a shared file format with typed values and explicit references.
+  - paragraph: The same set also has to reach CSS custom properties, a design tool's variables and native code, which is why tokens have a shared file format with typed values and explicit references.
