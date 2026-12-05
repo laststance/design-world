@@ -3,11 +3,12 @@ import {
   areaAddress,
   isLive,
   liveAreas,
+  shownDecisions,
   shownEntries,
 } from '../../lib/catalog.ts'
 import type { Catalog } from '../../lib/catalog.ts'
 import { countWords } from '../../lib/count-words.ts'
-import { AREA } from '../../lib/schemas.ts'
+import { AREA, AREA_DESCRIPTIONS } from '../../lib/schemas.ts'
 import type { AreaId } from '../../lib/schemas.ts'
 import {
   pageTitleStyles,
@@ -16,6 +17,7 @@ import {
 } from '../../lib/shared-transitions.ts'
 
 import { BROWSE_ALL_ENTRIES } from './a-to-z.ts'
+import { decisionRows } from './decisions-index.ts'
 
 /** What a list shows when nothing in it is published: the honest empty state of the production site. */
 export const NOTHING_PUBLISHED = 'Nothing is published yet.'
@@ -35,15 +37,14 @@ export const CHOOSE_AN_AREA = 'Choose an area to find a pattern.'
 const ENTRY_PAGE_DIRECTIONS =
   'On an entry page, read what the thing is used for and its checks.'
 
-/** The name of the section that holds the areas. */
-const ATLAS_LABEL = 'Atlas'
-
 /** A live area as a list links to it. */
-interface AreaLink {
+export interface AreaLink {
+  /** The area's id, which names its row for a test and its picture. */
+  readonly id: AreaId
   readonly label: string
   readonly address: string
-  /** The section the area belongs to: "Atlas". */
-  readonly section: string
+  /** What the area holds, in one sentence ({@link AREA_DESCRIPTIONS}), as every list of areas shows it under the name. */
+  readonly description: string
   /** "2 entries". */
   readonly entryCount: string
   /** The inline style of the row's title: the name it shares with the title of the area's index. */
@@ -60,8 +61,9 @@ interface EntryLink {
 }
 
 /**
- * Lists the live areas as links with their entry counts, for the home page's "Pattern library" and the Atlas
- * index, so that neither links to an area with nothing published.
+ * Lists the live areas as links with their sentence and their entry counts, for the home page's "Pattern library"
+ * and the Atlas index, so that neither links to an area with nothing published and no area row is a name and a count
+ * alone.
  *
  * {@link LiveContents} and {@link AtlasAreas} call it while they render, and the Markdown copies of their pages
  * while Blume writes them.
@@ -71,15 +73,16 @@ interface EntryLink {
  *
  * @example
  * ```ts
- * liveAreaLinks(catalog)
- * // => [{ label: 'Components', address: '/atlas/components', section: 'Atlas', entryCount: '2 entries' }]
+ * liveAreaLinks(catalog)[0]
+ * // => { id: 'components', label: 'Components', address: '/atlas/components', description: 'The parts an interface is built from, ...', entryCount: '2 entries', titleStyle: '...' }
  * ```
  */
 export function liveAreaLinks(catalog: Catalog): AreaLink[] {
   return liveAreas(catalog).map((area) => ({
+    id: area.id,
     label: area.label,
     address: area.address,
-    section: ATLAS_LABEL,
+    description: AREA_DESCRIPTIONS[area.id],
     entryCount: countWords(area.entryCount, 'entry', 'entries'),
     titleStyle: sharedTitleStyle(sharedTitleName('area', area.id)),
   }))
@@ -115,8 +118,8 @@ export function browseAllEntriesLink(catalog: Catalog): BrowseLink | null {
  * Gives the home page's directions about an entry page, only while its list links an area: with nothing published
  * there is no entry page to go to, and the page says that and no more.
  *
- * {@link EntryPageDirections} calls it while it renders, above the list's heading, and {@link entryPageDirectionsMarkdown}
- * while Blume writes the home page's Markdown copy, so that the two say the same.
+ * {@link HomePage} calls it while it renders, above the list's heading, and {@link homePageList} while Blume writes the
+ * home page's Markdown copy, so that the two say the same.
  *
  * @param catalog - The catalog.
  * @returns The directions while {@link liveAreaLinks} gives a link; `null` while it gives none.
@@ -213,4 +216,98 @@ export function areaEntryLinks(
  */
 export function areaTitleStyles(area: unknown): string {
   return pageTitleStyles(sharedTitleName('area', areaNamed(area)))
+}
+
+/**
+ * Writes the count that heads the home page's and the Atlas's lines of numbers: how many entries there are and in how
+ * many areas, from the catalog.
+ *
+ * The home page's counts and the Atlas's opening call it while their pages build, and their Markdown copies while
+ * Blume writes them.
+ *
+ * @param catalog - The catalog.
+ * @returns "345 entries in 14 areas", or `null` while no entry is published, so that nothing counts what is not there.
+ *
+ * @example
+ * ```ts
+ * entriesInAreasLine(catalog) // => '345 entries in 14 areas'
+ * entriesInAreasLine(catalogWithoutEntries) // => null
+ * ```
+ */
+export function entriesInAreasLine(catalog: Catalog): string | null {
+  const entryCount = shownEntries(catalog).length
+  // Nothing published says nothing of its size
+  if (entryCount === 0) {
+    return null
+  }
+  return `${countWords(entryCount, 'entry', 'entries')} in ${countWords(liveAreas(catalog).length, 'area', 'areas')}`
+}
+
+/** The heading over the decisions' rows on the home page and the Atlas index. */
+export const DECISIONS_HEADING = 'Decisions'
+
+/** The words that lead into the decisions' rows: the step a row leads to (a decision, which says when to choose which). */
+export const DECISIONS_LEAD =
+  'Not sure which variant to use? Each decision compares them and says when to choose which.'
+
+/** The label of the pill that leads from the decisions' rows to the Decisions index. */
+export const ALL_DECISIONS = 'All decisions'
+
+/** How many decisions the home page's list shows before it sends the reader to the Decisions index. */
+export const DECISIONS_SHOWN = 3
+
+/** A decision as the home page's and the Atlas's lists link it. */
+interface DecisionLink {
+  readonly title: string
+  readonly address: string
+  /** The decision in one sentence. */
+  readonly description: string
+  /** The day, what there is to compare and check: "Dec 3, 2026 · 2 variants · 6 checks". */
+  readonly facts: string
+}
+
+/**
+ * Lists the newest decisions as links with their sentence and their facts, for the home page and the Atlas index, so
+ * that a reader who has not looked in the top bar finds them. Nothing is listed while no decision is published.
+ *
+ * {@link DecisionLinks} calls it while the home page and the Atlas index render, and their Markdown copies while
+ * Blume writes them.
+ *
+ * @param catalog - The catalog.
+ * @returns At most {@link DECISIONS_SHOWN} decisions, the newest first.
+ *
+ * @example
+ * ```ts
+ * decisionLinks(catalog)[0]?.title // => 'A drawer over the page or beside it?'
+ * ```
+ */
+export function decisionLinks(catalog: Catalog): DecisionLink[] {
+  return decisionRows(catalog)
+    .slice(0, DECISIONS_SHOWN)
+    .map((row) => ({
+      title: row.title,
+      address: row.address,
+      description: row.description,
+      facts: [row.dayLabel, row.facts]
+        .filter((part): part is string => part !== null)
+        .join(' · '),
+    }))
+}
+
+/**
+ * Says whether the Decisions index holds more decisions than {@link decisionLinks} lists, so that a link to the index
+ * stands under the list only when there is more to see there.
+ *
+ * {@link DecisionLinks} calls it while it renders.
+ *
+ * @param catalog - The catalog.
+ * @returns Whether more than {@link DECISIONS_SHOWN} decisions are published.
+ *
+ * @example
+ * ```ts
+ * hasMoreDecisions(catalog) // => false while one decision is published
+ * ```
+ */
+export function hasMoreDecisions(catalog: Catalog): boolean {
+  return shownDecisions(catalog).length > DECISIONS_SHOWN
 }

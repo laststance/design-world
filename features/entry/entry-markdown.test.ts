@@ -161,6 +161,67 @@ const VARIANT_FILES: VariantFile[] = [
   },
 ]
 
+/** A decision that compares the two variants of Drawer, as its file reads. */
+const DECISION_FILE: ContentFile = {
+  path: 'content/decisions/drawer-over-or-beside.mdx',
+  frontmatter: {
+    title: 'A drawer over the page or beside it?',
+    description:
+      'An overlay drawer takes the page away while it is open and a push drawer leaves it in use.',
+    type: 'decision',
+    question:
+      'Does the page behind the drawer stay usable while the drawer is open?',
+    variants: [
+      {
+        id: 'drawer--overlay',
+        chooseWhen: 'The details are one task to finish or put away.',
+      },
+      {
+        id: 'drawer--push',
+        chooseWhen:
+          'The reader goes back and forth between the list and the details.',
+      },
+    ],
+    read: [
+      {
+        title: 'React Drawer',
+        url: 'https://fluent2.microsoft.design/components/web/react/core/drawer/usage',
+        publisher: 'Microsoft Fluent 2',
+        kind: 'Guidelines',
+        lookFor: 'when to use an inline drawer',
+      },
+      {
+        title: 'Side sheets',
+        url: 'https://m3.material.io/components/side-sheets/guidelines',
+        publisher: 'Material Design 3',
+        kind: 'Guidelines',
+        lookFor: 'what the body area does',
+      },
+      {
+        title: 'Drawer',
+        url: 'https://atlassian.design/components/drawer/usage',
+        publisher: 'Atlassian Design System',
+        kind: 'Guidelines',
+        lookFor: 'the section on covered UI',
+      },
+      {
+        title: 'inert',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/inert',
+        publisher: 'MDN',
+        kind: 'Reference',
+        lookFor: 'what inert takes away',
+      },
+    ],
+    checks: [
+      'Escape closes the drawer.',
+      'Focus returns to the row that opened the drawer.',
+      'The drawer has a visible close button with an accessible name.',
+      'No part of the list lies under the drawer unless the list is dimmed.',
+      'In a window 390px wide the drawer is inside the window.',
+    ],
+  },
+}
+
 test('writes the whole entry as plain Markdown: definition, names, near entries, what it is used for, variants, sources and checks', () => {
   // Arrange
   const catalog = buildCatalog({
@@ -222,6 +283,45 @@ test('writes the whole entry as plain Markdown: definition, names, near entries,
       '- Everything in the drawer can be reached and left with the keyboard alone.',
     ].join('\n'),
   )
+})
+
+test('lists the decisions that compare the entry under Decisions, between its Variants and its Read, each title linked with its one sentence', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE, DECISION_FILE],
+    variantFiles: VARIANT_FILES,
+  })
+  const drawer = entryTitled(catalog, 'Drawer')
+
+  // Act
+  const headings = (drawer ? entryMarkdown(catalog, drawer) : 'no drawer')
+    .split('\n')
+    .filter((line) => /^## |^- \[A drawer over/u.test(line))
+
+  // Assert
+  expect(headings).toEqual([
+    '## Used for',
+    '## Variants',
+    '## Decisions',
+    '- [A drawer over the page or beside it?](/decisions/drawer-over-or-beside): An overlay drawer takes the page away while it is open and a push drawer leaves it in use.',
+    '## Read',
+    '## Check',
+  ])
+})
+
+test('writes no Decisions heading in the copy of an entry that no decision compares', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE, DECISION_FILE],
+    variantFiles: VARIANT_FILES,
+  })
+  const modal = entryTitled(catalog, 'Modal')
+
+  // Act
+  const markdown = modal ? entryMarkdown(catalog, modal) : 'no modal'
+
+  // Assert
+  expect(markdown).not.toContain('## Decisions')
 })
 
 test('once the site has a base address every address of the copy is absolute: an agent opens them from wherever the copy was pasted', () => {

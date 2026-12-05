@@ -79,8 +79,19 @@ test('a keyboard opens a pop-up with Enter, moves with the arrows, chooses with 
   // Act
   await page.keyboard.press('Enter')
   const listWasOpen = await page.getByRole('listbox').isVisible()
+  // The list takes the focus a moment after it is shown, and an arrow pressed before that is lost
+  await expect(
+    page.getByRole('option', { name: 'contains', exact: true }),
+  ).toBeFocused()
+  // Each arrow waits for the list to show where the highlight went
   await page.keyboard.press('ArrowDown')
+  await expect(
+    page.getByRole('option', { name: 'does not contain' }),
+  ).toHaveAttribute('data-highlighted')
   await page.keyboard.press('ArrowDown')
+  await expect(
+    page.getByRole('option', { name: 'begins with' }),
+  ).toHaveAttribute('data-highlighted')
   await page.keyboard.press('Enter')
   const afterChoice = await operator.textContent()
   await page.keyboard.press('Enter')
@@ -335,52 +346,54 @@ test('the key names the thirteen states under the editor, each as a heading', as
   await expect(page.getByRole('heading', { name: 'Locked row' })).toBeVisible()
 })
 
-test('the pinned samples of the key look like a real pop-up button in the same state: hover, press and focus', async ({
-  page,
-}) => {
-  // Arrange
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.setViewportSize({ width: 1280, height: 800 })
-  await openEditor(page)
-  /** What a state paints on a pop-up button: the surface, the border and the outline. */
-  const paintOf = async (button: Locator): Promise<string[]> =>
-    button.evaluate((element) => {
-      const style = getComputedStyle(element)
-      return [
-        style.backgroundColor,
-        style.borderTopColor,
-        style.outlineStyle,
-        style.outlineWidth,
-        style.outlineColor,
-      ]
-    })
-  const sample = (name: string): Locator =>
-    page.locator(`[data-sample="${name}"]`)
-  const button = page.getByRole('button', { name: 'Add a rule below rule 1' })
-  const popUpButton = popUp(page, 'Operator of rule 1')
+test(
+  'the pinned samples of the key look like a real pop-up button in the same state: hover, press and focus',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await openEditor(page)
+    /** What a state paints on a pop-up button: the surface, the border and the outline. */
+    const paintOf = async (button: Locator): Promise<string[]> =>
+      button.evaluate((element) => {
+        const style = getComputedStyle(element)
+        return [
+          style.backgroundColor,
+          style.borderTopColor,
+          style.outlineStyle,
+          style.outlineWidth,
+          style.outlineColor,
+        ]
+      })
+    const sample = (name: string): Locator =>
+      page.locator(`[data-sample="${name}"]`)
+    const button = page.getByRole('button', { name: 'Add a rule below rule 1' })
+    const popUpButton = popUp(page, 'Operator of rule 1')
 
-  // Act
-  await page.mouse.move(5, 5)
-  await button.hover()
-  const hover = await paintOf(button)
-  await page.mouse.down()
-  const press = await paintOf(button)
-  await page.mouse.up()
-  await page.mouse.move(5, 5)
-  // Tab is a keyboard press, so that the pop-up button that it reaches shows its focus ring
-  await popUp(page, 'Criterion of rule 1').focus()
-  await pressTab(page)
-  const focus = await paintOf(popUpButton)
+    // Act
+    await page.mouse.move(5, 5)
+    await button.hover()
+    const hover = await paintOf(button)
+    await page.mouse.down()
+    const press = await paintOf(button)
+    await page.mouse.up()
+    await page.mouse.move(5, 5)
+    // Tab is a keyboard press, so that the pop-up button that it reaches shows its focus ring
+    await popUp(page, 'Criterion of rule 1').focus()
+    await pressTab(page)
+    const focus = await paintOf(popUpButton)
 
-  // Assert
-  expect((await paintOf(sample('hover'))).slice(0, 2)).toEqual(
-    hover.slice(0, 2),
-  )
-  expect((await paintOf(sample('press'))).slice(0, 2)).toEqual(
-    press.slice(0, 2),
-  )
-  expect((await paintOf(sample('focus'))).slice(2)).toEqual(focus.slice(2))
-})
+    // Assert
+    expect((await paintOf(sample('hover'))).slice(0, 2)).toEqual(
+      hover.slice(0, 2),
+    )
+    expect((await paintOf(sample('press'))).slice(0, 2)).toEqual(
+      press.slice(0, 2),
+    )
+    expect((await paintOf(sample('focus'))).slice(2)).toEqual(focus.slice(2))
+  },
+)
 
 test('a pop-up and a button change colour with a transition for a reader who allows motion, and at once for one who asked for less', async ({
   page,

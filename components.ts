@@ -1,6 +1,7 @@
 import { defineComponents } from 'blume'
 
 import MobileNav from './components/MobileNav.astro'
+import SiteFooter from './components/SiteFooter.astro'
 import SiteHeader from './components/SiteHeader.astro'
 import AgentAddresses from './features/agents/AgentAddresses.astro'
 import Changelog from './features/changelog/Changelog.astro'
@@ -12,10 +13,9 @@ import ExhibitionsIndex from './features/exhibition/ExhibitionsIndex.astro'
 import GalleryRows from './features/galleries/GalleryRows.astro'
 import PickPage from './features/galleries/PickPage.astro'
 import PickRows from './features/galleries/PickRows.astro'
+import HomePage from './features/home/HomePage.astro'
 import AreaEntries from './features/indexes/AreaEntries.astro'
 import AtlasAreas from './features/indexes/AtlasAreas.astro'
-import EntryPageDirections from './features/indexes/EntryPageDirections.astro'
-import LiveContents from './features/indexes/LiveContents.astro'
 import LicenceLinks from './features/licence/LicenceLinks.astro'
 import SystemPage from './features/system/SystemPage.astro'
 import SystemsIndex from './features/system/SystemsIndex.astro'
@@ -25,14 +25,14 @@ import SystemsIndex from './features/system/SystemsIndex.astro'
 // (a file under specimens/) never belongs here: registered, it would be a tag every page could render.
 export default defineComponents({
   layout: {
+    Footer: SiteFooter,
     Header: SiteHeader,
     MobileNav,
   },
   mdx: {
     EntryPage,
     DecisionPage,
-    EntryPageDirections,
-    LiveContents,
+    HomePage,
     AtlasAreas,
     AreaEntries,
     LicenceLinks,

@@ -14,6 +14,8 @@ import { markdownLink } from '../../lib/markdown.ts'
 import type { Source } from '../../lib/schemas.ts'
 import { siteUrlFrom } from '../../lib/site.ts'
 
+import { entryDecisionsBlocks } from './entry-decisions.ts'
+
 /**
  * Writes one Read or See source as a Markdown list item: its title linked, its publisher and kind, and what to look
  * for.
@@ -30,6 +32,8 @@ function sourceItem(source: Source): string {
  * entry is used for, each variant with its title, address and JSON file, the sources with what to look for and the
  * entry's checks. It holds no component tag, so an agent reads it as plain Markdown, and its addresses are absolute once
  * the site has a base address: the copy is read wherever it was pasted.
+ * Between the variants and the sources it lists the decisions that compare the entry's variants
+ * ({@link entryDecisionsBlocks}).
  *
  * {@link entryPageMarkdown} calls it for the `.md` copy Blume writes beside the page (and for `llms-full.txt` and
  * the search index); tests call it with a catalog of plain objects.
@@ -85,6 +89,9 @@ export function entryMarkdown(
       )
     }
   }
+
+  // The Decisions stand between the Variants and the sources, as on the page
+  blocks.push(...entryDecisionsBlocks(catalog, entry, siteUrl))
 
   const sourceLists: readonly {
     readonly heading: string

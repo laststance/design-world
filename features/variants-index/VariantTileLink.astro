@@ -1,0 +1,47 @@
+---
+/**
+ * A variant's tile as one link: its still on a ground of its own, shown whole, then the entry's name with the variant's
+ * and one meta line, in a link that opens the entry on that variant. The still's alternative text is empty, since the
+ * link's words name the tile; a variant without a still has the ground alone.
+ *
+ * Rendered by {@link VariantsIndex} for every variant, and by {@link HomePage} for the three stills of its picture; each
+ * page's own style sheet draws the classes it passes in.
+ *
+ * @example
+ * ```astro
+ * <VariantTileLink classNames={{ link: 'variants-link', art: 'variants-art', title: 'variants-tile-title', meta: 'variants-meta' }} tile={tile} />
+ * ```
+ */
+import type { VariantTile } from './variants-index-view.ts'
+
+interface Props {
+  /** The tile: the still, the words and the address of the entry on that variant. */
+  tile: VariantTile
+  /** The classes of the link, of the ground the still stands on, of the title and of the meta line. */
+  classNames: {
+    readonly link: string
+    readonly art: string
+    readonly title: string
+    readonly meta: string
+  }
+}
+
+const { tile, classNames } = Astro.props
+---
+
+<a class={classNames.link} href={tile.address}>
+  <span class={classNames.art}>
+    {tile.still !== null && (
+      <img
+        alt=""
+        decoding="async"
+        height={tile.stillHeight}
+        loading={tile.loading}
+        src={tile.still}
+        width={tile.stillWidth}
+      />
+    )}
+  </span>
+  <span class={classNames.title}>{tile.title}</span>
+  <span class={classNames.meta}>{tile.meta}</span>
+</a>
