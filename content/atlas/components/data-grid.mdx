@@ -1,0 +1,113 @@
+---
+title: Data grid
+description: A data grid is a table of records whose cells take the keyboard focus one by one and can be edited where they stand, with columns the reader can sort, resize and hide.
+type: term
+mode: wide
+area: components
+otherNames:
+  - Editable grid
+describedAs:
+  - a big table where I can click a cell and type a new value right there
+  - rows of records with little boxes to tick and column titles I can press to sort
+  - a table I move around with the arrow keys, one cell at a time, like a spreadsheet
+  - the screen of a back office where the first column stays put while I scroll sideways
+  - a list with column edges I can drag to make a column wider
+describedAsJa:
+  - セルをクリックして、その場で値を書き換えられる大きな表
+  - 行ごとにチェックを付けられて、列の見出しを押すと並べ替わる一覧
+  - 矢印キーでセルからセルへ動いていける、表計算ソフトのような表
+  - 横にスクロールしても左端の列だけは動かない、管理画面の表
+  - 列の境目をつかんで引っ張ると、その列の幅が変わる表
+notTheSameAs:
+  - entry: table
+    difference: only shows values for reading; in a data grid every cell takes the focus and can be edited in place
+usedFor: 'Stock lists, account books and review tools use a data grid when people must check and correct many records without leaving the list. Each cell takes the focus alone and opens an editor where it stands, and the reader sorts, resizes, hides and pins the columns. A data table only sorts and selects rows, and a spreadsheet holds formulas in free cells, where a grid cell holds one field of a record.'
+checks:
+  - The whole grid is one Tab stop, the arrow keys, Home, End, Page Up and Page Down move the focus from cell to cell without wrapping, and a second Tab leaves the grid.
+  - Enter or F2 opens an editor in the cell, Enter saves it, Escape puts the old value back, and a value the column does not allow stays open with the reason said in words on the page and not by colour alone.
+  - A column header sorts its column and says so in aria-sort, a column can be resized by dragging its edge and by the keyboard, and a column can be hidden, shown and pinned.
+  - Rows are selected with check boxes, Shift selects a range, and the page says how many rows are selected.
+  - On a 390 px screen the grid scrolls inside itself with its header and its first column in place, and the page has no sideways scroll.
+read:
+  - title: Data grid
+    url: https://vocab.design/data-grid
+    publisher: vocab.design
+    kind: Reference
+    lookFor: the name, the other name it goes by, and the one-line sense of cells that take focus and can be edited
+  - title: Grid (Interactive Tabular Data and Layout Containers) Pattern
+    url: https://www.w3.org/WAI/ARIA/apg/patterns/grid/
+    publisher: W3C APG
+    kind: Pattern
+    lookFor: the keys that move the focus between cells, the keys that enter and leave an editor, and the roles the grid, its rows and its cells carry
+  - title: Data Grid Examples
+    url: https://www.w3.org/WAI/ARIA/apg/patterns/grid/examples/data-grids/
+    publisher: W3C APG
+    kind: Example
+    lookFor: a grid with sortable headers and cells that are edited in place, and how its header cells take the focus
+  - title: ARIA grid role
+    url: https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/grid_role
+    publisher: MDN Web Docs
+    kind: Documentation
+    lookFor: what the grid role asks of its rows and cells, and the roving focus that makes the whole grid one Tab stop
+  - title: Grid and Table Properties
+    url: https://www.w3.org/WAI/ARIA/apg/practices/grid-and-table-properties/
+    publisher: W3C APG
+    kind: Practice
+    lookFor: how a grid that draws only some of its rows, or hides a column, still tells a screen reader how many rows and columns it has
+see: []
+platform: any
+tier: 1
+siteKinds:
+  - product-app
+search:
+  keywords:
+    - editable grid
+    - big
+    - table
+    - i
+    - can
+    - click
+    - cell
+    - type
+    - new
+    - value
+    - right
+    - there
+    - rows
+    - records
+    - little
+    - boxes
+    - tick
+    - column
+    - titles
+    - press
+    - sort
+    - move
+    - around
+    - arrow
+    - keys
+    - one
+    - time
+    - like
+    - spreadsheet
+    - screen
+    - back
+    - office
+    - first
+    - stays
+    - put
+    - scroll
+    - sideways
+    - list
+    - edges
+    - drag
+    - make
+    - wider
+    - セルをクリックして、その場で値を書き換えられる大きな表
+    - 行ごとにチェックを付けられて、列の見出しを押すと並べ替わる一覧
+    - 矢印キーでセルからセルへ動いていける、表計算ソフトのような表
+    - 横にスクロールしても左端の列だけは動かない、管理画面の表
+    - 列の境目をつかんで引っ張ると、その列の幅が変わる表
+---
+
+<EntryPage />
