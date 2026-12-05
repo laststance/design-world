@@ -1,0 +1,76 @@
+- main:
+  - heading "Ornament" [level=1]
+  - paragraph: "A bar or panel of controls that floats just outside the edge of a window, slightly in front of it and attached to it. It moves with the window and leaves the content area whole. It is drawn here as a flat picture: the window, and the ornament standing off its edge."
+  - heading "Bottom edge" [level=2]
+  - paragraph: The controls hang under the window, not inside it. A gap and a soft shadow show that the bar floats in front.
+  - paragraph: Evening set
+  - paragraph: Four tracks, 38 minutes
+  - group "Playback":
+    - button "Previous"
+    - button "Play"
+    - button "Next"
+    - button "Volume"
+  - heading "Leading edge" [level=2]
+  - paragraph: A strip of sections stands off the left edge. At rest it shows icons only, and the window keeps its whole width.
+  - group "Sections":
+    - button "Home"
+    - button "Library"
+    - button "Search"
+    - button "Settings"
+  - paragraph: Evening set
+  - paragraph: Four tracks, 38 minutes
+  - heading "Gaze or hover held" [level=2]
+  - paragraph: When the eyes (or a pointer, or the keyboard) reach the strip, it widens to show its labels. The second drawing holds that state on.
+  - group "Sections, widened":
+    - button "Home"
+    - button "Library"
+    - button "Search"
+    - button "Settings"
+  - paragraph: Evening set
+  - paragraph: Four tracks, 38 minutes
+  - paragraph: Hover held
+  - heading "Travels with the window" [level=2]
+  - paragraph: "Move the window: both ornaments keep their place against its edges and travel with it."
+  - group "Move the window":
+    - text: Move the window
+    - radio "Left"
+    - text: Left
+    - radio "Centre" [checked]
+    - text: Centre
+    - radio "Right"
+    - text: Right
+  - group "Sections, travelling":
+    - button "Home"
+    - button "Library"
+    - button "Search"
+    - button "Settings"
+  - paragraph: Evening set
+  - paragraph: Four tracks, 38 minutes
+  - group "Playback, travelling":
+    - button "Previous"
+    - button "Play"
+    - button "Next"
+  - heading "Hidden while the content takes over" [level=2]
+  - paragraph: Keep an ornament in view by default. Where the content takes over, as in a film, it may step back, and its controls leave the tab order with it.
+  - checkbox "Film is playing"
+  - text: Film is playing
+  - paragraph: Evening set
+  - paragraph: Four tracks, 38 minutes
+  - group "Playback, may hide":
+    - button "Previous"
+    - button "Pause"
+    - button "Next"
+  - heading "Control states" [level=2]
+  - paragraph: "A control in an ornament sits on glass with no border of its own: hover lightens it, Tab draws a ring, a press sinks it, and the first track has no Previous."
+  - button "Play"
+  - text: Rest
+  - button "Play, hover held"
+  - text: Hover held
+  - button "Play, focus held"
+  - text: Focus held
+  - button "Play, press held"
+  - text: Press held
+  - button "Previous" [disabled]
+  - text: Disabled
+  - 'heading "Wider than its window: avoid" [level=2]'
+  - paragraph: An ornament wider than its window runs past the edge and into the strip on the side. Keep it the same width or narrower.

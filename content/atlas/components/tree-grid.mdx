@@ -1,0 +1,113 @@
+---
+title: 'Tree grid'
+description: 'A tree grid is a table whose rows nest, so that a row can open to show the rows beneath it while every row keeps its own columns of data.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Tree table'
+  - 'Hierarchical table'
+  - 'Expandable rows table'
+describedAs:
+  - 'a table where some rows have a little arrow that opens more rows underneath, pushed in a step'
+  - 'a spreadsheet-like list of tasks with sub-tasks that fold away, each with its own owner and date'
+  - 'a folder view that also has columns for size and date, like a file manager in detail mode'
+  - 'a budget table where a total row opens to show the lines it adds up'
+  - 'rows inside rows in a grid, folded and unfolded with the arrow keys, with the columns kept in line'
+describedAsJa:
+  - '小さな矢印を押すと、その下に一段字下げされた行がさらに開く表'
+  - 'サブタスクが畳める作業の一覧で、行ごとに担当者や期限の列がある'
+  - 'フォルダの一覧にサイズや日付の列も付いた、ファイル管理の詳細表示のようなもの'
+  - '合計の行を開くと、その内訳の行が出てくる予算の表'
+  - '矢印キーで行を開いたり畳んだりでき、親の行も子の行も同じ列にそろって並ぶ表'
+notTheSameAs:
+  - entry: outline-view
+    difference: 'is a list of nested rows with one name each, where a tree grid gives every row its own columns of data'
+  - entry: data-table
+    difference: 'has flat rows that sort and filter, where a tree grid has rows inside rows that open and close'
+  - entry: data-grid
+    difference: 'is a grid of cells that are edited in place, where a tree grid is about the hierarchy of its rows'
+usedFor: "Project plans, file managers with sizes and dates, budgets that roll up and build logs whose steps hold steps use a tree grid when data is both nested and tabular. A child's figures stand in the same columns as its parent's, so they can be compared down the page. Opening a row reveals more rows in place, not a panel, so the table grows downward and the reader keeps their place."
+checks:
+  - 'The element has the role treegrid and a name, each row has the role row with aria-level, aria-posinset and aria-setsize, and its cells are a rowheader or gridcells.'
+  - 'A parent row says aria-expanded true or false, and a row with no children has no aria-expanded at all.'
+  - 'The grid is one Tab stop: Right on a closed parent opens it, Right on an open one steps into its first cell, and Left on an open parent closes it.'
+  - 'Up and Down move by row from a row and by cell from a cell, and Home and End go to the ends of the row or of the grid.'
+  - 'Closing a row never leaves the keyboard on a row that has gone, and a chosen row says aria-selected true.'
+read:
+  - title: 'Tree grid (tree table)'
+    url: 'https://vocab.design/treegrid'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Tree grid" and the line "also called tree table, hierarchical table, expandable rows table"'
+  - title: 'Treegrid Pattern'
+    url: 'https://www.w3.org/WAI/ARIA/apg/patterns/treegrid/'
+    publisher: 'WAI-ARIA Authoring Practices'
+    kind: 'Guidelines'
+    lookFor: 'the keys that open and close rows and move over rows and cells, and the roles and states a treegrid carries'
+  - title: 'ARIA: treegrid role'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/treegrid_role'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'the heading "ARIA: treegrid role" and the rows, cells and expanded state that it owns'
+see: []
+platform: web
+tier: 3
+siteKinds:
+  - product-app
+search:
+  keywords:
+    - tree table
+    - hierarchical table
+    - expandable rows table
+    - some
+    - have
+    - little
+    - arrow
+    - opens
+    - more
+    - underneath
+    - pushed
+    - step
+    - spreadsheet-like
+    - list
+    - tasks
+    - sub-tasks
+    - fold
+    - away
+    - each
+    - own
+    - owner
+    - date
+    - folder
+    - view
+    - also
+    - has
+    - columns
+    - size
+    - like
+    - file
+    - manager
+    - detail
+    - mode
+    - budget
+    - total
+    - row
+    - show
+    - lines
+    - adds
+    - inside
+    - grid
+    - folded
+    - unfolded
+    - keys
+    - kept
+    - line
+    - 小さな矢印を押すと、その下に一段字下げされた行がさらに開く表
+    - サブタスクが畳める作業の一覧で、行ごとに担当者や期限の列がある
+    - フォルダの一覧にサイズや日付の列も付いた、ファイル管理の詳細表示のようなもの
+    - 合計の行を開くと、その内訳の行が出てくる予算の表
+    - 矢印キーで行を開いたり畳んだりでき、親の行も子の行も同じ列にそろって並ぶ表
+---
+
+<EntryPage />

@@ -1,0 +1,14 @@
+{
+  "id": "tree-grid--project-tasks",
+  "entry": "tree-grid",
+  "title": "Project tasks",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "The tasks of a made-up launch plan as a table whose rows nest: rows that open and close, a row and a cell that take the keyboard, rows that are chosen, and an archived row, with level and place told to a screen reader.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "tree-grid/ProjectTasks.tsx",
+  "position": 1,
+  "siteKinds": ["product-app"]
+}

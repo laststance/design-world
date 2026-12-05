@@ -1,0 +1,14 @@
+{
+  "id": "character-counter--crew-note",
+  "entry": "character-counter",
+  "title": "Note to the crew",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A textarea with a live count against a 120-character limit: empty, under, near, at, over, disabled and after a paste, with a polite status line that speaks only at a threshold.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "character-counter/CrewNote.tsx",
+  "position": 1,
+  "siteKinds": ["product-app"]
+}

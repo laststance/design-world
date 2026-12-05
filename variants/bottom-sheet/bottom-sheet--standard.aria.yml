@@ -1,0 +1,64 @@
+- main:
+  - heading "Trail map" [level=1]
+  - paragraph: "Press a pin to raise the sheet, then press another: the map stays usable. Drag the sheet by its handle between three heights, or use the Expand button, Close and Escape."
+  - region "Try it":
+    - group "Map of three trails":
+      - button "Cedar Loop" [pressed]
+      - button "Fox Ridge"
+      - button "Salt Marsh Walk"
+    - status: "Last event: Nothing has happened yet."
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the standard bottom sheet, held still and named. Use the pins above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Closed" [level=3]
+        - paragraph: With the sheet closed the map is all there is, and a pin raises the sheet again.
+      - listitem:
+        - heading "Peek height" [level=3]
+        - paragraph: "A standard sheet can rest low: just the handle and a name, so that most of the page stays in sight."
+      - listitem:
+        - heading "Half height" [level=3]
+        - paragraph: The sheet opens at half height. The page behind is not dimmed and stays usable above it.
+      - listitem:
+        - heading "Full height" [level=3]
+        - paragraph: Expanded, the sheet reaches almost to the top and leaves a strip of the page. The Expand button now says Collapse sheet.
+      - listitem:
+        - heading "Handle hover" [level=3]
+        - paragraph: "The pointer is over the handle: its bar gets lighter. The zone that takes the grab is 96 by 44 px, far larger than the bar."
+      - listitem:
+        - heading "Expand button focus" [level=3]
+        - paragraph: "The Expand button is the keyboard's way to do what a drag does: Tab onto it for a white ring, then Enter, Space or the Up arrow expand the sheet and the Down arrow collapses it."
+      - listitem:
+        - heading "Handle press" [level=3]
+        - paragraph: "A mouse button or a finger is down on the handle: its bar is at its lightest until it is let go."
+      - listitem:
+        - heading "Dragging" [level=3]
+        - paragraph: The sheet follows the finger or the pointer. Let go and it rests at the nearest height, or closes when it is dragged below the lowest.
+      - listitem:
+        - heading "Page stays usable" [level=3]
+        - paragraph: A press outside a standard sheet does not close it. Choosing another pin changes what the sheet shows, and Tab still reaches the map.
+      - listitem:
+        - heading "Dismissed" [level=3]
+        - paragraph: A drag down, Escape and the Close button all close the sheet, and the status line says which. Focus goes back to where it was.
+      - listitem:
+        - heading "Reduced motion" [level=3]
+        - paragraph: "For a reader who asked their system for less motion the sheet does not slide: it is at its height at once, and a drag still follows the finger."
+- dialog "Cedar Loop":
+  - heading "Cedar Loop" [level=2]
+  - paragraph: 5.2 km, easy, about 1 h 40 min
+  - button "Expand sheet"
+  - button "Close"
+  - region "Facts about Cedar Loop":
+    - term: Distance
+    - definition: 5.2 km round trip
+    - term: Climb
+    - definition: 120 m in total
+    - term: Surface
+    - definition: Packed earth and roots
+    - term: Best time
+    - definition: Early morning, in shade
+    - term: Dogs
+    - definition: Welcome on a lead
+    - term: Parking
+    - definition: 12 spaces at the east gate

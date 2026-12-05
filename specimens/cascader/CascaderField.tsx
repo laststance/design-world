@@ -3,6 +3,7 @@ import { useId, useRef } from 'react'
 import type { ReactElement } from 'react'
 
 import { PickerPage } from '../shared/PickerPage.tsx'
+import { ChevronDownIcon } from '../shared/popup-icons.tsx'
 
 import { FIELD_PLACEHOLDER, columnsOf, labelOfPath } from './cascader-model.ts'
 import {
@@ -74,7 +75,7 @@ export function CascaderField({
               {isEmpty ? FIELD_PLACEHOLDER : labelOfPath(state.committed)}
             </span>
             <span aria-hidden="true" className="shrink-0 text-neutral-300">
-              ▾
+              <ChevronDownIcon />
             </span>
           </Popover.Trigger>
           <Popover.Portal>

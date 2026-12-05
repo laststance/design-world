@@ -1,0 +1,387 @@
+<main class="sp" id="qt-top">
+  <h1>Quote</h1>
+  <p class="lead">
+    A passage set apart from the running text, with a name for who said it. Four
+    forms follow: a block quotation of someone else, a pull quote that repeats a
+    line of the page, a testimonial card and a short quote inside a sentence.
+    The speaker is always written text, never only an attribute.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Block quotation</h2>
+      <figure class="quote" id="qt-block">
+        <blockquote cite="https://example.org/notes-on-quiet-interfaces">
+          <p>
+            A good label tells you what will happen before you press, and a good
+            error tells you what to do afterwards.
+          </p>
+        </blockquote>
+        <figcaption>
+          <span class="who">Mina Okafor</span>,
+          <cite>Notes on Quiet Interfaces</cite>
+        </figcaption>
+      </figure>
+      <a class="act" href="#qt-top">Read the chapter</a>
+      <p class="note">
+        The source is the line under the quote, in text. The cite attribute
+        carries the address of the chapter for software, not for the reader.
+      </p>
+      <div class="row">
+        <div class="held">
+          <a
+            class="act is-hover"
+            href="#qt-top"
+            aria-label="Read the chapter, hover held"
+            >Read the chapter</a
+          ><span class="note">Hover held</span>
+        </div>
+        <div class="held">
+          <a
+            class="act is-focus"
+            href="#qt-top"
+            aria-label="Read the chapter, focus held"
+            >Read the chapter</a
+          ><span class="note">Focus held</span>
+        </div>
+        <div class="held">
+          <a
+            class="act is-active"
+            href="#qt-top"
+            aria-label="Read the chapter, press held"
+            >Read the chapter</a
+          ><span class="note">Press held</span>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Testimonial card</h2>
+      <figure class="card" id="qt-card">
+        <span class="avatar" aria-hidden="true">TB</span>
+        <blockquote>
+          <p>
+            The new timetable page cut our calls about missed ferries in half
+            within a month.
+          </p>
+        </blockquote>
+        <figcaption>
+          <span class="who">Tomas Brandt</span>
+          <span class="role">Head of Support, Harbour Co-op (made up)</span>
+        </figcaption>
+      </figure>
+      <a class="act" href="#qt-top">Read the story</a>
+      <p class="note">
+        A person, a role and the words. The role says why the speaker can be
+        trusted on the subject.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Pull quote inside an article</h2>
+      <div class="article">
+        <p>
+          Timetables fail at the moment someone is standing on a quay with a
+          bag. The first thing they need is the next departure, not the whole
+          week.
+        </p>
+        <div class="pull" aria-hidden="true">
+          The first thing they need is the next departure, not the whole week.
+        </div>
+        <p>
+          So the page opens on the next three crossings and keeps the week one
+          press away, where the planners who need it can find it.
+        </p>
+      </div>
+      <p class="note">
+        The line is in the paragraph once and set large once. The large copy
+        carries aria-hidden, so a screen reader reads the sentence a single
+        time. Remove the pull quote and the article loses nothing.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Short quote inside a sentence</h2>
+      <p class="sentence">
+        The guide tells readers to <q>press <q>Save</q> before you leave</q> and
+        nothing else.
+      </p>
+      <p class="note">
+        The q element draws the marks itself. The outer pair is double and the
+        inner pair is single.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Marks by language</h2>
+      <ul class="langs">
+        <li>
+          <span class="tag">English</span>
+          <q lang="en">Take the next boat.</q>
+        </li>
+        <li>
+          <span class="tag">French</span>
+          <q lang="fr">Prenez le prochain bateau.</q>
+        </li>
+        <li>
+          <span class="tag">German</span>
+          <q lang="de">Nehmen Sie das nächste Boot.</q>
+        </li>
+      </ul>
+      <p class="note">
+        Each element names its language, so the marks and the voice of a screen
+        reader both follow it.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Long quote and a long word</h2>
+      <figure class="quote" id="qt-long">
+        <blockquote>
+          <p>
+            When a timetable has to be rewritten for the winter, nobody should
+            have to search for the files: the one named
+            quarterly-harbour-timetable-revision-final-copy-without-any-spaces-2026.pdf
+            holds every crossing, and the page that links it should say so in
+            the first line, before the reader has scrolled, before the cookie
+            notice has gone, and before anyone has had to ask a colleague where
+            the latest version lives.
+          </p>
+        </blockquote>
+        <figcaption>
+          <span class="who">Aiko Lindqvist</span>, <cite>Winter Notes</cite>
+        </figcaption>
+      </figure>
+      <p class="note">
+        A long quote keeps a readable line length, and a word with no spaces
+        wraps inside the column instead of widening it.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp figure,
+  .sp blockquote,
+  .sp ul {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .cell.wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .sp .held {
+    display: grid;
+    gap: 4px;
+    justify-items: start;
+  }
+
+  /* The block quotation: a bar down the left edge, the words, then the speaker as visible text. */
+  .sp .quote {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    padding: 4px 0 4px 16px;
+    border-left: 4px solid #7cb7ff;
+  }
+  .sp .quote blockquote p {
+    max-width: 40rem;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    color: #f5f5f5;
+  }
+  .sp figcaption {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .who {
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp cite {
+    font-style: italic;
+  }
+
+  /* The testimonial card: the avatar, the words, the person and the role. */
+  .sp .card {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #3a3a3a;
+    border-radius: 12px;
+    background: #1c1c1c;
+  }
+  .sp .card blockquote p {
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    color: #f5f5f5;
+  }
+  .sp .avatar {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    background: #2a4f86;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .sp .card figcaption {
+    display: grid;
+    gap: 2px;
+  }
+  .sp .role {
+    color: #b3b3b3;
+  }
+
+  /* The pull quote: set large, a heavy rule, and hidden from assistive technology because the page holds the sentence. */
+  .sp .article {
+    display: grid;
+    gap: 16px;
+    max-width: 34rem;
+  }
+  .sp .article > p {
+    color: #d4d4d4;
+  }
+  .sp .pull {
+    padding: 4px 0 4px 16px;
+    border-left: 4px solid #f5c04a;
+    font-size: 1.5rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #f5f5f5;
+  }
+
+  /* The inline quote and its marks by language. */
+  .sp q {
+    quotes: '\201C' '\201D' '\2018' '\2019';
+    color: #f5f5f5;
+  }
+  .sp q:lang(fr) {
+    quotes: '\00AB\00A0' '\00A0\00BB' '\2039\00A0' '\00A0\203A';
+  }
+  .sp q:lang(de) {
+    quotes: '\201E' '\201C' '\201A' '\2018';
+  }
+  .sp .sentence {
+    color: #d4d4d4;
+  }
+  .sp .langs {
+    display: grid;
+    gap: 8px;
+  }
+  .sp .langs li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+  }
+  .sp .tag {
+    min-width: 4.5rem;
+    font-size: 0.8125rem;
+    color: #b3b3b3;
+  }
+
+  /* A link stands as its own control with a 44 px target, never inside a sentence. */
+  .sp .act {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7cb7ff;
+    border-radius: 999px;
+    color: #7cb7ff;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .sp .act:hover,
+  .sp .act.is-hover {
+    background: #7cb7ff;
+    color: #0a0a0a;
+  }
+  .sp .act:active,
+  .sp .act.is-active {
+    background: #4f94e0;
+    border-color: #4f94e0;
+    color: #0a0a0a;
+  }
+  .sp .act:focus-visible,
+  .sp .act.is-focus {
+    outline: 3px solid #f5f5f5;
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .act {
+      transition:
+        background-color 0.15s ease,
+        color 0.15s ease;
+    }
+  }
+</style>

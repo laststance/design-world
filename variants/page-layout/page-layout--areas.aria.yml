@@ -1,0 +1,62 @@
+- main:
+  - heading "Page layout" [level=1]
+  - paragraph: "A page split into four named areas in a CSS grid: header, content, pane and footer. The pane may sit at the start or the end, stack above or below the content on a narrow window, go away, or stay in view while the content scrolls. Each area is labelled in the picture. A layout has no hover or press state of its own; the controls below change which state it shows."
+  - heading "Try the states" [level=2]
+  - group "Pane":
+    - text: Pane
+    - radio "End" [checked]
+    - text: End
+    - radio "Start"
+    - text: Start
+    - radio "Hidden"
+    - text: Hidden
+  - group "Window":
+    - text: Window
+    - radio "Wide" [checked]
+    - text: Wide
+    - radio "Narrow"
+    - text: Narrow
+  - group "On a narrow window the pane goes":
+    - text: On a narrow window the pane goes
+    - radio "Above the content" [checked]
+    - text: Above the content
+    - radio "Below the content"
+    - text: Below the content
+  - paragraph: "Showing: pane at the end, wide window."
+  - group "Layout preview": Header banner Content main Pane named region Footer contentinfo
+  - paragraph: Only the grid areas change. The source order stays header, content, pane, footer, so a keyboard never runs against what is drawn.
+  - heading "Wide, pane at the end" [level=2]
+  - 'img "Wide layout: header on top, content with the pane at its end, footer below"': Header Content Pane Footer
+  - paragraph: Details, metadata and filters go at the end.
+  - heading "Wide, pane at the start" [level=2]
+  - 'img "Wide layout: header on top, content with the pane at its start, footer below"': Header Content Pane Footer
+  - paragraph: Navigation and a list to choose from go at the start.
+  - 'heading "Narrow: pane above, pane below" [level=2]'
+  - 'img "Narrow layout: header, then the pane, then the content, then the footer"': Header Pane Content Footer
+  - 'img "Narrow layout: header, then the content, then the pane, then the footer"': Header Content Pane Footer
+  - paragraph: "Above, for a short overview of the content. Below, for details that can wait. A pane with many links does not go above: it pushes the content down."
+  - heading "Pane hidden" [level=2]
+  - 'img "Layout with the pane hidden: header, content and footer only"': Header Content Footer
+  - paragraph: The pane is out of the layout and out of the accessibility tree. The content takes its width.
+  - heading "Sticky pane" [level=2]
+  - 'region "Scrolling page: the pane stays in view while the content scrolls"':
+    - text: Header Content
+    - paragraph: The content is long, so the window scrolls.
+    - paragraph: The pane at the end holds still near the top.
+    - paragraph: Details and filters stay in reach while the text moves.
+    - paragraph: The sticky pane never covers the control that has the focus.
+    - paragraph: A header that sticks too would push the pane down by its height.
+    - paragraph: The pane keeps its own width while the content grows.
+    - paragraph: A pane taller than the window needs a scroll of its own.
+    - paragraph: Sticky is a state of the pane, not a separate area.
+    - paragraph: On a narrow window a sticky pane is usually dropped.
+    - paragraph: Scrolling stops the pane at the bottom of the content.
+    - paragraph: The footer arrives last, after the content and the pane.
+    - text: Pane sticky Footer
+  - paragraph: Tab to the window, then scroll it with the arrow keys or a finger. The pane sticks to the top of the window while the content passes.
+  - heading "What each area is" [level=2]
+  - list:
+    - listitem: Header opens the page with its title and actions. It is the banner landmark.
+    - listitem: Content holds the main subject of the page. It is the only main landmark.
+    - listitem: Pane sits beside the content only, between header and footer, and carries navigation, filters or details. It needs a name when the page has more than one.
+    - listitem: Footer closes the page with secondary links. It is the contentinfo landmark.

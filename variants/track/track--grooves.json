@@ -1,0 +1,13 @@
+{
+  "id": "track--grooves",
+  "entry": "track",
+  "title": "Grooves of a slider, a progress bar, a meter, a scroll box and a switch",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "The filled and the empty part, the thumb and the ticks of real range, progress and meter elements, a scroll box and a switch, each with a 44 px hit area around a thin groove.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "track/grooves.html",
+  "position": 1
+}

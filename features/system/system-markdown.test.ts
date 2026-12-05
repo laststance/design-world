@@ -109,7 +109,7 @@ const MATERIAL_FILE: ContentFile = {
         url: 'https://m3.material.io/styles/color/system/overview',
         publisher: 'Material Design 3',
         kind: 'Guidelines',
-        lookFor: 'the color roles',
+        lookFor: 'the colour roles',
       },
     ],
   },
@@ -155,12 +155,12 @@ test('the Markdown copy of a system carries its sentence, its maker, what it is 
       '',
       '## Atlas',
       '',
-      '- [Drawer](/atlas/components/drawer): Material Design calls it “Side sheets”.',
+      '- [Drawer](/atlas/components/drawer): Material Design calls it "Side sheets".',
       '',
       '## Read',
       '',
       '- [Design tokens](https://m3.material.io/foundations/design-tokens/overview) (Material Design 3, Guidelines). Look for: the classes of tokens.',
-      '- [Color system](https://m3.material.io/styles/color/system/overview) (Material Design 3, Guidelines). Look for: the color roles.',
+      '- [Color system](https://m3.material.io/styles/color/system/overview) (Material Design 3, Guidelines). Look for: the colour roles.',
     ].join('\n'),
   )
 })
@@ -197,7 +197,7 @@ test('the Markdown copy of a system leaves out the Atlas and the note on what it
   expect(bare).not.toContain('## Atlas')
   expect(bare).not.toContain('Not sourced')
   expect(hosted).toContain(
-    '- [Drawer](https://design-world.example/atlas/components/drawer): Material Design calls it “Side sheets”.',
+    '- [Drawer](https://design-world.example/atlas/components/drawer): Material Design calls it "Side sheets".',
   )
 })
 

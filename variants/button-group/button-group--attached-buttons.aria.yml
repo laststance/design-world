@@ -1,0 +1,60 @@
+- main:
+  - heading "Button group" [level=1]
+  - paragraph: "Related buttons set flush against each other: shared edges, rounded outer corners only. Nothing stays pressed, and each button keeps its own Tab stop."
+  - heading "Rest, horizontal" [level=2]
+  - paragraph: Three actions on one file. The group has a name and every member is a native button.
+  - group "File actions":
+    - button "Copy"
+    - button "Duplicate"
+    - button "Archive"
+  - heading "Destructive action set apart" [level=2]
+  - paragraph: Delete stands outside the joined row with a gap, because edges that touch make a slip cheap.
+  - group "Safe file actions":
+    - button "Copy"
+    - button "Duplicate"
+    - button "Archive"
+  - button "Delete"
+  - heading "Vertical" [level=2]
+  - paragraph: Rounded at the top and the bottom only. The members have no words, so each has a name.
+  - group "Map view":
+    - button "Zoom in"
+    - button "Zoom out"
+    - button "Fit to screen"
+  - heading "Equal height" [level=2]
+  - paragraph: The middle label wraps onto two lines, so its neighbours grow to the same height instead of leaving a ragged edge.
+  - group "Project actions":
+    - button "Share"
+    - button "Move to another project folder"
+    - button "Archive"
+  - heading "Hover" [level=2]
+  - paragraph: The pointer lightens one member. The middle one holds it on.
+  - group "Hover example":
+    - button "Copy"
+    - button "Hover held"
+    - button "Archive"
+  - heading "Focus" [level=2]
+  - paragraph: Tab to a member for the real ring. The ring is drawn whole and above its neighbours. The middle one holds it on.
+  - group "Focus example":
+    - button "Copy"
+    - button "Focus held"
+    - button "Archive"
+  - heading "Pressed" [level=2]
+  - paragraph: "While a member is held down it darkens and sinks. It springs back when let go: nothing stays pressed. The middle one holds it on."
+  - group "Pressed example":
+    - button "Copy"
+    - button "Pressed held"
+    - button "Archive"
+  - heading "Disabled member" [level=2]
+  - paragraph: Duplicate is dimmed and takes no Tab stop, but it keeps its place and its edges, so the row does not shift. Duplicate is off until a file is open.
+  - group "Export actions":
+    - button "Copy"
+    - button "Duplicate" [disabled]
+    - button "Archive"
+  - heading "Narrow stage" [level=2]
+  - paragraph: In a container under 24rem the group stacks into a column and moves its rounded ends to the top and the bottom. Wider, the same group is one row. The dashed box is 15rem wide.
+  - group "Page actions":
+    - button "Copy"
+    - button "Duplicate"
+    - button "Archive"
+    - button "Move"
+    - button "Share"

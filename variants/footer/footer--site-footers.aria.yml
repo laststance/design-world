@@ -1,0 +1,129 @@
+- main:
+  - heading "Footer" [level=1]
+  - paragraph: "The closing region of a page: the second tier of links, the legal line and the settings that must exist but should not compete with the content. The links stand as rows with 44 px targets and each group of links is a named navigation. The site and its words are made up."
+  - heading "Full footer" [level=2]
+  - paragraph: Northquay Ferries
+  - paragraph: Crossings, quays and timetables (made up).
+  - 'navigation "Full footer: site links"':
+    - heading "Travel" [level=3]
+    - list:
+      - listitem:
+        - link "Timetables":
+          - /url: "#ft-top"
+      - listitem:
+        - link "Fares":
+          - /url: "#ft-top"
+      - listitem:
+        - link "Quays":
+          - /url: "#ft-top"
+    - heading "Help" [level=3]
+    - list:
+      - listitem:
+        - link "Contact":
+          - /url: "#ft-top"
+      - listitem:
+        - link "Lost property":
+          - /url: "#ft-top"
+      - listitem:
+        - link "Accessibility":
+          - /url: "#ft-top"
+    - heading "Company" [level=3]
+    - list:
+      - listitem:
+        - link "About us":
+          - /url: "#ft-top"
+      - listitem:
+        - link "Jobs":
+          - /url: "#ft-top"
+      - listitem:
+        - link "Press":
+          - /url: "#ft-top"
+  - paragraph: © 2026 Northquay Ferries. All rights reserved.
+  - 'navigation "Full footer: legal"':
+    - list:
+      - listitem:
+        - link "Privacy":
+          - /url: "#ft-top"
+      - listitem:
+        - link "Terms":
+          - /url: "#ft-top"
+      - listitem:
+        - link "Cookies":
+          - /url: "#ft-top"
+  - text: Language
+  - combobox "Language":
+    - option "English" [selected]
+    - option "Svenska"
+    - option "日本語"
+  - text: Theme
+  - combobox "Theme":
+    - option "System" [selected]
+    - option "Light"
+    - option "Dark"
+  - paragraph: Brand and a line about it, three headed columns of links, then the legal line, the legal links and two native selects. On a narrow window the columns stack.
+  - heading "Minimal footer" [level=2]
+  - paragraph: © 2026 Gannet Studio (made up)
+  - 'navigation "Minimal footer: links"':
+    - list:
+      - listitem:
+        - link "Privacy":
+          - /url: "#ft-top"
+      - listitem:
+        - link "Contact":
+          - /url: "#ft-top"
+  - paragraph: A small site needs a legal line and two links. It still ends the page and still names its navigation.
+  - heading "On a phone" [level=2]
+  - paragraph: Northquay Ferries
+  - 'navigation "Phone footer: site links"':
+    - group: Travel
+    - group:
+      - text: Help
+      - list:
+        - listitem:
+          - link "Contact":
+            - /url: "#ft-top"
+        - listitem:
+          - link "Lost property":
+            - /url: "#ft-top"
+    - group: Company
+  - text: Language
+  - combobox "Language":
+    - option "English" [selected]
+    - option "Svenska"
+    - option "日本語"
+  - paragraph: © 2026 Northquay Ferries
+  - paragraph: "One column of folded groups: each heading is a button that opens its links. The second group is held open."
+  - heading "Link and select states" [level=2]
+  - list:
+    - listitem:
+      - link "Timetables, hover held":
+        - /url: "#ft-top"
+        - text: Timetables
+      - text: Hover held
+    - listitem:
+      - link "Fares, focus held":
+        - /url: "#ft-top"
+        - text: Fares
+      - text: Focus held
+    - listitem:
+      - link "Quays, press held":
+        - /url: "#ft-top"
+        - text: Quays
+      - text: Press held
+    - listitem:
+      - combobox "Language, focus held":
+        - option "English" [selected]
+      - text: Select, focus held
+  - paragraph: "The real states are on the links and selects of the footers above: hover, press or Tab to them."
+  - heading "Short page" [level=2]
+  - 'img "A short page: a header at the top, one short paragraph, and the footer at the bottom of the window with empty space above it"': Header Short content Footer, at the bottom
+  - paragraph: A footer is a region of the page and not a place on the screen. With little content it is pushed to the bottom of the window, so it is never found in the middle.
+  - heading "Landmarks and headings" [level=2]
+  - list:
+    - listitem: footer the page contentinfo, once and at the top level
+    - listitem: "nav named “Footer: site links”"
+    - listitem: h3 one heading for each column
+    - listitem: ul links as rows, 44 px high
+    - listitem: "nav named “Footer: legal”"
+    - listitem: label + select language, theme
+  - paragraph: A second navigation of the same page needs its own name, so a screen reader can tell the groups apart.
