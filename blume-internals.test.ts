@@ -106,9 +106,12 @@ function propsOfBlumePart(path: string): string[] {
 
 test('each internal of Blume the site uses is imported by one file of the site, which the rest of the site goes through', () => {
   // Arrange
-  const codeFiles = projectFiles().filter(
-    (file) => CODE_OR_STYLES.test(file) && !file.endsWith('.css'),
-  )
+  // A file that never writes the word blume cannot import a module of Blume, so only the ones that do are parsed
+  const codeFiles = projectFiles()
+    .filter((file) => CODE_OR_STYLES.test(file) && !file.endsWith('.css'))
+    .filter((file) =>
+      readFileSync(new URL(file, PROJECT_ROOT), 'utf8').includes('blume'),
+    )
   const importersOf: Record<string, string[]> = {}
 
   // Act
