@@ -82,6 +82,7 @@ test('the commands of the PR cycle each run their own script of scripts/, and pn
 
   // Assert
   expect(qaScripts).toEqual({
+    'qa:plan': 'jiti scripts/qa-plan.ts',
     'qa:production': 'jiti scripts/qa-production.ts',
     'qa:report': 'jiti scripts/qa-report.ts',
     'qa:record': 'jiti scripts/qa-record.ts',

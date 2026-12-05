@@ -23,6 +23,7 @@
         "scripts/check-content.ts",
         "scripts/check-live-site.ts",
         "scripts/daily-rebuild.ts",
+        "scripts/qa-plan.ts",
         "scripts/qa-production.ts",
         "scripts/qa-record.ts",
         "scripts/qa-release.ts",

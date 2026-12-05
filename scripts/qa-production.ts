@@ -22,13 +22,15 @@ import {
   specimenAddress,
 } from '../lib/catalog.ts'
 
+import { addressesOf, parseQaPlan } from './production-plan.ts'
+import type { QaPlan } from './production-plan.ts'
 import {
+  askForSitemap,
   axeSentences,
   inParallel,
   judgeSecondLook,
   observationProblems,
   parseQaOptions,
-  qaAddresses,
   QA_WIDTHS,
   QA_WINDOW_HEIGHT_PX,
   runVerdict,
@@ -43,7 +45,6 @@ import type {
   QaFailure,
   QaOptions,
   QaResult,
-  SitemapAnswer,
 } from './production-qa.ts'
 
 /** The browser of each engine. */
@@ -310,19 +311,6 @@ async function runEngine(
 }
 
 /**
- * Asks the deployed site for its sitemap.
- *
- * @param origin - The site.
- * @returns What it answered; no status when nothing answered.
- */
-async function askForSitemap(origin: string): Promise<SitemapAnswer> {
-  const answer = await fetch(`${origin}/sitemap.xml`).catch(() => null)
-  return answer === null
-    ? { status: null, text: '' }
-    : { status: answer.status, text: await answer.text() }
-}
-
-/**
  * Asks the deployed site for its sitemap until it holds every entry and decision of the commit, or the time is out.
  *
  * @param options - What the run was asked.
@@ -351,6 +339,17 @@ async function deployedSitemap(
 }
 
 /**
+ * Reads the plan file a run was given.
+ *
+ * @param file - The plan file's path, or `null` for a run of the whole sitemap.
+ * @returns The plan, or `null` when the run was given none.
+ * @throws When the file cannot be read or is no plan.
+ */
+function readPlan(file: string | null): QaPlan | null {
+  return file === null ? null : parseQaPlan(readFileSync(file, 'utf8'))
+}
+
+/**
  * Runs the QA as the command line asked, writes its result and says what failed.
  *
  * @throws When the options are wrong, or a browser cannot start.
@@ -367,7 +366,7 @@ async function main(): Promise<void> {
     shownVariants(catalog).map(({ variant }) => specimenAddress(variant.id)),
   )
   const addresses = shardOf(
-    qaAddresses(sitemap.paths, [...specimens]),
+    addressesOf(readPlan(options.plan), sitemap.paths, [...specimens]),
     options.shard.index,
     options.shard.count,
   )

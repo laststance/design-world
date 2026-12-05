@@ -4,16 +4,20 @@ Every pull request of Design World follows this one procedure. It is kept in the
 depend on a prompt. CI runs the parts it can; whoever opens the pull request does the rest. Nothing in it waits for the
 owner (`PRODUCT_GOAL.md`).
 
-| Step | What                                              | Who                                   |
-| ---- | ------------------------------------------------- | ------------------------------------- |
-| 1    | Spec: `/spec` files the issue                     | The author                            |
-| 2    | Implement: `/pstack:poteto-mode` builds the issue | The author                            |
-| 3    | Open the pull request: `/gstack-ship`             | The author; CI runs the checks        |
-| 4    | Merge                                             | The author, once every check is green |
-| 5    | Production QA, after the deploy                   | CI (mechanical), the author (visual)  |
-| 6    | Record the visual review                          | The author, with `pnpm qa:record`     |
-| 7    | Close every finding                               | The author, in a pull request         |
-| 8    | Version: the round over the whole site, then tag  | The author, with `pnpm qa:release`    |
+| Step | What                                              | Who                                         |
+| ---- | ------------------------------------------------- | ------------------------------------------- |
+| 1    | Spec: `/spec` files the issue                     | The author                                  |
+| 2    | Implement: `/pstack:poteto-mode` builds the issue | The author                                  |
+| 3    | Open the pull request: `/gstack-ship`             | The author; CI runs the checks              |
+| 4    | Merge                                             | The author, once the quick checks are green |
+| 5    | Production QA, after the deploy                   | CI (mechanical), the author (visual)        |
+| 6    | Record the visual review                          | The author, with `pnpm qa:record`           |
+| 7    | Close every finding                               | The author, in a pull request               |
+| 8    | Version: the round over the whole site, then tag  | The author, with `pnpm qa:release`          |
+
+Production is this project's staging. A merge to `main` is the production deploy, and the production QA (step 5) is the
+judgement: it looks at the real site. CI is a rough cutoff ahead of it, and never a gate that makes the cycle longer. A
+pull request merges when its quick checks pass and its diff is read (step 4); the slow suites run and are no gate.
 
 Steps 1 to 3 are three skills, in this order, for every pull request. A fix for a review finding follows them too: its
 issue names the finding's id (`pr73-dr-1`) and says how the finding is closed (step 7). A pull request that is open
@@ -137,8 +141,9 @@ branch and opens the pull request. Read the file and follow it, and read each se
    ("Nobody answers a question").
 3. Attach screenshots of each changed screen at 390, 768 and 1280 px (`--attach`). Attach a video for anything that
    moves: motion is judged on frames, never on one still.
-4. Wait for CI (`gh pr checks <number>`). Fix every failure. A check that fails for a reason outside your change: prove it
-   (the same failure on `main`) and say so in the pull request.
+4. Wait for the quick checks (`gh pr checks <number>`; step 4 names them), and no longer. Fix every failure of a quick
+   check. A quick check that fails for a reason outside your change: prove it (the same failure on `main`) and say so in
+   the pull request. The slow suites are no gate: do not wait for them.
 5. A conflict with `main` is solved with `git merge origin/main`, never a rebase of a pushed branch. In
    `lib/inventory.test.ts`, count again from the merged `lib/inventory.json`. In `tests/site/still-looks.json` and
    `.fallowrc.json`, keep both sides. Then run the checks again.
@@ -162,9 +167,15 @@ branch and opens the pull request. Read the file and follow it, and read each se
 
 ## 4. Merge
 
-1. Every check is green, and you have read the whole diff.
-2. A pull request that fixes a class of fault changes `DESIGN.md` in the same pull request (step 7).
-3. Merge it. A merge to `main` is the production deploy. Delete the branch and the worktree.
+1. The quick checks are green, and you have read the whole diff. The quick checks are the workflows that end in a few
+   minutes, from `.github/workflows/`: Build (`build.yml`), TypeCheck (`typecheck.yml`), Lint (`lint.yml`), Format
+   (`format.yml`), Test (`test.yml`, the unit tests) and Fallow (`fallow.yml`).
+2. The slow suites are no merge gate: E2E (`e2e.yml`, in shards) and Walk (`walk.yml`). They run on every pull request
+   and on every push to `main`, and nobody waits for them to merge. What they find is fixed in a later pull request.
+3. No check is removed or weakened: only the waiting changes. `main` must be all green when a version is tagged
+   (`PRODUCT_GOAL.md`, Proof), so step 8 checks every workflow of `main`.
+4. A pull request that fixes a class of fault changes `DESIGN.md` in the same pull request (step 7).
+5. Merge it. A merge to `main` is the production deploy. Delete the branch and the worktree.
 
 ## 5. Production QA, after the deploy
 
@@ -185,17 +196,41 @@ deployment swapped the page's files while it loaded) is listed as flaky, and fai
 
 It also fails when it opened fewer pages than there are, and when the deployed site lacks a page of the commit (a
 deployment older than the commit). It writes its result as JSON (`.qa-production/result.json`). Options: `--engine`,
-`--shard n/m`, `--origin`, `--out`, `--concurrency` (2 pages at once for each engine; the workflow takes 4 on a runner of its own), `--wait-minutes`, `--commit`.
+`--shard n/m`, `--origin`, `--out`, `--wait-minutes`, `--commit`, `--plan` (a plan file, below), and `--concurrency`
+(2 pages at once for each engine; the workflow takes 4 on a runner of its own).
 
-CI runs it by itself on every production deploy (`.github/workflows/production-qa.yml`, which reads the status that
-Vercel gives the commit, as the Live workflow does). The workflow checks out the commit the status is of, runs one job
-for each engine and share of the addresses, then finds the pull request that was merged with the commit and:
+**CI runs it after the merge, and no pull request waits for it.** The workflow `.github/workflows/production-qa.yml`
+reads the status that Vercel gives the commit, as the Live workflow does. It must not lengthen the cycle, so on each
+production deploy it opens the pages that the merge changed and a fixed sample, and the whole sitemap on a schedule:
 
-- posts the mechanical result as a comment under the heading `## Production QA (mechanical)` (a rerun writes over it);
-- puts the label `qa: visual pending` on the pull request when the merge changed what a page shows: `theme.css`,
-  `components.ts`, `blume.config.ts`, a file of `components/`, `features/`, `specimens/`, `pages/`, `content/` or
-  `variants/`, or a file of `lib/` that a page is rendered from (`changesWhatAPageShows`, in
-  `scripts/pull-request-qa.ts`). A unit test shows nothing.
+- **On a deploy:** a plan job (`pnpm qa:plan`) names the pages of the merged pull request (the page of each file of
+  `content/`, and the specimen and entry pages of each variant or specimen folder it changed) and a fixed sample: each
+  page of the sitemap that is no entry, and for each area its first and its last entry with their specimen pages. The
+  sample stays the same size as the entries grow, and holds one page of every type, so a change of the theme or of a
+  shared component is seen on each of them. 71 addresses today, of 377 in all.
+- **Once a day** (after the daily rebuild), **and when the workflow is started by hand:** the whole sitemap and every
+  specimen page. So does `pnpm qa:production` on a machine, and it is run before a version (step 8).
+- The jobs check out the commit the status is of, then one job for each engine and share (4 shares) opens its part of
+  the plan. The last job finds the pull request that was merged with the commit and:
+  - posts the mechanical result as a comment under the heading `## Production QA (mechanical)` (a rerun writes over
+    it);
+  - puts the label `qa: visual pending` on the pull request when the merge changed what a page shows: `theme.css`,
+    `components.ts`, `blume.config.ts`, a file of `components/`, `features/`, `specimens/`, `pages/`, `content/` or
+    `variants/`, or a file of `lib/` that a page is rendered from (`changesWhatAPageShows`, in
+    `scripts/pull-request-qa.ts`). A unit test shows nothing.
+
+**Why this scope: the times measured** (2026-12-05, from a machine under a load of 50 to 70 on 16 cores, 4 pages at a
+time for each engine, so a runner of CI should do no worse):
+
+| What                                            | Chromium | WebKit | Firefox |
+| ----------------------------------------------- | -------- | ------ | ------- |
+| One share of the whole sitemap (330 page loads) | 113 s    | 126 s  | 307 s   |
+| One share of a deploy's plan (54 page loads)    | 24 s     | 31 s   | 97 s    |
+
+The whole sitemap in one process took 2261 s (3393 page loads). With the set-up of each job (checkout, install, the
+browser: about 3 minutes) and the plan and report jobs, the whole sitemap in 4 shares ends in about 10 to 12 minutes
+today and grows with every entry: at 3000 entries it would take hours. A deploy's plan ends in about 6 to 8 minutes
+and stays so.
 
 A failing run is a fault of the live site. Fix it in a pull request of its own, now.
 
@@ -303,16 +338,20 @@ A finding that is a class of fault and is fixed without a rule will come back: t
 
 Before a version's tag:
 
-1. One round of the four reviews over the whole deployed site (the pages of step 5, for every area).
+1. One round of the four reviews over the whole deployed site (the pages of step 5, for every area), and one run of
+   `pnpm qa:production` over the whole sitemap.
 2. No merged pull request still carries `qa: visual pending`.
 3. No finding is open.
-4. The version's file is written: `reviews/v<N>.json`. It holds the round's date and commit, the four counts, and every
+4. Every workflow of `main` is green: the slow suites (E2E, Walk) were no merge gate, so a version is where they are
+   looked at. A red one is fixed first. No check is removed or weakened to make it green.
+5. The version's file is written: `reviews/v<N>.json`. It holds the round's date and commit, the four counts, and every
    finding of the version, each with its status (`open`, `fixed`, `fixed-with-rule` or `declined`) and its closing
    fields: `fixedBy` (the pull request that fixed it), `rule` (`heading` of `DESIGN.md`, and `test`, the test file, or
    `null` with `untested` saying why the rule cannot be measured) or `reason`. `lib/review-record.test.ts` holds the
    shape. The `CHANGELOG.md` row of the version takes its four counts from this file.
-5. Run `pnpm qa:release <N>`. It asks GitHub (`gh`) for merged pull requests that still carry the label, names each, and
-   fails when there is one. It also fails when `reviews/v<N>.json` is missing or has an open finding.
+6. Run `pnpm qa:release <N>`. It asks GitHub (`gh`) for merged pull requests that still carry the label, and for the
+   workflows of `main` whose newest run is not a success, names each, and fails when there is one. It also fails when
+   `reviews/v<N>.json` is missing or has an open finding.
 
 The tests keep the files honest. They fail on a wrong shape, an id used twice, a count that is not the number of
 findings, a `fixed-with-rule` whose heading `DESIGN.md` does not have or whose test file does not exist, a `declined`
@@ -323,6 +362,7 @@ with no reason, and an `open` finding in a version that `CHANGELOG.md` lists.
 | Part                                      | File                                                   |
 | ----------------------------------------- | ------------------------------------------------------ |
 | The mechanical QA, and its rules          | `scripts/qa-production.ts`, `scripts/production-qa.ts` |
+| The plan of a run, and its rules          | `scripts/qa-plan.ts`, `scripts/production-plan.ts`     |
 | The workflow after each production deploy | `.github/workflows/production-qa.yml`                  |
 | The comment, the label and their rules    | `scripts/qa-report.ts`, `scripts/pull-request-qa.ts`   |
 | Recording a visual review                 | `scripts/qa-record.ts`, `lib/review-record.ts`         |

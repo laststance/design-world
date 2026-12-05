@@ -353,6 +353,65 @@ export function mergedPullRequestOf(
 }
 
 /**
+ * Lists the files of a pull request, as paths from the project's root.
+ *
+ * @param gh - The GitHub command line.
+ * @param repo - The repository, `owner/name`.
+ * @param pullRequest - The pull request's number.
+ * @returns The paths of the files it changed, added or removed.
+ * @throws When GitHub refuses the request.
+ *
+ * @example
+ * ```ts
+ * pullRequestFiles(gh, 'laststance/design-world', 73) // => ['PR_CYCLE.md', 'scripts/qa-production.ts']
+ * ```
+ */
+export function pullRequestFiles(
+  gh: GitHubCli,
+  repo: string,
+  pullRequest: number,
+): string[] {
+  return gh([
+    'api',
+    `repos/${repo}/pulls/${pullRequest}/files`,
+    '--paginate',
+    '--jq',
+    '.[].filename',
+  ])
+    .split('\n')
+    .filter((file) => file !== '')
+}
+
+/**
+ * Lists the files of the pull request that was merged with a commit.
+ *
+ * The plan job of the Production QA workflow calls it, to find the pages a merge changed.
+ *
+ * @param gh - The GitHub command line.
+ * @param repo - The repository, `owner/name`; none outside a workflow.
+ * @param sha - The commit; none for a run on a schedule.
+ * @returns The paths; none for a commit that came in with no pull request, and none outside a workflow.
+ * @throws When GitHub refuses a request.
+ *
+ * @example
+ * ```ts
+ * changedFilesOfCommit(gh, 'laststance/design-world', 'a1b2c3d') // => ['theme.css']
+ * ```
+ */
+export function changedFilesOfCommit(
+  gh: GitHubCli,
+  repo: string | undefined,
+  sha: string | undefined,
+): string[] {
+  // Outside a workflow, or on a schedule, there is no commit to look up
+  if (repo === undefined || sha === undefined) {
+    return []
+  }
+  const pullRequest = mergedPullRequestOf(gh, repo, sha)
+  return pullRequest === null ? [] : pullRequestFiles(gh, repo, pullRequest)
+}
+
+/**
  * Finds the comment of a pull request that opens with a heading.
  *
  * @param gh - The GitHub command line.
@@ -646,15 +705,7 @@ export function reportProductionQa(input: {
   if (pullRequest === null) {
     return { pullRequest, labelled: false }
   }
-  const changedFiles = gh([
-    'api',
-    `repos/${repo}/pulls/${pullRequest}/files`,
-    '--paginate',
-    '--jq',
-    '.[].filename',
-  ])
-    .split('\n')
-    .filter((file) => file !== '')
+  const changedFiles = pullRequestFiles(gh, repo, pullRequest)
   // A pull request whose visual review is recorded does not get the label again when the run is run again
   const labelled =
     changesWhatAPageShows(changedFiles, renderingLibFiles) &&

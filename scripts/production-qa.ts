@@ -207,12 +207,14 @@ export interface QaOptions {
   readonly waitMinutes: number
   /** The commit the deployment is of, or `null` when not told. */
   readonly commit: string | null
+  /** The file of the plan the run follows (`pnpm qa:plan`), or `null` for a run of the whole sitemap. */
+  readonly plan: string | null
 }
 
 /**
  * Reads the command line of `pnpm qa:production`: `--engine` (once for each engine; all three without it), `--shard
  * n/m` (1/1), `--origin` (the production site), `--out` (`.qa-production/result.json`), `--concurrency` (2),
- * `--wait-minutes` (0) and `--commit`.
+ * `--wait-minutes` (0), `--commit` and `--plan` (a plan file; the whole sitemap without one).
  *
  * @param argv - The arguments after the script's name.
  * @returns The options.
@@ -234,6 +236,7 @@ export function parseQaOptions(argv: readonly string[]): QaOptions {
       concurrency: { type: 'string', default: '2' },
       'wait-minutes': { type: 'string', default: '0' },
       commit: { type: 'string' },
+      plan: { type: 'string' },
     },
     strict: true,
   })
@@ -249,6 +252,7 @@ export function parseQaOptions(argv: readonly string[]): QaOptions {
     concurrency: z.coerce.number().int().positive().parse(values.concurrency),
     waitMinutes: z.coerce.number().int().min(0).parse(values['wait-minutes']),
     commit: values.commit ?? null,
+    plan: values.plan ?? null,
   }
 }
 
@@ -391,11 +395,31 @@ export function unreadablePage(
 }
 
 /** What the deployed site answered when its sitemap was asked for. */
-export interface SitemapAnswer {
+interface SitemapAnswer {
   /** The answer's status; `null` when nothing answered. */
   readonly status: number | null
   /** The answer's text. */
   readonly text: string
+}
+
+/**
+ * Asks the deployed site for its sitemap.
+ *
+ * The runner and the plan job call it.
+ *
+ * @param origin - The site.
+ * @returns What it answered; no status when nothing answered.
+ *
+ * @example
+ * ```ts
+ * (await askForSitemap('https://design-world-two.vercel.app')).status // => 200
+ * ```
+ */
+export async function askForSitemap(origin: string): Promise<SitemapAnswer> {
+  const answer = await fetch(`${origin}/sitemap.xml`).catch(() => null)
+  return answer === null
+    ? { status: null, text: '' }
+    : { status: answer.status, text: await answer.text() }
 }
 
 /**

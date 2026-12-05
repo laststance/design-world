@@ -685,6 +685,8 @@ test('reads the command line of the QA with its defaults, and with every option 
     '10',
     '--commit',
     'abc',
+    '--plan',
+    'plan.json',
   ]
 
   // Act
@@ -700,6 +702,7 @@ test('reads the command line of the QA with its defaults, and with every option 
     concurrency: 2,
     waitMinutes: 0,
     commit: null,
+    plan: null,
   })
   expect(options).toEqual({
     origin: 'https://example.org',
@@ -709,6 +712,7 @@ test('reads the command line of the QA with its defaults, and with every option 
     concurrency: 2,
     waitMinutes: 10,
     commit: 'abc',
+    plan: 'plan.json',
   })
 })
 

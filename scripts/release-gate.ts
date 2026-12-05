@@ -73,22 +73,107 @@ export function versionAsked(args: readonly string[]): number | undefined {
   return Number(first.replace(/^v/u, ''))
 }
 
+/** The runs of the workflows on `main`, as `gh run list` gives them. */
+const WORKFLOW_RUNS = z.array(
+  z.object({
+    workflowName: z.string(),
+    status: z.string(),
+    conclusion: z.string(),
+    createdAt: z.string(),
+    url: z.string(),
+  }),
+)
+
+/** One run of a workflow. */
+type WorkflowRun = z.infer<typeof WORKFLOW_RUNS>[number]
+
 /**
- * Lists what stops a version's tag: each merged pull request whose visual review is not recorded, and each problem of
- * the version's file.
+ * Asks GitHub for the latest runs of the workflows on `main`.
+ *
+ * `qa:release` calls it, since `main` must be all green when a version is tagged (`PRODUCT_GOAL.md`, Proof), and the
+ * slow suites are no merge gate.
+ *
+ * @param gh - The GitHub command line.
+ * @returns The runs, newest first.
+ * @throws When GitHub does not answer, or answers in another shape.
+ *
+ * @example
+ * ```ts
+ * workflowRunsOfMain(gh)[0]?.workflowName // => 'E2E'
+ * ```
+ */
+export function workflowRunsOfMain(gh: GitHubCli): WorkflowRun[] {
+  return WORKFLOW_RUNS.parse(
+    JSON.parse(
+      gh([
+        'run',
+        'list',
+        '--branch',
+        'main',
+        '--limit',
+        '300',
+        '--json',
+        'workflowName,status,conclusion,createdAt,url',
+      ]),
+    ),
+  ).toSorted((first, second) => second.createdAt.localeCompare(first.createdAt))
+}
+
+/** The conclusions that say nothing of the code: a run that was called off or had nothing to do. */
+const SAYS_NOTHING = ['cancelled', 'skipped', 'neutral', 'stale']
+
+/**
+ * Lists the workflows of `main` that are not green: the newest run of each that said something (a run that was
+ * cancelled or skipped says nothing) must have ended in success.
+ *
+ * @param runs - The runs of the workflows on `main`, newest first.
+ * @returns One sentence for each workflow that is red or still running; none when `main` is all green.
+ *
+ * @example
+ * ```ts
+ * workflowProblems([{ workflowName: 'E2E', status: 'completed', conclusion: 'success', createdAt: '2026-12-05T10:00:00Z', url: '' }]) // => []
+ * ```
+ */
+export function workflowProblems(runs: readonly WorkflowRun[]): string[] {
+  const newest = new Map<string, WorkflowRun>()
+  // The newest run of each workflow that said something stands for the workflow
+  for (const run of runs) {
+    // A run that was called off or skipped says nothing of the code, and a workflow already seen has its newer run
+    if (
+      !SAYS_NOTHING.includes(run.conclusion) &&
+      !newest.has(run.workflowName)
+    ) {
+      newest.set(run.workflowName, run)
+    }
+  }
+  return [...newest.values()]
+    .filter((run) => run.status !== 'completed' || run.conclusion !== 'success')
+    .map((run) =>
+      run.status === 'completed'
+        ? `The workflow ${run.workflowName} is red on main (${run.conclusion}): ${run.url}`
+        : `The workflow ${run.workflowName} is still running on main: ${run.url}`,
+    )
+    .toSorted()
+}
+
+/**
+ * Lists what stops a version's tag: each merged pull request whose visual review is not recorded, each problem of the
+ * version's file, and each workflow of `main` that is not green.
  *
  * @param pending - The merged pull requests that still carry the label.
  * @param recordProblems - What is wrong with the version's file (from `lib/review-record.ts`), when a version was asked for.
+ * @param workflows - The workflows of `main` that are not green ({@link workflowProblems}).
  * @returns One sentence for each; none when the version may be tagged.
  *
  * @example
  * ```ts
- * releaseProblems([], []) // => []
+ * releaseProblems([], [], []) // => []
  * ```
  */
 export function releaseProblems(
   pending: readonly PendingPullRequest[],
   recordProblems: readonly string[],
+  workflows: readonly string[],
 ): string[] {
   return [
     ...pending.map(
@@ -96,5 +181,6 @@ export function releaseProblems(
         `#${pull.number} "${pull.title}" is merged and still carries "${VISUAL_PENDING_LABEL}": record its visual review (${pull.url}).`,
     ),
     ...recordProblems,
+    ...workflows,
   ]
 }

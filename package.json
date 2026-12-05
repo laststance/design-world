@@ -18,6 +18,7 @@
     "check": "jiti scripts/check-content.ts",
     "live": "jiti scripts/check-live-site.ts",
     "qa:production": "jiti scripts/qa-production.ts",
+    "qa:plan": "jiti scripts/qa-plan.ts",
     "qa:report": "jiti scripts/qa-report.ts",
     "qa:record": "jiti scripts/qa-record.ts",
     "qa:release": "jiti scripts/qa-release.ts",

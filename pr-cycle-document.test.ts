@@ -80,6 +80,13 @@ test('PR_CYCLE.md says how the three skills of the start are used in this repo: 
     'Never create it. When the skill asks whether to create one, take "skip".',
     "go into GitHub issues, one for each, never into the pull request's body or a file",
     '`.gstack/pregate.json`',
+    "Production is this project's staging.",
+    'CI is a rough cutoff ahead of it, and never a gate that makes the cycle longer.',
+    'The slow suites are no merge gate: E2E (`e2e.yml`, in shards) and Walk (`walk.yml`).',
+    'Build (`build.yml`), TypeCheck (`typecheck.yml`), Lint (`lint.yml`), Format (`format.yml`), Test (`test.yml`, the unit tests) and Fallow (`fallow.yml`)',
+    'No check is removed or weakened: only the waiting changes.',
+    'Every workflow of `main` is green',
+    'the whole sitemap on a schedule',
   ].filter((words) => !cycle.includes(words))
 
   // Assert
@@ -149,7 +156,12 @@ test('PR_CYCLE.md names only pnpm qa commands that package.json has, and only fi
   const ignored = readFileSync('.gitignore', 'utf8').split('\n')
 
   // Assert
-  expect(commandsNamed).toEqual(['qa:production', 'qa:record', 'qa:release'])
+  expect(commandsNamed).toEqual([
+    'qa:plan',
+    'qa:production',
+    'qa:record',
+    'qa:release',
+  ])
   expect(commandsWithoutScript).toEqual([])
   expect(filesMissing).toEqual([])
   expect(ignored).toContain('.qa-production/')
@@ -168,6 +180,8 @@ test('the pull request template asks for DESIGN.md read, the checks green, scree
     'opened with `/gstack-ship`',
     'I read `DESIGN.md`',
     '`pnpm exec vitest run`, `pnpm check`, `pnpm lint`, `pnpm exec fallow` and `pnpm format:check`',
+    'The quick checks (Build, TypeCheck, Lint, Format, Test, Fallow) are green.',
+    'E2E and Walk are no merge gate',
     '390, 768 and 1280 px',
     'class of fault',
     '`qa: visual pending`',
@@ -194,6 +208,13 @@ test('CLAUDE.md has a section on the PR cycle that points to PR_CYCLE.md, names 
     'Nobody answers a question in any of the three skills',
   )
   expect(section).toContain('`.gstack/pregate.json`')
+  expect(section).toContain("Production is this project's staging")
+  expect(section).toContain(
+    'quick checks (Build, TypeCheck, Lint, Format, Test and Fallow) are green and its diff is read',
+  )
+  expect(section).toContain(
+    'E2E and Walk run on every pull request and on `main`, and are no merge gate',
+  )
   expect(section).toContain(
     'A review finding that is a class of fault changes `DESIGN.md` in the pull request that fixes it',
   )

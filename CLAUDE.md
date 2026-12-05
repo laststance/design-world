@@ -59,6 +59,11 @@ A reference site about interface design for developers who build UI with a codin
   production QA (CI's mechanical half and the four reviews of the deployed pages), the record, the closing of every
   finding, and a version's gate. A fix for a review finding follows the same steps, and its issue names the finding's id.
   The procedure lives there, not here.
+- Production is this project's staging: a merge to `main` is the production deploy, and the production QA is the
+  judgement. CI is a rough cutoff ahead of it, never a gate that lengthens the cycle. A pull request merges when its
+  quick checks (Build, TypeCheck, Lint, Format, Test and Fallow) are green and its diff is read. E2E and Walk run on
+  every pull request and on `main`, and are no merge gate: what they find is fixed in a later pull request. No check is
+  removed or weakened, and `main` must be all green when a version is tagged (`pnpm qa:release`).
 - Nobody answers a question in any of the three skills: take the recommended option, write the choice down, and never
   take a destructive or irreversible option on your own.
 - The ship step leaves the version and the changelog alone (there is no `VERSION`, and a version's row in `CHANGELOG.md`
@@ -130,13 +135,15 @@ A reference site about interface design for developers who build UI with a codin
   deployed site what it answers. `daily-rebuild.ts` (`pnpm rebuild:daily`) asks Vercel for a new production build.
   `.fallowrc.json` names each script as an entry point, one by one.
   - The PR cycle's scripts. `qa-production.ts` (`pnpm qa:production`; its rules in `production-qa.ts`) opens every
-    address of the deployed sitemap and every specimen page in three engines at three widths. `qa-report.ts`
+    address of the deployed sitemap and every specimen page in three engines at three widths; on a deploy the workflow
+    gives it the plan of `qa-plan.ts` (the pages the merge changed and a fixed sample; rules in `production-plan.ts`),
+    and the whole sitemap on a schedule. `qa-report.ts`
     (`pnpm qa:report`, run by the Production QA workflow) comments on the merged pull request and labels it
     `qa: visual pending` (its rules in `pull-request-qa.ts`: which merges change what a page shows, and
     `pageRenderingLibFiles`, which finds the files of `lib/` a page is rendered from by their imports). `qa-record.ts`
     (`pnpm qa:record`) records a visual review as the one comment of a merged pull request and takes the label off.
     `qa-release.ts` (`pnpm qa:release`, its rules in `release-gate.ts`) fails while a merged pull request carries the
-    label. Each GitHub call goes through `github-cli.ts` as a function the tests replace.
+    label and while a workflow of `main` is not green. Each GitHub call goes through `github-cli.ts` as a function the tests replace.
 - `lib/`: pure TypeScript shared across features.
   - `catalog.ts` is the one reader of content and the one builder of addresses. No other module reads content or builds
     a site address. `catalog-boundary.test.ts` lists the few modules that do, each with its reason: add one there only

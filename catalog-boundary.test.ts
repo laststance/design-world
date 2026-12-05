@@ -275,7 +275,9 @@ test('the content comes from its files through the catalog alone: of the modules
     'scripts/own-build-server.ts',
     // The result files of the production QA that its page jobs wrote, the merged result and the summary it writes, and the code of the folders a page is made from, to find the files of lib/ it is rendered from
     'scripts/pull-request-qa.ts',
-    // The result file of a run of the production QA, and axe's script from its package
+    // The plan file of a run of the production QA (the pages it opens)
+    'scripts/qa-plan.ts',
+    // The result file of a run of the production QA, the plan file it follows, and axe's script from its package
     'scripts/qa-production.ts',
     // The file that holds a visual review to record
     'scripts/qa-record.ts',

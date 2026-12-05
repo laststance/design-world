@@ -14,6 +14,7 @@ import { parseVisualReview } from '../lib/review-record.ts'
 
 import type { QaResult } from './production-qa.ts'
 import {
+  changedFilesOfCommit,
   changesWhatAPageShows,
   commentUnder,
   ensureVisualPendingLabel,
@@ -22,6 +23,7 @@ import {
   mechanicalComment,
   mergedPullRequestOf,
   pageRenderingLibFiles,
+  pullRequestFiles,
   readResultFolder,
   recordArguments,
   recordVisualReview,
@@ -721,6 +723,52 @@ test('writes the merged result and no summary outside a workflow', () => {
   expect(JSON.parse(readFileSync(resultFile, 'utf8')).origin).toBe(
     'https://example.org',
   )
+})
+
+test('lists the files of a pull request by asking GitHub for their names', () => {
+  // Arrange
+  const { gh, calls } = fakeGitHub(() => 'theme.css\n\nPR_CYCLE.md\n')
+
+  // Act
+  const files = pullRequestFiles(gh, 'laststance/design-world', 73)
+
+  // Assert
+  expect(files).toEqual(['theme.css', 'PR_CYCLE.md'])
+  expect(calls).toEqual([
+    [
+      'api',
+      'repos/laststance/design-world/pulls/73/files',
+      '--paginate',
+      '--jq',
+      '.[].filename',
+    ],
+  ])
+})
+
+test('lists the files of the pull request merged with a commit, and none for a commit that came in alone, a run on a schedule or a run outside a workflow', () => {
+  // Arrange
+  const withPullRequest = fakeRepository({
+    pullRequest: 81,
+    files: ['content/atlas/color/hue.mdx'],
+    existingComment: '',
+  })
+  const alone = fakeRepository({
+    pullRequest: null,
+    files: [],
+    existingComment: '',
+  })
+
+  // Act
+  const files = changedFilesOfCommit(withPullRequest.gh, 'o/r', 'abc')
+  const noPullRequest = changedFilesOfCommit(alone.gh, 'o/r', 'abc')
+  const onASchedule = changedFilesOfCommit(withPullRequest.gh, 'o/r', undefined)
+  const outside = changedFilesOfCommit(withPullRequest.gh, undefined, 'abc')
+
+  // Assert
+  expect(files).toEqual(['content/atlas/color/hue.mdx'])
+  expect(noPullRequest).toEqual([])
+  expect(onASchedule).toEqual([])
+  expect(outside).toEqual([])
 })
 
 test('reads no result from a folder that does not exist, which a run whose page jobs all died leaves', () => {
