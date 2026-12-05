@@ -1,0 +1,46 @@
+- main:
+  - heading "Multi column layout" [level=1]
+  - paragraph: "Three panes side by side, as in a mail window: folders, a list of messages and the open message. Each choice narrows what the next pane shows. A pane can fold to a narrow rail, and a phone shows one pane at a time."
+  - 'heading "Try it: choose a folder, a message and a layout" [level=2]'
+  - group "Layout":
+    - text: Layout
+    - radio "Three panes" [checked]
+    - text: Three panes
+    - radio "Two panes (list and message)"
+    - text: Two panes (list and message)
+  - paragraph: "Frame now: three panes, 832px or wider"
+  - heading "Folders" [level=3]
+  - checkbox "Collapse the folder pane to a rail"
+  - text: Collapse the folder pane to a rail
+  - group "Folder":
+    - text: Folder
+    - radio "Inbox 3" [checked]
+    - text: Inbox 3
+    - radio "Sent 2"
+    - text: Sent 2
+    - radio "Archive 2"
+    - text: Archive 2
+  - heading "Messages" [level=3]
+  - group "Messages in Inbox":
+    - text: Messages in Inbox
+    - radio "Harbour office Berth 12 inspection" [checked]
+    - text: Harbour office Berth 12 inspection
+    - radio "Fuel dock Fuel price board"
+    - text: Fuel dock Fuel price board
+    - radio "Walk group Saturday walk"
+    - text: Walk group Saturday walk
+  - heading "Open message" [level=3]
+  - article:
+    - heading "Berth 12 inspection" [level=3]
+    - paragraph: From Harbour office
+    - paragraph: The yearly check of your berth is on Tuesday. Please leave the ropes where they are and the hatch unlocked.
+  - 'heading "Wide: three panes" [level=2]'
+  - paragraph: 11rem 15rem 1fr All three in sight.
+  - heading "Default collapsed" [level=2]
+  - paragraph: 4rem 14rem 1fr The folder pane starts as a rail of marks.
+  - heading "Two panes" [level=2]
+  - paragraph: 15rem 1fr List and message; folders one level up.
+  - 'heading "Phone: one pane" [level=2]'
+  - paragraph: 1fr A control at the top switches the pane.
+  - heading "Not CSS text columns" [level=2]
+  - paragraph: A text column in a magazine layout flows one story across strips. Here each pane is a part of an application with its own scroll and its own content, and a choice in one fills the next.

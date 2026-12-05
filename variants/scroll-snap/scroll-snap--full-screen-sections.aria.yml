@@ -1,0 +1,57 @@
+- main:
+  - heading "Full-screen sections that snap" [level=1]
+  - paragraph: A scroller whose sections each fill its height and stop on a set position. Choose how firmly it stops, jump with the dots, and scroll a strip on the other axis.
+  - heading "Sections, snapping on the block axis" [level=2]
+  - paragraph: Scroll the box with a wheel, a swipe or the arrow keys, or use the dots. The dot marks the section the last jump went to.
+  - group "Snap strictness":
+    - text: Snap strictness
+    - radio "Mandatory" [checked]
+    - text: Mandatory
+    - radio "Proximity"
+    - text: Proximity
+  - paragraph: "scroll-snap-type: y mandatory. The box always stops on a section."
+  - navigation "Jump to a section":
+    - link "Section 1, Arrive":
+      - /url: "#sp-s1"
+    - link "Section 2, Read on":
+      - /url: "#sp-s2"
+    - link "Section 3, Join":
+      - /url: "#sp-s3"
+    - link "Section 4, Leave":
+      - /url: "#sp-s4"
+  - region "Full-screen sections":
+    - region "Arrive":
+      - paragraph: Section 1 of 4
+      - heading "Arrive" [level=3]
+      - paragraph: One idea fills the box. Scroll a little and the next one slides in whole.
+    - region "Read on":
+      - paragraph: Section 2 of 4, taller than the box
+      - heading "Read on" [level=3]
+      - paragraph: This section is taller than the box, so the scroll passes through all of it before the next stop. A snap never traps a reader inside a long section.
+      - paragraph: The far end of the long section.
+    - region "Join the list":
+      - paragraph: Section 3 of 4
+      - heading "Join the list" [level=3]
+      - text: Where should the note go?
+      - textbox "Where should the note go?":
+        - /placeholder: name at place
+      - button "Send the note"
+    - region "Leave":
+      - paragraph: Section 4 of 4
+      - heading "Leave" [level=3]
+      - paragraph: The last section stops at the end. Nothing is hidden below it.
+  - heading "A strip that snaps on the inline axis" [level=2]
+  - paragraph: Each card stops centred. Swipe it, or focus the strip and press the left and right arrow keys.
+  - region "Cards that snap to the centre": Card 1 Card 2 Card 3 Card 4 Card 5
+  - heading "Hover" [level=2]
+  - paragraph: A dot grows under the pointer. The second holds hover on.
+  - link "Section 1":
+    - /url: "#sp-s1"
+  - link "Section 2":
+    - /url: "#sp-s2"
+  - heading "Focus" [level=2]
+  - paragraph: Tab reaches the dots, then the box. The second dot holds focus on.
+  - link "Section 1":
+    - /url: "#sp-s1"
+  - link "Section 2":
+    - /url: "#sp-s2"

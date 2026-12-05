@@ -1,0 +1,39 @@
+- main:
+  - heading "Placed by hand" [level=1]
+  - paragraph: "No grid: each element has its own position, turn, size and layer, like pieces pinned to a board. The source order stays the reading order."
+  - heading "A board of pinned pieces" [level=2]
+  - paragraph: "Mixed shapes, turned and overlapping. Switch on the numbers to see the order a screen reader and the Tab key follow: it is the order of the source, not of the picture."
+  - group "Reading order":
+    - text: Reading order
+    - radio "Hidden" [checked]
+    - text: Hidden
+    - radio "Numbered"
+    - text: Numbered
+  - heading "Notes from a slow week" [level=3]
+  - paragraph: Cut, pasted and pinned, then left where each piece landed.
+  - link "Folded map":
+    - /url: "#sp-top"
+  - link "Field list":
+    - /url: "#sp-top"
+  - link "Loose sheets":
+    - /url: "#sp-top"
+  - heading "Hover" [level=2]
+  - paragraph: A pinned piece lifts and grows a little under the pointer, and its edge brightens. The second holds hover on.
+  - link "Folded map":
+    - /url: "#sp-top"
+  - link "Folded map":
+    - /url: "#sp-top"
+  - heading "Focus" [level=2]
+  - paragraph: Tab to the first piece. The ring is drawn outside its turned edge. The second holds focus on.
+  - link "Field list":
+    - /url: "#sp-top"
+  - link "Field list":
+    - /url: "#sp-top"
+  - heading "Source order, at any width" [level=2]
+  - paragraph: What a screen reader reads and the Tab key visits. In a window narrower than 34rem the board is placed again, taller, and this order stays.
+  - list:
+    - listitem: Notes from a slow week
+    - listitem: Cut, pasted and pinned
+    - listitem: Folded map
+    - listitem: Field list
+    - listitem: Loose sheets
