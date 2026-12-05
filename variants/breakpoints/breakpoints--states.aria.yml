@@ -1,0 +1,30 @@
+- main:
+  - heading "Breakpoints" [level=1]
+  - paragraph: "The widths at which a layout changes. This made-up page has two: 600 px and 1024 px. Three window widths show what each side does."
+  - heading "The two breakpoints" [level=2]
+  - list:
+    - listitem: 0 to 599 px 1 column, menu button
+    - listitem: 600 to 1023 px 2 columns, links in a row
+    - listitem: 1024 px and up 3 columns, links in a row
+  - heading "At 1280 px" [level=2]
+  - paragraph: 3 columns
+  - paragraph:
+    - code: "@media (min-width: 1024px)"
+  - heading "At 768 px" [level=2]
+  - paragraph: 2 columns
+  - paragraph:
+    - code: "@media (min-width: 600px)"
+  - heading "At 390 px" [level=2]
+  - paragraph: 1 column
+  - paragraph:
+    - code: "no query: the base rules"
+  - 'heading "Try it: pick a window width" [level=2]'
+  - group "Window width":
+    - text: Window width
+    - radio "1280 px" [checked]
+    - text: 1280 px
+    - radio "768 px"
+    - text: 768 px
+    - radio "390 px"
+    - text: 390 px
+  - paragraph: At 1280 px the sketch has 3 columns and a row of links.

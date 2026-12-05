@@ -1,0 +1,164 @@
+- main:
+  - heading "Table" [level=1]
+  - paragraph: The same small table in seven forms. Each one has a header row, and each form is named.
+  - heading "Default" [level=2]
+  - paragraph: Header row on top, one thin rule under each row.
+  - table:
+    - rowgroup:
+      - row "File Size Updated":
+        - columnheader "File"
+        - columnheader "Size"
+        - columnheader "Updated"
+    - rowgroup:
+      - row "plan.txt 4 KB Mon":
+        - rowheader "plan.txt"
+        - cell "4 KB"
+        - cell "Mon"
+      - row "notes.txt 12 KB Tue":
+        - rowheader "notes.txt"
+        - cell "12 KB"
+        - cell "Tue"
+      - row "budget.txt 8 KB Wed":
+        - rowheader "budget.txt"
+        - cell "8 KB"
+        - cell "Wed"
+  - heading "Striped" [level=2]
+  - paragraph: Every second row has a lighter ground, so the eye keeps its line.
+  - table:
+    - rowgroup:
+      - row "File Size Updated":
+        - columnheader "File"
+        - columnheader "Size"
+        - columnheader "Updated"
+    - rowgroup:
+      - row "plan.txt 4 KB Mon":
+        - rowheader "plan.txt"
+        - cell "4 KB"
+        - cell "Mon"
+      - row "notes.txt 12 KB Tue":
+        - rowheader "notes.txt"
+        - cell "12 KB"
+        - cell "Tue"
+      - row "budget.txt 8 KB Wed":
+        - rowheader "budget.txt"
+        - cell "8 KB"
+        - cell "Wed"
+  - heading "Bordered" [level=2]
+  - paragraph: A line on every side of every cell.
+  - table:
+    - rowgroup:
+      - row "File Size Updated":
+        - columnheader "File"
+        - columnheader "Size"
+        - columnheader "Updated"
+    - rowgroup:
+      - row "plan.txt 4 KB Mon":
+        - rowheader "plan.txt"
+        - cell "4 KB"
+        - cell "Mon"
+      - row "notes.txt 12 KB Tue":
+        - rowheader "notes.txt"
+        - cell "12 KB"
+        - cell "Tue"
+      - row "budget.txt 8 KB Wed":
+        - rowheader "budget.txt"
+        - cell "8 KB"
+        - cell "Wed"
+  - heading "With caption" [level=2]
+  - paragraph: The caption names the table and sits on top.
+  - table "Files in the Q3 folder":
+    - caption: Files in the Q3 folder
+    - rowgroup:
+      - row "File Size Updated":
+        - columnheader "File"
+        - columnheader "Size"
+        - columnheader "Updated"
+    - rowgroup:
+      - row "plan.txt 4 KB Mon":
+        - rowheader "plan.txt"
+        - cell "4 KB"
+        - cell "Mon"
+      - row "notes.txt 12 KB Tue":
+        - rowheader "notes.txt"
+        - cell "12 KB"
+        - cell "Tue"
+      - row "budget.txt 8 KB Wed":
+        - rowheader "budget.txt"
+        - cell "8 KB"
+        - cell "Wed"
+  - heading "Hover row" [level=2]
+  - paragraph: The row under the pointer gets a lighter ground and a bar on its left. The second row holds it on.
+  - table:
+    - rowgroup:
+      - row "File Size Updated":
+        - columnheader "File"
+        - columnheader "Size"
+        - columnheader "Updated"
+    - rowgroup:
+      - row "plan.txt 4 KB Mon":
+        - rowheader "plan.txt"
+        - cell "4 KB"
+        - cell "Mon"
+      - row "notes.txt 12 KB Tue":
+        - rowheader "notes.txt"
+        - cell "12 KB"
+        - cell "Tue"
+      - row "budget.txt 8 KB Wed":
+        - rowheader "budget.txt"
+        - cell "8 KB"
+        - cell "Wed"
+  - heading "Compact" [level=2]
+  - paragraph: Less padding in each cell, so more rows fit.
+  - table:
+    - rowgroup:
+      - row "File Size Updated":
+        - columnheader "File"
+        - columnheader "Size"
+        - columnheader "Updated"
+    - rowgroup:
+      - row "plan.txt 4 KB Mon":
+        - rowheader "plan.txt"
+        - cell "4 KB"
+        - cell "Mon"
+      - row "notes.txt 12 KB Tue":
+        - rowheader "notes.txt"
+        - cell "12 KB"
+        - cell "Tue"
+      - row "budget.txt 8 KB Wed":
+        - rowheader "budget.txt"
+        - cell "8 KB"
+        - cell "Wed"
+  - heading "Scrolling" [level=2]
+  - paragraph: When the table is wider than the screen, only the table scrolls sideways. Tab to it and use the arrow keys.
+  - region "Files table, scrolls sideways":
+    - table:
+      - rowgroup:
+        - row "File Owner Size Updated Status Notes":
+          - columnheader "File"
+          - columnheader "Owner"
+          - columnheader "Size"
+          - columnheader "Updated"
+          - columnheader "Status"
+          - columnheader "Notes"
+      - rowgroup:
+        - row "plan.txt Team A 4 KB Mon Final Ready to send":
+          - rowheader "plan.txt"
+          - cell "Team A"
+          - cell "4 KB"
+          - cell "Mon"
+          - cell "Final"
+          - cell "Ready to send"
+        - row "notes.txt Team B 12 KB Tue Draft Needs a second look":
+          - rowheader "notes.txt"
+          - cell "Team B"
+          - cell "12 KB"
+          - cell "Tue"
+          - cell "Draft"
+          - cell "Needs a second look"
+        - row "budget.txt Team A 8 KB Wed Final Sent to the client":
+          - rowheader "budget.txt"
+          - cell "Team A"
+          - cell "8 KB"
+          - cell "Wed"
+          - cell "Final"
+          - cell "Sent to the client"

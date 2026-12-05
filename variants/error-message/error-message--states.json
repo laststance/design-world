@@ -1,0 +1,12 @@
+{
+  "id": "error-message--states",
+  "entry": "error-message",
+  "title": "One field, five errors",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "One email field with a hidden, shown, bordered, fixed and several-error message, plus a field that shows its error when you type a wrong address.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "error-message/states.html"
+}

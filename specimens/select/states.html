@@ -1,0 +1,360 @@
+<main class="sp" id="sp-top">
+  <h1>Select: pick one project</h1>
+  <p class="lead">
+    A form control that shows the chosen value and opens a list of choices. The
+    first cell is a real select.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Closed</h2>
+      <div class="field">
+        <label for="se-1">Project</label>
+        <div class="sel">
+          <select id="se-1">
+            <option>Spring campaign</option>
+            <option selected>Billing</option>
+            <option>Hiring</option>
+          </select>
+        </div>
+      </div>
+      <p class="note">
+        Shows only the chosen value. Click it to open your own system list.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover (held on)</h2>
+      <div class="field">
+        <label for="se-2">Project</label>
+        <div class="sel">
+          <select id="se-2" class="is-hover">
+            <option>Spring campaign</option>
+            <option selected>Billing</option>
+            <option>Hiring</option>
+          </select>
+        </div>
+      </div>
+      <p class="note">The edge and the ground get lighter.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus (held on)</h2>
+      <div class="field">
+        <label for="se-3">Project</label>
+        <div class="sel">
+          <select id="se-3" class="is-focus">
+            <option>Spring campaign</option>
+            <option selected>Billing</option>
+            <option>Hiring</option>
+          </select>
+        </div>
+      </div>
+      <p class="note">A 3 px ring shows where the keyboard is.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Open</h2>
+      <div class="mock" aria-hidden="true">
+        <div class="box">Billing<span class="caret-up"></span></div>
+        <ul class="pop">
+          <li><span class="mk"></span>Spring campaign</li>
+          <li><span class="mk mk-tick"></span>Billing</li>
+          <li><span class="mk"></span>Hiring</li>
+        </ul>
+      </div>
+      <p class="note">
+        The list shows every choice. The check marks the current one.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Option highlighted</h2>
+      <div class="mock" aria-hidden="true">
+        <div class="box">Billing<span class="caret-up"></span></div>
+        <ul class="pop">
+          <li><span class="mk"></span>Spring campaign</li>
+          <li><span class="mk mk-tick"></span>Billing</li>
+          <li class="hl"><span class="mk mk-play"></span>Hiring</li>
+        </ul>
+      </div>
+      <p class="note">
+        The marked row is under the pointer or the arrow keys. Enter picks it.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Disabled</h2>
+      <div class="field">
+        <label for="se-4">Project</label>
+        <div class="sel">
+          <select id="se-4" disabled>
+            <option>Spring campaign</option>
+            <option selected>Billing</option>
+            <option>Hiring</option>
+          </select>
+        </div>
+      </div>
+      <p class="note">Dimmed. It cannot be opened or focused.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Error</h2>
+      <div class="field">
+        <label for="se-5">Project</label>
+        <div class="sel">
+          <select id="se-5" aria-invalid="true" aria-describedby="se-5-e">
+            <option value="" selected>Choose a project</option>
+            <option>Spring campaign</option>
+            <option>Billing</option>
+            <option>Hiring</option>
+          </select>
+        </div>
+        <p class="err" id="se-5-e">
+          <svg
+            class="warn"
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+          >
+            <path
+              d="M8 1.5 15 14H1z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M8 6v4M8 11.5v1"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            /></svg
+          >Choose a project to continue.
+        </p>
+      </div>
+      <p class="note">
+        A red edge, a warning sign and words that say what to do.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp ol {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #f5f5f5;
+  }
+
+  .sp .field {
+    display: grid;
+    gap: 8px;
+  }
+  .sp .field label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .sel {
+    position: relative;
+  }
+  .sp .sel::after {
+    content: '' / '\25BE';
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    margin-top: -3px;
+    border-style: solid;
+    border-width: 6px 5px 0 5px;
+    border-color: #f5f5f5 transparent transparent transparent;
+    pointer-events: none;
+  }
+  .sp .sel select {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 40px 0 12px;
+    border: 1px solid #767676;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    appearance: none;
+    cursor: pointer;
+  }
+  .sp .sel select:hover,
+  .sp .sel select.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .sel select:focus-visible,
+  .sp .sel select.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .sel select:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .sp .sel select[aria-invalid='true'] {
+    border: 2px solid #ff8a80;
+  }
+  .sp .err {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #ff9d94;
+  }
+  .sp .mock {
+    display: grid;
+    gap: 4px;
+  }
+  .sp .box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    padding: 0 14px 0 12px;
+    border: 1px solid #b3b3b3;
+    border-radius: 10px;
+    background: #1f1f1f;
+  }
+  .sp .pop {
+    display: grid;
+    gap: 2px;
+    padding: 4px;
+    border: 1px solid #767676;
+    border-radius: 10px;
+    background: #1f1f1f;
+  }
+  .sp .pop li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 0 8px;
+    border: 2px solid transparent;
+    border-radius: 6px;
+    font-size: 0.9375rem;
+  }
+  .sp .pop .hl {
+    border-color: #7cb7ff;
+    background: #14243a;
+    font-weight: 700;
+  }
+  .sp .mk {
+    flex: none;
+    width: 16px;
+    text-align: center;
+  }
+  .sp .caret-up {
+    flex: none;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 0 5px 6px 5px;
+    border-color: transparent transparent currentColor transparent;
+  }
+  .sp .mk-tick,
+  .sp .mk-play {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 16px;
+  }
+  .sp .mk-tick::before {
+    content: '';
+    box-sizing: border-box;
+    width: 5px;
+    height: 10px;
+    margin-top: -3px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  .sp .mk-play::before {
+    content: '';
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 4px 0 4px 7px;
+    border-color: transparent transparent transparent currentColor;
+  }
+  .sp .warn {
+    display: inline-block;
+    margin-right: 6px;
+    vertical-align: -3px;
+  }
+</style>

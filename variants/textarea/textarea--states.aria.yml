@@ -1,0 +1,40 @@
+- main:
+  - heading "Textarea" [level=1]
+  - paragraph: One message box in seven states. Tab into the first one for the real focus ring, and drag the corner of any box that allows it.
+  - heading "Rest" [level=2]
+  - paragraph: Empty, with an example in grey. The label stays visible.
+  - text: Message
+  - textbox "Message":
+    - /placeholder: Say what the team needs
+  - heading "Focus" [level=2]
+  - paragraph: A blue edge and a 3 px ring (focus held on).
+  - text: Message
+  - textbox "Message":
+    - /placeholder: Say what the team needs
+  - heading "Filled" [level=2]
+  - paragraph: The text wraps inside the box. A count shows because there is a limit.
+  - text: Message
+  - textbox "Message": Please send the March invoice to the north team by Friday.
+  - paragraph: 58 of 200 characters
+  - heading "Resizing" [level=2]
+  - paragraph: The reader drags the corner to make the box taller. The width stays inside the cell.
+  - text: Message (corner dragged)
+  - textbox "Message (corner dragged)": Please send the March invoice to the north team by Friday.
+  - paragraph: Height now 6 rows
+  - heading "Disabled" [level=2]
+  - paragraph: Dim, no focus and no typing. Use it when the box cannot apply now.
+  - text: Message
+  - textbox "Message" [disabled]: Please send the March invoice to the north team by Friday.
+  - paragraph: Locked until the invoice is sent.
+  - heading "Read-only" [level=2]
+  - paragraph: Dotted edge. It takes focus and the text can be copied, but not edited.
+  - text: Message
+  - textbox "Message": Please send the March invoice to the north team by Friday.
+  - paragraph: "Read-only: sent on 3 March."
+  - heading "Error" [level=2]
+  - paragraph: A 2 px red border and a message that says what to do.
+  - text: Message
+  - textbox "Message" [invalid]: Too short
+  - paragraph:
+    - strong: "Error:"
+    - text: Write at least 20 characters, so the team knows what you need.

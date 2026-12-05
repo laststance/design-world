@@ -1,0 +1,12 @@
+{
+  "id": "logo--states",
+  "entry": "logo",
+  "title": "Logo forms and link",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "The logo in full, mark only, wordmark only, light and dark forms, and as a link home at rest, hover and focus.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "logo/states.html"
+}

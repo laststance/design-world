@@ -130,6 +130,7 @@ test("names Blume's folders as fallow entry points (content, pages and the varia
   // Assert
   expect(blume?.entryPoints).toEqual([
     'content/**/*.{md,mdx}',
+    'content/**/meta.ts',
     'pages/**/*.astro',
     'features/variant-files/*-endpoint.ts',
   ])

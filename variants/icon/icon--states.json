@@ -1,0 +1,12 @@
+{
+  "id": "icon--states",
+  "entry": "icon",
+  "title": "One bell icon",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "One bell icon filled and outlined, at four sizes, in three colors, alone and with a label in a button, held hover and focus, and disabled.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "icon/states.html"
+}

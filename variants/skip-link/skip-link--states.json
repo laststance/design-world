@@ -1,0 +1,12 @@
+{
+  "id": "skip-link--states",
+  "entry": "skip-link",
+  "title": "Hidden, then focused",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A sample page whose skip link stays hidden until Tab, then shows and jumps past the menu.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "skip-link/states.html"
+}

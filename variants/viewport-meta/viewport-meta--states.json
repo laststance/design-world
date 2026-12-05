@@ -1,0 +1,12 @@
+{
+  "id": "viewport-meta--states",
+  "entry": "viewport-meta",
+  "title": "With and without tag",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A phone page with the viewport tag and a shrunk copy without it, plus a checkbox that adds or removes the tag.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "viewport-meta/states.html"
+}

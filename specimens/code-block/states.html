@@ -1,0 +1,316 @@
+<main class="sp" id="sp-top">
+  <h1>Code block</h1>
+  <p class="lead">
+    Seven forms of one box of fixed-width code. Press Tab to reach the boxes
+    that scroll.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Default</h2>
+      <p class="note">Fixed-width text; spaces and line breaks are kept.</p>
+      <pre
+        class="code"
+        tabindex="0"
+        role="region"
+        aria-label="Default sample"
+      ><code><span class="k">worklog</span> export --team ops
+  <span class="k">worklog</span> export --month 2026-11 --out reports/invoices.csv</code></pre>
+    </section>
+    <section class="cell">
+      <h2 class="state">With line numbers</h2>
+      <p class="note">A number column sits at the left of each line.</p>
+      <pre
+        class="code ln"
+        tabindex="0"
+        role="region"
+        aria-label="Line numbers sample"
+      ><code><span class="l">team: <span class="s">ops</span></span><span class="l">month: <span class="s">2026-11</span></span><span class="l">format: <span class="s">csv</span></span><span class="l">out: <span class="s">reports/invoices.csv</span></span></code></pre>
+    </section>
+    <section class="cell">
+      <h2 class="state">Highlighted lines</h2>
+      <p class="note">
+        Lines 2 and 3 have a blue bar at the left and a lighter fill.
+      </p>
+      <pre
+        class="code ln"
+        tabindex="0"
+        role="region"
+        aria-label="Highlighted lines sample"
+      ><code><span class="l">team: <span class="s">ops</span></span><span class="l hl">month: <span class="s">2026-11</span></span><span class="l hl">format: <span class="s">csv</span></span><span class="l">out: <span class="s">reports/invoices.csv</span></span></code></pre>
+    </section>
+    <section class="cell">
+      <h2 class="state">With filename</h2>
+      <p class="note">A bar above the code names the file.</p>
+      <div class="frame">
+        <div class="bar"><span class="fname">worklog.config</span></div>
+        <pre
+          class="code ln"
+          tabindex="0"
+          role="region"
+          aria-label="File sample"
+        ><code><span class="l">team: <span class="s">ops</span></span><span class="l">month: <span class="s">2026-11</span></span><span class="l">format: <span class="s">csv</span></span><span class="l">out: <span class="s">reports/invoices.csv</span></span></code></pre>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Copied</h2>
+      <p class="note">
+        The Copy button says Copied after use. This one starts copied; press it
+        to go back.
+      </p>
+      <div class="frame">
+        <div class="bar">
+          <span class="fname">worklog.config</span
+          ><span class="tg"
+            ><input class="vh" type="checkbox" id="sp-copied" checked /><label
+              class="btn"
+              for="sp-copied"
+              ><span class="a"
+                ><svg
+                  viewBox="0 0 24 24"
+                  width="16"
+                  height="16"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M5 12l5 5 9-10"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  /></svg
+                >Copied</span
+              ><span class="b">Copy</span></label
+            ></span
+          >
+        </div>
+        <pre
+          class="code ln"
+          tabindex="0"
+          role="region"
+          aria-label="Copied sample"
+        ><code><span class="l">team: <span class="s">ops</span></span><span class="l">month: <span class="s">2026-11</span></span><span class="l">format: <span class="s">csv</span></span><span class="l">out: <span class="s">reports/invoices.csv</span></span></code></pre>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Wrapped</h2>
+      <p class="note">Long lines break at the edge, so nothing scrolls.</p>
+      <pre
+        class="code wrap"
+      ><code><span class="k">worklog</span> export --team ops --month 2026-11 --format csv --out reports/invoices-november.csv --include-paid --include-open</code></pre>
+    </section>
+    <section class="cell">
+      <h2 class="state">Scrolling</h2>
+      <p class="note">
+        A tall box scrolls inside itself. Tab to it, then use the arrow keys.
+      </p>
+      <pre
+        class="code ln scroll"
+        tabindex="0"
+        role="region"
+        aria-label="Scrolling sample"
+      ><code><span class="l">line one: <span class="s">a</span></span><span class="l">line two: <span class="s">b</span></span><span class="l">line three: <span class="s">c</span></span><span class="l">line four: <span class="s">d</span></span><span class="l">line five: <span class="s">e</span></span><span class="l">line six: <span class="s">f</span></span><span class="l">line seven: <span class="s">g</span></span><span class="l">line eight: <span class="s">h</span></span></code></pre>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #bdbdbd;
+    background: #2c2c2c;
+  }
+  .sp .btn:focus-visible,
+  .sp .btn.is-focus,
+  .sp .tg input:focus-visible + .btn {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .tg input:checked + .btn .a,
+  .sp .tg input:not(:checked) + .btn .b {
+    display: none;
+  }
+  .sp .tg input:checked + .btn {
+    background: #f5f5f5;
+    border-color: #f5f5f5;
+    color: #0a0a0a;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .btn {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+    }
+  }
+  .sp .code {
+    margin: 0;
+    padding: 12px;
+    overflow: auto;
+    border: 1px solid #3a3a3a;
+    border-radius: 10px;
+    background: #0a0a0a;
+    color: #f5f5f5;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    tab-size: 2;
+  }
+  .sp .code.wrap {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .sp .code:focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .code.ln {
+    padding: 12px 0;
+    counter-reset: ln;
+  }
+  .sp .code.scroll {
+    max-height: 7.5rem;
+  }
+  .sp .l {
+    display: block;
+    padding: 0 12px;
+  }
+  .sp .ln .l::before {
+    content: counter(ln);
+    counter-increment: ln;
+    display: inline-block;
+    width: 2rem;
+    padding-right: 12px;
+    text-align: right;
+    color: #9a9a9a;
+  }
+  .sp .l.hl {
+    background: #1e2a3d;
+    box-shadow: inset 3px 0 0 #7cb7ff;
+  }
+  .sp .k {
+    color: #7cb7ff;
+  }
+  .sp .s {
+    color: #9ae6b4;
+  }
+  .sp .frame .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 52px;
+    padding: 4px 4px 4px 12px;
+    border: 1px solid #3a3a3a;
+    border-bottom: 0;
+    border-radius: 10px 10px 0 0;
+    background: #1a1a1a;
+  }
+  .sp .frame .code {
+    border-radius: 0 0 10px 10px;
+  }
+  .sp .fname {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.875rem;
+    color: #d4d4d4;
+    overflow-wrap: anywhere;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp code,
+  .sp pre {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+  }
+</style>
