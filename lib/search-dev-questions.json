@@ -1188,6 +1188,276 @@
     "entry": "home-page"
   },
   {
+    "id": "en-199",
+    "language": "en",
+    "question": "circular dial where I swing a pointer around to pick a time of day",
+    "entry": "clock-dial"
+  },
+  {
+    "id": "en-200",
+    "language": "en",
+    "question": "cells laid out like a spreadsheet that I can select and type over directly",
+    "entry": "data-grid"
+  },
+  {
+    "id": "en-201",
+    "language": "en",
+    "question": "a ring cut into coloured arcs with a total shown in the empty centre",
+    "entry": "donut-chart"
+  },
+  {
+    "id": "en-202",
+    "language": "en",
+    "question": "choosing an entry makes the whole list swap for its sub-items, with an arrow to go back",
+    "entry": "drill-down-menu"
+  },
+  {
+    "id": "en-203",
+    "language": "en",
+    "question": "oversized bold words that label the portion of the page they sit above",
+    "entry": "heading"
+  },
+  {
+    "id": "en-204",
+    "language": "en",
+    "question": "a miniature picture, for instance a magnifier, standing in for a command",
+    "entry": "icon"
+  },
+  {
+    "id": "en-205",
+    "language": "en",
+    "question": "underlined blue words that take me to another page when clicked",
+    "entry": "link"
+  },
+  {
+    "id": "en-206",
+    "language": "en",
+    "question": "the little emblem or wordmark of a company shown at the corner of its site",
+    "entry": "logo"
+  },
+  {
+    "id": "en-207",
+    "language": "en",
+    "question": "rectangles dropped on a canvas and linked by lines to build a flow",
+    "entry": "node-graph"
+  },
+  {
+    "id": "en-208",
+    "language": "en",
+    "question": "a rounded capsule-shaped label or button with fully curved ends",
+    "entry": "pill"
+  },
+  {
+    "id": "en-209",
+    "language": "en",
+    "question": "a small button on a Mac that shows its current choice and lets me swap it from a list",
+    "entry": "pop-up-button"
+  },
+  {
+    "id": "en-210",
+    "language": "en",
+    "question": "a field showing the current value that opens a menu of alternatives",
+    "entry": "select"
+  },
+  {
+    "id": "en-211",
+    "language": "en",
+    "question": "slim band along the foot of an app window reporting small details about what is open",
+    "entry": "status-bar"
+  },
+  {
+    "id": "en-212",
+    "language": "en",
+    "question": "a grid showing facts side by side, each column with its heading at the top",
+    "entry": "table"
+  },
+  {
+    "id": "en-213",
+    "language": "en",
+    "question": "one-line field for typing a short answer like a name",
+    "entry": "text-input"
+  },
+  {
+    "id": "en-214",
+    "language": "en",
+    "question": "an input for hours and minutes where each part can be typed or nudged",
+    "entry": "time-field"
+  },
+  {
+    "id": "en-215",
+    "language": "en",
+    "question": "motion footage inside a page, with play, pause and a scrub bar",
+    "entry": "video"
+  },
+  {
+    "id": "en-216",
+    "language": "en",
+    "question": "a layout where pictures and text deliberately overlap and stray off the rigid columns",
+    "entry": "broken-grid"
+  },
+  {
+    "id": "en-217",
+    "language": "en",
+    "question": "text or content flowing into several vertical strips side by side like a newspaper",
+    "entry": "columns"
+  },
+  {
+    "id": "en-218",
+    "language": "en",
+    "question": "a picture or quote that spills wider than the narrow reading column around it",
+    "entry": "breakout"
+  },
+  {
+    "id": "en-219",
+    "language": "en",
+    "question": "the imaginary line on which most letters stand",
+    "entry": "baseline"
+  },
+  {
+    "id": "en-220",
+    "language": "en",
+    "question": "the height of uppercase letters, measured from where they sit",
+    "entry": "cap-height"
+  },
+  {
+    "id": "en-221",
+    "language": "en",
+    "question": "a length unit tied to the current type size",
+    "entry": "em"
+  },
+  {
+    "id": "en-222",
+    "language": "en",
+    "question": "shaving the dead space off the top and bottom of a block of text so it hugs its edges",
+    "entry": "text-box-trim"
+  },
+  {
+    "id": "en-223",
+    "language": "en",
+    "question": "the name assistive software announces for a button or field it lands on",
+    "entry": "accessible-name"
+  },
+  {
+    "id": "en-224",
+    "language": "en",
+    "question": "telling the user in words exactly which field has a problem",
+    "entry": "error-identification"
+  },
+  {
+    "id": "en-225",
+    "language": "en",
+    "question": "the order in which assistive software voices the parts of a page",
+    "entry": "reading-order"
+  },
+  {
+    "id": "en-226",
+    "language": "en",
+    "question": "a third-party widget stuck onto a site that promises to fix its accessibility automatically",
+    "entry": "accessibility-overlay"
+  },
+  {
+    "id": "en-227",
+    "language": "en",
+    "question": "an additional channel for opacity next to the three colour channels",
+    "entry": "alpha-channel"
+  },
+  {
+    "id": "en-228",
+    "language": "en",
+    "question": "how the in-between shades are calculated when one colour fades into another",
+    "entry": "color-interpolation"
+  },
+  {
+    "id": "en-229",
+    "language": "en",
+    "question": "a guideline splitting a palette into a main, a secondary and an accent share",
+    "entry": "sixty-thirty-ten-rule"
+  },
+  {
+    "id": "en-230",
+    "language": "en",
+    "question": "style conditions that apply only when the screen is a certain width or the user prefers dark",
+    "entry": "media-queries"
+  },
+  {
+    "id": "en-231",
+    "language": "en",
+    "question": "designing the small phone version first and then enlarging it for bigger screens",
+    "entry": "mobile-first"
+  },
+  {
+    "id": "en-232",
+    "language": "en",
+    "question": "a header tag making phone browsers use the actual width of the device",
+    "entry": "viewport-meta"
+  },
+  {
+    "id": "en-233",
+    "language": "en",
+    "question": "a small backward wind-up before an object jumps forward, like a character crouching",
+    "entry": "anticipation"
+  },
+  {
+    "id": "en-234",
+    "language": "en",
+    "question": "movement that overshoots its target and wobbles back before settling",
+    "entry": "spring-animation"
+  },
+  {
+    "id": "en-235",
+    "language": "en",
+    "question": "the fixed snapshots at chosen moments between which an animation fills in the motion",
+    "entry": "keyframe"
+  },
+  {
+    "id": "en-236",
+    "language": "en",
+    "question": "a guided walkthrough with spotlight highlights that points out features one at a time",
+    "entry": "product-tour"
+  },
+  {
+    "id": "en-237",
+    "language": "en",
+    "question": "start typing a street and get complete address suggestions to choose from",
+    "entry": "address-autocomplete"
+  },
+  {
+    "id": "en-238",
+    "language": "en",
+    "question": "a big-text interface built for a television read from a sofa with a remote",
+    "entry": "ten-foot-ui"
+  },
+  {
+    "id": "en-239",
+    "language": "en",
+    "question": "glossy bubbles, green grass and blue skies from the late 2000s",
+    "entry": "frutiger-aero"
+  },
+  {
+    "id": "en-240",
+    "language": "en",
+    "question": "raw plain pages with default fonts, harsh colours and no polish on purpose",
+    "entry": "web-brutalism"
+  },
+  {
+    "id": "en-241",
+    "language": "en",
+    "question": "see-through glass title bars with a soft glow on old Windows desktops",
+    "entry": "windows-aero"
+  },
+  {
+    "id": "en-242",
+    "language": "en",
+    "question": "psychology rules about how people see separate things as organised wholes",
+    "entry": "gestalt-principles"
+  },
+  {
+    "id": "en-243",
+    "language": "en",
+    "question": "people feel that a good-looking product works better than an ugly one",
+    "entry": "aesthetic-usability-effect"
+  },
+  {
     "id": "ja-001",
     "language": "ja",
     "question": "アイコンの角についている赤い丸の数字",
@@ -2374,5 +2644,275 @@
     "language": "ja",
     "question": "サイトのアドレスだけを入れたときに最初に開く玄関のページ",
     "entry": "home-page"
+  },
+  {
+    "id": "ja-199",
+    "language": "ja",
+    "question": "丸い文字盤の上で針を回して、何時かを決める部品",
+    "entry": "clock-dial"
+  },
+  {
+    "id": "ja-200",
+    "language": "ja",
+    "question": "升目の一つ一つを選んで、そのまま上書きして直せる、表計算に似た表",
+    "entry": "data-grid"
+  },
+  {
+    "id": "ja-201",
+    "language": "ja",
+    "question": "輪っか状に色分けされ、真ん中の空いた所に合計が出るグラフ",
+    "entry": "donut-chart"
+  },
+  {
+    "id": "ja-202",
+    "language": "ja",
+    "question": "項目を選ぶと一覧が次の階層に切り替わり、戻る矢印が出るメニュー",
+    "entry": "drill-down-menu"
+  },
+  {
+    "id": "ja-203",
+    "language": "ja",
+    "question": "その下の節の題になる、大きく太めに書かれた一行",
+    "entry": "heading"
+  },
+  {
+    "id": "ja-204",
+    "language": "ja",
+    "question": "ルーペの絵のように、命令の代わりに置かれる小さな図",
+    "entry": "icon"
+  },
+  {
+    "id": "ja-205",
+    "language": "ja",
+    "question": "クリックすると別のページに移れる、下に線の引かれた青い言葉",
+    "entry": "link"
+  },
+  {
+    "id": "ja-206",
+    "language": "ja",
+    "question": "会社のサイトの隅に出ている、その会社を表す小さなマークや文字",
+    "entry": "logo"
+  },
+  {
+    "id": "ja-207",
+    "language": "ja",
+    "question": "枠をいくつも置いて、線で結んで処理の流れを組み立てる図",
+    "entry": "node-graph"
+  },
+  {
+    "id": "ja-208",
+    "language": "ja",
+    "question": "両端が完全に丸くなった、カプセルのような形の札やボタン",
+    "entry": "pill"
+  },
+  {
+    "id": "ja-209",
+    "language": "ja",
+    "question": "Macで今の選択を表示していて、押すと別の選択肢に替えられる小さなボタン",
+    "entry": "pop-up-button"
+  },
+  {
+    "id": "ja-210",
+    "language": "ja",
+    "question": "選んだ値を一つ見せていて、開くとほかの値の一覧が出るフォームの欄",
+    "entry": "select"
+  },
+  {
+    "id": "ja-211",
+    "language": "ja",
+    "question": "ウィンドウの下端にあって、今の書類についての小さな情報を出す細い帯",
+    "entry": "status-bar"
+  },
+  {
+    "id": "ja-212",
+    "language": "ja",
+    "question": "一番上に見出しの行があり、行と列で情報を並べたもの",
+    "entry": "table"
+  },
+  {
+    "id": "ja-213",
+    "language": "ja",
+    "question": "名前のような短い答えを一行で打ち込む欄",
+    "entry": "text-input"
+  },
+  {
+    "id": "ja-214",
+    "language": "ja",
+    "question": "時と分を、それぞれ打ち込んだり増減させたりできる入力欄",
+    "entry": "time-field"
+  },
+  {
+    "id": "ja-215",
+    "language": "ja",
+    "question": "ページに埋め込まれていて、再生や停止やシークバーがある動く映像",
+    "entry": "video"
+  },
+  {
+    "id": "ja-216",
+    "language": "ja",
+    "question": "写真や文字がわざと重なり合い、きっちりした段からはみ出す配置",
+    "entry": "broken-grid"
+  },
+  {
+    "id": "ja-217",
+    "language": "ja",
+    "question": "新聞のように、文章や内容がいくつかの縦の帯に分かれて並ぶ配置",
+    "entry": "columns"
+  },
+  {
+    "id": "ja-218",
+    "language": "ja",
+    "question": "細い読み物の幅より外へ、はみ出して広がる写真や引用",
+    "entry": "breakout"
+  },
+  {
+    "id": "ja-219",
+    "language": "ja",
+    "question": "ほとんどの文字が上に乗っている、見えない一本の線",
+    "entry": "baseline"
+  },
+  {
+    "id": "ja-220",
+    "language": "ja",
+    "question": "大文字が線の上にどれだけの高さで立つかという寸法",
+    "entry": "cap-height"
+  },
+  {
+    "id": "ja-221",
+    "language": "ja",
+    "question": "フォントの大きさ一つ分を基準にして測る単位",
+    "entry": "em"
+  },
+  {
+    "id": "ja-222",
+    "language": "ja",
+    "question": "最初の行の上と最後の行の下の余計な空きを削って、文字をぴったり寄せる指定",
+    "entry": "text-box-trim"
+  },
+  {
+    "id": "ja-223",
+    "language": "ja",
+    "question": "ボタンや入力欄に来たとき、読み上げソフトが名前として伝える言葉",
+    "entry": "accessible-name"
+  },
+  {
+    "id": "ja-224",
+    "language": "ja",
+    "question": "どの欄に問題があるのかを、文章ではっきり知らせること",
+    "entry": "error-identification"
+  },
+  {
+    "id": "ja-225",
+    "language": "ja",
+    "question": "支援技術がページの各部分を声に出して読んでいく順序",
+    "entry": "reading-order"
+  },
+  {
+    "id": "ja-226",
+    "language": "ja",
+    "question": "あとから貼り付けて、アクセシビリティを自動で直すと謳う外付けの部品",
+    "entry": "accessibility-overlay"
+  },
+  {
+    "id": "ja-227",
+    "language": "ja",
+    "question": "赤・緑・青のほかにある、色の透けぐあいを表す四つ目の数値",
+    "entry": "alpha-channel"
+  },
+  {
+    "id": "ja-228",
+    "language": "ja",
+    "question": "ある色から別の色へ変わる途中の色合いを、どう計算して作るか",
+    "entry": "color-interpolation"
+  },
+  {
+    "id": "ja-229",
+    "language": "ja",
+    "question": "配色を、主役の色、脇役の色、差し色にこの割合で分ける目安",
+    "entry": "sixty-thirty-ten-rule"
+  },
+  {
+    "id": "ja-230",
+    "language": "ja",
+    "question": "画面の幅や、暗い表示の好みなど、条件によってだけ効くスタイルの書き方",
+    "entry": "media-queries"
+  },
+  {
+    "id": "ja-231",
+    "language": "ja",
+    "question": "まず小さなスマホ画面を作って、そこから大きな画面へ広げていく進め方",
+    "entry": "mobile-first"
+  },
+  {
+    "id": "ja-232",
+    "language": "ja",
+    "question": "ページの先頭に書いて、スマホのブラウザに本当の画面幅で表示させる一行",
+    "entry": "viewport-meta"
+  },
+  {
+    "id": "ja-233",
+    "language": "ja",
+    "question": "跳ぶ前にぐっと下がるような、予備の動き",
+    "entry": "anticipation"
+  },
+  {
+    "id": "ja-234",
+    "language": "ja",
+    "question": "目的の位置を行き過ぎて、揺れ戻ってから落ち着く動き",
+    "entry": "spring-animation"
+  },
+  {
+    "id": "ja-235",
+    "language": "ja",
+    "question": "アニメーションの途中の、決めた時点で押さえておく瞬間の状態",
+    "entry": "keyframe"
+  },
+  {
+    "id": "ja-236",
+    "language": "ja",
+    "question": "機能をひとつずつ、光を当てて指し示しながら案内していく説明の流れ",
+    "entry": "product-tour"
+  },
+  {
+    "id": "ja-237",
+    "language": "ja",
+    "question": "通りの名前の頭を打つと、住所の候補が出て選べる入力",
+    "entry": "address-autocomplete"
+  },
+  {
+    "id": "ja-238",
+    "language": "ja",
+    "question": "ソファから遠く離れて、リモコンで操作するテレビ向けの、文字の大きい画面",
+    "entry": "ten-foot-ui"
+  },
+  {
+    "id": "ja-239",
+    "language": "ja",
+    "question": "二〇〇〇年代後半の、つやのある泡や緑の草や青空の雰囲気",
+    "entry": "frutiger-aero"
+  },
+  {
+    "id": "ja-240",
+    "language": "ja",
+    "question": "標準の書体や強い色のまま、わざと飾らず荒々しく作ったページ",
+    "entry": "web-brutalism"
+  },
+  {
+    "id": "ja-241",
+    "language": "ja",
+    "question": "昔のウィンドウズの画面にあった、透けるガラスのような枠と淡い光",
+    "entry": "windows-aero"
+  },
+  {
+    "id": "ja-242",
+    "language": "ja",
+    "question": "ばらばらのものを、まとまりとして捉える人の見方についての心理学の決まり",
+    "entry": "gestalt-principles"
+  },
+  {
+    "id": "ja-243",
+    "language": "ja",
+    "question": "見た目がきれいだと、使いやすいように感じてしまう人の傾向",
+    "entry": "aesthetic-usability-effect"
   }
 ]
