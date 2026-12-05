@@ -1,6 +1,6 @@
 /* The decision page (`DecisionPage.astro`), in the frame of the whole width: an opening set in the middle, the
    question with its table, the first screen, then the contents beside the article. The page's actions, the stage,
-   the Prompt panel, the copy controls, the sections and the source rows are the entry page's (`entry-page.css`):
+   the side column, the sections and the source rows are the entry page's (`entry-page.css`):
    each stands in a block that carries the entry page's root. These rules are the decision's own, and carry its root
    to outrank Blume's article styles; the article itself keeps those styles. */
 
@@ -200,12 +200,6 @@
 
 /* The first of the closing sections follows the article at a section's distance; the entry page's rule gives it. */
 
-/* A variant in the Prompt section names its entry, which leads to the entry's page on that variant. */
-.decision-page[data-decision-page] .decision-variant-of a {
-  color: var(--fg);
-  font-weight: 400;
-}
-
 /* The checks, each a card: a sentence that is true or false of the result. */
 [data-decision-page] .decision-checks {
   display: grid;
@@ -224,10 +218,9 @@
   line-height: 1.45;
 }
 
-/* On a touch screen a link of the contents and the link to a variant's entry are 44px targets. */
+/* On a touch screen a link of the contents is a 44px target (the link to an entry is one by the entry page's rule). */
 @media (any-pointer: coarse) {
-  .decision-page[data-decision-page] .decision-contents a,
-  .decision-page[data-decision-page] .decision-variant-of a {
+  .decision-page[data-decision-page] .decision-contents a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;

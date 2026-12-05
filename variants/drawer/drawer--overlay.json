@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, November 2026",
   "keptBecause": "The page stays in view but dimmed, so the drawer has the reader's whole attention.",
-  "prompt": "Open the details in a drawer from the right that covers part of the page and dims the rest. Make the page behind it inert while the drawer is open, close it on Escape, on its close button and on a click outside, and return focus to the row that opened it.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "open",

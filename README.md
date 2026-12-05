@@ -1,13 +1,13 @@
 # Design World
 
 Design World is a reference site about interface design for developers who build UI with a coding agent. Each entry
-names a UI pattern, gives a Prompt and checks to paste into the agent, and runs the variants it has.
+names a UI pattern, says what it is used for, gives checks for it, and runs the variants it has.
 
 The site is at [design-world-two.vercel.app](https://design-world-two.vercel.app).
 
 What is written is published at once: the site has no drafts and no step that waits for the owner. The goal is in
 `PRODUCT_GOAL.md`. An entry page opens on a stage where its variants run (each one a page of its own, framed on the
-stage), with the variant's Prompt, the entry's checks and a control that copies them.
+stage), with what the entry is used for and the entry's checks.
 
 ## Install and run
 
@@ -70,7 +70,9 @@ file.
   - `describedAs`: two to five phrases people use before they know the name.
   - `describedAsJa`: two to five such phrases in Japanese.
   - `notTheSameAs`: near entries, each with `entry` (an entry id) and `difference`; none by default.
-  - `prompt`: the behaviour to ask a coding agent for, naming no library.
+  - `usedFor`: where the thing is usually used and the job it does there (feedback, choice, navigation, waiting and so
+    on), in 2 to 4 sentences of 200 to 400 characters, in the site's own words and never holding the retired word
+    (`DW1112`).
   - `checks`: at least three sentences that are true or false of the result, each written once.
   - `read`: sources to read. `see`: places to see the pattern in use; none by default.
   - `search.keywords`: the words derived from `otherNames`, `describedAs` and `describedAsJa`. `pnpm keywords:fix`
@@ -86,7 +88,7 @@ file.
   A title that is a question takes a `sidebar.label` that is none, since a row of the page tree is a label at 14px.
 - **Variant**: one JSON file per variant, `variants/<entry-id>/<variant-id>.json`. The id is `<entry-id>--<slug>` and is
   the file's name without `.json`. The keys:
-  - `id`, `entry`, `title`, `credit`, `keptBecause` (one line) and `prompt`.
+  - `id`, `entry`, `title`, `credit` and `keptBecause` (one line).
   - `origin`: `found`, `trial` or `original`. A `found` or `trial` variant names the capture or the session it came
     from by `sourceHash`, the SHA-256 of that file (64 characters of 0-9 and a-f), which is never in the repository.
     An `original` variant has no `sourceHash`. Only a `trial` variant may set `chosen`.
@@ -130,14 +132,13 @@ same top bar and no page tree beside it. The file is a content page at the same 
 Markdown copy, its search record and its line in `llms.txt`. The route outranks Blume's own page there.
 
 From the top it reads: the title, the decision in one sentence, "Copy page" and "Report a problem"; the question, with
-each variant and when to choose it; the stage with the variants it compares, with the Prompt of the one on show, the
-checks and a control that copies them; then the article, Read, each variant's Prompt and the way to its entry, and the
-checks. `?variant=<id>` opens the page on a variant, as on an entry.
+each variant and when to choose it; the stage with the variants it compares, beside the checks; then the article, Read,
+what each entry the variants belong to is used for, with the way to it, and the checks. `?variant=<id>` opens the page on a variant, as on an entry.
 
 ## The entry page
 
-The first screen is one island rendered on the server: the stage and, beside it, the copy control, the Prompt of the
-variant on the stage and the entry's checks. The stage shows the variant's still first, then the specimen in a frame
+The first screen is one island rendered on the server: the stage and, beside it, what the entry is used for and the
+entry's checks (the same whichever variant is on the stage). The stage shows the variant's still first, then the specimen in a frame
 once the frame reports ready with its token. After 8 seconds without that, the stage says "Could not load" and offers
 "Try again". From the page the stage is one keyboard stop, "Operate the specimen". Inside, an Escape that no open
 overlay takes hands focus back to it, and so does "Leave the specimen". The frame is of the site's own origin: it
@@ -287,7 +288,7 @@ The owner chose two licences on 2026-12-02:
 - The code is under the [MIT licence](LICENSE): the site's code, the specimens under `specimens/`, and the stills and
   accessibility trees recorded from them under `variants/`.
 - The content is under [CC BY 4.0](LICENSE-CONTENT): the text of the pages under `content/` and of the variant files
-  under `variants/` (titles, Prompts, reasons and credits).
+  under `variants/` (titles, reasons and credits).
 
 The site says the same on its licence page (`content/licence.mdx`, at `/licence`), which the footer of every page
 links, and `package.json` names both as one SPDX expression. `licence.test.ts` keeps the files, the page and this

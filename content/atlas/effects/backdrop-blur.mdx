@@ -17,7 +17,7 @@ describedAsJa:
 notTheSameAs:
   - entry: gaussian-blur
     difference: 'blurs the element itself, not what lies behind it'
-prompt: 'Give a translucent panel, such as a sticky top bar or a floating menu, a blur that softens whatever lies behind it, so that content scrolls beneath it as a hazy shape. Add a semi-transparent tint and a thin edge so the panel reads as a surface, and keep text on it at a contrast of at least 4.5 to 1 over any content that can pass behind. Offer a solid background where the blur is not supported or when the person asks for reduced transparency. Use a modest blur radius on small areas only, since a large blurred area is costly to draw on weak phones.'
+usedFor: 'Sticky top bars, bottom tab bars, sheets and floating toolbars sit over content that keeps scrolling. A frosted layer keeps them readable while still letting the page show through, so the person keeps a sense of where they are and what lies beneath. It adds depth and a soft, glassy mood, as long as text on it can be read against bright and dark pages alike.'
 checks:
   - 'Content that scrolls behind the panel looks softly blurred through it.'
   - 'Text on the panel stays readable over both light and dark content passing behind.'

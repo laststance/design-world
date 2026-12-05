@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "A real box with padding 0, 8 px and 24 px, whose padding shows as an amber ring, plus radios that change the padding of a live box.",
-  "prompt": "Add padding inside the element, between its content and its border, and take every value from the spacing scale (for example 8 px, 16 px and 24 px) instead of one-off numbers. Let the element's background and border enclose the padded area, and do not use padding to separate one element from the next; use margin or a gap for that. Give a control such as a button more padding on its sides than at its top and bottom, and keep the whole padded area clickable. On a small screen, reduce the padding by one step, but keep each touch target at least 44 px tall.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

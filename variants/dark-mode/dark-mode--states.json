@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "The same invoice panel on a light ground and a dark ground, plus a native radio switch for a third panel.",
-  "prompt": "Add a dark theme that follows the system setting by default and lets the person override it with a visible control that remembers the choice. Define every color as a named value with a light and a dark version, use dark grey instead of pure black for large surfaces, and keep text and controls above the contrast minimum. Mark raised surfaces with a lighter fill rather than a heavy shadow, and apply the saved choice before the first paint so the wrong theme never flashes.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

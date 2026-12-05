@@ -15,7 +15,7 @@ describedAsJa:
   - '鋭い角がなだらかな曲線になった箱やボタン'
   - 'カプセルのように丸いボタン'
 notTheSameAs: []
-prompt: 'Round the corners of boxes, buttons, inputs and images with a small set of radius values chosen by role, such as one for small controls, one for cards and one for panels, instead of a new number for each element. Use a full pill radius only for capsule shaped buttons and tags, and a circle for avatars. Make the radius of an inner element smaller than that of the box around it by the width of the padding, so that the curves look concentric. Clip images and child content to the same curve so that nothing pokes out of a rounded corner.'
+usedFor: "A product's corners say a lot about its character. Square ones read as strict and technical, soft ones as approachable, and full pills as playful. Cards, buttons, inputs, avatars and chips draw from a scale of a few agreed radii, with inner boxes rounded a little less than the ones around them, so a screen looks like one family."
 checks:
   - 'Every card in a set has the same corner radius.'
   - 'A pill shaped button has fully round ends at any width.'

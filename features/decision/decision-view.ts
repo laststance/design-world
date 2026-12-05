@@ -1,8 +1,8 @@
 import {
   absoluteAddress,
+  comparedEntriesOf,
   comparedVariantsOf,
   decisionAtAddress,
-  entryOnVariantAddress,
 } from '../../lib/catalog.ts'
 import type { Catalog, Decision } from '../../lib/catalog.ts'
 import { countWords } from '../../lib/count-words.ts'
@@ -22,19 +22,13 @@ interface ChooseRow {
   readonly chooseWhen: string
 }
 
-/** One variant in the Prompt section: its Prompt with what its copy control says, and the way to its entry. */
-interface DecisionPromptRow {
+/** One entry in the Used for section: its name, the way to it, and what it is used for. */
+interface DecisionUsedForRow {
   readonly id: string
-  readonly title: string
-  /** The name of the entry the variant belongs to. */
   readonly entryTitle: string
-  /** The entry's page, opened on this variant. */
+  /** The entry's page. */
   readonly entryAddress: string
-  readonly prompt: string
-  /** What the small "Copy" beside the Prompt copies, for its accessible name ("the Prompt for Push"). */
-  readonly copyNameDetail: string
-  /** What the live region says once it is copied. */
-  readonly copiedAnnouncement: string
+  readonly usedFor: string
 }
 
 /** Everything a decision page shows, worked out before it renders. */
@@ -44,15 +38,16 @@ interface DecisionPageView {
   readonly facts: readonly string[]
   /** The table above the stage: each variant with when to choose it, in the decision's order. */
   readonly chooseRows: readonly ChooseRow[]
-  /** The stage with the variants compared, and beside it the Prompt, the checks and the copy control. */
+  /** The stage with the variants compared, and beside it the checks. */
   readonly firstScreen: FirstScreenView
   /** The rules that show the variant the address names. */
   readonly firstScreenStyles: string
   /** The sources to read, as a section. */
   readonly sourceSection: SourceSection
-  readonly promptRows: readonly DecisionPromptRow[]
-  /** "2 Prompts". */
-  readonly promptCount: string
+  /** The entries the variants belong to, each once, with what it is used for. */
+  readonly usedForRows: readonly DecisionUsedForRow[]
+  /** "1 entry". */
+  readonly usedForCount: string
   /** "6 checks". */
   readonly checkCount: string
   /** Where "Report a problem" leads: a new issue with this page's address filled in. */
@@ -61,8 +56,8 @@ interface DecisionPageView {
 
 /**
  * Works out what a decision page shows: the question and each variant with when to choose it, above the stage; the
- * stage with those variants, whose copy control copies the Prompt on show with the decision's checks; the sources;
- * each variant's Prompt with the way to its entry; and the issue link.
+ * stage with those variants, beside the decision's checks; the sources; what each entry the variants belong to is
+ * used for, with the way to it; and the issue link.
  *
  * `DecisionPage.astro` calls it with the page's own address while the page renders.
  *
@@ -91,11 +86,12 @@ export function decisionPageView(
     )
   }
   const compared = comparedVariantsOf(catalog, decision)
+  const usedForEntries = comparedEntriesOf(catalog, decision)
   const firstScreen = firstScreenOf({
     id: decision.id,
     title: decision.title,
-    // A decision is shown with its variants only, so its first screen never falls back on a Prompt of its own
-    prompt: '',
+    // A decision is no thing with a use: the entries it compares say theirs lower on the page
+    usedFor: null,
     checks: decision.checks,
     variants: compared,
   })
@@ -121,16 +117,13 @@ export function decisionPageView(
       count: sourceCount,
       rows: decision.read,
     },
-    promptRows: compared.map(({ variant, entry }) => ({
-      id: variant.id,
-      title: variant.title,
+    usedForRows: usedForEntries.map((entry) => ({
+      id: entry.id,
       entryTitle: entry.title,
-      entryAddress: entryOnVariantAddress(entry, variant.id),
-      prompt: variant.prompt,
-      copyNameDetail: `the Prompt for ${variant.title}`,
-      copiedAnnouncement: `Copied the Prompt for ${variant.title}.`,
+      entryAddress: entry.address,
+      usedFor: entry.usedFor,
     })),
-    promptCount: countWords(compared.length, 'Prompt', 'Prompts'),
+    usedForCount: countWords(usedForEntries.length, 'entry', 'entries'),
     checkCount,
     reportProblemAddress: reportProblemAddress({
       title: decision.title,

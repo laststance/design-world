@@ -17,7 +17,7 @@ describedAsJa:
 notTheSameAs:
   - entry: progress-bar
     difference: 'shows progress and cannot be dragged to set a value'
-prompt: 'Draw a horizontal track with a draggable thumb that picks a value between a minimum and a maximum, fill the track from the minimum up to the thumb, and put the smallest value on the leading side. Let people drag the thumb, click or tap the track to jump, and use the arrow keys for small steps, Page Up and Page Down for large steps, and Home and End for the two ends. Expose it to screen readers as a slider with a name, its current value and its range, show the current value as text beside it, and add tick marks when the values are discrete. Give it hover, focus, dragging and disabled states, make the thumb at least 44 pixels across on a touch screen, and pair it with a text field when exact values matter.'
+usedFor: 'Picking an amount by feel is what a slider is for: volume, brightness, a price range, a zoom level. It lets a person choose a value inside a range when roughly right is good enough, often with the effect showing live as the handle moves. A number beside the handle gives the exact value when it matters. A progress bar looks alike but only reports a state, and dragging it sets nothing.'
 checks:
   - 'Dragging the thumb changes the value and the filled part of the track follows it.'
   - 'The arrow keys change the value by one step and Home and End jump to the minimum and the maximum.'

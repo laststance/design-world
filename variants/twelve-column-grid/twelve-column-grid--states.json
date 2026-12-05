@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "Twelve numbered columns with named spans, three widths drawn, and a live row that follows its box.",
-  "prompt": "Divide the content width into twelve equal columns with one fixed gutter between them, and size each block by the number of columns it spans, so that blocks of 3, 4 and 6 columns add up to full rows. At 1280 px let blocks span 3, 4 or 6 columns, at 768 px let them span 6 or 12, and at 390 px let every block span all 12 so that they stack. Keep the gutter the same on every row, align block edges to column edges, and keep the source order, reading order and focus order the same whatever a block spans. Set a maximum width and side padding on the container so the grid never touches the window edge.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

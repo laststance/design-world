@@ -20,7 +20,7 @@ test('the content on disk builds one catalog of entries, variants and decisions,
   expect(catalog.decisions.length).toBeGreaterThan(0)
 })
 
-test('the first decision on disk compares the overlay drawer with the push drawer, each with a Prompt of its own, names five sources with what to look for in each, and has six checks of one sentence each', () => {
+test('the first decision on disk compares the overlay drawer with the push drawer, each with the condition that favours it, names five sources with what to look for in each, and has six checks of one sentence each', () => {
   // Arrange
   const catalog = loadCatalog()
   const decision = catalog.decisions.find(
@@ -32,9 +32,6 @@ test('the first decision on disk compares the overlay drawer with the push drawe
     file: decision?.file,
     variants: decision?.variants.map((compared) => ({
       id: compared.id,
-      hasAPrompt: catalog.variants.some(
-        (variant) => variant.id === compared.id && variant.prompt.length > 0,
-      ),
       saysWhenToChooseIt: compared.chooseWhen.length > 0,
     })),
     sources: decision?.read.map((source) => ({
@@ -51,8 +48,8 @@ test('the first decision on disk compares the overlay drawer with the push drawe
   expect(firstDecision).toEqual({
     file: 'content/decisions/drawer-over-or-beside.mdx',
     variants: [
-      { id: 'drawer--overlay', hasAPrompt: true, saysWhenToChooseIt: true },
-      { id: 'drawer--push', hasAPrompt: true, saysWhenToChooseIt: true },
+      { id: 'drawer--overlay', saysWhenToChooseIt: true },
+      { id: 'drawer--push', saysWhenToChooseIt: true },
     ],
     sources: [
       {

@@ -227,7 +227,7 @@ for (const part of pagesInParts(SITE_PAGES)) {
 
 // One test for each part of the build's pages, so that the parts run side by side
 for (const part of pagesInParts(SITE_PAGES)) {
-  test(`a page has one white control at most, the copy control of an entry page: every other control is dark, the "Skip to content" link too (${part.name})`, async ({
+  test(`a page has one white control at most, and an entry page none, since it has no main action: every other control is dark, the "Skip to content" link too (${part.name})`, async ({
     page,
   }) => {
     // Arrange
@@ -252,23 +252,18 @@ for (const part of pagesInParts(SITE_PAGES)) {
         )
       whiteControlsOf.set(address, whiteControls.join(', '))
     }
-    const pagesWithAnotherWhiteControl = [...whiteControlsOf]
-      .filter(
-        ([, whiteControls]) =>
-          whiteControls !== '' && whiteControls !== 'button.copy-button',
-      )
+    const pagesWithTwoWhiteControls = [...whiteControlsOf]
+      .filter(([, whiteControls]) => whiteControls.includes(', '))
       .map(([address, whiteControls]) => `${address}: ${whiteControls}`)
 
     // Assert
     expect(SITE_PAGES).toEqual(
       expect.arrayContaining(['/', '/atlas/components/drawer']),
     )
-    // The two pages the rule is known by, in the part that opens them: an entry page has its copy control, the home page none
-    expect(
-      whiteControlsOf.get('/atlas/components/drawer') ?? 'button.copy-button',
-    ).toBe('button.copy-button')
+    // The two pages the rule is known by, in the part that opens them: an entry page has no white control, nor has the home page
+    expect(whiteControlsOf.get('/atlas/components/drawer') ?? '').toBe('')
     expect(whiteControlsOf.get('/') ?? '').toBe('')
-    expect(pagesWithAnotherWhiteControl).toEqual([])
+    expect(pagesWithTwoWhiteControls).toEqual([])
   })
 }
 
@@ -404,7 +399,7 @@ test('a page of the site is white on black with the palette’s greys: #b6b6b6 f
   })
 })
 
-test('a control is a pill, the stage a panel with corners of 22 px and a Prompt a card with corners of 14 px', async ({
+test('a control is a pill and the stage a panel with corners of 22 px', async ({
   page,
 }) => {
   // Arrange
@@ -418,9 +413,7 @@ test('a control is a pill, the stage a panel with corners of 22 px and a Prompt 
       '[data-blume-search-open]',
       '[data-blume-copy-page]',
       '.stage-tool',
-      '.copy-button',
       '.stage-view',
-      '.entry-prompt',
     ].map((selector) => {
       const element = document.querySelector(selector)
       return `${selector} ${element === null ? 'is not there' : getComputedStyle(element).borderTopLeftRadius}`
@@ -433,13 +426,11 @@ test('a control is a pill, the stage a panel with corners of 22 px and a Prompt 
     '[data-blume-search-open] 999px',
     '[data-blume-copy-page] 999px',
     '.stage-tool 999px',
-    '.copy-button 999px',
     '.stage-view 22px',
-    '.entry-prompt 14px',
   ])
 })
 
-test('the words of a page are set in Albert Sans and a Prompt in Geist Mono, and every font file comes from the site itself', async ({
+test('the words of a page are set in Albert Sans and the accessibility tree in Geist Mono, and every font file comes from the site itself', async ({
   page,
 }) => {
   // Arrange
@@ -459,6 +450,8 @@ test('the words of a page are set in Albert Sans and a Prompt in Geist Mono, and
     'data-phase',
     'ready',
   )
+  await page.getByRole('button', { name: 'Accessibility tree' }).click()
+  await expect(page.getByLabel('Accessibility tree of Overlay')).toBeVisible()
   const families = await page.evaluate(async () => {
     await document.fonts.ready
     const firstFamilyOf = (selector: string): string => {
@@ -471,7 +464,7 @@ test('the words of a page are set in Albert Sans and a Prompt in Geist Mono, and
     return {
       words: firstFamilyOf('body'),
       title: firstFamilyOf('h1'),
-      prompt: firstFamilyOf('.entry-prompt'),
+      tree: firstFamilyOf('.stage-tree'),
       loaded: [
         ...new Set(
           [...document.fonts]
@@ -495,7 +488,7 @@ test('the words of a page are set in Albert Sans and a Prompt in Geist Mono, and
   expect(families).toEqual({
     words: 'Albert Sans',
     title: 'Albert Sans',
-    prompt: 'Geist Mono',
+    tree: 'Geist Mono',
     loaded: ['Albert Sans', 'Geist Mono'],
   })
   expect(fontFilesFromElsewhere).toEqual([])

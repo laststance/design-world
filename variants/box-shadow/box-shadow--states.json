@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "Four shadow levels on a light stage with real and held hover and focus on a lifting card.",
-  "prompt": "Add a soft shadow under raised surfaces such as cards, menus and dialogs, using a small scale of two to four levels in which a higher level has a larger offset and blur. Keep the light direction the same on every shadow, usually from above, and use a dark translucent colour instead of pure black. Show a stronger shadow while an element is lifted by hover or drag and move it back at rest. Do not let the shadow be the only edge of a surface in a high contrast mode, and keep shadows light on small screens to save paint cost.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

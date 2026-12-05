@@ -5,6 +5,14 @@ import type { ContentFile, VariantFile } from '../../lib/catalog.ts'
 
 import { decisionPageView } from './decision-view.ts'
 
+/** What Drawer is used for, as its file writes it. */
+const DRAWER_USED_FOR =
+  'A list of orders or a set of filters opens a panel from the screen edge while the page stays in sight behind it. The person reads or edits one row in context without losing their place. A drawer suits a quick look better than a decision that must be answered first.'
+
+/** What Modal is used for, as its file writes it. */
+const MODAL_USED_FOR =
+  'Some questions must be answered before anything else happens: delete this file for good, discard unsaved work, finish this step to continue. A modal puts that single question in front of everything and holds the page until the person answers. Lighter matters belong in a drawer.'
+
 /** Drawer as its file reads: a draft entry with two variants. */
 const DRAWER_FILE: ContentFile = {
   path: 'content/atlas/components/drawer.mdx',
@@ -21,7 +29,7 @@ const DRAWER_FILE: ContentFile = {
     ],
     describedAsJa: ['画面に出る部品', '名前を知らない部品'],
     notTheSameAs: [{ entry: 'modal', difference: 'blocks the page' }],
-    prompt: 'Open the details in a drawer anchored to the right edge.',
+    usedFor: DRAWER_USED_FOR,
     checks: ['Escape closes it.', 'Focus returns.', 'It has a close button.'],
     read: [],
     see: [],
@@ -50,7 +58,7 @@ const MODAL_FILE: ContentFile = {
     describedAs: ['popup that blocks the page', 'blocks the page'],
     describedAsJa: ['画面に出る部品', '名前を知らない部品'],
     notTheSameAs: [{ entry: 'drawer', difference: 'is anchored to an edge' }],
-    prompt: 'Ask for the confirmation in a modal dialog.',
+    usedFor: MODAL_USED_FOR,
     checks: ['Tab stays inside.', 'Escape closes it.', 'Focus returns.'],
     read: [],
     see: [],
@@ -86,7 +94,6 @@ const VARIANT_FILES: VariantFile[] = [
       origin: 'original',
       credit: 'Made for this site, November 2026',
       keptBecause: 'The list stays usable while one row is edited.',
-      prompt: 'Open the details in a drawer that pushes the list narrower.',
       platform: 'web',
       movesByItself: false,
       stillState: 'open',
@@ -104,7 +111,6 @@ const VARIANT_FILES: VariantFile[] = [
       origin: 'original',
       credit: 'Made for this site, November 2026',
       keptBecause: 'The page stays in view but dimmed.',
-      prompt: 'Open the details in a drawer that dims the rest of the page.',
       platform: 'web',
       movesByItself: false,
       stillState: 'open',
@@ -215,7 +221,7 @@ test('a decision page gives its question, each variant with when to choose it in
   })
 })
 
-test('the stage of a decision page holds the variants it compares, and its copy control copies the Prompt of the variant on the stage with every check of the decision', () => {
+test('the stage of a decision page holds the variants it compares, beside the decision’s checks and no Used for of its own', () => {
   // Arrange
   const address = '/decisions/drawer-over-or-beside?variant=drawer--push'
 
@@ -231,11 +237,10 @@ test('the stage of a decision page holds the variants it compares, and its copy 
     subject: [firstScreen.subjectId, firstScreen.subjectTitle],
     variants: firstScreen.variants.map((variant) => [
       variant.id,
-      variant.copyLabel,
       variant.frameTitle,
       variant.specimenAddress,
     ]),
-    copyTextOfPush: firstScreen.variants[1]?.copyText,
+    usedFor: firstScreen.usedFor,
     checks: [
       firstScreen.checks.length,
       firstScreen.checkCount,
@@ -249,28 +254,16 @@ test('the stage of a decision page holds the variants it compares, and its copy 
     variants: [
       [
         'drawer--overlay',
-        'Copy prompt for Overlay + 6 checks',
         'Drawer, the Overlay variant, running',
         '/specimens/drawer--overlay',
       ],
       [
         'drawer--push',
-        'Copy prompt for Push + 6 checks',
         'Drawer, the Push variant, running',
         '/specimens/drawer--push',
       ],
     ],
-    copyTextOfPush: [
-      'Open the details in a drawer that pushes the list narrower.',
-      '',
-      'Checks:',
-      '- Escape closes the drawer.',
-      '- Focus returns to the row that opened the drawer.',
-      '- The drawer has a visible close button with an accessible name.',
-      '- No part of the list lies under the drawer unless the list is dimmed.',
-      '- In a window 390px wide the drawer is inside the window.',
-      '- Tab reaches every control that looks usable.',
-    ].join('\n'),
+    usedFor: null,
     checks: [5, '6 checks', '1 more'],
     stylesNameBothVariants: [true, true],
   })
@@ -327,34 +320,23 @@ test('the Read section of a decision page lists each source whole: its title, it
   })
 })
 
-test('the Prompt section of a decision page gives each variant’s Prompt to copy, and the way to its entry opened on that variant', () => {
+test('the Used for section of a decision page gives each entry the variants belong to once, with what it is used for and the way to it', () => {
   // Arrange
   const address = '/decisions/drawer-over-or-beside'
 
   // Act
-  const { promptRows, promptCount } = decisionPageView(CATALOG, address, null)
+  const { usedForRows, usedForCount } = decisionPageView(CATALOG, address, null)
 
   // Assert
-  expect({ promptCount, promptRows }).toEqual({
-    promptCount: '2 Prompts',
-    promptRows: [
+  expect({ usedForCount, usedForRows }).toEqual({
+    usedForCount: '1 entry',
+    usedForRows: [
       {
-        id: 'drawer--overlay',
-        title: 'Overlay',
+        id: 'drawer',
         entryTitle: 'Drawer',
-        entryAddress: '/atlas/components/drawer?variant=drawer--overlay',
-        prompt: 'Open the details in a drawer that dims the rest of the page.',
-        copyNameDetail: 'the Prompt for Overlay',
-        copiedAnnouncement: 'Copied the Prompt for Overlay.',
-      },
-      {
-        id: 'drawer--push',
-        title: 'Push',
-        entryTitle: 'Drawer',
-        entryAddress: '/atlas/components/drawer?variant=drawer--push',
-        prompt: 'Open the details in a drawer that pushes the list narrower.',
-        copyNameDetail: 'the Prompt for Push',
-        copiedAnnouncement: 'Copied the Prompt for Push.',
+        entryAddress: '/atlas/components/drawer',
+        usedFor:
+          'A list of orders or a set of filters opens a panel from the screen edge while the page stays in sight behind it. The person reads or edits one row in context without losing their place. A drawer suits a quick look better than a decision that must be answered first.',
       },
     ],
   })

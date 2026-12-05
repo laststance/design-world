@@ -15,7 +15,7 @@ describedAsJa:
   - '動かして大きさを変えられるアプリの枠'
   - 'タイトル部分があり中身を載せた四角'
 notTheSameAs: []
-prompt: 'Draw a framed rectangle with a title bar that shows the title, the window buttons at the leading edge and a content area below, with rounded corners and a soft shadow. Let people drag it by the title bar, resize it from its edges and corners between a minimum and a maximum size, and bring it to the front on a click, showing the front window in an active look and the others in a quieter inactive look. Support minimize, full screen and close, remember position and size between sessions, and ask before closing a window that holds unsaved work. Give the window an accessible name from its title, move focus into it when it opens, and on a small screen let it fill the whole screen.'
+usedFor: 'A desktop app opens each document, folder or conversation in a frame of its own, so a person can keep several things in view and arrange them side by side. A frame keeps one piece of work apart from the rest, ready to be moved, resized, brought to the front or put away. The window in front looks active, and closing one that holds unsaved work asks first, which guards against losing it.'
 checks:
   - 'Dragging the title bar moves the window and dragging an edge or corner resizes it.'
   - 'The front window looks active and the windows behind it look inactive.'

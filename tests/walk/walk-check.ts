@@ -15,8 +15,8 @@ export interface Observation {
   readonly address: string
   readonly title: string | null
   readonly selectedTab: string | null
-  readonly prompt: string | null
-  readonly copyLabel: string | null
+  /** The words under "Used for" in the first screen's side column, or `null` where the page shows none. */
+  readonly usedFor: string | null
   readonly frameTitle: string | null
   /** The address the stage gave its frame (the `src`, with the token of the stage's latest load). */
   readonly frameAddress: string | null
@@ -46,8 +46,6 @@ export interface Observation {
   readonly viewName: string | null
   readonly isEntered: boolean
   readonly focus: string
-  readonly outcome: string | null
-  readonly clipboard: string | null
   readonly hasHistoryState: boolean
   /** Whether another page was asked for and has not come yet (the head line's mark, `lib/page-moves-line.ts`). */
   readonly isPageAsked: boolean
@@ -69,10 +67,9 @@ export interface SeenFrame {
   readonly document: number | null
 }
 
-/** What a variant's file says of it: the Prompt the page shows, and the whole text a copy puts on the clipboard. */
+/** What a variant's file says of it: the "Used for" text of its entry, which the page shows whichever variant is on the stage. */
 export interface VariantTexts {
-  readonly prompt: string
-  readonly copyText: string
+  readonly usedFor: string
 }
 
 /** How long a page may take to become what the model says before the walker compares it anyway. */
@@ -335,12 +332,12 @@ export async function arrival(page: Page, state: WalkState): Promise<void> {
 
 /**
  * The parts of an entry's stage, each by its name and what only it has, so that one a page before left behind alone is
- * found too: the stage, its bar, the tabs, its view and its frame, and the Prompt beside it, and each control a reader
- * can operate on its own, whatever holds it: "Skip the specimen", a tab, the bar's tools ("Accessibility tree", "Open in
- * a new tab"), "Operate the specimen", the view's other buttons and links ("Play", "Try again", the notice's "Open in a
- * new tab"), the strip that says how to leave the specimen, its "Leave the specimen" and its words (whose own style
- * sheet hides them only on an entry page), the accessibility tree, the copy control (the first screen's, the page's one
- * white control, or its button), the text to copy by hand and its "Close", and the link to the rest of the checks.
+ * found too: the stage, its bar, the tabs, its view and its frame, and the side column beside it (its "Used for" and
+ * its checks), and each control a reader can operate on its own, whatever holds it: "Skip the specimen", a tab, the
+ * bar's tools ("Accessibility tree", "Open in a new tab"), "Operate the specimen", the view's other buttons and links
+ * ("Play", "Try again", the notice's "Open in a new tab"), the strip that says how to leave the specimen, its "Leave the
+ * specimen" and its words (whose own style sheet hides them only on an entry page), the accessibility tree, and the link
+ * to the rest of the checks.
  */
 const STAGE_PARTS: readonly (readonly [string, string])[] = [
   ['a stage', '.stage'],
@@ -357,40 +354,16 @@ const STAGE_PARTS: readonly (readonly [string, string])[] = [
   ['words that say how to leave a specimen', '.stage-leave-hint'],
   ['an accessibility tree of a variant', '.stage-tree'],
   ['a stage frame', '.stage-frame'],
-  ['a Prompt beside a stage', '.first-screen-prompt'],
-  ['a copy control', '.copy-control[data-tone="primary"], .copy-button'],
-  ['a text to copy by hand', '.copy-by-hand-text, .copy-by-hand-close'],
+  ['a side column beside a stage', '.first-screen-side'],
   ['a link to the rest of the checks', '.first-screen-more'],
 ]
 
 /** The places focus can be that the model knows, and the element each is. */
 const PLACES: readonly (readonly [string, string])[] = [
   ['frame', 'iframe.stage-frame'],
-  ['box', '.copy-by-hand-text'],
-  ['copy', '.first-screen-prompt > .copy-control > .copy-button'],
   ['operate', '.stage-operate'],
-  ['prompt', '.first-screen-prompt'],
+  ['side', '.first-screen-side'],
 ]
-
-/**
- * Reads an attribute of the first element a selector finds.
- *
- * @param page - The page.
- * @param selector - The selector.
- * @param attribute - The attribute's name.
- * @returns Its value, or `null` without the element or the attribute.
- */
-async function attributeOf(
-  page: Page,
-  selector: string,
-  attribute: string,
-): Promise<string | null> {
-  return page.evaluate(
-    ([where, name]) =>
-      document.querySelector(String(where))?.getAttribute(String(name)) ?? null,
-    [selector, attribute],
-  )
-}
 
 /**
  * Reads the words the page shows in the elements a selector finds, leaving out the ones it hides.
@@ -548,11 +521,9 @@ async function documentOfFrame(page: Page): Promise<number | null> {
  */
 export async function observe(page: Page): Promise<Observation> {
   const place = await page.evaluate(() => {
-    const clipboard: unknown = Reflect.get(window, 'walkClipboardText')
     const root = document.documentElement
     return {
       address: `${window.location.pathname}${window.location.search}${window.location.hash}`,
-      clipboard: typeof clipboard === 'string' ? clipboard : null,
       hasHistoryState: window.history.state !== null,
       isPageAsked: root.hasAttribute('data-page-asked'),
       isStageSwitching: root.hasAttribute('data-stage-switch'),
@@ -563,21 +534,12 @@ export async function observe(page: Page): Promise<Observation> {
     ...place,
     title: await wordsIn(page, '#blume-content article > h1'),
     selectedTab: await wordsIn(page, '[role="tab"][aria-selected="true"]'),
-    prompt: await wordsIn(page, '.first-screen-prompt-text'),
-    copyLabel: await wordsIn(
-      page,
-      '.first-screen-prompt > .copy-control [data-face="label"] :not(:has(*))',
-    ),
+    usedFor: await wordsIn(page, '.first-screen-side .entry-used-for'),
     ...(await stageFacts(page)),
     stageParts: await stagePartsOf(page),
     ...(await frameFacts(page)),
     frameDocument: await documentOfFrame(page),
     focus: await placeOfFocus(page),
-    outcome: await attributeOf(
-      page,
-      '.first-screen-prompt > .copy-control',
-      'data-outcome',
-    ),
     moving: await partsStillMoving(page),
   }
 }
@@ -670,18 +632,30 @@ const ADDRESS_RULES: readonly Rule[] = [
   (seen, state) => differs('address', seen.address, addressOf(entryOf(state))),
   (seen, state) =>
     differs('title', seen.title, PAGES[entryOf(state).page].title),
-  // Everything the first screen says is about one variant
+  // The tab selected is the variant on the stage
   (seen, state) => {
     const hasTabs = PAGES[entryOf(state).page].variants.length > 1
     return hasTabs
       ? differs('selected tab', seen.selectedTab, titleOf(state))
       : null
   },
+  // Used for is the entry's own text: the words of the file of the variant on the stage, and the same words whichever
+  // variant that is (a file that follows its variant would show a page that follows the stage)
   (seen, state, texts) => {
     const id = variantAt(entryOf(state))?.id
-    return id === undefined
-      ? null
-      : differs('Prompt', seen.prompt, texts.get(id)?.prompt)
+    const entryId = PAGES[entryOf(state).page].variants[0]?.id
+    // A page without a stage has no Used for
+    if (id === undefined || entryId === undefined) {
+      return null
+    }
+    return (
+      differs('Used for', seen.usedFor, texts.get(id)?.usedFor) ??
+      differs(
+        'Used for of the entry',
+        seen.usedFor,
+        texts.get(entryId)?.usedFor,
+      )
+    )
   },
   (seen, state) => {
     const title = titleOf(state)
@@ -717,7 +691,7 @@ const ADDRESS_RULES: readonly Rule[] = [
       ? null
       : 'specimen running: the frame runs another load than the one the stage asked for',
   // On an entry the stage runs its specimen; a page without a stage holds no part of one, not even one that the page
-  // before it left behind (its view, whatever it says of where it stands, its frame, its bar, the Prompt beside it)
+  // before it left behind (its view, whatever it says of where it stands, its frame, its bar, the side column beside it)
   (seen, state) => {
     // An entry's stage says where it stands
     if (titleOf(state) !== undefined) {
@@ -726,16 +700,6 @@ const ADDRESS_RULES: readonly Rule[] = [
     return seen.stageParts.length === 0
       ? null
       : `stage: the page holds ${seen.stageParts.join(', ')}, though its address has no stage`
-  },
-  (seen, state) => {
-    const title = titleOf(state)
-    const isNamed =
-      title === undefined ||
-      (seen.copyLabel ?? '').includes(title) ||
-      seen.outcome === 'copied'
-    return isNamed
-      ? null
-      : `copy label: "${seen.copyLabel}" does not name ${title}`
   },
   // The frame is titled after the variant it runs; a page without a stage has no frame at all
   (seen, state) => {
@@ -748,12 +712,6 @@ const ADDRESS_RULES: readonly Rule[] = [
         : `${PAGES[entryOf(state).page].title}, the ${title} variant, running`,
     )
   },
-  (seen, state, texts) => {
-    const shown = texts.get(variantAt(entryOf(state))?.id ?? '')
-    return seen.outcome === 'copied' && seen.clipboard !== shown?.copyText
-      ? 'copied: the clipboard holds another text'
-      : null
-  },
   // Every entry of the history is one the router can come back to
   (seen) => (seen.hasHistoryState ? null : 'history: the entry has no state'),
   // A movement ends: a page has arrived within a second, and nothing on it still moves seconds after a step
@@ -763,7 +721,7 @@ const ADDRESS_RULES: readonly Rule[] = [
       : `motion: still moving: ${seen.moving.join(', ')}`,
 ]
 
-/** What has to hold after every action, by what the model says the reader has done: focus, the specimen, the copies. */
+/** What has to hold after every action, by what the model says the reader has done: focus and the specimen. */
 const MODEL_RULES: readonly Rule[] = [
   // The reader is in the specimen when they went in, and not otherwise
   (seen, state) =>
@@ -794,28 +752,9 @@ const MODEL_RULES: readonly Rule[] = [
       : differs('focus', seen.focus, state.focus)
   },
   (seen, state) =>
-    state.focus === null &&
-    ['frame', 'box'].includes(seen.focus) &&
-    !state.isEntered
-      ? `focus: it went into the ${seen.focus} by itself`
+    state.focus === null && seen.focus === 'frame' && !state.isEntered
+      ? 'focus: it went into the frame by itself'
       : null,
-  // The clipboard holds the whole text of the last copy the browser accepted, and nothing else
-  (seen, state, texts) =>
-    differs(
-      'clipboard',
-      seen.clipboard,
-      texts.get(state.clipboard ?? '')?.copyText ?? null,
-    ),
-  // "Copied" is said of a copy that has just been accepted, and only of what the clipboard holds; the text to copy by
-  // hand is there only after a refusal
-  (seen, state) =>
-    state.isJustCopied ? differs('outcome', seen.outcome, 'copied') : null,
-  (seen, state) =>
-    differs(
-      'text to copy by hand',
-      seen.outcome === 'refused',
-      state.isBoxOpen,
-    ),
 ]
 
 /**
@@ -877,7 +816,7 @@ const BEFORE_THE_WALK = 'blank'
 
 /**
  * Says how a page breaks the rules that hold whatever came before: it is at rest ({@link REST_RULES}), and the page
- * on screen, its stage, its Prompt, its copy control and its history entry all agree with its address
+ * on screen, its stage, its Used for and its history entry all agree with its address
  * ({@link ADDRESS_RULES}): a page whose address has no stage (the index) holds no part of one ({@link STAGE_PARTS}),
  * as a page before it could leave behind. Back past the walk's first page leaves the site for the page before it,
  * which then shows nothing of the site: no title and no part of a stage.

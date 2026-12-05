@@ -37,11 +37,6 @@ export interface VariantRow {
   readonly address: string
   readonly credit: string
   readonly keptBecause: string
-  readonly prompt: string
-  /** What completes the name of the row's "Copy" for assistive technology: "the Prompt for Push". */
-  readonly copyNameDetail: string
-  /** What the row's "Copy" announces once the Prompt is on the clipboard. */
-  readonly copiedAnnouncement: string
 }
 
 /** Everything an entry page shows, worked out before the template renders it. */
@@ -50,7 +45,7 @@ interface EntryPageView {
   /** The other names, as plain text joined by commas; empty when the entry has none. */
   readonly otherNames: string
   readonly nearEntries: readonly NearEntry[]
-  /** The first screen: the stage and the Prompt panel. */
+  /** The first screen: the stage, and beside it what the entry is used for and its checks. */
   readonly firstScreen: FirstScreenView
   /** The rules that show the variant the address names on the first screen; empty without variants. */
   readonly firstScreenStyles: string
@@ -131,9 +126,6 @@ export function entryPageView(
       address: entryOnVariantAddress(entry, variant.id),
       credit: variant.credit,
       keptBecause: variant.keptBecause,
-      prompt: variant.prompt,
-      copyNameDetail: `the Prompt for ${variant.title}`,
-      copiedAnnouncement: `Copied the Prompt for ${variant.title}.`,
     })),
     variantCount: countWords(variants.length, 'variant', 'variants'),
     sourceSections,

@@ -93,43 +93,36 @@ export function takeKeyNote(page: Page): KeyNote | undefined {
 }
 
 /**
- * The addresses of a variant's own file, the site's first: a build of an older commit, which the walker walks with
- * `WALK_URL`, served it under Blume's `/api/` before the files moved out of it.
- */
-const VARIANT_FILE_ADDRESSES = ['/variants', '/api/variant'] as const
-
-/**
- * Reads a variant's own file from the first of {@link VARIANT_FILE_ADDRESSES} that has it.
+ * Reads a variant's own file, from where the site serves it (`/variants/<variant id>.json`).
  *
  * @param page - The page, whose site is asked.
  * @param variantId - The variant's id.
  * @returns The file, read as JSON.
- * @throws When no address has the file, naming the variant.
+ * @throws When the site has no file at that address, naming the variant.
  */
 async function readVariantFile(
   page: Page,
   variantId: string,
 ): Promise<unknown> {
-  // The site's own address first, then an older build's
-  for (const folder of VARIANT_FILE_ADDRESSES) {
-    const response = await page.request.get(`${folder}/${variantId}.json`)
-    // The build has no file at this address
-    if (!response.ok()) {
-      continue
-    }
-    return response.json()
+  const address = `/variants/${variantId}.json`
+  const response = await page.request.get(address)
+  // The build has no file at this address
+  if (!response.ok()) {
+    throw new Error(
+      `The site serves no file of the variant ${variantId}, at ${address}.`,
+    )
   }
-  throw new Error(
-    `The site serves no file of the variant ${variantId}, at ${VARIANT_FILE_ADDRESSES.join(' or ')}.`,
-  )
+  return response.json()
 }
 
 /**
- * Reads each variant's texts from the variant's own file, as the site serves it: the Prompt, and what a copy puts on
- * the clipboard, which is the Prompt, a blank line, `Checks:` and a line per check.
+ * Reads each variant's texts from the variant's own file, as the site serves it: `usedFor`, the "Used for" text of the
+ * variant's entry.
  *
  * @param page - The page, whose site is asked.
  * @returns The texts by the variants' ids.
+ * @throws When the site serves no file of a variant, or a file without its `usedFor` text, naming the variant: a build
+ * of an older commit, whose files carry other keys, is no build this walker can judge.
  */
 async function readTexts(page: Page): Promise<Map<string, VariantTexts>> {
   const texts = new Map<string, VariantTexts>()
@@ -138,16 +131,14 @@ async function readTexts(page: Page): Promise<Map<string, VariantTexts>> {
     ({ variants }) => variants,
   )) {
     const file = await readVariantFile(page, id)
-    const { prompt, checks }: Partial<Record<string, unknown>> = {
+    const { usedFor }: Partial<Record<string, unknown>> = {
       ...(typeof file === 'object' ? file : {}),
     }
-    const lines = Array.isArray(checks)
-      ? checks.map((check) => `- ${String(check)}`)
-      : []
-    texts.set(id, {
-      prompt: String(prompt),
-      copyText: [String(prompt), '', 'Checks:', ...lines].join('\n'),
-    })
+    // A file without the text leaves nothing to compare the page with
+    if (typeof usedFor !== 'string') {
+      throw new Error(`The file of the variant ${id} has no usedFor text.`)
+    }
+    texts.set(id, { usedFor })
   }
   return texts
 }
@@ -239,14 +230,14 @@ function tellFrameRequests(page: Page): void {
 }
 
 /**
- * Makes a page ready for walking: its errors and console errors are written down, its clipboard is the walker's
- * stand-in (which accepts, refuses, or keeps its answer until {@link refuseWaitingCopies}, as `walkClipboardAnswer`
- * says), it notes when it last scrolled and when it last moved at all (`walkLastScrollAt`, `walkLastMotionAt`: its own
- * start, its load, a scroll, or the end of a CSS transition or animation, for the walker's stillness check), with what
- * moves in a frame of the same origin (the specimen on the stage: its start, its load, its scrolls and the ends of its
- * transitions and animations) noted in the page as a movement of its own, and a navigation of one of its frames noted
- * as a movement the moment it is asked for, and waited for while its request is on its way ({@link tellFrameRequests},
- * `walkFramesOnTheirWay`: the frame shows its old document, long loaded, all the while). Its window hears a keyboard
+ * Makes a page ready for walking: its errors and console errors are written down, it notes when it last scrolled and
+ * when it last moved at all (`walkLastScrollAt`, `walkLastMotionAt`: its own start, its load, a scroll, or the end of a
+ * CSS transition or animation, for the walker's stillness check), with what moves in a frame of the same origin (the
+ * specimen on the stage: its start, its load, its scrolls and the ends of its transitions and animations) noted in the
+ * page as a movement of its own, and a navigation of one of its frames noted as a movement the moment it is asked for,
+ * and waited for while its request is on its way
+ * ({@link tellFrameRequests}, `walkFramesOnTheirWay`: the frame shows its old document, long loaded, all the while).
+ * Its window hears a keyboard
  * press of the walker first: a listener in the capture phase, added before any script of the page, hands each key the
  * browser delivers to the step that waits for one (`walkKeyStep`), and the step's note of its key to the runner at once,
  * through a function the walker exposes to the page (`walkKeyNoted`, read by {@link takeKeyNote}), so that a key that
@@ -257,6 +248,7 @@ function tellFrameRequests(page: Page): void {
  *
  * @param page - The page, before it has loaded anything.
  * @returns What the page reports from now on, and the variants' texts.
+ * @throws When the site serves no file of a variant of the walk's pages, or one without its `usedFor` text ({@link readTexts}).
  *
  * @example
  * ```ts
@@ -377,60 +369,6 @@ export async function prepareWalkPage(page: Page): Promise<WalkPage> {
         }
       })
     }
-    const waiting: (() => void)[] = []
-    Reflect.set(window, 'walkRefuse', (): number => {
-      const refusals = waiting.splice(0)
-      // Each copy still waiting for its answer is refused now, in the order it was asked
-      for (const refuse of refusals) {
-        refuse()
-      }
-      return refusals.length
-    })
-    Object.defineProperty(navigator, 'clipboard', {
-      configurable: true,
-      value: {
-        writeText: async (text: string): Promise<void> => {
-          const answer: unknown = Reflect.get(window, 'walkClipboardAnswer')
-          // A clipboard that accepts takes the text at once, and the walk reads it back as what was copied
-          if (answer === 'accept') {
-            Reflect.set(window, 'walkClipboardText', text)
-            return undefined
-          }
-          return new Promise((_, reject) => {
-            const refuse = (): void => {
-              reject(new DOMException('refused', 'NotAllowedError'))
-            }
-            // A late answer keeps its refusal until the walker gives it; any other answer refuses at once
-            if (answer === 'wait') {
-              waiting.push(refuse)
-            } else {
-              refuse()
-            }
-          })
-        },
-      },
-    })
   })
   return { errors, texts: await readTexts(page) }
-}
-
-/**
- * Refuses every copy whose answer the walker's clipboard still keeps back: also one that a later copy has replaced,
- * whose answer is an answer to nothing.
- *
- * The walks call it once their steps are over.
- *
- * @param page - The page.
- * @returns How many copies were refused.
- *
- * @example
- * ```ts
- * await refuseWaitingCopies(page) // => 1 after a "copy, answered late"
- * ```
- */
-export async function refuseWaitingCopies(page: Page): Promise<number> {
-  return page.evaluate((): number => {
-    const refuse: unknown = Reflect.get(window, 'walkRefuse')
-    return typeof refuse === 'function' ? Number(refuse()) : 0
-  })
 }

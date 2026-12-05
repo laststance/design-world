@@ -220,7 +220,7 @@ test('on a laptop with a touch screen a script that puts the focus on "Leave the
   ).not.toHaveAttribute('inert')
 })
 
-test('on a laptop with a touch screen the Tab key passes "Leave the specimen" by, as on a desktop: Tab from the specimen\'s last control goes on to the copy control and leaves the specimen, and Shift+Tab from there comes back to "Operate the specimen"', async ({
+test('on a laptop with a touch screen the Tab key passes "Leave the specimen" by, as on a desktop: Tab from the specimen\'s last control goes on to the first link under Variants and leaves the specimen, and Shift+Tab from there comes back to "Operate the specimen"', async ({
   page,
 }) => {
   // Arrange
@@ -238,14 +238,14 @@ test('on a laptop with a touch screen the Tab key passes "Leave the specimen" by
   ).toBeVisible()
   // The specimen's last control: the notes in its panel
   await page.frameLocator('iframe.stage-frame').getByRole('textbox').focus()
-  const copy = page.getByRole('button', {
-    name: 'Copy prompt for Inline + 4 checks',
-  })
+  const nextLink = page
+    .getByRole('region', { name: 'Variants', exact: true })
+    .getByRole('link', { name: 'Overlay' })
 
   // Act
   await page.keyboard.press('Tab')
   const afterTab = [
-    await copy.evaluate((element) => element === document.activeElement),
+    await nextLink.evaluate((element) => element === document.activeElement),
     await view.evaluate((element) => element.hasAttribute('data-entered')),
   ]
   await page.keyboard.press('Shift+Tab')
@@ -255,7 +255,7 @@ test('on a laptop with a touch screen the Tab key passes "Leave the specimen" by
   ]
 
   // Assert
-  // Whether focus is on the copy control, then on "Operate the specimen", and whether the reader is still inside
+  // Whether focus is on the first link under Variants, then on "Operate the specimen", and whether the reader is still inside
   expect([afterTab, afterShiftTab]).toEqual([
     [true, false],
     [true, false],
@@ -290,7 +290,7 @@ test('the Drawer page on a laptop with a touch screen, with the reader inside th
   expect(results.violations).toEqual([])
 })
 
-test('on a laptop with a touch screen at 1280 by 837 the definition, the whole stage with its strip and the copy control are in the first screen', async ({
+test('on a laptop with a touch screen at 1280 by 837 the definition, the whole stage with its strip and the start of Used for are in the first screen', async ({
   page,
 }) => {
   // Arrange
@@ -313,7 +313,7 @@ test('on a laptop with a touch screen at 1280 by 837 the definition, the whole s
       definition: box('#blume-content article > h1 + p'),
       bar: box('.stage-bar'),
       view: box('.stage-view'),
-      copy: box('.copy-control[data-tone="primary"] .copy-button'),
+      usedFor: box('.first-screen-side .entry-used-for'),
     }
   })
 
@@ -323,12 +323,12 @@ test('on a laptop with a touch screen at 1280 by 837 the definition, the whole s
       boxes.definition.top >= 0 && boxes.definition.bottom <= 837,
     barInView: boxes.bar.top >= 0 && boxes.bar.bottom <= 837,
     viewInView: boxes.view.top >= 0 && boxes.view.bottom <= 837,
-    copyInView: boxes.copy.top >= 0 && boxes.copy.bottom <= 837,
+    usedForStartsInView: boxes.usedFor.top >= 0 && boxes.usedFor.top < 837,
   }).toEqual({
     definitionInView: true,
     barInView: true,
     viewInView: true,
-    copyInView: true,
+    usedForStartsInView: true,
   })
 })
 

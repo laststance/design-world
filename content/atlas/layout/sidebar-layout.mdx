@@ -15,7 +15,7 @@ describedAsJa:
   - '幅の狭い列にリンクやツールがあり、その横に広い本文がある画面'
   - '左か右に細い帯が付いた本文'
 notTheSameAs: []
-prompt: 'Lay out the page as a narrow secondary column beside a wide main column, and let the main column take all the width that is left. Give the side column a fixed or minimum width of about 240 px, and when the main column would shrink below about half of the container, wrap the side column above or below it so the page becomes one column. Keep the source order the same as the reading order, and mark the side column as a labelled landmark so a screen reader can find it and skip it. On a phone, stack the columns, or move the side column behind a button that a keyboard can reach and that tells assistive technology whether the column is open.'
+usedFor: 'People who move between many sections of a documentation site, a mail app or a settings screen need the navigation to stay put. A slim strip of links or tools beside the main content lets them jump around while the strip stays on hand as they read. On a small screen it drops below the main content or collapses, so the reading area gets the whole width.'
 checks:
   - 'At 1280 px wide the side column stands beside the main column.'
   - 'At 390 px wide the side column no longer stands beside the main column.'

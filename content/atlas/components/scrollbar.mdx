@@ -16,7 +16,7 @@ describedAsJa:
 notTheSameAs:
   - entry: slider
     difference: 'picks a value in a range and does not move a view'
-prompt: 'Show a scrollbar along the edge of any area whose content is longer than its box, with a track and a thumb whose length matches the visible share of the content. Let people drag the thumb, click the track to move by a page, use the wheel or trackpad, and use the keyboard (arrow keys, Page Up, Page Down, Home and End), and keep the scroll position when the content updates. If the bar is styled, keep it wide enough to grab with clear contrast against its track, and never hide it for good, since people read it to see where they are. An overlay bar may fade out when idle and return on scroll or hover, and on a touch screen use the system bar.'
+usedFor: 'When a page, a chat history, a table or a side panel is longer than its window, the scrollbar at the edge deals with the overflow. It orients the person in a space larger than the view: the thumb shows how much content exists and roughly where the visible part sits in it. It can also be dragged for a fast jump to a far place. A slider looks similar but sets a value, not a view.'
 checks:
   - 'The thumb length matches the visible share of the content.'
   - 'Dragging the thumb scrolls the content by the matching amount.'

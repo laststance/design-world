@@ -11,18 +11,19 @@ time out instead of taking its token.
 - One dark scheme: there is no light scheme and no theme toggle.
 - Pills are for controls only. Names (an entry's other names, its near entries) are plain text. One rule draws the
   pill ("The pill", below); a control's own rule adds only what sets it apart.
-- One white control on a screen, for the page's main action. The top bar has no white pill.
+- One white control on a screen at most, for the page's main action. The top bar has no white pill, and an entry page
+  has none, since it has no main action of its own.
 - No text is set on key art or any other picture. No announcement banner, no floating button.
-- The word is "Prompt", never "Say".
+- The word is "Used for": it is what an entry says of where the thing is usually used and the job it does there.
 - Links, lists and chips show only what is live: nothing links to a section or an area with nothing published. A list
   with nothing published reads "Nothing is published yet.", and no words above it invite the reader in: the home
   page's list stands under "Pattern library", a name that holds with rows and without. Words that lead into a list
   name the step it leads to: the home page's rows open areas, so they stand under "Choose an area to find a pattern."
 - Directions hold at every width: words that send the reader to a part of a page name the part ("the sources under
-  Read"), never the side of the screen it stands on, since the Prompt and the checks stand beside the stage only in a
-  wide window. They name the page they are about first, promise only what every such page gives (an entry page always
-  has its Prompt and its checks; its stage comes only with a variant the build shows, and Read only with sources), and
-  stand only where the reader can reach that page: the home page's directions, "On an entry page, copy the Prompt and
+  Read"), never the side of the screen it stands on, since the Used for text and the checks stand beside the stage only
+  in a wide window. They name the page they are about first, promise only what every such page gives (an entry page always
+  has its Used for and its checks; its stage comes only with a variant the build shows, and Read only with sources), and
+  stand only where the reader can reach that page: the home page's directions, "On an entry page, read what the thing is used for and
   its checks.", show only while its list links an area; with nothing published the home page says so and no more.
 - The site's own frame moves, and shows it: a page arrives block by block, a title travels between an index row and
   its page, the stage slides from one variant to the next, a control answers the press. All of it only under
@@ -79,8 +80,8 @@ screen with the decision's variants and checks (below), 40px under the table.
 The reading part follows 64px lower: from 64rem the contents ("On this page", 14px links, the second grey) stand in a
 column 200px wide beside a column of text at most 760px wide, and stay in view while the page scrolls, 24px under the
 top bar; below 64rem they stand above the text. The text is the article as Blume sets any article, then the entry
-page's sections: Read, Prompt (each variant with its entry's name, which leads to the entry on that variant, and a
-"Copy" of its own) and Check, where each check is a card (14px corners, the first surface, 16px text) in a grid of
+page's sections: Read, Used for (each entry the variants belong to, once, with its name, which leads to the entry, and
+what it is used for) and Check, where each check is a card (14px corners, the first surface, 16px text) in a grid of
 columns at least 220px wide.
 
 ## The entry page
@@ -90,19 +91,20 @@ documentation title step), its one-sentence definition (17px, white), "Also call
 text, "Not the same as" with one to three near entries, each linked with its difference in a few words, and the
 page's actions at the right ("Copy page", a dark grey pill, and a "Report a problem" link). Then the first screen
 (below), then the section Variants (one row per variant: its name linking to `?variant=<id>`, its credit, why it was
-kept, and its Prompt with a small dark "Copy"), then the sections Read, See (left out when empty), Prompt and Check,
-each under a 26px heading with its count beside it. A Prompt is set in Geist Mono at 16px in a block of its own, with a small dark "Copy".
+kept), then the sections Read, See (left out when empty) and Check, each under a 26px heading with its count beside
+it. What the entry is used for is set in the first screen, under its label "Used for" (14px, the second grey), at the
+compact 16px step in the text colour: 2 to 4 sentences of 200 to 400 characters (`DW1112`).
 
 ### The first screen
 
-- The stage at the left; at the right the copy control, the Prompt of the variant on the stage and the entry's checks,
-  one per line (from six checks on, the first five and an "n more" link to Check). In a window under 1264px (a phone, a
-  tablet, a small laptop) they stack: the stage, then the Prompt and the checks, and the copy control is fixed 16px
-  above the bottom of the screen, never wider than 448px. Stacked and fixed always go together; the page then ends
-  above the control, and a control the keyboard goes to comes to rest above it. Nothing around the copy control may be
-  a container, or anything else that holds what is fixed inside it.
-- With a variant's 1024 by 576 window: at 1280 by 720 and above, the definition, the whole stage and the copy control
-  are in the first screen, and the stage is at least 614px wide. On a laptop with a touch screen (a fine primary
+- The stage at the left; at the right what the entry is used for and the entry's checks, one per line (from six
+  checks on, the first five and an "n more" link to Check). In a window under 1264px (a phone, a tablet, a small
+  laptop) they stack: the stage, then Used for and the checks. Nothing on the first screen is fixed to the screen. The
+  words are the entry's, whichever variant is on the stage, so nothing in the column moves at a switch. A decision's
+  first screen has the checks only: it is no thing with a use, and the entries it compares say theirs lower on the
+  page.
+- With a variant's 1024 by 576 window: at 1280 by 720 and above, the definition, the whole stage and the start of Used
+  for are in the first screen, and the stage is at least 614px wide. On a laptop with a touch screen (a fine primary
   pointer) the 44px targets above the stage and the label's strip on it take 117px more, so there the whole stage is
   in the first screen from 837px high. On a wide, short window the first screen is narrowed so that the stage's scaled
   picture still shows whole, on such a laptop too. Under a coarse primary pointer (a tablet) the window is not scaled
@@ -110,26 +112,19 @@ each under a 26px heading with its count beside it. A Prompt is set in Geist Mon
   narrower: the first screen keeps its width, the view is 636px high (the 576px window under the label's strip), and
   the whole stage is in the first screen from 1067px high.
 - A mobile variant's 390 by 844 window fits no such first screen, since the stage never shows it shorter: beside the
-  Prompt the stage is wider than the window, which the scale of a fine primary pointer leaves at its own size and a
+  side column the stage is wider than the window, which the scale of a fine primary pointer leaves at its own size and a
   tablet lays out unscaled. Without a touch screen the view is 844px high, and the whole stage is in the first screen
   from 1218px high; with one, on a laptop or a tablet, the view is 904px high (the 844px window under the label's
   strip), and the whole stage is in the first screen from 1335px high, more than the 1024px of a large tablet on its
   side (1366 by 1024). There the specimen runs on below the first screen; the layout does not shrink it to fit.
-- The sections below the first screen (Variants, Read, See, Prompt, Check) keep the definition's measure, 760px,
+- The sections below the first screen (Variants, Read, See, Check) keep the definition's measure, 760px,
   whatever the width of the first screen.
-- The copy control is the page's one white control: "Copy prompt for <variant> + <n> checks" (without a variant,
-  "Copy prompt + <n> checks"). It copies the Prompt and the checks as plain text. Copied: it reads "Copied" with a tick
-  for 2 seconds once the text is on the clipboard, and a polite live region says so. Refused by the browser: the text
-  shows on the spot, selected, under one line that asks the reader to copy it. "Close" and Escape put it away, with
-  focus back on the control; in a short window it scrolls inside the window, above the top bar.
 - When the page's script does not come, and from the start where scripts are off, one line above the first screen says
-  so: its controls look as if they answered. It asks the reader to load the page again or to select the Prompt and its
-  checks. A specimen's own page says the same of itself.
-- Every variant's still, Prompt and label are in the page's HTML; `?variant=<id>` names the one shown, and one line
+  so: its controls look as if they answered. It asks the reader to load the page again. A specimen's own page says the same of itself.
+- Every variant's still is in the page's HTML; `?variant=<id>` names the one shown, and one line
   of script in the head marks it before the first paint and selects its tab as soon as the tab is there. Without
   scripts, and for an unknown id, the page shows the first variant. Switching keeps the address in step without adding
   history.
-- "Copied" belongs to the text that was copied: when the reader switches variant the control shows its label again.
 
 ### The stage
 
@@ -152,7 +147,7 @@ each under a 26px heading with its count beside it. A Prompt is set in Geist Mon
   reader who asked for reduced motion, a variant that moves by itself waits for "Play", each such variant for itself.
   While the accessibility tree shows, neither that notice nor "Play" lies over it.
 - From the page the stage is one keyboard stop, "Operate the specimen", preceded by a "Skip the specimen" link, whose
-  target (the Prompt and the checks) shows the focus mark when the link takes the reader there; the
+  target (the side column) shows the focus mark when the link takes the reader there; the
   frame stays inert until the reader enters it (that button, or a press on the stage), and so does the specimen
   page's own root, so that an overlay that opens with the specimen cannot take focus from the page; the page lets the
   reader in only while the stage holds its frame open, so a word to come in that arrives once they have left again
@@ -245,7 +240,8 @@ its size), Geist Mono there is set with none, and a page that is no entry page (
 sets none.
 
 Text to read is set at the 17px step, and at the compact 16px step where it stands beside or under the stage (the
-checks, the near entries, the stage's caption, the accessibility tree and a Prompt, which are set in Geist Mono).
+checks, what the entry is used for, the near entries, the stage's caption and the accessibility tree, which is set in
+Geist Mono).
 Code inside a sentence is text to read as well: Geist Mono at the compact 16px step, never the 0.875em of the words
 around it that Blume gives it.
 The 14px step is for labels, controls and meta lines only; nothing goes below 13px.
@@ -258,7 +254,7 @@ print, from 12px to 13px.
 | Role           | Family      | Faces served                     | Package                         |
 | -------------- | ----------- | -------------------------------- | ------------------------------- |
 | Text, headings | Albert Sans | 400, 400 italic, 500, 600, Latin | `@fontsource/albert-sans` 5.3.0 |
-| Code, Prompts  | Geist Mono  | 400, 500, Latin                  | `@fontsource/geist-mono` 5.3.0  |
+| Code           | Geist Mono  | 400, 500, Latin                  | `@fontsource/geist-mono` 5.3.0  |
 
 `blume.config.ts` points Blume's font configuration at the woff2 files of these packages, so the site serves the
 fonts itself and the build fetches nothing from a font service.
@@ -289,14 +285,13 @@ Up to 16px the scale rises by 2, for the inside of a control; above it by wider 
 | `--space-12` | `12px` | The bar's parts; a small pill's sides                        |
 | `--space-14` | `14px` | The sides of a pill of the stage                             |
 | `--space-16` | `16px` | A pill's sides; the page's sides on a phone                  |
-| `--space-20` | `20px` | The inside of a row, a Prompt block                          |
+| `--space-20` | `20px` | The inside of a row                                          |
 | `--space-24` | `24px` | Between the parts of a section; the menu's top               |
 | `--space-32` | `32px` | Between the section links; the page's sides from 640px       |
 | `--space-40` | `40px` | Between a section's heading and what came before it          |
 | `--space-48` | `48px` | Between sections; the menu's end                             |
 | `--space-56` | `56px` | Above the first screen's follow-on sections                  |
 | `--space-64` | `64px` | Between the first screen and the sections                    |
-| `--space-96` | `96px` | The room a page keeps above the fixed copy control           |
 
 ## The pill
 
@@ -304,9 +299,8 @@ The pill is the site's control: dark grey (`--s4`) with white words at the UI st
 16px at its sides, and fully round (`--r-pill`). Under the pointer it is a shade lighter (`--line-2`); on a device
 with a touch screen it is 44px high. One rule in `theme.css` draws it, for every element of the class `pill` and for
 the three controls Blume renders (its search button, "Copy page" and "Skip to content", which Blume draws white), and
-a control's own rule adds only what sets it apart: the search field its width and its darker ground, a tab of the stage its bare ground inside the tabs' track, a
-pill of the stage its closer sides, the small "Copy" its 32px, and the copy control the white of a page's main
-action. `style-tokens.test.ts` fails when another rule gives a control the pill's radius.
+a control's own rule adds only what sets it apart: the search field its width and its darker ground, a tab of the stage its bare ground inside the tabs' track, and a
+pill of the stage its closer sides. `style-tokens.test.ts` fails when another rule gives a control the pill's radius.
 
 ## Radii
 
@@ -331,7 +325,7 @@ What the browser draws itself takes the palette too (`theme.css`):
 ## Focus and motion
 
 Every time a transition or an animation of the site's own style sheets takes is one of these tokens, named for what
-the movement is; the stage's switch, which a script runs, keeps its own times (360ms, 200ms and 460ms, below).
+the movement is; the stage's switch, which a script runs, keeps its own time (360ms, below).
 
 | Token            | Value    | Use                                                                    |
 | ---------------- | -------- | ---------------------------------------------------------------------- |
@@ -340,8 +334,6 @@ the movement is; the stage's switch, which a script runs, keeps its own times (3
 | `--dur-answer`   | `180ms`  | What answers the reader: a row under the pointer, the menu as it opens |
 | `--dur-fade`     | `200ms`  | The running specimen fading in over its still                          |
 | `--dur-slide`    | `240ms`  | The arrow of an index row sliding into place                           |
-| `--dur-draw`     | `260ms`  | The tick of "Copied" being drawn                                       |
-| `--dur-pulse`    | `320ms`  | The pulse of "Copied"                                                  |
 | `--dur-switch`   | `440ms`  | The stage's strip moving from one variant to the next                  |
 | `--dur-move`     | `480ms`  | What two pages share, moving from its place to its place               |
 | `--dur-arrive`   | `620ms`  | A block of a page rising into place                                    |
@@ -350,7 +342,6 @@ the movement is; the stage's switch, which a script runs, keeps its own times (3
 | `--delay-step`   | `45ms`   | From one block of an arriving page to the next                         |
 | `--delay-last`   | `380ms`  | The latest any block starts                                            |
 | `--delay-behind` | `60ms`   | Before the next page's column fades in behind the one that leaves      |
-| `--delay-tick`   | `80ms`   | Before the tick of "Copied" is drawn, after its pulse has begun        |
 
 - `theme.css` draws the focus mark on `:focus-visible`: `box-shadow: 0 0 0 2px var(--bg)` for the black ring and
   `outline: 2px solid var(--fg)` with a 2px offset for the white ring.
@@ -371,10 +362,9 @@ the movement is; the stage's switch, which a script runs, keeps its own times (3
   (`lib/shared-transitions.ts` names them). A definition is not shared: its lines break differently in a row.
 - A switch of variant (`entry-page.css`, `live-switch.ts`): the stage is a strip, and the picture on it leaves to the
   side the reader came from as the next one comes in from the side they went to (440ms), inside the stage's corners;
-  the mark of the selected tab slides to the tab pressed and the copy control takes the width of its new words
-  (360ms), which fade in (200ms); the next Prompt rises into place (460ms). A press made while a switch is on its way
+  the mark of the selected tab slides to the tab pressed (360ms). A press made while a switch is on its way
   starts from the variant asked for last.
-- The "Copied" confirmation pulses once (320ms) and draws its tick (260ms). An index row under the pointer or the
+- An index row under the pointer or the
   keyboard takes a lighter shade with a ring, shows an arrow at its end, which slides into place over 240ms, and
   rises by 3px (180ms). Under the press a button darkens and what is on it gives a little (it is drawn at 0.97 of its
   size); the button itself keeps its size, so that a press near its edge is not lost.

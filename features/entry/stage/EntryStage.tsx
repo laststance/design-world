@@ -1,18 +1,18 @@
 import type { ReactElement } from 'react'
 
 import type { FirstScreenView } from './first-screen-view.ts'
-import { PromptPanel } from './PromptPanel.tsx'
+import { SidePanel } from './SidePanel.tsx'
 import { useSelectedVariant } from './stage-hooks.ts'
 import { Stage } from './Stage.tsx'
 
 /**
  * The first screen of an entry page, as one island rendered on the server in place: the stage at the left (the
- * variants running, one at a time) and, at the right, the Prompt of the variant on the stage, the entry's checks and
- * the copy control. On a narrow screen they stack in reading order: stage, then Prompt and checks. An entry whose
- * build shows no variant gets no stage, only its own Prompt and checks.
+ * variants running, one at a time) and, at the right, what the entry is used for and its checks. On a narrow screen
+ * they stack in reading order: stage, then Used for and checks. An entry whose build shows no variant gets no stage,
+ * only its Used for and checks.
  *
  * The first screen (`EntryFirstScreen.astro`) renders it with `client:load`. The server renders every variant's
- * still, Prompt and label; the page's CSS shows the one the address names until the island hydrates and after.
+ * still; the page's CSS shows the one the address names until the island hydrates and after.
  *
  * @param props - The first screen's view, worked out on the server.
  * @returns The first screen.
@@ -34,7 +34,7 @@ export function EntryStage({
   return (
     <div className="entry-first-screen" data-entry-stage="">
       {selected && <Stage onSelect={select} selected={selected} view={view} />}
-      <PromptPanel selected={selected} view={view} />
+      <SidePanel view={view} />
     </div>
   )
 }

@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "Three angles shown at once, plus radio buttons that switch a large preview.",
-  "prompt": "Fill an area with a smooth blend from one color to the next along a straight line, set by an angle or by a direction such as to the right. Give each color stop a position, make a hard edge by giving two stops the same position, and keep a plain color behind the gradient as a fallback. Keep any text above it readable at both ends of the blend, and treat the gradient as decoration so no information depends on it.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

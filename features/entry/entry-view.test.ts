@@ -5,6 +5,14 @@ import type { ContentFile, VariantFile } from '../../lib/catalog.ts'
 
 import { entryPageView } from './entry-view.ts'
 
+/** What Drawer is used for, as its file writes it. */
+const DRAWER_USED_FOR =
+  'A list of orders or a set of filters opens a panel from the screen edge while the page stays in sight behind it. The person reads or edits one row in context without losing their place. A drawer suits a quick look better than a decision that must be answered first.'
+
+/** What Modal is used for, as its file writes it. */
+const MODAL_USED_FOR =
+  'Some questions must be answered before anything else happens: delete this file for good, discard unsaved work, finish this step to continue. A modal puts that single question in front of everything and holds the page until the person answers. Lighter matters belong in a drawer.'
+
 /** Drawer as its file reads: a draft with two sources to read and none to see. */
 const DRAWER_FILE: ContentFile = {
   path: 'content/atlas/components/drawer.mdx',
@@ -26,7 +34,7 @@ const DRAWER_FILE: ContentFile = {
         difference: 'blocks the page behind it until it is closed',
       },
     ],
-    prompt: 'Open the details in a drawer anchored to the right edge.',
+    usedFor: DRAWER_USED_FOR,
     checks: [
       'Escape closes the drawer.',
       'Focus returns to the control that opened the drawer.',
@@ -81,7 +89,7 @@ const MODAL_FILE: ContentFile = {
         difference: 'is anchored to an edge and can leave the page usable',
       },
     ],
-    prompt: 'Ask for the confirmation in a modal dialog centred on the screen.',
+    usedFor: MODAL_USED_FOR,
     checks: [
       'With the dialog open, Tab never reaches the page behind it.',
       'Escape closes the dialog.',
@@ -129,7 +137,6 @@ const VARIANT_FILES: VariantFile[] = [
       origin: 'original',
       credit: 'Made for this site, November 2026',
       keptBecause: 'The page stays in view but dimmed.',
-      prompt: 'Open the details in a drawer from the right that dims the rest.',
       platform: 'web',
       movesByItself: false,
       stillState: 'open',
@@ -146,7 +153,6 @@ const VARIANT_FILES: VariantFile[] = [
       credit: 'Made for this site, November 2026',
       keptBecause:
         'The list stays readable and usable while one row is edited.',
-      prompt: 'Open the details in a drawer that pushes the list narrower.',
       platform: 'web',
       movesByItself: false,
       stillState: 'open',
@@ -226,25 +232,6 @@ test('lists the variants the review build publishes in the Variants section, eac
   ])
 })
 
-test("words each row's Copy after its variant: what completes its name and what it announces", () => {
-  // Arrange
-  const catalog = buildCatalog({
-    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
-    variantFiles: VARIANT_FILES,
-  })
-
-  // Act
-  const view = entryPageView(catalog, '/atlas/components/drawer', null)
-
-  // Assert
-  expect(
-    view.variantRows.map((row) => [row.copyNameDetail, row.copiedAnnouncement]),
-  ).toEqual([
-    ['the Prompt for Overlay', 'Copied the Prompt for Overlay.'],
-    ['the Prompt for Push', 'Copied the Prompt for Push.'],
-  ])
-})
-
 test("names the page's title as the entry's row on its area's index names it", () => {
   // Arrange
   const catalog = buildCatalog({
@@ -273,12 +260,9 @@ test('puts the variants the review build publishes on the stage of the first scr
 
   // Assert
   expect([
-    view.firstScreen.variants.map((variant) => variant.copyLabel),
+    view.firstScreen.variants.map((variant) => variant.id),
     view.firstScreenStyles.includes('[data-entry-variant="drawer--push"]'),
-  ]).toEqual([
-    ['Copy prompt for Overlay + 4 checks', 'Copy prompt for Push + 4 checks'],
-    true,
-  ])
+  ]).toEqual([['drawer--overlay', 'drawer--push'], true])
 })
 
 test('gives the sources to read as a section with its count, and leaves See out when it is empty', () => {

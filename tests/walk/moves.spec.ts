@@ -69,7 +69,7 @@ for (const { what, held } of [
     // The router has put its state into the history entry: from here on it takes the links
     await page.waitForFunction(() => history.state !== null)
     await follow(page, '.stage-skip')
-    await expect(page).toHaveURL(/#drawer-first-screen-prompt$/u)
+    await expect(page).toHaveURL(/#drawer-first-screen-side$/u)
     const letModalCome = await holdBack(page, '**/atlas/components/modal')
 
     // Act
@@ -312,7 +312,7 @@ test.describe('with motion', () => {
     // Act
     // A place on the page, then Push pressed and Back before the switch's update runs
     await follow(page, '.stage-skip')
-    await expect(page).toHaveURL(/#drawer-first-screen-prompt$/u)
+    await expect(page).toHaveURL(/#drawer-first-screen-side$/u)
     await follow(page, '[data-variant-tab="drawer--push"]')
     await page.evaluate(() => history.back())
     await expect(page).toHaveURL(/\/atlas\/components\/drawer$/u)
@@ -322,7 +322,7 @@ test.describe('with motion', () => {
     // Push pressed, then a link to a place on the page followed before the switch's update runs
     await follow(page, '[data-variant-tab="drawer--push"]')
     await follow(page, '.stage-skip')
-    await expect(page).toHaveURL(/#drawer-first-screen-prompt$/u)
+    await expect(page).toHaveURL(/#drawer-first-screen-side$/u)
     const updatesAfterLink = await runHeldUpdate()
     await page.waitForTimeout(700)
     seen.push(`${await where()} ${String(updatesAfterLink)}`)
@@ -330,7 +330,7 @@ test.describe('with motion', () => {
     // Assert
     expect(seen).toEqual([
       `/atlas/components/drawer null ${hasViewTransitions ? '1' : '0'}`,
-      `/atlas/components/drawer?variant=drawer--push#drawer-first-screen-prompt drawer--push ${hasViewTransitions ? '1' : '0'}`,
+      `/atlas/components/drawer?variant=drawer--push#drawer-first-screen-side drawer--push ${hasViewTransitions ? '1' : '0'}`,
     ])
   })
 
@@ -368,7 +368,7 @@ test.describe('with motion', () => {
     // Two entries of places on the page that have no state, as the browser makes for links followed before the router
     // and the stage are there: Back from the second comes to the first
     await page.evaluate(() => {
-      history.pushState(null, '', '#drawer-first-screen-prompt')
+      history.pushState(null, '', '#drawer-first-screen-side')
       history.pushState(null, '', '#check')
     })
 
@@ -376,7 +376,7 @@ test.describe('with motion', () => {
     await follow(page, '[data-variant-tab="drawer--push"]')
     await page.evaluate(() => history.back())
     await expect(page).toHaveURL(
-      /\/atlas\/components\/drawer#drawer-first-screen-prompt$/u,
+      /\/atlas\/components\/drawer#drawer-first-screen-side$/u,
     )
     // The switch's update runs once the browser has asked for it (a frame after the press, once it has its picture)
     await page
@@ -409,7 +409,7 @@ test.describe('with motion', () => {
 
     // Assert
     expect(`${where} ${String(updates)}`).toBe(
-      `/atlas/components/drawer#drawer-first-screen-prompt null ${hasViewTransitions ? '1' : '0'}`,
+      `/atlas/components/drawer#drawer-first-screen-side null ${hasViewTransitions ? '1' : '0'}`,
     )
   })
 
@@ -447,7 +447,7 @@ test.describe('with motion', () => {
     // Two entries of places on the page that have no state, as the browser makes for links followed before the router
     // and the stage are there: Back from the second comes to the first
     await page.evaluate(() => {
-      history.pushState(null, '', '#drawer-first-screen-prompt')
+      history.pushState(null, '', '#drawer-first-screen-side')
       history.pushState(null, '', '#check')
     })
     // A link to the first place, as an entry's text can hold one, which the reader opens in another tab with Ctrl (Meta
@@ -455,8 +455,8 @@ test.describe('with motion', () => {
     await page.evaluate(() => {
       const link = document.createElement('a')
       link.className = 'walk-place-link'
-      link.href = '#drawer-first-screen-prompt'
-      link.textContent = 'To the Prompt'
+      link.href = '#drawer-first-screen-side'
+      link.textContent = 'To Used for'
       document.querySelector('#blume-content article')?.prepend(link)
     })
     const otherTab = page.context().waitForEvent('page')
@@ -470,7 +470,7 @@ test.describe('with motion', () => {
     await follow(page, '[data-variant-tab="drawer--push"]')
     await page.evaluate(() => history.back())
     await expect(page).toHaveURL(
-      /\/atlas\/components\/drawer#drawer-first-screen-prompt$/u,
+      /\/atlas\/components\/drawer#drawer-first-screen-side$/u,
     )
     // The switch's update runs once the browser has asked for it (a frame after the press, once it has its picture)
     await page
@@ -503,7 +503,7 @@ test.describe('with motion', () => {
 
     // Assert
     expect(`${where} ${String(updates)}`).toBe(
-      `/atlas/components/drawer#drawer-first-screen-prompt null ${hasViewTransitions ? '1' : '0'}`,
+      `/atlas/components/drawer#drawer-first-screen-side null ${hasViewTransitions ? '1' : '0'}`,
     )
   })
 
@@ -538,22 +538,22 @@ test.describe('with motion', () => {
         ]),
       )
     })
-    // The tab bears a name, and a link to the Prompt, as an entry's text can hold one, names it as its target: the
+    // The tab bears a name, and a link to Used for, as an entry's text can hold one, names it as its target: the
     // router leaves such a link to the browser, which follows it in this tab (Firefox in a task after the press)
     await page.evaluate(() => {
       window.name = 'reader'
       const link = document.createElement('a')
       link.className = 'walk-place-link'
-      link.href = '#drawer-first-screen-prompt'
+      link.href = '#drawer-first-screen-side'
       link.target = 'reader'
-      link.textContent = 'To the Prompt'
+      link.textContent = 'To Used for'
       document.querySelector('#blume-content article')?.prepend(link)
     })
 
     // Act
     await follow(page, '[data-variant-tab="drawer--push"]')
     await follow(page, '.walk-place-link')
-    await expect(page).toHaveURL(/#drawer-first-screen-prompt$/u)
+    await expect(page).toHaveURL(/#drawer-first-screen-side$/u)
     // The switch's update runs once the browser has asked for it (a frame after the press, once it has its picture)
     await page
       .waitForFunction(
@@ -585,7 +585,7 @@ test.describe('with motion', () => {
 
     // Assert
     expect(`${where} ${String(updates)}`).toBe(
-      `/atlas/components/drawer?variant=drawer--push#drawer-first-screen-prompt drawer--push ${hasViewTransitions ? '1' : '0'}`,
+      `/atlas/components/drawer?variant=drawer--push#drawer-first-screen-side drawer--push ${hasViewTransitions ? '1' : '0'}`,
     )
   })
 
@@ -620,24 +620,24 @@ test.describe('with motion', () => {
         ]),
       )
     })
-    // The tab bears a name, and a link to the Prompt, as an entry's text can hold one, names it as its target and says
+    // The tab bears a name, and a link to Used for, as an entry's text can hold one, names it as its target and says
     // that the tab it opens gets no opener and no referrer: the router leaves such a link to the browser, which follows
     // a target that is this tab's own name in this tab, whatever the link says of a tab it would open
     await page.evaluate(() => {
       window.name = 'reader'
       const link = document.createElement('a')
       link.className = 'walk-place-link'
-      link.href = '#drawer-first-screen-prompt'
+      link.href = '#drawer-first-screen-side'
       link.target = 'reader'
       link.rel = 'noopener noreferrer'
-      link.textContent = 'To the Prompt'
+      link.textContent = 'To Used for'
       document.querySelector('#blume-content article')?.prepend(link)
     })
 
     // Act
     await follow(page, '[data-variant-tab="drawer--push"]')
     await follow(page, '.walk-place-link')
-    await expect(page).toHaveURL(/#drawer-first-screen-prompt$/u)
+    await expect(page).toHaveURL(/#drawer-first-screen-side$/u)
     // The switch's update runs once the browser has asked for it (a frame after the press, once it has its picture)
     await page
       .waitForFunction(
@@ -669,7 +669,7 @@ test.describe('with motion', () => {
 
     // Assert
     expect(`${where} ${String(updates)} ${page.context().pages().length}`).toBe(
-      `/atlas/components/drawer?variant=drawer--push#drawer-first-screen-prompt drawer--push ${hasViewTransitions ? '1' : '0'} 1`,
+      `/atlas/components/drawer?variant=drawer--push#drawer-first-screen-side drawer--push ${hasViewTransitions ? '1' : '0'} 1`,
     )
   })
 })
@@ -711,7 +711,7 @@ test("Back to an entry the router knows nothing of, because a link was pressed b
   await page.goto('/atlas/components/drawer', { waitUntil: 'commit' })
   await expect(page.locator('.stage-skip')).toBeAttached()
   await follow(page, '.stage-skip')
-  await expect(page).toHaveURL(/#drawer-first-screen-prompt$/u)
+  await expect(page).toHaveURL(/#drawer-first-screen-side$/u)
   letTheRouterCome()
   await page.waitForFunction(() => history.state !== null)
   await page.evaluate(() => history.back())
@@ -734,7 +734,7 @@ test("a second link pressed while the first one's page waits to be put in place 
   await page.goto('/atlas/components/modal')
   await stageReady(page)
   await follow(page, '.stage-skip')
-  await expect(page).toHaveURL(/#modal-first-screen-prompt$/u)
+  await expect(page).toHaveURL(/#modal-first-screen-side$/u)
   await follow(page, '.entry-near a[href="/atlas/components/drawer"]')
   await expect(page.locator('h1')).toHaveText('Drawer')
   await stageReady(page)
@@ -785,13 +785,13 @@ test("a second link pressed while the first one's page waits to be put in place 
   // Act
   // Back to the place on the Modal that the reader skipped to before
   await page.evaluate(() => history.back())
-  await expect(page).toHaveURL(/\/modal#modal-first-screen-prompt$/u)
+  await expect(page).toHaveURL(/\/modal#modal-first-screen-side$/u)
   letTheIndexCome()
   await page.waitForTimeout(700)
 
   // Assert
   expect(meanwhile).toEqual(['Drawer', '/atlas/components/drawer', true])
-  await expect(page).toHaveURL(/\/modal#modal-first-screen-prompt$/u)
+  await expect(page).toHaveURL(/\/modal#modal-first-screen-side$/u)
   await expect(page.locator('h1')).toHaveText('Modal')
 })
 
@@ -1081,9 +1081,9 @@ for (const title of ['Push', 'Inline']) {
 
     // Assert
     await expect(
-      page.getByRole('button', {
-        name: `Copy prompt for ${title} + 4 checks`,
-      }),
+      page
+        .getByRole('region', { name: 'Variants', exact: true })
+        .getByRole('link', { name: 'Overlay' }),
     ).toBeFocused()
   })
 }

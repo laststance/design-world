@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "Serif, sans-serif and monospace set on the same words, with a switch that changes a paragraph.",
-  "prompt": "Choose one typeface for body text and, if needed, one for headings, and list fallbacks that end with a generic family. Load only the weights and styles that the design uses, and give the text a readable size and line height. Do not use more than two typefaces on one page, and check that letters stay clear at small sizes, including the characters of every language the interface supports. On a small screen, keep the same typefaces and adjust only size and spacing.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",
