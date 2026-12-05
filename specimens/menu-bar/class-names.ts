@@ -1,7 +1,10 @@
+import { MENU_POPUP_CLASS } from '../shared/popup-class-names.ts'
+
 /**
  * The Tailwind classes of the menu bar specimen. Only that specimen loads this file, so a build that shows none of it
- * holds no rule of these classes (`../shared/class-names.ts` says why). The menus' popups and items come from
- * `../shared/popup-class-names.ts`.
+ * holds no rule of these classes (`../shared/class-names.ts` says why). The menus' separators, group labels and marks
+ * come from `../shared/popup-class-names.ts`; the popup and the items are the bar's own, since a bar's menus follow
+ * rules that a button's menu does not (a switch is at once, and the outline is the keys').
  */
 
 /** The made-up window: a title strip, the menu bar and the note. */
@@ -44,3 +47,41 @@ export const NOTE_CLASS = 'grid gap-2 p-4 text-neutral-100'
 /** A sample of the state key that holds a whole bar. */
 export const SAMPLE_BAR_CLASS =
   'flex items-center gap-0.5 rounded-md border border-white/10 bg-neutral-900/70 p-1 [&>span]:px-2'
+
+/**
+ * The popup of one menu of the bar: the shared surface, with two changes of the bar's own.
+ *
+ * - A switch from a neighbour menu (Base UI marks both popups `data-instant="group"`) has no transition: the new menu is
+ *   there at once, at full strength, and the old one is gone in the same frame, so that two menus are never on the screen
+ *   together and the words of the old one never show through the new one.
+ * - A close fades, and takes 100 ms where an opening takes 150 ms, so that the menu is out of the way sooner than it came.
+ *
+ * Under reduced motion no rule of the shared surface moves anything, so the close is one frame.
+ */
+export const BAR_POPUP_CLASS = `group/menu ${MENU_POPUP_CLASS} motion-safe:data-ending-style:duration-100 data-[instant=group]:transition-none data-[instant=group]:data-starting-style:scale-100 data-[instant=group]:data-starting-style:opacity-100`
+
+/** The shape of an item of the bar's menus: 36 px tall, 44 px on a device with a touch screen. */
+const BAR_ITEM_SHAPE_CLASS =
+  'flex min-h-9 any-pointer-coarse:min-h-11 cursor-default select-none items-center gap-2 rounded-lg px-3 py-1.5 outline-0 data-disabled:pointer-events-none data-disabled:text-neutral-500 active:brightness-75'
+
+/**
+ * What the highlight of an item draws, by who lit it (`data-lit-by` on the popup, set from the reason of Base UI's
+ * highlight):
+ *
+ * - The keys (an arrow, a typed letter, the opening of a menu) light the item with a fill and a 2 px outline inside it,
+ *   which is how a keyboard reader finds the place they are at.
+ * - The pointer lights it with the fill alone, and only where a pointer can hover, so that a tap leaves nothing lit and
+ *   no outline stays on the row that a finger touched while the menu stays open.
+ */
+const BAR_ITEM_LIGHT_CLASS =
+  'data-highlighted:text-white [@media(hover:hover)]:data-highlighted:bg-white/10 group-data-[lit-by=keys]/menu:data-highlighted:bg-white/10 group-data-[lit-by=keys]/menu:data-highlighted:outline-2 group-data-[lit-by=keys]/menu:data-highlighted:-outline-offset-2 group-data-[lit-by=keys]/menu:data-highlighted:outline-white/70'
+
+/** An item of the bar's menus, whether it acts, ticks or is one of a group of radio items. */
+export const BAR_ITEM_CLASS = `${BAR_ITEM_SHAPE_CLASS} text-neutral-100 ${BAR_ITEM_LIGHT_CLASS}`
+
+/**
+ * The pinned look of an item that the pointer lights, for the key's sample: the fill alone, written plain because a
+ * still has no pointer to hover. The keys' highlight needs no class of its own: `data-highlighted` inside a popup that
+ * says `data-lit-by="keys"` draws it, as on the real item.
+ */
+export const PINNED_POINTER_ITEM_CLASS = 'bg-white/10 text-white'

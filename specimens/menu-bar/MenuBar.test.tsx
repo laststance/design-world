@@ -195,7 +195,64 @@ test('choosing the Large text size makes the note text large', async () => {
   )
 })
 
-test('the state key names nine states from Resting to After a choice', async () => {
+test('the status line stands above the window, where no open menu can cover it', async () => {
+  // Arrange
+  await drawSpecimen()
+  const status = container.querySelector('[role="status"]')
+  const bar = container.querySelector('[role="menubar"]')
+
+  // Act
+  const position = status?.compareDocumentPosition(bar ?? document.body) ?? 0
+
+  // Assert
+  // The bar follows the status line in the page (DOCUMENT_POSITION_FOLLOWING is 4)
+  expect(position & Node.DOCUMENT_POSITION_FOLLOWING).toBe(4)
+})
+
+test('an open menu is drawn inside the main area, so that no part of the page lies outside a landmark', async () => {
+  // Arrange
+  await drawSpecimen()
+
+  // Act
+  await press(barWord('File'))
+
+  // Assert
+  expect(
+    container
+      .querySelector('main')
+      ?.contains(document.querySelector('[role="menu"]')),
+  ).toBe(true)
+})
+
+test('an open menu says the keys lit its highlight until the pointer moves it', async () => {
+  // Arrange
+  await drawSpecimen()
+
+  // Act
+  await press(barWord('File'))
+
+  // Assert
+  expect(
+    document.querySelector('[role="menu"]')?.getAttribute('data-lit-by'),
+  ).toBe('keys')
+})
+
+test("the key pins the outline on the keys' sample and none on the pointer's", async () => {
+  // Arrange
+  await drawSpecimen()
+
+  // Act
+  const samples = Array.from(
+    container.querySelectorAll(
+      'section[aria-labelledby="states-heading"] [data-lit-by]',
+    ),
+  ).map((sample) => sample.getAttribute('data-lit-by'))
+
+  // Assert
+  expect(samples).toEqual(['keys', 'pointer', 'keys', 'keys'])
+})
+
+test('the state key names ten states from Resting to After a choice', async () => {
   // Arrange
   await drawSpecimen()
 
@@ -212,6 +269,7 @@ test('the state key names nine states from Resting to After a choice', async () 
     'Menu open',
     'Neighbour hovered',
     'Item highlighted',
+    'Item under the pointer',
     'Item disabled',
     'Item ticked',
     'After a choice',

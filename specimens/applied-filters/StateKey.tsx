@@ -8,6 +8,8 @@ import {
   SAMPLE_CHIP_CLASS,
   SAMPLE_CLASS,
   SAMPLE_CODE_CLASS,
+  SAMPLE_KEY_CLASS,
+  SAMPLE_ROOM_CLASS,
   SAMPLE_ROW_CLASS,
 } from './class-names.ts'
 
@@ -17,16 +19,18 @@ interface SampleProps {
   readonly chips: readonly string[]
   /** The line under the picture: what tells this state apart. */
   readonly code: string
+  /** Whether the room of a chip that a press just removed stands after the chips: empty, dashed. */
+  readonly hasRoom?: boolean
 }
 
 /**
  * A row of applied filters pinned in one state, for the state key: the chips as the page draws them, and the words that
  * tell the state apart. It is a picture, so it holds nothing that takes focus.
  *
- * @param props - The chips and the line under the picture.
+ * @param props - The chips, the line under the picture and whether a removed chip's room stands.
  * @returns The sample.
  */
-function Sample({ chips, code }: SampleProps): ReactElement {
+function Sample({ chips, code, hasRoom = false }: SampleProps): ReactElement {
   return (
     <div className={SAMPLE_CLASS}>
       <div className={SAMPLE_ROW_CLASS}>
@@ -35,6 +39,8 @@ function Sample({ chips, code }: SampleProps): ReactElement {
             {chip} ×
           </span>
         ))}
+        {/* The room of a chip that went, which no other chip has slid into */}
+        {hasRoom ? <span className={SAMPLE_ROOM_CLASS} /> : null}
       </div>
       <code className={SAMPLE_CODE_CLASS}>{code}</code>
     </div>
@@ -56,7 +62,7 @@ const NAMED_STATES: readonly NamedState[] = [
     id: 'applied',
     name: 'Filters applied',
     description:
-      'Each filter in force is one chip, in a fixed order, with a Clear all button set apart at the end.',
+      'Each filter in force is one chip, in a fixed order, with a Clear all button in a row of its own under them.',
     sample: (
       <Sample
         chips={['Lamps', 'White']}
@@ -68,11 +74,12 @@ const NAMED_STATES: readonly NamedState[] = [
     id: 'removed',
     name: 'One removed',
     description:
-      'A chip went. Its check box in the rail is unticked in the same beat, and the focus moved to a neighbour chip.',
+      "A chip went. Its check box in the rail is unticked in the same beat and the focus moved to a neighbour chip. The chip's room stays empty until the pointer leaves the row, so that no other chip slides under the point that was pressed.",
     sample: (
       <Sample
         chips={['Lamps']}
-        code={'Showing 4 of 12 items\nfocus: next chip'}
+        code={'Showing 4 of 12 items\nroom held, focus on a neighbour'}
+        hasRoom
       />
     ),
   },
@@ -105,9 +112,12 @@ const NAMED_STATES: readonly NamedState[] = [
  */
 export const StateKey = memo(function StateKey(): ReactElement {
   return (
-    <StateKeyList
-      intro="Every state of the list, held still and named. Tick and remove values above to put the live list in each of them."
-      states={NAMED_STATES}
-    />
+    // Four states stand two by two from 1024 px, never three and one with the fourth alone
+    <div className={SAMPLE_KEY_CLASS}>
+      <StateKeyList
+        intro="Every state of the list, held still and named. Tick and remove values above to put the live list in each of them."
+        states={NAMED_STATES}
+      />
+    </div>
   )
 })
