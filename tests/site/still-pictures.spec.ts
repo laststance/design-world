@@ -1,0 +1,517 @@
+import { expect, test } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
+
+import { pressTab } from './tab-key.ts'
+
+/**
+ * The stills the Atlas index and the Variants index draw as pictures (`DESIGN.md`, "Image outline" and "A still in a
+ * tile"): every one has the image outline, an Atlas tile shows the centre of its area's marked still and not a whole
+ * window at a third, and a tile answers the pointer and the keyboard as a whole.
+ */
+
+/** The windows the pages are looked at in, as `DESIGN.md` names them. */
+const WIDTHS_PX = [390, 768, 1280]
+
+/** The height of the window; any height shows the same layout. */
+const WINDOW_HEIGHT_PX = 900
+
+/** The least mean luminance (0 to 1) of the part of a still a tile shows: under it a tile reads as a black block. */
+const LEAST_MEAN_LUMINANCE = 0.06
+
+/** The least spread (standard deviation of the luminance) of the part shown: under it the picture has no structure. */
+const LEAST_LUMINANCE_SPREAD = 0.05
+
+/** The least share of its natural size at which a tile draws its still, so that a specimen's print stays readable. */
+const LEAST_STILL_SCALE = 0.55
+
+/**
+ * Opens a page at a width and waits until the blocks of its arrival have settled, so that a tile is measured where it
+ * stays.
+ *
+ * @param page - The browser's page.
+ * @param address - The page's address.
+ * @param width - The window's width in pixels.
+ */
+async function openAt(
+  page: Page,
+  address: string,
+  width: number,
+): Promise<void> {
+  await page.setViewportSize({ width, height: WINDOW_HEIGHT_PX })
+  await page.goto(address)
+  await page.evaluate(async () => {
+    await Promise.allSettled(
+      document
+        .getAnimations()
+        .filter(
+          (animation) =>
+            animation.effect instanceof KeyframeEffect &&
+            animation.effect.target?.checkVisibility() === true,
+        )
+        .map(async (animation) => animation.finished),
+    )
+  })
+}
+
+/**
+ * Reads the colour of the outline of a picture's box as the box draws it, so that the test does not depend on how an
+ * engine writes `oklch(1 0 0 / 0.1)`. A canvas keeps a colour of low opacity with a rounded channel (white at 10% reads
+ * as 245 to 255), so the colour is told white from its channels at 240 or more, and its opacity is read in tenths.
+ *
+ * @param box - The box of a still picture (`.still-picture`).
+ * @returns Whether the outline is white, and its opacity in tenths (1 for 10%, 3 for 30%).
+ *
+ * @example
+ * ```ts
+ * await outlineColourOf(page.locator('.still-picture').first()) // => { isWhite: true, tenthsOfOpacity: 1 }
+ * ```
+ */
+async function outlineColourOf(
+  box: Locator,
+): Promise<{ isWhite: boolean; tenthsOfOpacity: number }> {
+  return box.evaluate((element) => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 1
+    canvas.height = 1
+    const context = canvas.getContext('2d', { willReadFrequently: true })
+    // A page without a canvas cannot read a colour: the test says so, and does not pass on nothing
+    if (context === null) {
+      throw new Error('The page has no 2D canvas.')
+    }
+    // A colour the canvas cannot read leaves the opaque black set first, which the test then reports
+    context.fillStyle = '#000'
+    context.fillStyle = getComputedStyle(element, '::after').outlineColor
+    context.fillRect(0, 0, 1, 1)
+    const [red = 0, green = 0, blue = 0, alpha = 0] = context.getImageData(
+      0,
+      0,
+      1,
+      1,
+    ).data
+    return {
+      isWhite: [red, green, blue].every((channel) => channel >= 240),
+      tenthsOfOpacity: Math.round((alpha / 255) * 10),
+    }
+  })
+}
+
+// Each width is a set of tests of its own
+for (const width of WIDTHS_PX) {
+  // protects=every picture of the Atlas and of the Variants index stands in a box with the image outline: 1px, inside
+  // the edge, pure white at 10%, over the media corners; fails_when=a tile draws a picture without the class, the
+  // outline takes a colour of the palette or another width, or the box no longer clips the picture; no_claim=how the
+  // edge looks to a reader is judged by a reader
+  test(`every still on the Atlas and on the Variants index has the image outline: 1px, inside the edge, white at 10% (${width}px)`, async ({
+    page,
+  }) => {
+    // Arrange
+    const problemsByPage: Record<string, string[]> = {}
+    const picturesByPage: Record<string, number> = {}
+
+    // Act
+    // Each page that draws stills as tiles is read once it has arrived
+    for (const address of ['/atlas', '/variants']) {
+      await openAt(page, address, width)
+      const pictures = await page.evaluate(() => {
+        const canvas = document.createElement('canvas')
+        canvas.width = 1
+        canvas.height = 1
+        const context = canvas.getContext('2d', { willReadFrequently: true })
+        // A page without a canvas cannot read a colour: the test says so, and does not pass on nothing
+        if (context === null) {
+          throw new Error('The page has no 2D canvas.')
+        }
+        const colourAsRgba = (colour: string): number[] => {
+          // Each colour is drawn on a clear canvas: a second one would be drawn over the first
+          context.clearRect(0, 0, 1, 1)
+          // A colour the canvas cannot read leaves the opaque black set first, which the test then reports
+          context.fillStyle = '#000'
+          context.fillStyle = colour
+          context.fillRect(0, 0, 1, 1)
+          return [...context.getImageData(0, 0, 1, 1).data]
+        }
+        return [
+          ...document.querySelectorAll('.atlas-tiles img, .variants-grid img'),
+        ].map((image) => {
+          const box = image.closest('.still-picture')
+          // A picture outside a box of the class has no outline at all
+          if (box === null) {
+            return [`${image.getAttribute('src')} stands in no .still-picture`]
+          }
+          const outline = getComputedStyle(box, '::after')
+          const [red = 0, green = 0, blue = 0, alpha = 0] = colourAsRgba(
+            outline.outlineColor,
+          )
+          const boxStyle = getComputedStyle(box)
+          return [
+            ...(outline.outlineWidth === '1px'
+              ? []
+              : [`outline is ${outline.outlineWidth} wide`]),
+            ...(outline.outlineStyle === 'solid'
+              ? []
+              : [`outline is ${outline.outlineStyle}`]),
+            ...(outline.outlineOffset === '-1px'
+              ? []
+              : [`outline is offset ${outline.outlineOffset}`]),
+            // White at 10%: a canvas rounds the channels of so faint a colour (245 to 255) and its alpha (25 or 26)
+            ...([red, green, blue].every((channel) => channel >= 240) &&
+            Math.round((alpha / 255) * 10) === 1
+              ? []
+              : [`outline colour is ${[red, green, blue, alpha].join(',')}`]),
+            ...(boxStyle.overflow === 'hidden'
+              ? []
+              : [`box overflow is ${boxStyle.overflow}`]),
+            ...(boxStyle.borderTopLeftRadius === '8px'
+              ? []
+              : [`box corner is ${boxStyle.borderTopLeftRadius}`]),
+          ].map((problem) => `${image.getAttribute('src')}: ${problem}`)
+        })
+      })
+      picturesByPage[address] = pictures.length
+      problemsByPage[address] = pictures.flat()
+    }
+
+    // Assert
+    // A page that drew no picture would pass on nothing: 13 areas on the Atlas, hundreds of variants on the other
+    expect(picturesByPage['/atlas']).toBeGreaterThanOrEqual(13)
+    expect(picturesByPage['/variants']).toBeGreaterThan(100)
+    expect(problemsByPage).toEqual({ '/atlas': [], '/variants': [] })
+  })
+
+  // protects=the 13 tiles of the Atlas show the centre of a marked still, enlarged 1.8 times, which has light, structure
+  // and a size to read, and no two tiles show one entry; fails_when=a tile goes back to a whole window at a third, a
+  // cover is a near-black block or one picture stands for two areas; no_claim=which still tells an area best is chosen
+  // by looking, and the choice is not judged here
+  test(`each tile of the Atlas shows a crop of its area's still: enlarged 1.8 times, lit, with structure, and drawn at 0.55 of its size or more (${width}px)`, async ({
+    page,
+  }) => {
+    // Arrange
+    await openAt(page, '/atlas', width)
+
+    // Act
+    // The tiles below the first screen load as the page scrolls: each picture is asked for at once, and read once decoded
+    const tiles = await page.evaluate(async () => {
+      const images = [
+        ...document.querySelectorAll<HTMLImageElement>('.atlas-tile-art img'),
+      ]
+      // A picture that waits for the scroll is asked for at once
+      for (const image of images) {
+        image.loading = 'eager'
+      }
+      await Promise.all(images.map(async (image) => image.decode()))
+      const sampleWidth = 64
+      const sampleHeight = 36
+      const canvas = document.createElement('canvas')
+      canvas.width = sampleWidth
+      canvas.height = sampleHeight
+      const context = canvas.getContext('2d', { willReadFrequently: true })
+      // A page without a canvas cannot sample a picture: the test says so, and does not pass on nothing
+      if (context === null) {
+        throw new Error('The page has no 2D canvas.')
+      }
+      return images.map((image) => {
+        const box = image.closest('.still-picture')
+        // A picture outside a box of the class cannot be read as a tile’s picture
+        if (box === null) {
+          throw new Error('A tile’s picture stands in no .still-picture.')
+        }
+        const boxRect = box.getBoundingClientRect()
+        const imageRect = image.getBoundingClientRect()
+        const drawnScale = imageRect.width / image.naturalWidth
+        // Only the part of the still inside the box is drawn: the sample is that part, in the still's own pixels
+        context.drawImage(
+          image,
+          (boxRect.left - imageRect.left) / drawnScale,
+          (boxRect.top - imageRect.top) / drawnScale,
+          boxRect.width / drawnScale,
+          boxRect.height / drawnScale,
+          0,
+          0,
+          sampleWidth,
+          sampleHeight,
+        )
+        const { data } = context.getImageData(0, 0, sampleWidth, sampleHeight)
+        const luminances = Array.from(
+          { length: sampleWidth * sampleHeight },
+          (_unused, pixel) =>
+            ((data[pixel * 4] ?? 0) * 0.2126 +
+              (data[pixel * 4 + 1] ?? 0) * 0.7152 +
+              (data[pixel * 4 + 2] ?? 0) * 0.0722) /
+            255,
+        )
+        const mean =
+          luminances.reduce((sum, value) => sum + value, 0) / luminances.length
+        const variance =
+          luminances.reduce((sum, value) => sum + (value - mean) ** 2, 0) /
+          luminances.length
+        return {
+          src: image.getAttribute('src') ?? '',
+          mean,
+          spread: Math.sqrt(variance),
+          zoom: imageRect.width / boxRect.width,
+          drawnScale,
+        }
+      })
+    })
+    const entryOf = (src: string): string =>
+      (src.split('/').at(-1) ?? '').split('--')[0] ?? ''
+
+    // Assert
+    // A page with no tile would pass on nothing
+    expect(tiles.length).toBeGreaterThanOrEqual(13)
+    expect(
+      tiles
+        .filter(({ mean }) => mean < LEAST_MEAN_LUMINANCE)
+        .map(({ src }) => src),
+    ).toEqual([])
+    expect(
+      tiles
+        .filter(({ spread }) => spread < LEAST_LUMINANCE_SPREAD)
+        .map(({ src }) => src),
+    ).toEqual([])
+    expect(
+      tiles
+        .filter(({ drawnScale }) => drawnScale < LEAST_STILL_SCALE)
+        .map(({ src, drawnScale }) => `${src} at ${drawnScale.toFixed(2)}`),
+    ).toEqual([])
+    // The still is enlarged 1.8 times inside its box (--still-zoom), not shown whole
+    expect(tiles.map(({ zoom }) => Math.round(zoom * 100) / 100)).toEqual(
+      tiles.map(() => 1.8),
+    )
+    // No picture stands for two areas, and no entry for two
+    expect(new Set(tiles.map(({ src }) => src)).size).toBe(tiles.length)
+    expect(new Set(tiles.map(({ src }) => entryOf(src))).size).toBe(
+      tiles.length,
+    )
+  })
+
+  // protects=a title of a variant tile of the Variants index stands as two lines, the entry's name over the variant's,
+  // with no separator in it, so that no line of a title ends on a "·"; fails_when=the title is one string with a
+  // separator again, the two names run into one line or a separator falls at the end of a line;
+  // no_claim=the meta line under the title is judged by its own test
+  test(`no title of a tile of the Variants index has a separator, and the entry's name and the variant's stand on two lines (${width}px)`, async ({
+    page,
+  }) => {
+    // Arrange
+    await openAt(page, '/variants', width)
+
+    // Act
+    const titles = await page.evaluate(() =>
+      [...document.querySelectorAll('.variants-tile-title')].map((title) => {
+        const entry = title.querySelector('.tile-entry-title')
+        const variant = title.querySelector('.tile-variant-title')
+        // A title without its two lines is reported whole
+        if (entry === null || variant === null) {
+          return { text: title.textContent ?? '', onTwoLines: false }
+        }
+        return {
+          text: title.textContent ?? '',
+          onTwoLines:
+            variant.getBoundingClientRect().top >=
+            entry.getBoundingClientRect().bottom - 1,
+        }
+      }),
+    )
+
+    // Assert
+    // A page with no tile would pass on nothing
+    expect(titles.length).toBeGreaterThan(100)
+    expect(titles.filter(({ text }) => text.includes('·'))).toEqual([])
+    expect(titles.filter(({ onTwoLines }) => !onTwoLines)).toEqual([])
+  })
+
+  // protects=the meta line of a variant tile wraps between its parts, and its separator stands only between two parts on
+  // one line, so that none ends a line at 390px, where two tiles across leave 171px for "Components · original · web";
+  // fails_when=a part is split over two lines, a separator is left at the end of a line or at the start of one, or a part
+  // loses its separator; no_claim=the words of the parts are held by the unit tests of the view
+  test(`the meta line of a tile of the Variants index wraps between its parts, with a separator only between two parts on one line (${width}px)`, async ({
+    page,
+  }) => {
+    // Arrange
+    await openAt(page, '/variants', width)
+
+    // Act
+    const metas = await page.evaluate(() =>
+      [...document.querySelectorAll('.variants-meta')].map((meta) => {
+        const clipLeft =
+          meta.querySelector('.tile-meta-clip')?.getBoundingClientRect().left ??
+          Number.NaN
+        const parts = [...meta.querySelectorAll('.tile-meta-part')]
+        return parts.flatMap((part, index) => {
+          const rect = part.getBoundingClientRect()
+          const before = parts[index - 1]?.getBoundingClientRect()
+          const startsLine = before === undefined || rect.top > before.top + 1
+          // A part's separator lies in the 12px before it: inside the clip only where the part is not the line's first
+          const separatorShown = rect.left >= clipLeft - 0.5
+          const problems = [
+            ...(separatorShown === !startsLine
+              ? []
+              : [
+                  startsLine
+                    ? 'a part that starts a line shows a separator'
+                    : 'a part that follows another on its line has none',
+                ]),
+            ...(rect.height < 30 ? [] : ['a part is split over two lines']),
+            ...(getComputedStyle(part, '::before').content === '"·"'
+              ? []
+              : ['a part has no separator to draw']),
+          ]
+          return problems.map(
+            (problem) => `${part.textContent ?? ''}: ${problem}`,
+          )
+        })
+      }),
+    )
+
+    // Assert
+    // A page with no tile would pass on nothing
+    expect(metas.length).toBeGreaterThan(100)
+    expect(metas.flat()).toEqual([])
+  })
+}
+
+// protects=under the keyboard the page's double ring surrounds the whole Atlas tile, concentric with its picture's
+// corners, and not the name alone; fails_when=the ring goes back to the 29px of the name in a tile of 338px, loses a ring,
+// or its corners are not the picture's; no_claim=the colour of the ring is held by the rule for every Tab stop of the
+// site (site-rules.spec.ts)
+test(
+  'under Tab the double focus ring surrounds the whole Atlas tile, with the corners of its picture',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    // The ring is read as it stands: for this reader no colour eases in over a moment
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await openAt(page, '/atlas', 1280)
+
+    // Act
+    // Tab by Tab until the keyboard is on the first tile's link
+    for (let presses = 0; presses < 60; presses += 1) {
+      await pressTab(page)
+      const isOnTile = await page.evaluate(
+        () => document.activeElement?.matches('.atlas-tile-link') === true,
+      )
+      // The keyboard has reached the first tile
+      if (isOnTile) {
+        break
+      }
+    }
+    const ring = await page.evaluate(() => {
+      const link = document.activeElement
+      const tile = link?.closest('.atlas-tile')
+      const picture = tile?.querySelector('.still-picture')
+      // A keyboard that is not on a tile’s link leaves nothing to measure
+      if (link === null || link === undefined || !tile || !picture) {
+        throw new Error('The keyboard is not on a tile’s link.')
+      }
+      const style = getComputedStyle(link)
+      const linkRect = link.getBoundingClientRect()
+      const tileRect = tile.getBoundingClientRect()
+      return {
+        outline: `${style.outlineWidth} ${style.outlineStyle} ${style.outlineColor}`,
+        offset: style.outlineOffset,
+        firstShadow: style.boxShadow.split(/,(?![^(]*\))/u)[0] ?? '',
+        linkCorner: style.borderTopLeftRadius,
+        pictureCorner: getComputedStyle(picture).borderTopLeftRadius,
+        widthGapPx: Math.abs(linkRect.width - tileRect.width),
+        heightGapPx: Math.abs(linkRect.height - tileRect.height),
+        heightPx: linkRect.height,
+      }
+    })
+
+    // Assert
+    expect(ring.outline).toBe('2px solid rgb(255, 255, 255)')
+    expect(ring.offset).toBe('2px')
+    expect(ring.firstShadow).toContain('rgb(0, 0, 0) 0px 0px 0px 2px')
+    expect([ring.linkCorner, ring.pictureCorner]).toEqual(['8px', '8px'])
+    // The ring is round the tile: its box is the tile's, which is far more than the 29px of the name
+    expect(ring.heightPx).toBeGreaterThan(250)
+    expect(ring.widthGapPx).toBeLessThanOrEqual(6)
+    expect(ring.heightGapPx).toBeLessThanOrEqual(6)
+  },
+)
+
+// protects=a pointer anywhere on an Atlas tile underlines its name and raises its picture's outline from 10% to 30%
+// white, and no other tile answers; fails_when=only the name answers, the outline does not rise, or another tile rises
+// with it; no_claim=the fade's length is held by feedback-rules.test.ts
+test(
+  'a pointer on an Atlas tile underlines its name and raises its picture’s outline to 30% white, and leaves the other tiles as they are',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await openAt(page, '/atlas', 1280)
+    const hoveredTile = page.locator('.atlas-tile').nth(1)
+    const otherTile = page.locator('.atlas-tile').nth(2)
+    const underlineOf = async (tile: Locator): Promise<string> =>
+      tile
+        .locator('.atlas-tile-title')
+        .evaluate((title) => getComputedStyle(title).textDecorationLine)
+
+    // Act
+    // The pointer rests on the tile's picture, not on its name: the link's stretched box lies over the picture
+    await hoveredTile.hover({ position: { x: 40, y: 40 } })
+
+    // Assert
+    await expect
+      .poll(async () => outlineColourOf(hoveredTile.locator('.still-picture')))
+      .toEqual({ isWhite: true, tenthsOfOpacity: 3 })
+    expect(await underlineOf(hoveredTile)).toBe('underline')
+    expect(await outlineColourOf(otherTile.locator('.still-picture'))).toEqual({
+      isWhite: true,
+      tenthsOfOpacity: 1,
+    })
+    expect(await underlineOf(otherTile)).toBe('none')
+  },
+)
+
+// protects=a pointer on a tile of the Variants index raises its picture's outline from 10% to 30% white, as an Atlas
+// tile's does; fails_when=the outline stays at 10% under the pointer; no_claim=the picture's small enlargement under the
+// pointer is held by the page's own tests
+test(
+  'a pointer on a tile of the Variants index raises its picture’s outline to 30% white',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await openAt(page, '/variants', 1280)
+    const tile = page.locator('[data-variant-id="drawer--push"]')
+    const picture = tile.locator('.still-picture')
+    await picture.scrollIntoViewIfNeeded()
+
+    // Act
+    await picture.hover()
+
+    // Assert
+    await expect
+      .poll(async () => outlineColourOf(picture))
+      .toEqual({ isWhite: true, tenthsOfOpacity: 3 })
+  },
+)
+
+// protects=a press darkens a whole Atlas tile to 0.82 of its brightness for a reader who asked for less motion too, and
+// the shade goes when the button is released; fails_when=the shade stands only under the motion block, or sticks after
+// the release; no_claim=the give of what is on a control is held by feedback.spec.ts
+test(
+  'a press on an Atlas tile darkens the whole tile with reduced motion as well, and the shade goes on release',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await openAt(page, '/atlas', 1280)
+    const tile = page.locator('.atlas-tile').nth(1)
+    const filterOf = async (): Promise<string> =>
+      tile.evaluate((element) => getComputedStyle(element).filter)
+    await tile.hover({ position: { x: 40, y: 40 } })
+
+    // Act
+    await page.mouse.down()
+    const pressed = await filterOf()
+    // The pointer leaves before the release, so that the release is no click on the link
+    await page.mouse.move(2, 2)
+    await page.mouse.up()
+    const released = await filterOf()
+
+    // Assert
+    expect([pressed, released]).toEqual(['brightness(0.82)', 'none'])
+  },
+)

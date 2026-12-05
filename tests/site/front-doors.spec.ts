@@ -113,7 +113,7 @@ for (const width of WIDTHS_PX) {
 
   // protects=a reader of the Atlas index meets the opening with the white main action to every entry by name, and a
   // still for each area; fails_when=the pill goes to the foot of the list again, a second control is white, or a still
-  // does not load; no_claim=which still stands for an area is not judged
+  // does not load; no_claim=which still stands for an area and how it is cropped are judged by still-pictures.spec.ts
   test(`the Atlas index opens with a headline, its eyebrow, one white main action to every entry and a still that loads for each area (${width}px)`, async ({
     page,
   }) => {

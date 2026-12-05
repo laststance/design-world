@@ -92,10 +92,12 @@ test('a tile shows the variant’s still with its title and one meta line, and o
   const tile = page.locator('[data-variant-id="drawer--push"]')
 
   // Act
-  await expect(tile.getByText('Drawer · Push', { exact: true })).toBeVisible()
-  await expect(
-    tile.getByText('Components · original · web', { exact: true }),
-  ).toBeVisible()
+  await expect(tile.getByText('Drawer', { exact: true })).toBeVisible()
+  await expect(tile.getByText('Push', { exact: true })).toBeVisible()
+  // The meta line is three parts, drawn apart by a separator that stands only between two parts on one line
+  await expect(tile.getByText('Components', { exact: true })).toBeVisible()
+  await expect(tile.getByText('original', { exact: true })).toBeVisible()
+  await expect(tile.getByText('web', { exact: true })).toBeVisible()
   await expect(tile.locator('img')).toHaveAttribute(
     'src',
     '/stills/drawer--push.png',
