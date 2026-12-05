@@ -415,6 +415,17 @@ characters (`DW1112`).
   stage's view. For a
   reader who asked for reduced motion, a variant that moves by itself waits for "Play", each such variant for itself.
   While the accessibility tree shows, neither that notice nor "Play" lies over it.
+- The view is a part of the specimen, and says so while more of the specimen lies below. Once the frame is ready the stage
+  reads the running specimen's document (the frame is of the same origin): while the document is taller than the window
+  it shows, and not scrolled to its end, the view fades into its own ground (`--s2`) over its lowest `--space-64`, as a
+  window onto something taller does (`data-more-below` on the view). The fade is a picture, over the frame and under the
+  buttons, and takes no press. It is gone for a specimen that fits its window (an app screen that scrolls inside itself:
+  about one variant in six), once a reader inside has scrolled the specimen to its end, and under the accessibility
+  tree, and it is not drawn before the frame is ready, since the still does not know the specimen's height. A count of
+  what lies below is not used: it is a number that changes with every state of the specimen, set over a picture. Nor is
+  "Operate the specimen" moved to the cut: its place is the stage's keyboard stop and its strip. `tests/site/stage-more-below.spec.ts`
+  holds the mark against the frame's own document at 390, 768 and 1280px, the fade's size, and End and Home inside the
+  specimen.
 - From the page the stage is one keyboard stop, "Operate the specimen", preceded by a "Skip the specimen" link, whose
   target (the side column) shows the focus mark when the link takes the reader there; the
   frame stays inert until the reader enters it (that button, or a press on the stage), and so does the specimen
