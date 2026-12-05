@@ -367,6 +367,8 @@
   }
   .sp .status-chip {
     display: inline-block;
+    /* At the top of its line, not on its baseline, which each machine sets a pixel apart from the text's */
+    vertical-align: top;
     padding: 0 10px;
     border-radius: 999px;
     background: #0f2a1b;
@@ -385,10 +387,13 @@
   @container (min-width: 22rem) {
     .sp .dl.beside > div {
       grid-template-columns: minmax(6rem, 9rem) minmax(0, 1fr);
-      align-items: baseline;
+      /* Top, not baseline: where two faces or two sizes share a baseline, each machine sets the line a pixel apart. The
+         key's 2px stands it where the baseline did (a 13px line against a 15px line). */
+      align-items: start;
     }
     .sp .dl.beside > div > dt {
       grid-column: 1;
+      padding-top: 2px;
     }
     .sp .dl.beside > div > dd {
       grid-column: 2;
@@ -421,10 +426,12 @@
   .sp #dl-multi > div {
     grid-template-columns: minmax(5rem, 7rem) minmax(0, 1fr);
     grid-auto-flow: row dense;
-    align-items: baseline;
+    /* Top, not baseline, as the pairs beside each other (the key's 2px stands it where the baseline did) */
+    align-items: start;
   }
   .sp #dl-multi dt {
     grid-column: 1;
+    padding-top: 2px;
   }
   .sp #dl-multi dd {
     grid-column: 2;

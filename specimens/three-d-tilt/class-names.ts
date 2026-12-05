@@ -57,6 +57,20 @@ export const DIAGRAMS_CLASS = 'flex flex-wrap items-start justify-center gap-4'
 /** One diagram with its caption. */
 export const DIAGRAM_CLASS = 'flex flex-col items-center gap-1'
 
+/**
+ * The box a diagram stands in: the drawing's own 144 by 90 px, which the labels over it are placed in. A label is HTML
+ * over the drawing, not SVG text: SVG text at a font size of 9 in a scaled `viewBox` has a box at a fraction of a pixel
+ * that each machine rounds its own way (0.9 px apart).
+ */
+export const DIAGRAM_FRAME_CLASS = 'relative h-[90px] w-36'
+
+/**
+ * A word over a diagram: a box 40 px wide and 10 px tall at a place of whole pixels (the place of each label stands
+ * beside it), so that no machine's measure of the letters moves the box.
+ */
+export const DIAGRAM_LABEL_CLASS =
+  'pointer-events-none absolute block h-2.5 w-10 text-[8px] leading-[10px] text-neutral-300 select-none'
+
 /** The caption of a diagram. */
 export const DIAGRAM_CAPTION_CLASS = 'text-xs text-neutral-300'
 

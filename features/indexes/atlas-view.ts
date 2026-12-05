@@ -41,13 +41,55 @@ interface AtlasTile extends AreaLink {
   readonly cover: VariantTile | null
 }
 
+/** An entry of an area and the variant whose still stands for the area. */
+interface AreaCover {
+  readonly entry: Entry
+  readonly variant: Variant
+}
+
 /**
- * Finds the variant whose still stands for an area: the first variant with a still of the entry that has the most
- * variants (the entry the area shows the most of; a tie goes to the first by title), and one that is no phone's, since a
- * phone's upright still stands small in a wide tile. It is a rule over the catalog and no list of names, so that a new
- * entry or variant is considered at once and no name can go stale.
+ * Finds the cover a person marked: the first variant that carries `areaCover` and can be a cover, a variant with a still
+ * that is no phone's (an upright still would stand small in a wide tile). Entries come by title and a variant by its
+ * position, so two marks in one area give the same cover on every run.
  *
- * {@link atlasTiles} calls it for each live area.
+ * {@link coverOf} calls it before it falls back to a rule.
+ *
+ * @param catalog - The catalog.
+ * @param entries - The area's published entries, by title.
+ * @returns The entry and its marked variant, or `undefined` while no variant of the area is marked.
+ *
+ * @example
+ * ```ts
+ * markedCoverOf(catalog, shownEntries(catalog, 'color'))?.variant.id // => 'additive-colour--states'
+ * ```
+ */
+function markedCoverOf(
+  catalog: Catalog,
+  entries: readonly Entry[],
+): AreaCover | undefined {
+  // Entries by title, then each entry's variants by position: the first mark found is the one that stands
+  for (const entry of entries) {
+    const variant = shownVariantsOf(catalog, entry).find(
+      (candidate) =>
+        candidate.areaCover === true &&
+        candidate.hasStill &&
+        candidate.platform !== 'mobile',
+    )
+    // The first entry with a usable mark gives the cover
+    if (variant !== undefined) {
+      return { entry, variant }
+    }
+  }
+  return undefined
+}
+
+/**
+ * Finds the cover of an area by a rule, for an area in which no variant is marked: the first variant with a still of the
+ * entry that has the most variants (a tie goes to the first by title), and one that is no phone's, since a phone's
+ * upright still stands small in a wide tile. It is a rule over the catalog and no list of names, so that a new entry or
+ * variant is considered at once and no name can go stale.
+ *
+ * {@link coverOf} calls it when {@link markedCoverOf} finds nothing.
  *
  * @param catalog - The catalog.
  * @param entries - The area's published entries, by title.
@@ -55,13 +97,13 @@ interface AtlasTile extends AreaLink {
  *
  * @example
  * ```ts
- * coverOf(catalog, shownEntries(catalog, 'components'))?.variant.id // => 'button--states'
+ * mostVariantsCoverOf(catalog, shownEntries(catalog, 'components'))?.variant.id // => 'drawer--overlay'
  * ```
  */
-export function coverOf(
+function mostVariantsCoverOf(
   catalog: Catalog,
   entries: readonly Entry[],
-): { readonly entry: Entry; readonly variant: Variant } | undefined {
+): AreaCover | undefined {
   const candidates = entries.flatMap((entry) => {
     const variants = shownVariantsOf(catalog, entry)
     const withStills = variants.filter((variant) => variant.hasStill)
@@ -84,6 +126,32 @@ export function coverOf(
     first,
   )
   return { entry: best.entry, variant: best.variant }
+}
+
+/**
+ * Finds the variant whose still stands for an area: the one a person marked with `areaCover` (the marks are chosen by
+ * looking at the stills, `DESIGN.md`, "A still in a tile"), and where none is marked the first wide still of the entry
+ * with the most variants. A mark on a variant that cannot be a cover (no still, or a phone's) is passed over, so that a
+ * tile never loses its picture to a stale mark.
+ *
+ * {@link atlasTiles} calls it for each live area.
+ *
+ * @param catalog - The catalog.
+ * @param entries - The area's published entries, by title.
+ * @returns The entry and its variant, or `undefined` when no entry of the area has a variant with a still.
+ *
+ * @example
+ * ```ts
+ * coverOf(catalog, shownEntries(catalog, 'components'))?.variant.id // => 'gauge--readouts'
+ * ```
+ */
+export function coverOf(
+  catalog: Catalog,
+  entries: readonly Entry[],
+): AreaCover | undefined {
+  return (
+    markedCoverOf(catalog, entries) ?? mostVariantsCoverOf(catalog, entries)
+  )
 }
 
 /**

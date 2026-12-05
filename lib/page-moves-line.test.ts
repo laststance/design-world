@@ -303,6 +303,54 @@ test('marks the page a move has reached when a title travels to it, one that the
   ]).toEqual(['travels', 'stays', 'stays'])
 })
 
+test('marks the page a move has reached when the page tree is new to the window, so that it can fade in after the page that leaves: from a page without the tree, not from one that has it', () => {
+  // Arrange
+  markPageMoves(document, window)
+  onTestFinished(() => {
+    document.documentElement.removeAttribute('data-tree-opens')
+    document.body.replaceChildren()
+  })
+  /** Blume's navigation aside as a page has it: hidden from 64rem on a page at the whole width (`lg:hidden`). */
+  const treeOf = (page: Document, className: string): HTMLElement => {
+    const aside = page.createElement('aside')
+    aside.setAttribute('data-blume-nav-drawer', '')
+    aside.className = className
+    return aside
+  }
+  const wholeWidth = 'lg:hidden'
+  const withTree = 'lg:sticky'
+  const marksAfterMove = (from: string, to: string): string => {
+    document.body.replaceChildren(treeOf(document, from))
+    const nextDocument = document.implementation.createHTMLDocument('')
+    nextDocument.body.replaceChildren(treeOf(nextDocument, to))
+    document.dispatchEvent(
+      Object.assign(new Event('astro:before-swap'), {
+        to: new URL('/atlas/components/drawer', window.location.href),
+        signal: new AbortController().signal,
+        newDocument: nextDocument,
+      }),
+    )
+    document.dispatchEvent(new Event('astro:after-swap'))
+    return document.documentElement.hasAttribute('data-tree-opens')
+      ? 'opens'
+      : 'stays'
+  }
+
+  // Act
+  const fromAFrontDoor = marksAfterMove(wholeWidth, withTree)
+  const betweenTwoPagesWithTheTree = marksAfterMove(withTree, withTree)
+  const toAFrontDoor = marksAfterMove(withTree, wholeWidth)
+  const betweenTwoFrontDoors = marksAfterMove(wholeWidth, wholeWidth)
+
+  // Assert
+  expect([
+    fromAFrontDoor,
+    betweenTwoPagesWithTheTree,
+    toAFrontDoor,
+    betweenTwoFrontDoors,
+  ]).toEqual(['opens', 'stays', 'stays', 'stays'])
+})
+
 test('marks a page whose island could not start, so that its styles can say so', () => {
   // Arrange
   markPageMoves(document, window)

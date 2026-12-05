@@ -9,5 +9,6 @@
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",
-  "specimen": "dark-patterns/states.html"
+  "specimen": "dark-patterns/states.html",
+  "areaCover": true
 }

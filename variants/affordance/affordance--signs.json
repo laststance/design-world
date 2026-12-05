@@ -10,5 +10,6 @@
   "movesByItself": false,
   "stillState": "closed",
   "specimen": "affordance/signs.html",
-  "position": 1
+  "position": 1,
+  "areaCover": true
 }

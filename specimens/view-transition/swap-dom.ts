@@ -28,25 +28,31 @@ export function hasViewTransitions(doc: Document): boolean {
  * @param doc - The document the specimen runs in.
  * @param path - The path {@link choosePath} chose.
  * @param update - What changes the page: it has to leave the new view in the document when it returns.
+ * @param direction - Which way the view goes, `open` for the detail view and `back` for the list. A view transition
+ * has it on the root element as `data-vt-direction` while it runs, so that the style sheet gives Back a shorter move
+ * than opening.
  * @returns A promise that settles when the transition has ended, or at once for a plain swap. It never rejects: a
  * transition that is skipped, for instance in a hidden tab, also ends.
  *
  * @example
  * ```ts
- * await swapView(document, 'view-transition', () => { flushSync(() => dispatch(action)) })
+ * await swapView(document, 'view-transition', () => { flushSync(() => dispatch(action)) }, 'open')
  * ```
  */
 export async function swapView(
   doc: Document,
   path: SwapPath,
   update: () => void,
+  direction: 'open' | 'back',
 ): Promise<void> {
   // A plain swap is the change with nothing around it
   if (path !== 'view-transition') {
     update()
     return
   }
+  doc.documentElement.dataset.vtDirection = direction
   const transition = doc.startViewTransition(update)
   // A skipped or failed transition has still ended, and the page is in its new state
   await transition.finished.catch(() => undefined)
+  delete doc.documentElement.dataset.vtDirection
 }

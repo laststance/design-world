@@ -479,6 +479,8 @@
   }
   .sp .num {
     display: inline-grid;
+    /* At the top of its line, not on its baseline, which each machine sets a pixel apart from the words' */
+    vertical-align: top;
     place-items: center;
     width: 1.625rem;
     height: 1.625rem;

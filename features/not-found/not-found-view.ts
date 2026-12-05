@@ -1,6 +1,6 @@
 import { isLive } from '../../lib/catalog.ts'
 import type { Catalog } from '../../lib/catalog.ts'
-import { liveSections, SEARCH_PROMPT, SECTIONS } from '../../lib/site.ts'
+import { browseSections, SECTIONS } from '../../lib/site.ts'
 import type { Section } from '../../lib/site.ts'
 
 /** The small word over the headline: what the page answers with. */
@@ -29,8 +29,6 @@ interface SectionPill {
 interface NotFoundView {
   readonly eyebrow: string
   readonly lead: string
-  /** What the search field says before the reader presses it. */
-  readonly searchWords: string
   /** The words above the pills; `null` when there is no pill, and then no words stand there. */
   readonly sectionsLead: string | null
   /** The live sections, in the top bar's order. */
@@ -42,7 +40,7 @@ interface NotFoundView {
  * published, so that the page links to no empty section and invites the reader into no row that is not there.
  *
  * `NotFound.astro` calls it while the page renders, with the build's catalog. It asks {@link isLive} through
- * {@link liveSections}, as the top bar does.
+ * {@link browseSections}, as the footer's Browse column does, so that the two lists are equal.
  *
  * @param catalog - The catalog.
  * @param sectionsToLink - The sections the pills are chosen from; {@link SECTIONS} unless the caller passes its own.
@@ -50,7 +48,7 @@ interface NotFoundView {
  *
  * @example
  * ```ts
- * notFoundView(catalog).sections // => [{ label: 'Atlas', href: '/atlas' }, { label: 'About', href: '/about' }]
+ * notFoundView(catalog).sections // => [{ label: 'Atlas', href: '/atlas' }, { label: 'Variants', href: '/variants' }]
  * notFoundView(catalog).sectionsLead // => 'Start from a section.'
  * ```
  */
@@ -58,14 +56,13 @@ export function notFoundView(
   catalog: Catalog,
   sectionsToLink: readonly Section[] = SECTIONS,
 ): NotFoundView {
-  const sections = liveSections(
+  const sections = browseSections(
     (address) => isLive(catalog, address),
     sectionsToLink,
   ).map((section) => ({ label: section.label, href: section.path }))
   return {
     eyebrow: NOT_FOUND_EYEBROW,
     lead: NOT_FOUND_LEAD,
-    searchWords: SEARCH_PROMPT,
     // Words that lead into a row stand only above a row that holds something
     sectionsLead: sections.length > 0 ? START_FROM_A_SECTION : null,
     sections,
