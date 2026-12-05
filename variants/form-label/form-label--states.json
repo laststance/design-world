@@ -4,6 +4,7 @@
   "title": "Six label states",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "It shows one label and box in the rest, hover, focus within, required, disabled and error states.",
   "platform": "web",
   "movesByItself": false,

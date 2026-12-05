@@ -1,0 +1,232 @@
+import { expect, test } from 'vitest'
+
+import { buildCatalog } from '../../lib/catalog.ts'
+import type { ContentFile } from '../../lib/catalog.ts'
+import { deriveSearchKeywords } from '../../lib/search-keywords.ts'
+
+import { aToZView, letterOf } from './a-to-z.ts'
+
+/** An entry as its file reads, with the other names it goes by. */
+function entryFile(
+  id: string,
+  title: string,
+  area: string,
+  otherNames: readonly string[],
+): ContentFile {
+  const describedAs = [`${title} in plain words`, `${title} as someone says it`]
+  const describedAsJa = ['画面に出る部品', '名前を知らない部品']
+  return {
+    path: `content/atlas/${area}/${id}.mdx`,
+    frontmatter: {
+      title,
+      description: `A ${title.toLowerCase()} is a part of an interface.`,
+      type: 'term',
+      mode: 'wide',
+      area,
+      otherNames,
+      describedAs,
+      describedAsJa,
+      notTheSameAs: [],
+      usedFor:
+        'A list of orders or a set of filters opens a panel from the screen edge while the page stays in sight behind it. The person reads or edits one row in context without losing their place. A drawer suits a quick look better than a decision that must be answered first.',
+      checks: ['One.', 'Two.', 'Three.'],
+      read: [],
+      see: [],
+      search: {
+        keywords: deriveSearchKeywords(otherNames, describedAs, describedAsJa),
+      },
+    },
+  }
+}
+
+/** The index pages the two areas need. */
+const INDEX_FILES: readonly ContentFile[] = [
+  { path: 'content/atlas/index.mdx', frontmatter: { title: 'Atlas' } },
+  {
+    path: 'content/atlas/components/index.mdx',
+    frontmatter: { title: 'Components' },
+  },
+  { path: 'content/atlas/layout/index.mdx', frontmatter: { title: 'Layout' } },
+]
+
+test('files a name under its first letter in capitals, without its accent, and a name that begins with a digit or a sign under #', () => {
+  // Arrange
+  const names = [
+    'side panel',
+    'Édition',
+    '12 columns',
+    '@media',
+    ':focus-visible',
+  ]
+
+  // Act
+  const letters = names.map(letterOf)
+
+  // Assert
+  expect(letters).toEqual(['S', 'E', '#', '#', '#'])
+})
+
+test('lists an entry’s other name under its own letter as a pointer to the entry', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [
+      ...INDEX_FILES,
+      entryFile('drawer', 'Drawer', 'components', ['side panel', 'slide-over']),
+    ],
+    variantFiles: [],
+  })
+
+  // Act
+  const view = aToZView(catalog)
+
+  // Assert
+  expect(view.groups.map((group) => [group.letter, group.rows])).toEqual([
+    [
+      'D',
+      [
+        {
+          name: 'Drawer',
+          address: '/atlas/components/drawer',
+          kind: 'entry',
+          note: 'Components',
+        },
+      ],
+    ],
+    [
+      'S',
+      [
+        {
+          name: 'side panel',
+          address: '/atlas/components/drawer',
+          kind: 'pointer',
+          note: 'Drawer',
+        },
+        {
+          name: 'slide-over',
+          address: '/atlas/components/drawer',
+          kind: 'pointer',
+          note: 'Drawer',
+        },
+      ],
+    ],
+  ])
+})
+
+test('puts the entries of every area in one alphabetical order, each with the name of its area', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [
+      ...INDEX_FILES,
+      entryFile('modal', 'Modal', 'components', []),
+      entryFile('grid', 'Grid', 'layout', []),
+      entryFile('drawer', 'Drawer', 'components', []),
+    ],
+    variantFiles: [],
+  })
+
+  // Act
+  const rows = aToZView(catalog).groups.flatMap((group) => group.rows)
+
+  // Assert
+  expect(rows.map((row) => `${row.name}, ${row.note}`)).toEqual([
+    'Drawer, Components',
+    'Grid, Layout',
+    'Modal, Components',
+  ])
+})
+
+test('keeps a pointer apart from the entry of the same name and lists the entry first', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [
+      ...INDEX_FILES,
+      entryFile('drawer', 'Drawer', 'components', []),
+      entryFile('sheet', 'Sheet', 'components', ['drawer']),
+    ],
+    variantFiles: [],
+  })
+
+  // Act
+  const group = aToZView(catalog).groups.find(({ letter }) => letter === 'D')
+
+  // Assert
+  expect(
+    group?.rows.map((row) => `${row.kind}: ${row.name} -> ${row.note}`),
+  ).toEqual(['entry: Drawer -> Components', 'pointer: drawer -> Sheet'])
+})
+
+test('lists no pointer for an other name that is the entry’s own title in other letters, and an other name once', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [
+      ...INDEX_FILES,
+      entryFile('drawer', 'Drawer', 'components', [
+        'DRAWER',
+        'side panel',
+        'Side Panel',
+      ]),
+    ],
+    variantFiles: [],
+  })
+
+  // Act
+  const names = aToZView(catalog)
+    .groups.flatMap((group) => group.rows)
+    .map((row) => row.name)
+
+  // Assert
+  expect(names).toEqual(['Drawer', 'side panel'])
+})
+
+test('gives the letters that have a name a heading id of their own, # last-named "Numbers and symbols", and none for a letter without a name', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [
+      ...INDEX_FILES,
+      entryFile('drawer', 'Drawer', 'components', ['12 columns']),
+    ],
+    variantFiles: [],
+  })
+
+  // Act
+  const groups = aToZView(catalog).groups.map((group) => [
+    group.id,
+    group.letter,
+    group.name,
+  ])
+
+  // Assert
+  expect(groups).toEqual([
+    ['letter-symbols', '#', 'Numbers and symbols'],
+    ['letter-d', 'D', 'D'],
+  ])
+})
+
+test('counts the entries and the other names in the sentence under the title', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [
+      ...INDEX_FILES,
+      entryFile('drawer', 'Drawer', 'components', ['side panel', 'slide-over']),
+      entryFile('modal', 'Modal', 'components', ['dialog']),
+    ],
+    variantFiles: [],
+  })
+
+  // Act
+  const { lead } = aToZView(catalog)
+
+  // Assert
+  expect(lead).toBe('2 entries by name, and 3 other names that point to them.')
+})
+
+test('has no group while no entry is published', () => {
+  // Arrange
+  const catalog = buildCatalog({ contentFiles: [], variantFiles: [] })
+
+  // Act
+  const { groups } = aToZView(catalog)
+
+  // Assert
+  expect(groups).toEqual([])
+})

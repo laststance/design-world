@@ -4,6 +4,7 @@
   "title": "Names for controls",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "An icon button with no name against one with an aria-label, plus names from text and from a label, the label-in-name rule and the order of sources.",
   "platform": "web",
   "movesByItself": false,

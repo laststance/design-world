@@ -4,6 +4,7 @@
   "title": "Native progress bars",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "Real progress elements for known, unknown, complete and failed work, and an unknown-length bar that moves only while Play is checked.",
   "platform": "web",
   "movesByItself": false,

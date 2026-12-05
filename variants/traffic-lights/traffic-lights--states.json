@@ -4,6 +4,7 @@
   "title": "Window buttons",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "It shows three real 44 px buttons that are named close, minimise and zoom, in the states active, hover, focus, pressed, inactive and full screen.",
   "platform": "desktop",
   "movesByItself": false,
