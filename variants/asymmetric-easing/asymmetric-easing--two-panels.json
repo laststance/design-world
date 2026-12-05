@@ -1,0 +1,14 @@
+{
+  "id": "asymmetric-easing--two-panels",
+  "entry": "asymmetric-easing",
+  "title": "One panel on a single curve and one on a pair of curves",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "Two panels that arrive and leave side by side, one on a single curve both ways and one on a decelerating entrance and an accelerating exit, with a switch to four times slower and the three curves drawn.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "asymmetric-easing/two-panels.html",
+  "position": 1
+}

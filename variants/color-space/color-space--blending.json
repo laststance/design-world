@@ -1,0 +1,13 @@
+{
+  "id": "color-space--blending",
+  "entry": "color-space",
+  "title": "Blue into amber in sRGB, Oklab and OKLCH",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "A choice of interpolation space that redraws one gradient and its midpoint, one colour in three notations, and the same lightness figure in HSL and in OKLCH seen in colour and in grey.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "color-space/blending.html"
+}

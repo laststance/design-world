@@ -1,0 +1,13 @@
+{
+  "id": "check-answers--review-page",
+  "entry": "check-answers",
+  "title": "Review page of a made-up application",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "A real description list of answers with a Change link beside each that names its answer, a skipped question that offers Add, a panel that shows where each link leads, and a final button that names the action.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "check-answers/review-page.html"
+}

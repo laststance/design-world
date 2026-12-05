@@ -1,0 +1,13 @@
+{
+  "id": "chroma--chroma-ladder",
+  "entry": "chroma",
+  "title": "Chroma ladder with a hue to pick",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "Six swatches of one lightness and hue whose chroma rises from grey to beyond sRGB, four hues to pick with the keyboard, and a row of fixed chroma set beside a row of fixed HSL saturation.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "chroma/chroma-ladder.html"
+}

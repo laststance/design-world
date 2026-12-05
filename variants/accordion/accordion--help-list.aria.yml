@@ -1,0 +1,50 @@
+- main:
+  - heading "Accordion" [level=1]
+  - paragraph: A stack of headings that each show or hide their own section. Press a header, or Tab to it and press Enter or Space.
+  - text: Panels open
+  - radiogroup "Panels open":
+    - radio "One at a time" [checked]
+    - radio "Several at once"
+  - status: "Open now: Delivery times."
+  - heading "Delivery times" [level=2]:
+    - button "Delivery times" [expanded]
+  - region "Delivery times":
+    - paragraph: Parcels leave the workshop on weekdays. Allow two days for packing and up to five for the courier.
+  - heading "Returns" [level=2]:
+    - button "Returns"
+  - heading "Sizing guide" [level=2]:
+    - button "Sizing guide"
+  - heading "Gift wrapping" [level=2]:
+    - button "Gift wrapping" [disabled]
+  - region "What each header says":
+    - heading "What each header says" [level=2]
+    - term: Delivery times
+    - definition: aria-expanded="true"
+    - term: Returns
+    - definition: aria-expanded="false"
+    - term: Sizing guide
+    - definition: aria-expanded="false"
+    - term: Gift wrapping
+    - definition: switched off
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of a header, held still and named. Use the list above to put a live header in each of them.
+    - list:
+      - listitem:
+        - heading "Collapsed" [level=3]
+        - paragraph: The panel is hidden and the chevron points down. The header button says it is not expanded.
+      - listitem:
+        - heading "Expanded" [level=3]
+        - paragraph: The panel shows under its header and the chevron has turned over. The button says it is expanded.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: A mouse over the header lightens the whole row, which is the target, not only the words.
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: Tab puts a ring round the header. Enter or Space opens or closes the panel under it.
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: While a finger or a key is held down the row darkens, and the panel changes when it is let go.
+      - listitem:
+        - heading "Disabled" [level=3]
+        - paragraph: A header that is switched off is dimmed and takes no press or key. Tab goes past it.

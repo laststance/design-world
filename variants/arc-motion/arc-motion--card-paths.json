@@ -1,0 +1,14 @@
+{
+  "id": "arc-motion--card-paths",
+  "entry": "arc-motion",
+  "title": "A card on a straight path, on an arc and along one axis",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "Three cards cross a stage for one second each: one on a straight diagonal, one on an arc made of two timing curves, one along a single axis, with dots sampled at every eighth of the time and a radio that plays them or puts them at the goal at once.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "arc-motion/card-paths.html",
+  "position": 1
+}

@@ -1,7 +1,7 @@
 /* The A to Z index (`AToZ.astro`): the letters that have a name as a row of links, then each letter's names in
-   columns, one link to a row. An entry's name stands in white with its area at the end of the row; another name
-   stands in grey and ends in the entry it points to. The opening is the index pages' own (`index-page.css`). The rules
-   carry the page's root to outrank Blume's article styles. */
+   columns that read down, one link to a row. An entry's name stands in white with its area at the end of the row;
+   another name stands in grey and ends in the entry it points to. The opening is the index pages' own
+   (`index-page.css`). The rules carry the page's root to outrank Blume's article styles. */
 
 /* The resets come first; each class rule below has the same weight and so wins by coming later. */
 .a-to-z-page[data-a-to-z-page]
@@ -42,14 +42,45 @@
   letter-spacing: -0.02em;
 }
 
-/* The names stand in columns as wide as a phone's column from 40rem on, one row after the other. They are a grid and not
-   CSS columns: WebKit's `scrollIntoView` and focus scroll ignore where a column breaks, so a link in the second column
-   was scrolled to a place far from where it stands (under the top bar) and a finger or a key could not bring it in. */
-@media (min-width: 40rem) {
+/* The names stand in columns that read down: the first column holds the group's first names, down to its last row, and
+   the next column goes on from the name after it, so that a reader who runs a finger down a column finds the alphabet.
+   A column is as wide as a phone's (17rem) with 2rem between two, so the number of columns follows the width of the list
+   and not the window's (a container query on `.a-to-z-groups`): two from 36rem, three from 55rem, and one below. The
+   rows of each group (`--rows-2`, `--rows-3`) are the group's names divided by the columns, rounded up (`a-to-z.ts`).
+   The names are a grid and not CSS columns: WebKit's `scrollIntoView` and focus scroll ignore where a column breaks, so
+   a link in the second column was scrolled to a place far from where it stands (under the top bar) and a finger or a
+   key could not bring it in (#37). A grid keeps each link where the browser can find it, and the order of the markup
+   is the order of the columns, so Tab goes down the first column, then the second. */
+[data-a-to-z-page] .a-to-z-groups {
+  container: a-to-z-columns / inline-size;
+}
+
+@container a-to-z-columns (min-width: 36rem) {
   [data-a-to-z-page] .a-to-z-group ul {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    grid-auto-flow: column;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(var(--rows-2), auto);
     column-gap: var(--space-32);
+  }
+
+  /* A row of the grid is as high as its tallest name. The item stretches to it and the link fills the item, so that the
+     hairlines of one row (the link's own bottom border) meet where the row ends and the whole row is the target; a name
+     that stands in less than the row's height sits in the middle of it. */
+  [data-a-to-z-page] .a-to-z-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-a-to-z-page] .a-to-z-link {
+    align-content: center;
+  }
+}
+
+@container a-to-z-columns (min-width: 55rem) {
+  [data-a-to-z-page] .a-to-z-group ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(var(--rows-3), auto);
   }
 }
 

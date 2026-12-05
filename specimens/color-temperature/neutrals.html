@@ -1,0 +1,392 @@
+<main class="sp" id="sp-top">
+  <h1>Color temperature</h1>
+  <p class="lead">
+    Whether a colour leans warm, toward red and orange, or cool, toward blue.
+    Designers use the axis mostly to bias a grey without moving its lightness.
+    Pick a bias for every grey of the card below.
+  </p>
+  <fieldset class="choice">
+    <legend>Bias of the neutrals</legend>
+    <div class="opts">
+      <label class="opt"
+        ><input class="vh" type="radio" name="bias" id="t-warm" checked /><span
+          >Warm</span
+        ></label
+      >
+      <label class="opt"
+        ><input class="vh" type="radio" name="bias" id="t-neutral" /><span
+          >Neutral</span
+        ></label
+      >
+      <label class="opt"
+        ><input class="vh" type="radio" name="bias" id="t-cool" /><span
+          >Cool</span
+        ></label
+      >
+      <label class="opt"
+        ><input class="vh" type="radio" name="bias" id="t-mixed" /><span
+          >Warm with one cool border</span
+        ></label
+      >
+    </div>
+  </fieldset>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">The same card, one bias</h2>
+      <div class="page">
+        <div class="card">
+          <p class="card-title">Storage plan</p>
+          <p class="card-text">12 GB of 50 GB used</p>
+          <div class="meter-bar" aria-hidden="true"><span></span></div>
+        </div>
+      </div>
+      <p class="cap mode m-warm">
+        Warm greys hold a trace of yellow or red. Text on the card: 14.91 to 1,
+        muted text: 7.01 to 1.
+      </p>
+      <p class="cap mode m-neutral">
+        Neutral greys hold no hue at all, which reads inert. Text on the card:
+        14.85 to 1, muted text: 6.91 to 1.
+      </p>
+      <p class="cap mode m-cool">
+        Cool greys hold a trace of blue. Text on the card: 14.95 to 1, muted
+        text: 6.98 to 1.
+      </p>
+      <p class="cap mode m-mixed">
+        A warm set with a cool border: the same lightness steps, and one edge
+        that reads as a mistake nobody can name.
+      </p>
+      <p class="note">
+        The bias changes only the hue of each grey, never its lightness, so the
+        contrast ratios hardly move when a team changes direction. Pick one
+        direction for every neutral and choose accents that lean the same way.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Kelvin runs the other way</h2>
+      <div
+        class="scale"
+        role="img"
+        aria-label="Colour of light at 2000, 3000, 4000, 5000, 6500 and 10000 kelvins, from amber through near white to pale blue"
+      >
+        <div class="kelvin">
+          <span class="k k1"></span><span class="k k2"></span
+          ><span class="k k3"></span><span class="k k4"></span
+          ><span class="k k5"></span><span class="k k6"></span>
+        </div>
+        <div class="ticks">
+          <span>2000</span><span>3000</span><span>4000</span><span>5000</span
+          ><span>6500</span><span>10000</span>
+        </div>
+      </div>
+      <p class="note">
+        Approximate colours of light at each temperature in kelvins. A higher
+        figure is bluer light, so the number goes up as a designer would say the
+        colour gets cooler. Night shift modes move a whole screen back toward
+        amber after dark.
+      </p>
+      <p class="note">
+        Temperature is relative, not absolute: a colour only reads warm next to
+        something cooler, and shifting a grey warm does nothing for legibility,
+        which stays a matter of lightness.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .cap {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  /* The toggle: a fieldset of radio buttons or check boxes drawn as pills */
+  .sp .choice {
+    min-width: 0;
+    margin: 0;
+    border: 0;
+    padding: 0;
+  }
+  .sp .choice legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #767676;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .opt:hover,
+  .sp .opt.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .opt:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #14243a;
+  }
+  .sp .opt:has(input:focus-visible),
+  .sp .opt.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt span::before {
+    content: '' / '\25CB  ';
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 8px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    vertical-align: -1px;
+  }
+  .sp .opt input:checked + span::before {
+    content: '' / '\25CF  ';
+    background: currentColor;
+  }
+  .sp .opt.chk span::before {
+    content: '' / '\25A1  ';
+    border-radius: 2px;
+  }
+  .sp .opt.chk input:checked + span::before {
+    content: '' / '\25A0  ';
+    background: currentColor;
+  }
+
+  /* A listing of made-up markup or values */
+  .sp .code {
+    margin: 0;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0f0f0f;
+    color: #d4d4d4;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  /* The greys of each bias, at one set of lightness steps; written as hex so that the printed ratios are exact. */
+  .sp {
+    --page: #110c07;
+    --card: #1e1a13;
+    --border: #3c3730;
+    --muted: #aaa49b;
+    --text: #f4ede4;
+  }
+  .sp:has(#t-neutral:checked) {
+    --page: #0d0d0d;
+    --card: #1b1b1b;
+    --border: #383838;
+    --muted: #a4a4a4;
+    --text: #eeeeee;
+  }
+  .sp:has(#t-cool:checked) {
+    --page: #090e13;
+    --card: #161b21;
+    --border: #33383f;
+    --muted: #9fa5ad;
+    --text: #e8eff8;
+  }
+  .sp:has(#t-mixed:checked) {
+    --border: #33383f;
+  }
+  .sp .mode {
+    display: none;
+  }
+  .sp:has(#t-warm:checked) .m-warm,
+  .sp:has(#t-neutral:checked) .m-neutral,
+  .sp:has(#t-cool:checked) .m-cool,
+  .sp:has(#t-mixed:checked) .m-mixed {
+    display: block;
+  }
+
+  /* The card on its page. */
+  .sp .page {
+    padding: 20px;
+    border-radius: 12px;
+    background: var(--page);
+  }
+  .sp .card {
+    display: grid;
+    gap: 8px;
+    padding: 16px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+  }
+  .sp .card-title {
+    color: var(--text);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .sp .card-text {
+    color: var(--muted);
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .sp .meter-bar {
+    height: 0.5rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--border);
+  }
+  .sp .meter-bar span {
+    display: block;
+    width: 24%;
+    height: 100%;
+    background: oklch(0.72 0.14 250);
+  }
+
+  /* Approximate colours of light by temperature in kelvins. */
+  .sp .scale {
+    display: grid;
+    gap: 6px;
+  }
+  .sp .kelvin {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    height: 3rem;
+    overflow: hidden;
+    border-radius: 8px;
+  }
+  .sp .k {
+    display: block;
+  }
+  .sp .k1 {
+    background: #ff8912;
+  }
+  .sp .k2 {
+    background: #ffb46b;
+  }
+  .sp .k3 {
+    background: #ffd1a3;
+  }
+  .sp .k4 {
+    background: #ffe4ce;
+  }
+  .sp .k5 {
+    background: #fff9fd;
+  }
+  .sp .k6 {
+    background: #ccdbff;
+  }
+  .sp .ticks {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    color: #b3b3b3;
+    font-size: 0.75rem;
+    text-align: center;
+  }
+</style>
