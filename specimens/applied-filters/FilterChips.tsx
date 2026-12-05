@@ -67,15 +67,10 @@ export default function FilterChips(): ReactElement {
             <div className="flex flex-col gap-2">
               <div className={TOOLBAR_CLASS}>
                 <Popover.Root>
-                  <Popover.Trigger
-                    aria-label={`Filter, ${String(activeCount)} applied`}
-                    className={BUTTON_CLASS}
-                    ref={triggerRef}
-                  >
-                    Filter
-                    <span aria-hidden="true" className={BADGE_CLASS}>
-                      {activeCount}
-                    </span>
+                  <Popover.Trigger className={BUTTON_CLASS} ref={triggerRef}>
+                    {/* The name is the words the button shows, then one more word: "Filter 2 applied" */}
+                    Filter <span className={BADGE_CLASS}>{activeCount}</span>
+                    <span className="sr-only"> applied</span>
                   </Popover.Trigger>
                   <FilterPopup
                     setCategory={setCategory}

@@ -1,4 +1,5 @@
 import { Menu } from '@base-ui/react/menu'
+import { useState } from 'react'
 import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
@@ -55,84 +56,92 @@ export default function PresetBar(): ReactElement {
   const { state, jobs, activeCount, setPeriod, setCategory, clear } =
     useFilters()
   const isDeeper = MORE_PERIODS.includes(state.period)
+  // The element inside the main area that the menu is drawn into
+  const [popupHost, setPopupHost] = useState<HTMLDivElement | null>(null)
   return (
     <AppScreen>
-      <FilterPage
-        lead="Press a period, open More for the longer ones, and pick a category. The count above the list is read out as it changes."
-        states={PRESET_BAR_STATES}
-        title="Done list"
-      >
-        <DonePanel
-          jobs={jobs}
-          onClear={clear}
-          toolbar={
-            <div aria-label="Filters" className={TOOLBAR_CLASS} role="toolbar">
-              <RadioRow
-                choices={PRESETS}
-                label="Period"
-                onChange={setPeriod}
-                value={state.period}
-              />
-              <Menu.Root>
-                <Menu.Trigger
-                  aria-label={
-                    isDeeper
-                      ? `More periods: ${PERIOD_LABELS[state.period]}`
-                      : 'More periods'
-                  }
-                  className={BUTTON_CLASS}
-                >
-                  {isDeeper ? PERIOD_LABELS[state.period] : 'More'}
-                  <ChevronDownIcon />
-                </Menu.Trigger>
-                <Menu.Portal>
-                  <Menu.Positioner align="start" sideOffset={6}>
-                    <Menu.Popup
-                      className={MENU_POPUP_CLASS}
-                      data-specimen-overlay=""
-                    >
-                      <Menu.Group>
-                        <Menu.GroupLabel className={MENU_GROUP_LABEL_CLASS}>
-                          More periods
-                        </Menu.GroupLabel>
-                        <Menu.RadioGroup
-                          onValueChange={(next) => {
-                            const period = MORE_PERIODS.find(
-                              (candidate) => candidate === next,
-                            )
-                            // A value that is no deeper period is ignored
-                            if (period !== undefined) {
-                              setPeriod(period)
-                            }
-                          }}
-                          value={state.period}
-                        >
-                          {MORE_PERIODS.map((period) => (
-                            <Menu.RadioItem
-                              className={MENU_ITEM_CLASS}
-                              key={period}
-                              value={period}
-                            >
-                              <span className={MENU_MARK_CLASS}>
-                                <Menu.RadioItemIndicator>
-                                  <CheckIcon />
-                                </Menu.RadioItemIndicator>
-                              </span>
-                              {PERIOD_LABELS[period]}
-                            </Menu.RadioItem>
-                          ))}
-                        </Menu.RadioGroup>
-                      </Menu.Group>
-                    </Menu.Popup>
-                  </Menu.Positioner>
-                </Menu.Portal>
-              </Menu.Root>
-              <CategorySelect onChange={setCategory} value={state.category} />
-              {activeCount > 0 ? <ClearFilters onClear={clear} /> : null}
-            </div>
-          }
-        />
-      </FilterPage>
+      <div className="contents" ref={setPopupHost}>
+        <FilterPage
+          lead="Press a period, open More for the longer ones, and pick a category. The count above the list is read out as it changes."
+          states={PRESET_BAR_STATES}
+          title="Done list"
+        >
+          <DonePanel
+            jobs={jobs}
+            onClear={clear}
+            toolbar={
+              <div
+                aria-label="Filters"
+                className={TOOLBAR_CLASS}
+                role="toolbar"
+              >
+                <RadioRow
+                  choices={PRESETS}
+                  label="Period"
+                  onChange={setPeriod}
+                  value={state.period}
+                />
+                <Menu.Root>
+                  <Menu.Trigger
+                    aria-label={
+                      isDeeper
+                        ? `More periods: ${PERIOD_LABELS[state.period]}`
+                        : 'More periods'
+                    }
+                    className={BUTTON_CLASS}
+                  >
+                    {isDeeper ? PERIOD_LABELS[state.period] : 'More'}
+                    <ChevronDownIcon />
+                  </Menu.Trigger>
+                  <Menu.Portal container={popupHost}>
+                    <Menu.Positioner align="start" sideOffset={6}>
+                      <Menu.Popup
+                        className={MENU_POPUP_CLASS}
+                        data-specimen-overlay=""
+                      >
+                        <Menu.Group>
+                          <Menu.GroupLabel className={MENU_GROUP_LABEL_CLASS}>
+                            More periods
+                          </Menu.GroupLabel>
+                          <Menu.RadioGroup
+                            onValueChange={(next) => {
+                              const period = MORE_PERIODS.find(
+                                (candidate) => candidate === next,
+                              )
+                              // A value that is no deeper period is ignored
+                              if (period !== undefined) {
+                                setPeriod(period)
+                              }
+                            }}
+                            value={state.period}
+                          >
+                            {MORE_PERIODS.map((period) => (
+                              <Menu.RadioItem
+                                className={MENU_ITEM_CLASS}
+                                key={period}
+                                value={period}
+                              >
+                                <span className={MENU_MARK_CLASS}>
+                                  <Menu.RadioItemIndicator>
+                                    <CheckIcon />
+                                  </Menu.RadioItemIndicator>
+                                </span>
+                                {PERIOD_LABELS[period]}
+                              </Menu.RadioItem>
+                            ))}
+                          </Menu.RadioGroup>
+                        </Menu.Group>
+                      </Menu.Popup>
+                    </Menu.Positioner>
+                  </Menu.Portal>
+                </Menu.Root>
+                <CategorySelect onChange={setCategory} value={state.category} />
+                {activeCount > 0 ? <ClearFilters onClear={clear} /> : null}
+              </div>
+            }
+          />
+        </FilterPage>
+      </div>
     </AppScreen>
   )
 }

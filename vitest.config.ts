@@ -6,6 +6,7 @@ export default defineConfig({
   test: {
     include: [
       '*.test.ts',
+      'content/**/*.test.ts',
       'lib/**/*.test.ts',
       'components/**/*.test.ts',
       'features/**/*.test.{ts,tsx}',

@@ -1,0 +1,470 @@
+<main class="sp" id="sp-top">
+  <h1>Complementary colors</h1>
+  <p class="lead">
+    Two hues half a turn apart on the colour wheel. Nothing separates two hues
+    further, so the pair is loud on purpose. Which pairs count depends on the
+    wheel; this page uses <code>oklch</code> hue angles. Pick a lead hue.
+  </p>
+  <fieldset class="choice">
+    <legend>Lead hue</legend>
+    <div class="opts">
+      <label class="opt"
+        ><input class="vh" type="radio" name="lead" id="c-blue" checked /><span
+          >Blue, 250</span
+        ></label
+      >
+      <label class="opt"
+        ><input class="vh" type="radio" name="lead" id="c-red" /><span
+          >Red, 25</span
+        ></label
+      >
+      <label class="opt"
+        ><input class="vh" type="radio" name="lead" id="c-green" /><span
+          >Green, 145</span
+        ></label
+      >
+      <label class="opt"
+        ><input class="vh" type="radio" name="lead" id="c-purple" /><span
+          >Purple, 300</span
+        ></label
+      >
+    </div>
+  </fieldset>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">The lead and what sits opposite it</h2>
+      <div
+        class="wheel-box"
+        role="img"
+        aria-label="A colour wheel with the lead hue marked and the hue directly opposite it marked"
+      >
+        <span class="wheel"></span>
+        <span class="pt a"></span>
+        <span class="pt b"></span>
+      </div>
+      <p class="note mode m-blue">
+        Blue at hue 250 and orange at hue 70, 180 degrees apart.
+      </p>
+      <p class="note mode m-red">
+        Red at hue 25 and teal at hue 205, 180 degrees apart. On the red,
+        yellow, blue wheel of the art room the answer is green instead.
+      </p>
+      <p class="note mode m-green">
+        Green at hue 145 and pink at hue 325, 180 degrees apart.
+      </p>
+      <p class="note mode m-purple">
+        Purple at hue 300 and olive at hue 120, 180 degrees apart.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Equal measure against a small accent</h2>
+      <div class="rows">
+        <div class="fig">
+          <div class="halves" aria-hidden="true">
+            <span class="ha"></span><span class="hb"></span>
+          </div>
+          <p class="cap">
+            Half and half at one lightness: the shared edge shimmers and each
+            colour makes the other look stronger
+          </p>
+        </div>
+        <div class="fig">
+          <div class="field" aria-hidden="true">
+            <span class="dot"></span>
+          </div>
+          <p class="cap">
+            A field of the lead with the opposite hue as one small mark: the
+            mark is the first thing the eye finds
+          </p>
+        </div>
+      </div>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Opposite hues are no difference in lightness</h2>
+      <div class="rows two">
+        <div class="fig">
+          <div class="halves" aria-hidden="true">
+            <span class="ha"></span><span class="hb"></span>
+          </div>
+          <div class="halves gray" aria-hidden="true">
+            <span class="ha"></span><span class="hb"></span>
+          </div>
+          <p class="cap">
+            The pair, then the same pair with the hue taken away: the two greys
+            are nearly one grey
+          </p>
+        </div>
+        <div class="fig">
+          <div class="texts">
+            <p class="tx ta">Sale ends today</p>
+            <p class="tx tb">Sale ends today</p>
+          </div>
+          <p class="cap mode m-blue">
+            Near-black text on each: 7.16 to 1 and 6.99 to 1. The two fills
+            against each other: 1.02 to 1.
+          </p>
+          <p class="cap mode m-red">
+            Near-black text on each: 6.81 to 1 and 7.39 to 1. The two fills
+            against each other: 1.09 to 1.
+          </p>
+          <p class="cap mode m-green">
+            Near-black text on each: 7.40 to 1 and 6.83 to 1. The two fills
+            against each other: 1.08 to 1.
+          </p>
+          <p class="cap mode m-purple">
+            Near-black text on each: 6.89 to 1 and 7.30 to 1. The two fills
+            against each other: 1.06 to 1.
+          </p>
+        </div>
+      </div>
+      <p class="note">
+        A complement never gives text contrast on its own, and the pair that
+        most readers with a colour vision deficiency flatten is red and green.
+        Lightness has to carry the separation.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .cap {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  /* The toggle: a fieldset of radio buttons or check boxes drawn as pills */
+  .sp .choice {
+    min-width: 0;
+    margin: 0;
+    border: 0;
+    padding: 0;
+  }
+  .sp .choice legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #767676;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .opt:hover,
+  .sp .opt.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .opt:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #14243a;
+  }
+  .sp .opt:has(input:focus-visible),
+  .sp .opt.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt span::before {
+    content: '' / '\25CB  ';
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 8px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    vertical-align: -1px;
+  }
+  .sp .opt input:checked + span::before {
+    content: '' / '\25CF  ';
+    background: currentColor;
+  }
+  .sp .opt.chk span::before {
+    content: '' / '\25A1  ';
+    border-radius: 2px;
+  }
+  .sp .opt.chk input:checked + span::before {
+    content: '' / '\25A0  ';
+    background: currentColor;
+  }
+
+  /* A listing of made-up markup or values */
+  .sp .code {
+    margin: 0;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0f0f0f;
+    color: #d4d4d4;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  /* The colours of the chosen pair, at one lightness, written as hex so that the ratios printed here are exact. */
+  .sp {
+    --a: #6da3da;
+    --b: #c69356;
+  }
+  .sp:has(#c-red:checked) {
+    --a: #d6857f;
+    --b: #41b0bc;
+  }
+  .sp:has(#c-green:checked) {
+    --a: #76af77;
+    --b: #be89c1;
+  }
+  .sp:has(#c-purple:checked) {
+    --a: #a890d4;
+    --b: #96a85e;
+  }
+
+  /* The wheel with the lead dot and the opposite dot. */
+  .sp .wheel-box {
+    position: relative;
+    width: 12rem;
+    height: 12rem;
+    margin: 4px auto;
+  }
+  .sp .wheel {
+    position: absolute;
+    inset: 0.5rem;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle closest-side, #141414 0 52%, transparent 52.5%),
+      conic-gradient(
+        from 0deg,
+        oklch(0.78 0.12 0),
+        oklch(0.78 0.12 30),
+        oklch(0.78 0.12 60),
+        oklch(0.78 0.12 90),
+        oklch(0.78 0.12 120),
+        oklch(0.78 0.12 150),
+        oklch(0.78 0.12 180),
+        oklch(0.78 0.12 210),
+        oklch(0.78 0.12 240),
+        oklch(0.78 0.12 270),
+        oklch(0.78 0.12 300),
+        oklch(0.78 0.12 330),
+        oklch(0.78 0.12 360)
+      );
+  }
+  .sp .pt {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: -0.625rem 0 0 -0.625rem;
+    border: 2px solid #f5f5f5;
+    border-radius: 50%;
+  }
+  .sp .pt.a {
+    background: var(--a);
+    transform: rotate(var(--ha)) translateY(-4.1rem);
+  }
+  .sp .pt.b {
+    background: var(--b);
+    transform: rotate(var(--hb)) translateY(-4.1rem);
+  }
+  .sp {
+    --ha: 250deg;
+    --hb: 70deg;
+  }
+  .sp:has(#c-red:checked) {
+    --ha: 25deg;
+    --hb: 205deg;
+  }
+  .sp:has(#c-green:checked) {
+    --ha: 145deg;
+    --hb: 325deg;
+  }
+  .sp:has(#c-purple:checked) {
+    --ha: 300deg;
+    --hb: 120deg;
+  }
+
+  /* Only the text of the chosen lead is on the page. */
+  .sp .mode {
+    display: none;
+  }
+  .sp:has(#c-blue:checked) .m-blue,
+  .sp:has(#c-red:checked) .m-red,
+  .sp:has(#c-green:checked) .m-green,
+  .sp:has(#c-purple:checked) .m-purple {
+    display: block;
+  }
+
+  /* Halves, a field with a mark, grey views and text on each fill. */
+  .sp .rows {
+    display: grid;
+    gap: 14px;
+  }
+  .sp .rows.two {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 16px;
+  }
+  .sp .fig {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+  }
+  .sp .halves {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    height: 3.5rem;
+    overflow: hidden;
+    border-radius: 8px;
+  }
+  .sp .halves .ha {
+    background: var(--a);
+  }
+  .sp .halves .hb {
+    background: var(--b);
+  }
+  .sp .halves.gray {
+    filter: grayscale(1);
+  }
+  .sp .field {
+    position: relative;
+    height: 5rem;
+    border-radius: 8px;
+    background: var(--a);
+  }
+  .sp .field .dot {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    background: var(--b);
+  }
+  .sp .texts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .sp .tx {
+    padding: 14px 10px;
+    border-radius: 8px;
+    color: #101010;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .sp .tx.ta {
+    background: var(--a);
+  }
+  .sp .tx.tb {
+    background: var(--b);
+  }
+</style>

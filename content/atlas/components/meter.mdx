@@ -1,0 +1,117 @@
+---
+title: 'Meter'
+description: 'A meter is a read-only display of one number on a fixed scale, such as how full a drive is or how much charge a battery has left, which may colour the bar by whether the number is in the good, the middle or the bad part of the range.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Strength meter'
+  - 'Usage bar'
+  - 'meter role'
+describedAs:
+  - 'a bar that shows how full something is, like the storage left on a phone'
+  - 'a coloured strip that turns from green to amber to red as a number gets worse'
+  - 'the little bar under a password box that says how strong the password is'
+  - 'a battery or fuel level that just sits there showing a reading and cannot be pressed'
+  - 'a horizontal gauge with a fixed length, filled up to where the value stands'
+describedAsJa:
+  - 'スマホの空き容量のように、どれくらい埋まっているかを見せる棒'
+  - '数字が悪くなるにつれて緑から黄色、赤へ変わっていく細長い帯'
+  - 'パスワード欄の下にある、強さを示す小さな棒'
+  - '押すことはできず、電池や燃料の残りを読み取るだけの表示'
+  - '長さが決まっていて、今の値のところまで塗られている横長のゲージ'
+notTheSameAs:
+  - entry: progress-bar
+    difference: 'follows a task from its start to its end, where a meter reads a value that exists whether or not anyone is watching'
+  - entry: gauge
+    difference: 'a dial or an arc that draws one reading on a scale, where a meter is the element and role that holds the reading, drawn as a bar or any other shape'
+  - entry: level-indicator
+    difference: 'the macOS control with capacity, relevancy and rating looks, which can also be set by the person; a meter on the web is only read'
+usedFor: 'Storage screens, battery and fuel readouts, password strength bars, usage against a plan and quotas show a value on a known scale with a meter. The two limits that cut the range in three tell the person at a glance whether the reading is fine, worth watching or a problem. It is read, never pressed, so it needs a label and a value in words, and its colour must never be the only sign.'
+checks:
+  - 'The meter has the meter role, a label, and aria-valuenow between aria-valuemin and aria-valuemax.'
+  - 'A value in words, such as aria-valuetext, says what the number means to a person.'
+  - 'The fill never goes past either end of the track when the value is under the minimum or over the maximum.'
+  - 'The region the value is in is named in words as well as coloured.'
+  - 'The same number can be good for one meter and bad for another, because the good end of the range is set for each meter.'
+  - 'A task that starts and ends, such as an upload, uses a progress bar and not a meter.'
+read:
+  - title: 'Meter Pattern'
+    url: 'https://www.w3.org/WAI/ARIA/apg/patterns/meter/'
+    publisher: 'W3C WAI-ARIA Authoring Practices'
+    kind: 'Pattern'
+    lookFor: 'the heading "Meter Pattern", the battery and fuel examples, and the line that a meter is not a progress bar'
+  - title: 'ARIA: meter role'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/meter_role'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading "ARIA: meter role" and the aria-valuenow, aria-valuemin and aria-valuemax attributes'
+  - title: '<meter>: The HTML Meter element'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meter'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading "<meter>: The HTML Meter element" and the low, high and optimum attributes that cut the range in three'
+  - title: 'Meter'
+    url: 'https://vocab.design/meter'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Meter" and the other names level indicator, capacity indicator, strength meter and usage bar'
+see:
+  - title: 'Meter'
+    url: 'https://base-ui.com/react/components/meter'
+    publisher: 'Base UI'
+    kind: 'Documentation'
+    lookFor: 'the heading "Meter" and the example with a label and a formatted value'
+platform: web
+tier: 2
+search:
+  keywords:
+    - strength meter
+    - usage bar
+    - meter role
+    - shows
+    - full
+    - something
+    - like
+    - storage
+    - left
+    - phone
+    - coloured
+    - strip
+    - turns
+    - green
+    - amber
+    - red
+    - number
+    - gets
+    - worse
+    - little
+    - password
+    - box
+    - says
+    - strong
+    - battery
+    - fuel
+    - level
+    - just
+    - sits
+    - there
+    - showing
+    - reading
+    - cannot
+    - pressed
+    - horizontal
+    - gauge
+    - fixed
+    - length
+    - filled
+    - value
+    - stands
+    - スマホの空き容量のように、どれくらい埋まっているかを見せる棒
+    - 数字が悪くなるにつれて緑から黄色、赤へ変わっていく細長い帯
+    - パスワード欄の下にある、強さを示す小さな棒
+    - 押すことはできず、電池や燃料の残りを読み取るだけの表示
+    - 長さが決まっていて、今の値のところまで塗られている横長のゲージ
+---
+
+<EntryPage />

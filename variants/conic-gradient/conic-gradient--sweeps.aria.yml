@@ -1,0 +1,51 @@
+- main:
+  - heading "Conic gradient" [level=1]
+  - paragraph: A gradient whose colours sweep around a centre point like a clock hand, where a linear one runs along a line and a radial one runs outward. The colour at a pixel depends on its angle from the centre.
+  - group "Where the sweep starts":
+    - text: Where the sweep starts
+    - radio "● From the top" [checked]
+    - text: ● From the top
+    - radio "○ From 90 degrees"
+    - text: ○ From 90 degrees
+    - radio "○ Centre moved to 25% 25%"
+    - text: ○ Centre moved to 25% 25%
+  - heading "A smooth sweep" [level=2]
+  - img "A circle painted with a conic gradient through blue, pink and amber that closes back on blue"
+  - text: "background: conic-gradient( #3557e8, #c0459b, #f2b23a, #3557e8 );"
+  - paragraph:
+    - code: from
+    - text: turns the start angle and
+    - code: at
+    - text: moves the centre. A stop's position is an angle or a share of one turn, so
+    - code: 25%
+    - text: and
+    - code: 90deg
+    - text: are the same place.
+  - heading "The seam when the last stop is not the first" [level=2]
+  - paragraph: "Blue to amber: a hard line at the top"
+  - paragraph: "Blue to amber to blue: the loop closes"
+  - paragraph: A colour wheel is a conic sweep through every hue with the last stop repeating the first, which is the one way to close the loop without a visible seam.
+  - 'heading "Hard stops: a pie with no elements" [level=2]'
+  - table "Sample shares behind the pie":
+    - caption: Sample shares behind the pie
+    - rowgroup:
+      - row "Slice Share":
+        - columnheader "Slice"
+        - columnheader "Share"
+    - rowgroup:
+      - row "Alpha 42%":
+        - rowheader "Alpha"
+        - cell "42%"
+      - row "Beta 26%":
+        - rowheader "Beta"
+        - cell "26%"
+      - row "Gamma 20%":
+        - rowheader "Gamma"
+        - cell "20%"
+      - row "Delta 12%":
+        - rowheader "Delta"
+        - cell "12%"
+  - paragraph: "Two stops at one position leave no room to blend, so each slice is a flat colour. It is paint and not data: the numbers have to live in the markup as well, as the table does."
+  - 'heading "A ring: the same hard stop with the middle cut out" [level=2]'
+  - img "A progress ring, 72 percent complete"
+  - paragraph: One hard stop at 72% and a radial mask that cuts out the middle. The value is written in the label, because the gradient says nothing to a screen reader.

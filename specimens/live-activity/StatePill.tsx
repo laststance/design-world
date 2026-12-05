@@ -78,7 +78,7 @@ export function StatePill({
   if (bar.phase === 'stopped') {
     return (
       <button
-        aria-label="Clear the stop"
+        aria-label="Clear stop. Take the macro back to idle"
         className={`${PILL_BUTTON_CLASS} border border-red-300 text-red-100 hover:bg-white/15`}
         onClick={bar.onClear}
         type="button"

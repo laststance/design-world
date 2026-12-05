@@ -1,0 +1,107 @@
+---
+title: 'Autoplay'
+description: 'Autoplay is playback that starts with no gesture from the reader, which browsers now allow only while the sound is off, so in practice it means a silent moving picture.'
+type: term
+mode: wide
+area: patterns
+otherNames:
+  - 'Muted autoplay'
+  - 'Automatic playback'
+  - 'Autoplay attribute'
+  - 'Autoplay policy'
+describedAs:
+  - 'a video on a landing page that starts moving as soon as the page opens, without any sound'
+  - 'a clip that begins playing by itself when you scroll to it'
+  - 'a silent looping animation behind a headline that nobody pressed play on'
+  - 'the rule that stops a page from blasting sound until you click something'
+  - 'a background video that you cannot pause and keeps moving'
+describedAsJa:
+  - 'ページを開くとすぐ、音を出さずに動き出すトップページの動画'
+  - 'そこまでスクロールすると、勝手に再生が始まる映像'
+  - '誰も再生を押していないのに、見出しの後ろで音なしで繰り返し動くアニメーション'
+  - '何かをクリックするまでは、ページが音を鳴らせないようにする決まり'
+  - '止められずに動き続けている背景の動画'
+notTheSameAs:
+  - entry: reduced-motion
+    difference: "reduced motion is the reader's setting that asks for less movement; autoplay is the behaviour that setting is checked against"
+  - entry: carousel
+    difference: 'a carousel is a component of slides, which may or may not advance by itself; autoplay is the starting of playback with no press, for any media'
+  - entry: marquee
+    difference: 'a marquee is text that scrolls by itself; autoplay is media that starts without a press'
+usedFor: 'Hero loops, short product clips, feeds and previews use it. The honest uses are narrow: the reader came for the media, as when a clip opens in a lightbox, or a short muted loop stands in for an animated illustration and can be stopped. Sound is never fair without a press, so the picture carries its meaning alone, and anything that moves for more than five seconds needs a way to pause it.'
+checks:
+  - 'Nothing with sound starts before a click, a tap or a key press, and the clip is muted until the reader turns the sound on.'
+  - 'A moving clip has a Pause control that is reachable by keyboard, with a name and a target of at least 44 by 44 px, so that anything moving over five seconds can be stopped.'
+  - 'The clip does not start by itself for a reader whose system asks for less motion, and waits on a poster frame.'
+  - 'The picture carries its whole message without sound, with burnt-in words or a text track, and has a poster frame that is judged on its own.'
+  - 'A refused request is handled: a rejected play promise leaves a poster frame and a way to start the clip, and no error is shown to the reader.'
+read:
+  - title: 'Autoplay'
+    url: 'https://vocab.design/autoplay'
+    publisher: 'vocab.design'
+    kind: 'Reference'
+    lookFor: 'the heading "Autoplay", why a muted request is granted and one with sound is rejected, and the two WCAG remedies: audio control and pause, stop, hide'
+  - title: 'Autoplay guide for media and Web Audio APIs'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay'
+    publisher: 'MDN Web Docs'
+    kind: 'Guide'
+    lookFor: 'the heading "Autoplay guide for media and Web Audio APIs", the autoplay attribute, and the NotAllowedError that a refused play() returns'
+  - title: 'Autoplay policy in Chrome'
+    url: 'https://developer.chrome.com/blog/autoplay'
+    publisher: 'Chrome for Developers'
+    kind: 'Article'
+    lookFor: 'the rule that muted autoplay is always allowed, and that autoplay with sound is allowed after the reader interacts with the page'
+  - title: 'Understanding Success Criterion 2.2.2: Pause, Stop, Hide'
+    url: 'https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html'
+    publisher: 'W3C Web Accessibility Initiative'
+    kind: 'Guidelines'
+    lookFor: 'the heading "Pause, Stop, Hide" and the rule for moving, blinking or scrolling content that starts automatically and lasts more than five seconds'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - muted autoplay
+    - automatic playback
+    - autoplay attribute
+    - autoplay policy
+    - video
+    - landing
+    - page
+    - starts
+    - moving
+    - soon
+    - opens
+    - without
+    - any
+    - sound
+    - clip
+    - begins
+    - playing
+    - itself
+    - you
+    - scroll
+    - silent
+    - looping
+    - animation
+    - headline
+    - nobody
+    - pressed
+    - play
+    - rule
+    - stops
+    - blasting
+    - click
+    - something
+    - background
+    - cannot
+    - pause
+    - keeps
+    - ページを開くとすぐ、音を出さずに動き出すトップページの動画
+    - そこまでスクロールすると、勝手に再生が始まる映像
+    - 誰も再生を押していないのに、見出しの後ろで音なしで繰り返し動くアニメーション
+    - 何かをクリックするまでは、ページが音を鳴らせないようにする決まり
+    - 止められずに動き続けている背景の動画
+---
+
+<EntryPage />

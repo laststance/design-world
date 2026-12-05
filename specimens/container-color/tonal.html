@@ -1,0 +1,401 @@
+<main class="sp" id="sp-top">
+  <h1>Container color</h1>
+  <p class="lead">
+    A muted companion to an accent: the same hue pulled to a tone light enough
+    (or, in a dark theme, deep enough) that ordinary text reads on it. The solid
+    accent is the fill a button takes; its container shades a region without
+    shouting. Pick an accent and a theme.
+  </p>
+  <div class="pickers">
+    <fieldset class="choice">
+      <legend>Accent</legend>
+      <div class="opts">
+        <label class="opt"
+          ><input class="vh" type="radio" name="ct" id="ct-blue" checked /><span
+            >Blue</span
+          ></label
+        >
+        <label class="opt"
+          ><input class="vh" type="radio" name="ct" id="ct-green" /><span
+            >Green</span
+          ></label
+        >
+        <label class="opt"
+          ><input class="vh" type="radio" name="ct" id="ct-purple" /><span
+            >Purple</span
+          ></label
+        >
+      </div>
+    </fieldset>
+    <fieldset class="choice">
+      <legend>Theme</legend>
+      <div class="opts">
+        <label class="opt"
+          ><input
+            class="vh"
+            type="radio"
+            name="cm"
+            id="cm-light"
+            checked
+          /><span>Light</span></label
+        >
+        <label class="opt"
+          ><input class="vh" type="radio" name="cm" id="cm-dark" /><span
+            >Dark</span
+          ></label
+        >
+      </div>
+    </fieldset>
+  </div>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Fill and container, each with its on-colour</h2>
+      <div class="pair-row">
+        <div class="swatch fill">
+          <p class="sw-name">primary</p>
+          <p class="sw-on">on-primary</p>
+        </div>
+        <div class="swatch container">
+          <p class="sw-name">primary-container</p>
+          <p class="sw-on">on-primary-container</p>
+        </div>
+      </div>
+      <p class="cap mode m-blue-light">
+        Blue fill #1f53aa with #f8fcff on it: 7.08 to 1. Container #d7e9ff with
+        #202938 on it: 11.83 to 1.
+      </p>
+      <p class="cap mode m-green-light">
+        Green fill #006d23 with #f7fef8 on it: 6.38 to 1. Container #d4f1d8 with
+        #1e2d21 on it: 11.96 to 1.
+      </p>
+      <p class="cap mode m-purple-light">
+        Purple fill #6c3c9a with #fdfaff on it: 7.38 to 1. Container #efe1ff
+        with #2c2535 on it: 11.86 to 1.
+      </p>
+      <p class="cap mode m-blue-dark">
+        Blue fill #94bfff with #1f2227 on it: 8.47 to 1. Container #233c67 with
+        #d9e5f9 on it: 8.64 to 1.
+      </p>
+      <p class="cap mode m-green-dark">
+        Green fill #89d298 with #1e231f on it: 8.92 to 1. Container #174825 with
+        #d7ebda on it: 8.43 to 1.
+      </p>
+      <p class="cap mode m-purple-dark">
+        Purple fill #ceacf7 with #232026 on it: 8.32 to 1. Container #47315e
+        with #e9e0f5 on it: 8.80 to 1.
+      </p>
+      <p class="note">
+        Every container ships with its own on-colour, and that pair is what a
+        contrast ratio is measured between. The ratios above are measured, not
+        claimed.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">A region shaded without shouting</h2>
+      <div class="region">
+        <span class="chip-c">Filter: unread</span>
+        <p class="region-text">
+          Three drafts are waiting. Ordinary text reads on the container without
+          effort.
+        </p>
+      </div>
+      <p class="note">
+        A container is a fill defined by the fact that a foreground can live on
+        it. An on-colour is the opposite half: a foreground defined by the fill
+        it has to stay legible against.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .cap {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  /* The toggle: a fieldset of radio buttons or check boxes drawn as pills */
+  .sp .choice {
+    min-width: 0;
+    margin: 0;
+    border: 0;
+    padding: 0;
+  }
+  .sp .choice legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #767676;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .opt:hover,
+  .sp .opt.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .opt:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #14243a;
+  }
+  .sp .opt:has(input:focus-visible),
+  .sp .opt.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt span::before {
+    content: '' / '\25CB  ';
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 8px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    vertical-align: -1px;
+  }
+  .sp .opt input:checked + span::before {
+    content: '' / '\25CF  ';
+    background: currentColor;
+  }
+  .sp .opt.chk span::before {
+    content: '' / '\25A1  ';
+    border-radius: 2px;
+  }
+  .sp .opt.chk input:checked + span::before {
+    content: '' / '\25A0  ';
+    background: currentColor;
+  }
+
+  /* A listing of made-up markup or values */
+  .sp .code {
+    margin: 0;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0f0f0f;
+    color: #d4d4d4;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  /* The accent and theme pickers sit side by side. */
+  .sp .pickers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 32px;
+  }
+
+  /* The four colours of the chosen accent in the chosen theme, as hex so that the printed ratios are exact. */
+  .sp:has(#ct-blue:checked):has(#cm-light:checked) {
+    --fill: #1f53aa;
+    --on-fill: #f8fcff;
+    --container: #d7e9ff;
+    --on-container: #202938;
+  }
+  .sp:has(#ct-green:checked):has(#cm-light:checked) {
+    --fill: #006d23;
+    --on-fill: #f7fef8;
+    --container: #d4f1d8;
+    --on-container: #1e2d21;
+  }
+  .sp:has(#ct-purple:checked):has(#cm-light:checked) {
+    --fill: #6c3c9a;
+    --on-fill: #fdfaff;
+    --container: #efe1ff;
+    --on-container: #2c2535;
+  }
+  .sp:has(#ct-blue:checked):has(#cm-dark:checked) {
+    --fill: #94bfff;
+    --on-fill: #1f2227;
+    --container: #233c67;
+    --on-container: #d9e5f9;
+  }
+  .sp:has(#ct-green:checked):has(#cm-dark:checked) {
+    --fill: #89d298;
+    --on-fill: #1e231f;
+    --container: #174825;
+    --on-container: #d7ebda;
+  }
+  .sp:has(#ct-purple:checked):has(#cm-dark:checked) {
+    --fill: #ceacf7;
+    --on-fill: #232026;
+    --container: #47315e;
+    --on-container: #e9e0f5;
+  }
+  .sp .mode {
+    display: none;
+  }
+  .sp:has(#ct-blue:checked):has(#cm-light:checked) .m-blue-light,
+  .sp:has(#ct-green:checked):has(#cm-light:checked) .m-green-light,
+  .sp:has(#ct-purple:checked):has(#cm-light:checked) .m-purple-light,
+  .sp:has(#ct-blue:checked):has(#cm-dark:checked) .m-blue-dark,
+  .sp:has(#ct-green:checked):has(#cm-dark:checked) .m-green-dark,
+  .sp:has(#ct-purple:checked):has(#cm-dark:checked) .m-purple-dark {
+    display: block;
+  }
+
+  /* Two swatches and a shaded region. */
+  .sp .pair-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .sp .swatch {
+    display: grid;
+    gap: 4px;
+    align-content: center;
+    min-height: 5.5rem;
+    padding: 12px;
+    border-radius: 10px;
+  }
+  .sp .swatch.fill {
+    background: var(--fill);
+    color: var(--on-fill);
+  }
+  .sp .swatch.container {
+    background: var(--container);
+    color: var(--on-container);
+  }
+  .sp .sw-name {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  .sp .sw-on {
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+  .sp .region {
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+    padding: 16px;
+    border-radius: 12px;
+    background: var(--container);
+    color: var(--on-container);
+  }
+  .sp .chip-c {
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--on-fill);
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+  .sp .region-text {
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+</style>

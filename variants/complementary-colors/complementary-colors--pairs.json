@@ -1,0 +1,13 @@
+{
+  "id": "complementary-colors--pairs",
+  "entry": "complementary-colors",
+  "title": "Four lead hues and the hue opposite each",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "A choice of four lead hues that marks each opposite on a wheel, a pair in equal halves against a field with one small accent, and the pair in colour and in grey with the contrast of dark text on each.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "complementary-colors/pairs.html"
+}
