@@ -1,0 +1,32 @@
+- main:
+  - heading "Named layers" [level=1]
+  - paragraph: "A z-index scale names each layer of an interface and leaves gaps between the numbers. Pick a view, then pick a layer: it is lit in the drawing and described below. The names and numbers are this page's own."
+  - heading "View" [level=2]
+  - group "Draw the layers as":
+    - text: Draw the layers as
+    - radio "Stacked" [checked]
+    - text: Stacked
+    - radio "Tilted"
+    - text: Tilted
+    - radio "Bars"
+    - text: Bars
+  - heading "Layer" [level=2]
+  - group "Choose a layer":
+    - text: Choose a layer
+    - radio "content, 0" [checked]
+    - text: content, 0
+    - radio "sticky bar, 100"
+    - text: sticky bar, 100
+    - radio "side panel, 200"
+    - text: side panel, 200
+    - radio "dialog, 300"
+    - text: dialog, 300
+    - radio "menu, 400"
+    - text: menu, 400
+    - radio "toast, 500"
+    - text: toast, 500
+    - radio "tooltip, 600"
+    - text: tooltip, 600
+  - paragraph: "Content: the page itself, below every layer that comes and goes."
+  - heading "Why the gaps" [level=2]
+  - paragraph: The numbers step by one hundred, so a new layer, such as a banner between the bar and the panel, takes 150 without renumbering anything. A one-off 9999 beats the scale for a day and breaks it for good.

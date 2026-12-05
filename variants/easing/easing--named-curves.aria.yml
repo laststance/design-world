@@ -1,0 +1,21 @@
+- main:
+  - heading "Curves named by their job" [level=1]
+  - paragraph: "An easing token gives a curve a role: arriving, leaving, moving in place or answering a press. Each curve is drawn with time across and distance up, and one dot runs it. The names and numbers are this page's own."
+  - heading "Run all curves" [level=2]
+  - checkbox "Run all dots"
+  - text: Run all dots
+  - paragraph: Check it and the four dots travel at once. Uncheck it and they come back. Every dot takes the same 700 ms, so only the shape differs.
+  - heading "decelerate, for arriving" [level=2]
+  - code: cubic-bezier(0.05, 0.7, 0.1, 1)
+  - paragraph: Starts fast and settles. A thing that comes into view.
+  - heading "accelerate, for leaving" [level=2]
+  - code: cubic-bezier(0.3, 0, 0.8, 0.15)
+  - paragraph: Starts slow and speeds up. A thing that goes away.
+  - heading "standard, for moving in place" [level=2]
+  - code: cubic-bezier(0.4, 0, 0.2, 1)
+  - paragraph: Eases out of rest and into rest. A thing that shifts.
+  - heading "sharp, for answering a press" [level=2]
+  - code: cubic-bezier(0.4, 0, 0.6, 1)
+  - paragraph: Symmetric and brisk. A control that answers a press.
+  - heading "Reduced motion" [level=2]
+  - paragraph: If your system asks for reduced motion, every dot jumps to its end at once. The curve names still stand; there is just no travel to shape.

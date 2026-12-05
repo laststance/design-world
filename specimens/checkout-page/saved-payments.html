@@ -1,0 +1,417 @@
+<main class="sp" id="sp-top">
+  <h1>Pay with a saved method</h1>
+  <p class="lead">
+    A payment step for someone who has paid before: saved methods to choose
+    from, a way to add one, the total beside the button, and the past payments
+    below. Every name and number here is made up.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Choose how to pay</h2>
+      <fieldset>
+        <legend class="cap">Saved methods</legend>
+        <div class="methods">
+          <label class="method"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-pay"
+              id="m1"
+              checked
+            /><span class="mm"
+              ><b>Card ending 0001</b><span>Expires 04/29</span></span
+            ><span class="tag">Default</span></label
+          >
+          <label class="method"
+            ><input class="vh" type="radio" name="sp-pay" id="m2" /><span
+              class="mm"
+              ><b>Card ending 0002</b><span>Expires 11/27</span></span
+            ></label
+          >
+          <label class="method"
+            ><input class="vh" type="radio" name="sp-pay" id="m3" /><span
+              class="mm"
+              ><b>Bank account ending 0003</b><span>Takes 2 days</span></span
+            ></label
+          >
+        </div>
+      </fieldset>
+      <details class="add">
+        <summary>Add a new method</summary>
+        <div class="form">
+          <label class="fld"
+            >Name on card<input
+              type="text"
+              autocomplete="cc-name"
+              placeholder="A. Example"
+          /></label>
+          <label class="fld"
+            >Card number<input
+              type="text"
+              inputmode="numeric"
+              autocomplete="cc-number"
+              placeholder="0000 0000 0000 0000"
+          /></label>
+          <div class="two">
+            <label class="fld"
+              >Expiry<input
+                type="text"
+                autocomplete="cc-exp"
+                placeholder="MM/YY"
+            /></label>
+            <label class="fld"
+              >Security code<input
+                type="text"
+                inputmode="numeric"
+                autocomplete="cc-csc"
+                placeholder="000"
+            /></label>
+          </div>
+          <a class="btn ghost" href="#sp-top">Save method</a>
+        </div>
+      </details>
+      <div class="total">
+        <span>Total <b>48.00</b></span>
+        <a class="btn primary" href="#sp-top">Pay 48.00</a>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Error: a number that is too short</h2>
+      <label class="fld bad"
+        >Card number<input
+          type="text"
+          value="0000 0000"
+          aria-invalid="true"
+          aria-describedby="e1"
+          readonly
+      /></label>
+      <p class="err" id="e1">Enter all 16 digits of the card number.</p>
+      <p class="note">
+        The message sits under the field it belongs to and says what to do. The
+        field keeps what was typed.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Paying and declined</h2>
+      <a class="btn primary busy" href="#sp-top" aria-disabled="true"
+        ><span class="spin" aria-hidden="true"></span>Paying</a
+      >
+      <p class="note">
+        While paying, the button says so and cannot be pressed twice.
+      </p>
+      <p class="err">
+        Declined: the bank did not accept this method. Choose another one above.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Payments so far</h2>
+      <table class="hist">
+        <caption class="vh">
+          Past payments
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">For</th>
+            <th scope="col">Amount</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>3 Nov</td>
+            <td>Plus, monthly</td>
+            <td>12.00</td>
+            <td>Paid</td>
+          </tr>
+          <tr>
+            <td>3 Oct</td>
+            <td>Plus, monthly</td>
+            <td>12.00</td>
+            <td>Paid</td>
+          </tr>
+          <tr>
+            <td>3 Sep</td>
+            <td>Plus, monthly</td>
+            <td>12.00</td>
+            <td>Refunded</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp fieldset,
+  .sp legend {
+    margin: 0;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    padding: 0;
+    margin-bottom: 8px;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible,
+  .sp .is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .methods {
+    display: grid;
+    gap: 8px;
+  }
+  .sp .method {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 56px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    background: #1f1f1f;
+    cursor: pointer;
+  }
+  .sp .method:hover {
+    box-shadow: inset 0 0 0 1px #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .method:has(input:checked) {
+    box-shadow: inset 0 0 0 2px #7cb7ff;
+    background: #1d3350;
+  }
+  .sp .method:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .mm {
+    display: grid;
+    gap: 2px;
+    font-size: 0.875rem;
+  }
+  .sp .mm span {
+    color: #b3b3b3;
+  }
+  .sp .tag {
+    padding: 0 8px;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px #7cb7ff;
+    color: #cfe3ff;
+    font-size: 0.75rem;
+    line-height: 1.6;
+  }
+  .sp .add summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sp .add summary:hover {
+    background: #2c2c2c;
+  }
+  .sp .form {
+    display: grid;
+    gap: 10px;
+    padding: 12px 0 0;
+  }
+  .sp .two {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sp .fld {
+    display: grid;
+    gap: 4px;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .sp .fld input {
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    background: #0f0f0f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 400;
+  }
+  .sp .fld.bad input {
+    box-shadow: inset 0 0 0 2px #ff9b8a;
+  }
+  .sp .err {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #ffb4a6;
+  }
+  .sp .total {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 4px;
+  }
+  .sp .total b {
+    font-size: 1.25rem;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 10px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .sp .btn.primary {
+    background: #f5f5f5;
+    color: #0a0a0a;
+  }
+  .sp .btn.primary:hover {
+    background: #ffffff;
+  }
+  .sp .btn.ghost {
+    box-shadow: inset 0 0 0 1px #b3b3b3;
+    color: #f5f5f5;
+  }
+  .sp .btn.busy {
+    justify-self: start;
+    background: #4a4a4a;
+    color: #e6e6e6;
+    cursor: not-allowed;
+  }
+  .sp .spin {
+    width: 14px;
+    height: 14px;
+    border: 2px solid #e6e6e6;
+    border-top-color: transparent;
+    border-radius: 50%;
+  }
+  .sp .hist {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+  .sp .hist th,
+  .sp .hist td {
+    padding: 8px 6px;
+    border-bottom: 1px solid #2e2e2e;
+    text-align: left;
+  }
+  .sp .hist th {
+    color: #d4d4d4;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .spin {
+      animation: sp-spin 800ms linear infinite;
+    }
+    @keyframes sp-spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+  }
+</style>

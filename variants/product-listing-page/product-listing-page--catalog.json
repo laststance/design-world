@@ -1,0 +1,14 @@
+{
+  "id": "product-listing-page--catalog",
+  "entry": "product-listing-page",
+  "title": "Catalogue, grid and list",
+  "origin": "original",
+  "credit": "Made for this site, December 2026, from the idea of a layout story in laststance/mui-storybook",
+  "added": "2026-12-06",
+  "keptBecause": "A catalogue with a grid and a list view, filter chips that are removed by pressing again, loading rows that reserve space, an empty result, pagination, goods with no picture and a compact grid.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "position": 2,
+  "specimen": "product-listing-page/catalog.html"
+}

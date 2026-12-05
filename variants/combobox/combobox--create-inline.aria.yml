@@ -1,0 +1,45 @@
+- main:
+  - heading "Daybook" [level=1]
+  - paragraph: "Type a name that is not in the list and press Enter: it is created and chosen at once. Try Health, then Studio."
+  - region "Journal":
+    - paragraph: What did you do today?
+    - combobox "Category": Studio
+    - button "Show categories"
+    - button "Add entry"
+    - paragraph: "Studio: 3 entries"
+  - status
+  - button "Reset the categories"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the category control, held still and named. Use the control above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "List open" [level=3]
+        - paragraph: Pressing the field or the Down arrow opens the list under it; typing narrows the rows to the names that hold the words.
+      - listitem:
+        - heading "Create row" [level=3]
+        - paragraph: A name that is no category’s yet adds a last row, Create “Health”; Enter or a press makes it and switches to it in one step.
+      - listitem:
+        - heading "Create row beside matches" [level=3]
+        - paragraph: The row is offered while other names match too, so that a short name such as Work never stands in the way of a longer one.
+      - listitem:
+        - heading "No Create row for an existing name" [level=3]
+        - paragraph: Typing a name that exists, in any case, shows that category and no Create row, so a duplicate cannot be made.
+      - listitem:
+        - heading "Name over the limit" [level=3]
+        - paragraph: A name over 30 characters is no row at all, and a line under the field says the limit in words.
+      - listitem:
+        - heading "Control at rest" [level=3]
+        - paragraph: A bordered field with the active category’s dot and name, and a small arrow that says it opens a list.
+      - listitem:
+        - heading "Control hover" [level=3]
+        - paragraph: "The pointer is over the control: its border turns lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Control focus" [level=3]
+        - paragraph: "The keyboard is on the control: a white outline stands off it. Enter, Space or the Down arrow opens the list."
+      - listitem:
+        - heading "Row of the active category" [level=3]
+        - paragraph: The category in use carries a check mark in its row, so that it is known by more than its colour.
+      - listitem:
+        - heading "Highlighted row" [level=3]
+        - paragraph: The row the pointer or the arrow keys are on is lighter and has an inset outline; the keyboard’s focus stays where it was.

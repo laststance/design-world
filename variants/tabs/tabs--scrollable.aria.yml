@@ -1,0 +1,67 @@
+- main:
+  - heading "Scrollable tabs" [level=1]
+  - paragraph: Tabs switch between panels of one page. When the list is longer than its window it scrolls, and the tab that has focus is always brought wholly into view.
+  - region "A row that scrolls sideways":
+    - heading "A row that scrolls sideways" [level=2]
+    - paragraph: Ten tabs, one of them disabled. Narrow the window and the row scrolls; an amber fade shows which edge has more tabs.
+    - text: A tab is chosen
+    - radiogroup "A tab is chosen":
+      - radio "On arrow" [checked]
+      - radio "On Enter or Space"
+    - tablist "Harbour sections":
+      - tab "Overview" [selected]
+      - tab "Berths"
+      - tab "Piers"
+      - tab "Fuel dock"
+      - tab "Insurance"
+      - tab "Rules"
+      - tab "Events"
+      - tab "Contacts"
+      - tab "Archive" [disabled]
+      - tab "Settings"
+    - tabpanel "Overview":
+      - heading "Overview" [level=3]
+      - paragraph: Forty berths on six piers, one fuel dock and a walk every Saturday.
+    - paragraph: Left Right move Home End jump to the ends Tab leaves for the panel
+  - region "A column":
+    - heading "A column" [level=2]
+    - paragraph: The tabs stand one above the other and Up and Down move between them. The column scrolls when it is taller than its space.
+    - tablist "Account sections":
+      - tab "Profile" [selected]
+      - tab "Billing"
+      - tab "Alerts"
+      - tab "Privacy"
+      - tab "Guests"
+      - tab "Help"
+    - tabpanel "Profile":
+      - heading "Profile" [level=3]
+      - paragraph: Your name, your boat and the berth you hold.
+  - region "A centred row":
+    - heading "A centred row" [level=2]
+    - paragraph: Three tabs that fit stand in the middle. The row would start at the left and scroll if they did not fit.
+    - tablist "Tide range":
+      - tab "Day" [selected]
+      - tab "Week"
+      - tab "Month"
+    - tabpanel "Day":
+      - heading "Day" [level=3]
+      - paragraph: High water at 06:40 and 19:05.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every look a tab has, held still and named. The live tabs above are the real thing.
+    - list:
+      - listitem:
+        - heading "At rest" [level=3]
+        - paragraph: "A quiet tab in grey: it can be chosen, and it is not chosen now."
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over it: the tab lights up and its words turn white."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on it: a white ring runs inside its edge, so a list that scrolls never clips it."
+      - listitem:
+        - heading "Chosen" [level=3]
+        - paragraph: "Its panel is open: the tab is lit and carries an amber line under its words."
+      - listitem:
+        - heading "Disabled" [level=3]
+        - paragraph: "It cannot be chosen: dim words and no light under the pointer. The arrow keys still reach it, and a screen reader says it is unavailable."

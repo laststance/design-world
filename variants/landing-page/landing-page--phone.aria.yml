@@ -1,0 +1,32 @@
+- main:
+  - heading "Landing page on a phone" [level=1]
+  - paragraph: "The same page, built for one thumb: a folded menu, one column, a call to action that stays in reach and sections you can fold. Scroll inside the phone. The product here is made up."
+  - heading "The page, 360 px wide" [level=2]
+  - region "Landing page of a made-up habit app, scrollable":
+    - text: Tallymark
+    - group: Menu
+    - heading "Keep a streak without keeping a spreadsheet" [level=3]
+    - paragraph: Tap once a day. Tallymark counts the days and tells you when one slips.
+    - link "Start free":
+      - /url: "#sp-top"
+    - link "See how it works":
+      - /url: "#sp-top"
+    - heading "What you get" [level=3]
+    - list:
+      - listitem: One tap a day. No forms, no typing.
+      - listitem: A calm streak. A missed day pauses it, it does not erase it.
+      - listitem: A weekly note. One short summary on Sunday.
+    - heading "Plans" [level=3]
+    - text: Free 3 habits Plus Unlimited habits
+    - heading "Questions" [level=3]
+    - group: Does it work offline?
+    - group: Can I stop at any time?
+    - link "Start free":
+      - /url: "#sp-top"
+  - heading "What changes on a phone" [level=2]
+  - list:
+    - listitem: The menu folds. Three links wait behind one 44 px button.
+    - listitem: One column. Features and plans stack; nothing sits side by side except the two plans.
+    - listitem: The action stays in reach. The bar at the bottom keeps "Start free" under the thumb while the page scrolls.
+    - listitem: Questions fold. Each answer opens on press, one at a time or together.
+  - paragraph: "States to try: open the menu, open a question, press the main button (it darkens while held) and Tab through the page."

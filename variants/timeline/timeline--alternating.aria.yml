@@ -1,0 +1,57 @@
+- main:
+  - heading "Alternating timeline" [level=1]
+  - paragraph: Events in time order along a vertical line. In the alternating form they take turns on the left and the right of a centre line; in the left-aligned form they all stand on one side. A narrow window always uses the second.
+  - 'heading "Try it: alignment and cards" [level=2]'
+  - group "Events stand":
+    - text: Events stand
+    - radio "Alternating" [checked]
+    - text: Alternating
+    - radio "Left aligned"
+    - text: Left aligned
+  - group "Cards":
+    - text: Cards
+    - radio "Flat" [checked]
+    - text: Flat
+    - radio "Elevated"
+    - text: Elevated
+  - paragraph: "Frame now: events as chosen above"
+  - list "Pier 4 rebuild":
+    - listitem:
+      - paragraph: March
+      - heading "Survey of the old pier" [level=3]
+      - paragraph: Every pile was measured and the worst three were marked.
+      - text: Done
+    - listitem:
+      - paragraph: April
+      - heading "Permit granted" [level=3]
+      - paragraph: The harbour office approved the plan without changes.
+      - text: Done
+    - listitem:
+      - paragraph: June
+      - heading "New piles driven" [level=3]
+      - paragraph: Four piles, one a day when the water is low.
+      - list:
+        - listitem: "- Pile 1, driven"
+        - listitem: "- Pile 2, driven"
+        - listitem: "- Pile 3, driven"
+        - listitem: "- Pile 4, tomorrow"
+      - text: East side Needs low water In progress
+    - listitem:
+      - paragraph: August
+      - heading "Deck laid" [level=3]
+      - paragraph: Timber boards on the new frame, with a rail on both sides.
+      - text: Planned
+    - listitem:
+      - paragraph: September
+      - heading "Reopening day" [level=3]
+      - paragraph: A ribbon, a short walk and the first boat alongside.
+      - text: Planned
+  - heading "Status colours carry a label" [level=2]
+  - paragraph: "The colour of a dot is never the only sign: every card also says its status in words."
+  - text: Done In progress Planned
+  - heading "At 1280 px" [level=2]
+  - paragraph: Alternating Cards on both sides, wide measure.
+  - heading "At 768 px" [level=2]
+  - paragraph: Alternating Cards on both sides, narrower cards.
+  - heading "At 390 px" [level=2]
+  - paragraph: Left aligned One side only; the line sits on the left.

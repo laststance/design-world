@@ -1,0 +1,62 @@
+- main:
+  - heading "Button on app screens" [level=1]
+  - paragraph: "One round button holds the main action of a screen and floats above its content in a corner. Here it sits on three made-up screens: mail, chat and a feed. Choose its corner, its size and whether it carries a label."
+  - 'heading "Try it: corner, size and label" [level=2]'
+  - group "Corner":
+    - text: Corner
+    - radio "Bottom right" [checked]
+    - text: Bottom right
+    - radio "Bottom left"
+    - text: Bottom left
+    - radio "Bottom centre"
+    - text: Bottom centre
+    - radio "Top right"
+    - text: Top right
+  - group "Size":
+    - text: Size
+    - radio "Small 40px"
+    - text: Small 40px
+    - radio "Medium 56px" [checked]
+    - text: Medium 56px
+    - radio "Large 72px"
+    - text: Large 72px
+  - group "Label":
+    - text: Label
+    - radio "Icon only" [checked]
+    - text: Icon only
+    - radio "Extended"
+    - text: Extended
+  - status: Press a button on a screen.
+  - heading "Mail" [level=3]
+  - list:
+    - listitem: Harbour office Berth 12 inspection
+    - listitem: Fuel dock Price board changed
+    - listitem: Walk group Saturday at seven
+    - listitem: Club secretary Welcome to the club
+  - link "Write a new message":
+    - /url: "#o-mail"
+  - heading "Chat" [level=3]
+  - list:
+    - listitem: "Walk group: see you there"
+    - listitem: "Fuel dock: open until six"
+    - listitem: "Pier 4: closed till noon"
+    - listitem: "Harbour: tide at 19:05"
+  - link "New chat":
+    - /url: "#o-chat"
+  - heading "Feed" [level=3]
+  - list:
+    - listitem: Morning on the east pier
+    - listitem: The new piles are in
+  - link "Post":
+    - /url: "#o-feed"
+  - paragraph: The list keeps room under its last row, so the button never hides something a reader needs. The extended form shows its words; the icon form keeps them for a screen reader.
+  - heading "Hover, focus and press" [level=2]
+  - paragraph: Point at the first button or Tab to it. The next three hold hover, focus and press on.
+  - link "Normal":
+    - /url: "#o-mail"
+  - link "Hover held on":
+    - /url: "#o-mail"
+  - link "Focus held on":
+    - /url: "#o-mail"
+  - link "Press held on":
+    - /url: "#o-mail"

@@ -1,0 +1,82 @@
+- main:
+  - heading "Clickable cards" [level=1]
+  - paragraph: A whole card is one press target. It holds exactly one link, and the link's own box is stretched over the card with a pseudo-element, so the pointer, the finger and the Enter key all open the card, and nothing interactive sits inside another interactive thing.
+  - heading "Whole card is the link" [level=2]
+  - status: Press a card, or Tab to it and press Enter.
+  - list:
+    - listitem:
+      - heading "Harbour map" [level=3]:
+        - link "Harbour map":
+          - /url: "#o-map"
+      - paragraph: Where each pier and berth is, drawn by the volunteers.
+      - paragraph: Guide, 4 min
+    - listitem:
+      - heading "Tide table" [level=3]:
+        - link "Tide table":
+          - /url: "#o-tide"
+      - paragraph: High and low water for the week, one row for each day.
+      - paragraph: Table, 1 min
+    - listitem:
+      - heading "Weekly walk" [level=3]:
+        - link "Weekly walk":
+          - /url: "#o-walk"
+      - paragraph: Seven o'clock at the east pier, with notes afterwards.
+      - paragraph: Event, Saturday
+  - heading "Minimal cards" [level=2]
+  - paragraph: "A title and nothing else: the whole tile still presses."
+  - list:
+    - listitem:
+      - link "Notices":
+        - /url: "#o-min"
+    - listitem:
+      - link "Contacts":
+        - /url: "#o-min"
+    - listitem:
+      - link "Rules":
+        - /url: "#o-min"
+  - heading "Card with a separate action" [level=2]
+  - paragraph: The link opens the card. The Save control sits above it as a sibling, so pressing it does not open the card.
+  - list:
+    - listitem:
+      - heading "Mooring rules" [level=3]:
+        - link "Mooring rules":
+          - /url: "#o-rules"
+      - paragraph: How long a boat may stay at each berth.
+      - checkbox "Save Mooring rules"
+      - text: Save Mooring rules
+    - listitem:
+      - heading "Fuel dock" [level=3]:
+        - link "Fuel dock":
+          - /url: "#o-fuel"
+      - paragraph: Opening hours and the price board.
+      - checkbox "Save Fuel dock" [checked]
+      - text: Save Fuel dock
+  - heading "Hover" [level=2]
+  - paragraph: The card lifts its edge and the title is underlined. Point at the first; the second holds hover on.
+  - list:
+    - listitem:
+      - heading "Harbour map" [level=3]:
+        - link "Harbour map":
+          - /url: "#o-map"
+      - paragraph: One link, one card.
+    - listitem:
+      - heading "Harbour map" [level=3]:
+        - link "Harbour map":
+          - /url: "#o-map"
+      - paragraph: Hover held on.
+  - heading "Focus and press" [level=2]
+  - paragraph: Tab shows one ring around the whole card, not just the title. The second card holds focus on, the third holds the press on.
+  - list:
+    - listitem:
+      - heading "Harbour map" [level=3]:
+        - link "Harbour map":
+          - /url: "#o-map"
+      - paragraph: Focus held on.
+    - listitem:
+      - heading "Harbour map" [level=3]:
+        - link "Harbour map":
+          - /url: "#o-map"
+      - paragraph: Press held on.
+  - 'heading "Not this: a control inside the link" [level=2]'
+  - paragraph: A link that wraps a button gives a screen reader two things to press in one place, and the keyboard cannot tell which one Enter means.
+  - code: "<a href=\"/map\"> Harbour map <button>Save</button> <!-- invalid: interactive inside a link --> </a>"

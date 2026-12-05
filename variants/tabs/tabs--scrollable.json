@@ -1,0 +1,14 @@
+{
+  "id": "tabs--scrollable",
+  "entry": "tabs",
+  "title": "Scrollable tabs",
+  "origin": "original",
+  "credit": "Made for this site, December 2026, from the idea of a layout story in laststance/mui-storybook",
+  "added": "2026-12-06",
+  "keptBecause": "A tab list that scrolls sideways when it does not fit, a vertical form, a centred form and a disabled tab, moved by the arrow keys, Home and End.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "position": 2,
+  "specimen": "tabs/Scrollable.tsx"
+}
