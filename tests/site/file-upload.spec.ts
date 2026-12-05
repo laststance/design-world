@@ -1,8 +1,9 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import type { JSHandle, Locator, Page } from '@playwright/test'
 
+import { axeResultsOf } from './axe-results.ts'
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
+import { pressTab } from './tab-key.ts'
 
 /** The page of the file upload specimen, which the tests open on its own. */
 const UPLOAD_PAGE = '/specimens/file-upload--drop-and-paste'
@@ -341,10 +342,8 @@ test('a paste works while a control has focus too, and a paste of text says that
 
 test('Control or Command and V with an image on the system clipboard adds it, through the browser’s own paste', async ({
   page,
-  context,
 }) => {
   // Arrange
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.setViewportSize({ width: 1280, height: 800 })
   await openUpload(page)
   await page.evaluate(async () => {
@@ -384,7 +383,7 @@ test('a keyboard alone reaches the file input first, opens the picker with Enter
   const input = page.getByLabel('Choose files')
 
   // Act
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   const inputHadFocus = await input.evaluate(
     (element) => element === document.activeElement,
   )
@@ -400,7 +399,7 @@ test('a keyboard alone reaches the file input first, opens the picker with Enter
   ])
   await bySpace.setFiles([sampleFile('b.png', 'image/png')])
   await expect(page.getByRole('status')).toHaveText('Chose b.png. Uploading.')
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   await page.keyboard.press('Enter')
 
   // Assert
@@ -445,7 +444,7 @@ test('the focused file input shows a white outline on its button, which the pinn
 
   // Act
   const before = await paintOf(label)
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   const after = await paintOf(label)
 
   // Assert
@@ -470,7 +469,7 @@ for (const { width, height } of [
     const button = page.locator('label', { hasText: 'Choose files' })
 
     // Act
-    await page.keyboard.press('Tab')
+    await pressTab(page)
     const inputBox = await input.boundingBox()
     const buttonBox = await button.boundingBox()
     const opacity = await input.evaluate(
@@ -880,12 +879,12 @@ test('the page has no accessibility violations that axe finds, empty and with ro
   await openUpload(page)
 
   // Act
-  const empty = await new AxeBuilder({ page }).analyze()
+  const empty = await axeResultsOf(page)
   await choose(page, [
     sampleFile('floor-plan.png', 'image/png', 3 * 1024 * 1024),
     sampleFile('wireframe.png', 'image/png'),
   ])
-  const withRows = await new AxeBuilder({ page }).analyze()
+  const withRows = await axeResultsOf(page)
 
   // Assert
   expect(empty.violations).toEqual([])
@@ -907,7 +906,7 @@ test('the page has no accessibility violations that axe finds while files are dr
   await expect(page.locator('[data-upload-phase]')).toHaveText('Drag over')
 
   // Act
-  const dragging = await new AxeBuilder({ page }).analyze()
+  const dragging = await axeResultsOf(page)
   await page
     .locator('[data-drop-zone]')
     .dispatchEvent('dragleave', { dataTransfer })
@@ -918,7 +917,7 @@ test('the page has no accessibility violations that axe finds while files are dr
     sampleFile('d.png', 'image/png'),
     sampleFile('e.png', 'image/png'),
   ])
-  const full = await new AxeBuilder({ page }).analyze()
+  const full = await axeResultsOf(page)
 
   // Assert
   expect(dragging.violations).toEqual([])
