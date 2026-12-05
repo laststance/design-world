@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
 import { builtAddresses, pagesInParts } from './built-pages.ts'
+import { waitForScrollToSettle } from './scroll-settled.ts'
 import { pressTab } from './tab-key.ts'
 
 /**
@@ -788,92 +789,104 @@ for (const part of pagesInParts(SITE_PAGES)) {
       // Tab by Tab through the page, until the focus leaves it
       for (;;) {
         await pressTab(page)
-        const stop = await page.evaluate(() => {
-          const control = document.activeElement
-          // The focus has left the page
-          if (control === null || control === document.body) {
-            return null
-          }
-          const style = getComputedStyle(control)
-          // Round the control, or inside it where the control fills its frame (the stage's own button)
-          const isInside = style.outlineOffset === '-4px'
-          const box = control.getBoundingClientRect()
-          // A frame on the way up that cuts what reaches out of it must hold the whole ring
-          const reachPx = isInside ? 0 : 4
-          const ringProblems = (): string[] => {
-            const whiteRing = `${style.outlineWidth} ${style.outlineStyle} ${style.outlineColor}`
-            const blackRing = isInside
-              ? 'rgb(0, 0, 0) 0px 0px 0px 2px inset'
-              : 'rgb(0, 0, 0) 0px 0px 0px 2px'
-            const firstShadow = style.boxShadow.split(/,(?![^(]*\))/u)[0] ?? ''
-            return [
-              // The outer ring is the outline: 2 px of solid white
-              ...(whiteRing === '2px solid rgb(255, 255, 255)'
-                ? []
-                : [`the outer ring is ${whiteRing}`]),
-              // The outer ring stands 2 px off the control, except inside a control that fills its frame
-              ...(isInside || style.outlineOffset === '2px'
-                ? []
-                : [`the outer ring stands ${style.outlineOffset} off`]),
-              // The inner ring is the first box shadow: 2 px of black against the control, inset where the ring is inside
-              ...(firstShadow.includes(blackRing)
-                ? []
-                : [`the inner ring is ${style.boxShadow}`]),
-            ]
-          }
-          // A frame cuts the ring along one axis when it cuts what overflows it there and the ring reaches past an edge
-          const cutsAlong = (
-            overflow: string,
-            ringStart: number,
-            ringEnd: number,
-            frameStart: number,
-            frameEnd: number,
-          ): boolean =>
-            overflow !== 'visible' &&
-            (ringStart - reachPx < frameStart - 0.5 ||
-              ringEnd + reachPx > frameEnd + 0.5)
-          const clipsRing = (frame: Element): boolean => {
-            const frameStyle = getComputedStyle(frame)
-            const frameBox = frame.getBoundingClientRect()
-            return (
-              cutsAlong(
-                frameStyle.overflowX,
-                box.left,
-                box.right,
-                frameBox.left,
-                frameBox.right,
-              ) ||
-              cutsAlong(
-                frameStyle.overflowY,
-                box.top,
-                box.bottom,
-                frameBox.top,
-                frameBox.bottom,
+        const lookAtTheStop = async () =>
+          page.evaluate(() => {
+            const control = document.activeElement
+            // The focus has left the page
+            if (control === null || control === document.body) {
+              return null
+            }
+            const style = getComputedStyle(control)
+            // Round the control, or inside it where the control fills its frame (the stage's own button)
+            const isInside = style.outlineOffset === '-4px'
+            const box = control.getBoundingClientRect()
+            // A frame on the way up that cuts what reaches out of it must hold the whole ring
+            const reachPx = isInside ? 0 : 4
+            const ringProblems = (): string[] => {
+              const whiteRing = `${style.outlineWidth} ${style.outlineStyle} ${style.outlineColor}`
+              const blackRing = isInside
+                ? 'rgb(0, 0, 0) 0px 0px 0px 2px inset'
+                : 'rgb(0, 0, 0) 0px 0px 0px 2px'
+              const firstShadow =
+                style.boxShadow.split(/,(?![^(]*\))/u)[0] ?? ''
+              return [
+                // The outer ring is the outline: 2 px of solid white
+                ...(whiteRing === '2px solid rgb(255, 255, 255)'
+                  ? []
+                  : [`the outer ring is ${whiteRing}`]),
+                // The outer ring stands 2 px off the control, except inside a control that fills its frame
+                ...(isInside || style.outlineOffset === '2px'
+                  ? []
+                  : [`the outer ring stands ${style.outlineOffset} off`]),
+                // The inner ring is the first box shadow: 2 px of black against the control, inset where the ring is inside
+                ...(firstShadow.includes(blackRing)
+                  ? []
+                  : [`the inner ring is ${style.boxShadow}`]),
+              ]
+            }
+            // A frame cuts the ring along one axis when it cuts what overflows it there and the ring reaches past an edge
+            const cutsAlong = (
+              overflow: string,
+              ringStart: number,
+              ringEnd: number,
+              frameStart: number,
+              frameEnd: number,
+            ): boolean =>
+              overflow !== 'visible' &&
+              (ringStart - reachPx < frameStart - 0.5 ||
+                ringEnd + reachPx > frameEnd + 0.5)
+            const clipsRing = (frame: Element): boolean => {
+              const frameStyle = getComputedStyle(frame)
+              const frameBox = frame.getBoundingClientRect()
+              return (
+                cutsAlong(
+                  frameStyle.overflowX,
+                  box.left,
+                  box.right,
+                  frameBox.left,
+                  frameBox.right,
+                ) ||
+                cutsAlong(
+                  frameStyle.overflowY,
+                  box.top,
+                  box.bottom,
+                  frameBox.top,
+                  frameBox.bottom,
+                )
               )
-            )
-          }
-          const frames: Element[] = []
-          // Each ancestor is a frame that may cut the ring where it reaches past the control
-          for (
-            let frame = control.parentElement;
-            frame !== null;
-            frame = frame.parentElement
-          ) {
-            frames.push(frame)
-          }
-          return {
-            name: `<${control.localName}> ${control.textContent.trim() || control.getAttribute('aria-label')}`,
-            problems: [
-              ...ringProblems(),
-              ...frames
-                .filter(clipsRing)
-                .map(
-                  (frame) =>
-                    `<${frame.localName} class="${frame.className}"> clips the ring`,
-                ),
-            ],
-          }
-        })
+            }
+            const frames: Element[] = []
+            // Each ancestor is a frame that may cut the ring where it reaches past the control
+            for (
+              let frame = control.parentElement;
+              frame !== null;
+              frame = frame.parentElement
+            ) {
+              frames.push(frame)
+            }
+            return {
+              name: `<${control.localName}> ${control.textContent.trim() || control.getAttribute('aria-label')}`,
+              problems: [
+                ...ringProblems(),
+                ...frames
+                  .filter(clipsRing)
+                  .map(
+                    (frame) =>
+                      `<${frame.localName} class="${frame.className}"> clips the ring`,
+                  ),
+              ],
+            }
+          })
+        const firstLook = await lookAtTheStop()
+        const isProblemSeen =
+          firstLook !== null && firstLook.problems.length > 0
+        // WebKit on Linux eases the scroll to a focused control, which a loaded machine shows in the middle, with the
+        // control against the edge of a scrolling area: a problem is judged again once the scroll has come to rest, and
+        // only one that stays is a problem of the page
+        if (isProblemSeen) {
+          await waitForScrollToSettle(page)
+        }
+        const stop = isProblemSeen ? await lookAtTheStop() : firstLook
         // Focus that has left the page for the browser ends the walk through the page's Tab stops
         if (stop === null) {
           break

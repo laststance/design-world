@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 
+import { waitForScrollToSettle } from './scroll-settled.ts'
 import { pressTab } from './tab-key.ts'
 
 test(
@@ -164,7 +165,8 @@ for (const windowSize of [
     page,
   }) => {
     // Arrange
-    // Without motion the page has scrolled to the control by the time it is looked for
+    // Without motion the page jumps to the control; WebKit on Linux eases the scroll all the same, so each stop is
+    // looked at once the scroll has come to rest
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.setViewportSize(windowSize)
     await page.goto('/atlas/components/drawer')
@@ -178,6 +180,8 @@ for (const windowSize of [
     // Act
     for (let press = 0; press < 45; press += 1) {
       await pressTab(page)
+      // The control is judged where the page comes to rest: WebKit on Linux eases the scroll to it
+      await waitForScrollToSettle(page)
       const stop = await page.evaluate(() => {
         const element = document.activeElement
         // Focus on the page itself, or on nothing, has left the controls: there is no stop to judge
