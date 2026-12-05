@@ -25,6 +25,7 @@ import RootLayout from 'blume/components/layout/RootLayout.astro'
 import { blumeData } from '../lib/blume-data.ts'
 import MobileNav from './MobileNav.astro'
 import { frameLayoutOf } from './site-frame.ts'
+import { socialCardOf } from './social-card.ts'
 import type { SiteFrame } from './site-frame.ts'
 import SiteHeader from './SiteHeader.astro'
 
@@ -39,6 +40,11 @@ interface Props {
   isListed: boolean
   /** The frame the page stands in; beside the page tree unless given. */
   frame?: SiteFrame
+  /**
+   * Whether Blume writes a social card for the page, because a content page stands at the same address (the home page
+   * and the Atlas index): the head then names the card and the page's canonical address.
+   */
+  hasSocialCard?: boolean
 }
 
 const {
@@ -47,14 +53,18 @@ const {
   route,
   isListed,
   frame = 'beside-the-page-tree',
+  hasSocialCard = false,
 } = Astro.props
 const { config, navigation, ui } = blumeData
 const { pageMode, isHeadingTheLayouts } = frameLayoutOf(frame)
+// A page that has a card names it and its own address; the others, as before, name neither
+const socialCard = hasSocialCard ? socialCardOf(route, config.site) : null
 ---
 
 <RootLayout
   analytics={config.analytics}
   appleIcon={config.appleIcon}
+  canonical={socialCard?.canonical}
   banner={config.banner}
   codeWrap={config.codeWrap}
   discovery={config.discovery}
@@ -69,6 +79,8 @@ const { pageMode, isHeadingTheLayouts } = frameLayoutOf(frame)
   logo={config.logo}
   navigation={navigation}
   noindex={!isListed}
+  ogGenerated={socialCard?.isGenerated}
+  ogImage={socialCard?.ogImage}
   page={{ title, description, route }}
   pageMode={pageMode}
   pagination={false}
