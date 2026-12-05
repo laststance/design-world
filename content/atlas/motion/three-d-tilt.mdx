@@ -1,0 +1,106 @@
+---
+title: '3D tilt'
+description: 'A 3D tilt is a card that turns toward the pointer under perspective, so that it seems to lean in three dimensions as the pointer moves over it.'
+type: term
+mode: wide
+area: motion
+otherNames:
+  - 'Tilt card'
+  - '3D hover tilt'
+  - 'Perspective hover'
+  - 'Parallax card'
+  - 'vanilla-tilt'
+describedAs:
+  - 'a card that leans toward my mouse as I move over it'
+  - 'a poster that tips like a picture on a stand, following the cursor'
+  - 'a box that looks as if it has depth, because one corner seems to rise when I hover'
+  - 'the shiny product card that wobbles in 3D under my finger or my mouse'
+  - 'the lean a game or streaming tile gets when it is highlighted'
+describedAsJa:
+  - 'マウスを動かすと、そちらへ傾くカード'
+  - 'ポスターが立て掛けた絵のように、カーソルを追って傾く表示'
+  - 'ホバーすると角が持ち上がったように見える、奥行きのある箱'
+  - 'マウスや指の下で、立体的にゆらゆら傾く商品カード'
+  - 'ゲームや配信のタイルが選ばれると、少し斜めに浮いて見える動き'
+notTheSameAs:
+  - entry: parallax-scrolling
+    difference: 'parallax moves layers at different speeds as the page scrolls; a 3D tilt turns one card toward the pointer'
+  - entry: hover-effect
+    difference: 'a hover effect is any change under the pointer; a 3D tilt is the one that rotates the card in perspective'
+  - entry: cursor-spotlight
+    difference: 'a spotlight lights the surface where the pointer is; a tilt turns the whole card toward it'
+usedFor: 'Product cards, game and media tiles and portfolio thumbnails use it to feel alive under the pointer. The card turns a few degrees toward the cursor and comes back flat when the pointer leaves, often with a glare that follows. It works best on one important card, because tilting every card looks templated. A touch screen has no hover, and reduced motion switches it off.'
+checks:
+  - 'The card turns toward the pointer and its angle never goes past the limit.'
+  - 'The card returns to flat when the pointer leaves or the finger lifts.'
+  - 'The parent has a perspective, which is what makes the lean read as depth.'
+  - 'The card can be tilted with the keyboard, and by dragging on a touch screen that has no hover.'
+  - 'The text on the card stays readable at the largest angle.'
+  - 'With less motion asked for, the card does not tilt.'
+read:
+  - title: '3D tilt'
+    url: 'https://vocab.design/tilt-effect'
+    publisher: 'vocab.design'
+    kind: 'Reference'
+    lookFor: 'what a 3D tilt is, the small angles and quick return it recommends, and its limits on touch and for reduced motion'
+  - title: 'perspective'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/perspective'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'how perspective on a parent gives its 3D-transformed children depth, and where the vanishing point sits'
+  - title: 'prefers-reduced-motion'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'how a page learns that the person asked for less motion, so that the tilt can stay off'
+see: []
+platform: web
+tier: 3
+search:
+  keywords:
+    - tilt card
+    - 3d hover tilt
+    - perspective hover
+    - parallax card
+    - vanilla-tilt
+    - leans
+    - toward
+    - my
+    - mouse
+    - i
+    - move
+    - poster
+    - tips
+    - like
+    - picture
+    - stand
+    - following
+    - cursor
+    - box
+    - looks
+    - if
+    - has
+    - depth
+    - because
+    - one
+    - corner
+    - seems
+    - rise
+    - shiny
+    - product
+    - wobbles
+    - finger
+    - lean
+    - game
+    - streaming
+    - tile
+    - gets
+    - highlighted
+    - マウスを動かすと、そちらへ傾くカード
+    - ポスターが立て掛けた絵のように、カーソルを追って傾く表示
+    - ホバーすると角が持ち上がったように見える、奥行きのある箱
+    - マウスや指の下で、立体的にゆらゆら傾く商品カード
+    - ゲームや配信のタイルが選ばれると、少し斜めに浮いて見える動き
+---
+
+<EntryPage />
