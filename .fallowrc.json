@@ -78,7 +78,12 @@
     "specimens/exhibitions/liquid-glass/Layers.tsx",
     "specimens/exhibitions/liquid-glass/PullApart.tsx",
     "specimens/exhibitions/waiting/Five.tsx",
-    "specimens/exhibitions/waiting/Which.tsx"
+    "specimens/exhibitions/waiting/Which.tsx",
+    "specimens/alert-dialog/ErrorAndDiscard.tsx",
+    "specimens/confirmation-dialog/ProjectSettings.tsx",
+    "specimens/action-sheet/NoteActions.tsx",
+    "specimens/bottom-sheet/Modal.tsx",
+    "specimens/bottom-sheet/Standard.tsx"
   ],
   "boundaries": {
     "zones": [
