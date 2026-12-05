@@ -1,0 +1,14 @@
+{
+  "id": "product-tour--modal-pager-tour",
+  "entry": "product-tour",
+  "title": "Modal tour with a pager",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "The tour is a modal slideshow of pictures with one line each and a pager pill (Previous, 1 of 3, Next) in place of dots; Next on the last step goes round to the first, and the close button stands at the window's corner, outside the card.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "product-tour/PagerTour.tsx",
+  "sourceHash": "d9a83e41e5e5f0c8570499fb8a2692a1f94e3e01f1cf8d95b50edbf3f21f67bf"
+}
