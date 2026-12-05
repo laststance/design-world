@@ -62,6 +62,13 @@ A reference site about interface design for developers who build UI with a codin
 - `features/<feature>/`: a feature's own components, logic and tests.
   - `entry/`: the entry page. `stage/` holds the first screen's island (`EntryStage.tsx`) and its logic.
     `variant-address-line.ts` holds the inline head line.
+  - `exhibition/`: the exhibitions' index and pages (`ExhibitionsIndex.astro`, `ExhibitionPage.astro`,
+    `ExhibitionPiece.astro`, `exhibition-view.ts`, `exhibition-pages.ts`, `exhibition-markdown.ts`,
+    `exhibition-contents.ts`, `exhibition-page.css`). `content/exhibitions/<slug>.mdx` (`type: exhibition`) is an
+    exhibition: its `pieces` are live demonstrations that run in the article, `entries` the Atlas entries it touches
+    (linked through the catalog) and `read` its sources. `pages/exhibitions/` holds the two routes and
+    `_PieceWithHost.astro`, which puts the island of a piece in its figure (only `pages/` may import the specimens' public
+    files). The Exhibitions section is live while the catalog holds an exhibition (`isLive`).
   - `decision/`: the decision page (`DecisionPage.astro`, `decision-view.ts`, `decision-markdown.ts`,
     `decision-pages.ts`, `article-sections.ts`).
   - `indexes/`: the derived lists of the home page and the indexes, and their Markdown copies.
@@ -79,6 +86,13 @@ A reference site about interface design for developers who build UI with a codin
   protocol (same origin, no security boundary: only a specimen goes in the frame). `escape-key.ts` says what an Escape is.
   A drawer that stands in the layout (Push, Inline) is a plain panel (`drawer/PanelParts.tsx`, `row-panel.ts`): Base
   UI's portal would keep Tab going round it.
+- `specimens/exhibitions/<slug>/` holds the pieces of an exhibition, which run in the article itself and not through
+  `SpecimenHost.tsx`: a variant is framed in a document of its own on its entry's stage, and a piece shares the page's
+  scrolling and Tab order. `ExhibitionPieceHost.tsx` (a public file of the zone) runs one by its id from the registry
+  `virtual:design-world/piece-registry`, which `registry-module.ts` builds from the exhibitions' files, each piece a
+  chunk of its own. A piece's `.tsx` file is named in `dynamicallyLoaded` like a specimen. A piece takes the site's own
+  tokens (the `pill`, the focus mark, 16px sentences, 44px targets) and moves only under `prefers-reduced-motion:
+no-preference`.
 - `specimens/` and fallow: only `pages/` imports from `specimens/`, and only its public files (`SpecimenHost.tsx`,
   `SpecimenDocument.astro`, `specimen-pages.ts`). `registry-module.ts` and `specimen-styles.ts` are a zone of their own,
   which `blume.config.ts` reads too. Nothing imports a React specimen but the generated module, so `.fallowrc.json`

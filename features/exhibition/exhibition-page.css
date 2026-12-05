@@ -1,0 +1,485 @@
+/* The exhibitions (`ExhibitionsIndex.astro`, `ExhibitionPage.astro`, `ExhibitionPiece.astro`), in the frame of the whole
+   width. The page's actions, the sections and the source rows are the entry page's (`entry-page.css`): each stands in a
+   block that carries the entry page's root. The rules here are the exhibitions' own. A tile is a link to one exhibition;
+   a page is a drawing, an opening, a row of pills, then one column of words with the live pieces in it. Nothing here
+   moves: the pieces move, and only under `prefers-reduced-motion: no-preference`. */
+
+/* ---- Key art: a soft gradient and a schematic drawing of the subject. No text, no outside picture. ---- */
+
+.exhibition-art {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--r-media);
+}
+
+.exhibition-art-glass {
+  background:
+    radial-gradient(38% 60% at 20% 30%, #6a5cff 0, transparent 62%),
+    radial-gradient(42% 66% at 80% 22%, #1f5fe8 0, transparent 62%),
+    radial-gradient(50% 70% at 58% 100%, #a855f7 0, transparent 60%),
+    radial-gradient(36% 56% at 10% 100%, #3b2f9e 0, transparent 58%), #0b1033;
+}
+
+.exhibition-art-curves {
+  background:
+    radial-gradient(60% 70% at 16% 22%, #e9ffb0 0, transparent 60%),
+    radial-gradient(55% 60% at 84% 18%, #54d9a0 0, transparent 62%),
+    radial-gradient(70% 70% at 72% 90%, #2aa9c9 0, transparent 60%),
+    radial-gradient(60% 60% at 10% 92%, #b6f3c8 0, transparent 58%), #5fd6a4;
+}
+
+.exhibition-art-waiting {
+  background:
+    radial-gradient(60% 70% at 16% 20%, #c3b1ff 0, transparent 60%),
+    radial-gradient(60% 60% at 86% 20%, #7b6cff 0, transparent 62%),
+    radial-gradient(70% 70% at 74% 90%, #ff9ecb 0, transparent 58%),
+    radial-gradient(60% 60% at 10% 90%, #8fb4ff 0, transparent 60%), #8e7bff;
+}
+
+/* Liquid Glass: three shapes of glass over the gradient, each a real blur of what is behind it. */
+.exhibition-art .glass-shape {
+  position: absolute;
+  border: 1px solid rgb(255 255 255 / 55%);
+  background: rgb(255 255 255 / 12%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 80%);
+  backdrop-filter: blur(14px) saturate(170%);
+}
+
+.exhibition-art .glass-circle {
+  top: 8%;
+  left: 14%;
+  height: 74%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.exhibition-art .glass-slab {
+  top: 24%;
+  right: 12%;
+  width: 42%;
+  height: 54%;
+  border-radius: 24% / 36%;
+}
+
+.exhibition-art .glass-capsule {
+  bottom: 8%;
+  left: 24%;
+  width: 34%;
+  height: 24%;
+  border-radius: 30% / 50%;
+}
+
+/* Easing: a dotted curve with a dot that grows along it. */
+.exhibition-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.exhibition-art .curves-track {
+  fill: none;
+  stroke: rgb(255 255 255 / 65%);
+  stroke-dasharray: 2 7;
+  stroke-linecap: round;
+  stroke-width: 3;
+}
+
+.exhibition-art .curves-dot {
+  fill: rgb(255 255 255 / 55%);
+}
+
+.exhibition-art .curves-dot-last {
+  fill: #fff;
+}
+
+/* Waiting: a window of placeholder rows and a ring that is not yet whole. */
+.exhibition-art .waiting-window {
+  position: absolute;
+  inset: 14% 18%;
+  display: grid;
+  align-content: start;
+  gap: var(--space-8);
+  padding: var(--space-16);
+  border: 1px solid rgb(255 255 255 / 50%);
+  border-radius: var(--r-card);
+  background: rgb(255 255 255 / 18%);
+}
+
+.exhibition-art .waiting-row {
+  display: block;
+  height: 10px;
+  border-radius: 5px;
+  background: rgb(255 255 255 / 75%);
+}
+
+.exhibition-art .waiting-row-title {
+  width: 70%;
+  height: 16px;
+  background: #fff;
+}
+
+.exhibition-art .waiting-row-long {
+  width: 92%;
+}
+
+.exhibition-art .waiting-row-mid {
+  width: 64%;
+}
+
+.exhibition-art .waiting-row-short {
+  width: 38%;
+}
+
+.exhibition-art .waiting-ring {
+  position: absolute;
+  right: 8%;
+  bottom: 12%;
+  width: 14%;
+  aspect-ratio: 1;
+  border: 3px solid rgb(255 255 255 / 35%);
+  border-top-color: #fff;
+  border-radius: 50%;
+}
+
+/* ---- The index: a lead tile, the tiles beside it, the grid of the rest. ---- */
+
+.exhibitions-index :where(h1, p, ul) {
+  margin: 0;
+}
+
+.exhibitions-index .exhibitions-head {
+  padding-top: var(--space-32);
+}
+
+.exhibitions-index .exhibitions-heading {
+  color: var(--fg);
+  font-size: var(--type-doc-title);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.exhibitions-index .exhibitions-intro {
+  max-width: 640px;
+  margin-top: var(--space-16);
+  color: var(--fg-2);
+  font-size: var(--type-lead);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+.exhibitions-index .exhibitions-lead {
+  display: grid;
+  gap: var(--space-32);
+  margin-top: var(--space-40);
+}
+
+@media (min-width: 48rem) {
+  .exhibitions-index .exhibitions-lead {
+    grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+  }
+}
+
+.exhibitions-index .exhibitions-side {
+  display: grid;
+  gap: var(--space-32);
+  align-content: start;
+}
+
+.exhibitions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-32) var(--space-20);
+  margin-top: var(--space-48);
+}
+
+.exhibitions-index .empty {
+  margin-top: var(--space-40);
+  color: var(--fg-2);
+  font-size: var(--type-lead);
+}
+
+:is(.exhibitions-index, .exhibition-page) .exhibition-tile {
+  display: grid;
+  gap: var(--space-10);
+  align-content: start;
+  color: var(--fg);
+  text-decoration: none;
+}
+
+:is(.exhibitions-index, .exhibition-page) .exhibition-tile .exhibition-art {
+  aspect-ratio: 16 / 10;
+}
+
+:is(.exhibitions-index, .exhibition-page) .exhibition-tile-title {
+  color: var(--fg);
+  font-size: var(--type-lead);
+  font-weight: 500;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+:is(.exhibitions-index, .exhibition-page)
+  .exhibition-tile-lead
+  .exhibition-tile-title {
+  font-size: var(--type-heading-3);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+:is(.exhibitions-index, .exhibition-page) .exhibition-tile-meta {
+  color: var(--fg-3);
+  font-size: var(--type-ui);
+  line-height: 1.5;
+}
+
+:is(.exhibitions-index, .exhibition-page)
+  .exhibition-tile:hover
+  .exhibition-tile-title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---- An exhibition's page. ---- */
+
+.exhibition-page[data-exhibition-page]
+  :where(.exhibition-opening, .exhibition-pills, .exhibition-more)
+  :where(h1, h2, p, ul, ol) {
+  margin: 0;
+}
+
+.exhibition-page[data-exhibition-page]
+  :where(.exhibition-opening, .exhibition-pills)
+  :where(ul, ol) {
+  padding: 0;
+  list-style: none;
+}
+
+/* The drawing over the opening: a band as wide as the body, as high as the window can spare. */
+[data-exhibition-page] .exhibition-band {
+  margin-top: var(--space-24);
+}
+
+[data-exhibition-page] .exhibition-band .exhibition-art {
+  height: clamp(180px, 30vw, 380px);
+  border-radius: var(--r-panel);
+}
+
+/* The opening: what kind of page this is, its title as the page's one headline, the exhibition in one sentence, how
+   much there is to see and read, and the page's actions, in one column set in the middle, a row apart. */
+[data-exhibition-page] .exhibition-opening {
+  display: grid;
+  gap: var(--space-16);
+  justify-items: center;
+  padding-top: var(--space-40);
+  text-align: center;
+}
+
+[data-exhibition-page]
+  .exhibition-opening
+  :is(.exhibition-kicker, .exhibition-facts) {
+  font-size: var(--type-ui);
+  line-height: 1.5;
+}
+
+[data-exhibition-page] .exhibition-kicker {
+  color: var(--fg-2);
+}
+
+[data-exhibition-page] .exhibition-facts {
+  color: var(--fg-3);
+}
+
+[data-exhibition-page] .exhibition-title {
+  max-width: 880px;
+  font-size: var(--type-doc-title);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  color: var(--fg);
+  font-weight: 500;
+}
+
+@media (min-width: 64rem) {
+  [data-exhibition-page] .exhibition-title {
+    font-size: var(--type-heading-2);
+    line-height: 1.16;
+    letter-spacing: -0.03em;
+  }
+}
+
+[data-exhibition-page] .exhibition-lead {
+  max-width: 640px;
+  color: var(--fg-2);
+  font-size: var(--type-lead);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+[data-exhibition-page] .exhibition-opening .entry-actions {
+  justify-content: center;
+}
+
+/* The pills lead to the sections of the article. From 40rem they float under the top bar while the page scrolls, over
+   the pieces and the words. Below it they stand where they are: a row of pills that wraps would take too much of a
+   phone's window to float. */
+[data-exhibition-page] .exhibition-pills {
+  margin-top: var(--space-40);
+}
+
+[data-exhibition-page] .exhibition-pills ol {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-8);
+}
+
+@media (min-width: 40rem) {
+  [data-exhibition-page] .exhibition-pills {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-12));
+    z-index: 10;
+    /* Only the pills take a press: the gaps between them leave the page under them in reach */
+    pointer-events: none;
+  }
+
+  [data-exhibition-page] .exhibition-pills a {
+    pointer-events: auto;
+  }
+}
+
+/* The article: one column of words at the measure of a paragraph, with each piece as wide as the body. */
+[data-exhibition-page] .exhibition-article {
+  margin-top: var(--space-40);
+}
+
+[data-exhibition-page] .exhibition-article > :first-child {
+  margin-top: 0;
+}
+
+[data-exhibition-page] .exhibition-article > :not(.exhibition-piece) {
+  max-width: 680px;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+[data-exhibition-page] .exhibition-article > h2 {
+  margin-top: var(--space-64);
+}
+
+/* A piece: the stage where it runs, then its number, its title and the sentence that asks the reader to try it. */
+[data-exhibition-page] .exhibition-piece {
+  margin: var(--space-40) 0;
+}
+
+[data-exhibition-page] .exhibition-piece-stage {
+  min-height: 280px;
+  padding: var(--space-16);
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  background: var(--s2);
+}
+
+@media (min-width: 40rem) {
+  [data-exhibition-page] .exhibition-piece-stage {
+    padding: var(--space-24);
+  }
+}
+
+[data-exhibition-page] .exhibition-piece figcaption {
+  max-width: 680px;
+  margin: var(--space-16) auto 0;
+}
+
+[data-exhibition-page] .exhibition-piece-position {
+  margin: 0;
+  color: var(--fg-3);
+  font-size: var(--type-ui);
+  line-height: 1.5;
+}
+
+[data-exhibition-page] .exhibition-piece-title {
+  margin: var(--space-4) 0 0;
+  color: var(--fg);
+  font-size: var(--type-heading-4);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+[data-exhibition-page] .exhibition-piece-try {
+  margin: var(--space-8) 0 0;
+  color: var(--fg-2);
+  font-size: var(--type-compact);
+  line-height: 1.55;
+}
+
+[data-exhibition-page] .exhibition-piece-try-label {
+  color: var(--fg);
+  font-weight: 500;
+}
+
+/* A pill of a piece that is on or pressed: a lighter shade and a ring inside it, and the piece writes a mark (a check,
+   a word) beside the name, so that the state is never the colour alone. The pill's own colours are the theme's, which a
+   utility class does not outrank. */
+[data-exhibition-page] .exhibition-piece .pill[aria-pressed='true'],
+[data-exhibition-page] .exhibition-piece .pill[aria-checked='true'] {
+  background: var(--line-2);
+  box-shadow: inset 0 0 0 2px var(--fg);
+}
+
+/* A choice among answers: a pill whose words may run to a second line, in the corners of a card, set from the left. */
+[data-exhibition-page] .exhibition-piece .pill.choice {
+  justify-content: flex-start;
+  height: auto;
+  min-height: 44px;
+  padding: var(--space-10) var(--space-16);
+  border-radius: var(--r-card);
+  line-height: 1.4;
+  text-align: left;
+  white-space: normal;
+}
+
+/* A pill that cannot be pressed now is dimmer and says so by its state, not only by its look. */
+[data-exhibition-page] .exhibition-piece .pill:disabled {
+  color: var(--fg-3);
+}
+
+/* What stands in the stage where no script runs, and until one does. */
+[data-exhibition-page] .exhibition-piece-words {
+  margin: 0;
+  color: var(--fg-2);
+  font-size: var(--type-compact);
+  line-height: 1.55;
+}
+
+/* Keep looking: the other exhibitions, as tiles. */
+[data-exhibition-page] .exhibition-more {
+  margin-top: var(--space-64);
+}
+
+[data-exhibition-page] .exhibition-more h2 {
+  color: var(--fg);
+  font-size: var(--type-doc-part);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+[data-exhibition-page] .exhibition-more .exhibitions-grid {
+  margin-top: var(--space-24);
+}
+
+/* The sections after the article keep the measure of the article, in the middle of the body. */
+[data-exhibition-page] .entry-page[data-entry-page] .entry-section {
+  margin-right: auto;
+  margin-left: auto;
+}
+
+/* On a touch screen a pill of the row is a 44px target (the pill rule of theme.css gives it the height). */
+@media (any-pointer: coarse) {
+  [data-exhibition-page] .exhibition-pills a {
+    min-width: 44px;
+  }
+}

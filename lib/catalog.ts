@@ -13,10 +13,19 @@ import {
   AREA_LABELS,
   DECISION_PAGE,
   ENTRY_ID,
+  EXHIBITION_PAGE,
   TERM_PAGE,
   VARIANT,
 } from './schemas.ts'
-import type { AreaId, SiteKindId, Source, VariantData } from './schemas.ts'
+import type {
+  AreaId,
+  ExhibitionArtId,
+  ExhibitionKindId,
+  ExhibitionPieceData,
+  SiteKindId,
+  Source,
+  VariantData,
+} from './schemas.ts'
 import { deriveSearchKeywords } from './search-keywords.ts'
 
 /** The folder Blume reads pages from (`content.root` in blume.config.ts). */
@@ -45,6 +54,18 @@ const DECISIONS_FOLDER = 'decisions'
 
 /** A decision's own file: `content/decisions/<slug>.mdx`, the file named after the decision's id. */
 const DECISION_FILE = /^content\/decisions\/(?<id>[^/]+)\.mdx?$/u
+
+/** The folder of the content that holds the exhibitions, and the start of their addresses. */
+const EXHIBITIONS_FOLDER = 'exhibitions'
+
+/** The address of the exhibitions' index, the landing page of the Exhibitions section. */
+export const EXHIBITIONS_ADDRESS = `/${EXHIBITIONS_FOLDER}`
+
+/** An exhibition's own file: `content/exhibitions/<slug>.mdx`, the file named after the exhibition's id. */
+const EXHIBITION_FILE = /^content\/exhibitions\/(?<id>[^/]+)\.mdx?$/u
+
+/** The folder of the pieces' specimens under `specimens/`: a piece's `specimen` path starts with it. */
+const EXHIBITION_SPECIMENS_FOLDER = 'exhibitions'
 
 /** Where a variant's file lives: `variants/<entry-id>/<variant-id>.json`. */
 const VARIANT_FILE = /^variants\/(?<entry>[^/]+)\/(?<id>[^/]+)\.json$/u
@@ -95,6 +116,12 @@ export interface VariantFile {
 interface CatalogInput {
   readonly contentFiles: readonly ContentFile[]
   readonly variantFiles: readonly VariantFile[]
+  /**
+   * The files under `specimens/exhibitions/` that are there, as paths under `specimens/` (`exhibitions/easing/Curves.tsx`).
+   * The files on disk always say ({@link readCatalogFiles}); a catalog built from plain objects that does not say is
+   * not judged by it.
+   */
+  readonly exhibitionSpecimens?: readonly string[]
 }
 
 /** A near entry that readers confuse with an entry, as the entry's frontmatter names it. */
@@ -163,6 +190,32 @@ export interface Decision {
   readonly checks: readonly string[]
 }
 
+/** One live demonstration of an exhibition, as its frontmatter names it. */
+export type ExhibitionPiece = ExhibitionPieceData
+
+/** One exhibition, read and checked: an article with live pieces that touches some entries of the Atlas. */
+export interface Exhibition {
+  /** The exhibition's id: its file name, its slug. */
+  readonly id: string
+  /** The root-relative address of the exhibition's page. */
+  readonly address: `/${string}`
+  /** The path of the exhibition's file from the project root. */
+  readonly file: string
+  readonly title: string
+  /** The exhibition in one sentence (its frontmatter `description`). */
+  readonly description: string
+  readonly kind: ExhibitionKindId
+  /** The day it was published, `YYYY-MM-DD`. */
+  readonly published: string
+  /** The drawing of its tile on the index. */
+  readonly art: ExhibitionArtId
+  /** The live pieces, in the order the article places them. */
+  readonly pieces: readonly ExhibitionPiece[]
+  /** The ids of the entries of the Atlas it touches. */
+  readonly entries: readonly string[]
+  readonly read: readonly Source[]
+}
+
 /** One variant of an entry, read and checked. */
 export interface Variant extends VariantData {
   /** The path of the variant's file from the project root. */
@@ -183,6 +236,8 @@ export interface Catalog {
   readonly variants: readonly Variant[]
   /** Every decision, by title. */
   readonly decisions: readonly Decision[]
+  /** Every exhibition, newest first and then by title. */
+  readonly exhibitions: readonly Exhibition[]
 }
 
 /** One variant a decision compares, as a page shows it: the variant, its entry, and the condition that favours it. */
@@ -321,6 +376,23 @@ export function entryOnVariantAddress(
  */
 export function decisionAddress(id: string): `/${string}` {
   return `/${DECISIONS_FOLDER}/${id}`
+}
+
+/**
+ * Builds the address of an exhibition's page, the same route Blume gives its file under `content/exhibitions/`.
+ *
+ * The catalog calls it for every exhibition it reads.
+ *
+ * @param id - The exhibition's id: its file name.
+ * @returns The root-relative address, without a trailing slash.
+ *
+ * @example
+ * ```ts
+ * exhibitionAddress('five-ways-to-wait') // => '/exhibitions/five-ways-to-wait'
+ * ```
+ */
+export function exhibitionAddress(id: string): `/${string}` {
+  return `${EXHIBITIONS_ADDRESS}/${id}`
 }
 
 /**
@@ -482,6 +554,25 @@ export function specimenFile(variant: Pick<VariantData, 'specimen'>): string {
 }
 
 /**
+ * Gives the path of the file that runs an exhibition's piece, from the project root.
+ *
+ * The registry of the piece host calls it for each piece.
+ *
+ * @param piece - The piece (the file it names is enough).
+ * @returns The path, such as `specimens/exhibitions/easing/Curves.tsx`.
+ *
+ * @example
+ * ```ts
+ * specimenFileOfPiece({ specimen: 'exhibitions/easing/Curves.tsx' }) // => 'specimens/exhibitions/easing/Curves.tsx'
+ * ```
+ */
+export function specimenFileOfPiece(
+  piece: Pick<ExhibitionPieceData, 'specimen'>,
+): string {
+  return `${SPECIMENS_FOLDER}/${piece.specimen}`
+}
+
+/**
  * Says whether a variant's specimen is a static one: a fragment of markup (`.html`) that needs no logic, where a
  * React component (`.tsx`) runs with behaviour.
  *
@@ -538,7 +629,7 @@ function parsePage<Page>(
  */
 function checkNoSlug(
   file: ContentFile,
-  pageKind: 'an entry' | 'a decision',
+  pageKind: 'an entry' | 'a decision' | 'an exhibition',
   problems: ContentProblem[],
 ): void {
   // Blume would take the slug for the page's address
@@ -668,6 +759,173 @@ function readDecision(
     variants: page.variants,
     read: page.read,
     checks: page.checks,
+  }
+}
+
+/**
+ * Reads one exhibition: checks where its file is and parses its frontmatter with the exhibition schema. Whether the
+ * entries it names exist, and its pieces' ids and files, are looked at once everything is read
+ * ({@link checkExhibitions}).
+ *
+ * @param file - A page file whose frontmatter has `type: exhibition`.
+ * @param problems - Where problems are collected.
+ * @returns The exhibition, or `undefined` when its file is misplaced or its frontmatter fails the schema.
+ */
+function readExhibition(
+  file: ContentFile,
+  problems: ContentProblem[],
+): Exhibition | undefined {
+  const id = EXHIBITION_FILE.exec(file.path)?.groups?.id ?? ''
+  const isPlacedRight = id !== 'index' && ENTRY_ID.safeParse(id).success
+  // The address of an exhibition comes from its file, so a misplaced or misnamed file has none
+  if (!isPlacedRight) {
+    problems.push({
+      code: 'DW1901',
+      file: file.path,
+      key: 'type',
+      message:
+        "a page with type: exhibition lives at content/exhibitions/<slug>.mdx, its file name the exhibition's id: lowercase words joined by single hyphens.",
+    })
+  }
+  const page = parsePage(EXHIBITION_PAGE, file, problems)
+  // A misplaced file or a failed schema is reported by now, and no exhibition is built from either
+  if (!isPlacedRight || page === undefined) {
+    return undefined
+  }
+  checkNoSlug(file, 'an exhibition', problems)
+  return {
+    id,
+    address: exhibitionAddress(id),
+    file: file.path,
+    title: page.title,
+    description: page.description,
+    kind: page.kind,
+    published: page.published,
+    art: page.art,
+    pieces: page.pieces,
+    entries: page.entries,
+    read: page.read,
+  }
+}
+
+/**
+ * Judges the entries an exhibition names: each exists, and the exhibition names it once.
+ *
+ * @param exhibition - The exhibition.
+ * @param entryIds - The ids of every entry.
+ * @param problems - Where problems are collected.
+ */
+function checkExhibitionEntries(
+  exhibition: Exhibition,
+  entryIds: ReadonlySet<string>,
+  problems: ContentProblem[],
+): void {
+  // Each line of the list is judged on its own, and a problem names its place in the list
+  for (const [index, entryId] of exhibition.entries.entries()) {
+    const key = `entries[${index}]`
+    // An exhibition links the entries it touches, so each is one that exists
+    if (!entryIds.has(entryId)) {
+      problems.push({
+        code: 'DW1904',
+        file: exhibition.file,
+        key,
+        message: `no entry "${entryId}" exists: an entry id is the name of its file under content/atlas/<area>/.`,
+      })
+    } else if (exhibition.entries.indexOf(entryId) !== index) {
+      // Only an entry that came before counts as the first
+      problems.push({
+        code: 'DW1904',
+        file: exhibition.file,
+        key,
+        message: `is "${entryId}" again: an exhibition names each entry once.`,
+      })
+    }
+  }
+}
+
+/**
+ * Judges the pieces of an exhibition: each id carries the exhibition and no other piece of the site has it, and each
+ * specimen file is there.
+ *
+ * @param exhibition - The exhibition.
+ * @param fileByPieceId - The file of the exhibition that first named each piece id; this call adds its own.
+ * @param specimenFiles - The files under `specimens/exhibitions/` that are there, or `undefined` where the caller does
+ * not say, in which case no file is judged.
+ * @param problems - Where problems are collected.
+ */
+function checkExhibitionPieces(
+  exhibition: Exhibition,
+  fileByPieceId: Map<string, string>,
+  specimenFiles: ReadonlySet<string> | undefined,
+  problems: ContentProblem[],
+): void {
+  // Each piece is judged on its own, and a problem names its place in the list
+  for (const [index, piece] of exhibition.pieces.entries()) {
+    const key = `pieces[${index}]`
+    const fileWithPiece = fileByPieceId.get(piece.id)
+    // A piece id carries its exhibition, so that no two exhibitions can claim one
+    if (!piece.id.startsWith(`${exhibition.id}--`)) {
+      problems.push({
+        code: 'DW1905',
+        file: exhibition.file,
+        key: `${key}.id`,
+        message: `is "${piece.id}", but its exhibition is "${exhibition.id}": a piece id is the exhibition id, two hyphens and a slug.`,
+      })
+    } else if (fileWithPiece !== undefined) {
+      problems.push({
+        code: 'DW1905',
+        file: exhibition.file,
+        key: `${key}.id`,
+        message: `"${piece.id}" is also the id of a piece of ${fileWithPiece}; piece ids are unique.`,
+      })
+    }
+    fileByPieceId.set(piece.id, exhibition.file)
+    // Without the list of files on disk the specimen is not judged
+    if (specimenFiles !== undefined && !specimenFiles.has(piece.specimen)) {
+      problems.push({
+        code: 'DW1906',
+        file: exhibition.file,
+        key: `${key}.specimen`,
+        message: `names "${piece.specimen}", but no such file is under ${SPECIMENS_FOLDER}/: write the file, or correct the path.`,
+      })
+    }
+  }
+}
+
+/**
+ * Reports what is wrong across the exhibitions: two that share a title, which the Markdown copy cannot tell apart; an
+ * entry that does not exist or is named twice; a piece id that is wrong or taken; a piece whose file is not there.
+ *
+ * @param exhibitions - Every exhibition read.
+ * @param entryIds - The ids of every entry.
+ * @param specimenFiles - The files under `specimens/exhibitions/` that are there, or `undefined` where the caller does
+ * not say (a catalog of plain objects), in which case no piece's file is judged.
+ * @param problems - Where problems are collected.
+ */
+function checkExhibitions(
+  exhibitions: readonly Exhibition[],
+  entryIds: ReadonlySet<string>,
+  specimenFiles: ReadonlySet<string> | undefined,
+  problems: ContentProblem[],
+): void {
+  const fileByTitle = new Map<string, string>()
+  const fileByPieceId = new Map<string, string>()
+  // Each exhibition is looked at in turn, so that a problem names its file and its place in its lists
+  for (const exhibition of exhibitions) {
+    const fileWithTitle = fileByTitle.get(exhibition.title)
+    // The first exhibition with a title keeps it; every later one that repeats it is reported
+    if (fileWithTitle === undefined) {
+      fileByTitle.set(exhibition.title, exhibition.file)
+    } else {
+      problems.push({
+        code: 'DW1903',
+        file: exhibition.file,
+        key: 'title',
+        message: `"${exhibition.title}" is also the title of ${fileWithTitle}; exhibition titles are unique.`,
+      })
+    }
+    checkExhibitionEntries(exhibition, entryIds, problems)
+    checkExhibitionPieces(exhibition, fileByPieceId, specimenFiles, problems)
   }
 }
 
@@ -990,9 +1248,42 @@ function checkIndexPages(
   }
 }
 
-/** Where the index pages are: the home page's, the Atlas's and each area's. */
+/**
+ * Reports the missing index page of the exhibitions: the top bar links to `/exhibitions` while the site holds an
+ * exhibition, and that page is the folder's index.
+ *
+ * @param exhibitions - Every exhibition.
+ * @param contentFiles - Every page file.
+ * @param problems - Where problems are collected.
+ */
+function checkExhibitionsIndex(
+  exhibitions: readonly Exhibition[],
+  contentFiles: readonly ContentFile[],
+  problems: ContentProblem[],
+): void {
+  const folder = `${CONTENT_FOLDER}/${EXHIBITIONS_FOLDER}`
+  const hasIndex = contentFiles.some(
+    ({ path }) =>
+      path === `${folder}/index.mdx` || path === `${folder}/index.md`,
+  )
+  // The site links to the index of the exhibitions as soon as it holds one, so it has to exist
+  if (exhibitions.length > 0 && !hasIndex) {
+    problems.push({
+      code: 'DW1907',
+      file: `${folder}/index.mdx`,
+      key: '(whole file)',
+      message:
+        'is missing, and the site links to it because the exhibitions are published: copy the index page of the exhibitions and keep its body, <ExhibitionsIndex />.',
+    })
+  }
+}
+
+/** Where the index pages are: the home page's, the Atlas's, each area's and the exhibitions'. */
 const INDEX_FILE =
-  /^content\/(?:index|atlas\/index|atlas\/(?<area>[^/]+)\/index)\.mdx?$/u
+  /^content\/(?:index|atlas\/index|atlas\/(?<area>[^/]+)\/index|exhibitions\/index)\.mdx?$/u
+
+/** A page in the exhibitions' folder that is not the folder's index. */
+const EXHIBITIONS_PAGE = /^content\/exhibitions\/(?!index\.mdx?$)/u
 
 /** A page in the decisions' folder that is not the folder's index. */
 const DECISIONS_PAGE = /^content\/decisions\/(?!index\.mdx?$)/u
@@ -1027,7 +1318,9 @@ function checkEveryPage(
       index !== null &&
       (index.groups?.area === undefined || isAreaId(index.groups.area))
     const hasChecksOfItsOwn =
-      frontmatter.type === 'term' || frontmatter.type === 'decision'
+      frontmatter.type === 'term' ||
+      frontmatter.type === 'decision' ||
+      frontmatter.type === 'exhibition'
     // The index pages, and the entries and the decisions, which have checks of their own
     if (isKnownIndex || hasChecksOfItsOwn) {
       continue
@@ -1049,6 +1342,14 @@ function checkEveryPage(
         message:
           "is missing: a page in the decisions' folder is a decision, and only type: decision has its keys checked.",
       })
+    } else if (EXHIBITIONS_PAGE.test(path)) {
+      problems.push({
+        code: 'DW1902',
+        file: path,
+        key: 'type',
+        message:
+          "is missing: a page in the exhibitions' folder is an exhibition, and only type: exhibition has its keys checked.",
+      })
     }
   }
 }
@@ -1061,7 +1362,8 @@ function checkEveryPage(
  * turns content into entries, variants and decisions.
  *
  * @param input - The page files and the variant files.
- * @returns The catalog: every entry by title, every variant by entry and title, every decision by title.
+ * @returns The catalog: every entry by title, every variant by entry and title, every decision by title, every
+ * exhibition newest first.
  * @throws {@link CatalogError} listing every problem (file, key and code) when any file is wrong: a misplaced or invalid
  * entry, variant or decision, a page that hides itself or whose keys nothing checks, a `notTheSameAs`, a variant's
  * `entry` or `specimen` or a decision's variant that names nothing, keywords that differ from the derived ones, a
@@ -1083,14 +1385,26 @@ export function buildCatalog(input: CatalogInput): Catalog {
   const decisions = input.contentFiles
     .filter(({ frontmatter }) => frontmatter.type === 'decision')
     .flatMap((file) => readDecision(file, problems) ?? [])
+  const exhibitions = input.contentFiles
+    .filter(({ frontmatter }) => frontmatter.type === 'exhibition')
+    .flatMap((file) => readExhibition(file, problems) ?? [])
   checkUniqueness(entries, problems)
   checkNearEntries(entries, problems)
   checkDecisionTitles(decisions, problems)
 
   checkEveryPage(input.contentFiles, problems)
   checkIndexPages(entries, input.contentFiles, problems)
+  checkExhibitionsIndex(exhibitions, input.contentFiles, problems)
 
   const entryIds = new Set(entries.map((entry) => entry.id))
+  checkExhibitions(
+    exhibitions,
+    entryIds,
+    input.exhibitionSpecimens === undefined
+      ? undefined
+      : new Set(input.exhibitionSpecimens),
+    problems,
+  )
   // Each variant file is read on its own, so that one build reports every file that is wrong
   const variants = input.variantFiles.flatMap(
     (file) => readVariant(file, entryIds, problems) ?? [],
@@ -1113,6 +1427,11 @@ export function buildCatalog(input: CatalogInput): Catalog {
     ),
     decisions: decisions.toSorted((first, second) =>
       first.title.localeCompare(second.title, 'en'),
+    ),
+    exhibitions: exhibitions.toSorted(
+      (first, second) =>
+        second.published.localeCompare(first.published, 'en') ||
+        first.title.localeCompare(second.title, 'en'),
     ),
   }
 }
@@ -1198,8 +1517,8 @@ export function shownVariants(
 /**
  * Says whether a section or an area of the site is live: whether a reader who opens it finds anything there. It is
  * the one judge of that, so that no navigation list, chip or list of links leads to an empty place: an area is live
- * while it holds an entry, and the Atlas while one of its areas does. No other section has a landing page yet, so
- * none of them is live.
+ * while it holds an entry, the Atlas while one of its areas does, and the Exhibitions while the site holds an
+ * exhibition. No other section has a landing page yet, so none of them is live.
  *
  * {@link liveAreas} and {@link unpublishedIndexPages} ask it for the areas, and the top bar and the menu for the
  * sections ({@link liveSectionLinks}).
@@ -1208,13 +1527,15 @@ export function shownVariants(
  * @param address - The root-relative address of a section's landing page or of an area's index, with no slash at
  *   its end.
  * @returns
- * - `true` for an area with an entry, and for the Atlas while one of its areas has one
+ * - `true` for an area with an entry, for the Atlas while one of its areas has one, and for `/exhibitions` while the
+ *   site holds an exhibition
  * - `false` for any other section, for an area without an entry, and for an address that is neither's
  *
  * @example
  * ```ts
  * isLive(catalog, '/atlas/components') // => true
  * isLive(catalog, '/atlas') // => true
+ * isLive(catalog, '/exhibitions') // => true, while an exhibition is written
  * isLive(catalog, '/decisions') // => false
  * isLive(catalogWithoutEntries, '/atlas') // => false
  * ```
@@ -1223,6 +1544,10 @@ export function isLive(catalog: Catalog, address: string): boolean {
   // The Atlas is live while one of its areas is
   if (address === ATLAS_ADDRESS) {
     return AREA_IDS.some((area) => isLive(catalog, areaAddress(area)))
+  }
+  // The Exhibitions are live while the site holds an exhibition
+  if (address === EXHIBITIONS_ADDRESS) {
+    return catalog.exhibitions.length > 0
   }
   const areaAtAddress = AREA_IDS.find((area) => areaAddress(area) === address)
   // An area is live while it holds an entry; any other address is no place that can be live
@@ -1259,7 +1584,7 @@ export function liveAreas(catalog: Catalog): LiveArea[] {
 
 /**
  * Lists the index pages a build must leave out because they would list nothing: an area's index without an entry,
- * and the Atlas's index without a live area. `blume.config.ts` hands them to Blume as `content.exclude`, so that no
+ * the Atlas's index without a live area, and the exhibitions' index without an exhibition. `blume.config.ts` hands them to Blume as `content.exclude`, so that no
  * page, sidebar row, search result or `llms.txt` line leads to an empty area.
  *
  * @param catalog - The catalog.
@@ -1275,10 +1600,14 @@ export function unpublishedIndexPages(catalog: Catalog): string[] {
   const emptyAreaPages = AREA_IDS.filter(
     (area) => !isLive(catalog, areaAddress(area)),
   ).map((area) => `${ATLAS_FOLDER}/${area}/index.{md,mdx}`)
+  // The exhibitions' index goes when the site holds no exhibition
+  const emptyIndexPages = isLive(catalog, EXHIBITIONS_ADDRESS)
+    ? emptyAreaPages
+    : [...emptyAreaPages, `${EXHIBITIONS_FOLDER}/index.{md,mdx}`]
   // The Atlas's own index goes too when no area is live
   return isLive(catalog, ATLAS_ADDRESS)
-    ? emptyAreaPages
-    : [`${ATLAS_FOLDER}/index.{md,mdx}`, ...emptyAreaPages]
+    ? emptyIndexPages
+    : [`${ATLAS_FOLDER}/index.{md,mdx}`, ...emptyIndexPages]
 }
 
 /**
@@ -1355,6 +1684,85 @@ export function decisionAtAddress(
 ): Decision | undefined {
   const path = pagePathOf(address)
   return catalog.decisions.find((decision) => decision.address === path)
+}
+
+/**
+ * Lists the exhibitions the site shows: every exhibition written, newest first.
+ *
+ * The exhibition route, the index of the exhibitions and the lists that link them call it.
+ *
+ * @param catalog - The catalog.
+ * @returns The exhibitions, newest first and then by title.
+ *
+ * @example
+ * ```ts
+ * shownExhibitions(catalog).map((exhibition) => exhibition.id) // => ['five-ways-to-wait']
+ * ```
+ */
+export function shownExhibitions(catalog: Catalog): Exhibition[] {
+  return [...catalog.exhibitions]
+}
+
+/**
+ * Finds the exhibition whose page is at an address, ignoring a trailing slash, a query and a fragment.
+ *
+ * The exhibition page calls it with its own address.
+ *
+ * @param catalog - The catalog.
+ * @param address - A root-relative address.
+ * @returns The exhibition, or `undefined` when no exhibition's page is there.
+ *
+ * @example
+ * ```ts
+ * exhibitionAtAddress(catalog, '/exhibitions/five-ways-to-wait/')?.id // => 'five-ways-to-wait'
+ * ```
+ */
+export function exhibitionAtAddress(
+  catalog: Catalog,
+  address: string,
+): Exhibition | undefined {
+  const path = pagePathOf(address)
+  return catalog.exhibitions.find((exhibition) => exhibition.address === path)
+}
+
+/**
+ * Finds the exhibition with a title. Titles are unique (the catalog refuses repeats), and a title is what the Markdown
+ * copy has to go by: Blume hands a serializer the page's frontmatter, not its file.
+ *
+ * @param catalog - The catalog.
+ * @param title - An exhibition's title.
+ * @returns The exhibition, or `undefined` when none has that title.
+ *
+ * @example
+ * ```ts
+ * exhibitionTitled(catalog, 'Five ways to wait')?.id // => 'five-ways-to-wait'
+ * ```
+ */
+export function exhibitionTitled(
+  catalog: Catalog,
+  title: string,
+): Exhibition | undefined {
+  return catalog.exhibitions.find((exhibition) => exhibition.title === title)
+}
+
+/**
+ * Lists the entries of the Atlas an exhibition touches, in the order the exhibition names them, so that its page
+ * links each through the catalog and never by an address written out.
+ *
+ * @param catalog - The catalog.
+ * @param exhibition - The exhibition.
+ * @returns The entries; the catalog refuses an id that names none, so none is skipped in a built catalog.
+ *
+ * @example
+ * ```ts
+ * entriesOfExhibition(catalog, glass).map((entry) => entry.address) // => ['/atlas/effects/backdrop-blur']
+ * ```
+ */
+export function entriesOfExhibition(
+  catalog: Catalog,
+  exhibition: Exhibition,
+): Entry[] {
+  return exhibition.entries.flatMap((id) => entryById(catalog, id) ?? [])
 }
 
 /**
@@ -1730,7 +2138,12 @@ export function readCatalogFiles(projectRoot: string): CatalogInput {
           : null,
       }
     })
-  return { contentFiles, variantFiles }
+  // The pieces' specimens, as paths under specimens/: a piece names its file there
+  const exhibitionSpecimens = listFiles(
+    projectRoot,
+    `${SPECIMENS_FOLDER}/${EXHIBITION_SPECIMENS_FOLDER}`,
+  ).map((path) => `${EXHIBITION_SPECIMENS_FOLDER}/${path}`)
+  return { contentFiles, variantFiles, exhibitionSpecimens }
 }
 
 /**

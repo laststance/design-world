@@ -62,6 +62,14 @@ test('keeps every code with the meaning it was given: none is renumbered or reus
       DW1603: 'A decision names a variant twice',
       DW1605: "A page in the decisions' folder is no decision",
       DW1606: 'Two decisions have one title',
+      DW1901: 'An exhibition is not at content/exhibitions/<slug>.mdx',
+      DW1902: "A page in the exhibitions' folder is no exhibition",
+      DW1903: 'Two exhibitions have one title',
+      DW1904: 'An exhibition names an entry that does not exist',
+      DW1905:
+        'A piece id does not start with its exhibition, or two pieces share it',
+      DW1906: 'The specimen file of a piece does not exist',
+      DW1907: 'The index page of the exhibitions is missing',
     },
     retired: {
       DW1004: 'A source file is not YAML',

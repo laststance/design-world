@@ -38,7 +38,14 @@
     "specimens/file-upload/DropAndPaste.tsx",
     "specimens/kanban-board/Columns.tsx",
     "specimens/modal/Confirmation.tsx",
-    "specimens/StaticSpecimen.tsx"
+    "specimens/StaticSpecimen.tsx",
+    "specimens/exhibitions/easing/Compare.tsx",
+    "specimens/exhibitions/easing/Curves.tsx",
+    "specimens/exhibitions/liquid-glass/Belongs.tsx",
+    "specimens/exhibitions/liquid-glass/Layers.tsx",
+    "specimens/exhibitions/liquid-glass/PullApart.tsx",
+    "specimens/exhibitions/waiting/Five.tsx",
+    "specimens/exhibitions/waiting/Which.tsx"
   ],
   "boundaries": {
     "zones": [
@@ -57,6 +64,7 @@
         "patterns": ["specimens/**"],
         "publicFiles": [
           "specimens/SpecimenHost.tsx",
+          "specimens/ExhibitionPieceHost.tsx",
           "specimens/SpecimenDocument.astro",
           "specimens/specimen-pages.ts"
         ]

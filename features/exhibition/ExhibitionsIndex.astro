@@ -1,0 +1,57 @@
+---
+/**
+ * The index of the exhibitions: one lead tile for the newest exhibition with a few tiles beside it, then a grid of the
+ * rest, each tile a link to an exhibition's page; "Nothing is published yet." alone while there is none, so that the
+ * page links nowhere empty.
+ *
+ * Registered as an MDX component in components.ts and used in content/exhibitions/index.mdx; the index route
+ * (`pages/exhibitions/index.astro`) renders that file in the site's frame at the whole width. The page's Markdown copy
+ * comes from its serializer, {@link exhibitionsIndexMarkdown}.
+ *
+ * @example
+ * ```mdx
+ * <ExhibitionsIndex />
+ * ```
+ */
+import { loadCatalog } from '../../lib/catalog.ts'
+import { NOTHING_PUBLISHED } from '../indexes/index-lists.ts'
+import ExhibitionTileCard from './ExhibitionTileCard.astro'
+import './exhibition-page.css'
+import {
+  EXHIBITIONS_HEADING,
+  EXHIBITIONS_INTRO,
+  exhibitionsIndexView,
+} from './exhibition-view.ts'
+
+const { lead, side, rest } = exhibitionsIndexView(loadCatalog())
+---
+
+<div class="exhibitions-index not-prose" data-exhibitions-index>
+  <header class="exhibitions-head">
+    <h1 class="exhibitions-heading">{EXHIBITIONS_HEADING}</h1>
+    <p class="exhibitions-intro">{EXHIBITIONS_INTRO}</p>
+  </header>
+  {lead === undefined ? (
+    <p class="empty">{NOTHING_PUBLISHED}</p>
+  ) : (
+    <>
+      <div class="exhibitions-lead">
+        <ExhibitionTileCard isLead={true} tile={lead} />
+        {side.length > 0 && (
+          <div class="exhibitions-side">
+            {side.map((tile) => (
+              <ExhibitionTileCard tile={tile} />
+            ))}
+          </div>
+        )}
+      </div>
+      {rest.length > 0 && (
+        <div class="exhibitions-grid">
+          {rest.map((tile) => (
+            <ExhibitionTileCard tile={tile} />
+          ))}
+        </div>
+      )}
+    </>
+  )}
+</div>

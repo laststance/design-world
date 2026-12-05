@@ -89,6 +89,26 @@ page's sections: Read, Used for (each entry the variants belong to, once, with i
 what it is used for) and Check, where each check is a card (14px corners, the first surface, 16px text) in a grid of
 columns at least 220px wide.
 
+## The exhibitions
+
+An exhibition's page stands in the whole-width frame like a decision's, and its drawing, an opening and a row of pills
+come before one column of words. The tile of an exhibition is key art (a soft gradient with a drawing of the subject, no
+text on it) over its title and one meta line (kind, day, number of pieces); the whole tile is one link.
+
+- **The opening** is set in the middle: "Exhibition · Kind" (14px, the second grey), the title as the page's one headline
+  (the doc title step, the heading 2 step from 64rem), the sentence (17px, at most 640px wide), the day and the number of
+  pieces, entries and sources in one line (14px, the third grey), then "Copy page" and "Report a problem".
+- **The pills** are the site's pills (`pill`), one for each section of the article and one each for "In the Atlas" and
+  "Read". From 40rem the row floats 12px under the top bar; below it the row stands where it is.
+- **The article** is one column 680px wide in the middle of the body. A piece is as wide as the body: a panel (the stage's
+  corners, the second surface) with the piece in it, and under it the piece's number, its title (the sub-heading step)
+  and "Try:" with the sentence that asks the reader to try it. A second-level heading comes before every piece.
+- **A piece** is made of the site's own parts: the pill for a button, the focus mark of the page, 16px for a sentence, 13px
+  or more for a label, a 44px target on a touch screen. A state that is on or pressed shows a check and a ring, never the
+  shade alone. A piece that moves does it only for a reader who has not asked for less motion, and for one who has it
+  keeps still and still shows what it teaches: a trail of the positions, a range that moves the dots by hand, the same
+  states in words.
+
 ## The entry page
 
 An entry page uses Blume's `wide` mode (sidebar and title, no contents column). From the top: the entry's name (the

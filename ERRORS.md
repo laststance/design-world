@@ -273,3 +273,55 @@ Every page in `content/decisions/` but its index is a decision. Without `type: d
 **Two decisions have one title.**
 
 The Markdown copy of a decision's page finds its decision by the title. Give one of the two another title.
+
+## Exhibitions
+
+### DW1901
+
+**An exhibition is not at `content/exhibitions/<slug>.mdx`.**
+
+A page with `type: exhibition` is an exhibition, and its address comes from its file: it stands in
+`content/exhibitions/` itself, and its name is the exhibition's slug, lowercase words joined by single hyphens, starting
+with a letter and never `index`. Move or rename the file, or take `type: exhibition` off a page that is no exhibition.
+
+### DW1902
+
+**A page in the exhibitions' folder is no exhibition.**
+
+Every page in `content/exhibitions/` but its index is an exhibition. Without `type: exhibition` its keys are not
+checked. Add `type: exhibition` and the exhibition's keys, or move the page elsewhere.
+
+### DW1903
+
+**Two exhibitions have one title.**
+
+The Markdown copy of an exhibition's page finds its exhibition by the title. Give one of the two another title.
+
+### DW1904
+
+**An exhibition names an entry that does not exist.**
+
+Under `entries`, each item is the id of an entry of the Atlas: the name of its file under `content/atlas/<area>/`,
+without `.mdx`. Correct the id, or write the entry first. An exhibition names each entry once.
+
+### DW1905
+
+**A piece id does not start with its exhibition, or two pieces share it.**
+
+A piece's `id` is its exhibition's slug, two hyphens and a slug of its own (`liquid-glass-layer-by-layer--layers`), and
+no two pieces of the site have one id: the page addresses a piece by it, and the body of the exhibition places it with
+`<ExhibitionPiece id="…" />`. Rename the piece.
+
+### DW1906
+
+**The specimen file of a piece does not exist.**
+
+A piece's `specimen` is the path of a React file under `specimens/`, such as `exhibitions/easing/Curves.tsx`, whose
+default export runs the piece on the page. Write the file, or correct the path.
+
+### DW1907
+
+**The index page of the exhibitions is missing.**
+
+The top bar links to `/exhibitions` while the site holds an exhibition, and that page is `content/exhibitions/index.mdx`,
+with the body `<ExhibitionsIndex />`. Copy the index page of the exhibitions from the repository and keep its body.
