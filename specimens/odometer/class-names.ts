@@ -33,22 +33,22 @@ export const REELS_CLASS =
 export const COLUMN_CLASS = 'inline-flex items-center overflow-hidden'
 
 /** The gap after a column, inside it, so that it opens and closes with the column. */
-export const GAP_CLASS = 'block h-[1.1em] w-[0.1em] shrink-0'
+export const GAP_CLASS = 'block h-[1.1em] w-[round(0.1em,1px)] shrink-0'
 
 /** The window a reel rolls in: one cell tall, with the rest of the strip clipped away. */
 export const WINDOW_CLASS =
-  'block h-[1.1em] overflow-hidden rounded-md bg-neutral-900 px-[0.08em] ring-1 ring-white/15 ring-inset'
+  'block h-[1.1em] overflow-hidden rounded-md bg-neutral-900 px-[round(0.08em,1px)] ring-1 ring-white/15 ring-inset'
 
 /** The strip of cells of a reel, which moves up and down in its window. */
 export const STRIP_CLASS = 'block'
 
 /** One cell of a strip: a digit, the same width for every digit so that the number never jitters. */
 export const CELL_CLASS =
-  'block h-[1.1em] w-[0.62em] text-center leading-[1.1em] tabular-nums'
+  'block h-[1.1em] w-[round(0.62em,1px)] text-center leading-[1.1em] tabular-nums'
 
 /** The comma between two groups of digits. */
 export const SEPARATOR_CLASS =
-  'block h-[1.1em] w-[0.3em] text-center leading-[1.1em] text-neutral-400'
+  'block h-[1.1em] w-[round(0.3em,1px)] text-center leading-[1.1em] text-neutral-400'
 
 /** The row of controls under the number. */
 export const CONTROLS_CLASS = 'flex flex-wrap items-end gap-2'
@@ -80,11 +80,11 @@ export const SAMPLE_BUTTON_BASE_CLASS =
 
 /** The row of reels of a sample: big enough to see a reel half way between two digits. */
 export const SAMPLE_REELS_CLASS =
-  'inline-flex items-center text-3xl font-semibold text-neutral-50'
+  'flex w-fit items-center text-3xl font-semibold text-neutral-50'
 
 /** The row of reels of a sample of a seven digit number, which is small enough for the key's narrow cell. */
 export const SAMPLE_REELS_SMALL_CLASS =
-  'inline-flex items-center text-lg font-semibold text-neutral-50'
+  'flex w-fit items-center text-lg font-semibold text-neutral-50'
 
 /** The look of a column that is half in, or half out, in a sample: see-through, as a column is while it opens or closes. */
 export const SAMPLE_HALFWAY_CLASS = 'opacity-50'

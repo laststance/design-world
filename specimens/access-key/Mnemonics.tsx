@@ -52,7 +52,7 @@ export default function Mnemonics({
         <header>
           <p className={EYEBROW_CLASS}>Keyboard mnemonics</p>
           <h1 className="text-2xl font-semibold text-neutral-50">Access key</h1>
-          <p className="mt-2 max-w-prose text-sm text-neutral-300">
+          <p className="mt-2 max-w-[572px] text-sm text-neutral-300">
             Each menu and item shows one underlined letter. Hold Alt (Option on
             a Mac) and press the letter of a menu. With a menu open, press the
             letter of an item on its own.
@@ -61,7 +61,7 @@ export default function Mnemonics({
         <MenuWindow dispatch={dispatch} state={state} />
         <KeyStrip state={state} />
         <KeyPad dispatch={dispatch} state={state} />
-        <p className="max-w-prose text-sm text-neutral-300">
+        <p className="max-w-[572px] text-sm text-neutral-300">
           These letters are this demonstration&apos;s own. A page&apos;s
           accesskey attribute is different: the browser and the platform pick
           its chord, and MDN lists Alt, Alt+Shift, Control+Option, Control+Alt
