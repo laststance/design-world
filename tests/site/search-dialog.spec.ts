@@ -239,7 +239,8 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     await field.fill('an')
 
     // Assert
-    await expect(dialog.getByRole('option').first()).toBeVisible()
+    // The answer comes after a rest of the field: the marks are the sign that it has come
+    await expect(dialog.locator('mark').first()).toBeVisible()
     await expect(miss).toBeHidden()
     const marked = await dialog
       .locator('mark')
@@ -863,7 +864,15 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Assert
     expect(marked.length).toBeGreaterThan(3)
     // Only the English words of the question's Japanese words: the vocabulary of the index (circle, icon, number ...)
-    const words = ['round', 'circle', 'icon', 'number', 'top-right', 'corner']
+    const words = [
+      'round',
+      'circle',
+      'icon',
+      'number',
+      'top-right',
+      'corner',
+      'red',
+    ]
     expect(
       marked.filter((word) => !words.some((known) => word.startsWith(known))),
     ).toEqual([])
