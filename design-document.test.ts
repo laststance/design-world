@@ -123,7 +123,7 @@ test('DESIGN.md lists the radii that theme.css declares', () => {
   expect(documentedRadii).toEqual(themeRadii)
 })
 
-test('DESIGN.md gives the stage the floor of its scale and the widths that entry-page.css and frame-layout.ts write: 0.85, 870.4px of a 1024px window, 1154.4px for the stage beside its side column, and a 60px label strip', () => {
+test('DESIGN.md gives the stage the floor of its scale and the widths that entry-page.css and frame-layout.ts write: 0.85, 870.4px of a 1024px window, 1156px for the stage beside its side column, and a 60px label strip', () => {
   // Arrange
   const designDocument = readFileSync(
     new URL('./DESIGN.md', import.meta.url),
@@ -155,7 +155,7 @@ test('DESIGN.md gives the stage the floor of its scale and the widths that entry
     ...entryStylesheet.matchAll(/--stage-label-strip: (?<px>\d+)px;/gu),
   ].map((found) => Number(found.groups?.px))
   const sideColumnMinPx = Number(
-    /minmax\(870\.4px, 1fr\) minmax\((?<px>\d+)px, 28%\)/u.exec(entryStylesheet)
+    /minmax\(872px, 1fr\) minmax\((?<px>\d+)px, 28%\)/u.exec(entryStylesheet)
       ?.groups?.px,
   )
 
@@ -165,7 +165,7 @@ test('DESIGN.md gives the stage the floor of its scale and the widths that entry
   expect(MIN_FRAME_SCALE * webWindowWidthPx).toBeCloseTo(870.4, 5)
   expect(unscaledUnderPx).toEqual([870.4])
   expect(
-    besideFromPx.map((px) => Math.abs(px - (870.4 + sideColumnMinPx + 24))),
+    besideFromPx.map((px) => Math.abs(px - (872 + sideColumnMinPx + 24))),
   ).toEqual(besideFromPx.map(() => expect.closeTo(0, 5)))
   expect(besideFromPx.length).toBeGreaterThan(0)
   expect(labelStripsPx).toEqual([60])
@@ -173,7 +173,7 @@ test('DESIGN.md gives the stage the floor of its scale and the widths that entry
   expect(designDocument).toContain('never below 0.85')
   expect(designDocument).toContain('narrower than 870.4px (0.85 of 1024px)')
   expect(designDocument).toContain(
-    'at least 1154px wide: 870px for a stage that keeps 0.85 of a 1024px window, 260px for the side column and 24px between',
+    'at least 1156px wide: 872px for a stage that keeps 0.85 of a 1024px window (870.4px, and a little more, so that no rounding takes it under), 260px for the side column and 24px between',
   )
   expect(designDocument).toContain("the label's strip (60px)")
   // A phone's stage starts high: the view starts no lower than 560px at 390 by 844

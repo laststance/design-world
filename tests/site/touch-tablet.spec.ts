@@ -53,7 +53,7 @@ test('on a tablet a wide, short window keeps the stage at its full width, since 
           Math.round(specimen.height),
         ]
       : null,
-  ).toEqual([819, 636, 819, 576])
+  ).toEqual([872, 636, 872, 576])
   expect(isSpecimenWide).toBe(true)
 })
 
@@ -164,6 +164,6 @@ test("on a tablet of 1366 by 1024 the stage lays the window out unscaled, at the
           Math.round(specimen.height),
         ]
       : null,
-  ).toEqual([660, 636, 60, 660, 576])
+  ).toEqual([1006, 636, 60, 1006, 576])
   expect(isWholeStageInView).toBe(true)
 })

@@ -351,7 +351,8 @@
 /* ---------- The first screen: the stage; under it, or beside it where the page is wide, what the thing is used for and the checks ---------- */
 
 /* One column (the stage, then Used for and the checks) until the page's column is wide enough for the stage to keep
-   at least 0.85 of a 1024px window (870.4px) beside a side column of 260px and a gap of 24px: 1154.4px. The
+   at least 0.85 of a 1024px window (870.4px, and a little more, 872px, so that no rounding takes it under) beside a
+   side column of 260px and a gap of 24px: 1156px. The
    page's column is asked, not the window (a container query on the frame, `first-screen-frame` of EntryStage.tsx):
    the entry page has a sidebar and the decision page has none, so the same column is a different window width. Where
    the stage is under 870.4px wide the window is not scaled at all (the stage's own rules, below). Under the stage
@@ -368,15 +369,15 @@
 
 /* A stage that has the column to itself is no wider than the window it shows (1024px): the bar and the view end
    together. */
-@container first-screen (width < 1154.4px) {
+@container first-screen (width < 1156px) {
   [data-entry-page] .stage {
     max-width: 1024px;
   }
 }
 
-@container first-screen (min-width: 1154.4px) {
+@container first-screen (min-width: 1156px) {
   [data-entry-page] .entry-first-screen:has(.stage) {
-    grid-template-columns: minmax(870.4px, 1fr) minmax(260px, 28%);
+    grid-template-columns: minmax(872px, 1fr) minmax(260px, 28%);
     align-items: start;
   }
 }
@@ -781,7 +782,7 @@
   }
 }
 
-@container first-screen (min-width: 1154.4px) {
+@container first-screen (min-width: 1156px) {
   [data-entry-page] .entry-first-screen:has(.stage) .first-screen-side {
     grid-template-columns: minmax(0, 1fr);
   }

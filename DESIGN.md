@@ -118,8 +118,9 @@ characters (`DW1112`).
 
 - The stage, and with it what the entry is used for and the entry's checks, all of them, as a numbered list (a numeral
   is no control; a ring beside each check looked like one). The stage and the side column stand beside each other
-  only where the page's column is at least 1154px wide: 870px for a stage that keeps 0.85 of a 1024px window, 260px for
-  the side column and 24px between (a window of 1515px beside the entry page's sidebar, 1219px on a decision page,
+  only where the page's column is at least 1156px wide: 872px for a stage that keeps 0.85 of a 1024px window (870.4px,
+  and a little more, so that no rounding takes it under), 260px for
+  the side column and 24px between (a window of 1516px beside the entry page's sidebar, 1220px on a decision page,
   which has none). The page's column is what is asked, not the window (a container query on the first screen's
   frame). Narrower, the stage takes the whole column and Used for and the checks stand under it, side by side from a
   column of 640px. Nothing on the first screen is fixed to the screen. The words are the entry's, whichever variant is

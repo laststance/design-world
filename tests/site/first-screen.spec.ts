@@ -199,7 +199,7 @@ for (const windowSize of [
   })
 }
 
-test('between a tablet and a wide window the stage and Used for stand below each other, from a column of 1154.4 px on (a window of 1515 px) beside each other', async ({
+test('between a tablet and a wide window the stage and Used for stand below each other, from a column of 1156 px on (a window of 1516 px) beside each other', async ({
   page,
 }) => {
   // Arrange
@@ -207,7 +207,7 @@ test('between a tablet and a wide window the stage and Used for stand below each
   await page.goto('/atlas/components/drawer')
 
   // Act
-  for (const width of [1000, 1100, 1263, 1280, 1514, 1515, 1600]) {
+  for (const width of [1000, 1100, 1263, 1280, 1515, 1516, 1600]) {
     await page.setViewportSize({ width, height: 800 })
     const stage = await page.locator('.stage').boundingBox()
     const usedFor = await page
@@ -224,8 +224,8 @@ test('between a tablet and a wide window the stage and Used for stand below each
     '1100: below',
     '1263: below',
     '1280: below',
-    '1514: below',
-    '1515: beside',
+    '1515: below',
+    '1516: beside',
     '1600: beside',
   ])
 })
