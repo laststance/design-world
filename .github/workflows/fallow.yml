@@ -125,10 +125,25 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # The vectors that the similar-code analysis made for the functions of an earlier run, which fallow keys by each
+      # function's source: a cold run embeds every function of the project and takes about 5 minutes (of the job's 5),
+      # a run that finds the vectors embeds only the functions that changed and takes seconds. The model (323 MB) is not
+      # kept: downloading it takes 2 seconds. The latest cache of the branch, or of main, is the one that is restored.
+      - name: Restore the similar-code vectors
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/fallow-similar-code/vectors
+          key: fallow-similar-code-${{ runner.os }}-${{ github.sha }}
+          restore-keys: |
+            fallow-similar-code-${{ runner.os }}-
+
       # Functions that may do the same thing in different words: candidates a pinned local model finds (Apache-2.0,
       # downloaded on the runner with explicit consent, run offline). The companion package is a devDependency at
       # fallow's own release; its own status says which model the candidates come from.
       - name: Report fallow similar code
+        env:
+          # Where fallow keeps the model (models/) and the vectors (vectors/), as one folder that the cache step names
+          FALLOW_SIMILAR_CODE_CACHE_DIR: ${{ runner.temp }}/fallow-similar-code
         run: |
           {
             echo '## Fallow similar code (candidates)'
