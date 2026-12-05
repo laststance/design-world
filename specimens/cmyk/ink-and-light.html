@@ -1,0 +1,436 @@
+<main class="sp" id="sp-top">
+  <h1>CMYK</h1>
+  <p class="lead">
+    CMYK mixes inks on white paper, so every ink takes light away. RGB mixes
+    light on a dark screen, so every colour adds light. Pick a sample to see how
+    much of each of the four inks it needs.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Light adds (RGB)</h2>
+      <div class="venn additive" aria-hidden="true">
+        <span class="dot red"></span><span class="dot green"></span
+        ><span class="dot blue"></span>
+      </div>
+      <p class="note">
+        Red, green and blue light overlap into yellow, cyan and magenta, and all
+        three make white.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Ink subtracts (CMY)</h2>
+      <div class="venn subtractive" aria-hidden="true">
+        <span class="dot cyan"></span><span class="dot magenta"></span
+        ><span class="dot yellow"></span>
+      </div>
+      <p class="note">
+        Cyan, magenta and yellow ink overlap into blue, red and green, and all
+        three go toward black.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">The key plate (K)</h2>
+      <div class="pair" aria-hidden="true">
+        <span class="chip-swatch mud"></span>
+        <span class="chip-swatch key"></span>
+      </div>
+      <p class="note">
+        Three inks printed on top of each other give a muddy dark brown. A
+        fourth ink, black (the key), makes a clean black and sharp text. This is
+        an illustration, not a conversion.
+      </p>
+    </section>
+    <section class="cell wide mixer">
+      <h2 class="state">Four inks, as percent</h2>
+      <fieldset class="chips">
+        <legend class="vh">Sample colour</legend>
+        <label class="chip"
+          ><input type="radio" name="sample" id="s-teal" checked /><span
+            >Teal</span
+          ></label
+        >
+        <label class="chip"
+          ><input type="radio" name="sample" id="s-plum" /><span
+            >Plum</span
+          ></label
+        >
+        <label class="chip"
+          ><input type="radio" name="sample" id="s-gold" /><span
+            >Gold</span
+          ></label
+        >
+      </fieldset>
+      <div class="split">
+        <span class="sample" aria-hidden="true"></span>
+        <dl class="inks">
+          <dt class="ink-c">C cyan</dt>
+          <dd class="bar c"><span></span><b></b></dd>
+          <dt class="ink-m">M magenta</dt>
+          <dd class="bar m"><span></span><b></b></dd>
+          <dt class="ink-y">Y yellow</dt>
+          <dd class="bar y"><span></span><b></b></dd>
+          <dt class="ink-k">K key (black)</dt>
+          <dd class="bar k"><span></span><b></b></dd>
+        </dl>
+      </div>
+      <p class="note">
+        Each percent is the share of the paper covered by that ink. The swatch
+        is how a screen shows the mix, which is close and never exact.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Out of print gamut</h2>
+      <div class="gamut" aria-hidden="true">
+        <span class="gamut-screen"></span><span class="gamut-print"></span>
+      </div>
+      <p class="note">
+        A neon green that a screen can glow has no match in four inks. Printed,
+        it comes out duller. This is why brand colours meant for print are
+        chosen in CMYK first.
+      </p>
+    </section>
+  </div>
+  <p class="note">
+    Real hover and keyboard focus work on the sample buttons: press Tab, then
+    the arrow keys.
+  </p>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2 {
+    margin: 0;
+  }
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp .venn {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    height: 11rem;
+    overflow: hidden;
+    border-radius: 10px;
+  }
+  .sp .additive {
+    background: #000;
+  }
+  .sp .subtractive {
+    background: #fff;
+  }
+  .sp .dot {
+    position: absolute;
+    width: 6.5rem;
+    height: 6.5rem;
+    border-radius: 50%;
+  }
+  .sp .dot:nth-child(1) {
+    top: 0.9rem;
+    left: calc(50% - 5rem);
+  }
+  .sp .dot:nth-child(2) {
+    top: 0.9rem;
+    left: calc(50% - 1.5rem);
+  }
+  .sp .dot:nth-child(3) {
+    top: 4.3rem;
+    left: calc(50% - 3.25rem);
+  }
+  .sp .additive .dot {
+    mix-blend-mode: screen;
+  }
+  .sp .subtractive .dot {
+    mix-blend-mode: multiply;
+  }
+  .sp .red {
+    background: #ff0000;
+  }
+  .sp .green {
+    background: #00ff00;
+  }
+  .sp .blue {
+    background: #0000ff;
+  }
+  .sp .cyan {
+    background: #00ffff;
+  }
+  .sp .magenta {
+    background: #ff00ff;
+  }
+  .sp .yellow {
+    background: #ffff00;
+  }
+  .sp .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .sp .chip-swatch {
+    display: block;
+    height: 5.5rem;
+    border: 1px solid #3a3a3a;
+    border-radius: 10px;
+  }
+  .sp .mud {
+    background: #3b2d27;
+  }
+  .sp .key {
+    background: #0b0b0b;
+  }
+  .sp .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .chip {
+    position: relative;
+    display: block;
+  }
+  .sp .chip input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .sp .chip span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #4a4a4a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  .sp .chip:hover span {
+    border-color: #8a8a8a;
+    background: #2c2c2c;
+  }
+  .sp .chip input:checked + span {
+    border-color: #7cb7ff;
+    background: #1b2b40;
+  }
+  .sp .chip input:focus-visible + span {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .split {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp .sample {
+    display: block;
+    height: 5rem;
+    border: 1px solid #3a3a3a;
+    border-radius: 10px;
+    background: #2fb5c4;
+  }
+  .sp .inks {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 8px 12px;
+    align-items: center;
+    margin: 0;
+  }
+  .sp .inks dt {
+    font-size: 0.875rem;
+    color: #d4d4d4;
+  }
+  .sp .inks dd {
+    margin: 0;
+  }
+  .sp .bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .sp .bar span {
+    display: block;
+    height: 0.75rem;
+    border-radius: 999px;
+    background: var(--ink);
+  }
+  .sp .bar b {
+    flex: none;
+    min-width: 2.75rem;
+    color: #f5f5f5;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+  .sp .bar.c {
+    --ink: #1fb8d6;
+  }
+  .sp .bar.m {
+    --ink: #e0489e;
+  }
+  .sp .bar.y {
+    --ink: #e6c63a;
+  }
+  .sp .bar.k {
+    --ink: #9a9a9a;
+  }
+  .sp .bar span {
+    flex: none;
+    width: calc((100% - 3.5rem) * var(--p) / 100);
+  }
+  .sp .bar b {
+    counter-reset: ink var(--p);
+  }
+  .sp .bar b::before {
+    content: counter(ink) '%';
+  }
+  .sp .mixer {
+    --c: 80;
+    --m: 10;
+    --y: 30;
+    --k: 0;
+  }
+  .sp .mixer:has(#s-plum:checked) {
+    --c: 40;
+    --m: 85;
+    --y: 10;
+    --k: 20;
+  }
+  .sp .mixer:has(#s-gold:checked) {
+    --c: 5;
+    --m: 30;
+    --y: 90;
+    --k: 0;
+  }
+  .sp .mixer:has(#s-plum:checked) .sample {
+    background: #7b3a73;
+  }
+  .sp .mixer:has(#s-gold:checked) .sample {
+    background: #efb73d;
+  }
+  .sp .bar.c {
+    --p: var(--c);
+  }
+  .sp .bar.m {
+    --p: var(--m);
+  }
+  .sp .bar.y {
+    --p: var(--y);
+  }
+  .sp .bar.k {
+    --p: var(--k);
+  }
+  .sp .gamut {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .sp .gamut-screen,
+  .sp .gamut-print {
+    display: block;
+    height: 5rem;
+    border: 1px solid #3a3a3a;
+    border-radius: 10px;
+  }
+  .sp .gamut-screen {
+    background: #00ff66;
+  }
+  .sp .gamut-print {
+    background: #4fbf7b;
+  }
+  @media (min-width: 40rem) {
+    .sp .split {
+      grid-template-columns: 9rem minmax(0, 1fr);
+      align-items: center;
+    }
+    .sp .sample {
+      height: 100%;
+      min-height: 7rem;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .bar span,
+    .sp .sample {
+      transition:
+        width 0.2s ease,
+        background-color 0.2s ease;
+    }
+  }
+</style>

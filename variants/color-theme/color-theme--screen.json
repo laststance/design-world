@@ -1,0 +1,13 @@
+{
+  "id": "color-theme--screen",
+  "entry": "color-theme",
+  "title": "One screen in light, dark, customer brand and a repaint",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "A choice among four themes that swaps every colour name of one made-up screen at once, including a dark theme that is only a repaint and leaves the legend, the illustration and the shadow in light colours.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "color-theme/screen.html"
+}

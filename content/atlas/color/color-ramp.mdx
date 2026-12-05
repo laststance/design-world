@@ -1,0 +1,112 @@
+---
+title: 'Color ramp'
+description: 'A colour ramp is one hue drawn at a fixed series of lightness steps, numbered so that the same step has the same job in every hue.'
+type: term
+mode: wide
+area: color
+otherNames:
+  - 'Color scale'
+  - 'Shade scale'
+  - 'Tonal palette'
+describedAs:
+  - 'a column of one colour running from nearly white to nearly black in numbered steps'
+  - 'the numbered row of blues, from 50 to 950, that a design system hands out instead of a single blue'
+  - 'why a design system needs a faint blue for a selected row, a solid blue for a button and a dark blue for text'
+  - 'a scale in which step 600 is the accent in every hue, so that swapping the colour is a one-word change'
+  - 'a set of shades of one colour whose steps look evenly spaced and do not jump around the yellow end'
+describedAsJa:
+  - 'ほぼ白からほぼ黒まで、一つの色を番号つきの段階に並べた帯'
+  - 'デザインシステムが、青を一色ではなく50から950のように番号つきで配る列'
+  - '選択された行にはごく薄い青、ボタンにははっきりした青、文字には濃い青が必要になる理由'
+  - 'どの色でも600番がアクセントになるので、色の入れ替えが一語で済む段階表'
+  - '黄色のあたりだけ急に飛ぶことのない、段階が均等に見える同じ色の濃淡のセット'
+notTheSameAs:
+  - entry: color-palette
+    difference: 'the whole set of colours a product uses, where a ramp is one hue stepped through lightness'
+  - entry: semantic-colors
+    difference: 'colours with a fixed meaning such as success or danger; a ramp is a set of values and says nothing about what step 600 is for'
+usedFor: 'Design systems build a ramp for each hue so that every need for that colour has a numbered step: a faint fill for a selected row, a solid one for a button, a dark one for text. Because step 600 is the accent in every ramp, a component asks for the step and swapping a whole interface from one hue to another is one substitution. A perceptual space such as OKLCH keeps the steps evenly spaced.'
+checks:
+  - 'Steps are numbered, and the same step number has the same job in every hue.'
+  - 'Steps are generated in a perceptual space, so that equal steps of lightness look equal in every hue.'
+  - 'Chroma tapers toward the light and dark ends and is not held at one value for every step.'
+  - 'Which step is the accent or the body text is decided by a separate semantic layer, not by the ramp itself.'
+  - 'Text and fill pairs taken from the ramp are measured for contrast and not assumed from their step numbers.'
+read:
+  - title: 'Color ramp'
+    url: 'https://vocab.design/color-ramp'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Color ramp" with the other names "color scale", "shade scale" and "tonal palette", the numbering conventions of 50 to 950, 1 to 12 and 0 to 100, and the trap of naive lightness in sRGB'
+  - title: 'Understanding the scale'
+    url: 'https://www.radix-ui.com/colors/docs/palette-composition/understanding-the-scale'
+    publisher: 'Radix Colors'
+    kind: 'Documentation'
+    lookFor: 'the statement that there are 12 steps in each scale, each designed for at least one specific use case, and the table of what each step is for'
+  - title: 'Colors'
+    url: 'https://tailwindcss.com/docs/colors'
+    publisher: 'Tailwind CSS'
+    kind: 'Documentation'
+    lookFor: 'the line that every colour in the default palette includes 11 steps, with 50 the lightest and 950 the darkest'
+see: []
+platform: any
+tier: 2
+search:
+  keywords:
+    - color scale
+    - shade scale
+    - tonal palette
+    - column
+    - one
+    - colour
+    - running
+    - nearly
+    - white
+    - black
+    - numbered
+    - steps
+    - row
+    - blues
+    - '50'
+    - '950'
+    - design
+    - system
+    - hands
+    - instead
+    - single
+    - blue
+    - why
+    - needs
+    - faint
+    - selected
+    - solid
+    - button
+    - dark
+    - text
+    - step
+    - '600'
+    - accent
+    - every
+    - hue
+    - swapping
+    - one-word
+    - change
+    - set
+    - shades
+    - whose
+    - look
+    - evenly
+    - spaced
+    - do
+    - jump
+    - around
+    - yellow
+    - end
+    - ほぼ白からほぼ黒まで、一つの色を番号つきの段階に並べた帯
+    - デザインシステムが、青を一色ではなく50から950のように番号つきで配る列
+    - 選択された行にはごく薄い青、ボタンにははっきりした青、文字には濃い青が必要になる理由
+    - どの色でも600番がアクセントになるので、色の入れ替えが一語で済む段階表
+    - 黄色のあたりだけ急に飛ぶことのない、段階が均等に見える同じ色の濃淡のセット
+---
+
+<EntryPage />

@@ -1,0 +1,13 @@
+{
+  "id": "color-stop--stops",
+  "entry": "color-stop",
+  "title": "Two, three and hard stops, a hint and a backwards stop",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "A choice among five gradients that draws each strip with marks under its stops and the CSS that writes it, and a scrim whose stops are chosen to dim most under the caption.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "color-stop/stops.html"
+}

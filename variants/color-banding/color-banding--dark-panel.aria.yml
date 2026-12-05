@@ -1,0 +1,18 @@
+- main:
+  - heading "Color banding" [level=1]
+  - paragraph: The visible stripes across a gradient when a display or a file cannot render enough in-between steps to keep the transition smooth. It is arithmetic and not a bug. Your own screen is part of the system, so this page simulates a coarse one. Pick what the dark panel is drawn with.
+  - group "The dark gradient is drawn with":
+    - text: The dark gradient is drawn with
+    - radio "● Smooth, the screen's own levels" [checked]
+    - text: ● Smooth, the screen's own levels
+    - radio "○ Twelve levels, simulated"
+    - text: ○ Twelve levels, simulated
+    - radio "○ Twelve levels with grain"
+    - text: ○ Twelve levels with grain
+  - heading "A dark hero background" [level=2]
+  - img "A dark panel that fades from deep indigo to near black"
+  - paragraph: "Smooth: the gradient uses the levels your display has. On many screens a shallow dark ramp like this one still shows faint bands."
+  - heading "The arithmetic behind the stripes" [level=2]
+  - text: "from #2a2f66 to #0f1330 blue channel: 102 down to 48 = 54 values panel 540 px tall = about 10 px for each value"
+  - paragraph: A screen stores eight bits for each channel, so only these values exist between the two ends. Ten flat pixels beside ten flat pixels of the next value is a stripe.
+  - paragraph: "Shallow transitions over a large area band hardest: dark hero backgrounds, near-flat overlays and blurred backdrops. Compression makes it worse, and a screenshot can add bands that the live page did not have."
