@@ -1,0 +1,13 @@
+{
+  "id": "bulk-action-bar--parcel-list",
+  "entry": "bulk-action-bar",
+  "title": "Parcel list",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Ticking rows makes a bar appear with the count and the actions for all of them, and clearing takes it away.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "bulk-action-bar/ParcelTable.tsx",
+  "position": 1
+}

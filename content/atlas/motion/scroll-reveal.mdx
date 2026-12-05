@@ -1,0 +1,96 @@
+---
+title: 'Scroll Reveal'
+description: 'A scroll reveal fades each block of a page in, and lifts it a few pixels into place, as it rises into view while the page is scrolled.'
+type: term
+mode: wide
+area: motion
+otherNames:
+  - 'Scroll animation'
+  - 'Animate on scroll'
+  - 'Reveal on scroll'
+describedAs:
+  - 'blocks that fade in as I scroll down the page'
+  - 'sections that float up into place when they come into view'
+  - 'something slides in from below every time I reach a new part of the page'
+  - 'text and pictures that are not there until I scroll close to them'
+  - 'the landing page where each row of features shows up one after another as I go down'
+describedAsJa:
+  - 'スクロールしていくと、ブロックがふわっと現れる動き'
+  - '画面に入ってくると、少し下から浮かび上がって定位置につくセクション'
+  - '新しい場所まで下りるたびに、下から何かが滑り込んでくる表示'
+  - 'そこまでスクロールするまで見えなくて、近づくと出てくる文章や画像'
+  - '紹介ページで、特徴の行が下へ進むたびに順番に現れていくもの'
+notTheSameAs:
+  - entry: keyframe-animation
+    difference: a keyframe animation starts when the page loads or when a class is added; a scroll reveal starts when the block comes into view
+usedFor: 'Landing pages, product tours and long articles use it to bring each section in as the reader reaches it, so the page has a pace and the eye is led to what has just arrived. It works only when the content stays readable without the script and when every block already holds its place, so nothing below jumps when a block appears.'
+checks:
+  - A block below the fold waits hidden and about 24 px low, and fades up to its place as it comes into view.
+  - Every block is visible until the script has run, and only then are the blocks below the fold hidden.
+  - With the reveal set to once, a block stays shown after it leaves the view; set to every time, it hides again and fades up the next time it enters.
+  - Replay hides the blocks again, goes back to the top and shows the first ones as they arrive.
+  - With less motion asked for, every block is shown at once and nothing fades or moves.
+read:
+  - title: 'Scroll Reveal vs. Stacking Cards vs. Hide-on-Scroll Header'
+    url: 'https://namethatui.com/web/scroll-effects'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'how a scroll reveal differs from stacking cards and from a header that hides, and what must never be left invisible'
+  - title: 'Scroll-triggered animation'
+    url: 'https://vocab.design/scroll-triggered-animation'
+    publisher: 'vocab.design'
+    kind: 'Reference'
+    lookFor: 'the difference between motion that the scroll only starts and motion that follows it, and where the trigger line belongs'
+  - title: 'CSS scroll-driven animations'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll-driven_animations'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'the scroll and view timelines that tie an animation to the scroll position without a script'
+see: []
+platform: web
+tier: 2
+search:
+  keywords:
+    - scroll animation
+    - animate on scroll
+    - reveal on scroll
+    - blocks
+    - fade
+    - i
+    - down
+    - page
+    - sections
+    - float
+    - place
+    - they
+    - come
+    - view
+    - something
+    - slides
+    - below
+    - every
+    - time
+    - reach
+    - new
+    - part
+    - text
+    - pictures
+    - there
+    - close
+    - them
+    - landing
+    - each
+    - row
+    - features
+    - shows
+    - one
+    - another
+    - go
+    - スクロールしていくと、ブロックがふわっと現れる動き
+    - 画面に入ってくると、少し下から浮かび上がって定位置につくセクション
+    - 新しい場所まで下りるたびに、下から何かが滑り込んでくる表示
+    - そこまでスクロールするまで見えなくて、近づくと出てくる文章や画像
+    - 紹介ページで、特徴の行が下へ進むたびに順番に現れていくもの
+---
+
+<EntryPage />

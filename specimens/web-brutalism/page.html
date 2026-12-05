@@ -1,0 +1,418 @@
+<main class="sp" id="sp-top">
+  <h1>Web brutalism</h1>
+  <p class="lead">
+    A page left raw: system type, plain blue links, bare borders, no radii and
+    no decoration, with the content in source order. A made-up notebook page
+    wears it, and each state of its link, button and field is named below.
+  </p>
+  <section class="cell wide">
+    <h2 class="state">The page</h2>
+    <p class="note">
+      Nothing here is drawn to look raw: the page is only headings, lists, a
+      table and a form. Focus, hover and links all behave as the browser's
+      defaults would.
+    </p>
+    <div class="wb">
+      <h3 class="wb-h1">Odd Jobs Notebook</h3>
+      <p>
+        Notes on fixing things around the house. Last updated Tuesday. No
+        cookies, no tracking.
+      </p>
+      <p>
+        <a href="#sp-top">About</a> | <a href="#sp-top">Send a note</a> |
+        <a href="#sp-top">Index</a>
+      </p>
+      <hr />
+      <h4 class="wb-h2">Contents</h4>
+      <ul>
+        <li><a href="#sp-top">Freeing a sticky drawer</a></li>
+        <li><a href="#sp-top">Sharpening a hand saw</a></li>
+        <li><a href="#sp-top">Keeping paint from skinning over</a></li>
+        <li><a href="#sp-top">Hanging a shelf on old plaster</a></li>
+      </ul>
+      <h4 class="wb-h2">Recent notes</h4>
+      <table class="wb-table">
+        <caption class="vh">
+          Recent notes with their length and date
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Note</th>
+            <th scope="col">Words</th>
+            <th scope="col">Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Freeing a sticky drawer</td>
+            <td>640</td>
+            <td>12 Nov</td>
+          </tr>
+          <tr>
+            <td>Sharpening a hand saw</td>
+            <td>1,120</td>
+            <td>30 Oct</td>
+          </tr>
+          <tr>
+            <td>Paint that skins over</td>
+            <td>410</td>
+            <td>2 Oct</td>
+          </tr>
+        </tbody>
+      </table>
+      <h4 class="wb-h2">Send a note</h4>
+      <p>
+        <label for="sp-wb-mail">Your address</label><br />
+        <input
+          class="wb-in"
+          id="sp-wb-mail"
+          type="email"
+          autocomplete="off"
+          aria-describedby="sp-wb-err"
+        />
+      </p>
+      <p class="wb-err" id="sp-wb-err">
+        Error: the address must have an @ in it.
+      </p>
+      <p>
+        <button type="button" class="wb-btn">Send</button>
+        <button type="button" class="wb-btn" disabled>Send again</button>
+      </p>
+      <hr />
+      <p><a href="#sp-top">Back to the top</a></p>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Rest</h2>
+      <p class="note">
+        A blue underlined link, a grey button with a bevelled border, a field
+        with a plain border. No radius, no shadow.
+      </p>
+      <div class="wb wb-mini" aria-hidden="true">
+        <p><span class="wb-link">Freeing a sticky drawer</span></p>
+        <p><span class="wb-btn">Send</span></p>
+        <p><span class="wb-in">name@example.test</span></p>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover (held on)</h2>
+      <p class="note">
+        Almost nothing changes: the link's underline thickens and the button
+        goes a shade lighter. The cursor becomes a hand.
+      </p>
+      <div class="wb wb-mini" aria-hidden="true">
+        <p><span class="wb-link is-hover">Freeing a sticky drawer</span></p>
+        <p><span class="wb-btn is-hover">Send</span></p>
+        <p><span class="wb-in is-hover">name@example.test</span></p>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Pressed (held on)</h2>
+      <p class="note">
+        The link turns red while pressed, and the button's bevel sinks.
+      </p>
+      <div class="wb wb-mini" aria-hidden="true">
+        <p><span class="wb-link is-active">Freeing a sticky drawer</span></p>
+        <p><span class="wb-btn is-active">Send</span></p>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus (held on)</h2>
+      <p class="note">
+        A plain black outline around whatever has the keyboard. It is never
+        removed, and it is thick enough to see.
+      </p>
+      <div class="wb wb-mini" aria-hidden="true">
+        <p><span class="wb-link is-focus">Freeing a sticky drawer</span></p>
+        <p><span class="wb-btn is-focus">Send</span></p>
+        <p><span class="wb-in is-focus">name@example.test</span></p>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Visited look</h2>
+      <p class="note">
+        A link you have been to goes purple, so you can see where you have been.
+        Left as the browser has it.
+      </p>
+      <div class="wb wb-mini" aria-hidden="true">
+        <p><span class="wb-link">Sharpening a hand saw</span> (not visited)</p>
+        <p>
+          <span class="wb-link is-visited">Freeing a sticky drawer</span>
+          (visited)
+        </p>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Disabled</h2>
+      <p class="note">
+        Grey text and a flat border. A disabled button is skipped by the Tab
+        key.
+      </p>
+      <div class="wb wb-mini">
+        <p>
+          <button type="button" class="wb-btn" disabled>Send again</button>
+        </p>
+        <p>
+          <input
+            class="wb-in"
+            type="text"
+            value="Closed for the winter"
+            aria-label="Closed for the winter"
+            disabled
+          />
+        </p>
+      </div>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Error</h2>
+      <p class="note">
+        The field gets a red border and the message says what to fix, in words,
+        directly under it. Type a word with no @ sign in the page's field and
+        leave it to see the real one.
+      </p>
+      <div class="wb wb-mini" aria-hidden="true">
+        <p>
+          <span class="wb-in is-bad">maya.example</span>
+        </p>
+        <p class="wb-err is-shown">Error: the address must have an @ in it.</p>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* The page: the browser's own materials, set out in source order. No radius, shadow, gradient or icon anywhere */
+  .sp .wb {
+    padding: 16px;
+    background: #ffffff;
+    color: #000000;
+    color-scheme: light;
+    font-family: 'Times New Roman', Times, 'Liberation Serif', serif;
+    font-size: 1.0625rem;
+    line-height: 1.4;
+  }
+  .sp .wb p,
+  .sp .wb ul,
+  .sp .wb h3,
+  .sp .wb h4 {
+    margin: 0 0 0.9em;
+  }
+  .sp .wb ul {
+    padding-left: 1.6em;
+    list-style: disc;
+  }
+  .sp .wb li {
+    min-height: 44px;
+    display: list-item;
+  }
+  .sp .wb li a {
+    display: inline-block;
+    padding: 10px 0;
+  }
+  .sp .wb-h1 {
+    font-size: 2em;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+  .sp .wb-h2 {
+    font-size: 1.35em;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .sp .wb hr {
+    margin: 0 0 1em;
+    border: 0;
+    border-top: 1px solid #000000;
+  }
+  .sp .wb a,
+  .sp .wb-link {
+    color: #0000ee;
+    text-decoration: underline;
+  }
+  .sp .wb a:visited,
+  .sp .wb-link.is-visited {
+    color: #551a8b;
+  }
+  .sp .wb a:hover,
+  .sp .wb-link.is-hover {
+    text-decoration-thickness: 3px;
+  }
+  .sp .wb a:active,
+  .sp .wb-link.is-active {
+    color: #ee0000;
+  }
+  .sp .wb :focus-visible,
+  .sp .wb .is-focus {
+    outline: 3px solid #000000;
+    outline-offset: 2px;
+  }
+  .sp .wb p a {
+    display: inline-block;
+    padding: 12px 6px;
+  }
+  .sp .wb-table {
+    width: 100%;
+    margin: 0 0 1em;
+    border-collapse: collapse;
+  }
+  .sp .wb-table th,
+  .sp .wb-table td:nth-child(n + 2) {
+    white-space: nowrap;
+  }
+  .sp .wb-table th,
+  .sp .wb-table td {
+    padding: 6px 8px;
+    border: 1px solid #000000;
+    text-align: left;
+  }
+  .sp .wb-table th {
+    background: #e6e6e6;
+  }
+  .sp .wb-in {
+    display: inline-block;
+    width: 100%;
+    max-width: 22rem;
+    min-height: 44px;
+    padding: 6px 8px;
+    border: 2px solid #767676;
+    border-radius: 0;
+    background: #ffffff;
+    color: #000000;
+    font: inherit;
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+  .sp .wb-in.is-hover:not(.is-bad) {
+    border-color: #000000;
+  }
+  .sp .wb-in:hover {
+    border-color: #000000;
+  }
+  .sp .wb-in:disabled {
+    border-color: #a0a0a0;
+    background: #f0f0f0;
+    color: #5c5c5c;
+  }
+  .sp .wb-in:user-invalid,
+  .sp .wb-in.is-bad {
+    border-color: #cc0000;
+  }
+  .sp .wb-err {
+    display: none;
+    color: #b30000;
+    font-weight: 700;
+  }
+  .sp .wb:has(.wb-in:user-invalid) .wb-err,
+  .sp .wb-err.is-shown {
+    display: block;
+  }
+  .sp .wb-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    margin-right: 8px;
+    padding: 0 16px;
+    border: 3px outset #c8c8c8;
+    border-radius: 0;
+    background: #e0e0e0;
+    color: #000000;
+    font: inherit;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+  .sp .wb-btn:hover,
+  .sp .wb-btn.is-hover {
+    background: #ececec;
+  }
+  .sp .wb-btn:active,
+  .sp .wb-btn.is-active {
+    border-style: inset;
+    background: #d0d0d0;
+  }
+  .sp .wb-btn:disabled {
+    border: 3px solid #b0b0b0;
+    background: #f0f0f0;
+    color: #5c5c5c;
+    cursor: not-allowed;
+  }
+  .sp .wb-mini {
+    padding: 12px 16px 4px;
+  }
+</style>

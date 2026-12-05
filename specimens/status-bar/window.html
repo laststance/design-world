@@ -1,0 +1,493 @@
+<main class="sp" id="sp-top">
+  <h1>Status bar: a window's bottom strip</h1>
+  <p class="lead">
+    A thin strip under the file list that only reports: how many items, how many
+    are selected, how much room is left. The path bar above it is the part that
+    moves you.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Nothing selected</h2>
+      <div class="win">
+        <p class="wt">Projects</p>
+        <ul class="files">
+          <li>
+            <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M3 6h5l2 2h7v8H3z" /></svg
+            >Drafts
+          </li>
+          <li>
+            <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M5 3h7l3 3v11H5zM12 3v3h3" /></svg
+            >Budget notes
+          </li>
+          <li>
+            <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M5 3h7l3 3v11H5zM12 3v3h3" /></svg
+            >Site map
+          </li>
+        </ul>
+        <p class="status">12 items, 40 GB available</p>
+      </div>
+      <p class="note">With no selection the bar gives the total.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Selection</h2>
+      <div class="win">
+        <p class="wt">Projects</p>
+        <ul class="files">
+          <li class="sel">
+            <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M3 6h5l2 2h7v8H3z" /></svg
+            >Drafts<svg class="ic tick" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M5 10.5l3 3 7-7" /></svg
+            ><span class="vh"> (selected)</span>
+          </li>
+          <li class="sel">
+            <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M5 3h7l3 3v11H5zM12 3v3h3" /></svg
+            >Budget notes<svg
+              class="ic tick"
+              viewBox="0 0 20 20"
+              aria-hidden="true"
+            >
+              <path d="M5 10.5l3 3 7-7" /></svg
+            ><span class="vh"> (selected)</span>
+          </li>
+          <li>
+            <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M5 3h7l3 3v11H5zM12 3v3h3" /></svg
+            >Site map
+          </li>
+        </ul>
+        <p class="status">2 of 12 selected, 40 GB available</p>
+      </div>
+      <p class="note">The count and the selection never disagree.</p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Path bar above, status bar below</h2>
+      <div class="pair">
+        <div class="tagged">
+          <p class="tag">Path bar: it moves you</p>
+          <nav class="path" aria-label="Path to this folder">
+            <a href="#sp-top">Disk</a><span aria-hidden="true">›</span
+            ><a href="#sp-top">Work</a><span aria-hidden="true">›</span
+            ><a href="#sp-top" class="is-focus">Projects</a>
+          </nav>
+        </div>
+        <div class="tagged">
+          <p class="tag">Status bar: it tells you</p>
+          <p class="status alone">12 items, 40 GB available</p>
+        </div>
+      </div>
+      <p class="note">
+        Each step of the path is a link that opens that folder. The strip under
+        it holds no link that goes anywhere.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Narrow window</h2>
+      <div class="win slim">
+        <p class="wt">Projects</p>
+        <ul class="files">
+          <li class="sel">
+            <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M3 6h5l2 2h7v8H3z" /></svg
+            >Drafts<svg class="ic tick" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M5 10.5l3 3 7-7" /></svg
+            ><span class="vh"> (selected)</span>
+          </li>
+        </ul>
+        <p class="status">1 of 12 selected</p>
+      </div>
+      <p class="note">
+        Room runs out, so the free-space figure goes first and the count stays.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Counting</h2>
+      <div class="win">
+        <p class="wt">Archive</p>
+        <ul class="files">
+          <li class="dim">Reading the folder...</li>
+        </ul>
+        <p class="status">
+          <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="10" cy="10" r="7" stroke-dasharray="3 3" /></svg
+          >Counting items...
+        </p>
+      </div>
+      <p class="note">A figure that is not ready is said in words.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Empty folder</h2>
+      <div class="win">
+        <p class="wt">Scratch</p>
+        <ul class="files">
+          <li class="dim">This folder is empty.</li>
+        </ul>
+        <p class="status">0 items, 40 GB available</p>
+      </div>
+      <p class="note">An empty folder still gets its line.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Fact unavailable</h2>
+      <div class="win">
+        <p class="wt">Shared</p>
+        <ul class="files">
+          <li>
+            <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M3 6h5l2 2h7v8H3z" /></svg
+            >Handbook
+          </li>
+        </ul>
+        <p class="status warn">
+          <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M10 3l8 14H2z" />
+            <path d="M10 8v4M10 14.5v.01" /></svg
+          >Free space unavailable
+        </p>
+      </div>
+      <p class="note">
+        A warning icon plus words. An error that needs an answer goes to an
+        alert, not here.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Secondary control</h2>
+      <div class="win">
+        <p class="wt">Photos</p>
+        <ul class="files">
+          <li>
+            <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M3 6h5l2 2h7v8H3z" /></svg
+            >Trip
+          </li>
+        </ul>
+        <div class="status bar">
+          <p>48 items</p>
+          <div class="zoom" role="group" aria-label="Icon size">
+            <button type="button" class="sq" aria-label="Smaller icons">
+              <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M5 10h10" />
+              </svg></button
+            ><button type="button" class="sq" aria-label="Larger icons">
+              <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M5 10h10M10 5v10" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="held">
+          <button
+            type="button"
+            class="sq boxed is-hover"
+            aria-label="Smaller icons, hover held"
+          >
+            <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M5 10h10" />
+            </svg></button
+          ><span class="note">Hover held</span>
+        </div>
+        <div class="held">
+          <button
+            type="button"
+            class="sq boxed is-focus"
+            aria-label="Larger icons, focus held"
+          >
+            <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M5 10h10M10 5v10" />
+            </svg></button
+          ><span class="note">Focus held</span>
+        </div>
+      </div>
+      <p class="note">
+        A small, secondary control may sit at the end of the strip. The rest of
+        the strip stays text.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hidden</h2>
+      <div class="win">
+        <p class="wt">Projects</p>
+        <ul class="files">
+          <li>
+            <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M3 6h5l2 2h7v8H3z" /></svg
+            >Drafts
+          </li>
+          <li>
+            <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M5 3h7l3 3v11H5zM12 3v3h3" /></svg
+            >Budget notes
+          </li>
+        </ul>
+      </div>
+      <p class="note">
+        The strip is optional and the window works without it. The View menu
+        turns it back on.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .cell.wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp .ic {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .sp .held {
+    display: grid;
+    gap: 4px;
+    justify-items: start;
+  }
+
+  /* The made-up window: a title, a short list, and the strip along its foot. */
+  .sp .win {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #4a4a4a;
+    border-radius: 10px;
+    background: #0f0f0f;
+  }
+  .sp .win.slim {
+    max-width: 13rem;
+  }
+  .sp .win .wt {
+    padding: 8px 12px;
+    border-bottom: 1px solid #2e2e2e;
+    background: #1a1a1a;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #d4d4d4;
+    text-align: center;
+  }
+  .sp .files {
+    display: grid;
+    padding: 4px 0;
+    list-style: none;
+  }
+  .sp .files li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    padding: 0 12px;
+    font-size: 0.875rem;
+    color: #e5e5e5;
+  }
+  .sp .files li.dim {
+    color: #b3b3b3;
+  }
+  .sp .files li.sel {
+    background: #21406b;
+    color: #ffffff;
+  }
+  .sp .files .tick {
+    margin-left: auto;
+  }
+
+  /* The strip itself: small type, a quiet surface, text only. */
+  .sp .status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border-top: 1px solid #333333;
+    background: #1c1c1c;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #d4d4d4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sp .status.bar {
+    justify-content: space-between;
+    min-height: 52px;
+    padding: 4px 10px 4px 12px;
+  }
+  .sp .status.alone {
+    border: 1px solid #333333;
+    border-radius: 8px;
+  }
+  .sp .status.warn {
+    color: #f5c04a;
+  }
+
+  /* The zoom control at the end of the strip, and its two held states. */
+  .sp .zoom {
+    display: flex;
+  }
+  .sp .sq {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: transparent;
+    color: #f5f5f5;
+    cursor: pointer;
+  }
+  .sp .sq.boxed {
+    border: 1px solid #808080;
+    border-radius: 10px;
+    background: #1f1f1f;
+  }
+  .sp .sq:hover,
+  .sp .sq.is-hover {
+    background: #3a3a3a;
+  }
+  .sp .sq:focus-visible,
+  .sp .sq.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: -3px;
+  }
+  .sp .sq.boxed.is-focus {
+    outline-offset: 2px;
+  }
+
+  /* The path bar and the strip as a labelled pair. */
+  .sp .pair {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  }
+  .sp .tagged {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+    min-width: 0;
+  }
+  .sp .tag {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .path {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+    padding: 0 4px;
+    border: 1px solid #333333;
+    border-radius: 8px;
+    background: #1c1c1c;
+    color: #b3b3b3;
+  }
+  .sp .path a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+    border-radius: 8px;
+    color: #f5f5f5;
+    font-size: 0.8125rem;
+    text-decoration: none;
+  }
+  .sp .path a:hover {
+    background: #3a3a3a;
+  }
+  .sp .path a:focus-visible,
+  .sp .path a.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: -3px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .sq,
+    .sp .path a {
+      transition: background-color 0.15s ease;
+    }
+  }
+</style>

@@ -1,0 +1,38 @@
+- main:
+  - 'heading "Status bar: a phone''s top strip" [level=1]'
+  - paragraph: "The system draws this strip: the time on one side, the signal and the battery on the other. An app cannot edit it. It only leaves room for it."
+  - heading "Normal" [level=2]
+  - paragraph: 10:08
+  - paragraph: Signal 4 of 4 bars. Battery 80 percent.
+  - heading "Inbox" [level=3]
+  - paragraph: Welcome note
+  - paragraph: Time at one end, signal and battery at the other.
+  - heading "Low battery" [level=2]
+  - paragraph: 10:08
+  - paragraph: 12% Battery 12 percent, low.
+  - heading "Inbox" [level=3]
+  - paragraph: Welcome note
+  - paragraph: "The colour changes and the number appears: both say it."
+  - heading "Charging" [level=2]
+  - paragraph: 10:08
+  - paragraph: Battery 45 percent, charging.
+  - heading "Inbox" [level=3]
+  - paragraph: Welcome note
+  - paragraph: A bolt on the battery says it is charging.
+  - heading "No service" [level=2]
+  - paragraph: 10:08
+  - paragraph: No service Battery 80 percent.
+  - heading "Inbox" [level=3]
+  - paragraph: Welcome note
+  - paragraph: The bars give way to words.
+  - heading "Content below the strip" [level=2]
+  - paragraph: 10:08
+  - paragraph: Signal 4 of 4 bars. Battery 80 percent.
+  - heading "Inbox" [level=3]
+  - paragraph: The app's own header starts under the strip.
+  - paragraph: The dashed line marks the room the app keeps for itself.
+  - heading "Content drawn under it (wrong)" [level=2]
+  - paragraph: "A picture of the mistake: the header runs into the time and the battery."
+  - heading "Hidden" [level=2]
+  - paragraph: Full-screen video
+  - paragraph: Video, camera and games may hide the strip. A swipe from the edge brings it back.

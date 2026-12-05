@@ -1,0 +1,62 @@
+- main:
+  - heading "Floating navbar" [level=1]
+  - paragraph: A pill of links set in from the top edge, floating over the page. Scroll the sample page, Tab through the bar, or switch Reduce transparency.
+  - heading "Live bar over a scrolling page" [level=2]
+  - paragraph: Scroll inside the frame and the page slides under the bar. The bar stays 12 px from the top, blurs what is behind it and tightens once the page has moved. Tab into the frame to scroll it with the arrow keys.
+  - checkbox "Reduce transparency"
+  - text: Reduce transparency
+  - region "Sample page with a floating bar, scrollable":
+    - navigation "Main":
+      - link "Alder & Finch":
+        - /url: "#sp-top"
+      - list:
+        - listitem:
+          - link "Home":
+            - /url: "#sp-top"
+        - listitem:
+          - link "Shop":
+            - /url: "#sp-top"
+        - listitem:
+          - link "Blog":
+            - /url: "#sp-top"
+        - listitem:
+          - link "About":
+            - /url: "#sp-top"
+      - link "Visit":
+        - /url: "#sp-top"
+    - paragraph: Spring batch
+    - paragraph: Bowls, cups and plates, thrown slowly by hand.
+    - paragraph: New this week
+    - paragraph: Every piece is thrown, trimmed and glazed in one small studio. Glazes are mixed in batches of six, so no two bowls match.
+    - paragraph: Studio hours
+    - paragraph: Open Thursday to Saturday, ten until four. Ring the bell by the blue door and someone will let you in.
+    - paragraph: Orders placed before the first of the month ship with the next kiln load.
+  - heading "Rest" [level=2]
+  - paragraph: A pill of links with space on both sides, floating over a quiet page. The fill is see-through, so the page shows faintly through it.
+  - heading "Hover (held on)" [level=2]
+  - paragraph: The link under the pointer gets a lighter capsule. Point at a link in the live bar for the real thing.
+  - heading "Focus (held on)" [level=2]
+  - paragraph: A blue ring, 3 px wide, marks the link that holds the keyboard focus. Tab into the live bar for the real ring.
+  - heading "Pressed (held on)" [level=2]
+  - paragraph: The capsule fills brighter and shows an inset shadow while the press is down.
+  - heading "Current page" [level=2]
+  - paragraph:
+    - text: The link of the page you are on is tinted blue with a dot under it, and carries
+    - code: aria-current="page"
+    - text: for a screen reader.
+  - heading "Over busy content (blur)" [level=2]
+  - paragraph: Stripes stay sharp outside the bar and smear behind it, so the labels stay readable.
+  - heading "Reduced transparency (solid)" [level=2]
+  - paragraph: With Reduce transparency on, the fill is solid and nothing blurs. The system setting does this by itself; the switch above does it for the live bar.
+  - heading "Scrolled (shrunk)" [level=2]
+  - paragraph: Once the page has moved under it, the bar tightens, gets more opaque and casts a deeper shadow. The live bar does this on its own in browsers that can tell a bar is stuck to the top.
+  - 'heading "Narrow screen: Menu closed" [level=2]'
+  - paragraph: Below about 30 rem of width the links fold into one Menu button. Press it, or Tab to it and press Enter.
+  - navigation "Main, narrow screen":
+    - link "Alder & Finch":
+      - /url: "#sp-top"
+    - group: Menu
+  - paragraph: Spring batch
+  - paragraph: Bowls, cups and plates, thrown by hand.
+  - 'heading "Narrow screen: Menu open (held on)" [level=2]'
+  - paragraph: The button turns into a cross and the links drop into a panel of rows, each 44 px tall, under the bar.

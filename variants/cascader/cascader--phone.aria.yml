@@ -1,0 +1,43 @@
+- main:
+  - heading "Delivery area, one list at a time" [level=1]
+  - paragraph: Press the field, then pick a level at a time. Back returns to the list before; the arrow keys, Enter and Escape work as in the columns.
+  - text: Delivery area
+  - button "Delivery area Choose a place": Choose a place
+  - status
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the cascader, held still and named. Use the field above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Empty field" [level=3]
+        - paragraph: "Nothing is chosen: the field says Choose a place in a quieter grey."
+      - listitem:
+        - heading "Chosen path" [level=3]
+        - paragraph: After an end point is chosen the field writes the whole path, each level divided by a slash.
+      - listitem:
+        - heading "Option at rest" [level=3]
+        - paragraph: An option nobody is touching. An arrow says a next level lies behind it.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over the option: its row turns lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on the option: a white outline runs along the inside of its row."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "A mouse button or a finger is down on the option: its row turns a little darker."
+      - listitem:
+        - heading "Open option" [level=3]
+        - paragraph: The option whose next level is showing stays lighter, so the path to the last column can be followed.
+      - listitem:
+        - heading "On the chosen path" [level=3]
+        - paragraph: When the panel opens again, each option of the chosen path is bold.
+      - listitem:
+        - heading "Disabled option" [level=3]
+        - paragraph: An option that cannot be chosen says Unavailable in words and does nothing when pressed.
+      - listitem:
+        - heading "Loading column" [level=3]
+        - paragraph: A branch that has to be fetched shows Loading places while the list is on its way.
+      - listitem:
+        - heading "Empty column" [level=3]
+        - paragraph: A branch with nothing in it says so, and the keyboard stays on the option that opened it.

@@ -1,0 +1,13 @@
+{
+  "id": "visual-effect-material--window",
+  "entry": "visual-effect-material",
+  "title": "Materials in a window over a wallpaper",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Sidebar, title bar, popover and heads-up panel each blur by their own amount, with the inactive and solid fallbacks beside them.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "visual-effect-material/window.html",
+  "position": 1
+}

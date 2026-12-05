@@ -1,0 +1,13 @@
+{
+  "id": "scroll-reveal--trail-guide",
+  "entry": "scroll-reveal",
+  "title": "Trail guide",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Eight blocks in a real scroll container that wait below the fold, fade up as they cross the line, and come back with Replay.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "scroll-reveal/ScrollReveal.tsx",
+  "position": 1
+}

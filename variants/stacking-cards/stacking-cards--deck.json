@@ -1,0 +1,14 @@
+{
+  "id": "stacking-cards--deck",
+  "entry": "stacking-cards",
+  "title": "Deck",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Four cards in a scroll box that stick one step lower than the one before, with the status of each card said in a word and the box reachable by keyboard and by finger.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "stacking-cards/Deck.tsx",
+  "position": 1,
+  "siteKinds": ["marketing-site"]
+}

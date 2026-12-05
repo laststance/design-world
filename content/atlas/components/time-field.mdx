@@ -1,0 +1,99 @@
+---
+title: 'Time Field'
+description: 'A time field is one field for a time of day, made of separate editable segments for the hour, the minute and, on a 12-hour clock, AM or PM, each of which takes typed digits and steps with the arrow keys.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Time input'
+  - 'Time picker'
+describedAs:
+  - 'a box for a time with the numbers split by a colon, where each number lights up on its own'
+  - 'the small time input in a form where the up and down arrow keys change the hour or the minute'
+  - 'two dashes, a colon and two more dashes waiting for me to type a time into them'
+  - 'a field in an alarm or booking form that wants the hours, the minutes and morning or evening'
+  - 'a time box that jumps over to the minutes by itself once I have typed the hours'
+describedAsJa:
+  - 'コロンの前後で数字が分かれていて、一つずつ反転して選べる時刻の入力欄'
+  - '予約フォームにある、矢印キーの上下で時や分が増えたり減ったりする小さな入力欄'
+  - '「--:-- --」と並んでいて、そこへ数字を打ち込んで時刻を決める欄'
+  - '時を打ち終えると勝手に分のところへ移ってくれて、午前と午後も選べる入力欄'
+  - 'アラームや待ち合わせの時刻を、ホイールを回さずにキーボードで直接書き込むボックス'
+notTheSameAs:
+  - entry: text-input
+    difference: a box that takes any characters and judges them after they are typed; a time field has a slot for each part of the time and accepts only digits that fit it
+usedFor: 'Booking forms, calendars, alarms and scheduling tools use it when a person knows the exact time and wants to type it. Its job is to turn a time into three or four small slots that cannot hold anything else, so a wrong character is impossible and the keyboard moves from the hour to the minute by itself. The value it hands over is the same 24-hour text on every clock style.'
+checks:
+  - 'Each segment is a spinbutton named after its part, such as "Start time hour", and it gives its value in words to assistive technology.'
+  - 'Typing digits fills the focused segment and moves on to the next one as soon as no further digit could fit.'
+  - 'ArrowUp and ArrowDown step the focused segment and wrap around at its ends, ArrowLeft and ArrowRight move between segments, and Backspace empties the segment.'
+  - 'A time outside the allowed range marks every segment as invalid and states the range in a sentence that the segments point to.'
+  - 'Switching between the 12-hour and the 24-hour clock keeps the same time, and the value written below the field is the same 24-hour text either way.'
+read:
+  - title: 'Wheel Picker vs. Time Field vs. Clock Dial'
+    url: 'https://namethatui.com/web/time-pickers'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'how a time field differs from a wheel picker and a clock dial, and what the highlighted part inside the box is called'
+  - title: '<input type="time">'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/time'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the native time field, its minimum and maximum, and the fact that its value is always written as 24-hour text'
+  - title: 'TimeField'
+    url: 'https://react-spectrum.adobe.com/react-aria/TimeField.html'
+    publisher: 'React Aria'
+    kind: 'Documentation'
+    lookFor: 'how each part of the time is its own editable segment, and which options set the hour cycle and the allowed range'
+see: []
+platform: web
+tier: 2
+search:
+  keywords:
+    - time input
+    - time picker
+    - box
+    - numbers
+    - split
+    - colon
+    - each
+    - number
+    - lights
+    - own
+    - small
+    - form
+    - down
+    - arrow
+    - keys
+    - change
+    - hour
+    - minute
+    - two
+    - dashes
+    - more
+    - waiting
+    - me
+    - type
+    - them
+    - field
+    - alarm
+    - booking
+    - wants
+    - hours
+    - minutes
+    - morning
+    - evening
+    - jumps
+    - itself
+    - once
+    - i
+    - have
+    - typed
+    - コロンの前後で数字が分かれていて、一つずつ反転して選べる時刻の入力欄
+    - 予約フォームにある、矢印キーの上下で時や分が増えたり減ったりする小さな入力欄
+    - 「--:-- --」と並んでいて、そこへ数字を打ち込んで時刻を決める欄
+    - 時を打ち終えると勝手に分のところへ移ってくれて、午前と午後も選べる入力欄
+    - アラームや待ち合わせの時刻を、ホイールを回さずにキーボードで直接書き込むボックス
+---
+
+<EntryPage />
