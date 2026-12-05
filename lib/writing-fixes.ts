@@ -67,15 +67,21 @@ function fixedText(text: string, role: TextRole, isTitle: boolean): string {
 
 /**
  * Writes a text back into a YAML scalar in the style it had: plain stays plain where plain is valid, a single-quoted
- * scalar stays single-quoted, a double-quoted one double-quoted.
+ * scalar stays single-quoted (double-quoted once it holds an apostrophe), a double-quoted one double-quoted.
  *
  * @param value - The new text of the scalar.
  * @param style - The scalar's style as the YAML library names it.
  * @returns The scalar as it is written in the file, on one line.
  */
 function scalarSource(value: string, style: Scalar['type']): string {
-  const defaultStringType =
+  const keepsStyle =
     style === Scalar.QUOTE_SINGLE || style === Scalar.QUOTE_DOUBLE
+  // A single-quoted text that now holds an apostrophe is written in double quotes, as Prettier writes it: no `''`
+  const isApostropheInSingleQuotes =
+    style === Scalar.QUOTE_SINGLE && value.includes("'") && !value.includes('"')
+  const defaultStringType = isApostropheInSingleQuotes
+    ? Scalar.QUOTE_DOUBLE
+    : keepsStyle
       ? style
       : Scalar.PLAIN
   return stringify(value, { lineWidth: 0, defaultStringType }).trimEnd()

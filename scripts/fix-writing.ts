@@ -9,8 +9,6 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { readFrontmatter } from '../lib/catalog.ts'
-import { namesOfPage } from '../lib/page-words.ts'
 import { fixedPage, fixedVariant } from '../lib/writing-fixes.ts'
 import type { FixedFile } from '../lib/writing-fixes.ts'
 
@@ -23,9 +21,6 @@ const VARIANTS = 'variants'
 /** A page that Blume builds: Markdown or MDX, with no part of its path starting with `_` or `.`. */
 const PAGE_FILE = /^(?:[^_.][^/]*\/)*[^_.][^/]*\.mdx?$/u
 
-/** The entry a variant file is of, from its path under `variants/`. */
-const VARIANT_ENTRY = /^(?<entry>[^/]+)\//u
-
 /** Every file below a folder with a name that ends as asked, as paths under the folder, in order. */
 const filesBelow = (folder: string, ending: RegExp): string[] =>
   readdirSync(folder, { recursive: true, encoding: 'utf8' })
@@ -36,18 +31,6 @@ const pageFiles = filesBelow(CONTENT, /\.mdx?$/u).filter((file) =>
   PAGE_FILE.test(file),
 )
 const variantFiles = filesBelow(VARIANTS, /\.json$/u)
-
-/** The names of each entry by its id, which its variants' words may repeat as the entry spells them. */
-const namesOfEntry = new Map(
-  pageFiles
-    .filter((file) => /^atlas\/[^/]+\/[^/]+\.mdx?$/u.test(file))
-    .map((file): [string, string[]] => [
-      (file.split('/').at(-1) ?? file).replace(/\.mdx?$/u, ''),
-      namesOfPage(
-        readFrontmatter(file, readFileSync(join(CONTENT, file), 'utf8')),
-      ),
-    ]),
-)
 
 const changed: string[] = []
 const unfixed: string[] = []
@@ -80,15 +63,7 @@ for (const file of pageFiles) {
 for (const file of variantFiles) {
   const path = join(VARIANTS, file)
   const before = readFileSync(path, 'utf8')
-  const entry = VARIANT_ENTRY.exec(file)?.groups?.entry
-  record(
-    path,
-    before,
-    fixedVariant(
-      before,
-      entry === undefined ? [] : (namesOfEntry.get(entry) ?? []),
-    ),
-  )
+  record(path, before, fixedVariant(before))
 }
 console.log(
   changed.length === 0

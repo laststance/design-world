@@ -61,7 +61,7 @@ test('keeps the quoting of each scalar while it writes the straight marks and th
       '---',
       'type: term',
       'title: Badge',
-      "description: 'A person''s badge in a colour.'",
+      'description: "A person\'s badge in a colour."',
       'checks:',
       '  - "The \\"badge\\" has the colour."',
       "  - The user's colour stays.",
