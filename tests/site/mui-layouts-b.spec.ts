@@ -790,17 +790,19 @@ for (const size of WINDOWS_AND_STAGE) {
     const captions = await card.locator('figcaption').allTextContents()
     const places = await card.locator('figure').evaluateAll((figures) =>
       figures.map((figure) => {
-        const button = figure.querySelector('.fab')?.getBoundingClientRect()
-        const caption = figure
-          .querySelector('figcaption')
-          ?.getBoundingClientRect()
+        const button = figure.querySelector('.fab')
+        const caption = figure.querySelector('figcaption')
+        // A figure without its button or its caption is a fault that no place can excuse
+        if (button === null || caption === null) {
+          return { isBelow: false, offset: Number.POSITIVE_INFINITY }
+        }
+        const buttonBox = button.getBoundingClientRect()
+        const captionBox = caption.getBoundingClientRect()
+        const buttonMiddle = buttonBox.left + buttonBox.width / 2
+        const captionMiddle = captionBox.left + captionBox.width / 2
         return {
-          isBelow: (caption?.top ?? 0) >= (button?.bottom ?? 0) + 6,
-          offset: Math.abs(
-            (caption?.left ?? 0) +
-              (caption?.width ?? 0) / 2 -
-              ((button?.left ?? 0) + (button?.width ?? 0) / 2),
-          ),
+          isBelow: captionBox.top >= buttonBox.bottom + 6,
+          offset: Math.abs(captionMiddle - buttonMiddle),
         }
       }),
     )
