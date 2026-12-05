@@ -65,6 +65,11 @@ A reference site about interface design for developers who build UI with a codin
 - A fourth patch names Base UI's focus guards, the buttons that VoiceOver's cursor lands on, so that axe finds no
   nameless button on Safari, iPhone and iPad (`aria-command-name`). An upgrade of `@base-ui/react` needs that patch made
   anew, or dropped once Base UI names the guard itself; `scripts/base-ui-focus-guard-patch.test.ts` fails without it.
+- The same Blume patch holds a fifth change, to the page tree (`src/components/layout/NavTree.astro`): in the `group`
+  display Blume put a link to the group's own page inside the group's `<summary>`, a control inside a control that axe
+  reports as `nested-interactive` on every page. The patch keeps the summary link-free and shows the group's own page as
+  the first row inside the group, "Overview". An upgrade of Blume needs it made anew;
+  `scripts/blume-page-tree-patch.test.ts` and `tests/site/page-tree.spec.ts` fail without it.
 - The licences are the owner's choice (2026-12-02): code under MIT (`LICENSE`), content under CC BY 4.0
   (`LICENSE-CONTENT`). `content/licence.mdx` (`/licence`), the footer's line (`LICENCE_LINE` in `lib/site.ts`),
   `package.json` and the README say the same, and `licence.test.ts` fails when one of them does not. Never change a
@@ -124,6 +129,17 @@ A reference site about interface design for developers who build UI with a codin
   the second frame writes its own first heading and has no second `<header>`. The search dialog is Blume's, in the
   top bar: `search-dialog.ts` words it and lists its live areas (`liveAreas`, so `isLive`), `search-dialog.css` draws
   it, `SearchMissPanel.astro` and `SearchClose.astro` fill the two slots the patch gives it.
+  - The page tree is Blume's navigation with every group a `<details>` (`navigation.sidebar.display: 'group'` in
+    `blume.config.ts`; DESIGN.md, "The page tree"): `page-tree.css` draws its rows, `menu-toggle.ts` opens the menu at its
+    top, and `content/atlas/meta.ts` hands Blume the areas in `AREA_IDS` order and keeps the Atlas open. A page names the
+    base of the group fragments (`navFragmentBaseOf`, in `SiteLayout.astro` too), or Blume's shared cache of rendered
+    groups would fill with the whole tree. `PageContents.astro` and `PageActionsMount.astro` (`layout.TableOfContents` and
+    `layout.PageFooter` in `components.ts`) leave out the empty "On this page" disclosure of a page with no headings and
+    give its actions the end of the page.
+  - The top bar's controls are all pills (`pill`, and `pill pill-bare` for the name and the sections), and a mouse's
+    targets are 40px (`--hit-mouse`, DESIGN.md, "Hit areas"): a new control of the frame takes the pill, a new row or
+    link of the frame takes the token or the stretched `::after` of `theme.css`, and `tests/site/pointer-targets.spec.ts`
+    measures it.
 - `features/<feature>/`: a feature's own components, logic and tests.
   - `entry/`: the entry page. `stage/` holds the first screen's island (`EntryStage.tsx`) and its logic.
     `variant-address-line.ts` holds the inline head line.

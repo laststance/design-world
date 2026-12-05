@@ -1,0 +1,46 @@
+---
+/**
+ * Blume's contents of a page ("On this page"), left out where it would open on nothing: below 1280 px Blume draws it
+ * as a disclosure above the title even when the page has no headings, for the page's actions to ride in, and the
+ * disclosure then holds only "Copy page" (the review's C8). Such a page gets no disclosure; its actions stand
+ * at the end of the page instead ({@link PageActionsMount}). Every other case is Blume's own part, unchanged.
+ *
+ * Registered in components.ts as Blume's contents part (`layout.TableOfContents`), with the props Blume's own part
+ * gets. Blume draws the contents only for a page in its default mode, so a page of the site's own (`pages/`, in a
+ * `wide` or `center` frame) never reaches it.
+ *
+ * @example
+ * ```ts
+ * // components.ts
+ * export default defineComponents({ layout: { TableOfContents: PageContents } })
+ * ```
+ */
+import type { Heading } from 'blume'
+import BlumeTableOfContents from 'blume/components/layout/TableOfContents.astro'
+
+import { dropsDisclosure } from './page-contents.ts'
+import type { ContentsVariant } from './page-contents.ts'
+
+interface Props {
+  /** The headings to list, already filtered to the depths the contents show. */
+  headings: Heading[]
+  /** The localized "On this page". */
+  title: string
+  /** Whether the contents are the disclosure above the page or the rail beside it. */
+  variant: ContentsVariant
+}
+
+const { headings, title, variant } = Astro.props
+// What the layout passes inside the disclosure (the mount for the page's actions) goes on to Blume's part with it
+const hasChildren = Astro.slots.has('default')
+const isLeftOut = dropsDisclosure(variant, headings.length)
+---
+
+{!isLeftOut && hasChildren && (
+  <BlumeTableOfContents headings={headings} title={title} variant={variant}>
+    <slot />
+  </BlumeTableOfContents>
+)}
+{!isLeftOut && !hasChildren && (
+  <BlumeTableOfContents headings={headings} title={title} variant={variant} />
+)}
