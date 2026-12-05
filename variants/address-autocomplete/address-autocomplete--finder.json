@@ -1,0 +1,15 @@
+{
+  "id": "address-autocomplete--finder",
+  "entry": "address-autocomplete",
+  "title": "Address finder",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "A combobox that finds made-up addresses by postcode or street, moves through the list by arrow keys, fills four editable fields on a pick, and shows none found and enter-it-by-hand.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "address-autocomplete/AddressFinder.tsx",
+  "position": 1,
+  "siteKinds": ["shop", "product-app"]
+}
