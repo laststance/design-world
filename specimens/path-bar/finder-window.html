@@ -982,9 +982,11 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active {
     background: #3a3a3a;
@@ -1105,8 +1107,10 @@
     font-size: 0.8125rem;
     color: #a3a3a3;
   }
-  .sp .file:hover {
-    background: rgba(255, 255, 255, 0.07);
+  @media (hover: hover) {
+    .sp .file:hover {
+      background: rgba(255, 255, 255, 0.07);
+    }
   }
   .sp .file:active {
     background: rgba(255, 255, 255, 0.14);
@@ -1224,10 +1228,15 @@
     color: inherit;
     text-overflow: ellipsis;
   }
-  .sp .seg:hover,
   .sp .seg.is-hover {
     background: rgba(255, 255, 255, 0.12);
     color: #ffffff;
+  }
+  @media (hover: hover) {
+    .sp .seg:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
   }
   .sp .seg:active,
   .sp .seg.is-pressed {

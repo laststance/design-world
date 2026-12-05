@@ -363,7 +363,7 @@
               <use href="#rt-star" /></svg
             ><span class="vh">1 star</span></label
           >
-          <label class="star is-focus"
+          <label inert class="star is-focus"
             ><input type="radio" name="rt-focus-held" value="2" /><svg
               class="gl"
               viewBox="0 0 24 24"
@@ -926,8 +926,10 @@
     background: #2c2c2c;
     box-shadow: inset 0 0 0 1px #8a8a8a;
   }
-  .sp .none:hover {
-    background: #202020;
+  @media (hover: hover) {
+    .sp .none:hover {
+      background: #202020;
+    }
   }
   /* The held preview doubles .star so that it outranks the chosen fill, as a real hover does */
   .sp .rate .stars.is-preview-1 .star.star:nth-of-type(-n + 1) .gl {

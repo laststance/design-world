@@ -82,7 +82,7 @@
           >Pressed held
         </div>
         <div class="fabi">
-          <button
+          <button inert
             type="button"
             class="fab is-focus"
             aria-label="Create invoice, focus held"
@@ -112,7 +112,7 @@
         <button type="button" class="mfill">Rest</button>
         <button type="button" class="mfill is-hover">Hover held</button>
         <button type="button" class="mfill is-active">Pressed held</button>
-        <button type="button" class="mfill is-focus">Focus held</button>
+        <button inert type="button" class="mfill is-focus">Focus held</button>
         <button type="button" class="mfill" disabled>Disabled</button>
       </div>
       <p class="note">Pressed shows a dark ripple circle on the fill.</p>
@@ -125,7 +125,7 @@
       </div>
       <div class="mf">
         <label for="md-f2">Project name (focus held)</label
-        ><input id="md-f2" class="is-focus" type="text" value="Q3 plan" />
+        ><input inert id="md-f2" class="is-focus" type="text" value="Q3 plan" />
       </div>
       <div class="mf">
         <label for="md-f3">Project name (disabled)</label
@@ -143,7 +143,7 @@
           ><input type="checkbox" /><span>Weekly digest</span
           ><span class="on">On</span><span class="off">Off</span></label
         >
-        <label class="sw is-focus"
+        <label inert class="sw is-focus"
           ><input type="checkbox" checked /><span>Focus held</span
           ><span class="on">On</span><span class="off">Off</span></label
         >
@@ -250,13 +250,21 @@
       0 18px 32px rgba(0, 0, 0, 0.9),
       0 8px 12px rgba(0, 0, 0, 0.7);
   }
-  .sp .hov:hover,
   .sp .hov.is-hover {
     background: #3c3c3c;
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.12),
       0 6px 12px rgba(0, 0, 0, 0.8),
       0 2px 4px rgba(0, 0, 0, 0.6);
+  }
+  @media (hover: hover) {
+    .sp .hov:hover {
+      background: #3c3c3c;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 6px 12px rgba(0, 0, 0, 0.8),
+        0 2px 4px rgba(0, 0, 0, 0.6);
+    }
   }
   .sp .top {
     align-items: stretch;
@@ -323,19 +331,33 @@
       0 6px 12px rgba(0, 0, 0, 0.9),
       0 2px 4px rgba(0, 0, 0, 0.6);
   }
-  .sp .mfill:hover,
   .sp .mfill.is-hover {
     background: #a8d0ff;
     box-shadow:
       0 4px 8px rgba(0, 0, 0, 0.9),
       0 2px 4px rgba(0, 0, 0, 0.6);
   }
-  .sp .fab:hover,
+  @media (hover: hover) {
+    .sp .mfill:hover {
+      background: #a8d0ff;
+      box-shadow:
+        0 4px 8px rgba(0, 0, 0, 0.9),
+        0 2px 4px rgba(0, 0, 0, 0.6);
+    }
+  }
   .sp .fab.is-hover {
     background: #a8d0ff;
     box-shadow:
       0 10px 20px rgba(0, 0, 0, 0.95),
       0 4px 8px rgba(0, 0, 0, 0.6);
+  }
+  @media (hover: hover) {
+    .sp .fab:hover {
+      background: #a8d0ff;
+      box-shadow:
+        0 10px 20px rgba(0, 0, 0, 0.95),
+        0 4px 8px rgba(0, 0, 0, 0.6);
+    }
   }
   .sp .mfill:active::after,
   .sp .mfill.is-active::after,
@@ -376,8 +398,10 @@
     font-weight: 600;
     cursor: pointer;
   }
-  .sp .mtext:hover {
-    background: #2b3a4d;
+  @media (hover: hover) {
+    .sp .mtext:hover {
+      background: #2b3a4d;
+    }
   }
   .sp .stage {
     display: grid;

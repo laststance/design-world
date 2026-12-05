@@ -48,7 +48,7 @@
           >Send invoice
         </div>
         <div class="li">
-          <button
+          <button inert
             type="button"
             class="gr hv is-focus"
             aria-label="Reorder Review files"
@@ -350,10 +350,15 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active,
   .sp .btn.is-pressed {
@@ -380,9 +385,11 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .pick:hover {
-    box-shadow: inset 0 0 0 1px #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .pick:hover {
+      box-shadow: inset 0 0 0 1px #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .pick:has(input:checked) {
     box-shadow: inset 0 0 0 1px #7cb7ff;
@@ -453,15 +460,25 @@
   .sp button.gr {
     cursor: grab;
   }
-  .sp .hv:hover,
   .sp .hv.is-hover {
     background: #3a3a3a;
     cursor: grab;
   }
-  .sp .hv:hover::before,
+  @media (hover: hover) {
+    .sp .hv:hover {
+      background: #3a3a3a;
+      cursor: grab;
+    }
+  }
   .sp .hv.is-hover::before {
     background: radial-gradient(circle, #fff 1.8px, transparent 2.4px) 0 0/6px
       6px;
+  }
+  @media (hover: hover) {
+    .sp .hv:hover::before {
+      background: radial-gradient(circle, #fff 1.8px, transparent 2.4px) 0 0/6px
+        6px;
+    }
   }
   .sp .hv:disabled {
     opacity: 0.5;
@@ -627,9 +644,11 @@
     transform: rotate(-135deg);
     margin: -4px 0 0;
   }
-  .sp .ar:hover {
-    border-color: #fff;
-    background: #333;
+  @media (hover: hover) {
+    .sp .ar:hover {
+      border-color: #fff;
+      background: #333;
+    }
   }
   .sp .ar:disabled {
     opacity: 0.5;

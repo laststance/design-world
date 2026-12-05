@@ -223,9 +223,11 @@
     font-size: 0.875rem;
     cursor: pointer;
   }
-  .sp .opt:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .opt:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .opt:has(input:checked) {
     border-color: #7cb7ff;
@@ -303,8 +305,10 @@
     font-weight: 600;
     cursor: pointer;
   }
-  .sp .rbtn:hover {
-    background: #a9d0ff;
+  @media (hover: hover) {
+    .sp .rbtn:hover {
+      background: #a9d0ff;
+    }
   }
   .sp .rbtn:focus-visible {
     outline: 3px solid #f5f5f5;

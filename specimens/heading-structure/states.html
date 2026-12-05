@@ -296,10 +296,15 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn.is-focus {
     outline: 3px solid #7cb7ff;
@@ -415,9 +420,11 @@
     cursor: pointer;
     font-weight: 500;
   }
-  .sp .dt summary:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .dt summary:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .dt[open] .chev {
     transform: rotate(180deg);

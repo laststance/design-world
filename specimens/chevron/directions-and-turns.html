@@ -135,7 +135,7 @@
           ></a>
         </li>
         <li>
-          <a class="rl is-focus" href="#sp-top"
+          <a inert class="rl is-focus" href="#sp-top"
             ><span>Focus held</span
             ><svg class="cv" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M9 6l6 6-6 6" /></svg
@@ -352,13 +352,21 @@
   .sp .rl .cv {
     color: #b3b3b3;
   }
-  .sp .rl:hover,
   .sp .rl.is-hover {
     background: #2e2e2e;
   }
-  .sp .rl:hover .cv,
+  @media (hover: hover) {
+    .sp .rl:hover {
+      background: #2e2e2e;
+    }
+  }
   .sp .rl.is-hover .cv {
     color: #f5f5f5;
+  }
+  @media (hover: hover) {
+    .sp .rl:hover .cv {
+      color: #f5f5f5;
+    }
   }
   .sp .rl:active,
   .sp .rl.is-active {
@@ -413,8 +421,10 @@
     border-radius: 8px;
     color: #cfe5ff;
   }
-  .sp .crumbs a:hover {
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .crumbs a:hover {
+      background: #2c2c2c;
+    }
   }
   .sp .crumbs [aria-current='page'] {
     padding: 0 8px;

@@ -100,7 +100,7 @@
         <div class="it">
           <div class="row">
             <button type="button" class="btn">Cancel</button
-            ><button type="button" class="btn pri is-focus">Archive</button>
+            ><button inert type="button" class="btn pri is-focus">Archive</button>
           </div>
           <span class="cn">Focus, held on</span>
         </div>
@@ -322,10 +322,15 @@
   .sp .btn::-webkit-details-marker {
     display: none;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active,
   .sp .btn.is-pressed {
@@ -530,10 +535,15 @@
     background: #7cb7ff;
     color: #0a0a0a;
   }
-  .sp .pri:hover,
   .sp .pri.is-hover {
     border-color: #c7e1ff;
     background: #c7e1ff;
+  }
+  @media (hover: hover) {
+    .sp .pri:hover {
+      border-color: #c7e1ff;
+      background: #c7e1ff;
+    }
   }
   .sp .pri:active,
   .sp .pri.is-pressed {

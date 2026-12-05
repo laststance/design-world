@@ -145,7 +145,7 @@
             <path d="m13 4 4 4-4 4m4-4H9a5 5 0 0 0 0 10h2" />
           </svg>
         </button>
-        <button class="tbi is-focus" type="button" aria-label="Share">
+        <button inert class="tbi is-focus" type="button" aria-label="Share">
           <svg viewBox="0 0 20 20" aria-hidden="true">
             <path d="M10 12V3M6 6l4-4 4 4M4 10v7h12v-7" />
           </svg>
@@ -386,10 +386,15 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover:not(:disabled),
   .sp .btn.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover:not(:disabled) {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:disabled {
     opacity: 0.5;
@@ -452,10 +457,15 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .seg:hover,
   .sp .seg.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .seg:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .seg:has(input:checked) {
     border-color: #7cb7ff;
@@ -501,10 +511,15 @@
     font-weight: 700;
     cursor: pointer;
   }
-  .sp .tbi:hover:not(:disabled),
   .sp .tbi.is-hover {
     background: #2e2e2e;
     border-color: #9a9a9a;
+  }
+  @media (hover: hover) {
+    .sp .tbi:hover:not(:disabled) {
+      background: #2e2e2e;
+      border-color: #9a9a9a;
+    }
   }
   .sp label.tbi:has(input:focus-visible) {
     outline: 3px solid #7cb7ff;
@@ -571,8 +586,10 @@
     text-align: left;
     cursor: pointer;
   }
-  .sp .mi:hover {
-    background: #2e2e2e;
+  @media (hover: hover) {
+    .sp .mi:hover {
+      background: #2e2e2e;
+    }
   }
   @media (max-width: 36rem) {
     .sp .sep {

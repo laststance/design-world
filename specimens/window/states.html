@@ -335,11 +335,15 @@
   .sp .zoom .disc::after {
     transform: rotate(90deg);
   }
-  .sp .lights:hover .disc::before,
-  .sp .lights:hover .disc::after,
   .sp .lights:focus-within .disc::before,
   .sp .lights:focus-within .disc::after {
     opacity: 1;
+  }
+  @media (hover: hover) {
+    .sp .lights:hover .disc::before,
+    .sp .lights:hover .disc::after {
+      opacity: 1;
+    }
   }
   .sp .dot:focus-visible .disc {
     outline: 3px solid #7cb7ff;
@@ -493,10 +497,14 @@
   .sp .full .lights {
     opacity: 0;
   }
-  .sp .full:hover .lights,
   .sp .full:focus-within .lights,
   .sp:has(#sp-edge:checked) .full .lights {
     opacity: 1;
+  }
+  @media (hover: hover) {
+    .sp .full:hover .lights {
+      opacity: 1;
+    }
   }
   .sp .sizable {
     width: 100%;

@@ -206,7 +206,7 @@
           ><span class="val" aria-hidden="true">12</span
           ><span class="bar v12"></span
           ><span class="cat">Jan<span class="vh">: 12 invoices</span></span></a
-        ><a href="#sp-top" class="col is-focus"
+        ><a inert href="#sp-top" class="col is-focus"
           ><span class="val" aria-hidden="true">18</span
           ><span class="bar v18"></span
           ><span class="cat">Feb<span class="vh">: 18 invoices</span></span></a
@@ -378,10 +378,15 @@
     font-size: 0.875rem;
     cursor: pointer;
   }
-  .sp .opt:hover,
   .sp .opt.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .opt:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .opt:has(input:checked) {
     border-color: #7cb7ff;
@@ -531,16 +536,24 @@
   .sp .tip .val {
     visibility: hidden;
   }
-  .sp .tip .col:hover .val,
   .sp .tip .col:focus-visible .val,
   .sp .tip .is-hover .val,
   .sp .tip .is-focus .val,
   .sp .tip .col:has(input:checked) .val {
     visibility: visible;
   }
-  .sp .tip .col:hover .bar,
+  @media (hover: hover) {
+    .sp .tip .col:hover .val {
+      visibility: visible;
+    }
+  }
   .sp .tip .is-hover .bar {
     background: #cfe5ff;
+  }
+  @media (hover: hover) {
+    .sp .tip .col:hover .bar {
+      background: #cfe5ff;
+    }
   }
   .sp .col:focus-visible,
   .sp .col.is-focus,

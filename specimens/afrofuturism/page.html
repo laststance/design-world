@@ -344,13 +344,17 @@
     background: var(--copper);
     color: var(--deep);
   }
-  .sp .af-link:hover {
-    border-color: var(--gold);
-    color: var(--gold);
+  @media (hover: hover) {
+    .sp .af-link:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
   }
-  .sp .af-link[aria-current='page']:hover {
-    background: var(--gold);
-    color: var(--deep);
+  @media (hover: hover) {
+    .sp .af-link[aria-current='page']:hover {
+      background: var(--gold);
+      color: var(--deep);
+    }
   }
 
   /* A pattern drawn from triangles: used as a column and a divider, not as wallpaper */
@@ -590,11 +594,17 @@
     background: transparent;
     color: var(--ivory);
   }
-  .sp .af-btn:hover,
   .sp .af-btn.is-hover {
     border-color: var(--copper);
     background: var(--copper);
     color: var(--deep);
+  }
+  @media (hover: hover) {
+    .sp .af-btn:hover {
+      border-color: var(--copper);
+      background: var(--copper);
+      color: var(--deep);
+    }
   }
   .sp .af-btn:active,
   .sp .af-btn.is-pressed {

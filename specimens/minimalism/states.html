@@ -67,7 +67,7 @@
         <button type="button" class="mnbtn">Rest</button>
         <button type="button" class="mnbtn is-hover">Hover held</button>
         <button type="button" class="mnbtn is-active">Pressed held</button>
-        <button type="button" class="mnbtn is-focus">Focus held</button>
+        <button inert type="button" class="mnbtn is-focus">Focus held</button>
         <button type="button" class="mnbtn" disabled>Disabled</button>
       </div>
     </section>
@@ -171,10 +171,15 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #9a9a9a;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #9a9a9a;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active,
   .sp .btn.is-active {
@@ -195,10 +200,15 @@
     color: #0a0a0a;
     font-weight: 600;
   }
-  .sp .btn-primary:hover,
   .sp .btn-primary.is-hover {
     border-color: #a8d0ff;
     background: #a8d0ff;
+  }
+  @media (hover: hover) {
+    .sp .btn-primary:hover {
+      border-color: #a8d0ff;
+      background: #a8d0ff;
+    }
   }
   .sp .btn-primary:active,
   .sp .btn-primary.is-active {
@@ -247,9 +257,11 @@
     margin: 0;
     accent-color: #7cb7ff;
   }
-  .sp .choice:hover {
-    border-color: #9a9a9a;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .choice:hover {
+      border-color: #9a9a9a;
+      background: #2c2c2c;
+    }
   }
   .sp .choice:has(input:checked) {
     border-color: #7cb7ff;
@@ -381,10 +393,15 @@
     background: #ffb86b;
     justify-self: start;
   }
-  .sp .mnbtn:hover,
   .sp .mnbtn.is-hover {
     border-color: #a8d0ff;
     background: #a8d0ff;
+  }
+  @media (hover: hover) {
+    .sp .mnbtn:hover {
+      border-color: #a8d0ff;
+      background: #a8d0ff;
+    }
   }
   .sp .mnbtn:active,
   .sp .mnbtn.is-active {

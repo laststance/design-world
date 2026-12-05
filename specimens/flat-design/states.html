@@ -123,7 +123,7 @@
         <button type="button" class="fbtn">Rest</button>
         <button type="button" class="fbtn is-hover">Hover held</button>
         <button type="button" class="fbtn is-active">Pressed held</button>
-        <button type="button" class="fbtn is-focus">Focus held</button>
+        <button inert type="button" class="fbtn is-focus">Focus held</button>
         <button type="button" class="fbtn" disabled>Disabled</button>
       </div>
       <p class="note">Each state changes the fill or the outline.</p>
@@ -136,7 +136,7 @@
       </div>
       <div class="ffield-wrap">
         <label for="fd-name-2">Project name (focus held)</label>
-        <input
+        <input inert
           id="fd-name-2"
           class="ffield is-focus"
           type="text"
@@ -165,7 +165,7 @@
           ><input type="checkbox" /><span>Weekly digest</span
           ><span class="on">On</span><span class="off">Off</span></label
         >
-        <label class="sw is-focus"
+        <label inert class="sw is-focus"
           ><input type="checkbox" checked /><span>Focus held</span
           ><span class="on">On</span><span class="off">Off</span></label
         >
@@ -264,10 +264,15 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #9a9a9a;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #9a9a9a;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active,
   .sp .btn.is-active {
@@ -288,10 +293,15 @@
     color: #0a0a0a;
     font-weight: 600;
   }
-  .sp .btn-primary:hover,
   .sp .btn-primary.is-hover {
     border-color: #a8d0ff;
     background: #a8d0ff;
+  }
+  @media (hover: hover) {
+    .sp .btn-primary:hover {
+      border-color: #a8d0ff;
+      background: #a8d0ff;
+    }
   }
   .sp .btn-primary:active,
   .sp .btn-primary.is-active {
@@ -358,15 +368,22 @@
     background: transparent;
     color: #7cb7ff;
   }
-  .sp .fbtn:hover,
   .sp .fbtn.is-hover {
     border-color: #a8d0ff;
     background: #a8d0ff;
   }
-  .sp .fbtn.ghost:hover {
-    border-color: #7cb7ff;
-    background: #34476a;
-    color: #f5f5f5;
+  @media (hover: hover) {
+    .sp .fbtn:hover {
+      border-color: #a8d0ff;
+      background: #a8d0ff;
+    }
+  }
+  @media (hover: hover) {
+    .sp .fbtn.ghost:hover {
+      border-color: #7cb7ff;
+      background: #34476a;
+      color: #f5f5f5;
+    }
   }
   .sp .fbtn:active,
   .sp .fbtn.is-active {

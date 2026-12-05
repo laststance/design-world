@@ -26,7 +26,7 @@
     <section class="cell">
       <h2 class="state">Focused (held on)</h2>
       <div class="page">
-        <a class="skip is-focus" href="#sp-top">Skip to main content</a>
+        <a inert class="skip is-focus" href="#sp-top">Skip to main content</a>
         <div class="menu">
           <span class="logo">Logo</span><span>Projects</span
           ><span>Invoices</span><span>Tasks</span><span>Files</span>
@@ -144,10 +144,15 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #d4d4d4;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #d4d4d4;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active {
     background: #3a3a3a;
@@ -172,9 +177,13 @@
     color: #f5f5f5;
     font: inherit;
   }
-  .sp .in:hover,
   .sp .in.is-hover {
     border-color: #d4d4d4;
+  }
+  @media (hover: hover) {
+    .sp .in:hover {
+      border-color: #d4d4d4;
+    }
   }
   .sp .in::placeholder {
     color: #a3a3a3;
@@ -238,8 +247,10 @@
     color: #f5f5f5;
     text-decoration: underline;
   }
-  .sp .menu > a:hover {
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .menu > a:hover {
+      background: #2c2c2c;
+    }
   }
   .sp .menu > .logo {
     margin-right: auto;

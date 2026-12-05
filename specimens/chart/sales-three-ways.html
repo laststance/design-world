@@ -1185,9 +1185,13 @@
   .sp .band {
     fill: transparent;
   }
-  .sp .col:hover .band,
   .sp .col.is-hover .band {
     fill: rgba(255, 255, 255, 0.09);
+  }
+  @media (hover: hover) {
+    .sp .col:hover .band {
+      fill: rgba(255, 255, 255, 0.09);
+    }
   }
   .sp .tip {
     visibility: hidden;
@@ -1201,11 +1205,15 @@
     font-weight: 600;
     fill: #0a0a0a;
   }
-  .sp .col:hover .tip,
   .sp .col.is-hover .tip,
   .sp .plot:focus-visible .peak .tip,
   .sp .plot.is-focus .peak .tip {
     visibility: visible;
+  }
+  @media (hover: hover) {
+    .sp .col:hover .tip {
+      visibility: visible;
+    }
   }
   .sp .finding {
     font-size: 0.875rem;
@@ -1281,8 +1289,10 @@
   .sp .tbl td {
     text-align: right;
   }
-  .sp .tbl tbody tr:hover {
-    background: #1f1f1f;
+  @media (hover: hover) {
+    .sp .tbl tbody tr:hover {
+      background: #1f1f1f;
+    }
   }
   .sp .tbl tfoot th,
   .sp .tbl tfoot td {

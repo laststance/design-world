@@ -400,9 +400,11 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active {
     background: #3a3a3a;
@@ -676,10 +678,15 @@
     font-weight: 500;
     white-space: nowrap;
   }
-  .sp .fn .lk:hover,
   .sp .fn .lk.is-hover {
     background: rgba(255, 255, 255, 0.14);
     color: #fff;
+  }
+  @media (hover: hover) {
+    .sp .fn .lk:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
   }
   .sp .fn .lk:active,
   .sp .fn .lk.is-pressed {
@@ -710,8 +717,10 @@
     color: #0a0a0a;
     font-weight: 600;
   }
-  .sp .fn .lk.cta:hover {
-    background: #ffffff;
+  @media (hover: hover) {
+    .sp .fn .lk.cta:hover {
+      background: #ffffff;
+    }
   }
   .sp .fn .lk.cta:active {
     background: #cfcfcf;
@@ -740,8 +749,10 @@
   .sp .fn .menu summary::-webkit-details-marker {
     display: none;
   }
-  .sp .fn .menu summary:hover {
-    background: rgba(255, 255, 255, 0.2);
+  @media (hover: hover) {
+    .sp .fn .menu summary:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
   }
   .sp .fn .menu summary i,
   .sp .fn .mbtn i {

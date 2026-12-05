@@ -61,7 +61,7 @@
           <span>Hover</span>
         </li>
         <li>
-          <details class="more is-focus">
+          <details inert class="more is-focus">
             <summary class="chip">
               +3<span class="vh"> more collaborators</span>
             </summary>
@@ -277,10 +277,15 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active,
   .sp .btn.is-pressed {
@@ -381,9 +386,13 @@
   .sp .chip::-webkit-details-marker {
     display: none;
   }
-  .sp .chip:hover,
   .sp .more.is-hover .chip {
     background: #454545;
+  }
+  @media (hover: hover) {
+    .sp .chip:hover {
+      background: #454545;
+    }
   }
   .sp .chip:active,
   .sp .more.is-pressed .chip {

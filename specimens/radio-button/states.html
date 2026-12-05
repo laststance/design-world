@@ -61,7 +61,7 @@
       <h2 class="state">Focus held</h2>
       <fieldset class="grp">
         <legend>Sort by</legend>
-        <label class="opt is-focus"
+        <label inert class="opt is-focus"
           ><input type="radio" name="sp-r4" checked /><span>Date</span></label
         >
         <label class="opt"
@@ -227,10 +227,15 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #f5f5f5;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #f5f5f5;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:focus-visible,
   .sp .btn.is-focus {
@@ -264,10 +269,15 @@
     cursor: pointer;
     overflow-wrap: anywhere;
   }
-  .sp .opt:hover,
   .sp .opt.is-hover {
     border-color: #8a8a8a;
     background: #202020;
+  }
+  @media (hover: hover) {
+    .sp .opt:hover {
+      border-color: #8a8a8a;
+      background: #202020;
+    }
   }
   .sp .opt input {
     flex: none;

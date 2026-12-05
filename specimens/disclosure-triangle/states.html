@@ -71,7 +71,7 @@
           <summary>Hover, held on</summary>
           <div class="kids"><p class="leaf">Child row</p></div>
         </details>
-        <details class="is-focus">
+        <details inert class="is-focus">
           <summary>Focus, held on</summary>
           <div class="kids"><p class="leaf">Child row</p></div>
         </details>
@@ -225,13 +225,21 @@
   .sp details[open] > summary::before {
     transform: rotate(90deg);
   }
-  .sp summary:hover,
   .sp .is-hover > summary {
     background: #262626;
   }
-  .sp summary:hover::before,
+  @media (hover: hover) {
+    .sp summary:hover {
+      background: #262626;
+    }
+  }
   .sp .is-hover > summary::before {
     border-left-color: #fff;
+  }
+  @media (hover: hover) {
+    .sp summary:hover::before {
+      border-left-color: #fff;
+    }
   }
   .sp summary:active,
   .sp .is-pressed > summary {

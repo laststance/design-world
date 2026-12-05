@@ -477,7 +477,7 @@
           ><span class="note">Hover held</span>
         </div>
         <div class="held">
-          <a class="cp circ is-focus" href="#sp-top"
+          <a inert class="cp circ is-focus" href="#sp-top"
             ><span class="vh">Plants: water level 68 percent, focus held</span
             ><svg
               class="gauge"
@@ -910,20 +910,29 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .sp .cp:hover,
   .sp .cp.is-hover {
     background: var(--hov);
+  }
+  @media (hover: hover) {
+    .sp .cp:hover {
+      background: var(--hov);
+    }
   }
   .sp .cp:active,
   .sp .cp.is-active {
     background: var(--prs);
     transform: scale(0.94);
   }
-  .sp .cp.corner:hover,
   .sp .cp.corner.is-hover,
   .sp .cp.corner:active {
     background: transparent;
     filter: brightness(1.35);
+  }
+  @media (hover: hover) {
+    .sp .cp.corner:hover {
+      background: transparent;
+      filter: brightness(1.35);
+    }
   }
   .sp .cp.is-focus {
     outline: 3px solid #7cb7ff;

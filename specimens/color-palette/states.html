@@ -289,9 +289,11 @@
     font-size: 0.875rem;
     cursor: pointer;
   }
-  .sp .opt:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .opt:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .opt:has(input:checked) {
     border-color: #7cb7ff;
@@ -458,8 +460,10 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .ui-btn:hover {
-    background: #1e4bc4;
+  @media (hover: hover) {
+    .sp .ui-btn:hover {
+      background: #1e4bc4;
+    }
   }
   .sp .ui-btn:focus-visible {
     outline: 3px solid #171717;
@@ -489,8 +493,10 @@
     background: #7c9cff;
     color: #0a0a0a;
   }
-  .sp:has(#pal-dark:checked) .ui-btn:hover {
-    background: #a5bbff;
+  @media (hover: hover) {
+    .sp:has(#pal-dark:checked) .ui-btn:hover {
+      background: #a5bbff;
+    }
   }
   .sp:has(#pal-dark:checked) .ui-btn:focus-visible {
     outline-color: #f5f5f5;

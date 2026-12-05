@@ -462,7 +462,7 @@
         </div>
         <div class="held">
           <div class="orn bottom">
-            <button type="button" class="ob is-focus">
+            <button inert type="button" class="ob is-focus">
               <svg
                 class="ic"
                 viewBox="0 0 24 24"
@@ -801,20 +801,33 @@
     white-space: nowrap;
     opacity: 0;
   }
-  .sp .orn.side:hover .ob,
   .sp .orn.side:focus-within .ob,
   .sp .orn.side.is-hover .ob {
     justify-content: flex-start;
   }
-  .sp .orn.side:hover .lab,
+  @media (hover: hover) {
+    .sp .orn.side:hover .ob {
+      justify-content: flex-start;
+    }
+  }
   .sp .orn.side:focus-within .lab,
   .sp .orn.side.is-hover .lab {
     max-width: 6rem;
     opacity: 1;
   }
-  .sp .ob:hover,
+  @media (hover: hover) {
+    .sp .orn.side:hover .lab {
+      max-width: 6rem;
+      opacity: 1;
+    }
+  }
   .sp .ob.is-hover {
     background: rgb(255 255 255 / 0.2);
+  }
+  @media (hover: hover) {
+    .sp .ob:hover {
+      background: rgb(255 255 255 / 0.2);
+    }
   }
   .sp .ob:active,
   .sp .ob.is-active {
@@ -828,8 +841,10 @@
     opacity: 0.4;
     cursor: not-allowed;
   }
-  .sp .ob:disabled:hover {
-    background: transparent;
+  @media (hover: hover) {
+    .sp .ob:disabled:hover {
+      background: transparent;
+    }
   }
   .sp .moves .assembly {
     display: flex;

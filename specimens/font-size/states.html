@@ -140,10 +140,15 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #9a9a9a;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #9a9a9a;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active,
   .sp .btn.is-active {
@@ -164,10 +169,15 @@
     color: #0a0a0a;
     font-weight: 600;
   }
-  .sp .btn-primary:hover,
   .sp .btn-primary.is-hover {
     border-color: #a8d0ff;
     background: #a8d0ff;
+  }
+  @media (hover: hover) {
+    .sp .btn-primary:hover {
+      border-color: #a8d0ff;
+      background: #a8d0ff;
+    }
   }
   .sp .btn-primary:active,
   .sp .btn-primary.is-active {
@@ -216,9 +226,11 @@
     margin: 0;
     accent-color: #7cb7ff;
   }
-  .sp .choice:hover {
-    border-color: #9a9a9a;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .choice:hover {
+      border-color: #9a9a9a;
+      background: #2c2c2c;
+    }
   }
   .sp .choice:has(input:checked) {
     border-color: #7cb7ff;

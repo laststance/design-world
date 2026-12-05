@@ -157,7 +157,7 @@
         A scroll area with tabindex 0 takes Tab focus. Then the arrows, Page Up,
         Page Down, Home and End scroll it.
       </p>
-      <div
+      <div inert
         class="area is-focus"
         role="region"
         tabindex="0"
@@ -357,9 +357,11 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .cap {
     font-size: 0.875rem;
@@ -444,8 +446,10 @@
     border-radius: 7px;
     background: #8a8a8a;
   }
-  .sp .custom::-webkit-scrollbar-thumb:hover {
-    background: #e5e5e5;
+  @media (hover: hover) {
+    .sp .custom::-webkit-scrollbar-thumb:hover {
+      background: #e5e5e5;
+    }
   }
   .sp .custom::-webkit-scrollbar-thumb:active {
     background: #7cb7ff;

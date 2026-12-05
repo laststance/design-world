@@ -203,10 +203,15 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #bdbdbd;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #bdbdbd;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:focus-visible,
   .sp .btn.is-focus,

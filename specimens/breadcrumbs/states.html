@@ -67,7 +67,7 @@
       <nav aria-label="Breadcrumb, link states">
         <ol class="crumbs sep">
           <li><a class="is-hover" href="#sp-top">Home</a></li>
-          <li><a class="is-focus" href="#sp-top">Projects</a></li>
+          <li><a inert class="is-focus" href="#sp-top">Projects</a></li>
           <li><span aria-current="page">Notes</span></li>
         </ol>
       </nav>
@@ -168,10 +168,15 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #8a8a8a;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #8a8a8a;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active,
   .sp .btn.is-active {
@@ -224,11 +229,16 @@
     font-weight: 600;
     color: #f5f5f5;
   }
-  .crumbs a:hover,
-  .crumbs a.is-hover,
-  .crumbs summary:hover {
+  .crumbs a.is-hover {
     text-decoration: underline;
     background: #232323;
+  }
+  @media (hover: hover) {
+    .crumbs a:hover,
+    .crumbs summary:hover {
+      text-decoration: underline;
+      background: #232323;
+    }
   }
   .crumbs a:focus-visible,
   .crumbs a.is-focus,

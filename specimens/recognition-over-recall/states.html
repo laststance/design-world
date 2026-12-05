@@ -102,7 +102,7 @@
             >Project plan</span
           ><span class="mt">Hover held on</span></label
         >
-        <label class="pick is-focus"
+        <label inert class="pick is-focus"
           ><input type="radio" name="rr-s" id="rr-s3" /><span class="nm"
             >Invoice 1042</span
           ><span class="mt">Focus held on</span></label
@@ -245,10 +245,15 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn.is-focus {
     outline: 3px solid #7cb7ff;
@@ -330,10 +335,15 @@
     font-size: 0.875rem;
     color: #b3b3b3;
   }
-  .sp .pick:hover,
   .sp .pick.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .pick:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .pick:has(input:focus-visible),
   .sp .pick.is-focus {
@@ -386,9 +396,13 @@
     color: #f5f5f5;
     font: inherit;
   }
-  .sp .fl input:hover,
   .sp .fl input.is-hover {
     border-color: #b3b3b3;
+  }
+  @media (hover: hover) {
+    .sp .fl input:hover {
+      border-color: #b3b3b3;
+    }
   }
   .sp .fl input.is-focus {
     outline: 3px solid #7cb7ff;

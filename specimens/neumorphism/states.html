@@ -65,9 +65,9 @@
       </p>
       <div class="stage">
         <button type="button" class="btn">Send invoice</button
-        ><button type="button" class="btn is-focus">Send invoice</button
+        ><button inert type="button" class="btn is-focus">Send invoice</button
         ><label class="field"
-          >Client<input type="text" class="is-focus" value="Northwind Studio"
+          >Client<input inert type="text" class="is-focus" value="Northwind Studio"
         /></label>
       </div>
     </section>
@@ -469,13 +469,21 @@
       -6px -6px 12px #fff,
       6px 6px 12px #a3b1c6;
   }
-  .sp .btn:hover:not(:disabled),
   .sp .btn.is-hover {
     color: #2b3bb8;
     text-decoration: underline;
     box-shadow:
       -9px -9px 18px #fff,
       9px 9px 18px #a3b1c6;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover:not(:disabled) {
+      color: #2b3bb8;
+      text-decoration: underline;
+      box-shadow:
+        -9px -9px 18px #fff,
+        9px 9px 18px #a3b1c6;
+    }
   }
   .sp .btn:active:not(:disabled),
   .sp .btn.is-pressed {

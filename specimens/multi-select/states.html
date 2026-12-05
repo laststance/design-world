@@ -115,7 +115,7 @@
           >
         </li>
         <li>
-          <label class="rw is-focus"
+          <label inert class="rw is-focus"
             ><input class="vh" type="checkbox" name="mh3" checked /><span
               class="bx"
               aria-hidden="true"
@@ -333,8 +333,10 @@
   .sp .trg::-webkit-details-marker {
     display: none;
   }
-  .sp .trg:hover {
-    border-color: #e5e5e5;
+  @media (hover: hover) {
+    .sp .trg:hover {
+      border-color: #e5e5e5;
+    }
   }
   .sp details[open] > .trg,
   .sp .trg.on {
@@ -435,9 +437,13 @@
     border-width: 0 2px 2px 0;
     transform: rotate(45deg);
   }
-  .sp .rw:hover,
   .sp .rw.is-hover {
     background: #2e2e2e;
+  }
+  @media (hover: hover) {
+    .sp .rw:hover {
+      background: #2e2e2e;
+    }
   }
   .sp .rw:has(input:focus-visible),
   .sp .rw.is-focus {

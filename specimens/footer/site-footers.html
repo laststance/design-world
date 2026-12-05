@@ -152,7 +152,7 @@
           <span class="note">Hover held</span>
         </li>
         <li>
-          <a
+          <a inert
             class="row-link is-focus"
             href="#ft-top"
             aria-label="Fares, focus held"
@@ -170,7 +170,7 @@
           <span class="note">Press held</span>
         </li>
         <li>
-          <select
+          <select inert
             class="held-select is-focus"
             aria-label="Language, focus held"
           >
@@ -400,12 +400,18 @@
     margin: 0;
     padding: 0 12px;
   }
-  .sp .ft a:hover,
-  .sp .row-link:hover,
   .sp .row-link.is-hover {
     background: #262626;
     color: #ffffff;
     text-decoration-color: #ffffff;
+  }
+  @media (hover: hover) {
+    .sp .ft a:hover,
+    .sp .row-link:hover {
+      background: #262626;
+      color: #ffffff;
+      text-decoration-color: #ffffff;
+    }
   }
   .sp .ft a:active,
   .sp .row-link.is-active {

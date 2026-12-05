@@ -111,7 +111,7 @@
           ><span class="note">Hover held</span>
         </div>
         <div class="held">
-          <button
+          <button inert
             type="button"
             class="x sq is-focus"
             aria-label="Close, focus held"
@@ -243,10 +243,15 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #f5f5f5;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #f5f5f5;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:focus-visible,
   .sp .btn.is-focus {
@@ -302,9 +307,13 @@
     color: #f5f5f5;
     cursor: pointer;
   }
-  .sp .x:hover,
   .sp .x.is-hover {
     background: rgba(255, 255, 255, 0.18);
+  }
+  @media (hover: hover) {
+    .sp .x:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
   }
   .sp .x:focus-visible,
   .sp .x.is-focus {
@@ -322,10 +331,15 @@
     font-weight: 600;
     text-decoration: none;
   }
-  .sp .act:hover,
   .sp .act.is-hover {
     background: #f5f5f5;
     color: #0a0a0a;
+  }
+  @media (hover: hover) {
+    .sp .act:hover {
+      background: #f5f5f5;
+      color: #0a0a0a;
+    }
   }
   .sp .act:focus-visible,
   .sp .act.is-focus {
@@ -380,9 +394,11 @@
     border-color: var(--c);
     color: var(--c);
   }
-  .sp .act:hover {
-    color: #0a0a0a;
-    background: var(--c);
+  @media (hover: hover) {
+    .sp .act:hover {
+      color: #0a0a0a;
+      background: var(--c);
+    }
   }
   .sp .a .x {
     margin: -8px -12px -8px 0;

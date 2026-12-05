@@ -41,7 +41,7 @@
           ><span class="role">Hover held on</span>
         </li>
         <li>
-          <a class="lnk is-focus" href="#sp-top">Open invoice</a
+          <a inert class="lnk is-focus" href="#sp-top">Open invoice</a
           ><span class="role">Focus held on</span>
         </li>
       </ul>
@@ -212,9 +212,11 @@
     font-size: 0.875rem;
     cursor: pointer;
   }
-  .sp .opt:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .opt:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .opt:has(input:checked) {
     border-color: #7cb7ff;
@@ -310,15 +312,23 @@
     text-decoration-thickness: 2px;
     text-underline-offset: 4px;
   }
-  .sp .lnk:hover,
-  .sp .lnk.is-hover,
-  .sp .hint:hover {
+  .sp .lnk.is-hover {
     color: #a9d0ff;
     text-decoration-thickness: 4px;
     text-underline-offset: 6px;
   }
-  .sp .hint:hover {
-    color: #ffffff;
+  @media (hover: hover) {
+    .sp .lnk:hover,
+    .sp .hint:hover {
+      color: #a9d0ff;
+      text-decoration-thickness: 4px;
+      text-underline-offset: 6px;
+    }
+  }
+  @media (hover: hover) {
+    .sp .hint:hover {
+      color: #ffffff;
+    }
   }
   .sp .lnk:focus-visible,
   .sp .lnk.is-focus,

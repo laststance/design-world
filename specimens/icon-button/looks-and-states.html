@@ -191,7 +191,7 @@
           ><span class="cap">Hover held</span>
         </li>
         <li>
-          <button
+          <button inert
             type="button"
             class="ib fill is-focus"
             aria-label="Edit note, focus held"
@@ -479,21 +479,35 @@
   .sp .ib.out {
     border-color: #7a7a7a;
   }
-  .sp .ib.std:hover:not(:disabled),
   .sp .ib.std.is-hover,
-  .sp .ib.out:hover:not(:disabled),
   .sp .ib.out.is-hover {
     background: #2c2c2c;
   }
-  .sp .ib.fill:hover:not(:disabled):not([aria-disabled]),
+  @media (hover: hover) {
+    .sp .ib.std:hover:not(:disabled),
+    .sp .ib.out:hover:not(:disabled) {
+      background: #2c2c2c;
+    }
+  }
   .sp .ib.fill.is-hover {
     border-color: #a9d0ff;
     background: #a9d0ff;
   }
-  .sp .ib.tonal:hover:not(:disabled),
+  @media (hover: hover) {
+    .sp .ib.fill:hover:not(:disabled):not([aria-disabled]) {
+      border-color: #a9d0ff;
+      background: #a9d0ff;
+    }
+  }
   .sp .ib.tonal.is-hover {
     border-color: #36516f;
     background: #36516f;
+  }
+  @media (hover: hover) {
+    .sp .ib.tonal:hover:not(:disabled) {
+      border-color: #36516f;
+      background: #36516f;
+    }
   }
   .sp .ib:active:not(:disabled):not([aria-disabled]),
   .sp .ib.is-active {
@@ -567,11 +581,16 @@
     opacity: 0;
     pointer-events: none;
   }
-  .sp .tipwrap:hover .tip,
   .sp .tipwrap:focus-within .tip,
   .sp .tipwrap.is-tip .tip {
     visibility: visible;
     opacity: 1;
+  }
+  @media (hover: hover) {
+    .sp .tipwrap:hover .tip {
+      visibility: visible;
+      opacity: 1;
+    }
   }
 
   /* The checkbox drawn as an icon button: outlined glyph when off, filled when on. */
@@ -594,11 +613,15 @@
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
   }
-  .sp .togglebox:hover {
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .togglebox:hover {
+      background: #2c2c2c;
+    }
   }
-  .sp .togglebox:has(input:checked):hover {
-    background: #36516f;
+  @media (hover: hover) {
+    .sp .togglebox:has(input:checked):hover {
+      background: #36516f;
+    }
   }
 
   /* A button with a word, for contrast. */
@@ -616,8 +639,10 @@
     font-weight: 600;
     cursor: pointer;
   }
-  .sp .btn:hover {
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .btn:hover {
+      background: #2c2c2c;
+    }
   }
 
   /* The loading ring: still by default, turning only when Play is ticked and motion is allowed. */

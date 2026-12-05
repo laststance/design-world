@@ -334,13 +334,17 @@
     background: var(--acid);
     color: var(--night);
   }
-  .sp .ac-link:hover {
-    border-color: var(--hot);
-    color: var(--hot);
+  @media (hover: hover) {
+    .sp .ac-link:hover {
+      border-color: var(--hot);
+      color: var(--hot);
+    }
   }
-  .sp .ac-link[aria-current='page']:hover {
-    background: var(--hot);
-    color: var(--night);
+  @media (hover: hover) {
+    .sp .ac-link[aria-current='page']:hover {
+      background: var(--hot);
+      color: var(--night);
+    }
   }
   .sp .ac-hero {
     display: grid;
@@ -564,12 +568,19 @@
     border-color: var(--paper);
     box-shadow: 5px 5px 0 var(--acid);
   }
-  .sp .ac-btn:hover,
   .sp .ac-btn.is-hover {
     border-color: var(--hot);
     background: var(--hot);
     color: var(--night);
     box-shadow: 5px 5px 0 var(--acid);
+  }
+  @media (hover: hover) {
+    .sp .ac-btn:hover {
+      border-color: var(--hot);
+      background: var(--hot);
+      color: var(--night);
+      box-shadow: 5px 5px 0 var(--acid);
+    }
   }
   .sp .ac-btn:active,
   .sp .ac-btn.is-pressed {

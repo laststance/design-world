@@ -151,7 +151,7 @@
       <div class="it">
         <div class="cmb">
           <div class="cb">
-            <button type="button" class="cm is-focus">Save</button
+            <button inert type="button" class="cm is-focus">Save</button
             ><label class="ca"
               ><input class="vh" type="checkbox" /><span
                 class="dn"
@@ -172,7 +172,7 @@
         <div class="cmb">
           <div class="cb">
             <button type="button" class="cm">Save</button
-            ><label class="ca is-focus"
+            ><label inert class="ca is-focus"
               ><input class="vh" type="checkbox" /><span
                 class="dn"
                 aria-hidden="true"
@@ -420,10 +420,15 @@
   .sp .btn::-webkit-details-marker {
     display: none;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active,
   .sp .btn.is-pressed {
@@ -522,10 +527,15 @@
     text-align: left;
     cursor: pointer;
   }
-  .sp .mi:hover,
   .sp .mi.is-hover {
     background: #7cb7ff;
     color: #0a0a0a;
+  }
+  @media (hover: hover) {
+    .sp .mi:hover {
+      background: #7cb7ff;
+      color: #0a0a0a;
+    }
   }
   .sp .mi:focus-visible,
   .sp .mi.is-focus,
@@ -538,14 +548,22 @@
   .sp .mi.bad {
     color: #ff9b9b;
   }
-  .sp .mi.bad:hover {
-    color: #0a0a0a;
+  @media (hover: hover) {
+    .sp .mi.bad:hover {
+      color: #0a0a0a;
+    }
   }
-  .sp .mi:disabled,
-  .sp .mi:disabled:hover {
+  .sp .mi:disabled {
     background: none;
     color: #8a8a8a;
     cursor: not-allowed;
+  }
+  @media (hover: hover) {
+    .sp .mi:disabled:hover {
+      background: none;
+      color: #8a8a8a;
+      cursor: not-allowed;
+    }
   }
   .sp .mi.two {
     flex-wrap: wrap;
@@ -565,9 +583,13 @@
       monospace;
     color: #b3b3b3;
   }
-  .sp .mi:hover kbd,
   .sp .mi.is-hover kbd {
     color: #0a0a0a;
+  }
+  @media (hover: hover) {
+    .sp .mi:hover kbd {
+      color: #0a0a0a;
+    }
   }
   .sp .sep {
     height: 1px;
@@ -650,11 +672,15 @@
     transform: rotate(225deg);
     margin-top: 3px;
   }
-  .sp .cm:hover,
   .sp .cm.is-hover,
-  .sp .ca:hover,
   .sp .ca.is-hover {
     background: #c7e1ff;
+  }
+  @media (hover: hover) {
+    .sp .cm:hover,
+    .sp .ca:hover {
+      background: #c7e1ff;
+    }
   }
   .sp .cm:active,
   .sp .cm.is-pressed,

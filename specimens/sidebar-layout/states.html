@@ -238,9 +238,11 @@
     font-size: 0.875rem;
     cursor: pointer;
   }
-  .sp .opt:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .opt:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .opt input {
     width: 16px;
@@ -360,9 +362,11 @@
     color: #f5f5f5;
     text-decoration: none;
   }
-  .sp .drawer a:hover,
-  .sp .side a:hover {
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .drawer a:hover,
+    .sp .side a:hover {
+      background: #2c2c2c;
+    }
   }
   .sp .side {
     display: none;

@@ -111,7 +111,7 @@
         />
       </div>
       <span class="lab">Held on</span>
-      <div class="otp is-focus">
+      <div inert class="otp is-focus">
         <span class="bx" aria-hidden="true"
           ><i></i><i></i><i></i><i></i><i></i><i></i></span
         ><input
@@ -388,10 +388,15 @@
   .sp .otp:has(input:not(:placeholder-shown)) i {
     background: #1c1c1c;
   }
-  .sp .otp:hover i,
   .sp .otp.is-hover i {
     border-color: #e5e5e5;
     background: #262626;
+  }
+  @media (hover: hover) {
+    .sp .otp:hover i {
+      border-color: #e5e5e5;
+      background: #262626;
+    }
   }
   .sp .otp input:focus-visible,
   .sp .otp.is-focus input {

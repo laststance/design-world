@@ -672,9 +672,13 @@
     background: var(--lw-comp-button-container);
     color: var(--lw-comp-button-label);
   }
-  .sp .btn.primary:hover,
   .sp .btn.primary.is-hover {
     background: var(--lw-comp-button-container-hover);
+  }
+  @media (hover: hover) {
+    .sp .btn.primary:hover {
+      background: var(--lw-comp-button-container-hover);
+    }
   }
   .sp .btn.primary:active,
   .sp .btn.primary.is-pressed {
@@ -691,12 +695,14 @@
     background: transparent;
     color: var(--lw-sys-color-primary);
   }
-  .sp .btn.quiet:hover {
-    background: color-mix(
-      in srgb,
-      var(--lw-sys-color-primary) 10%,
-      transparent
-    );
+  @media (hover: hover) {
+    .sp .btn.quiet:hover {
+      background: color-mix(
+        in srgb,
+        var(--lw-sys-color-primary) 10%,
+        transparent
+      );
+    }
   }
   .sp .app :focus-visible,
   .sp .app .is-focus {

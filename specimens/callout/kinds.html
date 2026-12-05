@@ -107,7 +107,7 @@
           ><span class="note">Hover held</span>
         </div>
         <div class="held">
-          <a
+          <a inert
             class="act is-focus"
             href="#sp-top"
             aria-label="Read the guide, focus held"
@@ -318,10 +318,15 @@
     font-weight: 600;
     text-decoration: none;
   }
-  .sp .act:hover,
   .sp .act.is-hover {
     background: var(--c);
     color: #0a0a0a;
+  }
+  @media (hover: hover) {
+    .sp .act:hover {
+      background: var(--c);
+      color: #0a0a0a;
+    }
   }
   .sp .act:focus-visible,
   .sp .act.is-focus {

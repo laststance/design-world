@@ -73,7 +73,7 @@
           <div class="hb">Adjust</div>
           <label class="rg2"
             ><span>Exposure</span
-            ><input class="is-focus" type="range" min="0" max="100" value="60"
+            ><input inert class="is-focus" type="range" min="0" max="100" value="60"
           /></label>
         </div>
       </div>
@@ -270,10 +270,15 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover:not(:disabled),
   .sp .btn.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover:not(:disabled) {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:disabled {
     opacity: 0.5;
@@ -336,10 +341,15 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .seg:hover,
   .sp .seg.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .seg:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .seg:has(input:checked) {
     border-color: #7cb7ff;
@@ -422,8 +432,10 @@
     color: #f5f5f5;
     cursor: pointer;
   }
-  .sp .cx:hover {
-    background: rgba(255, 255, 255, 0.18);
+  @media (hover: hover) {
+    .sp .cx:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
   }
   .sp .xg {
     position: relative;
@@ -466,10 +478,15 @@
     background: rgba(255, 255, 255, 0.1);
     border-color: rgba(255, 255, 255, 0.5);
   }
-  .sp .hud .btn:hover:not(:disabled),
   .sp .hud .btn.is-hover {
     background: rgba(255, 255, 255, 0.28);
     border-color: #fff;
+  }
+  @media (hover: hover) {
+    .sp .hud .btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.28);
+      border-color: #fff;
+    }
   }
   .sp .ghost {
     position: absolute;

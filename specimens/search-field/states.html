@@ -90,7 +90,7 @@
         <label for="sf-focus">Search invoices</label>
         <div class="field">
           <svg class="mag" aria-hidden="true"><use href="#sp-mag" /></svg>
-          <input
+          <input inert
             id="sf-focus"
             type="search"
             placeholder="Invoice, client or number"
@@ -112,7 +112,7 @@
         <label for="sf-recent">Search invoices</label>
         <div class="field">
           <svg class="mag" aria-hidden="true"><use href="#sp-mag" /></svg>
-          <input
+          <input inert
             id="sf-recent"
             type="search"
             placeholder="Invoice, client or number"
@@ -138,7 +138,7 @@
         <label for="sf-sug">Search invoices</label>
         <div class="field">
           <svg class="mag" aria-hidden="true"><use href="#sp-mag" /></svg>
-          <input
+          <input inert
             id="sf-sug"
             type="search"
             placeholder="Invoice, client or number"
@@ -333,9 +333,11 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .cap {
     font-size: 0.875rem;
@@ -380,8 +382,10 @@
   .sp .field input::-webkit-search-cancel-button {
     display: none;
   }
-  .sp .field input:hover {
-    border-color: #e5e5e5;
+  @media (hover: hover) {
+    .sp .field input:hover {
+      border-color: #e5e5e5;
+    }
   }
   .sp .field input:focus,
   .sp .field input.is-focus {
@@ -425,8 +429,10 @@
     color: #f5f5f5;
     cursor: pointer;
   }
-  .sp .clear:hover {
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .clear:hover {
+      background: #2c2c2c;
+    }
   }
   .sp .field input:not(:placeholder-shown) ~ .clear {
     display: inline-flex;
@@ -452,8 +458,10 @@
     text-align: left;
     cursor: pointer;
   }
-  .sp .sug button:hover {
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .sug button:hover {
+      background: #2c2c2c;
+    }
   }
   .sp .sug strong {
     color: #7cb7ff;

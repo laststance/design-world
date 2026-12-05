@@ -413,10 +413,15 @@
     text-underline-offset: 4px;
     cursor: pointer;
   }
-  .sp .link:hover,
   .sp .link.is-hover {
     color: #b5d6ff;
     text-decoration-thickness: 3px;
+  }
+  @media (hover: hover) {
+    .sp .link:hover {
+      color: #b5d6ff;
+      text-decoration-thickness: 3px;
+    }
   }
   .sp .link:focus-visible,
   .sp .link.is-focus {

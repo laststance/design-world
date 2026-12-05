@@ -128,7 +128,7 @@
           ><span class="cap">Hover held</span>
         </li>
         <li>
-          <button
+          <button inert
             type="button"
             class="cb is-focus"
             aria-label="Close, focus held"
@@ -286,10 +286,15 @@
     stroke-width: 2;
     stroke-linecap: round;
   }
-  .sp .cb:hover:not(:disabled),
   .sp .cb.is-hover {
     background: #333;
     color: #fff;
+  }
+  @media (hover: hover) {
+    .sp .cb:hover:not(:disabled) {
+      background: #333;
+      color: #fff;
+    }
   }
   .sp .cb:active:not(:disabled),
   .sp .cb.is-active {
@@ -378,8 +383,10 @@
     font-weight: 600;
     cursor: pointer;
   }
-  .sp .btn:hover {
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .btn:hover {
+      background: #2c2c2c;
+    }
   }
   .sp .btn.danger {
     border-color: #c25d55;

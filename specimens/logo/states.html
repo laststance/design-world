@@ -250,7 +250,7 @@
           /></svg
         ><span class="wm">Tallybox</span></a
       >
-      <a
+      <a inert
         class="lock home is-focus"
         href="#sp-top"
         aria-label="Tallybox home, focus held on"
@@ -407,10 +407,15 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn.is-focus {
     outline: 3px solid #7cb7ff;
@@ -497,13 +502,21 @@
     padding: 0;
     justify-content: center;
   }
-  .sp .home:hover,
   .sp .home.is-hover {
     background: #2c2c2c;
   }
-  .sp .home:hover .wm,
+  @media (hover: hover) {
+    .sp .home:hover {
+      background: #2c2c2c;
+    }
+  }
   .sp .home.is-hover .wm {
     text-decoration: underline;
+  }
+  @media (hover: hover) {
+    .sp .home:hover .wm {
+      text-decoration: underline;
+    }
   }
   .sp .home.is-focus {
     outline: 3px solid #7cb7ff;

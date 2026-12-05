@@ -52,7 +52,7 @@
       <h2 class="state">Focus</h2>
       <div class="stage pair">
         <button type="button" class="lift">Open</button>
-        <button type="button" class="lift is-focus">Open</button>
+        <button inert type="button" class="lift is-focus">Open</button>
       </div>
       <p class="note">
         Left: press Tab. Right: focus held on. A ring is drawn, not only a
@@ -179,9 +179,11 @@
     font-size: 0.875rem;
     cursor: pointer;
   }
-  .sp .opt:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .opt:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .opt:has(input:checked) {
     border-color: #7cb7ff;
@@ -268,10 +270,15 @@
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.28);
     cursor: pointer;
   }
-  .sp .lift:hover,
   .sp .lift.is-hover {
     box-shadow: 0 12px 28px rgba(15, 23, 42, 0.3);
     transform: translateY(-2px);
+  }
+  @media (hover: hover) {
+    .sp .lift:hover {
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.3);
+      transform: translateY(-2px);
+    }
   }
   .sp .lift:focus-visible,
   .sp .lift.is-focus {

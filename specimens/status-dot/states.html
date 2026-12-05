@@ -100,7 +100,7 @@
           ><span>Hover</span>
         </li>
         <li>
-          <button type="button" class="pb is-focus">
+          <button inert type="button" class="pb is-focus">
             <span class="av"
               ><span class="pic" aria-hidden="true">RK</span
               ><span class="dot ok"></span></span
@@ -518,9 +518,13 @@
     background: transparent;
     cursor: pointer;
   }
-  .sp .pb:hover,
   .sp .pb.is-hover {
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .pb:hover {
+      background: #2c2c2c;
+    }
   }
   .sp .pb:active {
     background: #3a3a3a;

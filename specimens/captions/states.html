@@ -69,7 +69,7 @@
     </section>
     <section class="cell">
       <h2 class="state">Focus (held on)</h2>
-      <label class="opt chk is-focus"
+      <label inert class="opt chk is-focus"
         ><input class="vh" type="checkbox" id="cp-foc" /><span
           >Captions</span
         ></label
@@ -195,10 +195,15 @@
     font-size: 0.875rem;
     cursor: pointer;
   }
-  .sp .opt:hover,
   .sp .opt.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .opt:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .opt:has(input:checked) {
     border-color: #7cb7ff;

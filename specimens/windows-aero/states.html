@@ -65,9 +65,9 @@
       </p>
       <div class="stage">
         <button type="button" class="btn">Send invoice</button
-        ><button type="button" class="btn is-focus">Send invoice</button
+        ><button inert type="button" class="btn is-focus">Send invoice</button
         ><label class="field"
-          >Client<input type="text" class="is-focus" value="Northwind Studio"
+          >Client<input inert type="text" class="is-focus" value="Northwind Studio"
         /></label>
       </div>
     </section>
@@ -456,15 +456,25 @@
     font-size: 1.25rem;
     line-height: 1;
   }
-  .sp .cb:hover,
   .sp .cb.is-hover {
     background-color: #4aa8ee;
     box-shadow: 0 0 10px rgba(120, 210, 255, 0.95);
   }
-  .sp .cb.x:hover,
+  @media (hover: hover) {
+    .sp .cb:hover {
+      background-color: #4aa8ee;
+      box-shadow: 0 0 10px rgba(120, 210, 255, 0.95);
+    }
+  }
   .sp .cb.x.is-hover {
     background-color: #d83a2a;
     box-shadow: 0 0 12px rgba(255, 70, 50, 0.95);
+  }
+  @media (hover: hover) {
+    .sp .cb.x:hover {
+      background-color: #d83a2a;
+      box-shadow: 0 0 12px rgba(255, 70, 50, 0.95);
+    }
   }
   .sp .body {
     background: #f6f9fd;
@@ -491,7 +501,6 @@
     background: linear-gradient(#f6fafd, #e3edf7 48%, #cddff0 50%, #dfeefa);
     box-shadow: inset 0 0 0 1px rgba(120, 200, 250, 0.9);
   }
-  .sp .btn:hover:not(:disabled),
   .sp .btn.is-hover {
     text-decoration: underline;
     border-color: #2f7fb8;
@@ -499,6 +508,16 @@
     box-shadow:
       inset 0 0 0 1px rgba(255, 255, 255, 0.8),
       0 0 8px rgba(60, 170, 240, 0.95);
+  }
+  @media (hover: hover) {
+    .sp .btn:hover:not(:disabled) {
+      text-decoration: underline;
+      border-color: #2f7fb8;
+      background: linear-gradient(#eaf6fd, #d9f0fc 48%, #bee6fd 50%, #a7d9f5);
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.8),
+        0 0 8px rgba(60, 170, 240, 0.95);
+    }
   }
   .sp .btn:active:not(:disabled),
   .sp .btn.is-pressed {

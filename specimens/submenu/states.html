@@ -117,7 +117,7 @@
       <div class="stg">
         <ul class="mn p">
           <li><button type="button" class="mi">Open</button></li>
-          <li><button type="button" class="mi is-focus">Rename</button></li>
+          <li><button inert type="button" class="mi is-focus">Rename</button></li>
           <li><button type="button" class="mi">Duplicate</button></li>
         </ul>
       </div>
@@ -319,10 +319,15 @@
   .sp .btn::-webkit-details-marker {
     display: none;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active,
   .sp .btn.is-pressed {
@@ -421,10 +426,15 @@
     text-align: left;
     cursor: pointer;
   }
-  .sp .mi:hover,
   .sp .mi.is-hover {
     background: #7cb7ff;
     color: #0a0a0a;
+  }
+  @media (hover: hover) {
+    .sp .mi:hover {
+      background: #7cb7ff;
+      color: #0a0a0a;
+    }
   }
   .sp .mi:focus-visible,
   .sp .mi.is-focus,
@@ -437,14 +447,22 @@
   .sp .mi.bad {
     color: #ff9b9b;
   }
-  .sp .mi.bad:hover {
-    color: #0a0a0a;
+  @media (hover: hover) {
+    .sp .mi.bad:hover {
+      color: #0a0a0a;
+    }
   }
-  .sp .mi:disabled,
-  .sp .mi:disabled:hover {
+  .sp .mi:disabled {
     background: none;
     color: #8a8a8a;
     cursor: not-allowed;
+  }
+  @media (hover: hover) {
+    .sp .mi:disabled:hover {
+      background: none;
+      color: #8a8a8a;
+      cursor: not-allowed;
+    }
   }
   .sp .mi.two {
     flex-wrap: wrap;
@@ -464,9 +482,13 @@
       monospace;
     color: #b3b3b3;
   }
-  .sp .mi:hover kbd,
   .sp .mi.is-hover kbd {
     color: #0a0a0a;
+  }
+  @media (hover: hover) {
+    .sp .mi:hover kbd {
+      color: #0a0a0a;
+    }
   }
   .sp .sep {
     height: 1px;
@@ -514,15 +536,23 @@
     width: 9.5rem;
     max-width: none;
   }
-  .sp .sm:hover > .sub,
   .sp .sm:focus-within > .sub,
   .sp .sm.open > .sub {
     display: grid;
   }
-  .sp .sm:hover > .mi,
+  @media (hover: hover) {
+    .sp .sm:hover > .sub {
+      display: grid;
+    }
+  }
   .sp .sm:focus-within > .mi,
   .sp .sm.open > .mi {
     background: #2f2f2f;
+  }
+  @media (hover: hover) {
+    .sp .sm:hover > .mi {
+      background: #2f2f2f;
+    }
   }
   .sp .slot {
     margin-left: 8px;

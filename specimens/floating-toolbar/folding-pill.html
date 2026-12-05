@@ -951,9 +951,11 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active {
     background: #3a3a3a;
@@ -1080,10 +1082,15 @@
   .sp .tool svg {
     display: block;
   }
-  .sp .tool:hover:not(:disabled),
   .sp .tool.is-hover {
     background: rgba(255, 255, 255, 0.14);
     color: #ffffff;
+  }
+  @media (hover: hover) {
+    .sp .tool:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
   }
   .sp .tool:active:not(:disabled),
   .sp .tool.is-pressed {
@@ -1112,8 +1119,10 @@
   .sp .ft.is-folded .fold {
     color: #0a0a0a;
   }
-  .sp .ft:has(.fold input:not(:checked)) .fold:hover {
-    background: rgba(0, 0, 0, 0.1);
+  @media (hover: hover) {
+    .sp .ft:has(.fold input:not(:checked)) .fold:hover {
+      background: rgba(0, 0, 0, 0.1);
+    }
   }
   .sp .ft:has(.fold input:checked) .ic-show,
   .sp .ft:has(.fold input:not(:checked)) .ic-hide,
@@ -1149,12 +1158,16 @@
     left: auto;
     transform: none;
   }
-  .sp .tool:hover .tip,
   .sp .tool:focus-visible .tip,
   .sp .tool:has(> input:focus-visible) .tip,
   .sp .tool.is-hover .tip,
   .sp .tool.is-focus .tip {
     opacity: 1;
+  }
+  @media (hover: hover) {
+    .sp .tool:hover .tip {
+      opacity: 1;
+    }
   }
 
   /* Pictures of one state: the pill on a made-up page of text lines */

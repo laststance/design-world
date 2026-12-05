@@ -511,7 +511,7 @@
         </div>
         <div class="held">
           <div class="strip">
-            <button
+            <button inert
               type="button"
               class="ib is-focus"
               aria-label="Share, focus held"
@@ -915,9 +915,13 @@
     color: #e6e6ea;
     cursor: pointer;
   }
-  .sp .ib:hover,
   .sp .ib.is-hover {
     background: #34323d;
+  }
+  @media (hover: hover) {
+    .sp .ib:hover {
+      background: #34323d;
+    }
   }
   .sp .ib:active,
   .sp .ib.is-active {
@@ -934,8 +938,10 @@
     opacity: 0.4;
     cursor: not-allowed;
   }
-  .sp .ib:disabled:hover {
-    background: transparent;
+  @media (hover: hover) {
+    .sp .ib:disabled:hover {
+      background: transparent;
+    }
   }
   @container (max-width: 24rem) {
     .sp .ab .ib.a3 {

@@ -740,9 +740,11 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active {
     background: #3a3a3a;
@@ -942,8 +944,10 @@
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
-  .sp .row:hover {
-    background: rgba(255, 255, 255, 0.06);
+  @media (hover: hover) {
+    .sp .row:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
   }
   .sp .row:has(input:checked) {
     background: rgba(124, 183, 255, 0.16);
@@ -1106,24 +1110,35 @@
     --dx: -0.67px;
     --dy: -2.3px;
   }
-  .sp .chart:has(.r1:hover) .s1,
-  .sp .chart:has(.h1:hover) .s1,
   .sp .chart:has(#a1:focus-visible) .s1 {
     transform: translate(var(--dx), var(--dy));
     filter: brightness(1.1);
   }
-  .sp .chart:has(.r1:hover) .slice:not(.s1),
-  .sp .chart:has(.h1:hover) .slice:not(.s1),
+  @media (hover: hover) {
+    .sp .chart:has(.r1:hover) .s1,
+    .sp .chart:has(.h1:hover) .s1 {
+      transform: translate(var(--dx), var(--dy));
+      filter: brightness(1.1);
+    }
+  }
   .sp .chart:has(#a1:focus-visible) .slice:not(.s1) {
     opacity: 0.5;
+  }
+  @media (hover: hover) {
+    .sp .chart:has(.r1:hover) .slice:not(.s1),
+    .sp .chart:has(.h1:hover) .slice:not(.s1) {
+      opacity: 0.5;
+    }
   }
   .sp .chart:has(#a1:checked) .s1 {
     transform: translate(var(--dx), var(--dy));
     stroke: #ffffff;
     stroke-width: 0.9px;
   }
-  .sp .chart:has(.h1:hover) .r1 {
-    background: rgba(255, 255, 255, 0.08);
+  @media (hover: hover) {
+    .sp .chart:has(.h1:hover) .r1 {
+      background: rgba(255, 255, 255, 0.08);
+    }
   }
   .sp .chart:has(#a1:checked) .d1 {
     display: inline;
@@ -1131,24 +1146,35 @@
   .sp .chart:has(#a1:checked) .d0 {
     display: none;
   }
-  .sp .chart:has(.r2:hover) .s2,
-  .sp .chart:has(.h2:hover) .s2,
   .sp .chart:has(#a2:focus-visible) .s2 {
     transform: translate(var(--dx), var(--dy));
     filter: brightness(1.1);
   }
-  .sp .chart:has(.r2:hover) .slice:not(.s2),
-  .sp .chart:has(.h2:hover) .slice:not(.s2),
+  @media (hover: hover) {
+    .sp .chart:has(.r2:hover) .s2,
+    .sp .chart:has(.h2:hover) .s2 {
+      transform: translate(var(--dx), var(--dy));
+      filter: brightness(1.1);
+    }
+  }
   .sp .chart:has(#a2:focus-visible) .slice:not(.s2) {
     opacity: 0.5;
+  }
+  @media (hover: hover) {
+    .sp .chart:has(.r2:hover) .slice:not(.s2),
+    .sp .chart:has(.h2:hover) .slice:not(.s2) {
+      opacity: 0.5;
+    }
   }
   .sp .chart:has(#a2:checked) .s2 {
     transform: translate(var(--dx), var(--dy));
     stroke: #ffffff;
     stroke-width: 0.9px;
   }
-  .sp .chart:has(.h2:hover) .r2 {
-    background: rgba(255, 255, 255, 0.08);
+  @media (hover: hover) {
+    .sp .chart:has(.h2:hover) .r2 {
+      background: rgba(255, 255, 255, 0.08);
+    }
   }
   .sp .chart:has(#a2:checked) .d2 {
     display: inline;
@@ -1156,24 +1182,35 @@
   .sp .chart:has(#a2:checked) .d0 {
     display: none;
   }
-  .sp .chart:has(.r3:hover) .s3,
-  .sp .chart:has(.h3:hover) .s3,
   .sp .chart:has(#a3:focus-visible) .s3 {
     transform: translate(var(--dx), var(--dy));
     filter: brightness(1.1);
   }
-  .sp .chart:has(.r3:hover) .slice:not(.s3),
-  .sp .chart:has(.h3:hover) .slice:not(.s3),
+  @media (hover: hover) {
+    .sp .chart:has(.r3:hover) .s3,
+    .sp .chart:has(.h3:hover) .s3 {
+      transform: translate(var(--dx), var(--dy));
+      filter: brightness(1.1);
+    }
+  }
   .sp .chart:has(#a3:focus-visible) .slice:not(.s3) {
     opacity: 0.5;
+  }
+  @media (hover: hover) {
+    .sp .chart:has(.r3:hover) .slice:not(.s3),
+    .sp .chart:has(.h3:hover) .slice:not(.s3) {
+      opacity: 0.5;
+    }
   }
   .sp .chart:has(#a3:checked) .s3 {
     transform: translate(var(--dx), var(--dy));
     stroke: #ffffff;
     stroke-width: 0.9px;
   }
-  .sp .chart:has(.h3:hover) .r3 {
-    background: rgba(255, 255, 255, 0.08);
+  @media (hover: hover) {
+    .sp .chart:has(.h3:hover) .r3 {
+      background: rgba(255, 255, 255, 0.08);
+    }
   }
   .sp .chart:has(#a3:checked) .d3 {
     display: inline;
@@ -1181,24 +1218,35 @@
   .sp .chart:has(#a3:checked) .d0 {
     display: none;
   }
-  .sp .chart:has(.r4:hover) .s4,
-  .sp .chart:has(.h4:hover) .s4,
   .sp .chart:has(#a4:focus-visible) .s4 {
     transform: translate(var(--dx), var(--dy));
     filter: brightness(1.1);
   }
-  .sp .chart:has(.r4:hover) .slice:not(.s4),
-  .sp .chart:has(.h4:hover) .slice:not(.s4),
+  @media (hover: hover) {
+    .sp .chart:has(.r4:hover) .s4,
+    .sp .chart:has(.h4:hover) .s4 {
+      transform: translate(var(--dx), var(--dy));
+      filter: brightness(1.1);
+    }
+  }
   .sp .chart:has(#a4:focus-visible) .slice:not(.s4) {
     opacity: 0.5;
+  }
+  @media (hover: hover) {
+    .sp .chart:has(.r4:hover) .slice:not(.s4),
+    .sp .chart:has(.h4:hover) .slice:not(.s4) {
+      opacity: 0.5;
+    }
   }
   .sp .chart:has(#a4:checked) .s4 {
     transform: translate(var(--dx), var(--dy));
     stroke: #ffffff;
     stroke-width: 0.9px;
   }
-  .sp .chart:has(.h4:hover) .r4 {
-    background: rgba(255, 255, 255, 0.08);
+  @media (hover: hover) {
+    .sp .chart:has(.h4:hover) .r4 {
+      background: rgba(255, 255, 255, 0.08);
+    }
   }
   .sp .chart:has(#a4:checked) .d4 {
     display: inline;
@@ -1206,24 +1254,35 @@
   .sp .chart:has(#a4:checked) .d0 {
     display: none;
   }
-  .sp .chart:has(.r5:hover) .s5,
-  .sp .chart:has(.h5:hover) .s5,
   .sp .chart:has(#a5:focus-visible) .s5 {
     transform: translate(var(--dx), var(--dy));
     filter: brightness(1.1);
   }
-  .sp .chart:has(.r5:hover) .slice:not(.s5),
-  .sp .chart:has(.h5:hover) .slice:not(.s5),
+  @media (hover: hover) {
+    .sp .chart:has(.r5:hover) .s5,
+    .sp .chart:has(.h5:hover) .s5 {
+      transform: translate(var(--dx), var(--dy));
+      filter: brightness(1.1);
+    }
+  }
   .sp .chart:has(#a5:focus-visible) .slice:not(.s5) {
     opacity: 0.5;
+  }
+  @media (hover: hover) {
+    .sp .chart:has(.r5:hover) .slice:not(.s5),
+    .sp .chart:has(.h5:hover) .slice:not(.s5) {
+      opacity: 0.5;
+    }
   }
   .sp .chart:has(#a5:checked) .s5 {
     transform: translate(var(--dx), var(--dy));
     stroke: #ffffff;
     stroke-width: 0.9px;
   }
-  .sp .chart:has(.h5:hover) .r5 {
-    background: rgba(255, 255, 255, 0.08);
+  @media (hover: hover) {
+    .sp .chart:has(.h5:hover) .r5 {
+      background: rgba(255, 255, 255, 0.08);
+    }
   }
   .sp .chart:has(#a5:checked) .d5 {
     display: inline;

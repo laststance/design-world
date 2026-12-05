@@ -34,7 +34,7 @@
         focus to the main content.
       </p>
       <div class="bar">
-        <a class="skip is-focus" href="#sp-top">Skip to content</a>
+        <a inert class="skip is-focus" href="#sp-top">Skip to content</a>
         <a class="logo" href="#sp-top">Tallybox</a>
         <nav aria-label="Main, skip link">
           <ul>
@@ -64,7 +64,7 @@
                 >Invoices</a
               >
             </li>
-            <li><a href="#sp-top" class="is-focus">Tasks</a></li>
+            <li><a inert href="#sp-top" class="is-focus">Tasks</a></li>
             <li><a href="#sp-top">Team</a></li>
             <li class="end"><a href="#sp-top">Search</a></li>
             <li><a href="#sp-top">Sign in</a></li>
@@ -292,9 +292,11 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .cap {
     font-size: 0.875rem;
@@ -325,11 +327,17 @@
     white-space: nowrap;
     text-decoration: none;
   }
-  .sp .bar a:hover,
   .sp .bar a.is-hover {
     background: #2c2c2c;
     color: #fff;
     text-decoration: underline;
+  }
+  @media (hover: hover) {
+    .sp .bar a:hover {
+      background: #2c2c2c;
+      color: #fff;
+      text-decoration: underline;
+    }
   }
   .sp .bar a[aria-current] {
     color: #fff;
@@ -386,9 +394,11 @@
     /* Out of sight it lies over the bar's edge: it takes no press there */
     pointer-events: none;
   }
-  .sp .bar .skip:hover {
-    background: #fff;
-    color: #0a0a0a;
+  @media (hover: hover) {
+    .sp .bar .skip:hover {
+      background: #fff;
+      color: #0a0a0a;
+    }
   }
   .sp .bar .skip:focus-visible,
   .sp .bar .skip.is-focus {
@@ -491,9 +501,13 @@
       0 5px currentColor,
       0 -5px currentColor;
   }
-  .sp .menu summary:hover,
   .sp .menu[open] summary {
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .menu summary:hover {
+      background: #2c2c2c;
+    }
   }
   .sp .menu nav {
     margin-top: 4px;

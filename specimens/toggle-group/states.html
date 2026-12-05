@@ -115,7 +115,7 @@
         >
       </div>
       <div class="row">
-        <label class="tg is-focus"
+        <label inert class="tg is-focus"
           ><input class="vh" type="checkbox" name="tf2b" /><span class="vh"
             >Bold</span
           ><span class="gl gb" aria-hidden="true">B</span></label
@@ -333,10 +333,15 @@
   .sp .ar i {
     margin-left: auto;
   }
-  .sp .tg:hover,
   .sp .tg.is-hover {
     border-color: #d4d4d4;
     background: #333;
+  }
+  @media (hover: hover) {
+    .sp .tg:hover {
+      border-color: #d4d4d4;
+      background: #333;
+    }
   }
   .sp .tg:active,
   .sp .tg.is-pressed {
@@ -361,9 +366,13 @@
     border-width: 0 2px 2px 0;
     transform: rotate(45deg);
   }
-  .sp .tg:has(input:checked):hover,
   .sp .tg:has(input:checked).is-hover {
     background: #a8d0ff;
+  }
+  @media (hover: hover) {
+    .sp .tg:has(input:checked):hover {
+      background: #a8d0ff;
+    }
   }
   .sp .tg:has(input:focus-visible),
   .sp .tg.is-focus {

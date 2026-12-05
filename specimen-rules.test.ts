@@ -1,0 +1,366 @@
+import { readFileSync } from 'node:fs'
+
+import { Window } from 'happy-dom'
+import { expect, test } from 'vitest'
+
+import { projectFiles } from './git-files.ts'
+import { readStaticSpecimen, staticSpecimens } from './style-sheets.ts'
+import type { StyleRule } from './style-sheets.ts'
+
+/**
+ * The rules the specimens are held to in their own text (`DESIGN.md`, "Specimens: feedback, motion and states"). Each
+ * test reads every specimen file of the project, and is proved on one wrong specimen written in the test, so that a
+ * scan which found nothing could not pass for one that found it all.
+ */
+
+/** What a rule of the specimens' text finds wrong, one line each: the file and what stands there. */
+type Findings = string[]
+
+/**
+ * Names the rules whose selector asks for the pointer's hover and that no `@media (hover: hover)` holds: on a touch
+ * screen a browser keeps `:hover` on the control that was tapped until the next tap elsewhere, so such a control
+ * stays lit.
+ *
+ * @param rules - The rules of one specimen's style blocks.
+ * @param file - The specimen's path, which each finding names.
+ * @returns One line for each such rule.
+ *
+ * @example
+ * ```ts
+ * hoverOutsideHoverMedia(readStaticSpecimen('a.html', '<style>.b:hover { color: red }</style>').rules, 'a.html')
+ * // => ['a.html: .b:hover']
+ * ```
+ */
+function hoverOutsideHoverMedia(
+  rules: readonly StyleRule[],
+  file: string,
+): Findings {
+  return rules
+    .filter(({ selector }) => selector.includes(':hover'))
+    .filter(
+      ({ conditions }) =>
+        !conditions.some(
+          (condition) =>
+            condition.startsWith('@media ') &&
+            !/\bnot\b/u.test(condition) &&
+            condition.includes('(hover: hover)'),
+        ),
+    )
+    .map(({ selector }) => `${file}: ${selector}`)
+}
+
+/** The elements that take the focus from a Tab or a press. */
+const FOCUSABLE =
+  'button, a[href], input:not([type="hidden"]), select, textarea, summary, [tabindex]:not([tabindex="-1"]), [contenteditable=""], [contenteditable="true"], iframe, audio[controls], video[controls]'
+
+/**
+ * Names the copies of the focus held on by the class `is-focus` that a reader's Tab or press can still reach: the
+ * copy is, or holds, a focusable control that nothing made inert. A held-on state is a picture; a copy that can take
+ * the focus is a Tab stop that already looks focused.
+ *
+ * @param markup - The specimen's markup, with its style blocks taken out.
+ * @param file - The specimen's path, which each finding names.
+ * @returns One line for each copy that a Tab can land on.
+ *
+ * @example
+ * ```ts
+ * focusableHeldCopies('<button class="btn is-focus">Focus held</button>', 'a.html')
+ * // => ['a.html: <button class="btn is-focus"> holds <button>']
+ * ```
+ */
+function focusableHeldCopies(markup: string, file: string): Findings {
+  const window = new Window()
+  window.document.body.innerHTML = markup
+  const findings = [...window.document.querySelectorAll('.is-focus')].flatMap(
+    (copy) => {
+      const reachable = [
+        ...(copy.matches(FOCUSABLE) ? [copy] : []),
+        ...copy.querySelectorAll(FOCUSABLE),
+      ].filter(
+        (control) =>
+          control.closest('[inert]') === null &&
+          !control.hasAttribute('disabled'),
+      )
+      return reachable.map(
+        (control) =>
+          `${file}: <${copy.localName} class="${copy.getAttribute('class') ?? ''}"> holds <${control.localName}>`,
+      )
+    },
+  )
+  void window.happyDOM.close()
+  return findings
+}
+
+/**
+ * The properties that lay a page out: a movement that animates one of them makes the browser lay the page out again
+ * on every frame, where `transform` and `opacity` are drawn by the graphics processor.
+ */
+const LAYOUT_PROPERTY =
+  /^(?:top|right|bottom|left|inset(?:-[a-z]+)*|width|height|(?:min|max)-(?:width|height)|margin(?:-[a-z]+)*|padding(?:-[a-z]+)*|gap|row-gap|column-gap|font-size|line-height|letter-spacing|flex|flex-basis|flex-grow|flex-shrink|grid-template-columns|grid-template-rows|border(?:-[a-z]+)*-width|all)$/u
+
+/** The attribute with which a specimen says that the layout property it animates is what it shows. */
+const SUBJECT_ATTRIBUTE = 'data-layout-motion'
+
+/**
+ * Lists the layout properties a specimen's style blocks animate: the properties of its `transition` and
+ * `transition-property` declarations, and the declarations inside its `@keyframes`.
+ *
+ * @param rules - The rules of one specimen's style blocks.
+ * @returns The properties, each once, in the order they are found.
+ *
+ * @example
+ * ```ts
+ * layoutPropertiesAnimated(readStaticSpecimen('a.html', '<style>.k { transition: left 1s }</style>').rules) // => ['left']
+ * ```
+ */
+function layoutPropertiesAnimated(rules: readonly StyleRule[]): string[] {
+  const found = rules.flatMap(({ conditions, declarations }) => {
+    const isKeyframe = conditions.some((condition) =>
+      condition.startsWith('@keyframes'),
+    )
+    return declarations.flatMap(({ property, value }) => {
+      // Every declaration of a keyframe is a property that the animation moves
+      if (isKeyframe) {
+        return [property]
+      }
+      // A `transition` lists a property first in each of its parts, a `transition-property` is the list
+      if (property === 'transition') {
+        return value
+          .split(/,(?![^(]*\))/u)
+          .map((part) => part.trim().split(' ')[0] ?? '')
+      }
+      return property === 'transition-property'
+        ? value.split(',').map((part) => part.trim())
+        : []
+    })
+  })
+  return [...new Set(found.filter((name) => LAYOUT_PROPERTY.test(name)))]
+}
+
+/**
+ * Lists the layout properties that Tailwind classes in a source file transition: `transition-[width,height]` and
+ * `transition-all`.
+ *
+ * @param source - The text of a `.ts` or `.tsx` file of a specimen.
+ * @returns The properties, each once.
+ *
+ * @example
+ * ```ts
+ * layoutPropertiesTransitioned('motion-safe:transition-[width,visibility]') // => ['width']
+ * ```
+ */
+function layoutPropertiesTransitioned(source: string): string[] {
+  const named = [...source.matchAll(/\btransition-\[(?<list>[^\]]+)\]/gu)]
+    .flatMap((found) => (found.groups?.list ?? '').split(','))
+    .map((name) => name.trim())
+  const all = /\btransition-all\b/u.test(source) ? ['all'] : []
+  return [
+    ...new Set([...named, ...all].filter((name) => LAYOUT_PROPERTY.test(name))),
+  ]
+}
+
+/**
+ * Lists the properties a file says are the subject of the specimen: the values of its `data-layout-motion`
+ * attributes.
+ *
+ * @param text - A specimen's text: markup, or the source of a React specimen.
+ * @returns The properties named, each once.
+ *
+ * @example
+ * ```ts
+ * layoutPropertiesShown('<div data-layout-motion="width, height"></div>') // => ['width', 'height']
+ * ```
+ */
+function layoutPropertiesShown(text: string): string[] {
+  return [
+    ...new Set(
+      [
+        ...text.matchAll(
+          new RegExp(`${SUBJECT_ATTRIBUTE}=["'{]+(?<list>[^"'}]+)`, 'gu'),
+        ),
+      ].flatMap((found) =>
+        (found.groups?.list ?? '').split(/[\s,]+/u).filter(Boolean),
+      ),
+    ),
+  ]
+}
+
+/**
+ * Names the layout properties that a specimen animates and does not say are its subject.
+ *
+ * @param animated - What the specimen animates ({@link layoutPropertiesAnimated}, {@link layoutPropertiesTransitioned}).
+ * @param text - The specimen's text, in which its subject is named.
+ * @param file - The specimen's path, which each finding names.
+ * @returns One line for each property.
+ *
+ * @example
+ * ```ts
+ * layoutMotionWithoutSubject(['left'], '<div></div>', 'a.html') // => ['a.html: left']
+ * ```
+ */
+function layoutMotionWithoutSubject(
+  animated: readonly string[],
+  text: string,
+  file: string,
+): Findings {
+  const shown = layoutPropertiesShown(text)
+  return animated
+    .filter((property) => !shown.includes(property))
+    .map((property) => `${file}: ${property}`)
+}
+
+/** The source files of the React specimens: code under `specimens/` that is no test. */
+const SPECIMEN_SOURCE = /^specimens\/.+\.tsx?$/u
+
+/** The test files beside the specimens' code, which no specimen loads. */
+const TEST_FILE = /\.test\.tsx?$/u
+
+test('no static specimen has a :hover rule outside @media (hover: hover), so that a tap on a touch screen leaves no control lit', () => {
+  // Arrange
+  const specimens = staticSpecimens()
+
+  // Act
+  const hoverRules = specimens.flatMap(({ rules }) =>
+    rules.filter(({ selector }) => selector.includes(':hover')),
+  )
+  const found = specimens.flatMap(({ file, rules }) =>
+    hoverOutsideHoverMedia(rules, file),
+  )
+
+  // Assert
+  // A scan that read no style block would pass on nothing
+  expect(specimens.length).toBeGreaterThan(300)
+  expect(hoverRules.length).toBeGreaterThan(500)
+  expect(found).toEqual([])
+})
+
+test('the scan of hover rules names a rule outside the media query and passes one inside it, one beside a held-on class, and one inside another at-rule', () => {
+  // Arrange
+  const wrong = readStaticSpecimen(
+    'specimens/wrong/states.html',
+    `<style>
+      .sp .btn:hover, .sp .btn.is-hover { background: #333; }
+      @media (hover: hover) { .sp .ok:hover { background: #333; } }
+      @media (hover: hover) { .sp .ok.is-hover { background: #333; } }
+      @media (prefers-reduced-motion: no-preference) { .sp .late:hover { scale: 1.1; } }
+      @media (hover: hover) { @media (prefers-reduced-motion: no-preference) { .sp .both:hover { scale: 1.1; } } }
+    </style>`,
+  )
+
+  // Act
+  const found = hoverOutsideHoverMedia(wrong.rules, wrong.file)
+
+  // Assert
+  expect(found).toEqual([
+    'specimens/wrong/states.html: .sp .btn:hover, .sp .btn.is-hover',
+    'specimens/wrong/states.html: .sp .late:hover',
+  ])
+})
+
+test('no static specimen holds the focus on a control a reader can reach: a held-on copy of the focus is a picture that Tab never lands on', () => {
+  // Arrange
+  const specimens = staticSpecimens()
+
+  // Act
+  const held = specimens.filter(({ markup }) => markup.includes('is-focus'))
+  const found = specimens.flatMap(({ file, markup }) =>
+    focusableHeldCopies(markup, file),
+  )
+
+  // Assert
+  // A scan that met no held-on copy would pass on nothing
+  expect(held.length).toBeGreaterThan(100)
+  expect(found).toEqual([])
+})
+
+test('the scan of held-on focus copies names a button, a link, a field and a label that hold the focus, and passes a copy made inert, a copy that cannot take the focus and a disabled one', () => {
+  // Arrange
+  const markup = `
+    <button class="btn is-focus">Button</button>
+    <a href="#top" class="lnk is-focus">Link</a>
+    <label class="opt is-focus"><input type="checkbox"> Label with a field</label>
+    <button inert class="btn is-focus">Inert button</button>
+    <label inert class="opt is-focus"><input type="checkbox"> Inert label</label>
+    <span class="chip is-focus">Plain span</span>
+    <button class="btn is-focus" disabled>Disabled button</button>
+    <button class="btn">Not held on</button>
+  `
+
+  // Act
+  const found = focusableHeldCopies(markup, 'specimens/wrong/states.html')
+
+  // Assert
+  expect(found).toEqual([
+    'specimens/wrong/states.html: <button class="btn is-focus"> holds <button>',
+    'specimens/wrong/states.html: <a class="lnk is-focus"> holds <a>',
+    'specimens/wrong/states.html: <label class="opt is-focus"> holds <input>',
+  ])
+})
+
+test('no specimen animates a layout property unless it says that property is its subject, so that a movement is drawn by the graphics processor and never lays the page out on every frame', () => {
+  // Arrange
+  const staticFindings = staticSpecimens().flatMap(({ file, markup, rules }) =>
+    layoutMotionWithoutSubject(
+      layoutPropertiesAnimated(rules),
+      markup,
+      file,
+    ),
+  )
+  const sources = projectFiles().filter(
+    (file) => SPECIMEN_SOURCE.test(file) && !TEST_FILE.test(file),
+  )
+
+  // Act
+  const reactFindings = sources.flatMap((file) => {
+    const source = readFileSync(file, 'utf8')
+    return layoutMotionWithoutSubject(
+      layoutPropertiesTransitioned(source),
+      source,
+      file,
+    )
+  })
+
+  // Assert
+  // A scan that read no source would pass on nothing
+  expect(sources.length).toBeGreaterThan(300)
+  expect([...staticFindings, ...reactFindings]).toEqual([])
+})
+
+test('the scan of layout motion names a transition of left, a keyframe of width, a Tailwind transition of height and one of all, and passes colour, transform, opacity and a layout property the specimen names as its subject', () => {
+  // Arrange
+  const wrong = readStaticSpecimen(
+    'specimens/wrong/states.html',
+    `<div data-layout-motion="margin"></div>
+    <style>
+      .sp .knob { transition: left 0.15s ease, background-color 0.15s, opacity 0.2s; }
+      .sp .fade { transition-property: transform, opacity; }
+      .sp .gap { transition: margin 0.2s; }
+      @keyframes bar { from { width: 0 } to { width: 100%; opacity: 1 } }
+      @keyframes slide { from { transform: translateX(0) } to { transform: translateX(10px) } }
+    </style>`,
+  )
+  const tailwind =
+    'motion-safe:transition-[height,opacity] transition-all motion-safe:transition-[background-color,color]'
+
+  // Act
+  const staticFound = layoutMotionWithoutSubject(
+    layoutPropertiesAnimated(wrong.rules),
+    wrong.markup,
+    wrong.file,
+  )
+  const tailwindFound = layoutMotionWithoutSubject(
+    layoutPropertiesTransitioned(tailwind),
+    tailwind,
+    'specimens/wrong/Wrong.tsx',
+  )
+
+  // Assert
+  expect(staticFound).toEqual([
+    'specimens/wrong/states.html: left',
+    'specimens/wrong/states.html: width',
+  ])
+  expect(tailwindFound).toEqual([
+    'specimens/wrong/Wrong.tsx: height',
+    'specimens/wrong/Wrong.tsx: all',
+  ])
+})

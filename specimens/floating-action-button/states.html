@@ -67,7 +67,7 @@
       <div class="stage">
         <button type="button" class="fab" aria-label="New invoice">
           <i class="pl"></i></button
-        ><button type="button" class="fab is-focus" aria-label="New invoice">
+        ><button inert type="button" class="fab is-focus" aria-label="New invoice">
           <i class="pl"></i>
         </button>
       </div>
@@ -292,7 +292,6 @@
   .sp .lg .pl {
     transform: scale(1.4);
   }
-  .sp .fab:hover:not(:disabled),
   .sp .fab.is-hover {
     background: #b3d6ff;
     transform: translateY(-3px);
@@ -300,6 +299,16 @@
       0 0 0 1px rgba(255, 255, 255, 0.3),
       0 12px 20px rgba(0, 0, 0, 0.7),
       0 4px 8px rgba(0, 0, 0, 0.5);
+  }
+  @media (hover: hover) {
+    .sp .fab:hover:not(:disabled) {
+      background: #b3d6ff;
+      transform: translateY(-3px);
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.3),
+        0 12px 20px rgba(0, 0, 0, 0.7),
+        0 4px 8px rgba(0, 0, 0, 0.5);
+    }
   }
   .sp .fab:active:not(:disabled),
   .sp .fab.is-pressed {
@@ -338,8 +347,10 @@
     font-weight: 600;
     white-space: nowrap;
   }
-  .sp .act:hover {
-    background: #3d3d3d;
-    text-decoration: underline;
+  @media (hover: hover) {
+    .sp .act:hover {
+      background: #3d3d3d;
+      text-decoration: underline;
+    }
   }
 </style>

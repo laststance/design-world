@@ -55,7 +55,7 @@
           autocomplete="off"
         /><span class="chev" aria-hidden="true"></span>
       </div>
-      <div class="fd is-focus">
+      <div inert class="fd is-focus">
         <input
           aria-label="Team, focus held on"
           placeholder="Search teams"
@@ -325,9 +325,13 @@
   .sp .val {
     min-width: 0;
   }
-  .sp .fd:hover,
   .sp .fd.is-hover {
     border-color: #e5e5e5;
+  }
+  @media (hover: hover) {
+    .sp .fd:hover {
+      border-color: #e5e5e5;
+    }
   }
   .sp .fd:has(input:focus-visible),
   .sp .fd.is-focus,
@@ -385,9 +389,13 @@
     font-weight: 700;
     color: #fff;
   }
-  .sp .op.is-hover,
-  .sp .op:hover {
+  .sp .op.is-hover {
     background: #2e2e2e;
+  }
+  @media (hover: hover) {
+    .sp .op:hover {
+      background: #2e2e2e;
+    }
   }
   .sp .op.act {
     padding-left: 13px;

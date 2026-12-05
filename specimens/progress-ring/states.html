@@ -171,7 +171,7 @@
           ><span>Hover</span>
         </li>
         <li>
-          <button
+          <button inert
             type="button"
             class="rb is-focus"
             aria-label="Cancel upload, focus held on"
@@ -510,9 +510,13 @@
     border-radius: 3px;
     background: currentColor;
   }
-  .sp .rb:hover,
   .sp .rb.is-hover {
     background: #262626;
+  }
+  @media (hover: hover) {
+    .sp .rb:hover {
+      background: #262626;
+    }
   }
   .sp .rb:active,
   .sp .rb.is-pressed {

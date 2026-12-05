@@ -272,7 +272,7 @@
               <path d="M6 12.5l4 4 8-9" />
             </svg>
           </span>
-          <button
+          <button inert
             type="button"
             class="app chat is-focus"
             aria-label="Chat, 3 unread, focus held"
@@ -450,9 +450,13 @@
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  .sp .app.chat:hover,
   .sp .app.chat.is-hover {
     transform: translateY(-6px) scale(1.12);
+  }
+  @media (hover: hover) {
+    .sp .app.chat:hover {
+      transform: translateY(-6px) scale(1.12);
+    }
   }
   .sp .app.chat:focus-visible,
   .sp .app.chat.is-focus {
@@ -504,9 +508,13 @@
     white-space: nowrap;
     transform: translateX(-50%) scale(0.9);
   }
-  .sp .app.is-hover + .lbl,
-  .sp .app.chat:hover + .lbl {
+  .sp .app.is-hover + .lbl {
     display: block;
+  }
+  @media (hover: hover) {
+    .sp .app.chat:hover + .lbl {
+      display: block;
+    }
   }
   @media (prefers-reduced-motion: no-preference) {
     .sp .app {

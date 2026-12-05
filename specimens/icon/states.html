@@ -107,7 +107,7 @@
     </section>
     <section class="cell">
       <h2 class="state">Focus (held on)</h2>
-      <button type="button" class="btn sq is-focus" aria-label="Notifications">
+      <button inert type="button" class="btn sq is-focus" aria-label="Notifications">
         <svg class="ic out" aria-hidden="true"><use href="#ic-bell" /></svg>
       </button>
     </section>
@@ -237,10 +237,15 @@
     width: 44px;
     padding: 0;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:disabled {
     opacity: 0.5;

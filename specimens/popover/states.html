@@ -106,7 +106,7 @@
           ><span class="cn">Real focus</span>
         </div>
         <div class="it">
-          <button type="button" class="btn is-focus">
+          <button inert type="button" class="btn is-focus">
             Notify team<span class="dn" aria-hidden="true"></span></button
           ><span class="cn">Focus, held on</span>
         </div>
@@ -289,10 +289,15 @@
     min-width: 9.5rem;
     justify-content: space-between;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active,
   .sp .btn.is-pressed {

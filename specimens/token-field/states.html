@@ -107,7 +107,7 @@
           autocomplete="off"
         />
       </div>
-      <div class="tf is-focus">
+      <div inert class="tf is-focus">
         <input
           aria-label="Recipients, focus held on"
           placeholder="Add a recipient"
@@ -327,10 +327,15 @@
     padding-right: 0;
     gap: 0;
   }
-  .sp .tok:hover,
   .sp .tok.is-hover {
     border-color: #e3efff;
     background: #35598a;
+  }
+  @media (hover: hover) {
+    .sp .tok:hover {
+      border-color: #e3efff;
+      background: #35598a;
+    }
   }
   .sp .tok.sel {
     border-color: #7cb7ff;
@@ -353,8 +358,10 @@
     border-radius: 50%;
     cursor: pointer;
   }
-  .sp .xb:hover {
-    background: #2c4a73;
+  @media (hover: hover) {
+    .sp .xb:hover {
+      background: #2c4a73;
+    }
   }
   .sp .xb input:focus-visible {
     outline: none;
@@ -492,9 +499,11 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .btn:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   @media (prefers-reduced-motion: no-preference) {
     .sp .tok,

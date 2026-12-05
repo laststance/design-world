@@ -428,9 +428,11 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active {
     background: #3a3a3a;
@@ -508,11 +510,17 @@
   .sp .pill.act {
     cursor: pointer;
   }
-  .sp .pill.act:hover,
   .sp .pill.act.is-hover {
     border-color: #9a9a9a;
     background: #2c2c2c;
     color: #ffffff;
+  }
+  @media (hover: hover) {
+    .sp .pill.act:hover {
+      border-color: #9a9a9a;
+      background: #2c2c2c;
+      color: #ffffff;
+    }
   }
   .sp .pill.act:active,
   .sp .pill.act.is-pressed {
@@ -527,10 +535,15 @@
     background: #7cb7ff;
     color: #0a0a0a;
   }
-  .sp .pill.act:has(input:checked):hover,
   .sp .pill.act.is-on.is-hover {
     border-color: #a5cfff;
     background: #a5cfff;
+  }
+  @media (hover: hover) {
+    .sp .pill.act:has(input:checked):hover {
+      border-color: #a5cfff;
+      background: #a5cfff;
+    }
   }
   .sp .pill.act:has(input:checked):active {
     background: #5b9ce6;
@@ -540,11 +553,17 @@
     background: #f5f5f5;
     color: #0a0a0a;
   }
-  .sp .pill.main:hover,
   .sp .pill.main.is-hover {
     border-color: #ffffff;
     background: #ffffff;
     color: #0a0a0a;
+  }
+  @media (hover: hover) {
+    .sp .pill.main:hover {
+      border-color: #ffffff;
+      background: #ffffff;
+      color: #0a0a0a;
+    }
   }
   .sp .pill.main:active {
     background: #cfcfcf;
@@ -659,8 +678,10 @@
     border-radius: 50%;
     background: transparent;
   }
-  .sp .x:hover::before {
-    background: rgba(255, 255, 255, 0.16);
+  @media (hover: hover) {
+    .sp .x:hover::before {
+      background: rgba(255, 255, 255, 0.16);
+    }
   }
   .sp .x:active::before {
     background: rgba(255, 255, 255, 0.28);

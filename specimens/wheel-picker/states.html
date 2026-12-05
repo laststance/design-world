@@ -132,7 +132,7 @@
         </div>
         <div class="cw">
           <span class="lab">Held on</span>
-          <div
+          <div inert
             class="col sm is-focus"
             role="radiogroup"
             aria-label="Reminder, focus held on"
@@ -416,9 +416,13 @@
     color: #fff;
     font-weight: 600;
   }
-  .sp .r:hover,
   .sp .r.is-hover {
     background: rgba(255, 255, 255, 0.18);
+  }
+  @media (hover: hover) {
+    .sp .r:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
   }
   .sp .r:active,
   .sp .r.is-pressed {

@@ -411,13 +411,20 @@
     background: #7cb7ff;
     box-shadow: 0 0 0 2px #0a0a0a;
   }
-  .sp .pt:hover::after,
   .sp .pt:focus-visible::after,
   .sp .pt.is-hover::after {
     background: #f5f5f5;
     box-shadow:
       0 0 0 2px #0a0a0a,
       0 0 0 5px #7cb7ff;
+  }
+  @media (hover: hover) {
+    .sp .pt:hover::after {
+      background: #f5f5f5;
+      box-shadow:
+        0 0 0 2px #0a0a0a,
+        0 0 0 5px #7cb7ff;
+    }
   }
   .sp .pt:focus-visible {
     outline: 3px solid #7cb7ff;
@@ -439,10 +446,14 @@
     line-height: 1.5;
     white-space: nowrap;
   }
-  .sp .pt:hover .tip,
   .sp .pt:focus-visible .tip,
   .sp .pt.is-hover .tip {
     display: block;
+  }
+  @media (hover: hover) {
+    .sp .pt:hover .tip {
+      display: block;
+    }
   }
   .sp .p1 {
     left: 10%;

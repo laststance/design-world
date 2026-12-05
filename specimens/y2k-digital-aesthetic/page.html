@@ -423,8 +423,10 @@
     color: #ffffff;
     text-shadow: 0 1px 2px rgba(0, 20, 100, 0.9);
   }
-  .sp .y2-tab:hover {
-    filter: brightness(1.08);
+  @media (hover: hover) {
+    .sp .y2-tab:hover {
+      filter: brightness(1.08);
+    }
   }
   .sp .y2-title {
     color: #ffffff;
@@ -623,12 +625,20 @@
     color: var(--navy);
     text-shadow: none;
   }
-  .sp .y2-btn:hover,
   .sp .y2-btn.is-hover {
     filter: brightness(1.1) saturate(1.1);
     --sh:
       inset 0 1px 1px #ffffff, inset 0 -4px 8px rgba(150, 215, 255, 0.8),
       0 0 18px 4px rgba(150, 215, 255, 0.85), 0 4px 10px rgba(0, 20, 100, 0.55);
+  }
+  @media (hover: hover) {
+    .sp .y2-btn:hover {
+      filter: brightness(1.1) saturate(1.1);
+      --sh:
+        inset 0 1px 1px #ffffff, inset 0 -4px 8px rgba(150, 215, 255, 0.8),
+        0 0 18px 4px rgba(150, 215, 255, 0.85),
+        0 4px 10px rgba(0, 20, 100, 0.55);
+    }
   }
   .sp .y2-btn:active,
   .sp .y2-btn.is-active {
@@ -682,12 +692,19 @@
   .sp .y2-in.ph {
     color: #44558a;
   }
-  .sp .y2-in:hover,
   .sp .y2-in.is-hover {
     border-color: #6f93f2;
     --sh:
       inset 0 3px 6px rgba(10, 40, 120, 0.45),
       0 0 14px 2px rgba(150, 215, 255, 0.85);
+  }
+  @media (hover: hover) {
+    .sp .y2-in:hover {
+      border-color: #6f93f2;
+      --sh:
+        inset 0 3px 6px rgba(10, 40, 120, 0.45),
+        0 0 14px 2px rgba(150, 215, 255, 0.85);
+    }
   }
   .sp .y2-in:disabled {
     border-color: #7e879d;
@@ -743,11 +760,17 @@
   .sp .y2-trk[aria-current='true'] span {
     color: #dbe7ff;
   }
-  .sp .y2-trk:hover,
   .sp .y2-trk.is-hover {
     --sh:
       inset 0 1px 1px #ffffff, 0 0 16px 3px rgba(150, 215, 255, 0.9),
       0 3px 8px rgba(0, 15, 90, 0.4);
+  }
+  @media (hover: hover) {
+    .sp .y2-trk:hover {
+      --sh:
+        inset 0 1px 1px #ffffff, 0 0 16px 3px rgba(150, 215, 255, 0.9),
+        0 3px 8px rgba(0, 15, 90, 0.4);
+    }
   }
   .sp .y2-trk:active,
   .sp .y2-trk.is-active {

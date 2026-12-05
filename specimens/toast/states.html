@@ -105,7 +105,7 @@
         <div class="ts" role="status">
           <span class="ti ok" aria-hidden="true"></span
           ><span class="tx">Link copied</span
-          ><button type="button" class="ac is-focus">Undo</button
+          ><button inert type="button" class="ac is-focus">Undo</button
           ><label class="x"
             ><input class="vh" type="checkbox" /><span
               class="xg"
@@ -374,10 +374,15 @@
   .sp .btn::-webkit-details-marker {
     display: none;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active,
   .sp .btn.is-pressed {
@@ -497,9 +502,13 @@
     background: #262626;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
   }
-  .sp .ts:hover,
   .sp .ts.is-hover {
     border-color: #b3b3b3;
+  }
+  @media (hover: hover) {
+    .sp .ts:hover {
+      border-color: #b3b3b3;
+    }
   }
   .sp .tx {
     flex: 1;
@@ -547,10 +556,15 @@
     font-weight: 600;
     cursor: pointer;
   }
-  .sp .ac:hover,
   .sp .ac.is-hover {
     background: #3a3a3a;
     text-decoration: underline;
+  }
+  @media (hover: hover) {
+    .sp .ac:hover {
+      background: #3a3a3a;
+      text-decoration: underline;
+    }
   }
   .sp .ac:active,
   .sp .ac.is-pressed {
@@ -567,8 +581,10 @@
     border-radius: 10px;
     cursor: pointer;
   }
-  .sp .x:hover {
-    background: #3a3a3a;
+  @media (hover: hover) {
+    .sp .x:hover {
+      background: #3a3a3a;
+    }
   }
   .sp .x:has(> input.vh:focus-visible) {
     outline-offset: -3px;
@@ -602,10 +618,14 @@
     border-radius: 2px;
     background: #7cb7ff;
   }
-  .sp .ts:hover .tm,
   .sp .ts.is-hover .tm,
   .sp .ts:focus-within .tm {
     background: #8a8a8a;
+  }
+  @media (hover: hover) {
+    .sp .ts:hover .tm {
+      background: #8a8a8a;
+    }
   }
   .sp .stk {
     display: grid;

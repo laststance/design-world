@@ -34,7 +34,7 @@
       </p>
       <div class="row">
         <button type="button" class="btn pri">Send invoice</button
-        ><button type="button" class="btn pri is-focus">Focus held on</button>
+        ><button inert type="button" class="btn pri is-focus">Focus held on</button>
       </div>
     </section>
     <section class="cell">
@@ -263,14 +263,21 @@
     background: #7cb7ff;
     color: #0a0a0a;
   }
-  .sp .btn.sec:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .btn.sec:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
-  .sp .btn.pri:hover:not(:disabled),
   .sp .btn.pri.is-hover {
     border-color: #a9d0ff;
     background: #a9d0ff;
+  }
+  @media (hover: hover) {
+    .sp .btn.pri:hover:not(:disabled) {
+      border-color: #a9d0ff;
+      background: #a9d0ff;
+    }
   }
   .sp .btn.pri:active:not(:disabled),
   .sp .btn.pri.is-active {

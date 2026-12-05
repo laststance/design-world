@@ -43,7 +43,7 @@
         />
         <label for="fl-focus-real">Library card number</label>
       </div>
-      <div class="fl is-focus">
+      <div inert class="fl is-focus">
         <input
           id="fl-focus-held"
           type="text"
@@ -248,11 +248,15 @@
   .sp .fl textarea::placeholder {
     color: transparent;
   }
-  .sp .fl input:hover,
-  .sp .fl select:hover,
-  .sp .fl textarea:hover,
   .sp .fl.is-hover input {
     border-color: #b3b3b3;
+  }
+  @media (hover: hover) {
+    .sp .fl input:hover,
+    .sp .fl select:hover,
+    .sp .fl textarea:hover {
+      border-color: #b3b3b3;
+    }
   }
   .sp .fl input:focus-visible,
   .sp .fl select:focus-visible,

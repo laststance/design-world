@@ -317,9 +317,11 @@
   .sp .flt[open] summary::before {
     content: '\2212  ';
   }
-  .sp .flt summary:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .flt summary:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .flt summary:focus-visible {
     outline: 3px solid #7cb7ff;

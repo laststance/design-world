@@ -76,7 +76,7 @@
           ><span class="note">Hover, held on</span>
         </li>
         <li>
-          <a class="tl is-focus" href="#sp-top"
+          <a inert class="tl is-focus" href="#sp-top"
             ><span class="tag">Urgent</span></a
           ><span class="note">Focus, held on</span>
         </li>
@@ -231,9 +231,11 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .cap {
     font-size: 0.875rem;
@@ -300,8 +302,10 @@
     border-radius: 50%;
     cursor: pointer;
   }
-  .sp .x:hover {
-    background: #3a3a3a;
+  @media (hover: hover) {
+    .sp .x:hover {
+      background: #3a3a3a;
+    }
   }
   .sp .x input:focus-visible {
     outline: none;
@@ -343,11 +347,17 @@
     min-height: 44px;
     text-decoration: none;
   }
-  .sp .tl:hover .tag,
   .sp .tl.is-hover .tag {
     border-color: #e5e5e5;
     background: #3a3a3a;
     text-decoration: underline;
+  }
+  @media (hover: hover) {
+    .sp .tl:hover .tag {
+      border-color: #e5e5e5;
+      background: #3a3a3a;
+      text-decoration: underline;
+    }
   }
   .sp .tl:focus-visible {
     outline: none;

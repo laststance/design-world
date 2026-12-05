@@ -113,7 +113,7 @@
       <div class="bg two">
         <a class="t lt" href="#sp-top"
           ><span class="k">Tasks</span><span class="v">18</span></a
-        ><a class="t lt is-focus" href="#sp-top"
+        ><a inert class="t lt is-focus" href="#sp-top"
           ><span class="k">Tasks</span><span class="v">18</span></a
         >
       </div>
@@ -262,9 +262,11 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .pick:hover {
-    box-shadow: inset 0 0 0 1px #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .pick:hover {
+      box-shadow: inset 0 0 0 1px #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .pick:has(input:checked) {
     box-shadow: inset 0 0 0 1px #7cb7ff;
@@ -393,11 +395,17 @@
   .sp .lt {
     min-height: 5rem;
   }
-  .sp .lt:hover,
   .sp .lt.is-hover {
     border-color: #7cb7ff;
     background: #242a33;
     text-decoration: underline;
+  }
+  @media (hover: hover) {
+    .sp .lt:hover {
+      border-color: #7cb7ff;
+      background: #242a33;
+      text-decoration: underline;
+    }
   }
   .sp:has(#g8:checked) {
     --gap: 8px;

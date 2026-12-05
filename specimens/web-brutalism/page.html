@@ -311,9 +311,13 @@
   .sp .wb-link.is-visited {
     color: #551a8b;
   }
-  .sp .wb a:hover,
   .sp .wb-link.is-hover {
     text-decoration-thickness: 3px;
+  }
+  @media (hover: hover) {
+    .sp .wb a:hover {
+      text-decoration-thickness: 3px;
+    }
   }
   .sp .wb a:active,
   .sp .wb-link.is-active {
@@ -363,8 +367,10 @@
   .sp .wb-in.is-hover:not(.is-bad) {
     border-color: #000000;
   }
-  .sp .wb-in:hover {
-    border-color: #000000;
+  @media (hover: hover) {
+    .sp .wb-in:hover {
+      border-color: #000000;
+    }
   }
   .sp .wb-in:disabled {
     border-color: #a0a0a0;
@@ -400,9 +406,13 @@
     font-size: 1rem;
     cursor: pointer;
   }
-  .sp .wb-btn:hover,
   .sp .wb-btn.is-hover {
     background: #ececec;
+  }
+  @media (hover: hover) {
+    .sp .wb-btn:hover {
+      background: #ececec;
+    }
   }
   .sp .wb-btn:active,
   .sp .wb-btn.is-active {

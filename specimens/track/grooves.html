@@ -88,7 +88,7 @@
       </div>
       <p class="cap">Hover held</p>
       <div class="hit">
-        <input
+        <input inert
           class="rg is-focus"
           type="range"
           min="0"
@@ -221,7 +221,7 @@
           ></label
         >
         <label class="swrow"
-          ><input class="sw is-focus" type="checkbox" role="switch" /><span
+          ><input inert class="sw is-focus" type="checkbox" role="switch" /><span
             >Focus held</span
           ></label
         >
@@ -381,13 +381,24 @@
     border-radius: 3px;
     background: #f5f5f5;
   }
-  .sp input.rg:not(.native):hover:not(:disabled)::-webkit-slider-runnable-track,
   .sp input.rg:not(.native).is-hover::-webkit-slider-runnable-track {
     background: var(--groove-hover);
   }
-  .sp input.rg:not(.native):hover:not(:disabled)::-moz-range-track,
+  @media (hover: hover) {
+    .sp
+      input.rg:not(.native):hover:not(
+        :disabled
+      )::-webkit-slider-runnable-track {
+      background: var(--groove-hover);
+    }
+  }
   .sp input.rg:not(.native).is-hover::-moz-range-track {
     background: var(--groove-hover);
+  }
+  @media (hover: hover) {
+    .sp input.rg:not(.native):hover:not(:disabled)::-moz-range-track {
+      background: var(--groove-hover);
+    }
   }
   .sp input.rg.is-focus {
     outline: 3px solid #7cb7ff;

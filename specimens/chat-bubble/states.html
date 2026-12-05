@@ -121,7 +121,7 @@
           ><span>Hover</span>
         </li>
         <li>
-          <button type="button" class="btn is-focus">Retry</button
+          <button inert type="button" class="btn is-focus">Retry</button
           ><span>Focus</span>
         </li>
       </ul>
@@ -300,10 +300,15 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active,
   .sp .btn.is-pressed {

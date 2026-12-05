@@ -154,10 +154,15 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #8a8a8a;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #8a8a8a;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active,
   .sp .btn.is-active {
@@ -227,9 +232,11 @@
     margin: 0;
     accent-color: #7cb7ff;
   }
-  .choice:hover {
-    border-color: #8a8a8a;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .choice:hover {
+      border-color: #8a8a8a;
+      background: #2c2c2c;
+    }
   }
   .choice:has(input:focus-visible) {
     outline: 3px solid #7cb7ff;

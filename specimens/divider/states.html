@@ -135,10 +135,15 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #8a8a8a;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #8a8a8a;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active,
   .sp .btn.is-active {
@@ -205,8 +210,10 @@
     border-color: transparent;
     background: transparent;
   }
-  .rows .row:hover {
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .rows .row:hover {
+      background: #2c2c2c;
+    }
   }
   .rows .inset {
     width: auto;

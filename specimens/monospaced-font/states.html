@@ -212,9 +212,11 @@
     margin: 0;
     accent-color: #7cb7ff;
   }
-  .sp .opt:hover {
-    border-color: #a0a0a0;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .opt:hover {
+      border-color: #a0a0a0;
+      background: #2c2c2c;
+    }
   }
   .sp .opt:has(input:checked) {
     border-color: #7cb7ff;

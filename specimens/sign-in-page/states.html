@@ -36,7 +36,7 @@
       <form class="f" aria-label="Sign in, held on" novalidate>
         <div class="fl">
           <label for="si-b-em">Email</label
-          ><input
+          ><input inert
             id="si-b-em"
             class="is-focus"
             type="email"
@@ -267,10 +267,15 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn.is-focus {
     outline: 3px solid #7cb7ff;
@@ -324,10 +329,15 @@
     color: #0a0a0a;
     font-weight: 700;
   }
-  .sp .btn.pri:hover,
   .sp .btn.pri.is-hover {
     background: #a5cfff;
     border-color: #a5cfff;
+  }
+  @media (hover: hover) {
+    .sp .btn.pri:hover {
+      background: #a5cfff;
+      border-color: #a5cfff;
+    }
   }
   .sp .btn.pri:disabled {
     background: #2c2c2c;
@@ -393,9 +403,13 @@
     color: #f5f5f5;
     font: inherit;
   }
-  .sp .fl input:hover,
   .sp .fl input.is-hover {
     border-color: #b3b3b3;
+  }
+  @media (hover: hover) {
+    .sp .fl input:hover {
+      border-color: #b3b3b3;
+    }
   }
   .sp .fl input.is-focus {
     outline: 3px solid #7cb7ff;

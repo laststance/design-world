@@ -194,9 +194,11 @@
     font-size: 0.875rem;
     cursor: pointer;
   }
-  .sp .opt:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .opt:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .opt:has(input:checked) {
     border-color: #7cb7ff;
@@ -306,9 +308,11 @@
     background: #2f5fe0;
     color: #ffffff;
   }
-  .sp .pl .p-btn:hover,
-  .sp .px .p-btn:hover {
-    background: #1e4bc4;
+  @media (hover: hover) {
+    .sp .pl .p-btn:hover,
+    .sp .px .p-btn:hover {
+      background: #1e4bc4;
+    }
   }
   .sp .pl .p-btn:focus-visible,
   .sp .px .p-btn:focus-visible {
@@ -335,9 +339,11 @@
     background: #7c9cff;
     color: #0a0a0a;
   }
-  .sp .pd .p-btn:hover,
-  .sp:has(#dm-dark:checked) .px .p-btn:hover {
-    background: #a5bbff;
+  @media (hover: hover) {
+    .sp .pd .p-btn:hover,
+    .sp:has(#dm-dark:checked) .px .p-btn:hover {
+      background: #a5bbff;
+    }
   }
   .sp .pd .p-btn:focus-visible,
   .sp:has(#dm-dark:checked) .px .p-btn:focus-visible {

@@ -54,7 +54,7 @@
         Keyboard focus reaches the link and opens the same card, with no pointer
         needed.
       </p>
-      <a class="lk is-focus" href="#sp-top">Design team</a>
+      <a inert class="lk is-focus" href="#sp-top">Design team</a>
       <div class="hc s">
         <div class="in">
           <span class="av" aria-hidden="true">DT</span>
@@ -254,10 +254,15 @@
   .sp .btn::-webkit-details-marker {
     display: none;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active,
   .sp .btn.is-pressed {
@@ -342,10 +347,15 @@
     text-decoration: underline;
     text-underline-offset: 4px;
   }
-  .sp .lk:hover,
   .sp .lk.is-hover {
     background: #1f2a3d;
     text-decoration-thickness: 2px;
+  }
+  @media (hover: hover) {
+    .sp .lk:hover {
+      background: #1f2a3d;
+      text-decoration-thickness: 2px;
+    }
   }
   .sp .hc {
     width: min(100%, 18rem);
@@ -422,18 +432,27 @@
     opacity: 0;
     pointer-events: none;
   }
-  .sp .st .lk:hover ~ .hc,
   .sp .st .lk:focus-visible ~ .hc,
-  .sp .st .hc:hover,
   .sp .st .hc:focus-within {
     opacity: 1;
     pointer-events: auto;
   }
-  .sp .st .lk:hover ~ .hint,
+  @media (hover: hover) {
+    .sp .st .lk:hover ~ .hc,
+    .sp .st .hc:hover {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
   .sp .st .lk:focus-visible ~ .hint,
-  .sp .st .hc:hover ~ .hint,
   .sp .st .hc:focus-within ~ .hint {
     visibility: hidden;
+  }
+  @media (hover: hover) {
+    .sp .st .lk:hover ~ .hint,
+    .sp .st .hc:hover ~ .hint {
+      visibility: hidden;
+    }
   }
   .sp .hint {
     width: min(100%, 18rem);

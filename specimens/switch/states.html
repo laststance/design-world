@@ -66,7 +66,7 @@
         ></label
       >
       <label class="sw"
-        ><input
+        ><input inert
           type="checkbox"
           role="switch"
           id="sw-foc2"
@@ -246,9 +246,11 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .cap {
     font-size: 0.875rem;
@@ -293,9 +295,13 @@
     background: #0a0a0a;
     transform: translateX(20px);
   }
-  .sp .sw:hover input,
   .sp .sw.is-hover input {
     box-shadow: 0 0 0 4px rgba(124, 183, 255, 0.4);
+  }
+  @media (hover: hover) {
+    .sp .sw:hover input {
+      box-shadow: 0 0 0 4px rgba(124, 183, 255, 0.4);
+    }
   }
   .sp .sw input:focus-visible,
   .sp .sw input.is-focus {
