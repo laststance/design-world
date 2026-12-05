@@ -1,0 +1,14 @@
+{
+  "id": "chat-launcher--labelled-tile-launcher",
+  "entry": "chat-launcher",
+  "title": "Labelled tile launcher",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A launcher that says what it is: the assistant's mark above a two-word label in one square tile with a bright outline, which opens a small panel and names its unread replies in its own name.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "chat-launcher/tile.html",
+  "sourceHash": "076f6d64a0bfdb53ed93a75ca07f92eeda6720704ffa12b42914cd9dc9ce29e1"
+}

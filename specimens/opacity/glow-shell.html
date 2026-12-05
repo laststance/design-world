@@ -1,0 +1,632 @@
+<main class="sp" id="sp-top">
+  <div class="os-bar">
+    <h1 class="os-title">Chat shell on one glow</h1>
+    <label class="os-switch">
+      <input class="vh" id="os-solid" type="checkbox" />
+      <span class="os-track" aria-hidden="true"
+        ><span class="os-knob"></span
+      ></span>
+      <span class="os-switch-text">Solid panels</span>
+    </label>
+  </div>
+
+  <div class="os-app">
+    <nav class="os-side" aria-label="Brindle sidebar">
+      <button class="os-new os-btn" type="button">New chat</button>
+      <ul class="os-list">
+        <li>
+          <button class="os-row os-btn" type="button">Search chats</button>
+        </li>
+        <li><button class="os-row os-btn" type="button">Library</button></li>
+      </ul>
+      <p class="os-label os-extra">Projects</p>
+      <ul class="os-list os-extra">
+        <li>
+          <button class="os-row os-btn" type="button">Garden plan</button>
+        </li>
+        <li><button class="os-row os-btn" type="button">Moving day</button></li>
+        <li>
+          <button class="os-row os-btn" type="button">Bike repairs</button>
+        </li>
+      </ul>
+      <p class="os-label os-extra">Chats</p>
+      <ul class="os-list os-extra">
+        <li>
+          <button class="os-row os-btn" type="button" aria-current="true">
+            Soup for six
+          </button>
+        </li>
+        <li>
+          <button class="os-row os-btn" type="button">Trip to the coast</button>
+        </li>
+      </ul>
+      <p class="os-user os-extra">
+        <span class="os-dot"></span>Visitor, free plan
+      </p>
+    </nav>
+    <header class="os-top">
+      <span class="os-model">Brindle 2</span>
+      <button class="os-icon os-btn" type="button" aria-label="Share chat">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3v12M7 8l5-5 5 5M5 14v5h14v-5" />
+        </svg>
+      </button>
+    </header>
+    <section class="os-main" aria-label="New chat">
+      <h2 class="os-hello">What shall we plan today?</h2>
+      <div class="os-composer" role="group" aria-label="Message">
+        <label class="vh" for="os-ask">Ask Brindle</label>
+        <input
+          class="os-input"
+          id="os-ask"
+          type="text"
+          placeholder="Ask anything"
+          autocomplete="off"
+        />
+        <button class="os-send os-btn" type="button">Send</button>
+      </div>
+    </section>
+  </div>
+
+  <ul class="os-layers" aria-label="Fill of each layer">
+    <li>
+      <span class="os-chip">Window</span> glow behind everything, fading to
+      near-black at the foot
+    </li>
+    <li><span class="os-chip">Sidebar</span> no fill, one 8% hairline</li>
+    <li><span class="os-chip">Top bar</span> no fill</li>
+    <li><span class="os-chip">Composer</span> white at 8%, hairline at 16%</li>
+  </ul>
+
+  <section class="os-key" aria-labelledby="os-keyhead">
+    <h2 class="os-keyhead" id="os-keyhead">States</h2>
+    <ul class="os-states">
+      <li>
+        <span class="os-mini os-m-rest" aria-hidden="true"
+          ><span class="os-m-bar"></span><span class="os-m-comp"></span
+        ></span>
+        <span class="os-state-name">Rest</span>
+        <span class="os-state-note"
+          >Panels are see-through, so the glow lights the whole window as one
+          surface.</span
+        >
+      </li>
+      <li>
+        <span class="os-mini os-m-rest" aria-hidden="true"
+          ><span class="os-m-bar os-m-hover"></span
+          ><span class="os-m-comp"></span
+        ></span>
+        <span class="os-state-name">Row hover</span>
+        <span class="os-state-note"
+          >A row under a pointer takes a faint white fill.</span
+        >
+      </li>
+      <li>
+        <span class="os-mini os-m-rest" aria-hidden="true"
+          ><span class="os-m-bar"></span
+          ><span class="os-m-comp os-m-focus"></span
+        ></span>
+        <span class="os-state-name">Composer focus</span>
+        <span class="os-state-note"
+          >A double ring stands off the composer for the keyboard.</span
+        >
+      </li>
+      <li>
+        <span class="os-mini os-m-solid" aria-hidden="true"
+          ><span class="os-m-bar"></span><span class="os-m-comp"></span
+        ></span>
+        <span class="os-state-name">Solid panels</span>
+        <span class="os-state-note"
+          >The glow goes and every panel is opaque, for a reader who asks for
+          less transparency.</span
+        >
+      </li>
+    </ul>
+  </section>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 16px;
+    text-align: left;
+    color: #f5f5f5;
+    font-family: 'Albert Sans', ui-sans-serif, system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1,
+  .sp h2,
+  .sp p,
+  .sp ul {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  /* The real checkbox fills its switch, so that a finger lands on it and a browser scrolls to the switch itself */
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  /* The strip above the window: its caption and the switch to solid panels */
+  .sp .os-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+  }
+  .sp .os-title {
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .os-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 4px;
+    cursor: pointer;
+  }
+  .sp .os-switch:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+  .sp .os-track {
+    position: relative;
+    flex: none;
+    width: 44px;
+    height: 26px;
+    border: 1px solid #7a7a7a;
+    border-radius: 13px;
+    background: #1f1f1f;
+  }
+  .sp .os-knob {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #d4d4d4;
+  }
+  .sp .os-switch:has(input:checked) .os-track {
+    border-color: #7cb7ff;
+    background: #1d3558;
+  }
+  .sp .os-switch:has(input:checked) .os-knob {
+    translate: 18px 0;
+    background: #fff;
+  }
+  .sp .os-switch-text {
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  /* The window: one glow lies behind every panel, which have little or no fill of their own */
+  .sp .os-app {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 13.5rem minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    min-height: 26rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    background: #0b0b0e;
+    overflow: hidden;
+  }
+  .sp .os-app::before {
+    content: '';
+    position: absolute;
+    inset: -30% -15% 25% -15%;
+    z-index: -2;
+    background:
+      radial-gradient(
+        38% 52% at 22% 34%,
+        rgba(168, 72, 52, 0.62),
+        transparent 72%
+      ),
+      radial-gradient(
+        34% 48% at 52% 22%,
+        rgba(128, 128, 54, 0.5),
+        transparent 72%
+      ),
+      radial-gradient(
+        42% 54% at 84% 38%,
+        rgba(54, 86, 170, 0.62),
+        transparent 72%
+      );
+    filter: blur(36px);
+  }
+  .sp .os-app::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, rgba(11, 11, 14, 0) 25%, #0b0b0e 96%);
+  }
+  .sp .os-side {
+    grid-row: 1 / 3;
+    display: grid;
+    align-content: start;
+    gap: 4px;
+    padding: 12px 8px;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .sp .os-list {
+    display: grid;
+    gap: 2px;
+  }
+  .sp .os-btn {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+  .sp .os-row,
+  .sp .os-new {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    text-align: left;
+    font-size: 0.9375rem;
+  }
+  .sp .os-new {
+    font-weight: 600;
+  }
+  .sp .os-row[aria-current='true'] {
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: inset 3px 0 0 #fff;
+    font-weight: 600;
+  }
+  .sp .os-label {
+    margin-top: 12px;
+    padding: 0 12px;
+    font-size: 0.8125rem;
+    color: #b3b3b3;
+  }
+  .sp .os-user {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 0 12px;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+  }
+  .sp .os-dot {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.28);
+  }
+  .sp .os-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 56px;
+    padding: 0 12px 0 20px;
+  }
+  .sp .os-model {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .sp .os-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+  }
+  .sp .os-icon svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sp .os-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    justify-items: center;
+    gap: 20px;
+    padding: 16px 20px 56px;
+    min-width: 0;
+  }
+  .sp .os-hello {
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .sp .os-composer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    max-width: 30rem;
+    padding: 6px 6px 6px 18px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(12px);
+  }
+  .sp .os-composer:has(.os-input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .os-input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+  }
+  .sp .os-input:focus-visible {
+    outline: none;
+  }
+  .sp .os-input::placeholder {
+    color: #c4c4c4;
+  }
+  .sp .os-send {
+    flex: none;
+    min-width: 72px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    font-weight: 600;
+  }
+
+  /* Solid panels: the glow goes and every layer takes a fill of its own */
+  .sp:has(#os-solid:checked) .os-app::before,
+  .sp:has(#os-solid:checked) .os-app::after {
+    display: none;
+  }
+  .sp:has(#os-solid:checked) .os-side,
+  .sp:has(#os-solid:checked) .os-top {
+    background: #16161b;
+  }
+  .sp:has(#os-solid:checked) .os-composer {
+    background: #23232a;
+    backdrop-filter: none;
+  }
+  .sp:has(#os-solid:checked) .os-send {
+    background: #34343d;
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .sp .os-app::before,
+    .sp .os-app::after {
+      display: none;
+    }
+    .sp .os-side,
+    .sp .os-top {
+      background: #16161b;
+    }
+    .sp .os-composer {
+      background: #23232a;
+      backdrop-filter: none;
+    }
+    .sp .os-send {
+      background: #34343d;
+    }
+  }
+
+  .sp .os-layers {
+    display: grid;
+    gap: 6px;
+    font-size: 0.875rem;
+    color: #d4d4d4;
+  }
+  .sp .os-chip {
+    display: inline-block;
+    min-width: 5.5rem;
+    margin-right: 6px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  /* The key: each state held still as a small picture that takes no focus */
+  .sp .os-keyhead {
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .os-states {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    gap: 12px;
+    align-items: start;
+  }
+  .sp .os-states li {
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    min-width: 0;
+  }
+  .sp .os-mini {
+    position: relative;
+    display: grid;
+    align-content: space-between;
+    gap: 8px;
+    min-height: 76px;
+    padding: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    background:
+      radial-gradient(
+        60% 70% at 25% 20%,
+        rgba(168, 72, 52, 0.6),
+        transparent 75%
+      ),
+      radial-gradient(
+        60% 70% at 80% 25%,
+        rgba(54, 86, 170, 0.6),
+        transparent 75%
+      ),
+      #0b0b0e;
+  }
+  .sp .os-m-bar {
+    height: 18px;
+    border-radius: 6px;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .sp .os-m-hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+  .sp .os-m-comp {
+    height: 22px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .sp .os-m-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .os-m-solid {
+    background: #0b0b0e;
+  }
+  .sp .os-m-solid .os-m-bar {
+    background: #16161b;
+  }
+  .sp .os-m-solid .os-m-comp {
+    background: #23232a;
+  }
+  .sp .os-state-name {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #fff;
+  }
+  .sp .os-state-note {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+
+  /* A pointer that hovers fills the row faintly; a tap leaves nothing lit */
+  @media (hover: hover) {
+    .sp .os-row:hover,
+    .sp .os-new:hover,
+    .sp .os-icon:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+    .sp .os-send:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+  }
+  /* A press darkens the control for every reader, motion or not; the give of its words is motion */
+  .sp .os-btn:active,
+  .sp .os-switch:active {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .os-btn,
+    .sp .os-switch {
+      transition:
+        background-color 150ms ease-out,
+        filter 150ms ease-out;
+    }
+    .sp .os-knob {
+      transition: translate 150ms ease-out;
+    }
+    .sp .os-row,
+    .sp .os-new,
+    .sp .os-send {
+      transition:
+        background-color 150ms ease-out,
+        filter 150ms ease-out;
+    }
+    .sp .os-switch-text {
+      transition: scale 150ms ease-out;
+      transform-origin: left center;
+    }
+    .sp .os-switch:active .os-switch-text {
+      scale: 0.96;
+    }
+  }
+
+  /* A narrow window keeps the sidebar as a strip of its three main rows above the chat */
+  @media (max-width: 40rem) {
+    .sp .os-app {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto 1fr;
+      min-height: 24rem;
+    }
+    .sp .os-side {
+      grid-row: auto;
+      grid-template-columns: repeat(3, auto);
+      justify-content: start;
+      align-items: center;
+      padding: 8px;
+      border-right: 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .sp .os-side .os-list {
+      display: contents;
+    }
+    .sp .os-row,
+    .sp .os-new {
+      width: auto;
+      padding: 0 10px;
+    }
+    .sp .os-side .os-extra {
+      display: none;
+    }
+  }
+</style>
