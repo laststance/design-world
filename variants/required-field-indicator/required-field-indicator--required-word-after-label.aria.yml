@@ -1,0 +1,33 @@
+- main:
+  - group "About your studio":
+    - heading "About your studio" [level=1]
+    - text: What does your studio make?
+    - paragraph: The more detail, the better the suggestions will be.
+    - textbox "What does your studio make?"
+    - text: Studio name Required
+    - paragraph: Short, and easy to say out loud.
+    - link "Open the name ideas":
+      - /url: "#rw-ideas"
+    - textbox "Studio name Required"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: The marker is a word, so it needs no legend. It stands on the label line, the hint that helps comes before the box, and only the field that must be filled is marked. Each look is held still here and named.
+    - list:
+      - listitem:
+        - heading "Required" [level=3]
+        - paragraph: A short red word after the label, in the label's own line.
+      - listitem:
+        - heading "Not marked" [level=3]
+        - paragraph: A field that may stay empty carries no word at all.
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: A double ring stands off the box for the keyboard.
+      - listitem:
+        - heading "Filled" [level=3]
+        - paragraph: "The word stays: it names the field's rule, not its content."
+      - listitem:
+        - heading "Left empty" [level=3]
+        - paragraph: The box gets a red edge and a sentence with an icon, so colour is never the only sign.
+      - listitem:
+        - heading "Help link" [level=3]
+        - paragraph: "Under the hint, as a row of its own: first under the pointer, then with the keyboard's ring. It is never a link inside a sentence."

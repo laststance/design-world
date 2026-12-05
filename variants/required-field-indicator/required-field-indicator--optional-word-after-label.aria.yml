@@ -1,0 +1,30 @@
+- main:
+  - region "New shared folder":
+    - heading "New shared folder" [level=1]
+    - text: Folder name Optional
+    - textbox "Folder name Optional":
+      - /placeholder: Spring photos
+    - paragraph: Leave it empty and the folder is called Untitled folder.
+    - link "Cancel":
+      - /url: "#ro-closed"
+    - link "Create folder":
+      - /url: "#ro-made"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: "Here the exception is marked and the rule is not: the one field that may stay empty has a quiet word after its label, and the main button works with nothing typed. Each look is held still here and named."
+    - list:
+      - listitem:
+        - heading "Empty" [level=3]
+        - paragraph: The placeholder shows what a good value looks like. It is an example, never the label.
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "A double ring stands off the box. The main button is already live: nothing has to be typed."
+      - listitem:
+        - heading "Filled" [level=3]
+        - paragraph: "The word stays after the box is filled: it describes the field, not the box."
+      - listitem:
+        - heading "Cancel under the pointer" [level=3]
+        - paragraph: The quiet button turns a shade lighter.
+      - listitem:
+        - heading "Create pressed" [level=3]
+        - paragraph: The button darkens and its words give a little while held.
