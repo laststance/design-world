@@ -1362,7 +1362,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'specimen-fit.spec.ts': ['@chromium', '@chromium', '@chromium'],
     'specimen-feedback.spec.ts': ['@chromium', '@chromium'],
     'specimen-radii.spec.ts': ['@chromium', '@chromium'],
-    'specimen-text.spec.ts': ['@chromium', '@chromium'],
+    'specimen-text.spec.ts': ['@chromium', '@chromium', '@chromium'],
     'specimen-utilities.spec.ts': ['@chromium', '@chromium'],
     'specimens.spec.ts': ['@chromium'],
     'rotating-words.spec.ts': ['@desktop'],
