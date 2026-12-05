@@ -1,0 +1,345 @@
+<main class="sp" id="sp-top">
+  <h1>Floating action button</h1>
+  <p class="lead">
+    A round raised button that floats in a corner above the content and carries
+    the one main action of the screen.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Rest</h2>
+      <p class="note">
+        A round button fixed in the corner. Scroll the list: rows slide under
+        it, and the last row clears it.
+      </p>
+      <div class="screen">
+        <ul class="list" tabindex="0" aria-label="Invoices">
+          <li>Invoice 1041<span>Paid</span></li>
+          <li>Invoice 1042<span>Due</span></li>
+          <li>Invoice 1043<span>Draft</span></li>
+          <li>Invoice 1044<span>Paid</span></li>
+          <li>Invoice 1045<span>Due</span></li>
+          <li>Invoice 1046<span>Draft</span></li>
+          <li>Invoice 1047<span>Paid</span></li>
+        </ul>
+        <button type="button" class="fab" aria-label="New invoice">
+          <i class="pl"></i>
+        </button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Speed dial open</h2>
+      <p class="note">
+        The plus turns to a cross and small labelled actions rise above it.
+        Press it to close.
+      </p>
+      <div class="screen">
+        <details class="dial" open>
+          <summary class="fab" aria-label="Quick add">
+            <i class="pl"></i>
+          </summary>
+          <ul>
+            <li><a class="act" href="#sp-top">New invoice</a></li>
+            <li><a class="act" href="#sp-top">New client</a></li>
+            <li><a class="act" href="#sp-top">New task</a></li>
+          </ul>
+        </details>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">
+        First: real hover. Second: held on. The button lifts and its fill
+        lightens.
+      </p>
+      <div class="stage">
+        <button type="button" class="fab" aria-label="New invoice">
+          <i class="pl"></i></button
+        ><button type="button" class="fab is-hover" aria-label="New invoice">
+          <i class="pl"></i>
+        </button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">
+        Tab to the first. The second holds focus on. A ring is added.
+      </p>
+      <div class="stage">
+        <button type="button" class="fab" aria-label="New invoice">
+          <i class="pl"></i></button
+        ><button type="button" class="fab is-focus" aria-label="New invoice">
+          <i class="pl"></i>
+        </button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Pressed</h2>
+      <p class="note">
+        Hold the first down. The second is held on. The button sinks and its
+        shadow shrinks.
+      </p>
+      <div class="stage">
+        <button type="button" class="fab" aria-label="New invoice">
+          <i class="pl"></i></button
+        ><button type="button" class="fab is-pressed" aria-label="New invoice">
+          <i class="pl"></i>
+        </button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Disabled</h2>
+      <p class="note">Grey and flat with no shadow. It takes no focus.</p>
+      <div class="stage">
+        <button type="button" class="fab" aria-label="New invoice" disabled>
+          <i class="pl"></i>
+        </button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Sizes</h2>
+      <p class="note">Small 44, regular 56 and large 80 pixels.</p>
+      <div class="stage">
+        <div class="it">
+          <button type="button" class="fab sm" aria-label="New invoice">
+            <i class="pl"></i></button
+          >Small
+        </div>
+        <div class="it">
+          <button type="button" class="fab" aria-label="New invoice">
+            <i class="pl"></i></button
+          >Regular
+        </div>
+        <div class="it">
+          <button type="button" class="fab lg" aria-label="New invoice">
+            <i class="pl"></i></button
+          >Large
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Extended</h2>
+      <p class="note">
+        A pill with the verb on it, for when a plus alone would be a guess.
+      </p>
+      <div class="stage">
+        <button type="button" class="fab ext">
+          <i class="pl"></i>New invoice
+        </button>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+  }
+  .sp h1 {
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp :focus-visible,
+  .sp .is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 3px;
+  }
+  .sp .stage {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 24px;
+    min-height: 7rem;
+    padding: 16px;
+    border-radius: 12px;
+    background: #222;
+  }
+  .sp .it {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    font-size: 0.875rem;
+    color: #d4d4d4;
+  }
+  .sp .screen {
+    position: relative;
+    height: 16rem;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #222;
+  }
+  .sp .list {
+    height: 100%;
+    overflow: auto;
+    padding: 0 0 96px;
+  }
+  .sp .list:focus-visible {
+    outline-offset: -3px;
+  }
+  .sp .list li {
+    display: flex;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid #3a3a3a;
+  }
+  .sp .list span {
+    color: #b3b3b3;
+  }
+  .sp .fab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #7cb7ff;
+    color: #0a0a0a;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.2),
+      0 6px 12px rgba(0, 0, 0, 0.6),
+      0 2px 4px rgba(0, 0, 0, 0.5);
+  }
+  .sp .fab::-webkit-details-marker {
+    display: none;
+  }
+  .sp .screen > .fab,
+  .sp .dial {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+  }
+  .sp .sm {
+    width: 44px;
+    height: 44px;
+  }
+  .sp .lg {
+    width: 80px;
+    height: 80px;
+  }
+  .sp .ext {
+    width: auto;
+    padding: 0 24px 0 16px;
+    border-radius: 28px;
+  }
+  .sp .pl {
+    position: relative;
+    width: 20px;
+    height: 20px;
+  }
+  .sp .pl::before,
+  .sp .pl::after {
+    content: '';
+    position: absolute;
+    border-radius: 2px;
+    background: currentColor;
+  }
+  .sp .pl::before {
+    top: 8.5px;
+    left: 0;
+    width: 20px;
+    height: 3px;
+  }
+  .sp .pl::after {
+    top: 0;
+    left: 8.5px;
+    width: 3px;
+    height: 20px;
+  }
+  .sp .lg .pl {
+    transform: scale(1.4);
+  }
+  .sp .fab:hover:not(:disabled),
+  .sp .fab.is-hover {
+    background: #b3d6ff;
+    transform: translateY(-3px);
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.3),
+      0 12px 20px rgba(0, 0, 0, 0.7),
+      0 4px 8px rgba(0, 0, 0, 0.5);
+  }
+  .sp .fab:active:not(:disabled),
+  .sp .fab.is-pressed {
+    background: #5d9fe8;
+    transform: scale(0.94);
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.15),
+      0 1px 2px rgba(0, 0, 0, 0.6);
+  }
+  .sp .fab:disabled {
+    background: #3a3a3a;
+    color: #b3b3b3;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+  .sp .dial[open] .pl {
+    transform: rotate(45deg);
+  }
+  .sp .dial ul {
+    position: absolute;
+    right: 0;
+    bottom: 68px;
+    display: grid;
+    gap: 8px;
+    justify-items: end;
+  }
+  .sp .act {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 20px;
+    border: 1px solid #7a7a7a;
+    border-radius: 24px;
+    background: #2c2c2c;
+    color: #f5f5f5;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .sp .act:hover {
+    background: #3d3d3d;
+    text-decoration: underline;
+  }
+</style>

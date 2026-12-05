@@ -1,0 +1,45 @@
+- main:
+  - heading "Amateur homepage look" [level=1]
+  - paragraph: "A homepage built by hand from collected parts: starry wallpaper, a banner, a construction sign, a visitor counter and plain grey controls."
+  - heading "Rest" [level=2]
+  - paragraph: "One work page, hand-made: wallpaper, banner, sign, counter, a cream table."
+  - text: Welcome to my invoice page! Under construction You are visitor 001337 Invoice 1041 Draft Client
+  - textbox "Client": Northwind Studio
+  - switch "Auto-remind On" [checked]
+  - text: Auto-remind On Export 62%
+  - progressbar "Export"
+  - button "Send invoice"
+  - heading "Hover" [level=2]
+  - paragraph: Live first, held on second. The grey button turns blue-labelled and underlined.
+  - button "Send invoice"
+  - button "Send invoice"
+  - heading "Focus" [level=2]
+  - paragraph: Tab to the first. The others hold focus on. A yellow ring is added; on the cream table it is blue.
+  - button "Send invoice"
+  - button "Send invoice"
+  - text: Client
+  - textbox "Client": Northwind Studio
+  - heading "Pressed" [level=2]
+  - paragraph: Hold the first down. The second is held on. The bevel flips to sunken and the label shifts down.
+  - button "Send invoice"
+  - button "Send invoice"
+  - heading "Disabled" [level=2]
+  - paragraph: "Real disabled controls take no focus. Embossed grey label: a white edge under dark grey."
+  - button "Send invoice" [disabled]
+  - text: Client
+  - textbox "Client" [disabled]: Northwind Studio
+  - switch "Auto-remind On" [checked] [disabled]
+  - text: Auto-remind On
+  - heading "On and off" [level=2]
+  - paragraph: Click or press Space to flip either. A square box with a tick. The word says On.
+  - switch "Weekly digest Off"
+  - text: Weekly digest Off
+  - switch "Team alerts On" [checked]
+  - text: Team alerts On
+  - heading "Traits" [level=2]
+  - paragraph: Four traits of the style, in words.
+  - list:
+    - listitem: Tiled wallpaper. A small picture repeated edge to edge instead of a flat colour.
+    - listitem: Collected ornaments. Banner, counter, construction sign and rainbow rule, each picked by its owner.
+    - listitem: Plain type, loud accents. A default serif, centred, with yellow headings and bright rules.
+    - listitem: Bevelled grey controls. Raised buttons and sunken fields drawn by the browser itself.

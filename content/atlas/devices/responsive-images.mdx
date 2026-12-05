@@ -1,0 +1,93 @@
+---
+title: 'Responsive images'
+description: 'Responsive images use srcset and sizes to offer several versions of an image so that the browser chooses the one suited to the device.'
+type: term
+mode: wide
+area: devices
+otherNames:
+  - 'srcset'
+  - 'sizes attribute'
+  - 'Resolution switching'
+describedAs:
+  - 'a picture that loads a small file on a phone and a big file on a large screen'
+  - 'one image offered in several sizes so the browser picks the right one'
+  - 'why a huge photo makes a phone download megabytes for no reason'
+  - 'one photo that exists as several files in different widths, each ready for a different screen'
+  - 'a sharper version of a photo that only loads on a high-density screen like a Retina laptop'
+describedAsJa:
+  - '携帯では小さなファイル、大きな画面では大きなファイルを読む画像'
+  - '複数の大きさを用意して、ブラウザが適切なものを選ぶ1枚の画像'
+  - '巨大な写真のせいで、スマホが無駄に何メガバイトも読み込むこと'
+  - '画面ごとに使える、幅の違う何種類ものファイルとして用意された1枚の写真'
+  - '高精細な画面でだけ、より鮮明な版が読み込まれる写真'
+notTheSameAs: []
+usedFor: 'Photo-heavy pages such as shops, news sites and portfolios show the same picture to a small phone and to a large sharp monitor. Offering several sizes lets each device fetch only what it needs, which saves data and speeds up loading while keeping the picture crisp. Reserving the space in advance also stops the text from jumping when the image appears.'
+checks:
+  - 'The img element has a srcset with at least three files, each with a w descriptor.'
+  - 'A sizes attribute describes how wide the image is drawn.'
+  - 'A 2x screen with a 320 px slot loads the 640 w file.'
+  - 'The img has width and height attributes and alt text.'
+  - 'The page does not shift when the image loads.'
+read:
+  - title: 'Using responsive images in HTML'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Responsive_images'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading "Using responsive images in HTML" and the text under it'
+  - title: 'Responsive Images Done Right: A Guide To And srcset'
+    url: 'https://www.smashingmagazine.com/2014/05/responsive-images-done-right-guide-picture-srcset/'
+    publisher: 'Smashing Magazine'
+    kind: 'Article'
+    lookFor: 'the paragraph that begins "Responsive Images Done Right: A Guide To And srcset" and uses the name "Responsive images"'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - srcset
+    - sizes attribute
+    - resolution switching
+    - picture
+    - loads
+    - small
+    - file
+    - phone
+    - big
+    - large
+    - screen
+    - one
+    - image
+    - offered
+    - several
+    - browser
+    - picks
+    - right
+    - why
+    - huge
+    - photo
+    - makes
+    - download
+    - megabytes
+    - no
+    - reason
+    - exists
+    - files
+    - different
+    - widths
+    - each
+    - ready
+    - sharper
+    - version
+    - only
+    - high-density
+    - like
+    - retina
+    - laptop
+    - 携帯では小さなファイル、大きな画面では大きなファイルを読む画像
+    - 複数の大きさを用意して、ブラウザが適切なものを選ぶ1枚の画像
+    - 巨大な写真のせいで、スマホが無駄に何メガバイトも読み込むこと
+    - 画面ごとに使える、幅の違う何種類ものファイルとして用意された1枚の写真
+    - 高精細な画面でだけ、より鮮明な版が読み込まれる写真
+---
+
+<EntryPage />

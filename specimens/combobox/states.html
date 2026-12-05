@@ -1,0 +1,514 @@
+<main class="sp" id="sp-top">
+  <h1>Combobox</h1>
+  <p class="lead">
+    A text field joined to a popup list. Typing narrows the list, and choosing
+    an option puts its value in the field.
+  </p>
+  <label class="opt"><input type="checkbox" id="sp-play" />Play</label>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Rest</h2>
+      <p class="note">
+        A real field with a list behind it. Type de and your browser lists the
+        matching teams.
+      </p>
+      <label class="lab" for="cb-try">Assign to team</label>
+      <div class="fd">
+        <input
+          id="cb-try"
+          list="cb-teams"
+          placeholder="Search teams"
+          autocomplete="off"
+        />
+        <span class="chev" aria-hidden="true"></span>
+      </div>
+      <datalist id="cb-teams">
+        <option value="Design"></option>
+        <option value="Delivery"></option>
+        <option value="Development"></option>
+        <option value="Data"></option>
+        <option value="Support"></option>
+      </datalist>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">
+        The edge lightens under the pointer. The second field holds it on.
+      </p>
+      <div class="fd" aria-hidden="true">
+        <span class="ph">Search teams</span><span class="chev"></span>
+      </div>
+      <div class="fd is-hover" aria-hidden="true">
+        <span class="ph">Search teams</span><span class="chev"></span>
+      </div>
+      <p class="note">Second field: hover held on.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">
+        Tab to the first field for the real ring. The second field holds it on.
+      </p>
+      <div class="fd">
+        <input
+          aria-label="Team, real focus"
+          placeholder="Search teams"
+          autocomplete="off"
+        /><span class="chev" aria-hidden="true"></span>
+      </div>
+      <div class="fd is-focus">
+        <input
+          aria-label="Team, focus held on"
+          placeholder="Search teams"
+          autocomplete="off"
+        /><span class="chev" aria-hidden="true"></span>
+      </div>
+      <p class="note">Second field: focus held on.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Open, typing</h2>
+      <p class="note">
+        The list shows only the matches. The typed letters are bold.
+      </p>
+      <div class="fd on" aria-hidden="true">
+        <span class="val">de</span><span class="car"></span
+        ><span class="chev up"></span>
+      </div>
+      <ul class="lb" aria-hidden="true">
+        <li class="op">
+          <span><b>De</b>sign</span><i>rest</i>
+        </li>
+        <li class="op is-hover">
+          <span><b>De</b>livery</span><i>hover</i>
+        </li>
+        <li class="op act">
+          <span><b>De</b>velopment</span><i>highlighted</i>
+        </li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">Chosen</h2>
+      <p class="note">
+        The list closes and the value stays in the field. The chosen option
+        carries a check.
+      </p>
+      <div class="fd" aria-hidden="true">
+        <span class="val">Design</span><span class="ck"></span
+        ><span class="chev"></span>
+      </div>
+      <ul class="lb" aria-hidden="true">
+        <li class="op sel"><span>Design</span><span class="ck"></span></li>
+        <li class="op"><span>Delivery</span></li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">No match</h2>
+      <p class="note">The list stays open and says that nothing matches.</p>
+      <div class="fd on" aria-hidden="true">
+        <span class="val">xq</span><span class="car"></span
+        ><span class="chev up"></span>
+      </div>
+      <p class="lb none" aria-hidden="true">
+        <span class="x"></span>No team matches xq.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Loading</h2>
+      <p class="note">
+        Matches come from a server. The ring turns only while Play is ticked.
+      </p>
+      <div class="fd on" aria-hidden="true">
+        <span class="val">de</span><span class="car"></span
+        ><span class="chev up"></span>
+      </div>
+      <p class="lb none" aria-hidden="true">
+        <span class="ring"></span>Searching teams…
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Error</h2>
+      <p class="note">
+        The text matches no option. The field is outlined and the message says
+        what to do.
+      </p>
+      <div class="fd bad">
+        <input
+          aria-label="Team"
+          aria-invalid="true"
+          aria-describedby="cb-err"
+          value="Desgin"
+          autocomplete="off"
+        /><span class="chev" aria-hidden="true"></span>
+      </div>
+      <p class="err" id="cb-err">
+        <span class="x" aria-hidden="true"></span>Pick a team from the list.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Disabled and read-only</h2>
+      <p class="note">
+        Disabled is dimmed and takes no focus. Read-only keeps focus and shows
+        its value.
+      </p>
+      <div class="fd off">
+        <input aria-label="Team, disabled" value="Design" disabled /><span
+          class="chev"
+          aria-hidden="true"
+        ></span>
+      </div>
+      <div class="fd ro">
+        <input aria-label="Team, read-only" value="Design" readonly /><span
+          class="lk"
+          aria-hidden="true"
+        ></span>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .lab {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .fd {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #0a0a0a;
+  }
+  .sp .fd input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #f5f5f5;
+    font: inherit;
+  }
+  .sp .fd input::placeholder,
+  .sp .ph {
+    color: #b3b3b3;
+    opacity: 1;
+  }
+  .sp .fd input::-webkit-calendar-picker-indicator {
+    display: none !important;
+  }
+  .sp .fd input:focus-visible {
+    outline: none;
+  }
+  .sp .ph,
+  .sp .val {
+    min-width: 0;
+  }
+  .sp .fd:hover,
+  .sp .fd.is-hover {
+    border-color: #e5e5e5;
+  }
+  .sp .fd:has(input:focus-visible),
+  .sp .fd.is-focus,
+  .sp .fd.on {
+    border-color: #7cb7ff;
+  }
+  .sp .fd:has(input:focus-visible),
+  .sp .fd.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .chev {
+    flex: none;
+    width: 9px;
+    height: 9px;
+    margin: -4px 2px 0 auto;
+    border: solid #b3b3b3;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  .sp .chev.up {
+    margin-top: 4px;
+    transform: rotate(225deg);
+  }
+  .sp .ck + .chev {
+    margin-left: 0;
+  }
+  .sp .car {
+    width: 2px;
+    height: 20px;
+    margin-left: -6px;
+    background: #7cb7ff;
+  }
+  .sp .lb {
+    display: grid;
+    overflow: hidden;
+    border: 1px solid #5a5a5a;
+    border-radius: 10px;
+    background: #1c1c1c;
+  }
+  .sp .op {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 12px 0 16px;
+  }
+  .sp .op i {
+    color: #b3b3b3;
+    font-size: 0.8125rem;
+    font-style: normal;
+  }
+  .sp .op b {
+    font-weight: 700;
+    color: #fff;
+  }
+  .sp .op.is-hover,
+  .sp .op:hover {
+    background: #2e2e2e;
+  }
+  .sp .op.act {
+    padding-left: 13px;
+    border-left: 3px solid #7cb7ff;
+    background: #1f3350;
+  }
+  .sp .op.sel {
+    font-weight: 600;
+  }
+  .sp .ck {
+    flex: none;
+    width: 6px;
+    height: 11px;
+    margin: -4px 4px 0 auto;
+    border: solid #7cb7ff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  .sp .none {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 12px;
+    color: #d4d4d4;
+  }
+  .sp .x {
+    position: relative;
+    flex: none;
+    width: 18px;
+    height: 18px;
+    border: 2px solid #ff9b9b;
+    border-radius: 50%;
+  }
+  .sp .x::before,
+  .sp .x::after {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: 2px;
+    width: 10px;
+    height: 2px;
+    border-radius: 1px;
+    background: #ff9b9b;
+    transform: rotate(45deg);
+  }
+  .sp .x::after {
+    transform: rotate(-45deg);
+  }
+  .sp .none .x {
+    border-color: #b3b3b3;
+  }
+  .sp .none .x::before,
+  .sp .none .x::after {
+    background: #b3b3b3;
+  }
+  .sp .ring {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    border: 2px solid #5a5a5a;
+    border-top-color: #7cb7ff;
+    border-radius: 50%;
+  }
+  .sp .bad {
+    border-color: #ff9b9b;
+  }
+  .sp .err {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #ff9b9b;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .sp .off {
+    border-style: dashed;
+    border-color: #6a6a6a;
+  }
+  .sp .off input,
+  .sp .off .chev {
+    color: #999;
+    opacity: 0.7;
+  }
+  .sp .ro {
+    background: #1c1c1c;
+  }
+  .sp .lk {
+    position: relative;
+    flex: none;
+    width: 12px;
+    height: 9px;
+    margin-top: 5px;
+    border-radius: 2px;
+    background: #b3b3b3;
+  }
+  .sp .lk::before {
+    content: '';
+    position: absolute;
+    bottom: 7px;
+    left: 2px;
+    width: 8px;
+    height: 8px;
+    border: 2px solid #b3b3b3;
+    border-bottom: 0;
+    border-radius: 5px 5px 0 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes sp-turn {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    .sp .fd,
+    .sp .op {
+      transition:
+        border-color 0.15s ease,
+        background-color 0.15s ease;
+    }
+    .sp:has(#sp-play:checked) .ring {
+      animation: sp-turn 0.9s linear infinite;
+    }
+  }
+</style>

@@ -1,0 +1,47 @@
+- main:
+  - heading "Popover" [level=1]
+  - paragraph: A small panel anchored to the control that opened it, with content or controls of its own.
+  - heading "Closed" [level=2]
+  - paragraph: At rest only the trigger shows. Press it to open the popover, press again to close.
+  - group: Notify team
+  - heading "Open" [level=2]
+  - paragraph: The arrow points at the trigger. Tick a box, then press Done. A real one also closes on Escape or a click outside.
+  - group:
+    - text: Notify team
+    - paragraph: Who should hear about this?
+    - checkbox "Design team" [checked]
+    - text: Design team
+    - checkbox "Finance team"
+    - text: Finance team
+    - button "Done"
+  - heading "Placed above" [level=2]
+  - paragraph: With no room below, the popover flips above its trigger and the arrow points down.
+  - paragraph: Notify the design team?
+  - button "Done"
+  - button "Notify team" [expanded]
+  - heading "Loading" [level=2]
+  - paragraph: The bubble keeps its place while its content arrives. Nothing inside can be pressed yet.
+  - button "Notify team" [expanded]
+  - paragraph: Loading teams…
+  - heading "Hover" [level=2]
+  - paragraph: The trigger gets a lighter fill. The second one holds it on.
+  - button "Notify team"
+  - text: Real hover
+  - button "Notify team"
+  - text: Hover, held on
+  - heading "Focus" [level=2]
+  - paragraph: Tab to the first for the real ring. The second holds the focus on.
+  - button "Notify team"
+  - text: Real focus
+  - button "Notify team"
+  - text: Focus, held on
+  - heading "Pressed" [level=2]
+  - paragraph: Darker fill while the button is held down, with the arrow turned to show it is open.
+  - button "Notify team"
+  - text: Real press
+  - button "Notify team" [expanded]
+  - text: Pressed, held on
+  - heading "Disabled" [level=2]
+  - paragraph: The trigger is dimmed and takes no focus. A short reason says why.
+  - button "Notify team" [disabled]
+  - text: Needs editor access

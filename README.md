@@ -22,6 +22,7 @@ pnpm preview          # serve the build at http://localhost:4321
 pnpm specimens:record # build, then record each variant's still and accessibility tree
 pnpm keywords:fix     # write each entry's derived search keywords
 pnpm search:proof     # build, ask the search every question of the search proof, write lib/search-results.json
+pnpm search:dev       # after pnpm build: rank the development questions with the search box's engine, print the top-3 rate
 pnpm live production  # ask the deployed site what it answers (the Live workflow runs it after each deployment)
 ```
 
@@ -61,8 +62,8 @@ file.
 
 - **Area**: the Atlas has 14 areas (`AREA_IDS`): `components`, `patterns`, `interactions`, `layout`, `typography`,
   `color`, `motion`, `effects`, `styles`, `pages`, `ux`, `accessibility`, `devices` and `systems`. Each has an index
-  page, `content/atlas/<area>/index.mdx`, with the body `<AreaEntries area="<area>" />`. The Atlas itself has
-  `content/atlas/index.mdx`.
+  page, `content/atlas/<area>/index.mdx`, with the body `<AreaEntries area="<area>" />` and `search: boost: 0.5` (a
+  list ranks below the entries it lists). The Atlas itself has `content/atlas/index.mdx`.
 - **Entry**: one MDX file per pattern, `content/atlas/<area>/<entry-id>.mdx`, with `type: term`, `mode: wide` and a
   body of `<EntryPage />` only. The page is rendered from the frontmatter. The title is the entry's name and the
   description its one-sentence definition. The other keys:

@@ -1,0 +1,100 @@
+---
+title: 'Focus visible'
+description: 'Focus visible requires that the keyboard focus indicator of any control is clearly visible, and :focus-visible shows it for keyboard users.'
+type: term
+mode: wide
+area: accessibility
+otherNames:
+  - 'Focus indicator'
+  - 'Focus ring'
+  - ':focus-visible'
+describedAs:
+  - 'a clear outline that shows which button or link the keyboard is on right now'
+  - 'the glow around a field when you tab into it'
+  - 'a control that shows no outline at all when I tab onto it, so I lose my place'
+  - 'the outline that appears when I use the keyboard but not when I click with a mouse'
+  - "the audit complaint that a designer removed the browser's default outline from every link"
+describedAsJa:
+  - 'キーボードがいまどのボタンやリンクにあるかを示す、はっきりした枠'
+  - 'Tabで入力欄に移ると、そのまわりに出る光'
+  - 'Tabで移ったのに何の印も出なくて、今どこか分からない部品'
+  - 'マウスでクリックしたときは出ないのに、キーボードのときだけ現れる縁取り'
+  - 'デザイナーがブラウザ標準の縁取りをすべて消してしまった、という指摘'
+notTheSameAs:
+  - entry: focus-ring
+    difference: 'the drawn ring itself; focus visible is the rule that it must be seen, and :focus-visible says when it shows'
+usedFor: 'Someone navigating by keyboard has to know at every moment which control will react to the next key press. On forms, menus, toolbars and dialogs the visible mark answers that, and a person who loses track of it has to guess or start over. Mouse users rarely need it after clicking a button, which is why it shows mainly when the keyboard is in use.'
+checks:
+  - 'Pressing Tab onto a button draws a ring at least 2 px thick.'
+  - 'Clicking a button with the mouse draws no ring.'
+  - 'Clicking into a text field draws a ring.'
+  - 'The ring has at least 3:1 contrast against the colour next to it.'
+  - 'No rule sets outline to none on an element without drawing a replacement ring.'
+read:
+  - title: 'Understanding Success Criterion 2.4.7: Focus Visible'
+    url: 'https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html'
+    publisher: 'W3C WAI'
+    kind: 'Guidelines'
+    lookFor: 'the heading "Understanding SC 2.4.7 Focus Visible (Level AA)" and the text under it'
+  - title: ':focus-visible CSS pseudo-class'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:focus-visible'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading ":focus-visible CSS pseudo-class" and the text under it'
+  - title: 'Focus Ring (:focus-visible)'
+    url: 'https://namethatui.com/web/focus-ring-web'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'the heading "Focus Ring (:focus-visible)" and the text under it'
+  - title: 'Beautiful accessibility with Floating Focus'
+    url: 'https://css-tricks.com/beautiful-accessibility-with-floating-focus/'
+    publisher: 'CSS-Tricks'
+    kind: 'Article'
+    lookFor: 'the paragraph that begins "Imagine if your :focus styles animated from element to" and uses the name "Focus ring"'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - focus indicator
+    - focus ring
+    - :focus-visible
+    - clear
+    - outline
+    - shows
+    - button
+    - link
+    - keyboard
+    - right
+    - now
+    - glow
+    - around
+    - field
+    - you
+    - tab
+    - control
+    - no
+    - all
+    - i
+    - lose
+    - my
+    - place
+    - appears
+    - use
+    - click
+    - mouse
+    - audit
+    - complaint
+    - designer
+    - removed
+    - browser's
+    - default
+    - every
+    - キーボードがいまどのボタンやリンクにあるかを示す、はっきりした枠
+    - Tabで入力欄に移ると、そのまわりに出る光
+    - Tabで移ったのに何の印も出なくて、今どこか分からない部品
+    - マウスでクリックしたときは出ないのに、キーボードのときだけ現れる縁取り
+    - デザイナーがブラウザ標準の縁取りをすべて消してしまった、という指摘
+---
+
+<EntryPage />

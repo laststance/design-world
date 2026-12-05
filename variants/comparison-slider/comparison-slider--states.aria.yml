@@ -1,0 +1,27 @@
+- main:
+  - heading "Comparison slider" [level=1]
+  - paragraph: Two pictures stacked in the same place, with a divider that wipes one away to show the other. Here the divider has five stops.
+  - heading "Rest" [level=2]
+  - paragraph: Click a number or press an arrow key. Click either side of the picture to move the line there.
+  - radiogroup "Divider position":
+    - radio "0%"
+    - text: 0%
+    - radio "25%"
+    - text: 25%
+    - radio "50%" [checked]
+    - text: 50%
+    - radio "75%"
+    - text: 75%
+    - radio "100%"
+    - text: 100%
+  - img "Hillside, dull on the left of the line and vivid on the right": Before After
+  - heading "Hover" [level=2]
+  - paragraph: Point at the first picture. The second holds hover on. The handle turns black.
+  - heading "Start and end" [level=2]
+  - paragraph: At 0% only After shows; at 100% only Before shows. The covered label hides.
+  - heading "Focus" [level=2]
+  - paragraph: Tab to the numbers in Rest for the real ring. This handle holds focus on.
+  - heading "Dragging" [level=2]
+  - paragraph: "Held on: the handle grows and the line thickens while the pointer moves it."
+  - heading "Locked" [level=2]
+  - paragraph: "Grey picture and grey handle: the line does not move."

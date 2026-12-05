@@ -8,6 +8,7 @@
     "jsxImportSource": "react"
   },
   "include": [
+    "content/**/meta.ts",
     "*.ts",
     "lib",
     "components",

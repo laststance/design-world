@@ -1,0 +1,495 @@
+<main class="sp" id="sp-top">
+  <h1>Scrollspy</h1>
+  <p class="lead">
+    A contents list that marks the section being read. The first cell scrolls
+    for real; the cells below hold each state still.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Rest</h2>
+      <p class="note">
+        Scroll the article, or press a link. The marked link follows the section
+        on screen where the browser supports scroll-driven animation.
+      </p>
+      <div class="doc" tabindex="0" role="region" aria-label="Sample article">
+        <nav class="rail" aria-label="On this page">
+          <a class="lk l1" href="#sp-a1">Overview</a
+          ><a class="lk l2" href="#sp-a2">Setup</a
+          ><a class="lk l3" href="#sp-a3">Usage</a
+          ><a class="lk l4" href="#sp-a4">Limits</a>
+        </nav>
+        <article>
+          <section class="sec s1" id="sp-a1">
+            <h3>Overview</h3>
+            <p>
+              This guide shows how to share a project with your team. Read it
+              top to bottom, or jump with the list.
+            </p>
+          </section>
+          <section class="sec s2" id="sp-a2">
+            <h3>Setup</h3>
+            <p>
+              Create the project, add a name and a due date, then invite people
+              from the Team tab.
+            </p>
+          </section>
+          <section class="sec s3" id="sp-a3">
+            <h3>Usage</h3>
+            <p>
+              Tasks, files and invoices live under one project. Pin the ones you
+              open most.
+            </p>
+          </section>
+          <section class="sec s4" id="sp-a4">
+            <h3>Limits</h3>
+            <p>
+              A project holds up to 500 files. Older files move to the archive.
+            </p>
+          </section>
+        </article>
+      </div>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Current section</h2>
+      <p class="note">
+        Pick where the reader is. Exactly one link is marked, with a bar and
+        bold text, never colour alone.
+      </p>
+      <fieldset>
+        <legend class="vh">Reading position</legend>
+        <div class="row">
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-r"
+              id="r1"
+              checked
+            />Overview</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-r" id="r2" />Setup</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-r" id="r3" />Usage</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-r" id="r4" />Limits</label
+          >
+        </div>
+      </fieldset>
+      <div class="mini">
+        <nav class="rl" aria-label="Contents, static example">
+          <a class="lk m1" href="#sp-top">Overview</a
+          ><a class="lk m2" href="#sp-top">Setup</a
+          ><a class="lk m3" href="#sp-top">Usage</a
+          ><a class="lk m4" href="#sp-top">Limits</a>
+        </nav>
+        <div class="map" aria-hidden="true">
+          <i class="m1">Overview</i><i class="m2">Setup</i
+          ><i class="m3">Usage</i><i class="m4">Limits</i>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">Point at Setup. Usage holds hover on.</p>
+      <nav class="rl" aria-label="Hover example">
+        <a class="lk cur" href="#sp-top">Overview</a
+        ><a class="lk" href="#sp-top">Setup</a
+        ><a class="lk is-hover" href="#sp-top">Usage</a>
+      </nav>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">Tab to Setup. Usage holds focus on.</p>
+      <nav class="rl" aria-label="Focus example">
+        <a class="lk cur" href="#sp-top">Overview</a
+        ><a class="lk" href="#sp-top">Setup</a
+        ><a class="lk is-focus" href="#sp-top">Usage</a>
+      </nav>
+    </section>
+    <section class="cell">
+      <h2 class="state">Pressed</h2>
+      <p class="note">Hold the mouse down on Setup. Usage holds the press.</p>
+      <nav class="rl" aria-label="Pressed example">
+        <a class="lk cur" href="#sp-top">Overview</a
+        ><a class="lk" href="#sp-top">Setup</a
+        ><a class="lk is-pressed" href="#sp-top">Usage</a>
+      </nav>
+    </section>
+    <section class="cell">
+      <h2 class="state">Above the first section</h2>
+      <p class="note">
+        The reader is still in the introduction, so no link is marked yet.
+      </p>
+      <div class="rl" aria-hidden="true">
+        <span class="lk">Overview</span><span class="lk">Setup</span
+        ><span class="lk">Usage</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">End of the page</h2>
+      <p class="note">
+        A short last section can never reach the reading line, so the end of the
+        scroll counts as the last section.
+      </p>
+      <div class="rl" aria-hidden="true">
+        <span class="lk">Usage</span><span class="lk cur">Limits</span>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp fieldset,
+  .sp legend {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    padding: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible,
+  .sp .is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp label:has(> input.vh:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .pick:hover {
+    box-shadow: inset 0 0 0 1px #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #7cb7ff;
+    background: #1d3350;
+    color: #fff;
+  }
+  .sp .pick:has(input:checked)::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #7cb7ff;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  .sp .doc {
+    height: 22rem;
+    overflow: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    padding: 0 12px 12px;
+    border: 1px solid #3a3a3a;
+    border-radius: 10px;
+    background: #0f0f0f;
+  }
+  .sp .rail {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    gap: 4px;
+    padding: 8px 0;
+    background: #0f0f0f;
+  }
+  .sp .rail .lk {
+    padding: 0 8px;
+    font-size: 0.8125rem;
+  }
+  .sp .sec {
+    min-height: 11rem;
+    padding: 12px 0;
+  }
+  .sp .s4 {
+    min-height: 15rem;
+  }
+  .sp h3 {
+    margin: 0 0 8px;
+    font-size: 1rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .sp .sec p {
+    color: #b3b3b3;
+  }
+  .sp .rl {
+    display: grid;
+    gap: 4px;
+    align-content: start;
+  }
+  .sp .lk {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border-left: 3px solid #4a4a4a;
+    border-radius: 0 8px 8px 0;
+    color: #b3b3b3;
+    font-size: 0.875rem;
+    text-decoration: none;
+  }
+  .sp a.lk:hover,
+  .sp .lk.is-hover {
+    color: #fff;
+    border-left-color: #b3b3b3;
+    background: #242424;
+    text-decoration: underline;
+  }
+  .sp a.lk:active,
+  .sp .lk.is-pressed {
+    color: #fff;
+    border-left-color: #fff;
+    background: #0a0a0a;
+  }
+  .sp .cur {
+    color: #fff;
+    font-weight: 700;
+    border-left-color: #7cb7ff;
+    background: #1d3350;
+  }
+  .sp .mini {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  .sp .map {
+    display: grid;
+    gap: 4px;
+  }
+  .sp .map i {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px dashed #5a5a5a;
+    border-radius: 8px;
+    color: #b3b3b3;
+    font-size: 0.8125rem;
+    font-style: normal;
+  }
+  .sp:has(#r1:checked) .m1,
+  .sp:has(#r2:checked) .m2,
+  .sp:has(#r3:checked) .m3,
+  .sp:has(#r4:checked) .m4 {
+    color: #fff;
+    font-weight: 700;
+    border-left-color: #7cb7ff;
+    background: #1d3350;
+  }
+  .sp:has(#r1:checked) .map .m1,
+  .sp:has(#r2:checked) .map .m2,
+  .sp:has(#r3:checked) .map .m3,
+  .sp:has(#r4:checked) .map .m4 {
+    border: 2px solid #7cb7ff;
+  }
+  @media (min-width: 36rem) {
+    .sp .doc {
+      grid-template-columns: 9rem minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+    .sp .rail {
+      flex-direction: column;
+      padding: 12px 0;
+    }
+    .sp .rail .lk {
+      padding: 0 12px;
+      font-size: 0.875rem;
+    }
+  }
+  @supports not (animation-timeline: view()) {
+    .sp .l1 {
+      color: #fff;
+      font-weight: 700;
+      border-left-color: #7cb7ff;
+      background: #1d3350;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sp .l1 {
+      color: #fff;
+      font-weight: 700;
+      border-left-color: #7cb7ff;
+      background: #1d3350;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .sp .doc {
+        timeline-scope: --a1, --a2, --a3, --a4;
+      }
+      .sp .s1 {
+        view-timeline: --a1 block;
+        view-timeline-inset: 40% 59%;
+      }
+      .sp .s2 {
+        view-timeline: --a2 block;
+        view-timeline-inset: 40% 59%;
+      }
+      .sp .s3 {
+        view-timeline: --a3 block;
+        view-timeline-inset: 40% 59%;
+      }
+      .sp .s4 {
+        view-timeline: --a4 block;
+        view-timeline-inset: 40% 59%;
+      }
+      .sp .l1 {
+        animation: sp-cur linear;
+        animation-timeline: --a1;
+        animation-range: cover;
+      }
+      .sp .l2 {
+        animation: sp-cur linear;
+        animation-timeline: --a2;
+        animation-range: cover;
+      }
+      .sp .l3 {
+        animation: sp-cur linear;
+        animation-timeline: --a3;
+        animation-range: cover;
+      }
+      .sp .l4 {
+        animation: sp-cur linear;
+        animation-timeline: --a4;
+        animation-range: cover;
+      }
+      @keyframes sp-cur {
+        from,
+        to {
+          color: #fff;
+          font-weight: 700;
+          border-left-color: #7cb7ff;
+          background: #1d3350;
+        }
+      }
+    }
+  }
+</style>

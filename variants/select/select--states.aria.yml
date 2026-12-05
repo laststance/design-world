@@ -1,0 +1,49 @@
+- main:
+  - 'heading "Select: pick one project" [level=1]'
+  - paragraph: A form control that shows the chosen value and opens a list of choices. The first cell is a real select.
+  - heading "Closed" [level=2]
+  - text: Project
+  - combobox "Project":
+    - option "Spring campaign"
+    - option "Billing" [selected]
+    - option "Hiring"
+  - text: ▾
+  - paragraph: Shows only the chosen value. Click it to open your own system list.
+  - heading "Hover (held on)" [level=2]
+  - text: Project
+  - combobox "Project":
+    - option "Spring campaign"
+    - option "Billing" [selected]
+    - option "Hiring"
+  - text: ▾
+  - paragraph: The edge and the ground get lighter.
+  - heading "Focus (held on)" [level=2]
+  - text: Project
+  - combobox "Project":
+    - option "Spring campaign"
+    - option "Billing" [selected]
+    - option "Hiring"
+  - text: ▾
+  - paragraph: A 3 px ring shows where the keyboard is.
+  - heading "Open" [level=2]
+  - paragraph: The list shows every choice. The check marks the current one.
+  - heading "Option highlighted" [level=2]
+  - paragraph: The marked row is under the pointer or the arrow keys. Enter picks it.
+  - heading "Disabled" [level=2]
+  - text: Project
+  - combobox "Project" [disabled]:
+    - option "Spring campaign"
+    - option "Billing" [selected]
+    - option "Hiring"
+  - text: ▾
+  - paragraph: Dimmed. It cannot be opened or focused.
+  - heading "Error" [level=2]
+  - text: Project
+  - combobox "Project" [invalid]:
+    - option "Choose a project" [selected]
+    - option "Spring campaign"
+    - option "Billing"
+    - option "Hiring"
+  - text: ▾
+  - paragraph: Choose a project to continue.
+  - paragraph: A red edge, a warning sign and words that say what to do.

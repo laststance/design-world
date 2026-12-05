@@ -1,0 +1,39 @@
+- main:
+  - heading "Avatar" [level=1]
+  - paragraph: A small picture that stands for a person, next to their name. All faces here are drawn for this page.
+  - heading "Photo" [level=2]
+  - img "Sam Park"
+  - text: Sam Park
+  - paragraph: A picture of the person, cropped to a circle. 48 px.
+  - heading "Initials" [level=2]
+  - img "Sam Park": SP
+  - text: Sam Park
+  - paragraph: "No photo: the first letters of the name, in two characters."
+  - heading "Fallback" [level=2]
+  - img "Unknown user"
+  - text: Unknown user
+  - paragraph: "No photo and no name: a plain silhouette."
+  - heading "With status dot" [level=2]
+  - img "Sam Park": SP
+  - text: Sam Park · Online
+  - group "Status":
+    - text: Status
+    - radio "Online" [checked]
+    - text: Online
+    - radio "Away"
+    - text: Away
+    - radio "Offline"
+    - text: Offline
+  - paragraph: "The dot shape changes with the word: filled, ring, short bar."
+  - heading "Small" [level=2]
+  - img "Sam Park": SP
+  - text: Sam Park
+  - paragraph: 24 px, for dense lists and comment threads.
+  - heading "Large" [level=2]
+  - img "Sam Park": SP
+  - text: Sam Park
+  - paragraph: 64 px, for a profile header.
+  - heading "Square" [level=2]
+  - img "Team Marketing": TM
+  - text: Team Marketing
+  - paragraph: Rounded square, often for a team or a workspace, not a person.

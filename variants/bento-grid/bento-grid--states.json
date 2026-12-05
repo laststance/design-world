@@ -1,0 +1,12 @@
+{
+  "id": "bento-grid--states",
+  "entry": "bento-grid",
+  "title": "Bento tile sizes",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "One bento grid with a gap switch, beside its tile spans, the equal-cell plain grid, a hole from a bad span, the stacked narrow version, and hover and focus on a tile.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "bento-grid/states.html"
+}

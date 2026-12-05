@@ -1,0 +1,34 @@
+- main:
+  - heading "Code block" [level=1]
+  - paragraph: Seven forms of one box of fixed-width code. Press Tab to reach the boxes that scroll.
+  - heading "Default" [level=2]
+  - paragraph: Fixed-width text; spaces and line breaks are kept.
+  - region "Default sample":
+    - code: worklog export --team ops worklog export --month 2026-11 --out reports/invoices.csv
+  - heading "With line numbers" [level=2]
+  - paragraph: A number column sits at the left of each line.
+  - region "Line numbers sample":
+    - code: "team: ops month: 2026-11 format: csv out: reports/invoices.csv"
+  - heading "Highlighted lines" [level=2]
+  - paragraph: Lines 2 and 3 have a blue bar at the left and a lighter fill.
+  - region "Highlighted lines sample":
+    - code: "team: ops month: 2026-11 format: csv out: reports/invoices.csv"
+  - heading "With filename" [level=2]
+  - paragraph: A bar above the code names the file.
+  - text: worklog.config
+  - region "File sample":
+    - code: "team: ops month: 2026-11 format: csv out: reports/invoices.csv"
+  - heading "Copied" [level=2]
+  - paragraph: The Copy button says Copied after use. This one starts copied; press it to go back.
+  - text: worklog.config
+  - checkbox "Copy" [checked]
+  - text: Copy
+  - region "Copied sample":
+    - code: "team: ops month: 2026-11 format: csv out: reports/invoices.csv"
+  - heading "Wrapped" [level=2]
+  - paragraph: Long lines break at the edge, so nothing scrolls.
+  - code: worklog export --team ops --month 2026-11 --format csv --out reports/invoices-november.csv --include-paid --include-open
+  - heading "Scrolling" [level=2]
+  - paragraph: A tall box scrolls inside itself. Tab to it, then use the arrow keys.
+  - region "Scrolling sample":
+    - code: "line one: a line two: b line three: c line four: d line five: e line six: f line seven: g line eight: h"

@@ -1,0 +1,12 @@
+{
+  "id": "gestalt-principles--states",
+  "entry": "gestalt-principles",
+  "title": "Three grouping rules",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Proximity, similarity and common region, each with a made-up example that keeps the rule and one that breaks it.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "gestalt-principles/states.html"
+}

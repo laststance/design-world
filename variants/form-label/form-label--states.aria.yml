@@ -1,0 +1,28 @@
+- main:
+  - heading "Form label in six states" [level=1]
+  - paragraph: "A label names its box and is tied to it: click the label and the box gets focus."
+  - heading "Rest" [level=2]
+  - text: Project name
+  - textbox "Project name": Spring launch
+  - paragraph: Hover the box or press Tab into it to see the live states.
+  - heading "Hover (held on)" [level=2]
+  - text: Project name
+  - textbox "Project name": Spring launch
+  - paragraph: The label is underlined and the box edge is lighter.
+  - heading "Focus within (held on)" [level=2]
+  - text: Project name
+  - textbox "Project name": Spring launch
+  - paragraph: The label turns blue and the box has a ring.
+  - heading "Required" [level=2]
+  - text: Project name (required)
+  - textbox "Project name (required)"
+  - paragraph: The word "required" is part of the label text.
+  - heading "Disabled" [level=2]
+  - text: Project name
+  - textbox "Project name" [disabled]: Locked by owner
+  - paragraph: "Disabled: dimmed, dashed edge, no typing."
+  - heading "Error" [level=2]
+  - text: Invoice number
+  - textbox "Invoice number" [invalid]: 20A
+  - paragraph: "Error: use 6 digits, for example 204113."
+  - paragraph: The label stays. The message sits under the box.

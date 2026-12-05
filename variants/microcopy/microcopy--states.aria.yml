@@ -1,0 +1,35 @@
+- main:
+  - heading "Microcopy" [level=1]
+  - paragraph: The same five small texts of a made-up work tool, written twice. The layout is the same; only the words change.
+  - heading "Vague" [level=2]
+  - paragraph: The words name no action, hide the rule and the fix, and leave the reader to guess.
+  - paragraph: Button label
+  - button "Submit"
+  - paragraph: Hint
+  - text: Password
+  - textbox "Password"
+  - paragraph: Enter a valid value
+  - paragraph: Error
+  - paragraph: Error 4021. Something went wrong.
+  - paragraph: Empty state
+  - paragraph: No data.
+  - paragraph: Confirm
+  - paragraph: Are you sure?
+  - button "OK"
+  - button "Cancel"
+  - heading "Clear" [level=2]
+  - paragraph: Each text uses a verb and an object, names the rule, gives the fix and offers a first step.
+  - paragraph: Button label
+  - button "Save draft"
+  - paragraph: Hint
+  - text: Password
+  - textbox "Password"
+  - paragraph: Use 8 or more letters or numbers.
+  - paragraph: Error
+  - paragraph: The file did not save. Check your connection, then try again.
+  - paragraph: Empty state
+  - paragraph: No invoices yet. Add the first one to see it here.
+  - paragraph: Confirm
+  - paragraph: Delete 3 files?
+  - button "Delete files"
+  - button "Keep files"

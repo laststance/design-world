@@ -1,0 +1,90 @@
+---
+title: 'Screen reader only text'
+description: 'Screen reader only text is content hidden visually with CSS but left available to assistive technology.'
+type: term
+mode: wide
+area: accessibility
+otherNames:
+  - 'Visually hidden text'
+  - 'sr-only'
+  - 'Off-screen text'
+describedAs:
+  - 'words that are invisible on screen but read aloud, such as "opens in a new window"'
+  - 'a hidden label for an icon button'
+  - 'extra spoken-only wording on a page that is there for assistive software but never shown on screen'
+  - "a 'Read more about pricing' sentence spoken aloud for a link that only shows 'Read more'"
+  - 'the invisible heading that announces the start of the menu to a speech tool'
+describedAsJa:
+  - '画面では見えないが読み上げられる言葉で、「新しいウィンドウで開く」など'
+  - 'アイコンのボタンに付けられた見えない名札'
+  - '目の見える人には出ず、見えない人にだけ聞こえる追加の言葉'
+  - '画面には「続きを読む」としか出ないのに、音声では「料金の続きを読む」と言う文'
+  - '見た目にはなくても、読み上げツールには題として聞こえる文字'
+notTheSameAs: []
+usedFor: 'An icon-only button, a link that opens a new window and a bell icon with a count all carry meaning that sighted people read from the picture. Visually hidden text puts that meaning into words for people who listen. The page looks unchanged, yet nobody is left facing a control with no name or a surprise they were never warned about.'
+checks:
+  - 'The text takes no visible space and cannot be seen on screen.'
+  - 'The text appears in the accessibility tree as the name of its control.'
+  - 'The class does not use display: none, visibility: hidden or the hidden attribute.'
+  - 'An icon-only button still has a name that says what it does.'
+read:
+  - title: 'WebAIM: CSS in Action - Invisible Content Just for Screen Reader Users'
+    url: 'https://webaim.org/techniques/css/invisiblecontent/'
+    publisher: 'WebAIM'
+    kind: 'Article'
+    lookFor: 'the paragraph that begins "The .sr-only CSS class (''sr-only'' meaning ''screen reader only''," and uses the name "sr-only"'
+  - title: 'display - Layout - Tailwind CSS'
+    url: 'https://tailwindcss.com/docs/display'
+    publisher: 'Tailwind CSS'
+    kind: 'Documentation'
+    lookFor: 'the paragraph that begins "sr-only" and uses the name "sr-only"'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - visually hidden text
+    - sr-only
+    - off-screen text
+    - words
+    - invisible
+    - screen
+    - read
+    - aloud
+    - such
+    - opens
+    - new
+    - window
+    - label
+    - icon
+    - button
+    - extra
+    - spoken-only
+    - wording
+    - page
+    - there
+    - assistive
+    - software
+    - never
+    - shown
+    - more
+    - pricing
+    - sentence
+    - spoken
+    - link
+    - only
+    - shows
+    - heading
+    - announces
+    - start
+    - menu
+    - speech
+    - tool
+    - 画面では見えないが読み上げられる言葉で、「新しいウィンドウで開く」など
+    - アイコンのボタンに付けられた見えない名札
+    - 目の見える人には出ず、見えない人にだけ聞こえる追加の言葉
+    - 画面には「続きを読む」としか出ないのに、音声では「料金の続きを読む」と言う文
+    - 見た目にはなくても、読み上げツールには題として聞こえる文字
+---
+
+<EntryPage />

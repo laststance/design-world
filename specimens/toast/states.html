@@ -1,0 +1,651 @@
+<main class="sp" id="sp-top">
+  <h1>Toast</h1>
+  <p class="lead">
+    A small message that appears over the page, confirms what just happened and
+    leaves by itself.
+  </p>
+  <label class="opt"><input type="checkbox" id="sp-play" />Play</label>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Rest</h2>
+      <p class="note">
+        A short message, a status icon and a close button. The thin bar is the
+        time left. Press the cross to dismiss it.
+      </p>
+      <form class="fm">
+        <div class="ts" role="status">
+          <span class="ti ok" aria-hidden="true"></span
+          ><span class="tx">Draft saved</span
+          ><label class="x"
+            ><input class="vh" type="checkbox" /><span
+              class="xg"
+              aria-hidden="true"
+            ></span
+            ><span class="vh">Dismiss</span></label
+          ><span class="tm" aria-hidden="true"></span>
+        </div>
+        <button type="reset" class="btn rs">Show again</button>
+      </form>
+    </section>
+    <section class="cell">
+      <h2 class="state">With action</h2>
+      <p class="note">
+        One optional action, such as Undo, can sit before the close button.
+      </p>
+      <div class="ts" role="status">
+        <span class="ti ok" aria-hidden="true"></span
+        ><span class="tx">Link copied</span
+        ><button type="button" class="ac">Undo</button
+        ><label class="x"
+          ><input class="vh" type="checkbox" /><span
+            class="xg"
+            aria-hidden="true"
+          ></span
+          ><span class="vh">Dismiss</span></label
+        ><span class="tm" aria-hidden="true"></span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">
+        Pointing at a toast pauses its timer, so the bar greys out. The second
+        one holds that on.
+      </p>
+      <div class="it">
+        <div class="ts" role="status">
+          <span class="ti ok" aria-hidden="true"></span
+          ><span class="tx">Draft saved</span
+          ><label class="x"
+            ><input class="vh" type="checkbox" /><span
+              class="xg"
+              aria-hidden="true"
+            ></span
+            ><span class="vh">Dismiss</span></label
+          ><span class="tm" aria-hidden="true"></span>
+        </div>
+        <span class="cn">Real hover</span>
+      </div>
+      <div class="it">
+        <div class="ts is-hover" role="status">
+          <span class="ti ok" aria-hidden="true"></span
+          ><span class="tx">Draft saved</span
+          ><label class="x"
+            ><input class="vh" type="checkbox" /><span
+              class="xg"
+              aria-hidden="true"
+            ></span
+            ><span class="vh">Dismiss</span></label
+          ><span class="tm" aria-hidden="true"></span>
+        </div>
+        <span class="cn">Hover, held on: timer paused</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">
+        Tab to Undo for the real ring. Focus inside a toast also pauses the
+        timer. The second holds the ring on.
+      </p>
+      <div class="it">
+        <div class="ts" role="status">
+          <span class="ti ok" aria-hidden="true"></span
+          ><span class="tx">Link copied</span
+          ><button type="button" class="ac">Undo</button
+          ><label class="x"
+            ><input class="vh" type="checkbox" /><span
+              class="xg"
+              aria-hidden="true"
+            ></span
+            ><span class="vh">Dismiss</span></label
+          ><span class="tm" aria-hidden="true"></span>
+        </div>
+        <span class="cn">Real focus</span>
+      </div>
+      <div class="it">
+        <div class="ts" role="status">
+          <span class="ti ok" aria-hidden="true"></span
+          ><span class="tx">Link copied</span
+          ><button type="button" class="ac is-focus">Undo</button
+          ><label class="x"
+            ><input class="vh" type="checkbox" /><span
+              class="xg"
+              aria-hidden="true"
+            ></span
+            ><span class="vh">Dismiss</span></label
+          ><span class="tm" aria-hidden="true"></span>
+        </div>
+        <span class="cn">Focus, held on</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Pressed</h2>
+      <p class="note">The action turns darker while it is held down.</p>
+      <div class="it">
+        <div class="ts" role="status">
+          <span class="ti ok" aria-hidden="true"></span
+          ><span class="tx">Link copied</span
+          ><button type="button" class="ac">Undo</button
+          ><label class="x"
+            ><input class="vh" type="checkbox" /><span
+              class="xg"
+              aria-hidden="true"
+            ></span
+            ><span class="vh">Dismiss</span></label
+          ><span class="tm" aria-hidden="true"></span>
+        </div>
+        <span class="cn">Real press</span>
+      </div>
+      <div class="it">
+        <div class="ts" role="status">
+          <span class="ti ok" aria-hidden="true"></span
+          ><span class="tx">Link copied</span
+          ><button type="button" class="ac is-pressed">Undo</button
+          ><label class="x"
+            ><input class="vh" type="checkbox" /><span
+              class="xg"
+              aria-hidden="true"
+            ></span
+            ><span class="vh">Dismiss</span></label
+          ><span class="tm" aria-hidden="true"></span>
+        </div>
+        <span class="cn">Pressed, held on</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Stacked</h2>
+      <p class="note">
+        Several toasts stack with a gap, the newest on top. Older ones sit a
+        little narrower and none covers another.
+      </p>
+      <div class="stk">
+        <div class="ts" role="status">
+          <span class="ti ok" aria-hidden="true"></span
+          ><span class="tx">Invoice sent</span
+          ><label class="x"
+            ><input class="vh" type="checkbox" /><span
+              class="xg"
+              aria-hidden="true"
+            ></span
+            ><span class="vh">Dismiss</span></label
+          >
+        </div>
+        <div class="ts o1" role="status">
+          <span class="ti ok" aria-hidden="true"></span
+          ><span class="tx">Draft saved</span
+          ><label class="x"
+            ><input class="vh" type="checkbox" /><span
+              class="xg"
+              aria-hidden="true"
+            ></span
+            ><span class="vh">Dismiss</span></label
+          >
+        </div>
+        <div class="ts o2" role="status">
+          <span class="ti ok" aria-hidden="true"></span
+          ><span class="tx">Link copied</span
+          ><label class="x"
+            ><input class="vh" type="checkbox" /><span
+              class="xg"
+              aria-hidden="true"
+            ></span
+            ><span class="vh">Dismiss</span></label
+          >
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Loading</h2>
+      <p class="note">
+        A task that takes a while keeps its toast and has no timer. The ring
+        turns only while Play is ticked; with reduced motion it stands still.
+      </p>
+      <div class="ts" role="status">
+        <span class="ring" aria-hidden="true"></span
+        ><span class="tx">Uploading 3 files…</span
+        ><button type="button" class="ac">Cancel</button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Error</h2>
+      <p class="note">
+        A failure uses a different icon and says so in words. Because it needs
+        attention, it carries Retry.
+      </p>
+      <div class="ts" role="status">
+        <span class="ti er" aria-hidden="true">!</span
+        ><span class="tx"
+          ><strong>Not saved.</strong> Check your connection.</span
+        ><button type="button" class="ac">Retry</button
+        ><label class="x"
+          ><input class="vh" type="checkbox" /><span
+            class="xg"
+            aria-hidden="true"
+          ></span
+          ><span class="vh">Dismiss</span></label
+        >
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Gone</h2>
+      <p class="note">
+        After a few seconds the toast leaves by itself and the corner is empty
+        again. Nothing is left to dismiss.
+      </p>
+      <div class="vp" aria-hidden="true">No toast on screen</div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cn {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+  }
+  .sp .it {
+    display: grid;
+    gap: 4px;
+    justify-items: start;
+    min-width: 0;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px 16px;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible,
+  .sp .is-focus,
+  .sp :has(> input.vh:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp input.vh:focus-visible {
+    outline: none;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    list-style: none;
+    justify-self: start;
+  }
+  .sp .btn::-webkit-details-marker {
+    display: none;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .btn:active,
+  .sp .btn.is-pressed {
+    background: #3a3a3a;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
+  }
+  .sp .btn:disabled {
+    border-color: #4a4a4a;
+    background: #181818;
+    color: #8a8a8a;
+    cursor: not-allowed;
+  }
+  .sp .dn,
+  .sp .rt,
+  .sp .lf {
+    display: inline-block;
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    margin: -3px 2px 0;
+  }
+  .sp .rt {
+    transform: rotate(-45deg);
+    margin: 0 2px 0 auto;
+  }
+  .sp .lf {
+    transform: rotate(135deg);
+    margin: 0 2px 0 0;
+  }
+  .sp [aria-expanded='true'] .dn,
+  .sp details[open] > summary .dn {
+    transform: rotate(225deg);
+    margin-top: 3px;
+  }
+  .sp .ring {
+    display: inline-block;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #4a4a4a;
+    border-top-color: #7cb7ff;
+    border-radius: 50%;
+  }
+  .sp .sk {
+    display: block;
+    height: 12px;
+    border-radius: 6px;
+    background: #333;
+  }
+  .sp .sk.s {
+    width: 60%;
+  }
+  .sp .gh {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    max-width: 18rem;
+    padding: 12px;
+    border: 1px dashed #5a5a5a;
+    border-radius: 12px;
+    color: #b3b3b3;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    text-align: center;
+  }
+  .sp details[open] ~ .gh {
+    display: none;
+  }
+
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+
+  .sp .fm {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+  }
+  .sp .rs {
+    display: none;
+  }
+  .sp .fm:has(.x input:checked) .rs {
+    display: inline-flex;
+  }
+  .sp .fm:has(.x input:checked) .ts {
+    display: none;
+  }
+  .sp .ts {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4px 8px;
+    width: 100%;
+    max-width: 26rem;
+    min-height: 56px;
+    padding: 4px 4px 4px 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 12px;
+    background: #262626;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  }
+  .sp .ts:hover,
+  .sp .ts.is-hover {
+    border-color: #b3b3b3;
+  }
+  .sp .tx {
+    flex: 1;
+    min-width: 0;
+  }
+  .sp .ti {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .sp .ti.ok {
+    border: 2px solid #7ee2a8;
+    background: #12301f;
+  }
+  .sp .ti.ok::after {
+    content: '';
+    width: 8px;
+    height: 4px;
+    margin-top: -2px;
+    border-left: 2px solid #7ee2a8;
+    border-bottom: 2px solid #7ee2a8;
+    transform: rotate(-45deg);
+  }
+  .sp .ti.er {
+    border: 2px solid #ff9b9b;
+    background: #3d1414;
+    color: #ff9b9b;
+  }
+  .sp .ac {
+    flex: none;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: #7cb7ff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sp .ac:hover,
+  .sp .ac.is-hover {
+    background: #3a3a3a;
+    text-decoration: underline;
+  }
+  .sp .ac:active,
+  .sp .ac.is-pressed {
+    background: #181818;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
+  }
+  .sp .x {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .sp .x:hover {
+    background: #3a3a3a;
+  }
+  .sp .x:has(> input.vh:focus-visible) {
+    outline-offset: -3px;
+  }
+  .sp .xg {
+    position: relative;
+    width: 12px;
+    height: 12px;
+  }
+  .sp .xg::before,
+  .sp .xg::after {
+    content: '';
+    position: absolute;
+    top: 5px;
+    left: 0;
+    width: 12px;
+    height: 2px;
+    border-radius: 1px;
+    background: currentColor;
+    transform: rotate(45deg);
+  }
+  .sp .xg::after {
+    transform: rotate(-45deg);
+  }
+  .sp .tm {
+    position: absolute;
+    left: 16px;
+    bottom: 2px;
+    width: 55%;
+    height: 3px;
+    border-radius: 2px;
+    background: #7cb7ff;
+  }
+  .sp .ts:hover .tm,
+  .sp .ts.is-hover .tm,
+  .sp .ts:focus-within .tm {
+    background: #8a8a8a;
+  }
+  .sp .stk {
+    display: grid;
+    gap: 8px;
+  }
+  .sp .stk .o1 {
+    margin-inline: 12px;
+    width: auto;
+  }
+  .sp .stk .o2 {
+    margin-inline: 24px;
+    width: auto;
+  }
+  .sp .vp {
+    display: grid;
+    place-items: center;
+    min-height: 5rem;
+    padding: 12px;
+    border: 1px dashed #5a5a5a;
+    border-radius: 12px;
+    color: #b3b3b3;
+    font-size: 0.875rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .btn,
+    .sp .mi {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+    }
+    .sp .dn {
+      transition: transform 0.15s ease;
+    }
+    @keyframes sp-turn {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    .sp:has(#sp-play:checked) .ring {
+      animation: sp-turn 0.9s linear infinite;
+    }
+  }
+</style>

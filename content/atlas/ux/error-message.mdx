@@ -1,0 +1,104 @@
+---
+title: 'Error Message'
+description: 'Text next to a field that says what is wrong with the entered value and how to fix it.'
+type: term
+mode: wide
+area: ux
+otherNames:
+  - 'Validation message'
+  - 'Inline error'
+  - 'Field error'
+  - 'Error text'
+describedAs:
+  - 'red line under a field saying what is wrong'
+  - 'warning words that replace the hint when I type something invalid'
+  - "'Enter a valid date' printed in red below the box I just left"
+  - "a vague 'Something went wrong' that tells me nothing about how to fix it"
+  - 'the words that show up beside an email box when I forget the at sign'
+describedAsJa:
+  - '欄の下に出る何が違うか示す赤い文'
+  - '入力が正しくないと現れる注意の文'
+  - 'いま離れた欄の下に赤く出る「正しい日付を入れてください」'
+  - '「問題が起きました」とだけ出て、どう直せばいいか分からない文'
+  - 'メールの欄で@を忘れたとき、隣に出る言葉'
+notTheSameAs:
+  - entry: form-field
+    difference: 'the whole group of label, input and messages, not just the error text'
+  - entry: inline-alert
+    difference: 'a message about a part of the page or an action, not about one field'
+usedFor: 'It appears the moment a form rejects what a person typed, such as a bad email address, a password that is too short or a date in the past. It turns a failure into a next step by saying plainly what went wrong and what to enter instead, right where the eye already is. A vague line like invalid input sends the person back to guessing.'
+checks:
+  - 'The message sits directly under its field and names both the problem and the fix.'
+  - 'The message has a word or an icon as well as a colour.'
+  - 'The field has aria-invalid set to true and aria-describedby pointing at the message id.'
+  - 'The message and the red border disappear once the value is valid.'
+  - 'With several errors, a summary at the top links to each field.'
+read:
+  - title: 'Error message'
+    url: 'https://design-system.service.gov.uk/components/error-message/'
+    publisher: 'GOV.UK Design System'
+    kind: 'Pattern'
+    lookFor: 'the heading "Error message" and the text under it'
+  - title: 'Form Field'
+    url: 'https://namethatui.com/web/form-field'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'the paragraph that begins "“The gray text inside the box that disappears when" and uses the name "Validation message"'
+  - title: 'Text input'
+    url: 'https://carbondesignsystem.com/components/text-input/usage/'
+    publisher: 'IBM Carbon Design System'
+    kind: 'Documentation'
+    lookFor: 'the paragraph that begins "An error state is triggered if the data is" and uses the name "Error Message"'
+  - title: 'Client-side form validation'
+    url: 'https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Form_validation'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading "Implementing a customized error message" and the text under it'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - validation message
+    - inline error
+    - field error
+    - error text
+    - red
+    - line
+    - saying
+    - what
+    - wrong
+    - warning
+    - words
+    - replace
+    - hint
+    - i
+    - type
+    - something
+    - invalid
+    - enter
+    - valid
+    - date
+    - printed
+    - below
+    - box
+    - just
+    - left
+    - vague
+    - went
+    - tells
+    - me
+    - nothing
+    - fix
+    - show
+    - email
+    - forget
+    - sign
+    - 欄の下に出る何が違うか示す赤い文
+    - 入力が正しくないと現れる注意の文
+    - いま離れた欄の下に赤く出る「正しい日付を入れてください」
+    - 「問題が起きました」とだけ出て、どう直せばいいか分からない文
+    - メールの欄で@を忘れたとき、隣に出る言葉
+---
+
+<EntryPage />

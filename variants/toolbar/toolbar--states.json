@@ -1,0 +1,12 @@
+{
+  "id": "toolbar--states",
+  "entry": "toolbar",
+  "title": "Toolbar states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A toolbar at rest, hovered, focused, toggled on, disabled, overflowing, busy and with labels, each in a cell with its name.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "toolbar/states.html"
+}

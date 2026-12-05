@@ -1,0 +1,33 @@
+- main:
+  - heading "Logo" [level=1]
+  - paragraph: A logo is the sign or the name-shape of a product. It is drawn here in its full, mark-only and wordmark-only forms, on light and dark grounds, and as a link home.
+  - heading "Full" [level=2]
+  - paragraph: Mark and wordmark together. The default lockup for a header.
+  - img "Tallybox logo": Tallybox
+  - heading "Mark only" [level=2]
+  - paragraph: The sign alone, for small spaces such as a tab or an app tile. It needs a name of its own.
+  - img "Tallybox mark"
+  - heading "Wordmark only" [level=2]
+  - paragraph: The name drawn in its own letters, with no sign.
+  - text: Tallybox
+  - heading "Light" [level=2]
+  - paragraph: On a light ground the ink turns dark.
+  - img "Tallybox logo, light ground": Tallybox
+  - heading "Dark" [level=2]
+  - paragraph: On a dark ground the ink turns light.
+  - img "Tallybox logo, dark ground": Tallybox
+  - heading "Linked to home" [level=2]
+  - paragraph: In a header the logo is a link to the front page. The name starts with the visible word.
+  - link "Tallybox home":
+    - /url: "#sp-top"
+    - text: Tallybox
+  - link "Tallybox home, mark only":
+    - /url: "#sp-top"
+  - heading "Link, held on" [level=2]
+  - paragraph: The first holds hover on, the second holds focus on.
+  - link "Tallybox home, hover held on":
+    - /url: "#sp-top"
+    - text: Tallybox
+  - link "Tallybox home, focus held on":
+    - /url: "#sp-top"
+    - text: Tallybox

@@ -1,0 +1,490 @@
+<main class="sp" id="sp-top">
+  <h1>Video player in nine states</h1>
+  <p class="lead">
+    A drawn player: picture, one main button, a bar and a time. Each state names
+    itself in words.
+  </p>
+  <label class="ctl" for="sp-play"
+    ><input type="checkbox" id="sp-play" />Play</label
+  >
+  <p class="note">
+    Check Play to turn the ring and the bar. If your device asks for less
+    motion, they stay still.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Poster</h2>
+      <div class="vid">
+        <div class="screen">
+          <button type="button" class="btn big">Play</button>
+        </div>
+        <div class="cap">
+          <span>Quarterly review</span><span class="time">2:00</span>
+        </div>
+      </div>
+      <p class="note">
+        A still picture with one big Play button. Nothing has loaded to play
+        yet.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Playing</h2>
+      <div class="vid live">
+        <div class="screen"><span class="badge">Playing</span></div>
+        <div class="ctrls">
+          <div class="bar" aria-hidden="true">
+            <span class="fill f40"></span>
+          </div>
+          <div class="row">
+            <button type="button" class="btn">Pause</button
+            ><span class="time">0:48 of 2:00</span
+            ><button type="button" class="btn">Mute</button>
+          </div>
+        </div>
+      </div>
+      <p class="note">
+        The button now says Pause. The bar shows how far the clip has run.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Paused</h2>
+      <div class="vid">
+        <div class="screen"><span class="badge">Paused</span></div>
+        <div class="ctrls">
+          <div class="bar" aria-hidden="true">
+            <span class="fill f40"></span>
+          </div>
+          <div class="row">
+            <button type="button" class="btn">Play</button
+            ><span class="time">0:48 of 2:00</span
+            ><button type="button" class="btn">Mute</button>
+          </div>
+        </div>
+      </div>
+      <p class="note">Same spot, same bar. The button says Play again.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Muted</h2>
+      <div class="vid live">
+        <div class="screen"><span class="badge">Muted: no sound</span></div>
+        <div class="ctrls">
+          <div class="bar" aria-hidden="true">
+            <span class="fill f40"></span>
+          </div>
+          <div class="row">
+            <button type="button" class="btn">Pause</button
+            ><span class="time">0:48 of 2:00</span
+            ><button type="button" class="btn">Unmute</button>
+          </div>
+        </div>
+      </div>
+      <p class="note">
+        The picture runs, the sound is off. The side button says Unmute.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Loading</h2>
+      <div class="vid">
+        <div class="screen">
+          <span class="spin" aria-hidden="true"></span
+          ><span class="badge">Loading</span>
+        </div>
+        <div class="ctrls">
+          <div class="bar" aria-hidden="true">
+            <span class="fill f0"></span>
+          </div>
+          <div class="row">
+            <button type="button" class="btn" disabled>Play</button
+            ><span class="time">0:00 of 2:00</span
+            ><button type="button" class="btn">Mute</button>
+          </div>
+        </div>
+      </div>
+      <p class="note">
+        A ring and the word Loading. Play is off until the clip is ready.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Ended</h2>
+      <div class="vid">
+        <div class="screen"><span class="badge">Ended</span></div>
+        <div class="ctrls">
+          <div class="bar" aria-hidden="true">
+            <span class="fill f100"></span>
+          </div>
+          <div class="row">
+            <button type="button" class="btn">Replay</button
+            ><span class="time">2:00 of 2:00</span
+            ><button type="button" class="btn">Mute</button>
+          </div>
+        </div>
+      </div>
+      <p class="note">The bar is full. The main button becomes Replay.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Error</h2>
+      <div class="vid">
+        <div class="screen">
+          <span class="err" aria-hidden="true">!</span
+          ><span class="badge">Error: this clip cannot play</span>
+        </div>
+        <div class="ctrls">
+          <div class="bar" aria-hidden="true">
+            <span class="fill f0"></span>
+          </div>
+          <div class="row">
+            <button type="button" class="btn">Retry</button
+            ><span class="time">0:00 of 2:00</span
+            ><button type="button" class="btn">Mute</button>
+          </div>
+        </div>
+      </div>
+      <p class="note">A message in words, and Retry as the way out.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover (held on)</h2>
+      <div class="vid">
+        <div class="screen"><span class="badge">Playing</span></div>
+        <div class="ctrls">
+          <div class="bar" aria-hidden="true">
+            <span class="fill f40"></span>
+          </div>
+          <div class="row">
+            <button type="button" class="btn is-hover">Pause</button
+            ><span class="time">0:48 of 2:00</span
+            ><button type="button" class="btn">Mute</button>
+          </div>
+        </div>
+      </div>
+      <p class="note">The Pause button with the hover look held on.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus (held on)</h2>
+      <div class="vid">
+        <div class="screen"><span class="badge">Playing</span></div>
+        <div class="ctrls">
+          <div class="bar" aria-hidden="true">
+            <span class="fill f40"></span>
+          </div>
+          <div class="row">
+            <button type="button" class="btn is-focus">Pause</button
+            ><span class="time">0:48 of 2:00</span
+            ><button type="button" class="btn">Mute</button>
+          </div>
+        </div>
+      </div>
+      <p class="note">The Pause button with the keyboard ring held on.</p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.875em;
+    line-height: 1;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #8a8a8a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #d4d4d4;
+    background: #2c2c2c;
+  }
+  .sp .btn:active {
+    background: #3a3a3a;
+  }
+  .sp .btn:focus-visible,
+  .sp .btn.is-focus,
+  .sp .in:focus-visible,
+  .sp .in.is-focus,
+  .sp a:focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .in {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #8a8a8a;
+    border-radius: 8px;
+    background: #0a0a0a;
+    color: #f5f5f5;
+    font: inherit;
+  }
+  .sp .in:hover,
+  .sp .in.is-hover {
+    border-color: #d4d4d4;
+  }
+  .sp .in::placeholder {
+    color: #a3a3a3;
+    opacity: 1;
+  }
+  .sp .ctl {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 44px;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .sp .ctl input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .ctl:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .btn,
+    .sp .in {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+    }
+  }
+  .sp .vid {
+    overflow: hidden;
+    border: 1px solid #4a4a4a;
+    border-radius: 10px;
+    background: #0a0a0a;
+  }
+  .sp .screen {
+    position: relative;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 8px;
+    aspect-ratio: 16 / 9;
+    min-height: 128px;
+    padding: 8px;
+    overflow: hidden;
+    background: #16202e;
+    text-align: center;
+  }
+  .sp .screen::before {
+    content: '';
+    position: absolute;
+    top: 12%;
+    right: 12%;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #e9c46a;
+  }
+  .sp .screen::after {
+    content: '';
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    bottom: -35%;
+    height: 60%;
+    border-radius: 50% 50% 0 0;
+    background: #24384f;
+  }
+  .sp .screen > * {
+    position: relative;
+    z-index: 1;
+  }
+  .sp .badge {
+    padding: 4px 10px;
+    border: 1px solid #8a8a8a;
+    border-radius: 999px;
+    background: #0a0a0a;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .sp .btn.big {
+    min-height: 52px;
+    padding: 0 28px;
+    border-color: #7cb7ff;
+    background: #7cb7ff;
+    color: #0a0a0a;
+    font-weight: 700;
+  }
+  .sp .btn.big:hover {
+    background: #a9d1ff;
+    border-color: #fff;
+  }
+  .sp .btn:disabled {
+    border-style: dashed;
+    border-color: #6b6b6b;
+    color: #a3a3a3;
+    cursor: not-allowed;
+  }
+  .sp .spin {
+    width: 32px;
+    height: 32px;
+    border: 4px solid #4a4a4a;
+    border-top-color: #7cb7ff;
+    border-radius: 50%;
+  }
+  .sp .err {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 2px solid #ffb4ab;
+    border-radius: 50%;
+    background: #0a0a0a;
+    color: #ffb4ab;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .sp .ctrls {
+    display: grid;
+    gap: 8px;
+    padding: 8px;
+  }
+  .sp .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .sp .time {
+    min-width: 0;
+    font-size: 0.875rem;
+    color: #d4d4d4;
+    text-align: center;
+  }
+  .sp .bar {
+    height: 6px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #3a3a3a;
+  }
+  .sp .fill {
+    display: block;
+    height: 100%;
+    background: #7cb7ff;
+  }
+  .sp .f0 {
+    width: 0;
+  }
+  .sp .f40 {
+    width: 40%;
+  }
+  .sp .f100 {
+    width: 100%;
+  }
+  .sp .cap {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 8px;
+    font-size: 0.875rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes sp-spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    @keyframes sp-bar {
+      from {
+        width: 0;
+      }
+      to {
+        width: 100%;
+      }
+    }
+    .sp:has(#sp-play:checked) .spin {
+      animation: sp-spin 1s linear infinite;
+    }
+    .sp:has(#sp-play:checked) .live .fill {
+      animation: sp-bar 6s linear infinite;
+    }
+  }
+</style>

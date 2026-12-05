@@ -277,6 +277,8 @@ test('the content comes from its files through the catalog alone: of the modules
     'scripts/own-build-server.ts',
     // The search proof's results, which it writes (pnpm search:proof)
     'scripts/search-proof.ts',
+    // The search index a build writes (dist/blume-search.json) and the development questions (lib/search-dev-questions.json), neither of them content
+    'scripts/search-dev-set.ts',
     // The stills and trees it writes beside the variants' files
     'scripts/specimen-recording.ts',
     // The code under specimens/ and what it imports, for the style sheets' scan

@@ -1,0 +1,12 @@
+{
+  "id": "floating-action-button--states",
+  "entry": "floating-action-button",
+  "title": "Floating button states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A round button floating over a scrolling list, shown at rest, with an open speed dial, hovered, focused, pressed, disabled, in three sizes and extended with a label.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "floating-action-button/states.html"
+}

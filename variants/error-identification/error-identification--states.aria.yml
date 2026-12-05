@@ -1,0 +1,21 @@
+- main:
+  - heading "Error identification" [level=1]
+  - paragraph: A wrong entry must be found, named and explained in words. Colour may help, but it cannot be the only sign.
+  - heading "Valid" [level=2]
+  - paragraph: The entry is accepted, so no error shows.
+  - text: Contact email
+  - textbox "Contact email": ops@example.com
+  - paragraph: Accepted.
+  - heading "Error (named in words)" [level=2]
+  - paragraph: The message names the field, says what is wrong and how to fix it. The icon and the word Error back up the red edge.
+  - text: Contact email
+  - textbox "Contact email" [invalid]: ops.example.com
+  - paragraph: "Error: Contact email needs an @ sign. Use a form like name@example.com"
+  - heading "Colour only (broken)" [level=2]
+  - paragraph: Only the edge turns red. A reader who cannot tell the colours apart is not told that anything is wrong, or what to fix.
+  - text: Contact email
+  - textbox "Contact email": ops.example.com
+  - heading "Try it" [level=2]
+  - paragraph: Type a wrong address, then press Tab. The message appears in words.
+  - text: Contact email
+  - textbox "Contact email"

@@ -1,0 +1,40 @@
+- main:
+  - heading "Steps" [level=1]
+  - paragraph: "Numbered stages in a fixed order: done, current and still ahead. This one is a checkout."
+  - heading "Rest" [level=2]
+  - paragraph: Move the current step. Earlier stages turn into checks, later ones stay muted.
+  - group "Current step":
+    - text: Current step
+    - radio "1 Cart"
+    - text: 1 Cart
+    - radio "2 Shipping" [checked]
+    - text: 2 Shipping
+    - radio "3 Payment"
+    - text: 3 Payment
+    - radio "4 Review"
+    - text: 4 Review
+  - heading "Step states" [level=2]
+  - paragraph: Each state has a mark and a word, so a black-and-white print still reads.
+  - list:
+    - listitem: "Completed: a check, may link back"
+    - listitem: "Current: a ringed number, bold label"
+    - listitem: "Upcoming: a muted number"
+    - listitem: "Failed: a cross and a message"
+  - heading "Linked back, hover and focus" [level=2]
+  - paragraph: A finished stage can be a link. The first is live; the next two hold hover and focus on. Stages ahead are inert.
+  - link "Cart":
+    - /url: "#sp-top"
+  - link "Cart":
+    - /url: "#sp-top"
+  - link "Cart":
+    - /url: "#sp-top"
+  - text: Payment
+  - heading "Vertical" [level=2]
+  - paragraph: The same stages as an ordered list, with a line and a hint under each label.
+  - list "Checkout progress":
+    - listitem: Cart 3 items
+    - listitem: 2 Shipping Add an address
+    - listitem: 3 Payment Choose a method
+  - heading "Narrow" [level=2]
+  - paragraph: On a phone the row collapses to one short line and four dashes.
+  - paragraph: Step 2 of 4 Shipping

@@ -1,0 +1,106 @@
+---
+title: 'Error identification'
+description: 'Error identification is the requirement that, when a form refuses input, the page points out the field at fault and says in words what went wrong.'
+type: term
+mode: wide
+area: accessibility
+otherNames:
+  - 'Error messages'
+  - 'Form validation error'
+  - 'Inline error'
+describedAs:
+  - 'a message that points out which field is wrong and says so in words, not just red'
+  - 'a red outline plus text telling you what to fix'
+  - 'the sentence above a form after I press submit that tells me which boxes need fixing'
+  - 'a page that only turns a box red and leaves me guessing what I typed wrong'
+  - 'a roundup of problems at the top of the form, each one jumping to the faulty box when pressed'
+describedAsJa:
+  - 'どの欄が間違いかを、赤色だけでなく言葉で示すメッセージ'
+  - '赤い枠と、直し方を伝える文字'
+  - '送信を押したあと、どの欄を直すのかを上にまとめて教えてくれる文'
+  - '枠が赤くなるだけで、何がいけないのか分からない入力画面'
+  - '押すと間違った欄へ飛べる問題の一覧が、フォームの先頭に出るもの'
+notTheSameAs:
+  - entry: inline-alert
+    difference: 'a message block placed in the page flow, not the rule that an input error is named in words'
+  - entry: form-field
+    difference: 'the label, input, hint and message together, not the error rule itself'
+usedFor: 'A form that rejects a value has one urgent job: tell the person which field is wrong and why, in words. A red outline alone is invisible to someone using a screen reader or unable to tell the colours apart. Naming the field and the problem in text lets every person fix it, on a sign-up page or at checkout, instead of facing a failed submit with no clue.'
+checks:
+  - 'The invalid input has aria-invalid set to true.'
+  - 'A text message next to the field names it and says what to fix.'
+  - 'The message is linked to the input with aria-describedby.'
+  - 'The error also shows an icon or the word Error, not only a red edge.'
+  - 'The text the user typed is still in the field after the error shows.'
+read:
+  - title: 'Understanding Success Criterion 3.3.1: Error Identification'
+    url: 'https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html'
+    publisher: 'W3C WAI'
+    kind: 'Guidelines'
+    lookFor: 'the heading "Understanding SC 3.3.1 Error Identification (Level A)" and the text under it'
+  - title: 'Validating Input | Web Accessibility Initiative (WAI)'
+    url: 'https://www.w3.org/WAI/tutorials/forms/validation/'
+    publisher: 'W3C'
+    kind: 'Documentation'
+    lookFor: 'the paragraph that begins "3.3.1 Error Identification (Level A)" and uses the name "Error identification"'
+  - title: 'Error-Message Guidelines'
+    url: 'https://www.nngroup.com/articles/error-message-guidelines/'
+    publisher: 'Nielsen Norman Group'
+    kind: 'Article'
+    lookFor: 'the paragraph that begins "Quality and error messages rarely go together, though. Product" and uses the name "Error messages"'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - error messages
+    - form validation error
+    - inline error
+    - message
+    - points
+    - field
+    - wrong
+    - says
+    - words
+    - just
+    - red
+    - outline
+    - plus
+    - text
+    - telling
+    - you
+    - what
+    - fix
+    - sentence
+    - above
+    - i
+    - press
+    - submit
+    - tells
+    - me
+    - boxes
+    - need
+    - fixing
+    - page
+    - only
+    - turns
+    - box
+    - leaves
+    - guessing
+    - typed
+    - roundup
+    - problems
+    - top
+    - each
+    - one
+    - jumping
+    - faulty
+    - pressed
+    - どの欄が間違いかを、赤色だけでなく言葉で示すメッセージ
+    - 赤い枠と、直し方を伝える文字
+    - 送信を押したあと、どの欄を直すのかを上にまとめて教えてくれる文
+    - 枠が赤くなるだけで、何がいけないのか分からない入力画面
+    - 押すと間違った欄へ飛べる問題の一覧が、フォームの先頭に出るもの
+---
+
+<EntryPage />

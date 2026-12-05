@@ -1,0 +1,100 @@
+---
+title: 'Landmark regions'
+description: 'Landmark regions are labelled sections of a page, such as banner, navigation, main and contentinfo, that assistive technology can list and jump to.'
+type: term
+mode: wide
+area: accessibility
+otherNames:
+  - 'Landmarks'
+  - 'Page regions'
+  - 'header, nav, main, footer'
+describedAs:
+  - 'the big named areas of a page, such as the top banner, navigation, main content and footer'
+  - 'sections a screen reader user can jump straight to'
+  - "the pop-up menu a screen reader shows of a page's big zones, such as Navigation and Main"
+  - 'the built-in HTML tags that tell a speech tool where the top strip, the menu, the article and the bottom strip are'
+  - 'named zones on a page that a blind visitor jumps between like chapters in a book'
+describedAsJa:
+  - '上の帯、ナビゲーション、本文、フッターなど、名前のあるページの大きな区画'
+  - 'スクリーンリーダーの利用者が直接移動できる区画'
+  - '読み上げツールの画面に出てくる、ナビゲーションや本文といった大きなまとまりの一覧'
+  - '上の帯、メニュー、記事、下の帯がそれぞれどこかを、ページの作りで示すタグ'
+  - 'ページの区画ごとに、目の見えない人が行き先を選べる仕組み'
+notTheSameAs:
+  - entry: site-header
+    difference: 'the visible top bar of a site; the banner landmark is the region role such a bar can expose'
+usedFor: 'On a busy page a screen reader user cannot read from the top every time. Named areas let them jump straight to the main content, the navigation or the footer and skip the rest. When a page holds two navigation areas, such as a top menu and a footer menu, each needs its own name to be told apart.'
+checks:
+  - 'The page has exactly one main element.'
+  - 'The page has one banner and one contentinfo region at the top level.'
+  - 'Each nav on a page with more than one nav has its own accessible name.'
+  - 'The accessibility tree shows the roles banner, navigation, main and contentinfo.'
+  - 'No visible content sits outside every landmark.'
+read:
+  - title: 'Landmark Regions | APG'
+    url: 'https://www.w3.org/WAI/ARIA/apg/practices/landmark-regions/'
+    publisher: 'W3C'
+    kind: 'Guidelines'
+    lookFor: 'the heading "Landmark Regions" and the text under it'
+  - title: 'Page Regions | Web Accessibility Initiative (WAI)'
+    url: 'https://www.w3.org/WAI/tutorials/page-structure/regions/'
+    publisher: 'W3C'
+    kind: 'Documentation'
+    lookFor: 'the heading "Page Regions" and the text under it'
+  - title: 'ARIA: landmark role - ARIA'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/landmark_role'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the paragraph that begins "A landmark is an abstract role for a section" and uses the name "Landmarks"'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - landmarks
+    - page regions
+    - header, nav, main, footer
+    - big
+    - named
+    - areas
+    - such
+    - top
+    - banner
+    - navigation
+    - main
+    - content
+    - sections
+    - screen
+    - reader
+    - user
+    - can
+    - jump
+    - straight
+    - pop-up
+    - menu
+    - shows
+    - page's
+    - zones
+    - built-in
+    - html
+    - tags
+    - tell
+    - speech
+    - tool
+    - strip
+    - article
+    - bottom
+    - blind
+    - visitor
+    - jumps
+    - like
+    - chapters
+    - book
+    - 上の帯、ナビゲーション、本文、フッターなど、名前のあるページの大きな区画
+    - スクリーンリーダーの利用者が直接移動できる区画
+    - 読み上げツールの画面に出てくる、ナビゲーションや本文といった大きなまとまりの一覧
+    - 上の帯、メニュー、記事、下の帯がそれぞれどこかを、ページの作りで示すタグ
+    - ページの区画ごとに、目の見えない人が行き先を選べる仕組み
+---
+
+<EntryPage />
