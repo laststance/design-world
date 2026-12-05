@@ -2,12 +2,12 @@
   "topRanks": 3,
   "requiredHitPercent": 95,
   "totals": {
-    "liveEntries": 88,
-    "indexedPages": 100,
-    "pending": 30,
-    "all": { "active": 45, "hits": 38, "hitRate": 0.8444 },
-    "english": { "active": 23, "hits": 16, "hitRate": 0.6957 },
-    "japanese": { "active": 22, "hits": 22, "hitRate": 1 }
+    "liveEntries": 209,
+    "indexedPages": 226,
+    "pending": 0,
+    "all": { "active": 139, "hits": 127, "hitRate": 0.9137 },
+    "english": { "active": 70, "hits": 65, "hitRate": 0.9286 },
+    "japanese": { "active": 69, "hits": 62, "hitRate": 0.8986 }
   },
   "questions": [
     {
@@ -18,8 +18,34 @@
       "rank": 1,
       "top3": [
         "/atlas/components/alert",
-        "/atlas/color/color-palette",
-        "/atlas/components/progress-bar"
+        "/atlas/components/status-dot",
+        "/atlas/color/semantic-colors"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "alt-text",
+      "language": "en",
+      "text": "what a blind visitor hears instead of seeing a photo on a website",
+      "address": "/atlas/accessibility/alt-text",
+      "rank": 1,
+      "top3": [
+        "/atlas/accessibility/alt-text",
+        "/atlas/accessibility/heading-structure",
+        "/atlas/motion/reduced-motion"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "avatar",
+      "language": "en",
+      "text": "the round little photo next to a username in a comment",
+      "address": "/atlas/components/avatar",
+      "rank": 1,
+      "top3": [
+        "/atlas/components/avatar",
+        "/atlas/components/hover-card",
+        "/atlas/components/avatar-group"
       ],
       "hit": true
     },
@@ -31,8 +57,8 @@
       "rank": 1,
       "top3": [
         "/atlas/effects/backdrop-blur",
-        "/atlas/typography/letter-spacing",
-        "/atlas/effects/gaussian-blur"
+        "/atlas/components/scrim",
+        "/atlas/styles/aqua"
       ],
       "hit": true
     },
@@ -44,8 +70,34 @@
       "rank": 1,
       "top3": [
         "/atlas/components/badge",
-        "/atlas/motion/reduced-motion",
-        "/atlas/motion/css-transition"
+        "/atlas/components/traffic-lights",
+        "/atlas/components/icon"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "bar-chart",
+      "language": "en",
+      "text": "a graph of tall and short rectangles, one for each category",
+      "address": "/atlas/components/bar-chart",
+      "rank": 1,
+      "top3": [
+        "/atlas/components/bar-chart",
+        "/atlas/components/text-input",
+        "/atlas/layout/sidebar-layout"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "blog-post",
+      "language": "ja",
+      "text": "日付と書いた人の名前がついた一本の記事のページ",
+      "address": "/atlas/pages/blog-post",
+      "rank": 1,
+      "top3": [
+        "/atlas/pages/blog-post",
+        "/atlas/components/date-picker",
+        "/atlas/components/heading"
       ],
       "hit": true
     },
@@ -57,8 +109,21 @@
       "rank": 1,
       "top3": [
         "/atlas/effects/border-radius",
-        "/atlas/components/card",
-        "/atlas/components/checkbox"
+        "/atlas/components/choice-cards",
+        "/atlas/components/button"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "bottom-navigation",
+      "language": "en",
+      "text": "the strip of icons along the lower edge of a phone app for moving between main sections",
+      "address": "/atlas/components/bottom-navigation",
+      "rank": 1,
+      "top3": [
+        "/atlas/components/bottom-navigation",
+        "/atlas/components/menu-bar-extra",
+        "/atlas/components/navigation-bar"
       ],
       "hit": true
     },
@@ -70,8 +135,8 @@
       "rank": 1,
       "top3": [
         "/atlas/effects/box-shadow",
-        "/atlas/typography/letter-spacing",
-        "/atlas/layout/card-grid"
+        "/atlas/styles/material-design",
+        "/atlas/styles/claymorphism"
       ],
       "hit": true
     },
@@ -83,8 +148,34 @@
       "rank": 1,
       "top3": [
         "/atlas/components/breadcrumbs",
-        "/atlas/components/pagination",
-        "/atlas/components/navigation-bar"
+        "/atlas/pages/home-page",
+        "/atlas/pages/product-listing-page"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "breakpoints",
+      "language": "ja",
+      "text": "画面の幅がある大きさを超えると配置が切り替わる境目",
+      "address": "/atlas/devices/breakpoints",
+      "rank": 1,
+      "top3": [
+        "/atlas/devices/breakpoints",
+        "/atlas/components/split-view",
+        "/atlas/motion/css-transition"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "captions",
+      "language": "ja",
+      "text": "動画の話し声を文字にして画面の下に出すもの",
+      "address": "/atlas/accessibility/captions",
+      "rank": 1,
+      "top3": [
+        "/atlas/accessibility/captions",
+        "/atlas/layout/centering",
+        "/atlas/components/chat-bubble"
       ],
       "hit": true
     },
@@ -93,11 +184,11 @@
       "language": "ja",
       "text": "写真とタイトルと文章をひとまとめにした四角いブロック",
       "address": "/atlas/components/card",
-      "rank": 1,
+      "rank": 3,
       "top3": [
-        "/atlas/components/card",
-        "/atlas/components/disclosure",
-        "/atlas/components/window"
+        "/atlas/components/choice-cards",
+        "/atlas/components/combo-button",
+        "/atlas/components/card"
       ],
       "hit": true
     },
@@ -106,11 +197,11 @@
       "language": "en",
       "text": "how to make a box sit in the exact center, both sideways and up and down",
       "address": "/atlas/layout/centering",
-      "rank": 1,
+      "rank": 3,
       "top3": [
-        "/atlas/layout/centering",
-        "/atlas/layout/flexbox-layout",
-        "/atlas/components/file-upload"
+        "/atlas/effects/box-shadow",
+        "/atlas/interactions/drag-and-drop",
+        "/atlas/layout/centering"
       ],
       "hit": true
     },
@@ -119,11 +210,37 @@
       "language": "ja",
       "text": "四角にチェックを入れて、当てはまるものを全部選べる欄",
       "address": "/atlas/components/checkbox",
-      "rank": 3,
+      "rank": 10,
       "top3": [
-        "/atlas/layout/css-box-model",
-        "/atlas/color/accent-color",
-        "/atlas/components/checkbox"
+        "/atlas/components/multi-select",
+        "/atlas/components/combobox",
+        "/atlas/components/choice-cards"
+      ],
+      "hit": false
+    },
+    {
+      "entry": "checkout-page",
+      "language": "en",
+      "text": "the final screen where I type my card number and address to pay",
+      "address": "/atlas/pages/checkout-page",
+      "rank": 1,
+      "top3": [
+        "/atlas/pages/checkout-page",
+        "/atlas/ux/dark-patterns",
+        "/atlas/components/card"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "code-block",
+      "language": "en",
+      "text": "a box on documentation sites where program text is lined up in typewriter letters",
+      "address": "/atlas/components/code-block",
+      "rank": 2,
+      "top3": [
+        "/atlas/typography/monospaced-font",
+        "/atlas/components/code-block",
+        "/atlas/typography/letter-spacing"
       ],
       "hit": true
     },
@@ -135,8 +252,34 @@
       "rank": 1,
       "top3": [
         "/atlas/color/dark-mode",
-        "/atlas/motion/css-transition",
-        "/atlas/typography/letter-spacing"
+        "/atlas/devices/dark-mode-system-setting",
+        "/atlas/layout/whitespace"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "dark-mode-system-setting",
+      "language": "ja",
+      "text": "スマホの設定に合わせてサイトが自動で暗くなる仕組み",
+      "address": "/atlas/devices/dark-mode-system-setting",
+      "rank": 1,
+      "top3": [
+        "/atlas/devices/dark-mode-system-setting",
+        "/atlas/devices/media-queries",
+        "/atlas/components/tabs"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "dark-patterns",
+      "language": "en",
+      "text": "sneaky designs that make it hard to cancel a subscription",
+      "address": "/atlas/ux/dark-patterns",
+      "rank": 1,
+      "top3": [
+        "/atlas/ux/dark-patterns",
+        "/atlas/components/progress-ring",
+        "/atlas/accessibility/captions"
       ],
       "hit": true
     },
@@ -149,7 +292,7 @@
       "top3": [
         "/atlas/components/divider",
         "/atlas/effects/underline-style",
-        "/atlas/components/card"
+        "/atlas/effects/scroll-edge-fade"
       ],
       "hit": true
     },
@@ -160,7 +303,7 @@
       "address": "/atlas/components/drawer",
       "rank": 2,
       "top3": [
-        "/atlas/components/scrollbar",
+        "/atlas/components/sheet",
         "/atlas/components/drawer",
         "/atlas/typography/sans-serif-typeface"
       ],
@@ -171,24 +314,50 @@
       "language": "en",
       "text": "motion that begins with a burst and then gently settles into place",
       "address": "/atlas/motion/ease-out",
-      "rank": 4,
+      "rank": 1,
       "top3": [
-        "/atlas/motion",
-        "/atlas/motion/reduced-motion",
-        "/atlas/components/skeleton"
+        "/atlas/motion/ease-out",
+        "/atlas/motion/spring-animation",
+        "/atlas/components/placeholder"
       ],
-      "hit": false
+      "hit": true
     },
     {
       "entry": "empty-state",
       "language": "en",
       "text": "the friendly screen with an illustration when a list has no items yet",
       "address": "/atlas/patterns/empty-state",
-      "rank": 2,
+      "rank": 1,
       "top3": [
-        "/atlas/layout/flexbox-layout",
         "/atlas/patterns/empty-state",
-        "/atlas/components/scrollbar"
+        "/atlas/components/image",
+        "/atlas/accessibility/screen-reader-only-text"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "error-message",
+      "language": "ja",
+      "text": "フォームに変なことを書いたとき、その下に出てくる直し方のメッセージ",
+      "address": "/atlas/ux/error-message",
+      "rank": 7,
+      "top3": [
+        "/atlas/accessibility/error-identification",
+        "/atlas/components/textarea",
+        "/atlas/components/toast"
+      ],
+      "hit": false
+    },
+    {
+      "entry": "focus-order",
+      "language": "ja",
+      "text": "Tabキーを押したときに選択が進んでいく順番",
+      "address": "/atlas/accessibility/focus-order",
+      "rank": 1,
+      "top3": [
+        "/atlas/accessibility/focus-order",
+        "/atlas/components/multi-select",
+        "/atlas/components/focus-ring"
       ],
       "hit": true
     },
@@ -197,13 +366,39 @@
       "language": "en",
       "text": "the thin lane of nothing separating one column from the next",
       "address": "/atlas/layout/gutter",
-      "rank": 6,
+      "rank": 9,
       "top3": [
-        "/atlas/layout/flexbox-layout",
         "/atlas/patterns/kanban-board",
-        "/atlas/components/card"
+        "/atlas/layout/sidebar-layout",
+        "/atlas/layout/masonry-layout"
       ],
       "hit": false
+    },
+    {
+      "entry": "heading-structure",
+      "language": "ja",
+      "text": "見出しの大きさを h1 から順番に正しく使い分けること",
+      "address": "/atlas/accessibility/heading-structure",
+      "rank": 1,
+      "top3": [
+        "/atlas/accessibility/heading-structure",
+        "/atlas/typography/type-hierarchy",
+        "/atlas/patterns/product-tour"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "hero",
+      "language": "en",
+      "text": "the big opening section of a startup website with one huge sentence and a button",
+      "address": "/atlas/components/hero",
+      "rank": 1,
+      "top3": [
+        "/atlas/components/hero",
+        "/atlas/layout/container",
+        "/atlas/components/button"
+      ],
+      "hit": true
     },
     {
       "entry": "hex-color-code",
@@ -213,10 +408,23 @@
       "rank": 1,
       "top3": [
         "/atlas/color/hex-color-code",
-        "/atlas/color/linear-gradient",
-        "/atlas/color/color-palette"
+        "/atlas/typography/text-alignment",
+        "/atlas/devices/mobile-first"
       ],
       "hit": true
+    },
+    {
+      "entry": "home-page",
+      "language": "ja",
+      "text": "サイトを開いたときに最初に出てくる玄関のようなページ",
+      "address": "/atlas/pages/home-page",
+      "rank": 4,
+      "top3": [
+        "/atlas/components/hero",
+        "/atlas/accessibility/skip-link",
+        "/atlas/patterns/empty-state"
+      ],
+      "hit": false
     },
     {
       "entry": "hover-effect",
@@ -226,8 +434,8 @@
       "rank": 1,
       "top3": [
         "/atlas/motion/hover-effect",
-        "/atlas/motion/keyframe-animation",
-        "/atlas/motion/css-transition"
+        "/atlas/motion/css-transition",
+        "/atlas/motion/keyframe-animation"
       ],
       "hit": true
     },
@@ -236,13 +444,13 @@
       "language": "en",
       "text": "the blinking line in a text box that shows where my typing will go",
       "address": "/atlas/components/insertion-caret",
-      "rank": 6,
+      "rank": 1,
       "top3": [
-        "/atlas/layout/flexbox-layout",
+        "/atlas/components/insertion-caret",
         "/atlas/styles/material-design",
-        "/atlas/color/linear-gradient"
+        "/atlas/components/one-time-code-input"
       ],
-      "hit": false
+      "hit": true
     },
     {
       "entry": "italic",
@@ -252,8 +460,8 @@
       "rank": 1,
       "top3": [
         "/atlas/typography/italic",
-        "/atlas/typography/typeface",
-        "/atlas/components/insertion-caret"
+        "/atlas/components/resize-handle",
+        "/atlas/styles/windows-aero"
       ],
       "hit": true
     },
@@ -265,8 +473,8 @@
       "rank": 1,
       "top3": [
         "/atlas/patterns/kanban-board",
-        "/atlas/layout/sticky-positioning",
-        "/atlas/components/scrollbar"
+        "/atlas/interactions/drag-and-drop",
+        "/atlas/layout/sticky-positioning"
       ],
       "hit": true
     },
@@ -275,11 +483,24 @@
       "language": "ja",
       "text": "途中の動きを段階ごとに決めて、自動で動かす仕組み",
       "address": "/atlas/motion/keyframe-animation",
-      "rank": 1,
+      "rank": 3,
       "top3": [
-        "/atlas/motion/keyframe-animation",
+        "/atlas/accessibility/heading-structure",
         "/atlas/color/rgb-color",
-        "/atlas/typography/text-truncation"
+        "/atlas/motion/keyframe-animation"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "line-chart",
+      "language": "ja",
+      "text": "売上の増減を日ごとに点でつないで線にしたグラフ",
+      "address": "/atlas/components/line-chart",
+      "rank": 2,
+      "top3": [
+        "/atlas/components/timeline",
+        "/atlas/components/line-chart",
+        "/atlas/components/stepper"
       ],
       "hit": true
     },
@@ -288,13 +509,13 @@
       "language": "en",
       "text": "the gap between lines of a paragraph that makes it easier to read",
       "address": "/atlas/typography/line-height",
-      "rank": 4,
+      "rank": 2,
       "top3": [
-        "/atlas/layout/flexbox-layout",
-        "/atlas/typography/letter-spacing",
-        "/atlas/layout/whitespace"
+        "/atlas/layout/whitespace",
+        "/atlas/typography/line-height",
+        "/atlas/ux/recognition-over-recall"
       ],
-      "hit": false
+      "hit": true
     },
     {
       "entry": "linear-gradient",
@@ -304,8 +525,34 @@
       "rank": 1,
       "top3": [
         "/atlas/color/linear-gradient",
-        "/atlas/color/contrast-ratio",
-        "/atlas/color/dark-mode"
+        "/atlas/components/color-well",
+        "/atlas/components/line-chart"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "link",
+      "language": "ja",
+      "text": "青い下線の付いた文字をクリックすると別のページに飛ぶやつ",
+      "address": "/atlas/components/link",
+      "rank": 1,
+      "top3": [
+        "/atlas/components/link",
+        "/atlas/components/scrim",
+        "/atlas/styles/vernacular-web"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "list",
+      "language": "ja",
+      "text": "箇条書きの黒丸が付いて縦に並んでいる項目",
+      "address": "/atlas/components/list",
+      "rank": 1,
+      "top3": [
+        "/atlas/components/list",
+        "/atlas/components/table",
+        "/atlas/components/chat-bubble"
       ],
       "hit": true
     },
@@ -317,8 +564,21 @@
       "rank": 1,
       "top3": [
         "/atlas/layout/margin",
-        "/atlas/layout/css-box-model",
-        "/atlas/layout/gutter"
+        "/atlas/layout/bento-grid",
+        "/atlas/layout/css-box-model"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "microcopy",
+      "language": "en",
+      "text": "the tiny helpful words on buttons and hints in an app",
+      "address": "/atlas/ux/microcopy",
+      "rank": 1,
+      "top3": [
+        "/atlas/ux/microcopy",
+        "/atlas/components/menu-bar-extra",
+        "/atlas/components/combo-button"
       ],
       "hit": true
     },
@@ -327,11 +587,11 @@
       "language": "en",
       "text": "a very clean look with lots of empty room and hardly anything on the screen",
       "address": "/atlas/styles/minimalism",
-      "rank": 3,
+      "rank": 1,
       "top3": [
-        "/atlas/layout/flexbox-layout",
-        "/atlas/typography/letter-spacing",
-        "/atlas/styles/minimalism"
+        "/atlas/styles/minimalism",
+        "/atlas/layout/whitespace",
+        "/atlas/layout/padding"
       ],
       "hit": true
     },
@@ -340,11 +600,11 @@
       "language": "en",
       "text": "a window that jumps up over the app and blocks everything else until I press OK",
       "address": "/atlas/components/modal",
-      "rank": 2,
+      "rank": 1,
       "top3": [
-        "/atlas/components/window",
         "/atlas/components/modal",
-        "/atlas/components/file-upload"
+        "/atlas/components/sheet",
+        "/decisions/drawer-over-or-beside"
       ],
       "hit": true
     },
@@ -353,10 +613,10 @@
       "language": "en",
       "text": "the typewriter-looking letters used for code, where every letter is equally wide",
       "address": "/atlas/typography/monospaced-font",
-      "rank": 2,
+      "rank": 1,
       "top3": [
-        "/atlas/typography/letter-spacing",
         "/atlas/typography/monospaced-font",
+        "/atlas/typography/letter-spacing",
         "/atlas/color/hex-color-code"
       ],
       "hit": true
@@ -369,8 +629,8 @@
       "rank": 1,
       "top3": [
         "/atlas/components/pagination",
-        "/atlas/layout/gutter",
-        "/atlas/typography/type-scale"
+        "/atlas/pages/search-results-page",
+        "/atlas/components/list"
       ],
       "hit": true
     },
@@ -382,8 +642,34 @@
       "rank": 1,
       "top3": [
         "/atlas/components/pointer",
-        "/atlas/typography/typeface",
-        "/atlas/layout/sticky-positioning"
+        "/atlas/layout/sticky-positioning",
+        "/atlas/components/inline-alert"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "product-page",
+      "language": "ja",
+      "text": "ネットショップで一つの品物を大きな写真つきで紹介し、買い物かごに追加できる画面",
+      "address": "/atlas/pages/product-page",
+      "rank": 4,
+      "top3": [
+        "/atlas/layout/bento-grid",
+        "/atlas/components/lightbox",
+        "/atlas/pages/profile-page"
+      ],
+      "hit": false
+    },
+    {
+      "entry": "profile-page",
+      "language": "ja",
+      "text": "ユーザーのアイコンと自己紹介と投稿が並ぶページ",
+      "address": "/atlas/pages/profile-page",
+      "rank": 1,
+      "top3": [
+        "/atlas/pages/profile-page",
+        "/atlas/styles/vernacular-web",
+        "/atlas/styles/frutiger-aero"
       ],
       "hit": true
     },
@@ -395,8 +681,8 @@
       "rank": 1,
       "top3": [
         "/atlas/components/progress-bar",
-        "/atlas/typography/web-font",
-        "/atlas/components/tag"
+        "/atlas/components/progress-ring",
+        "/atlas/components/steps"
       ],
       "hit": true
     },
@@ -405,11 +691,24 @@
       "language": "en",
       "text": "a setting for anyone who gets dizzy when things move around on screens",
       "address": "/atlas/motion/reduced-motion",
-      "rank": 3,
+      "rank": 1,
       "top3": [
-        "/atlas/components/switch",
-        "/atlas/components/scrollbar",
-        "/atlas/motion/reduced-motion"
+        "/atlas/motion/reduced-motion",
+        "/atlas/motion/parallax-scrolling",
+        "/atlas/components/switch"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "responsive-images",
+      "language": "ja",
+      "text": "スマホには軽い小さな画像を、大きな画面には大きな画像を配る仕組み",
+      "address": "/atlas/devices/responsive-images",
+      "rank": 1,
+      "top3": [
+        "/atlas/devices/responsive-images",
+        "/atlas/color/rgb-color",
+        "/atlas/accessibility/landmark-regions"
       ],
       "hit": true
     },
@@ -421,8 +720,21 @@
       "rank": 1,
       "top3": [
         "/atlas/layout/responsive-layout",
-        "/atlas/layout/twelve-column-grid",
-        "/atlas/components/navigation-bar"
+        "/atlas/layout/masonry-layout",
+        "/atlas/devices/dark-mode-system-setting"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "screen-reader-only-text",
+      "language": "en",
+      "text": "writing that nobody can see on the page but blind users’ software still reads out",
+      "address": "/atlas/accessibility/screen-reader-only-text",
+      "rank": 1,
+      "top3": [
+        "/atlas/accessibility/screen-reader-only-text",
+        "/atlas/accessibility/heading-structure",
+        "/atlas/components/outline-view"
       ],
       "hit": true
     },
@@ -434,8 +746,21 @@
       "rank": 1,
       "top3": [
         "/atlas/components/scrollbar",
-        "/atlas/components/banner",
-        "/atlas/components/site-header"
+        "/atlas/components/scrollspy",
+        "/atlas/effects/scroll-edge-fade"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "select",
+      "language": "en",
+      "text": "a field where you pick one item from a list that drops down, like choosing your country",
+      "address": "/atlas/components/select",
+      "rank": 3,
+      "top3": [
+        "/atlas/components/combobox",
+        "/atlas/interactions/drag-and-drop",
+        "/atlas/components/select"
       ],
       "hit": true
     },
@@ -447,8 +772,8 @@
       "rank": 1,
       "top3": [
         "/atlas/color/semantic-colors",
-        "/atlas/components/alert",
-        "/atlas/effects/underline-style"
+        "/atlas/accessibility/use-of-color",
+        "/atlas/components/alert"
       ],
       "hit": true
     },
@@ -457,10 +782,10 @@
       "language": "ja",
       "text": "文字の端に小さな飾りがある、明朝体みたいな書体",
       "address": "/atlas/typography/serif-typeface",
-      "rank": 2,
+      "rank": 1,
       "top3": [
-        "/atlas/typography/typeface",
         "/atlas/typography/serif-typeface",
+        "/atlas/typography/typeface",
         "/atlas/typography/web-font"
       ],
       "hit": true
@@ -473,8 +798,21 @@
       "rank": 1,
       "top3": [
         "/atlas/layout/sidebar-layout",
-        "/atlas/typography/text-alignment",
-        "/atlas/layout/responsive-layout"
+        "/atlas/components/split-view",
+        "/atlas/layout/css-grid-layout"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "sign-in-page",
+      "language": "en",
+      "text": "the screen where I put my email and password to get into my account",
+      "address": "/atlas/pages/sign-in-page",
+      "rank": 1,
+      "top3": [
+        "/atlas/pages/sign-in-page",
+        "/atlas/layout/sidebar-layout",
+        "/atlas/components/tabs"
       ],
       "hit": true
     },
@@ -486,8 +824,21 @@
       "rank": 1,
       "top3": [
         "/atlas/components/skeleton",
-        "/atlas/typography/text-truncation",
-        "/atlas/color/neutral-colors"
+        "/atlas/components/spinner",
+        "/atlas/accessibility/alt-text"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "skip-link",
+      "language": "en",
+      "text": "a link nobody sees until the keyboard reaches it, which lets you leap over the menu",
+      "address": "/atlas/accessibility/skip-link",
+      "rank": 1,
+      "top3": [
+        "/atlas/accessibility/skip-link",
+        "/atlas/accessibility/focus-order",
+        "/atlas/components/hover-card"
       ],
       "hit": true
     },
@@ -496,24 +847,24 @@
       "language": "en",
       "text": "the little handle you pull along a bar to make the volume louder",
       "address": "/atlas/components/slider",
-      "rank": 6,
+      "rank": 1,
       "top3": [
-        "/atlas/components/scrollbar",
-        "/atlas/layout/flexbox-layout",
-        "/atlas/components/progress-bar"
+        "/atlas/components/slider",
+        "/atlas/components/resize-handle",
+        "/atlas/components/menu-bar-extra"
       ],
-      "hit": false
+      "hit": true
     },
     {
       "entry": "spinner",
       "language": "en",
       "text": "that little circle going round and round while an app thinks",
       "address": "/atlas/components/spinner",
-      "rank": 6,
+      "rank": 4,
       "top3": [
         "/atlas/effects/border-radius",
-        "/atlas/motion/css-transition",
-        "/atlas/components/radio-button"
+        "/atlas/components/avatar",
+        "/atlas/components/traffic-lights"
       ],
       "hit": false
     },
@@ -522,24 +873,24 @@
       "language": "en",
       "text": "a header that scrolls away and then stays stuck to the top of the screen",
       "address": "/atlas/layout/sticky-positioning",
-      "rank": 5,
+      "rank": 1,
       "top3": [
+        "/atlas/layout/sticky-positioning",
         "/atlas/components/site-header",
-        "/atlas/layout/flexbox-layout",
-        "/atlas/typography/letter-spacing"
+        "/atlas/components/bottom-navigation"
       ],
-      "hit": false
+      "hit": true
     },
     {
       "entry": "switch",
       "language": "en",
       "text": "a little pill you slide left or right to turn a setting on",
       "address": "/atlas/components/switch",
-      "rank": 2,
+      "rank": 1,
       "top3": [
-        "/atlas/layout/flexbox-layout",
         "/atlas/components/switch",
-        "/atlas/components/slider"
+        "/atlas/components/token-field",
+        "/atlas/components/one-time-code-input"
       ],
       "hit": true
     },
@@ -548,11 +899,11 @@
       "language": "ja",
       "text": "記事の下についている、小さな分類のラベル",
       "address": "/atlas/components/tag",
-      "rank": 3,
+      "rank": 2,
       "top3": [
-        "/atlas/typography/type-hierarchy",
         "/atlas/effects/underline-style",
-        "/atlas/components/tag"
+        "/atlas/components/tag",
+        "/atlas/typography/body-text"
       ],
       "hit": true
     },
@@ -565,7 +916,7 @@
       "top3": [
         "/atlas/typography/text-alignment",
         "/atlas/layout/container",
-        "/atlas/layout/centering"
+        "/atlas/components/comparison-slider"
       ],
       "hit": true
     },
@@ -577,8 +928,47 @@
       "rank": 1,
       "top3": [
         "/atlas/typography/text-truncation",
-        "/atlas/components/scrollbar",
-        "/atlas/layout/sticky-positioning"
+        "/atlas/effects/scroll-edge-fade",
+        "/atlas/pages/home-page"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "textarea",
+      "language": "en",
+      "text": "a roomy field for typing a whole paragraph that you can drag bigger at the corner",
+      "address": "/atlas/components/textarea",
+      "rank": 1,
+      "top3": [
+        "/atlas/components/textarea",
+        "/atlas/components/resize-handle",
+        "/atlas/components/token-field"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "touch-target-size",
+      "language": "en",
+      "text": "buttons that are too tiny to tap with a thumb",
+      "address": "/atlas/devices/touch-target-size",
+      "rank": 2,
+      "top3": [
+        "/atlas/components/bottom-navigation",
+        "/atlas/devices/touch-target-size",
+        "/atlas/components/combo-button"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "video",
+      "language": "ja",
+      "text": "ページの中でそのまま再生できる動画の枠",
+      "address": "/atlas/components/video",
+      "rank": 1,
+      "top3": [
+        "/atlas/components/video",
+        "/atlas/layout/centering",
+        "/atlas/components/hud-panel"
       ],
       "hit": true
     },
@@ -587,11 +977,843 @@
       "language": "ja",
       "text": "ページを開いたときにダウンロードされて、好きな書体で表示させるファイル",
       "address": "/atlas/typography/web-font",
+      "rank": 1,
+      "top3": [
+        "/atlas/typography/web-font",
+        "/atlas/devices/viewport-meta",
+        "/atlas/typography/typeface"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "accessible-name",
+      "language": "en",
+      "text": "the text a screen reader speaks aloud for a button that only shows an icon",
+      "address": "/atlas/accessibility/accessible-name",
       "rank": 2,
       "top3": [
-        "/atlas/typography/typeface",
-        "/atlas/typography/web-font",
-        "/atlas/color/accent-color"
+        "/atlas/accessibility/screen-reader-only-text",
+        "/atlas/accessibility/accessible-name",
+        "/atlas/accessibility/alt-text"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "landmark-regions",
+      "language": "ja",
+      "text": "画面を読み上げる道具を使う人が、ヘッダーや本文やナビへ一気に飛べるように、ページを大きな区画に分けておくこと",
+      "address": "/atlas/accessibility/landmark-regions",
+      "rank": 1,
+      "top3": [
+        "/atlas/accessibility/landmark-regions",
+        "/atlas/layout/css-grid-layout",
+        "/atlas/accessibility/alt-text"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "form-labels",
+      "language": "en",
+      "text": "making sure each text box has a caption that a screen reader reads out when you land in it",
+      "address": "/atlas/accessibility/form-labels",
+      "rank": 7,
+      "top3": [
+        "/atlas/components/modal",
+        "/atlas/accessibility/screen-reader-only-text",
+        "/atlas/accessibility/captions"
+      ],
+      "hit": false
+    },
+    {
+      "entry": "use-of-color",
+      "language": "ja",
+      "text": "色が見えない人にも伝わるように、赤と緑の違いだけで意味を示さないこと",
+      "address": "/atlas/accessibility/use-of-color",
+      "rank": 1,
+      "top3": [
+        "/atlas/accessibility/use-of-color",
+        "/atlas/color/semantic-colors",
+        "/atlas/effects/underline-style"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "accent-color",
+      "language": "en",
+      "text": "the highlight colour you choose in system settings that tints buttons and selected rows",
+      "address": "/atlas/color/accent-color",
+      "rank": 1,
+      "top3": [
+        "/atlas/color/accent-color",
+        "/atlas/components/pop-up-button",
+        "/atlas/styles/liquid-glass"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "neutral-colors",
+      "language": "ja",
+      "text": "グレーや白や黒のように、赤や青の気配がない色の仲間。背景や文字に使う",
+      "address": "/atlas/color/neutral-colors",
+      "rank": 1,
+      "top3": [
+        "/atlas/color/neutral-colors",
+        "/atlas/color/dark-mode",
+        "/atlas/layout/padding"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "primary-color",
+      "language": "en",
+      "text": "the main brand colour that shows up on the most important buttons and links of a design",
+      "address": "/atlas/color/primary-color",
+      "rank": 1,
+      "top3": [
+        "/atlas/color/primary-color",
+        "/atlas/layout/visual-hierarchy",
+        "/atlas/accessibility/skip-link"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "hover-card",
+      "language": "ja",
+      "text": "リンクの上にカーソルを重ねている間だけ、ふわっと出てきて、その人の簡単な紹介を見せる四角いカード",
+      "address": "/atlas/components/hover-card",
+      "rank": 1,
+      "top3": [
+        "/atlas/components/hover-card",
+        "/atlas/pages/profile-page",
+        "/atlas/layout/bento-grid"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "disclosure",
+      "language": "en",
+      "text": "a heading you click to show or hide the paragraph underneath it",
+      "address": "/atlas/components/disclosure",
+      "rank": 1,
+      "top3": [
+        "/atlas/components/disclosure",
+        "/atlas/components/tabs",
+        "/atlas/accessibility/heading-structure"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "navigation-bar",
+      "language": "ja",
+      "text": "スマホの画面の一番上にある、戻るボタンと題名が並んだ帯",
+      "address": "/atlas/components/navigation-bar",
+      "rank": null,
+      "top3": [
+        "/atlas/components/split-view",
+        "/atlas/components/hamburger-menu",
+        "/atlas/components/steps"
+      ],
+      "hit": false
+    },
+    {
+      "entry": "steps",
+      "language": "en",
+      "text": "a row of numbered circles joined by a line that shows which page of a multi-page signup you are on",
+      "address": "/atlas/components/steps",
+      "rank": 1,
+      "top3": [
+        "/atlas/components/steps",
+        "/atlas/pages/product-listing-page",
+        "/atlas/components/line-chart"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "outline-view",
+      "language": "ja",
+      "text": "フォルダの中にフォルダが入っていて、三角を押すと下の階層が開いていく、字下げされた一覧",
+      "address": "/atlas/components/outline-view",
+      "rank": 1,
+      "top3": [
+        "/atlas/components/outline-view",
+        "/atlas/components/disclosure-triangle",
+        "/atlas/components/column-view"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "radio-button",
+      "language": "en",
+      "text": "a round dot choice where picking one automatically unpicks the others in the group",
+      "address": "/atlas/components/radio-button",
+      "rank": 1,
+      "top3": [
+        "/atlas/components/radio-button",
+        "/atlas/components/choice-cards",
+        "/atlas/styles/aqua"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "scrim",
+      "language": "ja",
+      "text": "ダイアログを出したとき、後ろのページ全体にかかる半透明の暗いベール",
+      "address": "/atlas/components/scrim",
+      "rank": 1,
+      "top3": [
+        "/atlas/components/scrim",
+        "/atlas/effects/backdrop-blur",
+        "/atlas/styles/windows-aero"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "chat-bubble",
+      "language": "en",
+      "text": "the rounded speech-shaped box that wraps every line of a messaging conversation, leaning left or right",
+      "address": "/atlas/components/chat-bubble",
+      "rank": 1,
+      "top3": [
+        "/atlas/components/chat-bubble",
+        "/atlas/layout/flexbox-layout",
+        "/atlas/effects/border-radius"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "property-filter",
+      "language": "ja",
+      "text": "「ステータス が 完了」のように項目と条件と値を選んで、小さな絞り込みの札を足していく検索ボックス",
+      "address": "/atlas/components/property-filter",
+      "rank": 1,
+      "top3": [
+        "/atlas/components/property-filter",
+        "/atlas/components/progress-ring",
+        "/atlas/components/checkbox"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "toast",
+      "language": "en",
+      "text": "a brief note that slides up near the corner for a few seconds and disappears by itself",
+      "address": "/atlas/components/toast",
+      "rank": 1,
+      "top3": [
+        "/atlas/components/toast",
+        "/atlas/effects/border-radius",
+        "/atlas/interactions/drag-and-drop"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "file-upload",
+      "language": "ja",
+      "text": "手元のデータを枠へ放り込むか、ボタンで選んで送るところ",
+      "address": "/atlas/components/file-upload",
+      "rank": 4,
+      "top3": [
+        "/atlas/components/choice-cards",
+        "/atlas/interactions/drag-and-drop",
+        "/atlas/components/property-filter"
+      ],
+      "hit": false
+    },
+    {
+      "entry": "combobox",
+      "language": "en",
+      "text": "a text box that drops down a list of suggestions as you type and lets you pick one",
+      "address": "/atlas/components/combobox",
+      "rank": 2,
+      "top3": [
+        "/atlas/interactions/drag-and-drop",
+        "/atlas/components/combobox",
+        "/atlas/components/select"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "token-field",
+      "language": "ja",
+      "text": "メールの宛先を入れると、名前が丸い小さな札になって並んで、一つずつ消せる入力欄",
+      "address": "/atlas/components/token-field",
+      "rank": 1,
+      "top3": [
+        "/atlas/components/token-field",
+        "/atlas/accessibility/form-labels",
+        "/atlas/components/multi-select"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "banner",
+      "language": "en",
+      "text": "a wide strip across the upper edge with an announcement and a close button",
+      "address": "/atlas/components/banner",
+      "rank": 1,
+      "top3": [
+        "/atlas/components/banner",
+        "/atlas/components/site-header",
+        "/atlas/components/traffic-lights"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "icon",
+      "language": "ja",
+      "text": "ボタンや一覧の横に置いて、意味を一目で伝える小さな絵",
+      "address": "/atlas/components/icon",
+      "rank": 1,
+      "top3": [
+        "/atlas/components/icon",
+        "/atlas/components/disclosure-triangle",
+        "/atlas/components/checkbox"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "inline-alert",
+      "language": "en",
+      "text": "a coloured message box that sits within the page content next to the thing it warns about, rather than hovering above the page",
+      "address": "/atlas/components/inline-alert",
+      "rank": 1,
+      "top3": [
+        "/atlas/components/inline-alert",
+        "/atlas/pages/sign-in-page",
+        "/atlas/typography/text-alignment"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "status-dot",
+      "language": "ja",
+      "text": "名前の横についている、緑や赤の小さな丸で、今つながっているか離席中かを示すもの",
+      "address": "/atlas/components/status-dot",
+      "rank": 1,
+      "top3": [
+        "/atlas/components/status-dot",
+        "/atlas/components/badge",
+        "/atlas/components/avatar"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "image",
+      "language": "en",
+      "text": "a picture embedded in a page that keeps its shape as the window gets narrower",
+      "address": "/atlas/components/image",
+      "rank": 13,
+      "top3": [
+        "/atlas/layout/responsive-layout",
+        "/atlas/components/video",
+        "/atlas/layout/gutter"
+      ],
+      "hit": false
+    },
+    {
+      "entry": "hamburger-menu",
+      "language": "ja",
+      "text": "横線が三本重なった形のボタンで、押すとメニューが開く",
+      "address": "/atlas/components/hamburger-menu",
+      "rank": 1,
+      "top3": [
+        "/atlas/components/hamburger-menu",
+        "/atlas/components/drawer",
+        "/atlas/layout/responsive-layout"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "disclosure-triangle",
+      "language": "en",
+      "text": "a tiny arrow that turns from sideways to pointing down when you open a row of a list",
+      "address": "/atlas/components/disclosure-triangle",
+      "rank": 1,
+      "top3": [
+        "/atlas/components/disclosure-triangle",
+        "/atlas/components/submenu",
+        "/atlas/components/column-view"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "segmented-control",
+      "language": "ja",
+      "text": "角の丸い横長の帯が区切られていて、そのうち一つだけが選ばれて白く浮き上がる切り替え",
+      "address": "/atlas/components/segmented-control",
+      "rank": 1,
+      "top3": [
+        "/atlas/components/segmented-control",
+        "/atlas/components/switch",
+        "/atlas/components/combo-button"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "color-well",
+      "language": "en",
+      "text": "a small swatch box; press it and a picker opens for choosing a colour",
+      "address": "/atlas/components/color-well",
+      "rank": 1,
+      "top3": [
+        "/atlas/components/color-well",
+        "/atlas/components/wheel-picker",
+        "/atlas/components/pop-up-button"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "button",
+      "language": "ja",
+      "text": "押すと動作が始まる、長方形で文字の入った、クリックするためのパーツ",
+      "address": "/atlas/components/button",
+      "rank": 1,
+      "top3": [
+        "/atlas/components/button",
+        "/atlas/components/combo-button",
+        "/atlas/components/video"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "date-picker",
+      "language": "en",
+      "text": "a little calendar that opens so you can click a day rather than keying in the numbers",
+      "address": "/atlas/components/date-picker",
+      "rank": 1,
+      "top3": [
+        "/atlas/components/date-picker",
+        "/atlas/components/property-filter",
+        "/atlas/components/segmented-control"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "floating-action-button",
+      "language": "ja",
+      "text": "画面の右下に浮かんでいる、丸くて大きなボタン。新規作成などに使う",
+      "address": "/atlas/components/floating-action-button",
+      "rank": 1,
+      "top3": [
+        "/atlas/components/floating-action-button",
+        "/atlas/styles/material-design",
+        "/atlas/components/toolbar"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "form-label",
+      "language": "en",
+      "text": "the short words next to or above a text box that say what to type in it",
+      "address": "/atlas/components/form-label",
+      "rank": 6,
+      "top3": [
+        "/atlas/ux/error-message",
+        "/atlas/accessibility/form-labels",
+        "/atlas/accessibility/alt-text"
+      ],
+      "hit": false
+    },
+    {
+      "entry": "traffic-lights",
+      "language": "ja",
+      "text": "赤と黄色と緑の丸いボタンが左上に三つ並んでいる、パソコンのウィンドウの角",
+      "address": "/atlas/components/traffic-lights",
+      "rank": 1,
+      "top3": [
+        "/atlas/components/traffic-lights",
+        "/atlas/styles/aqua",
+        "/atlas/components/hamburger-menu"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "placeholder",
+      "language": "en",
+      "text": "the faint grey hint text shown before you type anything; it vanishes when you start",
+      "address": "/atlas/components/placeholder",
+      "rank": 2,
+      "top3": [
+        "/atlas/ux/placeholder-text",
+        "/atlas/components/placeholder",
+        "/atlas/effects/scroll-edge-fade"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "toggle-group",
+      "language": "ja",
+      "text": "横一列の四角いボタンで、文字を太くしたり傾けたりする系のように、いくつも押し込んだままにしておけるもの",
+      "address": "/atlas/components/toggle-group",
+      "rank": 2,
+      "top3": [
+        "/atlas/layout/bento-grid",
+        "/atlas/components/toggle-group",
+        "/atlas/components/one-time-code-input"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "multi-select",
+      "language": "en",
+      "text": "a drop-down where you can tick several options and they all show up together in the box",
+      "address": "/atlas/components/multi-select",
+      "rank": 2,
+      "top3": [
+        "/atlas/components/checkbox",
+        "/atlas/components/multi-select",
+        "/atlas/components/select"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "hud-panel",
+      "language": "ja",
+      "text": "動画の上に浮かぶ、黒くて半透明の小さなパネルで、情報や操作をまとめて出すもの",
+      "address": "/atlas/components/hud-panel",
+      "rank": 1,
+      "top3": [
+        "/atlas/components/hud-panel",
+        "/atlas/effects/backdrop-blur",
+        "/atlas/components/card"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "media-queries",
+      "language": "en",
+      "text": "CSS rules that only apply when the screen is narrower than some width",
+      "address": "/atlas/devices/media-queries",
+      "rank": 1,
+      "top3": [
+        "/atlas/devices/media-queries",
+        "/atlas/layout/css-box-model",
+        "/atlas/devices/mobile-first"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "scroll-edge-fade",
+      "language": "ja",
+      "text": "スクロールする一覧の上と下の縁が、くっきり切れずに背景へ溶けていくところ",
+      "address": "/atlas/effects/scroll-edge-fade",
+      "rank": 1,
+      "top3": [
+        "/atlas/effects/scroll-edge-fade",
+        "/atlas/motion/keyframe-animation",
+        "/atlas/motion/css-transition"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "drag-and-drop",
+      "language": "en",
+      "text": "grab something with the mouse, carry it across the screen and let go over another spot to put it there",
+      "address": "/atlas/interactions/drag-and-drop",
+      "rank": 1,
+      "top3": [
+        "/atlas/interactions/drag-and-drop",
+        "/atlas/components/link",
+        "/atlas/components/floating-action-button"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "card-grid",
+      "language": "ja",
+      "text": "同じ大きさのカードが縦横に整然と並んだ一覧",
+      "address": "/atlas/layout/card-grid",
+      "rank": 1,
+      "top3": [
+        "/atlas/layout/card-grid",
+        "/atlas/components/table",
+        "/atlas/components/column-view"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "twelve-column-grid",
+      "language": "en",
+      "text": "splitting a layout into a dozen equal vertical strips so items can span some of them",
+      "address": "/atlas/layout/twelve-column-grid",
+      "rank": 1,
+      "top3": [
+        "/atlas/layout/twelve-column-grid",
+        "/atlas/layout/css-grid-layout",
+        "/atlas/layout/masonry-layout"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "visual-hierarchy",
+      "language": "ja",
+      "text": "大きさや色や太さで、ページの中でどこから先に目が行くかを決めること",
+      "address": "/atlas/layout/visual-hierarchy",
+      "rank": 1,
+      "top3": [
+        "/atlas/layout/visual-hierarchy",
+        "/atlas/accessibility/landmark-regions",
+        "/atlas/accessibility/heading-structure"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "bento-grid",
+      "language": "en",
+      "text": "a collage of boxes in different sizes fitted tightly together, each holding one feature",
+      "address": "/atlas/layout/bento-grid",
+      "rank": 1,
+      "top3": [
+        "/atlas/layout/bento-grid",
+        "/atlas/layout/css-box-model",
+        "/atlas/typography/type-hierarchy"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "flexbox-layout",
+      "language": "ja",
+      "text": "CSSで子の要素を一列に並べ、余ったすき間を割り振って伸び縮みさせる並べ方",
+      "address": "/atlas/layout/flexbox-layout",
+      "rank": 1,
+      "top3": [
+        "/atlas/layout/flexbox-layout",
+        "/atlas/layout/css-box-model",
+        "/atlas/layout/bento-grid"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "layout-grid",
+      "language": "en",
+      "text": "the faint columns and rows drawn behind a design to line everything up",
+      "address": "/atlas/layout/layout-grid",
+      "rank": 1,
+      "top3": [
+        "/atlas/layout/layout-grid",
+        "/atlas/interactions/drag-and-drop",
+        "/atlas/components/column-view"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "spring-animation",
+      "language": "ja",
+      "text": "動きが目標を通り越してから、ぷるんと揺れて落ち着く動き",
+      "address": "/atlas/motion/spring-animation",
+      "rank": 1,
+      "top3": [
+        "/atlas/motion/spring-animation",
+        "/atlas/effects/backdrop-blur",
+        "/atlas/layout/whitespace"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "parallax-scrolling",
+      "language": "en",
+      "text": "when you scroll and the background moves slower than the front so the page feels deep",
+      "address": "/atlas/motion/parallax-scrolling",
+      "rank": 1,
+      "top3": [
+        "/atlas/motion/parallax-scrolling",
+        "/atlas/components/column-view",
+        "/atlas/pages/home-page"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "marquee",
+      "language": "ja",
+      "text": "文字が横に流れ続けて右から左へ消えていく、ニュース速報みたいな帯",
+      "address": "/atlas/motion/marquee",
+      "rank": 1,
+      "top3": [
+        "/atlas/motion/marquee",
+        "/atlas/components/hamburger-menu",
+        "/atlas/components/split-view"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "product-listing-page",
+      "language": "en",
+      "text": "a screen showing lots of items for sale in a grid, plus filter controls beside it and a sort option",
+      "address": "/atlas/pages/product-listing-page",
+      "rank": 2,
+      "top3": [
+        "/atlas/components/segmented-control",
+        "/atlas/pages/product-listing-page",
+        "/atlas/pages/product-page"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "landing-page",
+      "language": "ja",
+      "text": "広告のリンクを押した先に出る、大きな見出しと登録ボタンで一つの行動をうながす一枚のページ",
+      "address": "/atlas/pages/landing-page",
+      "rank": 1,
+      "top3": [
+        "/atlas/pages/landing-page",
+        "/atlas/layout/visual-hierarchy",
+        "/atlas/components/button"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "command-palette",
+      "language": "en",
+      "text": "press a shortcut, a search box pops up in the middle and you type the action you want to run",
+      "address": "/atlas/patterns/command-palette",
+      "rank": 1,
+      "top3": [
+        "/atlas/patterns/command-palette",
+        "/atlas/components/search-field",
+        "/atlas/components/context-menu"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "material-design",
+      "language": "ja",
+      "text": "紙を重ねたような影、鮮やかな色、押すと波紋が広がる反応が特徴の設計ルール",
+      "address": "/atlas/styles/material-design",
+      "rank": 1,
+      "top3": [
+        "/atlas/styles/material-design",
+        "/atlas/devices/touch-target-size",
+        "/atlas/color/neutral-colors"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "skeuomorphism",
+      "language": "en",
+      "text": "interface elements dressed up as real objects, with leather textures, wooden shelves and glossy knobs",
+      "address": "/atlas/styles/skeuomorphism",
+      "rank": 1,
+      "top3": [
+        "/atlas/styles/skeuomorphism",
+        "/atlas/styles/aqua",
+        "/atlas/interactions/drag-and-drop"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "neumorphism",
+      "language": "ja",
+      "text": "背景と同じ色のボタンが、光と影で押し出したように浮かんでいる、柔らかくて立体的な見た目",
+      "address": "/atlas/styles/neumorphism",
+      "rank": 1,
+      "top3": [
+        "/atlas/styles/neumorphism",
+        "/atlas/styles/skeuomorphism",
+        "/atlas/styles/material-design"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "aqua",
+      "language": "en",
+      "text": "shiny, translucent, water-droplet buttons with pinstripes from the early two-thousands",
+      "address": "/atlas/styles/aqua",
+      "rank": 2,
+      "top3": [
+        "/atlas/styles/frutiger-aero",
+        "/atlas/styles/aqua",
+        "/atlas/styles/skeuomorphism"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "claymorphism",
+      "language": "ja",
+      "text": "粘土をこねたような、ぷっくり丸くてパステルカラーの立体的な部品",
+      "address": "/atlas/styles/claymorphism",
+      "rank": 1,
+      "top3": [
+        "/atlas/styles/claymorphism",
+        "/atlas/styles/skeuomorphism",
+        "/atlas/motion/parallax-scrolling"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "font-weight",
+      "language": "en",
+      "text": "how thick or thin each letter's lines look, the light to bold range",
+      "address": "/atlas/typography/font-weight",
+      "rank": 1,
+      "top3": [
+        "/atlas/typography/font-weight",
+        "/atlas/components/insertion-caret",
+        "/atlas/styles/material-design"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "body-text",
+      "language": "ja",
+      "text": "記事の本文に使う、長く読んでも疲れない、目立たない標準の文字",
+      "address": "/atlas/typography/body-text",
+      "rank": 4,
+      "top3": [
+        "/atlas/typography/type-hierarchy",
+        "/atlas/accessibility/contrast-minimum-aa",
+        "/atlas/color/neutral-colors"
+      ],
+      "hit": false
+    },
+    {
+      "entry": "sans-serif-typeface",
+      "language": "en",
+      "text": "letters with no little feet at the ends of the strokes",
+      "address": "/atlas/typography/sans-serif-typeface",
+      "rank": 1,
+      "top3": [
+        "/atlas/typography/sans-serif-typeface",
+        "/atlas/typography/serif-typeface",
+        "/atlas/effects/underline-style"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "type-scale",
+      "language": "ja",
+      "text": "見出しから注釈までの文字の大きさを、一定の倍率で順番に決めておいた表",
+      "address": "/atlas/typography/type-scale",
+      "rank": 2,
+      "top3": [
+        "/atlas/typography/font-size",
+        "/atlas/typography/type-scale",
+        "/atlas/typography/body-text"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "visibility-of-system-status",
+      "language": "en",
+      "text": "an app should always tell you what it's doing, like showing that a file is still saving",
+      "address": "/atlas/ux/visibility-of-system-status",
+      "rank": 1,
+      "top3": [
+        "/atlas/ux/visibility-of-system-status",
+        "/atlas/components/progress-bar",
+        "/atlas/components/pop-up-button"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "placeholder-text",
+      "language": "ja",
+      "text": "入力欄の中に薄く出ている、何を書けばよいかの例",
+      "address": "/atlas/ux/placeholder-text",
+      "rank": 1,
+      "top3": [
+        "/atlas/ux/placeholder-text",
+        "/atlas/components/placeholder",
+        "/atlas/accessibility/form-labels"
       ],
       "hit": true
     }
