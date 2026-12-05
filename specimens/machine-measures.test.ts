@@ -31,6 +31,22 @@ const MACHINE_LENGTH =
 const OWN_TEXT_RENDERING =
   /text-rendering:\s*(?!geometricPrecision\b|inherit\b)[a-z]+/iu
 
+/**
+ * Geist Mono's descent in em: the `hhea` descender of the served face, 295 units of 1000. On the Linux runner Blink rounds a
+ * face's ascent and descent to whole pixels and, where the descent rounds down, borrows a pixel from the ascent (a
+ * `FontMetrics` hack of subpixel text positioning), so that every line of that size stands a pixel higher than on the
+ * Mac that recorded the still: 4.13px of descent at 14px, 4px after the rounding. Albert Sans (0.25 em) lifts at 13, 17
+ * and 21px, which one line of a label does not show; a page of mono text, such as a transcript, shows it as 6% of its
+ * pixels.
+ */
+const MONO_DESCENT_EM = 0.295
+
+/** A rule of a style sheet: what stands between its braces. */
+const RULE_BODY = /\{([^{}]*)\}/gu
+
+/** A length of the text in a rule that names Geist Mono: a size in `px` or `rem`. */
+const FONT_SIZE_DECLARATION = /font-size:\s*(\d*\.?\d+)(px|rem)/iu
+
 /** A `font-family` declaration in a style sheet or in a class written as `[font-family:…]`. */
 const FONT_FAMILY_DECLARATION = /font-family:\s*([^;}\]\n]+)/giu
 
@@ -172,6 +188,37 @@ function unservedFamiliesIn(text: string): string[] {
 }
 
 /**
+ * Lists the rules that set Geist Mono at a size where the Linux runner lifts its lines a pixel: the face's descent comes
+ * to a whole pixel with a fraction under a half (it rounds down), as at 14px and 15px. 12px, 13px and 16px round up and
+ * agree on both machines.
+ *
+ * @param text - The file's text.
+ * @returns One line for each rule that names Geist Mono and sets such a size, none for a file that has none.
+ *
+ * @example
+ * ```ts
+ * liftedMonoSizesIn(".a { font-family: 'Geist Mono', monospace; font-size: 0.875rem; }") // => ['Geist Mono at 14px, whose descent the runner rounds down']
+ * ```
+ */
+function liftedMonoSizesIn(text: string): string[] {
+  return [...text.matchAll(RULE_BODY)].flatMap(([, body = '']) => {
+    const size = FONT_SIZE_DECLARATION.exec(body)
+    // A rule that does not name the face, or sets no size, says nothing of its lines
+    if (size === null || !/Geist Mono/iu.test(body)) {
+      return []
+    }
+    const pixels = Number(size[1]) * (size[2]?.toLowerCase() === 'rem' ? 16 : 1)
+    const descent = pixels * MONO_DESCENT_EM
+    // A descent that rounds down (to the nearest whole pixel, a half going up) is the one that lifts the lines
+    return Math.round(descent) < descent
+      ? [
+          `Geist Mono at ${String(pixels)}px, whose descent the runner rounds down`,
+        ]
+      : []
+  })
+}
+
+/**
  * Lists the causes that the text of a specimen's file shows.
  *
  * @param fileName - The file's name, whose ending says whether it is markup (`.html`) or code.
@@ -186,6 +233,7 @@ function unservedFamiliesIn(text: string): string[] {
 function machineMeasuresIn(fileName: string, text: string): string[] {
   return [
     ...unservedFamiliesIn(text),
+    ...liftedMonoSizesIn(text),
     ...CAUSES_OF_THE_TEXT.filter(({ pattern }) => pattern.test(text)).map(
       ({ words }) => words,
     ),
@@ -240,7 +288,7 @@ function specimensToCheck(): string[] {
     .toSorted()
 }
 
-test('has no specimen added from 7 December on that shows a cause of a box that differs between machines: a field with no width, a ch length, a machine face, a character the faces lack, a text-rendering of its own', () => {
+test('has no specimen added from 7 December on that shows a cause of a box that differs between machines: a field with no width, a ch length, a machine face, a character the faces lack, a text-rendering of its own, a mono size that the runner lifts', () => {
   // Arrange
   const specimens = specimensToCheck()
 
@@ -343,6 +391,48 @@ test('finds a ch length, the prose measure, a character the faces lack and a tex
     arrow: ['a character that the served faces lack'],
     rendering: ['a text-rendering of its own'],
     plain: [],
+  })
+})
+
+test('finds Geist Mono set at a size where the runner lifts its lines a pixel (14px and 15px), and not at 12px, 13px or 16px, nor a rule that sets no size or another face', () => {
+  // Arrange
+  const mono14 =
+    ".tr { font-family: 'Geist Mono', monospace; font-size: 14px; }"
+  const mono14Rem =
+    ".tr { font-size: 0.875rem; font-family: 'Geist Mono', ui-monospace, monospace; }"
+  const mono15 = ".tr { font-family: 'Geist Mono'; font-size: 15px; }"
+  const mono13 =
+    ".tr { font-family: 'Geist Mono', monospace; font-size: 0.8125rem; }"
+  const mono12 =
+    ".tr { font-family: 'Geist Mono', monospace; font-size: 12px; }"
+  const mono16 =
+    ".tr { font-family: 'Geist Mono', monospace; font-size: 1rem; }"
+  const noSize = ".tr { font-family: 'Geist Mono', monospace; }"
+  const sans14 =
+    ".tr { font-family: 'Albert Sans', sans-serif; font-size: 14px; }"
+
+  // Act
+  const found = {
+    mono14: liftedMonoSizesIn(mono14),
+    mono14Rem: liftedMonoSizesIn(mono14Rem),
+    mono15: liftedMonoSizesIn(mono15),
+    mono13: liftedMonoSizesIn(mono13),
+    mono12: liftedMonoSizesIn(mono12),
+    mono16: liftedMonoSizesIn(mono16),
+    noSize: liftedMonoSizesIn(noSize),
+    sans14: liftedMonoSizesIn(sans14),
+  }
+
+  // Assert
+  expect(found).toEqual({
+    mono14: ['Geist Mono at 14px, whose descent the runner rounds down'],
+    mono14Rem: ['Geist Mono at 14px, whose descent the runner rounds down'],
+    mono15: ['Geist Mono at 15px, whose descent the runner rounds down'],
+    mono13: [],
+    mono12: [],
+    mono16: [],
+    noSize: [],
+    sans14: [],
   })
 })
 
