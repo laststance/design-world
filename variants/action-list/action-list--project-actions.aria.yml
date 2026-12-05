@@ -1,0 +1,75 @@
+- main:
+  - 'heading "Project: Launch plan" [level=1]'
+  - paragraph: "Press an item, or switch the list to a choice of one or of several. Nothing is changed: the line under the list says what a press would do."
+  - region "Try it":
+    - text: Use the list for
+    - radiogroup "Use the list for":
+      - radio "Actions" [checked]
+      - radio "One choice"
+      - radio "Several choices"
+    - list "Project commands":
+      - listitem:
+        - text: Project
+        - list "Project":
+          - listitem:
+            - button "Rename project Changes the name wherever it shows F2"
+          - listitem:
+            - button "Duplicate Ctrl+D"
+          - listitem:
+            - button "Sync now Last synced 2 days ago"
+          - listitem:
+            - button "Invite people 3 seats left"
+          - listitem:
+            - button "Export Needs the Team plan" [disabled]
+      - listitem:
+        - text: Danger zone
+        - list "Danger zone":
+          - listitem:
+            - button "Archive project Hides it from the list; it can be brought back"
+          - listitem:
+            - button "Delete project Cannot be undone"
+    - status: "Last press: Nothing done yet."
+    - region "Keys":
+      - heading "Keys" [level=2]
+      - term: Tab
+      - definition: "Commands: each item is a button with its own Tab stop. Choice lists: one Tab stop for the whole list."
+      - term: Enter, Space
+      - definition: "Commands: run the item. Choice lists: choose it (Space flips an item in the several-choices list)."
+      - term: Up, Down, Home, End
+      - definition: "Choice lists: move the focus through the items."
+      - term: A letter
+      - definition: "Choice lists: jump to the next item that starts with it."
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the action list, held still and named. Use the list above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Command at rest" [level=3]
+        - paragraph: A picture leads, the label follows with a line of description under it, and a shortcut or a note stands at the end.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over an item: its surface gets lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Keyboard focus" [level=3]
+        - paragraph: In the commands every item is a button with its own Tab stop; in the choice lists one Tab stop and the arrows move. A white outline stands inside the item.
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: While a finger or a mouse button is down on an item, its surface is a step lighter still.
+      - listitem:
+        - 'heading "Chosen: one choice" [level=3]'
+        - paragraph: In the one-choice list the chosen item has a lighter surface and a check, and says aria-selected. Pressing another moves the choice.
+      - listitem:
+        - 'heading "Chosen: several choices" [level=3]'
+        - paragraph: In the several-choices list every item has a box, filled when chosen, and a press flips one without touching the others.
+      - listitem:
+        - heading "Item off" [level=3]
+        - paragraph: An item that cannot run is dim and says aria-disabled, with the reason in its description. The keyboard still reaches it, and pressing it says why it is off.
+      - listitem:
+        - heading "Item at work" [level=3]
+        - paragraph: Sync now swaps its picture for a spinner and says it is syncing. It stays in place and takes no second press until it is done.
+      - listitem:
+        - heading "Item that destroys" [level=3]
+        - paragraph: The command that cannot be undone is written in rose and sits last, in a group of its own under a line.
+      - listitem:
+        - heading "Groups and a divider" [level=3]
+        - paragraph: A heading names each group and a line sets one group off from the next, so a long list reads in parts.

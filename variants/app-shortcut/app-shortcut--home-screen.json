@@ -1,0 +1,14 @@
+{
+  "id": "app-shortcut--home-screen",
+  "entry": "app-shortcut",
+  "title": "Home screen",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Six made-up app icons: a long press, a right click or Shift+F10 opens three or four shortcuts, choosing one opens the app already inside it, and one app offers none and one is updating.",
+  "platform": "mobile",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "app-shortcut/HomeScreen.tsx",
+  "position": 1,
+  "siteKinds": ["product-app"]
+}

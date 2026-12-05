@@ -1,0 +1,62 @@
+- main:
+  - heading "Workspace" [level=1]
+  - paragraph: Press a destination to change the pane, and Menu to move the labels from under the icons to beside them. Reports is off on this plan and says so when it is pressed. Nothing is saved.
+  - region "Try it":
+    - navigation "Main":
+      - button "Menu" [expanded]
+      - button "Compose"
+      - list:
+        - listitem:
+          - button "Inbox 3 new"
+        - listitem:
+          - button "Calendar"
+        - listitem:
+          - button "Files New activity"
+        - listitem:
+          - button "People"
+        - listitem:
+          - button "Reports" [disabled]
+    - region "Inbox":
+      - heading "Inbox" [level=2]
+      - list:
+        - listitem: Welcome note
+        - listitem: Harbour newsletter
+        - listitem: Receipt 4F2
+    - status: "Last press: Nothing pressed yet."
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the rail, held still and named. Use the rail above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Rest" [level=3]
+        - paragraph: "An icon with its label under it and no mark behind it: a destination that is not the current one."
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over the item: a faint pill appears behind the icon. A touch screen has no hover."
+      - listitem:
+        - heading "Keyboard focus" [level=3]
+        - paragraph: "Tab onto the item: a white outline stands off the whole item. Enter or Space chooses it."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "A mouse button or a finger is down on the item: the pill behind the icon is at its lightest until it is let go."
+      - listitem:
+        - heading "Selected" [level=3]
+        - paragraph: The current destination has a solid pill behind its icon and a bold label, so that it is marked by more than colour. It says aria-current="page".
+      - listitem:
+        - heading "Badge with a count" [level=3]
+        - paragraph: A small number on the icon says how much is new. The item also carries the same fact in hidden words, "3 new".
+      - listitem:
+        - heading "Badge with a dot" [level=3]
+        - paragraph: A dot says that something is new and gives no count. Its hidden words are "New activity".
+      - listitem:
+        - heading "Disabled" [level=3]
+        - paragraph: A destination that cannot be chosen is dim and says aria-disabled. It still takes the focus, and pressing it says why it is off.
+      - listitem:
+        - heading "Collapsed rail" [level=3]
+        - paragraph: "The rail at 80 px: labels under the icons, the indicator a pill behind the icon alone."
+      - listitem:
+        - heading "Expanded rail" [level=3]
+        - paragraph: "The rail at 224 px: labels beside the icons, the indicator the whole row. In a narrow window it lies over the pane."
+      - listitem:
+        - heading "Touch" [level=3]
+        - paragraph: Every item is 80 px wide and at least 56 px tall, so a finger lands on the item and not beside it.

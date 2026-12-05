@@ -1,0 +1,91 @@
+- main:
+  - heading "Description list" [level=1]
+  - paragraph: "Labels paired with values, as a list of facts about one thing. It is a dl element: each dt is a name and each dd is its value. The same markup is set stacked, side by side and in groups. The booking, the people and the numbers are made up."
+  - heading "Side by side, and stacked in a narrow box" [level=2]
+  - term: Reference
+  - definition: NQ-4821
+  - term: Passenger
+  - definition: Noor Haddad
+  - term: Route
+  - definition: Northquay to Gannet Point
+  - term: Status
+  - definition: Confirmed
+  - paragraph: Two columns where there is room. Where the box is narrow the same pairs fall back to stacked, with no change of markup.
+  - heading "Stacked" [level=2]
+  - term: Reference
+  - definition: NQ-4821
+  - term: Passenger
+  - definition: Noor Haddad
+  - term: Departure
+  - definition:
+    - time: Sat 12 Dec 2026, 09:30
+  - term: Status
+  - definition: Confirmed
+  - paragraph: The label sits above its value. This is the form for a narrow stage.
+  - heading "Long values wrap" [level=2]
+  - term: Contact
+  - definition: noor.haddad.bookings.and.group.travel.office@northquay.example
+  - term: Ticket file
+  - definition: /shared/tickets/winter/quarterly-timetable-revision-final-copy-without-spaces.pdf
+  - paragraph: A value wraps inside its column and never widens the page. The browser margin of dd is reset, so values line up with their labels.
+  - heading "Grouped" [level=2]
+  - region "Trip":
+    - heading "Trip" [level=3]
+    - term: Route
+    - definition: Northquay to Gannet Point
+    - term: Departure
+    - definition:
+      - time: Sat 12 Dec, 09:30
+    - term: Duration
+    - definition: 55 minutes
+  - region "Payment":
+    - heading "Payment" [level=3]
+    - term: Fare
+    - definition: "14.50"
+    - term: Method
+    - definition: Card ending 0000
+    - term: Paid
+    - definition:
+      - time: 5 Dec 2026
+  - paragraph: Each group is a dl under its own heading, so the facts of one topic stay together and a reader can jump between topics.
+  - heading "A key with several values" [level=2]
+  - term: Travelling
+  - definition: Noor Haddad
+  - definition: Tomas Reyes
+  - definition: Yuki Aalto
+  - term: Home
+  - term: Office
+  - definition: 12 Quay Road
+  - paragraph: One dt may have several dd, and several dt may share one dd. The pairing is the markup, not the position on the screen.
+  - heading "Empty value" [level=2]
+  - term: Phone
+  - definition: Not provided
+  - term: Notes
+  - definition: No notes
+  - term: Vehicle
+  - definition: None
+  - paragraph: A dash shows that the value is missing. A text alternative says so for a screen reader, which would otherwise read nothing or a stray symbol. Saying None is for a value that is really none.
+  - heading "Summary list with a Change button on each row" [level=2]
+  - term: Passenger
+  - definition: Noor Haddad
+  - definition:
+    - button "Change passenger"
+  - term: Departure
+  - definition:
+    - time: Sat 12 Dec 2026, 09:30
+  - definition:
+    - button "Change departure"
+  - term: Contact
+  - definition: noor.haddad@northquay.example
+  - definition:
+    - button "Change contact"
+  - term: Reference
+  - definition: NQ-4821
+  - definition: Fixed
+  - button "Change passenger, hover held": Change
+  - text: Hover held
+  - button "Change departure, focus held": Change
+  - text: Focus held
+  - button "Change contact, press held": Change
+  - text: Press held
+  - paragraph: "Each button names the row it changes for a screen reader: Change passenger, not just Change. A row that cannot be changed says Fixed in text."

@@ -1,0 +1,58 @@
+- main:
+  - heading "Floating label" [level=1]
+  - paragraph: "The label rests inside an empty field and rises to its top edge when the field takes focus or holds a value. Pure CSS: the field keeps a blank placeholder, and the rule reads whether it is shown. A made-up lending desk, nothing is sent."
+  - heading "Empty" [level=2]
+  - paragraph: The label sits where the text will go. Click the field or press Tab and it rises.
+  - textbox "Full name":
+    - /placeholder: " "
+  - text: Full name
+  - paragraph: Instructions stay below the field. They do not hide when the label moves.
+  - heading "Focus" [level=2]
+  - paragraph: Tab to the first field for the real ring. The second holds the focus on, with its label already risen.
+  - textbox "Library card number":
+    - /placeholder: " "
+  - text: Library card number
+  - textbox "Library card number, focus held":
+    - /placeholder: " "
+  - text: Library card number, focus held
+  - heading "Hover" [level=2]
+  - paragraph: Real hover on the first field. The second holds the hover on.
+  - textbox "Town":
+    - /placeholder: " "
+  - text: Town
+  - textbox "Town, hover held":
+    - /placeholder: " "
+  - text: Town, hover held
+  - heading "Filled" [level=2]
+  - paragraph: A value keeps the label risen after the focus has gone, so the field is never mistaken for an empty one.
+  - textbox "Full name":
+    - /placeholder: " "
+    - text: Mira Okafor
+  - text: Full name
+  - heading "Error" [level=2]
+  - paragraph: A red edge, a red label and a message that starts with the word Error.
+  - textbox "Email" [invalid]:
+    - /placeholder: " "
+    - text: mira@
+  - text: Email
+  - paragraph:
+    - strong: "Error:"
+    - text: Write it like name@example.com.
+  - heading "Disabled" [level=2]
+  - paragraph: Locked, with the label risen over the value. It takes no focus.
+  - textbox "Home branch" [disabled]:
+    - /placeholder: " "
+    - text: Harbour Reads
+  - text: Home branch
+  - heading "Textarea" [level=2]
+  - paragraph: The risen label keeps a strip of its own, so a long note scrolls under it and never through it.
+  - textbox "Note for the librarian":
+    - /placeholder: " "
+  - text: Note for the librarian
+  - heading "Select" [level=2]
+  - paragraph: A select always shows an option, so its label is always risen. There is no empty select to rest in.
+  - combobox "Pick-up branch":
+    - option "Harbour Reads" [selected]
+    - option "Mill Lane"
+    - option "Ashby Reach"
+  - text: Pick-up branch

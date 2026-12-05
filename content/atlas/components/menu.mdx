@@ -1,0 +1,119 @@
+---
+title: 'Menu'
+description: 'A menu is a list of commands, options or places that a person picks from, which appears when asked for and closes once a command has been chosen.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Menus'
+describedAs:
+  - 'a list of commands that shows up when I click a word like File or Edit'
+  - 'the box of choices with the keyboard shortcut written at the right end of each line'
+  - 'a short list where some entries are greyed out and a few have a little arrow that opens a second list'
+  - 'the stack of actions that comes out of a button, with a line before the risky one like Delete'
+  - 'a list of ticks and dots for switching settings, which I walk through with the arrow keys and close with Escape'
+describedAsJa:
+  - 'ファイルや編集のような言葉を押すと出てくる、操作の一覧'
+  - '各行の右端にキーボードショートカットが書かれた、選択肢の箱'
+  - '灰色になった項目があったり、小さな矢印からもう一つの一覧が開いたりする短い一覧'
+  - 'ボタンから出てくる操作の一覧で、削除のような怖い項目だけが線で離れている'
+  - 'チェックや丸印で設定を切り替えられる一覧で、矢印キーで移り、Escapeで閉じる'
+notTheSameAs:
+  - entry: dropdown-menu
+    difference: 'is a menu that hangs from a button, where menu is the list itself, however it is opened: from a button, a menu bar or a right click'
+  - entry: context-menu
+    difference: 'is a menu opened on the spot by a secondary click for the one object pointed at, where a menu may stand for the whole window'
+  - entry: submenu
+    difference: 'is a menu reached from a row of another menu, where a menu is the first list a person opens'
+  - entry: select
+    difference: 'sets the value of a form field and shows it afterwards, where a menu runs a command or changes a setting and shows nothing of the choice'
+  - entry: action-list
+    difference: 'is only the body of rows, which can stand in a panel or on the page, where a menu is the surface that opens, closes and holds the focus'
+usedFor: 'Desktop apps and editors put their commands in menus, so that dozens of actions can wait out of sight until they are wanted. A menu gathers commands under a name such as Edit, shows the shortcut that does the same job, switches settings with ticks, and keeps the one command that wipes something apart at the end. It opens from a button, a bar or a right click, and closes once a command has run.'
+checks:
+  - 'The popup has the role menu and a name, and its items are menuitem, menuitemcheckbox or menuitemradio.'
+  - 'Up, Down, Home and End move the highlight, an item that is off is included and cannot be chosen, and a typed letter jumps to the item that starts with it.'
+  - 'Right opens a submenu on an item with a chevron, and Left closes it with the highlight back on that item.'
+  - 'Choosing a command closes the menu, while a checkbox item or a radio item keeps it open and shows its mark.'
+  - 'Escape closes the menu with the focus back on what opened it, and every item is at least 44 px tall on a touch screen.'
+read:
+  - title: 'Menus'
+    url: 'https://developer.apple.com/design/human-interface-guidelines/menus'
+    publisher: 'Apple Human Interface Guidelines'
+    kind: 'Guidelines'
+    lookFor: 'the heading "Menus" and the line that opening a menu reveals menu items, each a command, option or state'
+  - title: 'Menus'
+    url: 'https://m3.material.io/components/menus/overview'
+    publisher: 'Material Design 3'
+    kind: 'Guidelines'
+    lookFor: 'the page titled "Menus", which holds the menu among the components'
+  - title: 'ARIA: menu role'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/menu_role'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'the heading "ARIA: menu role" and the line that disabled menu items are focusable but cannot be activated'
+  - title: 'Menu and Menubar Pattern'
+    url: 'https://www.w3.org/WAI/ARIA/apg/patterns/menu/'
+    publisher: 'WAI-ARIA Authoring Practices'
+    kind: 'Guidelines'
+    lookFor: 'the keys that open, move through and close a menu and its submenus'
+see: []
+platform: any
+tier: 1
+siteKinds:
+  - product-app
+  - documentation
+search:
+  keywords:
+    - menus
+    - list
+    - commands
+    - shows
+    - i
+    - click
+    - word
+    - like
+    - file
+    - edit
+    - box
+    - choices
+    - keyboard
+    - shortcut
+    - written
+    - right
+    - end
+    - each
+    - line
+    - short
+    - some
+    - entries
+    - greyed
+    - few
+    - have
+    - little
+    - arrow
+    - opens
+    - second
+    - stack
+    - actions
+    - comes
+    - button
+    - risky
+    - one
+    - delete
+    - ticks
+    - dots
+    - switching
+    - settings
+    - walk
+    - keys
+    - close
+    - escape
+    - ファイルや編集のような言葉を押すと出てくる、操作の一覧
+    - 各行の右端にキーボードショートカットが書かれた、選択肢の箱
+    - 灰色になった項目があったり、小さな矢印からもう一つの一覧が開いたりする短い一覧
+    - ボタンから出てくる操作の一覧で、削除のような怖い項目だけが線で離れている
+    - チェックや丸印で設定を切り替えられる一覧で、矢印キーで移り、Escapeで閉じる
+---
+
+<EntryPage />

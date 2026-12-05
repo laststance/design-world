@@ -1,0 +1,14 @@
+{
+  "id": "alert-dialog--error-and-discard",
+  "entry": "alert-dialog",
+  "title": "Error and discard",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "An error with one button and two questions with a safe and a danger answer, each closed, open, focused, hovered, pressed, working, nudged by a press outside, and with long words, in one made-up notes app.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "alert-dialog/ErrorAndDiscard.tsx",
+  "position": 1,
+  "siteKinds": ["product-app"]
+}
