@@ -1,0 +1,107 @@
+---
+title: 'Fieldset'
+description: 'A fieldset is a box in the markup that groups the controls answering one question, and its legend is the name that is read before each control inside.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Field group'
+  - 'Form group'
+describedAs:
+  - 'a thin box around a few radio buttons with a title sitting on its top line'
+  - 'the heading above a set of options that a screen reader says before every choice'
+  - 'a bordered panel in a form that gathers the address fields under "Delivery address"'
+  - 'a block of checkboxes that all go grey at once when one setting is off'
+  - 'a group of choices with one red message under all of them that says to pick one'
+describedAsJa:
+  - '数個のラジオボタンを囲む細い枠と、その上の線に乗った題名'
+  - '選択肢の並びの上にあって、読み上げでは毎回の選択肢の前に言われる見出し'
+  - '「お届け先」のように住所の入力欄をまとめて囲む、フォーム内の枠'
+  - 'ひとつの設定を切ると、中のチェックボックスがまとめて灰色になるひとかたまり'
+  - '選択肢のまとまりの下に「ひとつ選んでください」と赤い一文が1つだけ付くもの'
+notTheSameAs:
+  - entry: form
+    difference: 'the whole submission; one form can hold several fieldsets and has a single submit'
+  - entry: form-field
+    difference: 'one labelled control with its helper line and error; a fieldset gathers several controls under one legend'
+  - entry: radio-button
+    difference: 'a single round control; the fieldset is the group that names the question the radios answer'
+usedFor: 'Checkout, profile and settings forms use fieldsets wherever several controls answer one question: radio buttons for the delivery speed, a row of notification checkboxes, an address block. The legend names the group, so a screen reader says Delivery address before each Street field and two fields with one label stay apart. One attribute turns off every control inside.'
+checks:
+  - 'The legend is the first child of the fieldset and reads as the question that the controls inside answer.'
+  - 'A screen reader says the legend before each control of the group, so that two fields with the same label are told apart by their legend.'
+  - 'Disabling the fieldset turns off every control inside it, and none of them takes focus.'
+  - 'An error for the group stands once, tied to the fieldset, and starts with a word such as Error, not only a red edge.'
+  - 'A single control that has its own label is not wrapped in a fieldset of one.'
+read:
+  - title: 'Fieldset (field group)'
+    url: 'https://vocab.design/fieldset'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the split between a form, the whole submission, and a fieldset, one group inside it, and the legend as the name of the group'
+  - title: 'Fieldset'
+    url: 'https://component.gallery/components/fieldset/'
+    publisher: 'The Component Gallery'
+    kind: 'Reference'
+    lookFor: 'the one-line description of a wrapper for related form fields and the names design systems give it'
+  - title: '<fieldset> HTML field set element'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/fieldset'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the legend as the first child, the disabled attribute and how it reaches the controls inside'
+see: []
+platform: any
+tier: 2
+siteKinds:
+  - product-app
+  - shop
+search:
+  keywords:
+    - field group
+    - form group
+    - thin
+    - box
+    - around
+    - few
+    - radio
+    - buttons
+    - title
+    - sitting
+    - top
+    - line
+    - heading
+    - above
+    - set
+    - options
+    - screen
+    - reader
+    - says
+    - every
+    - choice
+    - bordered
+    - panel
+    - gathers
+    - address
+    - fields
+    - delivery
+    - block
+    - checkboxes
+    - all
+    - go
+    - grey
+    - once
+    - one
+    - setting
+    - choices
+    - red
+    - message
+    - them
+    - pick
+    - 数個のラジオボタンを囲む細い枠と、その上の線に乗った題名
+    - 選択肢の並びの上にあって、読み上げでは毎回の選択肢の前に言われる見出し
+    - 「お届け先」のように住所の入力欄をまとめて囲む、フォーム内の枠
+    - ひとつの設定を切ると、中のチェックボックスがまとめて灰色になるひとかたまり
+    - 選択肢のまとまりの下に「ひとつ選んでください」と赤い一文が1つだけ付くもの
+---
+
+<EntryPage />

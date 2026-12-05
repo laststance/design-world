@@ -1,0 +1,431 @@
+<main class="sp" id="sp-top">
+  <h1>Chevron</h1>
+  <p class="lead">
+    Two strokes that meet at a point, and the only thing they carry is a
+    direction. A chevron rides inside a control; the row or the button around it
+    is what you press.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Four directions</h2>
+      <p class="note">
+        One glyph turned four ways. These are pictures, not controls.
+      </p>
+      <ul class="dirs">
+        <li>
+          <svg class="cv down" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 6l6 6-6 6" /></svg
+          ><strong>Down</strong><span>Opens below</span>
+        </li>
+        <li>
+          <svg class="cv" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 6l6 6-6 6" /></svg
+          ><strong>Right</strong><span>Goes deeper, or is next</span>
+        </li>
+        <li>
+          <svg class="cv up" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 6l6 6-6 6" /></svg
+          ><strong>Up</strong><span>Closes, or back to the top</span>
+        </li>
+        <li>
+          <svg class="cv left" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 6l6 6-6 6" /></svg
+          ><strong>Left</strong><span>Goes back, or is previous</span>
+        </li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">Turns with the state</h2>
+      <p class="note">
+        A native details element. The chevron points right while a section is
+        closed and turns a quarter turn to point down when it opens. The state
+        is the details element's, not the glyph's.
+      </p>
+      <div class="acc-list">
+        <details class="acc" open>
+          <summary>
+            <span>Delivery</span
+            ><svg class="cv turn" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 6l6 6-6 6" />
+            </svg>
+          </summary>
+          <p>Orders leave the warehouse on weekdays before noon.</p>
+        </details>
+        <details class="acc">
+          <summary>
+            <span>Returns</span
+            ><svg class="cv turn" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 6l6 6-6 6" />
+            </svg>
+          </summary>
+          <p>Unused items come back within thirty days.</p>
+        </details>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Trailing a list row</h2>
+      <p class="note">
+        A chevron at the end of a row says that it goes deeper. The row below
+        with no chevron runs an action instead. The name is the row's text.
+      </p>
+      <ul class="rows">
+        <li>
+          <a class="rl" href="#sp-top"
+            ><span>Account</span
+            ><svg class="cv" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 6l6 6-6 6" /></svg
+          ></a>
+        </li>
+        <li>
+          <a class="rl" href="#sp-top"
+            ><span>Notifications</span
+            ><svg class="cv" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 6l6 6-6 6" /></svg
+          ></a>
+        </li>
+        <li>
+          <button type="button" class="rl"><span>Sign out</span></button>
+        </li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">Between breadcrumbs</h2>
+      <p class="note">
+        The chevron separates the levels of a trail and means the next level
+        down. It is drawn by the page, so it adds nothing for a screen reader;
+        the list does the work.
+      </p>
+      <nav aria-label="Breadcrumb">
+        <ol class="crumbs">
+          <li><a href="#sp-top">Home</a></li>
+          <li><a href="#sp-top">Recipes</a></li>
+          <li><a href="#sp-top">Soups</a></li>
+          <li><span aria-current="page">Lentil stew</span></li>
+        </ol>
+      </nav>
+    </section>
+    <section class="cell">
+      <h2 class="state">Right to left</h2>
+      <p class="note">
+        In right-to-left text, next points left. The same row, set right to
+        left, mirrors its chevron.
+      </p>
+      <ul class="rows" dir="rtl" lang="en">
+        <li>
+          <a class="rl" href="#sp-top"
+            ><span>Privacy settings</span
+            ><svg class="cv next" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 6l6 6-6 6" /></svg
+          ></a>
+        </li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover, focus and pressed</h2>
+      <p class="note">
+        The row answers, not the glyph. Hover lightens the row, focus draws a
+        ring and a press darkens it. Each is held on.
+      </p>
+      <ul class="rows">
+        <li>
+          <a class="rl is-hover" href="#sp-top"
+            ><span>Hover held</span
+            ><svg class="cv" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 6l6 6-6 6" /></svg
+          ></a>
+        </li>
+        <li>
+          <a class="rl is-focus" href="#sp-top"
+            ><span>Focus held</span
+            ><svg class="cv" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 6l6 6-6 6" /></svg
+          ></a>
+        </li>
+        <li>
+          <a class="rl is-active" href="#sp-top"
+            ><span>Pressed held</span
+            ><svg class="cv" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 6l6 6-6 6" /></svg
+          ></a>
+        </li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">Unavailable row</h2>
+      <p class="note">
+        A row that cannot open is dim, and its chevron is dim with it. It is
+        text, not a link, so it takes no focus. The words say why.
+      </p>
+      <div class="rl off">
+        <span>Billing</span><span class="why">Owner only</span
+        ><svg class="cv" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 6l6 6-6 6" />
+        </svg>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp ol {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .cell.wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  /* The chevron: two strokes, drawn pointing right, turned for the other three directions. */
+  .sp .cv {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sp .cv.down {
+    transform: rotate(90deg);
+  }
+  .sp .cv.left {
+    transform: rotate(180deg);
+  }
+  .sp .cv.up {
+    transform: rotate(-90deg);
+  }
+  .sp [dir='rtl'] .cv.next {
+    transform: scaleX(-1);
+  }
+  .sp .dirs {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  }
+  .sp .dirs li {
+    display: grid;
+    justify-items: start;
+    gap: 4px;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 10px;
+    background: #1a1a1a;
+    font-size: 0.875rem;
+    line-height: 1.35;
+    color: #b3b3b3;
+  }
+  .sp .dirs strong {
+    color: #f5f5f5;
+  }
+  .sp .dirs .cv {
+    width: 24px;
+    height: 24px;
+    color: #7cb7ff;
+  }
+
+  /* The disclosure: the chevron turns from right to down when the details element opens. */
+  .sp .acc-list {
+    display: grid;
+    gap: 8px;
+  }
+  .sp .acc {
+    border: 1px solid #4a4a4a;
+    border-radius: 10px;
+    background: #1f1f1f;
+  }
+  .sp .acc summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    padding: 0 14px;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  .sp .acc summary::-webkit-details-marker {
+    display: none;
+  }
+  .sp .acc[open] > summary .cv.turn {
+    transform: rotate(90deg);
+  }
+  .sp .acc p {
+    padding: 0 14px 14px;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    color: #d4d4d4;
+  }
+
+  /* The list row: the whole row is the control, and the chevron stands at its end. */
+  .sp .rows {
+    display: grid;
+    gap: 8px;
+  }
+  .sp .rl {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1px solid #4a4a4a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .sp [dir='rtl'] .rl {
+    text-align: right;
+  }
+  .sp .rl .cv {
+    color: #b3b3b3;
+  }
+  .sp .rl:hover,
+  .sp .rl.is-hover {
+    background: #2e2e2e;
+  }
+  .sp .rl:hover .cv,
+  .sp .rl.is-hover .cv {
+    color: #f5f5f5;
+  }
+  .sp .rl:active,
+  .sp .rl.is-active {
+    background: #3a3a3a;
+    box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.35);
+  }
+  .sp .rl.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .rl.off {
+    border-style: dashed;
+    border-color: #6a6a6a;
+    background: transparent;
+    color: #a6a6a6;
+    cursor: not-allowed;
+  }
+  .sp .rl.off .cv {
+    color: #6f6f6f;
+  }
+  .sp .rl.off .why {
+    margin-left: auto;
+    font-size: 0.8125rem;
+    font-weight: 400;
+  }
+
+  /* The breadcrumb: the separator is two strokes drawn by the page, in a row of 44 px links. */
+  .sp .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .sp .crumbs li {
+    display: inline-flex;
+    align-items: center;
+  }
+  .sp .crumbs li:not(:last-child)::after {
+    content: '';
+    width: 7px;
+    height: 7px;
+    margin: 0 8px 0 2px;
+    border-top: 2px solid #8a8a8a;
+    border-right: 2px solid #8a8a8a;
+    transform: rotate(45deg);
+  }
+  .sp .crumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 8px;
+    border-radius: 8px;
+    color: #cfe5ff;
+  }
+  .sp .crumbs a:hover {
+    background: #2c2c2c;
+  }
+  .sp .crumbs [aria-current='page'] {
+    padding: 0 8px;
+    font-weight: 600;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .cv.turn {
+      transition: transform 0.2s ease;
+    }
+    .sp .rl {
+      transition: background-color 0.15s ease;
+    }
+  }
+</style>

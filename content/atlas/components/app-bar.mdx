@@ -1,0 +1,106 @@
+---
+title: 'App bar'
+description: 'An app bar is the persistent bar across the top of an app screen that carries its title, a way into navigation and a few action icons, with an overflow menu for the rest.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Application bar'
+  - 'Top app bar'
+describedAs:
+  - 'the strip at the top of a phone app with a menu icon, the name of the screen and a couple of buttons'
+  - 'the header bar of a mobile app with a back arrow on the left and three dots on the right'
+  - 'the top row whose title is big when I am at the start of the list and shrinks as I scroll down'
+  - 'the bar that changes to show how many things I have selected, with a delete and a share icon'
+  - 'a row at the very top of a screen that holds the title, a search icon and the vertical three-dot menu'
+describedAsJa:
+  - 'スマホアプリの上にある、メニューの絵と画面の名前といくつかのボタンが並んだ帯'
+  - '左に戻る矢印、右に三つの点が付いている、モバイルアプリの画面の一番上のバー'
+  - '一番上では題名が大きく、下へ読み進めると小さく縮んでいく上の行'
+  - 'いくつ選んだかを表示して、共有や削除の絵が出る、選択中に変わる上のバー'
+  - '題名と検索の絵と縦三つの点のメニューが並んでいる、画面最上部の一行'
+notTheSameAs:
+  - entry: toolbar
+    difference: 'acts on the content in front of the reader, so its buttons mean nothing without something to act on; an app bar belongs to the app and its title and actions stay with every screen'
+  - entry: site-header
+    difference: 'is the top strip of a website with a logo, links and sign-in; an app bar is the bar of one app screen, with the screen title and the actions that fit that screen'
+  - entry: bottom-navigation
+    difference: 'moves between the top-level places of an app from the lower edge; the app bar is at the top and carries the title and the actions of the screen'
+usedFor: 'Mobile and desktop apps keep one bar across the top of each screen: a navigation icon that opens the menu or goes back, the title of the screen, a few actions such as search or share, and an overflow for the rest. It tells the reader where they are and what they can do from anywhere in the app. It comes in small, medium and large forms, and a selection swaps it for a contextual bar.'
+checks:
+  - 'The bar holds a leading navigation icon, the title and at most three action icons with an overflow for any more, and every icon is a 44 px target.'
+  - 'A long title is cut with an ellipsis at the room that is left, and the icons never move or shrink to make room for it.'
+  - 'The medium and large forms collapse to the small one as the content scrolls under them, the title moving up beside the icons.'
+  - 'While items are selected the bar is replaced by a contextual one with a Cancel selection icon and a count, and an action that needs a selection is off when none is made.'
+  - 'Every icon-only button has an accessible name, and the bar stays at the top of the screen instead of scrolling away like the page header under it.'
+read:
+  - title: 'App bar (top app bar)'
+    url: 'https://vocab.design/app-bar'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'how an app bar differs from a page header, a toolbar and a collapsing header'
+  - title: 'Top app bar'
+    url: 'https://m3.material.io/components/app-bars/overview'
+    publisher: 'Material Design 3'
+    kind: 'Guidelines'
+    lookFor: 'the page title, which holds the name Top app bar, and the forms the bar comes in'
+  - title: 'App bars'
+    url: 'https://developer.android.com/develop/ui/compose/components/app-bars'
+    publisher: 'Android Developers'
+    kind: 'Documentation'
+    lookFor: 'the four types of top app bar (small, center aligned, medium, large) and the three scroll behaviours'
+see: []
+platform: mobile
+tier: 1
+search:
+  keywords:
+    - application bar
+    - top app bar
+    - strip
+    - phone
+    - menu
+    - icon
+    - name
+    - screen
+    - couple
+    - buttons
+    - header
+    - mobile
+    - back
+    - arrow
+    - left
+    - three
+    - dots
+    - right
+    - row
+    - whose
+    - title
+    - big
+    - i
+    - am
+    - start
+    - list
+    - shrinks
+    - scroll
+    - down
+    - changes
+    - show
+    - many
+    - things
+    - have
+    - selected
+    - delete
+    - share
+    - very
+    - holds
+    - search
+    - vertical
+    - three-dot
+    - スマホアプリの上にある、メニューの絵と画面の名前といくつかのボタンが並んだ帯
+    - 左に戻る矢印、右に三つの点が付いている、モバイルアプリの画面の一番上のバー
+    - 一番上では題名が大きく、下へ読み進めると小さく縮んでいく上の行
+    - いくつ選んだかを表示して、共有や削除の絵が出る、選択中に変わる上のバー
+    - 題名と検索の絵と縦三つの点のメニューが並んでいる、画面最上部の一行
+---
+
+<EntryPage />

@@ -24,8 +24,12 @@ publicHoistPattern:
 # singular) and only the last word, which is still being typed, by its first letters, and it ranks the matches again by
 # the share of the query's weight a page holds, a term weighing what its rarity in the index gives it
 # (rerankByCoverage). It counts the length of a field at 0.25 where Orama's default is 0.75 (LENGTH_NORMALIZATION), so
-# that an entry with few keywords does not outrank the entry a question is about. lib/blume-search.test.ts and
-# scripts/blume-search-patch.test.ts fail on a Blume without it.
+# that an entry with few keywords does not outrank the entry a question is about. A person who does not know a name
+# describes the thing in other words than the page ("photo" for "picture", "circular" for "round"), so each English word is
+# also indexed as the name of the group of words that stand for it (SYNONYM_GROUPS of search/words.ts), and a question
+# typed in Japanese asks in English as well, through a vocabulary of interface words (JAPANESE_VOCABULARY): the text of a
+# page is English, and its Japanese phrases are five short lines. The dialog's marks stay on the query's own words.
+# lib/blume-search.test.ts and scripts/blume-search-patch.test.ts fail on a Blume without it.
 # The same patch changes what a reader sees of a search (components/layout/Search.astro, components/layout/search/types.ts,
 # search/words.ts, and the plain text of a page in dist/cli/chunk-mpx8er7q.js). The dialog's mark (highlight) stood on
 # every whitespace token of the question as letters, so a long question marked its little words and the letters inside

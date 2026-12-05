@@ -1,0 +1,52 @@
+- main:
+  - heading "Copy button" [level=1]
+  - paragraph: "Press a copy button: it shows copying, then Copied, and a line under it says so. Switch on the block to see a refusal, which selects the text so that you can copy it by hand."
+  - region "Try it":
+    - switch "Pretend the browser blocks the clipboard"
+    - text: Pretend the browser blocks the clipboard
+    - region "Code block, icon-only button":
+      - heading "Code block, icon-only button" [level=2]
+      - code: garden-cli grow --plot north-bed --seeds 12
+      - button "Copy install command"
+      - status
+    - region "Link field, button with words":
+      - heading "Link field, button with words" [level=2]
+      - textbox "Invite link": https://garden.example/join/k7d2-91fa
+      - button "Copy invite link"
+      - status
+    - region "Nothing to copy yet, disabled":
+      - heading "Nothing to copy yet, disabled" [level=2]
+      - textbox "Invite code":
+        - /placeholder: No invite code yet
+      - button "Copy code" [disabled]
+      - button "Make a code"
+      - paragraph: Copy code is off until there is a code to copy.
+      - status
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the copy button, held still and named. Use the buttons above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Rest" [level=3]
+        - paragraph: The copy glyph on a faint surface. The name says what is copied, so that the button still makes sense when it is read out of its row.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over the idle button: its surface gets lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Keyboard focus" [level=3]
+        - paragraph: "Tab onto the button: a white outline stands off its edge. Space or Enter presses it, and the focus stays on the button after the press."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "A mouse button or a finger is down on the button: its surface is at its lightest until it is let go."
+      - listitem:
+        - heading "Copying" [level=3]
+        - paragraph: The text is on its way to the clipboard. A ring turns, the button says it is busy, and a second press is ignored. With reduced motion the ring stands still.
+      - listitem:
+        - heading "Copied" [level=3]
+        - paragraph: A tick and the word Copied on a green surface, and a polite live region says it once. After about two seconds the button goes back to rest by itself.
+      - listitem:
+        - heading "Failed" [level=3]
+        - paragraph: The browser refused the clipboard. The button turns rose with a warning glyph, the text is selected, and the line under it says to press Ctrl+C or Command+C.
+      - listitem:
+        - heading "Disabled" [level=3]
+        - paragraph: With nothing to copy yet the button is dashed and dim, and takes no focus. The words beside it say why.

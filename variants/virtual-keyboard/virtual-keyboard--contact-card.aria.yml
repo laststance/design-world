@@ -1,0 +1,106 @@
+- main:
+  - heading "Contact card" [level=1]
+  - paragraph: "Focus a field and the keyboard it asks for rises below it: letters, an email or web address layout, a number pad or a phone pad. Press the keys with a mouse or a finger, or Tab to them and use the arrow keys, Enter and Space. A physical keyboard types into the field as usual. A real phone also raises its own keyboard for these same fields. Nothing is saved or sent."
+  - region "Try it":
+    - text: Note
+    - textbox "Note":
+      - /placeholder: Write a note
+    - paragraph:
+      - code: inputmode="text"
+      - code: enterkeyhint="enter"
+    - text: Email
+    - textbox "Email":
+      - /placeholder: name@example.test
+    - paragraph:
+      - code: inputmode="email"
+      - code: enterkeyhint="next"
+    - text: Website
+    - textbox "Website":
+      - /placeholder: example.test/page
+    - paragraph:
+      - code: inputmode="url"
+      - code: enterkeyhint="go"
+    - text: Phone
+    - textbox "Phone":
+      - /placeholder: 555 0100
+    - paragraph:
+      - code: inputmode="tel"
+      - code: enterkeyhint="next"
+    - text: PIN code
+    - textbox "PIN code":
+      - /placeholder: 6 digits
+    - paragraph:
+      - code: inputmode="numeric"
+      - code: enterkeyhint="done"
+    - text: Search notes
+    - searchbox "Search notes"
+    - paragraph:
+      - code: inputmode="search"
+      - code: enterkeyhint="search"
+    - region "On-screen keyboard":
+      - paragraph:
+        - text: For PIN code,
+        - code: inputmode="numeric"
+      - button "Hide keyboard"
+      - group "Keys":
+        - button "1"
+        - button "2"
+        - button "3"
+        - button "4"
+        - button "5"
+        - button "6"
+        - button "7"
+        - button "8"
+        - button "9"
+        - button "0"
+        - button "Delete": ⌫
+        - button "Done": done
+    - paragraph: "Smallest honest size: on a 390 px phone ten letter keys share about 324 px, so a letter key is about 32 px wide and 48 px tall, under the 44 px of a lone button. The keys touch, so no press falls between two of them, and the key under a finger is magnified above it. The number pad and the phone pad have keys more than 90 px wide."
+    - paragraph: "Last key: none yet"
+    - status: "Status: Keyboard raised for PIN code: the number pad."
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the keyboard, held still and named. Focus a field above to raise the keyboard and see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Rest" [level=3]
+        - paragraph: A character key is a mid-grey block with its letter. Function keys (shift, delete, the layers, return) are darker, so the two kinds are told apart.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over the key: its face lightens. A touch screen has no hover."
+      - listitem:
+        - heading "Keyboard focus" [level=3]
+        - paragraph: "Tab onto the keys, then the arrow keys, Home and End move between them: a white outline lies inside the key. Enter or Space presses it."
+      - listitem:
+        - heading "Press, with the key magnified" [level=3]
+        - paragraph: "A finger, a mouse button, Enter or Space holds the key down: its face lightens and a larger copy of the letter stands above it, so that the letter is read under the finger that hides the key."
+      - listitem:
+        - heading "Shift for one letter" [level=3]
+        - paragraph: Pressing shift once makes the next letter a capital and then lets go. The key is light and says aria-pressed. A note also starts with a capital by itself.
+      - listitem:
+        - heading "Caps lock" [level=3]
+        - paragraph: "Pressing shift twice locks it: every letter is a capital until shift is pressed again. The key changes its mark and its name to Caps lock."
+      - listitem:
+        - heading "Return key that is off" [level=3]
+        - paragraph: A return key that goes, searches or sends does nothing on an empty field, so it is dim and takes no focus until a character is typed.
+      - listitem:
+        - heading "Return key words" [level=3]
+        - paragraph: "The field’s enterkeyhint chooses the word on the return key: return, next, go, done or search. It changes the key and nothing the field accepts."
+      - listitem:
+        - heading "Layers" [level=3]
+        - paragraph: "The letters have two more sets of keys behind a layer key: 123 for the digits and everyday marks, then #+= for the rarer symbols. ABC goes back."
+      - listitem:
+        - heading "Email layout" [level=3]
+        - paragraph: An inputmode of email puts an at sign and a full stop beside the space bar, where a reader of an address needs them.
+      - listitem:
+        - heading "Web address layout" [level=3]
+        - paragraph: An inputmode of url drops the space bar for a full stop, a slash and a whole .com key.
+      - listitem:
+        - heading "Number pad" [level=3]
+        - paragraph: An inputmode of numeric or tel swaps the whole keyboard for a pad of digits, with keys more than 90 px wide on a phone. The phone pad adds star, pound and plus.
+      - listitem:
+        - heading "Keyboard put away" [level=3]
+        - paragraph: With no field focused, or after Hide keyboard or a done key, the keyboard is gone and its place says so, so that the fields do not jump.
+      - listitem:
+        - heading "Smallest honest size" [level=3]
+        - paragraph: "On a 390 px phone ten letter keys share the width: each target is about 32 px wide and 48 px tall. The keys touch, so that no press falls between two of them."

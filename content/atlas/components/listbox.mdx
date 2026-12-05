@@ -1,0 +1,106 @@
+---
+title: 'Listbox'
+description: 'A listbox is a list of choices laid out in plain sight, where a person marks one option or several by moving along the list, and nothing has to open first.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Option list'
+  - 'Selection list'
+describedAs:
+  - 'a box of choices already open on the page where I click the row I want'
+  - 'a scrolling list of names in a settings screen where the picked row is highlighted'
+  - 'a list where I can hold Ctrl or Shift and mark several rows at once'
+  - 'the always-open version of a dropdown, with every option showing inside a frame'
+  - 'a list I walk through with the up and down arrows, and the marked row changes colour'
+describedAsJa:
+  - 'ページ上にもう開いている選択肢の枠で、欲しい行をクリックして選ぶもの'
+  - '設定画面にある、選んだ行だけ色が変わるスクロールできる一覧'
+  - 'ShiftやCtrlを押しながら、いくつかの行をまとめて選べる一覧'
+  - 'ドロップダウンを開きっぱなしにしたような、選択肢が全部見えている枠'
+  - '上下の矢印キーで一行ずつ移っていける一覧で、選ばれた行の色が変わる'
+notTheSameAs:
+  - entry: select
+    difference: 'shows one value and opens its options only when asked, where a listbox keeps every option in view and has no button to open'
+  - entry: combobox
+    difference: 'puts a text field in front of the list so that a person can type to narrow it, where a listbox is the list alone'
+  - entry: multi-select
+    difference: 'is a closed field that opens to a list of options and shows the choices as tokens, where a listbox is the open list itself'
+  - entry: list
+    difference: 'only shows items one under another, where a listbox has a chosen option and a place for the keyboard to stand'
+usedFor: 'Settings screens, side panels and admin tools use a listbox when the options deserve the space: four to a dozen values to compare, or a set a person keeps coming back to while doing something else. The list is the control, so there is nothing to open and nothing to type. Past about six options it scrolls inside its own box, and a long or searchable list is better as a combobox.'
+checks:
+  - 'The list has the role listbox and a name, each option has the role option, and a chosen option says aria-selected true while the others say false.'
+  - 'The list is one Tab stop: Tab lands on one option and the next Tab leaves, while Up, Down, Home and End move the focus between options and stop at the ends.'
+  - 'A typed letter moves the focus to the next option whose words start with it, and typing on narrows the match.'
+  - 'In a list of several choices Space flips the focused option, the choice stays when the focus moves away, and Shift extends it to a range.'
+  - 'An option that cannot be chosen says aria-disabled, still takes the focus and never becomes chosen, and a list longer than its box scrolls the focused option into view.'
+read:
+  - title: 'Listbox (option list)'
+    url: 'https://vocab.design/listbox'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Listbox" and the line "also called option list, list box, selection list"'
+  - title: 'Listbox Pattern'
+    url: 'https://www.w3.org/WAI/ARIA/apg/patterns/listbox/'
+    publisher: 'WAI-ARIA Authoring Practices'
+    kind: 'Guidelines'
+    lookFor: 'the keys that move the focus and choose, and the single and the multiple selection models'
+  - title: 'ARIA: listbox role'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/listbox_role'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'the heading "ARIA: listbox role" and the options a listbox owns'
+see: []
+platform: any
+tier: 2
+siteKinds:
+  - product-app
+search:
+  keywords:
+    - option list
+    - selection list
+    - box
+    - choices
+    - already
+    - open
+    - page
+    - i
+    - click
+    - row
+    - want
+    - scrolling
+    - names
+    - settings
+    - screen
+    - picked
+    - highlighted
+    - can
+    - hold
+    - ctrl
+    - shift
+    - mark
+    - several
+    - rows
+    - once
+    - always-open
+    - version
+    - dropdown
+    - every
+    - showing
+    - inside
+    - frame
+    - walk
+    - down
+    - arrows
+    - marked
+    - changes
+    - colour
+    - ページ上にもう開いている選択肢の枠で、欲しい行をクリックして選ぶもの
+    - 設定画面にある、選んだ行だけ色が変わるスクロールできる一覧
+    - ShiftやCtrlを押しながら、いくつかの行をまとめて選べる一覧
+    - ドロップダウンを開きっぱなしにしたような、選択肢が全部見えている枠
+    - 上下の矢印キーで一行ずつ移っていける一覧で、選ばれた行の色が変わる
+---
+
+<EntryPage />
