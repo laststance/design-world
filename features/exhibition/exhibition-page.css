@@ -433,8 +433,12 @@
 /* The ring inside is a box shadow, and the focus mark's black ring is one too (theme.css): while the pill has the
    focus its shadow is the focus mark's, so that the double ring stands whole, and the shade and the mark still say
    that the pill is on. */
-[data-exhibition-page] .exhibition-piece .pill[aria-pressed='true']:not(:focus-visible),
-[data-exhibition-page] .exhibition-piece .pill[aria-checked='true']:not(:focus-visible) {
+[data-exhibition-page]
+  .exhibition-piece
+  .pill[aria-pressed='true']:not(:focus-visible),
+[data-exhibition-page]
+  .exhibition-piece
+  .pill[aria-checked='true']:not(:focus-visible) {
   box-shadow: inset 0 0 0 2px var(--fg);
 }
 

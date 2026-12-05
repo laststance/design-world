@@ -106,8 +106,7 @@ function labelLinesOf(markdown: string, words: string): string[] {
   )
   const lines = markdown.split('\n')
   // The front matter ends at its second rule; a copy that has none starts with its body
-  const frontMatterEnd =
-    lines[0] === '---' ? lines.indexOf('---', 1) : -1
+  const frontMatterEnd = lines[0] === '---' ? lines.indexOf('---', 1) : -1
   return lines.filter((line, index) => {
     // A list item of the front matter is a name or a search keyword (a word of a description), never a label
     if (index <= frontMatterEnd && /^\s*-\s/u.test(line)) {
