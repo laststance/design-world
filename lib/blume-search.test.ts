@@ -1,6 +1,11 @@
 import { expect, test } from 'vitest'
 
-import { markedWords, searchRoutes, snippetOf } from './blume-search.ts'
+import {
+  markedWords,
+  previewOf,
+  searchRoutes,
+  snippetOf,
+} from './blume-search.ts'
 
 /** A page of a made-up index, as `blume-search.json` writes one. */
 function pageOf(
@@ -312,7 +317,7 @@ test('ranks a page that asks for a lower rank (search.boost below 1) below a pag
   expect(routes).toEqual(['/things/lamp', '/things'])
 })
 
-test('marks the words of a result that a long question matches, and none of its little words', () => {
+test('marks the words of a result that a long question matches, and none of its little words or directions', () => {
   // Arrange
   const text = 'The dot on the icon shows a number in a corner.'
 
@@ -320,7 +325,7 @@ test('marks the words of a result that a long question matches, and none of its 
   const marked = markedWords(text, 'little dot on an icon showing a number')
 
   // Assert
-  expect(marked).toEqual(['dot', 'on', 'icon', 'number'])
+  expect(marked).toEqual(['dot', 'icon', 'number'])
 })
 
 test('marks nothing for a question made only of little words', () => {
@@ -415,7 +420,7 @@ test('shows the head of the result text, cut at a whole word, when the query mat
   expect(snippet).toBe('Pagination is a set of…')
 })
 
-test('shows a window of Japanese text as it is cut, since a Japanese phrase has no spaces to cut at', () => {
+test('shows a window of Japanese text as it is cut, since a Japanese phrase has no spaces to cut at, and puts no ellipsis after its full stop', () => {
   // Arrange
   const text = 'ボタンを押すとメニューが開く。画面の端から出てくる'
 
@@ -423,7 +428,106 @@ test('shows a window of Japanese text as it is cut, since a Japanese phrase has 
   const snippet = snippetOf(text, 'メニュー', 12)
 
   // Assert
-  expect(snippet).toBe('…を押すとメニューが開く。…')
+  expect(snippet).toBe('…を押すとメニューが開く。')
+})
+
+test('ends a window before a hyphenated word that the cut would split, so that the preview never ends in "signed-…"', () => {
+  // Arrange
+  const text =
+    'The account menu gathers what a signed-in person needs in one place, and it opens from the avatar at the top.'
+
+  // Act
+  const snippet = snippetOf(text, 'gathers', 33)
+
+  // Assert
+  expect(snippet).toBe('…menu gathers what a…')
+})
+
+test('ends a window before an apostrophe word that the cut would split, so that no "person\'" or "person\'s" fragment shows', () => {
+  // Arrange
+  const text =
+    "The panel keeps a person's place: it never moves the page when it opens."
+
+  // Act
+  const snippet = snippetOf(text, 'panel', 24)
+
+  // Assert
+  expect(snippet).toBe('The panel keeps a…')
+})
+
+test('puts no ellipsis after a window that ends on a full stop, since the sentence is whole there', () => {
+  // Arrange
+  const text =
+    'A list of orders opens a panel. The person reads one row in context. A quick look beats a decision that must be answered first.'
+
+  // Act
+  const snippet = snippetOf(text, 'person', 48)
+
+  // Assert
+  expect(snippet).toBe('…a panel. The person reads one row in context.')
+})
+
+test('puts no ellipsis in front of a window that opens on a line of its own, and none after the full stop that ends the sentence before it', () => {
+  // Arrange
+  const lines = 'Used for\nA list of orders opens a panel from the screen edge.'
+  const sentences =
+    'A list of orders opens a panel. The person reads one row in context. A quick look beats a decision.'
+
+  // Act
+  const afterALine = snippetOf(lines, 'orders', 40)
+  const afterAStop = snippetOf(sentences, 'person', 30)
+
+  // Assert
+  expect(afterALine).toBe('A list of orders opens a panel from…')
+  expect(afterAStop).toBe('The person reads one row…')
+})
+
+test('sets a label of the preview apart from its text with no colon: a label that stands alone heads its part, and a label before its text is white and the text grey', () => {
+  // Arrange
+  const text =
+    'A drawer is a panel.\nAlso called: side panel, slide-over.\nNot the same as:\nModal: always blocks the page\nUsed for\nA list of orders.'
+
+  // Act
+  const html = previewOf(text, 'orders')
+
+  // Assert
+  expect(html).toBe(
+    '<div data-preview-line>A drawer is a panel.</div>' +
+      '<div data-preview-line="labelled"><span data-preview-label>Also called</span> side panel, slide-over.</div>' +
+      '<div data-preview-line="heading"><span data-preview-label>Not the same as</span></div>' +
+      '<div data-preview-line="labelled"><span data-preview-label>Modal</span> always blocks the page</div>' +
+      '<div data-preview-line="heading"><span data-preview-label>Used for</span></div>' +
+      '<div data-preview-line>A list of <mark>orders</mark>.</div>',
+  )
+})
+
+test('takes a line that a window cut, or a long sentence, for text and never for a label', () => {
+  // Arrange
+  const text =
+    '…gathers what a signed-in person\nThe account menu gathers what a signed-in person needs in one place of the page\nA list of orders…'
+
+  // Act
+  const html = previewOf(text, 'zzz')
+
+  // Assert
+  expect(html).toBe(
+    '<div data-preview-line>…gathers what a signed-in person</div>' +
+      '<div data-preview-line>The account menu gathers what a signed-in person needs in one place of the page</div>' +
+      '<div data-preview-line>A list of orders…</div>',
+  )
+})
+
+test('escapes the markup of a line of the preview, so that a page text can never write a tag into the dialog', () => {
+  // Arrange
+  const text = 'Tip: <img src=x onerror=alert(1)>'
+
+  // Act
+  const html = previewOf(text, 'zzz')
+
+  // Assert
+  expect(html).toBe(
+    '<div data-preview-line="labelled"><span data-preview-label>Tip</span> &lt;img src=x onerror=alert(1)&gt;</div>',
+  )
 })
 
 test('does not mark the letters of an entity that the result text turns into', () => {
@@ -536,4 +640,57 @@ test('marks only the words of the question, not the words that stand for them', 
 
   // Assert
   expect(marked).toEqual(['large', 'photo'])
+})
+
+test('marks the English words that a question typed in Japanese is asked as, so that a result found through them shows its reason', () => {
+  // Arrange
+  const text = 'A small red dot with a number sits on the corner of an icon.'
+
+  // Act
+  const marked = markedWords(text, 'アイコンの右上についている赤い丸と数字')
+
+  // Assert
+  expect(marked).toEqual(['number', 'corner', 'icon'])
+})
+
+test('marks nothing in an English text for a Japanese question that shares no word of its vocabulary with it', () => {
+  // Arrange
+  const text = 'A panel anchored to an edge of the screen.'
+
+  // Act
+  const marked = markedWords(text, 'ぐるぐる回る待ち時間のマーク')
+
+  // Assert
+  expect(marked).toEqual([])
+})
+
+test('never marks a direction, a joining word or the number one, which the index reads but no reader takes for the reason of a result', () => {
+  // Arrange
+  const text =
+    'A status dot shows a number on an icon, and up to one count, off to the side, over something.'
+
+  // Act
+  const marked = markedWords(
+    text,
+    'the little red dot with a number on an icon',
+  )
+
+  // Assert
+  expect(marked).toEqual(['dot', 'number', 'icon'])
+})
+
+test('leaves out of the preview the two lines of an entry copy that are for a coding agent, its addresses, and keeps the credit under them', () => {
+  // Arrange
+  const text =
+    'Variants\nOverlay\nAddress: https://example.test/atlas/components/drawer?variant=drawer--overlay\nData: /variants/drawer--overlay.json\nCredit: Made for this site, November 2026'
+
+  // Act
+  const html = previewOf(text, 'zzz')
+
+  // Assert
+  expect(html).toBe(
+    '<div data-preview-line="heading"><span data-preview-label>Variants</span></div>' +
+      '<div data-preview-line="heading"><span data-preview-label>Overlay</span></div>' +
+      '<div data-preview-line="labelled"><span data-preview-label>Credit</span> Made for this site, November 2026</div>',
+  )
 })

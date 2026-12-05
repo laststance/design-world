@@ -329,3 +329,149 @@ test("Blume's search keeps each word of a synonym group in the form the index fo
     repeatedKeywords: [],
   })
 })
+
+/** Where the installed Blume words its interface: the strings of the search among them. */
+const BLUME_UI_STRINGS = new URL(
+  '../node_modules/blume/src/core/i18n-ui.ts',
+  import.meta.url,
+)
+
+/** The chunk of Blume's command line that holds the same strings as the build reads them. */
+const BLUME_CLI_STRINGS = new URL(
+  '../node_modules/blume/dist/cli/chunk-vnr4fm5s.js',
+  import.meta.url,
+)
+
+test("Blume's search dialog draws the list that needs no index in the frame it opens in, before the client and the index arrive", () => {
+  // Arrange
+  const code = readFileSync(BLUME_SEARCH_DIALOG, 'utf8')
+
+  // Act
+  const open = code.slice(code.indexOf('async open()'))
+  const openBeforeTheLoad = open.slice(0, open.indexOf('lockPageScroll() {'))
+  const rendersBeforeItWaits =
+    openBeforeTheLoad.indexOf('this.render();') <
+    openBeforeTheLoad.indexOf('await loadSearchClient()')
+
+  // Assert
+  expect({
+    rendersBeforeItWaits,
+    rendersAgainAfterTheLoad:
+      openBeforeTheLoad.split('this.render();').length === 3,
+  }).toEqual({ rendersBeforeItWaits: true, rendersAgainAfterTheLoad: true })
+})
+
+test("Blume's search dialog shows the preview through the site's own markup: a block for each line, a label set apart, never the page's text as one run", () => {
+  // Arrange
+  const dialog = readFileSync(BLUME_SEARCH_DIALOG, 'utf8')
+  const marks = readFileSync(BLUME_SEARCH_MARKS, 'utf8')
+
+  // Act
+  const reading = {
+    dialogImportsThePreview: dialog.includes(
+      'import { matchSnippet, previewHtml } from "./search/types.ts";',
+    ),
+    dialogShowsIt: dialog.includes(
+      '? previewHtml(matchSnippet(hit.content, query, 600), query)',
+    ),
+    marksExportIt: marks.includes('export const previewHtml'),
+    marksWriteALabel: marks.includes('<span data-preview-label>'),
+    marksCutBetweenJoinedWords: marks.includes(
+      "const WORD_CHARACTER = /[\\p{Script=Latin}\\p{M}0-9_'\\u00AD-]/u;",
+    ),
+  }
+
+  // Assert
+  expect(reading).toEqual({
+    dialogImportsThePreview: true,
+    dialogShowsIt: true,
+    marksExportIt: true,
+    marksWriteALabel: true,
+    marksCutBetweenJoinedWords: true,
+  })
+})
+
+test('Blume files a page that sits in no sidebar group under "About", the name of the site\'s own section, in the strings of the dialog and in those the build reads, so that no filter chip says "Docs"', () => {
+  // Arrange
+  const source = readFileSync(BLUME_UI_STRINGS, 'utf8')
+  const built = readFileSync(BLUME_CLI_STRINGS, 'utf8')
+
+  // Act
+  const reading = {
+    sourceSaysAbout: source.includes('docs: z.string().default("About"),'),
+    buildSaysAbout: built.includes('docs: z68.string().default("About"),'),
+  }
+
+  // Assert
+  expect(reading).toEqual({ sourceSaysAbout: true, buildSaysAbout: true })
+})
+
+test("Blume's search dialog answers a typed query once the field has rested for 150ms, at once for an emptied field, and makes Enter and the arrows wait for the answer to the words typed", () => {
+  // Arrange
+  const code = readFileSync(BLUME_SEARCH_DIALOG, 'utf8')
+
+  // Act
+  const reading = {
+    namesTheRest: code.includes('const SETTLE_MS = 150;'),
+    inputSettles: code.includes(
+      'this.input.addEventListener("input", () => this.settle());',
+    ),
+    emptiedAnswersAtOnce:
+      code.includes('if (!this.input.value.trim()) {') &&
+      code.includes(
+        'this.settleTimer = window.setTimeout(() => this.render(), SETTLE_MS);',
+      ),
+    renderStopsTheTimer: code.includes(
+      'async render() {\n        window.clearTimeout(this.settleTimer);',
+    ),
+    arrowsWait: code.includes('this.whenSettled(() => this.move(1));'),
+    enterWaits: code.includes(
+      'this.whenSettled(() => {\n              const item',
+    ),
+    closeStopsTheTimer: code.includes(
+      'this.dialog.addEventListener("close", () => {\n          window.clearTimeout(this.settleTimer);',
+    ),
+  }
+
+  // Assert
+  expect(reading).toEqual({
+    namesTheRest: true,
+    inputSettles: true,
+    emptiedAnswersAtOnce: true,
+    renderStopsTheTimer: true,
+    arrowsWait: true,
+    enterWaits: true,
+    closeStopsTheTimer: true,
+  })
+})
+
+test("Blume's search dialog marks a question typed in Japanese through the English words it is asked as, never a direction or a joining word, and leaves an entry's lines for agents out of the preview", () => {
+  // Arrange
+  const marks = readFileSync(BLUME_SEARCH_MARKS, 'utf8')
+
+  // Act
+  const reading = {
+    importsTheTranslation: marks.includes('englishWordsOfJapanese,'),
+    marksTheEnglishWords: marks.includes(
+      'for (const english of englishWordsOfJapanese(query.normalize("NFC")))',
+    ),
+    namesTheWordsNeverMarked: marks.includes(
+      'const NEVER_MARKED: ReadonlySet<string> = new Set([',
+    ),
+    skipsThem: marks.includes(
+      'STOP_WORDS.has(piece) || NEVER_MARKED.has(piece)',
+    ),
+    leavesOutTheAddresses: marks.includes(
+      'const FOR_AGENTS = /^(?:Address|Data): /u;',
+    ),
+  }
+
+  // Assert
+  expect(reading).toEqual({
+    importsTheTranslation: true,
+    marksTheEnglishWords: true,
+    namesTheWordsNeverMarked: true,
+    skipsThem: true,
+    leavesOutTheAddresses: true,
+  })
+})

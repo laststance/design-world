@@ -1,6 +1,7 @@
 import {
   highlight,
   matchSnippet,
+  previewHtml,
   RESULT_POOL,
   type IndexedDocument,
 } from 'blume/components/layout/search/types.ts'
@@ -92,4 +93,24 @@ export function markedWords(text: string, query: string): string[] {
  */
 export function snippetOf(text: string, query: string, radius: number): string {
   return matchSnippet(text, query, radius)
+}
+
+/**
+ * Gives the body of the preview pane that Blume's search dialog shows for a window of a result's text: one block for
+ * each line, a label (a few words with no stop in them, alone or before a colon) set apart from its text.
+ *
+ * It calls Blume's `previewHtml`, so that a test sees the markup a reader sees. `lib/blume-search.test.ts` calls it.
+ *
+ * @param text - A window of the result text, as {@link snippetOf} gives it; its lines are the search index's blocks.
+ * @param query - The words typed into the search box, which the preview marks.
+ * @returns The HTML of the preview's body: a `div` for each line, a `span` for each label.
+ *
+ * @example
+ * ```ts
+ * previewOf('Used for\nA list of orders.', 'orders')
+ * // => '<div data-preview-line="heading"><span data-preview-label>Used for</span></div><div data-preview-line>A list of <mark>orders</mark>.</div>'
+ * ```
+ */
+export function previewOf(text: string, query: string): string {
+  return previewHtml(text, query)
 }

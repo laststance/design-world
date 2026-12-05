@@ -11,10 +11,26 @@
   backdrop-filter: none;
 }
 
-/* What lies behind it is dimmed to black at 0.72, so that no row of the page stays legible beside the dialog on a
-   phone, where the dialog is narrower than the page. */
+/* What lies behind it is dimmed to black at 0.72: on a laptop the page stays a dim context beside the dialog. */
 [data-blume-search-dialog]::backdrop {
   background: color-mix(in srgb, var(--bg) 72%, transparent);
+}
+
+/* Below 64rem and wherever the main pointer is a finger, the dialog is as wide as the window and the page's rows stand
+   under it and in its margins. There the scrim is black at 0.92, so that the page's brightest text reaches 1.3:1 against
+   its ground at most and no row of it can be read (at 0.72 white text read at 2.2:1). */
+@media (width < 64rem), (pointer: coarse) {
+  [data-blume-search-dialog]::backdrop {
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+  }
+}
+
+/* The field is a field: its double focus ring has the corners of a field (`--r-card`), between the round "Close" pill
+   and the panel's corners, and its words stand clear of them. Blume gives it no corners and no room at its sides. */
+[data-blume-search-input] {
+  min-height: 32px;
+  padding-inline: var(--space-12);
+  border-radius: var(--r-card);
 }
 
 /* The field's hint is a tertiary text, as the second surface holds it at 5.28:1. */
@@ -54,10 +70,24 @@
   color: inherit;
 }
 
-/* The preview shows the page's parts on lines of their own: the search index ends each heading, paragraph and list
-   item with a line break (the patch of Blume's plain text), and the other white space still folds. */
-[data-blume-search-preview] > div {
-  white-space: pre-line;
+/* The preview shows each part of the page on a line of its own (the patch of Blume's preview, which splits the search
+   index's line breaks into blocks): a label stands apart from its text, white and heavier, with no colon, and a label
+   that stands alone heads the part under it. */
+[data-blume-search-preview] [data-preview-line] {
+  margin: 0;
+}
+
+[data-blume-search-preview] [data-preview-line] + [data-preview-line] {
+  margin-top: var(--space-4);
+}
+
+[data-blume-search-preview] [data-preview-line='heading'] {
+  margin-top: var(--space-12);
+}
+
+[data-blume-search-preview] [data-preview-label] {
+  color: var(--fg);
+  font-weight: 500;
 }
 
 /* The preview is a glimpse, and the page is one Enter away: what does not fit in the pane fades out at its foot. The
@@ -72,9 +102,75 @@
   );
 }
 
+/* The filter chips stand at the foot of the list's column, under the list, not over it: they are not there before a word
+   is typed and appear with the first key, and over the list they pushed it down (92px) and shrank it. Under it the list
+   keeps its place and only its foot gives way. The chips are the one stop of the keyboard in the column (the rows are
+   reached by the arrows), so the order of the Tab key is the order of the eye. */
+[data-blume-search-results] {
+  order: 1;
+}
+
+[data-blume-search-message] {
+  order: 2;
+}
+
+[data-blume-search-filters] {
+  order: 3;
+  border-block-width: 1px 0;
+}
+
+/* Before a word is typed, and for as long as no hit stands in the preview, the pane has nothing to show: the list takes
+   the dialog's whole width, and the pane comes back with the first hit. */
+[data-blume-search-preview]:empty {
+  display: none;
+}
+
+[data-blume-search-grid]:has(> [data-blume-search-preview]:empty) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[data-blume-search-grid]:has(> [data-blume-search-preview]:empty) > div {
+  border-inline-end-width: 0;
+}
+
+/* A box of the dialog that scrolls (the list, the miss state) fades out at its foot while there is more under it, as
+   the preview does: its last row would otherwise end at the edge as if it were the last. The fade is the box's last
+   block and sticks to its foot; at the end of the box the last row stands above it. */
+[data-blume-search-results]::after,
+[data-blume-search-miss]::after {
+  display: block;
+  position: sticky;
+  bottom: 0;
+  height: var(--space-32);
+  background: linear-gradient(to bottom, transparent, var(--s2));
+  pointer-events: none;
+  content: '';
+}
+
+/* What the dialog says in place of a list (the "…" of a word typed while the index is on its way, a failed load) stands
+   in the middle of the panel, not under an empty list. */
+[data-blume-search-results]:empty {
+  display: none;
+}
+
+[data-blume-search-message]:not([hidden]) {
+  display: grid;
+  flex: 1;
+  place-content: center;
+  color: var(--fg-3);
+  font-size: var(--type-lead);
+}
+
+/* In the miss state none of the three keys of the hints does anything (the arrows and Enter belong to the list of
+   results, "Preview" to the pane): the strip and the row that holds it go, as they do for a finger. */
+[data-blume-search-dialog]:has([data-blume-search-miss]:not([hidden]))
+  div:has(> [data-blume-search-hints]) {
+  display: none;
+}
+
 /* A device with a touch screen (any pointer): every control of the dialog is a 44px target. The field is 44px high and
-   the chips are, so the chip row's cap (two full rows and the start of a third, as Blume's is for its 26px chips) and
-   the header's padding follow; a row is 44px high with room above and below its words. */
+   the chips are, so the chip row and the header's padding follow; a row is 44px high with room above and below its
+   words. */
 @media (any-pointer: coarse) {
   [data-blume-search-dialog] div:has(> [data-blume-search-input]) {
     padding-block: var(--space-8);
@@ -89,13 +185,30 @@
     display: none;
   }
 
+  /* The chips are one row of 44px, which a finger moves sideways: two rows and the half of a third in a strip of 8rem cut
+     a chip in two across its height. The row fades out at its end while there are more chips. */
   [data-blume-search-filters] {
-    max-height: 8rem;
+    flex-wrap: nowrap;
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: hidden;
   }
 
   [data-blume-search-filters] button {
+    flex-shrink: 0;
     min-height: 44px;
     padding-inline: var(--space-14);
+  }
+
+  [data-blume-search-filters]::after {
+    position: sticky;
+    flex: none;
+    align-self: stretch;
+    inset-inline-end: 0;
+    width: var(--space-32);
+    background: linear-gradient(to right, transparent, var(--s2));
+    pointer-events: none;
+    content: '';
   }
 
   [data-blume-search-results] [role='option'] {

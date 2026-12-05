@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test'
 import { axeResultsOf } from './axe-results.ts'
 import { entryStates } from './content-state.ts'
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
+import { contrastOutside } from './page-contrast.ts'
 import { pressTab } from './tab-key.ts'
 
 /** A query that no page of the site matches: it has no word the index knows. */
@@ -273,8 +274,8 @@ test.describe('with a mouse and a keyboard', () => {
       .innerText()
 
     // Assert
-    expect(preview).toMatch(/\nAlso called: /u)
-    expect(preview).toMatch(/\nNot the same as:\nModal: /u)
+    expect(preview).toMatch(/\nAlso called side panel/u)
+    expect(preview).toMatch(/\nNot the same as\nModal always blocks/u)
     expect(preview).toMatch(/\nUsed for\nA list of orders/u)
   })
 
@@ -318,6 +319,613 @@ test.describe('with a mouse and a keyboard', () => {
     await expect(dialog.locator('kbd', { hasText: 'Esc' })).toBeVisible()
     await expect(dialog.getByRole('button', { name: 'Close' })).toBeHidden()
     await expect(dialog.locator('[data-blume-search-hints]')).toBeVisible()
+  })
+
+  test('the first open has its list of areas in the frame the dialog opens in, while the client and the index are still on their way', async ({
+    page,
+  }) => {
+    // Arrange
+    // The search client and the index are held back until the test lets them go: a first open on a slow line
+    let release: () => void = () => undefined
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    await page.route(/search-client|blume-search\.json/u, async (route) => {
+      await gate
+      await route.continue()
+    })
+    await page.goto('/')
+
+    // Act
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+
+    // Assert
+    await expect(dialog.getByRole('option')).toHaveCount(
+      LIVE_AREA_ADDRESSES.length,
+    )
+    await expect(
+      dialog.locator('[data-blume-search-results]').getByText('Browse by area'),
+    ).toBeVisible()
+
+    // Act
+    // A word typed while the index is on its way waits for it
+    await dialog.getByRole('combobox').fill('drawer')
+
+    // Assert
+    const waiting = dialog.locator('[data-blume-search-message]')
+    await expect(waiting).toHaveText('…')
+    await expect(waiting).toBeVisible()
+
+    // Act
+    release()
+
+    // Assert
+    await expect(dialog.getByRole('option').first()).toHaveText(/^\s*Drawer\s/u)
+  })
+
+  test('the list of areas scrolls under a fade at its foot, and at its end the last area stands clear of the fade', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    const box = dialog.locator('[data-blume-search-results]')
+    await expect(dialog.getByRole('option').first()).toBeVisible()
+
+    // Act
+    const atTheTop = await box.evaluate((element) => {
+      const bottom = element.getBoundingClientRect().bottom
+      const fade = getComputedStyle(element, '::after')
+      return {
+        scrolls: element.scrollHeight > element.clientHeight,
+        fadePosition: fade.position,
+        fadeHeight: fade.height,
+        rowsUnderTheFade: [
+          ...element.querySelectorAll('[role="option"]'),
+        ].filter((row) => {
+          const rect = row.getBoundingClientRect()
+          return rect.bottom > bottom - 32 && rect.top < bottom
+        }).length,
+      }
+    })
+    await box.evaluate((element) => {
+      element.scrollTop = element.scrollHeight
+    })
+    const atTheEnd = await box.evaluate((element) => {
+      const last = [...element.querySelectorAll('[role="option"]')].at(-1)
+      return (
+        element.getBoundingClientRect().bottom -
+        (last?.getBoundingClientRect().bottom ?? 0)
+      )
+    })
+
+    // Assert
+    expect(atTheTop.scrolls).toBe(true)
+    expect(atTheTop.fadePosition).toBe('sticky')
+    expect(atTheTop.fadeHeight).toBe('32px')
+    // A row is under the fade while more stands below it
+    expect(atTheTop.rowsUnderTheFade).toBeGreaterThan(0)
+    // At the end the last row ends 32px or more above the box's foot, where the fade stands
+    expect(atTheEnd).toBeGreaterThanOrEqual(32)
+  })
+
+  test('the miss state scrolls under a fade at its foot as well, and its last area can be reached', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: 390, height: 600 })
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    await dialog.getByRole('combobox').fill(MISS_QUERY)
+    const miss = dialog.locator('[data-blume-search-miss]')
+    await expect(miss).toBeVisible()
+
+    // Act
+    const fade = await miss.evaluate((element) => {
+      const style = getComputedStyle(element, '::after')
+      return {
+        scrolls: element.scrollHeight > element.clientHeight,
+        position: style.position,
+        height: style.height,
+      }
+    })
+    const lastArea = miss.getByRole('link').last()
+    await lastArea.scrollIntoViewIfNeeded()
+
+    // Assert
+    expect(fade).toEqual({ scrolls: true, position: 'sticky', height: '32px' })
+    await expect(lastArea).toBeInViewport()
+  })
+
+  test('a held press shades a result row and an area of the miss state, as it does every control, and the area fades its hover over 150ms', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    const field = dialog.getByRole('combobox')
+    await field.fill('drawer')
+    const row = dialog.getByRole('option').nth(1)
+    await expect(row).toBeVisible()
+    const rowBox = await row.boundingBox()
+    if (rowBox === null) {
+      throw new Error('the second result has no box')
+    }
+
+    // Act
+    await page.mouse.move(rowBox.x + 40, rowBox.y + 10)
+    await page.mouse.down()
+    // The shade and the give run over one hint (150ms): the press is read once they have run
+    const pressedRow = await row.evaluate(async (element) => {
+      await Promise.all(
+        element.getAnimations({ subtree: true }).map((run) => run.finished),
+      )
+      return {
+        shade: getComputedStyle(element).filter,
+        give: getComputedStyle(element.firstElementChild as Element).scale,
+      }
+    })
+    // Away from the row before the release, so that the press leaves nothing opened
+    await page.mouse.move(5, 5)
+    await page.mouse.up()
+    await field.fill(MISS_QUERY)
+    const area = dialog
+      .locator('[data-blume-search-miss]')
+      .getByRole('link')
+      .first()
+    await expect(area).toBeVisible()
+    const resting = await area.evaluate((element) => ({
+      shade: getComputedStyle(element).filter,
+      transition: getComputedStyle(element).transitionProperty,
+      duration: getComputedStyle(element).transitionDuration,
+    }))
+    const areaBox = await area.boundingBox()
+    if (areaBox === null) {
+      throw new Error('the first area has no box')
+    }
+    await page.mouse.move(areaBox.x + 20, areaBox.y + 10)
+    await page.mouse.down()
+    const pressedArea = await area.evaluate(async (element) => {
+      await Promise.all(
+        element.getAnimations({ subtree: true }).map((run) => run.finished),
+      )
+      return {
+        shade: getComputedStyle(element).filter,
+        give: getComputedStyle(element.firstElementChild as Element).scale,
+      }
+    })
+    await page.mouse.move(5, 5)
+    await page.mouse.up()
+
+    // Assert
+    expect(pressedRow).toEqual({ shade: 'brightness(0.82)', give: '0.96' })
+    expect(pressedArea).toEqual({ shade: 'brightness(0.82)', give: '0.96' })
+    expect(resting.shade).toBe('none')
+    expect(resting.transition).toContain('background-color')
+    expect(resting.duration).toContain('0.15s')
+  })
+
+  test('the strip of key hints is shown with results and gone in the miss state, where none of its three keys does anything', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    const field = dialog.getByRole('combobox')
+    const hints = dialog.locator('[data-blume-search-hints]')
+
+    // Act
+    await field.fill('drawer')
+    await expect(dialog.getByRole('option').first()).toBeVisible()
+
+    // Assert
+    await expect(hints).toBeVisible()
+
+    // Act
+    await field.fill(MISS_QUERY)
+    await expect(dialog.locator('[data-blume-search-miss]')).toBeVisible()
+
+    // Assert
+    await expect(hints).toBeHidden()
+
+    // Act
+    await field.fill('drawer')
+
+    // Assert
+    await expect(hints).toBeVisible()
+  })
+
+  test('under a mouse the chips wrap into the strip of the dialog and are not a row that scrolls sideways', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+
+    // Act
+    await dialog.getByRole('combobox').fill('drawer')
+    const chips = dialog.locator('[data-blume-search-filters]')
+    await expect(chips.getByRole('button').first()).toBeVisible()
+    const row = await chips.evaluate((element) => ({
+      wrap: getComputedStyle(element).flexWrap,
+      overflowX: getComputedStyle(element).overflowX,
+    }))
+
+    // Assert
+    expect(row).toEqual({ wrap: 'wrap', overflowX: 'hidden' })
+  })
+
+  test('the filter chips name the site’s own sections: none says "Docs", and the pages that sit in no group stand under "About"', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+
+    // Act
+    await dialog.getByRole('combobox').fill('agents')
+    const chips = dialog.locator('[data-blume-search-filters]')
+    await expect(chips.getByRole('button').first()).toBeVisible()
+    const names = await chips
+      .getByRole('button')
+      .evaluateAll((buttons) =>
+        buttons.map((button) => (button.firstChild?.textContent ?? '').trim()),
+      )
+
+    // Assert
+    expect(names).toContain('About')
+    expect(names).not.toContain('Docs')
+  })
+
+  test('the preview sets each label apart from its text, white and heavier, with no colon, and ends in no fragment of a word and in no ellipsis after a full stop', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    const preview = dialog.locator('[data-blume-search-preview]')
+    const endsBadly = /(?:[-'.]…|\w-)\s*$/u
+    const endings: string[] = []
+    const labels: { text: string; color: string; weight: string }[] = []
+
+    // Act
+    // Words of several pages, so that a window ends in a different place for each
+    for (const query of ['drawer', 'menu', 'account', 'sheet', 'avatar']) {
+      await dialog.getByRole('combobox').fill(query)
+      await expect(dialog.getByRole('option').first()).toBeVisible()
+      for (let row = 0; row < 3; row += 1) {
+        await dialog.getByRole('option').nth(row).hover()
+        const text = (await preview.innerText()).trim()
+        if (endsBadly.test(text)) {
+          endings.push(`${query} ${String(row)}: …${text.slice(-30)}`)
+        }
+      }
+    }
+    // The pointer off the rows: a row under a pointer takes the selection when the list is drawn again
+    await page.mouse.move(5, 5)
+    await dialog.getByRole('combobox').fill('drawer')
+    await expect(dialog.getByRole('option').first()).toHaveText(/^\s*Drawer\s/u)
+    labels.push(
+      ...(await preview.locator('[data-preview-label]').evaluateAll((spans) =>
+        spans.map((span) => ({
+          text: span.textContent ?? '',
+          color: getComputedStyle(span).color,
+          weight: getComputedStyle(span).fontWeight,
+        })),
+      )),
+    )
+
+    // Assert
+    expect(endings).toEqual([])
+    expect(labels.slice(0, 3)).toEqual([
+      { text: 'Also called', color: 'rgb(255, 255, 255)', weight: '500' },
+      { text: 'Not the same as', color: 'rgb(255, 255, 255)', weight: '500' },
+      { text: 'Modal', color: 'rgb(255, 255, 255)', weight: '500' },
+    ])
+    expect(labels.map(({ text }) => text)).toContain('Used for')
+    expect(labels.filter(({ text }) => text.endsWith(':'))).toEqual([])
+  })
+
+  test('the first open and every miss are one frame: the dialog and its scrim stand at full strength in the frame after the press, with no fade', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.locator('[data-blume-search-open]').first().waitFor()
+
+    // Act
+    const frames = await page.evaluate(async () => {
+      const dialog = document.querySelector('[data-blume-search-dialog]')
+      if (!(dialog instanceof HTMLElement)) {
+        throw new Error('no dialog')
+      }
+      document.querySelector<HTMLElement>('[data-blume-search-open]')?.click()
+      await new Promise((resolve) => {
+        requestAnimationFrame(resolve)
+      })
+      return {
+        display: getComputedStyle(dialog).display,
+        opacity: getComputedStyle(dialog).opacity,
+        scrim: getComputedStyle(dialog, '::backdrop').backgroundColor,
+        transition: getComputedStyle(dialog).transitionDuration,
+        animation: getComputedStyle(dialog).animationName,
+        scrimTransition: getComputedStyle(dialog, '::backdrop')
+          .transitionDuration,
+        scrimAnimation: getComputedStyle(dialog, '::backdrop').animationName,
+      }
+    })
+
+    // Assert
+    expect(frames).toEqual({
+      display: 'flex',
+      opacity: '1',
+      scrim: 'color(srgb 0 0 0 / 0.72)',
+      transition: '0s',
+      animation: 'none',
+      scrimTransition: '0s',
+      scrimAnimation: 'none',
+    })
+  })
+
+  test('the field has the corners of a field, 14px, and room at its sides, so that its double ring is neither a square slab nor a pill', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+
+    // Act
+    const field = await dialog.getByRole('combobox').evaluate((element) => ({
+      radius: getComputedStyle(element).borderTopLeftRadius,
+      padding: getComputedStyle(element).paddingLeft,
+      outline: getComputedStyle(element).outlineStyle,
+      ring: getComputedStyle(element).boxShadow,
+    }))
+
+    // Assert
+    expect(field).toEqual({
+      radius: '14px',
+      padding: '12px',
+      outline: 'solid',
+      ring: 'rgb(0, 0, 0) 0px 0px 0px 2px',
+    })
+  })
+
+  // The window the preview pane stands in: from 48rem the dialog has two columns once there is a hit
+  for (const width of [768, 1280]) {
+    test(`at ${String(width)} px the list takes the dialog's whole width before a word is typed, and gives the pane its room back with the first hit`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.setViewportSize({ width, height: 800 })
+      await page.goto('/')
+      await page.keyboard.press('Control+k')
+      const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+      const results = dialog.locator('[data-blume-search-results]')
+      await expect(dialog.getByRole('option').first()).toBeVisible()
+
+      // Act
+      const before = await dialog.evaluate((element) => {
+        const list = element.querySelector('[data-blume-search-results]')
+        return {
+          list: list?.getBoundingClientRect().width ?? 0,
+          dialog: element.getBoundingClientRect().width,
+        }
+      })
+      await dialog.getByRole('combobox').fill('drawer')
+      await expect(dialog.getByRole('option').first()).toHaveText(
+        /^\s*Drawer\s/u,
+      )
+      const after = await results.evaluate((element) => ({
+        list: element.getBoundingClientRect().width,
+      }))
+
+      // Assert
+      expect(before.list).toBeGreaterThan(before.dialog * 0.9)
+      expect(after.list).toBeLessThan(400)
+      await expect(dialog.locator('[data-blume-search-preview]')).toBeVisible()
+    })
+
+    test(`at ${String(width)} px the advice of the miss state leaves no word alone on its last line`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.setViewportSize({ width, height: 800 })
+      await page.goto('/')
+      await page.keyboard.press('Control+k')
+      const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+
+      // Act
+      await dialog.getByRole('combobox').fill(MISS_QUERY)
+      const advice = dialog.locator('.miss-advice')
+      await expect(advice).toBeVisible()
+      const wordsOnTheLastLine = await advice.evaluate((element) => {
+        const text = element.firstChild
+        if (text === null) {
+          return 0
+        }
+        const rows = new Map<number, number>()
+        const words = [...(text.textContent ?? '').matchAll(/\S+/gu)]
+        for (const word of words) {
+          const range = document.createRange()
+          range.setStart(text, word.index)
+          range.setEnd(text, word.index + word[0].length)
+          const top = Math.round(range.getBoundingClientRect().top)
+          rows.set(top, (rows.get(top) ?? 0) + 1)
+        }
+        return rows.get(Math.max(...rows.keys())) ?? 0
+      })
+
+      // Assert
+      expect(wordsOnTheLastLine).toBeGreaterThan(1)
+    })
+  }
+
+  test('a question typed in Japanese marks the English words it is asked as, in the rows and in the preview, so that each result shows its reason', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+
+    // Act
+    await dialog
+      .getByRole('combobox')
+      .fill('アイコンの右上についている赤い丸と数字')
+    await expect(dialog.getByRole('option').first()).toBeVisible()
+    const marked = await dialog
+      .locator('mark')
+      .evaluateAll((marks) =>
+        marks.map((mark) => (mark.textContent ?? '').toLowerCase()),
+      )
+
+    // Assert
+    expect(marked.length).toBeGreaterThan(3)
+    // Only the English words of the question's Japanese words: the vocabulary of the index (circle, icon, number ...)
+    const words = ['round', 'circle', 'icon', 'number', 'top-right', 'corner']
+    expect(
+      marked.filter((word) => !words.some((known) => word.startsWith(known))),
+    ).toEqual([])
+  })
+
+  test('no mark falls on a direction, a joining word or the number one, though the index reads them', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+
+    // Act
+    await dialog
+      .getByRole('combobox')
+      .fill('a switch that slides left and right to turn a setting on or off')
+    await expect(dialog.getByRole('option').first()).toBeVisible()
+    const marked = await dialog
+      .locator('mark')
+      .evaluateAll((marks) =>
+        marks.map((mark) => (mark.textContent ?? '').toLowerCase()),
+      )
+
+    // Assert
+    expect(marked.length).toBeGreaterThan(0)
+    expect(
+      marked.filter((word) =>
+        ['on', 'off', 'to', 'up', 'one', 'out', 'over'].includes(word),
+      ),
+    ).toEqual([])
+  })
+
+  test('the preview shows no address line for an agent: the entry page shows none under its variants', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+
+    // Act
+    await dialog.getByRole('combobox').fill('disclosure')
+    await expect(dialog.getByRole('option').first()).toHaveText(
+      /^\s*Disclosure\s/u,
+    )
+    const preview = await dialog
+      .locator('[data-blume-search-preview]')
+      .innerText()
+
+    // Assert
+    expect(preview).toContain('Disclosure')
+    expect(preview).not.toMatch(/^(?:Address|Data):/mu)
+    expect(preview).not.toContain('https://')
+  })
+
+  test('the first key typed keeps the list in its place: it starts where it started, and the filter chips stand under it', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    const list = dialog.locator('[data-blume-search-results]')
+    await expect(dialog.getByRole('option').first()).toBeVisible()
+    const before = await list.boundingBox()
+
+    // Act
+    await dialog.getByRole('combobox').pressSequentially('dra')
+    const chips = dialog.locator('[data-blume-search-filters]')
+    await expect(chips.getByRole('button').first()).toBeVisible()
+    const after = await list.boundingBox()
+    const strip = await chips.boundingBox()
+
+    // Assert
+    expect(after?.y).toBe(before?.y)
+    expect(strip?.y).toBeGreaterThan((after?.y ?? 0) + (after?.height ?? 0) - 1)
+  })
+
+  test('a description typed key by key does not flash a result for each key: the list answers when the field rests', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    await expect(dialog.getByRole('option').first()).toBeVisible()
+    await page.evaluate(() => {
+      const list = document.querySelector('[data-blume-search-results]')
+      const titles: string[] = []
+      new MutationObserver(() => {
+        const first = list?.querySelector('[role="option"]')?.textContent ?? ''
+        if (titles.at(-1) !== first) {
+          titles.push(first)
+        }
+      }).observe(list ?? document.body, { childList: true, subtree: true })
+      Object.assign(window, { shownFirst: titles })
+    })
+
+    // Act
+    // A reader's typing: a key every 40ms
+    await dialog
+      .getByRole('combobox')
+      .pressSequentially('the little red dot with a number on an icon', {
+        delay: 40,
+      })
+    // The answer to the whole question is in once its last word is marked in a row
+    await expect(
+      dialog.locator('mark', { hasText: /^icon/iu }).first(),
+    ).toBeVisible()
+    const shown = await page.evaluate(() => Reflect.get(window, 'shownFirst'))
+
+    // Assert
+    // The areas, then the answer to the words typed, with at most two answers on the way
+    expect(shown.length).toBeLessThanOrEqual(4)
+  })
+
+  test('Enter pressed as the last key is typed opens the first result of the words typed, not of the list before them', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    await expect(dialog.getByRole('option').first()).toBeVisible()
+
+    // Act
+    // No wait between the last letter and Enter: the list is still the list of areas
+    await dialog.getByRole('combobox').pressSequentially('drawer')
+    await page.keyboard.press('Enter')
+
+    // Assert
+    await expect(page).toHaveURL(/\/atlas\/components\/drawer$/u)
   })
 
   // Each screen, and on it each kind of answer: a word with results, a long question, and nothing found
@@ -505,6 +1113,85 @@ for (const screen of [
 
       // Assert
       await expect(page).toHaveURL(/\/atlas\/components$/u)
+    })
+
+    test(`on ${screen.name} no row of the page can be read beside or under the dialog: its brightest text reaches 1.3:1 against its ground at most`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.goto('/atlas/components/drawer')
+      await page
+        .locator('[data-blume-header]')
+        .getByRole('button', { name: 'Search' })
+        .tap()
+      const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+      await expect(dialog.getByRole('option').first()).toBeVisible()
+      const box = await dialog.boundingBox()
+      if (box === null) {
+        throw new Error('the dialog has no box')
+      }
+
+      // Act
+      // What a reader sees of the page: the picture of the window outside the dialog and its border
+      const contrast = await contrastOutside(page, {
+        x: box.x - 3,
+        y: box.y - 3,
+        width: box.width + 6,
+        height: box.height + 6,
+      })
+
+      // Assert
+      expect(contrast).toBeLessThanOrEqual(1.3)
+    })
+
+    test(`on ${screen.name} the filter chips are one row of 44px that a finger moves sideways`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.goto('/')
+      await page
+        .locator('[data-blume-header]')
+        .getByRole('button', { name: 'Search' })
+        .tap()
+      const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+
+      // Act
+      await dialog.getByRole('combobox').fill('drawer')
+      const chips = dialog.locator('[data-blume-search-filters]')
+      await expect(chips.getByRole('button').first()).toBeVisible()
+      const row = await chips.evaluate((element) => {
+        const buttons = [...element.querySelectorAll('button')]
+        return {
+          wrap: getComputedStyle(element).flexWrap,
+          tops: [
+            ...new Set(
+              buttons.map((button) =>
+                Math.round(button.getBoundingClientRect().top),
+              ),
+            ),
+          ].length,
+          heights: [
+            ...new Set(
+              buttons.map((button) =>
+                Math.round(button.getBoundingClientRect().height),
+              ),
+            ),
+          ],
+          boxHeight: Math.round(element.getBoundingClientRect().height),
+          movesSideways: element.scrollWidth > element.clientWidth,
+          fade: getComputedStyle(element, '::after').position,
+        }
+      })
+
+      // Assert
+      expect(row).toEqual({
+        wrap: 'nowrap',
+        tops: 1,
+        heights: [44],
+        boxHeight: 61,
+        movesSideways: true,
+        fade: 'sticky',
+      })
     })
 
     test(`on ${screen.name} the dialog shows no key cap or key hint, which name keys that a finger has not`, async ({

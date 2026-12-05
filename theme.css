@@ -190,8 +190,9 @@ body > a[href='#blume-content'] {
    what moves stands under `no-preference`: what is on the control gives a little, and the shade, the give and the fade
    of a hover run over one short time, so that a release in the middle of a press eases back and never snaps. The
    control itself keeps its size, because one that shrank would slip away from a press near its edge. A button that
-   takes no focus ("Leave the specimen") is one by its role. A row of an index or a tile takes the same shade (their own
-   style sheets). The list of controls stands here once, and the three rules nest in it. */
+   takes no focus ("Leave the specimen") is one by its role. A row of the search dialog (a result, an area of its miss
+   state) is one by its place. A row of an index or a tile takes the same shade (their own style sheets). The list of
+   controls stands here once, and the three rules nest in it. */
 :is(
   button,
   [role='button'],
@@ -201,7 +202,9 @@ body > a[href='#blume-content'] {
   [data-blume-search-open],
   body > a[href='#blume-content'],
   [data-blume-nav-tree] a,
-  .entry-report
+  .entry-report,
+  [data-blume-search-dialog] [role='option'],
+  [data-blume-search-miss] a
 ) {
   &:active {
     filter: brightness(var(--press-brightness));
