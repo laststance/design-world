@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import type { RefObject } from 'react'
 
 import { pagePath } from '../../../lib/page-moves.ts'
 
+import { scrollLeftToReveal, tabTrackEdges } from './tab-scroll.ts'
 import {
   askedVariantId,
   keepSamePageHistoryInPlace,
@@ -133,4 +135,70 @@ export function useElementWidth(): readonly [
       },
   )
   return [measure, widthPx]
+}
+
+/**
+ * Keeps a track of tabs that scrolls sideways honest about it: it marks on the track which sides hold more tabs than
+ * are in view (`data-more-before`, `data-more-after`, which the page's CSS draws as a fade), and it brings the tab of the
+ * variant on the stage into view whenever that variant changes, whether by the address, a press or a key.
+ *
+ * The stage's tab list calls it while it renders. The marks are set on the element itself and not held in state: they
+ * follow the scroll position, which changes many times a second, and nothing React draws depends on them. A track whose
+ * tabs all fit is marked on neither side.
+ *
+ * @param track - The ref of the track, a scroll box whose children are the tabs.
+ * @param selectedId - The id of the variant on the stage, whose tab is `[data-variant-tab]`.
+ *
+ * @example
+ * ```tsx
+ * const tabList = useRef<HTMLDivElement>(null)
+ * useScrollingTabs(tabList, selected.id)
+ * ```
+ */
+export function useScrollingTabs(
+  track: RefObject<HTMLElement | null>,
+  selectedId: string,
+): void {
+  // The marks follow the scroll position and the track's own width, which a turn of the phone changes
+  useEffect(() => {
+    const element = track.current
+    // The ref is empty before the tab list is on the page
+    if (element === null) {
+      return undefined
+    }
+    const mark = (): void => {
+      const edges = tabTrackEdges(element)
+      element.toggleAttribute('data-more-before', edges.hasMoreBefore)
+      element.toggleAttribute('data-more-after', edges.hasMoreAfter)
+    }
+    mark()
+    element.addEventListener('scroll', mark, { passive: true })
+    const observer = new ResizeObserver(mark)
+    observer.observe(element)
+    return (): void => {
+      element.removeEventListener('scroll', mark)
+      observer.disconnect()
+    }
+  }, [track])
+  // The variant on the stage is in view: its tab may lie past the edge of the track
+  useEffect(() => {
+    const element = track.current
+    const tab = element?.querySelector<HTMLElement>(
+      `[data-variant-tab="${selectedId}"]`,
+    )
+    // Without a tab list or a tab for the variant there is nothing to bring into view
+    if (!element || !tab) {
+      return
+    }
+    const trackBox = element.getBoundingClientRect()
+    const tabBox = tab.getBoundingClientRect()
+    const left = scrollLeftToReveal(element, {
+      left: tabBox.left - trackBox.left + element.scrollLeft,
+      width: tabBox.width,
+    })
+    // A tab in view leaves the track where it is
+    if (left !== element.scrollLeft) {
+      element.scrollTo({ left })
+    }
+  }, [track, selectedId])
 }
