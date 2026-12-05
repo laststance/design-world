@@ -224,5 +224,7 @@
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+    /* A link of one short word ("Read", "Check") is as wide as it is high */
+    min-width: 44px;
   }
 }
