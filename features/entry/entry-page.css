@@ -42,8 +42,10 @@
   text-underline-offset: 3px;
 }
 
-.entry-page[data-entry-page] a:where(:not(.pill)):hover {
-  text-decoration-color: var(--fg);
+@media (hover: hover) {
+  .entry-page[data-entry-page] a:where(:not(.pill)):hover {
+    text-decoration-color: var(--fg);
+  }
 }
 
 /* The top: the facts at the left, the page's actions at the right from 1024px. */
@@ -398,9 +400,11 @@
   content: '';
 }
 
-[data-entry-page] .stage-tab:hover {
-  background: transparent;
-  color: var(--fg);
+@media (hover: hover) {
+  [data-entry-page] .stage-tab:hover {
+    background: transparent;
+    color: var(--fg);
+  }
 }
 
 [data-entry-page] .stage-single {
@@ -582,9 +586,14 @@
   box-shadow: 0 6px 20px rgb(0 0 0 / 0.55);
 }
 
-[data-entry-page] .stage-operate:hover .stage-pill,
 [data-entry-page] .stage-operate:focus-visible .stage-pill {
   opacity: 1;
+}
+
+@media (hover: hover) {
+  [data-entry-page] .stage-operate:hover .stage-pill {
+    opacity: 1;
+  }
 }
 
 /* How to leave the specimen once the reader is inside: "Leave the specimen" and its words, in the label's strip, which
@@ -661,8 +670,10 @@
     flex: none;
   }
 
-  [data-entry-page] .stage-leave-button:hover .stage-pill {
-    background: var(--line-2);
+  @media (hover: hover) {
+    [data-entry-page] .stage-leave-button:hover .stage-pill {
+      background: var(--line-2);
+    }
   }
 
   [data-entry-page] .stage-leave-hint {
@@ -798,7 +809,9 @@
   }
 
   [data-entry-page] .stage-operate .stage-pill {
-    transition: opacity var(--dur-hint) ease-out;
+    transition:
+      opacity var(--dur-hint) ease-out,
+      scale var(--dur-hint) var(--ease-out);
   }
 
   /* A switch of variant (variant-switch.ts says which way the reader went). The stage is a strip: the picture on it

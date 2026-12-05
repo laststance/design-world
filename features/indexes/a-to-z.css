@@ -69,9 +69,22 @@
   text-decoration: none;
 }
 
-[data-a-to-z-page] .a-to-z-link:hover .a-to-z-name {
-  text-decoration: underline;
-  text-decoration-color: var(--fg-3);
+/* A row under the press darkens as a button does (theme.css). */
+[data-a-to-z-page] .a-to-z-link:active {
+  filter: brightness(var(--press-brightness));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-a-to-z-page] .a-to-z-link {
+    transition: filter var(--dur-hint) ease-out;
+  }
+}
+
+@media (hover: hover) {
+  [data-a-to-z-page] .a-to-z-link:hover .a-to-z-name {
+    text-decoration: underline;
+    text-decoration-color: var(--fg-3);
+  }
 }
 
 /* Another name is grey, as a pointer is: it is a way to an entry and no entry itself. */

@@ -87,6 +87,7 @@ test('marks another page as asked for until it is in place, and the page as left
   document.dispatchEvent(
     Object.assign(new Event('astro:before-swap'), {
       to: new URL('/atlas/components/modal', window.location.href),
+      newDocument: document.implementation.createHTMLDocument(''),
       signal: move.event.signal,
     }),
   )
@@ -158,6 +159,7 @@ test('a later move stays asked for when the one before it has come so far that i
   document.dispatchEvent(
     Object.assign(new Event('astro:before-swap'), {
       to: new URL('/atlas/components/modal', window.location.href),
+      newDocument: document.implementation.createHTMLDocument(''),
       signal: first.event.signal,
     }),
   )
@@ -210,6 +212,7 @@ test("marks the path of the page on screen: on Back it is the other page's only 
   document.dispatchEvent(
     Object.assign(new Event('astro:before-swap'), {
       to: new URL('/atlas/components/modal', window.location.href),
+      newDocument: document.implementation.createHTMLDocument(''),
       signal: new AbortController().signal,
     }),
   )
@@ -253,6 +256,51 @@ test("loads the address's page when the reader comes back to another page's entr
     reloadsForTheRouter,
     reload.mock.calls.length > 0,
   ]).toEqual([0, 0, true])
+})
+
+test('marks the page a move has reached when a title travels to it, one that the two pages carry by the same name, so that its blocks can wait for the title to pass', () => {
+  // Arrange
+  markPageMoves(document, window)
+  onTestFinished(() => {
+    document.documentElement.removeAttribute('data-title-travels')
+    document.body.replaceChildren()
+  })
+  const marksAfterMoveTo = (headStyles: string): string | null => {
+    const nextDocument = document.implementation.createHTMLDocument('')
+    const style = nextDocument.createElement('style')
+    style.textContent = headStyles
+    nextDocument.head.append(style)
+    document.dispatchEvent(
+      Object.assign(new Event('astro:before-swap'), {
+        to: new URL('/atlas/components/drawer', window.location.href),
+        signal: new AbortController().signal,
+        newDocument: nextDocument,
+      }),
+    )
+    document.dispatchEvent(new Event('astro:after-swap'))
+    return document.documentElement.hasAttribute('data-title-travels')
+      ? 'travels'
+      : 'stays'
+  }
+  // An index: the row of each entry carries its title's name
+  document.body.innerHTML =
+    '<ul><li><span style="view-transition-name: entry-title-drawer"></span></li><li><span style="view-transition-name: entry-title-modal"></span></li></ul>'
+
+  // Act
+  const toAPageWithARowTitle = marksAfterMoveTo(
+    '#blume-content article > h1 { view-transition-name: entry-title-drawer; }',
+  )
+  const toAPageWithAnotherTitle = marksAfterMoveTo(
+    '#blume-content article > h1 { view-transition-name: entry-title-tooltip; }',
+  )
+  const toAPageWithNoTitle = marksAfterMoveTo('')
+
+  // Assert
+  expect([
+    toAPageWithARowTitle,
+    toAPageWithAnotherTitle,
+    toAPageWithNoTitle,
+  ]).toEqual(['travels', 'stays', 'stays'])
 })
 
 test('marks a page whose island could not start, so that its styles can say so', () => {

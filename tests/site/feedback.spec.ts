@@ -1,0 +1,227 @@
+import { expect, test, type Locator, type Page } from '@playwright/test'
+
+/** The shade of a pressed control: `--press-brightness`, as the browser computes the filter. */
+const PRESSED_FILTER = 'brightness(0.82)'
+
+/** The control kinds that answer a press, each found on a page of the build and each with the element that darkens. */
+const CONTROLS: readonly {
+  readonly kind: string
+  readonly address: string
+  readonly find: (page: Page) => Locator
+  /** Where the shade lands: the control itself, or the row that the link's target is. */
+  readonly shaded: 'self' | 'row'
+}[] = [
+  {
+    kind: 'a button drawn as a pill ("Copy page")',
+    address: '/atlas/components/drawer',
+    find: (page) => page.getByRole('button', { name: 'Copy page' }),
+    shaded: 'self',
+  },
+  {
+    kind: 'a link drawn as a pill ("GitHub")',
+    address: '/atlas/components/drawer',
+    find: (page) =>
+      page.locator('[data-blume-header]').getByRole('link', { name: 'GitHub' }),
+    shaded: 'self',
+  },
+  {
+    kind: 'a link drawn as a pill ("Open in a new tab")',
+    address: '/atlas/components/drawer',
+    find: (page) => page.getByRole('link', { name: 'Open in a new tab' }),
+    shaded: 'self',
+  },
+  {
+    kind: 'a tab of the stage',
+    address: '/atlas/components/drawer',
+    find: (page) => page.getByRole('tab').first(),
+    shaded: 'self',
+  },
+  {
+    kind: 'the search field',
+    address: '/atlas/components/drawer',
+    find: (page) =>
+      page.locator('[data-blume-header]').getByRole('button', {
+        name: 'Search',
+      }),
+    shaded: 'self',
+  },
+  {
+    kind: 'the link that reports a problem',
+    address: '/atlas/components/drawer',
+    find: (page) => page.getByRole('link', { name: 'Report a problem' }),
+    shaded: 'self',
+  },
+  {
+    kind: 'a row of the page tree',
+    address: '/atlas/components/drawer',
+    find: (page) =>
+      page
+        .locator('[data-blume-nav-tree] a:visible:not([aria-current])')
+        .first(),
+    shaded: 'self',
+  },
+  {
+    kind: 'a row of an index',
+    address: '/atlas',
+    find: (page) => page.locator('.link-rows li a').first(),
+    shaded: 'row',
+  },
+]
+
+/**
+ * Reads the filter an element computes, on the control itself or on the row that holds the control's link.
+ *
+ * @param control - The control, or the link whose row is shaded.
+ * @param shaded - Where the shade lands.
+ * @returns The computed `filter`, `none` at rest.
+ */
+async function filterOf(
+  control: Locator,
+  shaded: 'self' | 'row',
+): Promise<string> {
+  return control.evaluate(
+    (element, where) =>
+      getComputedStyle(
+        where === 'row' ? (element.closest('li') ?? element) : element,
+      ).filter,
+    shaded,
+  )
+}
+
+// Each kind of control, with motion welcome and with a preference for less
+for (const motion of ['no-preference', 'reduce'] as const) {
+  // Every kind of control the site has
+  for (const { kind, address, find, shaded } of CONTROLS) {
+    test(`with ${motion === 'reduce' ? 'a preference for reduced motion' : 'motion welcome'} ${kind} darkens under the press and is back as it was when the button is let go`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.emulateMedia({ reducedMotion: motion })
+      await page.setViewportSize({ width: 1280, height: 900 })
+      await page.goto(address)
+      const control = find(page)
+      await control.scrollIntoViewIfNeeded()
+      const box = await control.boundingBox()
+      // A control the page does not show cannot be pressed
+      if (box === null) {
+        throw new Error(`${kind} has no box on ${address}`)
+      }
+      const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+
+      // Act
+      await page.mouse.move(centre.x, centre.y)
+      await page.mouse.down()
+
+      // Assert
+      // The shade is the static cue: the same under reduced motion as with motion (a transition, where welcome, is 150ms)
+      await expect
+        .poll(async () => filterOf(control, shaded), {
+          message: `${kind} under the press`,
+        })
+        .toBe(PRESSED_FILTER)
+
+      // Act
+      // Let the button go away from the control, so that nothing is clicked and the page stays
+      await page.mouse.move(2, 2)
+      await page.mouse.up()
+
+      // Assert
+      await expect
+        .poll(async () => filterOf(control, shaded), {
+          message: `${kind} after the press`,
+        })
+        .toBe('none')
+    })
+  }
+}
+
+test('the give of a press, what is on the control drawn at 0.96 of its size, moves only for a reader who welcomes motion, and the control keeps its size', async ({
+  browser,
+}) => {
+  // Arrange
+  const scalesWhilePressed: Record<string, string> = {}
+  const widthsWhilePressed: Record<string, number> = {}
+
+  // Act
+  for (const motion of ['no-preference', 'reduce'] as const) {
+    const context = await browser.newContext({
+      reducedMotion: motion,
+      viewport: { width: 1280, height: 900 },
+    })
+    const page = await context.newPage()
+    await page.goto('/atlas/components/drawer')
+    const copyPage = page.getByRole('button', { name: 'Copy page' })
+    const box = await copyPage.boundingBox()
+    // A control the page does not show cannot be pressed
+    if (box === null) {
+      throw new Error('"Copy page" has no box')
+    }
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.down()
+    // The give runs over 150ms where motion is welcome: wait for it to land
+    await page.waitForTimeout(400)
+    scalesWhilePressed[motion] = await copyPage
+      .locator('> *')
+      .first()
+      .evaluate((child) => getComputedStyle(child).scale)
+    widthsWhilePressed[motion] = (await copyPage.boundingBox())?.width ?? 0
+    await page.mouse.move(2, 2)
+    await page.mouse.up()
+    await context.close()
+  }
+
+  // Assert
+  expect(scalesWhilePressed).toEqual({
+    'no-preference': '0.96',
+    reduce: 'none',
+  })
+  expect(widthsWhilePressed['no-preference']).toBe(widthsWhilePressed['reduce'])
+})
+
+test.describe('on a touch screen, where nothing hovers', () => {
+  test.use({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 390, height: 844 },
+  })
+
+  test('a tap on a pill leaves it as it was at rest: no hover shade stays on it until the next tap elsewhere', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/atlas/components/drawer')
+    const copyPage = page.getByRole('button', { name: 'Copy page' })
+    const accessibilityTree = page.getByRole('button', {
+      name: 'Accessibility tree',
+    })
+    // The ground a control has once its colour transitions are over, where a hover would have faded in
+    const backgroundOf = async (control: Locator): Promise<string> =>
+      control.evaluate(async (element) => {
+        // A transition that the page cancels meanwhile (a pill that changes its words) rejects: it is over all the same
+        await Promise.allSettled(
+          element.getAnimations().map(async (animation) => animation.finished),
+        )
+        return getComputedStyle(element).backgroundColor
+      })
+    const doesPointerHover = await page.evaluate(
+      () => matchMedia('(hover: hover)').matches,
+    )
+    const backgroundAtRest = await backgroundOf(accessibilityTree)
+
+    // Act
+    await accessibilityTree.tap()
+    await accessibilityTree.tap()
+    await copyPage.tap()
+    // The browser keeps :hover on what was tapped last, which a hover rule would paint
+    const isTappedPillHovered = await copyPage.evaluate((element) =>
+      element.matches(':hover'),
+    )
+
+    // Assert
+    expect(doesPointerHover).toBe(false)
+    expect(backgroundAtRest).toBe('rgb(46, 46, 46)')
+    expect(isTappedPillHovered).toBe(true)
+    expect(await backgroundOf(copyPage)).toBe('rgb(46, 46, 46)')
+    expect(await backgroundOf(accessibilityTree)).toBe('rgb(46, 46, 46)')
+  })
+})
