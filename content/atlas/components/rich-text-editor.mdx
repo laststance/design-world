@@ -1,0 +1,114 @@
+---
+title: 'Rich text editor'
+description: 'A rich text editor is an editing surface in which a writer types and formats text, with bold, italic and lists, and sees it drawn the way readers will see it, so that no markup has to be written or read.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'RTE'
+  - 'WYSIWYG editor'
+  - 'Markdown editor'
+describedAs:
+  - 'the big text box with bold and italic buttons along the top where you write a post'
+  - 'a document-like area where what you type already looks the way it will be published'
+  - 'the message box of an email or blog tool with a row of formatting icons above it'
+  - 'a writing field that makes your selected words bold when you press a little B'
+  - 'the place where you can make lists and underline words without writing any code'
+describedAsJa:
+  - '上に太字や斜体のボタンが並んだ、投稿を書くための大きな入力欄'
+  - '打った文字が、公開されるときと同じ見た目でそのまま表示される書き込み欄'
+  - 'メールやブログの作成画面にある、書式のアイコンが並んだ文章の入力欄'
+  - '選んだ言葉を「B」のボタンで太字に変えられる書き込みの場所'
+  - 'コードを書かなくても、箇条書きを作ったり文字に下線を引いたりできる場所'
+notTheSameAs:
+  - entry: textarea
+    difference: 'takes plain text in one style; a rich text editor holds text with marks and lists, and shows them as they will be read'
+  - entry: toolbar
+    difference: 'the strip of buttons over the text; the editor is the surface under it, and it still works from the keyboard with no toolbar at all'
+usedFor: 'Blog tools, comment boxes, email composers and help-centre authoring screens use a rich text editor when a writer should format text without learning a markup language. Bold, lists and the like are drawn in place, and the product keeps a small document of its own instead of whatever markup the browser made. The editor also has to say what it will keep, so that a paste does not bring in a surprise.'
+checks:
+  - 'The editing region is a named text box of many lines: it has the role textbox, says aria-multiline, shows a placeholder while it is empty and has a focus ring that can be seen.'
+  - 'The toolbar is one tab stop, each of its buttons says aria-pressed for the text at the caret, and the buttons follow the caret into and out of bold text.'
+  - 'Ctrl or Cmd with B, I and U format the text and work the same way in every browser the page supports.'
+  - 'A paste brings in the words and leaves out the colours, links and fonts they came with, unless the product says that it keeps them.'
+  - 'The document the editor keeps is a small one of paragraphs, lists and a few marks, and no markup an engine happens to write ends up in it.'
+read:
+  - title: 'Rich text editor (RTE)'
+    url: 'https://vocab.design/rich-text-editor'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'why the editing surface and its toolbar are two components, why a serious editor keeps a document model of its own, and the roles that an editing region needs'
+  - title: 'Rich text editor'
+    url: 'https://component.gallery/components/rich-text-editor/'
+    publisher: 'The Component Gallery'
+    kind: 'Reference'
+    lookFor: 'how design systems build the editor, and what the page says about its security, its accessibility and its alternatives'
+  - title: 'contenteditable'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/contenteditable'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the attribute that makes an element editable, which is what the browser gives an editor to build on'
+see: []
+platform: any
+tier: 2
+siteKinds:
+  - product-app
+  - editorial
+search:
+  keywords:
+    - rte
+    - wysiwyg editor
+    - markdown editor
+    - big
+    - text
+    - box
+    - bold
+    - italic
+    - buttons
+    - along
+    - top
+    - you
+    - write
+    - post
+    - document-like
+    - area
+    - what
+    - type
+    - already
+    - looks
+    - way
+    - will
+    - published
+    - message
+    - email
+    - blog
+    - tool
+    - row
+    - formatting
+    - icons
+    - above
+    - writing
+    - field
+    - makes
+    - your
+    - selected
+    - words
+    - press
+    - little
+    - b
+    - place
+    - can
+    - make
+    - lists
+    - underline
+    - without
+    - any
+    - code
+    - 上に太字や斜体のボタンが並んだ、投稿を書くための大きな入力欄
+    - 打った文字が、公開されるときと同じ見た目でそのまま表示される書き込み欄
+    - メールやブログの作成画面にある、書式のアイコンが並んだ文章の入力欄
+    - 選んだ言葉を「B」のボタンで太字に変えられる書き込みの場所
+    - コードを書かなくても、箇条書きを作ったり文字に下線を引いたりできる場所
+---
+
+<EntryPage />

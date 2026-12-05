@@ -1,0 +1,485 @@
+<main class="sp" id="fg-top">
+  <h1>Figure</h1>
+  <p class="lead">
+    A picture, chart, table or listing bound to its caption, so the two move
+    together and the text can point at them. A figure is content, not a control:
+    it has no hover, press or disabled state of its own. Its states are where
+    the caption stands, what the content is, and what is left when the picture
+    does not come.
+  </p>
+  <svg class="defs" width="0" height="0" focusable="false" aria-hidden="true">
+    <defs>
+      <linearGradient id="fg-sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#1d2b53" />
+        <stop offset="1" stop-color="#e8a86b" />
+      </linearGradient>
+    </defs>
+    <symbol id="fg-scene" viewBox="0 0 160 90">
+      <rect width="160" height="90" fill="url(#fg-sky)" />
+      <circle cx="122" cy="50" r="10" fill="#ffe2b0" />
+      <rect y="62" width="160" height="28" fill="#14304a" />
+      <path d="M8 70h50M90 78h56M30 84h40" stroke="#2f5c80" stroke-width="2" />
+      <path d="M18 66l14-10 22 3 12 9v22H18z" fill="#2b2b33" />
+      <path d="M38 56l3-30h14l3 30z" fill="#f2f2f2" />
+      <path d="M39.4 42h17.2l.8 8H38.6z" fill="#c8453b" />
+      <rect x="40" y="20" width="16" height="6" fill="#ffd36e" />
+      <path d="M38 20h20l-10-8z" fill="#2b2b33" />
+    </symbol>
+  </svg>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Caption below</h2>
+      <figure class="fig" id="fg-f1">
+        <svg
+          class="pic"
+          viewBox="0 0 160 90"
+          role="img"
+          aria-label="A white lighthouse with a red band on a rock, under an orange evening sky"
+        >
+          <use href="#fg-scene" />
+        </svg>
+        <figcaption>
+          Figure 1. Gannet Point lighthouse from the south jetty, taken at low
+          tide on the evening the survey began.
+        </figcaption>
+      </figure>
+      <p class="note">
+        The alt text names what is in the picture. The caption says what the
+        picture is here for. The caption also gives the figure its name.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Caption above</h2>
+      <figure class="fig" id="fg-f2">
+        <figcaption>Table 1. Ferry crossings by route, week 49.</figcaption>
+        <table class="mini">
+          <thead>
+            <tr>
+              <th scope="col">Route</th>
+              <th scope="col">Crossings</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">North quay</th>
+              <td>38</td>
+            </tr>
+            <tr>
+              <th scope="row">Gannet Point</th>
+              <td>21</td>
+            </tr>
+            <tr>
+              <th scope="row">Old mill</th>
+              <td>12</td>
+            </tr>
+          </tbody>
+        </table>
+      </figure>
+      <p class="note">
+        A table or a listing often takes its caption first, as a title. The
+        figcaption is the first child instead of the last.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Caption aligned three ways</h2>
+      <div class="three">
+        <figure class="fig tiny">
+          <svg
+            class="pic"
+            viewBox="0 0 160 90"
+            role="img"
+            aria-label="The lighthouse again, small"
+          >
+            <use href="#fg-scene" />
+          </svg>
+          <figcaption class="start">Start</figcaption>
+        </figure>
+        <figure class="fig tiny">
+          <svg
+            class="pic"
+            viewBox="0 0 160 90"
+            role="img"
+            aria-label="The lighthouse again, small"
+          >
+            <use href="#fg-scene" />
+          </svg>
+          <figcaption class="centre">Centre</figcaption>
+        </figure>
+        <figure class="fig tiny">
+          <svg
+            class="pic"
+            viewBox="0 0 160 90"
+            role="img"
+            aria-label="The lighthouse again, small"
+          >
+            <use href="#fg-scene" />
+          </svg>
+          <figcaption class="end">End</figcaption>
+        </figure>
+      </div>
+      <p class="note">
+        The caption lines up with the start, the centre or the end of the
+        picture. One page keeps one choice.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">A chart</h2>
+      <figure class="fig" id="fg-f4" aria-labelledby="fg-cap-chart">
+        <svg
+          class="chart"
+          viewBox="0 0 240 120"
+          role="img"
+          aria-label="Bar chart of ferry crossings per day, Monday to Friday: 14, 18, 17, 22 and 9"
+        >
+          <path d="M24 100h208M24 60h208M24 20h208" class="grid-line" />
+          <rect x="34" y="72" width="28" height="28" />
+          <rect x="74" y="64" width="28" height="36" />
+          <rect x="114" y="66" width="28" height="34" />
+          <rect x="154" y="56" width="28" height="44" />
+          <rect x="194" y="82" width="28" height="18" />
+          <g class="ticks">
+            <text x="48" y="114" text-anchor="middle">Mon</text>
+            <text x="88" y="114" text-anchor="middle">Tue</text>
+            <text x="128" y="114" text-anchor="middle">Wed</text>
+            <text x="168" y="114" text-anchor="middle">Thu</text>
+            <text x="208" y="114" text-anchor="middle">Fri</text>
+            <text x="18" y="103" text-anchor="end">0</text>
+            <text x="18" y="63" text-anchor="end">15</text>
+            <text x="18" y="23" text-anchor="end">30</text>
+          </g>
+        </svg>
+        <figcaption id="fg-cap-chart">
+          Figure 2. Ferry crossings per day in week 49 (made-up numbers).
+        </figcaption>
+      </figure>
+      <p class="note">
+        The figure points at its caption with aria-labelledby. The chart has its
+        own text alternative that lists the values.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">A code listing, with focus</h2>
+      <figure class="fig" id="fg-f5">
+        <pre
+          class="code"
+          id="fg-code"
+          tabindex="0"
+          role="region"
+          aria-labelledby="fg-cap-code"
+        ><code>const crossings = routes.map((route) => route.trips.length)
+const busiest = Math.max(...crossings, 0)
+console.log(`Busiest route had ${busiest} crossings this week.`)</code></pre>
+        <figcaption id="fg-cap-code">
+          Listing 1. Counting the busiest route (made-up code).
+        </figcaption>
+      </figure>
+      <p class="note">
+        Real focus: press Tab to reach the listing, then use the arrow keys to
+        scroll it. A listing wider than its box scrolls inside the figure.
+      </p>
+      <figure class="fig">
+        <pre
+          class="code is-focus"
+        ><code>const total = crossings.length</code></pre>
+        <figcaption>Focus held on, short listing.</figcaption>
+      </figure>
+    </section>
+    <section class="cell">
+      <h2 class="state">A long caption</h2>
+      <figure class="fig" id="fg-f6">
+        <svg
+          class="pic"
+          viewBox="0 0 160 90"
+          role="img"
+          aria-label="A white lighthouse with a red band on a rock, under an orange evening sky"
+        >
+          <use href="#fg-scene" />
+        </svg>
+        <figcaption>
+          Figure 3. The lamp room at Gannet Point was rebuilt after the storm of
+          the previous winter, and the red band was repainted by volunteers from
+          the harbour society over three weekends, working from a platform that
+          the ferry crew lent them. The picture shows the finished result, with
+          the old rock steps still visible at the left edge.
+        </figcaption>
+      </figure>
+      <p class="note">
+        A long caption wraps inside the width of the picture and keeps a
+        readable line.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Picture missing</h2>
+      <figure class="fig" id="fg-f7">
+        <div class="pic broken">
+          <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+            <rect x="3" y="4" width="22" height="20" rx="2" />
+            <path d="M3 17l6-5 5 4 4-3 7 6" />
+          </svg>
+          <span class="say">Picture did not load</span>
+          <span class="alt">
+            Alt text shows instead: A white lighthouse with a red band on a
+            rock, under an orange evening sky
+          </span>
+        </div>
+        <figcaption>
+          Figure 4. Gannet Point lighthouse from the south jetty.
+        </figcaption>
+      </figure>
+      <p class="note">
+        The alt text takes the place of the picture and the caption stays, so
+        the figure keeps its meaning.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Decoration: no figure</h2>
+      <div class="deco">
+        <svg viewBox="0 0 160 24" aria-hidden="true" focusable="false">
+          <path d="M4 12c20-14 36 14 56 0s36 14 56 0 28 8 40 0" />
+        </svg>
+      </div>
+      <p class="note">
+        A picture that only decorates has empty alt text and no caption. It
+        needs no figure, because nothing in the text points at it.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Moved aside: the caption goes along</h2>
+      <div class="article">
+        <p>
+          The staff gauge in Figure 5 was read at low water on the day the
+          survey began. If the picture moves to the top of the page or into a
+          side column, this sentence still reads, because it names the figure by
+          its number and not by its place.
+        </p>
+        <figure class="fig" id="fg-f9">
+          <svg
+            class="pic"
+            viewBox="0 0 160 90"
+            role="img"
+            aria-label="The lighthouse seen from the water"
+          >
+            <use href="#fg-scene" />
+          </svg>
+          <figcaption>Figure 5. Gannet Point at low water.</figcaption>
+        </figure>
+      </div>
+      <p class="note">
+        Wide window: the figure sits beside the text. Narrow window: it falls
+        below the paragraph. Its caption goes with it both times.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp figure,
+  .sp pre {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .cell.wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  /* The figure: one box that holds the content and its caption. */
+  .sp .fig {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+  .sp figcaption {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+  }
+  .sp figcaption.start {
+    text-align: start;
+  }
+  .sp figcaption.centre {
+    text-align: center;
+  }
+  .sp figcaption.end {
+    text-align: end;
+  }
+  .sp .pic {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border-radius: 4px;
+  }
+  .sp .pic.broken {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 8px;
+    padding: 12px;
+    background: #1f1f1f;
+    border: 1px dashed #7a7a7a;
+  }
+  .sp .broken svg {
+    fill: none;
+    stroke: #d4d4d4;
+    stroke-width: 2;
+  }
+  .sp .say {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+    text-align: center;
+  }
+  .sp .alt {
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+    text-align: center;
+  }
+  .sp .three {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr));
+  }
+  .sp .tiny figcaption {
+    font-size: 0.8125rem;
+  }
+  .sp .mini {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+  .sp .mini th,
+  .sp .mini td {
+    padding: 6px 8px;
+    border-bottom: 1px solid #2e2e2e;
+    text-align: start;
+    color: #d4d4d4;
+  }
+  .sp .mini thead th {
+    color: #f5f5f5;
+    font-weight: 600;
+  }
+  .sp .mini td {
+    font-variant-numeric: tabular-nums;
+  }
+  .sp .chart {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .sp .chart rect {
+    fill: #7cb7ff;
+  }
+  .sp .chart .grid-line {
+    stroke: #3a3a3a;
+    stroke-width: 1;
+    fill: none;
+  }
+  .sp .chart .ticks text {
+    font-size: 9px;
+    fill: #d4d4d4;
+  }
+  .sp .code {
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 12px;
+    border: 1px solid #3a3a3a;
+    border-radius: 8px;
+    background: #0a0a0a;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: #f5f5f5;
+    white-space: pre;
+  }
+  .sp .code.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .deco {
+    padding: 8px 0;
+  }
+  .sp .deco svg {
+    display: block;
+    width: 100%;
+    height: 24px;
+    fill: none;
+    stroke: #7a7a7a;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .sp .article {
+    display: grid;
+    gap: 16px;
+    align-items: start;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  }
+  .sp .article > p {
+    color: #d4d4d4;
+  }
+</style>

@@ -1,0 +1,647 @@
+<main class="sp" id="sp-top">
+  <h1>Icon button</h1>
+  <p class="lead">
+    A button whose whole label is a drawing. The glyph is 20 to 24 px, the
+    target around it is 44 px, and the name lives in the code.
+  </p>
+  <label class="opt"
+    ><input type="checkbox" id="sp-ib-play" />Play the loading ring</label
+  >
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Four looks</h2>
+      <p class="note">
+        Standard, filled, tonal and outlined. The look says how much weight the
+        action has; the glyph and the target stay the same.
+      </p>
+      <ul class="looks">
+        <li>
+          <button type="button" class="ib std" aria-label="Search notes">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="6" />
+              <path d="M16 16l4 4" />
+            </svg></button
+          ><span class="cap">Standard</span>
+        </li>
+        <li>
+          <button type="button" class="ib fill" aria-label="Edit note">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />
+            </svg></button
+          ><span class="cap">Filled</span>
+        </li>
+        <li>
+          <button type="button" class="ib tonal" aria-label="Share note">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="6" cy="12" r="2" />
+              <circle cx="18" cy="6" r="2" />
+              <circle cx="18" cy="18" r="2" />
+              <path d="M8 11l8-4M8 13l8 4" />
+            </svg></button
+          ><span class="cap">Tonal</span>
+        </li>
+        <li>
+          <button type="button" class="ib out" aria-label="Delete note">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10 11v6M14 11v6" />
+            </svg></button
+          ><span class="cap">Outlined</span>
+        </li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">Glyph and target</h2>
+      <p class="note">
+        The dashed box is what a finger can press: 44 by 44 px. The small look
+        is only 32 px of paint, and a stretched edge makes the rest of the
+        target.
+      </p>
+      <ul class="looks">
+        <li>
+          <span class="slot"
+            ><button type="button" class="ib out" aria-label="Edit title">
+              <svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />
+              </svg></button
+          ></span>
+          <span class="cap">20 px glyph</span>
+        </li>
+        <li>
+          <span class="slot"
+            ><button type="button" class="ib out" aria-label="Edit summary">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />
+              </svg></button
+          ></span>
+          <span class="cap">24 px glyph</span>
+        </li>
+        <li>
+          <span class="slot"
+            ><button type="button" class="ib out small" aria-label="Edit tag">
+              <svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />
+              </svg></button
+          ></span>
+          <span class="cap">32 px paint</span>
+        </li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">Accessible name</h2>
+      <p class="note">
+        There is no text, so the name is supplied: an aria-label, or visually
+        hidden text inside the button. Name the action, not the drawing.
+      </p>
+      <div class="row">
+        <button type="button" class="ib out" aria-label="Delete note">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10 11v6M14 11v6" />
+          </svg>
+        </button>
+        <code class="code">aria-label="Delete note"</code>
+      </div>
+      <ul class="rules">
+        <li><span class="mark ok">Name</span> Delete note</li>
+        <li><span class="mark no">Not</span> trash icon, or only a title</li>
+      </ul>
+    </section>
+    <section class="cell tipcell">
+      <h2 class="state">Tooltip</h2>
+      <p class="note">
+        Hover or focus shows the same name for sighted people. A touch screen
+        has no hover, so the aria-label stays the real name. The second copy
+        holds the tooltip on.
+      </p>
+      <div class="row">
+        <span class="tipwrap">
+          <button type="button" class="ib out" aria-label="Delete note">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10 11v6M14 11v6" />
+            </svg>
+          </button>
+          <span class="tip" aria-hidden="true">Delete note</span>
+        </span>
+        <span class="tipwrap is-tip">
+          <button type="button" class="ib out" aria-label="Edit note">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />
+            </svg>
+          </button>
+          <span class="tip" aria-hidden="true">Edit note</span>
+        </span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Toggle, pressed and unpressed</h2>
+      <p class="note">
+        The first is a native checkbox drawn as an icon button, so it flips with
+        no script: outlined bookmark when off, filled when on. The pair after it
+        shows the markup with aria-pressed, which script flips.
+      </p>
+      <div class="row">
+        <label class="ib out togglebox"
+          ><input class="vh" type="checkbox" /><span class="vh">Pin note</span
+          ><svg class="ic off" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 4h10v16l-5-4-5 4z" /></svg
+          ><svg class="ic on" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 4h10v16l-5-4-5 4z" /></svg
+        ></label>
+        <span class="cap">Pin note (checkbox)</span>
+      </div>
+      <div class="row">
+        <button
+          type="button"
+          class="ib out"
+          aria-pressed="false"
+          aria-label="Bookmark"
+        >
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 4h10v16l-5-4-5 4z" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="ib tonal on-state"
+          aria-pressed="true"
+          aria-label="Bookmarked"
+        >
+          <svg class="ic filled" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 4h10v16l-5-4-5 4z" />
+          </svg>
+        </button>
+        <span class="cap">aria-pressed false, then true</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover, focus and pressed</h2>
+      <p class="note">
+        Each state is held on so a phone can see it. The hover lightens the
+        fill, the focus is a white-blue ring and the press sinks.
+      </p>
+      <ul class="looks">
+        <li>
+          <button
+            type="button"
+            class="ib fill is-hover"
+            aria-label="Edit note, hover held"
+          >
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />
+            </svg></button
+          ><span class="cap">Hover held</span>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="ib fill is-focus"
+            aria-label="Edit note, focus held"
+          >
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />
+            </svg></button
+          ><span class="cap">Focus held</span>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="ib fill is-active"
+            aria-label="Edit note, pressed held"
+          >
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />
+            </svg></button
+          ><span class="cap">Pressed held</span>
+        </li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">Disabled</h2>
+      <p class="note">
+        Dimmed, it takes no focus and keeps its size and place. The line says
+        why.
+      </p>
+      <ul class="looks">
+        <li>
+          <button type="button" class="ib fill" disabled aria-label="Edit note">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />
+            </svg></button
+          ><span class="cap">Filled</span>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="ib out"
+            disabled
+            aria-label="Delete note"
+          >
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10 11v6M14 11v6" />
+            </svg></button
+          ><span class="cap">Outlined</span>
+        </li>
+      </ul>
+      <p class="note">Edit and Delete are off until a note is chosen.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Loading</h2>
+      <p class="note">
+        The action is running. The button says it is busy, keeps its size and
+        keeps the focus, so a keyboard user is not thrown out. The ring turns
+        only while Play is ticked; with reduced motion it stays still.
+      </p>
+      <div class="row">
+        <button
+          type="button"
+          class="ib fill busy"
+          aria-disabled="true"
+          aria-busy="true"
+          aria-label="Saving note"
+        >
+          <span class="spin" aria-hidden="true"></span>
+        </button>
+        <span class="cap">Saving note</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Icon and a word</h2>
+      <p class="note">
+        With a word beside the glyph this is a button with a leading icon, not
+        an icon button. It needs no tooltip and no supplied name.
+      </p>
+      <div class="row">
+        <button type="button" class="btn">
+          <svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" /></svg
+          >Edit note
+        </button>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cap {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+  }
+  .sp .looks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 20px;
+  }
+  .sp .looks li {
+    display: grid;
+    justify-items: start;
+    gap: 6px;
+  }
+  .sp .code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #f5f5f5;
+    overflow-wrap: anywhere;
+  }
+  .sp .rules {
+    display: grid;
+    gap: 4px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+  }
+  .sp .mark {
+    display: inline-block;
+    min-width: 3.25em;
+    font-weight: 700;
+  }
+  .sp .mark.ok {
+    color: #7cb7ff;
+  }
+  .sp .mark.no {
+    color: #ff9c94;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* The glyph: a drawing in 24 units, 24 px or 20 px on the page, hidden from assistive technology. */
+  .sp .ic {
+    width: 24px;
+    height: 24px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sp .ic.sm {
+    width: 20px;
+    height: 20px;
+  }
+  .sp .ic.filled {
+    fill: currentColor;
+  }
+
+  /* The icon button: a 44 px rounded square with the glyph in the middle. */
+  .sp .ib {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: transparent;
+    color: #f5f5f5;
+    cursor: pointer;
+  }
+  .sp .ib.fill {
+    border-color: #7cb7ff;
+    background: #7cb7ff;
+    color: #0a0a0a;
+  }
+  .sp .ib.tonal {
+    border-color: #2a3f57;
+    background: #2a3f57;
+    color: #cfe5ff;
+  }
+  .sp .ib.out {
+    border-color: #7a7a7a;
+  }
+  .sp .ib.std:hover:not(:disabled),
+  .sp .ib.std.is-hover,
+  .sp .ib.out:hover:not(:disabled),
+  .sp .ib.out.is-hover {
+    background: #2c2c2c;
+  }
+  .sp .ib.fill:hover:not(:disabled):not([aria-disabled]),
+  .sp .ib.fill.is-hover {
+    border-color: #a9d0ff;
+    background: #a9d0ff;
+  }
+  .sp .ib.tonal:hover:not(:disabled),
+  .sp .ib.tonal.is-hover {
+    border-color: #36516f;
+    background: #36516f;
+  }
+  .sp .ib:active:not(:disabled):not([aria-disabled]),
+  .sp .ib.is-active {
+    box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.45);
+  }
+  .sp .ib.fill:active:not(:disabled):not([aria-disabled]),
+  .sp .ib.fill.is-active {
+    border-color: #5b9be0;
+    background: #5b9be0;
+  }
+  .sp .ib.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .ib.fill:focus-visible,
+  .sp .ib.fill.is-focus {
+    outline-color: #f5f5f5;
+  }
+  .sp .ib:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .sp .ib[aria-disabled='true'] {
+    cursor: progress;
+  }
+
+  /* The target slot: the dashed box shows the 44 px a finger can press. */
+  .sp .slot {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px dashed #8a8a8a;
+    border-radius: 12px;
+  }
+  .sp .slot .ib {
+    border-radius: 12px;
+  }
+  .sp .slot .ib.small {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+  }
+  .sp .slot .ib.small::after {
+    content: '';
+    position: absolute;
+    inset: -7px;
+  }
+
+  /* The tooltip: the same name as the aria-label, shown on hover and on focus. */
+  .sp .tipcell .row {
+    padding-top: 40px;
+  }
+  .sp .tipwrap {
+    position: relative;
+    display: inline-block;
+  }
+  .sp .tip {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 0;
+    padding: 4px 8px;
+    border: 1px solid #4a4a4a;
+    border-radius: 6px;
+    background: #2a2a2a;
+    color: #f5f5f5;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    white-space: nowrap;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp .tipwrap:hover .tip,
+  .sp .tipwrap:focus-within .tip,
+  .sp .tipwrap.is-tip .tip {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  /* The checkbox drawn as an icon button: outlined glyph when off, filled when on. */
+  .sp .togglebox .on {
+    display: none;
+  }
+  .sp .togglebox:has(input:checked) {
+    border-color: #2a3f57;
+    background: #2a3f57;
+    color: #cfe5ff;
+  }
+  .sp .togglebox:has(input:checked) .off {
+    display: none;
+  }
+  .sp .togglebox:has(input:checked) .on {
+    display: block;
+    fill: currentColor;
+  }
+  .sp .togglebox:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .togglebox:hover {
+    background: #2c2c2c;
+  }
+  .sp .togglebox:has(input:checked):hover {
+    background: #36516f;
+  }
+
+  /* A button with a word, for contrast. */
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 12px;
+    background: transparent;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sp .btn:hover {
+    background: #2c2c2c;
+  }
+
+  /* The loading ring: still by default, turning only when Play is ticked and motion is allowed. */
+  .sp .spin {
+    display: block;
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(10, 10, 10, 0.35);
+    border-top-color: #0a0a0a;
+    border-radius: 50%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes sp-ib-turn {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    .sp .ib {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+    }
+    .sp:has(#sp-ib-play:checked) .spin {
+      animation: sp-ib-turn 0.9s linear infinite;
+    }
+  }
+</style>

@@ -1,0 +1,80 @@
+- main:
+  - heading "Activity rings" [level=1]
+  - paragraph: Concentric rings, one for each daily goal of one person. Each ring fills clockwise from the top as its goal is reached, closes at 100 percent and keeps going past it. The goals below are made up. The numbers are always written out beside the drawing.
+  - heading "Under goal" [level=2]
+  - paragraph: Each ring is as full as its share of the goal. The three goals differ, so the three arcs differ.
+  - figure "Steps 6,200 of 10,000 steps, 62% Active minutes 12 of 30 min, 40% Floors 5 of 20 floors, 25% Ring percent is the value divided by the goal.":
+    - 'img "Today: Steps 62 percent, Active minutes 40 percent, Floors 25 percent"'
+    - term: Steps
+    - definition: 6,200 of 10,000 steps, 62%
+    - term: Active minutes
+    - definition: 12 of 30 min, 40%
+    - term: Floors
+    - definition: 5 of 20 floors, 25%
+    - paragraph: Ring percent is the value divided by the goal.
+  - heading "Goal met" [level=2]
+  - paragraph: A ring that reaches 100 percent closes. The words say Goal met, so a closed ring never rests on colour or shape alone.
+  - figure "Steps 10,000 of 10,000 steps, 100%, goal met Active minutes 30 of 30 min, 100%, goal met Floors 20 of 20 floors, 100%, goal met All three rings are closed.":
+    - 'img "Today: Steps 100 percent, Active minutes 100 percent, Floors 100 percent"'
+    - term: Steps
+    - definition: 10,000 of 10,000 steps, 100%, goal met
+    - term: Active minutes
+    - definition: 30 of 30 min, 100%, goal met
+    - term: Floors
+    - definition: 20 of 20 floors, 100%, goal met
+    - paragraph: All three rings are closed.
+  - heading "Over 100 percent" [level=2]
+  - paragraph: "A ring that goes past its goal does not stop: a second, lighter lap runs over the first from the top, with a shadow where it lies on it."
+  - figure "Steps 13,500 of 10,000 steps, 135%, past the goal Active minutes 35 of 30 min, 117%, past the goal Floors 36 of 20 floors, 180%, past the goal The second lap is the part past the goal.":
+    - 'img "Today: Steps 135 percent, Active minutes 117 percent, Floors 180 percent"'
+    - term: Steps
+    - definition: 13,500 of 10,000 steps, 135%, past the goal
+    - term: Active minutes
+    - definition: 35 of 30 min, 117%, past the goal
+    - term: Floors
+    - definition: 36 of 20 floors, 180%, past the goal
+    - paragraph: The second lap is the part past the goal.
+  - heading "Zero so far" [level=2]
+  - paragraph: "The day has begun and nothing is counted yet: each ring shows a dot at its start. The numbers say 0."
+  - figure "Steps 0 of 10,000 steps, 0% Active minutes 0 of 30 min, 0% Floors 0 of 20 floors, 0% A dot is a real zero, not a missing day.":
+    - 'img "Today: Steps 0 percent, Active minutes 0 percent, Floors 0 percent"'
+    - term: Steps
+    - definition: 0 of 10,000 steps, 0%
+    - term: Active minutes
+    - definition: 0 of 30 min, 0%
+    - term: Floors
+    - definition: 0 of 20 floors, 0%
+    - paragraph: A dot is a real zero, not a missing day.
+  - heading "No data" [level=2]
+  - paragraph: There is no summary for the day at all, for a day that has not come yet. The rings stand empty and the words say No data.
+  - figure "Steps No data Active minutes No data Floors No data Empty rings are a day with no figure, not a day of zero.":
+    - 'img "Tomorrow: Three empty rings: no data for this day"'
+    - term: Steps
+    - definition: No data
+    - term: Active minutes
+    - definition: No data
+    - term: Floors
+    - definition: No data
+    - paragraph: Empty rings are a day with no figure, not a day of zero.
+  - heading "Small, rings only" [level=2]
+  - paragraph: "In a slot too small for words the drawing keeps its label for assistive technology. The three looks of a ring stay apart: partial, past the goal, and no data."
+  - 'img "Today: Steps 62 percent, Active minutes 40 percent, Floors 25 percent"'
+  - text: Under goal
+  - 'img "Today: Steps 135 percent, Active minutes 117 percent, Floors 180 percent"'
+  - text: Over 100%
+  - 'img "Tomorrow: Three empty rings: no data for this day"'
+  - text: No data
+  - heading "Pressable" [level=2]
+  - paragraph: When the rings open the day in the app, the whole drawing is the target. Hover lightens its backdrop, Tab draws a ring, a press darkens it.
+  - 'link "Today''s rings: Steps 62 percent, Active minutes 40 percent, Floors 25 percent. Opens the day"':
+    - /url: "#sp-top"
+  - text: Rest
+  - link "Today's rings, hover held. Opens the day":
+    - /url: "#sp-top"
+  - text: Hover held
+  - link "Today's rings, focus held. Opens the day":
+    - /url: "#sp-top"
+  - text: Focus held
+  - link "Today's rings, press held. Opens the day":
+    - /url: "#sp-top"
+  - text: Press held

@@ -1,0 +1,514 @@
+<main class="sp" id="dl-top">
+  <h1>Description list</h1>
+  <p class="lead">
+    Labels paired with values, as a list of facts about one thing. It is a dl
+    element: each dt is a name and each dd is its value. The same markup is set
+    stacked, side by side and in groups. The booking, the people and the numbers
+    are made up.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Side by side, and stacked in a narrow box</h2>
+      <div class="box">
+        <dl class="dl beside" id="dl-beside">
+          <div>
+            <dt>Reference</dt>
+            <dd>NQ-4821</dd>
+          </div>
+          <div>
+            <dt>Passenger</dt>
+            <dd>Noor Haddad</dd>
+          </div>
+          <div>
+            <dt>Route</dt>
+            <dd>Northquay to Gannet Point</dd>
+          </div>
+          <div>
+            <dt>Status</dt>
+            <dd><span class="status-chip">Confirmed</span></dd>
+          </div>
+        </dl>
+      </div>
+      <p class="note">
+        Two columns where there is room. Where the box is narrow the same pairs
+        fall back to stacked, with no change of markup.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Stacked</h2>
+      <dl class="dl stacked" id="dl-stacked">
+        <div>
+          <dt>Reference</dt>
+          <dd>NQ-4821</dd>
+        </div>
+        <div>
+          <dt>Passenger</dt>
+          <dd>Noor Haddad</dd>
+        </div>
+        <div>
+          <dt>Departure</dt>
+          <dd>
+            <time datetime="2026-12-12T09:30">Sat 12 Dec 2026, 09:30</time>
+          </dd>
+        </div>
+        <div>
+          <dt>Status</dt>
+          <dd><span class="status-chip">Confirmed</span></dd>
+        </div>
+      </dl>
+      <p class="note">
+        The label sits above its value. This is the form for a narrow stage.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Long values wrap</h2>
+      <dl class="dl stacked" id="dl-long">
+        <div>
+          <dt>Contact</dt>
+          <dd>
+            noor.haddad.bookings.and.group.travel.office@northquay.example
+          </dd>
+        </div>
+        <div>
+          <dt>Ticket file</dt>
+          <dd>
+            /shared/tickets/winter/quarterly-timetable-revision-final-copy-without-spaces.pdf
+          </dd>
+        </div>
+      </dl>
+      <p class="note">
+        A value wraps inside its column and never widens the page. The browser
+        margin of dd is reset, so values line up with their labels.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Grouped</h2>
+      <div class="groups">
+        <section class="group" aria-labelledby="dl-g-trip">
+          <h3 id="dl-g-trip">Trip</h3>
+          <dl class="dl stacked">
+            <div>
+              <dt>Route</dt>
+              <dd>Northquay to Gannet Point</dd>
+            </div>
+            <div>
+              <dt>Departure</dt>
+              <dd>
+                <time datetime="2026-12-12T09:30">Sat 12 Dec, 09:30</time>
+              </dd>
+            </div>
+            <div>
+              <dt>Duration</dt>
+              <dd>55 minutes</dd>
+            </div>
+          </dl>
+        </section>
+        <section class="group" aria-labelledby="dl-g-pay">
+          <h3 id="dl-g-pay">Payment</h3>
+          <dl class="dl stacked">
+            <div>
+              <dt>Fare</dt>
+              <dd>14.50</dd>
+            </div>
+            <div>
+              <dt>Method</dt>
+              <dd>Card ending 0000</dd>
+            </div>
+            <div>
+              <dt>Paid</dt>
+              <dd><time datetime="2026-12-05">5 Dec 2026</time></dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+      <p class="note">
+        Each group is a dl under its own heading, so the facts of one topic stay
+        together and a reader can jump between topics.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">A key with several values</h2>
+      <dl class="dl beside" id="dl-multi">
+        <div>
+          <dt>Travelling</dt>
+          <dd>Noor Haddad</dd>
+          <dd>Tomas Reyes</dd>
+          <dd>Yuki Aalto</dd>
+        </div>
+        <div>
+          <dt>Home</dt>
+          <dt>Office</dt>
+          <dd>12 Quay Road</dd>
+        </div>
+      </dl>
+      <p class="note">
+        One dt may have several dd, and several dt may share one dd. The pairing
+        is the markup, not the position on the screen.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Empty value</h2>
+      <dl class="dl stacked" id="dl-empty">
+        <div>
+          <dt>Phone</dt>
+          <dd>
+            <span class="dash" aria-hidden="true">&mdash;</span
+            ><span class="vh">Not provided</span>
+          </dd>
+        </div>
+        <div>
+          <dt>Notes</dt>
+          <dd>
+            <span class="dash" aria-hidden="true">&mdash;</span
+            ><span class="vh">No notes</span>
+          </dd>
+        </div>
+        <div>
+          <dt>Vehicle</dt>
+          <dd>None</dd>
+        </div>
+      </dl>
+      <p class="note">
+        A dash shows that the value is missing. A text alternative says so for a
+        screen reader, which would otherwise read nothing or a stray symbol.
+        Saying None is for a value that is really none.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Summary list with a Change button on each row</h2>
+      <dl class="dl summary" id="dl-summary">
+        <div class="srow">
+          <dt>Passenger</dt>
+          <dd>Noor Haddad</dd>
+          <dd class="act">
+            <button class="btn" type="button">
+              Change<span class="vh"> passenger</span>
+            </button>
+          </dd>
+        </div>
+        <div class="srow">
+          <dt>Departure</dt>
+          <dd>
+            <time datetime="2026-12-12T09:30">Sat 12 Dec 2026, 09:30</time>
+          </dd>
+          <dd class="act">
+            <button class="btn" type="button">
+              Change<span class="vh"> departure</span>
+            </button>
+          </dd>
+        </div>
+        <div class="srow">
+          <dt>Contact</dt>
+          <dd>noor.haddad@northquay.example</dd>
+          <dd class="act">
+            <button class="btn" type="button">
+              Change<span class="vh"> contact</span>
+            </button>
+          </dd>
+        </div>
+        <div class="srow">
+          <dt>Reference</dt>
+          <dd>NQ-4821</dd>
+          <dd class="act"><span class="locked">Fixed</span></dd>
+        </div>
+      </dl>
+      <div class="row">
+        <div class="held">
+          <button
+            class="btn is-hover"
+            type="button"
+            aria-label="Change passenger, hover held"
+          >
+            Change
+          </button>
+          <span class="note">Hover held</span>
+        </div>
+        <div class="held">
+          <button
+            class="btn is-focus"
+            type="button"
+            aria-label="Change departure, focus held"
+          >
+            Change
+          </button>
+          <span class="note">Focus held</span>
+        </div>
+        <div class="held">
+          <button
+            class="btn is-active"
+            type="button"
+            aria-label="Change contact, press held"
+          >
+            Change
+          </button>
+          <span class="note">Press held</span>
+        </div>
+      </div>
+      <p class="note">
+        Each button names the row it changes for a screen reader: Change
+        passenger, not just Change. A row that cannot be changed says Fixed in
+        text.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp dl,
+  .sp dd {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .cell.wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .sp .held {
+    display: grid;
+    gap: 4px;
+    justify-items: start;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* The description list: each pair sits in a div, the label is quiet and the value is plain. */
+  .sp .dl {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+  }
+  .sp .dl > div {
+    display: grid;
+    gap: 2px 16px;
+    min-width: 0;
+  }
+  .sp .dl dt {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    font-weight: 600;
+    color: #b3b3b3;
+  }
+  .sp .dl dd {
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    color: #f5f5f5;
+    overflow-wrap: anywhere;
+  }
+  .sp .status-chip {
+    display: inline-block;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: #0f2a1b;
+    color: #5fd08a;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .sp .dash {
+    color: #b3b3b3;
+  }
+
+  /* Side by side where the box is wide, stacked where it is not. */
+  .sp .box {
+    container-type: inline-size;
+  }
+  @container (min-width: 22rem) {
+    .sp .dl.beside > div {
+      grid-template-columns: minmax(6rem, 9rem) minmax(0, 1fr);
+      align-items: baseline;
+    }
+    .sp .dl.beside > div > dt {
+      grid-column: 1;
+    }
+    .sp .dl.beside > div > dd {
+      grid-column: 2;
+    }
+  }
+
+  /* Groups: one dl under each heading. */
+  .sp .groups {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  }
+  .sp .group {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 10px;
+    background: #1c1c1c;
+  }
+  .sp .group h3 {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #f5f5f5;
+  }
+
+  /* The key with several values: the values stack in one column. */
+  .sp #dl-multi > div {
+    grid-template-columns: minmax(5rem, 7rem) minmax(0, 1fr);
+    grid-auto-flow: row dense;
+    align-items: baseline;
+  }
+  .sp #dl-multi dt {
+    grid-column: 1;
+  }
+  .sp #dl-multi dd {
+    grid-column: 2;
+  }
+
+  /* The summary list: a row of label, value and action. */
+  .sp .dl.summary {
+    gap: 0;
+  }
+  .sp .dl.summary > .srow {
+    grid-template-columns: minmax(5.5rem, 9rem) minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 4px 0;
+    border-bottom: 1px solid #2e2e2e;
+  }
+  .sp .dl.summary > .srow > dt {
+    grid-column: 1;
+  }
+  .sp .dl.summary > .srow > dd:not(.act) {
+    grid-column: 2;
+  }
+  .sp .dl.summary > .srow > .act {
+    grid-column: 3;
+    justify-self: end;
+  }
+  @media (max-width: 30rem) {
+    .sp .dl.summary > .srow {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .sp .dl.summary > .srow > dt {
+      grid-column: 1 / -1;
+    }
+    .sp .dl.summary > .srow > dd:not(.act) {
+      grid-column: 1;
+    }
+  }
+  .sp .locked {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 0.875rem;
+    color: #b3b3b3;
+  }
+
+  /* The Change button: native, pill-shaped, 44 px at least each way. */
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #5a5a5a;
+    border-radius: 999px;
+    background: transparent;
+    color: #7cb7ff;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #7cb7ff;
+    background: #10243a;
+    color: #a3cdff;
+  }
+  .sp .btn:active,
+  .sp .btn.is-active {
+    border-color: #7cb7ff;
+    background: #1b3a5c;
+    color: #ffffff;
+  }
+  .sp .btn:focus-visible,
+  .sp .btn.is-focus {
+    outline: 3px solid #f5f5f5;
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .btn {
+      transition:
+        background-color 0.15s ease,
+        color 0.15s ease;
+    }
+  }
+</style>

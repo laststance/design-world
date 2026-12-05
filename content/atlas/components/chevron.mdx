@@ -1,0 +1,103 @@
+---
+title: 'Chevron'
+description: 'A chevron is a small angle-bracket glyph that points a direction to say that something opens, goes deeper or comes next; it rides inside a control and is never the control itself.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Arrow indicator'
+  - 'Chevron icon'
+  - 'Angle bracket'
+describedAs:
+  - 'a small sideways V at the end of a row that says there is more inside'
+  - 'the little arrow beside a drop-down that points down'
+  - 'the arrow that turns a quarter turn when a section opens'
+  - 'the small greater-than sign between the steps of a breadcrumb trail'
+  - 'a thin pointer at the right edge of a list item that you tap to go deeper'
+describedAsJa:
+  - '行の右端にある、この先にまだあることを示す横向きの小さな「く」の字'
+  - 'ドロップダウンの横にある、下を向いた小さな矢印'
+  - 'セクションを開くと四分の一だけ回る矢印'
+  - 'パンくずリストの階層と階層の間にある小さな「>」'
+  - '押すと奥へ進むリスト項目の右端にある、細い矢印'
+notTheSameAs:
+  - entry: disclosure-triangle
+    difference: 'a solid triangle that is itself the control of an outline or tree row; a chevron is a line glyph that rides inside a control'
+  - entry: breadcrumbs
+    difference: 'the trail of links to parent pages; the chevron is only the separator between its crumbs'
+  - entry: disclosure
+    difference: 'the pattern that shows and hides a section; the chevron is one glyph that reports its state'
+usedFor: 'Rows of lists, selects, menus, accordions and breadcrumbs use a chevron to tell which way a control leads: down opens below, right goes deeper or to the next step, up closes. One glyph turned four ways covers them all, and in a disclosure it turns instead of being swapped, so the turn itself shows the change. The chevron only reports; a screen reader hears the state from aria-expanded.'
+checks:
+  - 'The chevron is aria-hidden, and the row, link or button that holds it carries the name and the state (the link text, aria-expanded or aria-haspopup).'
+  - 'Down means opens below, right means deeper or next, up means closes or back to the top, and one direction never means two things in the same product.'
+  - 'In a disclosure the glyph turns with the control, right when collapsed and down when open, instead of being swapped for another shape, and the turn is skipped for people who ask for reduced motion.'
+  - 'In right-to-left text the chevron that means next or deeper points left.'
+  - 'The glyph is never the control: the press target is the whole row or button at least 44 px tall, and the glyph keeps its size and place while it turns.'
+read:
+  - title: 'Chevron (arrow indicator)'
+    url: 'https://vocab.design/chevron'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the four directions and what each one promises, the turn in a disclosure and why the chevron reports a state instead of holding it'
+  - title: 'Chevron down'
+    url: 'https://icons.getbootstrap.com/icons/chevron-down/'
+    publisher: 'Bootstrap Icons'
+    kind: 'Reference'
+    lookFor: 'the glyph named chevron-down, tagged chevron, and the related chevron-bar and chevron-compact glyphs'
+  - title: 'chevron-down'
+    url: 'https://primer.style/foundations/icons/chevron-down-16'
+    publisher: 'Primer'
+    kind: 'Reference'
+    lookFor: 'the Octicon named chevron-down in the navigation category, drawn at 12, 16 and 24 px'
+see: []
+platform: any
+tier: 1
+siteKinds:
+  - product-app
+search:
+  keywords:
+    - arrow indicator
+    - chevron icon
+    - angle bracket
+    - small
+    - sideways
+    - v
+    - end
+    - row
+    - says
+    - there
+    - more
+    - inside
+    - little
+    - drop-down
+    - points
+    - down
+    - turns
+    - quarter
+    - turn
+    - section
+    - opens
+    - greater-than
+    - sign
+    - steps
+    - breadcrumb
+    - trail
+    - thin
+    - pointer
+    - right
+    - edge
+    - list
+    - item
+    - you
+    - tap
+    - go
+    - deeper
+    - 行の右端にある、この先にまだあることを示す横向きの小さな「く」の字
+    - ドロップダウンの横にある、下を向いた小さな矢印
+    - セクションを開くと四分の一だけ回る矢印
+    - パンくずリストの階層と階層の間にある小さな「>」
+    - 押すと奥へ進むリスト項目の右端にある、細い矢印
+---
+
+<EntryPage />

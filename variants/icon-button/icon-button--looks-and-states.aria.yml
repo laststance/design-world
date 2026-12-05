@@ -1,0 +1,79 @@
+- main:
+  - heading "Icon button" [level=1]
+  - paragraph: A button whose whole label is a drawing. The glyph is 20 to 24 px, the target around it is 44 px, and the name lives in the code.
+  - checkbox "Play the loading ring"
+  - text: Play the loading ring
+  - heading "Four looks" [level=2]
+  - paragraph: Standard, filled, tonal and outlined. The look says how much weight the action has; the glyph and the target stay the same.
+  - list:
+    - listitem:
+      - button "Search notes"
+      - text: Standard
+    - listitem:
+      - button "Edit note"
+      - text: Filled
+    - listitem:
+      - button "Share note"
+      - text: Tonal
+    - listitem:
+      - button "Delete note"
+      - text: Outlined
+  - heading "Glyph and target" [level=2]
+  - paragraph: "The dashed box is what a finger can press: 44 by 44 px. The small look is only 32 px of paint, and a stretched edge makes the rest of the target."
+  - list:
+    - listitem:
+      - button "Edit title"
+      - text: 20 px glyph
+    - listitem:
+      - button "Edit summary"
+      - text: 24 px glyph
+    - listitem:
+      - button "Edit tag"
+      - text: 32 px paint
+  - heading "Accessible name" [level=2]
+  - paragraph: "There is no text, so the name is supplied: an aria-label, or visually hidden text inside the button. Name the action, not the drawing."
+  - button "Delete note"
+  - code: aria-label="Delete note"
+  - list:
+    - listitem: Name Delete note
+    - listitem: Not trash icon, or only a title
+  - heading "Tooltip" [level=2]
+  - paragraph: Hover or focus shows the same name for sighted people. A touch screen has no hover, so the aria-label stays the real name. The second copy holds the tooltip on.
+  - button "Delete note"
+  - button "Edit note"
+  - heading "Toggle, pressed and unpressed" [level=2]
+  - paragraph: "The first is a native checkbox drawn as an icon button, so it flips with no script: outlined bookmark when off, filled when on. The pair after it shows the markup with aria-pressed, which script flips."
+  - checkbox "Pin note"
+  - text: Pin note Pin note (checkbox)
+  - button "Bookmark"
+  - button "Bookmarked" [pressed]
+  - text: aria-pressed false, then true
+  - heading "Hover, focus and pressed" [level=2]
+  - paragraph: Each state is held on so a phone can see it. The hover lightens the fill, the focus is a white-blue ring and the press sinks.
+  - list:
+    - listitem:
+      - button "Edit note, hover held"
+      - text: Hover held
+    - listitem:
+      - button "Edit note, focus held"
+      - text: Focus held
+    - listitem:
+      - button "Edit note, pressed held"
+      - text: Pressed held
+  - heading "Disabled" [level=2]
+  - paragraph: Dimmed, it takes no focus and keeps its size and place. The line says why.
+  - list:
+    - listitem:
+      - button "Edit note" [disabled]
+      - text: Filled
+    - listitem:
+      - button "Delete note" [disabled]
+      - text: Outlined
+  - paragraph: Edit and Delete are off until a note is chosen.
+  - heading "Loading" [level=2]
+  - paragraph: The action is running. The button says it is busy, keeps its size and keeps the focus, so a keyboard user is not thrown out. The ring turns only while Play is ticked; with reduced motion it stays still.
+  - button "Saving note" [disabled]
+  - text: Saving note
+  - heading "Icon and a word" [level=2]
+  - paragraph: With a word beside the glyph this is a button with a leading icon, not an icon button. It needs no tooltip and no supplied name.
+  - button "Edit note"

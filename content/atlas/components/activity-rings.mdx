@@ -1,0 +1,98 @@
+---
+title: 'Activity rings'
+description: 'Activity rings are concentric rings, one for each daily goal of one person, that fill clockwise from the top as the goal is reached, close at 100 percent and keep going past it.'
+type: term
+mode: wide
+area: components
+otherNames: []
+describedAs:
+  - 'colourful circles inside each other on a watch that I try to close every day'
+  - 'three rings that fill up as I walk, exercise and stand, like a game'
+  - 'nested circle progress bars where one wraps around the other'
+  - 'the round graph that shows how close I am to my daily goals, with the arcs glowing when they are done'
+  - 'rings that go around a second time when I do more than the goal'
+describedAsJa:
+  - '時計の中にある、毎日閉じようと頑張る色付きの輪が重なったもの'
+  - '歩いたり運動したり立ったりするたびに埋まっていく、ゲームみたいな三つの輪'
+  - '円形の進み具合の棒が内側にいくつも入れ子になっているグラフ'
+  - '一日の目標にどれだけ近いかを円で見せ、達成すると光る弧'
+  - '目標より多くやると、もう一周して重なっていく輪'
+notTheSameAs:
+  - entry: progress-ring
+    difference: 'is one ring that fills toward one known value and stops at 100 percent; activity rings are several goals nested in one drawing, and each can run past its goal'
+  - entry: donut-chart
+    difference: 'cuts one whole into parts that add up to 100 percent; each activity ring is a separate goal with its own total'
+usedFor: 'Health and fitness apps draw the daily goals of one person as nested rings so that progress reads at a glance: each ring fills clockwise, closes when its goal is met and runs on past it. They always sit beside the numbers in text, because a ring cannot say 6,200 of 10,000. The same set appears small in a watch face slot, a widget and a summary screen.'
+checks:
+  - 'The arc of each ring is its value divided by its goal, so that a ring at 62 percent is 62 percent full and a ring at 100 percent is closed.'
+  - 'A ring past its goal shows a second lap over the first, so that 135 percent is told from 100 percent.'
+  - 'A day with no data (empty rings) is told from a day of zero (a dot at the start of each ring), in words as well as in the drawing.'
+  - 'The name, value, goal and percent of every ring are written as text beside or behind the drawing, and the drawing has a text alternative of its own.'
+  - 'The rings show the progress of one person and never of several, and keep the same colours and the same dark backdrop wherever the set is drawn.'
+read:
+  - title: 'Activity rings'
+    url: 'https://developer.apple.com/design/human-interface-guidelines/activity-rings'
+    publisher: 'Apple Developer'
+    kind: 'Guidelines'
+    lookFor: 'when to show the rings, the advice to show one person and to keep their colours and dark backdrop the same everywhere'
+  - title: 'HKActivityRingView'
+    url: 'https://developer.apple.com/documentation/healthkitui/hkactivityringview'
+    publisher: 'Apple Developer'
+    kind: 'Documentation'
+    lookFor: 'how a ring fills by the value over the goal, and the empty look for a missing summary and the dot look for a value of zero'
+see: []
+platform: mobile
+tier: 3
+search:
+  keywords:
+    - colourful
+    - circles
+    - inside
+    - each
+    - other
+    - watch
+    - i
+    - try
+    - close
+    - every
+    - day
+    - three
+    - rings
+    - fill
+    - walk
+    - exercise
+    - stand
+    - like
+    - game
+    - nested
+    - circle
+    - progress
+    - bars
+    - one
+    - wraps
+    - around
+    - round
+    - graph
+    - shows
+    - am
+    - my
+    - daily
+    - goals
+    - arcs
+    - glowing
+    - they
+    - done
+    - go
+    - second
+    - time
+    - do
+    - more
+    - goal
+    - 時計の中にある、毎日閉じようと頑張る色付きの輪が重なったもの
+    - 歩いたり運動したり立ったりするたびに埋まっていく、ゲームみたいな三つの輪
+    - 円形の進み具合の棒が内側にいくつも入れ子になっているグラフ
+    - 一日の目標にどれだけ近いかを円で見せ、達成すると光る弧
+    - 目標より多くやると、もう一周して重なっていく輪
+---
+
+<EntryPage />

@@ -1,0 +1,603 @@
+<main class="sp" id="sp-top">
+  <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <g id="sp-g-bands">
+        <path stroke="#7cb7ff" d="M20 100A80 80 0 0 1 46.47 40.55" />
+        <path stroke="#5fd08a" d="M46.47 40.55A80 80 0 0 1 116.63 21.75" />
+        <path stroke="#ff8a80" d="M116.63 21.75A80 80 0 0 1 180 100" />
+        <path
+          stroke="#141414"
+          stroke-width="3"
+          d="M53.83 48.72L39.11 32.37M114.35 32.51L118.92 10.99"
+        />
+      </g>
+    </defs>
+  </svg>
+  <h1>Gauge</h1>
+  <p class="lead">
+    One value on a scale, between the lowest it can be and the highest. The
+    value is also written in words, and the bands are told by a word, not only
+    by a colour.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Semicircle with a needle</h2>
+      <p class="note">
+        Server room temperature on a scale of 10 to 40 &deg;C, with three bands:
+        cool, comfortable and hot.
+      </p>
+      <figure class="fig">
+        <svg
+          class="arc"
+          viewBox="0 0 200 112"
+          role="meter"
+          aria-label="Server room temperature"
+          aria-valuemin="10"
+          aria-valuemax="40"
+          aria-valuenow="24"
+          aria-valuetext="24 degrees Celsius, comfortable"
+        >
+          <use href="#sp-g-bands" />
+          <line class="needle" x1="100" y1="100" x2="93.1" y2="34.36" />
+          <circle class="hub" cx="100" cy="100" r="7" />
+        </svg>
+        <div class="ends" aria-hidden="true">
+          <span>10 &deg;C</span><span>40 &deg;C</span>
+        </div>
+        <p class="num">24 &deg;C</p>
+        <p class="stat fine">Comfortable</p>
+      </figure>
+      <ul class="legend">
+        <li><span class="sw cool"></span>Cool, 10 to 18 &deg;C</li>
+        <li><span class="sw fine"></span>Comfortable, 18 to 27 &deg;C</li>
+        <li><span class="sw hot"></span>Hot, 27 to 40 &deg;C</li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">Ring</h2>
+      <p class="note">
+        Three quarters of a circle, with the value in the middle. The fill takes
+        the colour of its zone, and the word beside it says the same.
+      </p>
+      <div class="rings">
+        <figure class="fig ringfig">
+          <div class="ringbox">
+            <svg
+              class="dial"
+              viewBox="0 0 100 100"
+              role="meter"
+              aria-label="Battery, phone"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="72"
+              aria-valuetext="72 percent, good"
+            >
+              <circle class="rt" cx="50" cy="50" r="40" />
+              <circle
+                class="rv good"
+                cx="50"
+                cy="50"
+                r="40"
+                stroke-dasharray="135.72 251.33"
+              />
+            </svg>
+            <p class="in">72%</p>
+          </div>
+          <p class="stat fine">Good</p>
+        </figure>
+        <figure class="fig ringfig">
+          <div class="ringbox">
+            <svg
+              class="dial"
+              viewBox="0 0 100 100"
+              role="meter"
+              aria-label="Battery, tablet"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="12"
+              aria-valuetext="12 percent, low"
+            >
+              <circle class="rt" cx="50" cy="50" r="40" />
+              <circle
+                class="rv low"
+                cx="50"
+                cy="50"
+                r="40"
+                stroke-dasharray="22.62 251.33"
+              />
+            </svg>
+            <p class="in">12%</p>
+          </div>
+          <p class="stat hot">Low</p>
+        </figure>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Bar, a native meter</h2>
+      <p class="note">
+        A meter element with low, high and optimum set. For disks, a low number
+        is the good end, so the fill is green, amber or red by the zone it falls
+        in.
+      </p>
+      <div class="stack">
+        <label class="lab" for="sp-g-d1">Disk A, 40% used: fine</label>
+        <meter
+          class="mt"
+          id="sp-g-d1"
+          min="0"
+          max="100"
+          low="60"
+          high="85"
+          optimum="30"
+          value="40"
+        >
+          40%
+        </meter>
+        <label class="lab" for="sp-g-d2">Disk B, 83% used: filling</label>
+        <meter
+          class="mt"
+          id="sp-g-d2"
+          min="0"
+          max="100"
+          low="60"
+          high="85"
+          optimum="30"
+          value="83"
+        >
+          83%
+        </meter>
+        <label class="lab" for="sp-g-d3">Disk C, 95% used: almost full</label>
+        <meter
+          class="mt"
+          id="sp-g-d3"
+          min="0"
+          max="100"
+          low="60"
+          high="85"
+          optimum="30"
+          value="95"
+        >
+          95%
+        </meter>
+      </div>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Edge values</h2>
+      <p class="note">
+        A reading can sit at the end of the scale, past it, or not exist. Each
+        case has its own look and its own words, and none draws a false value.
+      </p>
+      <div class="edges">
+        <figure class="fig">
+          <svg
+            class="arc"
+            viewBox="0 0 200 112"
+            role="meter"
+            aria-label="At the minimum"
+            aria-valuemin="10"
+            aria-valuemax="40"
+            aria-valuenow="10"
+            aria-valuetext="10 degrees Celsius, at the minimum"
+          >
+            <use href="#sp-g-bands" />
+            <line class="needle" x1="100" y1="100" x2="34" y2="100" />
+            <circle class="hub" cx="100" cy="100" r="7" />
+          </svg>
+          <p class="num">10 &deg;C</p>
+          <p class="cap">At the minimum. The needle rests on the left end.</p>
+        </figure>
+        <figure class="fig">
+          <svg
+            class="arc"
+            viewBox="0 0 200 112"
+            role="meter"
+            aria-label="At the maximum"
+            aria-valuemin="10"
+            aria-valuemax="40"
+            aria-valuenow="40"
+            aria-valuetext="40 degrees Celsius, at the maximum"
+          >
+            <use href="#sp-g-bands" />
+            <line class="needle" x1="100" y1="100" x2="166" y2="100" />
+            <circle class="hub" cx="100" cy="100" r="7" />
+          </svg>
+          <p class="num">40 &deg;C</p>
+          <p class="cap">At the maximum. The needle rests on the right end.</p>
+        </figure>
+        <figure class="fig">
+          <svg
+            class="arc"
+            viewBox="0 0 200 112"
+            role="meter"
+            aria-label="Above the range"
+            aria-valuemin="10"
+            aria-valuemax="40"
+            aria-valuenow="40"
+            aria-valuetext="46 degrees Celsius, above the range of 10 to 40"
+          >
+            <use href="#sp-g-bands" />
+            <line class="needle over" x1="100" y1="100" x2="166" y2="100" />
+            <circle class="hub" cx="100" cy="100" r="7" />
+            <path class="flag" d="M178 84l8-8 8 8" />
+          </svg>
+          <p class="num">46 &deg;C</p>
+          <p class="cap">
+            Above the range. The needle stops at the end and wears an arrow.
+          </p>
+        </figure>
+        <figure class="fig">
+          <svg
+            class="arc"
+            viewBox="0 0 200 112"
+            role="img"
+            aria-label="No reading"
+          >
+            <path class="none" d="M20 100A80 80 0 0 1 180 100" />
+          </svg>
+          <p class="num">&mdash;</p>
+          <p class="cap">No reading. The arc is grey and has no needle.</p>
+        </figure>
+      </div>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">As a link tile</h2>
+      <p class="note">
+        A gauge is a readout, so it has no hover, focus or press of its own.
+        When it opens details, the tile around it carries them: the real one,
+        then hover held and focus held. The link text says what the gauge says.
+      </p>
+      <ul class="tiles">
+        <li>
+          <a class="tile" href="#sp-top"
+            ><svg class="arc mini" viewBox="0 0 200 112" aria-hidden="true">
+              <use href="#sp-g-bands" />
+              <line class="needle" x1="100" y1="100" x2="93.1" y2="34.36" />
+              <circle class="hub" cx="100" cy="100" r="7" /></svg
+            ><span class="tt"
+              ><strong>Server room</strong
+              ><span>24 &deg;C, comfortable</span></span
+            ></a
+          >
+        </li>
+        <li>
+          <a class="tile is-hover" href="#sp-top"
+            ><svg class="arc mini" viewBox="0 0 200 112" aria-hidden="true">
+              <use href="#sp-g-bands" />
+              <line class="needle" x1="100" y1="100" x2="93.1" y2="34.36" />
+              <circle class="hub" cx="100" cy="100" r="7" /></svg
+            ><span class="tt"
+              ><strong>Hover held</strong
+              ><span>24 &deg;C, comfortable</span></span
+            ></a
+          >
+        </li>
+        <li>
+          <a class="tile is-focus" href="#sp-top"
+            ><svg class="arc mini" viewBox="0 0 200 112" aria-hidden="true">
+              <use href="#sp-g-bands" />
+              <line class="needle" x1="100" y1="100" x2="93.1" y2="34.36" />
+              <circle class="hub" cx="100" cy="100" r="7" /></svg
+            ><span class="tt"
+              ><strong>Focus held</strong
+              ><span>24 &deg;C, comfortable</span></span
+            ></a
+          >
+        </li>
+      </ul>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    --groove: #6e6e6e;
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp .defs {
+    position: absolute;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp figure {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .cell.wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cap,
+  .sp .lab {
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    color: #b3b3b3;
+  }
+  .sp .stack {
+    display: grid;
+    gap: 8px;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  /* The figure: the arc, its two ends, the value in words and the status word. */
+  .sp .fig {
+    display: grid;
+    gap: 4px;
+    justify-items: start;
+    min-width: 0;
+  }
+  .sp .arc {
+    display: block;
+    width: 100%;
+    max-width: 14rem;
+    height: auto;
+    fill: none;
+    stroke-width: 16;
+  }
+  .sp .ends {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 14rem;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+  }
+  .sp .num {
+    font-size: 1.75rem;
+    line-height: 1.15;
+    font-weight: 600;
+  }
+  .sp .stat {
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  .sp .stat.fine {
+    color: #7fe0a3;
+  }
+  .sp .stat.hot {
+    color: #ff9c94;
+  }
+  .sp .needle {
+    stroke: #f5f5f5;
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+  .sp .needle.over {
+    stroke: #ff9c94;
+  }
+  .sp .hub {
+    fill: #f5f5f5;
+    stroke: none;
+  }
+  .sp .flag {
+    stroke: #ff9c94;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sp .none {
+    stroke: #6a6a6a;
+    stroke-dasharray: 4 8;
+  }
+  .sp .legend {
+    display: grid;
+    gap: 4px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+  }
+  .sp .legend li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .sw {
+    width: 14px;
+    height: 14px;
+    flex: none;
+    border-radius: 3px;
+  }
+  .sp .sw.cool {
+    background: #7cb7ff;
+  }
+  .sp .sw.fine {
+    background: #5fd08a;
+  }
+  .sp .sw.hot {
+    background: #ff8a80;
+  }
+
+  /* The ring: three quarters of a circle, starting at the bottom left. */
+  .sp .rings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+  }
+  .sp .ringfig {
+    justify-items: center;
+  }
+  .sp .ringbox {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 8rem;
+  }
+  .sp .dial {
+    display: block;
+    width: 100%;
+    height: auto;
+    fill: none;
+    stroke-width: 10;
+    stroke-linecap: round;
+  }
+  .sp .dial circle {
+    transform: rotate(135deg);
+    transform-origin: 50px 50px;
+  }
+  .sp .rt {
+    stroke: var(--groove);
+    stroke-dasharray: 188.5 251.33;
+  }
+  .sp .rv.good {
+    stroke: #5fd08a;
+  }
+  .sp .rv.low {
+    stroke: #ff8a80;
+  }
+  .sp .ringbox .in {
+    position: absolute;
+    font-size: 1.5rem;
+    line-height: 1;
+    font-weight: 600;
+  }
+
+  /* The native meter: one groove, and the fill takes the colour of the zone the value is in. */
+  .sp meter.mt {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 14px;
+    border: 0;
+    border-radius: 7px;
+    background: var(--groove);
+  }
+  .sp meter.mt::-webkit-meter-bar {
+    height: 14px;
+    border: 0;
+    border-radius: 7px;
+    background: var(--groove);
+  }
+  .sp meter.mt::-webkit-meter-optimum-value {
+    border-radius: 7px;
+    background: #5fd08a;
+  }
+  .sp meter.mt::-webkit-meter-suboptimum-value {
+    border-radius: 7px;
+    background: #f5c04a;
+  }
+  .sp meter.mt::-webkit-meter-even-less-good-value {
+    border-radius: 7px;
+    background: #ff8a80;
+  }
+  .sp meter.mt:-moz-meter-optimum::-moz-meter-bar {
+    background: #5fd08a;
+  }
+  .sp meter.mt:-moz-meter-sub-optimum::-moz-meter-bar {
+    background: #f5c04a;
+  }
+  .sp meter.mt:-moz-meter-sub-sub-optimum::-moz-meter-bar {
+    background: #ff8a80;
+  }
+
+  /* Edge values and tiles. */
+  .sp .edges {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  }
+  .sp .tiles {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  }
+  .sp .tile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    padding: 8px 14px;
+    border: 1px solid #4a4a4a;
+    border-radius: 12px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    text-decoration: none;
+  }
+  .sp .tile .mini {
+    width: 3.5rem;
+    flex: none;
+  }
+  .sp .tt {
+    display: grid;
+    min-width: 0;
+    font-size: 0.875rem;
+    line-height: 1.35;
+    color: #b3b3b3;
+  }
+  .sp .tt strong {
+    color: #f5f5f5;
+  }
+  .sp .tile:hover,
+  .sp .tile.is-hover {
+    background: #2e2e2e;
+  }
+  .sp .tile:active {
+    background: #3a3a3a;
+  }
+  .sp .tile.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .tile {
+      transition: background-color 0.15s ease;
+    }
+  }
+</style>

@@ -1,0 +1,105 @@
+---
+title: 'Floating label'
+description: 'A floating label is the field name written inside the empty box, which lifts to the upper edge of the box and shrinks as soon as the field is focused or holds a value.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Floating placeholder'
+  - 'Animated label'
+  - 'Shrinking label'
+describedAs:
+  - 'the word inside an empty box that slides up and gets smaller when I click it'
+  - 'a field name that sits where the text goes and moves to the top edge once I type'
+  - 'a form box with its title tucked into the top-left corner after it has something in it'
+  - 'a label that looks like a placeholder but stays on screen after I start typing'
+  - 'a text box whose caption shrinks and floats up so it never disappears while I write'
+describedAsJa:
+  - '空の欄の中にある言葉が、クリックすると小さくなって上へ滑る入力欄'
+  - '文字を入れる場所にあった項目名が、打ち始めると上の縁へ移るもの'
+  - '中身が入ったあと、左上の角に題名が小さく収まっているフォームの欄'
+  - '入力例のように見えるのに、打ち始めても画面から消えない項目名'
+  - '書いている間も消えないよう、見出しが縮んで上へ浮かぶ入力欄'
+notTheSameAs:
+  - entry: form-label
+    difference: 'the label that names a control and stays put above it; floating is a treatment that moves it into the box and back out'
+  - entry: placeholder
+    difference: 'a hint inside an empty field that vanishes when typing starts; the floating label keeps its word on screen'
+  - entry: text-input
+    difference: 'the control itself; the floating label is a style of its label'
+usedFor: 'Sign-up and checkout forms on narrow screens use floating labels to save the row a separate label would take, while keeping the field name on screen once the reader types. The label rests in the empty box like a hint, then rises and shrinks on focus or when filled. It must stay readable at both sizes and must not carry instructions: format and help text belong in a line under the field.'
+checks:
+  - 'The label rises on focus and stays risen while the field holds a value, so that a filled field is never mistaken for an empty one.'
+  - 'The risen label is no smaller than 12 px, and the label meets the AA contrast minimum at rest and risen.'
+  - 'The label is a real label tied to the field with for and id, and the placeholder is blank, so that nothing is announced twice.'
+  - 'Instructions and format hints stand in text under the field that does not move or hide when the label rises.'
+  - 'A select, which always shows a value, keeps its label risen, and a long label is cut with an ellipsis instead of running over the value.'
+read:
+  - title: 'Floating label'
+    url: 'https://vocab.design/floating-label'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the problem the label solves, the cost of looking like a placeholder, and the size and contrast of the risen label'
+  - title: 'Floating labels'
+    url: 'https://getbootstrap.com/docs/5.3/forms/floating-labels/'
+    publisher: 'Bootstrap'
+    kind: 'Documentation'
+    lookFor: 'the CSS-only version that reads whether the placeholder is shown, and the textarea and select examples'
+see: []
+platform: any
+tier: 2
+siteKinds:
+  - product-app
+  - shop
+search:
+  keywords:
+    - floating placeholder
+    - animated label
+    - shrinking label
+    - word
+    - inside
+    - empty
+    - box
+    - slides
+    - gets
+    - smaller
+    - i
+    - click
+    - field
+    - name
+    - sits
+    - text
+    - goes
+    - moves
+    - top
+    - edge
+    - once
+    - type
+    - form
+    - title
+    - tucked
+    - top-left
+    - corner
+    - has
+    - something
+    - looks
+    - like
+    - stays
+    - screen
+    - start
+    - typing
+    - whose
+    - caption
+    - shrinks
+    - floats
+    - never
+    - disappears
+    - write
+    - 空の欄の中にある言葉が、クリックすると小さくなって上へ滑る入力欄
+    - 文字を入れる場所にあった項目名が、打ち始めると上の縁へ移るもの
+    - 中身が入ったあと、左上の角に題名が小さく収まっているフォームの欄
+    - 入力例のように見えるのに、打ち始めても画面から消えない項目名
+    - 書いている間も消えないよう、見出しが縮んで上へ浮かぶ入力欄
+---
+
+<EntryPage />

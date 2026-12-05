@@ -1,0 +1,112 @@
+---
+title: 'Comment'
+description: 'A comment is one message that a person leaves on a page, task or document, shown with its author, its time and the actions that can follow it.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Comments'
+  - 'Comment thread'
+  - 'Nested comments'
+describedAs:
+  - 'a small message under an article with a round face, a name and a time'
+  - 'the notes people leave on a task, one under another, each with who wrote it'
+  - 'a row with a profile picture, how long ago it was written, and Reply and Edit buttons under it'
+  - 'a conversation under a document where the answers are indented beneath the question'
+  - 'a note left on a design file that says edited and folds its three replies into one line'
+describedAsJa:
+  - '記事の下にある、丸い顔写真と名前と時刻が付いた短い書き込み'
+  - '課題やファイルに、人が互いにメモを残していく欄'
+  - '誰がいつ書いたかと「返信」「編集」が下に並ぶ一件の書き込み'
+  - '質問の下に返事が字下げされて続いていく会話'
+  - '「編集済み」と書かれ、返信が3件と畳まれているメモ'
+notTheSameAs:
+  - entry: chat-bubble
+    difference: 'one message of a live conversation, placed left or right by its sender; a comment belongs to a page, task or document and sits in a thread under it'
+  - entry: quote
+    difference: 'reproduces the words of someone as content of the page; a comment is a new message from a person with a time, actions and replies'
+  - entry: timeline
+    difference: 'records events that happened to a thing along a line; a comment is a message written by a person, which others answer'
+usedFor: 'Task trackers, document editors, review tools and article pages use comments for a discussion that belongs to a thing, not to a chat room. Each comment shows who wrote it, when, whether it was edited, and a few actions such as Reply or Edit. Replies are indented under their parent up to a limit, and a long thread folds into a count so that the page stays short.'
+checks:
+  - 'Each comment shows its author, its time as a time element and an Edited marker when the text changed.'
+  - 'Reply, Edit and Delete are buttons with targets of at least 44 by 44 px, never links inside a sentence.'
+  - 'The indentation of replies stops at a set depth, so a deep thread stays readable on a phone.'
+  - 'A comment that is still sending says so in words and offers no actions, and one that failed offers Retry.'
+  - 'A deleted comment leaves a tombstone line so that its replies keep their place, and a collapsed thread says how many replies it holds.'
+read:
+  - title: 'Comment: usage'
+    url: 'https://atlassian.design/components/comment/usage'
+    publisher: 'Atlassian Design System'
+    kind: 'Documentation'
+    lookFor: 'the parts of a comment (actions, edited, restricted, type) and the choice between flat and nested comments'
+  - title: 'ARIA: comment role'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/comment_role'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the comment role, and how a comment is tied to the text it comments on with aria-details'
+  - title: 'Comments'
+    url: 'https://www.saltdesignsystem.com/salt/patterns/comments'
+    publisher: 'Salt Design System'
+    kind: 'Pattern'
+    lookFor: 'the anatomy of one comment tile, the timestamp and edited rules, and the display order of a list'
+see: []
+platform: any
+tier: 2
+siteKinds:
+  - product-app
+  - editorial
+search:
+  keywords:
+    - comments
+    - comment thread
+    - nested comments
+    - small
+    - message
+    - article
+    - round
+    - face
+    - name
+    - time
+    - notes
+    - people
+    - leave
+    - task
+    - one
+    - another
+    - each
+    - wrote
+    - row
+    - profile
+    - picture
+    - long
+    - ago
+    - was
+    - written
+    - reply
+    - edit
+    - buttons
+    - conversation
+    - document
+    - answers
+    - indented
+    - beneath
+    - question
+    - note
+    - left
+    - design
+    - file
+    - says
+    - edited
+    - folds
+    - three
+    - replies
+    - line
+    - 記事の下にある、丸い顔写真と名前と時刻が付いた短い書き込み
+    - 課題やファイルに、人が互いにメモを残していく欄
+    - 誰がいつ書いたかと「返信」「編集」が下に並ぶ一件の書き込み
+    - 質問の下に返事が字下げされて続いていく会話
+    - 「編集済み」と書かれ、返信が3件と畳まれているメモ
+---
+
+<EntryPage />
