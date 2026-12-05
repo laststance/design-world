@@ -1,0 +1,12 @@
+{
+  "id": "lightbox--states",
+  "entry": "lightbox",
+  "title": "Lightbox states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A lightbox that opens each photo of a set and closes, with a hovered thumbnail, focus, loading, a failed picture, the first photo and an empty grid.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "lightbox/states.html"
+}

@@ -1,0 +1,71 @@
+- main:
+  - heading "Scroll-edge fade" [level=1]
+  - paragraph: The edge of a scrolling area dissolves, hinting that more lies beyond it, and the hint leaves when that end is reached.
+  - heading "Scroll-edge fade" [level=2]
+  - paragraph: Scroll the list with the wheel, a swipe or the arrow keys. The top fade appears once you leave the start; the bottom one leaves at the end.
+  - region "Invoices, list with edge fade":
+    - list:
+      - listitem: Invoice 1041
+      - listitem: Invoice 1042
+      - listitem: Invoice 1043
+      - listitem: Invoice 1044
+      - listitem: Invoice 1045
+      - listitem: Invoice 1046
+      - listitem: Invoice 1047
+      - listitem: Invoice 1048
+      - listitem: Invoice 1049
+  - heading "Where the fades show" [level=2]
+  - paragraph: Each edge fades only while rows are hidden past it.
+  - list:
+    - listitem: At the start
+    - listitem: In the middle
+    - listitem: At the end
+  - heading "Scroll shadow" [level=2]
+  - paragraph: The rows stay solid under a soft shadow. Each shadow goes away at its end.
+  - region "Invoices, list with scroll shadow":
+    - list:
+      - listitem: Invoice 1041
+      - listitem: Invoice 1042
+      - listitem: Invoice 1043
+      - listitem: Invoice 1044
+      - listitem: Invoice 1045
+      - listitem: Invoice 1046
+      - listitem: Invoice 1047
+      - listitem: Invoice 1048
+      - listitem: Invoice 1049
+  - heading "No fade" [level=2]
+  - paragraph: "A row cut in half: is it the last row or the eleventh of ninety?"
+  - region "Invoices, list with a hard cut":
+    - list:
+      - listitem: Invoice 1041
+      - listitem: Invoice 1042
+      - listitem: Invoice 1043
+      - listitem: Invoice 1044
+      - listitem: Invoice 1045
+      - listitem: Invoice 1046
+      - listitem: Invoice 1047
+      - listitem: Invoice 1048
+      - listitem: Invoice 1049
+  - heading "Fade length" [level=2]
+  - paragraph: About 32 px reads well. At 64 px a partly hidden row is erased.
+  - list:
+    - listitem: 16 px
+    - listitem: 32 px
+    - listitem: 64 px
+  - heading "Over a colored ground" [level=2]
+  - paragraph: A flat overlay paints a band. A mask lets the ground show through.
+  - list:
+    - listitem: Flat overlay
+    - listitem: Mask
+  - heading "Horizontal rail" [level=2]
+  - paragraph: At the start of a row of chips only the right edge fades.
+  - heading "Keyboard focus" [level=2]
+  - paragraph: The list takes focus so the arrow keys scroll it. The ring is held on here.
+  - region "Invoices, focus held on":
+    - list:
+      - listitem: Invoice 1041
+      - listitem: Invoice 1042
+      - listitem: Invoice 1043
+      - listitem: Invoice 1044
+      - listitem: Invoice 1045
+      - listitem: Invoice 1046

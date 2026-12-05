@@ -1,0 +1,62 @@
+- main:
+  - heading "Combo button" [level=1]
+  - paragraph: "A button in two parts: the main part runs the default action, and the arrow part opens a menu of variants."
+  - checkbox "Play"
+  - text: Play
+  - heading "Rest" [level=2]
+  - paragraph: Two targets in one control. The main half saves at once; the arrow half opens the variants. Press the arrow to try it.
+  - button "Save"
+  - checkbox "More save options"
+  - text: More save options
+  - heading "Menu open" [level=2]
+  - paragraph: The arrow half turns and stays pressed while the menu is up. The menu holds variants of Save, nothing else.
+  - button "Save"
+  - checkbox "More save options" [checked]
+  - text: More save options
+  - list:
+    - listitem:
+      - button "Save as copy"
+    - listitem:
+      - button "Save as template"
+    - listitem:
+      - button "Save and close"
+  - heading "Hover" [level=2]
+  - paragraph: Each half reacts on its own. Hover either half of the first. The others hold the main half and the arrow half on.
+  - button "Save"
+  - checkbox "More save options"
+  - text: More save options Real hover
+  - button "Save"
+  - checkbox "More save options"
+  - text: More save options Main half, hover held on
+  - button "Save"
+  - checkbox "More save options"
+  - text: More save options Arrow half, hover held on
+  - heading "Focus" [level=2]
+  - paragraph: Tab reaches the main half, then the arrow half. The others hold each ring on.
+  - button "Save"
+  - checkbox "More save options"
+  - text: More save options Real focus
+  - button "Save"
+  - checkbox "More save options"
+  - text: More save options Main half, focus held on
+  - button "Save"
+  - checkbox "More save options"
+  - text: More save options Arrow half, focus held on
+  - heading "Pressed" [level=2]
+  - paragraph: The half that is held down turns darker.
+  - button "Save"
+  - checkbox "More save options"
+  - text: More save options Main half, pressed
+  - button "Save"
+  - checkbox "More save options"
+  - text: More save options Arrow half, pressed
+  - heading "Loading" [level=2]
+  - paragraph: While the action runs, both halves lock. The ring turns only while Play is ticked; with reduced motion it stands still.
+  - button "Saving…" [disabled]
+  - checkbox "More save options" [disabled]
+  - text: More save options
+  - heading "Disabled" [level=2]
+  - paragraph: Both halves are dimmed and take no focus.
+  - button "Save" [disabled]
+  - checkbox "More save options" [disabled]
+  - text: More save options

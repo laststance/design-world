@@ -1,0 +1,99 @@
+- main:
+  - heading "Segmented control" [level=1]
+  - paragraph: One connected bar with exactly one segment selected. Choosing a segment reshapes the content below at once.
+  - heading "Rest and selected" [level=2]
+  - paragraph: Press a segment, or Tab in and use the arrow keys. The filled segment with a check mark is the one in force.
+  - group "Task range":
+    - text: Task range
+    - radio "Day" [checked]
+    - text: Day
+    - radio "Week"
+    - text: Week
+    - radio "Month"
+    - text: Month
+  - paragraph: "3 tasks due today. Next: send invoice 1041."
+  - heading "Hover" [level=2]
+  - paragraph: An unselected segment lightens under the pointer. The second bar holds it on.
+  - group "Hover, real":
+    - text: Hover, real
+    - radio "Day" [checked]
+    - text: Day
+    - radio "Week"
+    - text: Week
+    - radio "Month"
+    - text: Month
+  - group "Hover, held on":
+    - text: Hover, held on
+    - radio "Day" [checked]
+    - text: Day
+    - radio "Week"
+    - text: Week
+    - radio "Month"
+    - text: Month
+  - paragraph: "Second bar: hover held on, Week."
+  - heading "Focus" [level=2]
+  - paragraph: Tab to the first bar for the real ring. The second bar holds it on.
+  - group "Focus, real":
+    - text: Focus, real
+    - radio "Day" [checked]
+    - text: Day
+    - radio "Week"
+    - text: Week
+    - radio "Month"
+    - text: Month
+  - group "Focus, held on":
+    - text: Focus, held on
+    - radio "Day" [checked]
+    - text: Day
+    - radio "Week"
+    - text: Week
+    - radio "Month"
+    - text: Month
+  - paragraph: "Second bar: focus held on, Day."
+  - heading "Pressed" [level=2]
+  - paragraph: The segment darkens while the press is down.
+  - group "Pressed, held on":
+    - text: Pressed, held on
+    - radio "Day" [checked]
+    - text: Day
+    - radio "Week"
+    - text: Week
+    - radio "Month"
+    - text: Month
+  - paragraph: Pressed, held on, Week.
+  - heading "One segment disabled" [level=2]
+  - paragraph: The locked segment is dimmed and dashed, and takes no focus.
+  - group "Range with a locked segment":
+    - text: Range with a locked segment
+    - radio "Day"
+    - text: Day
+    - radio "Week" [checked]
+    - text: Week
+    - radio "Month"
+    - text: Month
+    - radio "Year" [disabled]
+    - text: Year
+  - heading "Whole control disabled" [level=2]
+  - paragraph: Every segment is dimmed, the choice still shows, and no key reaches it.
+  - group "Range, unavailable":
+    - text: Range, unavailable
+    - radio "Day" [checked] [disabled]
+    - text: Day
+    - radio "Week" [disabled]
+    - text: Week
+    - radio "Month" [disabled]
+    - text: Month
+  - heading "Five segments" [level=2]
+  - paragraph: Five is about the most a bar holds before the labels get too narrow. Every segment has the same width and height.
+  - group "Weekday":
+    - text: Weekday
+    - radio "Mon"
+    - text: Mon
+    - radio "Tue"
+    - text: Tue
+    - radio "Wed" [checked]
+    - text: Wed
+    - radio "Thu"
+    - text: Thu
+    - radio "Fri"
+    - text: Fri

@@ -1,0 +1,572 @@
+<main class="sp" id="sp-top">
+  <h1>Dock</h1>
+  <p class="lead">
+    The system's own strip of app icons, kept on one edge of the screen. It
+    holds pinned apps, running apps and folders in one row.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Rest</h2>
+      <p class="note">
+        Pinned apps first, then a thin line, then apps that are open but not
+        pinned, then another line, then folders and the bin. Hover or focus a
+        tile to read its name.
+      </p>
+      <div class="desk">
+        <div class="dock">
+          <button class="tl run front" data-n="Projects" type="button">
+            <span aria-hidden="true">Pj</span
+            ><span class="vh">Projects</span></button
+          ><button class="tl" data-n="Invoices" type="button">
+            <span aria-hidden="true">In</span
+            ><span class="vh">Invoices</span></button
+          ><span class="dvd" aria-hidden="true"></span
+          ><button class="tl run" data-n="Tasks" type="button">
+            <span aria-hidden="true">Tk</span
+            ><span class="vh">Tasks</span></button
+          ><span class="dvd" aria-hidden="true"></span
+          ><button class="tl" data-n="Files" type="button">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M3 5h5l2 2h7v9H3z" /></svg
+            ><span class="vh">Files</span></button
+          ><button class="tl" data-n="Bin" type="button">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M4 6h12M8 6V4h4v2M6 6l1 11h6l1-11" /></svg
+            ><span class="vh">Bin</span>
+          </button>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">
+        The tile brightens and its name shows above it. The second dock holds
+        Invoices hovered.
+      </p>
+      <div class="desk">
+        <div class="dock">
+          <button class="tl" data-n="Projects" type="button">
+            <span aria-hidden="true">Pj</span
+            ><span class="vh">Projects</span></button
+          ><button class="tl" data-n="Invoices" type="button">
+            <span aria-hidden="true">In</span><span class="vh">Invoices</span>
+          </button>
+        </div>
+      </div>
+      <div class="desk">
+        <div class="dock">
+          <button class="tl" data-n="Projects" type="button">
+            <span aria-hidden="true">Pj</span
+            ><span class="vh">Projects</span></button
+          ><button class="tl is-hover" data-n="Invoices" type="button">
+            <span aria-hidden="true">In</span><span class="vh">Invoices</span>
+          </button>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">
+        A blue ring and the name above the tile. The second dock holds the ring
+        on Invoices.
+      </p>
+      <div class="desk">
+        <div class="dock">
+          <button class="tl" data-n="Projects" type="button">
+            <span aria-hidden="true">Pj</span
+            ><span class="vh">Projects</span></button
+          ><button class="tl" data-n="Invoices" type="button">
+            <span aria-hidden="true">In</span><span class="vh">Invoices</span>
+          </button>
+        </div>
+      </div>
+      <div class="desk">
+        <div class="dock">
+          <button class="tl" data-n="Projects" type="button">
+            <span aria-hidden="true">Pj</span
+            ><span class="vh">Projects</span></button
+          ><button class="tl is-focus" data-n="Invoices" type="button">
+            <span aria-hidden="true">In</span><span class="vh">Invoices</span>
+          </button>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Launching</h2>
+      <p class="note">
+        Right after a press the tile lifts and dims while the app starts, and
+        its name says so.
+      </p>
+      <div class="desk">
+        <div class="dock" aria-hidden="true">
+          <span class="tl lift is-hover" data-n="Opening Invoices…"
+            ><span aria-hidden="true">In</span></span
+          ><span class="tl" data-n="Projects"
+            ><span aria-hidden="true">Pj</span></span
+          >
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Running and frontmost</h2>
+      <p class="note">
+        A dot under a tile means the app is running. A lighter plate means it is
+        the one in front. No dot means it is not running.
+      </p>
+      <div class="desk">
+        <div class="dock" aria-hidden="true">
+          <span class="tl run front" data-n="Projects"
+            ><span aria-hidden="true">Pj</span></span
+          ><span class="tl run" data-n="Tasks"
+            ><span aria-hidden="true">Tk</span></span
+          ><span class="tl" data-n="Invoices"
+            ><span aria-hidden="true">In</span></span
+          >
+        </div>
+      </div>
+      <ul class="key">
+        <li>Projects: running, in front</li>
+        <li>Tasks: running</li>
+        <li>Invoices: not running</li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">Badge</h2>
+      <p class="note">
+        A small count on a tile says how much waits inside that app.
+      </p>
+      <div class="desk">
+        <div class="dock">
+          <button class="tl run" data-n="Tasks, 3 unread" type="button">
+            <span aria-hidden="true">Tk</span
+            ><span class="vh">Tasks, 3 unread</span
+            ><span class="bd" aria-hidden="true">3</span></button
+          ><button class="tl" data-n="Invoices" type="button">
+            <span aria-hidden="true">In</span><span class="vh">Invoices</span>
+          </button>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">No recent apps</h2>
+      <p class="note">
+        With no recent apps, their section and its first line go away. Only one
+        line is left, before the folders.
+      </p>
+      <div class="desk">
+        <div class="dock" aria-hidden="true">
+          <span class="tl run front" data-n="Projects"
+            ><span aria-hidden="true">Pj</span></span
+          ><span class="tl" data-n="Invoices"
+            ><span aria-hidden="true">In</span></span
+          ><span class="dvd" aria-hidden="true"></span
+          ><span class="tl" data-n="Files"
+            ><svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M3 5h5l2 2h7v9H3z" /></svg></span
+          ><span class="tl" data-n="Bin"
+            ><svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M4 6h12M8 6V4h4v2M6 6l1 11h6l1-11" /></svg
+          ></span>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Edge</h2>
+      <p class="note">
+        The strip can sit on the bottom, left or right edge. The running dot
+        moves to face the screen edge.
+      </p>
+      <div class="segs" role="radiogroup" aria-label="Edge">
+        <label class="seg"
+          ><input class="vh" id="dk-b" type="radio" name="dk-e" checked /><span
+            >Bottom</span
+          ></label
+        >
+        <label class="seg"
+          ><input class="vh" id="dk-l" type="radio" name="dk-e" /><span
+            >Left</span
+          ></label
+        >
+        <label class="seg"
+          ><input class="vh" id="dk-r" type="radio" name="dk-e" /><span
+            >Right</span
+          ></label
+        >
+      </div>
+      <div class="scr">
+        <div class="dock edge">
+          <button class="tl run" data-n="Projects" type="button">
+            <span aria-hidden="true">Pj</span
+            ><span class="vh">Projects</span></button
+          ><button class="tl" data-n="Invoices" type="button">
+            <span aria-hidden="true">In</span
+            ><span class="vh">Invoices</span></button
+          ><button class="tl" data-n="Bin" type="button">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M4 6h12M8 6V4h4v2M6 6l1 11h6l1-11" /></svg
+            ><span class="vh">Bin</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .btn:hover:not(:disabled),
+  .sp .btn.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .sp .opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .arc {
+    display: inline-block;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #4a4a4a;
+    border-top-color: #7cb7ff;
+    border-radius: 50%;
+  }
+  .sp svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sp .segs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .seg {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .seg:hover,
+  .sp .seg.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .seg:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #1d3558;
+    box-shadow: inset 0 -3px 0 #7cb7ff;
+  }
+  .sp .seg:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .desk {
+    display: grid;
+    justify-items: center;
+    padding: 40px 8px 14px;
+    border: 1px solid #6a6a6a;
+    border-radius: 10px;
+    background: linear-gradient(#1d2b44, #0e1522);
+  }
+  .sp .dock {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+    max-width: 100%;
+    padding: 8px 8px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 18px;
+    background: rgba(24, 24, 24, 0.92);
+  }
+  .sp .tl {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 11px;
+    background: #2b3a57;
+    color: #f5f5f5;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .sp .tl svg {
+    width: 22px;
+    height: 22px;
+  }
+  .sp .tl:hover,
+  .sp .tl.is-hover {
+    background: #3b4f77;
+    border-color: #fff;
+  }
+  .sp .tl::before {
+    content: attr(data-n);
+    display: none;
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    margin-bottom: 8px;
+    padding: 2px 8px;
+    border: 1px solid #9a9a9a;
+    border-radius: 6px;
+    background: #262626;
+    color: #f5f5f5;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+  .sp .tl:hover::before,
+  .sp .tl.is-hover::before,
+  .sp .tl:focus-visible::before,
+  .sp .tl.is-focus::before {
+    display: block;
+  }
+  .sp .tl.run::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -11px;
+    width: 5px;
+    height: 5px;
+    margin-left: -3px;
+    border-radius: 50%;
+    background: #f5f5f5;
+  }
+  .sp .tl.front {
+    background: #4a6491;
+    border-color: #fff;
+  }
+  .sp .tl.lift {
+    transform: translateY(-12px);
+    opacity: 0.85;
+  }
+  .sp .bd {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 10px;
+    background: #ff6b6b;
+    color: #0a0a0a;
+    font-size: 0.75rem;
+    line-height: 20px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .sp .dvd {
+    flex: none;
+    width: 1px;
+    height: 36px;
+    margin: 4px 3px 0;
+    background: rgba(255, 255, 255, 0.5);
+  }
+  .sp .key {
+    display: grid;
+    gap: 2px;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .scr {
+    position: relative;
+    height: 244px;
+    border: 1px solid #6a6a6a;
+    border-radius: 10px;
+    overflow: hidden;
+    background: linear-gradient(#1d2b44, #0e1522);
+  }
+  .sp .dock.edge {
+    position: absolute;
+    left: 50%;
+    bottom: 8px;
+    transform: translateX(-50%);
+  }
+  .sp .cell:has(#dk-l:checked) .edge,
+  .sp .cell:has(#dk-r:checked) .edge {
+    top: 50%;
+    bottom: auto;
+    flex-direction: column;
+    padding: 8px;
+  }
+  .sp .cell:has(#dk-l:checked) .edge {
+    left: 8px;
+    padding-right: 16px;
+    transform: translateY(-50%);
+  }
+  .sp .cell:has(#dk-r:checked) .edge {
+    left: auto;
+    right: 8px;
+    padding-left: 16px;
+    transform: translateY(-50%);
+  }
+  .sp .cell:has(#dk-l:checked) .edge .run::after {
+    left: auto;
+    right: -11px;
+    bottom: auto;
+    top: 50%;
+    margin: -3px 0 0;
+  }
+  .sp .cell:has(#dk-r:checked) .edge .run::after {
+    left: -11px;
+    bottom: auto;
+    top: 50%;
+    margin: -3px 0 0;
+  }
+</style>

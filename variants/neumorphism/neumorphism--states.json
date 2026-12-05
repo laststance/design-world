@@ -1,0 +1,12 @@
+{
+  "id": "neumorphism--states",
+  "entry": "neumorphism",
+  "title": "Soft extruded surface",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "One work screen drawn on a single matte surface, showing raised and pressed-in controls at rest, hovered, focused, pressed, disabled and on or off, with field and progress states.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "neumorphism/states.html"
+}

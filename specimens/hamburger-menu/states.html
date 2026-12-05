@@ -1,0 +1,559 @@
+<main class="sp" id="sp-top">
+  <h1>Hamburger menu</h1>
+  <p class="lead">
+    A button of three stacked lines that opens the site navigation, usually as a
+    panel over the page.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Closed</h2>
+      <p class="note">
+        Only the button and the page title show. Press Menu to open the drawer.
+      </p>
+      <div class="fr">
+        <div class="bar">
+          <label class="hb"
+            ><input class="vh" type="checkbox" /><span
+              class="ln"
+              aria-hidden="true"
+            ></span
+            ><span class="cr" aria-hidden="true"></span>Menu</label
+          ><span class="ttl">Team hub</span>
+        </div>
+        <div class="pg" aria-hidden="true">
+          <i></i><i class="m"></i><i class="s"></i>
+        </div>
+        <span class="sc" aria-hidden="true"></span>
+        <div class="dr">
+          <nav aria-label="Main">
+            <ul class="lst">
+              <li>
+                <a class="nl" href="#sp-top" aria-current="page">Projects</a>
+              </li>
+              <li><a class="nl" href="#sp-top">Tasks</a></li>
+              <li><a class="nl" href="#sp-top">Invoices</a></li>
+              <li><a class="nl" href="#sp-top">Team</a></li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Open</h2>
+      <p class="note">
+        The icon becomes a cross, the page dims, and the current page is marked
+        in the list.
+      </p>
+      <div class="fr">
+        <div class="bar">
+          <label class="hb"
+            ><input class="vh" type="checkbox" checked /><span
+              class="ln"
+              aria-hidden="true"
+            ></span
+            ><span class="cr" aria-hidden="true"></span>Menu</label
+          ><span class="ttl">Team hub</span>
+        </div>
+        <div class="pg" aria-hidden="true">
+          <i></i><i class="m"></i><i class="s"></i>
+        </div>
+        <span class="sc" aria-hidden="true"></span>
+        <div class="dr">
+          <nav aria-label="Main">
+            <ul class="lst">
+              <li>
+                <a class="nl" href="#sp-top" aria-current="page">Projects</a>
+              </li>
+              <li><a class="nl" href="#sp-top">Tasks</a></li>
+              <li><a class="nl" href="#sp-top">Invoices</a></li>
+              <li><a class="nl" href="#sp-top">Team</a></li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">
+        The button gets a lighter fill. The second one holds it on.
+      </p>
+      <div class="it">
+        <div class="fr s">
+          <div class="bar">
+            <label class="hb"
+              ><input class="vh" type="checkbox" /><span
+                class="ln"
+                aria-hidden="true"
+              ></span
+              ><span class="cr" aria-hidden="true"></span>Menu</label
+            ><span class="ttl">Team hub</span>
+          </div>
+        </div>
+        <span class="cn">Real hover</span>
+      </div>
+      <div class="it">
+        <div class="fr s">
+          <div class="bar">
+            <label class="hb is-hover"
+              ><input class="vh" type="checkbox" /><span
+                class="ln"
+                aria-hidden="true"
+              ></span
+              ><span class="cr" aria-hidden="true"></span>Menu</label
+            ><span class="ttl">Team hub</span>
+          </div>
+        </div>
+        <span class="cn">Hover, held on</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">
+        Tab to the first for the real ring. The second holds the focus on.
+      </p>
+      <div class="it">
+        <div class="fr s">
+          <div class="bar">
+            <label class="hb"
+              ><input class="vh" type="checkbox" /><span
+                class="ln"
+                aria-hidden="true"
+              ></span
+              ><span class="cr" aria-hidden="true"></span>Menu</label
+            ><span class="ttl">Team hub</span>
+          </div>
+        </div>
+        <span class="cn">Real focus</span>
+      </div>
+      <div class="it">
+        <div class="fr s">
+          <div class="bar">
+            <label class="hb is-focus"
+              ><input class="vh" type="checkbox" /><span
+                class="ln"
+                aria-hidden="true"
+              ></span
+              ><span class="cr" aria-hidden="true"></span>Menu</label
+            ><span class="ttl">Team hub</span>
+          </div>
+        </div>
+        <span class="cn">Focus, held on</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Pressed</h2>
+      <p class="note">Darker fill while the button is held down.</p>
+      <div class="it">
+        <div class="fr s">
+          <div class="bar">
+            <label class="hb is-pressed"
+              ><input class="vh" type="checkbox" /><span
+                class="ln"
+                aria-hidden="true"
+              ></span
+              ><span class="cr" aria-hidden="true"></span>Menu</label
+            ><span class="ttl">Team hub</span>
+          </div>
+        </div>
+        <span class="cn">Pressed, held on</span>
+      </div>
+      <div class="it"><span class="cn"></span></div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Wide screen</h2>
+      <p class="note">
+        With room for the links, all four stand in the bar, the current page is
+        underlined, and no button is needed.
+      </p>
+      <div class="fr s">
+        <div class="bar">
+          <nav aria-label="Main, wide screen">
+            <ul class="inl">
+              <li>
+                <a class="nl" href="#sp-top" aria-current="page">Projects</a>
+              </li>
+              <li><a class="nl" href="#sp-top">Tasks</a></li>
+              <li><a class="nl" href="#sp-top">Invoices</a></li>
+              <li><a class="nl" href="#sp-top">Team</a></li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cn {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+  }
+  .sp .it {
+    display: grid;
+    gap: 4px;
+    justify-items: start;
+    min-width: 0;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px 16px;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible,
+  .sp .is-focus,
+  .sp :has(> input.vh:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp input.vh:focus-visible {
+    outline: none;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    list-style: none;
+    justify-self: start;
+  }
+  .sp .btn::-webkit-details-marker {
+    display: none;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .btn:active,
+  .sp .btn.is-pressed {
+    background: #3a3a3a;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
+  }
+  .sp .btn:disabled {
+    border-color: #4a4a4a;
+    background: #181818;
+    color: #8a8a8a;
+    cursor: not-allowed;
+  }
+  .sp .dn,
+  .sp .rt,
+  .sp .lf {
+    display: inline-block;
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    margin: -3px 2px 0;
+  }
+  .sp .rt {
+    transform: rotate(-45deg);
+    margin: 0 2px 0 auto;
+  }
+  .sp .lf {
+    transform: rotate(135deg);
+    margin: 0 2px 0 0;
+  }
+  .sp [aria-expanded='true'] .dn,
+  .sp details[open] > summary .dn {
+    transform: rotate(225deg);
+    margin-top: 3px;
+  }
+  .sp .ring {
+    display: inline-block;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #4a4a4a;
+    border-top-color: #7cb7ff;
+    border-radius: 50%;
+  }
+  .sp .sk {
+    display: block;
+    height: 12px;
+    border-radius: 6px;
+    background: #333;
+  }
+  .sp .sk.s {
+    width: 60%;
+  }
+  .sp .gh {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    max-width: 18rem;
+    padding: 12px;
+    border: 1px dashed #5a5a5a;
+    border-radius: 12px;
+    color: #b3b3b3;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    text-align: center;
+  }
+  .sp details[open] ~ .gh {
+    display: none;
+  }
+
+  .sp .fr {
+    position: relative;
+    min-width: 0;
+    border: 1px solid #5a5a5a;
+    border-radius: 14px;
+    background: #141414;
+  }
+  .sp .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    min-height: 56px;
+    padding: 4px;
+    border-bottom: 1px solid #2e2e2e;
+  }
+  .sp .fr.s .bar {
+    border-bottom: 0;
+  }
+  .sp .it > .fr {
+    justify-self: stretch;
+  }
+  .sp .ttl {
+    font-weight: 600;
+  }
+  .sp .hb {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 10px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .hb:hover,
+  .sp .hb.is-hover {
+    background: #2c2c2c;
+  }
+  .sp .hb:active,
+  .sp .hb.is-pressed {
+    background: #3a3a3a;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
+  }
+  .sp .ln {
+    display: block;
+    width: 20px;
+    height: 2px;
+    background: #f5f5f5;
+    box-shadow:
+      0 -6px #f5f5f5,
+      0 6px #f5f5f5;
+  }
+  .sp .cr {
+    display: none;
+    position: relative;
+    width: 20px;
+    height: 20px;
+  }
+  .sp .cr::before,
+  .sp .cr::after {
+    content: '';
+    position: absolute;
+    top: 9px;
+    left: 0;
+    width: 20px;
+    height: 2px;
+    background: #f5f5f5;
+    transform: rotate(45deg);
+  }
+  .sp .cr::after {
+    transform: rotate(-45deg);
+  }
+  .sp .hb:has(input:checked) .ln {
+    display: none;
+  }
+  .sp .hb:has(input:checked) .cr {
+    display: block;
+  }
+  .sp .pg {
+    min-height: 15rem;
+    padding: 8px 0;
+  }
+  .sp .pg i {
+    display: block;
+    height: 12px;
+    margin: 16px;
+    border-radius: 6px;
+    background: #2a2a2a;
+  }
+  .sp .pg i.m {
+    width: 70%;
+  }
+  .sp .pg i.s {
+    width: 45%;
+  }
+  .sp .sc,
+  .sp .dr {
+    display: none;
+    position: absolute;
+    top: 57px;
+    bottom: 0;
+    left: 0;
+  }
+  .sp .sc {
+    right: 0;
+    border-radius: 0 0 13px 13px;
+    background: rgba(0, 0, 0, 0.55);
+  }
+  .sp .dr {
+    width: 72%;
+    max-width: 16rem;
+    padding: 8px;
+    border-right: 1px solid #5a5a5a;
+    border-radius: 0 0 0 13px;
+    background: #1f1f1f;
+  }
+  .sp .fr:has(.hb input:checked) :is(.sc, .dr) {
+    display: block;
+  }
+  .sp .nl {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 8px;
+    color: #f5f5f5;
+    text-decoration: none;
+  }
+  .sp .nl:hover {
+    background: #2c2c2c;
+  }
+  .sp .lst .nl[aria-current='page'] {
+    border-radius: 0 8px 8px 0;
+    box-shadow: inset 3px 0 0 #7cb7ff;
+    font-weight: 600;
+  }
+  .sp .inl {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .sp .inl .nl {
+    padding: 0 8px;
+  }
+  .sp .inl .nl[aria-current='page'] {
+    box-shadow: inset 0 -3px 0 #7cb7ff;
+    font-weight: 600;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .btn,
+    .sp .mi {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+    }
+    .sp .dn {
+      transition: transform 0.15s ease;
+    }
+  }
+</style>

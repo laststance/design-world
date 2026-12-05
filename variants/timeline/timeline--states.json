@@ -1,0 +1,12 @@
+{
+  "id": "timeline--states",
+  "entry": "timeline",
+  "title": "Timeline states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A vertical event list with finished, in-progress, upcoming and failed markers, an expandable entry, a stated gap and an empty list.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "timeline/states.html"
+}

@@ -1,0 +1,62 @@
+- main:
+  - heading "Status dot" [level=1]
+  - paragraph: A small filled circle on an avatar or beside a name. Its color, its shape and a word each carry one state.
+  - checkbox "Play motion (still when reduced motion is on)"
+  - text: Play motion (still when reduced motion is on)
+  - heading "Rest" [level=2]
+  - paragraph: Pick a status. The dot changes shape and color, and the word beside the avatar follows it.
+  - paragraph: Rae K. Available
+  - group "Set status":
+    - text: Set status
+    - radio "Available" [checked]
+    - text: Available
+    - radio "Away"
+    - text: Away
+    - radio "Busy"
+    - text: Busy
+    - radio "Offline"
+    - text: Offline
+  - heading "Four statuses" [level=2]
+  - paragraph: "Disc, moon, bar and ring: the shapes differ, so red and green are not the only cue."
+  - list:
+    - listitem: Available
+    - listitem: Away
+    - listitem: Busy
+    - listitem: Offline
+  - heading "Hover and focus" [level=2]
+  - paragraph: The dot is a mark and takes no hover or focus; an avatar button around it does. The first is live; the next two hold a state on.
+  - list:
+    - listitem:
+      - button "Rae K., available"
+      - text: Rest
+    - listitem:
+      - button "Rae K., available, hover held on"
+      - text: Hover
+    - listitem:
+      - button "Rae K., available, focus held on"
+      - text: Focus
+  - heading "Live with a halo" [level=2]
+  - paragraph: A ring grows and fades behind a solid dot, only while Play is ticked. At rest it stays faint.
+  - paragraph: Team standup Live now
+  - heading "Separation ring" [level=2]
+  - paragraph: A border in the surface color keeps the dot readable over a bright picture.
+  - list:
+    - listitem: With ring
+    - listitem: No ring
+  - heading "Beside a label" [level=2]
+  - paragraph: Without an avatar the dot leads the row, and a word still names the state.
+  - list:
+    - listitem: api Running
+    - listitem: worker Waiting
+    - listitem: backups Failed
+  - heading "Sizes" [level=2]
+  - paragraph: The dot shrinks with the avatar but stays readable at 24 px.
+  - list:
+    - listitem: 24 px
+    - listitem: 40 px
+    - listitem: 56 px
+  - heading "Not a status dot" [level=2]
+  - paragraph: An unread dot looks alike but means new content, and it goes away once seen. A count badge holds a number.
+  - list:
+    - listitem: Unread dot
+    - listitem: 3 Count badge

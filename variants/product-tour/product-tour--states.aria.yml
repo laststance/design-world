@@ -1,0 +1,45 @@
+- main:
+  - heading "Product tour" [level=1]
+  - paragraph: A dim layer, one lit control and a bubble that explains it, one step at a time. The first cell steps through a four-step tour.
+  - checkbox "Play motion"
+  - text: Play motion
+  - heading "Rest" [level=2]
+  - paragraph: Pick a step with the arrow keys, or use Back, Next and Skip in the bubble. Skip and Finish close the tour.
+  - group "Tour step":
+    - text: Tour step
+    - radio "1 Back" [checked]
+    - text: "1"
+    - radio "2 Back Next"
+    - text: "2"
+    - radio "3 Back Next"
+    - text: "3"
+    - radio "4 Next"
+    - text: "4"
+    - radio "Closed Skip Finish"
+    - text: Closed
+  - text: New project Filter Invite Export New project Start a project in one click. 1 of 4
+  - button "Back" [disabled]
+  - heading "Beacon" [level=2]
+  - paragraph: A small dot with a ring marks where to click before the tour starts. The ring pulses only while Play motion is ticked.
+  - text: Invite
+  - heading "First step" [level=2]
+  - paragraph: There is nothing before step 1, so Back is disabled.
+  - text: New project Start a project in one click. 1 of 4 Back Next
+  - heading "Last step" [level=2]
+  - paragraph: Next becomes Finish, and the tour closes when it is pressed.
+  - text: Export Download any view as a CSV file. 4 of 4 Back Finish
+  - heading "Hover" [level=2]
+  - paragraph: Point at the first row of buttons. The second row holds hover on.
+  - button "Back"
+  - button "Next"
+  - button "Back"
+  - button "Next"
+  - heading "Focus" [level=2]
+  - paragraph: Tab to the first row. The second row holds focus on. Focus moves into the bubble when a step opens.
+  - button "Back"
+  - button "Next"
+  - button "Back"
+  - button "Next"
+  - heading "Skipped" [level=2]
+  - paragraph: After Skip, the dim layer and bubble are gone and the app is fully usable. Seen tours do not return on their own.
+  - paragraph: Tour skipped. Restart it from Help.
