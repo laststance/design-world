@@ -1338,6 +1338,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'advanced-search.spec.ts': ['@desktop', '@desktop'],
     'data-grid.spec.ts': ['@desktop', '@chromium'],
     'data-table.spec.ts': ['@desktop'],
+    'drawer-specimens.spec.ts': ['@desktop'],
     'file-upload.spec.ts': ['@desktop'],
     'first-screen.spec.ts': ['@desktop', '@desktop'],
     'header.spec.ts': ['@chromium'],
