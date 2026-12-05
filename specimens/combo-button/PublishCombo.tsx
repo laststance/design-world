@@ -27,7 +27,7 @@ import { ComboKey } from './ComboKey.tsx'
 import {
   METHODS,
   initialPublishState,
-  isBlocked,
+  isPublishBlocked,
   isMethodId,
   methodOf,
   publishReducer,
@@ -75,7 +75,7 @@ export default function PublishCombo({
   // The menu shows once the page's main area is there to hold it
   const isMenuShown = isMenuOpen && popupHost !== null
   const isWorking = state.phase === 'working'
-  const isOff = isBlocked(state)
+  const isOff = isPublishBlocked(state)
 
   // The pretend work ends by itself
   usePendingTask(

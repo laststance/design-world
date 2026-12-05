@@ -132,7 +132,7 @@ export function QuestionPanel({
           aria-describedby={describedBy}
           aria-invalid={state.error === null ? undefined : true}
           aria-required={question.isRequired}
-          autoComplete={question.inputType === 'email' ? 'email' : 'given-name'}
+          autoComplete={question.autoComplete}
           className={FIELD_CLASS}
           data-focus-target=""
           // The stage puts the reader's keyboard on the field when it lets them in

@@ -21,6 +21,8 @@ interface Question {
   readonly inputType: 'text' | 'email'
   /** The words in the empty field, which never carry anything the reader needs. */
   readonly placeholder: string
+  /** What a browser may fill the field with: the first name, the address, or nothing. */
+  readonly autoComplete: 'given-name' | 'email' | 'off'
 }
 
 /** The questions of a made-up waitlist, in order. Nothing in them is a real product. */
@@ -32,6 +34,7 @@ const QUESTIONS: readonly Question[] = [
     isRequired: true,
     inputType: 'text',
     placeholder: 'Your first name',
+    autoComplete: 'given-name',
   },
   {
     id: 'email',
@@ -40,6 +43,7 @@ const QUESTIONS: readonly Question[] = [
     isRequired: true,
     inputType: 'email',
     placeholder: 'you@example.org',
+    autoComplete: 'email',
   },
   {
     id: 'plan',
@@ -48,6 +52,7 @@ const QUESTIONS: readonly Question[] = [
     isRequired: false,
     inputType: 'text',
     placeholder: 'A few words',
+    autoComplete: 'off',
   },
 ]
 

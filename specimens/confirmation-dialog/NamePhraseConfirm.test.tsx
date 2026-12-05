@@ -161,6 +161,7 @@ test('stays open with everything typed and a message when the switch made the de
   await drawSpecimen('closed')
   const switchBox = container.querySelector('input[type="checkbox"]')
   await act(async () => {
+    // The switch is a check box on the page, pressed once
     if (switchBox instanceof HTMLElement) {
       switchBox.click()
     }

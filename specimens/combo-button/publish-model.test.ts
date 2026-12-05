@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 
 import {
   initialPublishState,
-  isBlocked,
+  isPublishBlocked,
   isMethodId,
   methodOf,
   publishReducer,
@@ -65,7 +65,7 @@ test('turns both halves off while the work runs, so that neither a second press 
   const chosen = publishReducer(working, { type: 'choose', methodId: 'draft' })
 
   // Assert
-  expect(isBlocked(working)).toBe(true)
+  expect(isPublishBlocked(working)).toBe(true)
   expect(again).toBe(working)
   expect(chosen).toBe(working)
 })
@@ -85,9 +85,9 @@ test('turns both halves off while the preview check fails, and on again when it 
   })
 
   // Assert
-  expect(isBlocked(failing)).toBe(true)
+  expect(isPublishBlocked(failing)).toBe(true)
   expect(pressed).toBe(failing)
-  expect(isBlocked(passing)).toBe(false)
+  expect(isPublishBlocked(passing)).toBe(false)
 })
 
 test('knows the ids of the three ways and no other word', () => {

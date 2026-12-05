@@ -106,6 +106,7 @@ test('relabels the main half when an option is chosen and publishes nothing', as
 
   // Act
   await act(async () => {
+    // happy-dom has no pointer model: one click is what a press comes to there
     if (second instanceof HTMLElement) {
       second.click()
     }

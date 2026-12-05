@@ -143,10 +143,10 @@ export function isMethodId(value: unknown): value is MethodId {
  *
  * @example
  * ```ts
- * isBlocked({ ...initialPublishState(), isCheckFailing: true }) // => true
+ * isPublishBlocked({ ...initialPublishState(), isCheckFailing: true }) // => true
  * ```
  */
-export function isBlocked(state: PublishState): boolean {
+export function isPublishBlocked(state: PublishState): boolean {
   return state.phase === 'working' || state.isCheckFailing
 }
 
@@ -178,7 +178,7 @@ export function publishReducer(
             message: `The main button now says "${methodOf(action.methodId).title}". Nothing was published yet.`,
           }
     case 'run':
-      return isBlocked(state)
+      return isPublishBlocked(state)
         ? state
         : {
             ...state,
