@@ -1,0 +1,31 @@
+- main:
+  - heading "Flip clock timer" [level=1]
+  - paragraph: Each card folds its top half down over the hinge when its digit changes. Start the timer to watch the seconds fold.
+  - region "Timer and its controls":
+    - timer "Tea timer": 3 minutes
+    - button "Start"
+    - button "Reset"
+    - button "+1 minute"
+    - status
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the clock, held still and named. Use the clock above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Stopped" [level=3]
+        - paragraph: Three minutes on the cards and nothing moving. Start is ready, and the status line says nothing yet.
+      - listitem:
+        - heading "Running" [level=3]
+        - paragraph: The seconds card folds once a second. The other cards wait until their own digit changes.
+      - listitem:
+        - heading "Mid-fold" [level=3]
+        - paragraph: The old top half falls forward over the hinge, and the new bottom half waits edge-on. Both halves of a glyph meet at the hinge, with nothing clipped.
+      - listitem:
+        - heading "Paused" [level=3]
+        - paragraph: "Pause stops the clock where it is, and the status line says where: Paused at 1 minute 12 seconds."
+      - listitem:
+        - heading "Finished" [level=3]
+        - paragraph: The clock stops at zero and the status line says Time is up once. Start dims and does nothing; Reset and +1 minute still work.
+      - listitem:
+        - heading "Reduced motion" [level=3]
+        - paragraph: For a reader who asked their system for less motion, each new digit replaces the old one at once, with no fold.

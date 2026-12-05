@@ -1,0 +1,133 @@
+import { Popover } from '@base-ui/react/popover'
+import { useEffect, useReducer } from 'react'
+import type { ReactElement } from 'react'
+
+import { AppScreen } from '../shared/AppScreen.tsx'
+import { RadioRow } from '../shared/RadioRow.tsx'
+import type { SpecimenProps } from '../specimen-state.ts'
+
+import {
+  APP_MARK_CLASS,
+  HEADER_CLASS,
+  PANEL_CLASS,
+  POSITIONER_CLASS,
+  WAFFLE_BUTTON_CLASS,
+} from './class-names.ts'
+import { PanelBody } from './PanelBody.tsx'
+import { StateKey } from './StateKey.tsx'
+import { StatusPanel } from './StatusPanel.tsx'
+import {
+  appOf,
+  initialWaffleState,
+  LOADING_MS,
+  phaseOf,
+  SCENARIO_CHOICES,
+  waffleReducer,
+} from './waffle-model.ts'
+import { WaffleDots } from './WaffleDots.tsx'
+
+/**
+ * Waffle menu: a top bar in a fake application with a button of nine dots, named "Apps", that opens a panel of the
+ * workspace's apps in a Base UI popover (a dialog that is not a `menu`: its tiles are destinations). The panel holds
+ * nine tiles, three to a row, each an icon over a short name. By mouse or finger a press on the button opens it and a
+ * press outside closes it. By keyboard Enter or Space opens it, focus goes to the first tile, the arrow keys, Home and
+ * End move over the grid, Enter opens a tile, and Escape closes the panel and puts focus back on the button. While it
+ * is open the button keeps a pale circle. The current app is marked, a locked app says so when it is pressed, a slow
+ * network shows placeholders of the same size, and a workspace with no apps says "No apps yet". On a phone the panel
+ * stays inside the screen. A key under the page names every state.
+ *
+ * Loaded through the specimen registry by the specimen host, on the specimen page of `waffle-menu--app-launcher`. The
+ * state a specimen starts in decides whether the panel starts open.
+ *
+ * @param props - The state the specimen starts in.
+ * @returns The fake application with its top bar, its panel and its key.
+ *
+ * @example
+ * ```tsx
+ * <WaffleMenu initialState="open" />
+ * ```
+ */
+export default function WaffleMenu({
+  initialState,
+}: SpecimenProps): ReactElement {
+  const [state, dispatch] = useReducer(
+    waffleReducer,
+    initialState,
+    initialWaffleState,
+  )
+  const { isOpen, status } = state
+
+  // On a slow network the apps arrive a moment after the panel opens, and not at all if the panel closes first
+  useEffect(() => {
+    // Only a panel that waits for its apps starts the timer
+    if (!isOpen || status !== 'loading') {
+      return undefined
+    }
+    const timer = setTimeout(() => {
+      dispatch({ type: 'loaded' })
+    }, LOADING_MS)
+    return (): void => {
+      clearTimeout(timer)
+    }
+  }, [isOpen, status])
+
+  return (
+    <AppScreen>
+      <header className={HEADER_CLASS}>
+        <div className="flex min-w-0 items-center gap-3">
+          <span aria-hidden="true" className={APP_MARK_CLASS} />
+          <div className="min-w-0">
+            <p className="text-xs text-neutral-400">Current app</p>
+            <h1 className="truncate text-lg font-semibold text-neutral-50">
+              {appOf(state.currentAppId).name}
+            </h1>
+          </div>
+        </div>
+        <Popover.Root
+          onOpenChange={(open) => {
+            dispatch({ type: 'open-change', isOpen: open })
+          }}
+          open={isOpen}
+        >
+          <Popover.Trigger
+            aria-label="Apps"
+            className={WAFFLE_BUTTON_CLASS}
+            data-specimen-start=""
+          >
+            <WaffleDots />
+          </Popover.Trigger>
+          <Popover.Portal>
+            <Popover.Positioner
+              align="end"
+              className={POSITIONER_CLASS}
+              collisionPadding={8}
+              sideOffset={8}
+            >
+              <Popover.Popup className={PANEL_CLASS} data-specimen-overlay="">
+                <PanelBody
+                  currentAppId={state.currentAppId}
+                  onChoose={(appId) => {
+                    dispatch({ type: 'choose', appId })
+                  }}
+                  status={status}
+                />
+              </Popover.Popup>
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
+      </header>
+      <div className="flex flex-col gap-5 px-4 py-5 md:px-6">
+        <StatusPanel message={state.message} phaseName={phaseOf(state)} />
+        <RadioRow
+          choices={SCENARIO_CHOICES}
+          label="Network"
+          onChange={(scenario) => {
+            dispatch({ type: 'scenario', scenario })
+          }}
+          value={state.scenario}
+        />
+        <StateKey />
+      </div>
+    </AppScreen>
+  )
+}

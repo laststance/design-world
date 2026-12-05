@@ -1,0 +1,73 @@
+- main:
+  - heading "Recipe finder" [level=1]
+  - paragraph: "Press the chips: filters narrow the dishes, ingredients are added in the field and removed with their button, and the outlined chips do one thing. Nothing is saved."
+  - region "Try it":
+    - heading "Filter chips" [level=2]
+    - group "Filter chips":
+      - button "Vegetarian"
+      - button "Under 30 min"
+      - button "Spicy"
+      - button "Gluten-free"
+    - list "Dishes":
+      - listitem: Lentil stew
+      - listitem: Chili noodles
+      - listitem: Herb omelette
+      - listitem: Pepper chicken
+      - listitem: Mushroom risotto
+      - listitem: Lemon fish
+    - heading "Input chips" [level=2]
+    - form "Input chips":
+      - list "Ingredients":
+        - listitem:
+          - text: Garlic
+          - button "Remove Garlic"
+        - listitem:
+          - text: Lemon
+          - button "Remove Lemon"
+      - textbox "Add an ingredient":
+        - /placeholder: Type, then press Enter
+    - heading "Suggestion and assist chips" [level=2]
+    - group "Suggestion and assist chips":
+      - button "Add Salt": Salt
+      - button "Add Basil": Basil
+      - button "Add Pepper": Pepper
+      - button "Start 10 min timer"
+      - button "Share list"
+    - status: "Last press: Nothing pressed yet."
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the chip, held still and named. Use the chips above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Rest" [level=3]
+        - paragraph: "A pill with a short word that is not selected: a faint surface and a thin edge."
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over the chip: its surface gets lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Keyboard focus" [level=3]
+        - paragraph: "Tab onto the chip: a white outline stands off its edge. Space or Enter presses it."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "A mouse button or a finger is down on the chip: its surface is at its lightest until it is let go."
+      - listitem:
+        - heading "Selected" [level=3]
+        - paragraph: A filter chip that is on fills with a light surface and shows a check mark, so that colour is not the only sign. It says aria-pressed.
+      - listitem:
+        - heading "Disabled" [level=3]
+        - paragraph: A chip that cannot be used now is dim with a dashed edge and takes no focus. Share list is off until the list has an ingredient.
+      - listitem:
+        - heading "Removable" [level=3]
+        - paragraph: An input chip holds a value and a remove button named after it. The button is small but its target is 44 px square.
+      - listitem:
+        - heading "Removed" [level=3]
+        - paragraph: Removing a chip says so in a live region, with how many are left, and the focus goes to the text box.
+      - listitem:
+        - heading "Empty field" [level=3]
+        - paragraph: With no input chip the field says so in words and keeps its room, so that nothing jumps when the first one is added.
+      - listitem:
+        - heading "Suggestion" [level=3]
+        - paragraph: "An outlined chip with no fill offers a value: pressing it adds that value to the field and the chip goes away."
+      - listitem:
+        - heading "Touch" [level=3]
+        - paragraph: On a touch screen every chip is at least 44 px tall and so is the target of every remove button.

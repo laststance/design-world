@@ -1,0 +1,43 @@
+- main:
+  - 'heading "Window: Projects" [level=1]'
+  - paragraph: Open New with the mouse, a finger or the keyboard and run a command. The button keeps its label. Nothing is saved.
+  - region "Try it":
+    - heading "Projects" [level=2]
+    - button "New"
+    - button "Lock folder"
+    - paragraph: This folder is empty. Choose New, then New File or New Folder.
+    - status: "Last command: No command has run yet. After one does, the button still says New."
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the pull-down button, held still and named. Use the window above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Rest" [level=3]
+        - paragraph: A button with a fixed label and a small arrow. The label says what the commands are for, not which one ran last.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over the button: its surface gets lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Keyboard focus" [level=3]
+        - paragraph: "Tab onto the button: a white outline stands off its edge. Enter, Space or the Down arrow opens the menu."
+      - listitem:
+        - heading "Menu open" [level=3]
+        - paragraph: The button stays lit while its menu is open, and the menu hangs under it with its first command highlighted.
+      - listitem:
+        - heading "Command highlighted" [level=3]
+        - paragraph: The arrow keys, a typed letter or the pointer fill one command with the accent colour and draw an outline inside it.
+      - listitem:
+        - heading "Command off" [level=3]
+        - paragraph: A command that cannot run now is dim and cannot be chosen. The arrow keys still stop on it, so people know it exists and is off.
+      - listitem:
+        - heading "After a command" [level=3]
+        - paragraph: The menu closes, the command runs and the button says New just as before. A pop-up button would now show the choice; a pull-down button never does.
+      - listitem:
+        - heading "Button off" [level=3]
+        - paragraph: While the folder is locked the button is dim with a dashed edge and takes no focus. Unlock the folder to use it again.
+      - listitem:
+        - heading "Empty folder" [level=3]
+        - paragraph: Before any command has run the list shows a dashed box that says where to start.
+      - listitem:
+        - heading "Touch" [level=3]
+        - paragraph: On a touch screen the button and every command are at least 44 px tall, and a tap outside the menu closes it.

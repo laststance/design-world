@@ -1,0 +1,12 @@
+{
+  "id": "bubble-menu--selection",
+  "entry": "bubble-menu",
+  "title": "Strip over a selection",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A made-up editor with the strip over selected words, its pressed, hover, focus and disabled buttons, and no strip without a selection.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "bubble-menu/selection.html"
+}

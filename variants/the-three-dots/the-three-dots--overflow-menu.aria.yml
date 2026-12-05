@@ -1,0 +1,84 @@
+- main:
+  - heading "Documents" [level=1]
+  - paragraph: 6 documents
+  - paragraph: Each row has three dots at its end. Press them, or focus them and press Enter, to open the row's menu. The arrow keys move over the items and Escape closes it. An item that ends in an ellipsis, such as Rename…, will ask for more input before it finishes.
+  - paragraph:
+    - text: "State:"
+    - strong: Menu open
+  - status: Menu open for Release notes.
+  - text: Dots
+  - radiogroup "Dots":
+    - radio "Horizontal" [checked]
+    - radio "Vertical"
+  - list:
+    - listitem:
+      - paragraph: Quarterly plan
+      - paragraph: Document · Edited Monday
+      - text: Draft
+      - button "More actions for Quarterly plan"
+    - listitem:
+      - paragraph: Release notes
+      - paragraph: Document · Edited Tuesday
+      - text: In review
+      - button "More actions for Release notes" [expanded]
+      - menu "More actions for Release notes":
+        - menuitem "Rename…"
+        - menuitem "Duplicate"
+        - menuitem "Move to…"
+        - menuitem "Publish Offline" [disabled]
+        - separator
+        - menuitem "Delete"
+    - listitem:
+      - paragraph: Team handbook
+      - paragraph: Document · Edited last week
+      - text: Published
+      - button "More actions for Team handbook"
+    - listitem:
+      - paragraph: Budget sheet
+      - paragraph: Spreadsheet · Edited last week
+      - text: Draft
+      - button "More actions for Budget sheet"
+    - listitem:
+      - paragraph: Design review
+      - paragraph: Slides · Edited in March
+      - text: In review
+      - button "More actions for Design review"
+    - listitem:
+      - paragraph: Launch checklist
+      - paragraph: Checklist · Edited in March
+      - text: Published
+      - button "More actions for Launch checklist"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the three dots and of its menu, held still and named. Use the list above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Rest" [level=3]
+        - paragraph: Three small dots in a 44 px circle with no fill. Nothing says what is behind them until the circle is pressed.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over the button: the circle fills with a pale wash. A touch screen has no hover."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on the button: a white ring stands off the circle."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "A mouse button or a finger is down on the button: the circle turns brighter than it does under the pointer."
+      - listitem:
+        - heading "Open" [level=3]
+        - paragraph: The menu is open under the button, and the circle keeps its pale fill for as long as the menu stays. The item the keyboard is on is highlighted.
+      - listitem:
+        - heading "Disabled item" [level=3]
+        - paragraph: An item that cannot be chosen is dimmer, gets no highlight wash and says why in a word beside it.
+      - listitem:
+        - heading "Danger item" [level=3]
+        - paragraph: The item that destroys something stands apart under a line and is red. When the keyboard or the pointer is on it, the wash behind it turns red too, as here.
+      - listitem:
+        - heading "Chosen" [level=3]
+        - paragraph: The row whose action was just chosen has a green edge and says which action in words, until the next menu opens.
+      - listitem:
+        - heading "Vertical dots" [level=3]
+        - paragraph: The same button with the dots standing up, the kebab. The switch above the list turns the dots of every row.
+      - listitem:
+        - heading "Empty list" [level=3]
+        - paragraph: With every document deleted the list says "No documents" in a dashed box and offers the way back.

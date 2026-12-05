@@ -1,0 +1,14 @@
+{
+  "id": "tooltip--toolbar",
+  "entry": "tooltip",
+  "title": "Note toolbar",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Icon buttons whose names show on hover and focus, a button that is off and says why, and two buttons at the edges of a box where the tooltip flips.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "tooltip/Toolbar.tsx",
+  "position": 1,
+  "siteKinds": ["product-app", "documentation"]
+}

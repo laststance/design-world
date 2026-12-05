@@ -1,0 +1,99 @@
+---
+title: Drill-Down Menu
+description: A drill-down menu replaces the list on screen with the next level when an item that has children is chosen, and a Back row returns to the level before.
+type: term
+mode: wide
+area: components
+otherNames:
+  - Sliding menu
+  - Drill-down navigation
+describedAs:
+  - a menu that swaps its whole list for the next one, sliding sideways
+  - the settings list on a phone where tapping a row pushes in a new set of rows with a back arrow on top
+  - a menu with a back row at the top instead of fly-out panels
+  - nested options that take over the same space one level at a time
+  - a navigation list that goes deeper into categories without ever opening a second box
+describedAsJa:
+  - リスト全体が横にスライドして次の階層に入れ替わるメニュー
+  - スマホの設定画面のように、行を押すと次の行の並びが差し込まれ、上に戻る矢印が付く一覧
+  - 横に広がるポップアップではなく、上に「戻る」の行があるメニュー
+  - 階層ごとに同じ場所を使い回して奥へ進んでいく選択肢
+  - 別の箱を開かずに、カテゴリーの奥へ潜っていくナビゲーション
+notTheSameAs:
+  - entry: cascader
+    difference: a cascader is a form field that keeps the chosen path in the field, where a drill-down menu has no field and acts on the item it ends at
+  - entry: submenu
+    difference: 'keeps the parent list in view and opens the next one beside it; a drill-down menu replaces the list in place and brings a Back row'
+usedFor: "Narrow screens and compact panels use it where a hierarchy has to fit in one column: a phone's category menu, an app's settings, the mobile layout of a site's navigation. The next level takes the place of the current list, so nothing opens beside it and nothing is cut off at the screen's edge. Because the reader sees one level at a time, the title of each level and a clear way back matter most."
+checks:
+  - Choosing an item with a next level replaces the list with that level, which slides in from the right under its own title and a Back button that names the level before.
+  - The focus moves to the first item of the new level, and returns to the item that opened the level when the reader goes back by the Back button, Left, Backspace or Escape.
+  - The frame keeps the height of the tallest level, so the content under the menu does not move when a level changes.
+  - Under prefers-reduced-motion the levels change at once, with no slide.
+  - An item with no next level acts when it is chosen and says so in a live region, and a disabled item says Unavailable in words, can still be reached by keyboard and does nothing when pressed.
+read:
+  - title: Submenu vs. Cascader vs. Drill-Down Menu
+    url: https://namethatui.com/web/cascading-menus
+    publisher: NameThatUI
+    kind: Glossary
+    lookFor: how a drill-down menu replaces the list in place and relies on a back control, where a submenu opens beside its parent
+  - title: Drilldown Menu
+    url: https://get.foundation/sites/docs/drilldown-menu.html
+    publisher: Foundation for Sites
+    kind: Documentation
+    lookFor: nested lists turned into one vertical menu, the automatic back button and the height that stays that of the tallest level
+  - title: Drill-down navigation
+    url: https://vocab.design/drill-down-navigation
+    publisher: vocab.design
+    kind: Reference
+    lookFor: going deeper one level at a time inside one panel, each level replacing the last and offering a way back up
+see: []
+platform: any
+tier: 2
+search:
+  keywords:
+    - sliding menu
+    - drill-down navigation
+    - swaps
+    - whole
+    - list
+    - next
+    - one
+    - sideways
+    - settings
+    - phone
+    - tapping
+    - row
+    - pushes
+    - new
+    - set
+    - rows
+    - back
+    - arrow
+    - top
+    - instead
+    - fly-out
+    - panels
+    - nested
+    - options
+    - take
+    - same
+    - space
+    - level
+    - time
+    - goes
+    - deeper
+    - categories
+    - without
+    - ever
+    - opening
+    - second
+    - box
+    - リスト全体が横にスライドして次の階層に入れ替わるメニュー
+    - スマホの設定画面のように、行を押すと次の行の並びが差し込まれ、上に戻る矢印が付く一覧
+    - 横に広がるポップアップではなく、上に「戻る」の行があるメニュー
+    - 階層ごとに同じ場所を使い回して奥へ進んでいく選択肢
+    - 別の箱を開かずに、カテゴリーの奥へ潜っていくナビゲーション
+---
+
+<EntryPage />

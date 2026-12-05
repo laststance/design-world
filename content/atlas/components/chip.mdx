@@ -1,0 +1,109 @@
+---
+title: 'Chip'
+description: 'A chip is a small rounded element that holds one value or choice and can be selected, removed or pressed to do one thing.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Token'
+  - 'Filter chip'
+  - 'Input chip'
+  - 'Suggestion chip'
+  - 'Assist chip'
+describedAs:
+  - 'a little rounded button with a word that I tap to turn a filter on or off'
+  - 'the small round label with an x on it that I press to take a person or a tag out of a field'
+  - 'a row of rounded labels under a search box that I click to narrow the results'
+  - 'rounded suggestions under a text box that fill in a value when I tap one'
+  - 'a tiny capsule holding one word that can be picked, dismissed, or both'
+describedAsJa:
+  - 'タップすると絞り込みをオンやオフにできる、言葉の入った小さな丸いボタン'
+  - '入力欄の中にある×付きの丸い札で、押すと人やタグを外せるもの'
+  - '検索ボックスの下に並んでいて、押すと結果を絞り込める丸いラベルの列'
+  - '入力欄の下に並ぶ丸い候補で、押すとその言葉が入るもの'
+  - '言葉がひとつ入った小さなカプセルで、選んだり消したりできるもの'
+notTheSameAs:
+  - entry: badge
+    difference: a badge is fixed to another element to show a count or a state and cannot be pressed; a chip is a control of its own
+  - entry: tag
+    difference: a tag is a read-only label that sorts content into a category; a chip can be selected, removed or pressed
+usedFor: 'Chips put a small choice or value into a rounded shape that can be pressed. Filter chips under a search box narrow a list, input chips show the people or tags already in a field with a way to take each out, and suggestion chips offer the next value. They keep a group of related choices on one line, and the state of each can be read without opening anything.'
+checks:
+  - 'A filter chip is a button that says aria-pressed, and a selected one shows a check mark and a fill, not a colour alone.'
+  - 'Pressing a filter chip changes the list it filters, and a live region says how many results remain.'
+  - 'Each input chip has a remove button named after its value with a target 44 px square, and removing a chip moves the focus to the text box.'
+  - 'Enter turns the text in the box into a chip, and Backspace in an empty box removes the last chip.'
+  - 'A disabled chip is dim with a dashed edge and out of the Tab order, and a field with no chip says so in words.'
+  - 'Every chip is at least 44 px tall on a touch screen.'
+read:
+  - title: 'Badge vs. Chip vs. Pill vs. Tag'
+    url: 'https://namethatui.com/web/badge-chip-pill'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'how a chip, a badge, a pill and a tag differ by what each can do'
+  - title: 'Chip (pill)'
+    url: 'https://vocab.design/chip'
+    publisher: 'vocab.design'
+    kind: 'Reference'
+    lookFor: 'the other names for a chip in different systems and the related components'
+  - title: 'Chips'
+    url: 'https://m3.material.io/components/chips/overview'
+    publisher: 'Material Design 3'
+    kind: 'Guidelines'
+    lookFor: 'the assist, filter, input and suggestion chips and when each is used'
+see: []
+platform: web
+tier: 1
+siteKinds:
+  - product-app
+  - shop
+search:
+  keywords:
+    - token
+    - filter chip
+    - input chip
+    - suggestion chip
+    - assist chip
+    - little
+    - rounded
+    - button
+    - word
+    - i
+    - tap
+    - turn
+    - small
+    - round
+    - label
+    - x
+    - press
+    - take
+    - person
+    - tag
+    - field
+    - row
+    - labels
+    - search
+    - box
+    - click
+    - narrow
+    - results
+    - suggestions
+    - text
+    - fill
+    - value
+    - one
+    - tiny
+    - capsule
+    - holding
+    - can
+    - picked
+    - dismissed
+    - both
+    - タップすると絞り込みをオンやオフにできる、言葉の入った小さな丸いボタン
+    - 入力欄の中にある×付きの丸い札で、押すと人やタグを外せるもの
+    - 検索ボックスの下に並んでいて、押すと結果を絞り込める丸いラベルの列
+    - 入力欄の下に並ぶ丸い候補で、押すとその言葉が入るもの
+    - 言葉がひとつ入った小さなカプセルで、選んだり消したりできるもの
+---
+
+<EntryPage />

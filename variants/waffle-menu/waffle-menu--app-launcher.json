@@ -1,0 +1,13 @@
+{
+  "id": "waffle-menu--app-launcher",
+  "entry": "waffle-menu",
+  "title": "App launcher panel",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A nine dots button opens a popover grid of app tiles with arrow-key focus, a current app, a locked app, a loading state and an empty state, and the panel stays inside a phone's screen.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "waffle-menu/WaffleMenu.tsx",
+  "position": 1
+}

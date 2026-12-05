@@ -1,0 +1,100 @@
+- main:
+  - heading "Parcels to send" [level=1]
+  - paragraph: Tick one or more parcels and a bar of actions appears. Clear, Escape or unticking the last parcel takes it away.
+  - status
+  - button "Reset the list"
+  - table "Parcels waiting to be sent":
+    - caption: Parcels waiting to be sent
+    - rowgroup:
+      - row "Select all parcels Parcel Status Row action":
+        - columnheader "Select all parcels":
+          - checkbox "Select all parcels"
+        - columnheader "Parcel"
+        - columnheader "Status"
+        - columnheader "Row action"
+    - rowgroup:
+      - row "Select Parcel 2041 Parcel 2041 Garden gate hinge Packed Details of Parcel 2041":
+        - cell "Select Parcel 2041":
+          - checkbox "Select Parcel 2041"
+        - rowheader "Parcel 2041 Garden gate hinge"
+        - cell "Packed"
+        - cell "Details of Parcel 2041":
+          - button "Details of Parcel 2041": Details
+      - row "Select Parcel 2042 Parcel 2042 Seed tray set Packed Details of Parcel 2042":
+        - cell "Select Parcel 2042":
+          - checkbox "Select Parcel 2042"
+        - rowheader "Parcel 2042 Seed tray set"
+        - cell "Packed"
+        - cell "Details of Parcel 2042":
+          - button "Details of Parcel 2042": Details
+      - row "Select Parcel 2043 Parcel 2043 Small clay pot Held Details of Parcel 2043":
+        - cell "Select Parcel 2043":
+          - checkbox "Select Parcel 2043"
+        - rowheader "Parcel 2043 Small clay pot"
+        - cell "Held"
+        - cell "Details of Parcel 2043":
+          - button "Details of Parcel 2043": Details
+      - row "Select Parcel 2044 Parcel 2044 Cedar plank Shipped Details of Parcel 2044":
+        - cell "Select Parcel 2044":
+          - checkbox "Select Parcel 2044"
+        - rowheader "Parcel 2044 Cedar plank"
+        - cell "Shipped"
+        - cell "Details of Parcel 2044":
+          - button "Details of Parcel 2044": Details
+      - row "Select Parcel 2045 Parcel 2045 Watering can Packed Details of Parcel 2045":
+        - cell "Select Parcel 2045":
+          - checkbox "Select Parcel 2045"
+        - rowheader "Parcel 2045 Watering can"
+        - cell "Packed"
+        - cell "Details of Parcel 2045":
+          - button "Details of Parcel 2045": Details
+      - row "Select Parcel 2046 Parcel 2046 Trellis frame Held Details of Parcel 2046":
+        - cell "Select Parcel 2046":
+          - checkbox "Select Parcel 2046"
+        - rowheader "Parcel 2046 Trellis frame"
+        - cell "Held"
+        - cell "Details of Parcel 2046":
+          - button "Details of Parcel 2046": Details
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the list and its bar, held still and named. Use the list above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Check box at rest" [level=3]
+        - paragraph: "An empty box: the parcel is not ticked, and no bar is showing."
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over the check box: its border turns white. A touch screen has no hover."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on the check box: a white outline stands off it, and Space ticks it."
+      - listitem:
+        - heading "Ticked row" [level=3]
+        - paragraph: A ticked box is white with a tick, and its row turns lighter. The bar says how many rows are ticked.
+      - listitem:
+        - heading "Mixed header box" [level=3]
+        - paragraph: The check box of the header shows a dash while only some rows are ticked, and ticks every row when it is pressed.
+      - listitem:
+        - heading "Bar with actions" [level=3]
+        - paragraph: The count, the actions that apply to every ticked row and a Clear button that unticks them all.
+      - listitem:
+        - heading "Action hover" [level=3]
+        - paragraph: "The pointer is over an action of the bar: it turns lighter."
+      - listitem:
+        - heading "Action focus" [level=3]
+        - paragraph: "The keyboard is on an action: a white outline stands off it. Tab goes from the table to the bar and back."
+      - listitem:
+        - heading "Action press" [level=3]
+        - paragraph: "A mouse button or a finger is down on an action: it turns a little darker."
+      - listitem:
+        - heading "Action that is off" [level=3]
+        - paragraph: Move has a dashed border while a held parcel is ticked, and a sentence in the bar says why. The keyboard can still reach it.
+      - listitem:
+        - heading "Delete asks again" [level=3]
+        - paragraph: Delete turns the bar into a question with Cancel and Delete. The focus goes to Cancel, the safe answer.
+      - listitem:
+        - heading "Row action while the bar shows" [level=3]
+        - paragraph: Each row has its own Details button, which is off while the bar is showing, so that one row is not acted on by mistake.
+      - listitem:
+        - heading "Empty list" [level=3]
+        - paragraph: After every parcel is deleted the table gives way to a dashed box that says so, and the Reset the list button brings them back.

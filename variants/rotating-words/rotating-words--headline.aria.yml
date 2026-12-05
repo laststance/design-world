@@ -1,0 +1,42 @@
+- main:
+  - region "Rotating headline":
+    - paragraph: Booking for small trades
+    - heading "Made for cleaners, florists, tutors, bakers and plumbers" [level=1]
+    - paragraph: Book jobs, remind clients and send the invoice from one page.
+    - paragraph:
+      - text: "State:"
+      - strong: Reduced motion
+      - text: · Word 1 of 5
+    - status: The system asks for less motion, so the first word waits. Use Next word and Previous word.
+    - button "Previous word"
+    - button "Play"
+    - button "Next word"
+    - button "One word only"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the rotating headline, held still and named. Use the headline above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Playing" [level=3]
+        - paragraph: Every 2.4 seconds the word slides up and out while the next one rises into its place.
+      - listitem:
+        - heading "Paused" [level=3]
+        - paragraph: "The reader pressed Pause: the word stays, the button says Play, and nothing moves until it is pressed."
+      - listitem:
+        - heading "Held by pointer" [level=3]
+        - paragraph: "A mouse rests on the headline: its border gets lighter and the word stays until the pointer leaves."
+      - listitem:
+        - heading "Held by focus" [level=3]
+        - paragraph: "The keyboard is on one of the controls: the border turns blue, a white outline stands off the button, and the word stays until Play is pressed or the focus leaves."
+      - listitem:
+        - heading "Single word" [level=3]
+        - paragraph: With one word there is nothing to swap, so the word stands still and the three buttons are dashed and dim.
+      - listitem:
+        - heading "Reduced motion" [level=3]
+        - paragraph: When the system asks for less motion the first word waits, nothing slides, and Next and Previous step by hand; Play is still there.
+      - listitem:
+        - heading "Button hover" [level=3]
+        - paragraph: "The pointer is over a control: its border and surface get lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Button press" [level=3]
+        - paragraph: "A mouse button or a finger is down on a control: its surface turns darker and its border brighter."

@@ -1,0 +1,71 @@
+- main:
+  - heading "Scroll reveal" [level=1]
+  - paragraph: "Scroll the page below: each block fades up about 24 px as it comes in. Focus the page and press Page Down, or use Replay."
+  - paragraph:
+    - text: "State:"
+    - strong: Reduced motion
+    - text: · 0 waiting · 0 revealing · 8 revealed
+  - paragraph: "Less motion: every block is shown at once."
+  - switch "Reveal once" [checked]
+  - text: Reveal once
+  - button "Replay"
+  - region "Trail guide page, scrolls":
+    - heading "Trail guide" [level=2]
+    - article:
+      - heading "Plan the route" [level=3]
+      - paragraph: "Pick the long way round: it passes the quay, the orchard and the old signal post."
+    - article:
+      - heading "Pack light" [level=3]
+      - paragraph: A flask, a folded map and one dry pair of socks. Everything else stays at the door.
+    - article:
+      - heading "Check the tide" [level=3]
+      - paragraph: The shore path is only a path for three hours a day. The board by the gate says which.
+    - article:
+      - heading "Light the lamp" [level=3]
+      - paragraph: Dusk comes early on the north side, and the lamp at the stile is yours to light.
+    - article:
+      - heading "Cross the bridge" [level=3]
+      - paragraph: It sways a little in the wind. That is normal, and so is the knot in your stomach.
+    - article:
+      - heading "Meet the keeper" [level=3]
+      - paragraph: She knows every step, and she will tell you about the loose ones whether you ask or not.
+    - article:
+      - heading "Read the log" [level=3]
+      - paragraph: Every walker leaves one line. Some are wise, most are about sandwiches.
+    - article:
+      - heading "Sail at dawn" [level=3]
+      - paragraph: The last stretch is by water, and the boat leaves the moment the light is good enough.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the reveal, held still and named. Scroll the page above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Waiting" [level=3]
+        - paragraph: A block below the fold is invisible and 24 px low. It takes its room, so nothing below it jumps when it arrives.
+      - listitem:
+        - heading "Revealing" [level=3]
+        - paragraph: "The block crossed the trigger line near the bottom of the page: it fades up into its place in half a second, after the blocks before it."
+      - listitem:
+        - heading "Revealed" [level=3]
+        - paragraph: The block is in its place and fully opaque. With Reveal once on, it stays like this for good.
+      - listitem:
+        - heading "Reveal every time" [level=3]
+        - paragraph: With Reveal once off, a block that leaves the view waits again, and fades up again the next time it comes in.
+      - listitem:
+        - heading "Replay" [level=3]
+        - paragraph: Replay makes every block wait again and scrolls back to the top, so that the first blocks fade up once more.
+      - listitem:
+        - heading "Before the script runs" [level=3]
+        - paragraph: Until the script has run, every block is shown, so a page whose script never comes loses nothing. Only then are the blocks below the fold hidden.
+      - listitem:
+        - heading "Reduced motion" [level=3]
+        - paragraph: "With less motion asked for, every block is shown at once, in its place: nothing waits, fades or moves."
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over Replay: its border and its surface get lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on Replay, the switch or the page: a white outline stands off its edge."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "A mouse button or a finger is down on Replay: it turns darker and its border brighter."

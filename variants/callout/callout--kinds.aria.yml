@@ -1,0 +1,50 @@
+- main:
+  - heading "Callout" [level=1]
+  - paragraph: "A tinted box inside the content, next to the text it is about. Each kind has its own icon and its own word, so colour is never the only sign. A callout has no close button: it stays where the author put it."
+  - heading "Note" [level=2]
+  - note "Note":
+    - heading "Note" [level=3]
+    - paragraph: Exports keep the folder names as they are shown in the list.
+  - heading "Tip" [level=2]
+  - note "Tip":
+    - heading "Tip" [level=3]
+    - paragraph: Press the question mark to see every shortcut at once.
+  - heading "Important" [level=2]
+  - note "Important":
+    - heading "Important" [level=3]
+    - paragraph: Every member of the team needs the same version before the move.
+  - heading "Warning" [level=2]
+  - note "Warning":
+    - heading "Warning" [level=3]
+    - paragraph: Resetting the project deletes its local drafts and cannot be undone.
+  - heading "Caution" [level=2]
+  - note "Caution":
+    - heading "Caution" [level=3]
+    - paragraph: Deleting the shared key signs everyone out of the workspace.
+  - heading "Without a title" [level=2]
+  - paragraph: "Quiet form: a bar down the left edge and the text, with no icon and no title, for an aside that needs no kind."
+  - heading "With a link" [level=2]
+  - note "Tip":
+    - heading "Tip" [level=3]
+    - paragraph: A shorter route exists for projects with many files.
+    - link "Read the guide":
+      - /url: "#sp-top"
+  - link "Read the guide, hover held":
+    - /url: "#sp-top"
+    - text: Read the guide
+  - text: Hover held
+  - link "Read the guide, focus held":
+    - /url: "#sp-top"
+    - text: Read the guide
+  - text: Focus held
+  - heading "Long text" [level=2]
+  - note "Warning":
+    - heading "Warning" [level=3]
+    - paragraph: The file /shared/archive/quarter-one/exports/yearly-summary-final-copy-without-any-spaces.csv will be replaced. A long unbroken word wraps inside the box instead of widening it.
+  - heading "Inside an article" [level=2]
+  - paragraph: Before the move, export the project from its settings page. The file keeps every draft.
+  - note "Warning":
+    - heading "Warning" [level=3]
+    - paragraph: Drafts made after the export are not in the file.
+  - paragraph: Once the file is saved, open the new workspace and choose Import from the menu.
+  - paragraph: The box sits between the two paragraphs it concerns, and a screen reader meets it in that order.

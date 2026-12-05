@@ -1,0 +1,52 @@
+- main:
+  - heading "Visual effect material" [level=1]
+  - paragraph: The frosted, see-through layer behind a Mac sidebar, title bar, popover or heads-up panel. Each region blurs what lies behind it by its own amount.
+  - checkbox "Reduce transparency"
+  - text: Reduce transparency
+  - heading "Active window" [level=2]
+  - paragraph: The front window. The sidebar blurs the wallpaper behind the window; the title bar blurs the cover that scrolls under it. Tab to the sidebar and use the arrow keys.
+  - radiogroup "Library":
+    - paragraph: Library
+    - radio "All seeds" [checked]
+    - text: All seeds
+    - radio "Starred"
+    - text: Starred
+    - radio "Trays"
+    - text: Trays
+    - radio "Archive"
+    - text: Archive
+  - text: Seed catalog
+  - list:
+    - listitem: Basil, sweet 24
+    - listitem: Bean, runner 12
+    - listitem: Beet, round 31
+    - listitem: Pea, snap 18
+  - list:
+    - listitem:
+      - text: "1 Title bar:"
+      - code: titlebar
+      - text: ", thin, blurs content in the window."
+    - listitem:
+      - text: "2 Sidebar:"
+      - code: sidebar
+      - text: ", blurs the wallpaper behind the window."
+    - listitem:
+      - text: "3 Popover:"
+      - code: popover
+      - text: ", lifts a menu off the page."
+    - listitem:
+      - text: "4 Heads-up panel:"
+      - code: hudWindow
+      - text: ", dark and heavily blurred."
+  - heading "Inactive window" [level=2]
+  - paragraph: "When another window is in front, the materials go flat: no blur, no wallpaper colour, dimmer labels. The window looks asleep, not broken."
+  - heading "Thickness steps" [level=2]
+  - paragraph: The same wallpaper under four thicknesses. Thinner keeps more of what lies behind; thicker is more opaque and keeps small text readable.
+  - heading "Over a light and a dark wallpaper" [level=2]
+  - paragraph: The material takes its colour from what lies behind it, so one sidebar looks different on each. Its labels follow the window's appearance.
+  - heading "Reduce transparency" [level=2]
+  - paragraph: With the box above ticked, or the system setting on, every material becomes a solid colour and nothing shows through. This sample is held solid.
+  - 'heading "Sidebar row: hover and focus (held on)" [level=2]'
+  - paragraph: Hover lightens the row; focus draws a blue ring; the selected row has a stronger fill.
+  - heading "Vibrant labels" [level=2]
+  - paragraph: Labels come in levels. The default has the most contrast; secondary is softer, for captions.
