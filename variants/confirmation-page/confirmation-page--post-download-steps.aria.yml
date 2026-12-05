@@ -1,0 +1,32 @@
+- main:
+  - heading "Finchley is downloaded" [level=1]
+  - paragraph: Open the file, run the installer, and the app starts by itself.
+  - list:
+    - listitem:
+      - heading "Step 1 Open the file" [level=2]
+      - paragraph: Find Finchley-Setup in your browser's list of downloads, or in your Downloads folder, and open it.
+    - listitem:
+      - heading "Step 2 Run the installer" [level=2]
+      - paragraph: A small window opens. Press its Install button and wait a moment.
+    - listitem:
+      - heading "Step 3 Let it start" [level=2]
+      - paragraph: When it is done, Finchley opens by itself and stays in your list of apps.
+  - paragraph: Nothing downloaded?
+  - link "Download Finchley again":
+    - /url: "#cp-again"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: "The arrow draws once and the glow and the bar move only for a reader who allows motion: everyone else sees them held at the end. The retry row answers a pointer, the keyboard and a press, and each look is held still here and named."
+    - list:
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: The row takes a light ground and its words underline.
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: A white ring stands off the whole row for the keyboard.
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: The row darkens and its words give a little while held.
+      - listitem:
+        - heading "After a retry" [level=3]
+        - paragraph: The file starts again, and a line under the link says so.

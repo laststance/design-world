@@ -1,0 +1,454 @@
+<main class="cp-root" id="cp-top">
+  <div class="cp-window">
+    <section class="cp-words" aria-labelledby="cp-title">
+      <span class="cp-badge" aria-hidden="true"></span>
+      <h1 id="cp-title">Your Studio plan is active</h1>
+      <p class="cp-text">
+        Three seats, billed monthly. The receipt is printed beside this text and
+        sent to your team's inbox.
+      </p>
+      <p class="cp-plain">
+        £25.80 charged<br />Next charge 4&nbsp;January&nbsp;2027<br />Paid with
+        your saved card
+      </p>
+      <a class="cp-btn" href="#cp-billing"
+        ><span class="cp-btn-in">Back to billing</span></a
+      >
+      <p class="cp-after" id="cp-billing" role="status">
+        A real page returns to billing here.
+      </p>
+    </section>
+    <section class="cp-slip" aria-labelledby="cp-slip-title">
+      <h2 id="cp-slip-title">Receipt, Studio plan</h2>
+      <dl class="cp-lines">
+        <div>
+          <dt>Workspace</dt>
+          <dd>Larkspur team</dd>
+        </div>
+        <div>
+          <dt>Price per seat</dt>
+          <dd>£9.00 / month</dd>
+        </div>
+        <div>
+          <dt>Seats</dt>
+          <dd>3</dd>
+        </div>
+        <div>
+          <dt>Billing</dt>
+          <dd>Monthly</dd>
+        </div>
+      </dl>
+      <div class="cp-stamp-zone" aria-hidden="true">
+        <span class="cp-stamp">Paid</span>
+      </div>
+      <dl class="cp-lines cp-sums">
+        <div>
+          <dt>Subtotal</dt>
+          <dd>£27.00</dd>
+        </div>
+        <div class="cp-credit">
+          <dt>Credit for unused days</dt>
+          <dd>-£1.20</dd>
+        </div>
+        <div class="cp-total">
+          <dt>Total</dt>
+          <dd>£25.80</dd>
+        </div>
+        <div>
+          <dt>Next charge</dt>
+          <dd>4 January 2027</dd>
+        </div>
+      </dl>
+      <p class="cp-fine">Card details stay with the payment provider.</p>
+    </section>
+  </div>
+
+  <section class="cp-key" aria-labelledby="cp-key-title">
+    <h2 id="cp-key-title">States</h2>
+    <p class="cp-key-intro">
+      The button answers a pointer, the keyboard and a press. The slip prints
+      once and the stamp lands after it, unless the reader asked for less
+      motion. Each look is held still here and named.
+    </p>
+    <ul class="cp-states">
+      <li class="cp-state">
+        <div class="cp-sample" aria-hidden="true">
+          <span class="cp-btn is-hover"
+            ><span class="cp-btn-in">Back to billing</span></span
+          >
+        </div>
+        <div class="cp-state-words">
+          <h3>Hover</h3>
+          <p>The button under the pointer takes a greyer ground.</p>
+        </div>
+      </li>
+      <li class="cp-state">
+        <div class="cp-sample" aria-hidden="true">
+          <span class="cp-btn is-focus"
+            ><span class="cp-btn-in">Back to billing</span></span
+          >
+        </div>
+        <div class="cp-state-words">
+          <h3>Focus</h3>
+          <p>A blue ring stands off the button for the keyboard.</p>
+        </div>
+      </li>
+      <li class="cp-state">
+        <div class="cp-sample" aria-hidden="true">
+          <span class="cp-btn is-press"
+            ><span class="cp-btn-in">Back to billing</span></span
+          >
+        </div>
+        <div class="cp-state-words">
+          <h3>Press</h3>
+          <p>The button darkens and its words give a little while held.</p>
+        </div>
+      </li>
+      <li class="cp-state">
+        <div class="cp-sample cp-paper" aria-hidden="true">
+          <span class="cp-stamp">Paid</span>
+        </div>
+        <div class="cp-state-words">
+          <h3>Stamp landed</h3>
+          <p>
+            It drops in at an angle once. With reduced motion it is there at
+            once.
+          </p>
+        </div>
+      </li>
+    </ul>
+  </section>
+</main>
+<style>
+  .cp-root,
+  .cp-root *,
+  .cp-root *::before,
+  .cp-root *::after {
+    box-sizing: border-box;
+  }
+  .cp-root {
+    display: grid;
+    gap: 32px;
+    align-self: start;
+    width: 100%;
+    max-width: 64rem;
+    min-width: 0;
+    text-align: left;
+    color: #f5f5f5;
+  }
+  :where(.cp-root) :is(h1, h2, h3, p, ul, dl, dd) {
+    margin: 0;
+    padding: 0;
+  }
+  :where(.cp-root) ul {
+    list-style: none;
+  }
+
+  /* The product's own page: a dark ground with the words at the left and the printed slip at the right */
+  .cp-window {
+    display: grid;
+    gap: 32px;
+    align-content: start;
+    align-items: start;
+    min-height: calc(100vh - 48px);
+    padding: 32px 24px 40px;
+    border-radius: 14px;
+    background: #1b1e24;
+    color: #e9eaee;
+    overflow-wrap: anywhere;
+  }
+  @media (min-width: 46rem) {
+    .cp-window {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+      align-content: center;
+      gap: 48px;
+      padding: 40px 48px;
+    }
+  }
+  .cp-words {
+    display: grid;
+    gap: 16px;
+    justify-items: start;
+    min-width: 0;
+  }
+  .cp-badge {
+    position: relative;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #7fdca4;
+  }
+  .cp-badge::after {
+    content: '';
+    position: absolute;
+    left: 14px;
+    top: 14px;
+    width: 18px;
+    height: 9px;
+    border-left: 3.5px solid #10281b;
+    border-bottom: 3.5px solid #10281b;
+    transform: rotate(-45deg);
+  }
+  .cp-words h1 {
+    font-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+    line-height: 1.1;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .cp-text {
+    max-width: 30rem;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: #b8bcc6;
+    text-wrap: pretty;
+  }
+  .cp-plain {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.875rem;
+    line-height: 1.7;
+    color: #a3a8b3;
+  }
+
+  .cp-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 16rem;
+    min-height: 44px;
+    margin-top: 8px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 10px;
+    background: #eceef2;
+    color: #101114;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .cp-btn-in {
+    display: block;
+  }
+  .cp-after {
+    display: none;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #23382c;
+    color: #bdeccf;
+    font-size: 0.9375rem;
+  }
+  .cp-after:target {
+    display: block;
+  }
+
+  /* The slip: paper on the dark ground, a row of notches along its top edge */
+  .cp-slip {
+    position: relative;
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+    padding: 28px 20px 20px;
+    border-radius: 0 0 6px 6px;
+    background: #f4f1e8;
+    color: #25231f;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .cp-slip::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 9px;
+    background: radial-gradient(
+        circle at 50% 0,
+        #1b1e24 0 6px,
+        transparent 6.5px
+      )
+      0 0 / 18px 9px repeat-x;
+  }
+  .cp-slip h2 {
+    padding-bottom: 8px;
+    border-bottom: 1px dashed #aaa393;
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+  .cp-lines {
+    display: grid;
+    gap: 6px;
+  }
+  .cp-lines > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 12px;
+  }
+  .cp-lines dd {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .cp-sums {
+    padding-top: 12px;
+    border-top: 1px dashed #aaa393;
+  }
+  .cp-credit {
+    color: #1d6b44;
+  }
+  .cp-total {
+    margin-top: 4px;
+    font-size: 1.125rem;
+    font-weight: 500;
+  }
+  .cp-fine {
+    font-size: 0.8125rem;
+    color: #5d584d;
+  }
+  .cp-stamp-zone {
+    display: grid;
+    place-items: center;
+    min-height: 72px;
+  }
+  /* The stamp is a decoration: the heading and the total already say the plan is paid */
+  .cp-stamp {
+    display: inline-block;
+    padding: 4px 16px;
+    border: 3px solid #1d6b44;
+    border-radius: 6px;
+    color: #1d6b44;
+    font-size: 1.25rem;
+    font-weight: 500;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    transform: rotate(-8deg);
+  }
+
+  /* Hover answers only where a pointer hovers; a tap leaves nothing lit */
+  @media (hover: hover) {
+    .cp-btn:hover {
+      background: #cfd3db;
+    }
+  }
+  .cp-btn.is-hover {
+    background: #cfd3db;
+  }
+  /* The press is a shade that every reader sees, and it differs from the hover */
+  .cp-btn:active,
+  .cp-btn.is-press {
+    filter: brightness(0.82);
+  }
+  .cp-btn:focus-visible,
+  .cp-btn.is-focus {
+    outline: 3px solid #8ab4ff;
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cp-btn {
+      transition:
+        background-color 0.15s ease,
+        filter 0.15s ease;
+    }
+    .cp-btn-in {
+      transition: scale 0.15s ease;
+    }
+    .cp-btn:active .cp-btn-in,
+    .cp-btn.is-press .cp-btn-in {
+      scale: 0.96;
+    }
+    /* The slip prints from its top edge, then the stamp lands once at an angle */
+    .cp-slip {
+      animation: cp-print 1s cubic-bezier(0.4, 0, 0.2, 1) 0.2s backwards;
+    }
+    .cp-slip .cp-stamp {
+      animation: cp-stamp 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.25) 1.25s
+        backwards;
+    }
+  }
+  @keyframes cp-print {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  @keyframes cp-stamp {
+    from {
+      opacity: 0;
+      transform: rotate(-8deg) scale(1.7);
+    }
+    to {
+      opacity: 1;
+      transform: rotate(-8deg) scale(1);
+    }
+  }
+
+  /* The key of states: held-still pictures beside their names */
+  .cp-key {
+    display: grid;
+    gap: 12px;
+  }
+  .cp-key h2 {
+    font-size: 1.125rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .cp-key-intro {
+    max-width: 40rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: #b3b3b3;
+    text-wrap: pretty;
+  }
+  .cp-states {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    align-items: start;
+  }
+  .cp-state {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+    padding: 8px;
+    border: 1px solid #2e2e2e;
+    border-radius: 14px;
+    background: #141414;
+  }
+  .cp-sample {
+    display: grid;
+    align-items: center;
+    justify-items: center;
+    min-height: 88px;
+    padding: 16px;
+    border-radius: 6px;
+    background: #1b1e24;
+  }
+  .cp-sample .cp-btn {
+    margin-top: 0;
+  }
+  .cp-sample.cp-paper {
+    background: #f4f1e8;
+  }
+  .cp-state-words {
+    display: grid;
+    gap: 2px;
+    padding: 4px 4px 6px;
+  }
+  .cp-state h3 {
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .cp-state-words p {
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: #b3b3b3;
+    text-wrap: pretty;
+  }
+</style>

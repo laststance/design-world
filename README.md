@@ -208,10 +208,14 @@ name or a sentence of the owner's; `lib/source-ledger.ts` is the one reader of i
 - A variant that came from a trial names its source by `sourceHash`: the hash of the file that stands for the idea
   (whose row sends the file into this variant), or, when the idea left no file, the hash of its session.
 - `pnpm sources:ledger` runs on the owner's machine: it walks the session folders (`SESSION_ROOTS` in
-  `scripts/source-ledger-walk.ts`), hashes every file, and fails when a file or a session has no row or a row matches
-  no file. It leaves out `node_modules` (installed), `dist` (built), `user-data` (the browser profile a trial's Electron
-  window wrote as it ran: it changes on every launch) and `.DS_Store`. It prints how many files went into variants,
-  into checks and stayed out.
+  `scripts/source-ledger-walk.ts`) and the found designs (`Web UI/` in the main checkout, else `~/Pictures/Web UI`, with
+  the same files and hashes: the captures, the recordings and the owner's notes beside them, each a file with a row and
+  no session), hashes every file, and fails when a file, a capture or a session has no row (a capture is named by the
+  first characters of its hash) or a row matches no file. In a session it leaves out `node_modules` (installed), `dist`
+  (built) and `user-data` (the browser profile a trial's Electron window wrote as it ran: it changes on every launch);
+  everywhere it leaves out `.DS_Store`. It prints how many files and distinct hashes went into variants, into checks
+  and stayed out, for the sessions, for the found designs and for the two together, and says that every file has a
+  destination only when it is so.
 - CI cannot read those folders. It runs the ledger's consistency test (`lib/source-ledger.test.ts`: every variant, entry
   and check a row names exists, every `sourceHash` of a variant has a row, the rows stand in the order of their
   hashes) and `copied-files.test.ts`, which hashes every file git tracks or would add and fails when one has a hash the
