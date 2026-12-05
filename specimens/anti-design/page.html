@@ -264,35 +264,49 @@
     background: #ffff00;
     color: #0000ee;
   }
-  /* Three clashing faces and sizes in one headline */
+  /* Three clashing cuts and sizes in one headline, made from the two faces the page serves (Albert Sans 400 to 600, Geist
+     Mono 400 and 500) and drawn on top of them, so that no machine's own face or bold decides a box: a stroke
+     thickens the letters, a vertical stretch narrows them, a wide letter-spacing and a tight one pull against each
+     other, and the tilted word has a width of its own. */
   .sp .ad-h {
     display: block;
-    padding: 0.1rem 0;
+    padding: 0.35rem 0 0.1rem;
     line-height: 0.95;
     overflow-wrap: anywhere;
   }
   .sp .ad-h .w1 {
+    display: inline-block;
     font-family: 'Albert Sans', sans-serif;
     font-size: clamp(2.3rem, 12vw, 4rem);
-    font-weight: 400;
+    font-weight: 600;
+    letter-spacing: -0.07em;
+    transform: scaleY(1.28);
+    transform-origin: 50% 70%;
+    -webkit-text-stroke: 0.05em #000;
     background: #ff00ff;
   }
   .sp .ad-h .w2 {
+    display: inline-block;
+    width: 4.2em;
     font-family: 'Albert Sans', sans-serif;
     font-style: italic;
     font-size: clamp(1.6rem, 7vw, 2.5rem);
-    font-weight: 700;
-    font-style: italic;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-align: center;
+    text-decoration: underline wavy #ff0000;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.18em;
     background: #00ff00;
     transform: rotate(-3deg);
-    display: inline-block;
   }
   .sp .ad-h .w3 {
     font-family: 'Geist Mono', ui-monospace, monospace;
     font-size: clamp(2rem, 10vw, 3.4rem);
-    font-weight: 700;
+    font-weight: 500;
     text-transform: uppercase;
-    letter-spacing: -0.08em;
+    letter-spacing: -0.1em;
+    -webkit-text-stroke: 0.04em #fff;
     color: #ffffff;
     background: #0000ff;
   }

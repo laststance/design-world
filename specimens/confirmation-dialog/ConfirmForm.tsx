@@ -155,7 +155,7 @@ function GateControls({
         <div className="mt-4">
           <label className={FIELD_LABEL_CLASS} htmlFor={FIELD_ID}>
             Type{' '}
-            <strong className="font-mono leading-[0] font-semibold">
+            <strong className="font-mono leading-4 font-semibold">
               {gate.name}
             </strong>{' '}
             to confirm
