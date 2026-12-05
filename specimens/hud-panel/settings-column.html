@@ -891,6 +891,13 @@
   .sp .panes:focus-visible {
     outline-offset: -3px;
   }
+  .sp .tg {
+    position: relative;
+  }
+  .sp .tg:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
   .sp .ck {
     flex: none;
     width: 16px;
@@ -937,13 +944,6 @@
     padding: 0 8px 0 14px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.2);
     font-weight: 600;
-  }
-  .sp .tg {
-    position: relative;
-  }
-  .sp .tg:has(input:focus-visible) {
-    outline: 3px solid #7cb7ff;
-    outline-offset: 2px;
   }
   .sp .mbody {
     display: grid;
