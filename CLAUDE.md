@@ -45,7 +45,7 @@ A reference site about interface design for developers who build UI with a codin
   each English word as the name of the group of words that stand for it (`SYNONYM_GROUPS` in `src/search/words.ts`:
   "photo" and "picture"), and asks a question typed in Japanese in English as well, through `JAPANESE_VOCABULARY` (the
   text of a page is English, and its Japanese phrases are short lines; the vocabulary holds the words people say
-  instead of a name too, 1,976 rows). A group never holds two parts a reader tells apart (tag, badge, chip); a new
+  instead of a name too, 2,035 rows: the last 59 are the words of the names that Japanese pages write). A group never holds two parts a reader tells apart (tag, badge, chip); a new
   keyword of the vocabulary is written as the question holds it. Four rules came in round 3 (2026-12-06). The share
   of the question's weight a page holds counts squared (`COVERAGE_POWER`): a page that holds most of what a question
   says outranks one that holds half of it many times. An American spelling folds to the British one
@@ -53,7 +53,11 @@ A reference site about interface design for developers who build UI with a codin
   the index and on the query, so a question in either spelling finds the other. A lone little word still being typed
   ("an", "for") matches by its first letters (`isDroppedLittleWord`), while a sentence of little words, or a little
   word with a space after it, finds nothing; the dialog's marks read the same rule and mark no little word of a text.
-  A page whose title is the whole question (a list page too, whatever its boost) comes first. What was tried and
+  A page whose title is the whole question (a list page too, whatever its boost) comes first, and so does a page one
+  of whose Japanese keywords is the whole question (`japaneseNameOf` in `src/search/words.ts` folds the width, the
+  spaces, the middle dot and every mark, so "ドラッグ・アンド・ドロップ" and "ドラッグアンドドロップ" are one name; an
+  entry's `namesJa` put its names among its keywords, and a phrase of `describedAsJa` is too long to equal a query). What
+  was tried and
   left out because it did not help: the best single phrase in place of the bag of words, leaving a page's
   Not-the-same-as, Read and See lines or its checks out of the index, weighing the fields of the entry's name above
   its text, dropping the words most entries hold from the keywords, 282 more synonym groups, other field weights and
@@ -240,13 +244,16 @@ no-preference`.
   `changelog-draft.ts` (`pnpm changelog:draft`, git through `changelog-git.ts`) prints the next version's section of
   `CHANGELOG.md`: the counts of the catalog and the names added since the last tag.
   `search-dev-set.ts` (`pnpm search:dev`, after `pnpm build`) ranks the development questions with the search box's own
-  engine and prints the top-3 rate (by language and by area) and the misses. The questions are in six files of `lib/`:
+  engine and prints the top-3 rate (by language, by area and by group, a group being a file) and the misses. The
+  questions are in seven files of `lib/`:
   `search-dev-questions.json` (the first set, tuned on), `search-fresh-questions.json` (one English and one Japanese
   question for each of 183 entries, written by subagents that saw only the title and the area),
   `search-spent-questions.json` (round 3's held half: asked at the end of round 3, so read like the others since),
   `search-meaning-questions.json` (round 4: the same kind of questions for 216 of the 404 entries of that day, the half
   that a hash of the entry id, `sha256("round4:<id>")`, sends to reading), `search-reviewers-questions.json` (what four
-  reviewers typed into the deployed box) and `search-held-questions.json` (round 4's other 188 entries, held aside:
+  reviewers typed into the deployed box), `search-names-questions.json` (the Japanese names of plain parts that a
+  reviewer typed alone, katakana and nothing else: they are names, so the test that no question is only a name of its
+  entry reads the English names) and `search-held-questions.json` (round 4's other 188 entries, held aside:
   `pnpm search:dev --held` prints counts alone, is asked once at the end of a piece of work and its file is never read
   while tuning; the next round needs a new held half). No question repeats four words or eight Japanese characters
   of any text of its entry, its sources and its variants, or is only a name of it (`lib/search-dev-set.test.ts`). The
@@ -383,9 +390,11 @@ no-preference`.
 - A page's Markdown copy (`<page>.md`) comes from Blume. Each of the site's tags has a serializer in `blume.config.ts`
   (`agents.markdownComponents`) so that no copy carries a component tag. A serializer gets the page's frontmatter only,
   so the entry's copy finds the entry by its title, which the catalog keeps unique (DW1206).
-- Entry search keywords are the words `deriveSearchKeywords` gets from `otherNames`, `describedAs` (two to ten
-  phrases) and `describedAsJa` (two to ten). The build fails when `search.keywords` differ (DW1204);
-  `pnpm keywords:fix` writes them, and `pnpm format` keeps their quotes as the files hold them.
+- Entry search keywords are the words `deriveSearchKeywords` gets from `otherNames`, `namesJa` (the names that Japanese
+  pages write for the entry, each with the address of a page that holds it: DW3401 to DW3403), `describedAs` (two to
+  ten phrases) and `describedAsJa` (two to ten). The build fails when `search.keywords` differ (DW1204);
+  `pnpm keywords:fix` writes them, and `pnpm format` keeps their quotes as the files hold them. A Japanese name is
+  never made up: the page at its `url` holds it, and the page's own title or text says it is the name of the thing.
 - The words of the site follow three rules (`DESIGN.md`, "The site's words"), which the catalog holds every page and
   variant file to: a title in sentence case (DW3101, `PROPER_NAMES` in `lib/writing-rules.ts` for a proper name), the
   straight marks `'` and `"` and never `’ “ ”` (DW3102, in the chrome's code too: `site-marks.test.ts`), and British

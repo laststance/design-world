@@ -17,6 +17,7 @@ const DRAWER: Entry = {
   title: 'Drawer',
   definition: 'A drawer is a panel anchored to an edge of the screen.',
   otherNames: [],
+  namesJa: [],
   describedAs: [
     'panel that slides in from the right',
     'slides in from the right',

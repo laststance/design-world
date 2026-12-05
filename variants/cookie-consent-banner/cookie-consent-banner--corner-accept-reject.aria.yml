@@ -1,0 +1,61 @@
+- main:
+  - status:
+    - text: "Cookie answer:"
+    - strong: none yet
+    - text: . Only necessary storage runs.
+  - paragraph: "Accepting takes 1 press. Refusing takes 1: Reject, or the close icon."
+  - heading "Bread baked at six, at your door by eight" [level=1]
+  - paragraph: Order before midnight and the loaves come out of the oven the next morning.
+  - list:
+    - listitem: Rye loaf 4.20
+    - listitem: Cardamom bun 2.80
+    - listitem: Seed crackers 3.50
+  - region "Cookie notice":
+    - paragraph: We use cookies to run the shop and, if you agree, to count visits. Nothing optional is stored until you answer.
+    - link "Read the cookie policy":
+      - /url: "#cookie-policy"
+    - button "Accept"
+    - button "Reject"
+    - button "Close and refuse optional cookies"
+  - region "Cookie policy (sample)":
+    - heading "Cookie policy (sample)" [level=2]
+    - list:
+      - listitem:
+        - heading "Necessary cookies" [level=3]
+        - paragraph: Basket, This visit; Your answer, 6 months
+      - listitem:
+        - heading "Preference cookies" [level=3]
+        - paragraph: Language, 1 year; Text size, 1 year
+      - listitem:
+        - heading "Analytics cookies" [level=3]
+        - paragraph: Visit counter, 13 months; Speed report, This visit
+      - listitem:
+        - heading "Marketing cookies" [level=3]
+        - paragraph: Offers on other sites, 90 days
+  - button "Cookie settings"
+  - paragraph: A made-up shop for this sample.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the notice, held still and named. Press the notice's buttons above to see the answered and remembered states, and use Cookie settings to bring it back.
+    - list:
+      - listitem:
+        - heading "Before an answer" [level=3]
+        - paragraph: The notice shows and only necessary storage runs. The bar above the shop says so.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: Under a mouse the button turns a shade. A touch screen has no hover, and a tap leaves nothing lit.
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: The keyboard draws a 2px ring with a gap, in a colour that reads on the notice, at once and under reduced motion too.
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: A press darkens the button and gives its words a little, so a pressed button never looks hovered.
+      - listitem:
+        - heading "Answered" [level=3]
+        - paragraph: An answer ends the notice at once, and the bar says what it allows and where it is kept.
+      - listitem:
+        - heading "Remembered" [level=3]
+        - paragraph: A reload in the same tab finds the answer, and the notice stays away. A new tab asks again.
+      - listitem:
+        - heading "Brought back" [level=3]
+        - paragraph: Cookie settings in the footer brings the notice back, so that taking an answer back is as easy as giving it.
