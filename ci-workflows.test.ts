@@ -52,6 +52,7 @@ interface Workflow {
   readonly on: {
     readonly push?: { readonly branches?: readonly string[] }
     readonly pull_request?: { readonly branches?: readonly string[] }
+    readonly workflow_dispatch?: unknown
   }
   readonly jobs: Readonly<Record<string, Job>>
 }
@@ -715,13 +716,12 @@ test('leaves out of firefox, webkit, iphone and ipad only the specs that Chromiu
   })
 })
 
-test('has every pull request run the gates: lint, types, unit tests with coverage, the Playwright tests (the lens and the keyboard among them), the four fallow checks and fallow audit', () => {
+test('has every pull request run the quick gates: lint, types, unit tests with coverage, the four fallow checks and fallow audit', () => {
   // Arrange
   const gates = [
     { file: 'lint.yml', command: 'pnpm lint' },
     { file: 'typecheck.yml', command: 'pnpm typecheck' },
     { file: 'test.yml', command: 'pnpm test:unit' },
-    { file: 'e2e.yml', command: 'pnpm test:e2e:built' },
     { file: 'fallow.yml', command: 'pnpm dead-code' },
     { file: 'fallow.yml', command: 'pnpm dupes' },
     { file: 'fallow.yml', command: 'pnpm architecture' },
@@ -743,6 +743,45 @@ test('has every pull request run the gates: lint, types, unit tests with coverag
 
   // Assert
   expect(gatesWithoutAPullRequestRun).toEqual([])
+})
+
+test('runs the slow suites, the Playwright tests (the lens and the keyboard among them) and the walker, on every push to main and on demand, and on no pull request', () => {
+  // Arrange
+  const slowSuites = [
+    { file: 'e2e.yml', command: 'pnpm test:e2e' },
+    { file: 'walk.yml', command: 'pnpm walk' },
+  ]
+
+  // Act
+  const whenEachRuns = slowSuites.map(({ file, command }) => {
+    const workflow = readWorkflow(file)
+    const commands = Object.values(workflow.jobs).flatMap(runCommandsOf)
+    return {
+      file,
+      runsItsCommand: commands.some((run) => run.includes(command)),
+      onEveryPushToMain: workflow.on.push?.branches?.includes('main') === true,
+      onDemand: 'workflow_dispatch' in workflow.on,
+      onPullRequests: 'pull_request' in workflow.on,
+    }
+  })
+
+  // Assert
+  expect(whenEachRuns).toEqual([
+    {
+      file: 'e2e.yml',
+      runsItsCommand: true,
+      onEveryPushToMain: true,
+      onDemand: true,
+      onPullRequests: false,
+    },
+    {
+      file: 'walk.yml',
+      runsItsCommand: true,
+      onEveryPushToMain: true,
+      onDemand: true,
+      onPullRequests: false,
+    },
+  ])
   // The lens and keyboard tests are specs of the suite, which pnpm test:e2e runs
   expect(existsSync('tests/site/lens.spec.ts')).toBe(true)
   expect(existsSync('tests/site/stage-keyboard.spec.ts')).toBe(true)
@@ -1032,12 +1071,16 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'advanced-search.spec.ts': ['@desktop', '@desktop'],
     'data-grid.spec.ts': ['@desktop', '@chromium'],
     'data-table.spec.ts': ['@desktop'],
-    'first-screen.spec.ts': ['@desktop', '@desktop'],
     'file-upload.spec.ts': ['@desktop'],
+    'first-screen.spec.ts': ['@desktop', '@desktop'],
     'header.spec.ts': ['@chromium'],
+    'image-cropper.spec.ts': Array.from({ length: 6 }, () => '@chromium'),
+    'infinite-canvas.spec.ts': ['@chromium'],
     'kanban-board.spec.ts': ['@desktop', '@chromium', '@chromium', '@chromium'],
     'motion.spec.ts': ['@chromium'],
+    'node-graph.spec.ts': ['@chromium'],
     'specimens.spec.ts': ['@chromium'],
+    'spreadsheet-touch.spec.ts': ['@chromium', '@chromium'],
     'stage-keyboard.spec.ts': ['@desktop'],
     'stage.spec.ts': ['@desktop', '@desktop'],
   })

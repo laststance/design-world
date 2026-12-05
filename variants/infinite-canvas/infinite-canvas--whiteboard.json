@@ -1,0 +1,14 @@
+{
+  "id": "infinite-canvas--whiteboard",
+  "entry": "infinite-canvas",
+  "title": "Whiteboard",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A canvas with no edge that pans and zooms by mouse, finger and keyboard, holds notes and shapes you add, move, edit and delete, and names every state under it.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "infinite-canvas/Whiteboard.tsx",
+  "position": 1,
+  "siteKinds": ["product-app"]
+}
