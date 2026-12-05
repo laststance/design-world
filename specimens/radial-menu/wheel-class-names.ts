@@ -12,8 +12,8 @@ const FOCUS_RING_CLASS =
 export const PAGE_CLASS =
   'flex w-full flex-col gap-5 px-4 py-5 text-neutral-100 md:px-6'
 
-/** The column the wheel, its arc row and its status stand in: the width the wheel was drawn for. */
-export const COLUMN_CLASS = 'flex w-full max-w-2xl flex-col gap-5'
+/** The column the wheel, its arc row and its status stand in: 39rem (624 px), the width the wheel was drawn for. */
+export const COLUMN_CLASS = 'flex w-full max-w-[39rem] flex-col gap-5'
 
 /** The stage the wheel opens on: its size follows the arc, so that every item stays inside it. */
 export const STAGE_CLASS: Readonly<Record<WheelArc, string>> = {

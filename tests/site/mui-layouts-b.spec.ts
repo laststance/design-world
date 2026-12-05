@@ -75,13 +75,15 @@ async function isWiderThanWindow(page: Page): Promise<boolean> {
 }
 
 /**
- * Finds the key of states under a specimen.
+ * Finds the key of states under a specimen. It is found by the id its heading carries and not by the role and name of its
+ * region, because Playwright's Firefox crashes the page when a role locator reads an element's `aria-labelledby`
+ * (Mozilla bug 2090055, which `axe-results.ts` also works round).
  *
  * @param page - The page.
  * @returns The key's section.
  */
 function statesKeyOf(page: Page): Locator {
-  return page.getByRole('region', { name: 'States' })
+  return page.locator('section[aria-labelledby="states-heading"]')
 }
 
 /**
@@ -205,9 +207,8 @@ for (const size of WINDOWS_AND_STAGE) {
     const stopsInPictures = await tabStopsInPictures(page)
 
     // Assert
-    await expect(
-      key.getByRole('heading', { name: 'States', level: 2 }),
-    ).toBeVisible()
+    await expect(key.locator('h2')).toHaveText('States')
+    await expect(key.locator('h2')).toBeVisible()
     expect(names).toEqual([...WHEEL_LOOKS])
     expect(stopsInPictures).toBe(0)
     expect(await isWiderThanWindow(page)).toBe(false)
@@ -461,9 +462,8 @@ for (const size of WINDOWS_AND_STAGE) {
     const stopsInPictures = await tabStopsInPictures(page)
 
     // Assert
-    await expect(
-      key.getByRole('heading', { name: 'States', level: 2 }),
-    ).toBeVisible()
+    await expect(key.locator('h2')).toHaveText('States')
+    await expect(key.locator('h2')).toBeVisible()
     expect(names).toEqual([...GALLERY_LOOKS])
     expect(stopsInPictures).toBe(0)
     expect(await isWiderThanWindow(page)).toBe(false)
@@ -554,6 +554,7 @@ test('the lightbox works by mouse and keyboard: a tile opens the viewer, the arr
   await page.keyboard.press('Enter')
   const dialog = page.getByRole('dialog')
   await expect(dialog).toContainText('3 of 8')
+  await expect(dialog.getByRole('button', { name: 'Close' })).toBeFocused()
   await page.keyboard.press('ArrowRight')
   await expect(dialog).toContainText('4 of 8')
   const widthOf = async (): Promise<number> =>
@@ -815,7 +816,7 @@ for (const size of WINDOWS_AND_STAGE) {
 test.describe('the floating button answering the reader', () => {
   test.use({ reducedMotion: 'reduce' })
 
-  test('the floating button answers the pointer, the keyboard and a press with three different looks, and a press by mouse reports what it opened', async ({
+  test('the floating button answers the pointer with a lighter face, and a press by mouse reports what it opened', async ({
     page,
   }) => {
     // Arrange
@@ -828,23 +829,43 @@ test.describe('the floating button answering the reader', () => {
     // Act
     await button.hover()
     const hovered = await colourOf()
-    await page.mouse.move(0, 0)
-    // The keyboard brings the focus back, so that the ring of a keyboard shows
-    await button.focus()
-    await page.keyboard.press('Shift+Tab')
-    await page.keyboard.press('Tab')
-    const ring = await page.evaluate(() => {
-      const focused = document.activeElement
-      return focused === null ? 'none' : getComputedStyle(focused).outlineStyle
-    })
     await button.click()
 
     // Assert
     expect(rest).toBe('rgb(245, 165, 36)')
     expect(hovered).toBe('rgb(255, 194, 71)')
-    expect(ring).toBe('solid')
     await expect(page.locator('#o-mail').first()).toBeVisible()
   })
+
+  // Safari does not put a link on the Tab path by default, so the keyboard's ring is read in Chromium
+  test(
+    'the floating button shows the keyboard its ring: a solid outline when the focus comes back to it by Tab',
+    { tag: '@chromium' },
+    async ({ page }) => {
+      // Arrange
+      await openSpecimen(
+        page,
+        'floating-action-button--app-screens',
+        WINDOWS[2],
+      )
+      const button = page.locator('.ph .fab').first()
+
+      // Act
+      await button.focus()
+      await page.keyboard.press('Shift+Tab')
+      await page.keyboard.press('Tab')
+      const ring = await page.evaluate(() => {
+        const focused = document.activeElement
+        return focused === null
+          ? 'none'
+          : getComputedStyle(focused).outlineStyle
+      })
+
+      // Assert
+      await expect(button).toBeFocused()
+      expect(ring).toBe('solid')
+    },
+  )
 })
 
 test('the floating button specimen has no axe violation arrived, with a label chosen and after a press', async ({
