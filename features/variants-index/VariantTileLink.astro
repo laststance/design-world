@@ -1,8 +1,11 @@
 ---
 /**
- * A variant's tile as one link: its still on a ground of its own, shown whole, then the entry's name with the variant's
- * and one meta line, in a link that opens the entry on that variant. The still's alternative text is empty, since the
- * link's words name the tile; a variant without a still has the ground alone.
+ * A variant's tile as one link: its still on a ground of its own, shown whole, then the title as two lines (the entry's
+ * name, and under it the variant's in the second grey, so that no separator can end a line) and one meta line, whose
+ * parts (the area, the origin, the platform) wrap whole and are parted by a separator only where two of them stand on one
+ * line, in a link that opens the entry on that variant. The still's alternative text is empty, since the link's words name the tile; a
+ * variant without a still has the ground alone. The ground carries the class `still-picture`, which gives every still
+ * drawn as a picture its corners and its outline (`theme.css`, `DESIGN.md`, "Image outline").
  *
  * Rendered by {@link VariantsIndex} for every variant, and by {@link HomePage} for the three stills of its picture; each
  * page's own style sheet draws the classes it passes in.
@@ -30,7 +33,7 @@ const { tile, classNames } = Astro.props
 ---
 
 <a class={classNames.link} href={tile.address}>
-  <span class={classNames.art}>
+  <span class:list={[classNames.art, 'still-picture']}>
     {tile.still !== null && (
       <img
         alt=""
@@ -42,6 +45,60 @@ const { tile, classNames } = Astro.props
       />
     )}
   </span>
-  <span class={classNames.title}>{tile.title}</span>
-  <span class={classNames.meta}>{tile.meta}</span>
+  <span class={classNames.title}>
+    <span class="tile-entry-title">{tile.entryTitle}</span>
+    <span class="tile-variant-title">{tile.variantTitle}</span>
+  </span>
+  <span class={classNames.meta}>
+    <span class="tile-meta-clip">
+      <span class="tile-meta-parts">
+        {tile.metaParts.map((part) => (
+          <span class="tile-meta-part">{part}</span>
+        ))}
+      </span>
+    </span>
+  </span>
 </a>
+
+<style>
+  /* The title is two lines: the entry's name, then the variant's, a step quieter, in the second grey and the regular weight. */
+  .tile-entry-title,
+  .tile-variant-title {
+    display: block;
+  }
+
+  .tile-variant-title {
+    color: var(--fg-2);
+    font-weight: 400;
+  }
+
+  /* The meta line wraps between its parts and never inside one, and a separator stands before a part only where another
+     part stands before it on the same line, so that none ends a line. Each part carries its separator in a gutter at its
+     start, and the row of parts is shifted left by that gutter inside a clip: the part that starts a line has its
+     separator outside the clip. */
+  .tile-meta-clip {
+    display: block;
+    overflow: hidden;
+  }
+
+  .tile-meta-parts {
+    display: flex;
+    flex-wrap: wrap;
+    margin-inline-start: calc(-1 * var(--space-12));
+  }
+
+  .tile-meta-part {
+    position: relative;
+    padding-inline-start: var(--space-12);
+    white-space: nowrap;
+  }
+
+  .tile-meta-part::before {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    width: var(--space-12);
+    content: '·';
+    text-align: center;
+  }
+</style>

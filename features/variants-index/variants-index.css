@@ -123,12 +123,11 @@
 }
 
 /* The still shows whole, never cropped, on a ground of its own: a phone's window is taller than a tile and stands in
-   the middle of it. A variant without a still has the ground alone. */
+   the middle of it. A variant without a still has the ground alone. The corners, the clip and the outline are the
+   still picture's own (`.still-picture`, theme.css). */
 [data-variants-page] .variants-art {
   display: block;
-  overflow: hidden;
   margin-bottom: var(--space-4);
-  border-radius: var(--r-media);
   background: var(--s2);
   aspect-ratio: 16 / 9;
 }
@@ -181,5 +180,12 @@
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   [data-variants-page] .variants-link:hover .variants-art img {
     scale: 1.03;
+  }
+}
+
+/* The picture's outline rises under a hovering pointer, as an Atlas tile's does. */
+@media (hover: hover) {
+  [data-variants-page] .variants-link:hover .still-picture::after {
+    outline-color: var(--image-outline-hover);
   }
 }
