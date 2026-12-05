@@ -1,0 +1,27 @@
+- main:
+  - heading "Anticipation" [level=1]
+  - paragraph: A small move the other way, just before the main move, tells the eye what is about to happen. Choose Go to play both icons, then compare.
+  - group "Icon":
+    - text: Icon
+    - radio "● At rest" [checked]
+    - text: ● At rest
+    - radio "○ Go"
+    - text: ○ Go
+  - paragraph: "Your system asks for reduced motion: Go puts the icon at the end at once, with no wind-up and no travel. The three poses below still show the move."
+  - heading "With a wind-up" [level=2]
+  - paragraph: "back 14 px, then forward, then settle: 900 ms"
+  - paragraph: The icon leans away from where it is going, so you see the move coming.
+  - heading "No wind-up" [level=2]
+  - paragraph: "forward, then settle: 900 ms"
+  - paragraph: The same move and the same ending. It starts without warning.
+  - heading "The three poses" [level=2]
+  - figure "1 Wind-up. A small move away from the goal, 180 ms.":
+    - strong: 1 Wind-up.
+    - text: A small move away from the goal, 180 ms.
+  - figure "2 Move. The main move toward the goal, about 540 ms.":
+    - strong: 2 Move.
+    - text: The main move toward the goal, about 540 ms.
+  - figure "3 Settle. A small overshoot, then rest, 180 ms.":
+    - strong: 3 Settle.
+    - text: A small overshoot, then rest, 180 ms.
+  - paragraph: A wind-up adds delay, so it suits a move seen once, not a control that is pressed all day. The change itself should count from the first instant of the press, not after the wind-up.

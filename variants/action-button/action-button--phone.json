@@ -1,0 +1,14 @@
+{
+  "id": "action-button--phone",
+  "entry": "action-button",
+  "title": "A phone's key",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "A made-up phone with a hardware key that the reader sets to one of four actions and holds down; a meter fills, the action runs and the screen says what it did, or the key comes up early and nothing runs.",
+  "platform": "mobile",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "action-button/Phone.tsx",
+  "position": 1
+}

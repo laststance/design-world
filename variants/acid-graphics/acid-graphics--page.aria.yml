@@ -1,0 +1,51 @@
+- main:
+  - heading "Acid graphics" [level=1]
+  - paragraph: Warped lettering, liquid chrome, saturated colour on near-black, a floor in forced perspective. A made-up club night, Slow Vortex, wears the style. The warping stays in the headline; every word someone must read or press is plain.
+  - heading "The page" [level=2]
+  - paragraph: The chrome turns slowly while motion is allowed, and holds still when the system asks for less. Try the links, the field and the buttons.
+  - link "Volt Garden":
+    - /url: "#sp-top"
+  - navigation "Club pages":
+    - link "Night":
+      - /url: "#sp-top"
+    - link "Line-up":
+      - /url: "#ac-lineup"
+    - link "Tickets":
+      - /url: "#ac-tickets"
+  - heading "Slow Vortex" [level=3]
+  - paragraph: One night of warped sound. Saturday 31 October, doors at 22:00, in Cellar Nine, Lowtide Yard.
+  - region "Line-up":
+    - heading "Line-up" [level=3]
+    - list:
+      - listitem: 23:00 Moth Index, live
+      - listitem: 00:30 Ferric Tide
+      - listitem: 02:00 Quillon and Sparrow, back to back
+  - region "Tickets":
+    - heading "Tickets" [level=3]
+    - paragraph: Floor tickets are sold out. Join the waiting list and we write once, if a place opens.
+    - text: Your email for the waiting list
+    - textbox "Your email for the waiting list":
+      - /placeholder: you@example.test
+    - button "Join the list"
+    - link "Add to calendar":
+      - /url: "#sp-top"
+    - 'button "Floor: sold out" [disabled]'
+  - heading "Rest" [level=2]
+  - paragraph: Acid green on near-black, a magenta shadow set a little off, square corners.
+  - heading "Hover (held on)" [level=2]
+  - paragraph: The fill swaps to magenta and the shadow to green. The label stays dark and readable.
+  - heading "Focus (held on)" [level=2]
+  - paragraph: A cyan ring off the edge, a colour that nothing else on the page uses. Tab through the page for the real one.
+  - heading "Pressed (held on)" [level=2]
+  - paragraph: The button drops onto its shadow, which closes.
+  - heading "Disabled" [level=2]
+  - paragraph: A dashed grey edge and no shadow. It is also out of the Tab order.
+  - 'button "Floor: sold out" [disabled]'
+  - heading "Plain type where it counts" [level=2]
+  - paragraph: Warped lettering would be unreadable as a label. The headline gets it; a label, a price and a date do not.
+  - heading "How the page stays readable" [level=2]
+  - list:
+    - listitem: Contrast Acid green on near-black is 16.6 to 1, white on near-black 18.3 to 1, near-black on magenta 6.3 to 1. All text is above 4.5 to 1.
+    - listitem: Legibility Only the headline is warped. Labels, times, buttons and the date use plain type at 16 px or more.
+    - listitem: Targets and focus Every link and button is at least 44 px tall, and every one shows a cyan focus ring.
+    - listitem: Motion The chrome turns only when the system allows motion, and the page holds still otherwise.

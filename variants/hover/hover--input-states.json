@@ -1,0 +1,14 @@
+{
+  "id": "hover--input-states",
+  "entry": "hover",
+  "title": "One card, judged as a mouse and as a finger",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "The device's own hover and pointer answers read live, one card in rest, hover, focus, press, touch and disabled, and details that hover alone never holds.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "hover/InputStates.tsx",
+  "position": 1
+}

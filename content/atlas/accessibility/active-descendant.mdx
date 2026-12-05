@@ -1,0 +1,115 @@
+---
+title: 'Active descendant'
+description: 'Active descendant is a way for a text field or a list to keep the real keyboard focus on itself while an attribute names which of its items is the current one, so that assistive technology treats that item as focused.'
+type: term
+mode: wide
+area: accessibility
+otherNames:
+  - 'aria-activedescendant'
+  - 'Virtual focus'
+  - 'Fake focus'
+describedAs:
+  - 'a lit-up row in a suggestion list while the blinking cursor stays in the text box'
+  - 'I can keep typing in the search box and still go up and down the suggestions with the arrow keys'
+  - 'how a screen reader knows which suggestion is lit when the cursor never left the box'
+  - 'the trick that lets the arrows pick a list item without leaving the box you type in'
+  - 'a pretend cursor that sits on one list item while the real one stays put in the input'
+describedAsJa:
+  - '入力欄にカーソルを残したまま、候補のどれが選ばれているかを示す仕組み'
+  - '文字を打ち続けながら、矢印キーで候補を上下に選べるしくみ'
+  - '入力欄から出ていないのに、候補の一つが光っている状態'
+  - 'スクリーンリーダーに、いまどの候補にいるかを伝える見えない目印'
+  - '本物のカーソルは入力欄にあるまま、候補の上に仮のカーソルがいるように見える動き'
+notTheSameAs:
+  - entry: combobox
+    difference: 'the widget a text field and its list make together; active descendant is one way that widget keeps the focus in the field'
+  - entry: focus-ring
+    difference: 'the mark that shows where focus is, which an option under active descendant has to draw for itself because it never has the focus'
+  - entry: focus-order
+    difference: 'the order of the Tab stops of a page, where active descendant moves a highlight inside one stop'
+usedFor: 'Searchable lists such as a city picker, a command box or a tag field use it. The person keeps typing in the text field while the arrow keys move a highlight through the options below, so the field never loses its caret. The browser draws no focus mark on an option that was never focused, so the page paints the highlight itself and scrolls it into view.'
+checks:
+  - 'The text field keeps the DOM focus while the arrow keys move through the options.'
+  - 'The aria-activedescendant of the field holds the id of the highlighted option, and an element with that id exists in the page.'
+  - 'The attribute is empty or absent when no option is highlighted or the list is closed.'
+  - 'Every option has its own id, and the field points at the list with aria-controls and says aria-expanded to match.'
+  - 'The highlighted option shows a mark that does not rely on colour alone, and it scrolls into view as the highlight moves.'
+  - 'Enter chooses the highlighted option and Escape closes the list; an option that is not available is announced as such and cannot be chosen.'
+read:
+  - title: 'Active descendant'
+    url: 'https://vocab.design/active-descendant'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Active descendant" and the other names "virtual focus" and "fake focus" under it'
+  - title: 'ARIA: aria-activedescendant attribute'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-activedescendant'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading "ARIA: aria-activedescendant attribute" and the list of roles it can be set on'
+  - title: 'Developing a Keyboard Interface'
+    url: 'https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/'
+    publisher: 'W3C'
+    kind: 'Guidelines'
+    lookFor: 'the heading "Managing Focus in Composites Using aria-activedescendant"'
+  - title: 'Combobox Pattern'
+    url: 'https://www.w3.org/WAI/ARIA/apg/patterns/combobox/'
+    publisher: 'W3C'
+    kind: 'Guidelines'
+    lookFor: 'the heading "Combobox Pattern" and the part about focus and aria-activedescendant'
+see: []
+platform: web
+tier: 2
+search:
+  keywords:
+    - aria-activedescendant
+    - virtual focus
+    - fake focus
+    - lit-up
+    - row
+    - suggestion
+    - list
+    - blinking
+    - cursor
+    - stays
+    - text
+    - box
+    - i
+    - can
+    - keep
+    - typing
+    - search
+    - still
+    - go
+    - down
+    - suggestions
+    - arrow
+    - keys
+    - screen
+    - reader
+    - knows
+    - lit
+    - never
+    - left
+    - trick
+    - lets
+    - arrows
+    - pick
+    - item
+    - without
+    - leaving
+    - you
+    - type
+    - pretend
+    - sits
+    - one
+    - real
+    - put
+    - input
+    - 入力欄にカーソルを残したまま、候補のどれが選ばれているかを示す仕組み
+    - 文字を打ち続けながら、矢印キーで候補を上下に選べるしくみ
+    - 入力欄から出ていないのに、候補の一つが光っている状態
+    - スクリーンリーダーに、いまどの候補にいるかを伝える見えない目印
+    - 本物のカーソルは入力欄にあるまま、候補の上に仮のカーソルがいるように見える動き
+---
+
+<EntryPage />

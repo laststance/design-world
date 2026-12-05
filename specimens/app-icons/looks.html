@@ -1,0 +1,547 @@
+<main class="sp" id="sp-top">
+  <h1>App icons</h1>
+  <p class="lead">
+    One made-up icon for a made-up tide table app, Kelpwick. The maker draws
+    square layers; the system applies the mask and the look. Change the look and
+    the mask, and turn the guides on.
+  </p>
+
+  <section class="cell wide">
+    <h2 class="state">Try it: look, mask and guides</h2>
+    <div class="ctl-row">
+      <fieldset class="seg">
+        <legend>Look</legend>
+        <div class="row">
+          <label class="pick"
+            ><input
+              type="radio"
+              name="look"
+              id="look-def"
+              checked
+            />Default</label
+          >
+          <label class="pick"
+            ><input type="radio" name="look" id="look-dark" />Dark</label
+          >
+          <label class="pick"
+            ><input type="radio" name="look" id="look-tint" />Tinted</label
+          >
+        </div>
+      </fieldset>
+      <fieldset class="seg">
+        <legend>Mask</legend>
+        <div class="row">
+          <label class="pick"
+            ><input type="radio" name="mask" id="mask-sq" checked />Rounded
+            square</label
+          >
+          <label class="pick"
+            ><input type="radio" name="mask" id="mask-circle" />Circle</label
+          >
+        </div>
+      </fieldset>
+      <div class="seg">
+        <p class="legend-like">Guides</p>
+        <label class="pick"
+          ><input type="checkbox" id="guides" />Show the grid and centre
+          area</label
+        >
+      </div>
+    </div>
+    <div class="stage">
+      <div class="ic big" aria-hidden="true">
+        <i class="l-bg"></i><i class="l-a"></i><i class="l-b"></i
+        ><i class="guide"></i>
+      </div>
+      <div class="says">
+        <p class="cap t-def">Default look</p>
+        <p class="cap t-dark">Dark look</p>
+        <p class="cap t-tint">Tinted look</p>
+        <p class="note t-def">
+          Full colour, as drawn: a teal background, a pale moon and two deep
+          blue swells.
+        </p>
+        <p class="note t-dark">
+          The same shapes in more subdued colour. A colour background still
+          gives the most contrast.
+        </p>
+        <p class="note t-tint">
+          The same shapes in one tint on a dark ground, even more subdued.
+        </p>
+        <p class="note m-sq">
+          Mask: rounded square, as on iPhone, iPad and Mac.
+        </p>
+        <p class="note m-circle">Mask: circle, as on Apple Watch and Vision.</p>
+        <p class="note g-on">
+          Guides on: the thirds grid and the centre area. Keep the main shape
+          inside it, so no mask or system effect cuts into it.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cell wide">
+    <h2 class="state">Layers: what the maker hands over</h2>
+    <p class="note">
+      Square, unmasked layers with clean edges: a full-bleed opaque background
+      and one or more foreground layers. The system stacks them and cuts the
+      mask.
+    </p>
+    <ul class="layers" aria-hidden="true">
+      <li>
+        <span class="sq"><i class="l-bg"></i></span
+        ><span class="cap">Background layer</span>
+      </li>
+      <li>
+        <span class="sq chk"><i class="l-a"></i></span
+        ><span class="cap">Foreground layer 1</span>
+      </li>
+      <li>
+        <span class="sq chk"><i class="l-b"></i></span
+        ><span class="cap">Foreground layer 2</span>
+      </li>
+      <li>
+        <span class="ic mid"
+          ><i class="l-bg"></i><i class="l-a"></i><i class="l-b"></i
+        ></span>
+        <span class="cap">After the system's mask</span>
+      </li>
+    </ul>
+  </section>
+
+  <section class="cell wide">
+    <h2 class="state">Sizes: one picture, smaller everywhere else</h2>
+    <p class="note">
+      The maker supplies one large square. The system makes the smaller sizes
+      that show in places such as Settings and notifications. Sizes below are
+      drawn for this page.
+    </p>
+    <ul class="sizes" aria-hidden="true">
+      <li>
+        <span class="ic s72"
+          ><i class="l-bg"></i><i class="l-a"></i><i class="l-b"></i></span
+        ><span class="cap">72 px</span>
+      </li>
+      <li>
+        <span class="ic s48"
+          ><i class="l-bg"></i><i class="l-a"></i><i class="l-b"></i></span
+        ><span class="cap">48 px</span>
+      </li>
+      <li>
+        <span class="ic s32"
+          ><i class="l-bg"></i><i class="l-a"></i><i class="l-b"></i></span
+        ><span class="cap">32 px</span>
+      </li>
+      <li>
+        <span class="ic s24"
+          ><i class="l-bg"></i><i class="l-a"></i><i class="l-b"></i></span
+        ><span class="cap">24 px</span>
+      </li>
+    </ul>
+  </section>
+
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Simple (holds up small)</h2>
+      <div class="pair" aria-hidden="true">
+        <span class="ic s72"
+          ><i class="l-bg"></i><i class="l-a"></i><i class="l-b"></i
+        ></span>
+        <span class="ic s24"
+          ><i class="l-bg"></i><i class="l-a"></i><i class="l-b"></i
+        ></span>
+      </div>
+      <p class="note">
+        Two big filled shapes on a plain background. At 24 px you can still tell
+        what it is.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Too much detail (a bad example)</h2>
+      <div class="pair" aria-hidden="true">
+        <span class="ic s72 busy"
+          ><i class="l-bg"></i><i class="b-lines"></i><i class="b-dots"></i
+          ><i class="b-ring"></i><i class="b-text">TIDES NOW</i></span
+        >
+        <span class="ic s24 busy"
+          ><i class="l-bg"></i><i class="b-lines"></i><i class="b-dots"></i
+          ><i class="b-ring"></i><i class="b-text">TIDES NOW</i></span
+        >
+      </div>
+      <p class="note">
+        Hair-thin lines, small dots and small words. At 24 px they blur into
+        noise. Text in an icon also cannot be localised.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">What the sources give as numbers</h2>
+      <ul class="facts">
+        <li>
+          <span class="cap">Apple (iOS, iPadOS, macOS)</span>layout size 1024 by
+          1024 px, a square the system masks
+        </li>
+        <li>
+          <span class="cap">Android adaptive icon</span>layers 108 by 108 dp,
+          the logo no larger than 66 by 66 dp; the outer 18 dp of each side is
+          left for the mask and effects
+        </li>
+      </ul>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+    /* Default look: full colour */
+    --ic-bg: linear-gradient(160deg, #5fd6c4, #1e7fb0);
+    --ic-a: #fff6d8;
+    --ic-b: rgb(13 59 102 / 0.88);
+    --mask-r: 22%;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .pick input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .pick:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #1d2b3d;
+  }
+  .sp .seg {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp .seg legend,
+  .sp .legend-like {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .ctl-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 32px;
+  }
+
+  /* The looks and masks, switched by the radios */
+  .sp:has(#look-dark:checked) {
+    --ic-bg: linear-gradient(160deg, #16303a, #0b1a26);
+    --ic-a: #e0cf90;
+    --ic-b: rgb(42 143 179 / 0.82);
+  }
+  .sp:has(#look-tint:checked) {
+    --ic-bg: #20242b;
+    --ic-a: #9ad1ff;
+    --ic-b: rgb(154 209 255 / 0.5);
+  }
+  .sp:has(#mask-circle:checked) {
+    --mask-r: 50%;
+  }
+
+  /* The icon: a square cut by the mask, with its layers stacked inside */
+  .sp .ic {
+    position: relative;
+    display: block;
+    flex: none;
+    width: var(--s, 8rem);
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--mask-r);
+    background: #0a0a0a;
+  }
+  .sp .ic.big {
+    --s: 10rem;
+  }
+  .sp .ic.mid {
+    --s: 5.5rem;
+  }
+  .sp .ic.s72 {
+    --s: 72px;
+  }
+  .sp .ic.s48 {
+    --s: 48px;
+  }
+  .sp .ic.s32 {
+    --s: 32px;
+  }
+  .sp .ic.s24 {
+    --s: 24px;
+  }
+  .sp .l-bg {
+    position: absolute;
+    inset: 0;
+    background: var(--ic-bg);
+  }
+  .sp .l-a {
+    position: absolute;
+    left: 56%;
+    top: 14%;
+    width: 28%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--ic-a);
+  }
+  /* Two overlapping swells: filled shapes, see-through where they overlap */
+  .sp .l-b {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 28% 118%, var(--ic-b) 0 54%, transparent 54.4%),
+      radial-gradient(circle at 80% 124%, var(--ic-b) 0 50%, transparent 50.4%);
+  }
+  /* Guides: thirds grid and the centre area, visible on any background */
+  .sp .guide {
+    display: none;
+    position: absolute;
+    inset: 0;
+    mix-blend-mode: difference;
+    background:
+      linear-gradient(#fff, #fff) 33.3% 0 / 1px 100% no-repeat,
+      linear-gradient(#fff, #fff) 66.6% 0 / 1px 100% no-repeat,
+      linear-gradient(#fff, #fff) 0 33.3% / 100% 1px no-repeat,
+      linear-gradient(#fff, #fff) 0 66.6% / 100% 1px no-repeat;
+  }
+  .sp .guide::after {
+    content: '';
+    position: absolute;
+    inset: 18%;
+    border: 2px dashed #fff;
+  }
+  .sp:has(#guides:checked) .guide {
+    display: block;
+  }
+  .sp:has(#mask-circle:checked) .guide::after {
+    border-radius: 50%;
+  }
+
+  .sp .stage {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 24px;
+    padding: 16px;
+    border-radius: 10px;
+    background: #0a0a0a;
+  }
+  .sp .says {
+    display: grid;
+    gap: 8px;
+    flex: 1 1 14rem;
+    min-width: 0;
+  }
+  .sp .t-dark,
+  .sp .t-tint,
+  .sp .m-circle,
+  .sp .g-on {
+    display: none;
+  }
+  .sp:has(#look-dark:checked) .t-def,
+  .sp:has(#look-tint:checked) .t-def,
+  .sp:has(#mask-circle:checked) .m-sq {
+    display: none;
+  }
+  .sp:has(#look-dark:checked) .t-dark,
+  .sp:has(#look-tint:checked) .t-tint,
+  .sp:has(#mask-circle:checked) .m-circle,
+  .sp:has(#guides:checked) .g-on {
+    display: block;
+  }
+
+  /* The layers shown apart: unmasked squares */
+  .sp .layers,
+  .sp .sizes {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+  }
+  .sp .layers li,
+  .sp .sizes li {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+    align-content: start;
+  }
+  .sp .sq {
+    position: relative;
+    display: block;
+    width: 5.5rem;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border: 1px solid #4a4a4a;
+    background: #0a0a0a;
+  }
+  .sp .chk {
+    background: repeating-conic-gradient(#2c2c2c 0 25%, #1a1a1a 0 50%) 0 0 /
+      14px 14px;
+  }
+  .sp .sizes {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr));
+    align-items: end;
+  }
+  .sp .pair {
+    display: flex;
+    align-items: end;
+    gap: 24px;
+    padding: 12px;
+    border-radius: 10px;
+    background: #0a0a0a;
+  }
+
+  /* The too-busy icon: hair lines, dots, a thin ring and small words */
+  .sp .busy .l-bg {
+    background: linear-gradient(160deg, #5fd6c4, #1e7fb0);
+  }
+  .sp .b-lines {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent 0 3px,
+      rgb(255 255 255 / 0.85) 3px 4px
+    );
+  }
+  .sp .b-dots {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(#0d3b66 1.4px, transparent 1.6px) 0 0 / 6px 6px;
+  }
+  .sp .b-ring {
+    position: absolute;
+    inset: 12%;
+    border: 1px solid #fff;
+    border-radius: 50%;
+  }
+  .sp .b-text {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 44%;
+    font-size: 0.4em;
+    font-style: normal;
+    font-weight: 600;
+    text-align: center;
+    color: #072a47;
+  }
+  .sp .ic.s72.busy .b-text {
+    font-size: 8px;
+  }
+  .sp .ic.s24.busy .b-text {
+    font-size: 3px;
+  }
+
+  .sp .facts {
+    display: grid;
+    gap: 8px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+  }
+  .sp .facts li {
+    display: grid;
+    gap: 4px;
+    padding: 12px;
+    border: 1px solid #4a4a4a;
+    border-radius: 8px;
+  }
+</style>

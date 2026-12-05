@@ -1,0 +1,24 @@
+- main:
+  - heading "Chunking content" [level=1]
+  - paragraph: The same help text three ways, and the same key two ways. Pick one and read it as if you had to find one fact fast.
+  - heading "Help text" [level=2]
+  - group "How the text is cut":
+    - text: How the text is cut
+    - radio "One block" [checked]
+    - text: One block
+    - radio "In chunks"
+    - text: In chunks
+    - radio "Over-chunked"
+    - text: Over-chunked
+  - article:
+    - paragraph: To change a pickup, open the Parcels list and choose the parcel whose pickup you want to move. Press Change pickup, pick a new day and a time window, then press Save. A pickup can be moved up to two times before the courier is on the way; after that it is locked and you have to cancel the order instead. Changes made after four in the afternoon count for the next working day. You get an email and a text message when the new pickup is confirmed.
+  - paragraph: "One block: every fact is in there, but nothing says where one step ends and the next begins, so the eye has to read all of it."
+  - heading "A key to read out or copy" [level=2]
+  - group "How the key is written":
+    - text: How the key is written
+    - radio "One run" [checked]
+    - text: One run
+    - radio "Groups of four"
+    - text: Groups of four
+  - img "K 7 M 2 9 Q X 4 T B 5 8 W D 3 1"
+  - paragraph: Sixteen characters are the same in both. In groups, each part can be read aloud, held in mind and checked on its own, so a slip is easier to find.

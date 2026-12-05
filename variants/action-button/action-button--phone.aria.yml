@@ -1,0 +1,34 @@
+- main:
+  - 'heading "Action button: a phone" [level=1]'
+  - paragraph: Choose what the key does, then hold the orange key on the left edge. The action runs only if the hold lasts long enough.
+  - text: Action button is set to
+  - radiogroup "Action button is set to":
+    - radio "Silence ringer" [checked]
+    - radio "Turn light on"
+    - radio "Start note"
+    - radio "Start timer"
+  - button "Action button, hold to run": Action
+  - paragraph: Silence ringer
+  - text: Silent Light Notes 0 Timer
+  - status: Hold the Action button to run the action you chose.
+  - paragraph: Hold the key until the meter is full. This specimen waits 0.6 seconds; let go early and nothing runs.
+  - button "Run without holding"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the phone's key, held still and named. Hold the orange key above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Idle" [level=3]
+        - paragraph: Nothing is held. The screen invites a hold, and the meter is empty.
+      - listitem:
+        - heading "Holding" [level=3]
+        - paragraph: The key is held down and the meter fills. Let go before it is full and nothing runs.
+      - listitem:
+        - heading "Ran" [level=3]
+        - paragraph: The hold lasted long enough. The action ran, and the screen says what it did.
+      - listitem:
+        - heading "Released too soon" [level=3]
+        - paragraph: The key came up before the meter filled. Nothing ran, and the screen says so.
+      - listitem:
+        - heading "Set to another action" [level=3]
+        - paragraph: A different action was picked in the settings. The key runs that one from now on.

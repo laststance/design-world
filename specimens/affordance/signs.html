@@ -1,0 +1,627 @@
+<main class="sp" id="sp-top">
+  <h1>Affordance</h1>
+  <p class="lead">
+    An affordance is what a person can do with a thing. A sign can match that,
+    lie about it, or be missing. Four made-up cases follow; each says which one
+    it is.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Visible affordance</h2>
+      <p class="note">
+        Looks pressable and is. Press it, or Tab to it and press Space. It is a
+        check box drawn as a button.
+      </p>
+      <div class="row">
+        <label class="btn tgl"
+          ><input class="vh" type="checkbox" /><span>Pin note</span></label
+        >
+        <span class="out"
+          ><span class="off">Resting: not pinned</span
+          ><span class="on">Pressed: pinned</span></span
+        >
+      </div>
+      <div class="row">
+        <span class="btn is-hover" aria-hidden="true">Pin note</span
+        ><span class="cap">Hover held on</span>
+      </div>
+      <div class="row">
+        <span class="btn is-focus" aria-hidden="true">Pin note</span
+        ><span class="cap">Focus held on</span>
+      </div>
+      <p class="verdict ok">
+        <svg
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M5 12l5 5 9-10"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          /></svg
+        >The sign matches the action
+      </p>
+    </section>
+
+    <section class="cell">
+      <h2 class="state">False affordance</h2>
+      <p class="note">Looks pressable and is not. Pressing does nothing.</p>
+      <div class="row">
+        <span class="btn fake">Free delivery</span
+        ><span class="cap">Raised like a button, only a label</span>
+      </div>
+      <div class="row">
+        <span class="flink">Terms apply</span
+        ><span class="cap">Underlined like a link, not a link</span>
+      </div>
+      <h3 class="state">Better</h3>
+      <div class="row">
+        <span class="tag">Free delivery</span
+        ><span class="cap">Flat, so it reads as a label</span>
+      </div>
+      <p class="verdict no">
+        <svg
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M6 6l12 12M18 6L6 18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          /></svg
+        >The sign promises an action that is not there
+      </p>
+    </section>
+
+    <section class="cell">
+      <h2 class="state">Hidden affordance</h2>
+      <p class="note">
+        Pressable and gives no sign. The first row opens when pressed, and shows
+        its only sign when it has focus.
+      </p>
+      <div class="hwrap">
+        <label class="hrow"
+          ><input class="vh" type="checkbox" /><span>Order #4821</span></label
+        >
+        <p class="hdet">Delivered 3 May. 2 items.</p>
+      </div>
+      <h3 class="state">Better: a chevron says it opens</h3>
+      <div class="hwrap">
+        <label class="hrow sign"
+          ><input class="vh" type="checkbox" /><span>Order #4822</span
+          ><svg
+            class="chev"
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="M6 9l6 6 6-6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            /></svg
+        ></label>
+        <p class="hdet">Delivered 5 May. 1 item.</p>
+      </div>
+      <p class="verdict no">
+        <svg
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M6 6l12 12M18 6L6 18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          /></svg
+        >Nobody learns the first row opens unless they try it
+      </p>
+    </section>
+
+    <section class="cell">
+      <h2 class="state">Hover-only affordance</h2>
+      <p class="note">
+        A pressable action that shows only while a mouse pointer is on the row.
+        A touch screen has no pointer to rest on it.
+      </p>
+      <div class="hov" aria-hidden="true">
+        <span>Order #4823</span><span class="arch">Archive</span>
+      </div>
+      <p class="cap">Pointer on the row: the action shows</p>
+      <div class="hov" aria-hidden="true">
+        <span>Order #4823</span><span class="arch gone">Archive</span>
+      </div>
+      <p class="cap">Touch, or no pointer: no sign at all</p>
+      <p class="verdict no">
+        <svg
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M6 6l12 12M18 6L6 18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          /></svg
+        >The action is hidden for everyone without a pointer
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp fieldset,
+  .sp legend,
+  .sp pre {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #f5f5f5;
+  }
+
+  /* The toggle: a fieldset of radio buttons or check boxes drawn as pills */
+  .sp .choice {
+    min-width: 0;
+    border: 0;
+    padding: 0;
+  }
+  .sp .choice legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #767676;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .opt:hover,
+  .sp .opt.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .opt:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #14243a;
+  }
+  .sp .opt:has(input:focus-visible),
+  .sp .opt.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt span::before {
+    content: '' / '\25CB  ';
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 8px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    vertical-align: -1px;
+  }
+  .sp .opt input:checked + span::before {
+    content: '' / '\25CF  ';
+    background: currentColor;
+  }
+  .sp .opt.chk span::before {
+    content: '' / '\25A1  ';
+    border-radius: 2px;
+  }
+  .sp .opt.chk input:checked + span::before {
+    content: '' / '\25A0  ';
+    background: currentColor;
+  }
+
+  /* Markup and tree listings */
+  .sp .code {
+    margin: 0;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0f0f0f;
+    color: #d4d4d4;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .sp .code .bad {
+    color: #ff8a8a;
+    text-decoration: underline wavy;
+    text-underline-offset: 3px;
+  }
+  .sp .code .good {
+    color: #6fdc8c;
+  }
+  .sp .tree {
+    display: grid;
+    gap: 4px;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+  .sp .tree ul {
+    display: grid;
+    gap: 4px;
+    margin-top: 4px;
+    margin-left: 6px;
+    padding-left: 12px;
+    border-left: 1px solid #4a4a4a;
+  }
+  .sp .tree .role {
+    color: #7cb7ff;
+    font-weight: 600;
+  }
+  .sp .tree .nm {
+    color: #f5f5f5;
+  }
+  .sp .tree .st {
+    color: #fbbf24;
+  }
+  .sp .tree .miss {
+    color: #ff8a8a;
+    font-weight: 600;
+  }
+
+  /* The announcement strip: what a screen reader says, part by part */
+  .sp .strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .seg {
+    display: grid;
+    gap: 2px;
+    padding: 6px 10px;
+    border: 1px solid #4a4a4a;
+    border-radius: 8px;
+    background: #0f0f0f;
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+  .sp .seg small {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #b3b3b3;
+  }
+  .sp .seg.miss {
+    border-style: dashed;
+    border-color: #ff8a8a;
+    color: #ff8a8a;
+  }
+  .sp .seg.dsc {
+    border-color: #7cb7ff;
+  }
+  .sp .says {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #f5f5f5;
+  }
+  .sp .verdict {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .sp .verdict svg {
+    flex: none;
+    margin-top: 2px;
+  }
+  .sp .ok {
+    color: #6fdc8c;
+  }
+  .sp .no {
+    color: #ff8a8a;
+  }
+  .sp .wn {
+    color: #fbbf24;
+  }
+  .sp .num {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #7cb7ff;
+    color: #0a0a0a;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp h3.state {
+    margin-top: 4px;
+  }
+
+  /* A raised button: the look that says "press me" */
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid #9a9a9a;
+    border-bottom-width: 3px;
+    border-radius: 10px;
+    background: linear-gradient(#2c2c2c, #1f1f1f);
+    color: #f5f5f5;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sp .btn.tgl {
+    position: relative;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #d4d4d4;
+    background: linear-gradient(#383838, #2a2a2a);
+  }
+  .sp .btn.is-focus,
+  .sp .btn.tgl:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .btn.tgl:has(input:checked) {
+    border-color: #7cb7ff;
+    border-bottom-width: 1px;
+    background: #14243a;
+    transform: none;
+  }
+  .sp .out span {
+    font-size: 0.875rem;
+    color: #d4d4d4;
+  }
+  .sp .out .on {
+    display: none;
+    color: #7cb7ff;
+    font-weight: 600;
+  }
+  .sp .cell:has(.tgl input:checked) .out .on {
+    display: inline;
+  }
+  .sp .cell:has(.tgl input:checked) .out .off {
+    display: none;
+  }
+
+  /* False affordance: looks pressable, is not */
+  .sp .btn.fake {
+    cursor: default;
+  }
+  .sp .flink {
+    color: #7cb7ff;
+    text-decoration: underline;
+    font-size: 0.9375rem;
+  }
+  .sp .tag {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: #1d2a1d;
+    color: #b9efc6;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  /* Hidden affordance: pressable, no sign until focus */
+  .sp .hwrap {
+    display: grid;
+    gap: 6px;
+  }
+  .sp .hrow {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 4px;
+    border-radius: 6px;
+    color: #f5f5f5;
+    font-size: 0.9375rem;
+    cursor: default;
+  }
+  .sp .hrow:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .hrow.sign {
+    cursor: pointer;
+    padding: 0 12px;
+    border: 1px solid #7a7a7a;
+    background: #1f1f1f;
+  }
+  .sp .hrow .chev {
+    margin-left: auto;
+    flex: none;
+  }
+  .sp .hrow:has(input:checked) .chev {
+    transform: rotate(180deg);
+  }
+  .sp .hdet {
+    display: none;
+    padding-left: 4px;
+    font-size: 0.875rem;
+    color: #b3b3b3;
+  }
+  .sp .hwrap:has(input:checked) .hdet {
+    display: block;
+  }
+
+  /* Hover-only affordance */
+  .sp .hov {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0f0f0f;
+    font-size: 0.9375rem;
+  }
+  .sp .arch {
+    padding: 6px 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 8px;
+    background: #1f1f1f;
+    font-size: 0.875rem;
+  }
+  .sp .arch.gone {
+    visibility: hidden;
+  }
+</style>

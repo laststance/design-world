@@ -1,0 +1,24 @@
+- main:
+  - heading "Accessibility annotation" [level=1]
+  - paragraph: A picture of a screen cannot show its landmarks, heading levels, focus order or alternative text. Annotations are notes on the design that say them. Turn each layer on and off on the made-up booking screen.
+  - group "Layers of notes":
+    - text: Layers of notes
+    - checkbox "■ Landmarks" [checked]
+    - text: ■ Landmarks
+    - checkbox "■ Heading levels" [checked]
+    - text: ■ Heading levels
+    - checkbox "□ Focus order"
+    - text: □ Focus order
+    - checkbox "□ Alternative text"
+    - text: □ Alternative text
+    - checkbox "□ Reading order"
+    - text: □ Reading order
+  - heading "The design with its notes" [level=2]
+  - heading "The notes, as text" [level=2]
+  - list:
+    - listitem:
+      - heading "Landmarks" [level=3]
+      - paragraph: "banner: top bar. complementary: Need help. main: the booking. contentinfo: footer links."
+    - listitem:
+      - heading "Heading levels" [level=3]
+      - paragraph: "H1: Book a boat tour. H2: Pick a day. H2: Your details. The Need help line is no heading."

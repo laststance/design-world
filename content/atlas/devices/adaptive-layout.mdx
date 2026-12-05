@@ -1,0 +1,112 @@
+---
+title: 'Adaptive layout'
+description: 'An adaptive layout switches between a few drawn arrangements chosen by the size class of the window, so that navigation and the number of panes change at set thresholds instead of one design stretching.'
+type: term
+mode: wide
+area: devices
+otherNames:
+  - 'Adaptive design'
+  - 'Adaptive versus responsive'
+  - 'Adaptive apps'
+describedAs:
+  - 'an app that shows one screen at a time on a phone and two or three side by side on a wide display'
+  - 'the bottom tab bar on a phone that becomes a strip down the side on a tablet and a labelled menu on a desktop'
+  - 'a design drawn separately for small, medium and large windows, not one that just stretches'
+  - 'the way a mail app shows the message list and the message together when there is room, and one after the other when there is not'
+  - 'a screen that jumps to a new arrangement at certain widths and holds still in between'
+describedAsJa:
+  - 'スマートフォンでは一度に一画面、広い画面では二つや三つを並べて見せるアプリ'
+  - '携帯では下の帯だったメニューが、タブレットでは横の細い帯、パソコンでは文字付きの一覧になる配置'
+  - '小さい窓、中くらいの窓、大きい窓のそれぞれのために描き分けた、ただ引き伸ばすのではない設計'
+  - 'メールアプリが、広ければ一覧と本文を同時に、狭ければ順番に見せる、あの切り替え'
+  - 'ある幅でぱっと切り替わり、その間は変わらない配置'
+notTheSameAs:
+  - entry: responsive-layout
+    difference: 'one arrangement that adjusts continuously to any width; an adaptive layout holds one of a few drawn arrangements until the next threshold'
+  - entry: breakpoints
+    difference: 'the width thresholds themselves; an adaptive layout is the set of arrangements that those thresholds choose between'
+  - entry: mobile-first
+    difference: 'a way of writing styles that starts from the smallest screen; adaptive layout is about drawing a different arrangement for each size class'
+usedFor: 'Apps that run on phones, tablets, foldables and resizable desktop windows use adaptive layouts to decide how much to show at once. Navigation can move from a bottom bar to a side rail to a sidebar, and a list with its detail can go from one pane at a time to side by side. The open item should survive a change of size class.'
+checks:
+  - 'The arrangement changes at defined width thresholds and does not change between them.'
+  - 'Each size class has its own drawn arrangement, with its own form of navigation.'
+  - 'The open item and the scroll position survive a change from one size class to another.'
+  - 'Every arrangement is checked at its own width, down to the narrowest in its class.'
+  - 'Every control keeps a 44 by 44 px target in every arrangement.'
+read:
+  - title: 'Adaptive layout (adaptive design) · layout · vocab.design'
+    url: 'https://vocab.design/adaptive-layout'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Adaptive layout", and the passages on size classes and on adaptive versus responsive'
+  - title: 'Get started with adaptive apps | Jetpack Compose | Android Developers'
+    url: 'https://developer.android.com/develop/ui/compose/layouts/adaptive'
+    publisher: 'Android Developers'
+    kind: 'Documentation'
+    lookFor: 'the paragraph that says adaptive apps replace layout components and show or hide content, and the list-detail layout example'
+  - title: 'Use window size classes | Jetpack Compose | Android Developers'
+    url: 'https://developer.android.com/develop/ui/compose/layouts/adaptive/use-window-size-classes'
+    publisher: 'Android Developers'
+    kind: 'Documentation'
+    lookFor: 'the table of compact, medium and expanded width breakpoints'
+see: []
+platform: any
+tier: 2
+search:
+  keywords:
+    - adaptive design
+    - adaptive versus responsive
+    - adaptive apps
+    - app
+    - shows
+    - one
+    - screen
+    - time
+    - phone
+    - two
+    - three
+    - side
+    - wide
+    - display
+    - bottom
+    - tab
+    - bar
+    - becomes
+    - strip
+    - down
+    - tablet
+    - labelled
+    - menu
+    - desktop
+    - drawn
+    - separately
+    - small
+    - medium
+    - large
+    - windows
+    - just
+    - stretches
+    - way
+    - mail
+    - message
+    - list
+    - together
+    - there
+    - room
+    - other
+    - jumps
+    - new
+    - arrangement
+    - certain
+    - widths
+    - holds
+    - still
+    - スマートフォンでは一度に一画面、広い画面では二つや三つを並べて見せるアプリ
+    - 携帯では下の帯だったメニューが、タブレットでは横の細い帯、パソコンでは文字付きの一覧になる配置
+    - 小さい窓、中くらいの窓、大きい窓のそれぞれのために描き分けた、ただ引き伸ばすのではない設計
+    - メールアプリが、広ければ一覧と本文を同時に、狭ければ順番に見せる、あの切り替え
+    - ある幅でぱっと切り替わり、その間は変わらない配置
+---
+
+<EntryPage />

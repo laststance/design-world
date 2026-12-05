@@ -1,0 +1,126 @@
+- main:
+  - heading "Three ways to sign in" [level=1]
+  - paragraph: Three pretend forms of a made-up app. Nothing is sent. Paste into each field with Ctrl+V or Command+V, or press Paste a sample, and read what the field says. The forms show what a person meets; the criterion's own words, at the source named on the entry page, say when a test is allowed.
+  - region "A. Paste blocked, puzzle to solve":
+    - heading "A. Paste blocked, puzzle to solve" [level=2]
+    - paragraph: No alternative, no helper
+    - paragraph: "Two steps test the person: the password has to be recalled and typed, and a puzzle has to be solved. Nothing else gets them in."
+    - paragraph:
+      - text: "State:"
+      - strong: Empty
+    - text: Email
+    - textbox "Email"
+    - paragraph:
+      - text: autocomplete=
+      - code: "off"
+    - button "Paste a sample into the Email field (form A)": Paste a sample
+    - status: No paste tried yet. Press Ctrl+V or Command+V in the field, or use the button.
+    - text: Password
+    - textbox "Password"
+    - paragraph:
+      - text: autocomplete=
+      - code: "off"
+    - button "Paste a sample into the Password field (form A)": Paste a sample
+    - status: No paste tried yet. Press Ctrl+V or Command+V in the field, or use the button.
+    - paragraph: "Prove you are human: 4, 8, 12, … which number comes next?"
+    - text: Puzzle answer
+    - textbox "Puzzle answer"
+    - paragraph:
+      - text: autocomplete=
+      - code: "off"
+    - button "Paste a sample into the Puzzle answer field (form A)": Paste a sample
+    - status: No paste tried yet. Press Ctrl+V or Command+V in the field, or use the button.
+    - button "Sign in (form A)": Sign in
+    - status: Not signed in.
+    - paragraph:
+      - strong: "What a browser or a password manager can do here:"
+      - text: A password manager that fills through the clipboard has nowhere to put the password, and the browser is told not to offer a saved one.
+  - region "B. Paste allowed, password manager welcome":
+    - heading "B. Paste allowed, password manager welcome" [level=2]
+    - paragraph: "A helper: paste and autofill work"
+    - paragraph: The password is still a secret to know, but the field takes paste and names its purpose, so a tool can supply it. A button shows the characters.
+    - paragraph:
+      - text: "State:"
+      - strong: Empty
+    - text: Email
+    - textbox "Email"
+    - paragraph:
+      - text: autocomplete=
+      - code: username
+    - button "Paste a sample into the Email field (form B)": Paste a sample
+    - status: No paste tried yet. Press Ctrl+V or Command+V in the field, or use the button.
+    - text: Password
+    - textbox "Password"
+    - paragraph:
+      - text: autocomplete=
+      - code: current-password
+    - button "Paste a sample into the Password field (form B)": Paste a sample
+    - button "Show password"
+    - status: No paste tried yet. Press Ctrl+V or Command+V in the field, or use the button.
+    - button "Sign in (form B)": Sign in
+    - status: Not signed in.
+    - paragraph:
+      - strong: "What a browser or a password manager can do here:"
+      - text: The browser or a password manager can fill both fields, and tell them apart by their autocomplete tokens.
+  - region "C. A code, pasted whole":
+    - heading "C. A code, pasted whole" [level=2]
+    - paragraph: "Another way in: a code"
+    - paragraph: No password to recall and no puzzle. A code arrives on a device and goes into one field, and a button asks for a new one if it does not come.
+    - paragraph:
+      - text: "State:"
+      - strong: Empty
+    - paragraph: "A pretend device called Pocket Slate shows this code:"
+    - paragraph: "482913"
+    - text: Code from your device
+    - textbox "Code from your device"
+    - paragraph:
+      - text: autocomplete=
+      - code: one-time-code
+    - button "Paste a sample into the Code from your device field (form C)": Paste a sample
+    - status: No paste tried yet. Press Ctrl+V or Command+V in the field, or use the button.
+    - button "Send a new code"
+    - button "Sign in with the code (form C)": Sign in with the code
+    - status: Not signed in.
+    - paragraph:
+      - strong: "What a browser or a password manager can do here:"
+      - text: A phone or a browser can offer the code it received, because the field carries the one-time-code token.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the forms, held still and named. Paste into the fields and press the buttons above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Empty" [level=3]
+        - paragraph: Nothing is typed or pasted yet. Each field says it has had no paste, and how to try one.
+      - listitem:
+        - heading "Filled" [level=3]
+        - paragraph: Something is typed or pasted and no button has been pressed. A password shows as dots until Show password is on.
+      - listitem:
+        - heading "Paste accepted" [level=3]
+        - paragraph: The field took the paste, and its live region says how many characters arrived and why that worked.
+      - listitem:
+        - heading "Paste blocked" [level=3]
+        - paragraph: The field cancelled the paste. The note turns dashed and says nothing arrived, and what that costs the person.
+      - listitem:
+        - heading "Puzzle not solved" [level=3]
+        - paragraph: The answer to the puzzle of form A was wrong. The form has no other way in, and says so.
+      - listitem:
+        - heading "Wrong code" [level=3]
+        - paragraph: The code does not match the one on the device. The form says what was wrong and what to do, and keeps what was typed.
+      - listitem:
+        - heading "Code resent" [level=3]
+        - paragraph: Send a new code was pressed. The device shows a new code, the old one stops working, and the field is empty again.
+      - listitem:
+        - heading "Signed in" [level=3]
+        - paragraph: The form is replaced by a panel that takes focus, says the person is in, and offers Start again. Nothing was sent anywhere.
+      - listitem:
+        - heading "Password shown" [level=3]
+        - paragraph: "Show password is pressed: the dots turn into the characters, so that a person can check what a manager or a paste put there."
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over a button: its border and its surface get lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on a button or an input: a white outline stands off its edge."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "A mouse button or a finger is down on a button: it turns darker and its border brighter."

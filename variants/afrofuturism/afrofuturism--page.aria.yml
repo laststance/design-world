@@ -1,0 +1,48 @@
+- main:
+  - heading "Afrofuturism" [level=1]
+  - paragraph: A cultural movement before it is a look. This made-up page, Orrery Hall, a night library for imagined futures, borrows only the colours and the habit of treating pattern as structure. Its shapes are plain geometry drawn for this site, and it copies no textile.
+  - heading "The page" [level=2]
+  - paragraph: A deep indigo ground with gold and copper as the light, wide-set capitals, orbits, and a building drawn as architecture. The rings turn slowly while motion is allowed.
+  - link "Orrery Hall":
+    - /url: "#sp-top"
+  - navigation "Library pages":
+    - link "Visit":
+      - /url: "#sp-top"
+    - link "Rooms":
+      - /url: "#af-rooms"
+    - link "Reserve":
+      - /url: "#af-reserve"
+  - heading "Futures are built here" [level=3]
+  - paragraph: A reading hall open after dark, with a slow telescope on the roof and a shelf for every kind of tomorrow. Free to enter.
+  - region "Rooms":
+    - heading "Rooms" [level=3]
+    - list:
+      - listitem: The Slow Rocket Room Stories of leaving, and of coming home changed.
+      - listitem: Tide Maps Atlases of cities that do not exist yet.
+      - listitem: Seed Ships Plans for gardens that cross the dark.
+  - region "Reserve a seat":
+    - heading "Reserve a seat" [level=3]
+    - text: Your email for the confirmation
+    - textbox "Your email for the confirmation":
+      - /placeholder: you@example.test
+    - button "Reserve"
+    - link "See the opening hours":
+      - /url: "#sp-top"
+    - 'button "Late night: full" [disabled]'
+  - heading "Rest" [level=2]
+  - paragraph: Gold on deep indigo, square cut corners, a copper edge.
+  - heading "Hover (held on)" [level=2]
+  - paragraph: The fill warms from gold to copper. The label stays dark.
+  - heading "Focus (held on)" [level=2]
+  - paragraph: A pale blue ring off the edge, a colour used nowhere else. Tab through the page for the real one.
+  - heading "Pressed (held on)" [level=2]
+  - paragraph: The button sinks a little and its copper edge closes.
+  - heading "Disabled" [level=2]
+  - paragraph: A dashed edge, no fill, dimmer text. It is out of the Tab order.
+  - 'button "Late night: full" [disabled]'
+  - heading "What the style draws on" [level=2]
+  - list:
+    - listitem: "A movement first The word was coined in a 1993 essay, though the work it names is older: music from the 1950s to the 1970s, novels, art and film. It imagines the future from the experience of the African diaspora, and it tends to claim technology, not fear it. Phillips Collection; vocab.design"
+    - listitem: What it looks like A deep indigo, black or midnight ground with gold or copper as the light, cosmic images such as orbits, bold wide capitals, and textile-derived geometry used as columns, frames and dividers, not wallpaper. vocab.design
+    - listitem: Care Patterns such as kente, adinkra and Ndebele belong to peoples who still make them, so the care is about attribution. Name your references, work with the communities involved, and do not shrink the movement to indigo and gold. vocab.design
+    - listitem: What this page does It shows no real person, brand, film or artwork. Its pattern is made of triangles and circles drawn for this site and matches no textile. It borrows a palette, which is the least of the style.

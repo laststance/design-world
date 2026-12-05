@@ -1,0 +1,61 @@
+- main:
+  - heading "Feed" [level=1]
+  - paragraph: A feed loads more articles as you go. Tab to an article, then press Page Down to move through them.
+  - paragraph:
+    - text: "State:"
+    - strong: Idle
+  - paragraph: Press Tab to reach an article, then Page Down to move through the feed.
+  - heading "What a screen reader says (written out)" [level=2]
+  - paragraph: Harbour notes. Feed. 4 articles loaded. More can load.
+  - heading "Harbour notes" [level=2]
+  - checkbox "Make the next load fail"
+  - text: Make the next load fail
+  - feed "Harbour notes":
+    - article "Ferry timetable changes from Monday":
+      - heading "Ferry timetable changes from Monday" [level=3]
+      - paragraph: The 7:40 sailing leaves at 7:55 while the east pier is repaired.
+    - article "Tide pool walk this Saturday":
+      - heading "Tide pool walk this Saturday" [level=3]
+      - paragraph: Meet at the lighthouse steps at nine. Bring boots, not sandals.
+    - article "Lantern workshop needs two more helpers":
+      - heading "Lantern workshop needs two more helpers" [level=3]
+      - paragraph: An hour of gluing paper on Thursday evening, with tea afterwards.
+    - article "New bike racks by the fish market":
+      - heading "New bike racks by the fish market" [level=3]
+      - paragraph: Twelve racks stand where the old bench was. Locks are not provided.
+  - button "Load more articles"
+  - button "Start over"
+  - region "What the page holds":
+    - heading "What the page holds" [level=2]
+    - term: role
+    - definition: feed
+    - term: name
+    - definition: Harbour notes
+    - term: aria-busy
+    - definition: "false"
+    - term: articles in the DOM
+    - definition: "4"
+    - term: aria-setsize on each
+    - definition: "-1"
+    - term: focused aria-posinset
+    - definition: (none)
+    - paragraph: "-1 says the total is not known. Once the feed has ended it says how many articles there are."
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the feed, held still and named. Use the feed above to put the live one in each of them.
+    - list:
+      - listitem:
+        - heading "Idle" [level=3]
+        - paragraph: Articles are loaded and none has the focus. The total is not known, so each article says -1.
+      - listitem:
+        - heading "Article focused" [level=3]
+        - paragraph: One article has the focus. Page Down and Page Up move it to the next and the previous article.
+      - listitem:
+        - heading "Loading more" [level=3]
+        - paragraph: More articles are on their way. The feed is busy, and the placeholder rows stand where they will be.
+      - listitem:
+        - heading "End of feed" [level=3]
+        - paragraph: Nothing is left to load. The total is known now, so each article says how many there are.
+      - listitem:
+        - heading "Error loading" [level=3]
+        - paragraph: The load failed. The feed says so in an alert and offers Retry, and the articles already read stay.

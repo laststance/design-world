@@ -1,0 +1,85 @@
+/**
+ * The Tailwind classes of the 3D tilt specimen. Only that specimen loads this file, so a build that shows none of it holds
+ * no rule of these classes (`../shared/class-names.ts` says why). The look of a control comes from
+ * `../shared/transport-class-names.ts`, which the specimens that have a row of controls share.
+ */
+
+/** The column the specimen stands in. */
+export const PAGE_CLASS = 'flex flex-col gap-5 px-4 py-5 md:px-6'
+
+/** The panel the card stands on: the card in the middle, the numbers under it. */
+export const PANEL_CLASS =
+  'flex flex-col items-center gap-4 rounded-xl border border-white/10 bg-neutral-900/60 p-4 sm:p-6'
+
+/**
+ * The stage of the card: an untilted box that takes the pointer and the keys, so that the card inside it can turn without
+ * moving the box the pointer is measured against. It does not scroll with a finger (`touch-none`), so that a drag tilts the
+ * card; the panel round it leaves room to scroll the page.
+ */
+export const STAGE_CLASS =
+  'relative h-44 w-64 touch-none rounded-2xl select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:h-56 sm:w-80'
+
+/** The card: it fills the stage and turns inside it. */
+export const CARD_CLASS =
+  'absolute inset-0 flex flex-col justify-between overflow-hidden rounded-2xl bg-linear-to-br from-indigo-600 to-fuchsia-700 p-4 text-white shadow-xl ring-1 ring-white/25'
+
+/** What lets the card ease back to flat once the pointer lets go: only a card nobody is holding eases. */
+export const CARD_EASE_CLASS =
+  'motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out'
+
+/** The glare that lies over the card and follows the way it faces. */
+export const GLARE_CLASS = 'pointer-events-none absolute inset-0 rounded-2xl'
+
+/** The small line above the card's title. */
+export const CARD_EYEBROW_CLASS =
+  'text-xs font-semibold tracking-widest text-white/90 uppercase'
+
+/** The card's title. */
+export const CARD_TITLE_CLASS = 'text-xl font-semibold'
+
+/** The line under the card's title. */
+export const CARD_LINE_CLASS = 'text-sm text-white/90'
+
+/** The stripes at the foot of the card: a drawing, made by a repeating gradient. */
+export const STRIPES_CLASS =
+  'block h-6 w-36 bg-[repeating-linear-gradient(90deg,rgba(255,255,255,0.7)_0_3px,transparent_3px_7px)]'
+
+/** The numbers under the card. */
+export const READOUT_CLASS = 'text-center text-sm text-neutral-100'
+
+/** The code under the numbers: the CSS that makes the tilt. */
+export const CSS_LINE_CLASS =
+  'max-w-full text-center font-mono text-xs break-words text-neutral-300'
+
+/** The two diagrams of the pose, side by side. */
+export const DIAGRAMS_CLASS = 'flex flex-wrap items-start justify-center gap-4'
+
+/** One diagram with its caption. */
+export const DIAGRAM_CLASS = 'flex flex-col items-center gap-1'
+
+/** The caption of a diagram. */
+export const DIAGRAM_CAPTION_CLASS = 'text-xs text-neutral-300'
+
+/** The row of buttons. */
+export const CONTROL_GROUP_CLASS = 'flex flex-col gap-2'
+
+/** The label above a row of buttons. */
+export const CONTROL_LABEL_CLASS = 'text-sm font-medium text-neutral-300'
+
+/** The example pose shown when less motion is asked for: a picture with its label. */
+export const POSE_EXAMPLE_CLASS =
+  'flex flex-col items-center gap-2 rounded-xl border border-dashed border-white/25 p-4 text-center'
+
+/** The frame of a small card picture: it gives the card its perspective. */
+export const MINI_STAGE_CLASS = 'relative block h-20 w-32'
+
+/** The small card of a picture: the card's colours at a fifth of its size. */
+export const MINI_CARD_CLASS =
+  'absolute inset-2 block rounded-lg bg-linear-to-br from-indigo-600 to-fuchsia-700 ring-1 ring-white/25'
+
+/** The dot that stands for the pointer in a picture. */
+export const MINI_POINTER_CLASS =
+  'absolute block size-2.5 rounded-full bg-white ring-2 ring-neutral-950'
+
+/** The line under a picture in the key. */
+export const MINI_CAPTION_CLASS = 'mt-1 block text-xs text-neutral-300'

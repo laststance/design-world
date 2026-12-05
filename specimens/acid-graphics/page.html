@@ -1,0 +1,636 @@
+<main class="sp" id="sp-top">
+  <h1>Acid graphics</h1>
+  <p class="lead">
+    Warped lettering, liquid chrome, saturated colour on near-black, a floor in
+    forced perspective. A made-up club night, Slow Vortex, wears the style. The
+    warping stays in the headline; every word someone must read or press is
+    plain.
+  </p>
+
+  <section class="cell wide">
+    <h2 class="state">The page</h2>
+    <p class="note">
+      The chrome turns slowly while motion is allowed, and holds still when the
+      system asks for less. Try the links, the field and the buttons.
+    </p>
+
+    <div class="ac">
+      <header class="ac-top">
+        <a class="ac-logo" href="#sp-top">Volt Garden</a>
+        <nav class="ac-nav" aria-label="Club pages">
+          <a class="ac-link" href="#sp-top" aria-current="page">Night</a>
+          <a class="ac-link" href="#ac-lineup">Line-up</a>
+          <a class="ac-link" href="#ac-tickets">Tickets</a>
+        </nav>
+      </header>
+
+      <div class="ac-hero">
+        <div class="ac-words">
+          <h3 class="ac-h"><span>Slow</span> <span>Vortex</span></h3>
+          <p class="ac-sub">
+            One night of warped sound. Saturday 31 October, doors at 22:00, in
+            Cellar Nine, Lowtide Yard.
+          </p>
+        </div>
+        <div class="ac-art" aria-hidden="true">
+          <i class="ac-chrome"></i>
+          <span class="ac-globe"
+            ><i class="g-eq"></i><i class="g-m1"></i><i class="g-m2"></i
+            ><i class="g-m3"></i
+          ></span>
+          <span class="ac-sticker">Free water</span>
+        </div>
+      </div>
+
+      <div class="ac-tape" aria-hidden="true"></div>
+
+      <section class="ac-card" id="ac-lineup" aria-labelledby="ac-lineup-h">
+        <h3 class="ac-ch" id="ac-lineup-h">Line-up</h3>
+        <ul class="ac-list">
+          <li><span class="ac-time">23:00</span>Moth Index, live</li>
+          <li><span class="ac-time">00:30</span>Ferric Tide</li>
+          <li>
+            <span class="ac-time">02:00</span>Quillon and Sparrow, back to back
+          </li>
+        </ul>
+      </section>
+
+      <div class="ac-floor" aria-hidden="true"></div>
+
+      <section class="ac-card" id="ac-tickets" aria-labelledby="ac-tickets-h">
+        <h3 class="ac-ch" id="ac-tickets-h">Tickets</h3>
+        <p class="ac-p">
+          Floor tickets are sold out. Join the waiting list and we write once,
+          if a place opens.
+        </p>
+        <label class="ac-lbl" for="ac-mail"
+          >Your email for the waiting list</label
+        >
+        <div class="ac-row">
+          <input
+            class="ac-in"
+            id="ac-mail"
+            type="email"
+            placeholder="you@example.test"
+            autocomplete="off"
+          />
+          <button type="button" class="ac-btn">Join the list</button>
+        </div>
+        <div class="ac-row">
+          <a class="ac-btn ghost" href="#sp-top">Add to calendar</a>
+          <button type="button" class="ac-btn" disabled>Floor: sold out</button>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Rest</h2>
+      <p class="note">
+        Acid green on near-black, a magenta shadow set a little off, square
+        corners.
+      </p>
+      <div class="ac-stage" aria-hidden="true">
+        <span class="ac-btn">Join the list</span>
+        <span class="ac-btn ghost">Add to calendar</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover (held on)</h2>
+      <p class="note">
+        The fill swaps to magenta and the shadow to green. The label stays dark
+        and readable.
+      </p>
+      <div class="ac-stage" aria-hidden="true">
+        <span class="ac-btn is-hover">Join the list</span>
+        <span class="ac-btn ghost is-hover">Add to calendar</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus (held on)</h2>
+      <p class="note">
+        A cyan ring off the edge, a colour that nothing else on the page uses.
+        Tab through the page for the real one.
+      </p>
+      <div class="ac-stage" aria-hidden="true">
+        <span class="ac-btn is-focus">Join the list</span>
+        <span class="ac-btn ghost is-focus">Add to calendar</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Pressed (held on)</h2>
+      <p class="note">The button drops onto its shadow, which closes.</p>
+      <div class="ac-stage" aria-hidden="true">
+        <span class="ac-btn is-pressed">Join the list</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Disabled</h2>
+      <p class="note">
+        A dashed grey edge and no shadow. It is also out of the Tab order.
+      </p>
+      <div class="ac-stage">
+        <button type="button" class="ac-btn" disabled>Floor: sold out</button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Plain type where it counts</h2>
+      <p class="note">
+        Warped lettering would be unreadable as a label. The headline gets it; a
+        label, a price and a date do not.
+      </p>
+      <div class="ac-stage" aria-hidden="true">
+        <span class="ac-mini-h">Slow Vortex</span>
+        <span class="ac-mini-p">Doors 22:00</span>
+      </div>
+    </section>
+  </div>
+
+  <section class="cell wide">
+    <h2 class="state">How the page stays readable</h2>
+    <ul class="facts">
+      <li>
+        <span class="cap">Contrast</span>Acid green on near-black is 16.6 to 1,
+        white on near-black 18.3 to 1, near-black on magenta 6.3 to 1. All text
+        is above 4.5 to 1.
+      </li>
+      <li>
+        <span class="cap">Legibility</span>Only the headline is warped. Labels,
+        times, buttons and the date use plain type at 16 px or more.
+      </li>
+      <li>
+        <span class="cap">Targets and focus</span>Every link and button is at
+        least 44 px tall, and every one shows a cyan focus ring.
+      </li>
+      <li>
+        <span class="cap">Motion</span>The chrome turns only when the system
+        allows motion, and the page holds still otherwise.
+      </li>
+    </ul>
+  </section>
+</main>
+<style>
+  @property --spin {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+  }
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .facts {
+    display: grid;
+    gap: 8px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+  }
+  .sp .facts li {
+    display: grid;
+    gap: 4px;
+    padding: 12px;
+    border: 1px solid #4a4a4a;
+    border-radius: 8px;
+  }
+
+  /* The style: near-black ground, acid green, magenta and cyan, warped headline, chrome and a perspective floor */
+  .sp .ac,
+  .sp .ac-stage {
+    --night: #07070b;
+    --panel: #0f0f14;
+    --acid: #b8ff00;
+    --hot: #ff2bd6;
+    --ice: #00f0ff;
+    --paper: #f4f4f4;
+    color: var(--paper);
+    font-family: 'Helvetica Neue', Arial, 'Segoe UI', system-ui, sans-serif;
+  }
+  .sp .ac {
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
+    display: grid;
+    gap: 22px;
+    padding: 16px;
+    border: 3px solid var(--acid);
+    background: var(--night);
+    overflow: clip;
+  }
+  .sp .ac :focus-visible,
+  .sp .ac-stage :focus-visible,
+  .sp .ac-stage .is-focus {
+    outline: 3px solid var(--ice);
+    outline-offset: 3px;
+  }
+  .sp .ac-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+  }
+  .sp .ac-logo {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--acid);
+    font-family: 'Arial Black', Impact, sans-serif;
+    font-size: 1.125rem;
+    letter-spacing: 0.14em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+  .sp .ac-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .ac-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 2px solid var(--paper);
+    color: var(--paper);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+  .sp .ac-link[aria-current='page'] {
+    border-color: var(--acid);
+    background: var(--acid);
+    color: var(--night);
+  }
+  .sp .ac-link:hover {
+    border-color: var(--hot);
+    color: var(--hot);
+  }
+  .sp .ac-link[aria-current='page']:hover {
+    background: var(--hot);
+    color: var(--night);
+  }
+  .sp .ac-hero {
+    display: grid;
+    gap: 20px;
+    align-items: center;
+  }
+  .sp .ac-words {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+  }
+  /* The warped headline: stretched tall, skewed, misregistered in two inks */
+  .sp .ac-h {
+    display: grid;
+    margin-bottom: 1em;
+    padding-top: 0.35em;
+    color: var(--acid);
+    font-family: 'Arial Black', Impact, 'Helvetica Neue', sans-serif;
+    font-size: clamp(2.7rem, 15vw, 5.2rem);
+    font-weight: 900;
+    line-height: 0.82;
+    letter-spacing: -0.05em;
+    text-transform: uppercase;
+    transform: scale(1, 1.55) skewX(-9deg);
+    transform-origin: 0 0;
+    text-shadow:
+      0.045em 0 0 var(--hot),
+      -0.045em 0 0 var(--ice);
+  }
+  .sp .ac-sub {
+    max-width: 28rem;
+    margin-top: 0.9rem;
+    font-size: 1.125rem;
+    line-height: 1.4;
+  }
+  .sp .ac-art {
+    position: relative;
+    min-height: 11rem;
+  }
+  .sp .ac-chrome {
+    position: absolute;
+    left: 6%;
+    top: 4%;
+    width: 8.5rem;
+    aspect-ratio: 1;
+    border-radius: 62% 38% 54% 46% / 46% 58% 42% 54%;
+    background: conic-gradient(
+      from var(--spin),
+      #f4f4f4,
+      #7b7f87,
+      #ffffff,
+      #3d4048,
+      #c9ccd4,
+      #8b9099,
+      #f4f4f4
+    );
+    box-shadow:
+      inset 0 0 0 0.3rem rgb(255 255 255 / 0.35),
+      0 0 2.5rem rgb(184 255 0 / 0.4);
+  }
+  .sp .ac-globe {
+    position: absolute;
+    right: 6%;
+    bottom: 0;
+    width: 6.5rem;
+    aspect-ratio: 1;
+    border: 2px solid var(--ice);
+    border-radius: 50%;
+  }
+  .sp .ac-globe i {
+    position: absolute;
+    inset: -2px;
+    border: 2px solid var(--ice);
+    border-radius: 50%;
+  }
+  .sp .ac-globe .g-eq {
+    inset: -2px 0;
+    top: 50%;
+    height: 0;
+    border-radius: 0;
+    border-width: 2px 0 0;
+  }
+  .sp .ac-globe .g-m1 {
+    transform: scaleX(0.3);
+  }
+  .sp .ac-globe .g-m2 {
+    transform: scaleX(0.62);
+  }
+  .sp .ac-globe .g-m3 {
+    transform: scaleX(0.88);
+  }
+  .sp .ac-sticker {
+    position: absolute;
+    right: 0;
+    top: 6%;
+    display: grid;
+    place-items: center;
+    width: 5.2rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--hot);
+    color: var(--night);
+    font-size: 0.9375rem;
+    font-weight: 800;
+    line-height: 1.05;
+    text-align: center;
+    text-transform: uppercase;
+    transform: rotate(14deg);
+  }
+  .sp .ac-tape {
+    height: 1.1rem;
+    background: repeating-linear-gradient(
+      -45deg,
+      #ffd400 0 14px,
+      var(--night) 14px 28px
+    );
+  }
+  .sp .ac-card {
+    display: grid;
+    gap: 12px;
+    padding: 16px;
+    border: 2px solid var(--paper);
+    background: var(--panel);
+  }
+  .sp .ac-ch {
+    color: var(--acid);
+    font-family: 'Arial Black', Impact, sans-serif;
+    font-size: 1.375rem;
+    line-height: 1.1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .sp .ac-p {
+    max-width: 32rem;
+    font-size: 1rem;
+  }
+  .sp .ac-list {
+    display: grid;
+    gap: 8px;
+    font-size: 1.0625rem;
+  }
+  .sp .ac-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed #55556a;
+  }
+  .sp .ac-time {
+    min-width: 3.6rem;
+    color: var(--ice);
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-weight: 700;
+  }
+  /* The floor: a checkerboard laid back in perspective */
+  .sp .ac-floor {
+    height: 7rem;
+    perspective: 20rem;
+    overflow: hidden;
+  }
+  .sp .ac-floor::before {
+    content: '';
+    display: block;
+    height: 150%;
+    transform: rotateX(64deg);
+    transform-origin: 50% 0;
+    background: conic-gradient(
+        var(--acid) 0 25%,
+        var(--night) 0 50%,
+        var(--acid) 0 75%,
+        var(--night) 0
+      )
+      0 0 / 2.8rem 2.8rem;
+  }
+  .sp .ac-lbl {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .sp .ac-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .sp .ac-in {
+    flex: 1 1 12rem;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0 12px;
+    border: 2px solid var(--acid);
+    border-radius: 0;
+    background: var(--night);
+    color: var(--paper);
+    font: inherit;
+  }
+  .sp .ac-in::placeholder {
+    color: #a8a8b8;
+  }
+  .sp .ac-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 48px;
+    padding: 0 20px;
+    border: 2px solid var(--acid);
+    border-radius: 0;
+    background: var(--acid);
+    color: var(--night);
+    font: inherit;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 5px 5px 0 var(--hot);
+  }
+  .sp .ac-btn.ghost {
+    background: transparent;
+    color: var(--paper);
+    border-color: var(--paper);
+    box-shadow: 5px 5px 0 var(--acid);
+  }
+  .sp .ac-btn:hover,
+  .sp .ac-btn.is-hover {
+    border-color: var(--hot);
+    background: var(--hot);
+    color: var(--night);
+    box-shadow: 5px 5px 0 var(--acid);
+  }
+  .sp .ac-btn:active,
+  .sp .ac-btn.is-pressed {
+    transform: translate(5px, 5px);
+    box-shadow: 0 0 0 var(--hot);
+  }
+  .sp .ac-btn:disabled {
+    border: 2px dashed #8a8a9a;
+    background: transparent;
+    color: #a8a8b8;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+  .sp .ac-stage {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px;
+    padding: 16px;
+    border: 2px solid var(--acid);
+    background: var(--night);
+  }
+  .sp .ac-mini-h {
+    color: var(--acid);
+    font-family: 'Arial Black', Impact, sans-serif;
+    font-size: 1.5rem;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+    transform: scale(1, 1.4) skewX(-9deg);
+    transform-origin: 0 100%;
+    display: inline-block;
+    margin-bottom: 0.4rem;
+  }
+  .sp .ac-mini-p {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  @media (min-width: 40rem) {
+    .sp .ac {
+      padding: 24px;
+    }
+    .sp .ac-hero {
+      grid-template-columns: 1.35fr 0.65fr;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .ac-chrome {
+      animation: ac-spin 12s linear infinite;
+    }
+    .sp .ac-btn {
+      transition:
+        transform 0.08s steps(2, end),
+        box-shadow 0.08s steps(2, end);
+    }
+  }
+  @keyframes ac-spin {
+    to {
+      --spin: 360deg;
+    }
+  }
+</style>
