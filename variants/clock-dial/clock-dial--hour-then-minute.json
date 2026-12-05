@@ -1,0 +1,13 @@
+{
+  "id": "clock-dial--hour-then-minute",
+  "entry": "clock-dial",
+  "title": "Hour, then minute",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "One round face sets the hour and then the minute, and typed fields beside it give the keyboard the same time.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "clock-dial/Picker.tsx",
+  "position": 1
+}

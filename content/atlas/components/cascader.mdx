@@ -1,0 +1,99 @@
+---
+title: Cascader
+description: A cascader is a form field that chooses one end point from a nested hierarchy, opening each level beside the last and showing the whole chosen path in the field.
+type: term
+mode: wide
+area: components
+otherNames:
+  - Cascading select
+  - Dependent dropdowns
+describedAs:
+  - a box that opens a row of lists, each one narrowing the one before
+  - pick a country, then a state, then a city, all in one popup
+  - a drop-down where choosing something makes another list appear beside it
+  - a field that ends up reading like a file path, with slashes between the choices
+  - the address picker on a form that works down from region to town without leaving the box
+describedAsJa:
+  - 一つ選ぶごとに隣に次の一覧が開いていく、選択用の箱
+  - 国、州、市を一つのポップアップで順に選んでいく入力欄
+  - 項目を選ぶと横に別のリストが現れるプルダウン
+  - 選んだあと、スラッシュでつながった道筋のように表示される入力欄
+  - 住所を地域から町へと絞りながら選べる、フォームの部品
+notTheSameAs:
+  - entry: select
+    difference: a select lists one flat set of choices, where a cascader walks down a hierarchy and keeps the whole path
+usedFor: 'A form uses it to pick one value out of a deep or large hierarchy: a delivery area, a product category, an office in a company tree. Each pick narrows the next list, so nobody scans options that cannot apply, and the field then shows the whole path, which keeps two towns of one name apart. It stands in for a chain of dependent selects once there are more than two levels.'
+checks:
+  - Choosing an option with a next level adds a column beside it that lists only that option's children, and choosing an end point closes the panel and writes the whole path into the field, each level divided by a slash.
+  - The panel opens again on the chosen path, with every level of it open and the options of the path in bold.
+  - The arrow keys move within a column, Right and Enter open a level, Left goes back a column, Enter on an end point chooses it, and Escape closes the panel and returns the focus to the field.
+  - A disabled option, a column that is loading and a column with nothing in it each say so in words, and never by colour alone.
+  - Every option is a target of 44 by 44 px on a touch screen, and on a phone the same field shows one list at a time with a Back button.
+read:
+  - title: Cascader
+    url: https://vocab.design/cascader
+    publisher: vocab.design
+    kind: Reference
+    lookFor: a field that holds one path through a hierarchy, and how it differs from dependent dropdowns and from Miller columns
+  - title: Submenu vs. Cascader vs. Drill-Down Menu
+    url: https://namethatui.com/web/cascading-menus
+    publisher: NameThatUI
+    kind: Glossary
+    lookFor: how a cascader keeps its path in a form field, where a submenu and a drill-down menu do not
+  - title: Cascader
+    url: https://ant.design/components/cascader
+    publisher: Ant Design
+    kind: Documentation
+    lookFor: when to choose from linked multi-level data in one floating panel, and what the component offers
+see: []
+platform: web
+tier: 2
+search:
+  keywords:
+    - cascading select
+    - dependent dropdowns
+    - box
+    - opens
+    - row
+    - lists
+    - each
+    - one
+    - narrowing
+    - pick
+    - country
+    - state
+    - city
+    - all
+    - popup
+    - drop-down
+    - choosing
+    - something
+    - makes
+    - another
+    - list
+    - appear
+    - field
+    - ends
+    - reading
+    - like
+    - file
+    - path
+    - slashes
+    - choices
+    - address
+    - picker
+    - form
+    - works
+    - down
+    - region
+    - town
+    - without
+    - leaving
+    - 一つ選ぶごとに隣に次の一覧が開いていく、選択用の箱
+    - 国、州、市を一つのポップアップで順に選んでいく入力欄
+    - 項目を選ぶと横に別のリストが現れるプルダウン
+    - 選んだあと、スラッシュでつながった道筋のように表示される入力欄
+    - 住所を地域から町へと絞りながら選べる、フォームの部品
+---
+
+<EntryPage />
