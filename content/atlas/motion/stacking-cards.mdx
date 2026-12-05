@@ -24,6 +24,8 @@ describedAsJa:
 notTheSameAs:
   - entry: sticky-positioning
     difference: 'is the CSS behaviour that stacking cards is made from; one sticky header is not a pile of cards that cover each other'
+  - entry: parallax-scrolling
+    difference: 'moves layers at different speeds to give depth; stacking cards keeps the speed and lets each card cover the one before'
 usedFor: 'Step-by-step stories, process sections and feature tours use a pile of cards to show a sequence one step at a time: each card has its moment at the top and then gives way, while its title stays in view as a step of the pile. It suits only a few short, ordered cards, because the pile takes screen height and a card taller than the room under the pile cannot be read in full once it has stuck.'
 checks:
   - 'Each card sticks at a slightly larger offset than the one before it, so that the top strip of every covered card stays in view.'

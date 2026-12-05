@@ -22,6 +22,8 @@ describedAsJa:
 notTheSameAs:
   - entry: cascader
     difference: a cascader is a form field that keeps the chosen path in the field, where a drill-down menu has no field and acts on the item it ends at
+  - entry: submenu
+    difference: 'keeps the parent list in view and opens the next one beside it; a drill-down menu replaces the list in place and brings a Back row'
 usedFor: "Narrow screens and compact panels use it where a hierarchy has to fit in one column: a phone's category menu, an app's settings, the mobile layout of a site's navigation. The next level takes the place of the current list, so nothing opens beside it and nothing is cut off at the screen's edge. Because the reader sees one level at a time, the title of each level and a clear way back matter most."
 checks:
   - Choosing an item with a next level replaces the list with that level, which slides in from the right under its own title and a Back button that names the level before.

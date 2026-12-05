@@ -23,6 +23,10 @@ notTheSameAs:
     difference: a dropdown menu is the web's list under a button; a pull-down button is the desktop toolbar button whose label never changes and whose items all start something
   - entry: select
     difference: a select keeps the choice it shows and sets a value; a pull-down button keeps none
+  - entry: pop-up-button
+    difference: 'shows the current choice in its label and sets a value; a pull-down button keeps one label and only starts commands'
+  - entry: combo-button
+    difference: 'splits into a main action and an arrow that opens the others; a pull-down button has no main action of its own'
 usedFor: 'A pull-down button groups the commands of one job under one fixed label: New for a file, a folder and a window, or Share for the ways to send. It sits in a toolbar or a window header and saves a row of buttons. Because it starts commands and shows no choice, a control whose label has to follow the choice is a pop-up button instead.'
 checks:
   - 'The button keeps the same label after a command has run, and a small arrow tells that a menu hangs under it.'

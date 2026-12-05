@@ -21,6 +21,8 @@ describedAsJa:
 notTheSameAs:
   - entry: badge
     difference: "a mark that a page fixes to any element of its own; a dock badge is drawn by the system on an app's icon and belongs to the app's tile"
+  - entry: dock
+    difference: 'the strip of app icons itself; a dock badge is only the count drawn on one icon of it'
 usedFor: "Mail, chat and task apps put a count on their icon in the Dock so that a person sees what is waiting without switching to the app. The app sets one short string on its dock tile and the system draws it at the icon's corner. Clearing the string removes it, and a bounce of the icon stays a separate, louder signal that is kept for what cannot wait."
 checks:
   - 'The badge shows the exact string the app set, and the app, not the system, decides how a large count is written, such as 99+.'

@@ -18,7 +18,11 @@ describedAsJa:
   - 'コントロールのそばに出て、マウスを外すと消えるヒント'
   - '絵だけのボタンの上に、少し待つと現れる言葉'
   - '灰色になったボタンがなぜまだ押せないのかを知らせる、カーソルのそばの小さなメモ'
-notTheSameAs: []
+notTheSameAs:
+  - entry: popover
+    difference: 'opens on a press and may hold links, buttons and fields; a tooltip opens on hover or focus and holds plain text only'
+  - entry: hover-card
+    difference: 'previews a person or a page and can be moved into with the pointer; a tooltip names a control and cannot be entered'
 usedFor: 'A tooltip names a control or gives it a one-line hint without taking room on the screen. It is the usual way to name the buttons of a toolbar that carry only an icon, and to say why a control is off. It holds plain text and no link or button, so whatever a person must act on belongs in a popover or on the page itself.'
 checks:
   - 'The tooltip opens when the pointer has rested on its control for a moment and at once on keyboard focus, and it closes when the pointer or the focus leaves.'
