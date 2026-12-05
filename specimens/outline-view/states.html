@@ -1,0 +1,575 @@
+<main class="sp" id="sp-top">
+  <h1>Outline view</h1>
+  <p class="lead">
+    A list that nests. Indentation shows depth, and a triangle beside a row
+    opens or closes the rows beneath it.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Rest</h2>
+      <p class="note">
+        The triangle opens or closes a branch. The row itself selects, branch or
+        not. Invoices starts closed; open it to see its children.
+      </p>
+      <div class="ov" role="radiogroup" aria-label="Workspace outline">
+        <ul>
+          <li>
+            <div class="ro">
+              <label class="tri"
+                ><input class="vh" type="checkbox" checked /><span class="vh"
+                  >Workspace branch</span
+                ><i></i></label
+              ><label class="sl"
+                ><input class="vh" type="radio" name="ov-r" /><span
+                  >Workspace</span
+                ></label
+              >
+            </div>
+            <ul class="kids">
+              <li>
+                <div class="ro">
+                  <label class="tri"
+                    ><input class="vh" type="checkbox" checked /><span
+                      class="vh"
+                      >Projects branch</span
+                    ><i></i></label
+                  ><label class="sl"
+                    ><input class="vh" type="radio" name="ov-r" /><span
+                      >Projects</span
+                    ></label
+                  >
+                </div>
+                <div class="kids">
+                  <div class="ro">
+                    <span class="tri"></span
+                    ><label class="sl"
+                      ><input
+                        class="vh"
+                        type="radio"
+                        name="ov-r"
+                        checked
+                      /><span>Website</span></label
+                    >
+                  </div>
+                  <div class="ro">
+                    <span class="tri"></span
+                    ><label class="sl"
+                      ><input class="vh" type="radio" name="ov-r" /><span
+                        >Hiring</span
+                      ></label
+                    >
+                  </div>
+                </div>
+              </li>
+              <li>
+                <div class="ro">
+                  <label class="tri"
+                    ><input class="vh" type="checkbox" /><span class="vh"
+                      >Invoices branch</span
+                    ><i></i></label
+                  ><label class="sl"
+                    ><input class="vh" type="radio" name="ov-r" /><span
+                      >Invoices</span
+                    ></label
+                  >
+                </div>
+                <div class="kids">
+                  <div class="ro">
+                    <span class="tri"></span
+                    ><label class="sl"
+                      ><input class="vh" type="radio" name="ov-r" /><span
+                        >2026</span
+                      ></label
+                    >
+                  </div>
+                  <div class="ro">
+                    <span class="tri"></span
+                    ><label class="sl"
+                      ><input class="vh" type="radio" name="ov-r" /><span
+                        >2025</span
+                      ></label
+                    >
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">
+        A row under the pointer gets a fill. The second row is held hovered.
+      </p>
+      <div class="ov" role="radiogroup" aria-label="Hover">
+        <div class="ro">
+          <span class="tri"></span
+          ><label class="sl"
+            ><input class="vh" type="radio" name="ov-h" checked /><span
+              >Website</span
+            ></label
+          >
+        </div>
+        <div class="ro">
+          <span class="tri"></span
+          ><label class="sl is-hover"
+            ><input class="vh" type="radio" name="ov-h" /><span
+              >Hiring (held on)</span
+            ></label
+          >
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">
+        The row and the triangle each take a ring. The second list holds both
+        on.
+      </p>
+      <ul class="ov">
+        <li class="ro">
+          <label class="tri"
+            ><input class="vh" type="checkbox" /><span class="vh"
+              >Projects branch</span
+            ><i></i></label
+          ><label class="sl"
+            ><input class="vh" type="radio" name="ov-f1" checked /><span
+              >Projects</span
+            ></label
+          >
+        </li>
+      </ul>
+      <ul class="ov">
+        <li class="ro">
+          <label class="tri is-focus"
+            ><input class="vh" type="checkbox" /><span class="vh"
+              >Invoices branch</span
+            ><i></i></label
+          ><label class="sl is-focus"
+            ><input class="vh" type="radio" name="ov-f2" checked /><span
+              >Invoices</span
+            ></label
+          >
+        </li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">Selected, open and closed</h2>
+      <p class="note">
+        Selection and expansion are separate. Projects is open and unselected.
+        Website is selected. Invoices is closed.
+      </p>
+      <ul class="ov pic" aria-hidden="true">
+        <li class="ro">
+          <span class="tri"><i class="open"></i></span
+          ><span class="sl">Projects</span>
+        </li>
+        <li class="ro k">
+          <span class="tri"></span><span class="sl on">Website</span>
+        </li>
+        <li class="ro">
+          <span class="tri"><i></i></span><span class="sl">Invoices</span>
+        </li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">Disabled row</h2>
+      <p class="note">
+        A locked branch stays in the outline, dimmed and marked with a word. It
+        takes no focus.
+      </p>
+      <ul class="ov">
+        <li class="ro">
+          <label class="tri"
+            ><input class="vh" type="checkbox" disabled /><span class="vh"
+              >Payroll branch</span
+            ><i></i></label
+          ><label class="sl off"
+            ><input class="vh" type="radio" name="ov-d" disabled /><span
+              >Payroll</span
+            ><em>Locked</em></label
+          >
+        </li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">Loading children</h2>
+      <p class="note">
+        The branch is open but its children have not arrived. A spinner row
+        stands in for them.
+      </p>
+      <ul class="ov pic" aria-hidden="true">
+        <li class="ro">
+          <span class="tri"><i class="open"></i></span
+          ><span class="sl">Archive</span>
+        </li>
+        <li class="ro k">
+          <span class="tri"></span
+          ><span class="sl"><span class="arc"></span>Loading…</span>
+        </li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">Empty branch</h2>
+      <p class="note">
+        An open branch with nothing inside says so, so the person knows it is
+        not broken.
+      </p>
+      <ul class="ov pic" aria-hidden="true">
+        <li class="ro">
+          <span class="tri"><i class="open"></i></span
+          ><span class="sl">Drafts</span>
+        </li>
+        <li class="ro k">
+          <span class="tri"></span><span class="sl quiet">No items</span>
+        </li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">Drop target</h2>
+      <p class="note">
+        While a row is dragged, the branch it would land in gets a dashed frame
+        and a word.
+      </p>
+      <ul class="ov pic" aria-hidden="true">
+        <li class="ro">
+          <span class="tri"><i></i></span
+          ><span class="sl drop">Projects<em>Drop to move here</em></span>
+        </li>
+        <li class="ro">
+          <span class="tri"><i></i></span><span class="sl">Invoices</span>
+        </li>
+      </ul>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .btn:hover:not(:disabled),
+  .sp .btn.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .sp .opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .arc {
+    display: inline-block;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #4a4a4a;
+    border-top-color: #7cb7ff;
+    border-radius: 50%;
+  }
+  .sp svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sp .segs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .seg {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .seg:hover,
+  .sp .seg.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .seg:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #1d3558;
+    box-shadow: inset 0 -3px 0 #7cb7ff;
+  }
+  .sp .seg:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .ov {
+    display: grid;
+    gap: 2px;
+    padding: 4px;
+    border: 1px solid #6a6a6a;
+    border-radius: 10px;
+    background: #101010;
+  }
+  .sp .ov ul {
+    display: grid;
+    gap: 2px;
+  }
+  .sp .tri.is-focus {
+    outline-offset: -3px;
+  }
+  .sp .kids {
+    display: none;
+    gap: 2px;
+    padding-left: 20px;
+  }
+  .sp li:has(> .ro .tri input:checked) > .kids {
+    display: grid;
+  }
+  .sp .ro {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    min-width: 0;
+  }
+  .sp .tri {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .sp .tri i {
+    width: 0;
+    height: 0;
+    border: 6px solid transparent;
+    border-right: 0;
+    border-left: 9px solid #d4d4d4;
+  }
+  .sp .tri:has(input:checked) i,
+  .sp .tri i.open {
+    transform: rotate(90deg);
+  }
+  .sp label.tri:hover {
+    background: #2a2a2a;
+  }
+  .sp label.tri:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: -3px;
+  }
+  .sp .tri:has(input:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .sp .sl {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .sl.static {
+    cursor: default;
+  }
+  .sp .sl span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sp label.sl:hover,
+  .sp .sl.is-hover {
+    background: #2a2a2a;
+  }
+  .sp .sl:has(input:checked),
+  .sp .sl.on {
+    background: #1d3558;
+    box-shadow: inset 3px 0 #7cb7ff;
+    font-weight: 600;
+  }
+  .sp .sl:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: -3px;
+  }
+  .sp .sl.is-focus {
+    outline-offset: -3px;
+  }
+  .sp .sl.off {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+  .sp .sl em {
+    margin-left: auto;
+    font-size: 0.75rem;
+    font-style: normal;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .sp .pic .tri,
+  .sp .pic .sl {
+    min-height: 36px;
+    height: 36px;
+  }
+  .sp .pic .tri {
+    width: 36px;
+  }
+  .sp .pic .k {
+    padding-left: 20px;
+  }
+  .sp .quiet {
+    color: #b3b3b3;
+    font-style: italic;
+  }
+  .sp .drop {
+    border: 2px dashed #7cb7ff;
+    background: #162a47;
+  }
+</style>

@@ -1,0 +1,12 @@
+{
+  "id": "toggle-group--states",
+  "entry": "toggle-group",
+  "title": "Toggle group states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Working pick-any and pick-one groups that restyle a sample, shown unpressed, pressed, hovered, focused, held down and disabled, each with its name.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "toggle-group/states.html"
+}

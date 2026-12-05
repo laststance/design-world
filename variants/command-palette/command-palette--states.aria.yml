@@ -1,0 +1,43 @@
+- main:
+  - heading "Command palette" [level=1]
+  - paragraph: One search box, opened by a shortcut, that finds and runs any action by its name. In the first cell, Up and Down on the rows move the highlight.
+  - heading "Rest" [level=2]
+  - paragraph: Open, with nothing typed yet. Pick what has been typed; the list and the highlighted row follow. Enter would run the highlighted command.
+  - group "Typed so far":
+    - text: Typed so far
+    - radio "Nothing" [checked]
+    - text: Nothing
+    - radio "inv"
+    - text: inv
+    - radio "zzz"
+    - text: zzz
+  - group "Results":
+    - paragraph: Suggestions
+    - radio "Create invoice Ctrl N" [checked]
+    - text: Create invoice Ctrl N
+    - radio "Open project Ctrl O"
+    - text: Open project Ctrl O
+    - radio "Invite teammate"
+    - text: Invite teammate
+    - paragraph: Pages
+    - radio "Settings"
+    - text: Settings
+  - heading "Closed" [level=2]
+  - paragraph: Before it opens, a button shows the shortcut. Pointer and keyboard both open the palette.
+  - button "Search or run a command Ctrl K"
+  - heading "Highlighted row" [level=2]
+  - paragraph: One row is highlighted with a bar and a hint, not colour alone. Enter runs it.
+  - heading "Hover" [level=2]
+  - paragraph: A row under the pointer gets a soft fill. The second row holds hover on.
+  - heading "Focus" [level=2]
+  - paragraph: Focus lives in the field. Tab to the first field; the second holds focus on.
+  - textbox "Search commands":
+    - /placeholder: Type a command or search
+  - heading "Filtered" [level=2]
+  - paragraph: The typed letters are marked in each match, and the list shrinks to what fits.
+  - heading "Disabled command" [level=2]
+  - paragraph: A command that cannot run now stays listed, dimmed, with the reason beside it.
+  - heading "Loading" [level=2]
+  - paragraph: While results are on the way, grey bars hold the place and the words say what is happening.
+  - heading "No results" [level=2]
+  - paragraph: An empty list says so in words and offers a next step, instead of an empty box.

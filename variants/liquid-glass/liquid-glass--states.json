@@ -1,0 +1,12 @@
+{
+  "id": "liquid-glass--states",
+  "entry": "liquid-glass",
+  "title": "Floating glass controls",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "One work screen with glass bar and button floating over a colourful backdrop and a solid card, shown at rest, hovered, focused, pressed, disabled and on or off.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "liquid-glass/states.html"
+}

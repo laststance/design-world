@@ -1,0 +1,35 @@
+- main:
+  - heading "Resize handle" [level=1]
+  - paragraph: A small ribbed corner or edge that you drag to change the size of one box. It changes that box and nothing around it.
+  - heading "Rest" [level=2]
+  - paragraph: "A real text box with its own corner grip. Drag the grip: the box grows and shrinks, and stops at a minimum and a maximum size."
+  - text: Message to the team
+  - textbox "Message to the team": Please send the signed invoice by Friday, and copy the finance team.
+  - heading "Hover" [level=2]
+  - paragraph: The ribs brighten and the pointer becomes a diagonal arrow. The dashed square is the touch area. The second box is held on.
+  - heading "Focus" [level=2]
+  - paragraph: A handle must be reachable without a mouse. These options change the size in steps. The second row is held focused.
+  - radiogroup "Box size, live":
+    - radio "Small" [checked]
+    - text: Small
+    - radio "Medium"
+    - text: Medium
+    - radio "Large"
+    - text: Large
+  - radiogroup "Box size, held on":
+    - radio "Small" [checked]
+    - text: Small
+    - radio "Medium"
+    - text: Medium
+    - radio "Large"
+    - text: Large
+  - heading "Dragging" [level=2]
+  - paragraph: While it is held, the ribs turn blue and a readout shows the new size. The dashed frame is the size before.
+  - heading "At the limits" [level=2]
+  - paragraph: The drag is held at a minimum and a maximum, so the box never collapses and never leaves its container.
+  - heading "Disabled" [level=2]
+  - paragraph: A locked box has no grip at all, because there is nothing to promise. It takes no focus.
+  - text: Message (locked while sending)
+  - textbox "Message (locked while sending)" [disabled]: Sending to the team…
+  - heading "Where it sits" [level=2]
+  - paragraph: The pointer shows which way the drag goes, and it is the only hint before the drag starts.

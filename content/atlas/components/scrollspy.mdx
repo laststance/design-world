@@ -1,0 +1,101 @@
+---
+title: 'Scrollspy'
+description: 'A scrollspy is a list of links to the sections of a page that notices where the reader has scrolled and marks the link for the section being read.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Scroll spy'
+  - 'In-page navigation'
+  - 'Scroll-linked navigation'
+describedAs:
+  - 'a contents list beside an article that lights up the part you are reading'
+  - 'click a title in the side list and the page jumps there, then the highlight follows you'
+  - 'a fixed list of links with a bar that follows where you are in a long document'
+  - "the 'On this page' list on the right of a documentation site"
+  - 'a menu of jump links that keeps pointing at the section you are in'
+describedAsJa:
+  - 'いま読んでいる章を自動で強調してくれる、記事の横の目次'
+  - '下へ読み進めると、選ばれている項目が勝手に移っていく、画面の端の一覧'
+  - '長い文書のどこにいるかを追いかけてくれる、固定表示のリンク一覧'
+  - '技術文書サイトの右側に出ている「このページの内容」という一覧'
+  - '目次のリンクを押すとその場所まで移動して、いまの位置の項目が色付きになる'
+notTheSameAs:
+  - entry: tabs
+    difference: 'tabs swap a panel when one is activated, where a scrollspy only reflects where the document already is'
+  - entry: sticky-positioning
+    difference: 'sticky keeps the list in place beside the article, where the scrollspy changes which item is marked'
+  - entry: breadcrumbs
+    difference: 'breadcrumbs show where a page sits in the site, where a scrollspy shows where the reader is inside one page'
+usedFor: 'Documentation sites, long articles and settings pages keep a scrollspy in a side rail or a top bar. It shows the outline of the page and lets a person jump to a section with one press. It answers where the reader is on a page too long to hold in the head, and it works best while the list is short enough to stay in view.'
+checks:
+  - 'Exactly one link is marked current at a time, and the mark is more than colour, such as a bar or bolder text.'
+  - 'A section becomes current when its heading reaches the upper part of the viewport, not as soon as one pixel of it shows.'
+  - 'The last short section can still become current when the page is scrolled to the very bottom.'
+  - 'Pressing a link jumps to its section and the mark lands on that link without flickering through the ones in between.'
+  - 'The current link is exposed as aria-current, not as a selected tab.'
+read:
+  - title: 'Scrollspy'
+    url: 'https://namethatui.com/web/scrollspy'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'the heading "Scrollspy" with "also called scroll-linked navigation, current-section navigation, active table of contents" and the part "On-this-page rail"'
+  - title: 'Scroll spy'
+    url: 'https://vocab.design/scroll-spy'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Scroll spy" with "also called scrollspy"'
+  - title: 'Scrollspy'
+    url: 'https://getbootstrap.com/docs/5.3/components/scrollspy/'
+    publisher: 'Bootstrap'
+    kind: 'Documentation'
+    lookFor: 'the heading "Scrollspy" and the line "Automatically update Bootstrap navigation or list group components based on scroll position"'
+  - title: 'Intersection Observer API'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading "Intersection Observer API"'
+see: []
+platform: web
+tier: 2
+search:
+  keywords:
+    - scroll spy
+    - in-page navigation
+    - scroll-linked navigation
+    - contents
+    - list
+    - article
+    - lights
+    - part
+    - you
+    - reading
+    - click
+    - title
+    - side
+    - page
+    - jumps
+    - there
+    - highlight
+    - follows
+    - fixed
+    - links
+    - bar
+    - long
+    - document
+    - right
+    - documentation
+    - site
+    - menu
+    - jump
+    - keeps
+    - pointing
+    - section
+    - いま読んでいる章を自動で強調してくれる、記事の横の目次
+    - 下へ読み進めると、選ばれている項目が勝手に移っていく、画面の端の一覧
+    - 長い文書のどこにいるかを追いかけてくれる、固定表示のリンク一覧
+    - 技術文書サイトの右側に出ている「このページの内容」という一覧
+    - 目次のリンクを押すとその場所まで移動して、いまの位置の項目が色付きになる
+---
+
+<EntryPage />
