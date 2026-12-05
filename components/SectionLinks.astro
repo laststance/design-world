@@ -79,9 +79,19 @@ const { links, variant } = Astro.props
   }
 
   .bar a {
+    position: relative;
     display: inline-flex;
     align-items: center;
     height: var(--header-height);
+  }
+
+  /* A section with a short word ("Atlas", 32px) is a target 44px wide all the same: the link reaches past its words to
+     that width, with nothing drawn there and nothing changed in what is. Its neighbour is the gap away (32px). */
+  .bar a::before {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: min(0px, calc((100% - 44px) / 2));
+    content: '';
   }
 
   .bar a[aria-current]::after {
