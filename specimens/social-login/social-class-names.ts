@@ -26,13 +26,13 @@ export const CARD_LEAD_CLASS = 'mt-1 min-h-10 text-sm text-neutral-600'
 
 /** The shape every provider button shares: it fills its row and is 48 px tall. */
 const PROVIDER_SHAPE_CLASS =
-  'group relative inline-flex min-h-12 w-full cursor-pointer select-none items-center justify-center rounded-lg px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,filter] motion-safe:duration-150'
+  'group relative inline-flex min-h-12 w-full cursor-pointer select-none items-center justify-center rounded-lg px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-[background-color,filter] motion-safe:duration-150'
 
 /** A provider button on the light card: a white face with a thin edge. While a hand-off runs it is dimmed and takes no press. */
-export const LIGHT_PROVIDER_CLASS = `${PROVIDER_SHAPE_CLASS} mt-5 border border-neutral-300 bg-white text-neutral-900 hover:bg-neutral-100 active:brightness-[.82] data-disabled:cursor-progress data-disabled:bg-neutral-100 data-disabled:hover:bg-neutral-100 data-disabled:active:brightness-100`
+export const LIGHT_PROVIDER_CLASS = `${PROVIDER_SHAPE_CLASS} focus-visible:outline-neutral-900 mt-5 border border-neutral-300 bg-white text-neutral-900 hover:bg-neutral-100 active:brightness-[.82] data-disabled:cursor-progress data-disabled:bg-neutral-100 data-disabled:hover:bg-neutral-100 data-disabled:active:brightness-100`
 
 /** A provider button on the dark dialog: a white face, the loudest thing in it. */
-export const DARK_PROVIDER_CLASS = `${PROVIDER_SHAPE_CLASS} bg-white text-neutral-950 hover:bg-neutral-200 active:brightness-[.82] data-disabled:cursor-progress data-disabled:bg-neutral-300 data-disabled:hover:bg-neutral-300 data-disabled:active:brightness-100`
+export const DARK_PROVIDER_CLASS = `${PROVIDER_SHAPE_CLASS} focus-visible:outline-white bg-white text-neutral-950 hover:bg-neutral-200 active:brightness-[.82] data-disabled:cursor-progress data-disabled:bg-neutral-300 data-disabled:hover:bg-neutral-300 data-disabled:active:brightness-100`
 
 /** What is inside a provider button: the mark or the ring, and the label, which give a little under the press. */
 export const PROVIDER_INSIDE_CLASS =
@@ -72,7 +72,7 @@ export const PINNED_LIGHT_PROVIDER_CLASS = {
   rest: 'border border-neutral-300 bg-white text-neutral-900',
   hover: 'border border-neutral-300 bg-neutral-100 text-neutral-900',
   focus:
-    'border border-neutral-300 bg-white text-neutral-900 outline-2 outline-offset-2 outline-white',
+    'border border-neutral-300 bg-white text-neutral-900 outline-2 outline-offset-2 outline-neutral-900',
   press: 'border border-neutral-300 bg-white text-neutral-900 brightness-[.82]',
   loading: 'border border-neutral-300 bg-neutral-100 text-neutral-900',
 } as const
