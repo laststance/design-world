@@ -1,0 +1,116 @@
+---
+title: 'Log role'
+description: 'The log role marks a container whose new content is added at the end, such as chat messages or build output, and works as a polite live region, so assistive technology reads each new line without reading the old ones again.'
+type: term
+mode: wide
+area: accessibility
+otherNames:
+  - 'log'
+  - 'ARIA log'
+  - 'role="log"'
+describedAs:
+  - 'a running transcript where each fresh line gets read out loud by itself'
+  - 'the chat window or terminal output that a blind person hears update without clicking anything'
+  - 'the scrolling text of a build or a conversation where only the newest bit is spoken'
+  - 'a screen that talks as lines pile up at the bottom but does not repeat what it already said'
+  - 'a box that keeps getting lines and the screen reader quietly reads just the new ones'
+describedAsJa:
+  - '新しい行が増えるたびに、自動で読み上げてくれる記録の欄'
+  - 'チャットやビルドの出力のように下へ下へ足されていき、増えた分だけが読み上げられる画面'
+  - 'クリックしなくても、目の見えない人に新しい行だけが聞こえる流れ'
+  - '前に読んだ行は繰り返さず、最新の行だけを静かに読んでくれる仕組み'
+  - '会話の履歴のように、末尾に足された内容が順番どおりに伝えられる領域'
+notTheSameAs:
+  - entry: toast
+    difference: 'a short message that goes away by itself, where a log keeps its lines in order and adds to the end'
+  - entry: alert
+    difference: 'one urgent message that interrupts the reader, where a log reads a stream of lines politely when the reader is idle'
+  - entry: chat-bubble
+    difference: 'the visible bubble that holds one message; the log role is what makes the new messages of a chat read aloud'
+usedFor: 'Chat windows, build and deploy output, game event lists and error consoles use it. New lines are added at the end and a screen reader user hears each one when idle, without the focus moving. Older lines are not read again, so a fast stream stays understandable, and the box needs a name that says what the lines are.'
+checks:
+  - 'The container has the log role and an accessible name that says what the lines are.'
+  - 'New lines are added at the end, so that a screen reader reads them in the order they arrived.'
+  - 'Lines already in the log are not read again when a new line is added.'
+  - 'The container is in the page before its first line is added, so that the first line is read too.'
+  - 'The same lines in a plain container with no live region are not announced.'
+  - 'When the reader scrolls up, the view stops following new lines, and a control brings it back to the newest line.'
+read:
+  - title: 'ARIA: log role'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/log_role'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading "ARIA: log role" and the chat log and error log it gives as examples'
+  - title: 'ARIA live regions'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/ARIA_Live_Regions'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading "ARIA live regions" and the part about roles that are live regions without extra attributes, such as log and status'
+  - title: 'Technique ARIA23: Using role=log to identify sequential information updates'
+    url: 'https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA23'
+    publisher: 'W3C'
+    kind: 'Guidelines'
+    lookFor: 'the heading "Technique ARIA23" and the chat conversation example'
+see: []
+platform: web
+tier: 3
+search:
+  keywords:
+    - log
+    - aria log
+    - role="log"
+    - running
+    - transcript
+    - each
+    - fresh
+    - line
+    - gets
+    - read
+    - loud
+    - itself
+    - chat
+    - window
+    - terminal
+    - output
+    - blind
+    - person
+    - hears
+    - update
+    - without
+    - clicking
+    - anything
+    - scrolling
+    - text
+    - build
+    - conversation
+    - only
+    - newest
+    - bit
+    - spoken
+    - screen
+    - talks
+    - lines
+    - pile
+    - bottom
+    - does
+    - repeat
+    - what
+    - already
+    - said
+    - box
+    - keeps
+    - getting
+    - reader
+    - quietly
+    - reads
+    - just
+    - new
+    - ones
+    - 新しい行が増えるたびに、自動で読み上げてくれる記録の欄
+    - チャットやビルドの出力のように下へ下へ足されていき、増えた分だけが読み上げられる画面
+    - クリックしなくても、目の見えない人に新しい行だけが聞こえる流れ
+    - 前に読んだ行は繰り返さず、最新の行だけを静かに読んでくれる仕組み
+    - 会話の履歴のように、末尾に足された内容が順番どおりに伝えられる領域
+---
+
+<EntryPage />

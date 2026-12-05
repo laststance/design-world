@@ -85,7 +85,7 @@ const NAMED_STATES: readonly NamedState[] = [
       'The list shows its options, but none is highlighted, so the field holds no id yet.',
     sample: (
       <Sample
-        code="aria-activedescendant not set"
+        code={'aria-activedescendant\nnot set'}
         field=""
         rows={[{ name: 'Alder Bend' }, { name: 'Birch Hollow' }]}
       />
@@ -98,7 +98,7 @@ const NAMED_STATES: readonly NamedState[] = [
       'One option is highlighted and the field names it by id. The DOM focus has not left the field.',
     sample: (
       <Sample
-        code='aria-activedescendant="trail-birch-hollow"'
+        code={'aria-activedescendant=\n"trail-birch-hollow"'}
         field=""
         rows={[
           { name: 'Alder Bend' },

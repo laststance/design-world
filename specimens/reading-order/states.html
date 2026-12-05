@@ -1,0 +1,500 @@
+<main class="sp" id="sp-top">
+  <h1>Reading order</h1>
+  <p class="lead">
+    A keyboard and a screen reader follow the order of the source, not the order
+    of the picture. Pick a version, then press <kbd>Tab</kbd> through the
+    buttons and watch the ring.
+  </p>
+
+  <fieldset class="choice">
+    <legend>Show the café page with</legend>
+    <div class="opts">
+      <label class="opt"
+        ><input class="vh" type="radio" name="ro" id="ro-match" checked /><span
+          >Order matches</span
+        ></label
+      >
+      <label class="opt"
+        ><input class="vh" type="radio" name="ro" id="ro-differ" /><span
+          >Order differs</span
+        ></label
+      >
+      <label class="opt"
+        ><input class="vh" type="radio" name="ro" id="ro-fixed" /><span
+          >Order fixed</span
+        ></label
+      >
+    </div>
+  </fieldset>
+
+  <p class="key">
+    <span class="n" aria-hidden="true">1</span> The number Tab and a screen
+    reader give the card, in source order.
+    <span class="e" aria-hidden="true">1</span> The number the eye gives it,
+    reading the picture left to right and top to bottom.
+  </p>
+
+  <section class="cell mock m-match">
+    <h2 class="state">Order matches</h2>
+    <div class="page">
+      <div class="card">
+        <p class="tags" aria-hidden="true">
+          <span class="n">1</span><span class="e">1</span>
+        </p>
+        <h3>Menu</h3>
+        <button type="button" class="btn">Open menu</button>
+      </div>
+      <div class="card">
+        <p class="tags" aria-hidden="true">
+          <span class="n">2</span><span class="e">2</span>
+        </p>
+        <h3>Opening hours</h3>
+        <button type="button" class="btn">See hours</button>
+      </div>
+      <div class="card">
+        <p class="tags" aria-hidden="true">
+          <span class="n">3</span><span class="e">3</span>
+        </p>
+        <h3>Book a table</h3>
+        <button type="button" class="btn">Book now</button>
+      </div>
+      <div class="card">
+        <p class="tags" aria-hidden="true">
+          <span class="n">4</span><span class="e">4</span>
+        </p>
+        <h3>Contact</h3>
+        <button type="button" class="btn">Call us</button>
+      </div>
+    </div>
+    <p class="note">
+      <strong>Keyboard:</strong> Tab goes Menu, Hours, Book, Contact. The ring
+      moves the way the eye does.
+    </p>
+    <p class="note">
+      <strong>Screen reader:</strong> reads Menu, Hours, Book, Contact. What is
+      heard is what is seen.
+    </p>
+    <div class="src">
+      <p class="cap">
+        Source order (no styles, reader mode, a list of headings)
+      </p>
+      <ol>
+        <li>Menu</li>
+        <li>Opening hours</li>
+        <li>Book a table</li>
+        <li>Contact</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="cell mock m-differ">
+    <h2 class="state">Order differs (CSS order)</h2>
+    <div class="page">
+      <div class="card c-menu off">
+        <p class="tags" aria-hidden="true">
+          <span class="n">1</span><span class="e">2</span>
+        </p>
+        <h3>Menu</h3>
+        <button type="button" class="btn">Open menu</button>
+        <p class="flag" aria-hidden="true">Out of step</p>
+      </div>
+      <div class="card c-hours off">
+        <p class="tags" aria-hidden="true">
+          <span class="n">2</span><span class="e">4</span>
+        </p>
+        <h3>Opening hours</h3>
+        <button type="button" class="btn">See hours</button>
+        <p class="flag" aria-hidden="true">Out of step</p>
+      </div>
+      <div class="card c-book off">
+        <p class="tags" aria-hidden="true">
+          <span class="n">3</span><span class="e">1</span>
+        </p>
+        <h3>Book a table</h3>
+        <button type="button" class="btn">Book now</button>
+        <p class="flag" aria-hidden="true">Out of step</p>
+      </div>
+      <div class="card c-contact off">
+        <p class="tags" aria-hidden="true">
+          <span class="n">4</span><span class="e">3</span>
+        </p>
+        <h3>Contact</h3>
+        <button type="button" class="btn">Call us</button>
+        <p class="flag" aria-hidden="true">Out of step</p>
+      </div>
+    </div>
+    <p class="note">
+      <strong>Keyboard:</strong> the picture shows Book, Menu, Contact, Hours,
+      but Tab goes Menu, Hours, Book, Contact. The ring leaps across the page.
+    </p>
+    <p class="note">
+      <strong>Screen reader:</strong> reads Menu, Hours, Book, Contact. The main
+      action, first on screen, is heard third.
+    </p>
+    <div class="src">
+      <p class="cap">
+        Source order (no styles, reader mode, a list of headings)
+      </p>
+      <ol>
+        <li>Menu</li>
+        <li>Opening hours</li>
+        <li>Book a table</li>
+        <li>Contact</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="cell mock m-fixed">
+    <h2 class="state">Order fixed (source reordered)</h2>
+    <div class="page">
+      <div class="card">
+        <p class="tags" aria-hidden="true">
+          <span class="n">1</span><span class="e">1</span>
+        </p>
+        <h3>Book a table</h3>
+        <button type="button" class="btn">Book now</button>
+      </div>
+      <div class="card">
+        <p class="tags" aria-hidden="true">
+          <span class="n">2</span><span class="e">2</span>
+        </p>
+        <h3>Menu</h3>
+        <button type="button" class="btn">Open menu</button>
+      </div>
+      <div class="card">
+        <p class="tags" aria-hidden="true">
+          <span class="n">3</span><span class="e">3</span>
+        </p>
+        <h3>Contact</h3>
+        <button type="button" class="btn">Call us</button>
+      </div>
+      <div class="card">
+        <p class="tags" aria-hidden="true">
+          <span class="n">4</span><span class="e">4</span>
+        </p>
+        <h3>Opening hours</h3>
+        <button type="button" class="btn">See hours</button>
+      </div>
+    </div>
+    <p class="note">
+      <strong>Keyboard:</strong> the picture is the same as the one that
+      differed, but the source now holds that order, and the ring follows it.
+    </p>
+    <p class="note">
+      <strong>Screen reader:</strong> reads Book, Menu, Contact, Hours: the same
+      order the eye takes.
+    </p>
+    <div class="src">
+      <p class="cap">
+        Source order (no styles, reader mode, a list of headings)
+      </p>
+      <ol>
+        <li>Book a table</li>
+        <li>Menu</li>
+        <li>Contact</li>
+        <li>Opening hours</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="cell">
+    <h2 class="state">The rule and the fix</h2>
+    <p class="note">
+      When the order of the content changes its meaning, the source must hold a
+      meaningful order (WCAG 1.3.2). CSS <code>order</code>, grid placement and
+      absolute positioning move the picture and leave the source where it was.
+    </p>
+    <p class="note">
+      Write the source in the order it should be read, then let CSS place it. Do
+      not repair a wrong source order with <code>tabindex</code> above 0.
+    </p>
+  </section>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ol,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp ol {
+    padding: 0 0 0 20px;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .note strong {
+    color: #f5f5f5;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp code,
+  .sp kbd {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+  .sp code {
+    color: #f5f5f5;
+  }
+  .sp kbd {
+    display: inline-block;
+    padding: 1px 8px;
+    border: 1px solid #8a8a8a;
+    border-bottom-width: 3px;
+    border-radius: 6px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  .sp .choice {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp .choice legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #767676;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .opt:hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .opt:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #14243a;
+  }
+  .sp .opt:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt span::before {
+    content: '' / '\25CB  ';
+    display: inline-block;
+    box-sizing: border-box;
+    width: 12px;
+    height: 12px;
+    margin-right: 8px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    vertical-align: -1px;
+  }
+  .sp .opt input:checked + span::before {
+    content: '' / '\25CF  ';
+    background: currentColor;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+
+  .sp .key {
+    font-size: 0.875rem;
+    line-height: 1.9;
+    color: #b3b3b3;
+  }
+  .sp .n,
+  .sp .e {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+    vertical-align: middle;
+  }
+  .sp .n {
+    background: #7cb7ff;
+    color: #0a0a0a;
+  }
+  .sp .e {
+    border: 2px solid #d4d4d4;
+    color: #f5f5f5;
+  }
+
+  .sp .mock {
+    display: none;
+  }
+  .sp:has(#ro-match:checked) .m-match,
+  .sp:has(#ro-differ:checked) .m-differ,
+  .sp:has(#ro-fixed:checked) .m-fixed {
+    display: grid;
+  }
+
+  .sp .page {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 8px;
+    border: 1px solid #4a4a4a;
+    border-radius: 8px;
+    background: #0f0f0f;
+  }
+  .sp .card {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #4a4a4a;
+    border-radius: 8px;
+    background: #1a1a1a;
+  }
+  .sp .card h3 {
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .sp .card.off {
+    border-style: dashed;
+    border-color: #f2b84b;
+  }
+  .sp .tags {
+    display: flex;
+    gap: 6px;
+  }
+  .sp .flag {
+    font-size: 0.75rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #f2b84b;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .btn:hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .m-differ .c-book {
+    order: 1;
+  }
+  .sp .m-differ .c-menu {
+    order: 2;
+  }
+  .sp .m-differ .c-contact {
+    order: 3;
+  }
+  .sp .m-differ .c-hours {
+    order: 4;
+  }
+
+  .sp .src {
+    display: grid;
+    gap: 4px;
+    padding: 12px;
+    border: 1px dashed #7a7a7a;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+  }
+</style>
