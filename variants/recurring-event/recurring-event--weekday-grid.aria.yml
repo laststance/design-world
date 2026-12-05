@@ -63,5 +63,5 @@
     - definition: Under each task a line says in words whether it is added tomorrow, so the grid is never the only answer.
     - term: Small screens
     - definition: Each task keeps its own row of seven 44 px squares, so the grid never needs a column of names that squeezes the days.
-    - term: Hover and focus
-    - definition: A square brightens its edge under the pointer; a blue ring stands off it while the keyboard is on it.
+    - term: Hover, press and focus
+    - definition: A square brightens its edge under the pointer and darkens while it is pressed; a blue ring stands off it while the keyboard is on it.
