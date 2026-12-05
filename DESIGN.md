@@ -552,7 +552,8 @@ on the page of its own entry ("Each page loads the code of its own specimen only
   in one on a phone: a Segmented control (Packet size: Small, Medium, Large), a Stepper (How many, 1 to 9), a Slider
   (Water per week), a Switch (Reminders), a Checkbox (Gift note) and a Progress bar ("n of 5 parts tried"). Each part is
   a block: the form's own label at the left, the part's name in the Atlas at the right as a link to its entry (14px, the
-  third grey and underlined, white while the part is the one named), and the control under them.
+  third grey and underlined, white while the part is the one named; a target 40px high and wide with a mouse, 44px with a
+  finger, its words at the end), and the control under them.
 - **Names come from the entries.** A part's name, its one-sentence definition and its address are the entry's
   (`features/home/home-parts-view.ts` reads them from the catalog by entry id); the page writes out only the form's own
   words. A part whose entry is not published is not drawn, the Progress bar is not drawn while no other part is, and with
@@ -804,6 +805,12 @@ characters (`DW1112`).
   specimen with such a stop sets `html { scroll-padding-block: 64px }` in its own style, the 64px every element has, which
   Chromium, Firefox and WebKit all honour. `tests/site/specimen-keyboard.spec.ts` holds it: every stop lies inside the
   window.
+- **A card or a bar fixed over the specimen never covers a control that the keyboard reaches.** A floating card (the
+  scheduler's suggestion, the bulk action bar) lies over the part of the window that scrolls, and a control that the Tab
+  key brought into view under it stands in plain sight and covered. The controls that can come to its place keep room
+  under them when the browser scrolls them into view, as much as the card's height and its distance from the window's
+  foot (`scroll-mb-48`, 12rem, for the 162px card; `scroll-mb-44` for the bulk action bar). `tests/site/specimen-keyboard.spec.ts`
+  holds it ("is not covered").
 - **What scrolls into view never takes away the control that has the focus.** A specimen that loads or changes its
   content when something comes into view (an infinite list's end, a lazy region) lets a control that holds the focus
   decide: the Tab key brings a button at the list's end into view, and a load that started by itself would remove that
@@ -845,6 +852,12 @@ characters (`DW1112`).
     `›`, `✓`): the machine draws it in its own face, at its own width. Draw it as an icon
     (`specimens/shared/popup-icons.tsx`). A weight the page does not serve (Geist Mono has 400 and 500) is made by the
     machine as well, at its own width: a box that holds such words has a width of its own.
+  - Geist Mono is set at 12px, 13px or 16px, where the runner's rounding of the face's descent (0.295 em) agrees with the
+    Mac's. At 14px (4.13px of descent) and 15px (4.43px) the descent rounds down, and Blink on Linux then borrows a pixel
+    from the ascent: every line of that size stands a pixel higher than in the still, 6% of the pixels of a page of
+    mono text (the terminal transcript of the Chat bubble). A page of mono text sets its lines at whole pixels too
+    (`line-height: 22px`). `specimens/machine-measures.test.ts` finds a rule that names the face and sets one of these
+    sizes, in a specimen added from 7 December on.
   - An inline `code` (or `strong` in a mono face) in a line of text has a set line height smaller than the line's:
     `leading-4` (16px) in a `leading-5` (20px) line. Where its face stands at a different distance from the baseline
     than the text's and its box is as tall as the line's, the line is a pixel taller on one machine; a box that lies

@@ -445,8 +445,23 @@ test(
       'data-entered',
       '',
     )
-    const view = await page.locator('.stage-view').boundingBox()
-    const specimen = await page.locator('iframe.stage-frame').boundingBox()
+    // Both boxes in one turn of the page, at one scroll position: entering puts the focus inside the frame, and WebKit
+    // scrolls the page to the focused control (32px) between two separate reads (issue #237)
+    const boxes = await page.evaluate(() => {
+      const view = document
+        .querySelector('.stage-view')
+        ?.getBoundingClientRect()
+      const specimen = document
+        .querySelector('iframe.stage-frame')
+        ?.getBoundingClientRect()
+      return view && specimen
+        ? {
+            specimenOffsetPx: Math.round(specimen.y - view.y),
+            // The view is 526.5 px high (0.914 of 576): rounded down, so that a hair of drift cannot tip a half
+            viewHeightPx: Math.floor(view.height),
+          }
+        : null
+    })
 
     // Assert
     // The strip is in the page, hidden, and a role finds no button in it
@@ -455,12 +470,8 @@ test(
     await expect(
       page.getByRole('button', { name: 'Leave the specimen' }),
     ).toHaveCount(0)
-    // The view is 526.5 px high (0.914 of 576): rounded down, so that a hair of drift cannot tip a half
-    expect(
-      view && specimen
-        ? [Math.round(specimen.y - view.y), Math.floor(view.height)]
-        : null,
-    ).toEqual([0, 526])
+    // The specimen starts at the view's top edge and the view is 526px high
+    expect(boxes).toEqual({ specimenOffsetPx: 0, viewHeightPx: 526 })
   },
 )
 
