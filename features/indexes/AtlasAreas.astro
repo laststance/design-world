@@ -1,6 +1,7 @@
 ---
 /**
- * The Atlas index's list: the areas with something published, each linked with its number of entries.
+ * The Atlas index's list: the areas with something published, each linked with its number of entries, and under it
+ * the link to every entry by name ("Browse all entries", the A to Z index) while an entry is published.
  *
  * Registered as an MDX component in components.ts and used in content/atlas/index.mdx; Blume renders it at build
  * time. The page's Markdown copy comes from its serializer, {@link atlasAreasMarkdown}.
@@ -11,15 +12,31 @@
  * ```
  */
 import { loadCatalog } from '../../lib/catalog.ts'
-import { liveAreaLinks } from './index-lists.ts'
+import { browseAllEntriesLink, liveAreaLinks } from './index-lists.ts'
 import LinkRows from './LinkRows.astro'
 
-const rows = liveAreaLinks(loadCatalog()).map((link) => ({
+const catalog = loadCatalog()
+const rows = liveAreaLinks(catalog).map((link) => ({
   title: link.label,
   address: link.address,
   note: link.entryCount,
   titleStyle: link.titleStyle,
 }))
+const browse = browseAllEntriesLink(catalog)
 ---
 
 <LinkRows rows={rows} />
+{browse !== null && (
+  <div class="atlas-browse not-prose">
+    <a class="pill" href={browse.address}>
+      {browse.label}
+    </a>
+  </div>
+)}
+
+<style>
+  /* The way to every entry by name stands under the areas, a control of its own and no row of the list. */
+  .atlas-browse {
+    margin-top: var(--space-24);
+  }
+</style>

@@ -4,6 +4,7 @@
   "title": "Overlay",
   "origin": "original",
   "credit": "Made for this site, November 2026",
+  "added": "2026-12-02",
   "keptBecause": "The page stays in view but dimmed, so the drawer has the reader's whole attention.",
   "platform": "web",
   "movesByItself": false,

@@ -4,6 +4,7 @@
   "title": "Native details",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-04",
   "keptBecause": "The browser's own details element: it opens, closes and takes focus with no script.",
   "platform": "web",
   "movesByItself": false,

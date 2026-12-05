@@ -4,6 +4,7 @@
   "title": "Scroll area styles",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "Seven real scroll areas show the default, thin, coloured, custom-thumb, hidden and focused bars and a stable gutter you can switch with a checkbox.",
   "platform": "web",
   "movesByItself": false,

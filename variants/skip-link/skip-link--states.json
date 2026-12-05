@@ -4,6 +4,7 @@
   "title": "Hidden, then focused",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A sample page whose skip link stays hidden until Tab, then shows and jumps past the menu.",
   "platform": "web",
   "movesByItself": false,
