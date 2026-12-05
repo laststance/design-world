@@ -54,7 +54,7 @@ export function WalletMark(): ReactElement {
 /**
  * The button that pays with a wallet in one press. The first wallet's button is dark and wide and shows what it will use:
  * the wallet's name, and the saved card with its last four digits; a wallet behind "See more" is a quieter button with its
- * name alone. While a payment is on its way the button says it is busy and presses do nothing, but the button is not taken
+ * name alone. Its accessible name is those words and then what it does (", pay £5.00"), so that the name holds the visible text. While a payment is on its way the button says it is busy and presses do nothing, but the button is not taken
  * out of the tab order.
  *
  * The payment sheet draws one for each wallet.
@@ -76,11 +76,6 @@ export function WalletButton({
   return (
     <button
       aria-busy={isBusy}
-      aria-label={
-        isFirst
-          ? `${wallet.name}, pay ${AMOUNT_TEXT} with the saved card ending ${SAVED_CARD_LAST_FOUR}`
-          : `${wallet.name}, pay ${AMOUNT_TEXT}`
-      }
       className={isFirst ? CHECKOUT_WALLET_CLASS : CHECKOUT_OTHER_WALLET_CLASS}
       data-wallet={wallet.id}
       onClick={() => {
@@ -100,6 +95,8 @@ export function WalletButton({
           <span className="font-mono text-sm">•••• {SAVED_CARD_LAST_FOUR}</span>
         </>
       ) : null}
+      {/* The name is the words on the button, then what pressing it does: a name that holds the visible text */}
+      <span className="sr-only">, pay {AMOUNT_TEXT}</span>
     </button>
   )
 }

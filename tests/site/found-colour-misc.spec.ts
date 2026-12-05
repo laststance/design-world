@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { chromium, expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
@@ -16,6 +16,13 @@ const WIDTHS = [
   { width: 768, height: 1024 },
   { width: 1280, height: 720 },
 ] as const
+
+/** The Blink settings that make Chromium's one pointer a touch screen: `(any-pointer: coarse)` and no hover. */
+const TOUCH_SCREEN = {
+  args: [
+    '--blink-settings=primaryPointerType=2,availablePointerTypes=2,primaryHoverType=1,availableHoverTypes=1',
+  ],
+}
 
 /**
  * Opens a specimen and waits until its island has run.
@@ -61,7 +68,8 @@ for (const address of [
   }
 }
 
-// Every link and control of each page takes a press of a finger over 44 by 44 px, in each window
+// Every link and control of each page takes a press of a finger over 44 by 44 px, in each window, on a touch screen: a
+// pointer that hovers has a block as tall as the hour it stands for, and a finger gets a taller hour
 for (const address of [
   DARK_MODE_PAGE,
   SCHEDULER_PAGE,
@@ -70,15 +78,22 @@ for (const address of [
 ]) {
   // Each of the three windows gets a test of its own
   for (const size of WIDTHS) {
-    test(`${address} offers a hit area of 44 by 44 px for every control in a ${String(size.width)} px window`, async ({
-      page,
+    test(`${address} offers a hit area of 44 by 44 px for every control in a ${String(size.width)} px window on a touch screen @chromium`, async ({
+      baseURL,
     }) => {
       // Arrange
-      await page.setViewportSize(size)
+      const browser = await chromium.launch(TOUCH_SCREEN)
+      const context = await browser.newContext({
+        baseURL,
+        viewport: size,
+        hasTouch: true,
+      })
+      const page = await context.newPage()
       await openSpecimen(page, address)
 
       // Act
       const areas = await measureHitAreas(page.locator('html'))
+      await browser.close()
 
       // Assert
       expect(areas.length).toBeGreaterThan(0)
@@ -277,7 +292,10 @@ test('the keepsake card leans with the arrow keys and lies flat with Escape', as
 
   // Assert
   expect(leaning).toBe('rotateX(0deg) rotateY(4deg)')
-  await expect(card).toHaveCSS('transform', 'none')
+  await expect(card).toHaveJSProperty(
+    'style.transform',
+    'rotateX(0deg) rotateY(0deg)',
+  )
 })
 
 test('the keepsake card leans toward a mouse, its shadow slides the other way, and both lie flat when the mouse leaves', async ({
@@ -412,18 +430,20 @@ test('the payment sheet starts open with the wallet button first, and Escape clo
   await expect(sheet).toBeVisible()
 
   // Act
-  const firstButtons = await sheet
+  const firstTwo = await sheet
     .getByRole('button')
     .evaluateAll((buttons) =>
-      buttons.slice(0, 2).map((button) => button.getAttribute('aria-label')),
+      buttons
+        .slice(0, 2)
+        .map(
+          (button) =>
+            button.getAttribute('aria-label') ?? button.textContent ?? '',
+        ),
     )
   await page.keyboard.press('Escape')
 
   // Assert
-  expect(firstButtons).toEqual([
-    'Close',
-    'Tidepool Wallet, pay £5.00 with the saved card ending 0000',
-  ])
+  expect(firstTwo).toEqual(['Close', 'Tidepool WalletCard•••• 0000, pay £5.00'])
   await expect(sheet).toHaveCount(0)
   await expect(
     page.getByRole('button', { name: 'Support £5.00' }),
@@ -439,7 +459,7 @@ test('Pay with an empty email shows the fault tied to the field and takes the fo
   const sheet = page.getByRole('dialog')
 
   // Act
-  await sheet.getByRole('button', { name: 'Pay £5.00' }).click()
+  await sheet.getByRole('button', { name: 'Pay £5.00', exact: true }).click()
 
   // Assert
   const email = sheet.getByRole('textbox', { name: 'Email' })
@@ -486,7 +506,7 @@ test('a saved way to pay can be changed with the arrow keys, and Pay with an add
 
   // Act
   await page.keyboard.press('ArrowDown')
-  await sheet.getByRole('button', { name: 'Pay £5.00' }).click()
+  await sheet.getByRole('button', { name: 'Pay £5.00', exact: true }).click()
 
   // Assert
   await expect(sheet.getByRole('status')).toHaveText(
@@ -509,7 +529,7 @@ test('on a phone a tap on Pay shows the fault, and the Pay button stays at the f
   const page = await context.newPage()
   await openSpecimen(page, CHECKOUT_PAGE)
   const sheet = page.getByRole('dialog')
-  const pay = sheet.getByRole('button', { name: 'Pay £5.00' })
+  const pay = sheet.getByRole('button', { name: 'Pay £5.00', exact: true })
 
   // Act
   await pay.tap()

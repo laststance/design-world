@@ -127,13 +127,17 @@ test('the wallet button is the first control after the close button, above the e
   )
   const names = controls
     .slice(0, 4)
-    .map((control) => control.getAttribute('aria-label') ?? control.tagName)
+    .map(
+      (control) =>
+        control.getAttribute('aria-label') ??
+        (control.textContent || control.tagName),
+    )
 
   // Assert
   expect(names).toEqual([
     'Close',
-    'Tidepool Wallet, pay £5.00 with the saved card ending 0000',
-    'BUTTON',
+    'Tidepool WalletCard•••• 0000, pay £5.00',
+    'See more',
     'INPUT',
   ])
 })
