@@ -417,7 +417,7 @@ test('the Atlas has fourteen areas, each by the id of its folder and the name it
     'interactions: Interactions',
     'layout: Layout',
     'typography: Typography',
-    'color: Color',
+    'color: Colour',
     'motion: Motion',
     'effects: Effects',
     'styles: Styles',

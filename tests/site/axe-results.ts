@@ -4,6 +4,9 @@ import axe from 'axe-core'
 import type { AxeResults } from 'axe-core'
 import { z } from 'zod'
 
+/** The longest that a scan waits for the animations of a page to end before it reads the colours as they stand. */
+const ANIMATION_END_MS = 1_500
+
 /** The id of the element that the page's own script writes axe's answer into. */
 const ANSWER_ID = 'design-world-axe-answer'
 
@@ -117,6 +120,37 @@ export async function axeResultsOf(page: Page): Promise<AxeResults> {
   // A frame that still loads would lose the script when its document arrives
   await Promise.all(
     page.frames().map(async (frame) => frame.waitForLoadState('load')),
+  )
+  // A colour that is half way through a transition is no state of the page, and axe would judge it as one (a list's
+  // highlighted item, fading from white to black, read as 1.19 to 1): every animation of the clock that ends by itself
+  // ends first, for as long as ANIMATION_END_MS at the most
+  await Promise.all(
+    page.frames().map(async (frame) =>
+      frame.evaluate(async (waitMs) => {
+        // A moment first, so that a transition that the last change has to start (a popup's, from its starting style) is
+        // running when the animations are asked for (a timer, since a frame that is not drawn runs no animation frame)
+        await new Promise((resolve) => {
+          setTimeout(resolve, 100)
+        })
+        const ends = Promise.allSettled(
+          document
+            .getAnimations()
+            .filter(
+              (animation) =>
+                // The clock's own: an animation that follows a scroll ends when the reader scrolls, not by itself
+                animation.timeline === document.timeline &&
+                animation.effect?.getComputedTiming().endTime !== Infinity,
+            )
+            .map(async (animation) => animation.finished),
+        )
+        await Promise.race([
+          ends,
+          new Promise((resolve) => {
+            setTimeout(resolve, waitMs)
+          }),
+        ])
+      }, ANIMATION_END_MS),
+    ),
   )
   // Each frame needs axe of its own, which answers the top frame's questions about it
   await Promise.all(

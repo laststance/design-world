@@ -62,11 +62,11 @@
       <ul class="tree">
         <li class="g g-color">
           <details open>
-            <summary>color</summary>
+            <summary><code>color</code></summary>
             <ul>
               <li>
                 <details open>
-                  <summary>action</summary>
+                  <summary><code>action</code></summary>
                   <ul class="leaves">
                     <li>
                       <code class="nm">color.blue.600</code
@@ -88,7 +88,7 @@
                       <code class="nm">color.action.primary</code
                       ><span class="tier">system</span
                       ><span class="val"
-                        >&rarr; color.blue.600 &rarr;
+                        >&rarr; <code>color.blue.600</code> &rarr;
                         <i class="sw" style="background: #1d5fbf"></i
                         >#1d5fbf</span
                       >
@@ -97,7 +97,7 @@
                       <code class="nm">color.action.subtle</code
                       ><span class="tier">system</span
                       ><span class="val"
-                        >&rarr; color.blue.100 &rarr;
+                        >&rarr; <code>color.blue.100</code> &rarr;
                         <i class="sw" style="background: #d6e4fb"></i
                         >#d6e4fb</span
                       >
@@ -106,7 +106,7 @@
                       <code class="nm">button.fill</code
                       ><span class="tier">component</span
                       ><span class="val"
-                        >&rarr; color.action.primary &rarr;
+                        >&rarr; <code>color.action.primary</code> &rarr;
                         <i class="sw" style="background: #1d5fbf"></i
                         >#1d5fbf</span
                       >
@@ -116,13 +116,13 @@
               </li>
               <li>
                 <details>
-                  <summary>text</summary>
+                  <summary><code>text</code></summary>
                   <ul class="leaves">
                     <li>
                       <code class="nm">color.text.body</code
                       ><span class="tier">system</span
                       ><span class="val"
-                        >&rarr; color.gray.900 &rarr;
+                        >&rarr; <code>color.gray.900</code> &rarr;
                         <i class="sw" style="background: #1b2430"></i
                         >#1b2430</span
                       >
@@ -131,7 +131,7 @@
                       <code class="nm">color.text.muted</code
                       ><span class="tier">system</span
                       ><span class="val"
-                        >&rarr; color.gray.600 &rarr;
+                        >&rarr; <code>color.gray.600</code> &rarr;
                         <i class="sw" style="background: #5a6677"></i
                         >#5a6677</span
                       >
@@ -144,7 +144,7 @@
         </li>
         <li class="g g-space">
           <details open>
-            <summary>space</summary>
+            <summary><code>space</code></summary>
             <ul class="leaves">
               <li>
                 <code class="nm">space.2</code
@@ -158,19 +158,23 @@
               <li>
                 <code class="nm">space.inset.card</code
                 ><span class="tier">system</span
-                ><span class="val">&rarr; space.4 &rarr; 16px</span>
+                ><span class="val"
+                  >&rarr; <code>space.4</code> &rarr; 16px</span
+                >
               </li>
               <li>
                 <code class="nm">card.padding</code
                 ><span class="tier">component</span
-                ><span class="val">&rarr; space.inset.card &rarr; 16px</span>
+                ><span class="val"
+                  >&rarr; <code>space.inset.card</code> &rarr; 16px</span
+                >
               </li>
             </ul>
           </details>
         </li>
         <li class="g g-type">
           <details>
-            <summary>type</summary>
+            <summary><code>type</code></summary>
             <ul class="leaves">
               <li>
                 <code class="nm">type.body.size</code
@@ -192,7 +196,7 @@
         </li>
         <li class="g g-motion">
           <details>
-            <summary>motion</summary>
+            <summary><code>motion</code></summary>
             <ul class="leaves">
               <li>
                 <code class="nm">motion.duration.enter</code
@@ -208,7 +212,8 @@
                 <code class="nm">panel.open</code
                 ><span class="tier">component</span
                 ><span class="val"
-                  >&rarr; enter + decelerate &rarr; 225ms, decelerate</span
+                  >&rarr; <code>enter + decelerate</code> &rarr; 225ms,
+                  decelerate</span
                 >
               </li>
             </ul>
@@ -394,6 +399,12 @@
     font-size: 0.9375rem;
     font-weight: 600;
     cursor: pointer;
+  }
+  .sp summary code,
+  .sp .val code {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
   }
   .sp summary:hover {
     background: #2c2c2c;

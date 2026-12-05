@@ -110,7 +110,7 @@ const MATERIAL_FILE: ContentFile = {
         url: 'https://m3.material.io/styles/color/system/overview',
         publisher: 'Material Design 3',
         kind: 'Guidelines',
-        lookFor: 'the color roles',
+        lookFor: 'the colour roles',
       },
       {
         title: 'Accessibility principles',
@@ -283,6 +283,6 @@ test('refuses to build a system page for an address that is no system’s', () =
 
   // Assert
   expect(build).toThrow(
-    '<SystemPage> is on /systems/nowhere, which is no system’s page. It belongs in the files under content/systems/ with type: system.',
+    "<SystemPage> is on /systems/nowhere, which is no system's page. It belongs in the files under content/systems/ with type: system.",
   )
 })
