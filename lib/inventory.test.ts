@@ -213,7 +213,7 @@ test('no two rows share a name or a spelling, whatever the letter case, the spac
   )
 
   // Assert
-  expect(foldedNames).toHaveLength(6359)
+  expect(foldedNames).toHaveLength(6360)
   expect(repeated).toEqual([])
 })
 
@@ -301,7 +301,7 @@ test('every live entry of the Atlas is named by a row: its title or one of its o
   expect(entriesNoRowNames.map((entry) => entry.id)).toEqual([])
 })
 
-test('the inventory holds 2341 rows, from the 2838 pages of 12 sources', () => {
+test('the inventory holds 2342 rows, from the 2842 pages of 12 sources', () => {
   // Arrange
   const inventory = readInventory()
 
@@ -309,8 +309,8 @@ test('the inventory holds 2341 rows, from the 2838 pages of 12 sources', () => {
   const pages = inventory.rows.flatMap((row) => row.sources)
 
   // Assert
-  expect(inventory.rows).toHaveLength(2341)
-  expect(pages).toHaveLength(2838)
+  expect(inventory.rows).toHaveLength(2342)
+  expect(pages).toHaveLength(2842)
   expect(inventory.sources).toHaveLength(12)
 })
 
@@ -344,7 +344,7 @@ test('the inventory holds this many rows of each of the goal’s thirteen kinds 
   expect(rowsOfEachCategory).toEqual({
     techniques: 369,
     components: 510,
-    patterns: 178,
+    patterns: 179,
     colour: 120,
     'device-optimisation': 55,
     'interaction-moments': 127,

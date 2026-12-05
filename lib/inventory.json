@@ -27759,6 +27759,29 @@
       ]
     },
     {
+      "name": "Spreadsheet",
+      "category": "patterns",
+      "spellings": [],
+      "sources": [
+        {
+          "source": "entries-cited",
+          "url": "https://en.wikipedia.org/wiki/Spreadsheet"
+        },
+        {
+          "source": "entries-cited",
+          "url": "https://www.w3.org/WAI/ARIA/apg/patterns/grid/"
+        },
+        {
+          "source": "entries-cited",
+          "url": "https://support.google.com/docs/answer/6000292?hl=en"
+        },
+        {
+          "source": "entries-cited",
+          "url": "https://support.apple.com/guide/numbers/welcome/mac"
+        }
+      ]
+    },
+    {
       "name": "Spring loading",
       "category": "interaction-moments",
       "spellings": [
