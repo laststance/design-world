@@ -8,5 +8,6 @@
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",
-  "specimen": "vernacular-web/states.html"
+  "specimen": "vernacular-web/states.html",
+  "areaCover": true
 }

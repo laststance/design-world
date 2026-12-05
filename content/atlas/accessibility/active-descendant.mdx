@@ -14,12 +14,22 @@ describedAs:
   - 'how a screen reader knows which suggestion is lit when the cursor never left the box'
   - 'the trick that lets the arrows pick a list item without leaving the box you type in'
   - 'a pretend cursor that sits on one list item while the real one stays put in the input'
+  - city picker where arrow keys move a highlight but typing keeps working
+  - insertion point never leaves the field as options light up in turn
+  - attribute pointing a field at the id of the chosen suggestion
+  - highlighted suggestion invisible to blind users because focus never moved there
+  - type-ahead dropdown keeping the highlighted entry visible while arrows are pressed
 describedAsJa:
   - '入力欄にカーソルを残したまま、候補のどれが選ばれているかを示す仕組み'
   - '文字を打ち続けながら、矢印キーで候補を上下に選べるしくみ'
   - '入力欄から出ていないのに、候補の一つが光っている状態'
   - 'スクリーンリーダーに、いまどの候補にいるかを伝える見えない目印'
   - '本物のカーソルは入力欄にあるまま、候補の上に仮のカーソルがいるように見える動き'
+  - 住所入力で、市区町村名を打ちながら矢印で絞り込み結果を行き来できる部品
+  - タグ入力欄で、打っている途中でも候補の中を矢印で歩けるようにしたい
+  - 候補の項目には実際のフォーカスがないのに、読み上げでは選択中と伝わる理由
+  - 見えている強調表示を自前で描き、スクロールで見える位置に出す必要がある実装
+  - 別の要素のidを指す属性で、いま選んでいる候補を支援技術に教える方法
 notTheSameAs:
   - entry: combobox
     difference: 'the widget a text field and its list make together; active descendant is one way that widget keeps the focus in the field'
@@ -105,11 +115,46 @@ search:
     - real
     - put
     - input
+    - city
+    - picker
+    - move
+    - highlight
+    - keeps
+    - working
+    - insertion
+    - point
+    - leaves
+    - field
+    - options
+    - light
+    - turn
+    - attribute
+    - pointing
+    - id
+    - chosen
+    - highlighted
+    - invisible
+    - blind
+    - users
+    - because
+    - moved
+    - there
+    - type-ahead
+    - dropdown
+    - keeping
+    - entry
+    - visible
+    - pressed
     - 入力欄にカーソルを残したまま、候補のどれが選ばれているかを示す仕組み
     - 文字を打ち続けながら、矢印キーで候補を上下に選べるしくみ
     - 入力欄から出ていないのに、候補の一つが光っている状態
     - スクリーンリーダーに、いまどの候補にいるかを伝える見えない目印
     - 本物のカーソルは入力欄にあるまま、候補の上に仮のカーソルがいるように見える動き
+    - 住所入力で、市区町村名を打ちながら矢印で絞り込み結果を行き来できる部品
+    - タグ入力欄で、打っている途中でも候補の中を矢印で歩けるようにしたい
+    - 候補の項目には実際のフォーカスがないのに、読み上げでは選択中と伝わる理由
+    - 見えている強調表示を自前で描き、スクロールで見える位置に出す必要がある実装
+    - 別の要素のidを指す属性で、いま選んでいる候補を支援技術に教える方法
 ---
 
 <EntryPage />

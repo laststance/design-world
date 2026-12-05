@@ -16,12 +16,22 @@ describedAs:
   - "the pop-up menu a screen reader shows of a page's big zones, such as Navigation and Main"
   - 'the built-in HTML tags that tell a speech tool where the top strip, the menu, the article and the bottom strip are'
   - 'named zones on a page that a blind visitor jumps between like chapters in a book'
+  - semantic section tags that let listeners skip past the repeated top bar
+  - two navigation bars on one page that sound identical to a listener
+  - text floating outside any named section where speech tools cannot reach it
+  - quick-jump list of sections that blind visitors open with a shortcut key
+  - replacing generic div wrappers with meaningful structural elements
 describedAsJa:
   - '上の帯、ナビゲーション、本文、フッターなど、名前のあるページの大きな区画'
   - 'スクリーンリーダーの利用者が直接移動できる区画'
   - '読み上げツールの画面に出てくる、ナビゲーションや本文といった大きなまとまりの一覧'
   - '上の帯、メニュー、記事、下の帯がそれぞれどこかを、ページの作りで示すタグ'
   - 'ページの区画ごとに、目の見えない人が行き先を選べる仕組み'
+  - 繰り返される上部の帯を飛ばして、読み上げ利用者が本文へ一気に移動する手段
+  - ナビが二つあるページで、どちらがどちらか聞き分けられない問題
+  - どの区画にも入っていない文章が、読み上げツールの一覧から漏れてしまう
+  - ショートカットキーで開く、ページの区画へ素早く跳べる一覧
+  - ただのdivを意味のある構造タグに置き換えて、ページの骨格を明らかにする
 notTheSameAs:
   - entry: site-header
     difference: 'the visible top bar of a site; the banner landmark is the region role such a bar can expose'
@@ -94,11 +104,50 @@ search:
     - like
     - chapters
     - book
+    - semantic
+    - section
+    - let
+    - listeners
+    - skip
+    - past
+    - repeated
+    - bar
+    - two
+    - bars
+    - one
+    - sound
+    - identical
+    - listener
+    - text
+    - floating
+    - outside
+    - any
+    - tools
+    - cannot
+    - reach
+    - quick-jump
+    - list
+    - visitors
+    - open
+    - shortcut
+    - key
+    - replacing
+    - generic
+    - div
+    - wrappers
+    - meaningful
+    - structural
+    - elements
     - 上の帯、ナビゲーション、本文、フッターなど、名前のあるページの大きな区画
     - スクリーンリーダーの利用者が直接移動できる区画
     - 読み上げツールの画面に出てくる、ナビゲーションや本文といった大きなまとまりの一覧
     - 上の帯、メニュー、記事、下の帯がそれぞれどこかを、ページの作りで示すタグ
     - ページの区画ごとに、目の見えない人が行き先を選べる仕組み
+    - 繰り返される上部の帯を飛ばして、読み上げ利用者が本文へ一気に移動する手段
+    - ナビが二つあるページで、どちらがどちらか聞き分けられない問題
+    - どの区画にも入っていない文章が、読み上げツールの一覧から漏れてしまう
+    - ショートカットキーで開く、ページの区画へ素早く跳べる一覧
+    - ただのdivを意味のある構造タグに置き換えて、ページの骨格を明らかにする
 ---
 
 <EntryPage />

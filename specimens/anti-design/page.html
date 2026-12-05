@@ -264,35 +264,49 @@
     background: #ffff00;
     color: #0000ee;
   }
-  /* Three clashing faces and sizes in one headline */
+  /* Three clashing cuts and sizes in one headline, made from the two faces the page serves (Albert Sans 400 to 600, Geist
+     Mono 400 and 500) and drawn on top of them, so that no machine's own face or bold decides a box: a stroke
+     thickens the letters, a vertical stretch narrows them, a wide letter-spacing and a tight one pull against each
+     other, and the tilted word has a width of its own. */
   .sp .ad-h {
     display: block;
-    padding: 0.1rem 0;
+    padding: 0.35rem 0 0.1rem;
     line-height: 0.95;
     overflow-wrap: anywhere;
   }
   .sp .ad-h .w1 {
+    display: inline-block;
     font-family: 'Albert Sans', sans-serif;
     font-size: clamp(2.3rem, 12vw, 4rem);
-    font-weight: 400;
+    font-weight: 600;
+    letter-spacing: -0.07em;
+    transform: scaleY(1.28);
+    transform-origin: 50% 70%;
+    -webkit-text-stroke: 0.05em #000;
     background: #ff00ff;
   }
   .sp .ad-h .w2 {
+    display: inline-block;
+    width: 4.2em;
     font-family: 'Albert Sans', sans-serif;
     font-style: italic;
     font-size: clamp(1.6rem, 7vw, 2.5rem);
-    font-weight: 700;
-    font-style: italic;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-align: center;
+    text-decoration: underline wavy #ff0000;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.18em;
     background: #00ff00;
     transform: rotate(-3deg);
-    display: inline-block;
   }
   .sp .ad-h .w3 {
     font-family: 'Geist Mono', ui-monospace, monospace;
     font-size: clamp(2rem, 10vw, 3.4rem);
-    font-weight: 700;
+    font-weight: 500;
     text-transform: uppercase;
-    letter-spacing: -0.08em;
+    letter-spacing: -0.1em;
+    -webkit-text-stroke: 0.04em #fff;
     color: #ffffff;
     background: #0000ff;
   }
@@ -359,12 +373,16 @@
     font-size: 0.95rem;
     font-weight: 700;
   }
+  /* The two boxes are tilted, and the box of a tilted element is read from its width: a bold that the page does not serve
+     (Geist Mono has 400 and 500) is made by the machine at its own width, so each box has a width of its own */
   .sp .ad-box.b1 {
+    width: 9.5rem;
     background: #ff00ff;
     margin-left: 3rem;
     transform: rotate(3deg);
   }
   .sp .ad-box.b2 {
+    width: 12.25rem;
     background: #00ffff;
     margin-top: -0.4rem;
     transform: rotate(-1.5deg);
@@ -409,9 +427,22 @@
     min-height: 44px;
     font-size: 1rem;
   }
+  /* The width counts the field's own padding and border: a text field is a content box in one engine and a border box in
+     another, and a field of 100% of its panel stuck out of it by 4px in WebKit */
   .sp .ad-buy select,
   .sp .ad-buy input[type='text'] {
+    box-sizing: border-box;
     width: min(100%, 18rem);
+  }
+  /* A select as the browser draws it takes its fill from the machine (white on one, light grey on another): the fill is
+     set, and the rest of the select is still the browser's own */
+  .sp .ad-buy select {
+    background-color: #ffffff;
+  }
+  /* A field's own width comes from the machine (twenty of its letters, which each machine measures its own way: 174px on
+     one, 215px on another), and the stage that holds it is as wide as its content: the field is set to a width */
+  .sp .ad-stage input[type='text'] {
+    width: 10.375rem;
   }
   .sp .ad-check {
     display: flex;

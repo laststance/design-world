@@ -1,0 +1,17 @@
+- main:
+  - region "Verified.":
+    - heading "Verified." [level=1]
+    - paragraph: Your email address is confirmed, and the tab you signed up in has already moved on.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: The page has one state. With no control on it there is no hover, focus or press to show, and no click is asked. Here is where it stands in the sign-up, from the link to the next screen.
+    - list:
+      - listitem:
+        - paragraph: The email
+        - paragraph: The reader presses the link in the message.
+      - listitem:
+        - paragraph: This page (shown above)
+        - paragraph: It opens in a new tab, says what is now true and asks for nothing.
+      - listitem:
+        - paragraph: The sign-up tab
+        - paragraph: It learns of the confirmation by itself and shows the next screen.

@@ -13,12 +13,22 @@ describedAs:
   - 'a bordered panel in a form that gathers the address fields under "Delivery address"'
   - 'a block of checkboxes that all go grey at once when one setting is off'
   - 'a group of choices with one red message under all of them that says to pick one'
+  - tying several choices to one shared question for screen readers
+  - two address blocks with the same Street field names confusing assistive tech
+  - switch off a whole cluster of inputs at once
+  - outlined checkout section with a caption sitting on its top border
+  - one error for a cluster of tick boxes, not each box
 describedAsJa:
   - '数個のラジオボタンを囲む細い枠と、その上の線に乗った題名'
   - '選択肢の並びの上にあって、読み上げでは毎回の選択肢の前に言われる見出し'
   - '「お届け先」のように住所の入力欄をまとめて囲む、フォーム内の枠'
   - 'ひとつの設定を切ると、中のチェックボックスがまとめて灰色になるひとかたまり'
   - '選択肢のまとまりの下に「ひとつ選んでください」と赤い一文が1つだけ付くもの'
+  - いくつかの選択肢を、一つの質問に答えるまとまりとして読み上げさせたい
+  - 請求先とお届け先で同じ「番地」欄があっても、音声で区別がつくようにしたい
+  - 属性を一つ付けるだけで、中の入力部品がすべて操作できなくなる囲み
+  - チェックアウト画面の、上の罫線に見出しが食い込んだ囲み
+  - 通知設定のオン・オフの選択肢が並ぶまとまりに、エラーを一か所だけ付けたい
 notTheSameAs:
   - entry: form
     difference: 'the whole submission; one form can hold several fieldsets and has a single submit'
@@ -97,11 +107,42 @@ search:
     - message
     - them
     - pick
+    - tying
+    - several
+    - shared
+    - question
+    - readers
+    - two
+    - blocks
+    - same
+    - street
+    - names
+    - confusing
+    - assistive
+    - tech
+    - switch
+    - whole
+    - cluster
+    - inputs
+    - outlined
+    - checkout
+    - section
+    - caption
+    - border
+    - error
+    - tick
+    - boxes
+    - each
     - 数個のラジオボタンを囲む細い枠と、その上の線に乗った題名
     - 選択肢の並びの上にあって、読み上げでは毎回の選択肢の前に言われる見出し
     - 「お届け先」のように住所の入力欄をまとめて囲む、フォーム内の枠
     - ひとつの設定を切ると、中のチェックボックスがまとめて灰色になるひとかたまり
     - 選択肢のまとまりの下に「ひとつ選んでください」と赤い一文が1つだけ付くもの
+    - いくつかの選択肢を、一つの質問に答えるまとまりとして読み上げさせたい
+    - 請求先とお届け先で同じ「番地」欄があっても、音声で区別がつくようにしたい
+    - 属性を一つ付けるだけで、中の入力部品がすべて操作できなくなる囲み
+    - チェックアウト画面の、上の罫線に見出しが食い込んだ囲み
+    - 通知設定のオン・オフの選択肢が並ぶまとまりに、エラーを一か所だけ付けたい
 ---
 
 <EntryPage />

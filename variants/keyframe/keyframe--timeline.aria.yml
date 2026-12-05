@@ -1,11 +1,11 @@
 - main:
   - heading "Keyframe" [level=1]
-  - paragraph: "Each diamond pins the box's position and opacity at one time. Drag a diamond, drag the playhead, or press Play: the frames between the diamonds are worked out for you."
+  - paragraph: "Each diamond pins the box's position and opacity at one time. Drag a diamond or the playhead, or focus one and use the arrow keys: the frames between the diamonds are worked out for you."
   - paragraph:
     - text: "State:"
     - strong: Reduced motion
     - text: · Playhead 0 ms of 1000
-  - status: Drag the playhead to see the frames between the keyframes, drag a diamond to move a keyframe in time, or press Play.
+  - status: Drag the playhead to see the frames between the keyframes, or drag a diamond to move a keyframe in time. Focus either one and press the arrow keys to do the same from the keyboard.
   - region "Animation":
     - heading "Stage and timeline" [level=2]
     - paragraph: "At 0 ms: position 0%, opacity 1.00"
@@ -30,7 +30,7 @@
     - text: "@keyframes glide { 0% { left: 0%; opacity: 1 } 40% { left: 70%; opacity: 0.4 } 100% { left: 100%; opacity: 1 } }"
   - region "States":
     - heading "States" [level=2]
-    - paragraph: Every state of the animation, held still and named. Drag the playhead or a diamond above, or press Play, to see each one as it happens.
+    - paragraph: Every state of the animation, held still and named. Drag the playhead or a diamond above, or focus one and use the arrow keys, to see each one as it happens.
     - list:
       - listitem:
         - heading "Paused" [level=3]

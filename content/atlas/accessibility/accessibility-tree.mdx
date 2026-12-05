@@ -17,12 +17,22 @@ describedAs:
   - 'the list of parts a browser hands to assistive tools, each with a kind, a name and a state'
   - 'why a box can look like a button and still be invisible to speech software'
   - "the browser's behind-the-scenes map of what each thing on the page is"
+  - devtools panel that shows what role and name each element exposes
+  - inspecting a page as audio browsing tools perceive it before real testing
+  - clickable div with no keyboard focus and no role for speech tools
+  - tests locating elements by role and text rather than class names
+  - why my icon shows as an unnamed node in the browser's inspector
 describedAsJa:
   - 'スクリーンリーダーが見た目の代わりに読む、ページの裏側の構造'
   - 'ボタン、見出し、入力欄だけを並べた、読み上げソフト向けの簡単な骨組み'
   - 'ブラウザが支援ツールに渡す、部品ごとの種類・名前・状態の一覧'
   - '見た目はボタンなのに、読み上げソフトには何も伝わらない理由'
   - 'ページの各部品が何なのかを、ブラウザが内部で持っている地図'
+  - ブラウザの開発者ツールで、各要素にどんな役割と名前が付いているか確かめる画面
+  - divで作った押せる部品が、キーボードでも読み上げでも存在しない扱いになる
+  - 支援ソフトが実際に見ているページの姿を、実機テストの前に確認したい
+  - 自動テストが、クラス名ではなく役割と名前で要素を探すときに頼る構造
+  - アイコンだけの要素が、名前のない項目として一覧に出てしまう状況
 notTheSameAs:
   - entry: accessible-name
     difference: 'one thing a node holds, the words a screen reader says for it; the tree is the whole structure of nodes'
@@ -107,11 +117,44 @@ search:
     - map
     - what
     - thing
+    - devtools
+    - panel
+    - shows
+    - role
+    - element
+    - exposes
+    - inspecting
+    - audio
+    - browsing
+    - perceive
+    - real
+    - testing
+    - clickable
+    - div
+    - no
+    - keyboard
+    - focus
+    - tests
+    - locating
+    - elements
+    - text
+    - rather
+    - class
+    - names
+    - my
+    - icon
+    - unnamed
+    - inspector
     - スクリーンリーダーが見た目の代わりに読む、ページの裏側の構造
     - ボタン、見出し、入力欄だけを並べた、読み上げソフト向けの簡単な骨組み
     - ブラウザが支援ツールに渡す、部品ごとの種類・名前・状態の一覧
     - 見た目はボタンなのに、読み上げソフトには何も伝わらない理由
     - ページの各部品が何なのかを、ブラウザが内部で持っている地図
+    - ブラウザの開発者ツールで、各要素にどんな役割と名前が付いているか確かめる画面
+    - divで作った押せる部品が、キーボードでも読み上げでも存在しない扱いになる
+    - 支援ソフトが実際に見ているページの姿を、実機テストの前に確認したい
+    - 自動テストが、クラス名ではなく役割と名前で要素を探すときに頼る構造
+    - アイコンだけの要素が、名前のない項目として一覧に出てしまう状況
 ---
 
 <EntryPage />

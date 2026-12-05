@@ -13,12 +13,22 @@ describedAs:
   - 'a dropdown that opens upward when there is no room below it, decided by the browser'
   - 'a list that comes out exactly as wide as the field it belongs to'
   - 'placing one box beside, above or below another box by giving that other box a name'
+  - replacing a JavaScript positioning library with plain CSS
+  - properties like anchor-name, position-area and position-try-fallbacks
+  - floating box that mirrors itself for Arabic or Hebrew pages
+  - hint box left in the wrong place because its name matched nothing
+  - stopping a floating note from covering the control it belongs to
 describedAsJa:
   - 'ポップアップをボタンに結びつけるのを、スクリプトなしでスタイルだけで済ませる方法'
   - 'ボタンが動いたりページがスクロールしたりしても、ツールチップが引っ付いたままでいる仕組み'
   - '下に場所がないときはメニューが上向きに開く、ブラウザが決めてくれる振る舞い'
   - '入力欄の幅とぴったり同じ幅で開く選択肢の一覧'
   - '別の要素に名前を付けて、その上や横や下に箱を置く指定'
+  - 位置計算のJavaScriptライブラリをやめて、CSSだけで浮かぶ箱を配置したい
+  - anchor-nameやposition-areaなど、基準の名前を使うCSSのプロパティ
+  - 右から左へ書く言語のレイアウトでも、正しい側に出る浮かぶ箱
+  - 名前が合っていないせいで、補足の箱が見当違いの場所に出てしまうこと
+  - 浮かぶ説明が、自分が属する部品を隠さないように置き場所を決める指定
 notTheSameAs:
   - entry: tooltip
     difference: 'a small label that shows on hover or focus; anchor positioning is only one way of placing it next to its trigger'
@@ -98,11 +108,42 @@ search:
     - giving
     - other
     - name
+    - replacing
+    - javascript
+    - library
+    - plain
+    - properties
+    - like
+    - anchor-name
+    - position-area
+    - position-try-fallbacks
+    - floating
+    - mirrors
+    - itself
+    - arabic
+    - hebrew
+    - pages
+    - hint
+    - left
+    - wrong
+    - place
+    - because
+    - matched
+    - nothing
+    - stopping
+    - note
+    - covering
+    - control
     - ポップアップをボタンに結びつけるのを、スクリプトなしでスタイルだけで済ませる方法
     - ボタンが動いたりページがスクロールしたりしても、ツールチップが引っ付いたままでいる仕組み
     - 下に場所がないときはメニューが上向きに開く、ブラウザが決めてくれる振る舞い
     - 入力欄の幅とぴったり同じ幅で開く選択肢の一覧
     - 別の要素に名前を付けて、その上や横や下に箱を置く指定
+    - 位置計算のJavaScriptライブラリをやめて、CSSだけで浮かぶ箱を配置したい
+    - anchor-nameやposition-areaなど、基準の名前を使うCSSのプロパティ
+    - 右から左へ書く言語のレイアウトでも、正しい側に出る浮かぶ箱
+    - 名前が合っていないせいで、補足の箱が見当違いの場所に出てしまうこと
+    - 浮かぶ説明が、自分が属する部品を隠さないように置き場所を決める指定
 ---
 
 <EntryPage />

@@ -544,10 +544,11 @@
     gap: 4px;
     min-width: 0;
   }
+  /* Centred, not on the baseline: where several sizes share a baseline, each machine sets the row a pixel apart */
   .sp .head {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    align-items: center;
     gap: 4px 8px;
   }
   .sp .name {

@@ -13,12 +13,22 @@ describedAs:
   - 'the diamonds on the timeline of a video editor'
   - 'the important poses an animator draws first, leaving the drawings between them to someone else'
   - 'a pinned value at a certain moment, like "at half a second the box is in the middle and half see-through"'
+  - points on a clip's track so software fills in the movement between
+  - dragging a point later on the track slows motion either side
+  - time marks on a layer where I set position and opacity
+  - too many anchors make adjusting the timing fiddly
+  - set start and end poses, editor draws the frames between
 describedAsJa:
   - 'タイムライン上で、ここではこの位置にいてほしいと決めておく目印'
   - '動きが必ず通る数か所の決めた点で、その間は自動で補われるもの'
   - '動画編集ソフトのタイムラインに並んでいる、ひし形のしるし'
   - '主役の絵描きが先に描く大事なポーズ、あいだの絵は別の人が描くもの'
   - '「0.5秒の時点では箱が真ん中で半透明」のように、ある時刻の値を固定したもの'
+  - 素材のトラック上に打つ点で、点と点の間の動きはソフトが自動で埋める
+  - トラック上の点を後ろにずらすと、その前後の動きの速さが変わる
+  - CSSのアニメーション規則の中に書く、0%や50%や100%という区切り
+  - 点を増やしすぎると、編集のときにタイミング調整が面倒になる
+  - 最初と最後の状態を決めておけば、途中のコマを編集ソフトが作る仕組み
 notTheSameAs:
   - entry: keyframe-animation
     difference: 'a keyframe animation is the whole CSS animation that plays a sequence; a keyframe is one set point of it'
@@ -93,11 +103,43 @@ search:
     - box
     - middle
     - see-through
+    - clip's
+    - track
+    - software
+    - fills
+    - movement
+    - dragging
+    - point
+    - later
+    - slows
+    - either
+    - side
+    - time
+    - marks
+    - layer
+    - i
+    - position
+    - opacity
+    - too
+    - many
+    - anchors
+    - make
+    - adjusting
+    - timing
+    - fiddly
+    - start
+    - end
+    - frames
     - タイムライン上で、ここではこの位置にいてほしいと決めておく目印
     - 動きが必ず通る数か所の決めた点で、その間は自動で補われるもの
     - 動画編集ソフトのタイムラインに並んでいる、ひし形のしるし
     - 主役の絵描きが先に描く大事なポーズ、あいだの絵は別の人が描くもの
     - 「0.5秒の時点では箱が真ん中で半透明」のように、ある時刻の値を固定したもの
+    - 素材のトラック上に打つ点で、点と点の間の動きはソフトが自動で埋める
+    - トラック上の点を後ろにずらすと、その前後の動きの速さが変わる
+    - CSSのアニメーション規則の中に書く、0%や50%や100%という区切り
+    - 点を増やしすぎると、編集のときにタイミング調整が面倒になる
+    - 最初と最後の状態を決めておけば、途中のコマを編集ソフトが作る仕組み
 ---
 
 <EntryPage />

@@ -13,12 +13,22 @@ describedAs:
   - 'the triangle drawn inside a horseshoe-shaped chart of all the colours a person can see'
   - 'the line between colours a device can really produce and colours that only exist as numbers'
   - 'what a newer phone screen has more of than an old laptop, so that reds and greens look richer'
+  - richer colours for capable displays with a safe fallback for the rest
+  - warning that my chosen shade cannot be reproduced exactly on this monitor
+  - browser squeezing an unreachable colour into what the display can do
+  - CSS test for whether the display reports colours beyond standard
+  - electric blue in our logo that no printer or projector can reproduce
 describedAsJa:
   - '画面や印刷機が出せる色の範囲で、高級なディスプレイほど広い'
   - 'デザインデータでは鮮やかな蛍光グリーンが、普通のモニターに出すとくすんで見える理由'
   - '目に見える全部の色を表した馬蹄形の図の中に描かれる三角形'
   - '機器が実際に出せる色と、数字の上にしか存在しない色との境目'
   - '新しいスマホの画面が古いノートパソコンより多く持っている、赤や緑を濃く見せられる余裕'
+  - 対応した画面にはより濃い色を、非対応の画面には無難な色を出し分けたい
+  - 選んだ色はこのモニターでは正確に再現できない、と警告が出た
+  - 表示できない色を、ブラウザが近い色に丸め込んで出してしまう処理
+  - ロゴに使った鮮烈な青が、プロジェクターでも印刷でも再現できない
+  - ディスプレイの対応状況を調べて、CSSで表示する色を切り替える条件
 notTheSameAs:
   - entry: color-space
     difference: 'the coordinate system that gives a colour its numbers, where the gamut says which of those colours a space or a screen can show'
@@ -102,11 +112,46 @@ search:
     - greens
     - look
     - richer
+    - capable
+    - displays
+    - safe
+    - fallback
+    - rest
+    - warning
+    - my
+    - chosen
+    - shade
+    - cannot
+    - reproduced
+    - exactly
+    - browser
+    - squeezing
+    - unreachable
+    - colour
+    - do
+    - css
+    - test
+    - whether
+    - reports
+    - beyond
+    - standard
+    - electric
+    - blue
+    - our
+    - logo
+    - no
+    - projector
+    - reproduce
     - 画面や印刷機が出せる色の範囲で、高級なディスプレイほど広い
     - デザインデータでは鮮やかな蛍光グリーンが、普通のモニターに出すとくすんで見える理由
     - 目に見える全部の色を表した馬蹄形の図の中に描かれる三角形
     - 機器が実際に出せる色と、数字の上にしか存在しない色との境目
     - 新しいスマホの画面が古いノートパソコンより多く持っている、赤や緑を濃く見せられる余裕
+    - 対応した画面にはより濃い色を、非対応の画面には無難な色を出し分けたい
+    - 選んだ色はこのモニターでは正確に再現できない、と警告が出た
+    - 表示できない色を、ブラウザが近い色に丸め込んで出してしまう処理
+    - ロゴに使った鮮烈な青が、プロジェクターでも印刷でも再現できない
+    - ディスプレイの対応状況を調べて、CSSで表示する色を切り替える条件
 ---
 
 <EntryPage />

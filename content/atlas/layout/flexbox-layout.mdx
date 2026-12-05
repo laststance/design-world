@@ -14,12 +14,22 @@ describedAs:
   - 'a toolbar where the logo stays at the left and the buttons are pushed to the right end'
   - 'buttons side by side that all become the same height no matter how much text they hold'
   - 'the way the items of a footer spread out evenly with equal gaps between them'
+  - icon and label side by side, lined up on one midline
+  - links in one line that spill onto a second line when cramped
+  - main part takes the leftover width, side part keeps its own size
+  - last item sent to the row's far end via an auto margin
+  - form row where the input stretches but the submit button does not
 describedAsJa:
   - '1本の列か行に並び、余白を分け合って伸び縮みする要素'
   - '幅が足りなくなると次の行に折り返す箱の並び'
   - 'ロゴは左に残り、ボタンだけが右端へ押しやられるバー'
   - '並べたボタンが、中の文字の量に関係なく同じ高さにそろうこと'
   - 'フッターの項目が、同じ間隔を空けて均等に散らばる配置'
+  - アイコンと文字を横に並べ、上下の中心線をそろえたい
+  - ナビの項目が一列に並び、狭い画面では二段目にあふれ出るもの
+  - 本文の部分は余った幅を全部使い、サイドの部分は決まった大きさのまま
+  - 最後の項目だけを行のいちばん端へ送る、marginをautoにする方法
+  - 入力欄だけが伸びて、送信ボタンは元の大きさのままの、フォームの一行
 notTheSameAs:
   - entry: css-grid-layout
     difference: 'places items in rows and columns at once'
@@ -93,11 +103,46 @@ search:
     - equal
     - gaps
     - them
+    - icon
+    - label
+    - lined
+    - midline
+    - links
+    - spill
+    - second
+    - cramped
+    - main
+    - part
+    - takes
+    - leftover
+    - width
+    - keeps
+    - own
+    - size
+    - last
+    - item
+    - sent
+    - row's
+    - far
+    - via
+    - auto
+    - margin
+    - form
+    - input
+    - stretches
+    - submit
+    - button
+    - does
     - 1本の列か行に並び、余白を分け合って伸び縮みする要素
     - 幅が足りなくなると次の行に折り返す箱の並び
     - ロゴは左に残り、ボタンだけが右端へ押しやられるバー
     - 並べたボタンが、中の文字の量に関係なく同じ高さにそろうこと
     - フッターの項目が、同じ間隔を空けて均等に散らばる配置
+    - アイコンと文字を横に並べ、上下の中心線をそろえたい
+    - ナビの項目が一列に並び、狭い画面では二段目にあふれ出るもの
+    - 本文の部分は余った幅を全部使い、サイドの部分は決まった大きさのまま
+    - 最後の項目だけを行のいちばん端へ送る、marginをautoにする方法
+    - 入力欄だけが伸びて、送信ボタンは元の大きさのままの、フォームの一行
 ---
 
 <EntryPage />

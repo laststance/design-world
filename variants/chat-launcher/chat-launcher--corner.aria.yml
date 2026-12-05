@@ -38,5 +38,5 @@
   - paragraph: "Phone: above the page's own button"
   - button "Chat with Help desk, phone"
   - button "Add to basket"
-  - paragraph: "Wrong: it covers the page's own button"
+  - paragraph: "Wrong: it covers the page's button"
   - paragraph: On a phone the launcher keeps clear of the bottom button and the home indicator. The last frame is a picture of the mistake.

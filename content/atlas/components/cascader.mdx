@@ -13,12 +13,22 @@ describedAs:
   - a drop-down where choosing something makes another list appear beside it
   - a field that ends up reading like a file path, with slashes between the choices
   - the address picker on a form that works down from region to town without leaving the box
+  - delivery area chooser for a hierarchy too deep for chained pickers
+  - two towns with one name told apart by the full route
+  - category chooser that only lists the children of what I just clicked
+  - phone version swaps side-by-side lists for one list with a back arrow
+  - pick an office from the company org tree, whole route kept
 describedAsJa:
   - 一つ選ぶごとに隣に次の一覧が開いていく、選択用の箱
   - 国、州、市を一つのポップアップで順に選んでいく入力欄
   - 項目を選ぶと横に別のリストが現れるプルダウン
   - 選んだあと、スラッシュでつながった道筋のように表示される入力欄
   - 住所を地域から町へと絞りながら選べる、フォームの部品
+  - 階層が深すぎて、連動する選択欄を三つも並べると使いにくい入力
+  - 同じ名前の町が二つあっても、道筋ごと表示するので取り違えない
+  - 押した項目の下位だけが次の列に出て、関係ない選択肢を探さなくて済む
+  - スマホでは横並びをやめて、一つの一覧と「戻る」で進む選択欄
+  - 会社の組織図から所属の部署を選ぶと、全体の経路が一行に入る欄
 notTheSameAs:
   - entry: select
     difference: a select lists one flat set of choices, where a cascader walks down a hierarchy and keeps the whole path
@@ -93,11 +103,50 @@ search:
     - town
     - without
     - leaving
+    - delivery
+    - area
+    - chooser
+    - hierarchy
+    - too
+    - deep
+    - chained
+    - pickers
+    - two
+    - towns
+    - name
+    - told
+    - apart
+    - full
+    - route
+    - category
+    - only
+    - children
+    - what
+    - i
+    - just
+    - clicked
+    - phone
+    - version
+    - swaps
+    - side-by-side
+    - back
+    - arrow
+    - office
+    - company
+    - org
+    - tree
+    - whole
+    - kept
     - 一つ選ぶごとに隣に次の一覧が開いていく、選択用の箱
     - 国、州、市を一つのポップアップで順に選んでいく入力欄
     - 項目を選ぶと横に別のリストが現れるプルダウン
     - 選んだあと、スラッシュでつながった道筋のように表示される入力欄
     - 住所を地域から町へと絞りながら選べる、フォームの部品
+    - 階層が深すぎて、連動する選択欄を三つも並べると使いにくい入力
+    - 同じ名前の町が二つあっても、道筋ごと表示するので取り違えない
+    - 押した項目の下位だけが次の列に出て、関係ない選択肢を探さなくて済む
+    - スマホでは横並びをやめて、一つの一覧と「戻る」で進む選択欄
+    - 会社の組織図から所属の部署を選ぶと、全体の経路が一行に入る欄
 ---
 
 <EntryPage />

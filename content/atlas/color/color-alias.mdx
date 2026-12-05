@@ -15,12 +15,22 @@ describedAs:
   - 'why a theme can change what colours mean without anyone repainting the scale underneath'
   - 'a name in a design file that leads to another name before it reaches a real colour'
   - 'the trick that lets a design system keep one amber scale instead of two that slowly drift apart'
+  - two status meanings sharing one colour scale without duplicated hex codes
+  - changing the dark theme means hunting through files for copied hex values
+  - variable that only forwards to another and shows the final value
+  - components request a job name rather than a numbered shade
+  - light and dark themes sending one variable to different shades
 describedAsJa:
   - 'すでに名前のある色に重ねて付ける二つ目の名前で、一つの黄色が「警告」にも「保留」にもなれる'
   - '色そのもののコピーではなく、「警告」のような意味のある名前から色の段階を指し示すもの'
   - '下のスケールを塗り直さなくても、テーマが色の意味づけだけを入れ替えられる理由'
   - 'たどっていくと、本物の色にたどり着く前に別の名前へつながる、デザインデータの中の名前'
   - '似た二つの色の段階が少しずつずれていくのを防ぎ、琥珀色の段階を一つだけにしておく工夫'
+  - ひとつの色の並びを複数の用途で共有し、16進数のコードを重複させない工夫
+  - ダークテーマの色を直すたび、コピーされた色コードを何十か所も探す羽目になる
+  - 別の変数の名前を指しているだけで、横に最終的な色が表示される変数
+  - コンポーネントは番号付きの色ではなく、用途の名前で色を呼ぶ決まり
+  - ライトとダークで同じ名前が別の濃さの色を指すようにする仕組み
 notTheSameAs:
   - entry: color-token
     difference: 'any named value in the chain, where an alias is a token whose value is the name of another token'
@@ -105,11 +115,46 @@ search:
     - slowly
     - drift
     - apart
+    - status
+    - meanings
+    - sharing
+    - duplicated
+    - hex
+    - codes
+    - changing
+    - dark
+    - means
+    - hunting
+    - files
+    - copied
+    - values
+    - variable
+    - only
+    - forwards
+    - shows
+    - final
+    - value
+    - components
+    - request
+    - job
+    - rather
+    - numbered
+    - shade
+    - light
+    - themes
+    - sending
+    - different
+    - shades
     - すでに名前のある色に重ねて付ける二つ目の名前で、一つの黄色が「警告」にも「保留」にもなれる
     - 色そのもののコピーではなく、「警告」のような意味のある名前から色の段階を指し示すもの
     - 下のスケールを塗り直さなくても、テーマが色の意味づけだけを入れ替えられる理由
     - たどっていくと、本物の色にたどり着く前に別の名前へつながる、デザインデータの中の名前
     - 似た二つの色の段階が少しずつずれていくのを防ぎ、琥珀色の段階を一つだけにしておく工夫
+    - ひとつの色の並びを複数の用途で共有し、16進数のコードを重複させない工夫
+    - ダークテーマの色を直すたび、コピーされた色コードを何十か所も探す羽目になる
+    - 別の変数の名前を指しているだけで、横に最終的な色が表示される変数
+    - コンポーネントは番号付きの色ではなく、用途の名前で色を呼ぶ決まり
+    - ライトとダークで同じ名前が別の濃さの色を指すようにする仕組み
 ---
 
 <EntryPage />

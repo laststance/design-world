@@ -22,6 +22,7 @@ import {
   keyframeReducer,
   phaseOf,
   poseAt,
+  wordingFor,
 } from './keyframe-model.ts'
 import { KeyframeControls } from './KeyframeControls.tsx'
 import { Stage } from './Stage.tsx'
@@ -57,21 +58,19 @@ export default function KeyframeTimeline(): ReactElement {
   )
   usePlayback(state.isPlaying, dispatch)
   const pose = poseAt(state.keyframes, state.playheadMs)
+  // The words that name Play as a way to move the animation follow the reader's motion setting, as it is now
+  const words = wordingFor(state.message, isMotionReduced)
 
   return (
     <AppScreen>
       <div className={PAGE_CLASS}>
         <header className="flex flex-col gap-1">
           <h1 className="text-xl font-semibold text-neutral-50">Keyframe</h1>
-          <p className="text-sm text-neutral-300">
-            Each diamond pins the box&apos;s position and opacity at one time.
-            Drag a diamond, drag the playhead, or press Play: the frames between
-            the diamonds are worked out for you.
-          </p>
+          <p className="text-sm text-neutral-300">{words.lead}</p>
         </header>
         <EffectStatus
           detail={`Playhead ${String(Math.round(state.playheadMs))} ms of ${String(DURATION_MS)}`}
-          message={state.message}
+          message={words.message}
           phaseName={PHASE_NAMES[phaseOf(state, isMotionReduced)]}
         />
         <section aria-label="Animation" className={PANEL_CLASS}>
@@ -105,7 +104,7 @@ export default function KeyframeTimeline(): ReactElement {
             {cssOf(state.keyframes)}
           </pre>
         </section>
-        <StateKey />
+        <StateKey intro={words.keyIntro} />
       </div>
     </AppScreen>
   )

@@ -61,7 +61,7 @@ test('lists three columns, Browse, About and Project, in that order, once an ent
   ])
 })
 
-test('links in Browse only the sections that have something published: the Atlas and About while a build holds one entry and no decision, variant, system, gallery or exhibition', () => {
+test('links in Browse only the sections that have something published, and not About, which the About column holds: the Atlas alone while a build holds one entry and no decision, variant, system, gallery or exhibition', () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE],
@@ -74,10 +74,7 @@ test('links in Browse only the sections that have something published: the Atlas
   )
 
   // Assert
-  expect(browse?.links).toEqual([
-    { label: 'Atlas', href: '/atlas' },
-    { label: 'About', href: '/about' },
-  ])
+  expect(browse?.links).toEqual([{ label: 'Atlas', href: '/atlas' }])
 })
 
 test('links in About the pages of the About section and then the licence, in that order', () => {
