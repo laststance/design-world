@@ -132,7 +132,7 @@ test('a decision page opens on the variant its address names', async ({
   )
 })
 
-test('the first screen of the decision page has no Used for of its own, and no control that copies: its side column lists the six checks', async ({
+test('the first screen of the decision page has no Used for of its own, and no control that copies: its side column lists the six checks, all of them', async ({
   page,
 }) => {
   // Arrange
@@ -144,11 +144,8 @@ test('the first screen of the decision page has no Used for of its own, and no c
 
   // Assert
   await expect(side.getByText('Used for')).toHaveCount(0)
-  await expect(side.locator('.first-screen-checks li')).toHaveCount(5)
-  await expect(side.getByRole('link', { name: '1 more' })).toHaveAttribute(
-    'href',
-    '#check',
-  )
+  await expect(side.locator('.first-screen-checks li')).toHaveCount(6)
+  await expect(side.getByRole('link')).toHaveCount(0)
   await expect(page.getByRole('button', { name: /^Copy/u })).toHaveCount(1)
 })
 
@@ -181,7 +178,7 @@ test('"Report a problem" on the decision page opens a new GitHub issue that name
   expect(copied.trimEnd()).toBe(markdownCopy.trimEnd())
 })
 
-test('the contents of the decision page list the article’s sections and then Read, Used for and Check, each link leads to a heading of the page, and from 64rem they stay in view while the page scrolls', async ({
+test('the contents of the decision page list the article’s sections and then Read and Used for, each link leads to a heading of the page, and from 64rem they stay in view while the page scrolls', async ({
   page,
 }) => {
   // Arrange
@@ -217,7 +214,6 @@ test('the contents of the decision page list the article’s sections and then R
     ['What does not differ', '#what-does-not-differ', 'h2'],
     ['Read', '#read', 'h2'],
     ['Used for', '#used-for', 'h2'],
-    ['Check', '#check', 'h2'],
   ])
   await expect(contents).toBeInViewport()
 })
@@ -258,7 +254,7 @@ test('the decision page compares its variants in two tables: when to choose each
   ])
 })
 
-test('the decision page lists its five sources as rows with what to look for, a Used for block for each entry the variants belong to, and a card for each of its six checks', async ({
+test('the decision page lists its five sources as rows with what to look for, and a Used for block for each entry the variants belong to; its six checks stand once, on the first screen', async ({
   page,
 }) => {
   // Arrange
@@ -284,7 +280,7 @@ test('the decision page lists its five sources as rows with what to look for, a 
         block.querySelector('.entry-used-for')?.textContent,
       ]),
     )
-  const checkCards = page.locator('.decision-checks li')
+  const checks = page.locator('.first-screen-checks li')
 
   // Assert
   expect(sources).toEqual([
@@ -315,7 +311,8 @@ test('the decision page lists its five sources as rows with what to look for, a 
       'A list of orders, a set of filters or the menu of a small screen opens a panel from the screen edge, and the page stays in sight behind it. The person reads or edits one row in context, without losing their place in the list. Because the page remains usable, a drawer fits a quick look better than a decision that must be answered first.',
     ],
   ])
-  await expect(checkCards).toHaveText([
+  await expect(page.locator('.decision-checks')).toHaveCount(0)
+  await expect(checks).toHaveText([
     'While the drawer is open, a row of the list takes a press if, and only if, the list is not dimmed.',
     'Tab reaches every control that looks usable while the drawer is open, and no control of a dimmed page.',
     'Escape closes the drawer, and focus returns to the row that opened it.',

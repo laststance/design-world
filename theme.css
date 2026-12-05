@@ -41,6 +41,10 @@
   --type-ui: 14px;
   --type-label: 13px;
 
+  /* The measure: the widest a run of text to read is set, about 75 characters at the reading size (17px). Rules, rows and
+     blocks go to the column's edge; the words inside them stop here. */
+  --measure: 540px;
+
   /* Spacing: the lengths a margin, a padding or a gap of the site's own styles may take. Up to 16px they rise by 2,
      for the inside of a control; above it by wider steps, for the room between blocks. */
   --space-2: 2px;
@@ -64,20 +68,25 @@
   --dur-leave: 160ms;
   --dur-answer: 180ms;
   --dur-fade: 200ms;
-  --dur-slide: 240ms;
-  --dur-switch: 440ms;
+  --dur-switch: 240ms;
   --dur-move: 480ms;
   --dur-arrive: 620ms;
   /* No time to speak of, for a reader who asked for less motion: the animation still ends, so that code waiting for
      its end goes on. */
   --dur-none: 0.01ms;
 
-  /* Delays: the first block of an arrival, the step from one block to the next, the latest any block starts, and the
-     column that comes in behind the one that leaves. */
+  /* Delays: the first block of an arrival, the step from one block to the next, the latest any block starts, the
+     column that comes in behind the one that leaves, and the wait of a page whose title travels to its place. */
   --delay-first: 40ms;
   --delay-step: 45ms;
   --delay-last: 380ms;
   --delay-behind: 60ms;
+  --delay-title: 160ms;
+
+  /* Feedback under the press (DESIGN.md, "Feedback: hover, press and focus"): how far a pressed control darkens, and
+     how much what is on it gives. */
+  --press-brightness: 0.82;
+  --press-scale: 0.96;
 
   /* Blume's one corner radius (cards, code blocks, callouts, inputs) is the card radius. */
   --blume-radius: var(--r-card);
@@ -91,6 +100,31 @@
 
   /* A heading a link scrolls to stops under the bar, with half a line of room (Blume: 4.5rem under its 4rem bar). */
   scroll-padding-top: calc(var(--header-height) + 0.5rem);
+}
+
+/* The page's sides (DESIGN.md, "The page's sides"): where the text of the top bar, of the page and of the footer starts,
+   and where the page tree's text starts. One value from one place: Blume gives the page 24px (32 from 64rem, 40 from
+   80rem) and its footer 16px (24 from 48rem), and the top bar had a value of its own. */
+:root {
+  --page-side: var(--space-24);
+}
+
+@media (width < 375px) {
+  /* A 360px phone: the bar's parts (name, Menu, search, GitHub) need 315px of its 360 */
+  :root {
+    --page-side: var(--space-16);
+  }
+}
+
+@media (min-width: 640px) {
+  :root {
+    --page-side: var(--space-32);
+  }
+}
+
+#blume-content,
+[data-blume-footer] {
+  padding-inline: var(--page-side);
 }
 
 /* Blume declares its colour tokens for light pages under :root, and again under the dark selector, which outranks it:
@@ -141,9 +175,66 @@ body > a[href='#blume-content'] {
   cursor: pointer;
 }
 
-.pill:hover,
-[data-entry-page] .entry-actions [data-blume-copy-page]:hover {
-  background: var(--line-2);
+/* Under the pointer a pill is a shade lighter. Only where a pointer hovers: after a tap a touch screen leaves its
+   `:hover` on the control until the next tap elsewhere (DESIGN.md, "Feedback: hover, press and focus"). */
+@media (hover: hover) {
+  .pill:hover,
+  [data-entry-page] .entry-actions [data-blume-copy-page]:hover {
+    background: var(--line-2);
+  }
+}
+
+/* The press: what a control does under the finger or the button, on every control of the site: a button, a tab, a
+   pill drawn from a link, Blume's search button and "Skip to content", a row of the page tree and the link to report a
+   problem. Its face darkens. The shade is the static cue and stands for every reader, under reduced motion too; only
+   what moves stands under `no-preference`: what is on the control gives a little, and the shade, the give and the fade
+   of a hover run over one short time, so that a release in the middle of a press eases back and never snaps. The
+   control itself keeps its size, because one that shrank would slip away from a press near its edge. A button that
+   takes no focus ("Leave the specimen") is one by its role. A row of an index or a tile takes the same shade (their own
+   style sheets). The list of controls stands here once, and the three rules nest in it. */
+:is(
+  button,
+  [role='button'],
+  [role='tab'],
+  summary,
+  .pill:not(button *),
+  [data-blume-search-open],
+  body > a[href='#blume-content'],
+  [data-blume-nav-tree] a,
+  .entry-report
+) {
+  &:active {
+    filter: brightness(var(--press-brightness));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &,
+    > * {
+      transition:
+        background-color var(--dur-hint) ease-out,
+        color var(--dur-hint) ease-out,
+        filter var(--dur-hint) ease-out,
+        scale var(--dur-hint) var(--ease-out);
+    }
+
+    &:active > * {
+      scale: var(--press-scale);
+    }
+  }
+}
+
+/* A pill with an icon at its start has 14px before the icon and 16px after its words: the icon's own side is lighter,
+   so that the pill looks balanced (an optical 2px). */
+.pill:has(> svg:first-child),
+[data-entry-page] .entry-actions [data-blume-copy-page]:has(> svg:first-child) {
+  padding-inline-start: var(--space-14);
+}
+
+/* "Copy page" keeps one width while its words change to "Copied!" and back: its label is as wide as the longer words
+   always, so that nothing beside it moves. */
+[data-entry-page] .entry-actions [data-blume-copy-label] {
+  min-inline-size: 5.2em;
+  text-align: start;
 }
 
 /* On a device with a touch screen a pill is a 44px target. */
@@ -166,7 +257,7 @@ body > a[href='#blume-content'] {
   border-radius: var(--r-card);
   background: var(--s2);
   color: var(--fg);
-  font-size: var(--type-compact);
+  font-size: var(--type-lead);
   line-height: 1.5;
 }
 
@@ -220,6 +311,12 @@ body > a[href='#blume-content']:focus {
   height: calc(100dvh - var(--header-height));
 }
 
+/* The page tree, the sidebar from 64rem and the menu below it: its rows' words start at the page's sides, like the top
+   bar's name above them. A row's own shade reaches 10px past its words (a row's sides), into the margin. */
+[data-blume-nav-drawer] {
+  padding-inline: calc(var(--page-side) - var(--space-10));
+}
+
 /* The menu ("Menu" in the top bar, below 64rem): Blume's navigation drawer, laid out as a full screen under the bar
    instead of a panel at its side. It holds the sections, then the page tree. Closed, it is out of sight and out of
    reach where it stands; it opens with a fade and a short rise, for a reader who has not asked for less motion. */
@@ -228,7 +325,7 @@ body > a[href='#blume-content']:focus {
     inset-inline: 0;
     width: auto;
     max-width: none;
-    padding: var(--space-24) var(--space-16) var(--space-48);
+    padding-block: var(--space-24) var(--space-48);
     border: 0;
     visibility: hidden;
     opacity: 0;
@@ -245,13 +342,6 @@ body > a[href='#blume-content']:focus {
      drawer has nothing left to cover: "Close" in the bar and Escape close the menu. */
   [data-blume-nav-toggle]:not([data-blume-header] *) {
     display: none;
-  }
-}
-
-@media (width < 64rem) and (min-width: 640px) {
-  /* From 640px the bar's own sides are 32px, and the menu's rows start under the site's name. */
-  [data-blume-nav-drawer] {
-    padding-inline: var(--space-32);
   }
 }
 
@@ -326,15 +416,36 @@ body > a[href='#blume-content']:focus {
   content: '';
 }
 
-/* Headings break into even lines, and a paragraph never leaves one word alone on its last line. */
+/* Headings break into even lines, and a block of words (a paragraph, a list item, a definition, a table cell, a
+   caption) never leaves one word alone on its last line. */
 .prose :where(h1, h2, h3),
 [data-entry-page] :where(h2, h3) {
   text-wrap: balance;
 }
 
-.prose :where(p),
-[data-entry-page] :where(p, li) {
+.prose :where(p, dd, td, figcaption),
+[data-entry-page] :where(p, li, dd, td, figcaption) {
   text-wrap: pretty;
+}
+
+/* Blume's pager (previous and next page): its arrows never shrink beside a long title (they were 8 to 15px wide at 390
+   instead of 16), a title is text to read (17px) and is never cut: it wraps instead of ending in "Recognition rather
+   than". */
+a[class*='max-w-[48%]'] > svg {
+  flex-shrink: 0;
+}
+
+a[class*='max-w-[48%]'] span.font-medium {
+  font-size: var(--type-lead);
+}
+
+@media (width < 48rem) {
+  a[class*='max-w-[48%]'] span.font-medium {
+    display: block;
+    overflow: visible;
+    -webkit-line-clamp: unset;
+    line-clamp: none;
+  }
 }
 
 /* A page of the site's own stands in a frame (SiteLayout.astro), which is no box of its own: the page's blocks are
@@ -440,9 +551,21 @@ body > a[href='#blume-content']:focus {
 
   /* Over once it has run: an animation that went on filling would keep the column a layer of its own, under the top
      bar with everything in it. */
-  :root[data-page-move='arrived'] #blume-content {
-    animation: var(--dur-answer) ease-out var(--delay-behind) backwards
+  :root[data-page-move='arrived']
+    :where(
+      #blume-content > :not(article),
+      #blume-content > article > :not(h1)
+    ) {
+    animation: var(--dur-answer) ease-out
+      calc(var(--delay-behind) + var(--arrive-wait, 0ms)) backwards
       site-content-in;
+  }
+
+  /* A page a shared title travels to (page-moves-line.ts marks it) waits for the title to pass: the title lands over
+     the first moments of the move, and a block of the page that rose into view under it would put its words on the
+     title's. Only that page waits: a page that no title travels to, opened from the page tree or by Back, does not. */
+  :root[data-title-travels] {
+    --arrive-wait: var(--delay-title);
   }
 
   /* What two pages share moves from its place on the one to its place on the other: "you are here" in the sidebar,
@@ -450,6 +573,19 @@ body > a[href='#blume-content']:focus {
   ::view-transition-group(.site-shared) {
     animation-duration: var(--dur-move);
     animation-timing-function: var(--ease-out);
+  }
+
+  /* "You are here" changes its words as it moves (Components, then Drawer): the two pictures of the row never show
+     together, which would write one word over the other. The old one stays until the row is half way, and the new one
+     is there from then on. */
+  ::view-transition-old(site-nav-current) {
+    mix-blend-mode: normal;
+    animation: var(--dur-move) linear both site-label-out;
+  }
+
+  ::view-transition-new(site-nav-current) {
+    mix-blend-mode: normal;
+    animation: var(--dur-move) linear both site-label-in;
   }
 
   /* A shared part that only one of the two pages has leaves and arrives with the content it belongs to. */
@@ -476,7 +612,10 @@ body > a[href='#blume-content']:focus {
     animation: var(--dur-arrive) var(--ease-out)
       min(
         var(--delay-last),
-        calc(var(--delay-first) + var(--arrive-step, 0) * var(--delay-step))
+        calc(
+          var(--delay-first) + var(--arrive-wait, 0ms) + var(--arrive-step, 0) *
+            var(--delay-step)
+        )
       )
       backwards site-arrive;
   }
@@ -526,23 +665,15 @@ body > a[href='#blume-content']:focus {
   .list-lead + .link-rows > li {
     animation-delay: min(
       var(--delay-last),
-      calc(var(--delay-first) + (var(--arrive-step, 0) + 1) * var(--delay-step))
+      calc(
+        var(--delay-first) + var(--arrive-wait, 0ms) +
+          (var(--arrive-step, 0) + 1) * var(--delay-step)
+      )
     );
   }
 
   #blume-content > [data-blume-page-end] {
     --arrive-step: 9;
-  }
-
-  /* A control answers the press: its face darkens and what is on it gives a little. The control itself keeps its size,
-     because one that shrank would slip away from a press near its edge. A button that takes no focus ("Leave the
-     specimen") is one by its role. */
-  :is(button, [role='button'], [role='tab'], summary):active {
-    filter: brightness(0.82);
-  }
-
-  :is(button, [role='button'], [role='tab'], summary):active > * {
-    scale: 0.97;
   }
 }
 
@@ -550,6 +681,30 @@ body > a[href='#blume-content']:focus {
   to {
     opacity: 0;
     translate: 0 -16px;
+  }
+}
+
+@keyframes site-label-out {
+  0%,
+  49.9% {
+    opacity: 1;
+  }
+
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes site-label-in {
+  0%,
+  49.9% {
+    opacity: 0;
+  }
+
+  50%,
+  100% {
+    opacity: 1;
   }
 }
 

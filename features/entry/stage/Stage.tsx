@@ -22,9 +22,9 @@ interface StageProps {
 }
 
 /**
- * The stage: a link to skip it, its bar (the variant switch, "Accessibility tree", "Open in a new tab"), its view
- * (the still, then the running specimen in a frame scaled to the stage's width) and, under it, the variant's credit
- * and why it was kept.
+ * The stage: a link to skip it, its bar (the variant switch, "Accessibility tree", "Open in a new tab") and its view
+ * (the still, then the running specimen in a frame scaled to the stage's width). It has no caption: each variant's
+ * credit and why it was kept are said once, in the Variants section ({@link EntryVariants}).
  *
  * {@link EntryStage} renders it when the entry has variants.
  *
@@ -168,17 +168,6 @@ export function Stage({ view, selected, onSelect }: StageProps): ReactElement {
         selected={selected}
         view={view}
       />
-      {view.variants.map((variant) => (
-        <p
-          className="stage-caption"
-          data-variant-part={variant.id}
-          key={variant.id}
-        >
-          {variant.credit} ·{' '}
-          <span className="stage-kept-label">Kept because:</span>{' '}
-          {variant.keptBecause}
-        </p>
-      ))}
     </div>
   )
 }
