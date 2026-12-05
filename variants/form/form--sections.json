@@ -1,6 +1,6 @@
 {
-  "id": "steps--form-sections",
-  "entry": "steps",
+  "id": "form--sections",
+  "entry": "form",
   "title": "A form in numbered sections",
   "origin": "original",
   "credit": "Made for this site, December 2026, from the idea of a layout story in laststance/mui-storybook",
@@ -10,5 +10,5 @@
   "movesByItself": false,
   "stillState": "closed",
   "position": 2,
-  "specimen": "steps/form-sections.html"
+  "specimen": "form/sections.html"
 }
