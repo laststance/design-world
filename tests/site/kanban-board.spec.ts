@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
-import { pressTab } from './tab-key.ts'
+import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The page of the Kanban board specimen, which the tests open on its own. */
 const BOARD_PAGE = '/specimens/kanban-board--columns'
@@ -224,16 +224,7 @@ test('the keyboard picks a card up with Space, moves it with the arrows, drops i
   await page.setViewportSize({ width: 1280, height: 800 })
   await openBoard(page)
   const palette = page.getByRole('button', { name: 'Pick the palette' })
-  await pressTab(page)
-  // Firefox makes the page's scrolling area (`main`, which scrolls here) a Tab stop of its own before the cards, and
-  // Chromium and WebKit do not; no other element may stand before the first card
-  if (
-    await page
-      .locator('main')
-      .evaluate((main) => main === document.activeElement)
-  ) {
-    await pressTab(page)
-  }
+  await pressTabToControl(page)
   await expect(
     page.getByRole('button', { name: 'Write the outline' }),
   ).toBeFocused()

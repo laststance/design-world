@@ -928,6 +928,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
   })
   expect(taggedIn).toEqual({
     'first-screen.spec.ts': ['@desktop', '@desktop'],
+    'file-upload.spec.ts': ['@desktop'],
     'header.spec.ts': ['@chromium'],
     'kanban-board.spec.ts': ['@desktop', '@chromium', '@chromium', '@chromium'],
     'motion.spec.ts': ['@chromium'],
