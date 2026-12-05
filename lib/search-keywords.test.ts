@@ -76,3 +76,41 @@ test('skips a word that is punctuation only', () => {
   // Assert
   expect(keywords).toEqual(['tabs', 'pages'])
 })
+
+test('puts the Japanese names of an entry whole right after its other names, before the English words, so that the search can put the entry first for a name typed whole', () => {
+  // Arrange
+  const otherNames = ['side panel']
+  const describedAs = ['panel that slides in from the right']
+  const describedAsJa = ['右から出てくるパネル']
+  const namesJa = ['ドロワー', 'ドロワーメニュー']
+
+  // Act
+  const keywords = deriveSearchKeywords(
+    otherNames,
+    describedAs,
+    describedAsJa,
+    namesJa,
+  )
+
+  // Assert
+  expect(keywords).toEqual([
+    'side panel',
+    'ドロワー',
+    'ドロワーメニュー',
+    'slides',
+    'right',
+    '右から出てくるパネル',
+  ])
+})
+
+test('lists a Japanese name once even when it is also written as a phrase of the entry', () => {
+  // Arrange
+  const describedAsJa = ['ドロワー', '右から出てくるパネル']
+  const namesJa = ['ドロワー', 'ドロワー']
+
+  // Act
+  const keywords = deriveSearchKeywords([], ['panel'], describedAsJa, namesJa)
+
+  // Assert
+  expect(keywords).toEqual(['ドロワー', 'panel', '右から出てくるパネル'])
+})
