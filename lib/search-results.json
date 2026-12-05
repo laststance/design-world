@@ -2,8 +2,8 @@
   "topRanks": 3,
   "requiredHitPercent": 95,
   "totals": {
-    "liveEntries": 443,
-    "indexedPages": 487,
+    "liveEntries": 444,
+    "indexedPages": 488,
     "pending": 0,
     "all": { "active": 180, "hits": 160, "hitRate": 0.8889 },
     "english": { "active": 90, "hits": 76, "hitRate": 0.8444 },
@@ -149,7 +149,7 @@
       "top3": [
         "/atlas/components/chevron",
         "/atlas/components/breadcrumbs",
-        "/atlas/pages/product-listing-page"
+        "/atlas/layout/top-shelf"
       ],
       "hit": true
     },
@@ -210,10 +210,10 @@
       "language": "ja",
       "text": "四角にチェックを入れて、当てはまるものを全部選べる欄",
       "address": "/atlas/components/checkbox",
-      "rank": 1,
+      "rank": 2,
       "top3": [
-        "/atlas/components/checkbox",
         "/atlas/components/multi-select",
+        "/atlas/components/checkbox",
         "/atlas/components/bulk-action-bar"
       ],
       "hit": true
@@ -873,10 +873,10 @@
       "language": "en",
       "text": "a header that scrolls away and then stays stuck to the top of the screen",
       "address": "/atlas/layout/sticky-positioning",
-      "rank": 2,
+      "rank": 1,
       "top3": [
-        "/atlas/layout/fixed-positioning",
         "/atlas/layout/sticky-positioning",
+        "/atlas/layout/fixed-positioning",
         "/atlas/motion/stacking-cards"
       ],
       "hit": true
@@ -1016,7 +1016,7 @@
       "language": "en",
       "text": "making sure each text box has a caption that a screen reader reads out when you land in it",
       "address": "/atlas/accessibility/form-labels",
-      "rank": 26,
+      "rank": 27,
       "top3": [
         "/atlas/components/modal",
         "/atlas/typography/text-box-trim",
@@ -1409,8 +1409,8 @@
       "rank": 15,
       "top3": [
         "/atlas/ux/error-message",
-        "/atlas/components/character-counter",
-        "/atlas/components/text-input"
+        "/atlas/components/text-input",
+        "/atlas/components/character-counter"
       ],
       "hit": false
     },
@@ -1640,10 +1640,10 @@
       "language": "en",
       "text": "a screen showing lots of items for sale in a grid, plus filter controls beside it and a sort option",
       "address": "/atlas/pages/product-listing-page",
-      "rank": 1,
+      "rank": 2,
       "top3": [
-        "/atlas/pages/product-listing-page",
         "/atlas/patterns/applied-filters",
+        "/atlas/pages/product-listing-page",
         "/atlas/layout/dashboard-grid"
       ],
       "hit": true
@@ -1657,7 +1657,7 @@
       "top3": [
         "/atlas/pages/landing-page",
         "/atlas/components/hero",
-        "/atlas/pages/blog-post"
+        "/atlas/color/primary-color"
       ],
       "hit": true
     },
@@ -2046,8 +2046,8 @@
       "rank": 6,
       "top3": [
         "/atlas/color/color-harmony",
-        "/atlas/color",
-        "/atlas/color/primary-color"
+        "/atlas/color/primary-color",
+        "/atlas/color"
       ],
       "hit": false
     },
