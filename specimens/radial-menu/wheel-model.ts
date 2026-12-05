@@ -33,6 +33,13 @@ const RADIUS_PX: Readonly<Record<WheelArc, number>> = {
   quarter: 120,
 }
 
+/**
+ * How long the items take to travel between the centre and their places, in milliseconds. It is the length of the
+ * class `duration-200` on {@link ITEM_CLASS} (`wheel-class-names.ts`; a unit test holds the two together), and the time a
+ * closed wheel stays drawn for its items to go back.
+ */
+export const WHEEL_MOVE_MS = 200
+
 /** The angle of the first item and the angle between two neighbours, in degrees, with 0 at the right and -90 at the top. */
 const ARC_ANGLES: Readonly<
   Record<WheelArc, { readonly start: number; readonly step: number }>

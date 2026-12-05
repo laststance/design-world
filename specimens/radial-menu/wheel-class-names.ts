@@ -8,9 +8,12 @@ import type { WheelArc } from './wheel-model.ts'
 const FOCUS_RING_CLASS =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
-/** The page of the fake application. */
+/** The page of the fake application: as wide as its window, so that the key of states under the wheel has room. */
 export const PAGE_CLASS =
-  'flex w-full max-w-2xl flex-col gap-5 px-4 py-5 text-neutral-100 md:px-6'
+  'flex w-full flex-col gap-5 px-4 py-5 text-neutral-100 md:px-6'
+
+/** The column the wheel, its arc row and its status stand in: the width the wheel was drawn for. */
+export const COLUMN_CLASS = 'flex w-full max-w-2xl flex-col gap-5'
 
 /** The stage the wheel opens on: its size follows the arc, so that every item stays inside it. */
 export const STAGE_CLASS: Readonly<Record<WheelArc, string>> = {
@@ -42,3 +45,45 @@ export const GROUND_CLASS =
 /** The status panel: the wheel's state and what was chosen last. */
 export const STATUS_CLASS =
   'rounded-lg border border-white/10 bg-neutral-900 px-3 py-2 text-sm text-neutral-200'
+
+/** The frame of a picture in the state key: the wheel's ground at a fixed size, so that every part stands at whole pixels. */
+export const SAMPLE_FRAME_CLASS =
+  'relative h-24 w-38 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-neutral-900'
+
+/** The centre button at its own size, held at rest in the frame's middle. */
+export const SAMPLE_CENTRE_CLASS =
+  'absolute top-[15px] left-[43px] grid size-16 place-items-center rounded-full border border-white/30 bg-neutral-100 text-sm font-semibold text-neutral-950'
+
+/** The point an arc's items spread from in a picture, a box with no size, as {@link ORIGIN_CLASS} is in the live wheel. */
+export const SAMPLE_ORIGIN_CLASS: Readonly<Record<WheelArc, string>> = {
+  full: 'absolute size-0 top-[47px] left-[75px]',
+  half: 'absolute size-0 top-[78px] left-[75px]',
+  quarter: 'absolute size-0 top-[76px] left-[28px]',
+}
+
+/** The centre button drawn small, on the origin of an arc's picture. */
+export const SAMPLE_HUB_CLASS =
+  'absolute -mt-3 -ml-3 size-6 rounded-full border border-white/30 bg-neutral-100'
+
+/** One item drawn small: a pill with no words, centred on its place. */
+export const SAMPLE_PIP_CLASS =
+  'absolute -mt-1.5 -ml-3.5 h-3 w-7 rounded-full border border-white/40 bg-neutral-600'
+
+/** What the pictures of the arcs scale the wheel's distances by: the live wheel's items are 80 px wide and 112 to 120 px out. */
+export const SAMPLE_SCALE = 0.35
+
+/** One item at its own size in a picture of a state, centred in the frame; the pinned look is one of {@link PINNED_ITEM_CLASS}. */
+export const SAMPLE_ITEM_CLASS =
+  'absolute top-[25px] left-[35px] grid h-11 w-20 place-items-center rounded-full border text-sm font-medium text-neutral-50'
+
+/** The looks an item is held in for the key: the classes the live item's `hover:`, `focus-visible:` and `active:` give. */
+export const PINNED_ITEM_CLASS = {
+  hover: 'border-white/60 bg-neutral-700',
+  focus:
+    'border-white/30 bg-neutral-800 outline-2 outline-offset-2 outline-white',
+  press: 'border-white/60 bg-neutral-900',
+} as const
+
+/** The status panel of a picture: the live one's own look, on a ground the frame sets it off from. */
+export const SAMPLE_STATUS_CLASS =
+  'absolute inset-x-3 top-3 rounded-lg border border-white/10 bg-neutral-950 px-3 py-2 text-sm text-neutral-200'
