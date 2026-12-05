@@ -9,5 +9,6 @@
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",
-  "specimen": "gaussian-blur/states.html"
+  "specimen": "gaussian-blur/states.html",
+  "areaCover": true
 }
