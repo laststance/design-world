@@ -4,11 +4,17 @@
    carries the `.entry-page` class as well, so that it outranks the page's resets and Blume's `.prose :where(...)` rules by
    specificity, whichever sheet loads first. */
 
-/* A row stands as a Variants row does: 24px above and below and a 1px rule under it. It is the box the link's
-   `::after` stretches over. */
+/* The list reaches 12px past the text on both sides, as every list of link rows does ("Link rows" in DESIGN.md), so that
+   a lifted row's shade frames its words. The list is the box the rows' rules run along. */
+[data-entry-page] .entry-decision-rows {
+  margin-inline: calc(-1 * var(--space-12));
+}
+
+/* A row stands as a row of a list of links does: 24px above and below, 12px at its sides and a 1px rule under it. It is
+   the box the link's `::after` stretches over, and the box that lifts. */
 [data-entry-page] .entry-decision {
   position: relative;
-  padding: var(--space-24) 0;
+  padding: var(--space-24) var(--space-12);
   border-bottom: 1px solid var(--line);
 }
 
@@ -25,10 +31,10 @@
 }
 
 /* The whole row is the link's target, as a near entry's row is: the link stays one line of words and a finger
-   anywhere on the row lands on it. */
+   anywhere on the row lands on it. It reaches below the row by its 1px rule, so that no gap of the list takes a press. */
 .entry-page[data-entry-page] .entry-decision h3 a::after {
   position: absolute;
-  inset: 0;
+  inset: 0 0 -1px;
   content: '';
 }
 
@@ -39,12 +45,74 @@
   color: var(--fg-2);
 }
 
-/* The sentence brightens with its row's title under a pointer, as a near entry's difference does; a tap leaves nothing
-   lit ("Feedback" in DESIGN.md) */
+/* The row answers the keyboard and a hovering pointer as a row of any list of links does ("Link rows" in DESIGN.md): a
+   lighter shade with a ring of its own, which reads on black where a shadow cannot, and an arrow at its end. The link
+   keeps the page's double focus mark on its words, as in the other lists, and the sentence brightens with the row, so
+   that focus and hover look alike. A tap leaves nothing lit. */
+.entry-page[data-entry-page] .entry-decision:focus-within {
+  background: var(--s2);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+
+.entry-page[data-entry-page]
+  .entry-decision:focus-within
+  .entry-decision-summary {
+  color: var(--fg);
+}
+
+.entry-page[data-entry-page] .entry-decision::after {
+  position: absolute;
+  top: var(--space-24);
+  right: var(--space-16);
+  color: var(--fg-2);
+  font-size: var(--type-lead);
+  line-height: 1.4;
+  opacity: 0;
+  translate: calc(-1 * var(--space-6)) 0;
+  /* The arrow lies over the row's stretched link: a press on it goes through to the link */
+  pointer-events: none;
+  content: '→';
+}
+
+.entry-page[data-entry-page] .entry-decision:focus-within::after {
+  opacity: 1;
+  translate: 0 0;
+}
+
 @media (hover: hover) {
-  .entry-page[data-entry-page]
-    .entry-decision:has(h3 a:hover)
-    .entry-decision-summary {
+  .entry-page[data-entry-page] .entry-decision:hover {
+    background: var(--s2);
+    box-shadow: inset 0 0 0 1px var(--line-2);
+  }
+
+  .entry-page[data-entry-page] .entry-decision:hover .entry-decision-summary {
     color: var(--fg);
+  }
+
+  .entry-page[data-entry-page] .entry-decision:hover::after {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* A row under the press darkens as a button does (theme.css): the whole row is the link's target, and the link's press
+   is the row's. The shade is the static cue and stands outside the motion block. */
+.entry-page[data-entry-page] .entry-decision:has(h3 a:active) {
+  filter: brightness(var(--press-brightness));
+}
+
+/* One short time for all of it, the time of a hint: the shade, the arrow and the press. */
+@media (prefers-reduced-motion: no-preference) {
+  .entry-page[data-entry-page] .entry-decision {
+    transition:
+      background-color var(--dur-hint) ease-out,
+      box-shadow var(--dur-hint) ease-out,
+      filter var(--dur-hint) ease-out;
+  }
+
+  .entry-page[data-entry-page] .entry-decision::after {
+    transition:
+      opacity var(--dur-hint) ease-out,
+      translate var(--dur-hint) var(--ease-out);
   }
 }

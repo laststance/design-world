@@ -9,5 +9,6 @@
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",
-  "specimen": "additive-colour/states.html"
+  "specimen": "additive-colour/states.html",
+  "areaCover": true
 }

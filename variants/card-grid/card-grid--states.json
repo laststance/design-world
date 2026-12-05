@@ -10,5 +10,6 @@
   "movesByItself": false,
   "stillState": "closed",
   "position": 1,
-  "specimen": "card-grid/states.html"
+  "specimen": "card-grid/states.html",
+  "areaCover": true
 }
