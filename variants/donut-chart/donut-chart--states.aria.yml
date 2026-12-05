@@ -44,7 +44,7 @@
         - cell "12%"
   - paragraph: "A table is the accessible twin of the ring: the same numbers, in words."
   - heading "Empty" [level=2]
-  - 'img "Visits by source: no data yet."': No data
+  - 'img "Visits by source: no data yet."'
   - paragraph: Nothing to show yet. Visits appear here once a page is live.
   - paragraph: An empty ring in words, never a full one.
   - heading "Pie, for comparison" [level=2]
