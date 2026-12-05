@@ -1,0 +1,75 @@
+---
+title: 'Accessible name'
+description: 'An accessible name is the text that assistive technology uses to identify a control, taken from its label, content or aria-label.'
+type: term
+mode: wide
+area: accessibility
+otherNames:
+  - 'Name, role, value'
+  - 'aria-label'
+  - 'Computed name'
+describedAs:
+  - 'the label a screen reader says for a control, such as Close for an X button'
+  - 'the text that tells you what an icon-only button does'
+describedAsJa:
+  - 'Xのボタンを「閉じる」と言うなど、スクリーンリーダーが読み上げる名前'
+  - 'アイコンだけのボタンが何をするかを伝える文字'
+notTheSameAs:
+  - entry: form-field
+    difference: 'the whole field with label, input and message; the name is only one part of it'
+usedFor: 'Every time a screen reader lands on a button, link or field, it speaks this name. A toolbar of icon-only controls, such as a trash can or a magnifier, depends on it completely, because a picture says nothing to someone who cannot see it. When the name is missing, the control is read out as just a button and the person must guess what pressing it does.'
+checks:
+  - 'An icon-only button has an aria-label that names its action.'
+  - 'The icon inside a named button is hidden from assistive technology.'
+  - 'Every form field has a visible label tied to it by for and id.'
+  - 'Each control that shows words has a name that contains those words.'
+  - 'The accessibility tree lists no button with an empty name.'
+read:
+  - title: 'Understanding Success Criterion 4.1.2: Name, Role, Value'
+    url: 'https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html'
+    publisher: 'W3C WAI'
+    kind: 'Guidelines'
+    lookFor: 'the heading "Understanding SC 4.1.2 Name, Role, Value (Level A)" and the text under it'
+  - title: 'Providing Accessible Names and Descriptions | APG'
+    url: 'https://www.w3.org/WAI/ARIA/apg/practices/names-and-descriptions/'
+    publisher: 'W3C'
+    kind: 'Guidelines'
+    lookFor: 'the heading "Providing Accessible Names and Descriptions" and the text under it'
+  - title: 'ARIA: aria-label attribute - ARIA'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-label'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading "ARIA: aria-label attribute" and the text under it'
+  - title: 'Understanding Success Criterion 2.5.3: Label in Name'
+    url: 'https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html'
+    publisher: 'W3C WAI'
+    kind: 'Guidelines'
+    lookFor: 'the heading "Accessible Name and Description Computation specification" and the text under it'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - name, role, value
+    - aria-label
+    - computed name
+    - label
+    - screen
+    - reader
+    - says
+    - control
+    - such
+    - close
+    - x
+    - button
+    - text
+    - tells
+    - you
+    - what
+    - icon-only
+    - does
+    - Xのボタンを「閉じる」と言うなど、スクリーンリーダーが読み上げる名前
+    - アイコンだけのボタンが何をするかを伝える文字
+---
+
+<EntryPage />

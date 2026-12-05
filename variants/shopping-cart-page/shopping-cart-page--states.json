@@ -1,0 +1,12 @@
+{
+  "id": "shopping-cart-page--states",
+  "entry": "shopping-cart-page",
+  "title": "Three widths",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "The items, summary and checkout action of a cart page as a wireframe at 1280, 768 and 390 px, with radios that mark one region.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "shopping-cart-page/states.html"
+}

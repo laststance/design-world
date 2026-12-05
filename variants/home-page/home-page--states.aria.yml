@@ -1,0 +1,45 @@
+- main:
+  - heading "A home page at three widths" [level=1]
+  - paragraph: The same four regions, laid out for 1280, 768 and 390 px. Each frame is narrower than the one before.
+  - group "Mark a region":
+    - text: Mark a region
+    - radio "None" [checked]
+    - text: None
+    - radio "Header"
+    - text: Header
+    - radio "Hero"
+    - text: Hero
+    - radio "Section links"
+    - text: Section links
+    - radio "Footer"
+    - text: Footer
+  - heading "At 1280 px" [level=2]
+  - text: Header Logo Projects Invoices Tasks Sign in Hero
+  - strong: Plan work in one place
+  - text: Projects, invoices and tasks. Start free Picture Section links
+  - strong: Projects
+  - text: See all projects
+  - strong: Invoices
+  - text: See all invoices
+  - strong: Tasks
+  - text: See all tasks Footer About Help Legal
+  - heading "At 768 px" [level=2]
+  - text: Header Logo Projects Menu Hero
+  - strong: Plan work in one place
+  - text: Projects, invoices and tasks. Start free Picture Section links
+  - strong: Projects
+  - text: See all projects
+  - strong: Invoices
+  - text: See all invoices
+  - strong: Tasks
+  - text: See all tasks Footer About Help Legal
+  - heading "At 390 px" [level=2]
+  - text: Header Logo Menu Hero
+  - strong: Plan work in one place
+  - text: Projects, invoices and tasks. Start free Section links
+  - strong: Projects
+  - text: See all projects
+  - strong: Invoices
+  - text: See all invoices
+  - strong: Tasks
+  - text: See all tasks Footer About Help Legal

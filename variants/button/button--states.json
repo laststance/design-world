@@ -1,0 +1,12 @@
+{
+  "id": "button--states",
+  "entry": "button",
+  "title": "Six button states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "One button shown at rest, hover, focus, pressed, disabled and loading, with hover, focus and pressed held on for a phone.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "button/states.html"
+}

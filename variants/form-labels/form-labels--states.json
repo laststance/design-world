@@ -1,0 +1,12 @@
+{
+  "id": "form-labels--states",
+  "entry": "form-labels",
+  "title": "Three label places",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Labels above, beside and floating, plus a checkbox label and a held focus state.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "form-labels/states.html"
+}

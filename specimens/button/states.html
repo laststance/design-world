@@ -1,0 +1,313 @@
+<main class="sp" id="sp-top">
+  <h1>Button</h1>
+  <p class="lead">
+    One button in six states. Each state has a name, and the held-on copies show
+    hover, focus and pressed on a phone.
+  </p>
+  <label class="opt"><input type="checkbox" id="sp-play" />Play</label>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Rest</h2>
+      <p class="note">
+        The filled button is the main action. The outlined one is the second
+        action.
+      </p>
+      <div class="row">
+        <button type="button" class="btn pri">Send invoice</button
+        ><button type="button" class="btn sec">Save draft</button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">
+        The fill gets lighter under the pointer. The second one holds it on.
+      </p>
+      <div class="row">
+        <button type="button" class="btn pri">Send invoice</button
+        ><button type="button" class="btn pri is-hover">Hover held on</button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">
+        Tab to the first for the real ring. The second holds the ring on.
+      </p>
+      <div class="row">
+        <button type="button" class="btn pri">Send invoice</button
+        ><button type="button" class="btn pri is-focus">Focus held on</button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Pressed</h2>
+      <p class="note">
+        While held down, the fill darkens and sinks. The second holds it on.
+      </p>
+      <div class="row">
+        <button type="button" class="btn pri">Send invoice</button
+        ><button type="button" class="btn pri is-active">
+          Pressed held on
+        </button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Disabled</h2>
+      <p class="note">
+        Dimmed, and it takes no focus. The line below says why.
+      </p>
+      <div class="row">
+        <button type="button" class="btn pri" disabled>Send invoice</button>
+      </div>
+      <p class="note">Add an amount first.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Loading</h2>
+      <p class="note">
+        The action is running. The button is locked and the label says Sending.
+        The ring turns only while Play is ticked; with reduced motion it stays
+        still.
+      </p>
+      <div class="row">
+        <button type="button" class="btn pri" disabled aria-busy="true">
+          <span class="ring" aria-hidden="true"></span>Sending&hellip;
+        </button>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp fieldset,
+  .sp figure {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .val {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #f5f5f5;
+    overflow-wrap: anywhere;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .choice {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .sp .choice legend {
+    padding: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .mark {
+    display: inline-block;
+    width: 1.25em;
+    flex: none;
+    font-weight: 700;
+  }
+  .sp .ok .mark {
+    color: #7cb7ff;
+  }
+  .sp .list {
+    display: grid;
+    gap: 4px;
+  }
+  .sp .list li {
+    display: flex;
+    gap: 8px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+  }
+  .sp summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  .sp summary::-webkit-details-marker {
+    display: none;
+  }
+  .sp summary::before {
+    content: '+';
+    width: 1em;
+    font-weight: 700;
+  }
+  .sp details[open] > summary::before {
+    content: '\2212';
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 48px;
+    padding: 0 20px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: transparent;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sp .btn.pri {
+    border-color: #7cb7ff;
+    background: #7cb7ff;
+    color: #0a0a0a;
+  }
+  .sp .btn.sec:hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .btn.pri:hover:not(:disabled),
+  .sp .btn.pri.is-hover {
+    border-color: #a9d0ff;
+    background: #a9d0ff;
+  }
+  .sp .btn.pri:active:not(:disabled),
+  .sp .btn.pri.is-active {
+    border-color: #5b9be0;
+    background: #5b9be0;
+    box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.35);
+  }
+  .sp .btn.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .sp .ring {
+    display: inline-block;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(10, 10, 10, 0.35);
+    border-top-color: #0a0a0a;
+    border-radius: 50%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes sp-turn {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    .sp .btn {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+    }
+    .sp:has(#sp-play:checked) .ring {
+      animation: sp-turn 0.9s linear infinite;
+    }
+  }
+</style>

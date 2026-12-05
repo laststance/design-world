@@ -1,0 +1,12 @@
+{
+  "id": "table--states",
+  "entry": "table",
+  "title": "Seven table forms",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "The same small table as default, striped, bordered, with caption, with a hover row, compact and scrolling.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "table/states.html"
+}

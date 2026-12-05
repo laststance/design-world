@@ -7,6 +7,7 @@
       "enablers": ["blume"],
       "entryPoints": [
         "content/**/*.{md,mdx}",
+        "content/**/meta.ts",
         "pages/**/*.astro",
         "features/variant-files/*-endpoint.ts"
       ],
@@ -38,6 +39,7 @@
     "specimens/image-cropper/CropBox.tsx",
     "specimens/kanban-board/Columns.tsx",
     "specimens/modal/Confirmation.tsx",
+    "specimens/property-filter/FormAndQueryLine.tsx",
     "specimens/StaticSpecimen.tsx"
   ],
   "boundaries": {

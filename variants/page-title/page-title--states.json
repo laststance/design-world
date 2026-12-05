@@ -1,0 +1,12 @@
+{
+  "id": "page-title--states",
+  "entry": "page-title",
+  "title": "Page title in tabs",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A browser tab that follows the page you pick, then a kept case with unique titles and two broken cases.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "page-title/states.html"
+}

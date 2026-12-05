@@ -1,0 +1,12 @@
+{
+  "id": "use-of-color--states",
+  "entry": "use-of-color",
+  "title": "Color plus a cue",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "The same field, dots, chips and chart with colour alone and with an icon, words or a pattern, plus a greyscale switch.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "use-of-color/states.html"
+}

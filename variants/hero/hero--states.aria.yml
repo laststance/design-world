@@ -1,0 +1,43 @@
+- main:
+  - heading "Hero" [level=1]
+  - paragraph: The large block at the top of a page. Six sketches, one made-up headline. The video one moves only while Play is ticked.
+  - checkbox "Play"
+  - text: Play
+  - heading "Default" [level=2]
+  - heading "Plan work with your team" [level=3]
+  - paragraph: Tasks, files and invoices in one place.
+  - link "Start a project":
+    - /url: "#sp-top"
+  - paragraph: Headline, one line of support, one action.
+  - heading "With image" [level=2]
+  - heading "Plan work with your team" [level=3]
+  - paragraph: Tasks, files and invoices in one place.
+  - link "Start a project":
+    - /url: "#sp-top"
+  - paragraph: A picture sits behind the words. Its dark tone keeps them readable.
+  - heading "With video background" [level=2]
+  - heading "Plan work with your team" [level=3]
+  - paragraph: Tasks, files and invoices in one place.
+  - link "Start a project":
+    - /url: "#sp-top"
+  - paragraph: A looping drawing stands in for a video. It plays only while Play is ticked, and the words are the same without it.
+  - heading "Centered" [level=2]
+  - heading "Plan work with your team" [level=3]
+  - paragraph: Tasks, files and invoices in one place.
+  - link "Start a project":
+    - /url: "#sp-top"
+  - paragraph: Everything on the centre line, for a short message.
+  - heading "Split" [level=2]
+  - heading "Plan work with your team" [level=3]
+  - paragraph: Tasks, files and invoices in one place.
+  - link "Start a project":
+    - /url: "#sp-top"
+  - paragraph: Words on one side, a picture on the other. They stack on a narrow screen.
+  - heading "With buttons" [level=2]
+  - heading "Plan work with your team" [level=3]
+  - paragraph: Tasks, files and invoices in one place.
+  - link "Start a project":
+    - /url: "#sp-top"
+  - link "See a tour":
+    - /url: "#sp-top"
+  - paragraph: One main action and one quieter second action.

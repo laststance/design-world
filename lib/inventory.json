@@ -2049,7 +2049,7 @@
     {
       "name": "Landmark",
       "category": "accessibility",
-      "spellings": ["landmark region", "landmark role", "main landmark"],
+      "spellings": ["landmark role", "main landmark"],
       "sources": [
         {
           "source": "vocab-design",
@@ -9456,6 +9456,17 @@
       ]
     },
     {
+      "name": "Bar Chart",
+      "category": "components",
+      "spellings": [],
+      "sources": [
+        {
+          "source": "entries-cited",
+          "url": "https://en.wikipedia.org/wiki/Bar_chart"
+        }
+      ]
+    },
+    {
       "name": "Baseline",
       "category": "typography",
       "spellings": ["alphabetic baseline", "text baseline"],
@@ -9607,6 +9618,17 @@
         {
           "source": "mdn",
           "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/block-size"
+        }
+      ]
+    },
+    {
+      "name": "Blog post",
+      "category": "page-types",
+      "spellings": [],
+      "sources": [
+        {
+          "source": "entries-cited",
+          "url": "https://en.wikipedia.org/wiki/Blog"
         }
       ]
     },
@@ -11089,6 +11111,17 @@
         {
           "source": "primer",
           "url": "https://primer.style/product/components/checkbox-group/"
+        }
+      ]
+    },
+    {
+      "name": "Checkout page",
+      "category": "page-types",
+      "spellings": [],
+      "sources": [
+        {
+          "source": "entries-cited",
+          "url": "https://www.nngroup.com/articles/mobile-checkout-ux/"
         }
       ]
     },
@@ -16947,6 +16980,17 @@
       ]
     },
     {
+      "name": "Gestalt principles",
+      "category": "ux-laws",
+      "spellings": [],
+      "sources": [
+        {
+          "source": "entries-cited",
+          "url": "https://en.wikipedia.org/wiki/Principles_of_grouping"
+        }
+      ]
+    },
+    {
       "name": "Gestures",
       "category": "device-optimisation",
       "spellings": [],
@@ -17820,6 +17864,17 @@
         {
           "source": "vocab-design",
           "url": "https://vocab.design/home-indicator"
+        }
+      ]
+    },
+    {
+      "name": "Home page",
+      "category": "page-types",
+      "spellings": [],
+      "sources": [
+        {
+          "source": "entries-cited",
+          "url": "https://en.wikipedia.org/wiki/Home_page"
         }
       ]
     },
@@ -19011,6 +19066,17 @@
       ]
     },
     {
+      "name": "Keyboard accessibility",
+      "category": "accessibility",
+      "spellings": [],
+      "sources": [
+        {
+          "source": "entries-cited",
+          "url": "https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html"
+        }
+      ]
+    },
+    {
       "name": "Keyboard key",
       "category": "components",
       "spellings": ["keycap", "key hint", "shortcut chip"],
@@ -19148,6 +19214,17 @@
       ]
     },
     {
+      "name": "label element",
+      "category": "accessibility",
+      "spellings": [],
+      "sources": [
+        {
+          "source": "entries-cited",
+          "url": "https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html"
+        }
+      ]
+    },
+    {
       "name": "Label in name",
       "category": "accessibility",
       "spellings": [
@@ -19186,6 +19263,28 @@
         {
           "source": "vocab-design",
           "url": "https://vocab.design/labor-illusion"
+        }
+      ]
+    },
+    {
+      "name": "Landing page",
+      "category": "page-types",
+      "spellings": [],
+      "sources": [
+        {
+          "source": "entries-cited",
+          "url": "https://en.wikipedia.org/wiki/Landing_page"
+        }
+      ]
+    },
+    {
+      "name": "Landmark regions",
+      "category": "accessibility",
+      "spellings": [],
+      "sources": [
+        {
+          "source": "entries-cited",
+          "url": "https://www.w3.org/WAI/ARIA/apg/practices/landmark-regions/"
         }
       ]
     },
@@ -19577,6 +19676,17 @@
         {
           "source": "vocab-design",
           "url": "https://vocab.design/lightness"
+        }
+      ]
+    },
+    {
+      "name": "Line Chart",
+      "category": "components",
+      "spellings": [],
+      "sources": [
+        {
+          "source": "entries-cited",
+          "url": "https://en.wikipedia.org/wiki/Line_chart"
         }
       ]
     },
@@ -20940,6 +21050,17 @@
         {
           "source": "vocab-design",
           "url": "https://vocab.design/mesh-gradient"
+        }
+      ]
+    },
+    {
+      "name": "meta viewport",
+      "category": "device-optimisation",
+      "spellings": [],
+      "sources": [
+        {
+          "source": "entries-cited",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta/name/viewport"
         }
       ]
     },
@@ -24042,6 +24163,28 @@
       ]
     },
     {
+      "name": "Product listing page",
+      "category": "page-types",
+      "spellings": [],
+      "sources": [
+        {
+          "source": "entries-cited",
+          "url": "https://www.nngroup.com/articles/category-pages/"
+        }
+      ]
+    },
+    {
+      "name": "Product page",
+      "category": "page-types",
+      "spellings": [],
+      "sources": [
+        {
+          "source": "entries-cited",
+          "url": "https://www.nngroup.com/articles/ecommerce-product-pages/"
+        }
+      ]
+    },
+    {
       "name": "Progress tracker",
       "category": "components",
       "spellings": [],
@@ -24624,6 +24767,17 @@
       ]
     },
     {
+      "name": "Recognition rather than recall",
+      "category": "ux-laws",
+      "spellings": [],
+      "sources": [
+        {
+          "source": "entries-cited",
+          "url": "https://www.nngroup.com/articles/recognition-and-recall/"
+        }
+      ]
+    },
+    {
       "name": "Recurring event",
       "category": "patterns",
       "spellings": ["recurrence rule", "RRULE", "repeating event"],
@@ -24827,6 +24981,17 @@
         {
           "source": "vocab-design",
           "url": "https://vocab.design/resize-text"
+        }
+      ]
+    },
+    {
+      "name": "Responsive images",
+      "category": "device-optimisation",
+      "spellings": [],
+      "sources": [
+        {
+          "source": "entries-cited",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Responsive_images"
         }
       ]
     },
@@ -26314,6 +26479,17 @@
         {
           "source": "component-gallery",
           "url": "https://component.gallery/components/search-input/"
+        }
+      ]
+    },
+    {
+      "name": "Search results page",
+      "category": "page-types",
+      "spellings": [],
+      "sources": [
+        {
+          "source": "entries-cited",
+          "url": "https://en.wikipedia.org/wiki/Search_engine_results_page"
         }
       ]
     },
@@ -30300,6 +30476,17 @@
       ]
     },
     {
+      "name": "User profile",
+      "category": "page-types",
+      "spellings": [],
+      "sources": [
+        {
+          "source": "entries-cited",
+          "url": "https://en.wikipedia.org/wiki/User_profile"
+        }
+      ]
+    },
+    {
       "name": "user-modify",
       "category": "techniques",
       "spellings": [],
@@ -30688,6 +30875,17 @@
         {
           "source": "vocab-design",
           "url": "https://vocab.design/vignette"
+        }
+      ]
+    },
+    {
+      "name": "Visibility of system status",
+      "category": "ux-laws",
+      "spellings": [],
+      "sources": [
+        {
+          "source": "entries-cited",
+          "url": "https://www.nngroup.com/articles/visibility-system-status/"
         }
       ]
     },

@@ -1,0 +1,30 @@
+- main:
+  - heading "Law of proximity" [level=1]
+  - paragraph: Things that sit close together read as one group. Same fields at two spacings, then set the gap yourself.
+  - heading "Far" [level=2]
+  - paragraph: Every gap is the same, so nothing groups. Six dots, equal gaps; a label could belong to the field above or below.
+  - text: Project name
+  - textbox "Project name"
+  - text: Due date
+  - textbox "Due date"
+  - heading "Near" [level=2]
+  - paragraph: The label sits close to its own field and far from the next pair. Same six dots in three pairs.
+  - text: Project name
+  - textbox "Project name"
+  - text: Due date
+  - textbox "Due date"
+  - 'heading "Try it: label distance" [level=2]'
+  - paragraph: Pick a gap. The gap between the two pairs stays at 28 px.
+  - group "Gap between label and field":
+    - text: Gap between label and field
+    - radio "4 px" [checked]
+    - text: 4 px
+    - radio "12 px"
+    - text: 12 px
+    - radio "28 px"
+    - text: 28 px
+  - text: Project name
+  - textbox "Project name"
+  - text: Due date
+  - textbox "Due date"
+  - paragraph: "4 px: each label reads as part of its own field."

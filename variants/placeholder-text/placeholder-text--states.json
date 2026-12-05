@@ -1,0 +1,12 @@
+{
+  "id": "placeholder-text--states",
+  "entry": "placeholder-text",
+  "title": "Kept and broken",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A placeholder with a label kept, and a placeholder as the only name broken, empty and while typing.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "placeholder-text/states.html"
+}

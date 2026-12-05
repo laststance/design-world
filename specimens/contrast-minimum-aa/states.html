@@ -1,0 +1,315 @@
+<main class="sp" id="sp-top">
+  <h1>WCAG AA contrast</h1>
+  <p class="lead">
+    Three grey texts on white, each with its measured ratio. The numbers alone
+    do not give the result, so each line says passes or fails for body text and
+    for large text.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Below 3:1</h2>
+      <div class="paper p0" aria-hidden="true"></div>
+      <p class="ratio">2.52:1</p>
+      <p class="val">Text #a3a3a3 on #ffffff</p>
+      <p class="note">Too faint for any text.</p>
+      <ul class="list">
+        <li class="no">
+          <span class="mark cross" aria-hidden="true"></span>Body text, 4.5:1:
+          fails
+        </li>
+        <li class="no">
+          <span class="mark cross" aria-hidden="true"></span>Large text, 3:1:
+          fails
+        </li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">3:1 large text</h2>
+      <div class="paper p1" aria-hidden="true"></div>
+      <p class="ratio">3.03:1</p>
+      <p class="val">Text #949494 on #ffffff</p>
+      <p class="note">
+        Enough for large text only: 24 px, or 18.5 px and up in bold.
+      </p>
+      <ul class="list">
+        <li class="no">
+          <span class="mark cross" aria-hidden="true"></span>Body text, 4.5:1:
+          fails
+        </li>
+        <li class="ok">
+          <span class="mark tick" aria-hidden="true"></span>Large text, 3:1:
+          passes
+        </li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">4.5:1 text</h2>
+      <div class="paper p2" aria-hidden="true"></div>
+      <p class="ratio">4.54:1</p>
+      <p class="val">Text #767676 on #ffffff</p>
+      <p class="note">Enough for body text. Large text passes too.</p>
+      <ul class="list">
+        <li class="ok">
+          <span class="mark tick" aria-hidden="true"></span>Body text, 4.5:1:
+          passes
+        </li>
+        <li class="ok">
+          <span class="mark tick" aria-hidden="true"></span>Large text, 3:1:
+          passes
+        </li>
+      </ul>
+    </section>
+  </div>
+  <details>
+    <summary>How to read the numbers</summary>
+    <p class="note how">
+      The ratio compares how light the text and its ground are. 1:1 means no
+      difference and 21:1 is black on white. AA asks for at least 4.5:1 for body
+      text and at least 3:1 for large text.
+    </p>
+  </details>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp fieldset,
+  .sp figure {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .val {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #f5f5f5;
+    overflow-wrap: anywhere;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .choice {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .sp .choice legend {
+    padding: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .mark {
+    display: inline-block;
+    width: 1.25em;
+    flex: none;
+    font-weight: 700;
+  }
+  .sp .ok .mark {
+    color: #7cb7ff;
+  }
+  .sp .list {
+    display: grid;
+    gap: 4px;
+  }
+  .sp .list li {
+    display: flex;
+    gap: 8px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+  }
+  .sp summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  .sp summary::-webkit-details-marker {
+    display: none;
+  }
+  .sp summary::before {
+    content: '+';
+    width: 1em;
+    font-weight: 700;
+  }
+  .sp details[open] > summary::before {
+    content: '\2212';
+  }
+  .sp .paper {
+    display: grid;
+    gap: 4px;
+    padding: 12px;
+    border-radius: 8px;
+    background: #ffffff;
+  }
+  .sp .paper::before {
+    content: 'Invoice 1042 is due on Friday.';
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp .paper::after {
+    content: 'Due Friday';
+    font-size: 1.5rem;
+    line-height: 1.3;
+    font-weight: 700;
+  }
+  .sp .p0 {
+    color: #a3a3a3;
+  }
+  .sp .p1 {
+    color: #949494;
+  }
+  .sp .p2 {
+    color: #767676;
+  }
+  .sp .ratio {
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp .how {
+    padding-top: 12px;
+  }
+  .sp .mark.tick,
+  .sp .mark.cross,
+  .sp .mark.play {
+    position: relative;
+    height: 1.4em;
+    vertical-align: top;
+  }
+  .sp .mark.tick::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 5px;
+    box-sizing: border-box;
+    width: 6px;
+    height: 11px;
+    margin-top: -7px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  .sp .mark.cross::before,
+  .sp .mark.cross::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 3px;
+    width: 12px;
+    height: 2px;
+    margin-top: -1px;
+    background: currentColor;
+    transform: rotate(45deg);
+  }
+  .sp .mark.cross::after {
+    transform: rotate(-45deg);
+  }
+  .sp .mark.play::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 4px;
+    margin-top: -5px;
+    border-style: solid;
+    border-width: 5px 0 5px 8px;
+    border-color: transparent transparent transparent currentColor;
+  }
+</style>

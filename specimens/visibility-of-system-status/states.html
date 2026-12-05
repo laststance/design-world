@@ -1,0 +1,364 @@
+<main class="sp" id="sp-top">
+  <h1>Visibility of system status</h1>
+  <p class="lead">
+    The page says what it is doing, right after a press. The same upload in four
+    states.
+  </p>
+  <label class="opt"><input type="checkbox" id="sp-play" />Play</label>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Idle</h2>
+      <p class="cap">report.pdf, 2.4 MB</p>
+      <button type="button" class="btn primary">Upload file</button>
+      <p class="note">Nothing is running. The button says what it will do.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Working</h2>
+      <p class="cap">report.pdf, 2.4 MB</p>
+      <label class="prog" for="vs-p">Uploading, 60 percent</label>
+      <progress id="vs-p" value="60" max="100">60%</progress>
+      <p class="note">Step 2 of 5. About 20 seconds left.</p>
+      <div class="row">
+        <button type="button" class="btn" disabled aria-busy="true">
+          <span class="ring" aria-hidden="true"></span>Uploading…
+        </button>
+        <button type="button" class="btn">Cancel</button>
+      </div>
+      <p class="note">The ring turns only while Play is ticked.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Done</h2>
+      <p class="cap">report.pdf, 2.4 MB</p>
+      <p class="msg good" role="status">
+        <svg
+          class="ic"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M3 8.5l3.5 3.5L13 4.5" /></svg
+        >Saved at 10:42. Shared with 4 people.
+      </p>
+      <button type="button" class="btn">Upload another file</button>
+      <p class="note">The result is stated in words, with the time.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">No feedback (avoid)</h2>
+      <p class="cap">report.pdf, 2.4 MB</p>
+      <button type="button" class="btn primary">Upload file</button>
+      <p class="note">
+        After the press nothing changes. The person cannot tell if it worked,
+        and presses again.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Try it: pick the state of the upload</h2>
+      <fieldset class="seg">
+        <legend>State</legend>
+        <div class="row">
+          <label class="pick"
+            ><input type="radio" name="vs" id="vs-i" checked />Idle</label
+          >
+          <label class="pick"
+            ><input type="radio" name="vs" id="vs-w" />Working</label
+          >
+          <label class="pick"
+            ><input type="radio" name="vs" id="vs-d" />Done</label
+          >
+        </div>
+      </fieldset>
+      <p class="bar">
+        <span class="v v-i">Ready. Press Upload.</span
+        ><span class="v v-w"
+          ><span class="ring" aria-hidden="true"></span>Uploading, 3 files
+          left…</span
+        ><span class="v v-d"
+          ><svg
+            class="ic"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M3 8.5l3.5 3.5L13 4.5" /></svg
+          >All 3 files saved.</span
+        >
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp code,
+  .sp kbd {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+  .sp kbd {
+    display: inline-block;
+    padding: 1px 8px;
+    border: 1px solid #8a8a8a;
+    border-bottom-width: 3px;
+    border-radius: 6px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .ic {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-top: 3px;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+  }
+  .sp .opt,
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input,
+  .sp .pick input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .pick:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #1d2b3d;
+  }
+  .sp .seg {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp .seg legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .btn.primary {
+    border-color: #7cb7ff;
+    background: #7cb7ff;
+    color: #0a0a0a;
+  }
+  .sp .btn.primary:hover {
+    border-color: #a3cdff;
+    background: #a3cdff;
+  }
+  .sp .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .sp .n {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #7cb7ff;
+    color: #0a0a0a;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .sp .ring {
+    display: inline-block;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #4a4a4a;
+    border-top-color: #7cb7ff;
+    border-radius: 50%;
+  }
+
+  .sp .prog {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+  }
+  .sp progress {
+    display: block;
+    width: 100%;
+    height: 12px;
+    border: 0;
+    border-radius: 6px;
+    background: #2c2c2c;
+    -webkit-appearance: none;
+    appearance: none;
+    overflow: hidden;
+  }
+  .sp progress::-webkit-progress-bar {
+    background: #2c2c2c;
+  }
+  .sp progress::-webkit-progress-value {
+    background: #7cb7ff;
+  }
+  .sp progress::-moz-progress-bar {
+    background: #7cb7ff;
+  }
+  .sp .bar {
+    padding: 12px;
+    border: 1px solid #4a4a4a;
+    border-radius: 8px;
+    background: #0a0a0a;
+    min-height: 48px;
+  }
+  .sp .v {
+    display: none;
+    gap: 8px;
+    align-items: center;
+  }
+  .sp:has(#vs-i:checked) .v-i,
+  .sp:has(#vs-w:checked) .v-w,
+  .sp:has(#vs-d:checked) .v-d {
+    display: flex;
+  }
+  .sp .v-d {
+    color: #7ee2a8;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes sp-turn {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    .sp:has(#sp-play:checked) .ring {
+      animation: sp-turn 0.9s linear infinite;
+    }
+  }
+</style>

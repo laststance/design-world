@@ -1,0 +1,36 @@
+- main:
+  - heading "Placeholder" [level=1]
+  - paragraph: Light example words inside an empty field. They go away when you type, so the field keeps its own label above.
+  - heading "Empty" [level=2]
+  - text: Project name
+  - textbox "Project name":
+    - /placeholder: e.g. Spring launch
+  - paragraph: "Type in it: the grey words vanish at the first letter."
+  - heading "Focus" [level=2]
+  - text: Project name
+  - textbox "Project name":
+    - /placeholder: e.g. Spring launch
+  - text: Project name (focus held on)
+  - textbox "Project name (focus held on)":
+    - /placeholder: e.g. Spring launch
+  - paragraph: Tab to the first for the real ring. The second holds it on.
+  - heading "Filled" [level=2]
+  - text: Project name
+  - textbox "Project name":
+    - /placeholder: e.g. Spring launch
+    - text: Spring launch
+  - paragraph: The value is bright text. The example words are gone.
+  - heading "Disabled" [level=2]
+  - text: Project name
+  - textbox "Project name" [disabled]:
+    - /placeholder: e.g. Spring launch
+  - paragraph: Dimmed, and it takes no focus. The words stay as they are.
+  - heading "Error" [level=2]
+  - text: Project name
+  - textbox "Project name" [invalid]:
+    - /placeholder: e.g. Spring launch
+  - paragraph: Enter a project name to continue.
+  - paragraph: The hint is no substitute for the message. It says what is wrong.
+  - heading "Hint only, no label (avoid)" [level=2]
+  - textbox "Project name"
+  - paragraph: When the person types, the only name of the field is gone from view.
