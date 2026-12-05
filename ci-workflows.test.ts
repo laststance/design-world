@@ -15,7 +15,7 @@ import { expect, test } from 'vitest'
 import { parse } from 'yaml'
 
 import { runFallow } from './fallow-run.ts'
-import { E2E_LANES, laneTagOf } from './lib/e2e-lanes.ts'
+import { E2E_LANES, LANE_TAG_START } from './lib/e2e-lanes.ts'
 import { assertStaticBuild } from './lib/host-headers.ts'
 import playwrightConfig, { CHROMIUM_ONLY_SPECS } from './playwright.config.ts'
 import vitestConfig from './vitest.config.ts'
@@ -404,56 +404,93 @@ test('runs the end-to-end matrix over the five projects of the config, each in t
   // Arrange
   const workflow = readWorkflow('e2e.yml')
   const e2e = workflow.jobs.e2e
-  const matrix = e2e?.strategy?.matrix
+  const include = e2e?.strategy?.matrix?.include
 
   // Act
   const projectsOfTheConfig = (playwrightConfig.projects ?? []).map(
     (project) => project.name,
+  )
+  const browserOfEachProject = Object.fromEntries(
+    (Array.isArray(include) ? include : []).map(
+      (job: { project: string; browser: string }) => [job.project, job.browser],
+    ),
   )
 
   // Assert
   expect(Object.keys(workflow.jobs)).toEqual(['build', 'e2e', 'report'])
   expect(e2e?.needs).toBe('build')
   expect(e2e?.strategy?.['fail-fast']).toBe(false)
-  expect(matrix?.project).toEqual(projectsOfTheConfig)
-  expect(matrix?.project).toEqual([
-    'chromium',
-    'firefox',
-    'webkit',
-    'iphone',
-    'ipad',
-  ])
+  expect(Object.keys(browserOfEachProject)).toEqual(projectsOfTheConfig)
+  // The iPhone and the iPad run in WebKit, so each job installs the one browser of its project
+  expect(browserOfEachProject).toEqual({
+    chromium: 'chromium',
+    firefox: 'firefox',
+    webkit: 'webkit',
+    iphone: 'webkit',
+    ipad: 'webkit',
+  })
 })
 
-test('gives each lane that the parts of a rule are dealt into a job of its own, and the tests that carry no lane two blocks of equal count', () => {
+test('gives every lane that the parts of a rule are dealt into to one job of each project, in jobs of about ten minutes, and the tests that carry no lane to the rest of the project', () => {
   // Arrange
-  const matrix = readWorkflow('e2e.yml').jobs.e2e?.strategy?.matrix
+  const include = readWorkflow('e2e.yml').jobs.e2e?.strategy?.matrix?.include
 
   // Act
-  const laneSlices = Array.from(
-    { length: E2E_LANES },
-    (_, lane) => `lane-${String(lane + 1)}`,
+  // How many lanes one job of a project runs: a WebKit lane is about eight minutes of tests, a Chromium or Firefox lane
+  // about four
+  const lanesPerJob = {
+    chromium: 2,
+    firefox: 2,
+    webkit: 1,
+    iphone: 1,
+    ipad: 1,
+  }
+  const browsers = {
+    chromium: 'chromium',
+    firefox: 'firefox',
+    webkit: 'webkit',
+    iphone: 'webkit',
+    ipad: 'webkit',
+  }
+  const expectedJobs = Object.entries(lanesPerJob).flatMap(
+    ([project, perJob]) => {
+      const allLanes = Array.from({ length: E2E_LANES }, (_, lane) => lane)
+      const laneJobs = Array.from(
+        { length: Math.ceil(E2E_LANES / perJob) },
+        (_, job) => allLanes.slice(job * perJob, (job + 1) * perJob),
+      ).map((lanes) => ({
+        project,
+        browser: browsers[project as keyof typeof browsers],
+        slice:
+          lanes.length === 1
+            ? `lane-${String((lanes[0] ?? 0) + 1)}`
+            : `lanes-${String((lanes[0] ?? 0) + 1)}-${String((lanes.at(-1) ?? 0) + 1)}`,
+        selection: `--grep "@lane-${lanes.length === 1 ? String((lanes[0] ?? 0) + 1) : `(${lanes.map((lane) => String(lane + 1)).join('|')})`}\\b"`,
+      }))
+      // Chromium also runs the stills and the lens: its rest is two blocks of equal count
+      const restJobs =
+        project === 'chromium'
+          ? [1, 2].map((block) => ({
+              project,
+              browser: browsers.chromium,
+              slice: `rest-${String(block)}`,
+              selection: `--grep-invert ${LANE_TAG_START} --shard=${String(block)}/2`,
+            }))
+          : [
+              {
+                project,
+                browser: browsers[project as keyof typeof browsers],
+                slice: 'rest',
+                selection: `--grep-invert ${LANE_TAG_START}`,
+              },
+            ]
+      return [...laneJobs, ...restJobs]
+    },
   )
-  const laneSelections = Array.from({ length: E2E_LANES }, (_, lane) => ({
-    slice: `lane-${String(lane + 1)}`,
-    selection: `--grep "${laneTagOf(lane)}\\b"`,
-  }))
 
   // Assert
-  // A job for each lane (`lib/e2e-lanes.ts`), or the tests of a lane would never run
-  expect(matrix?.slice).toEqual([...laneSlices, 'rest-1', 'rest-2'])
-  // The iPhone and the iPad run in WebKit, so each job installs the one browser of its project; each slice runs the
-  // tests of its lane, or half of the tests that carry no lane
-  expect(matrix?.include).toEqual([
-    { project: 'chromium', browser: 'chromium' },
-    { project: 'firefox', browser: 'firefox' },
-    { project: 'webkit', browser: 'webkit' },
-    { project: 'iphone', browser: 'webkit' },
-    { project: 'ipad', browser: 'webkit' },
-    ...laneSelections,
-    { slice: 'rest-1', selection: '--grep-invert @lane- --shard=1/2' },
-    { slice: 'rest-2', selection: '--grep-invert @lane- --shard=2/2' },
-  ])
+  // A job for every lane (`lib/e2e-lanes.ts`) of every project, or the tests of a lane would never run
+  expect(include).toEqual(expectedJobs)
 })
 
 test('limits an end-to-end job to thirty minutes: a build that nears it is split into more lanes, never given more time', () => {
@@ -993,6 +1030,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
   })
   expect(taggedIn).toEqual({
     'advanced-search.spec.ts': ['@desktop', '@desktop'],
+    'data-table.spec.ts': ['@desktop'],
     'first-screen.spec.ts': ['@desktop', '@desktop'],
     'file-upload.spec.ts': ['@desktop'],
     'header.spec.ts': ['@chromium'],

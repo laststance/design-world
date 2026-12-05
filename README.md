@@ -229,7 +229,7 @@ the site names.
 | The same in four `--shard` processes at once, 2 workers each          | 968   | 383 s        | 17      |
 
 A local run takes every core and no shard (`workers` in `playwright.config.ts`). A shard pays where it is a machine of
-its own, so CI runs the suite in fourteen jobs for each project. One test that opened every page alone set the time of the whole run,
+its own, so CI runs the suite in jobs of about ten minutes for each project. One test that opened every page alone set the time of the whole run,
 whatever the workers: a rule of every page is one test for each ten pages (`pagesInParts` in `tests/site/built-pages.ts`).
 
 CI deals the tests out by lanes (`lib/e2e-lanes.ts`). Playwright 1.65 cuts the ordered test list into equal blocks by
@@ -242,7 +242,9 @@ since the page tree lists every entry. So every test that takes one part of a ru
 one part after the other, and CI runs each lane as a job of its own (`--grep "@lane-3\b"`). Every lane then holds an
 equal share of every rule, whatever the build holds. A build that grows asks for more lanes (`E2E_LANES`, and a slice for
 each in the matrix of `.github/workflows/e2e.yml`, which `ci-workflows.test.ts` holds together), never for a longer limit.
-The tests with no lane are each short, and run in two blocks of equal count (`--grep-invert @lane- --shard=i/2`).
+A job runs the tests of one lane in WebKit (about eight minutes of tests) or of two lanes in Chromium and Firefox. The tests
+with no lane are each short, and run in one job (`--grep-invert @lane-`), or in two blocks of equal count in Chromium
+(`--shard=i/2`), which also runs the stills and the lens.
 
 The fallow checks fail on any finding at fallow's default thresholds. There are no baseline files and no suppression
 comments. The zones of `.fallowrc.json` let only the specimen route import `specimens/`, and only through its public
@@ -262,7 +264,7 @@ suppressions) that writes to the job summary. The Live and Rebuild workflows are
 The end-to-end tests run in five Playwright projects: `chromium` (Desktop Chrome), `firefox` (Desktop Firefox), `webkit`
 (Desktop Safari), `iphone` (iPhone 15) and `ipad` (iPad Pro 11). To run one after the builds exist: `pnpm
 test:e2e:built --project=firefox`. In CI the E2E workflow makes the builds once, then runs each project as a matrix of
-fourteen jobs (twelve lanes and two blocks of the rest, a blob report for each), and a report job merges the blob reports into
+jobs of about ten minutes (the tests of one or two lanes, or the rest of the project, a blob report for each), and a report job merges the blob reports into
 one HTML report. The Walk workflow runs each of the walker's three engines as a job of its own.
 
 On a new machine, `pnpm test:e2e` and `pnpm walk` need the browsers once: `pnpm exec playwright install chromium

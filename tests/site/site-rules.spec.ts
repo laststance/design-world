@@ -104,6 +104,48 @@ function labelLinesOf(markdown: string, words: string): string[] {
 }
 
 /**
+ * Takes the focus from the stop it is on in the page tree to the last stop of the tree, so that the next Tab is the first
+ * stop after the tree: a rule that goes through every Tab stop of a page uses it on the pages where it does not walk
+ * the tree (the page tree is the same list on every page, and the first page of each part walks it).
+ *
+ * Called by the focus mark rule after each stop, with the answer of its look at the stop.
+ *
+ * @param page - The page, with the focus on one of its Tab stops.
+ * @param isInPageTree - Whether that stop lies in the page tree.
+ * @param isTreeWalked - Whether the rule walks the tree on this page, stop by stop.
+ * @returns How many stops of the tree the focus passed over: none when the stop is outside the tree or the tree is walked.
+ */
+async function skipPageTree(
+  page: Page,
+  isInPageTree: boolean,
+  isTreeWalked: boolean,
+): Promise<number> {
+  // A stop outside the tree, or a tree that is walked, has nothing to pass over
+  if (!isInPageTree || isTreeWalked) {
+    return 0
+  }
+  return page.evaluate((treeSelector) => {
+    const tree = document.querySelector(treeSelector)
+    const treeStops = [
+      ...(tree?.querySelectorAll(
+        'a[href], button, input, select, textarea, summary, [tabindex]',
+      ) ?? []),
+    ].filter(
+      (element): element is HTMLElement =>
+        element instanceof HTMLElement &&
+        element.tabIndex >= 0 &&
+        element.checkVisibility(),
+    )
+    // The stops that lie after the one the focus is on
+    const stopsAfter = treeStops.slice(
+      treeStops.findIndex((element) => element === document.activeElement) + 1,
+    )
+    stopsAfter.at(-1)?.focus()
+    return stopsAfter.length
+  }, PAGE_TREE_SELECTOR)
+}
+
+/**
  * Lists the controls of the page with the name each bears: its text and the names it gives itself (its label for
  * assistive technology, its title, the words a field shows while it is empty).
  *
@@ -967,31 +1009,12 @@ for (const part of pagesInParts(SITE_PAGES)) {
             ),
           )
           // The page tree is the same list of links on every page (the rule of the same page tree holds each page to
-          // that), so only the first page of the part is walked through it: on any other page the focus goes from the
-          // tree's first stop to its last, and the next Tab is the first stop after the tree
-          if (stop.isInPageTree && !walksPageTree(part.addresses, address)) {
-            stops += await page.evaluate((treeSelector) => {
-              const tree = document.querySelector(treeSelector)
-              const treeStops = [
-                ...(tree?.querySelectorAll(
-                  'a[href], button, input, select, textarea, summary, [tabindex]',
-                ) ?? []),
-              ].filter(
-                (element): element is HTMLElement =>
-                  element instanceof HTMLElement &&
-                  element.tabIndex >= 0 &&
-                  element.checkVisibility(),
-              )
-              // The stops that lie after the one the focus is on
-              const stopsAfter = treeStops.slice(
-                treeStops.findIndex(
-                  (element) => element === document.activeElement,
-                ) + 1,
-              )
-              stopsAfter.at(-1)?.focus()
-              return stopsAfter.length
-            }, PAGE_TREE_SELECTOR)
-          }
+          // that), so only the first page of the part is walked through it
+          stops += await skipPageTree(
+            page,
+            stop.isInPageTree,
+            walksPageTree(part.addresses, address),
+          )
         }
         stopsOfPages.push(stops)
       }
