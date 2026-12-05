@@ -119,7 +119,7 @@ test('pressing a box opens its chain in the tree with the box listed and marked 
 
   // Assert
   const chainButton = Array.from(container.querySelectorAll('button')).find(
-    (candidate) => candidate.textContent.startsWith('▾Chain from line 8'),
+    (candidate) => candidate.textContent.startsWith('Chain from line 8'),
   )
   expect(chainButton?.getAttribute('aria-expanded')).toBe('true')
   const listed = Array.from(container.querySelectorAll('ul ul button')).map(

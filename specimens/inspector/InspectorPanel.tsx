@@ -6,6 +6,8 @@ import type { ActionDispatch, ReactElement } from 'react'
 
 import {
   BUTTON_CLASS,
+  CHEVRON_CLOSED_CLASS,
+  CHEVRON_OPEN_CLASS,
   EMPTY_CLASS,
   ERROR_CLASS,
   FIELD_CLASS,
@@ -397,7 +399,10 @@ export function InspectorPanel({
                 }}
               >
                 {SECTION_TITLES[section]}
-                <span aria-hidden="true">{isOpen ? '▾' : '▸'}</span>
+                <span
+                  aria-hidden="true"
+                  className={isOpen ? CHEVRON_OPEN_CLASS : CHEVRON_CLOSED_CLASS}
+                />
               </Button>
             </h3>
             {isOpen ? (

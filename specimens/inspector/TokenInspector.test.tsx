@@ -137,13 +137,13 @@ test('choosing a frame in the list gives the five sections in their fixed order,
 
   // Assert
   expect(frameSections).toEqual([
-    'Position▾',
-    'Layout▾',
-    'Size▾',
-    'Appearance▾',
-    'Fill▾',
+    'Position',
+    'Layout',
+    'Size',
+    'Appearance',
+    'Fill',
   ])
-  expect(shapeSections).toEqual(['Position▾', 'Size▾', 'Appearance▾', 'Fill▾'])
+  expect(shapeSections).toEqual(['Position', 'Size', 'Appearance', 'Fill'])
   expect(panel().textContent).toContain('Card A, shape')
 })
 

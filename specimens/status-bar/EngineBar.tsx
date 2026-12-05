@@ -23,6 +23,7 @@ import {
   FIGURE_NAME_CLASS,
   HEAD_CELL_CLASS,
   HIGH_CLASS,
+  HIGH_MARK_CLASS,
   NOTE_CLASS,
   PAGE_CLASS,
   ROW_CLASS,
@@ -57,7 +58,7 @@ const DOT_CLASS: Record<EnginePhase, string> = {
 /** The words of the engine button for each phase: it stops a running engine and starts a stopped one. */
 const ENGINE_BUTTON_WORDS: Record<EnginePhase, string> = {
   running: 'Stop engine',
-  starting: 'Starting…',
+  starting: 'Starting',
   stopped: 'Start engine',
 }
 
@@ -238,7 +239,8 @@ export default function EngineBar(): ReactElement {
             {figures.isMemoryHigh ? (
               <span className={HIGH_CLASS}>
                 {' '}
-                <span aria-hidden="true">▲</span> High
+                <span aria-hidden="true" className={HIGH_MARK_CLASS} />
+                High
               </span>
             ) : null}
           </li>

@@ -270,7 +270,7 @@ test('choosing a layer by keyboard rebuilds the inspector, typing a position mov
   await panel.getByRole('button', { name: 'Try another shade' }).click()
 
   // Assert
-  expect(sections).toEqual(['Position▾', 'Size▾', 'Appearance▾', 'Fill▾'])
+  expect(sections).toEqual(['Position', 'Size', 'Appearance', 'Fill'])
   expect(leftOfCardA).toBe('21.4286%')
   await expect(panel).toContainText('shade 2 of 3')
   await expect

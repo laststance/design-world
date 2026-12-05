@@ -90,6 +90,10 @@ export const FIGURE_NAME_CLASS = 'text-neutral-300'
 /** The word that says the memory is high, with its mark, in the bar and in a sample of the key. */
 export const HIGH_CLASS = 'font-semibold text-amber-300'
 
+/** The small warning triangle before the word High, drawn with borders so that no character stands in for it. */
+export const HIGH_MARK_CLASS =
+  'mr-1 inline-block size-0 border-x-4 border-b-8 border-x-transparent border-b-current'
+
 /** The version at the bar's far end. */
 export const BAR_VERSION_CLASS = 'ml-auto font-mono text-neutral-300'
 

@@ -70,7 +70,8 @@
             <th class="no" scope="row">14</th>
             <td class="nn"><span class="vh">No new line</span></td>
             <td class="sg">
-              <span aria-hidden="true">−</span><span class="vh">Removed</span>
+              <span class="minus" aria-hidden="true"></span
+              ><span class="vh">Removed</span>
               <label class="add"
                 ><input class="vh" type="checkbox" /><span
                   class="pl"
@@ -89,7 +90,8 @@
             <th class="no" scope="row">15</th>
             <td class="nn"><span class="vh">No new line</span></td>
             <td class="sg">
-              <span aria-hidden="true">−</span><span class="vh">Removed</span>
+              <span class="minus" aria-hidden="true"></span
+              ><span class="vh">Removed</span>
               <label class="add"
                 ><input class="vh" type="checkbox" /><span
                   class="pl"
@@ -300,7 +302,12 @@
         holds.
       </p>
       <div class="pic" aria-hidden="true">
-        <div class="r fold"><span class="c">⋯ 11 unchanged lines</span></div>
+        <div class="r fold">
+          <span class="c"
+            ><span class="dots" aria-hidden="true"></span>11 unchanged
+            lines</span
+          >
+        </div>
       </div>
     </section>
   </div>
@@ -501,6 +508,21 @@
   }
   .sp .n {
     color: #f5c06e;
+  }
+  .sp .minus {
+    display: inline-block;
+    width: 0.6em;
+    height: 2px;
+    vertical-align: middle;
+    background: currentColor;
+  }
+  .sp .dots {
+    display: inline-block;
+    width: 1.2em;
+    height: 0.3em;
+    margin-right: 0.6em;
+    background: radial-gradient(circle, currentColor 1.5px, transparent 2px) 0
+      50% / 0.4em 0.3em repeat-x;
   }
   .sp .hunk td {
     height: 28px;

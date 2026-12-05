@@ -6,14 +6,14 @@
   <div class="term">
     <div class="tr" role="log" aria-label="Session transcript">
       <div class="turn ai">
-        <span class="g" aria-hidden="true">●</span>
+        <span class="g" aria-hidden="true"><span class="gdot"></span></span>
         <div class="bd">
           <span class="who">Assistant</span>
           <p class="lead">Three screens are ready to try.</p>
           <ol class="names">
-            <li><b>Plots</b> — a grid of beds with the sowing dates on each</li>
-            <li><b>Seeds</b> — a shelf of packets sorted by season</li>
-            <li><b>Journal</b> — a dated list of what was watered</li>
+            <li><b>Plots</b> - a grid of beds with the sowing dates on each</li>
+            <li><b>Seeds</b> - a shelf of packets sorted by season</li>
+            <li><b>Journal</b> - a dated list of what was watered</li>
           </ol>
           <p>Each screen keeps to the same rules:</p>
           <ul class="dash">
@@ -28,7 +28,7 @@
         </div>
       </div>
       <div class="turn me">
-        <span class="g" aria-hidden="true">›</span>
+        <span class="g" aria-hidden="true"><span class="gchev"></span></span>
         <div class="bd">
           <span class="who">You</span>
           <p>
@@ -38,7 +38,7 @@
         </div>
       </div>
       <div class="turn ai">
-        <span class="g" aria-hidden="true">●</span>
+        <span class="g" aria-hidden="true"><span class="gdot"></span></span>
         <div class="bd">
           <span class="who">Assistant</span>
           <p class="lead">Good idea, let's walk through Plots.</p>
@@ -62,7 +62,7 @@
       <div class="pic term" aria-hidden="true">
         <div class="tr">
           <div class="turn me">
-            <span class="g">›</span>
+            <span class="g"><span class="gchev"></span></span>
             <div class="bd"><p>Open the Seeds screen next.</p></div>
           </div>
         </div>
@@ -76,7 +76,7 @@
       <div class="pic term" aria-hidden="true">
         <div class="tr">
           <div class="turn ai">
-            <span class="g">●</span>
+            <span class="g"><span class="gdot"></span></span>
             <div class="bd">
               <p class="lead">Seeds is open.</p>
               <p>It lists nine packets, four of them for spring.</p>
@@ -93,11 +93,11 @@
       <div class="pic term" aria-hidden="true">
         <div class="tr">
           <div class="turn ai">
-            <span class="g">●</span>
+            <span class="g"><span class="gdot"></span></span>
             <div class="bd">
               <ol class="names">
-                <li><b>Plots</b> — beds and sowing dates</li>
-                <li><b>Seeds</b> — packets by season</li>
+                <li><b>Plots</b> - beds and sowing dates</li>
+                <li><b>Seeds</b> - packets by season</li>
               </ol>
             </div>
           </div>
@@ -112,7 +112,7 @@
       <div class="pic term" aria-hidden="true">
         <div class="tr">
           <div class="turn ai">
-            <span class="g">●</span>
+            <span class="g"><span class="gdot"></span></span>
             <div class="bd">
               <p>Reading the journal<span class="caret"></span></p>
             </div>
@@ -129,7 +129,7 @@
       <div class="pic term" aria-hidden="true">
         <div class="tr">
           <div class="turn me">
-            <span class="g">›</span>
+            <span class="g"><span class="gchev"></span></span>
             <div class="bd">
               <p>
                 Compare garden/plots/north-bed/2026/spring/sowing-dates.json
@@ -313,8 +313,26 @@
     column-gap: 4px;
   }
   .sp .g {
+    display: block;
+    padding-top: 0.5em;
     color: #d7ddd9;
-    font-weight: 500;
+  }
+  .sp .gdot {
+    display: block;
+    width: 0.6em;
+    height: 0.6em;
+    margin-left: 0.15em;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .sp .gchev {
+    display: block;
+    width: 0.5em;
+    height: 0.5em;
+    margin-left: 0.05em;
+    border-top: 2px solid currentColor;
+    border-right: 2px solid currentColor;
+    transform: rotate(45deg);
   }
   .sp .me .g,
   .sp .me .bd {
@@ -349,7 +367,7 @@
     font-weight: 500;
   }
   .sp .dash li::before {
-    content: '– ';
+    content: '- ';
   }
   .sp .caret {
     display: inline-block;

@@ -4,6 +4,8 @@ import { StateKeyList } from '../shared/StateKeyList.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
 import {
+  CHEVRON_CLOSED_CLASS,
+  CHEVRON_OPEN_CLASS,
   SAMPLE_BOX_CLASS,
   SAMPLE_BOXED_NAME_CLASS,
   SAMPLE_CHOSEN_BOX_CLASS,
@@ -52,11 +54,17 @@ const NAMED_STATES: readonly NamedState[] = [
       'Choosing a box opens its chain in the tree, so that the tree shows where the box sits among its neighbours.',
     sample: (
       <div className={SAMPLE_CLASS}>
-        <p>▾ Chain from line 5 (3)</p>
+        <p className="flex items-center gap-2">
+          <span className={CHEVRON_OPEN_CLASS} />
+          Chain from line 5 (3)
+        </p>
         <p className="mt-1 pl-4">getCovers · app.js:5</p>
         <p className="pl-4 text-yellow-300">resize · app.js:6</p>
         <p className="pl-4">cache · app.js:7</p>
-        <p className="mt-1">▸ Chain from line 8 (2)</p>
+        <p className="mt-1 flex items-center gap-2">
+          <span className={CHEVRON_CLOSED_CLASS} />
+          Chain from line 8 (2)
+        </p>
       </div>
     ),
   },

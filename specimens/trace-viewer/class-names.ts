@@ -130,3 +130,11 @@ export const SAMPLE_COUNT_CLASS =
 /** A pinned source line with its box drawn round the name. */
 export const SAMPLE_BOXED_NAME_CLASS =
   'rounded-sm outline-2 outline-offset-1 outline-yellow-300'
+
+/** The arrow of a chain row that is closed: a drawn chevron that points right. */
+export const CHEVRON_CLOSED_CLASS =
+  'inline-block size-2 shrink-0 -rotate-45 border-r-2 border-b-2 border-current'
+
+/** The arrow of a chain row that is open: the same chevron, turned to point down. */
+export const CHEVRON_OPEN_CLASS =
+  'inline-block size-2 shrink-0 rotate-45 border-r-2 border-b-2 border-current'

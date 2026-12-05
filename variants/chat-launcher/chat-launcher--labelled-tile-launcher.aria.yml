@@ -1,0 +1,8 @@
+- main:
+  - heading "Hollow Lane Seeds" [level=1]
+  - heading "In the corner of a page" [level=2]
+  - paragraph: "The tile names the helper in words, so it reads as a feature and not as a bare chat icon. Press it, or Enter or Space on it: a small panel opens above it and the label turns to Close. The page's own Save button stays clear of it."
+  - button "Save my list"
+  - group: Ask Alder unread replies
+  - heading "The tile's states" [level=2]
+  - paragraph: Each is held on by a picture, which takes no focus. The live tile above answers to the real pointer and keyboard.

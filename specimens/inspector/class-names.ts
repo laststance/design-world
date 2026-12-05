@@ -117,3 +117,11 @@ export const SAMPLE_CHOSEN_ROW_CLASS =
 /** A sample input, pinned as the keyboard's focus. */
 export const SAMPLE_FOCUSED_INPUT_CLASS =
   'flex h-10 items-center rounded-sm border border-white/20 bg-neutral-950 px-2 font-mono text-sm text-neutral-50 outline-2 outline-offset-1 outline-white'
+
+/** The arrow of a section header that is folded: a drawn chevron that points right. */
+export const CHEVRON_CLOSED_CLASS =
+  'inline-block size-2 shrink-0 -rotate-45 border-r-2 border-b-2 border-current'
+
+/** The arrow of a section header that is open: the same chevron, turned to point down. */
+export const CHEVRON_OPEN_CLASS =
+  'inline-block size-2 shrink-0 rotate-45 border-r-2 border-b-2 border-current'

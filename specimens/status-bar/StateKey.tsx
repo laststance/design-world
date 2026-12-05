@@ -11,6 +11,7 @@ import {
   FIGURE_CLASS,
   FIGURE_NAME_CLASS,
   HIGH_CLASS,
+  HIGH_MARK_CLASS,
   SAMPLE_BAR_CLASS,
   SAMPLE_ROW_CLASS,
 } from './class-names.ts'
@@ -81,7 +82,10 @@ const NAMED_STATES: readonly NamedState[] = [
         <span>
           <span className={FIGURE_NAME_CLASS}>Memory</span>{' '}
           <span className={FIGURE_CLASS}>4.1 GB of 4.0 GB</span>{' '}
-          <span className={HIGH_CLASS}>▲ High</span>
+          <span className={HIGH_CLASS}>
+            <span className={HIGH_MARK_CLASS} />
+            High
+          </span>
         </span>
       </div>
     ),

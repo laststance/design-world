@@ -4,6 +4,7 @@ import { StateKeyList } from '../shared/StateKeyList.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
 import {
+  CHEVRON_CLOSED_CLASS,
   ERROR_CLASS,
   FILL_ROW_CLASS,
   SAMPLE_CHOSEN_ROW_CLASS,
@@ -67,7 +68,8 @@ const NAMED_STATES: readonly NamedState[] = [
       'A folded section keeps only its header and an arrow that points right; it stays folded for the next layer.',
     sample: (
       <div className={`${SAMPLE_CLASS} flex justify-between font-semibold`}>
-        Fill<span>▸</span>
+        Fill
+        <span className={CHEVRON_CLOSED_CLASS} />
       </div>
     ),
   },

@@ -10,6 +10,8 @@ import { AppScreen } from '../shared/AppScreen.tsx'
 import {
   CHAIN_ROW_CLASS,
   CHAINS_PANE_CLASS,
+  CHEVRON_CLOSED_CLASS,
+  CHEVRON_OPEN_CLASS,
   CODE_LINE_CLASS,
   CODE_NAME_CLASS,
   CODE_NUMBER_CLASS,
@@ -191,7 +193,12 @@ export default function AsyncLanes(): ReactElement {
                         dispatch({ type: 'toggleChain', id: chain.id })
                       }}
                     >
-                      <span aria-hidden="true">{isOpen ? '▾' : '▸'}</span>
+                      <span
+                        aria-hidden="true"
+                        className={
+                          isOpen ? CHEVRON_OPEN_CLASS : CHEVRON_CLOSED_CLASS
+                        }
+                      />
                       {chain.label} ({chain.spanIds.length})
                     </Button>
                     {isOpen ? (

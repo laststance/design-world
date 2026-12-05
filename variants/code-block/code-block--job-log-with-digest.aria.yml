@@ -1,0 +1,88 @@
+- main:
+  - heading "Nightly run 482" [level=1]
+  - region "Steps of the run":
+    - group: Set up the job Passed · 2s
+    - group:
+      - text: Run the checks Failed · 3m 12s
+      - region "Output of the step Run the checks, lines 3166 to 3182":
+        - list:
+          - listitem:
+            - link "Line 3166":
+              - /url: "#L3166"
+              - text: "3166"
+            - text: "Slow check: checks/cancel.spec.ts (14.2s)"
+          - listitem:
+            - link "Line 3167":
+              - /url: "#L3167"
+              - text: "3167"
+            - text: "Retry 2 of 2: checks/slots.spec.ts:22:3"
+          - listitem:
+            - link "Line 3168":
+              - /url: "#L3168"
+              - text: "3168"
+            - text: "Error context: reports/slots-morning/context.md"
+          - listitem:
+            - link "Line 3169":
+              - /url: "#L3169"
+              - text: "3169"
+          - listitem:
+            - link "Line 3170":
+              - /url: "#L3170"
+              - text: "3170"
+            - text: Digest of the run
+          - listitem:
+            - link "Line 3171":
+              - /url: "#L3171"
+              - text: "3171"
+            - text: 4 failed
+          - listitem:
+            - link "Line 3172":
+              - /url: "#L3172"
+              - text: "3172"
+            - text: "[wide] › checks/slots.spec.ts:22:3 › Slot picker › Morning › holds a slot"
+          - listitem:
+            - link "Line 3173":
+              - /url: "#L3173"
+              - text: "3173"
+            - text: "[wide] › checks/slots.spec.ts:41:3 › Slot picker › Evening › shows the last slot"
+          - listitem:
+            - link "Line 3174":
+              - /url: "#L3174"
+              - text: "3174"
+            - text: "[narrow] › checks/slots.spec.ts:22:3 › Slot picker › Morning › holds a slot"
+          - listitem:
+            - link "Line 3175":
+              - /url: "#L3175"
+              - text: "3175"
+            - text: "[narrow] › checks/cancel.spec.ts:9:3 › Cancel › Refund › says when it arrives"
+          - listitem:
+            - link "Line 3176":
+              - /url: "#L3176"
+              - text: "3176"
+            - text: 2 did not run
+          - listitem:
+            - link "Line 3177":
+              - /url: "#L3177"
+              - text: "3177"
+            - text: 57 passed (3.1m)
+          - listitem:
+            - link "Line 3178":
+              - /url: "#L3178"
+              - text: "3178"
+            - text: 1 error was not a part of any check, see above for details
+          - listitem:
+            - link "Line 3179":
+              - /url: "#L3179"
+              - text: "3179"
+            - text: Process finished with exit code 1.
+    - group: Upload the report Skipped
+  - heading "Step header" [level=2]
+  - paragraph: Press the header, or Enter or Space on it, to fold or open its step. The icon and the word both say how it ended.
+  - heading "Hover" [level=2]
+  - paragraph: The header under the pointer lights. Held on here.
+  - heading "Focus" [level=2]
+  - paragraph: Tab to a header for the real ring. The picture holds it on.
+  - heading "Pressed" [level=2]
+  - paragraph: The header darkens and its words give a little while it is held down.
+  - heading "Line selected" [level=2]
+  - paragraph: "A line number is a link to its own line. Choose one in the log: the line is tinted, marked with a bar and its address names it, so that it can be cited. The picture holds line 3172 selected."
