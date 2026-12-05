@@ -735,3 +735,82 @@ export const EXHIBITION_PAGE = z.looseObject({
   description: TEXT,
   ...EXHIBITION_KEYS,
 })
+
+/** The fewest principles a system's page names. */
+const SYSTEM_PRINCIPLES_MIN = 3
+
+/** The fewest token families a system's page names. */
+const SYSTEM_TOKENS_MIN = 3
+
+/** The fewest sources a system's page names, each an official page that a link check can open. */
+const SYSTEM_SOURCES_MIN = 2
+
+/**
+ * A word a source holds and what it means in the site's own words: one principle or one token family of a system.
+ * The name is written as the system's documents write it, never renamed or made up; `says` is never a sentence of
+ * theirs.
+ */
+const NAMED_IDEA = z.strictObject({
+  name: TEXT,
+  says: TEXT,
+})
+
+/** A name a system's documents give one of their own parts, with the address of the page that holds it. */
+const PAGE_NAME = z.strictObject({
+  name: TEXT,
+  url: WEB_ADDRESS,
+})
+
+/**
+ * The keys of a system's frontmatter beyond Blume's own (`content/systems/<slug>.mdx`, `type: system`): who makes it,
+ * what it is and whom it serves in the site's own words, its principles and its tokens, the names it has for parts of
+ * an interface, and the official pages to read.
+ *
+ * `blume.config.ts` gives them to Blume for the page type `system`, which checks them on every such page; the catalog
+ * parses them again through {@link SYSTEM_PAGE}.
+ */
+export const SYSTEM_KEYS = {
+  /** Who publishes the system, as its own documents say. */
+  maker: TEXT,
+  /** What the system is and covers, in the site's own words. */
+  whatItIs: TEXT,
+  /** Whom the system serves, in the site's own words. */
+  servesWhom: TEXT,
+  /** The main principles, each named as the system's documents name it. */
+  principles: z.array(NAMED_IDEA).min(SYSTEM_PRINCIPLES_MIN),
+  /** The main token families (or what plays that role), each named as the system's documents name it. */
+  tokens: z.array(NAMED_IDEA).min(SYSTEM_TOKENS_MIN),
+  /**
+   * The id of the source in `lib/inventory.json` that lists this system's own names for the parts of an interface;
+   * left out for a system the inventory has no source of.
+   */
+  inventorySource: z
+    .string()
+    .regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u, {
+      error:
+        'An inventory source id is lowercase words joined by single hyphens.',
+    })
+    .optional(),
+  /**
+   * Names the system gives its own parts, each with the page that holds it, for a system the inventory has no source
+   * of. The page finds the Atlas entries that go by these names; it stores none.
+   */
+  names: z.array(PAGE_NAME).default([]),
+  /**
+   * What the page could not source, said plainly: a part of the system that no page opened for it covers, or a page
+   * that did not answer. Left out when every part is sourced.
+   */
+  limits: TEXT.optional(),
+  /** Official pages to read, each written whole. */
+  read: z.array(SOURCE).min(SYSTEM_SOURCES_MIN),
+}
+
+/**
+ * A system's whole frontmatter as the catalog reads it: {@link SYSTEM_KEYS} plus the Blume keys the catalog uses. The
+ * title is the system's name and the description what it is in one sentence; both are required, as on an entry.
+ */
+export const SYSTEM_PAGE = z.looseObject({
+  title: TEXT,
+  description: TEXT,
+  ...SYSTEM_KEYS,
+})

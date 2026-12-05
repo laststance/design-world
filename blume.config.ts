@@ -29,6 +29,10 @@ import {
 } from './features/indexes/index-markdown.ts'
 import { licenceLinksMarkdown } from './features/licence/licence-links.ts'
 import {
+  systemPageMarkdown,
+  systemsIndexMarkdown,
+} from './features/system/system-markdown.ts'
+import {
   CONTENT_FOLDER,
   isLive,
   loadCatalog,
@@ -49,6 +53,7 @@ import {
   EXHIBITION_KEYS,
   GALLERIES_KEYS,
   PICK_KEYS,
+  SYSTEM_KEYS,
   TERM_KEYS,
 } from './lib/schemas.ts'
 import {
@@ -333,6 +338,9 @@ export default defineConfig({
       // An exhibition: Blume checks these keys on every page with `type: exhibition`, and the catalog parses them
       // again with the same schemas.
       exhibition: { frontmatter: EXHIBITION_KEYS },
+      // A system: Blume checks these keys on every page with `type: system`, and the catalog parses them again with
+      // the same schemas.
+      system: { frontmatter: SYSTEM_KEYS },
     },
   },
   // A static build; the base address is configuration (SITE_URL) and stays unset until a domain is chosen.
@@ -376,6 +384,7 @@ export default defineConfig({
             ...catalog.decisions,
             ...catalog.picks,
             ...catalog.exhibitions,
+            ...catalog.systems,
           ].map((page) => page.address),
         ),
       ),
@@ -398,6 +407,8 @@ export default defineConfig({
       ExhibitionPage: exhibitionPageMarkdown,
       ExhibitionPiece: exhibitionPieceMarkdown,
       ExhibitionsIndex: exhibitionsIndexMarkdown,
+      SystemPage: systemPageMarkdown,
+      SystemsIndex: systemsIndexMarkdown,
     },
   },
   seo: {

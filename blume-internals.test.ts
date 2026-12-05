@@ -127,6 +127,7 @@ test('each internal of Blume the site uses is imported by one file of the site, 
     'blume/components/BlumePage.astro': [
       'pages/decisions/[slug].astro',
       'pages/exhibitions/[slug].astro',
+      'pages/systems/[slug].astro',
     ],
     'blume/components/layout/NavTree.astro': ['components/MobileNav.astro'],
     'blume/components/layout/PageActions.astro': [

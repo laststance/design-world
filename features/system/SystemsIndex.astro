@@ -1,0 +1,54 @@
+---
+/**
+ * The systems' index, in the frame of the whole width: its first line, its headline, what it is in one sentence, how
+ * many systems there are, and a card for each, linked, with who makes it, what it is and how many sources it has. With
+ * no system written the page says "Nothing is published yet." and no more.
+ *
+ * The index's file (`content/systems/index.mdx`) has this tag as its body, and the index route
+ * (`pages/systems/index.astro`) renders it too. The page's Markdown copy comes from the tag's serializer,
+ * {@link systemsIndexMarkdown}.
+ *
+ * @example
+ * ```mdx
+ * <SystemsIndex />
+ * ```
+ */
+import { loadCatalog } from '../../lib/catalog.ts'
+import { NOTHING_PUBLISHED } from '../indexes/index-lists.ts'
+import '../page-opening/page-opening.css'
+import './systems-index.css'
+import {
+  SYSTEMS_HEADLINE,
+  SYSTEMS_LABEL,
+  SYSTEMS_LEAD,
+  systemsIndexView,
+} from './systems-index.ts'
+
+const view = systemsIndexView(loadCatalog())
+---
+
+<div class="systems-index not-prose" data-systems-index>
+  <div class="page-opening" data-page-opening>
+    <p class="page-kicker">{SYSTEMS_LABEL}</p>
+    <h1 class="page-title">{SYSTEMS_HEADLINE}</h1>
+    <p class="page-lead">{SYSTEMS_LEAD}</p>
+    <p class="systems-count">{view.count}</p>
+  </div>
+
+  {view.cards.length > 0 ? (
+    <ul class="systems-grid">
+      {view.cards.map((card) => (
+        <li>
+          <p class="systems-maker">{card.maker}</p>
+          <h2>
+            <a href={card.address}>{card.title}</a>
+          </h2>
+          <p class="systems-description">{card.description}</p>
+          <p class="systems-sources">{card.sourceCount}</p>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p class="systems-empty">{NOTHING_PUBLISHED}</p>
+  )}
+</div>

@@ -346,6 +346,63 @@ for (const [name, address] of [
   }
 }
 
+test('the systems’ index has no accessibility violations that axe finds', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/systems')
+  // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
+  await page.evaluate(async () => {
+    await Promise.allSettled(
+      document.getAnimations().map(async (animation) => animation.finished),
+    )
+  })
+
+  // Act
+  const results = await new AxeBuilder({ page }).analyze()
+
+  // Assert
+  expect(results.violations).toEqual([])
+})
+
+// Every system's page, in a laptop window and in a phone's, where the floating navigation scrolls inside itself
+for (const slug of [
+  'airbnb',
+  'apple-hig',
+  'astryx',
+  'atlassian-design-system',
+  'bootstrap',
+  'liquid-glass',
+  'material-design',
+  'primer',
+]) {
+  // Each of the two windows
+  for (const size of [
+    { name: 'a laptop window', width: 1280, height: 720 },
+    { name: 'a phone window', width: 390, height: 844 },
+  ]) {
+    test(`the page of the system ${slug} in ${size.name} has no accessibility violations that axe finds`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.setViewportSize({ width: size.width, height: size.height })
+      await page.goto(`/systems/${slug}`)
+      // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
+      await page.evaluate(async () => {
+        await Promise.allSettled(
+          document.getAnimations().map(async (animation) => animation.finished),
+        )
+      })
+
+      // Act
+      const results = await new AxeBuilder({ page }).analyze()
+
+      // Assert
+      expect(results.violations).toEqual([])
+    })
+  }
+}
+
 // Every variant that has a file
 for (const { id: specimenId } of recordedVariants()) {
   test(`the specimen page of ${specimenId} has no accessibility violations that axe finds`, async ({

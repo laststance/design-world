@@ -1,0 +1,69 @@
+---
+title: Liquid Glass
+description: Apple's translucent material for controls and navigation, a layer that floats above the content and blurs, tints and reflects what lies behind it.
+type: system
+maker: Apple
+whatItIs: A material more than a full set of components. It blurs the content behind it, reflects the colour and light around it and reacts to touch and pointer movement as it happens. It forms a functional layer for controls and navigation, such as tab bars and sidebars, that floats above the content layer. It comes in a regular and a clear variant, and it sits beside the standard materials, which structure the content layer itself.
+servesWhom: Designers and developers of apps for Apple platforms. The standard SwiftUI, UIKit and AppKit components take on the look by themselves once an app is built with the latest tools, and developers who build custom controls apply the effect to them by hand, and are asked to do so sparingly.
+limits: The pages opened give no token list for this material. The entries under Tokens are the settings those pages name, such as the two variants, the modifier, the container and the standard materials.
+principles:
+  - name: A functional layer
+    says: Controls and navigation form their own layer above the content. Content scrolls and shows through beneath it, which keeps a clear order between what is operated and what is read.
+  - name: Not in the content layer
+    says: Glass belongs to the layer of controls. Backgrounds and other content take the standard materials. The exception is a transient control, such as a slider or a toggle, which takes on glass while a person is using it.
+  - name: Use it sparingly
+    says: On a custom control the effect is limited to the few most important functional elements. Using it on many controls pulls attention away from the content it is meant to serve.
+  - name: Clear only over rich backgrounds
+    says: The clear variant is for components over photos or video, where the picture should stay prominent. A dimming layer behind it can restore legibility when the picture is bright.
+  - name: Let it adapt
+    says: Translucency and morphing motion respond to people's settings, such as reduced transparency or reduced motion. Standard components follow them automatically, and custom ones have to be tested against them.
+tokens:
+  - name: regular and clear
+    says: The two variants of the glass. Regular blurs and adjusts the brightness of what is behind it to keep text legible and is what most system components use. Clear is highly translucent.
+  - name: glassEffect(_:in:)
+    says: The SwiftUI modifier that adds the effect to a view, by default in the regular variant and a capsule shape. A different shape, a tint colour and interactive behaviour can be set on it.
+  - name: GlassEffectContainer
+    says: A container for several views with the effect. It renders them together and lets their shapes blend and morph into one another, and its spacing value decides how soon that blending starts.
+  - name: Standard materials
+    says: On iOS and iPadOS, ultra-thin, thin, regular and thick, used in the content layer. A thicker material is more opaque and gives text more contrast, a thinner one keeps more of the background in view.
+names:
+  - name: Tab bars
+    url: https://developer.apple.com/design/human-interface-guidelines/tab-bars
+  - name: Sidebars
+    url: https://developer.apple.com/design/human-interface-guidelines/sidebars
+  - name: Toolbars
+    url: https://developer.apple.com/design/human-interface-guidelines/toolbars
+  - name: Sheets
+    url: https://developer.apple.com/design/human-interface-guidelines/sheets
+  - name: Popovers
+    url: https://developer.apple.com/design/human-interface-guidelines/popovers
+  - name: Alerts
+    url: https://developer.apple.com/design/human-interface-guidelines/alerts
+  - name: Sliders
+    url: https://developer.apple.com/design/human-interface-guidelines/sliders
+  - name: Toggles
+    url: https://developer.apple.com/design/human-interface-guidelines/toggles
+read:
+  - title: Liquid Glass
+    url: https://developer.apple.com/documentation/technologyoverviews/liquid-glass
+    publisher: Apple Developer
+    kind: Overview
+    lookFor: the short introduction and the five areas of work that adopting the material involves
+  - title: Adopting Liquid Glass
+    url: https://developer.apple.com/documentation/TechnologyOverviews/adopting-liquid-glass
+    publisher: Apple Developer
+    kind: Guidelines
+    lookFor: why custom backgrounds in bars and navigation should be removed, and which settings to test with
+  - title: Materials
+    url: https://developer.apple.com/design/human-interface-guidelines/materials
+    publisher: Apple Human Interface Guidelines
+    kind: Guidelines
+    lookFor: the rules for the regular and clear variants, and the dimming layer for clear glass over bright content
+  - title: Applying Liquid Glass to custom views
+    url: https://developer.apple.com/documentation/SwiftUI/Applying-Liquid-Glass-to-custom-views
+    publisher: Apple Developer
+    kind: Reference
+    lookFor: what the container's spacing does to two nearby views with the effect
+---
+
+<SystemPage />

@@ -102,6 +102,8 @@ test('every tag the site adds to MDX has a Markdown serializer in the configurat
     'ExhibitionPage',
     'ExhibitionPiece',
     'ExhibitionsIndex',
+    'SystemPage',
+    'SystemsIndex',
   ])
   expect(serialized).toEqual(tags)
 })

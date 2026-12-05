@@ -12,7 +12,15 @@ test('the top bar links the sections that have something published, in the order
     .locator('[data-blume-header]')
     .getByRole('navigation', { name: 'Sections' })
     .getByRole('link')
-  const published = ['Decisions', 'Atlas', 'Variants', 'Galleries', 'About']
+  const published = [
+    'Decisions',
+    'Atlas',
+    'Variants',
+    'Systems',
+    'Galleries',
+    'Exhibitions',
+    'About',
+  ]
   const labels = (await sectionLinks.allInnerTexts()).filter((label) =>
     published.includes(label),
   )
@@ -22,7 +30,9 @@ test('the top bar links the sections that have something published, in the order
     'Decisions',
     'Atlas',
     'Variants',
+    'Systems',
     'Galleries',
+    'Exhibitions',
     'About',
   ])
   await expect(sectionLinks.getByText('Decisions')).toHaveAttribute(
@@ -36,6 +46,10 @@ test('the top bar links the sections that have something published, in the order
   await expect(sectionLinks.getByText('Galleries')).toHaveAttribute(
     'href',
     '/galleries',
+  )
+  await expect(sectionLinks.getByText('Systems')).toHaveAttribute(
+    'href',
+    '/systems',
   )
   await expect(sectionLinks.getByText('Atlas')).toHaveAttribute(
     'href',

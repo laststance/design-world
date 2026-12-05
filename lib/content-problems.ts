@@ -65,6 +65,9 @@ export const CONTENT_PROBLEMS = {
     'A piece id does not start with its exhibition, or two pieces share it',
   DW1906: 'The specimen file of a piece does not exist',
   DW1907: 'The index page of the exhibitions is missing',
+  DW1701: 'A system is not at content/systems/<slug>.mdx',
+  DW1702: "A page in the systems' folder is no system",
+  DW1703: 'Two systems have one title',
 } as const
 
 /**

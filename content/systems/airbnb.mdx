@@ -1,0 +1,43 @@
+---
+title: Airbnb Design Language System
+description: Airbnb's in-house design system, called the Design Language System (DLS) by its engineers, whose reusable components run through every screen of its mobile apps.
+type: system
+maker: Airbnb
+whatItIs: Airbnb's own design system, called the Design Language System or DLS in its engineering articles. The two articles opened show it as a library of reusable user interface components that every screen of the Android app is built from, and as a system that the iOS team rebuilt in SwiftUI after an older UIKit generation. In SwiftUI code a component appears under a DLS name, such as DLSNumericStepper.
+servesWhom: Airbnb's own product engineers and designers. One article says the system lets product engineers build new variations of a component quickly and without accessibility bugs.
+limits: Airbnb's design blog, airbnb.design, did not answer when this page was written, so nothing here comes from its articles. This page rests on two articles from Airbnb's engineering blog that name the system, and they show no list of colour, spacing or type tokens. The entries under Principles and Tokens are what those articles describe in the system's own code and words.
+principles:
+  - name: Reusable UI components
+    says: Every screen is built from a collection of reusable components, so an improvement made once to a component reaches every page that holds it.
+  - name: Accessibility inside the component
+    says: A component carries its own accessibility behaviour. A section header marks itself as a heading for assistive technology in its own code, and in SwiftUI a custom style of a stepper keeps the stepper's accessibility behaviour.
+  - name: Flexible styles
+    says: Every view component accepts a style object, so product engineers can write a whole new look for a component in a few dozen lines without rebuilding it or losing its accessibility.
+  - name: One system on every platform
+    says: The Android app is built on the system, and the iOS design system was rebuilt in SwiftUI for more flexibility rather than only wrapping the earlier UIKit components.
+tokens:
+  - name: TextStyle
+    says: A value that describes how text looks. The default stepper style keeps one for the label that shows the stepper's value.
+  - name: DLSNumericStepperStyle
+    says: A style protocol made for one component, with generated code and a generated view modifier to set it, so a custom style can be given to a stepper in one line.
+  - name: FlexibleSwiftUIViewStyle
+    says: The shared protocol behind flexible styles. A style has settable properties and builds the component's body from a content object that exposes the component's state and actions.
+names:
+  - name: Numeric stepper
+    url: https://airbnb.tech/mobile/unlocking-swiftui-at-airbnb/
+  - name: SectionHeader
+    url: https://airbnb.tech/mobile/making-airbnbs-android-app-more-accessible/
+read:
+  - title: Unlocking SwiftUI at Airbnb
+    url: https://airbnb.tech/mobile/unlocking-swiftui-at-airbnb/
+    publisher: Airbnb Engineering
+    kind: Article
+    lookFor: the section "Design system", on how the system was rebuilt in SwiftUI and what flexible styles are
+  - title: Making Airbnb's Android app more accessible
+    url: https://airbnb.tech/mobile/making-airbnbs-android-app-more-accessible/
+    publisher: Airbnb Engineering
+    kind: Article
+    lookFor: the paragraph on the Design Language System and the SectionHeader example
+---
+
+<SystemPage />

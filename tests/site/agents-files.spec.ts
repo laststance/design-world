@@ -69,6 +69,22 @@ const AREA_OUTLINE = [...ENTRIES_BY_AREA].flatMap(([area, entries]) => [
     .map(({ address }) => address),
 ])
 
+/**
+ * The systems' pages as llms.txt lists them below the Systems heading: the section's index, then each system by its
+ * title (Blume orders a section's pages by their titles, as it does the entries of an area).
+ */
+const SYSTEM_PAGES = [
+  '/systems',
+  '/systems/airbnb',
+  '/systems/apple-hig',
+  '/systems/astryx',
+  '/systems/atlassian-design-system',
+  '/systems/bootstrap',
+  '/systems/liquid-glass',
+  '/systems/material-design',
+  '/systems/primer',
+]
+
 /** A page's title, as its file writes it. */
 const TITLE = /<title>(?<title>[^<]*)<\/title>/u
 
@@ -100,7 +116,7 @@ test('every page the sample publishes has its Markdown twin at its address with 
   expect(missing).toEqual([])
 })
 
-test('llms.txt lists the published pages section by section in the order of the site’s page tree: the home page, the changelog, For agents, the licence and Principles, then the Atlas, its area and the entry', () => {
+test('llms.txt lists the published pages section by section in the order of the site’s page tree: the home page, the changelog, For agents, the licence and Principles, then the Atlas, its area and the entry, then the decisions and the systems', () => {
   // Arrange
   const text = readFileSync(`${SAMPLE_OUTPUT}llms.txt`, 'utf8')
   const pagesPart = text.slice(0, text.indexOf('## Agent resources'))
@@ -137,6 +153,8 @@ test('llms.txt lists the published pages section by section in the order of the 
     '/exhibitions/easing-twelve-curves',
     '/exhibitions/five-ways-to-wait',
     '/exhibitions/liquid-glass-layer-by-layer',
+    '## Systems',
+    ...SYSTEM_PAGES,
   ])
 })
 
@@ -220,6 +238,9 @@ test('with a base address the build writes a sitemap of the published pages and 
       'https://design-world.example/atlas/a-z',
       'https://design-world.example/decisions',
       'https://design-world.example/variants',
+      ...SYSTEM_PAGES.map(
+        (address) => `https://design-world.example${address}`,
+      ),
     ].toSorted(),
   )
   expect(cards).toEqual([
@@ -232,7 +253,7 @@ test('with a base address the build writes a sitemap of the published pages and 
   expect(cardsWithoutAFile).toEqual([])
 })
 
-test('each section the sample publishes has every page of its own in one file at <section>/llms-full.txt, which llms.txt names: the Atlas’s holds the Atlas, its area and the entry and no other page, and a section with no page has no file', () => {
+test('each section the sample publishes has every page of its own in one file at <section>/llms-full.txt, which llms.txt names: the Atlas’s holds the Atlas, its area and the entry and no other page, the Systems’ holds its own pages, and a section with no page has no file', () => {
   // Arrange
   const sectionFile = readFileSync(
     `${SAMPLE_OUTPUT}atlas/llms-full.txt`,
@@ -254,8 +275,8 @@ test('each section the sample publishes has every page of its own in one file at
   expect(sectionFile).toContain(
     'A drawer is a panel anchored to an edge of the screen that slides in over or beside the page while the page behind it stays in view.',
   )
-  expect(otherSections).toEqual(['decisions', 'galleries'])
+  expect(otherSections).toEqual(['decisions', 'galleries', 'systems'])
   expect(index).toContain(
-    'Each section also has every page of its own in one file: Decisions at /decisions/llms-full.txt, Atlas at /atlas/llms-full.txt, Galleries at /galleries/llms-full.txt, Exhibitions at /exhibitions/llms-full.txt.',
+    'Each section also has every page of its own in one file: Decisions at /decisions/llms-full.txt, Atlas at /atlas/llms-full.txt, Systems at /systems/llms-full.txt, Galleries at /galleries/llms-full.txt, Exhibitions at /exhibitions/llms-full.txt.',
   )
 })
