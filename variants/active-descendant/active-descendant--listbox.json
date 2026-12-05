@@ -1,0 +1,14 @@
+{
+  "id": "active-descendant--listbox",
+  "entry": "active-descendant",
+  "title": "Searchable list with a virtual highlight",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "A real combobox whose field keeps the focus while aria-activedescendant names the highlighted option, with a report of the attribute and the words a screen reader says, and a switch that moves the real focus instead.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "active-descendant/ActiveDescendant.tsx",
+  "position": 1
+}
