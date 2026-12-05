@@ -1,0 +1,14 @@
+{
+  "id": "columns--two-columns",
+  "entry": "columns",
+  "title": "Two columns",
+  "origin": "original",
+  "credit": "Made for this site, December 2026, from the idea of a layout story in laststance/mui-storybook",
+  "added": "2026-12-06",
+  "keptBecause": "A guide page in two side-by-side columns with equal, left-heavy and right-heavy ratios, a large gap, and a choice of stacking or staying two columns when narrow.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "position": 2,
+  "specimen": "columns/two-columns.html"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "landing-page--phone",
+  "entry": "landing-page",
+  "title": "Landing page on a phone",
+  "origin": "original",
+  "credit": "Made for this site, December 2026, from the idea of a page example in laststance/mui-storybook",
+  "added": "2026-12-06",
+  "keptBecause": "A made-up habit app's landing page built for a phone: a folded menu, a hero with two full-width buttons, stacked features and plans, folding questions and an action bar that stays at the bottom while the page scrolls.",
+  "platform": "mobile",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "landing-page/phone.html",
+  "position": 2
+}

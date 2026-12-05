@@ -1,0 +1,56 @@
+- main:
+  - heading "Appearance" [level=1]
+  - paragraph: Press Change image in the corner of the picture to choose another one without leaving it.
+  - region "Settings":
+    - heading "Background image" [level=2]
+    - 'button "Background picture: Dunes"'
+    - button "Change image"
+    - paragraph: Press to choose a PNG, JPEG or WebP image up to 2 MB, or drop or paste one. Delete clears it.
+    - text: Image layout
+    - radiogroup "Image layout":
+      - radio "Fill" [checked]
+      - radio "Fit"
+      - radio "Tile"
+    - text: Panel opacity 60%
+    - button "Reset"
+    - slider "Panel opacity": "60"
+    - paragraph: Lower it to show more of the picture. Text stays clear.
+    - status
+  - paragraph: Dunes · Fill
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the well and its settings, held still and named. Use the settings above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Change image button" [level=3]
+        - paragraph: A button in the corner of the preview opens the menu; it is a step lighter while the menu is open.
+      - listitem:
+        - heading "Menu open" [level=3]
+        - paragraph: The menu lists the library with a check on the picture in use, then Upload image… and Remove image; Escape closes it and gives the keyboard back to the button.
+      - listitem:
+        - heading "Empty well" [level=3]
+        - paragraph: "No picture is in use: a dashed box says in words that an image can be dropped here or the box pressed."
+      - listitem:
+        - heading "Well with a picture" [level=3]
+        - paragraph: The well shows the picture in use, with its name on a solid chip so that it reads over any picture.
+      - listitem:
+        - heading "Well hover" [level=3]
+        - paragraph: "The pointer is over the well: its border turns white. A touch screen has no hover."
+      - listitem:
+        - heading "Well focus" [level=3]
+        - paragraph: "The keyboard is on the well: a white outline stands off it. Enter or Space opens the chooser, Delete clears it, and a paste replaces it."
+      - listitem:
+        - heading "Drop target" [level=3]
+        - paragraph: "A picture is being dragged over the well: its border turns solid white, its fill lightens and the chip says Drop to use this image."
+      - listitem:
+        - heading "File refused" [level=3]
+        - paragraph: A file that is no PNG, JPEG or WebP picture, or is over 2 MB, is refused with the reason in a dashed amber box, and the background stays as it was.
+      - listitem:
+        - heading "Layout Fill" [level=3]
+        - paragraph: The picture is cropped to cover the whole window, so that no part of the window is bare.
+      - listitem:
+        - heading "Layout Fit" [level=3]
+        - paragraph: The picture is shown whole, and the rest of the window stays plain.
+      - listitem:
+        - heading "Layout Tile" [level=3]
+        - paragraph: The picture is repeated small, side by side, to cover the window.

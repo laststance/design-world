@@ -1,0 +1,27 @@
+- main:
+  - heading "Hero presets in CSS depth" [level=1]
+  - paragraph: "Three hero scenes that move at different speeds inside a scrolling box, made with CSS perspective and depth alone: no script and no scroll timeline. The flat form stands still."
+  - heading "A preset, in a box you scroll" [level=2]
+  - paragraph: Pick a preset, then scroll the box. The farther a layer sits, the more slowly it moves. A window that asks for reduced motion always gets the flat form.
+  - group "Preset":
+    - text: Preset
+    - radio "One image" [checked]
+    - text: One image
+    - radio "Floating gradient"
+    - text: Floating gradient
+    - radio "Three layers"
+    - text: Three layers
+  - checkbox "Show the flat form"
+  - text: Show the flat form
+  - paragraph: "Flat: every layer moves with the scroll."
+  - region "Hero with one image, scroll to see it move":
+    - heading "Quiet harbour" [level=3]
+    - paragraph: One picture, set one step back.
+    - heading "Below the hero" [level=4]
+    - paragraph: The page continues at the normal speed. Only the picture lagged.
+    - paragraph: "A single layer is the cheapest depth: it costs one shape and no script."
+    - paragraph: The last paragraph. The box stops here.
+  - heading "Flat form" [level=2]
+  - paragraph: Every layer lies in the front plane and the scroll moves them all together. This is what the first switch shows, and what a reduced motion setting always shows.
+  - heading "Focus" [level=2]
+  - paragraph: Tab reaches the box as one stop, and the arrow keys scroll it. The second box holds focus on.

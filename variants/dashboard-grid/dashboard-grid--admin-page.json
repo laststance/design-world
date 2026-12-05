@@ -1,0 +1,13 @@
+{
+  "id": "dashboard-grid--admin-page",
+  "entry": "dashboard-grid",
+  "title": "An admin overview page",
+  "origin": "original",
+  "credit": "Made for this site, December 2026, from the idea of a page example in laststance/mui-storybook",
+  "added": "2026-12-06",
+  "keptBecause": "A made-up shop's overview on one grid: four figures with unit and period that change with a period switch, a bar chart, a table of latest orders, a comfortable and a compact density, and three panels that are loading, empty and failed.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "dashboard-grid/admin-page.html"
+}

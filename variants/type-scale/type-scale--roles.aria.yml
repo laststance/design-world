@@ -1,0 +1,42 @@
+- main:
+  - heading "Text roles" [level=1]
+  - paragraph: A type scale names each text by its role, and each role fixes size, line height, weight and letter spacing together. A page picks roles; it never picks a size. The roles and numbers are this page's own.
+  - heading "The roles" [level=2]
+  - group "Window":
+    - text: Window
+    - radio "Laptop" [checked]
+    - text: Laptop
+    - radio "Phone"
+    - text: Phone
+  - list:
+    - listitem:
+      - paragraph: Display
+      - code: 40 / 48 px · 700 · -0.01em
+    - listitem:
+      - paragraph: Headline
+      - code: 28 / 36 px · 600 · -0.005em
+    - listitem:
+      - paragraph: Title
+      - code: 20 / 28 px · 600 · 0
+    - listitem:
+      - paragraph: Subtitle
+      - code: 16 / 24 px · 500 · 0.005em
+    - listitem:
+      - paragraph: Body text runs at the size people read longest.
+      - code: 16 / 24 px · 400 · 0
+    - listitem:
+      - paragraph: Button label
+      - code: 14 / 20 px · 600 · 0.04em · capitals
+    - listitem:
+      - paragraph: Caption under a picture
+      - code: 12 / 16 px · 400 · 0.02em
+    - listitem:
+      - paragraph: Overline
+      - code: 12 / 16 px · 600 · 0.08em · capitals
+  - heading "Five roles make a page" [level=2]
+  - paragraph: Field notes
+  - paragraph: A short guide to the harbour walk
+  - paragraph: Two hours, flat ground, one steep stair.
+  - paragraph: Start at the old pier and keep the water on your left. The path narrows by the boat sheds, so walk in single file for a minute.
+  - paragraph: The pier at low tide, made up for this page.
+  - paragraph: Five roles, one page. Reaching for a sixth is a sign that a role is missing from the scale, not that a one-off size is needed.

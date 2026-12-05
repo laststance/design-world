@@ -1,0 +1,16 @@
+{
+  "id": "recurring-event--weekday-grid",
+  "entry": "recurring-event",
+  "title": "Weekday grid",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A row of seven days for each task shows which weekdays it is added, with a sentence that says what happens tomorrow.",
+  "platform": "mobile",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "recurring-event/weekday-grid.html",
+  "position": 5,
+  "chosen": false,
+  "sourceHash": "62c8f1eddc7c012e2624682a2f3237a10278e577af5c41113a7ca941cfbf3a20"
+}

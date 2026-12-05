@@ -1,0 +1,37 @@
+- main:
+  - heading "Shades and contrast" [level=1]
+  - paragraph: "A palette role is more than one colour: a light shade, a base, a dark shade and a text colour that reads on the base. Pick a role and check every pair against the contrast minimum. The four roles are made up for this page."
+  - heading "Role and text size" [level=2]
+  - group "Role":
+    - text: Role
+    - radio "Ocean" [checked]
+    - text: Ocean
+    - radio "Moss"
+    - text: Moss
+    - radio "Ember"
+    - text: Ember
+    - radio "Sand"
+    - text: Sand
+  - group "Text size":
+    - text: Text size
+    - 'radio "Normal, 4.5 : 1" [checked]'
+    - text: "Normal, 4.5 : 1"
+    - 'radio "Large, 3 : 1"'
+    - text: "Large, 3 : 1"
+  - 'heading "Ocean: light, base and dark shades" [level=2]'
+  - 'figure "#123d7d on #d6e4fb 8.22 : 1 Pass"':
+    - text: Dark text on the light shade
+    - code: "#123d7d on #d6e4fb"
+    - text: "8.22 : 1 Pass"
+  - 'figure "#ffffff on #1d5fbf 6.1 : 1 Pass"':
+    - text: White text on the base
+    - code: "#ffffff on #1d5fbf"
+    - text: "6.1 : 1 Pass"
+  - 'figure "#ffffff on #123d7d 10.56 : 1 Pass"':
+    - text: White text on the dark shade
+    - code: "#ffffff on #123d7d"
+    - text: "10.56 : 1 Pass"
+  - 'figure "#1d5fbf on #d6e4fb 4.75 : 1 Pass"':
+    - text: The base used as text
+    - code: "#1d5fbf on #d6e4fb"
+    - text: "4.75 : 1 Pass"
