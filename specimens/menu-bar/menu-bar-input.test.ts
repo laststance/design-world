@@ -26,6 +26,7 @@ function menuOf(
 ): HTMLElement {
   const menu = document.body.appendChild(document.createElement('div'))
   menu.setAttribute('role', 'menu')
+  // Each item becomes one element of the menu
   for (const item of items) {
     const element = menu.appendChild(document.createElement('div'))
     element.setAttribute('role', item.role)

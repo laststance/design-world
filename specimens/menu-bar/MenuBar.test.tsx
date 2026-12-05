@@ -249,10 +249,10 @@ test("the key pins the outline on the keys' sample and none on the pointer's", a
   ).map((sample) => sample.getAttribute('data-lit-by'))
 
   // Assert
-  expect(samples).toEqual(['keys', 'pointer', 'keys', 'keys'])
+  expect(samples).toEqual(['keys', 'keys', 'keys'])
 })
 
-test('the state key names ten states from Resting to After a choice', async () => {
+test('the state key names nine states from Resting to After a choice', async () => {
   // Arrange
   await drawSpecimen()
 
@@ -269,7 +269,6 @@ test('the state key names ten states from Resting to After a choice', async () =
     'Menu open',
     'Neighbour hovered',
     'Item highlighted',
-    'Item under the pointer',
     'Item disabled',
     'Item ticked',
     'After a choice',

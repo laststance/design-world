@@ -53,12 +53,11 @@ function BarSample({
 }
 
 /** The look a pinned item of a menu is held in. */
-type ItemKind = 'highlighted' | 'pointer' | 'disabled' | 'ticked'
+type ItemKind = 'highlighted' | 'disabled' | 'ticked'
 
 /** The data attributes that hold a pinned item in its look: the same ones Base UI puts on the real item. */
 const ITEM_ATTRIBUTES: Readonly<Record<ItemKind, Record<string, string>>> = {
   highlighted: { 'data-highlighted': '' },
-  pointer: { 'data-highlighted': '' },
   disabled: { 'aria-disabled': 'true', 'data-disabled': '' },
   ticked: { 'data-checked': '' },
 }
@@ -66,22 +65,23 @@ const ITEM_ATTRIBUTES: Readonly<Record<ItemKind, Record<string, string>>> = {
 /** The words of the pinned item of each look. */
 const ITEM_WORDS: Readonly<Record<ItemKind, string>> = {
   highlighted: 'Save',
-  pointer: 'Save',
   disabled: 'Undo',
   ticked: 'Show ruler',
 }
 
-/** The extra class of a pinned item: the pointer's fill, which a still cannot hover to draw. */
-const ITEM_EXTRA_CLASS: Readonly<Record<ItemKind, string>> = {
-  highlighted: '',
-  pointer: PINNED_POINTER_ITEM_CLASS,
+/**
+ * The extra class of the second pinned item of each look: in the highlighted sample it is the row that a pointer lights,
+ * with the fill alone and no outline (a still has no pointer to hover, so the fill is written plain).
+ */
+const SECOND_ITEM_CLASS: Readonly<Record<ItemKind, string>> = {
+  highlighted: PINNED_POINTER_ITEM_CLASS,
   disabled: '',
   ticked: '',
 }
 
 /** What {@link ItemSample} draws. */
 interface ItemSampleProps {
-  /** The look of the first item: lit by the keys or by the pointer, switched off or ticked. */
+  /** The look of the first item: lit by the keys, switched off or ticked. */
   readonly kind: ItemKind
 }
 
@@ -95,15 +95,9 @@ interface ItemSampleProps {
 function ItemSample({ kind }: ItemSampleProps): ReactElement {
   const hasMarks = kind === 'ticked'
   return (
-    // The popup says who lit its items, as the real one does: the pointer's sample has no outline
-    <div
-      className={`group/menu ${PINNED_MENU_POPUP_CLASS}`}
-      data-lit-by={kind === 'pointer' ? 'pointer' : 'keys'}
-    >
-      <div
-        className={`${BAR_ITEM_CLASS} ${ITEM_EXTRA_CLASS[kind]}`}
-        {...ITEM_ATTRIBUTES[kind]}
-      >
+    // The popup says who lit its items, as the real one does: here the keys
+    <div className={`group/menu ${PINNED_MENU_POPUP_CLASS}`} data-lit-by="keys">
+      <div className={BAR_ITEM_CLASS} {...ITEM_ATTRIBUTES[kind]}>
         {/* A ticked item draws its tick in the mark box, where the others leave it out */}
         {hasMarks ? (
           <span className={MENU_MARK_CLASS}>
@@ -112,7 +106,7 @@ function ItemSample({ kind }: ItemSampleProps): ReactElement {
         ) : null}
         {ITEM_WORDS[kind]}
       </div>
-      <div className={BAR_ITEM_CLASS}>
+      <div className={`${BAR_ITEM_CLASS} ${SECOND_ITEM_CLASS[kind]}`}>
         {hasMarks ? <span className={MENU_MARK_CLASS} /> : null}
         Close note
       </div>
@@ -164,15 +158,8 @@ export const NAMED_STATES: readonly NamedState[] = [
     id: 'highlighted',
     name: 'Item highlighted',
     description:
-      'The arrow keys, a typed letter or the opening of a menu move the highlight. It lightens the row and draws an outline inside it.',
+      'The arrow keys, a typed letter or the opening of a menu light a row: it lightens and draws an outline inside it (the first row). A pointer lights a row with the fill alone and no outline (the second row), and a tap leaves nothing lit.',
     sample: <ItemSample kind="highlighted" />,
-  },
-  {
-    id: 'pointer',
-    name: 'Item under the pointer',
-    description:
-      "A row under a hovering pointer lightens, and draws no outline: that is the keyboard's. A tap leaves nothing lit on the row.",
-    sample: <ItemSample kind="pointer" />,
   },
   {
     id: 'disabled',
