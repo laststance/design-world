@@ -1,0 +1,47 @@
+- main:
+  - heading "Field notes" [level=1]
+  - text: Search the notes
+  - searchbox "Search the notes"
+  - checkbox "Load when the end comes into view" [checked]
+  - text: Load when the end comes into view
+  - checkbox "Make the next load fail"
+  - text: Make the next load fail
+  - button "Start over"
+  - button "Skip to the footer"
+  - paragraph:
+    - text: "State:"
+    - strong: Ready
+  - status: 8 of 40 items shown.
+  - region "Field notes, loads more as you scroll":
+    - list:
+      - listitem: Harbour survey 1 Draft
+      - listitem: Orchard sketch 2 Photo
+      - listitem: Quarry tally 3 List
+      - listitem: Meadow recipe 4 Sketch
+      - listitem: Canal map 5 Draft
+      - listitem: Lantern survey 6 Photo
+      - listitem: Ridge sketch 7 List
+      - listitem: Cellar tally 8 Sketch
+    - button "Load more"
+  - text: Field notes, a made-up archive.
+  - link "Back to the search":
+    - /url: "#notes-search"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the list above, held still and named. Make each one happen with the switches and the search.
+    - list:
+      - listitem:
+        - heading "Ready, with Load more" [level=3]
+        - paragraph: The list rests with more to load, and the button is the keyboard’s way to the next batch.
+      - listitem:
+        - heading "Loading" [level=3]
+        - paragraph: Placeholder rows keep the room the next notes will take, so nothing below jumps.
+      - listitem:
+        - heading "Error, with Try again" [level=3]
+        - paragraph: The notes already on the page stay; the end says what failed and offers one way to retry.
+      - listitem:
+        - heading "End of results" [level=3]
+        - paragraph: A line says the results end and how many there were; the button is gone.
+      - listitem:
+        - heading "Empty result" [level=3]
+        - paragraph: A search that matches nothing says so, names the words, and offers Clear search.

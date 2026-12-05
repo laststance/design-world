@@ -1,0 +1,82 @@
+- main:
+  - 'heading "HUD panel: a settings column beside the content" [level=1]'
+  - paragraph: The larger transcript window keeps its settings in a column beside the content, so a change can be judged on the content itself.
+  - heading "Rest" [level=2]
+  - paragraph: "The transcript window has its own settings button. Press it: a column of settings opens beside the conversation, so a change can be judged against the text it changes. Press it again, and the column folds away."
+  - group "Transcript window":
+    - text: Transcript
+    - checkbox "Settings column" [checked]
+    - text: You Open the report and check the totals. Cueboard Opened the report. Totals match the sheet. Asking Create the folder "Q3 notes"? Press OK to continue. Cueboard Created the folder and moved three files.
+    - group "Settings":
+      - text: Transcript Show transcript
+      - switch "Show transcript" [checked]
+      - text: Fold long lines
+      - switch "Fold long lines" [checked]
+      - text: Text size
+      - slider "Text size": "40"
+      - text: Background opacity
+      - slider "Background opacity": "90"
+      - button "Reset position"
+      - text: Bar Flash on update
+      - switch "Flash on update" [checked]
+      - text: Background opacity
+      - slider "Background opacity": "45"
+      - button "Reset position"
+      - text: Confirm Sound on confirm
+      - switch "Sound on confirm" [checked]
+  - heading "Folded" [level=2]
+  - paragraph: "With the settings folded away the bar holds only what a running session needs: its state, the transcript and one red Stop."
+  - group "Transcript window, column folded":
+    - text: Transcript
+    - checkbox "Settings column"
+    - text: You Open the report and check the totals. Cueboard Opened the report. Totals match the sheet. Asking Create the folder "Q3 notes"? Press OK to continue. Cueboard Created the folder and moved three files.
+  - heading "Hover" [level=2]
+  - paragraph: The control under the pointer brightens. The second bar holds the settings button hovered.
+  - group "Cueboard bar, column hover live":
+    - text: Running
+    - button "Show transcript"
+    - button "Settings"
+    - button "Stop"
+  - group "Cueboard bar, column hover held":
+    - text: Running
+    - button "Show transcript"
+    - button "Settings"
+    - button "Stop"
+  - heading "Focus" [level=2]
+  - paragraph: Tab to a button for the real ring. The second bar holds it on the settings button.
+  - group "Cueboard bar, column focus live":
+    - text: Running
+    - button "Show transcript"
+    - button "Settings"
+    - button "Stop"
+  - group "Cueboard bar, column focus held":
+    - text: Running
+    - button "Show transcript"
+    - button "Settings"
+    - button "Stop"
+  - heading "Press" [level=2]
+  - paragraph: While Stop is held down it darkens. One press stops the session, with no question asked.
+  - group "Cueboard bar, column press live":
+    - text: Running
+    - button "Show transcript"
+    - button "Settings"
+    - button "Stop"
+  - group "Cueboard bar, column press held":
+    - text: Running
+    - button "Show transcript"
+    - button "Settings"
+    - button "Stop"
+  - heading "Disabled" [level=2]
+  - paragraph: With nothing running there is nothing to stop, so Stop is switched off and takes no focus.
+  - group "Cueboard bar, column idle":
+    - text: Idle
+    - button "Show transcript"
+    - button "Settings"
+    - button "Stop" [disabled]
+  - heading "Not in front" [level=2]
+  - paragraph: When its app is not in front the bar dims but stays on top, so the Stop stays one press away.
+  - group "Cueboard bar, column dim":
+    - text: Running
+    - button "Show transcript"
+    - button "Settings"
+    - button "Stop"

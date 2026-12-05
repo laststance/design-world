@@ -1,0 +1,16 @@
+{
+  "id": "dashboard--decay-timeline",
+  "entry": "dashboard",
+  "title": "Decay timeline",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "added": "2026-12-06",
+  "keptBecause": "One row for each project shows thirteen weeks as merged bands, with its own band for weeks in which only automation touched the project.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "dashboard/decay-timeline.html",
+  "position": 2,
+  "chosen": true,
+  "sourceHash": "b349ec7532d5b2f6ea7a5d1de8d88bba41e62de6b6cc7a2d4d3a68a60ff9a453"
+}

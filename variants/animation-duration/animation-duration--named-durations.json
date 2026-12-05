@@ -1,0 +1,14 @@
+{
+  "id": "animation-duration--named-durations",
+  "entry": "animation-duration",
+  "title": "Durations named by their job",
+  "origin": "original",
+  "credit": "Made for this site, December 2026, from the idea of a token story in laststance/mui-storybook",
+  "added": "2026-12-06",
+  "keptBecause": "Five named durations drawn as bars in proportion to their time, and one panel that arrives in the enter time and leaves in the shorter leave time, with the reduced-motion form stated.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "animation-duration/named-durations.html",
+  "position": 2
+}

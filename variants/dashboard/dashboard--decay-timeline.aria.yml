@@ -1,0 +1,57 @@
+- main:
+  - heading "How each project decayed" [level=1]
+  - paragraph: One row for each project, thirteen weeks from oldest to today. Equal weeks merge into one labelled band, and a band of automation only shows that the last news was a bot. Press a row to read its bands in words.
+  - radiogroup "Projects, grouped by how recent their last real change is":
+    - region "Live 4 real change in the last 7 days":
+      - heading "Live 4 real change in the last 7 days" [level=2]
+      - list:
+        - listitem:
+          - 'radio "amber-api 13 weeks, oldest first: quiet 10 weeks, then active 3 weeks. 1d Quiet 10 weeks, then active 3 weeks." [checked]'
+          - text: "amber-api 13 weeks, oldest first: quiet 10 weeks, then active 3 weeks. 1d Quiet 10 weeks, then active 3 weeks."
+        - listitem:
+          - 'radio "birch-web 13 weeks, oldest first: quiet 12 weeks, then active 1 week. 2d"'
+          - text: "birch-web 13 weeks, oldest first: quiet 12 weeks, then active 1 week. 2d"
+        - listitem:
+          - 'radio "cedar-docs 13 weeks, oldest first: active 4 weeks, then quiet 3 weeks, then active 2 weeks, then quiet 2 weeks, then active 2 weeks. 4d"'
+          - text: "cedar-docs 13 weeks, oldest first: active 4 weeks, then quiet 3 weeks, then active 2 weeks, then quiet 2 weeks, then active 2 weeks. 4d"
+        - listitem:
+          - 'radio "dune-cli 13 weeks, oldest first: active 1 week, then quiet 1 week, then active 1 week, then quiet 1 week, then active 1 week, then quiet 1 week, then active 1 week, then quiet 1 week, then active 1 week, then quiet 1 week, then active 3 weeks. 6d"'
+          - text: "dune-cli 13 weeks, oldest first: active 1 week, then quiet 1 week, then active 1 week, then quiet 1 week, then active 1 week, then quiet 1 week, then active 1 week, then quiet 1 week, then active 1 week, then quiet 1 week, then active 3 weeks. 6d"
+    - region "Slipping 4 last real change 8 to 30 days ago":
+      - heading "Slipping 4 last real change 8 to 30 days ago" [level=2]
+      - list:
+        - listitem:
+          - 'radio "elm-sdk 13 weeks, oldest first: quiet 2 weeks, then active 10 weeks, then automation only 1 week. automation +7d 8d"'
+          - text: "elm-sdk 13 weeks, oldest first: quiet 2 weeks, then active 10 weeks, then automation only 1 week. automation +7d 8d"
+        - listitem:
+          - 'radio "fern-ui 13 weeks, oldest first: quiet 8 weeks, then active 2 weeks, then quiet 3 weeks. 13d"'
+          - text: "fern-ui 13 weeks, oldest first: quiet 8 weeks, then active 2 weeks, then quiet 3 weeks. 13d"
+        - listitem:
+          - 'radio "gale-bot 13 weeks, oldest first: active 2 weeks, then quiet 1 week, then active 1 week, then quiet 8 weeks, then dormant 1 week. 17d"'
+          - text: "gale-bot 13 weeks, oldest first: active 2 weeks, then quiet 1 week, then active 1 week, then quiet 8 weeks, then dormant 1 week. 17d"
+        - listitem:
+          - 'radio "harbor-api 13 weeks, oldest first: quiet 3 weeks, then active 2 weeks, then quiet 2 weeks, then active 3 weeks, then automation only 3 weeks. automation +15d 18d"'
+          - text: "harbor-api 13 weeks, oldest first: quiet 3 weeks, then active 2 weeks, then quiet 2 weeks, then active 3 weeks, then automation only 3 weeks. automation +15d 18d"
+    - region "Cold 2 last real change 1 to 3 months ago":
+      - heading "Cold 2 last real change 1 to 3 months ago" [level=2]
+      - list:
+        - listitem:
+          - 'radio "iris-web 13 weeks, oldest first: active 5 weeks, then quiet 6 weeks, then dormant 2 weeks. 2mo"'
+          - text: "iris-web 13 weeks, oldest first: active 5 weeks, then quiet 6 weeks, then dormant 2 weeks. 2mo"
+        - listitem:
+          - 'radio "jade-kit 13 weeks, oldest first: quiet 6 weeks, then dormant 7 weeks. 3mo"'
+          - text: "jade-kit 13 weeks, oldest first: quiet 6 weeks, then dormant 7 weeks. 3mo"
+    - region "Dormant 3 nothing real for over 3 months":
+      - heading "Dormant 3 nothing real for over 3 months" [level=2]
+      - list:
+        - listitem:
+          - 'radio "kelp-tools 13 weeks, oldest first: dormant 13 weeks. 8mo"'
+          - text: "kelp-tools 13 weeks, oldest first: dormant 13 weeks. 8mo"
+        - listitem:
+          - 'radio "linden-api 13 weeks, oldest first: dormant 10 weeks, then automation only 3 weeks. automation +21d 1y"'
+          - text: "linden-api 13 weeks, oldest first: dormant 10 weeks, then automation only 3 weeks. automation +21d 1y"
+        - listitem:
+          - 'radio "maple-ui 13 weeks, oldest first: dormant 13 weeks. 2y"'
+          - text: "maple-ui 13 weeks, oldest first: dormant 13 weeks. 2y"
+  - group "What the bands mean": active quiet dormant automation only
+  - paragraph: Arrow keys move the cursor between projects. Tab leaves the list.

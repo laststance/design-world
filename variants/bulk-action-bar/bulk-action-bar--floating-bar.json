@@ -1,0 +1,16 @@
+{
+  "id": "bulk-action-bar--floating-bar",
+  "entry": "bulk-action-bar",
+  "title": "Floating bar",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "keptBecause": "Check boxes show only under the pointer and the toolbar never changes, so a bar rising at the bottom is the one thing that appears when rows are ticked.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "bulk-action-bar/FloatingBar.tsx",
+  "added": "2026-12-06",
+  "position": 3,
+  "chosen": false,
+  "sourceHash": "0d72c715f51b405d8854539af5649cfd6d765da287f31bf025dce021dfc025e9"
+}

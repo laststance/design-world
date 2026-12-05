@@ -1,0 +1,506 @@
+<main class="sp" id="sp-top">
+  <h1>Hero presets in CSS depth</h1>
+  <p class="lead">
+    Three hero scenes that move at different speeds inside a scrolling box, made
+    with CSS perspective and depth alone: no script and no scroll timeline. The
+    flat form stands still.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">A preset, in a box you scroll</h2>
+      <p class="note">
+        Pick a preset, then scroll the box. The farther a layer sits, the more
+        slowly it moves. A window that asks for reduced motion always gets the
+        flat form.
+      </p>
+      <fieldset>
+        <legend class="cap">Preset</legend>
+        <div class="row">
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-px" id="px-1" checked />One
+            image</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-px" id="px-2" />Floating
+            gradient</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-px" id="px-3" />Three
+            layers</label
+          >
+        </div>
+      </fieldset>
+      <label class="pick flatpick"
+        ><input class="vh" type="checkbox" id="px-flat" />Show the flat
+        form</label
+      >
+      <p class="rule"></p>
+
+      <div
+        class="pxs p1"
+        role="region"
+        aria-label="Hero with one image, scroll to see it move"
+        tabindex="0"
+      >
+        <div class="grp">
+          <div class="layer d1 img1" aria-hidden="true"></div>
+          <div class="front">
+            <h3>Quiet harbour</h3>
+            <p>One picture, set one step back.</p>
+          </div>
+        </div>
+        <div class="after">
+          <h4>Below the hero</h4>
+          <p>
+            The page continues at the normal speed. Only the picture lagged.
+          </p>
+          <p>
+            A single layer is the cheapest depth: it costs one shape and no
+            script.
+          </p>
+          <p>The last paragraph. The box stops here.</p>
+        </div>
+      </div>
+
+      <div
+        class="pxs p2"
+        role="region"
+        aria-label="Hero with a floating gradient, scroll to see it move"
+        tabindex="0"
+      >
+        <div class="grp">
+          <div class="layer d2 orb1" aria-hidden="true"></div>
+          <div class="layer d1 orb2" aria-hidden="true"></div>
+          <div class="front">
+            <h3>Soft light</h3>
+            <p>A gradient drifts behind the words.</p>
+          </div>
+        </div>
+        <div class="after">
+          <h4>Below the hero</h4>
+          <p>Two glows sit at two depths, so they slide past each other.</p>
+          <p>The words stay in the front plane and never blur or tilt.</p>
+          <p>The last paragraph. The box stops here.</p>
+        </div>
+      </div>
+
+      <div
+        class="pxs p3"
+        role="region"
+        aria-label="Hero with three layers of depth, scroll to see it move"
+        tabindex="0"
+      >
+        <div class="grp">
+          <div class="layer d3 sky" aria-hidden="true"></div>
+          <div class="layer d2 far" aria-hidden="true"></div>
+          <div class="layer d1 near" aria-hidden="true"></div>
+          <div class="front">
+            <h3>Three planes</h3>
+            <p>Sky, far hills and near hills.</p>
+          </div>
+        </div>
+        <div class="after">
+          <h4>Below the hero</h4>
+          <p>
+            Each plane is a shape with its own depth: 3, 2 and 1 steps back.
+          </p>
+          <p>The near hills lag least and the sky lags most.</p>
+          <p>The last paragraph. The box stops here.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="cell">
+      <h2 class="state">Flat form</h2>
+      <p class="note">
+        Every layer lies in the front plane and the scroll moves them all
+        together. This is what the first switch shows, and what a reduced motion
+        setting always shows.
+      </p>
+      <div class="flatsample" aria-hidden="true">
+        <div class="fs a"></div>
+        <div class="fs b"></div>
+        <div class="fs c"></div>
+        <span>Layers together</span>
+      </div>
+    </section>
+
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">
+        Tab reaches the box as one stop, and the arrow keys scroll it. The
+        second box holds focus on.
+      </p>
+      <div class="focuspair">
+        <div class="mini" aria-hidden="true"></div>
+        <div class="mini is-focus" aria-hidden="true"></div>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp h4,
+  .sp p,
+  .sp fieldset,
+  .sp legend {
+    margin: 0;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    padding: 0;
+    margin-bottom: 8px;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible,
+  .sp .is-focus {
+    outline: 3px solid #f5a524;
+    outline-offset: 2px;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .flatpick {
+    justify-self: start;
+  }
+  .sp .pick:hover {
+    box-shadow: inset 0 0 0 1px #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #f5a524;
+    background: #2a2008;
+    color: #fff;
+  }
+  .sp .pick:has(input:checked)::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f5a524;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #f5a524;
+    outline-offset: 2px;
+  }
+
+  /* One scroller shows at a time, chosen by the radio */
+  .sp .pxs {
+    display: none;
+  }
+  .sp:has(#px-1:checked) .p1,
+  .sp:has(#px-2:checked) .p2,
+  .sp:has(#px-3:checked) .p3 {
+    display: block;
+  }
+  .sp .rule::before {
+    content: 'Flat: every layer moves with the scroll.';
+    font-size: 0.875rem;
+    color: #d4d4d4;
+  }
+
+  /* The flat form is the base: layers lie in one plane and scroll together */
+  .sp .pxs {
+    height: min(70vh, 24rem);
+    overflow-x: hidden;
+    overflow-y: auto;
+    scroll-padding: 0;
+    border: 1px solid #4a4a4a;
+    border-radius: 10px;
+    background: #0d0d0d;
+  }
+  .sp .grp {
+    position: relative;
+    height: 18rem;
+  }
+  .sp .layer {
+    position: absolute;
+    inset: 0;
+  }
+  .sp .front {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 6px;
+    height: 100%;
+    padding: 24px;
+  }
+  .sp .front h3 {
+    font-size: 1.75rem;
+    line-height: 1.15;
+    font-weight: 700;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+  }
+  .sp .front p {
+    max-width: 22rem;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.62);
+  }
+  .sp .after {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    gap: 10px;
+    padding: 24px;
+    background: #0d0d0d;
+  }
+  .sp .after h4 {
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+  .sp .after p {
+    max-width: 30rem;
+    color: #d4d4d4;
+  }
+
+  /* Drawn scenes: gradients and clipped shapes only */
+  .sp .img1 {
+    background-image:
+      radial-gradient(circle at 72% 30%, #f5a524 0 9%, transparent 9.5%),
+      linear-gradient(#3b2a0c, #14293d 60%, #0d1a28);
+  }
+  .sp .orb1 {
+    background-image: radial-gradient(
+      circle at 25% 40%,
+      rgba(76, 143, 199, 0.75),
+      transparent 55%
+    );
+  }
+  .sp .orb2 {
+    background-image: radial-gradient(
+      circle at 78% 65%,
+      rgba(245, 165, 36, 0.55),
+      transparent 45%
+    );
+  }
+  .sp .sky {
+    background-image: linear-gradient(#1d1130, #5b2a4a 70%, #c46a1a);
+  }
+  .sp .far {
+    background: #1d3350;
+    clip-path: polygon(
+      0 62%,
+      18% 46%,
+      36% 60%,
+      55% 40%,
+      78% 58%,
+      100% 44%,
+      100% 100%,
+      0 100%
+    );
+  }
+  .sp .near {
+    background: #0f2a1d;
+    clip-path: polygon(
+      0 78%,
+      22% 66%,
+      46% 80%,
+      70% 64%,
+      100% 76%,
+      100% 100%,
+      0 100%
+    );
+  }
+
+  /* The flat sample and the focus sample */
+  .sp .flatsample {
+    position: relative;
+    height: 7rem;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #0d0d0d;
+  }
+  .sp .fs {
+    position: absolute;
+    inset: 0;
+  }
+  .sp .fs.a {
+    background-image: linear-gradient(#1d1130, #5b2a4a 70%, #c46a1a);
+  }
+  .sp .fs.b {
+    background: #1d3350;
+    clip-path: polygon(
+      0 62%,
+      18% 46%,
+      36% 60%,
+      55% 40%,
+      78% 58%,
+      100% 44%,
+      100% 100%,
+      0 100%
+    );
+  }
+  .sp .fs.c {
+    background: #0f2a1d;
+    clip-path: polygon(
+      0 78%,
+      22% 66%,
+      46% 80%,
+      70% 64%,
+      100% 76%,
+      100% 100%,
+      0 100%
+    );
+  }
+  .sp .flatsample span {
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.7);
+    font-size: 0.8125rem;
+  }
+  .sp .focuspair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    padding: 12px;
+    border-radius: 10px;
+    background: #0d0d0d;
+  }
+  .sp .mini {
+    height: 5rem;
+    border: 1px solid #4a4a4a;
+    border-radius: 10px;
+    background-image: linear-gradient(#1d3350, #0d0d0d);
+  }
+
+  /* Depth: only where motion is welcome, and only while the flat switch is off */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp:not(:has(#px-flat:checked)) .pxs {
+      perspective: 1px;
+      perspective-origin: 50% 9rem;
+    }
+    .sp:not(:has(#px-flat:checked)) .grp {
+      transform-style: preserve-3d;
+    }
+    .sp:not(:has(#px-flat:checked)) .layer.d1 {
+      transform: translateZ(-1px) scale(2);
+    }
+    .sp:not(:has(#px-flat:checked)) .layer.d2 {
+      transform: translateZ(-2px) scale(3);
+    }
+    .sp:not(:has(#px-flat:checked)) .layer.d3 {
+      transform: translateZ(-3px) scale(4);
+    }
+    .sp:not(:has(#px-flat:checked)) .rule::before {
+      content: 'Depth: a layer 1 step back moves at half the speed, 2 at a third, 3 at a quarter.';
+    }
+  }
+</style>

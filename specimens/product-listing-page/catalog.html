@@ -1,0 +1,702 @@
+<main class="sp" id="sp-top">
+  <h1>A catalogue, grid or list</h1>
+  <p class="lead">
+    A listing of made-up household goods with a grid and a list view, filter
+    chips, pagination, goods with no picture and a compact grid. The loading
+    rows keep the room the cards will take.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">The catalogue</h2>
+      <p class="note">
+        Switch the view and the density, narrow the list with the chips and turn
+        a page. A chip that is on is an active filter, and pressing it again
+        removes it.
+      </p>
+      <form id="sp-filters" class="filters" aria-label="Filters">
+        <fieldset>
+          <legend class="cap">Filters</legend>
+          <div class="row">
+            <label class="pick"
+              ><input class="vh" type="checkbox" id="f-stock" />In stock</label
+            >
+            <label class="pick"
+              ><input class="vh" type="checkbox" id="f-sale" />On sale</label
+            >
+            <label class="pick"
+              ><input class="vh" type="checkbox" id="f-new" />New</label
+            >
+            <label class="pick"
+              ><input class="vh" type="checkbox" id="f-gift" />Gift wrap</label
+            >
+            <button type="reset" class="pick clear">Clear filters</button>
+          </div>
+        </fieldset>
+      </form>
+      <div class="ctrl">
+        <fieldset>
+          <legend class="cap">View</legend>
+          <div class="row">
+            <label class="pick"
+              ><input
+                class="vh"
+                type="radio"
+                name="sp-view"
+                id="v-grid"
+                checked
+              />Grid</label
+            >
+            <label class="pick"
+              ><input
+                class="vh"
+                type="radio"
+                name="sp-view"
+                id="v-list"
+              />List</label
+            >
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend class="cap">Density</legend>
+          <div class="row">
+            <label class="pick"
+              ><input
+                class="vh"
+                type="radio"
+                name="sp-den"
+                id="d-comfy"
+                checked
+              />Comfortable</label
+            >
+            <label class="pick"
+              ><input
+                class="vh"
+                type="radio"
+                name="sp-den"
+                id="d-compact"
+              />Compact</label
+            >
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="results">
+        <ul class="items" aria-label="Products">
+          <li class="item p1 s a n">
+            <a class="card" href="#sp-top"
+              ><span class="thumb t1" aria-hidden="true"></span
+              ><span class="body"
+                ><span class="name">Oak stool</span
+                ><span class="price">$48</span
+                ><span class="tag">New · Sale</span></span
+              ></a
+            >
+          </li>
+          <li class="item p1 s a g">
+            <a class="card" href="#sp-top"
+              ><span class="thumb t2" aria-hidden="true"></span
+              ><span class="body"
+                ><span class="name">Clay mug</span><span class="price">$12</span
+                ><span class="tag">Sale · Gift wrap</span></span
+              ></a
+            >
+          </li>
+          <li class="item p1 s">
+            <a class="card" href="#sp-top"
+              ><span class="thumb nopic" aria-hidden="true">W</span
+              ><span class="body"
+                ><span class="name">Wool throw</span
+                ><span class="price">$65</span
+                ><span class="tag">No photo yet</span></span
+              ></a
+            >
+          </li>
+          <li class="item p1 a n">
+            <a class="card" href="#sp-top"
+              ><span class="thumb t3" aria-hidden="true"></span
+              ><span class="body"
+                ><span class="name">Brass lamp</span
+                ><span class="price">$79</span
+                ><span class="tag">New · Sale</span></span
+              ></a
+            >
+          </li>
+          <li class="item p1 s n">
+            <a class="card" href="#sp-top"
+              ><span class="thumb t4" aria-hidden="true"></span
+              ><span class="body"
+                ><span class="name">Linen cushion</span
+                ><span class="price">$22</span
+                ><span class="tag">New</span></span
+              ></a
+            >
+          </li>
+          <li class="item p1">
+            <a class="card" href="#sp-top"
+              ><span class="thumb nopic" aria-hidden="true">G</span
+              ><span class="body"
+                ><span class="name">Glass carafe</span
+                ><span class="price">$18</span
+                ><span class="tag">Sold out</span></span
+              ></a
+            >
+          </li>
+          <li class="item p2 s a n">
+            <a class="card" href="#sp-top"
+              ><span class="thumb t5" aria-hidden="true"></span
+              ><span class="body"
+                ><span class="name">Cedar tray</span
+                ><span class="price">$30</span
+                ><span class="tag">New · Sale</span></span
+              ></a
+            >
+          </li>
+          <li class="item p2 s a g">
+            <a class="card" href="#sp-top"
+              ><span class="thumb t6" aria-hidden="true"></span
+              ><span class="body"
+                ><span class="name">Tin kettle</span
+                ><span class="price">$41</span
+                ><span class="tag">Sale · Gift wrap</span></span
+              ></a
+            >
+          </li>
+          <li class="item p2 a">
+            <a class="card" href="#sp-top"
+              ><span class="thumb nopic" aria-hidden="true">R</span
+              ><span class="body"
+                ><span class="name">Rush basket</span
+                ><span class="price">$26</span
+                ><span class="tag">Sale</span></span
+              ></a
+            >
+          </li>
+          <li class="item p2 s">
+            <a class="card" href="#sp-top"
+              ><span class="thumb t2" aria-hidden="true"></span
+              ><span class="body"
+                ><span class="name">Stone bowl</span
+                ><span class="price">$34</span
+                ><span class="tag">In stock</span></span
+              ></a
+            >
+          </li>
+          <li class="item p2 a n">
+            <a class="card" href="#sp-top"
+              ><span class="thumb t1" aria-hidden="true"></span
+              ><span class="body"
+                ><span class="name">Pine shelf</span
+                ><span class="price">$88</span
+                ><span class="tag">New · Sale</span></span
+              ></a
+            >
+          </li>
+          <li class="item p2">
+            <a class="card" href="#sp-top"
+              ><span class="thumb t4" aria-hidden="true"></span
+              ><span class="body"
+                ><span class="name">Cotton towel</span
+                ><span class="price">$15</span
+                ><span class="tag">Sold out</span></span
+              ></a
+            >
+          </li>
+        </ul>
+        <div class="empty">
+          <p class="et">No products match these filters.</p>
+          <p class="ed">
+            Nothing is both new and wrapped as a gift. Remove a filter to see
+            more.
+          </p>
+          <button type="reset" form="sp-filters" class="pick clear">
+            Clear filters
+          </button>
+        </div>
+        <p class="count"></p>
+      </div>
+
+      <fieldset class="pager">
+        <legend class="cap">Page</legend>
+        <div class="row">
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-pg"
+              id="pg-1"
+              checked
+            />1</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-pg" id="pg-2" />2</label
+          >
+          <span class="pgnote"></span>
+        </div>
+      </fieldset>
+    </section>
+
+    <section class="cell wide">
+      <h2 class="state">Loading, space reserved</h2>
+      <p class="note">
+        While the next page comes, rows as tall as the real cards stand in their
+        place, so nothing below moves when the goods arrive.
+      </p>
+      <ul class="items sk" aria-busy="true" aria-label="Loading products">
+        <li class="item">
+          <span class="card"
+            ><span class="thumb ld"></span
+            ><span class="body"
+              ><span class="bar w1"></span><span class="bar w2"></span
+              ><span class="bar w3"></span></span
+          ></span>
+        </li>
+        <li class="item">
+          <span class="card"
+            ><span class="thumb ld"></span
+            ><span class="body"
+              ><span class="bar w1"></span><span class="bar w2"></span
+              ><span class="bar w3"></span></span
+          ></span>
+        </li>
+        <li class="item">
+          <span class="card"
+            ><span class="thumb ld"></span
+            ><span class="body"
+              ><span class="bar w1"></span><span class="bar w2"></span
+              ><span class="bar w3"></span></span
+          ></span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">A card lifts its edge. The second holds hover on.</p>
+      <ul class="items two">
+        <li class="item">
+          <a class="card" href="#sp-top"
+            ><span class="thumb t3" aria-hidden="true"></span
+            ><span class="body"
+              ><span class="name">Brass lamp</span
+              ><span class="price">$79</span></span
+            ></a
+          >
+        </li>
+        <li class="item">
+          <a class="card is-hover" href="#sp-top"
+            ><span class="thumb t3" aria-hidden="true"></span
+            ><span class="body"
+              ><span class="name">Brass lamp</span
+              ><span class="price">$79</span></span
+            ></a
+          >
+        </li>
+      </ul>
+    </section>
+
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">Tab goes from card to card. The second holds focus on.</p>
+      <ul class="items two">
+        <li class="item">
+          <a class="card" href="#sp-top"
+            ><span class="thumb t4" aria-hidden="true"></span
+            ><span class="body"
+              ><span class="name">Linen cushion</span
+              ><span class="price">$22</span></span
+            ></a
+          >
+        </li>
+        <li class="item">
+          <a class="card is-focus" href="#sp-top"
+            ><span class="thumb t4" aria-hidden="true"></span
+            ><span class="body"
+              ><span class="name">Linen cushion</span
+              ><span class="price">$22</span></span
+            ></a
+          >
+        </li>
+      </ul>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp fieldset,
+  .sp legend,
+  .sp form {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    padding: 0;
+    margin-bottom: 8px;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible,
+  .sp .is-focus {
+    outline: 3px solid #f5a524;
+    outline-offset: 2px;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .ctrl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .pick:hover {
+    box-shadow: inset 0 0 0 1px #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #f5a524;
+    background: #2a2008;
+    color: #fff;
+  }
+  .sp .pick:has(input:checked)::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f5a524;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #f5a524;
+    outline-offset: 2px;
+  }
+
+  /* The list: a grid of cards, or rows */
+  .sp .results {
+    counter-reset: shown;
+  }
+  .sp .count {
+    margin-top: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .count::before {
+    content: counter(shown) ' products on this page';
+  }
+  .sp .items {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+  }
+  .sp .items.two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sp .item {
+    display: grid;
+    min-width: 0;
+    counter-increment: shown;
+  }
+  .sp .card {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    min-width: 0;
+    padding: 8px;
+    border: 1px solid #3a3a3a;
+    border-radius: 10px;
+    background: #181818;
+    color: #f5f5f5;
+    text-decoration: none;
+  }
+  .sp a.card:hover,
+  .sp .card.is-hover {
+    border-color: #fff;
+    background: #222;
+  }
+  .sp .thumb {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4/3;
+    border-radius: 8px;
+  }
+  .sp .body {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  .sp .name {
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  .sp .price {
+    font-size: 0.9375rem;
+    color: #fde68a;
+  }
+  .sp .tag {
+    font-size: 0.8125rem;
+    color: #c4c4c4;
+  }
+  .sp .nopic {
+    border: 1px dashed #6a6a6a;
+    background: #202020;
+    color: #d4d4d4;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+  .sp .t1 {
+    background-image: linear-gradient(135deg, #f5a524 0 40%, #3b2a0c 40%);
+  }
+  .sp .t2 {
+    background-image: repeating-linear-gradient(
+      45deg,
+      #1d3350 0 8px,
+      #26446b 8px 16px
+    );
+  }
+  .sp .t3 {
+    background-image: radial-gradient(circle at 70% 30%, #f5a524, #3b2a0c 70%);
+  }
+  .sp .t4 {
+    background-image: linear-gradient(200deg, #2d6a4f 0 45%, #14261e 45%);
+  }
+  .sp .t5 {
+    background-image: repeating-linear-gradient(
+      90deg,
+      #7a3d0c 0 10px,
+      #c46a1a 10px 20px
+    );
+  }
+  .sp .t6 {
+    background-image: radial-gradient(circle at 30% 70%, #a78bfa, #1d1130 70%);
+  }
+
+  /* View: the list view is one row for each product */
+  .sp:has(#v-list:checked) .results .items {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp:has(#v-list:checked) .results .card {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    align-items: center;
+  }
+  /* Density: the compact grid holds more, smaller cards and no tag line */
+  .sp:has(#d-compact:checked) .results .items {
+    gap: 6px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 6.5rem), 1fr));
+  }
+  .sp:has(#d-compact:checked):has(#v-list:checked) .results .items {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp:has(#d-compact:checked) .results .card {
+    gap: 4px;
+    padding: 6px;
+  }
+  .sp:has(#d-compact:checked) .results .tag {
+    display: none;
+  }
+  .sp:has(#d-compact:checked) .results .name,
+  .sp:has(#d-compact:checked) .results .price {
+    font-size: 0.8125rem;
+  }
+
+  /* Pages and filters: page rules first, so that a filter wins a tie */
+  .sp .results .item.p2 {
+    display: none;
+  }
+  .sp:has(#pg-2:checked) .results .item.p1 {
+    display: none;
+  }
+  .sp:has(#pg-2:checked) .results .item.p2 {
+    display: grid;
+  }
+  .sp:has(#f-stock:checked) .results .item:not(.s),
+  .sp:has(#f-sale:checked) .results .item:not(.a),
+  .sp:has(#f-new:checked) .results .item:not(.n),
+  .sp:has(#f-gift:checked) .results .item:not(.g) {
+    display: none;
+  }
+  .sp .pgnote::before {
+    content: 'Page 1 of 2';
+    font-size: 0.875rem;
+    color: #d4d4d4;
+  }
+  .sp:has(#pg-2:checked) .pgnote::before {
+    content: 'Page 2 of 2';
+  }
+
+  /* An empty result: the one combination that nothing matches */
+  .sp .empty {
+    display: none;
+    gap: 6px;
+    justify-items: start;
+    padding: 16px;
+    border: 1px dashed #6a6a6a;
+    border-radius: 10px;
+  }
+  .sp:has(#f-gift:checked):has(#f-new:checked) .empty {
+    display: grid;
+  }
+  .sp .et {
+    font-weight: 600;
+  }
+  .sp .ed {
+    font-size: 0.875rem;
+    color: #c4c4c4;
+  }
+
+  /* Loading rows: the same shapes as the cards */
+  .sp .ld {
+    border: 1px solid #3a3a3a;
+    background: #262626;
+  }
+  .sp .bar {
+    display: block;
+    height: 0.9rem;
+    border-radius: 4px;
+    background: #2e2e2e;
+  }
+  .sp .w1 {
+    width: 80%;
+  }
+  .sp .w2 {
+    width: 40%;
+  }
+  .sp .w3 {
+    width: 60%;
+  }
+  .sp .sk .item {
+    counter-increment: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sp a.card {
+      transition:
+        border-color 0.15s ease,
+        background-color 0.15s ease;
+    }
+    @keyframes sp-pulse {
+      50% {
+        opacity: 0.55;
+      }
+    }
+    .sp .sk .ld,
+    .sp .sk .bar {
+      animation: sp-pulse 1.4s ease-in-out infinite;
+    }
+  }
+</style>

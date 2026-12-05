@@ -1,0 +1,87 @@
+- main:
+  - 'heading "Settings: tabs under the title" [level=1]'
+  - paragraph: The sections of a small settings window are a row of tabs under its title. One tab is open, and its rows fill the window.
+  - heading "Rest" [level=2]
+  - paragraph: The sections are tabs under the title. Press a tab, or Tab to the row and use the arrow keys. The underline marks the open section.
+  - group "Fernbook settings, tabs":
+    - text: Settings
+    - group "Settings sections":
+      - text: Settings sections
+      - radio "Application" [checked]
+      - text: Application
+      - radio "Writing"
+      - text: Writing
+      - radio "Appearance"
+      - text: Appearance
+      - radio "Shortcuts"
+      - text: Shortcuts
+    - heading "Application" [level=3]
+    - text: Open at login Start Fernbook when you sign in.
+    - switch "Open at login Start Fernbook when you sign in."
+    - text: Show in menu bar Keep a small icon in the menu bar.
+    - switch "Show in menu bar Keep a small icon in the menu bar." [checked]
+    - text: Hide Dock icon Run without an icon in the Dock.
+    - switch "Hide Dock icon Run without an icon in the Dock."
+    - text: Keep on every desktop Stay visible when you switch desktops, full-screen ones too.
+    - switch "Keep on every desktop Stay visible when you switch desktops, full-screen ones too."
+    - text: Window size Drag an edge to resize, or go back to the first size.
+    - button "Restore default size"
+  - heading "Too many tabs" [level=2]
+  - paragraph: When the tabs do not fit, the row scrolls sideways and the last tab is cut off, which hints there is more.
+  - group "Tabs, too many for the width":
+    - group "Settings sections, narrow":
+      - text: Settings sections, narrow
+      - radio "Application" [checked]
+      - text: Application
+      - radio "Writing"
+      - text: Writing
+      - radio "Appearance"
+      - text: Appearance
+      - radio "Shortcuts"
+      - text: Shortcuts
+  - heading "Hover" [level=2]
+  - paragraph: The row under the pointer lightens and the switch gets a halo. The second window holds it on.
+  - group "Hover, live":
+    - text: Show in menu bar Keep a small icon in the menu bar.
+    - switch "Show in menu bar Keep a small icon in the menu bar." [checked]
+  - group "Hover, held on":
+    - text: Show in menu bar Keep a small icon in the menu bar.
+    - switch "Show in menu bar Keep a small icon in the menu bar." [checked]
+  - heading "Focus" [level=2]
+  - paragraph: Tab to a switch for the real ring. The second window holds the ring on.
+  - group "Focus, live":
+    - text: Check spelling Underline words that look wrong.
+    - switch "Check spelling Underline words that look wrong." [checked]
+  - group "Focus, held on":
+    - text: Check spelling Underline words that look wrong.
+    - switch "Check spelling Underline words that look wrong." [checked]
+  - heading "Press" [level=2]
+  - paragraph: While the switch is held down its knob stretches. The change applies when it is let go, with no Save button.
+  - group "Press, live":
+    - text: Roomy lines Add space between lines.
+    - switch "Roomy lines Add space between lines."
+  - group "Press, held on":
+    - text: Roomy lines Add space between lines.
+    - switch "Roomy lines Add space between lines."
+  - heading "Disabled" [level=2]
+  - paragraph: A setting that cannot change stays on screen and says why, so nobody hunts for it.
+  - group "Disabled":
+    - text: Keep on every desktop Not available while the window is full screen.
+    - switch "Keep on every desktop Not available while the window is full screen." [disabled]
+  - heading "Saving" [level=2]
+  - paragraph: A change that takes a moment shows the work and keeps the switch still until it ends.
+  - group "Saving":
+    - text: Open at login Start Fernbook when you sign in. Saving…
+    - switch "Open at login Start Fernbook when you sign in. Saving…" [checked] [disabled]
+  - heading "Error" [level=2]
+  - paragraph: A change that did not stick says so next to the setting and offers one way to try again.
+  - group "Error":
+    - text: Open at login Start Fernbook when you sign in.
+    - switch "Open at login Start Fernbook when you sign in."
+    - paragraph: Could not save. The change was not kept.
+    - button "Try again"
+  - heading "Long label" [level=2]
+  - paragraph: In a narrow window the words wrap under each other and the switch keeps its place.
+  - group "Long label":
+    - text: Keep on every desktop Stay visible when you switch desktops, full-screen ones too.
+    - switch "Keep on every desktop Stay visible when you switch desktops, full-screen ones too." [checked]

@@ -1,0 +1,50 @@
+- main:
+  - heading "Stack with dividers" [level=1]
+  - paragraph: "Sections piled one above the other at full width. The parent sets the space between them in one step, and a divider can sit in the middle of that space: none, a hairline, dots, a thick line or a line with a label."
+  - 'heading "Try it: spacing, divider and width" [level=2]'
+  - group "Spacing step":
+    - text: Spacing step
+    - radio "Tight 8px"
+    - text: Tight 8px
+    - radio "Normal 16px" [checked]
+    - text: Normal 16px
+    - radio "Loose 32px"
+    - text: Loose 32px
+    - radio "Wide 48px"
+    - text: Wide 48px
+  - group "Divider":
+    - text: Divider
+    - radio "None"
+    - text: None
+    - radio "Hairline" [checked]
+    - text: Hairline
+    - radio "Dotted"
+    - text: Dotted
+    - radio "Thick"
+    - text: Thick
+    - radio "Labelled"
+    - text: Labelled
+  - group "Width of the stack":
+    - text: Width of the stack
+    - radio "Full width" [checked]
+    - text: Full width
+    - radio "Capped 24rem"
+    - text: Capped 24rem
+  - paragraph: "step 16px = gap: 8px, divider, gap: 8px border-top: 1px solid"
+  - heading "Contact details" [level=3]
+  - paragraph: Name, phone and the address that letters go to.
+  - separator
+  - heading "Berth" [level=3]
+  - paragraph: Pier 4, berth 12, for boats up to eight metres.
+  - separator
+  - heading "Insurance" [level=3]
+  - paragraph: Certificate on file until the end of March.
+  - separator
+  - heading "Payments" [level=3]
+  - paragraph: Paid by direct debit on the first of each month.
+  - heading "Hairline" [level=2]
+  - paragraph: 1px solid Quiet; keeps sections apart.
+  - heading "Dotted" [level=2]
+  - paragraph: 2px dotted Lighter; reads as a soft break.
+  - heading "Thick" [level=2]
+  - paragraph: 4px solid A strong break between parts.

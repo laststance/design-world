@@ -13810,6 +13810,21 @@
       ]
     },
     {
+      "name": "Dashboard",
+      "category": "page-types",
+      "spellings": [],
+      "sources": [
+        {
+          "source": "entries-cited",
+          "url": "https://en.wikipedia.org/wiki/Dashboard_(computing)"
+        },
+        {
+          "source": "entries-cited",
+          "url": "https://www.nngroup.com/articles/dashboards-preattentive/"
+        }
+      ]
+    },
+    {
       "name": "Dashboard grid",
       "category": "layout",
       "spellings": [
