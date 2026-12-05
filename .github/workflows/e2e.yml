@@ -17,7 +17,10 @@ jobs:
   e2e:
     name: End-to-end tests
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # Shard 3 holds 244 of the rule tests in site-rules.spec.ts, which Playwright shards by count, not by time: it took
+    # 16 to 19 minutes of tests on 146 entries and ran past 20 (issue #45). Thirty minutes carry this size until the
+    # rules are cheaper or spread over the shards
+    timeout-minutes: 30
     # One job ran past its limit once the suite held 785 tests: six jobs take a sixth each
     strategy:
       fail-fast: false
