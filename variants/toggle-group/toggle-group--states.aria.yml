@@ -1,0 +1,61 @@
+- main:
+  - heading "Toggle group" [level=1]
+  - paragraph: A row of toggle buttons under one label. Each button stays pressed or unpressed, one at a time or any number at once.
+  - heading "Unpressed and pressed, pick any" [level=2]
+  - paragraph: Press Bold, Italic or Underline in any mix. Each stays on until you press it again, and the sample follows.
+  - group "Text style":
+    - text: Text style
+    - checkbox "Bold" [checked]
+    - text: Bold
+    - checkbox "Italic"
+    - text: Italic
+    - checkbox "Underline"
+    - text: Underline
+  - paragraph: Quarterly report
+  - heading "Pick one" [level=2]
+  - paragraph: Pressing another button releases the first. Arrow keys move along the row.
+  - group "Alignment":
+    - text: Alignment
+    - radio "Align left" [checked]
+    - text: Align left
+    - radio "Align centre"
+    - text: Align centre
+    - radio "Align right"
+    - text: Align right
+  - paragraph: Invoice 1041 is due on 14 March.
+  - heading "Hover" [level=2]
+  - paragraph: A lighter fill shows under the pointer. The second row holds it on.
+  - checkbox "Bold"
+  - text: Bold
+  - checkbox "Italic"
+  - text: Italic
+  - checkbox "Bold"
+  - text: Bold
+  - checkbox "Italic"
+  - text: Italic
+  - paragraph: "Second row: hover held on, Bold."
+  - heading "Focus" [level=2]
+  - paragraph: Tab to the first row for the real ring. The second row holds it on.
+  - checkbox "Bold"
+  - text: Bold
+  - checkbox "Italic"
+  - text: Italic
+  - checkbox "Bold"
+  - text: Bold
+  - checkbox "Italic"
+  - text: Italic
+  - paragraph: "Second row: focus held on, Bold."
+  - heading "Held down" [level=2]
+  - paragraph: The button sinks and darkens while the press is down.
+  - checkbox "Bold"
+  - text: Bold
+  - checkbox "Italic"
+  - text: Italic
+  - paragraph: Held down, held on, Bold.
+  - heading "Disabled" [level=2]
+  - paragraph: Dimmed and dashed, pressed or not. No key reaches them.
+  - checkbox "Bold" [checked] [disabled]
+  - text: Bold
+  - checkbox "Italic" [disabled]
+  - text: Italic
+  - paragraph: Bold disabled and pressed, Italic disabled and unpressed.

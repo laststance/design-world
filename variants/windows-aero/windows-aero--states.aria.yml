@@ -1,0 +1,55 @@
+- main:
+  - heading "Glass window frame" [level=1]
+  - paragraph: A see-through glass frame with a diagonal shine and glowing caption buttons, around solid content.
+  - heading "Rest" [level=2]
+  - paragraph: "One work window: glass frame, solid content."
+  - text: Invoice 1041 Draft Client
+  - textbox "Client": Northwind Studio
+  - switch "Auto-remind On" [checked]
+  - text: Auto-remind On Export 62%
+  - progressbar "Export"
+  - button "Send invoice"
+  - heading "Hover" [level=2]
+  - paragraph: Live first, held on second. A blue glow and an underlined label.
+  - button "Send invoice"
+  - button "Send invoice"
+  - heading "Focus" [level=2]
+  - paragraph: Tab to the first. The others hold focus on. A dark blue ring is added.
+  - button "Send invoice"
+  - button "Send invoice"
+  - text: Client
+  - textbox "Client": Northwind Studio
+  - heading "Pressed" [level=2]
+  - paragraph: Hold the first down. The second is held on. Deep blue with a shadow inside.
+  - button "Send invoice"
+  - button "Send invoice"
+  - heading "Disabled" [level=2]
+  - paragraph: Real disabled controls take no focus. Plain grey, no glow.
+  - button "Send invoice" [disabled]
+  - text: Client
+  - textbox "Client" [disabled]: Northwind Studio
+  - switch "Auto-remind On" [checked] [disabled]
+  - text: Auto-remind On
+  - heading "On and off" [level=2]
+  - paragraph: Click or press Space to flip either. Pearl track and ball. Green and the word say On.
+  - switch "Weekly digest Off"
+  - text: Weekly digest Off
+  - switch "Team alerts On" [checked]
+  - text: Team alerts On
+  - heading "Caption buttons" [level=2]
+  - paragraph: "Hover the close button: it floods red. Row two holds hover on."
+  - text: Live
+  - button "Minimise"
+  - button "Maximise"
+  - button "Close window": ×
+  - text: Held on
+  - button "Minimise"
+  - button "Maximise"
+  - button "Close window": ×
+  - heading "Traits" [level=2]
+  - paragraph: Four traits of the style, in words.
+  - list:
+    - listitem: Glass frame. Blurred, tinted glass for title bar and border; solid content inside.
+    - listitem: Diagonal shine. A hard-edged light streak crosses the glass.
+    - listitem: Glowing hot controls. Under the pointer a caption button glows blue; close floods red.
+    - listitem: Split-gloss pearls. A light top half and a darker lower half meet at a hard seam.

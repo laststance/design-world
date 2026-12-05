@@ -1,0 +1,12 @@
+{
+  "id": "column-view--states",
+  "entry": "column-view",
+  "title": "Column view states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A column view at rest with a working path, hovered, focused, with a locked row, long names, an empty folder, loading children and a deep path.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "column-view/states.html"
+}

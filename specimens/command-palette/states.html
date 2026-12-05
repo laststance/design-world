@@ -1,0 +1,588 @@
+<main class="sp" id="sp-top">
+  <h1>Command palette</h1>
+  <p class="lead">
+    One search box, opened by a shortcut, that finds and runs any action by its
+    name. In the first cell, Up and Down on the rows move the highlight.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Rest</h2>
+      <p class="note">
+        Open, with nothing typed yet. Pick what has been typed; the list and the
+        highlighted row follow. Enter would run the highlighted command.
+      </p>
+      <fieldset>
+        <legend class="vh">Typed so far</legend>
+        <div class="row">
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-t"
+              id="t1"
+              checked
+            />Nothing</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-t" id="t2" />inv</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-t" id="t3" />zzz</label
+          >
+        </div>
+      </fieldset>
+      <div class="pal">
+        <div class="fd f1" aria-hidden="true">
+          <span class="mg"></span
+          ><span class="ph">Type a command or search</span>
+        </div>
+        <div class="fd f2" aria-hidden="true">
+          <span class="mg"></span><span class="tx">inv</span>
+        </div>
+        <div class="fd f3" aria-hidden="true">
+          <span class="mg"></span><span class="tx">zzz</span>
+        </div>
+        <div class="res r1" role="group" aria-label="Results">
+          <p class="gh2">Suggestions</p>
+          <label class="rw"
+            ><input class="vh" type="radio" name="sp-a" id="a1" checked /><span
+              class="rt"
+              >Create invoice</span
+            ><span class="sc"><kbd>Ctrl</kbd><kbd>N</kbd></span></label
+          ><label class="rw"
+            ><input class="vh" type="radio" name="sp-a" id="a2" /><span
+              class="rt"
+              >Open project</span
+            ><span class="sc"><kbd>Ctrl</kbd><kbd>O</kbd></span></label
+          ><label class="rw"
+            ><input class="vh" type="radio" name="sp-a" id="a3" /><span
+              class="rt"
+              >Invite teammate</span
+            ></label
+          >
+          <p class="gh2">Pages</p>
+          <label class="rw"
+            ><input class="vh" type="radio" name="sp-a" id="a4" /><span
+              class="rt"
+              >Settings</span
+            ></label
+          >
+        </div>
+        <div class="res r2" role="group" aria-label="Results">
+          <p class="gh2">Commands</p>
+          <label class="rw"
+            ><input class="vh" type="radio" name="sp-b" id="b1" checked /><span
+              class="rt"
+              >Create <mark>inv</mark>oice</span
+            ><span class="sc"><kbd>Ctrl</kbd><kbd>N</kbd></span></label
+          ><label class="rw"
+            ><input class="vh" type="radio" name="sp-b" id="b2" /><span
+              class="rt"
+              ><mark>Inv</mark>ite teammate</span
+            ></label
+          >
+        </div>
+        <div class="res r3">
+          <p class="none">No commands match &ldquo;zzz&rdquo;.</p>
+          <p class="note">Check the spelling, or try a shorter word.</p>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Closed</h2>
+      <p class="note">
+        Before it opens, a button shows the shortcut. Pointer and keyboard both
+        open the palette.
+      </p>
+      <button type="button" class="trg">
+        <span class="mg"></span>Search or run a command<span class="sc"
+          ><kbd>Ctrl</kbd><kbd>K</kbd></span
+        >
+      </button>
+    </section>
+    <section class="cell">
+      <h2 class="state">Highlighted row</h2>
+      <p class="note">
+        One row is highlighted with a bar and a hint, not colour alone. Enter
+        runs it.
+      </p>
+      <div class="pal" aria-hidden="true">
+        <div class="res">
+          <div class="rw sel">
+            <span class="rt">Create invoice</span
+            ><span class="sc"><kbd>Ctrl</kbd><kbd>N</kbd></span
+            ><span class="hint">Enter</span>
+          </div>
+          <div class="rw">
+            <span class="rt">Open project</span
+            ><span class="sc"><kbd>Ctrl</kbd><kbd>O</kbd></span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">
+        A row under the pointer gets a soft fill. The second row holds hover on.
+      </p>
+      <div class="pal" aria-hidden="true">
+        <div class="res">
+          <div class="rw">
+            <span class="rt">Create invoice</span
+            ><span class="sc"><kbd>Ctrl</kbd><kbd>N</kbd></span>
+          </div>
+          <div class="rw is-hover">
+            <span class="rt">Open project</span
+            ><span class="sc"><kbd>Ctrl</kbd><kbd>O</kbd></span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">
+        Focus lives in the field. Tab to the first field; the second holds focus
+        on.
+      </p>
+      <input
+        class="in"
+        type="text"
+        aria-label="Search commands"
+        placeholder="Type a command or search"
+      />
+      <div class="fd is-focus" aria-hidden="true">
+        <span class="mg"></span><span class="ph">Type a command or search</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Filtered</h2>
+      <p class="note">
+        The typed letters are marked in each match, and the list shrinks to what
+        fits.
+      </p>
+      <div class="pal" aria-hidden="true">
+        <div class="fd" aria-hidden="true">
+          <span class="mg"></span><span class="tx">inv</span>
+        </div>
+        <div class="res">
+          <div class="rw sel">
+            <span class="rt">Create <mark>inv</mark>oice</span
+            ><span class="sc"><kbd>Ctrl</kbd><kbd>N</kbd></span>
+          </div>
+          <div class="rw">
+            <span class="rt"><mark>Inv</mark>ite teammate</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Disabled command</h2>
+      <p class="note">
+        A command that cannot run now stays listed, dimmed, with the reason
+        beside it.
+      </p>
+      <div class="pal" aria-hidden="true">
+        <div class="res">
+          <div class="rw">
+            <span class="rt">Create invoice</span
+            ><span class="sc"><kbd>Ctrl</kbd><kbd>N</kbd></span>
+          </div>
+          <div class="rw off">
+            <span class="rt">Export as PDF</span
+            ><span class="hint">Open a project first</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Loading</h2>
+      <p class="note">
+        While results are on the way, grey bars hold the place and the words say
+        what is happening.
+      </p>
+      <div class="pal" aria-hidden="true">
+        <div class="fd" aria-hidden="true">
+          <span class="mg"></span><span class="tx">inv</span>
+        </div>
+        <div class="res">
+          <p class="none">Searching&hellip;</p>
+          <span class="skb"></span><span class="skb s2"></span>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">No results</h2>
+      <p class="note">
+        An empty list says so in words and offers a next step, instead of an
+        empty box.
+      </p>
+      <div class="pal" aria-hidden="true">
+        <div class="fd" aria-hidden="true">
+          <span class="mg"></span><span class="tx">zzz</span>
+        </div>
+        <div class="res">
+          <p class="none">No commands match &ldquo;zzz&rdquo;.</p>
+          <p class="note">Check the spelling, or try a shorter word.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp fieldset,
+  .sp legend {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    padding: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible,
+  .sp .is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp label:has(> input.vh:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .pick:hover {
+    box-shadow: inset 0 0 0 1px #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #7cb7ff;
+    background: #1d3350;
+    color: #fff;
+  }
+  .sp .pick:has(input:checked)::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #7cb7ff;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  .sp .pal {
+    display: grid;
+    overflow: hidden;
+    border: 1px solid #5a5a5a;
+    border-radius: 12px;
+    background: #0f0f0f;
+  }
+  .sp .fd,
+  .sp .trg {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 0 12px;
+    font-size: 0.875rem;
+  }
+  .sp .fd {
+    border-bottom: 1px solid #3a3a3a;
+  }
+  .sp .mg {
+    position: relative;
+    flex: none;
+    width: 14px;
+    height: 14px;
+    border: 2px solid #b3b3b3;
+    border-radius: 50%;
+  }
+  .sp .mg::after {
+    content: '';
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    width: 7px;
+    height: 2px;
+    border-radius: 1px;
+    background: #b3b3b3;
+    transform: rotate(45deg);
+  }
+  .sp .ph {
+    color: #b3b3b3;
+  }
+  .sp .tx {
+    color: #fff;
+    font-weight: 600;
+  }
+  .sp .tx::after {
+    content: '';
+    display: inline-block;
+    width: 2px;
+    height: 16px;
+    margin-left: 2px;
+    background: #7cb7ff;
+    vertical-align: top;
+  }
+  .sp .res {
+    display: grid;
+    padding: 4px 4px 8px;
+  }
+  .sp .gh2 {
+    padding: 8px 8px 4px;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #b3b3b3;
+  }
+  .sp .rw {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 8px 0 12px;
+    border-left: 3px solid transparent;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .rt {
+    flex: 1;
+    min-width: 0;
+  }
+  .sp mark {
+    background: none;
+    color: #fff;
+    font-weight: 700;
+    text-decoration: underline;
+  }
+  .sp .sc {
+    display: inline-flex;
+    gap: 4px;
+  }
+  .sp kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 6px;
+    border: 1px solid #7a7a7a;
+    border-radius: 6px;
+    background: #1f1f1f;
+    color: #d4d4d4;
+    font:
+      500 0.75rem/1 'Geist Mono',
+      ui-monospace,
+      monospace;
+  }
+  .sp .hint {
+    padding: 2px 8px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .rw:hover,
+  .sp .rw.is-hover {
+    background: #242424;
+  }
+  .sp .sel,
+  .sp label.rw:has(input:checked) {
+    border-left-color: #7cb7ff;
+    background: #1d3350;
+    color: #fff;
+    font-weight: 700;
+  }
+  .sp .off {
+    color: #b3b3b3;
+    cursor: not-allowed;
+  }
+  .sp .off:hover {
+    background: none;
+  }
+  .sp .none {
+    padding: 12px 12px 4px;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .sp .res .note {
+    padding: 0 12px 8px;
+  }
+  .sp .skb {
+    display: block;
+    height: 20px;
+    margin: 12px;
+    border-radius: 6px;
+    background: #2a2a2a;
+  }
+  .sp .s2 {
+    width: 55%;
+  }
+  .sp .trg {
+    width: 100%;
+    max-width: 22rem;
+    justify-self: start;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #d4d4d4;
+    cursor: pointer;
+  }
+  .sp .trg .sc {
+    margin-left: auto;
+  }
+  .sp .trg:hover {
+    border-color: #fff;
+    background: #2c2c2c;
+  }
+  .sp .in {
+    min-height: 48px;
+    padding: 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #0f0f0f;
+    color: #f5f5f5;
+    font: inherit;
+    font-size: 0.875rem;
+  }
+  .sp .fd.is-focus {
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+  }
+  .sp .f2,
+  .sp .f3,
+  .sp .r2,
+  .sp .r3 {
+    display: none;
+  }
+  .sp:has(#t2:checked) .f1,
+  .sp:has(#t2:checked) .r1,
+  .sp:has(#t3:checked) .f1,
+  .sp:has(#t3:checked) .r1 {
+    display: none;
+  }
+  .sp:has(#t2:checked) .f2,
+  .sp:has(#t3:checked) .f3 {
+    display: flex;
+  }
+  .sp:has(#t2:checked) .r2,
+  .sp:has(#t3:checked) .r3 {
+    display: grid;
+  }
+</style>

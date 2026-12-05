@@ -1,0 +1,54 @@
+- main:
+  - heading "Choice cards" [level=1]
+  - paragraph: Options drawn as large cards. The whole card is the control, and the marker in its corner says which kind of choice it is.
+  - heading "Rest and selected, pick one" [level=2]
+  - paragraph: "Press any part of a card. Round markers mean one choice: picking another card releases this one."
+  - group "Plan":
+    - text: Plan
+    - radio "Starter Free One project, 2 GB of files."
+    - text: Starter Free One project, 2 GB of files.
+    - radio "Team 12 a month Ten projects, 50 GB of files." [checked]
+    - text: Team 12 a month Ten projects, 50 GB of files.
+    - radio "Studio 30 a month No limits, audit log included."
+    - text: Studio 30 a month No limits, audit log included.
+  - heading "Pick several" [level=2]
+  - paragraph: "Square markers mean any number: each card toggles on its own."
+  - group "Add-ons":
+    - text: Add-ons
+    - checkbox "Priority support 5 a month Replies within one hour." [checked]
+    - text: Priority support 5 a month Replies within one hour.
+    - checkbox "Extra storage 8 a month Another 100 GB of files."
+    - text: Extra storage 8 a month Another 100 GB of files.
+    - checkbox "Audit log 3 a month Every change, kept a year."
+    - text: Audit log 3 a month Every change, kept a year.
+  - heading "Hover" [level=2]
+  - paragraph: The border lightens under the pointer. The second card holds it on.
+  - radio "Starter Free One project."
+  - text: Starter Free One project.
+  - radio "Team 12 a month Ten projects."
+  - text: Team 12 a month Ten projects.
+  - heading "Focus" [level=2]
+  - paragraph: Tab to the first card for the real ring. The second card holds it on.
+  - radio "Starter Free One project."
+  - text: Starter Free One project.
+  - radio "Team 12 a month Ten projects."
+  - text: Team 12 a month Ten projects.
+  - heading "Pressed" [level=2]
+  - paragraph: The card darkens while the press is down.
+  - radio "Studio 30 a month No limits."
+  - text: Studio 30 a month No limits.
+  - heading "Disabled" [level=2]
+  - paragraph: A dashed, dimmed card with the reason in words. It takes no focus.
+  - radio "Studio Sold out Not on offer in your region." [disabled]
+  - text: Studio Sold out Not on offer in your region.
+  - radio "Team 12 a month Locked to your current plan." [checked] [disabled]
+  - text: Team 12 a month Locked to your current plan.
+  - heading "Error" [level=2]
+  - paragraph: Nothing is chosen, and the form needs one. The group is outlined and says so.
+  - group "Plan, required":
+    - text: Plan, required
+    - radio "Starter Free One project."
+    - text: Starter Free One project.
+    - radio "Team 12 a month Ten projects."
+    - text: Team 12 a month Ten projects.
+    - paragraph: Choose a plan to continue.

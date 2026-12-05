@@ -1,0 +1,12 @@
+{
+  "id": "disclosure-triangle--states",
+  "entry": "disclosure-triangle",
+  "title": "Disclosure triangle states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "It shows working triangles that open and close with a click, and it also shows the hover, focus, pressed, locked, leaf-row and nested-outline forms of them.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "disclosure-triangle/states.html"
+}

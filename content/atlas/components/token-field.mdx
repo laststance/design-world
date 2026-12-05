@@ -1,0 +1,105 @@
+---
+title: 'Token Field'
+description: 'A token field is a text field that turns each finished entry into a small rounded token inside the field, so every value can be selected, edited or removed on its own while typing carries on after it.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Tag input'
+  - 'Token input'
+  - 'Recipient field'
+  - 'Chips input'
+describedAs:
+  - 'the To line of an email, where each address turns into a small rounded bubble'
+  - 'a box where every word you finish typing turns into a little pill with a cross'
+  - 'press comma or Return after typing a name and it snaps into a little removable bubble'
+  - 'the keywords box when you write a post, where each word you type becomes its own removable label'
+  - 'tap a little pill in the box to pick it, then delete just that one'
+describedAsJa:
+  - 'メールの宛先欄のように、入力したアドレスが丸い小さな枠に変わる欄'
+  - '打ち終えた言葉が、×付きの小さな丸い札に変わる入力欄'
+  - 'カンマやEnterを押すと、打ちかけの言葉がそこで確定して、ひとかたまりになる欄'
+  - 'ブログの記事を書くときのキーワード欄で、入れた言葉ごとに消せる小さな札が並ぶもの'
+  - '札をタップして選び、そこだけ消せるので、全部を打ち直さずに直せる入力欄'
+notTheSameAs:
+  - entry: multi-select
+    difference: 'takes its values from a fixed list, where a token field keeps what the person types'
+  - entry: tag
+    difference: 'is a static label on an item, where a token lives inside an editable field'
+  - entry: text-input
+    difference: 'holds one plain string, where a token field holds separate values'
+usedFor: 'Mail composers, tagging boxes and filter bars use a token field for a short list of values that the person types, such as recipients, keywords or labels. A comma or the Return key turns the text into a token, so the field shows what is already counted and what is still being typed. Suggestions can help with known values while the field still accepts new ones.'
+checks:
+  - 'A commit key such as Return or a comma turns the typed text into a token, and the caret stays after it.'
+  - 'Pasting a comma-separated list creates one token for each value.'
+  - 'Backspace in an empty field selects the last token first and removes it on the second press.'
+  - 'Each token has a remove control whose name says what it removes, and additions and removals are announced.'
+  - 'A token that fails validation is marked by an icon or words as well as by colour.'
+read:
+  - title: 'Token Field'
+    url: 'https://namethatui.com/macos/token-field'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'the heading "Token Field" and the line "also called token input, recipient field, tag input, pill input"'
+  - title: 'Tag input (token field)'
+    url: 'https://vocab.design/tag-input'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Tag input" and the line "also called token field, tags input (mantine), chips input, pill input"'
+  - title: 'TagsInput'
+    url: 'https://mantine.dev/core/tags-input/'
+    publisher: 'Mantine'
+    kind: 'Documentation'
+    lookFor: 'the heading "TagsInput" and the line "Capture a list of values from user with free input and suggestions"'
+see: []
+platform: desktop
+tier: 3
+search:
+  keywords:
+    - tag input
+    - token input
+    - recipient field
+    - chips input
+    - line
+    - email
+    - each
+    - address
+    - turns
+    - small
+    - rounded
+    - bubble
+    - box
+    - every
+    - word
+    - you
+    - finish
+    - typing
+    - little
+    - pill
+    - cross
+    - press
+    - comma
+    - return
+    - name
+    - snaps
+    - removable
+    - keywords
+    - write
+    - post
+    - type
+    - becomes
+    - own
+    - label
+    - tap
+    - pick
+    - delete
+    - just
+    - one
+    - メールの宛先欄のように、入力したアドレスが丸い小さな枠に変わる欄
+    - 打ち終えた言葉が、×付きの小さな丸い札に変わる入力欄
+    - カンマやEnterを押すと、打ちかけの言葉がそこで確定して、ひとかたまりになる欄
+    - ブログの記事を書くときのキーワード欄で、入れた言葉ごとに消せる小さな札が並ぶもの
+    - 札をタップして選び、そこだけ消せるので、全部を打ち直さずに直せる入力欄
+---
+
+<EntryPage />

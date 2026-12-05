@@ -1,0 +1,12 @@
+{
+  "id": "windows-aero--states",
+  "entry": "windows-aero",
+  "title": "Glass window frame",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "One work window with a blurred glass frame around a solid content area, shown at rest, hovered, focused, pressed, disabled and on or off, plus the glowing caption buttons.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "windows-aero/states.html"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "comparison-slider--states",
+  "entry": "comparison-slider",
+  "title": "Comparison slider states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A five-stop before and after slider that works with a click or the arrow keys, shown at rest, hovered, focused, dragging, at both ends and locked.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "comparison-slider/states.html"
+}

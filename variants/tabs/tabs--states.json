@@ -1,0 +1,12 @@
+{
+  "id": "tabs--states",
+  "entry": "tabs",
+  "title": "Tabs states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A working tab row with underline marks, shown at rest, selected, hovered, focused, pressed, disabled and as a vertical list, each with its name.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "tabs/states.html"
+}
