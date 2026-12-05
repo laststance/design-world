@@ -1,6 +1,6 @@
 - main:
   - heading "Template packs" [level=1]
-  - paragraph: Tick a pack and the search row turns into the count and the actions, in the same row. Clear, Escape or unticking the last pack brings the search back.
+  - paragraph: Tick a pack and the search row turns into the count and the actions, in the same row at the same height. Clear, Escape or unticking the last pack brings the search back.
   - status
   - button "Reset the list"
   - group "Search and filter":
@@ -90,10 +90,10 @@
     - list:
       - listitem:
         - heading "Toolbar at rest" [level=3]
-        - paragraph: The master box, the search and the shelf stand on one row of the same height the swapped row will have.
+        - paragraph: The master box, the search and the shelf stand in a row of the same height the swapped row will have.
       - listitem:
         - heading "Swapped row" [level=3]
-        - paragraph: Ticking one pack swaps the search for the count and the actions in the same row, so that the list does not move.
+        - paragraph: "Ticking one pack swaps the search for the count and the actions in the same row, at the same height: two lines below 768 px, the search over the shelf and then the count over the actions, and one line from there, so that the list does not move."
       - listitem:
         - heading "Context chip" [level=3]
         - paragraph: While the search is hidden, a chip names the search and the shelf that the count belongs to.
@@ -126,7 +126,7 @@
         - paragraph: Delete turns the bar into a question with Cancel and Delete, and the focus goes to Cancel, the safe answer.
       - listitem:
         - heading "Locked pack skipped" [level=3]
-        - paragraph: A locked pack can be ticked, and Delete says in words that it will be left alone; the count on the button is of the packs that go.
+        - paragraph: A locked pack can be selected, and Delete says in words that it will be left alone; the count on the button is of the packs that go.
       - listitem:
         - heading "Empty list" [level=3]
         - paragraph: A search that matches nothing, or a list every pack of which was deleted, gives way to a dashed box that says so.

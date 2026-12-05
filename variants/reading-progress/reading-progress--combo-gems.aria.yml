@@ -1,7 +1,7 @@
 - main:
   - heading "How a returned book finds its shelf" [level=1]
   - paragraph: Press the gem beside a block when you have read it. Marks within ten seconds of each other build a combo.
-  - text: Combo ×0 ◆ 0 / 5
+  - text: Combo ×0 0 / 5
   - list:
     - listitem:
       - button "Mark “Introduction” as read"

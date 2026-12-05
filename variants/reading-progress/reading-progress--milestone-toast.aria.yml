@@ -56,10 +56,44 @@
       - checkbox "Mark “Summary” as read"
       - text: Mark “Summary” as read
       - paragraph: Read the stations in order. A book that stopped early is found by the station before the one that never saw it.
-  - text: Page 2 of 2
+  - text: Page 1 of 2
   - list "Milestones":
     - listitem: First step
     - listitem: Halfway
     - listitem: Finished
   - status
   - group: Next page
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every look of the dots, the shelf, the toast and the Next page card, held still and named. The page above is the real thing.
+    - list:
+      - listitem:
+        - heading "Unread" [level=3]
+        - paragraph: "A small grey ring: the block is not marked, and marking is quiet."
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over the ring: its edge turns light. A touch screen has no hover."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on the ring: a blue ring stands round it, and Space marks the block."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "A button or a finger is down on the ring: it turns darker."
+      - listitem:
+        - heading "Marked" [level=3]
+        - paragraph: The ring grows into a gold disc with a tick, and the counter steps on. Nothing else opens unless this block is a milestone.
+      - listitem:
+        - heading "Milestone shelf" [level=3]
+        - paragraph: Three dots, First step, Halfway and Finished, fill gold as each is reached, so that the milestones stay in words after the toast is gone.
+      - listitem:
+        - heading "Toast" [level=3]
+        - paragraph: A gold pill opens under the bar at the first block, the halfway point and the last block, and leaves by itself. Without motion it is only said in the status line.
+      - listitem:
+        - heading "Status line" [level=3]
+        - paragraph: The same milestone in words, for a screen reader and for a reader who has motion turned off.
+      - listitem:
+        - heading "Next page, not finished" [level=3]
+        - paragraph: The card says how many blocks are unread and gives a medal for what was read. It never says "Page finished".
+      - listitem:
+        - heading "Next page, finished" [level=3]
+        - paragraph: With every block read the card says the page is finished and gives gold.

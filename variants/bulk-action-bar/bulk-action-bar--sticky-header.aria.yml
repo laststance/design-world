@@ -1,6 +1,6 @@
 - main:
   - heading "Template packs" [level=1]
-  - paragraph: "Scroll the list: the header stays. Tick a pack and the header turns into the count and the actions, while the search above it keeps working."
+  - paragraph: "Scroll the list: the header stays. Tick a pack and the header turns into the count and the actions in the same line, while the search above it keeps working."
   - status
   - button "Reset the list"
   - searchbox "Search packs"
@@ -95,7 +95,7 @@
         - paragraph: "A row of the table stays at the top of the list: the master box, the sort button and the count of packs. The search above it never changes."
       - listitem:
         - heading "Header while ticked" [level=3]
-        - paragraph: The same row becomes the count and the actions, and the check boxes of the rows stay in sight.
+        - paragraph: The same row becomes the count and the actions, in the same one line and the same height. Below 768 px Copy to…, Delete and Clear are icons that keep their words as their names. The check boxes of the rows stay in sight.
       - listitem:
         - heading "Check box at rest" [level=3]
         - paragraph: "An empty box: the pack is not ticked."
@@ -125,7 +125,7 @@
         - paragraph: Delete turns the bar into a question with Cancel and Delete, and the focus goes to Cancel, the safe answer.
       - listitem:
         - heading "Locked pack skipped" [level=3]
-        - paragraph: A locked pack can be ticked, and Delete says in words that it will be left alone; the count on the button is of the packs that go.
+        - paragraph: A locked pack can be selected, and Delete says in words that it will be left alone; the count on the button is of the packs that go.
       - listitem:
         - heading "Empty list" [level=3]
         - paragraph: A search that matches nothing, or a list every pack of which was deleted, gives way to a dashed box that says so.
