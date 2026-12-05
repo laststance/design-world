@@ -500,14 +500,16 @@ decision page (Read, Used for and Check): `features/entry/EntrySection.astro`, `
 
 Used by: the specimens that show states a reader can only reach by acting: the Kanban board, the file upload, the
 property filter and the three drawers (`specimens/<entry>/StateKey.tsx`). All of them draw their key with
-`specimens/shared/StateKeyList.tsx` and its classes (`state-key-class-names.ts`); a key that stands beside a panel
-(the push and inline drawers) sizes its columns by the room it has, not by the window's width, through the list's
-`listClass` and `itemClass`.
+`specimens/shared/StateKeyList.tsx` and its classes (`state-key-class-names.ts`).
 
 - A section headed "States", a sentence under it that says what the key is of and where the live thing is, then a list
-  with one item for each state of the thing: a pinned sample beside its name (an `h3`) and one sentence about how the
-  state looks. The list is one column on a phone, two from 768px and three from 1024px; an item puts the sample above
-  its words on a phone and beside them (a 9.5rem column) from 640px.
+  with one item for each state of the thing: a pinned sample over its name (an `h3`) and one sentence about how the
+  state looks. The sample is always over its words, in the width of its column, so that a sample that is wider than a
+  few words (a stepper, a row of icons) never wraps; the words stand at 60 characters at most. The list has as many
+  columns as the room it has holds, each at least 19rem wide (`repeat(auto-fill, minmax(min(100%, 19rem), 1fr))`): the
+  list's own width counts, not the window's, so a key beside a panel is laid out as one with the page to itself. An
+  item is no card: a hairline above it and 12px of room, since the samples keep the radius of the thing they show (4 to
+  16px) and no outer radius would be concentric with all of them ("Specimens: feedback, motion and states").
 - The live specimen is the real thing, and the key is the page naming what each look is. A sample is held in its state
   by plain classes, not by the pointer, the keyboard or the board.
 - A sample is a picture: `aria-hidden`, with nothing in it that takes focus, so that it is never a Tab stop
