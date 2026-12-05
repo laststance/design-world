@@ -97,6 +97,15 @@ export const LEFT_OUT_FOLDERS: Readonly<Record<string, string>> = {
 /** The files the walk leaves out wherever it meets them: what the operating system writes into a folder. */
 export const LEFT_OUT_FILES: readonly string[] = ['.DS_Store']
 
+/**
+ * The folder of the owner's found designs in the project's main checkout, from the project's root. The owner copied the
+ * found designs there on 2026-12-06; git ignores it, so that nothing of it is ever committed.
+ */
+export const FOUND_DESIGNS_PROJECT_FOLDER = 'Web UI'
+
+/** The folder the found designs were collected in, from the home folder: the walk reads it when the project holds no copy. */
+export const FOUND_DESIGNS_HOME_FOLDER = 'Pictures/Web UI'
+
 /** The name of the manifest file a session may have in its own folder. */
 const MANIFEST_FILE = '.manifest.json'
 
@@ -107,12 +116,15 @@ const MANIFEST_FILE = '.manifest.json'
  * @param folder - The folder to list, as a path on this machine.
  * @param sessionFolder - The folder the session's own part starts at, which the left-out folders are named from.
  * @param nested - The folders, from the session's folder, that are no part of the session.
+ * @param leftOutFolders - The names of the folders to leave out wherever they stand: the {@link LEFT_OUT_FOLDERS} for a
+ * session, none for the found designs, where no folder may go without a row for its files.
  * @returns The paths of the files found, on this machine.
  */
 function filesIn(
   folder: string,
   sessionFolder: string,
   nested: readonly string[],
+  leftOutFolders: Readonly<Record<string, string>> = LEFT_OUT_FOLDERS,
 ): string[] {
   const found: string[] = []
   // Each item of the folder is a folder to list or leave out, or a file to hash
@@ -120,11 +132,11 @@ function filesIn(
     const path = join(folder, item.name)
     // A folder is left out, is no part of the session, or is listed in turn
     if (item.isDirectory()) {
-      const isLeftOut = Object.hasOwn(LEFT_OUT_FOLDERS, item.name)
+      const isLeftOut = Object.hasOwn(leftOutFolders, item.name)
       const isNested = nested.includes(relative(sessionFolder, path))
       // A folder that is neither left out nor outside the session is listed in turn
       if (!isLeftOut && !isNested) {
-        found.push(...filesIn(path, sessionFolder, nested))
+        found.push(...filesIn(path, sessionFolder, nested, leftOutFolders))
       }
     } else if (item.isFile() && !LEFT_OUT_FILES.includes(item.name)) {
       // A file the system wrote is left out; any other is part of the session
@@ -229,4 +241,62 @@ export function walkSession(home: string, root: SessionRoot): WalkedSession {
  */
 export function walkSessions(home: string): WalkedSession[] {
   return SESSION_ROOTS.map((root) => walkSession(home, root))
+}
+
+/**
+ * Finds the folder the owner's found designs are read from on this machine: the copy in the project's checkout when it
+ * is there, and the folder the designs were collected in otherwise. Both hold the same files with the same hashes, so
+ * the ledger's rows are the same whichever is read.
+ *
+ * {@link walkFoundDesigns} calls it; a worktree has no copy (only the main checkout does), so it reads the home folder.
+ *
+ * @param projectRoot - The project's folder.
+ * @param home - The home folder.
+ * @returns The folder's path on this machine.
+ * @throws When neither folder is on this machine: a walk that skipped the found designs would let the script say that
+ * every file has a destination when it had not looked at them.
+ *
+ * @example
+ * ```ts
+ * foundDesignsFolder('/work/design-world', '/Users/someone') // => '/Users/someone/Pictures/Web UI' in a worktree
+ * ```
+ */
+export function foundDesignsFolder(projectRoot: string, home: string): string {
+  const inProject = join(projectRoot, FOUND_DESIGNS_PROJECT_FOLDER)
+  // The project's copy is the one the owner told the workers to read
+  if (existsSync(inProject)) {
+    return inProject
+  }
+  const inHome = join(home, FOUND_DESIGNS_HOME_FOLDER)
+  // The folder of the owner's collection stands in for a checkout with no copy (a worktree)
+  if (existsSync(inHome)) {
+    return inHome
+  }
+  throw new Error(
+    `The found designs are on neither ${FOUND_DESIGNS_PROJECT_FOLDER}/ of the project nor ${FOUND_DESIGNS_HOME_FOLDER}/ of the home folder of this machine.`,
+  )
+}
+
+/**
+ * Hashes every file of the owner's found designs: the captures, and the notes and the script that stand beside them.
+ * Nothing is left out but the files the system writes ({@link LEFT_OUT_FILES}), so that a file added to the folder has
+ * no row until it gets one.
+ *
+ * `pnpm sources:ledger` calls it beside {@link walkSessions}; the ledger's generator calls it too.
+ *
+ * @param projectRoot - The project's folder, which may hold the copy of the found designs.
+ * @param home - The home folder, which holds the collection when the project holds no copy.
+ * @returns The SHA-256 of each file, in no particular order; two files with the same bytes give the same hash twice.
+ * @throws When the folder is not on this machine ({@link foundDesignsFolder}).
+ *
+ * @example
+ * ```ts
+ * walkFoundDesigns(process.cwd(), homedir()).length // => 109
+ * ```
+ */
+export function walkFoundDesigns(projectRoot: string, home: string): string[] {
+  const folder = foundDesignsFolder(projectRoot, home)
+  return filesIn(folder, folder, [], {}).map((path) =>
+    hashBytes(readFileSync(path)),
+  )
 }

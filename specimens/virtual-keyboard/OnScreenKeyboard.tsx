@@ -21,6 +21,7 @@ import {
   LAST_KEY_CLASS,
   SIZE_NOTE_CLASS,
 } from './class-names.ts'
+import { whenFacesAreIn } from './faces-in.ts'
 import { FieldRow } from './FieldRow.tsx'
 import { FIELDS, fieldOf, layoutFor } from './keyboard-layouts.ts'
 import type { FieldId, Key } from './keyboard-layouts.ts'
@@ -91,13 +92,26 @@ export default function OnScreenKeyboard({
     const scroller = zone?.closest('main')
     // Nothing is raised, or the zone is not on the page
     if (state.activeField === null || !zone || !scroller) {
-      return
+      return undefined
     }
-    const delta = scrollDeltaToReveal(
-      zone.getBoundingClientRect().bottom,
-      scroller.getBoundingClientRect().bottom,
-    )
-    scroller.scrollTop += delta
+    // A raise that has been put away, or another that has taken its place, is no longer this one's to scroll for
+    let isCurrent = true
+    // The page's own faces are in before the zone is measured: with the machine's face in their place the card above the
+    // keys is a pixel or more higher or lower, and the scroll came out differently on each machine
+    void whenFacesAreIn(document).then(() => {
+      // The raise ended while the faces were on their way
+      if (!isCurrent) {
+        return
+      }
+      const delta = scrollDeltaToReveal(
+        zone.getBoundingClientRect().bottom,
+        scroller.getBoundingClientRect().bottom,
+      )
+      scroller.scrollTop += delta
+    })
+    return (): void => {
+      isCurrent = false
+    }
   }, [state.activeField])
 
   // After an edit by a key the caret goes where the edit left it, as it does in a field typed in by hand

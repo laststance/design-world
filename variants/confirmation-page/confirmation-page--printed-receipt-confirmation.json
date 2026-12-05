@@ -1,0 +1,15 @@
+{
+  "id": "confirmation-page--printed-receipt-confirmation",
+  "entry": "confirmation-page",
+  "title": "Printed receipt",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Shows the receipt itself as a printed slip with a stamp, and repeats the total and the next date in plain text beside it, so the slip is not the only place to read them.",
+  "platform": "web",
+  "movesByItself": true,
+  "stillState": "closed",
+  "specimen": "confirmation-page/printed-receipt.html",
+  "position": 2,
+  "sourceHash": "8b7ace68952f6fec997bdcf95ba825bee0fb7ebcf7b21b3bf5bff30013a0d144"
+}

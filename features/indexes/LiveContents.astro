@@ -1,10 +1,11 @@
 ---
 /**
- * The home page's "Pattern library": every area with something published, linked, with its sentence and its number of
- * entries, in two columns from 48rem, under words that name the step a row leads to ({@link CHOOSE_AN_AREA}: a row
- * opens an area, not yet a pattern), which arrive between the heading and the rows (`theme.css`, `.list-lead`);
- * "Nothing is published yet." alone while there is none, so that the home page links nowhere empty and sends the
- * reader nowhere.
+ * The home page's list of areas, under its heading "Atlas": every area with something published, linked, with its
+ * sentence and its number of entries, in two columns from 48rem, under one paragraph of words that name the step a row
+ * leads to and say what an entry page gives ({@link areaListLead}), which arrives between the heading and the rows
+ * (`theme.css`, `.list-lead`); "Nothing is published yet." alone while there is none, so that the home page links
+ * nowhere empty and sends the reader nowhere. A row carries no title that another page shares: the area's name
+ * travels from the Atlas's tiles alone ("Focus and motion", DESIGN.md).
  *
  * Rendered by {@link HomePage} while the home page builds; its Markdown copy is written from {@link liveContentsList}.
  *
@@ -14,20 +15,15 @@
  * ```
  */
 import { loadCatalog } from '../../lib/catalog.ts'
-import { CHOOSE_AN_AREA, liveAreaLinks } from './index-lists.ts'
+import { areaListLead, homeAreaRows } from './index-lists.ts'
 import LinkRows from './LinkRows.astro'
 
-const rows = liveAreaLinks(loadCatalog()).map((link) => ({
-  title: link.label,
-  address: link.address,
-  note: link.description,
-  meta: link.entryCount,
-  titleStyle: link.titleStyle,
-}))
+const catalog = loadCatalog()
+const rows = homeAreaRows(catalog)
 ---
 
 <LinkRows columns={2} rows={rows}>
   <p class="list-lead" slot="lead">
-    {CHOOSE_AN_AREA}
+    {areaListLead(catalog)}
   </p>
 </LinkRows>
