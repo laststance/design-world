@@ -8,6 +8,7 @@ import { canHover } from '../shared/pointer-kind.ts'
 
 import { PRODUCT_DESTINATIONS } from './bar-content.ts'
 import {
+  hasScrolledAway,
   initialBarMenuState,
   LEAVE_GRACE_MS,
   nextBarMenuState,
@@ -70,9 +71,15 @@ export function BarDropdown({ initialState }: BarDropdownProps): ReactElement {
       }
       dispatch('outside-press')
     }
-    // A scroll does not bubble, so it is taken in the capture phase from whichever area of the page scrolls
+    // The page scrolls inside the screen's main area; where it stood when the panel opened is the place to measure from
+    const scroller = frameRef.current?.closest('main') ?? null
+    const topWhenOpened = scroller?.scrollTop ?? 0
+    // A scroll does not bubble, so it is taken in the capture phase; only a real move of the page puts the panel away
     const closeOnScroll = (): void => {
-      dispatch('scroll')
+      // A page that moved a few px (a browser bringing a control into view) leaves the panel where it is
+      if (hasScrolledAway(topWhenOpened, scroller?.scrollTop ?? 0)) {
+        dispatch('scroll')
+      }
     }
     document.addEventListener('pointerdown', closeOnOutsidePress)
     document.addEventListener('scroll', closeOnScroll, {

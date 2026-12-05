@@ -36,6 +36,12 @@ export type BarMenuEvent =
  */
 const SCROLLED_AFTER_PX = 8
 
+/**
+ * How far the page may scroll under an open dropdown before it goes: a browser that brings a control into view moves
+ * the page by a few px, and that is no reader moving on.
+ */
+const SCROLLED_AWAY_AFTER_PX = 8
+
 /** How long a hovering pointer may be off the trigger and the panel (crossing the gap between them) before the panel goes. */
 export const LEAVE_GRACE_MS = 140
 
@@ -113,4 +119,28 @@ export function nextBarMenuState(
  */
 export function isScrolled(scrollY: number): boolean {
   return scrollY > SCROLLED_AFTER_PX
+}
+
+/**
+ * Tells whether the page has scrolled far enough from where it stood when the dropdown opened for the panel to be over
+ * content that the reader has left.
+ *
+ * The dropdown calls it on every scroll while it is open.
+ *
+ * @param topWhenOpened - How far the page had scrolled when the panel opened, in px.
+ * @param topNow - How far it has scrolled now, in px.
+ * @returns Whether the page moved more than {@link SCROLLED_AWAY_AFTER_PX}, either way.
+ *
+ * @example
+ * ```ts
+ * hasScrolledAway(0, 3) // => false
+ * hasScrolledAway(0, 300) // => true
+ * hasScrolledAway(300, 120) // => true
+ * ```
+ */
+export function hasScrolledAway(
+  topWhenOpened: number,
+  topNow: number,
+): boolean {
+  return Math.abs(topNow - topWhenOpened) > SCROLLED_AWAY_AFTER_PX
 }

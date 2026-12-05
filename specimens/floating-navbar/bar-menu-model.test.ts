@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 
 import {
+  hasScrolledAway,
   initialBarMenuState,
   isScrolled,
   nextBarMenuState,
@@ -143,6 +144,24 @@ test('counts the page as scrolled past 8 px and not before', () => {
 
   // Act
   const answers = offsets.map(isScrolled)
+
+  // Assert
+  expect(answers).toEqual([false, false, true, true])
+})
+
+test('counts a page that moved up to 8 px from where the panel opened as still there, and one that moved more, either way, as gone', () => {
+  // Arrange
+  const moves = [
+    [0, 3],
+    [0, 8],
+    [0, 9],
+    [300, 120],
+  ] as const
+
+  // Act
+  const answers = moves.map(([topWhenOpened, topNow]) =>
+    hasScrolledAway(topWhenOpened, topNow),
+  )
 
   // Assert
   expect(answers).toEqual([false, false, true, true])
