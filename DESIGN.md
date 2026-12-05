@@ -338,7 +338,8 @@ characters (`DW1112`).
   - Text is set in the page's own faces, Albert Sans and Geist Mono, which the document serves: never a face the page
     does not serve (`Impact`, `Arial Black`, `Courier New`), and never a character those faces lack (`←`, `→`, `▾`,
     `›`, `✓`): the machine draws it in its own face, at its own width. Draw it as an icon
-    (`specimens/shared/popup-icons.tsx`).
+    (`specimens/shared/popup-icons.tsx`). A weight the page does not serve (Geist Mono has 400 and 500) is made by the
+    machine as well, at its own width: a box that holds such words has a width of its own.
   - An inline `code` in a line of text has `line-height: 0` (`leading-[0]`): its face stands at a different distance
     from the baseline than the text's and lifts the line by a pixel on one machine.
   - Words in a picture are HTML over the drawing, in a box of a set width at a place of whole pixels, never SVG

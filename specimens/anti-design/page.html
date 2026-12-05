@@ -359,12 +359,16 @@
     font-size: 0.95rem;
     font-weight: 700;
   }
+  /* The two boxes are tilted, and the box of a tilted element is read from its width: a bold that the page does not serve
+     (Geist Mono has 400 and 500) is made by the machine at its own width, so each box has a width of its own */
   .sp .ad-box.b1 {
+    width: 9.5rem;
     background: #ff00ff;
     margin-left: 3rem;
     transform: rotate(3deg);
   }
   .sp .ad-box.b2 {
+    width: 12.25rem;
     background: #00ffff;
     margin-top: -0.4rem;
     transform: rotate(-1.5deg);
