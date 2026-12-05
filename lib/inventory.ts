@@ -247,6 +247,7 @@ export function entriesCalled(
   const positions = new Set<number>()
   // Each name of the lookup finds the entries that go by it, without a look at the other entries
   for (const name of names) {
+    // The positions of the entries that go by this name, if any does
     for (const position of positionsByName.get(foldName(name)) ?? []) {
       positions.add(position)
     }
@@ -285,6 +286,7 @@ function nameIndexOf(catalog: Catalog): NameIndex {
   }
   const entries = shownEntries(catalog)
   const positionsByName = new Map<string, number[]>()
+  // Every entry is folded once, whatever the number of rows
   for (const [position, entry] of entries.entries()) {
     // Each entry is listed once under a name, however many of its names fold to it
     for (const name of new Set(
