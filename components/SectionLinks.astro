@@ -114,22 +114,19 @@ const { links, variant } = Astro.props
     }
   }
 
-  /* The menu: one section per row in the size of a sub-heading, above the page tree, whose rows keep their own size. */
-  .menu {
-    margin-bottom: var(--space-24);
-    padding-bottom: var(--space-24);
-    border-bottom: 1px solid var(--line);
-  }
-
+  /* The menu: the sections in a grid of rows 48px high in the size of a sub-heading, as many to a row as the menu's width
+     holds, standing still above the page tree (theme.css), so that all of them are in view whatever row of the tree is.
+     At 390px two to a row (four rows), and a word as long as "Exhibitions" still fits a cell at 320px. */
   .menu ul {
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
     gap: var(--space-2);
   }
 
   .menu a {
     display: flex;
     align-items: center;
-    min-height: 56px;
+    min-height: var(--space-48);
     padding: 0 var(--space-10);
     border-radius: 10px;
     font-size: var(--type-heading-4);
@@ -144,7 +141,7 @@ const { links, variant } = Astro.props
   }
 
   .menu a[aria-current]::after {
-    inset-block: 14px;
+    inset-block: var(--space-10);
     inset-inline-start: 0;
     width: 2px;
   }

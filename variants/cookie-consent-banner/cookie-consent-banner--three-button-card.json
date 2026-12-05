@@ -1,0 +1,15 @@
+{
+  "id": "cookie-consent-banner--three-button-card",
+  "entry": "cookie-consent-banner",
+  "title": "Card with three equal buttons",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Adds the way to choices by purpose as a third button of the same size, so that the refusal is still one press and only the fill marks the main action.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "cookie-consent-banner/ThreeButtonCard.tsx",
+  "position": 2,
+  "sourceHash": "44c8aceeac836b9708e9fe754786061ddfff3341ea9a062dab2bb6349288da64"
+}

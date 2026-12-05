@@ -1,0 +1,14 @@
+{
+  "id": "bento-grid--mini-ui-tiles",
+  "entry": "bento-grid",
+  "title": "Feature tiles with miniature UI",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Each tile pairs a two-line claim with a miniature of the product's own interface, cropped by the tile's edge and carrying one floating chip that names the moment.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "bento-grid/mini-ui-tiles.html",
+  "sourceHash": "ce824dece8924a5593fdcc2a42bece48b43d8f6a19e67bbfb33fbd29ecd8d95b"
+}

@@ -1,0 +1,48 @@
+- main:
+  - link "Alder":
+    - /url: "#hp-top"
+  - navigation "Main":
+    - link "Download":
+      - /url: "#hp-top"
+    - link "Extensions":
+      - /url: "#hp-top"
+    - link "Pro":
+      - /url: "#hp-top"
+    - link "Changelog":
+      - /url: "#hp-top"
+    - link "Pricing":
+      - /url: "#hp-top"
+  - link "Account":
+    - /url: "#hp-top"
+  - region "Open anything in one keystroke.":
+    - heading "Open anything in one keystroke." [level=1]
+    - paragraph: Alder is a small launcher for the files, links and commands you reach for every day.
+    - link "Download for macOS":
+      - /url: "#hp-top"
+    - link "Join the Windows waitlist":
+      - /url: "#hp-top"
+    - paragraph: v2.9.4 macOS 13 or later brew install alder
+    - link "New Alder for iPhone Download now":
+      - /url: "#hp-top"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every button above is a real link that leads nowhere, since a specimen has no page to go to. Each look below is held still beside its name.
+    - list:
+      - listitem:
+        - heading "Main action at rest" [level=3]
+        - paragraph: The one white button of the page. It names the system it downloads for.
+      - listitem:
+        - heading "Main action, hover" [level=3]
+        - paragraph: A violet glow and a faint halo stand round the button. A touch screen shows neither.
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on the button: a blue ring stands off its edge."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: The button darkens and its words give a little, which a hover does not do.
+      - listitem:
+        - heading "Waitlist button, hover" [level=3]
+        - paragraph: The other system's button is dark and quiet; the pointer lightens it.
+      - listitem:
+        - heading "Announcement, hover" [level=3]
+        - paragraph: The pill's border brightens and its arrow moves 4px to the right.

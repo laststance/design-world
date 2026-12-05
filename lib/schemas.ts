@@ -239,6 +239,54 @@ const JAPANESE_PHRASE = TEXT.regex(JAPANESE_CHARACTER, {
     'Write the phrase in Japanese: the way a person describes the thing in that language before they know its name.',
 })
 
+/** The most characters a Japanese name has: a name is a few words, never a sentence. */
+const JAPANESE_NAME_CHARACTERS_MAX = 24
+
+/** A mark that ends or breaks a sentence: a name holds none, whether it is written in Japanese or in English. */
+const SENTENCE_MARK = /[。、，．！？!?,;]/u
+
+/**
+ * One Japanese name of an entry: a name that Japanese pages write for the thing (`ドロワー`, `パンくずリスト`), with the
+ * address of a Japanese page that holds it. The search finds the entry by the name typed whole, first of all
+ * (`lib/search-keywords.ts`). A name is never made up: the page at `url` holds it.
+ */
+const JAPANESE_NAME = z.strictObject({
+  name: TEXT.superRefine((name, context) => {
+    // A name is Japanese, or the search could not tell it from an English word
+    if (!JAPANESE_CHARACTER.test(name)) {
+      context.addIssue({
+        code: 'custom',
+        message: `"${name}" holds no hiragana, katakana or kanji: write the name as Japanese pages write it.`,
+        params: problemOf('DW3401'),
+      })
+    }
+    // A sentence is a description, which belongs in describedAsJa
+    if (
+      name.length > JAPANESE_NAME_CHARACTERS_MAX ||
+      SENTENCE_MARK.test(name)
+    ) {
+      context.addIssue({
+        code: 'custom',
+        message: `"${name}" is no name: a name has at most ${JAPANESE_NAME_CHARACTERS_MAX} characters and no stop or comma. A description belongs in describedAsJa.`,
+        params: problemOf('DW3401'),
+      })
+    }
+  }),
+  url: TEXT.superRefine((url, context) => {
+    // The page that holds the name must be one a reader can open
+    if (!URL.canParse(url) || new URL(url).protocol !== 'https:') {
+      context.addIssue({
+        code: 'custom',
+        message: `"${url}" is no address of a Japanese page: give the full address, starting with https://.`,
+        params: problemOf('DW3403'),
+      })
+    }
+  }),
+})
+
+/** One Japanese name of an entry, as a page writes it and as the catalog hands it out. */
+export type JapaneseName = z.infer<typeof JAPANESE_NAME>
+
 /** What an entry runs on, or `any` for a thing that is the same everywhere. */
 const ENTRY_PLATFORMS = ['any', 'web', 'desktop', 'mobile', 'terminal'] as const
 
@@ -343,6 +391,28 @@ export const TERM_KEYS = {
   area: AREA,
   /** Other names the pattern goes by. They show as plain text under "Also called". */
   otherNames: z.array(TEXT),
+  /**
+   * The names that Japanese pages write for the thing, each with the page that holds it ("ドロワー" for a drawer): the
+   * search puts the entry first for a name typed whole. None where no Japanese page holds a name, or where Japanese
+   * writes the name in Latin letters. No page shows them.
+   */
+  namesJa: z
+    .array(JAPANESE_NAME)
+    .superRefine((names, context) => {
+      // A name written again is reported where it stands again, so that the file names the line to remove
+      names.forEach(({ name }, index) => {
+        // Only a name that came before counts as the first
+        if (names.findIndex((other) => other.name === name) !== index) {
+          context.addIssue({
+            code: 'custom',
+            path: [index, 'name'],
+            message: `repeats the name "${name}": write each name once.`,
+            params: problemOf('DW3402'),
+          })
+        }
+      })
+    })
+    .default([]),
   /** Plain phrases people use before they know the name ("panel that slides in from the right"). */
   describedAs: z
     .array(TEXT)

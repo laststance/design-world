@@ -1,0 +1,234 @@
+/** The rows of the page tree that say where the reader is: the page's own row, in the sidebar and in the menu. */
+const CURRENT_ROW = '[data-blume-nav-drawer] a[aria-current="page"]'
+
+/** The page tree's panel, which is the sidebar from 64rem and the menu below it. */
+const TREE_PANEL = '[data-blume-nav-drawer]'
+
+/** The Astro router's event that fires once a new page's document has replaced the old one. */
+const AFTER_SWAP_EVENT = 'astro:after-swap'
+
+/** The part of a box that matters to a scroll: where it starts and ends in the window. */
+interface VerticalSpan {
+  readonly top: number
+  readonly bottom: number
+}
+
+/** How far to move a box that is out of view: to the middle of the view, or only as far as the view's nearest edge. */
+type RevealPlace = 'centre' | 'nearest'
+
+/**
+ * Works out how far a panel must scroll for a row of its tree to be in view under the names that stay stuck at its top.
+ *
+ * The page tree keeps its group's and its area's names at the top of the panel while the rows scroll under them
+ * (`components/page-tree.css`), so a row that lies under those names is as hidden as one above the panel. Blume's own
+ * script that centres the page's row knows nothing of them. {@link revealCurrentRow} and {@link keepNameInView} call it.
+ *
+ * @param view - The panel's visible span in the window.
+ * @param stuckHeight - The height the stuck names take at the top of the view.
+ * @param target - The row's span in the window.
+ * @param scrollTop - The panel's current scroll position.
+ * @param place - Where an out-of-view row goes: `centre` puts it in the middle of what the names leave, `nearest` moves it
+ *   to the nearest edge of that space.
+ * @returns The scroll position to set: the current one when the row is already in view.
+ *
+ * @example
+ * ```ts
+ * scrollTopToReveal({ top: 64, bottom: 800 }, 80, { top: 100, bottom: 140 }, 500, 'centre') // => 148, a row under the names
+ * scrollTopToReveal({ top: 64, bottom: 800 }, 80, { top: 300, bottom: 340 }, 500, 'centre') // => 500
+ * ```
+ */
+export function scrollTopToReveal(
+  view: VerticalSpan,
+  stuckHeight: number,
+  target: VerticalSpan,
+  scrollTop: number,
+  place: RevealPlace,
+): number {
+  const visibleTop = view.top + stuckHeight
+  const isInView = target.top >= visibleTop && target.bottom <= view.bottom
+  // A row that is in view stays where it is: nothing moves under the reader's eye
+  if (isInView) {
+    return scrollTop
+  }
+  // The middle of what the names leave is where a row that was far away goes
+  if (place === 'centre') {
+    const viewMiddle = (visibleTop + view.bottom) / 2
+    const targetMiddle = (target.top + target.bottom) / 2
+    return scrollTop + (targetMiddle - viewMiddle)
+  }
+  // Above the names, or under the view's foot: the nearest edge
+  return target.top < visibleTop
+    ? scrollTop - (visibleTop - target.top)
+    : scrollTop + (target.bottom - view.bottom)
+}
+
+/**
+ * Finds the box that scrolls the tree around a row: the menu's tree box below 64rem, the panel itself from it (or in a
+ * window too short for the sections to stand still).
+ *
+ * @param row - A row or a group's name of the page tree.
+ * @returns The nearest ancestor that scrolls, or `null` when none does.
+ */
+function scrollerOf(row: Element): HTMLElement | null {
+  const panel = row.closest(TREE_PANEL)
+  // Walk up from the row; the panel is the last box that can scroll the tree
+  for (let box = row.parentElement; box !== null; box = box.parentElement) {
+    const { overflowY } = getComputedStyle(box)
+    // A box that scrolls on its own axis, with more inside than it shows
+    if (
+      (overflowY === 'auto' || overflowY === 'scroll') &&
+      box.scrollHeight > box.clientHeight
+    ) {
+      return box instanceof HTMLElement ? box : null
+    }
+    // Past the panel nothing belongs to the tree any more
+    if (box === panel) {
+      return null
+    }
+  }
+  return null
+}
+
+/**
+ * Adds up how much of a scroller's top the stuck names of a row's groups cover: the group of the first level, and the
+ * area under it, each as high as its `top` plus its own height says.
+ *
+ * @param row - A row, or a group's name, of the page tree.
+ * @returns The height from the scroller's top to the foot of the lowest name that sticks above the row; 0 when none does.
+ */
+function stuckNamesHeight(row: Element): number {
+  let covered = 0
+  // A group's name stands in its own group, which is not one that covers it
+  const start =
+    row.tagName === 'SUMMARY'
+      ? row.parentElement?.parentElement
+      : row.parentElement
+  // Each group the row stands in has a name
+  for (
+    let group = start?.closest('details') ?? null;
+    group !== null;
+    group = group.parentElement?.closest('details') ?? null
+  ) {
+    const name = group.querySelector(':scope > summary')
+    // A group with no name has none to stick
+    if (!name) {
+      continue
+    }
+    const { position, top } = getComputedStyle(name)
+    // Only a name that sticks covers anything
+    if (position === 'sticky') {
+      covered = Math.max(
+        covered,
+        Number.parseFloat(top) + name.getBoundingClientRect().height,
+      )
+    }
+  }
+  return covered
+}
+
+/**
+ * Scrolls the tree's scroller so that a row stands in view under the stuck names.
+ *
+ * @param row - A row, or a group's name, of the page tree.
+ * @param place - Where a row that is out of view goes.
+ */
+function revealRow(row: Element, place: RevealPlace): void {
+  const scroller = scrollerOf(row)
+  // A tree that nothing scrolls shows all its rows
+  if (!scroller) {
+    return
+  }
+  const view = scroller.getBoundingClientRect()
+  const target = row.getBoundingClientRect()
+  scroller.scrollTop = scrollTopToReveal(
+    view,
+    stuckNamesHeight(row),
+    target,
+    scroller.scrollTop,
+    place,
+  )
+}
+
+/**
+ * Brings the page's own row into view in the tree, under the names of its group and area, so that a reader who opens
+ * the menu, or lands on a page of a long area, sees where they are and which area it is.
+ *
+ * {@link installTreeScroll} calls it when a page loads and after the router swaps one in, and the menu's toggle calls it
+ * as the menu opens (`components/menu-toggle.ts`).
+ *
+ * @param root - The document that holds the tree.
+ *
+ * @example
+ * ```ts
+ * revealCurrentRow(document)
+ * ```
+ */
+export function revealCurrentRow(root: Document): void {
+  // The tree is there twice, for the menu and for the sidebar, and only the copy that is drawn has a box to measure
+  const row = [...root.querySelectorAll(CURRENT_ROW)].find(
+    (candidate) => candidate.getClientRects().length > 0,
+  )
+  // A page with no row in the tree (the home page, a page outside it) has nothing to bring into view
+  if (row) {
+    revealRow(row, 'centre')
+  }
+}
+
+/**
+ * Keeps the name of a group that has just been closed in view: closing the area the reader is deep in shrinks the
+ * list under them, and the name that stuck at the top would otherwise leave with it, up out of the panel.
+ *
+ * @param group - The `<details>` that closed.
+ */
+function keepNameInView(group: HTMLDetailsElement): void {
+  const name = group.querySelector(':scope > summary')
+  // A group with no name has nothing to keep
+  if (name) {
+    revealRow(name, 'nearest')
+  }
+}
+
+/**
+ * Makes the page tree scroll to where the reader is: the page's row in view under its stuck names, on load and after a
+ * change of page, and the name of a group that closes in view.
+ *
+ * {@link SiteHeader} runs it once per page load from its bundled script, next to the menu's toggle.
+ *
+ * @param browserWindow - The window whose document holds the tree.
+ * @returns A function that removes the listeners again.
+ *
+ * @example
+ * ```ts
+ * installTreeScroll(window)
+ * ```
+ */
+export function installTreeScroll(browserWindow: Window): () => void {
+  const { document } = browserWindow
+  const listeners = new AbortController()
+  const reveal = (): void => {
+    revealCurrentRow(document)
+  }
+  // Blume's own script has centred the row in the sidebar by now; this puts it below the stuck names too
+  reveal()
+  document.addEventListener(AFTER_SWAP_EVENT, reveal, {
+    signal: listeners.signal,
+  })
+  document.addEventListener(
+    'toggle',
+    (event) => {
+      const group = event.target
+      // A group that closed under the reader's press
+      if (
+        group instanceof HTMLDetailsElement &&
+        !group.open &&
+        group.closest(TREE_PANEL)
+      ) {
+        keepNameInView(group)
+      }
+    },
+    { capture: true, signal: listeners.signal },
+  )
+  return (): void => {
+    listeners.abort()
+  }
+}
