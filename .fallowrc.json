@@ -81,7 +81,8 @@
     "specimens/exhibitions/waiting/Which.tsx",
     "specimens/listbox/Choices.tsx",
     "specimens/tree-grid/ProjectTasks.tsx",
-    "specimens/action-list/WorkspaceActions.tsx"
+    "specimens/action-list/WorkspaceActions.tsx",
+    "specimens/menu/EditMenu.tsx"
   ],
   "boundaries": {
     "zones": [
