@@ -1,5 +1,5 @@
 {
-  "generatedOn": "2026-12-05",
+  "generatedOn": "2026-12-06",
   "sessions": [
     {
       "hash": "13696b4dd091432f35520d8c060bdfdd731e6c477411f7547a71263ad630b86b",
@@ -770,6 +770,13 @@
       }
     },
     {
+      "hash": "323bced56548e2620d35819c912387c6daf2328a79a36f46a16e32c3b5a2f41c",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
       "hash": "3257e75daca1e00549cfe517e9f27a32efea829d2f19d8dfff03858123f10d80",
       "to": {
         "kind": "not-brought-in",
@@ -1430,6 +1437,13 @@
       }
     },
     {
+      "hash": "5cb5db1a6af09e8ee9b287530632f1897c2ad2817f7b584311aad3560633fd06",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
       "hash": "5e0359647b299532667149c401e7187d2f6fb458b2fb34098b4e0c1a8f6479f3",
       "to": {
         "kind": "not-brought-in",
@@ -1885,6 +1899,13 @@
       }
     },
     {
+      "hash": "801fd5fce513c4679efce731746ce1dcb25b472398269fe371448f39ecef6009",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
       "hash": "809c46d4e3a8acc9f7501d359275a7f93457abf218b1f0f2a50e2b4c55a8a49a",
       "to": {
         "kind": "variant",
@@ -2212,6 +2233,13 @@
       }
     },
     {
+      "hash": "97ff2cec636e05638d130ed170bc0c59b1014c16a80c66959539940e35db6036",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
       "hash": "982d50db697d1199c4d2310be0067050619ecc99ef41e45b37eecef4482a75e8",
       "to": {
         "kind": "variant",
@@ -2342,6 +2370,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "plumbing"
+      }
+    },
+    {
+      "hash": "9e3a8185fe10846f6c9cda707f515a05e487d39b7cb3d740508cd2b5219758eb",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
       }
     },
     {
@@ -2623,6 +2658,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "capture-script"
+      }
+    },
+    {
+      "hash": "b182ee35a422618f70238c09e6004093b617ae956d50c7b856bf4b61285fb8fa",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "plumbing"
       }
     },
     {

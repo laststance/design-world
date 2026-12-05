@@ -5,7 +5,9 @@ import { expect, test } from 'vitest'
 import { loadCatalog } from './catalog.ts'
 import {
   copiedFiles,
+  countDestinations,
   destinationCounts,
+  destinationLines,
   hashBytes,
   hashOfHashes,
   ledgerProblems,
@@ -230,7 +232,7 @@ test('says nothing when every file and session of a walk has its row and every r
   const walked = [{ files: [HASH_A, HASH_B], manifest: HASH_C }]
 
   // Act
-  const problems = walkProblems(walked, ledger)
+  const problems = walkProblems(walked, ledger, [])
 
   // Assert
   expect(problems).toEqual([])
@@ -251,7 +253,7 @@ test('names a file that the walk found and the ledger has no row for, so that a 
   const walked = [{ files: [HASH_A, HASH_B], manifest: HASH_C }]
 
   // Act
-  const problems = walkProblems(walked, ledger)
+  const problems = walkProblems(walked, ledger, [])
 
   // Assert
   expect(problems).toEqual([
@@ -265,7 +267,7 @@ test('names a row that matches no file of the walk, so that a file that changed 
   const walked = [{ files: [HASH_A, HASH_B], manifest: HASH_C }]
 
   // Act
-  const problems = walkProblems(walked, ledger)
+  const problems = walkProblems(walked, ledger, [])
 
   // Assert
   expect(problems).toEqual([
@@ -279,7 +281,7 @@ test('names a session the walk found with no row, and a session row with no sess
   const walked = [{ files: [HASH_A], manifest: HASH_C }]
 
   // Act
-  const problems = walkProblems(walked, ledger)
+  const problems = walkProblems(walked, ledger, [])
 
   // Assert
   expect(problems).toContain(
@@ -296,7 +298,7 @@ test('names a session row whose manifest is no longer the session’s manifest',
   const walked = [{ files: [HASH_A, HASH_B], manifest: HASH_A }]
 
   // Act
-  const problems = walkProblems(walked, ledger)
+  const problems = walkProblems(walked, ledger, [])
 
   // Assert
   expect(problems).toContain(
@@ -322,6 +324,139 @@ test('counts the files of a walk by destination, a file with the same bytes as a
     filesBy: { variant: 2, check: 1, notBroughtIn: 1 },
     hashesBy: { variant: 1, check: 1, notBroughtIn: 1 },
   })
+})
+
+test('names a found design that has no row, by the first characters of its hash, so that a capture cannot go without a destination', () => {
+  // Arrange
+  const ledger = parseSourceLedger(
+    ledgerTextWith({
+      files: [{ hash: HASH_A, to: { kind: 'not-brought-in', reason: 'log' } }],
+    }),
+  )
+
+  // Act
+  const problems = walkProblems([], ledger, [HASH_A, HASH_B])
+
+  // Assert
+  expect(problems).toEqual([
+    'A found design (bbbbbbbbbbbb) has no row in lib/source-ledger.json: give it a destination.',
+  ])
+})
+
+test('counts every capture with no row, one problem for each, so that ten captures without a destination are ten problems', () => {
+  // Arrange
+  const ledger = parseSourceLedger(ledgerTextWith({}))
+
+  // Act
+  const problems = walkProblems([], ledger, [HASH_A, HASH_B, HASH_C])
+
+  // Assert
+  expect(problems).toHaveLength(3)
+})
+
+test('takes a found design with a row as having a destination, and a row for a found design as matching a file of the walk', () => {
+  // Arrange
+  const ledger = parseSourceLedger(
+    ledgerTextWith({
+      files: [
+        {
+          hash: HASH_A,
+          to: { kind: 'variant', variant: 'toast--plain' },
+        },
+        { hash: HASH_B, to: { kind: 'not-brought-in', reason: 'duplicate' } },
+      ],
+    }),
+  )
+
+  // Act
+  const problems = walkProblems([], ledger, [HASH_A, HASH_B])
+
+  // Assert
+  expect(problems).toEqual([])
+})
+
+test('names a row that matches neither a file of a session nor a found design, so that a capture that changed leaves no row behind', () => {
+  // Arrange
+  const ledger = parseSourceLedger(
+    ledgerTextWith({
+      files: [
+        { hash: HASH_A, to: { kind: 'not-brought-in', reason: 'log' } },
+        { hash: HASH_B, to: { kind: 'not-brought-in', reason: 'log' } },
+      ],
+    }),
+  )
+
+  // Act
+  const problems = walkProblems([], ledger, [HASH_A])
+
+  // Assert
+  expect(problems).toEqual([
+    'A row of lib/source-ledger.json (bbbbbbbbbbbb) matches no file of the walk: remove it.',
+  ])
+})
+
+test('does not name a found design twice when a session holds the same file, and takes the session file’s row for it', () => {
+  // Arrange
+  const ledger = parseSourceLedger(
+    ledgerTextWith({
+      sessions: [
+        { hash: SESSION_OF_A_ALONE, manifest: HASH_C, entry: 'settings' },
+      ],
+    }),
+  )
+  const walked = [{ files: [HASH_A], manifest: HASH_C }]
+
+  // Act
+  const problems = walkProblems(walked, ledger, [HASH_A])
+
+  // Assert
+  expect(problems).toEqual([
+    'A file (aaaaaaaaaaaa) has no row in lib/source-ledger.json: give it a destination.',
+  ])
+})
+
+test('counts the found designs by destination, by files and by distinct hashes', () => {
+  // Arrange
+  const ledger = ledgerOfThree()
+
+  // Act
+  const counts = countDestinations([HASH_A, HASH_B, HASH_C, HASH_C], ledger)
+
+  // Assert
+  expect(counts).toEqual({
+    files: 4,
+    hashes: 3,
+    filesBy: { variant: 1, check: 1, notBroughtIn: 2 },
+    hashesBy: { variant: 1, check: 1, notBroughtIn: 1 },
+  })
+})
+
+test('words the counts of a folder as two lines, by files and by distinct hashes', () => {
+  // Arrange
+  const counts = countDestinations([HASH_A, HASH_B, HASH_C], ledgerOfThree())
+
+  // Act
+  const lines = destinationLines(counts)
+
+  // Assert
+  expect(lines).toEqual([
+    'Files by destination: 1 into variants, 1 into checks, 1 not brought in.',
+    'Distinct hashes by destination: 1 into variants, 1 into checks, 1 not brought in.',
+  ])
+})
+
+test('counts the distinct hashes that have no row on a line of their own, so that captures without a destination are counted beside the counts', () => {
+  // Arrange
+  const counts = countDestinations(
+    [HASH_A, HASH_B, 'd'.repeat(64)],
+    ledgerOfThree(),
+  )
+
+  // Act
+  const lines = destinationLines(counts)
+
+  // Assert
+  expect(lines[2]).toBe('1 distinct hashes have no row.')
 })
 
 /** A small catalog: the settings entry with three checks and one variant from a source. */
