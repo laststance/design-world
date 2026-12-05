@@ -1,0 +1,14 @@
+{
+  "id": "timeline--release-notes-by-kind",
+  "entry": "timeline",
+  "title": "Release notes grouped by kind",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Releases hang from one dated line and each groups its changes by kind, new, improvements and fixes, with a bold area label leading every entry so that a reader scans for the part they use.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "timeline/release-notes.html",
+  "sourceHash": "fcd958e439decc7a7dbf1cef4c0b9828fcb7413060255e8d618292ab0a61cc72"
+}

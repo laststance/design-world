@@ -1,0 +1,599 @@
+<main class="bt" id="bt-top">
+  <h1 class="bt-title">What Plover does while you work</h1>
+  <ul class="bt-grid">
+    <li class="bt-tile">
+      <h2 class="bt-claim">Read every change before it lands</h2>
+      <p class="bt-sentence">
+        Each edit arrives as a diff that you accept or refuse.
+      </p>
+      <div class="bt-mini bt-code" aria-hidden="true">
+        <p class="bt-ln"><span class="bt-no">1</span>function total(items) {</p>
+        <p class="bt-ln bt-del">
+          <span class="bt-no">2</span> return items.length
+        </p>
+        <p class="bt-ln bt-add">
+          <span class="bt-no">2</span> return items.reduce(sum, 0)
+        </p>
+        <p class="bt-ln"><span class="bt-no">3</span>}</p>
+        <p class="bt-ln"><span class="bt-no">4</span></p>
+        <p class="bt-ln"><span class="bt-no">5</span>export { total }</p>
+        <span class="bt-chip bt-float">Apply change</span>
+      </div>
+    </li>
+    <li class="bt-tile">
+      <h2 class="bt-claim">Preview beside the code</h2>
+      <p class="bt-sentence">Watch the page change as the agent edits it.</p>
+      <div class="bt-mini bt-split" aria-hidden="true">
+        <div class="bt-side bt-side-code">
+          <p class="bt-ln">&lt;Button size="lg"&gt;</p>
+          <p class="bt-ln">Save notes</p>
+          <p class="bt-ln">&lt;/Button&gt;</p>
+          <p class="bt-ln">&lt;Card tone="soft" /&gt;</p>
+          <p class="bt-ln">&lt;Footer /&gt;</p>
+        </div>
+        <span class="bt-divider"
+          ><span class="bt-chip bt-float">Preview</span></span
+        >
+        <div class="bt-side bt-side-page">
+          <span class="bt-fake-pill"></span>
+          <span class="bt-fake-line"></span>
+          <span class="bt-fake-line bt-fake-short"></span>
+          <span class="bt-fake-card"></span>
+        </div>
+      </div>
+    </li>
+    <li class="bt-tile">
+      <h2 class="bt-claim">Connect the tools you already use</h2>
+      <p class="bt-sentence">
+        Switch a service on once and every task can reach it.
+      </p>
+      <div class="bt-mini bt-icons" aria-hidden="true">
+        <span class="bt-cell bt-lit"
+          ><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5" /></svg
+        ></span>
+        <span class="bt-cell"></span>
+        <span class="bt-cell"></span>
+        <span class="bt-cell"></span>
+        <span class="bt-cell"></span>
+        <span class="bt-cell"></span>
+        <span class="bt-cell bt-lit"
+          ><svg viewBox="0 0 24 24">
+            <path d="M12 4v16M4 12h16M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg
+        ></span>
+        <span class="bt-cell"></span>
+        <span class="bt-cell bt-lit"
+          ><svg viewBox="0 0 24 24"><path d="M12 4 19 8v8l-7 4-7-4V8z" /></svg
+        ></span>
+        <span class="bt-cell"></span>
+        <span class="bt-cell"></span>
+        <span class="bt-cell"></span>
+        <span class="bt-cell"></span>
+        <span class="bt-cell bt-lit"
+          ><svg viewBox="0 0 24 24">
+            <path
+              d="M7 5v9a4 4 0 0 0 4 4h6M7 5l-2 2m2-2 2 2M17 14l2 4-2 2"
+            /></svg
+        ></span>
+        <span class="bt-cell"></span>
+      </div>
+    </li>
+    <li class="bt-tile">
+      <h2 class="bt-claim">Choose what the agent may use</h2>
+      <p class="bt-sentence">
+        Search the tools on offer and enable only what a task needs.
+      </p>
+      <div class="bt-mini bt-list" aria-hidden="true">
+        <p class="bt-search">
+          <svg viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="6.5" />
+            <path d="m16 16 4.5 4.5" />
+          </svg>
+          Search for tools
+        </p>
+        <p class="bt-row">
+          <span class="bt-gl"></span>Linter<span class="bt-chip bt-small"
+            >Enabled</span
+          >
+        </p>
+        <p class="bt-row"><span class="bt-gl"></span>Formatter</p>
+        <p class="bt-row">
+          <span class="bt-gl"></span>Test runner<span class="bt-chip bt-small"
+            >Enabled</span
+          >
+        </p>
+        <p class="bt-row"><span class="bt-gl"></span>Icon set</p>
+        <p class="bt-row">
+          <span class="bt-gl"></span>Database<span class="bt-chip bt-small"
+            >Enabled</span
+          >
+        </p>
+      </div>
+    </li>
+    <li class="bt-tile">
+      <h2 class="bt-claim">Run several tasks at once</h2>
+      <p class="bt-sentence">
+        Hand out separate jobs and watch each one finish.
+      </p>
+      <div class="bt-mini bt-tasks" aria-hidden="true">
+        <p class="bt-task">
+          <svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+          <span><b>Rename the buttons</b><i>3 files, 2 min</i></span>
+        </p>
+        <p class="bt-task">
+          <svg viewBox="0 0 24 24">
+            <path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5" />
+          </svg>
+          <span><b>Fix the focus ring</b><i>5 files, running</i></span>
+        </p>
+        <p class="bt-task">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 4v5M12 15v5M4 12h5M15 12h5" />
+          </svg>
+          <span><b>Plan the empty state</b><i>queued</i></span>
+        </p>
+      </div>
+    </li>
+    <li class="bt-tile">
+      <h2 class="bt-claim">Ship from the same window</h2>
+      <p class="bt-sentence">Follow the build all the way to a live page.</p>
+      <div class="bt-mini bt-log" aria-hidden="true">
+        <p class="bt-ln">[09:14:02] Starting the build</p>
+        <p class="bt-ln">[09:14:03] Reading 84 files</p>
+        <p class="bt-ln">[09:14:05] Installing packages</p>
+        <p class="bt-ln">[09:14:09] Checking the types</p>
+        <p class="bt-ln">[09:14:12] Writing the pages</p>
+        <p class="bt-ln">[09:14:13] Uploading the output</p>
+        <span class="bt-chip bt-float">Deploying</span>
+      </div>
+    </li>
+  </ul>
+  <section class="bt-key" aria-labelledby="bt-key-title">
+    <h2 class="bt-key-title" id="bt-key-title">States</h2>
+    <p class="bt-key-lead">
+      The tiles above are pictures with no control in them, so a tile takes no
+      focus. Each look below is held still beside its name.
+    </p>
+    <ul class="bt-key-list">
+      <li class="bt-key-item">
+        <div class="bt-sample" aria-hidden="true">
+          <span class="bt-tile bt-mini-tile"
+            ><span class="bt-claim">Read every change</span
+            ><span class="bt-chip bt-float">Apply change</span></span
+          >
+        </div>
+        <div>
+          <h3 class="bt-key-name">Rest</h3>
+          <p class="bt-key-text">
+            A soft tile with a faint border, its picture cropped by the bottom
+            edge and the chip resting on it.
+          </p>
+        </div>
+      </li>
+      <li class="bt-key-item">
+        <div class="bt-sample" aria-hidden="true">
+          <span class="bt-tile bt-mini-tile is-hover"
+            ><span class="bt-claim">Read every change</span
+            ><span class="bt-chip bt-float">Apply change</span></span
+          >
+        </div>
+        <div>
+          <h3 class="bt-key-name">Hover</h3>
+          <p class="bt-key-text">
+            Under a pointer the border turns mint and the chip rises 4px. A
+            touch screen and reduced motion keep the tile still.
+          </p>
+        </div>
+      </li>
+    </ul>
+  </section>
+</main>
+<style>
+  .bt {
+    box-sizing: border-box;
+    display: grid;
+    gap: 20px;
+    width: 100%;
+    max-width: 62rem;
+    min-width: 0;
+    color: #f2f5f4;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .bt *,
+  .bt *::before,
+  .bt *::after {
+    box-sizing: border-box;
+  }
+  .bt :where(h1, h2, h3, p) {
+    margin: 0;
+  }
+  .bt :where(ul) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .bt-title {
+    font-size: 1.125rem;
+    line-height: 1.3;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  /* One column on a phone, two from 640px, three from 960px */
+  .bt-grid {
+    display: grid;
+    gap: 12px;
+  }
+  @media (min-width: 640px) {
+    .bt-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 960px) {
+    .bt-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* A tile: a claim and a sentence on top, and a miniature of the interface cropped by the bottom edge */
+  .bt-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    min-height: 15rem;
+    padding: 18px 18px 0;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 18px;
+    background: linear-gradient(
+      165deg,
+      rgba(255, 255, 255, 0.075),
+      rgba(255, 255, 255, 0.02)
+    );
+  }
+  .bt-claim {
+    font-size: 1.0625rem;
+    line-height: 1.3;
+    font-weight: 500;
+    text-wrap: balance;
+  }
+  .bt-sentence {
+    color: #a9b6b1;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+
+  /* The miniature: a made-up interface, flush with the tile's foot so that the edge crops it */
+  .bt-mini {
+    position: relative;
+    margin: auto -1px 0;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-bottom: 0;
+    border-radius: 12px 12px 0 0;
+    background: #0b0f0d;
+  }
+  .bt-ln {
+    margin: 0;
+    padding: 0 12px;
+    color: #d5dedb;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.75rem;
+    line-height: 1.7;
+    white-space: pre;
+  }
+  .bt-no {
+    display: inline-block;
+    width: 2ch;
+    margin-right: 1.5ch;
+    color: #7e8a85;
+    text-align: right;
+  }
+  .bt-code {
+    height: 8.25rem;
+    padding-top: 8px;
+  }
+  .bt-del {
+    background: rgba(255, 93, 82, 0.16);
+  }
+  .bt-add {
+    background: rgba(60, 203, 127, 0.18);
+  }
+
+  /* The floating chip names the moment; it is a plain span, no control */
+  .bt-chip {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #7ee8c7;
+    color: #06251c;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  .bt-float {
+    position: absolute;
+    right: 12px;
+    bottom: 14px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  }
+  .bt-small {
+    margin-left: auto;
+    padding: 1px 8px;
+    background: rgba(126, 232, 199, 0.16);
+    color: #7ee8c7;
+  }
+
+  .bt-split {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    height: 8.25rem;
+  }
+  .bt-side {
+    min-width: 0;
+    padding-top: 8px;
+    overflow: hidden;
+  }
+  .bt-side-page {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    padding: 12px 12px 0 18px;
+    background: #17201d;
+  }
+  .bt-divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 52.4%;
+    width: 2px;
+    background: #7ee8c7;
+    box-shadow: 0 0 12px rgba(126, 232, 199, 0.6);
+  }
+  .bt-divider .bt-float {
+    right: auto;
+    bottom: auto;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+  }
+  .bt-fake-pill {
+    width: 4rem;
+    height: 1.25rem;
+    border-radius: 999px;
+    background: #7ee8c7;
+  }
+  .bt-fake-line {
+    height: 6px;
+    border-radius: 3px;
+    background: #3a4a44;
+  }
+  .bt-fake-short {
+    width: 60%;
+  }
+  .bt-fake-card {
+    height: 3rem;
+    border-radius: 8px;
+    background: #22302b;
+  }
+
+  .bt-icons {
+    display: grid;
+    grid-template-columns: repeat(5, 3.25rem);
+    gap: 10px;
+    justify-content: center;
+    height: 8.25rem;
+    padding-top: 12px;
+    border: 0;
+    background: none;
+  }
+  .bt-cell {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .bt-lit {
+    border-color: rgba(255, 255, 255, 0.22);
+    background: #2a3631;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+  .bt-lit svg {
+    width: 22px;
+    height: 22px;
+  }
+  .bt-lit svg,
+  .bt-search svg,
+  .bt-task svg {
+    fill: none;
+    stroke: #7ee8c7;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .bt-list {
+    display: grid;
+    height: 8.25rem;
+    padding: 8px 8px 0;
+  }
+  .bt-search,
+  .bt-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 1.75rem;
+    padding: 0 8px;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+  }
+  .bt-search {
+    margin-bottom: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    color: #98a6a0;
+  }
+  .bt-search svg {
+    width: 14px;
+    height: 14px;
+    stroke: #98a6a0;
+  }
+  .bt-row {
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    color: #e3ebe8;
+  }
+  .bt-gl {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid #7e8a85;
+    border-radius: 4px;
+  }
+
+  .bt-tasks {
+    display: grid;
+    gap: 8px;
+    height: 8.25rem;
+    padding: 12px 12px 0;
+    border: 0;
+    background: none;
+  }
+  .bt-task {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    background: #101614;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+  .bt-task svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+  .bt-task span {
+    display: grid;
+    min-width: 0;
+  }
+  .bt-task b {
+    font-weight: 500;
+    color: #eef3f1;
+  }
+  .bt-task i {
+    color: #98a6a0;
+    font-size: 0.75rem;
+    font-style: normal;
+  }
+
+  .bt-log {
+    height: 8.25rem;
+    padding-top: 8px;
+  }
+
+  /* A hover is for a pointer that hovers: a tap leaves nothing lit */
+  @media (hover: hover) {
+    .bt-tile:hover {
+      border-color: rgba(126, 232, 199, 0.5);
+      box-shadow:
+        0 0 0 1px rgba(126, 232, 199, 0.18),
+        0 14px 40px rgba(126, 232, 199, 0.1);
+    }
+  }
+  .bt-tile.is-hover {
+    border-color: rgba(126, 232, 199, 0.5);
+    box-shadow:
+      0 0 0 1px rgba(126, 232, 199, 0.18),
+      0 14px 40px rgba(126, 232, 199, 0.1);
+  }
+  /* The chip's nudge and the glow's fade are motion: only for a reader who has not asked for less */
+  @media (prefers-reduced-motion: no-preference) {
+    .bt-tile {
+      transition:
+        border-color 200ms ease-out,
+        box-shadow 200ms ease-out;
+    }
+    .bt-float {
+      transition: translate 200ms ease-out;
+    }
+    .bt-divider .bt-float {
+      transition: none;
+    }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .bt-tile:hover .bt-mini > .bt-float {
+      translate: 0 -4px;
+    }
+  }
+  .bt-tile.is-hover .bt-float {
+    translate: 0 -4px;
+  }
+
+  /* The key of states: pictures held still beside their names */
+  .bt-key {
+    display: grid;
+    gap: 8px;
+  }
+  .bt-key-title {
+    font-size: 1.125rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .bt-key-lead {
+    max-width: 40rem;
+    color: #a9b6b1;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+  .bt-key-list {
+    display: grid;
+    gap: 12px;
+    align-items: start;
+    margin-top: 8px;
+  }
+  .bt-key-item {
+    display: grid;
+    gap: 12px;
+    align-items: start;
+    padding: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    background: #0e1210;
+  }
+  .bt-sample {
+    display: grid;
+  }
+  .bt-mini-tile {
+    display: block;
+    height: 6rem;
+    padding: 14px;
+  }
+  .bt-mini-tile .bt-float {
+    right: 14px;
+    bottom: 12px;
+  }
+  .bt-key-name {
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .bt-key-text {
+    margin-top: 4px;
+    color: #a9b6b1;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+  @media (min-width: 640px) {
+    .bt-key-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

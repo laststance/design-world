@@ -1,0 +1,193 @@
+import { Button } from '@base-ui/react/button'
+import { useEffect, useId, useReducer, useRef } from 'react'
+import type { FocusEvent, KeyboardEvent, ReactElement } from 'react'
+
+import type { SpecimenState } from '../../lib/specimen-states.ts'
+import { isEscapeOfPage } from '../escape-key.ts'
+import { canHover } from '../shared/pointer-kind.ts'
+
+import { PRODUCT_DESTINATIONS } from './bar-content.ts'
+import {
+  initialBarMenuState,
+  LEAVE_GRACE_MS,
+  nextBarMenuState,
+} from './bar-menu-model.ts'
+import {
+  BAR_ITEM_CLASS,
+  DESTINATION_CLASS,
+  GIVE_CLASS,
+  PANEL_FACE_CLASS,
+  PANEL_FRAME_CLASS,
+} from './class-names.ts'
+
+/** What {@link BarDropdown} needs. */
+interface BarDropdownProps {
+  /** The state the specimen starts in: `open` starts with the panel showing. */
+  readonly initialState: SpecimenState
+}
+
+/**
+ * The bar's "Product" dropdown: a button with `aria-expanded` that opens a panel of four destinations, each a title
+ * over one line. It opens when a mouse or a pen hovers it, and on a press, a tap, Enter or Space; a hover that is
+ * followed by a press pins it, so that the reader is not shut out of what they were reading. It stays open while the
+ * pointer crosses the gap into the panel, and closes on Escape (the focus going back to the button), on a press
+ * elsewhere, when the focus leaves, and when a destination is chosen.
+ *
+ * The bar renders it as the first item of its list at 768px and above.
+ *
+ * @param props - The state the specimen starts in.
+ * @returns The trigger with its panel.
+ *
+ * @example
+ * ```tsx
+ * <BarDropdown initialState="closed" />
+ * ```
+ */
+export function BarDropdown({ initialState }: BarDropdownProps): ReactElement {
+  const [state, dispatch] = useReducer(
+    nextBarMenuState,
+    initialState,
+    initialBarMenuState,
+  )
+  const frameRef = useRef<HTMLDivElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const leaveTimer = useRef<number | undefined>(undefined)
+  const panelId = useId()
+
+  // A press anywhere else on the page puts the panel away, and the listener stands only while the panel does
+  useEffect(() => {
+    // A closed panel has nothing to put away
+    if (!state.isOpen) {
+      return undefined
+    }
+    const closeOnOutsidePress = (event: PointerEvent): void => {
+      // A press on the trigger or the panel belongs to them
+      if (
+        event.target instanceof Node &&
+        frameRef.current?.contains(event.target) === true
+      ) {
+        return
+      }
+      dispatch('outside-press')
+    }
+    document.addEventListener('pointerdown', closeOnOutsidePress)
+    return (): void => {
+      document.removeEventListener('pointerdown', closeOnOutsidePress)
+    }
+  }, [state.isOpen])
+
+  // A grace period that is still running when the bar goes must not fire into nothing
+  useEffect(
+    () => (): void => {
+      window.clearTimeout(leaveTimer.current)
+    },
+    [],
+  )
+
+  const enter = (pointerType: string): void => {
+    // A finger comes and goes with its tap: only a mouse or a pen hovers
+    if (!canHover(pointerType)) {
+      return
+    }
+    window.clearTimeout(leaveTimer.current)
+    dispatch('hover-enter')
+  }
+
+  const leave = (pointerType: string): void => {
+    // A finger comes and goes with its tap: only a mouse or a pen hovers
+    if (!canHover(pointerType)) {
+      return
+    }
+    leaveTimer.current = window.setTimeout(() => {
+      dispatch('hover-leave')
+    }, LEAVE_GRACE_MS)
+  }
+
+  const closeOnEscape = (event: KeyboardEvent<HTMLDivElement>): void => {
+    // Only an Escape of the page, with something to close, is the dropdown's
+    if (!isEscapeOfPage(event.nativeEvent) || !state.isOpen) {
+      return
+    }
+    dispatch('escape')
+    triggerRef.current?.focus()
+  }
+
+  const closeWhenFocusLeaves = (event: FocusEvent<HTMLDivElement>): void => {
+    const next = event.relatedTarget
+    // A focus that goes to another control outside the dropdown closes it; one that goes nowhere is a press elsewhere
+    if (next instanceof Node && !event.currentTarget.contains(next)) {
+      dispatch('focus-left')
+    }
+  }
+
+  return (
+    <div
+      className="relative"
+      onBlur={closeWhenFocusLeaves}
+      onKeyDown={closeOnEscape}
+      onPointerEnter={(event) => {
+        enter(event.pointerType)
+      }}
+      onPointerLeave={(event) => {
+        leave(event.pointerType)
+      }}
+      ref={frameRef}
+    >
+      <Button
+        aria-controls={panelId}
+        aria-expanded={state.isOpen}
+        className={BAR_ITEM_CLASS}
+        data-popup-open={state.isOpen ? '' : undefined}
+        data-specimen-start=""
+        onClick={() => {
+          dispatch('press')
+        }}
+        ref={triggerRef}
+      >
+        <span className={GIVE_CLASS}>
+          Product
+          <svg
+            aria-hidden="true"
+            className="size-4 fill-none stroke-current stroke-2 motion-safe:transition-transform motion-safe:duration-150 group-data-popup-open:rotate-180"
+            viewBox="0 0 24 24"
+          >
+            <path
+              d="m7 10 5 5 5-5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </span>
+      </Button>
+      <div
+        className={PANEL_FRAME_CLASS}
+        data-open={state.isOpen ? '' : undefined}
+        data-specimen-overlay=""
+        id={panelId}
+      >
+        <div className={PANEL_FACE_CLASS}>
+          <ul aria-label="Product pages" className="grid">
+            {PRODUCT_DESTINATIONS.map((destination) => (
+              <li key={destination.id}>
+                <a
+                  className={DESTINATION_CLASS}
+                  href="#article"
+                  onClick={() => {
+                    dispatch('choose')
+                  }}
+                >
+                  <span className="text-sm font-medium text-neutral-50 motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-active:scale-[.96]">
+                    {destination.title}
+                  </span>
+                  <span className="text-sm text-neutral-300">
+                    {destination.text}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  )
+}
