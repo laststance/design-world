@@ -8,6 +8,7 @@ import {
   RESULTS_CLASS,
   RESULT_META_CLASS,
   SKELETON_CLASS,
+  STILL_SKELETON_CLASS,
   TAG_CLASS,
 } from './class-names.ts'
 import { LANGUAGES } from './filter-fields.ts'
@@ -24,29 +25,39 @@ const REST_TEXT = `Fill a field or edit the query line to search ${String(POSTS.
 export const NO_RESULTS_TEXT =
   'No post matches these filters. Remove a filter above, or press Clear all.'
 
+/** What {@link LoadingRows} draws. */
+interface LoadingRowsProps {
+  /** Whether the bars are held still, as in the state key, and not pulsing, as while a search is on its way. */
+  readonly isStill?: boolean
+}
+
 /**
  * The results area while a search is on its way: three pale bars that pulse for a reader who allows motion, and the
  * words that say what is happening. The words are not a live region: the sentence of the live region comes once the
  * search has settled.
  *
- * The specimen draws it in the results area, and the state key draws it again as the sample of loading.
+ * The specimen draws it in the results area, and the state key draws it again, held still, as the sample of loading.
  *
+ * @param props - Whether the bars are held still.
  * @returns The loading state.
  *
  * @example
  * ```tsx
- * <LoadingRows />
+ * <LoadingRows isStill />
  * ```
  */
-export function LoadingRows(): ReactElement {
+export function LoadingRows({
+  isStill = false,
+}: LoadingRowsProps): ReactElement {
+  const barClass = isStill ? STILL_SKELETON_CLASS : SKELETON_CLASS
   return (
     <div className="flex flex-col gap-2">
       <p className="text-sm text-neutral-300">
         Searching {POSTS.length} posts…
       </p>
-      <div aria-hidden="true" className={SKELETON_CLASS} />
-      <div aria-hidden="true" className={SKELETON_CLASS} />
-      <div aria-hidden="true" className={SKELETON_CLASS} />
+      <div aria-hidden="true" className={barClass} />
+      <div aria-hidden="true" className={barClass} />
+      <div aria-hidden="true" className={barClass} />
     </div>
   )
 }

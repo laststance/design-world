@@ -129,6 +129,11 @@ export const TAG_CLASS =
 export const NOTICE_CLASS =
   'rounded-lg border border-dashed border-white/25 px-3 py-6 text-center text-sm text-neutral-300'
 
-/** A bar of the loading state: a pale block that pulses for a reader who allows motion. */
-export const SKELETON_CLASS =
-  'h-16 rounded-lg bg-white/10 motion-safe:animate-pulse'
+/** A bar of the loading state: a pale block. */
+const SKELETON_BAR_CLASS = 'h-16 rounded-lg bg-white/10'
+
+/** A bar of the real loading state: it pulses for a reader who allows motion, for as long as the search is on its way. */
+export const SKELETON_CLASS = `${SKELETON_BAR_CLASS} motion-safe:animate-pulse`
+
+/** A bar of the loading sample in the state key: the same block, held still like every other sample of the key. */
+export const STILL_SKELETON_CLASS = SKELETON_BAR_CLASS

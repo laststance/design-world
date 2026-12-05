@@ -159,7 +159,7 @@ const NAMED_STATES: readonly NamedState[] = [
       'A search is on its way: pale bars pulse for a reader who allows motion, and the live region stays quiet until it settles.',
     sample: (
       <span data-sample="loading">
-        <LoadingRows />
+        <LoadingRows isStill />
       </span>
     ),
   },
