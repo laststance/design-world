@@ -1,0 +1,12 @@
+{
+  "id": "fixed-positioning--viewport",
+  "entry": "fixed-positioning",
+  "title": "Fixed to the viewport",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A real fixed bar over a scrolling page, the content jump it can cause, and a transformed box that changes what fixed is fixed to.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "fixed-positioning/viewport.html"
+}
