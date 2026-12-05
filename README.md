@@ -54,7 +54,7 @@ command at once, naming the file and the key, with a code that `ERRORS.md` expla
 
 ## Content model
 
-All keys are declared in `lib/schemas.ts`. Blume checks the keys of every `type: term` and `type: decision` page, and
+All keys are declared in `lib/schemas.ts`. Blume checks the keys of every `type: term`, `type: decision` and `type: system` page, and
 the catalog (`lib/catalog.ts`) checks them again with the same schemas. A missing or unknown key fails the build at the
 file.
 
@@ -86,6 +86,14 @@ file.
   or three `variants` it compares (each an `id` and `chooseWhen`), at least four sources under `read` and at least five
   `checks`, which hold whichever variant is chosen. Its article is written once, inside the one tag `<DecisionPage>`.
   A title that is a question takes a `sidebar.label` that is none, since a row of the page tree is a label at 14px.
+- **System**: one MDX file per design system, `content/systems/<slug>.mdx`, with `type: system`: its `maker`, what it is
+  (`whatItIs`) and whom it serves (`servesWhom`) in the site's own words, at least three `principles` and three `tokens`
+  (each a `name` as the system's documents write it and what it `says`), at least two official pages under `read`, an
+  optional `inventorySource` (the id of the source in `lib/inventory.json` that holds the system's own names for parts
+  of an interface), optional `names` (names the system gives its parts, each with the page that holds it, for a system
+  the inventory has no source of) and an optional `limits`, which says what no opened page could source. The body is the
+  one tag `<SystemPage />`. The page finds the Atlas entries the system has a name for through the catalog and the
+  inventory each time it is built and keeps no list of them. `content/systems/index.mdx` has the body `<SystemsIndex />`.
 - **Variant**: one JSON file per variant, `variants/<entry-id>/<variant-id>.json`. The id is `<entry-id>--<slug>` and is
   the file's name without `.json`. The keys:
   - `id`, `entry`, `title`, `credit` and `keptBecause` (one line).
@@ -134,6 +142,16 @@ Markdown copy, its search record and its line in `llms.txt`. The route outranks 
 From the top it reads: the title, the decision in one sentence, "Copy page" and "Report a problem"; the question, with
 each variant and when to choose it; the stage with the variants it compares, beside the checks; then the article, Read,
 what each entry the variants belong to is used for, with the way to it, and the checks. `?variant=<id>` opens the page on a variant, as on an entry.
+
+## The system pages
+
+The Systems section is live while one system is written (`isLive` of `lib/catalog.ts`). `/systems` is a grid of named
+cards (`features/system/SystemsIndex.astro`), one for each system. A system's page (`/systems/<slug>`) is rendered by the
+route `pages/systems/[slug].astro` through `<SystemPage>` in the frame at the whole width: its opening, a floating
+navigation of pills (Overview, Principles, Tokens, Atlas, Read) that sticks under the top bar, what the system is and
+whom it serves, its principles and its tokens, the Atlas entries it has a name for, and its official pages. A page has no
+logo, no picture and no sentence of the system's. The opening of the decision page, the system page and the systems'
+index is one stylesheet, `features/page-opening/page-opening.css`.
 
 ## The entry page
 

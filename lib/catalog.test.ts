@@ -439,6 +439,7 @@ test('leaves out the Atlas index and every area index while the site has no entr
     'atlas/accessibility/index.{md,mdx}',
     'atlas/devices/index.{md,mdx}',
     'atlas/systems/index.{md,mdx}',
+    'systems/index.{md,mdx}',
   ])
 })
 
@@ -467,6 +468,7 @@ test('keeps the Atlas index and the index of every live area', () => {
     'atlas/accessibility/index.{md,mdx}',
     'atlas/devices/index.{md,mdx}',
     'atlas/systems/index.{md,mdx}',
+    'systems/index.{md,mdx}',
   ])
 })
 

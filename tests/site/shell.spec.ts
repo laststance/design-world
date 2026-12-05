@@ -55,7 +55,7 @@ for (const part of pagesInParts(SITE_PAGES)) {
       // A page whose bar is another one, or that has a second header beside it, is named with what it has
       if (
         bar !==
-        '1 header: Design World / | Atlas /atlas | Search | GitHub https://github.com/laststance/design-world'
+        '1 header: Design World / | Atlas /atlas | Systems /systems | Search | GitHub https://github.com/laststance/design-world'
       ) {
         barsThatDiffer.push(`${address}: ${bar}`)
       }

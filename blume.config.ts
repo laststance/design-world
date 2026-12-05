@@ -17,6 +17,10 @@ import {
 } from './features/indexes/index-markdown.ts'
 import { licenceLinksMarkdown } from './features/licence/licence-links.ts'
 import {
+  systemPageMarkdown,
+  systemsIndexMarkdown,
+} from './features/system/system-markdown.ts'
+import {
   CONTENT_FOLDER,
   loadCatalog,
   shownVariants,
@@ -30,7 +34,7 @@ import {
   assertStaticBuild,
 } from './lib/host-headers.ts'
 import { PAGE_MOVES_LINE } from './lib/page-moves-line.ts'
-import { DECISION_KEYS, TERM_KEYS } from './lib/schemas.ts'
+import { DECISION_KEYS, SYSTEM_KEYS, TERM_KEYS } from './lib/schemas.ts'
 import {
   sectionLlmsDetails,
   sectionsWithPages,
@@ -280,6 +284,9 @@ export default defineConfig({
       // A decision: Blume checks these keys on every page with `type: decision`, and the catalog parses them again
       // with the same schemas.
       decision: { frontmatter: DECISION_KEYS },
+      // A system: Blume checks these keys on every page with `type: system`, and the catalog parses them again with
+      // the same schemas.
+      system: { frontmatter: SYSTEM_KEYS },
     },
   },
   // A static build; the base address is configuration (SITE_URL) and stays unset until a domain is chosen.
@@ -317,7 +324,7 @@ export default defineConfig({
       details: sectionLlmsDetails(
         sectionsWithPages(
           SECTIONS,
-          [...catalog.entries, ...catalog.decisions].map(
+          [...catalog.entries, ...catalog.decisions, ...catalog.systems].map(
             (page) => page.address,
           ),
         ),
@@ -333,6 +340,8 @@ export default defineConfig({
       AtlasAreas: atlasAreasMarkdown,
       AreaEntries: areaEntriesMarkdown,
       LicenceLinks: licenceLinksMarkdown,
+      SystemPage: systemPageMarkdown,
+      SystemsIndex: systemsIndexMarkdown,
     },
   },
   seo: {

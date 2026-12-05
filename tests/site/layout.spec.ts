@@ -14,6 +14,10 @@ test('no page scrolls sideways at 320, 360, 390, 720, 1280 and 1440 px wide', as
     '/atlas/components/drawer',
     '/decisions/drawer-over-or-beside',
     '/licence',
+    '/systems',
+    '/systems/astryx',
+    '/systems/primer',
+    '/systems/airbnb',
   ]
   const windowWidthsPx = [320, 360, 390, 720, 1280, 1440]
   const sidewaysOverflowPx: Record<string, number> = {}
@@ -68,6 +72,30 @@ test('no page scrolls sideways at 320, 360, 390, 720, 1280 and 1440 px wide', as
     '/licence at 720': 0,
     '/licence at 1280': 0,
     '/licence at 1440': 0,
+    '/systems at 320': 0,
+    '/systems at 360': 0,
+    '/systems at 390': 0,
+    '/systems at 720': 0,
+    '/systems at 1280': 0,
+    '/systems at 1440': 0,
+    '/systems/astryx at 320': 0,
+    '/systems/astryx at 360': 0,
+    '/systems/astryx at 390': 0,
+    '/systems/astryx at 720': 0,
+    '/systems/astryx at 1280': 0,
+    '/systems/astryx at 1440': 0,
+    '/systems/primer at 320': 0,
+    '/systems/primer at 360': 0,
+    '/systems/primer at 390': 0,
+    '/systems/primer at 720': 0,
+    '/systems/primer at 1280': 0,
+    '/systems/primer at 1440': 0,
+    '/systems/airbnb at 320': 0,
+    '/systems/airbnb at 360': 0,
+    '/systems/airbnb at 390': 0,
+    '/systems/airbnb at 720': 0,
+    '/systems/airbnb at 1280': 0,
+    '/systems/airbnb at 1440': 0,
   })
 })
 

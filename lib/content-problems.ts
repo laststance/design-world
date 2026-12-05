@@ -41,6 +41,9 @@ export const CONTENT_PROBLEMS = {
   DW1603: 'A decision names a variant twice',
   DW1605: "A page in the decisions' folder is no decision",
   DW1606: 'Two decisions have one title',
+  DW1701: 'A system is not at content/systems/<slug>.mdx',
+  DW1702: "A page in the systems' folder is no system",
+  DW1703: 'Two systems have one title',
 } as const
 
 /**

@@ -1,0 +1,46 @@
+---
+/**
+ * The system route: one page per system, at `/systems/<slug>`, in the site's own frame at the whole width, with no page
+ * tree beside it. The page is the system's content file rendered through its own tag ({@link SystemPage}), which lays
+ * out the whole page.
+ *
+ * Blume mounts it in every build. The system's file is a content page too, at the same address, so that Blume writes
+ * its Markdown copy, its search record and its line in `llms.txt`; this route outranks Blume's own page there (Astro
+ * prefers the more specific route and says so in the build's log). Astro builds one page per path that
+ * `getStaticPaths` lists.
+ *
+ * @example
+ * ```text
+ * /systems/primer
+ * ```
+ */
+import BlumePage from 'blume/components/BlumePage.astro'
+
+import SiteLayout from '../../components/SiteLayout.astro'
+import SystemPage from '../../features/system/SystemPage.astro'
+import { systemPagePaths } from '../../features/system/system-pages.ts'
+import type { SystemPageProps } from '../../features/system/system-pages.ts'
+import { blumeData } from '../../lib/blume-data.ts'
+import { loadCatalog } from '../../lib/catalog.ts'
+
+export function getStaticPaths() {
+  return systemPagePaths(loadCatalog(), blumeData.routes)
+}
+
+interface Props {
+  /** The page's system, as far as the page's frame needs it. */
+  page: SystemPageProps
+}
+
+const { page } = Astro.props
+---
+
+<SiteLayout
+  description={page.description}
+  frame="whole-width"
+  isListed={true}
+  route={page.address}
+  title={page.title}
+>
+  <BlumePage components={{ SystemPage }} id={page.entryId} />
+</SiteLayout>

@@ -94,6 +94,8 @@ test('every tag the site adds to MDX has a Markdown serializer in the configurat
     'AtlasAreas',
     'AreaEntries',
     'LicenceLinks',
+    'SystemPage',
+    'SystemsIndex',
   ])
   expect(serialized).toEqual(tags)
 })

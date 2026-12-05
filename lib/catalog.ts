@@ -13,6 +13,7 @@ import {
   AREA_LABELS,
   DECISION_PAGE,
   ENTRY_ID,
+  SYSTEM_PAGE,
   TERM_PAGE,
   VARIANT,
 } from './schemas.ts'
@@ -45,6 +46,15 @@ const DECISIONS_FOLDER = 'decisions'
 
 /** A decision's own file: `content/decisions/<slug>.mdx`, the file named after the decision's id. */
 const DECISION_FILE = /^content\/decisions\/(?<id>[^/]+)\.mdx?$/u
+
+/** The folder of the content that holds the systems, and the start of their addresses. */
+const SYSTEMS_FOLDER = 'systems'
+
+/** The address of the systems' index page, the section's landing page. */
+const SYSTEMS_ADDRESS = `/${SYSTEMS_FOLDER}`
+
+/** A system's own file: `content/systems/<slug>.mdx`, the file named after the system's id. */
+const SYSTEM_FILE = /^content\/systems\/(?<id>[^/]+)\.mdx?$/u
 
 /** Where a variant's file lives: `variants/<entry-id>/<variant-id>.json`. */
 const VARIANT_FILE = /^variants\/(?<entry>[^/]+)\/(?<id>[^/]+)\.json$/u
@@ -163,6 +173,49 @@ export interface Decision {
   readonly checks: readonly string[]
 }
 
+/** A name and what it means in the site's own words: one principle or one token family of a system. */
+interface NamedIdea {
+  /** The name, as the system's documents write it. */
+  readonly name: string
+  readonly says: string
+}
+
+/** A name a system's documents give one of their own parts, with the page that holds it. */
+interface PageName {
+  readonly name: string
+  readonly url: string
+}
+
+/** One design system, read and checked: what it is, its principles and tokens, and the official pages to read. */
+export interface System {
+  /** The system's id: its file name. */
+  readonly id: string
+  /** The root-relative address of the system's page. */
+  readonly address: `/${string}`
+  /** The path of the system's file from the project root. */
+  readonly file: string
+  /** The system's name (its frontmatter `title`). */
+  readonly title: string
+  /** What the system is, in one sentence (its frontmatter `description`). */
+  readonly description: string
+  /** Who publishes the system. */
+  readonly maker: string
+  /** What the system is and covers, in the site's own words. */
+  readonly whatItIs: string
+  /** Whom the system serves, in the site's own words. */
+  readonly servesWhom: string
+  readonly principles: readonly NamedIdea[]
+  readonly tokens: readonly NamedIdea[]
+  /** The id of the inventory source that lists the system's own names for parts of an interface; none without one. */
+  readonly inventorySource?: string
+  /** Names the system gives its own parts, for a system the inventory has no source of. */
+  readonly names: readonly PageName[]
+  /** What the page could not source; none when every part is sourced. */
+  readonly limits?: string
+  /** The official pages to read. */
+  readonly read: readonly Source[]
+}
+
 /** One variant of an entry, read and checked. */
 export interface Variant extends VariantData {
   /** The path of the variant's file from the project root. */
@@ -183,6 +236,8 @@ export interface Catalog {
   readonly variants: readonly Variant[]
   /** Every decision, by title. */
   readonly decisions: readonly Decision[]
+  /** Every system, by title. */
+  readonly systems: readonly System[]
 }
 
 /** One variant a decision compares, as a page shows it: the variant, its entry, and the condition that favours it. */
@@ -321,6 +376,23 @@ export function entryOnVariantAddress(
  */
 export function decisionAddress(id: string): `/${string}` {
   return `/${DECISIONS_FOLDER}/${id}`
+}
+
+/**
+ * Builds the address of a system's page, the same route Blume gives its file under `content/systems/`.
+ *
+ * The catalog calls it for every system it reads.
+ *
+ * @param id - The system's id: its file name.
+ * @returns The root-relative address, without a trailing slash.
+ *
+ * @example
+ * ```ts
+ * systemAddress('material-design') // => '/systems/material-design'
+ * ```
+ */
+export function systemAddress(id: string): `/${string}` {
+  return `/${SYSTEMS_FOLDER}/${id}`
 }
 
 /**
@@ -538,7 +610,7 @@ function parsePage<Page>(
  */
 function checkNoSlug(
   file: ContentFile,
-  pageKind: 'an entry' | 'a decision',
+  pageKind: 'an entry' | 'a decision' | 'a system',
   problems: ContentProblem[],
 ): void {
   // Blume would take the slug for the page's address
@@ -672,6 +744,53 @@ function readDecision(
 }
 
 /**
+ * Reads one system: checks where its file is and parses its frontmatter with the system schema.
+ *
+ * @param file - A page file whose frontmatter has `type: system`.
+ * @param problems - Where problems are collected.
+ * @returns The system, or `undefined` when its file is misplaced or its frontmatter fails the schema.
+ */
+function readSystem(
+  file: ContentFile,
+  problems: ContentProblem[],
+): System | undefined {
+  const id = SYSTEM_FILE.exec(file.path)?.groups?.id ?? ''
+  const isPlacedRight = id !== 'index' && ENTRY_ID.safeParse(id).success
+  // The address of a system comes from its file, so a misplaced or misnamed file has none
+  if (!isPlacedRight) {
+    problems.push({
+      code: 'DW1701',
+      file: file.path,
+      key: 'type',
+      message:
+        "a page with type: system lives at content/systems/<slug>.mdx, its file name the system's id: lowercase words joined by single hyphens.",
+    })
+  }
+  const page = parsePage(SYSTEM_PAGE, file, problems)
+  // A misplaced file or a failed schema is reported by now, and no system is built from either
+  if (!isPlacedRight || page === undefined) {
+    return undefined
+  }
+  checkNoSlug(file, 'a system', problems)
+  return {
+    id,
+    address: systemAddress(id),
+    file: file.path,
+    title: page.title,
+    description: page.description,
+    maker: page.maker,
+    whatItIs: page.whatItIs,
+    servesWhom: page.servesWhom,
+    principles: page.principles,
+    tokens: page.tokens,
+    inventorySource: page.inventorySource,
+    names: page.names,
+    limits: page.limits,
+    read: page.read,
+  }
+}
+
+/**
  * Judges one line of a decision's list of variants: the variant exists, and the decision names it once.
  *
  * @param decision - The decision the line is part of.
@@ -798,6 +917,35 @@ function checkDecisionTitles(
         file: decision.file,
         key: 'title',
         message: `"${decision.title}" is also the title of ${fileWithTitle}; decision titles are unique.`,
+      })
+    }
+  }
+}
+
+/**
+ * Reports a system whose title another system has: the Markdown copy of a system's page finds its system by the
+ * title, as an entry's and a decision's do.
+ *
+ * @param systems - Every system read.
+ * @param problems - Where problems are collected.
+ */
+function checkSystemTitles(
+  systems: readonly System[],
+  problems: ContentProblem[],
+): void {
+  const fileByTitle = new Map<string, string>()
+  // The first system with a title keeps it; every later one that repeats it is reported
+  for (const system of systems) {
+    const fileWithTitle = fileByTitle.get(system.title)
+    // A title is taken once
+    if (fileWithTitle === undefined) {
+      fileByTitle.set(system.title, system.file)
+    } else {
+      problems.push({
+        code: 'DW1703',
+        file: system.file,
+        key: 'title',
+        message: `"${system.title}" is also the title of ${fileWithTitle}; system titles are unique.`,
       })
     }
   }
@@ -997,6 +1145,9 @@ const INDEX_FILE =
 /** A page in the decisions' folder that is not the folder's index. */
 const DECISIONS_PAGE = /^content\/decisions\/(?!index\.mdx?$)/u
 
+/** A page in the systems' folder that is not the folder's index. */
+const SYSTEMS_PAGE = /^content\/systems\/(?!index\.mdx?$)/u
+
 /**
  * Reports a page whose keys nothing checks, and a page that hides itself: in the Atlas one that is no entry (it lacks
  * `type: term`, which a file just begun can), in the decisions' folder one that is no decision, and anywhere a page
@@ -1027,7 +1178,9 @@ function checkEveryPage(
       index !== null &&
       (index.groups?.area === undefined || isAreaId(index.groups.area))
     const hasChecksOfItsOwn =
-      frontmatter.type === 'term' || frontmatter.type === 'decision'
+      frontmatter.type === 'term' ||
+      frontmatter.type === 'decision' ||
+      frontmatter.type === 'system'
     // The index pages, and the entries and the decisions, which have checks of their own
     if (isKnownIndex || hasChecksOfItsOwn) {
       continue
@@ -1048,6 +1201,14 @@ function checkEveryPage(
         key: 'type',
         message:
           "is missing: a page in the decisions' folder is a decision, and only type: decision has its keys checked.",
+      })
+    } else if (SYSTEMS_PAGE.test(path)) {
+      problems.push({
+        code: 'DW1702',
+        file: path,
+        key: 'type',
+        message:
+          "is missing: a page in the systems' folder is a system, and only type: system has its keys checked.",
       })
     }
   }
@@ -1083,9 +1244,13 @@ export function buildCatalog(input: CatalogInput): Catalog {
   const decisions = input.contentFiles
     .filter(({ frontmatter }) => frontmatter.type === 'decision')
     .flatMap((file) => readDecision(file, problems) ?? [])
+  const systems = input.contentFiles
+    .filter(({ frontmatter }) => frontmatter.type === 'system')
+    .flatMap((file) => readSystem(file, problems) ?? [])
   checkUniqueness(entries, problems)
   checkNearEntries(entries, problems)
   checkDecisionTitles(decisions, problems)
+  checkSystemTitles(systems, problems)
 
   checkEveryPage(input.contentFiles, problems)
   checkIndexPages(entries, input.contentFiles, problems)
@@ -1112,6 +1277,9 @@ export function buildCatalog(input: CatalogInput): Catalog {
         first.title.localeCompare(second.title, 'en'),
     ),
     decisions: decisions.toSorted((first, second) =>
+      first.title.localeCompare(second.title, 'en'),
+    ),
+    systems: systems.toSorted((first, second) =>
       first.title.localeCompare(second.title, 'en'),
     ),
   }
@@ -1198,8 +1366,8 @@ export function shownVariants(
 /**
  * Says whether a section or an area of the site is live: whether a reader who opens it finds anything there. It is
  * the one judge of that, so that no navigation list, chip or list of links leads to an empty place: an area is live
- * while it holds an entry, and the Atlas while one of its areas does. No other section has a landing page yet, so
- * none of them is live.
+ * while it holds an entry, the Atlas while one of its areas does, and the systems while one system is written. No
+ * other section has a landing page yet, so none of them is live.
  *
  * {@link liveAreas} and {@link unpublishedIndexPages} ask it for the areas, and the top bar and the menu for the
  * sections ({@link liveSectionLinks}).
@@ -1208,7 +1376,8 @@ export function shownVariants(
  * @param address - The root-relative address of a section's landing page or of an area's index, with no slash at
  *   its end.
  * @returns
- * - `true` for an area with an entry, and for the Atlas while one of its areas has one
+ * - `true` for an area with an entry, for the Atlas while one of its areas has one, and for `/systems` while a system
+ *   is written
  * - `false` for any other section, for an area without an entry, and for an address that is neither's
  *
  * @example
@@ -1220,6 +1389,10 @@ export function shownVariants(
  * ```
  */
 export function isLive(catalog: Catalog, address: string): boolean {
+  // The systems' index is live while it holds a system
+  if (address === SYSTEMS_ADDRESS) {
+    return catalog.systems.length > 0
+  }
   // The Atlas is live while one of its areas is
   if (address === ATLAS_ADDRESS) {
     return AREA_IDS.some((area) => isLive(catalog, areaAddress(area)))
@@ -1276,9 +1449,13 @@ export function unpublishedIndexPages(catalog: Catalog): string[] {
     (area) => !isLive(catalog, areaAddress(area)),
   ).map((area) => `${ATLAS_FOLDER}/${area}/index.{md,mdx}`)
   // The Atlas's own index goes too when no area is live
-  return isLive(catalog, ATLAS_ADDRESS)
+  const atlasPages = isLive(catalog, ATLAS_ADDRESS)
     ? emptyAreaPages
     : [`${ATLAS_FOLDER}/index.{md,mdx}`, ...emptyAreaPages]
+  // The systems' index goes when no system is published
+  return isLive(catalog, SYSTEMS_ADDRESS)
+    ? atlasPages
+    : [...atlasPages, `${SYSTEMS_FOLDER}/index.{md,mdx}`]
 }
 
 /**
@@ -1432,6 +1609,66 @@ export function comparedEntriesOf(
     comparedVariantsOf(catalog, decision).map(({ entry }) => [entry.id, entry]),
   )
   return [...byId.values()]
+}
+
+/**
+ * Lists the systems the site shows: every system written.
+ *
+ * The system route and the systems' index call it.
+ *
+ * @param catalog - The catalog.
+ * @returns The systems, by title.
+ *
+ * @example
+ * ```ts
+ * shownSystems(catalog).map((system) => system.id) // => ['material-design', 'primer']
+ * ```
+ */
+export function shownSystems(catalog: Catalog): System[] {
+  return [...catalog.systems]
+}
+
+/**
+ * Finds the system whose page is at an address, ignoring a trailing slash, a query and a fragment.
+ *
+ * The system page calls it with its own address.
+ *
+ * @param catalog - The catalog.
+ * @param address - A root-relative address.
+ * @returns The system, or `undefined` when no system's page is there.
+ *
+ * @example
+ * ```ts
+ * systemAtAddress(catalog, '/systems/primer/#read')?.id // => 'primer'
+ * ```
+ */
+export function systemAtAddress(
+  catalog: Catalog,
+  address: string,
+): System | undefined {
+  const path = pagePathOf(address)
+  return catalog.systems.find((system) => system.address === path)
+}
+
+/**
+ * Finds a system by its title, which the catalog keeps unique among systems.
+ *
+ * The Markdown copy of a system's page calls it: a serializer gets the page's frontmatter only.
+ *
+ * @param catalog - The catalog.
+ * @param title - A page's title.
+ * @returns The system, or `undefined` when no system has that title.
+ *
+ * @example
+ * ```ts
+ * systemTitled(catalog, 'Primer')?.id // => 'primer'
+ * ```
+ */
+export function systemTitled(
+  catalog: Catalog,
+  title: string,
+): System | undefined {
+  return catalog.systems.find((system) => system.title === title)
 }
 
 /**

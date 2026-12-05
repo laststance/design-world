@@ -7,7 +7,7 @@ import { TERM_PAGE } from '../../lib/schemas.ts'
 /** The folder of the entries, one folder per area. */
 const ATLAS_ROOT = new URL('../../content/atlas/', import.meta.url)
 
-/** An entry's file, by its path under the Atlas: its area's folder and its id (an index page has the id `index`). */
+/** An entry's file, by its path under the Atlas: its area's folder and its id (an index page has the id "index"). */
 const ENTRY_FILE = /^(?<area>[^/]+)\/(?<id>[^/]+)\.mdx$/u
 
 /** A page's frontmatter: the lines between its two lines of dashes. */

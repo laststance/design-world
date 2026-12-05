@@ -6,78 +6,18 @@
 
 /* The resets come first; each class rule below has the same weight and so wins by coming later. */
 .decision-page[data-decision-page]
-  :where(.decision-opening, .decision-choose, .decision-contents)
+  :where(.decision-choose, .decision-contents)
   :where(h1, h2, p, ul, ol, table) {
   margin: 0;
 }
 
-.decision-page[data-decision-page]
-  :where(.decision-opening, .decision-contents)
-  :where(ul, ol) {
+.decision-page[data-decision-page] :where(.decision-contents) :where(ul, ol) {
   padding: 0;
   list-style: none;
 }
 
-/* The opening: what kind of page this is, its title as the page's one headline, the decision in one sentence, how
-   much there is to compare, read and check, and the page's actions. */
-[data-decision-page] .decision-opening {
-  display: grid;
-  justify-items: center;
-  padding-top: var(--space-32);
-  text-align: center;
-}
-
-[data-decision-page] .decision-kicker {
-  color: var(--fg-2);
-  font-size: var(--type-ui);
-  line-height: 1.5;
-}
-
-[data-decision-page] .decision-title {
-  max-width: 880px;
-  margin-top: var(--space-12);
-  color: var(--fg);
-  font-size: var(--type-doc-title);
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-  text-wrap: balance;
-}
-
-@media (min-width: 64rem) {
-  [data-decision-page] .decision-title {
-    font-size: var(--type-display);
-    line-height: 1;
-    letter-spacing: -0.03em;
-  }
-}
-
-[data-decision-page] .decision-lead {
-  max-width: 640px;
-  margin-top: var(--space-20);
-  color: var(--fg-2);
-  font-size: var(--type-lead);
-  line-height: 1.65;
-  text-wrap: pretty;
-}
-
-[data-decision-page] .decision-facts {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-4) var(--space-8);
-  margin-top: var(--space-16);
-  color: var(--fg-3);
-  font-size: var(--type-ui);
-  line-height: 1.5;
-}
-
-/* A dot between two facts, drawn before each but the first, so that a line never ends on one. */
-[data-decision-page] .decision-facts li + li::before {
-  margin-right: var(--space-8);
-  content: '·';
-}
-
+/* The opening's headline, sentence and facts are the shared opening's (`page-opening.css`); these are the decision's
+   own, under them. */
 [data-decision-page] .decision-opening .entry-actions {
   justify-content: center;
 }

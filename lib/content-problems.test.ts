@@ -62,6 +62,9 @@ test('keeps every code with the meaning it was given: none is renumbered or reus
       DW1603: 'A decision names a variant twice',
       DW1605: "A page in the decisions' folder is no decision",
       DW1606: 'Two decisions have one title',
+      DW1701: 'A system is not at content/systems/<slug>.mdx',
+      DW1702: "A page in the systems' folder is no system",
+      DW1703: 'Two systems have one title',
     },
     retired: {
       DW1004: 'A source file is not YAML',

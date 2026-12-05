@@ -1,0 +1,62 @@
+---
+title: Bootstrap
+description: A frontend toolkit of CSS, Sass and JavaScript components, begun at Twitter in 2010, that a team uses as it comes or themes through Sass and CSS variables.
+type: system
+maker: The Bootstrap team
+whatItIs: A frontend toolkit that gives a team ready-made, responsive components and a grid on top of a CSS reset. It began at Twitter in mid-2010 as an internal style guide and was released as open source in August 2011. Version 5 dropped jQuery for plain JavaScript and uses CSS custom properties, and version 5.3 added colour modes.
+servesWhom: Developers, from a first prototype to a production site, who want a working interface without writing every style. It can be loaded from a CDN with no build step, or compiled from its Sass source by a team that wants to change it.
+principles:
+  - name: Mobile first
+    says: The code is written for the smallest screen first, with the bare minimum of styles, and larger breakpoints layer more on top using media queries. This keeps the CSS small and quick to render.
+  - name: Base and modifier classes
+    says: Most components put their shared styling in one base class, such as the button's, and keep each variant in a modifier class, so that adding a theme colour adds its variants everywhere.
+  - name: Normalised globals
+    says: A handful of global settings, such as border-box sizing and Reboot, are there almost only to make styles agree across browsers.
+  - name: Customise without a fork
+    says: "The documentation names two preferred ways: compile from the Sass source with a team's own variables, or keep the compiled files and add to or override them."
+tokens:
+  - name: '--bs-*'
+    says: The CSS custom properties in the compiled CSS, prefixed so they cannot clash with a team's own. They hold the theme colours, the grey scale, fonts and more, and the prefix can be changed through a Sass variable.
+  - name: $theme-colors
+    says: A Sass map of the theme colours, such as primary, success and danger. Loops over it generate the modifier classes, so editing the map changes how many variants exist and what they are called.
+  - name: Component variables
+    says: Custom properties set at the base class of a component, as on tables and navbars, so a component can be restyled after Sass is compiled without guessing where to look.
+  - name: data-bs-theme
+    says: The attribute that sets a colour mode, light or dark, on the whole page or on one component, so a dark dropdown can sit in a light page.
+  - name: Breakpoints
+    says: Six default widths, called grid tiers, from extra small (under 576px) through small, medium and large (576, 768 and 992px) upward, which can be changed in the Sass source.
+inventorySource: bootstrap
+read:
+  - title: Get started with Bootstrap
+    url: https://getbootstrap.com/docs/5.3/getting-started/introduction/
+    publisher: Bootstrap
+    kind: Documentation
+    lookFor: the quick start from a CDN and the section on important globals
+  - title: About Bootstrap
+    url: https://getbootstrap.com/docs/5.3/about/overview/
+    publisher: Bootstrap
+    kind: Documentation
+    lookFor: how the project began at Twitter and what each major version changed
+  - title: CSS variables
+    url: https://getbootstrap.com/docs/5.3/customize/css-variables/
+    publisher: Bootstrap
+    kind: Documentation
+    lookFor: the prefix, the root variables and why components use local variables
+  - title: Components
+    url: https://getbootstrap.com/docs/5.3/customize/components/
+    publisher: Bootstrap
+    kind: Documentation
+    lookFor: the base-modifier approach and how a Sass map generates variants
+  - title: Color modes
+    url: https://getbootstrap.com/docs/5.3/customize/color-modes/
+    publisher: Bootstrap
+    kind: Documentation
+    lookFor: how data-bs-theme sets a mode on the page or on one component
+  - title: Breakpoints
+    url: https://getbootstrap.com/docs/5.3/layout/breakpoints/
+    publisher: Bootstrap
+    kind: Documentation
+    lookFor: the six default breakpoints and the mobile-first rule behind them
+---
+
+<SystemPage />

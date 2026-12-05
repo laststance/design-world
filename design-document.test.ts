@@ -642,10 +642,11 @@ test('a heading of the site’s own style sheets that is set at a step of the ty
   expect(headings.map(({ where }) => where).toSorted()).toEqual([
     'components/SectionLinks.astro: .menu a at --type-heading-4',
     'features/decision/decision-page.css: [data-decision-page] .decision-choose h2 at --type-heading-4',
-    'features/decision/decision-page.css: [data-decision-page] .decision-title at --type-display',
-    'features/decision/decision-page.css: [data-decision-page] .decision-title at --type-doc-title',
     'features/entry/entry-page.css: [data-entry-page] .entry-section-head h2 at --type-doc-part',
     'features/entry/entry-page.css: [data-entry-page] .entry-variant h3 at --type-heading-4',
+    'features/page-opening/page-opening.css: [data-page-opening] .page-title at --type-display',
+    'features/page-opening/page-opening.css: [data-page-opening] .page-title at --type-doc-title',
+    'features/system/systems-index.css: [data-systems-index] .systems-grid h2 at --type-heading-4',
     'theme.css: .prose :where(h1) at --type-doc-title',
     'theme.css: .prose :where(h2) at --type-doc-part',
   ])

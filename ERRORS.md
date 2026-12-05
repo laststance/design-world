@@ -273,3 +273,26 @@ Every page in `content/decisions/` but its index is a decision. Without `type: d
 **Two decisions have one title.**
 
 The Markdown copy of a decision's page finds its decision by the title. Give one of the two another title.
+
+## Systems
+
+### DW1701
+
+**A system is not at `content/systems/<slug>.mdx`.**
+
+A page with `type: system` is a system, and its address comes from its file: it stands in `content/systems/` itself, and
+its name is the system's id, lowercase words joined by single hyphens, starting with a letter and never `index`. Move or
+rename the file, or take `type: system` off a page that is no system.
+
+### DW1702
+
+**A page in the systems' folder is no system.**
+
+Every page in `content/systems/` but its index is a system. Without `type: system` its keys are not checked. Add
+`type: system` and the system's keys, or move the page elsewhere.
+
+### DW1703
+
+**Two systems have one title.**
+
+The Markdown copy of a system's page finds its system by the title. Give one of the two another title.
