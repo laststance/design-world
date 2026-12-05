@@ -59,7 +59,7 @@ export const FIELD_ROW_CLASS = 'flex flex-wrap items-center gap-2'
 
 /** The read-only field that holds a link or a code: 44 px tall, with a visible ring while it has the focus. */
 export const LINK_FIELD_CLASS =
-  'h-11 min-w-0 flex-1 basis-56 rounded-lg border border-white/20 bg-neutral-950 px-3 font-mono text-sm text-neutral-100 selection:bg-sky-400/40 placeholder:text-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+  'h-11 min-w-0 flex-1 basis-56 rounded-lg border border-white/20 bg-neutral-950 px-3 font-mono text-[13px] text-ellipsis text-neutral-100 selection:bg-sky-400/40 placeholder:text-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
 /** The line under a button that says in words what the last press did; it keeps its height while it is empty. */
 export const RESULT_LINE_CLASS = 'min-h-5 text-sm text-neutral-200'

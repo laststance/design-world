@@ -936,14 +936,14 @@ test.describe('the modal bottom sheet', () => {
     await pressTab(page)
     await expect(sheet.getByRole('region')).toBeFocused()
     await pressTab(page)
-    const isFocusInsideSheet = await sheet.evaluate((element) =>
-      element.contains(document.activeElement),
-    )
+    // The library's focus guard hands the focus back to the sheet in a frame of its own, so the test waits for it
+    const isFocusBackInsideSheet = async (): Promise<boolean> =>
+      sheet.evaluate((element) => element.contains(document.activeElement))
+    await expect.poll(isFocusBackInsideSheet).toBe(true)
     await expand.focus()
     await page.keyboard.press('ArrowUp')
 
     // Assert
-    expect(isFocusInsideSheet).toBe(true)
     await expect(
       sheet.getByRole('button', { name: 'Collapse sheet' }),
     ).toBeVisible()
