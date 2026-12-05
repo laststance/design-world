@@ -1,12 +1,16 @@
 name: E2E
 
-# The end-to-end shards run on every push to main and on demand, and on no pull request: on every pull request they held the
-# account's runners while the quick checks of every other pull request waited in the queue. A pull request merges on
-# the quick checks, production is this project's staging, and what the slow suites find is fixed in a later pull
-# request. `main` is green in all of them when a version is tagged
+# The five-project suite is slow: its jobs of ten minutes each would hold the account's runners after every merge while the
+# quick checks of every pull request wait. So a push to main runs the Chromium project only, and all five projects run
+# on a daily schedule and on demand (`workflow_dispatch`: before a version is tagged, `main` has every project green);
+# no pull request runs any of it. A pull request merges on the quick checks, production is this project's staging,
+# and what the slow suites find is fixed in a later pull request.
 on:
   push:
     branches: [main]
+  schedule:
+    # Every day at 03:00 UTC, when the account's runners are quiet
+    - cron: '0 3 * * *'
   workflow_dispatch:
 
 permissions:
@@ -51,10 +55,9 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  # The suite in five projects (Chrome, Firefox, Safari, an iPhone and an iPad), each in jobs of about ten minutes, all
-  # at once. The tests are dealt out to a project's jobs one by one (tests/site/shard-reporter.ts), so every job takes
+  # The suite in the Chromium project (Chrome), in jobs of about ten minutes, all at once: the only project a push to
+  # main runs. The other four projects are the job below. The tests are dealt out to a project's jobs one by one (tests/site/shard-reporter.ts), so every job takes
   # about the same time: Playwright's own ranges put the slow tests, which lie side by side, in a few jobs (issue #45).
-  # A WebKit job is about eight minutes of tests, so a WebKit project has more jobs than Chromium and Firefox.
   e2e:
     name: ${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.total }}
     needs: build
@@ -75,6 +78,62 @@ jobs:
           - { project: chromium, browser: chromium, shard: 5, total: 7 }
           - { project: chromium, browser: chromium, shard: 6, total: 7 }
           - { project: chromium, browser: chromium, shard: 7, total: 7 }
+    env:
+      E2E_SHARD: ${{ matrix.shard }}/${{ matrix.total }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Prepare environment
+        uses: ./.github/actions/prepare
+
+      # The download of the builds and of the browser (network and apt) do not wait for each other.
+      - parallel:
+          - name: Download the builds
+            uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+            with:
+              name: site-builds
+
+          # Only the browser of the project; --with-deps adds the system libraries it needs on the runner.
+          - name: Install the browser for Playwright
+            run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+
+      # The artifact holds no .blume/node_modules: it is a link to the folder of pnpm's store that holds Blume.
+      - name: Link the build to its modules
+        run: ln -s "$(dirname "$(realpath node_modules/blume)")" .blume/node_modules
+
+      # Serves the build on 127.0.0.1 and runs the job's share of tests/site/ against it. Each job writes a blob
+      # report, which the report job merges.
+      - name: Run end-to-end tests
+        run: pnpm test:e2e:built --project=${{ matrix.project }}
+
+      - name: Keep the blob report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: blob-report-${{ matrix.project }}-${{ matrix.shard }}
+          path: blob-report
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # The suite in Firefox, Safari, an iPhone and an iPad, in jobs of about ten minutes, all at once, on the schedule and on
+  # demand. A WebKit job is about eight minutes of tests, so a WebKit project has more jobs than Firefox.
+  e2e_others:
+    name: ${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.total }}
+    needs: build
+    # The other four projects (Firefox, Safari, an iPhone and an iPad) run on the schedule and on demand, not on a push
+    if: ${{ github.event_name != 'push' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      # Every job reports on its own, also when another fails
+      fail-fast: false
+      matrix:
+        # The browser that runs the project (the iPhone and the iPad are WebKit with a device's window and touch), the
+        # job's number and how many jobs the project has. More entries mean more tests: raise `total` of a project and
+        # add its jobs, and each takes its share of the new total
+        include:
           - { project: firefox, browser: firefox, shard: 1, total: 8 }
           - { project: firefox, browser: firefox, shard: 2, total: 8 }
           - { project: firefox, browser: firefox, shard: 3, total: 8 }
@@ -166,7 +225,7 @@ jobs:
   report:
     name: Report
     if: ${{ always() }}
-    needs: [build, e2e]
+    needs: [build, e2e, e2e_others]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -198,7 +257,7 @@ jobs:
           retention-days: 7
 
       - name: Fail when the build or a job failed
-        if: ${{ needs.build.result != 'success' || needs.e2e.result != 'success' }}
+        if: ${{ needs.build.result != 'success' || needs.e2e.result != 'success' || !contains(fromJSON('["success", "skipped"]'), needs.e2e_others.result) }}
         run: |
-          echo "build: ${{ needs.build.result }}, end-to-end tests: ${{ needs.e2e.result }}"
+          echo "build: ${{ needs.build.result }}, Chromium: ${{ needs.e2e.result }}, the other projects: ${{ needs.e2e_others.result }}"
           exit 1

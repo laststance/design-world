@@ -278,7 +278,8 @@ no-preference`.
   (`pnpm test:e2e:built`) in five projects, all of them in parallel (`fullyParallel`): `chromium` (Desktop Chrome),
   `firefox` (Desktop Firefox), `webkit` (Desktop Safari), `iphone` (iPhone 15) and `ipad` (iPad Pro 11)
   (`playwright.config.ts`, specs in `tests/site/`). One project: `pnpm test:e2e:built --project=firefox` (after the
-  builds). CI (`.github/workflows/e2e.yml`, on every push to `main` and on demand) makes the builds once in a `build`
+  builds). CI (`.github/workflows/e2e.yml`: Chromium alone on every push to `main`, all five projects on a daily schedule and on
+  demand, no project on a pull request) makes the builds once in a `build`
   job, then runs each project as a matrix of jobs of about ten minutes (`fail-fast: false`, one blob report for each):
   the shard reporter (`tests/site/shard-reporter.ts`) deals the project's tests out to its jobs one by one
   (`E2E_SHARD=3/13`), and a slower build asks for more jobs of a project (raise its `total`, add its jobs), never for

@@ -49,11 +49,15 @@ interface Job {
 /** A workflow file: when it runs, and its jobs. */
 interface Workflow {
   readonly permissions?: Readonly<Record<string, string>>
-  readonly concurrency?: { readonly group?: string }
+  readonly concurrency?: {
+    readonly group?: string
+    readonly 'cancel-in-progress'?: boolean
+  }
   readonly on: {
     readonly push?: { readonly branches?: readonly string[] }
     readonly pull_request?: { readonly branches?: readonly string[] }
     readonly workflow_dispatch?: unknown
+    readonly schedule?: readonly { readonly cron: string }[]
   }
   readonly jobs: Readonly<Record<string, Job>>
 }
@@ -94,6 +98,28 @@ function runCommandsOf(job: Job | undefined): string[] {
   return flattenSteps(job?.steps ?? []).flatMap((step) =>
     step.run === undefined ? [] : [step.run],
   )
+}
+
+/** One job of the end-to-end matrix: the project it runs, the browser it installs, and its place among the project's jobs. */
+interface E2eMatrixJob {
+  readonly project: string
+  readonly browser: string
+  readonly shard: number
+  readonly total: number
+}
+
+/**
+ * Lists the jobs of the end-to-end matrix in the order the workflow names them: the Chromium job's, then those of the
+ * job that runs the other four projects.
+ *
+ * @param workflow - The E2E workflow.
+ * @returns Each matrix job, with its project, browser, number and total.
+ */
+function e2eMatrixJobsOf(workflow: Workflow): E2eMatrixJob[] {
+  return ['e2e', 'e2e_others'].flatMap((name) => {
+    const include = workflow.jobs[name]?.strategy?.matrix?.include
+    return Array.isArray(include) ? include : []
+  })
 }
 
 /**
@@ -422,23 +448,28 @@ test('the lens, the keyboard, the flows, the accessibility check and the widths 
 test('runs the end-to-end matrix over the five projects of the config, each in the browser it needs, after the build job, and never stops at the first failure', () => {
   // Arrange
   const workflow = readWorkflow('e2e.yml')
-  const e2e = workflow.jobs.e2e
-  const include = e2e?.strategy?.matrix?.include
+  const jobsOfTheWorkflow = [workflow.jobs.e2e, workflow.jobs.e2e_others]
 
   // Act
   const projectsOfTheConfig = (playwrightConfig.projects ?? []).map(
     (project) => project.name,
   )
   const browserOfEachProject = Object.fromEntries(
-    (Array.isArray(include) ? include : []).map(
-      (job: { project: string; browser: string }) => [job.project, job.browser],
-    ),
+    e2eMatrixJobsOf(workflow).map((job) => [job.project, job.browser]),
   )
 
   // Assert
-  expect(Object.keys(workflow.jobs)).toEqual(['build', 'e2e', 'report'])
-  expect(e2e?.needs).toBe('build')
-  expect(e2e?.strategy?.['fail-fast']).toBe(false)
+  expect(Object.keys(workflow.jobs)).toEqual([
+    'build',
+    'e2e',
+    'e2e_others',
+    'report',
+  ])
+  expect(jobsOfTheWorkflow.map((job) => job?.needs)).toEqual(['build', 'build'])
+  expect(jobsOfTheWorkflow.map((job) => job?.strategy?.['fail-fast'])).toEqual([
+    false,
+    false,
+  ])
   expect(Object.keys(browserOfEachProject)).toEqual(projectsOfTheConfig)
   // The iPhone and the iPad run in WebKit, so each job installs the one browser of its project
   expect(browserOfEachProject).toEqual({
@@ -452,21 +483,23 @@ test('runs the end-to-end matrix over the five projects of the config, each in t
 
 test('deals the end-to-end tests of each project out to its jobs one by one: the jobs of a project are numbered 1 to its total with no gap, a WebKit job is about eight minutes of tests so WebKit has more jobs than Chromium and Firefox, the shard reporter is a reporter of the suite, and the limit of a job is 20 minutes', () => {
   // Arrange
-  const job = readWorkflow('e2e.yml').jobs.e2e
-  const matrixJobs = job?.strategy?.matrix?.include
-  const include: { project: string; shard: number; total: number }[] =
-    Array.isArray(matrixJobs) ? matrixJobs : []
+  const workflow = readWorkflow('e2e.yml')
+  const jobsOfTheWorkflow = [workflow.jobs.e2e, workflow.jobs.e2e_others]
   const reporters = playwrightConfig.reporter
 
   // Act
-  const jobsOf = (project: string): { shard: number; total: number }[] =>
+  const include = e2eMatrixJobsOf(workflow)
+  const jobsOf = (project: string): E2eMatrixJob[] =>
     include.filter((entry) => entry.project === project)
   const reporterFiles = Array.isArray(reporters)
     ? reporters.map((reporter) => String(reporter[0]))
     : []
 
   // Assert
-  expect(job?.env?.E2E_SHARD).toBe('${{ matrix.shard }}/${{ matrix.total }}')
+  expect(jobsOfTheWorkflow.map((job) => job?.env?.E2E_SHARD)).toEqual([
+    '${{ matrix.shard }}/${{ matrix.total }}',
+    '${{ matrix.shard }}/${{ matrix.total }}',
+  ])
   // Each project's jobs are 1 to the total, and the total is the number of its jobs
   for (const project of ['chromium', 'firefox', 'webkit', 'iphone', 'ipad']) {
     expect(jobsOf(project).map(({ shard }) => shard)).toEqual(
@@ -480,7 +513,9 @@ test('deals the end-to-end tests of each project out to its jobs one by one: the
   expect(jobsOf('iphone').length).toBeGreaterThanOrEqual(
     jobsOf('webkit').length,
   )
-  expect(job?.['timeout-minutes']).toBe(20)
+  expect(jobsOfTheWorkflow.map((job) => job?.['timeout-minutes'])).toEqual([
+    20, 20,
+  ])
   expect(reporterFiles).toContain('./tests/site/shard-reporter.ts')
   expect(existsSync('tests/site/shard-reporter.ts')).toBe(true)
 })
@@ -522,9 +557,11 @@ test('makes the builds once in a job of their own, hands them to every job of th
   // The job's share of the tests comes from E2E_SHARD, which the job sets for the shard reporter
   expect(testStep?.env).toBeUndefined()
   expect(blobUpload?.if).toBe('${{ always() }}')
+  // The job of the other four projects takes the same steps
+  expect(workflow.jobs.e2e_others?.steps).toEqual(e2e?.steps)
 })
 
-test('merges the blob reports of every job into one HTML report in a job that always runs, and fails the run when the build or a job failed', () => {
+test('merges the blob reports of every job into one HTML report in a job that always runs, and fails the run when the build or a job failed, a skipped job of the other projects (a push runs Chromium alone) being no failure', () => {
   // Arrange
   const report = readWorkflow('e2e.yml').jobs.report
   const steps = report?.steps ?? []
@@ -533,13 +570,13 @@ test('merges the blob reports of every job into one HTML report in a job that al
   const failStep = steps.find((step) => step.run?.includes('exit 1'))
 
   // Assert
-  expect(report?.needs).toEqual(['build', 'e2e'])
+  expect(report?.needs).toEqual(['build', 'e2e', 'e2e_others'])
   expect(report?.if).toBe('${{ always() }}')
   expect(runCommandsOf(report)[0]).toBe(
     'pnpm exec playwright merge-reports --reporter=html ./all-blob-reports',
   )
   expect(failStep?.if).toBe(
-    "${{ needs.build.result != 'success' || needs.e2e.result != 'success' }}",
+    "${{ needs.build.result != 'success' || needs.e2e.result != 'success' || !contains(fromJSON('[\"success\", \"skipped\"]'), needs.e2e_others.result) }}",
   )
 })
 
@@ -584,6 +621,7 @@ test('pins every action of every workflow to a full commit with its version in a
     'walk-${{ github.ref }}',
   ])
   expect(checkouts.map((step) => step.with?.['persist-credentials'])).toEqual([
+    false,
     false,
     false,
     false,
@@ -711,6 +749,46 @@ test('runs the slow suites, the Playwright tests (the lens and the keyboard amon
   // The lens and keyboard tests are specs of the suite, which the E2E workflow runs
   expect(existsSync('tests/site/lens.spec.ts')).toBe(true)
   expect(existsSync('tests/site/stage-keyboard.spec.ts')).toBe(true)
+})
+
+test('runs the Chromium project alone on a push to main, and all five projects on a daily schedule and on demand, and no project on a pull request', () => {
+  // Arrange
+  const workflow = readWorkflow('e2e.yml')
+  const chromiumJob = workflow.jobs.e2e
+  const otherProjectsJob = workflow.jobs.e2e_others
+
+  // Act
+  const projectsOf = (job: Job | undefined): string[] =>
+    Array.isArray(job?.strategy?.matrix?.include)
+      ? [
+          ...new Set(
+            (job.strategy.matrix.include as E2eMatrixJob[]).map(
+              ({ project }) => project,
+            ),
+          ),
+        ]
+      : []
+
+  // Assert
+  expect(workflow.on.push?.branches).toEqual(['main'])
+  expect(workflow.on.schedule?.map(({ cron }) => cron)).toEqual(['0 3 * * *'])
+  expect('workflow_dispatch' in workflow.on).toBe(true)
+  expect('pull_request' in workflow.on).toBe(false)
+  // The job of Chromium has no condition: it runs for every event. The job of the other four does not run on a push.
+  expect(chromiumJob?.if).toBeUndefined()
+  expect(projectsOf(chromiumJob)).toEqual(['chromium'])
+  expect(otherProjectsJob?.if).toBe("${{ github.event_name != 'push' }}")
+  expect(projectsOf(otherProjectsJob)).toEqual([
+    'firefox',
+    'webkit',
+    'iphone',
+    'ipad',
+  ])
+  // One run at a time for a branch, a newer run taking the place of an older one
+  expect(workflow.concurrency).toEqual({
+    group: 'e2e-${{ github.ref }}',
+    'cancel-in-progress': true,
+  })
 })
 
 test('installs the browsers beside the builds in the E2E and Walk jobs: one parallel group of the install and the build (in the E2E job the download of the builds that its build job made), then the step that runs the tests, so that the download does not wait for the build or the build for the download', () => {
