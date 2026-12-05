@@ -12,7 +12,8 @@
     - radio "Succeeds" [checked]
     - radio "Fails"
   - status
-  - list "Search results"
+  - list "Search results":
+    - listitem: Search results appear here after you press Load results.
   - paragraph: aria-busy not set · Not busy
   - paragraph: About the results, a screen reader says
   - paragraph: Nothing yet.

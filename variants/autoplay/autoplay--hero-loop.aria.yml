@@ -2,7 +2,7 @@
   - heading "Autoplay" [level=1]
   - paragraph: A clip that starts by itself. Choose what the page asks for, then use the controls the guidelines ask every moving thing to have.
   - button "Play the loop"
-  - button "Sound off"
+  - button "Sound"
   - text: Page asks for
   - radiogroup "Page asks for":
     - radio "Muted" [checked]
