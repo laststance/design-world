@@ -118,7 +118,7 @@ background: conic-gradient(
     <section class="cell">
       <h2 class="state">A ring: the same hard stop with the middle cut out</h2>
       <div
-        class="ring"
+        class="spin-ring"
         role="img"
         aria-label="A progress ring, 72 percent complete"
       >
@@ -263,10 +263,15 @@ background: conic-gradient(
     font-size: 0.875rem;
     cursor: pointer;
   }
-  .sp .opt:hover,
   .sp .opt.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .opt:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .opt:has(input:checked) {
     border-color: #7cb7ff;
@@ -278,7 +283,7 @@ background: conic-gradient(
     outline-offset: 2px;
   }
   .sp .opt span::before {
-    content: '' / '\25CB  ';
+    content: '' / '';
     display: inline-block;
     width: 12px;
     height: 12px;
@@ -288,15 +293,15 @@ background: conic-gradient(
     vertical-align: -1px;
   }
   .sp .opt input:checked + span::before {
-    content: '' / '\25CF  ';
+    content: '' / '';
     background: currentColor;
   }
   .sp .opt.chk span::before {
-    content: '' / '\25A1  ';
+    content: '' / '';
     border-radius: 2px;
   }
   .sp .opt.chk input:checked + span::before {
-    content: '' / '\25A0  ';
+    content: '' / '';
     background: currentColor;
   }
 
@@ -436,13 +441,13 @@ background: conic-gradient(
   }
 
   /* A progress ring: a hard stop and a mask that cuts out the middle. */
-  .sp .ring {
+  .sp .spin-ring {
     position: relative;
     width: 8rem;
     height: 8rem;
     margin: 4px auto;
   }
-  .sp .ring::before {
+  .sp .spin-ring::before {
     content: '';
     position: absolute;
     inset: 0;
@@ -463,5 +468,26 @@ background: conic-gradient(
     justify-content: center;
     font-size: 1.25rem;
     font-weight: 600;
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp label.opt:hover:not(:has(input:disabled, input[aria-disabled='true'])) {
+      filter: brightness(1.12);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.opt {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp label.opt:active:not(:has(input:disabled, input[aria-disabled='true'])) {
+    filter: brightness(0.82);
   }
 </style>

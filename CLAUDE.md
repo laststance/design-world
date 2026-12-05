@@ -406,15 +406,23 @@ no-preference`.
   in `tests/site/still-looks.json`, and the picture beyond a tolerance for letters. `specimen-files.test.ts` fails on a
   missing file.
 - `tests/site/specimen-keyboard.spec.ts` Tabs through every specimen page in a laptop (1280x720) and a phone (390x844)
-  window. Each real stop must change what the viewport shows when it takes the focus (a held-on `.is-focus` state is
-  judged by its class), lie inside the viewport, and show at its own centre. So a bad example, such as a button with no
-  ring, is a picture (`aria-hidden`, nothing focusable), never a Tab stop. A check box hidden with `.vh` fills its
+  window. Each real stop must change what the viewport shows when it takes the focus, lie inside the viewport, and show
+  at its own centre, and a Tab must not scroll the page for a stop that lay in view already. A copy of a state held on
+  by a class (`.is-focus`) is a picture, never a Tab stop: it is `inert`, as a bad example, such as a button with no
+  ring, is a picture (`aria-hidden`, nothing focusable). A check box hidden with `.vh` fills its
   container (`.sp input.vh`), because a browser scrolls to the box and not to what draws it, and `SpecimenDocument.astro`
   gives every scroller a `scroll-padding` so that a browser reveals a focused control whole. The document's own block
-  padding is `min(240px, 35vh)`: Firefox reveals a control only when none of it lies inside the padded scroller, so the
-  padding must clear the tallest stop (a 224 px scroll area). A taller stop (a table's region, a phone's screen) sets
-  `html { scroll-padding-block: 64px }` in its own style (`DESIGN.md`, "Specimens"). `AppScreen`'s `main` draws a focus
-  ring, because Firefox makes a scrolling `main` a Tab stop of its own.
+  padding is `min(240px, 35vh)` in Firefox alone (`@supports (-moz-appearance: none)`): Firefox reveals a control only
+  when none of it lies inside the padded scroller, so the padding must clear the tallest stop (a 224 px scroll area);
+  Chromium and WebKit scrolled the page on a Tab for a stop in view with it. A taller stop (a table's region, a phone's
+  screen) sets `html { scroll-padding-block: 64px }` in its own style (`DESIGN.md`, "Specimens"). `AppScreen`'s `main`
+  draws a focus ring, because Firefox makes a scrolling `main` a Tab stop of its own.
+- The rules of the specimens (`DESIGN.md`, "Specimens: feedback, motion and states") each have a test.
+  `specimen-rules.test.ts` reads every static specimen and every specimen source: `:hover` under `(hover: hover)`, a
+  held-on `.is-focus` copy that is `inert`, no layout property animated unless the specimen says it is its subject
+  (`data-layout-motion`). `tests/site/specimen-feedback.spec.ts` moves a mouse over every control of every specimen page
+  and compares the pictures at rest, hovered and pressed; `tests/site/specimen-controls.spec.ts` measures an icon
+  beside words. A new specimen that repeats one of these faults fails them: fix the specimen, never the test.
 - The entry's first screen holds the stage, Used for and all of the checks (the one place a page says them: there is no
   Check section and no caption under the stage). The stage and the side column stand beside each other only where the
   frame (`.first-screen-frame`, a container) is 1156px wide, and the stage is never drawn under 0.85 of its window

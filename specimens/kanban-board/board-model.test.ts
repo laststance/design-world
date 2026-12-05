@@ -7,6 +7,7 @@ import {
   dropTargetOf,
   initialBoardState,
   isKeyHandled,
+  longestMessage,
   moveCard,
   phaseOf,
   gapAt,
@@ -596,4 +597,65 @@ test('only a card dragged by a pointer has a drop target, and only once the poin
 
   // Assert
   expect(targets).toEqual([null, null, null, { columnId: 'done', index: 0 }])
+})
+
+test('the longest sentence the status panel keeps room for is the pick up of the longest title, in the last place of the column with the longest name', () => {
+  // Arrange
+  // Nothing to set up: the sentence comes from the board's own cards and columns
+
+  // Act
+  const sentence = longestMessage()
+
+  // Assert
+  expect(sentence).toBe(
+    'Picked up Draft the checklist, position 5 of 5 in In progress. Arrow keys move it, Space or Enter drops it, Escape cancels.',
+  )
+})
+
+test('no sentence the board says is longer than the one the status panel keeps room for, so that no message moves the columns', () => {
+  // Arrange
+  const room = longestMessage().length
+  const said: string[] = [initialBoardState().message]
+  const keys = [
+    'ArrowRight',
+    'ArrowRight',
+    'ArrowRight',
+    'ArrowDown',
+    'ArrowUp',
+    'ArrowLeft',
+    'ArrowLeft',
+    'ArrowLeft',
+    'ArrowUp',
+    ' ',
+  ]
+
+  // Act
+  // Each card: picked up by keyboard and walked to every edge, then dragged by a pointer to a column, to no column and to a drop
+  for (const cardId of [
+    'outline',
+    'palette',
+    'checklist',
+    'layout',
+    'review',
+  ]) {
+    let state = initialBoardState()
+    // Each key of the card walked to every edge, space first (the card in hand)
+    for (const key of [' ', ...keys]) {
+      state = boardReducer(state, { type: 'key', key, cardId })
+      said.push(state.message)
+    }
+    state = boardReducer(initialBoardState(), { type: 'grab', cardId })
+    said.push(state.message)
+    // A pointer drag that ends at no column and at a column
+    for (const target of [null, { columnId: 'doing', index: 1 }]) {
+      state = boardReducer(state, { type: 'aim', target })
+      said.push(state.message)
+    }
+    state = boardReducer(state, { type: 'release' })
+    said.push(state.message)
+  }
+
+  // Assert
+  expect(said.length).toBeGreaterThan(50)
+  expect(said.filter((sentence) => sentence.length > room)).toEqual([])
 })

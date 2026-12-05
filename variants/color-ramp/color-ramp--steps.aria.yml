@@ -3,12 +3,12 @@
   - paragraph: One hue drawn at a fixed series of lightness steps, numbered so that the same step has the same job in every hue. Pick a hue and use the same step numbers for the same jobs.
   - group "Hue of the ramp":
     - text: Hue of the ramp
-    - radio "● Slate" [checked]
-    - text: ● Slate
-    - radio "○ Indigo"
-    - text: ○ Indigo
-    - radio "○ Amber"
-    - text: ○ Amber
+    - radio "Slate" [checked]
+    - text: Slate
+    - radio "Indigo"
+    - text: Indigo
+    - radio "Amber"
+    - text: Amber
   - heading "Eleven steps, 50 to 950" [level=2]
   - img "A colour ramp of eleven steps from 50, the lightest, to 950, the darkest, in the chosen hue"
   - paragraph: "Chroma tapers at the light and dark ends, because the most colour a screen can show depends on lightness. Step 600 is marked: the accent."

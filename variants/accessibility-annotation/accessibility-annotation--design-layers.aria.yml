@@ -3,16 +3,16 @@
   - paragraph: A picture of a screen cannot show its landmarks, heading levels, focus order or alternative text. Annotations are notes on the design that say them. Turn each layer on and off on the made-up booking screen.
   - group "Layers of notes":
     - text: Layers of notes
-    - checkbox "■ Landmarks" [checked]
-    - text: ■ Landmarks
-    - checkbox "■ Heading levels" [checked]
-    - text: ■ Heading levels
-    - checkbox "□ Focus order"
-    - text: □ Focus order
-    - checkbox "□ Alternative text"
-    - text: □ Alternative text
-    - checkbox "□ Reading order"
-    - text: □ Reading order
+    - checkbox "Landmarks" [checked]
+    - text: Landmarks
+    - checkbox "Heading levels" [checked]
+    - text: Heading levels
+    - checkbox "Focus order"
+    - text: Focus order
+    - checkbox "Alternative text"
+    - text: Alternative text
+    - checkbox "Reading order"
+    - text: Reading order
   - heading "The design with its notes" [level=2]
   - heading "The notes, as text" [level=2]
   - list:

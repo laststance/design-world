@@ -6,12 +6,12 @@
     - text: hue angles. Pick a relationship and read where it lands.
   - group "Relationship to the base hue 25":
     - text: Relationship to the base hue 25
-    - radio "● Neighbour, 30 degrees" [checked]
-    - text: ● Neighbour, 30 degrees
-    - radio "○ Triad, 120 degrees"
-    - text: ○ Triad, 120 degrees
-    - radio "○ Opposite, 180 degrees"
-    - text: ○ Opposite, 180 degrees
+    - radio "Neighbour, 30 degrees" [checked]
+    - text: Neighbour, 30 degrees
+    - radio "Triad, 120 degrees"
+    - text: Triad, 120 degrees
+    - radio "Opposite, 180 degrees"
+    - text: Opposite, 180 degrees
   - heading "Chosen relationship on the wheel" [level=2]
   - img "A colour wheel with the base hue 25 marked and the colours of the chosen relationship marked around it"
   - paragraph: "Neighbour: hue 25 and hue 55, thirty degrees apart. They read as one warm family, so nothing between them clashes."

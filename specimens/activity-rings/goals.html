@@ -640,7 +640,7 @@
           ><span class="note">Hover held</span>
         </div>
         <div class="held">
-          <a class="rl is-focus" href="#sp-top"
+          <a inert class="rl is-focus" href="#sp-top"
             ><svg
               class="rg sm"
               viewBox="0 0 100 100"
@@ -965,10 +965,15 @@
   .sp .rl .rg {
     border: 1px solid #3a3a3c;
   }
-  .sp .rl:hover .rg,
   .sp .rl.is-hover .rg {
     border-color: #b3b3b3;
     background: #1c1c1e;
+  }
+  @media (hover: hover) {
+    .sp .rl:hover .rg {
+      border-color: #b3b3b3;
+      background: #1c1c1e;
+    }
   }
   .sp .rl:active .rg,
   .sp .rl.is-active .rg {

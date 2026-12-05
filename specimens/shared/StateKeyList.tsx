@@ -20,15 +20,23 @@ interface StateKeyListProps {
   readonly intro: string
   /** The states, in the order the page names them. */
   readonly states: readonly NamedState[]
+  /**
+   * The classes of the list; {@link STATE_LIST_CLASS} by default, which counts its columns by the window's width. A key
+   * that shares the window with another column (the drawers') lays itself out by the room it has.
+   */
+  readonly listClass?: string
+  /** The classes of one state; {@link STATE_ITEM_CLASS} by default. */
+  readonly itemClass?: string
 }
 
 /**
  * The key of a specimen's states: a heading, a sentence, and a list with a pinned sample of each state beside its name
  * and a sentence. The specimen's live part is the real thing; this is the page naming what each look is.
  *
- * The Kanban board's key and the file upload's key both draw it from their own states.
+ * The Kanban board's key, the file upload's key and the drawers' keys draw it from their own states.
  *
- * @param props - The sentence under the heading and the states.
+ * @param props - The sentence under the heading, the states, and the classes of the list and of a state where the
+ *   defaults do not fit.
  * @returns The key's section.
  *
  * @example
@@ -39,6 +47,8 @@ interface StateKeyListProps {
 export function StateKeyList({
   intro,
   states,
+  listClass = STATE_LIST_CLASS,
+  itemClass = STATE_ITEM_CLASS,
 }: StateKeyListProps): ReactElement {
   return (
     <section aria-labelledby="states-heading">
@@ -49,9 +59,9 @@ export function StateKeyList({
         States
       </h2>
       <p className="mt-1 mb-3 text-sm text-neutral-300">{intro}</p>
-      <ul className={STATE_LIST_CLASS}>
+      <ul className={listClass}>
         {states.map((state) => (
-          <li className={STATE_ITEM_CLASS} key={state.id}>
+          <li className={itemClass} key={state.id}>
             <div aria-hidden="true">{state.sample}</div>
             <div>
               <h3 className="text-sm font-semibold text-neutral-50">

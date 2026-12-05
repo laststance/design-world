@@ -35,5 +35,5 @@
     - text: web font (serif stands in)
     - radio "fallback (sans stands in)"
     - text: fallback (sans stands in)
-  - paragraph: The team sent the March invoice on Friday. The client paid it three days later, and the file moved to the archive. Each task in the project now shows a clear owner and a due date.
+  - paragraph: The team sent the March invoice on Friday. The client paid it three days later, and the file moved to the archive.
   - paragraph: The two faces differ a lot, so the lines move when you swap. A fallback with similar metrics would keep them in place.

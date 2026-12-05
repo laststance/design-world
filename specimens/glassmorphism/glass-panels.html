@@ -101,7 +101,7 @@
       <div class="stage vivid">
         <div class="glass">
           <h3>Weekly report</h3>
-          <button type="button" class="btn is-focus">Open report</button>
+          <button inert type="button" class="btn is-focus">Open report</button>
         </div>
       </div>
       <p class="note">
@@ -207,9 +207,11 @@
     accent-color: #7cb7ff;
     cursor: pointer;
   }
-  .sp .switch:hover {
-    border-color: #8a8a8a;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .switch:hover {
+      border-color: #8a8a8a;
+      background: #2c2c2c;
+    }
   }
   .sp .switch:has(input:focus-visible) {
     outline: 3px solid #7cb7ff;
@@ -289,10 +291,15 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: rgb(255 255 255 / 0.85);
     background: rgb(255 255 255 / 0.3);
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: rgb(255 255 255 / 0.85);
+      background: rgb(255 255 255 / 0.3);
+    }
   }
   .sp .btn:active {
     background: rgb(255 255 255 / 0.4);
@@ -314,6 +321,18 @@
       transition:
         background-color 0.15s ease,
         border-color 0.15s ease;
+    }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.switch {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
     }
   }
 </style>

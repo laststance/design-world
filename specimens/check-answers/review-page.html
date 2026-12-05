@@ -48,7 +48,7 @@
           <dt>Delivery date <span class="tag">Focus (held on)</span></dt>
           <dd>Tuesday 15 December</dd>
           <dd class="actions">
-            <a class="change is-focus" href="#change-date"
+            <a inert class="change is-focus" href="#change-date"
               >Change<span class="vh"> delivery date</span></a
             >
           </dd>
@@ -235,10 +235,15 @@
     color: #7cb7ff;
     font-weight: 500;
   }
-  .sp .change:hover,
   .sp .change.is-hover {
     background: #1b2b40;
     color: #b9d8ff;
+  }
+  @media (hover: hover) {
+    .sp .change:hover {
+      background: #1b2b40;
+      color: #b9d8ff;
+    }
   }
   .sp .row.is-hover {
     background: #1a1a1a;
@@ -261,8 +266,10 @@
     font-weight: 600;
     cursor: pointer;
   }
-  .sp .primary:hover {
-    background: #d9d9d9;
+  @media (hover: hover) {
+    .sp .primary:hover {
+      background: #d9d9d9;
+    }
   }
   .sp .primary:focus-visible {
     outline: 3px solid #7cb7ff;
@@ -293,5 +300,12 @@
         background-color 0.15s ease,
         color 0.15s ease;
     }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+
+  .sp a.change:active:not(:disabled, [aria-disabled='true']),
+  .sp button.primary:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

@@ -108,7 +108,7 @@
         >
       </div>
       <div class="pane lone" role="radiogroup" aria-label="Focus, held on">
-        <label class="rw is-focus"
+        <label inert class="rw is-focus"
           ><input class="vh" type="radio" name="sv-f2" checked /><span
             >Website</span
           ></label
@@ -345,10 +345,15 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover:not(:disabled),
   .sp .btn.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover:not(:disabled) {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:disabled {
     opacity: 0.5;
@@ -411,10 +416,15 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .seg:hover,
   .sp .seg.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .seg:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .seg:has(input:checked) {
     border-color: #7cb7ff;
@@ -484,9 +494,13 @@
     font-size: 0.875rem;
     cursor: pointer;
   }
-  .sp label.rw:hover,
   .sp .rw.is-hover {
     background: #262626;
+  }
+  @media (hover: hover) {
+    .sp label.rw:hover {
+      background: #262626;
+    }
   }
   .sp .rw:has(input:checked),
   .sp .rw.on {
@@ -517,10 +531,15 @@
     border-radius: 1px;
     background: #b3b3b3;
   }
-  .sp .dv:hover,
   .sp .dv.is-hover {
     background: #3b6fb3;
     border-color: #7cb7ff;
+  }
+  @media (hover: hover) {
+    .sp .dv:hover {
+      background: #3b6fb3;
+      border-color: #7cb7ff;
+    }
   }
   .sp .mini {
     min-height: 96px;
@@ -595,5 +614,17 @@
     bottom: 0;
     left: 7rem;
     border-left: 2px dashed #b3b3b3;
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.opt {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
   }
 </style>

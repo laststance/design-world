@@ -173,8 +173,10 @@
     flex: none;
     accent-color: #7cb7ff;
   }
-  .sp .opt:hover {
-    border-color: #bdbdbd;
+  @media (hover: hover) {
+    .sp .opt:hover {
+      border-color: #bdbdbd;
+    }
   }
   .sp .opt:has(input:checked) {
     border-color: #7cb7ff;
@@ -224,10 +226,15 @@
     color: #f5f5f5;
     font: inherit;
   }
-  .sp .field input:hover,
   .sp .field input.is-hover {
     border-color: #d4d4d4;
     background: #1a1a1a;
+  }
+  @media (hover: hover) {
+    .sp .field input:hover {
+      border-color: #d4d4d4;
+      background: #1a1a1a;
+    }
   }
   .sp .field input:focus-visible,
   .sp .field input.is-focus {
@@ -235,11 +242,17 @@
     outline-offset: 2px;
     border-color: #7cb7ff;
   }
-  .sp .field input[readonly],
-  .sp .field input[readonly]:hover {
+  .sp .field input[readonly] {
     border-style: dashed;
     border-color: #8a8a8a;
     background: #141414;
+  }
+  @media (hover: hover) {
+    .sp .field input[readonly]:hover {
+      border-style: dashed;
+      border-color: #8a8a8a;
+      background: #141414;
+    }
   }
   .sp .field input:disabled {
     border-style: dashed;
@@ -318,5 +331,17 @@
   .sp:has(#sp-g2:checked) .read .g2,
   .sp:has(#sp-g3:checked) .read .g3 {
     display: inline;
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.opt {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
   }
 </style>

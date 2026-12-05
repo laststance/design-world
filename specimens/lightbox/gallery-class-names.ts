@@ -22,7 +22,7 @@ export const TONE_CLASS: Readonly<Record<PictureTone, string>> = {
 }
 
 /** A button of the specimen: 44 px tall, with the keyboard's ring. */
-export const BUTTON_CLASS = `inline-flex h-11 min-w-11 items-center justify-center rounded-md border border-white/25 bg-white/5 px-4 text-sm font-medium text-neutral-50 hover:border-white/50 hover:bg-white/10 active:bg-white/5 aria-disabled:cursor-default aria-disabled:border-dashed aria-disabled:border-white/15 aria-disabled:text-neutral-400 aria-disabled:hover:bg-white/5 ${FOCUS_RING_CLASS}`
+export const BUTTON_CLASS = `inline-flex h-11 min-w-11 items-center justify-center rounded-md border border-white/25 bg-white/5 px-4 text-sm font-medium text-neutral-50 hover:border-white/50 hover:bg-white/10 active:bg-white/20 aria-disabled:cursor-default aria-disabled:border-dashed aria-disabled:border-white/15 aria-disabled:text-neutral-400 aria-disabled:hover:bg-white/5 aria-disabled:active:bg-white/5 ${FOCUS_RING_CLASS} motion-safe:transition-colors motion-safe:duration-150`
 
 /** The grid of tiles: two columns or four, which the reader picks. */
 export const GRID_CLASS = {
@@ -31,11 +31,11 @@ export const GRID_CLASS = {
 } as const
 
 /** A tile: a square picture that opens the viewer, its caption laid over its foot. */
-export const TILE_CLASS = `group relative block aspect-square w-full overflow-hidden rounded-lg border border-white/20 text-left hover:border-white ${FOCUS_RING_CLASS}`
+export const TILE_CLASS = `group relative block aspect-square w-full overflow-hidden rounded-lg border border-white/20 text-left hover:border-white active:brightness-[0.82] ${FOCUS_RING_CLASS} motion-safe:transition-[border-color,filter] motion-safe:duration-150`
 
 /** The caption laid over the picture's foot: a dark band, so the words stay readable on any drawing. */
 export const CAPTION_CLASS =
-  'absolute inset-x-0 bottom-0 truncate bg-black/80 px-2 py-1 text-xs font-medium text-neutral-50 group-hover:bg-black'
+  'absolute inset-x-0 bottom-0 truncate bg-black/80 px-2 py-1 text-xs font-medium text-neutral-50 group-hover:bg-black motion-safe:transition-colors motion-safe:duration-150'
 
 /** The scrim behind the viewer. */
 export const SCRIM_CLASS =

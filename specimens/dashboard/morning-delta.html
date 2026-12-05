@@ -499,8 +499,10 @@
   .sp details[open] > summary::before {
     content: '▾';
   }
-  .sp details > summary:hover {
-    background: #1a1a1a;
+  @media (hover: hover) {
+    .sp details > summary:hover {
+      background: #1a1a1a;
+    }
   }
   .sp details > summary:focus-visible {
     outline: 3px solid #7cb7ff;
@@ -535,8 +537,10 @@
     justify-content: flex-end;
     gap: 8px;
   }
-  .sp .row label:hover {
-    background: #181818;
+  @media (hover: hover) {
+    .sp .row label:hover {
+      background: #181818;
+    }
   }
   .sp .row:has(input:checked) label {
     background: #1c2230;
@@ -605,9 +609,11 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .seg:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .seg:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .seg:has(input:checked) {
     border-color: #7cb7ff;
@@ -665,5 +671,21 @@
       grid-column: 2 / -1;
       grid-row: 2;
     }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp details.same summary {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp details.same summary:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

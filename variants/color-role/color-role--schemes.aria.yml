@@ -3,12 +3,12 @@
   - paragraph: A named job in the interface, such as surface, outline or on-primary. A component styles itself against roles and never reaches for a palette value, so the one card below is written once and drawn in three schemes.
   - group "Scheme the roles resolve in":
     - text: Scheme the roles resolve in
-    - radio "● Light" [checked]
-    - text: ● Light
-    - radio "○ Dark"
-    - text: ○ Dark
-    - radio "○ High contrast"
-    - text: ○ High contrast
+    - radio "Light" [checked]
+    - text: Light
+    - radio "Dark"
+    - text: Dark
+    - radio "High contrast"
+    - text: High contrast
   - heading "One card, written with roles only" [level=2]
   - paragraph: Reset your password
   - paragraph: name@example.test

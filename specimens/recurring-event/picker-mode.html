@@ -285,8 +285,10 @@
     outline: 3px solid #7cb7ff;
     outline-offset: 3px;
   }
-  .sp .sw:hover .track {
-    border-color: #b8bdc9;
+  @media (hover: hover) {
+    .sp .sw:hover .track {
+      border-color: #b8bdc9;
+    }
   }
   .sp .chk {
     position: relative;
@@ -321,8 +323,10 @@
   .sp .chk:has(input:checked) .box::after {
     content: '✓';
   }
-  .sp .chk:hover .box {
-    border-color: #d4d7de;
+  @media (hover: hover) {
+    .sp .chk:hover .box {
+      border-color: #d4d7de;
+    }
   }
   .sp .on,
   .sp .sel-only {
@@ -376,8 +380,10 @@
   .sp .primary::-webkit-details-marker {
     display: none;
   }
-  .sp .primary:hover {
-    background: #1b6b3a;
+  @media (hover: hover) {
+    .sp .primary:hover {
+      background: #1b6b3a;
+    }
   }
   .sp .primary:focus-visible {
     outline: 3px solid #7cb7ff;
@@ -432,5 +438,21 @@
   }
   .sp .done .n::after {
     content: counter(n) ' tasks will be added every day from tomorrow.';
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp summary.primary {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp summary.primary:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

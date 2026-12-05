@@ -21,7 +21,7 @@ export const WELL_PANEL_CLASS =
  * rest, solid white while a picture is dragged over it (`data-drag-over`), with the keyboard ring on focus.
  */
 export const WELL_CLASS =
-  'group relative flex cursor-pointer items-end overflow-hidden rounded-lg border border-dashed border-white/30 bg-neutral-900 p-0 text-left text-sm text-neutral-100 hover:border-white data-drag-over:border-solid data-drag-over:border-white data-drag-over:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'group relative flex cursor-pointer items-end overflow-hidden rounded-lg border border-dashed border-white/30 bg-neutral-900 p-0 text-left text-sm text-neutral-100 hover:border-white active:brightness-[0.82] data-drag-over:border-solid data-drag-over:border-white data-drag-over:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[color,background-color,border-color,filter] motion-safe:duration-150'
 
 /** The size of a large well. */
 export const WELL_LARGE_CLASS = 'h-36 w-full'
@@ -65,7 +65,7 @@ export const WELL_PANE_CLASS = 'flex flex-col gap-2 p-3 text-xs'
 
 /** A tile of the gallery: a thumbnail over its name, with a ring on the one that is on. */
 export const WELL_TILE_CLASS =
-  'relative flex min-h-11 cursor-pointer flex-col gap-1 rounded-lg border border-white/15 bg-neutral-950 p-1.5 text-left text-xs text-neutral-100 outline-0 hover:border-white/60 data-checked:border-white data-checked:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'relative flex min-h-11 cursor-pointer flex-col gap-1 rounded-lg border border-white/15 bg-neutral-950 p-1.5 text-left text-xs text-neutral-100 outline-0 hover:border-white/60 active:bg-white/20 data-checked:border-white data-checked:bg-white/10 data-checked:hover:bg-white/15 data-checked:active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The thumbnail of a tile. */
 export const WELL_TILE_THUMB_CLASS = 'block h-14 w-full rounded'
@@ -75,14 +75,14 @@ export const WELL_TILES_CLASS = 'grid grid-cols-3 gap-2'
 
 /** A card of the presets: a thumbnail beside a name and its numbers. */
 export const WELL_PRESET_CLASS =
-  'flex min-h-16 cursor-pointer items-center gap-3 rounded-lg border border-white/15 bg-neutral-950 p-2 text-left text-sm text-neutral-100 outline-0 hover:border-white/60 data-checked:border-white data-checked:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'flex min-h-16 cursor-pointer items-center gap-3 rounded-lg border border-white/15 bg-neutral-950 p-2 text-left text-sm text-neutral-100 outline-0 hover:border-white/60 active:bg-white/20 data-checked:border-white data-checked:bg-white/10 data-checked:hover:bg-white/15 data-checked:active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The thumbnail of a preset. */
 export const WELL_PRESET_THUMB_CLASS = 'block h-12 w-16 shrink-0 rounded'
 
 /** The button laid over the corner of the preview that opens the quick-change menu. */
 export const WELL_CHANGE_CLASS =
-  'absolute top-2 right-2 inline-flex h-9 any-pointer-coarse:h-11 items-center gap-2 rounded-md border border-white/30 bg-neutral-950/90 px-3 text-sm font-medium text-neutral-50 hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-popup-open:border-white'
+  'absolute top-2 right-2 inline-flex h-9 any-pointer-coarse:h-11 items-center gap-2 rounded-md border border-white/30 bg-neutral-950/90 px-3 text-sm font-medium text-neutral-50 hover:bg-neutral-800 active:bg-neutral-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-popup-open:border-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The line under the preview that says which picture and layout are in use. */
 export const WELL_SUMMARY_CLASS = 'text-sm text-neutral-300'

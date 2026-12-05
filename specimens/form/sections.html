@@ -433,9 +433,11 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .pick:hover {
-    box-shadow: inset 0 0 0 1px #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .pick:hover {
+      box-shadow: inset 0 0 0 1px #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .pick:has(input:checked) {
     box-shadow: inset 0 0 0 1px #f5a524;
@@ -545,8 +547,10 @@
     font-weight: 600;
     cursor: pointer;
   }
-  .sp .go:hover {
-    background: #ffc15a;
+  @media (hover: hover) {
+    .sp .go:hover {
+      background: #ffc15a;
+    }
   }
   .sp .go[aria-disabled='true'] {
     display: inline-flex;
@@ -556,8 +560,10 @@
     color: #e4e4e4;
     cursor: progress;
   }
-  .sp .go[aria-disabled='true']:hover {
-    background: #3a3a3a;
+  @media (hover: hover) {
+    .sp .go[aria-disabled='true']:hover {
+      background: #3a3a3a;
+    }
   }
 
   /* Accordion */
@@ -668,5 +674,31 @@
     .sp .go {
       transition: background-color 0.15s ease;
     }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp details.acc summary:hover:not(:disabled, [aria-disabled='true']),
+    .sp div.summary a:hover:not(:disabled, [aria-disabled='true']) {
+      filter: brightness(1.12);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.chk,
+    .sp details.acc summary,
+    .sp div.summary a {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp button.go:active:not(:disabled, [aria-disabled='true']),
+  .sp details.acc summary:active:not(:disabled, [aria-disabled='true']),
+  .sp div.summary a:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

@@ -3,12 +3,12 @@
   - paragraph: The set of colours a space or a screen can actually produce. A value can be legal CSS and still be impossible on the screen in front of you. The diagram draws the three common triangles inside the area of all colours a person can see. Pick one to see how it sits.
   - group "Triangle to light up":
     - text: Triangle to light up
-    - radio "● sRGB" [checked]
-    - text: ● sRGB
-    - radio "○ Display P3"
-    - text: ○ Display P3
-    - radio "○ Rec. 2020"
-    - text: ○ Rec. 2020
+    - radio "sRGB" [checked]
+    - text: sRGB
+    - radio "Display P3"
+    - text: Display P3
+    - radio "Rec. 2020"
+    - text: Rec. 2020
   - heading "Three gamuts inside every visible colour" [level=2]
   - 'img "A chromaticity diagram: a rounded shape of every colour a person can see, with three triangles inside it, sRGB the smallest, Display P3 larger and Rec. 2020 the largest"'
   - list:

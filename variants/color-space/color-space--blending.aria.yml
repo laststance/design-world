@@ -3,12 +3,12 @@
   - paragraph: A coordinate system for colour. The axes decide whether arithmetic such as mixing two colours or stepping a ramp matches what the eye sees. A browser must pick a space to walk in whenever it blends, so pick the space and see what changes.
   - group "Blend blue into amber in":
     - text: Blend blue into amber in
-    - radio "● sRGB" [checked]
-    - text: ● sRGB
-    - radio "○ Oklab"
-    - text: ○ Oklab
-    - radio "○ OKLCH"
-    - text: ○ OKLCH
+    - radio "sRGB" [checked]
+    - text: sRGB
+    - radio "Oklab"
+    - text: Oklab
+    - radio "OKLCH"
+    - text: OKLCH
   - heading "The same two stops in the space you chose" [level=2]
   - img "A strip that blends from blue to amber in the chosen colour space, with its midpoint shown below"
   - paragraph:

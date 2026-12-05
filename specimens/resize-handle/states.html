@@ -52,7 +52,7 @@ Please send the signed invoice by Friday, and copy the finance team.</textarea>
         >
       </div>
       <div class="segs" role="radiogroup" aria-label="Box size, held on">
-        <label class="seg is-focus"
+        <label inert class="seg is-focus"
           ><input
             class="vh"
             id="rh-s2"
@@ -251,10 +251,15 @@ Sending to the team…</textarea>
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover:not(:disabled),
   .sp .btn.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover:not(:disabled) {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:disabled {
     opacity: 0.5;
@@ -317,10 +322,15 @@ Sending to the team…</textarea>
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .seg:hover,
   .sp .seg.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .seg:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .seg:has(input:checked) {
     border-color: #7cb7ff;
@@ -397,12 +407,16 @@ Sending to the team…</textarea>
       transparent 88%
     );
   }
-  .sp .gp:hover,
   .sp .gp.is-hover {
     border-color: #fff;
     background: rgba(255, 255, 255, 0.1);
   }
-  .sp .gp:hover::after,
+  @media (hover: hover) {
+    .sp .gp:hover {
+      border-color: #fff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+  }
   .sp .gp.is-hover::after {
     background: linear-gradient(
       135deg,
@@ -414,6 +428,20 @@ Sending to the team…</textarea>
       #fff 80% 88%,
       transparent 88%
     );
+  }
+  @media (hover: hover) {
+    .sp .gp:hover::after {
+      background: linear-gradient(
+        135deg,
+        transparent 0 40%,
+        #fff 40% 48%,
+        transparent 48% 60%,
+        #fff 60% 68%,
+        transparent 68% 80%,
+        #fff 80% 88%,
+        transparent 88%
+      );
+    }
   }
   .sp .gp.on {
     border-color: #7cb7ff;

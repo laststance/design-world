@@ -130,7 +130,7 @@
       <p class="note">Hover lightens the whole row.</p>
       <h2 class="state">Table control, focus (held on)</h2>
       <details class="data">
-        <summary class="is-focus">Show the figures as a table</summary>
+        <summary inert class="is-focus">Show the figures as a table</summary>
         <p class="hint">The figures would show here.</p>
       </details>
       <p class="note">Tab puts a ring round the control.</p>
@@ -257,9 +257,13 @@
     cursor: pointer;
     font-weight: 500;
   }
-  .sp .data summary:hover,
   .sp .data summary.is-hover {
     background: #2a2a2a;
+  }
+  @media (hover: hover) {
+    .sp .data summary:hover {
+      background: #2a2a2a;
+    }
   }
   .sp .data summary:focus-visible,
   .sp .data summary.is-focus {
@@ -283,5 +287,21 @@
   }
   .sp thead th {
     color: #d4d4d4;
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp details.data summary {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp details.data summary:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>
