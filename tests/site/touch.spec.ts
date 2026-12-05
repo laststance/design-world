@@ -69,7 +69,8 @@ test('on a phone the top bar and the entry page offer targets that a finger pres
     page.getByRole('link', { name: 'Design World', exact: true }).first(),
     page.getByRole('button', { name: 'Menu' }),
     page.getByRole('button', { name: 'Search' }).first(),
-    page.getByRole('link', { name: 'GitHub', exact: true }),
+    // The footer has a link of the same name, so the top bar's is asked for by its place
+    page.getByRole('banner').getByRole('link', { name: 'GitHub', exact: true }),
     page.getByRole('button', { name: 'Copy page' }),
     page.getByRole('link', { name: 'Report a problem' }),
     page.getByRole('tab', { name: 'Push' }),

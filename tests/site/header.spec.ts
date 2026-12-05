@@ -181,8 +181,12 @@ test('at 720 px the section links are behind "Menu", and a link inside it works'
 
   // Assert
   await expect(page).toHaveURL('/atlas')
+  // The Atlas index's own headline: its eyebrow, "Atlas", is no heading since the front door (#174)
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Atlas' }),
+    page.getByRole('heading', {
+      level: 1,
+      name: 'Every pattern, grouped by area',
+    }),
   ).toBeVisible()
 })
 

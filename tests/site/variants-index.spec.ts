@@ -347,8 +347,12 @@ test('the keyboard reaches every control in turn and presses a toggle with Space
 }) => {
   // Arrange
   await openVariants(page)
-  const firstToggle = page.getByRole('button', { name: /^All/u }).first()
-  await firstToggle.focus()
+  // The Platform group stands on the three platforms a variant runs on, so that its toggles do not change with the
+  // origins a build holds (a find or a trial adds a toggle to the Origin group)
+  const platformToggles = page
+    .getByRole('group', { name: 'Platform' })
+    .getByRole('button')
+  await platformToggles.first().focus()
 
   // Act
   await pressTab(page)
@@ -358,18 +362,25 @@ test('the keyboard reaches every control in turn and presses a toggle with Space
   await page.keyboard.press('Space')
   const addressAfterSpace = page.url()
   await pressTab(page)
+  const afterTwoTabs = await page.evaluate(
+    () => document.activeElement?.textContent,
+  )
   await page.keyboard.press('Enter')
 
   // Assert
-  expect(afterOneTab).toContain('Original')
-  expect(addressAfterSpace).toContain('/variants?origin=original')
-  await expect(
-    page.getByRole('button', { name: /^Original/u }),
-  ).toHaveAttribute('aria-pressed', 'true')
-  // The second toggle of the Platform group is the one the second Tab reached: "All" of its own group
-  await expect(
-    page.getByRole('button', { name: /^All/u }).nth(1),
-  ).toHaveAttribute('aria-pressed', 'true')
+  expect(afterOneTab).toContain('Web')
+  expect(addressAfterSpace).toContain('/variants?platform=web')
+  expect(afterTwoTabs).toContain('Desktop')
+  await expect(page).toHaveURL('/variants?platform=desktop')
+  // Enter on the next toggle takes the choice from the one Space made
+  await expect(page.getByRole('button', { name: /^Desktop/u })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await expect(page.getByRole('button', { name: /^Web/u })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  )
 })
 
 test('the keyboard chooses an area: a letter typed on the list picks the area that begins with it, and the tiles follow', async ({
@@ -415,8 +426,8 @@ test('the list of areas is a pill in every engine: 999px corners, no native look
   expect(look.radius).toBe('999px')
   expect(look.appearance).toBe('none')
   expect(look.hasChevron).toBe(true)
-  // 36px for a pointer, 44px on a screen a finger presses
-  expect(look.height).toBe(look.isTouch ? 44 : 36)
+  // 40px for a pointer (`--hit-mouse`, the pill's height since #178), 44px on a screen a finger presses
+  expect(look.height).toBe(look.isTouch ? 44 : 40)
 })
 
 test('the longest area name ends before the chevron begins, so that words and chevron never overlap', async ({
