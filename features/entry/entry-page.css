@@ -562,9 +562,22 @@
   visibility: hidden;
 }
 
+/* The view is a part of the specimen while more of it lies below (`data-more-below`, set once the frame is ready): it
+   fades into its own ground at its lower edge, as a window onto something taller does. The fade is a picture over the
+   frame and under the buttons (they stand at `z-index: 1`), and takes no press. */
+[data-entry-page] .stage-view[data-more-below]::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--space-64);
+  background: linear-gradient(to bottom, transparent, var(--s2));
+  content: '';
+  pointer-events: none;
+}
+
 /* The lens: the committed accessibility tree replaces the picture. */
 [data-entry-page] .stage-view[data-tree] .stage-frame,
-[data-entry-page] .stage-view[data-tree] .stage-still {
+[data-entry-page] .stage-view[data-tree] .stage-still,
+[data-entry-page] .stage-view[data-tree]::after {
   visibility: hidden;
 }
 

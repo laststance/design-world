@@ -8,6 +8,7 @@ import { waitsForPlay } from './frame-readiness.ts'
 import { useElementWidth, useMediaQuery } from './stage-hooks.ts'
 import { StageBar } from './StageBar.tsx'
 import { StageView } from './StageView.tsx'
+import { useMoreBelow } from './use-more-below.ts'
 import { useStageFrame } from './use-stage-frame.ts'
 import { historyMovesSoFar } from './variant-address.ts'
 import { switchDirection, switchVariant } from './variant-switch.ts'
@@ -66,6 +67,12 @@ export function Stage({ view, selected, onSelect }: StageProps): ReactElement {
     frameRef,
     operateRef,
   })
+  // The view is a part of the specimen while more of it lies below
+  const hasMoreBelow = useMoreBelow(
+    frameRef,
+    frame.state.phase === 'ready',
+    frame.address,
+  )
   // Until the view is measured (on the server and while the island hydrates) the page's CSS draws the view alone
   const layout =
     viewWidthPx === null
@@ -152,6 +159,7 @@ export function Stage({ view, selected, onSelect }: StageProps): ReactElement {
       <StageView
         frame={frame}
         frameRef={frameRef}
+        hasMoreBelow={hasMoreBelow}
         isTreeShown={isTreeShown}
         isWaitingForPlay={isWaitingForPlay}
         layout={layout}
