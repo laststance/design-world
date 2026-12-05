@@ -1,0 +1,68 @@
+- main:
+  - heading "Shelf loader run" [level=1]
+  - group "Diagram tools":
+    - button "Zoom out"
+    - button "Clear choice"
+  - status: "Chosen: resize, line 6, ran 3 times, lane 2."
+  - region "Chains":
+    - heading "Chains" [level=2]
+    - list:
+      - listitem:
+        - button "Chain from line 5 (3)" [expanded]
+        - list:
+          - listitem:
+            - button "getCovers · app.js:5"
+          - listitem:
+            - button "resize · app.js:6" [pressed]
+          - listitem:
+            - button "cache · app.js:7"
+      - listitem:
+        - button "Chain from line 8 (2)"
+      - listitem:
+        - button "Chain to line 10 (1)"
+  - region "Source":
+    - heading "Source" [level=2]
+    - region "Lines of app.js":
+      - list:
+        - listitem: "1 async function load() {"
+        - listitem: 2 const shelf = await getShelf()
+        - listitem: 3 const [covers, notes] =
+        - listitem: 4 await Promise.all([
+        - listitem: 5 getCovers(shelf)
+        - listitem: 6 .then(resize)
+        - listitem: 7 .then(cache),
+        - listitem: 8 getNotes(shelf).then(trim),
+        - listitem: 9 ])
+        - listitem: 10 await publish(covers, notes)
+        - listitem: "11 }"
+        - listitem: 12 load()
+  - region "Lanes":
+    - heading "Lanes" [level=2]
+    - paragraph: Lane 1 · main
+    - paragraph: Lane 2 · covers
+    - paragraph: Lane 3 · notes
+    - group "Boxes by lane and step. The arrow keys, Home and End move between them.":
+      - button "load app.js:12 , ran 1 time, lane 1"
+      - button "getShelf app.js:2 , ran 1 time, lane 1"
+      - button "getCovers app.js:5 , ran 1 time, lane 2"
+      - button "resize app.js:6 , ran 3 times, lane 2" [pressed]
+      - button "cache app.js:7 , ran 3 times, lane 2"
+      - button "getNotes app.js:8 , ran 1 time, lane 3"
+      - button "trim app.js:8 , ran 2 times, lane 3"
+      - button "publish app.js:10 , ran 1 time, lane 1"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Each look the diagram takes, held still. The live diagram above is the real thing.
+    - list:
+      - listitem:
+        - heading "Nothing chosen" [level=3]
+        - paragraph: The status line says so and says where to start. No box has a ring and no line of the source is boxed.
+      - listitem:
+        - heading "Box chosen" [level=3]
+        - paragraph: A yellow ring round the box, the name boxed in the source, and the choice told in words in the status line.
+      - listitem:
+        - heading "Chain open" [level=3]
+        - paragraph: Choosing a box opens its chain in the tree, so that the tree shows where the box sits among its neighbours.
+      - listitem:
+        - heading "Zoomed out" [level=3]
+        - paragraph: The rows are shorter and each box keeps its count and its name. The line reference leaves the box, and stays in its name for a screen reader.

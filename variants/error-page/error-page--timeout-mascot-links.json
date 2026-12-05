@@ -1,0 +1,15 @@
+{
+  "id": "error-page--timeout-mascot-links",
+  "entry": "error-page",
+  "title": "Timeout page with a mascot",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A friendly drawing, one line for what happened, one for what to do and a row of three ways out, with nothing else on the page.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "error-page/timeout-mascot-links.html",
+  "sourceHash": "f0cf63176d10895fbd989a3fc7987ae7f44eef8b6c4bcdb17e6e6cd351a2c59d",
+  "position": 1
+}
