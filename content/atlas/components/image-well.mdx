@@ -1,0 +1,91 @@
+---
+title: 'Image Well'
+description: 'An image well is a box that shows the picture currently in use and is also the place where a replacement is dropped, pasted or chosen, so that what you see in it is the value that will be saved.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Image drop target'
+  - 'Avatar upload'
+describedAs:
+  - 'a square box showing your profile picture that you can drag a new photo onto'
+  - 'the settings box where the current wallpaper is shown and a new one can be dropped in'
+  - 'a picture frame on a form that changes when you paste an image into it'
+  - 'a preview of the chosen image that is also the place to upload another one'
+  - 'the thumbnail you click to swap the picture, with an outline that lights up when you drag a file over it'
+describedAsJa:
+  - 'プロフィール画像の枠に、新しい写真をドラッグして入れ替えられるもの'
+  - '設定画面で今の壁紙が表示され、そこに別の画像を落とすと変わる枠'
+  - '画像を貼り付けると中身が差し替わる、写真の入った四角い枠'
+  - '選んだ画像のプレビューが、そのまま画像を置き換える場所にもなっているもの'
+  - 'ファイルを近づけると点線の枠が光って、ここに置けると分かる画像の欄'
+notTheSameAs:
+  - entry: file-upload
+    difference: 'is a button or a zone that hands over files and shows none at rest, where an image well always shows the picture it holds'
+  - entry: avatar
+    difference: 'is the round picture as a display, where an image well is the same picture made editable in place'
+usedFor: 'Account pages, profile forms and appearance settings use an image well for a picture that is replaced now and then: a profile photo, a cover, a wallpaper behind an app. It shows the current value and takes the next one by a drop, a paste or a press, so there is no gap between what was chosen and what will be saved. A button beside it serves people who would rather browse than drag.'
+checks:
+  - The well shows the picture in use at all times, and an empty well says in words that an image can be dropped here or the well pressed.
+  - While a picture is dragged over it, the border turns solid and lighter and a chip says Drop to use this image, and letting go replaces the picture at once.
+  - A press, Enter or Space opens the file chooser, a paste while the well has the keyboard replaces the picture, and Delete or Backspace clears it back to the empty box.
+  - A file that is no PNG, JPEG or WebP picture, or is over the size limit, is refused with the reason written in a live region, and the picture in use stays as it was.
+  - The well and the button beside it are targets of 44 by 44 px on a touch screen, and the name of the well says what it holds, such as Background picture, with the picture's name.
+read:
+  - title: Image well (image drop target)
+    url: https://vocab.design/image-well
+    publisher: vocab.design
+    kind: Glossary
+    lookFor: the heading "Image well" with the other names "image drop target" and "avatar upload", and the lines that tell it from a file upload, an avatar and a drop zone
+  - title: Image wells
+    url: https://developer.apple.com/design/human-interface-guidelines/image-wells
+    publisher: Apple Developer Documentation
+    kind: Guidelines
+    lookFor: the page titled "Image wells", where the platform that named the control says what it displays and what it accepts
+see: []
+platform: desktop
+tier: 3
+search:
+  keywords:
+    - image drop target
+    - avatar upload
+    - square
+    - box
+    - showing
+    - your
+    - profile
+    - picture
+    - you
+    - can
+    - drag
+    - new
+    - photo
+    - settings
+    - current
+    - wallpaper
+    - shown
+    - one
+    - dropped
+    - frame
+    - form
+    - changes
+    - paste
+    - preview
+    - chosen
+    - also
+    - place
+    - another
+    - thumbnail
+    - click
+    - swap
+    - outline
+    - lights
+    - file
+    - プロフィール画像の枠に、新しい写真をドラッグして入れ替えられるもの
+    - 設定画面で今の壁紙が表示され、そこに別の画像を落とすと変わる枠
+    - 画像を貼り付けると中身が差し替わる、写真の入った四角い枠
+    - 選んだ画像のプレビューが、そのまま画像を置き換える場所にもなっているもの
+    - ファイルを近づけると点線の枠が光って、ここに置けると分かる画像の欄
+---
+
+<EntryPage />

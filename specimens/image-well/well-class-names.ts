@@ -1,0 +1,88 @@
+/**
+ * The Tailwind classes of the five image-well variants (compact, gallery, preview, quick change, presets). Only those
+ * specimens load this file, so a build that shows none of them holds no rule of these classes (`../shared/class-names.ts`
+ * says why).
+ */
+
+/** The page's two columns: the settings and the preview side by side from 768 px up, one over the other below. */
+export const WELL_LAYOUT_CLASS =
+  'grid items-start gap-4 md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]'
+
+/** The same two columns with the preview first, for the variant that puts the settings beside the live window. */
+export const WELL_LAYOUT_PREVIEW_FIRST_CLASS =
+  'grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]'
+
+/** The panel of settings. */
+export const WELL_PANEL_CLASS =
+  'flex flex-col gap-4 rounded-xl border border-white/10 bg-neutral-900 p-4'
+
+/**
+ * The image well: a box that shows the picture in use and takes a new one by a press, a drop or a paste. Dashed at
+ * rest, solid white while a picture is dragged over it (`data-drag-over`), with the keyboard ring on focus.
+ */
+export const WELL_CLASS =
+  'group relative flex cursor-pointer items-end overflow-hidden rounded-lg border border-dashed border-white/30 bg-neutral-900 p-0 text-left text-sm text-neutral-100 hover:border-white data-drag-over:border-solid data-drag-over:border-white data-drag-over:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+
+/** The size of a large well. */
+export const WELL_LARGE_CLASS = 'h-36 w-full'
+
+/** The size of a small well, the thumbnail of the compact row. */
+export const WELL_SMALL_CLASS = 'h-16 w-24 shrink-0'
+
+/** The words on the well: on a solid chip, so that they read over any picture. */
+export const WELL_CHIP_CLASS =
+  'relative m-1.5 rounded bg-neutral-950/85 px-2 py-0.5 text-xs text-neutral-50'
+
+/** The words of an empty well, in its middle. */
+export const WELL_EMPTY_CLASS =
+  'm-auto px-3 text-center text-sm text-neutral-200'
+
+/** The line under a well that says what presses, drops and keys do. */
+export const WELL_HINT_CLASS = 'text-xs text-neutral-300'
+
+/** The line that says why a file was refused: a dashed amber box. */
+export const WELL_ERROR_CLASS =
+  'rounded-md border border-dashed border-amber-300/70 bg-amber-300/10 px-3 py-2 text-sm text-amber-100'
+
+/** The row of a setting: its name and, at the right, its value. */
+export const WELL_FIELD_HEAD_CLASS =
+  'flex items-center justify-between gap-2 text-sm font-medium text-neutral-100'
+
+/** The slider of the opacity: 44 px tall so that a finger has a target, white when it is the keyboard's. */
+export const WELL_RANGE_CLASS =
+  'h-11 w-full cursor-pointer accent-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+
+/** The window of the preview: a box that holds the picture layer and the three panes. */
+export const WELL_WINDOW_CLASS =
+  'relative h-56 overflow-hidden rounded-xl border border-white/15 sm:h-72'
+
+/** The three panes of the window, laid over the picture. */
+export const WELL_PANES_CLASS =
+  'relative grid h-full grid-cols-[26%_minmax(0,1fr)_30%]'
+
+/** A pane's inner padding and text. */
+export const WELL_PANE_CLASS = 'flex flex-col gap-2 p-3 text-xs'
+
+/** A tile of the gallery: a thumbnail over its name, with a ring on the one that is on. */
+export const WELL_TILE_CLASS =
+  'relative flex min-h-11 cursor-pointer flex-col gap-1 rounded-lg border border-white/15 bg-neutral-950 p-1.5 text-left text-xs text-neutral-100 outline-none hover:border-white/60 data-checked:border-white data-checked:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+
+/** The thumbnail of a tile. */
+export const WELL_TILE_THUMB_CLASS = 'block h-14 w-full rounded'
+
+/** The grid of the gallery's tiles. */
+export const WELL_TILES_CLASS = 'grid grid-cols-3 gap-2'
+
+/** A card of the presets: a thumbnail beside a name and its numbers. */
+export const WELL_PRESET_CLASS =
+  'flex min-h-16 cursor-pointer items-center gap-3 rounded-lg border border-white/15 bg-neutral-950 p-2 text-left text-sm text-neutral-100 outline-none hover:border-white/60 data-checked:border-white data-checked:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+
+/** The thumbnail of a preset. */
+export const WELL_PRESET_THUMB_CLASS = 'block h-12 w-16 shrink-0 rounded'
+
+/** The button laid over the corner of the preview that opens the quick-change menu. */
+export const WELL_CHANGE_CLASS =
+  'absolute top-2 right-2 inline-flex h-9 any-pointer-coarse:h-11 items-center gap-2 rounded-md border border-white/30 bg-neutral-950/90 px-3 text-sm font-medium text-neutral-50 hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-popup-open:border-white'
+
+/** The line under the preview that says which picture and layout are in use. */
+export const WELL_SUMMARY_CLASS = 'text-sm text-neutral-300'

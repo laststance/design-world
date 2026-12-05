@@ -1,0 +1,389 @@
+import type { ReactElement, ReactNode } from 'react'
+
+import type { NamedState } from '../shared/StateKeyList.tsx'
+
+import {
+  BAR_NOTE_CLASS,
+  COUNT_CLASS,
+  EMPTY_CLASS,
+  SAMPLE_BAR_CLASS,
+} from './class-names.ts'
+import {
+  PACK_META_CLASS,
+  PACK_NAME_CLASS,
+  PACK_TAG_CLASS,
+  PACK_UNDERLINED_CLASS,
+} from './pack-class-names.ts'
+import { SampleAction, SampleCheckbox } from './StateKey.tsx'
+
+/** The sentence under the States heading of the five bulk-selection variants. */
+export const PACK_STATES_INTRO =
+  'Every state of the list, its check boxes and its actions, held still and named. Use the list above to see each one as it happens.'
+
+/** The face of a field of the toolbar in a sample: a bordered box with its words. */
+const SAMPLE_FIELD_CLASS =
+  'inline-flex h-10 items-center rounded-md border border-white/20 bg-neutral-900 px-3 text-sm text-neutral-300'
+
+/** The face of a row in a sample. */
+const SAMPLE_ROW_CLASS =
+  'flex min-h-14 items-center gap-3 rounded-md border border-l-2 border-white/10 border-l-transparent px-2'
+
+/** What {@link SampleRow} draws. */
+interface SampleRowProps {
+  /** Whether the row is ticked: a white edge, a lighter fill and a tick. */
+  readonly isSelected?: boolean
+  /** Whether the check box is out of sight, as it is until the pointer is on the row. */
+  readonly isCheckHidden?: boolean
+  /** What stands at the end of the row, such as a tag. */
+  readonly children?: ReactNode
+}
+
+/**
+ * A row of the list pinned in one state, for the state key.
+ *
+ * @param props - Whether the row is ticked, whether its check box is hidden and what ends it.
+ * @returns The sample row.
+ */
+function SampleRow({
+  isSelected = false,
+  isCheckHidden = false,
+  children,
+}: SampleRowProps): ReactElement {
+  return (
+    <div
+      className={`${SAMPLE_ROW_CLASS} ${isSelected ? 'border-l-white bg-white/10' : ''}`}
+    >
+      <span className="flex w-10 shrink-0 justify-center">
+        {isCheckHidden ? (
+          <span className="size-5 rounded border border-dashed border-white/25" />
+        ) : (
+          <SampleCheckbox
+            mark={isSelected ? '✓' : undefined}
+            pinned={isSelected ? 'checked' : 'rest'}
+          />
+        )}
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className={PACK_NAME_CLASS}>Oak timeline</span>
+        <span className={PACK_META_CLASS}>Alder shelf · Linked</span>
+      </span>
+      {children}
+    </div>
+  )
+}
+
+/** The states that every one of the five variants has: the check box, the actions, the confirmation and the empty list. */
+const SHARED_STATES: readonly NamedState[] = [
+  {
+    id: 'checkbox-rest',
+    name: 'Check box at rest',
+    description: 'An empty box: the pack is not ticked.',
+    sample: <SampleCheckbox pinned="rest" />,
+  },
+  {
+    id: 'checkbox-hover',
+    name: 'Check box hover',
+    description:
+      'The pointer is over the box: its border turns white. A touch screen has no hover.',
+    sample: <SampleCheckbox pinned="hover" />,
+  },
+  {
+    id: 'checkbox-focus',
+    name: 'Check box focus',
+    description:
+      'The keyboard is on the box: a white outline stands off it, and Space ticks it.',
+    sample: <SampleCheckbox pinned="focus" />,
+  },
+  {
+    id: 'checkbox-checked',
+    name: 'Ticked pack',
+    description:
+      'A ticked box is white with a tick, and its row is lighter with a white edge, so that the state is never colour alone.',
+    sample: <SampleRow isSelected />,
+  },
+  {
+    id: 'checkbox-mixed',
+    name: 'Mixed master box',
+    description:
+      'The master box shows a dash while only some of the shown packs are ticked, and ticks every shown pack when it is pressed.',
+    sample: <SampleCheckbox mark="–" pinned="checked" />,
+  },
+  {
+    id: 'action-hover',
+    name: 'Action hover',
+    description: 'The pointer is over an action: it turns lighter.',
+    sample: <SampleAction label="Copy to…" pinned="hover" />,
+  },
+  {
+    id: 'action-focus',
+    name: 'Action focus',
+    description: 'The keyboard is on an action: a white outline stands off it.',
+    sample: <SampleAction label="Copy to…" pinned="focus" />,
+  },
+  {
+    id: 'action-press',
+    name: 'Action press',
+    description:
+      'A mouse button or a finger is down on an action: it turns a little darker.',
+    sample: <SampleAction label="Copy to…" pinned="press" />,
+  },
+  {
+    id: 'delete-asks',
+    name: 'Delete asks again',
+    description:
+      'Delete turns the bar into a question with Cancel and Delete, and the focus goes to Cancel, the safe answer.',
+    sample: (
+      <div className={SAMPLE_BAR_CLASS}>
+        <p className={COUNT_CLASS}>Delete 3 packs?</p>
+        <SampleAction label="Cancel" pinned="rest" />
+        <SampleAction isDanger label="Delete 3" pinned="rest" />
+      </div>
+    ),
+  },
+  {
+    id: 'locked-skipped',
+    name: 'Locked pack skipped',
+    description:
+      'A locked pack can be ticked, and Delete says in words that it will be left alone; the count on the button is of the packs that go.',
+    sample: (
+      <div className="flex flex-col gap-2">
+        <SampleRow isSelected>
+          <span className={PACK_TAG_CLASS}>Locked</span>
+        </SampleRow>
+        <p className={BAR_NOTE_CLASS}>1 pack locked will be skipped.</p>
+      </div>
+    ),
+  },
+  {
+    id: 'no-match',
+    name: 'Empty list',
+    description:
+      'A search that matches nothing, or a list every pack of which was deleted, gives way to a dashed box that says so.',
+    sample: <p className={EMPTY_CLASS}>No packs match.</p>,
+  },
+]
+
+/** A sample of the swapped row: the master box, the count, the actions and the cross. */
+function SampleSwappedRow(): ReactElement {
+  return (
+    <div className={`${SAMPLE_BAR_CLASS} pl-2`}>
+      <SampleCheckbox mark="–" pinned="checked" />
+      <p className={COUNT_CLASS}>3 selected</p>
+      <SampleAction label="Copy to…" pinned="rest" />
+      <SampleAction isDanger label="Delete 3 packs" pinned="rest" />
+    </div>
+  )
+}
+
+/** The states of the toolbar swap: the shared ones, and the toolbar, the swapped row and the chip. */
+export const TOOLBAR_SWAP_STATES: readonly NamedState[] = [
+  {
+    id: 'toolbar-rest',
+    name: 'Toolbar at rest',
+    description:
+      'The master box, the search and the shelf stand on one row of the same height the swapped row will have.',
+    sample: (
+      <div className="flex items-center gap-2">
+        <SampleCheckbox pinned="rest" />
+        <span className={SAMPLE_FIELD_CLASS}>Search packs…</span>
+      </div>
+    ),
+  },
+  {
+    id: 'toolbar-swapped',
+    name: 'Swapped row',
+    description:
+      'Ticking one pack swaps the search for the count and the actions in the same row, so that the list does not move.',
+    sample: <SampleSwappedRow />,
+  },
+  {
+    id: 'context-chip',
+    name: 'Context chip',
+    description:
+      'While the search is hidden, a chip names the search and the shelf that the count belongs to.',
+    sample: (
+      <span className="rounded-full border border-white/20 px-2 py-0.5 text-xs text-neutral-200">
+        In “oak” on Alder shelf
+      </span>
+    ),
+  },
+  ...SHARED_STATES,
+]
+
+/** The states of the floating bar: the shared ones, the hidden box, the bar and the key. */
+export const FLOATING_BAR_STATES: readonly NamedState[] = [
+  {
+    id: 'check-hidden',
+    name: 'Check box out of sight',
+    description:
+      'With nothing ticked, a row shows no check box until the pointer is on it or the keyboard is inside it. A touch screen shows them all.',
+    sample: <SampleRow isCheckHidden />,
+  },
+  {
+    id: 'check-shown',
+    name: 'Check box under the pointer',
+    description:
+      'The pointer is on a row: its check box fades in, and the row keeps its height and its width.',
+    sample: <SampleRow />,
+  },
+  {
+    id: 'floating-bar',
+    name: 'Floating bar',
+    description:
+      'Ticking a pack makes a bar rise at the bottom centre with the count, the actions and a cross, and the end of the list keeps room for it.',
+    sample: (
+      <div className={SAMPLE_BAR_CLASS}>
+        <p className={COUNT_CLASS}>5 selected</p>
+        <SampleAction label="Copy to…" pinned="rest" />
+        <SampleAction isDanger label="Delete 5 packs" pinned="rest" />
+      </div>
+    ),
+  },
+  {
+    id: 'x-key',
+    name: 'The x key',
+    description:
+      'While the pointer is on a row, or the keyboard is on one, the x key ticks or unticks it.',
+    sample: (
+      <kbd className="inline-flex size-9 items-center justify-center rounded-md border border-white/30 bg-neutral-800 text-sm text-neutral-50">
+        x
+      </kbd>
+    ),
+  },
+  ...SHARED_STATES,
+]
+
+/** The states of the sticky header: the shared ones, the header at rest and the header while packs are ticked. */
+export const STICKY_HEADER_STATES: readonly NamedState[] = [
+  {
+    id: 'header-rest',
+    name: 'Header at rest',
+    description:
+      'A row of the table stays at the top of the list: the master box, the sort button and the count of packs. The search above it never changes.',
+    sample: (
+      <div className="flex items-center gap-2 rounded-md border border-white/10 bg-neutral-950 px-2 py-2">
+        <SampleCheckbox pinned="rest" />
+        <span className="text-xs font-semibold tracking-wide text-neutral-200 uppercase">
+          Name ↓
+        </span>
+        <span className="ml-auto text-xs text-neutral-300">24 packs</span>
+      </div>
+    ),
+  },
+  {
+    id: 'header-ticked',
+    name: 'Header while ticked',
+    description:
+      'The same row becomes the count and the actions, and the check boxes of the rows stay in sight.',
+    sample: <SampleSwappedRow />,
+  },
+  ...SHARED_STATES,
+]
+
+/** The states of the inspector: the shared ones, the selected row, the panel, the menu and the switch. */
+export const INSPECTOR_STATES: readonly NamedState[] = [
+  {
+    id: 'option-selected',
+    name: 'Selected row',
+    description:
+      'The list has no check boxes: a selected row is lighter and has a white edge. A click selects it alone.',
+    sample: (
+      <div className={`${SAMPLE_ROW_CLASS} border-l-white bg-white/10`}>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className={PACK_NAME_CLASS}>Oak timeline</span>
+          <span className={PACK_META_CLASS}>Alder shelf · Linked</span>
+        </span>
+      </div>
+    ),
+  },
+  {
+    id: 'inspector-several',
+    name: 'Inspector with several',
+    description:
+      'With two or more packs selected, the panel says how many, lists them with a cross each, and holds the actions.',
+    sample: (
+      <div className="flex flex-col gap-2 rounded-lg border border-white/10 bg-neutral-900 p-3">
+        <p className={COUNT_CLASS}>4 packs selected</p>
+        <p className={PACK_META_CLASS}>Across all shelves</p>
+        <SampleAction isDanger label="Delete 4 packs" pinned="rest" />
+      </div>
+    ),
+  },
+  {
+    id: 'context-menu',
+    name: 'Context menu',
+    description:
+      'A right-click, a long press or Shift+F10 on a row opens the actions at that row; a row that was not selected is selected first.',
+    sample: (
+      <div className="flex w-44 flex-col rounded-xl border border-white/10 bg-neutral-900 p-1 text-sm text-neutral-100">
+        <span className="px-3 py-1.5">Copy 4 to…</span>
+        <span className="px-3 py-1.5 text-rose-300">Delete 4 packs</span>
+      </div>
+    ),
+  },
+  {
+    id: 'tap-adds',
+    name: 'Tap adds to the selection',
+    description:
+      'A switch under the list makes a plain tap add or remove one pack, for a screen with no Ctrl, Command or Shift key.',
+    sample: (
+      <span
+        className={`${SAMPLE_FIELD_CLASS} border-white bg-white text-neutral-950`}
+      >
+        Tap adds to selection
+      </span>
+    ),
+  },
+  ...SHARED_STATES,
+]
+
+/** The states of the smart select: the shared ones, the swapped row, the menu and the banner. */
+export const SMART_SELECT_STATES: readonly NamedState[] = [
+  {
+    id: 'scope-menu',
+    name: 'Scope menu',
+    description:
+      'The arrow beside the master box opens a menu that selects all shown packs, none, or the packs of one state or one shelf, with a count beside each.',
+    sample: (
+      <div className="flex w-52 flex-col rounded-xl border border-white/10 bg-neutral-900 p-1 text-sm text-neutral-100">
+        <span className="px-3 py-1.5">
+          All visible <span className="float-right text-neutral-300">24</span>
+        </span>
+        <span className="px-3 py-1.5">
+          Broken link <span className="float-right text-neutral-300">3</span>
+        </span>
+      </div>
+    ),
+  },
+  {
+    id: 'scope-off',
+    name: 'Scope with no packs',
+    description:
+      'A scope with no packs in it is off, and its count says 0, so that nothing is ticked by mistake.',
+    sample: (
+      <span className="px-3 py-1.5 text-sm text-neutral-400">
+        Not linked <span className="pl-6">0</span>
+      </span>
+    ),
+  },
+  {
+    id: 'banner',
+    name: 'Banner after a filtered select',
+    description:
+      'When a search hides packs and every shown pack is ticked, a line says so and offers to tick all of them, so that nobody thinks they ticked more than they did.',
+    sample: (
+      <div className="flex flex-col gap-1 rounded-lg border border-white/20 bg-neutral-800 px-3 py-2 text-sm text-neutral-50">
+        <span>All 6 packs in this view are selected.</span>
+        <span className={PACK_UNDERLINED_CLASS}>Select all 24 packs</span>
+      </div>
+    ),
+  },
+  {
+    id: 'swapped-row',
+    name: 'Swapped row',
+    description:
+      'As in the toolbar swap, the search row becomes the count and the actions, with the arrow still beside the master box.',
+    sample: <SampleSwappedRow />,
+  },
+  ...SHARED_STATES,
+]

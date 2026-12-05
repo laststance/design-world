@@ -1,0 +1,16 @@
+{
+  "id": "image-well--compact",
+  "entry": "image-well",
+  "title": "Compact",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "keptBecause": "One thumbnail row, the well, with Choose and Remove beside it is the smallest addition to a settings section, and the layout and opacity follow under it.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "image-well/Compact.tsx",
+  "added": "2026-12-06",
+  "position": 1,
+  "chosen": false,
+  "sourceHash": "ce13c130155a3788a1ca771b9bf44f4b8b333fe794be54cf7a39f918543f795b"
+}
