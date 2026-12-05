@@ -339,16 +339,21 @@
   .sp .langs li {
     display: flex;
     flex-wrap: wrap;
-    /* Top, not baseline: where two sizes share a baseline, each machine sets the small one a pixel apart. The tag's 3px
-       stands it where the baseline did (a 13px line against a 16px line). */
-    align-items: flex-start;
+    align-items: baseline;
     gap: 4px 12px;
   }
   .sp .tag {
     min-width: 4.5rem;
-    padding-top: 3px;
     font-size: 0.8125rem;
     color: #b3b3b3;
+  }
+  /* Top, not baseline: where two sizes share a baseline, each machine sets the small one a pixel apart. The tag's 3px
+     stands it where the baseline did (a 13px line against a 16px line). */
+  .sp .langs li {
+    align-items: start;
+  }
+  .sp .langs .tag {
+    padding-top: 3px;
   }
 
   /* A link stands as its own control with a 44 px target, never inside a sentence. */
