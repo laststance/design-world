@@ -1,5 +1,6 @@
 - main:
-  - text: Every day Routine
+  - heading "Every day" [level=1]
+  - text: Routine
   - paragraph: Tick the tasks that should be added to every day, from tomorrow. This is not today’s list.
   - checkbox "Reading" [checked]
   - text: Reading

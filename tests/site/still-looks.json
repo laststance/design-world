@@ -723,9 +723,9 @@
   "variants/reading-progress/reading-progress--combo-gems.narrow.png": "86497c69691995c9",
   "variants/reading-progress/reading-progress--level-up.png": "6f9ba2ab9a86b3fc",
   "variants/reading-progress/reading-progress--level-up.narrow.png": "206fb37d17aaed0d",
-  "variants/recurring-event/recurring-event--edit-switch.png": "154bc6d1d3f6e17b",
-  "variants/recurring-event/recurring-event--picker-mode.png": "7cbb35600ba7f73c",
-  "variants/recurring-event/recurring-event--routine-list.png": "9580c2ac69ed118f",
-  "variants/recurring-event/recurring-event--routine-tab.png": "999b52610582c198",
-  "variants/recurring-event/recurring-event--weekday-grid.png": "e2c22508bea75e14"
+  "variants/recurring-event/recurring-event--edit-switch.png": "040e547a1ba14bd7",
+  "variants/recurring-event/recurring-event--picker-mode.png": "f57e56d70193059c",
+  "variants/recurring-event/recurring-event--routine-list.png": "3a06c905565510d2",
+  "variants/recurring-event/recurring-event--routine-tab.png": "ec2b5843de2ce6df",
+  "variants/recurring-event/recurring-event--weekday-grid.png": "1cda621725a6598f"
 }

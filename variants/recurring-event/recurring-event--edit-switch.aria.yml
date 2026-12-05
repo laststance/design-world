@@ -1,5 +1,6 @@
 - main:
-  - text: Edit task Reading Name
+  - heading "Edit task" [level=1]
+  - text: Reading Name
   - textbox "Name": Reading
   - text: Category
   - combobox "Category":

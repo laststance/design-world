@@ -1,5 +1,6 @@
 - main:
-  - text: Routines Settings
+  - heading "Routines" [level=1]
+  - text: Settings
   - group "Routines":
     - group: Reading Every day ›
     - group: English Every day ›

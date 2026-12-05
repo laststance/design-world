@@ -1,5 +1,6 @@
 - main:
-  - text: My days Wed
+  - heading "My days" [level=1]
+  - text: Wed
   - switch "Reading Every day" [checked]
   - text: Reading Every day
   - switch "English Every day" [checked]

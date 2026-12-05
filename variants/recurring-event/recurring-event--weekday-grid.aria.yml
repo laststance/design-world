@@ -1,5 +1,5 @@
 - main:
-  - text: Routines by weekday
+  - heading "Routines by weekday" [level=1]
   - paragraph: Choose the days each task is added. Today is Wednesday.
   - group "Reading":
     - text: Reading
