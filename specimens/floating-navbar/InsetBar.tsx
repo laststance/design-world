@@ -92,7 +92,7 @@ export default function InsetBar({
                 <span className={GIVE_CLASS}>
                   <svg
                     aria-hidden="true"
-                    className="size-5 fill-none stroke-amber-300 stroke-2"
+                    className="size-5 shrink-0 fill-none stroke-amber-300 stroke-2"
                     viewBox="0 0 24 24"
                   >
                     <path

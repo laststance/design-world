@@ -54,7 +54,7 @@ export const SECTION_TRIGGER_CLASS = `group flex min-h-12 w-full cursor-pointer 
 
 /** The chevron of a section's row. */
 export const SECTION_CHEVRON_CLASS =
-  'size-4 fill-none stroke-current stroke-2 motion-safe:transition-transform motion-safe:duration-150 group-data-panel-open:rotate-180'
+  'size-4 shrink-0 fill-none stroke-current stroke-2 motion-safe:transition-transform motion-safe:duration-150 group-data-panel-open:rotate-180'
 
 /** The words a section shows once it is open. */
 export const SECTION_PANEL_CLASS =

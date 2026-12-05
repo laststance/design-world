@@ -164,7 +164,7 @@ export function BarDropdown({ initialState }: BarDropdownProps): ReactElement {
           Product
           <svg
             aria-hidden="true"
-            className="size-4 fill-none stroke-current stroke-2 motion-safe:transition-transform motion-safe:duration-150 group-data-popup-open:rotate-180"
+            className="size-4 shrink-0 fill-none stroke-current stroke-2 motion-safe:transition-transform motion-safe:duration-150 group-data-popup-open:rotate-180"
             viewBox="0 0 24 24"
           >
             <path

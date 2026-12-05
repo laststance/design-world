@@ -8,8 +8,11 @@
         <time class="rn-date" datetime="2026-11-18">18 November 2026</time>
         <span class="rn-latest">Latest</span>
         <a class="rn-anchor" href="#rn-3-2" aria-label="Link to Tarnpool 3.2"
-          >#</a
-        >
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"
+            /></svg
+        ></a>
       </div>
       <section class="rn-group" aria-labelledby="rn-32-new">
         <h3 class="rn-kind rn-new" id="rn-32-new">
@@ -164,25 +167,35 @@
   <section class="rn-states" aria-labelledby="rn-states-title">
     <h2 class="rn-states-title" id="rn-states-title">States</h2>
     <p class="rn-states-lead">
-      The older releases above fold and unfold, and each # link points at its
+      The older releases above fold and unfold, and each link icon points at its
       own release. Each look below is held still beside its name.
     </p>
     <ul class="rn-states-list">
       <li class="rn-states-item">
         <div class="rn-sample" aria-hidden="true">
-          <span class="rn-anchor is-hover">#</span>
+          <span class="rn-anchor is-hover"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"
+              /></svg
+          ></span>
         </div>
         <div>
           <h3 class="rn-states-name">Anchor link, hover</h3>
           <p class="rn-states-text">
-            The # beside a release lightens under a pointer. A touch screen
-            shows nothing.
+            The link icon beside a release lightens under a pointer. A touch
+            screen shows nothing.
           </p>
         </div>
       </li>
       <li class="rn-states-item">
         <div class="rn-sample" aria-hidden="true">
-          <span class="rn-anchor is-focus">#</span>
+          <span class="rn-anchor is-focus"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"
+              /></svg
+          ></span>
         </div>
         <div>
           <h3 class="rn-states-name">Anchor link, focus</h3>
@@ -335,9 +348,16 @@
     min-height: 44px;
     border-radius: 10px;
     color: #8a8a9c;
-    font-family: 'Geist Mono', ui-monospace, monospace;
-    font-size: 1rem;
     text-decoration: none;
+  }
+  .rn-anchor svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   /* A kind of change: its picture and its word stand together, never the picture alone */
@@ -411,6 +431,7 @@
   }
   .rn-code {
     padding: 1px 7px;
+    line-height: 1.3;
     border-radius: 6px;
     background: rgba(248, 113, 113, 0.14);
     color: #fca5a5;

@@ -68,7 +68,7 @@ export function Stage(): ReactElement {
           <div className="flex gap-2" key={String(rowIndex)}>
             {row.map((colour, columnIndex) => (
               <span
-                className={`size-9 rounded-full ${colour} shadow-inner shadow-black/30`}
+                className={`size-9 shrink-0 rounded-full ${colour} shadow-inner shadow-black/30`}
                 key={String(columnIndex)}
               />
             ))}

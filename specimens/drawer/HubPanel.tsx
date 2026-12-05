@@ -117,7 +117,7 @@ export function HubPanel({
         </h1>
         <span aria-hidden="true" className="flex gap-3 text-neutral-400">
           <svg
-            className="size-4 fill-none stroke-current stroke-2"
+            className="size-4 shrink-0 fill-none stroke-current stroke-2"
             viewBox="0 0 24 24"
           >
             <path
@@ -127,7 +127,7 @@ export function HubPanel({
             />
           </svg>
           <svg
-            className="size-4 fill-none stroke-current stroke-2"
+            className="size-4 shrink-0 fill-none stroke-current stroke-2"
             viewBox="0 0 24 24"
           >
             <path d="M5 12h14" strokeLinecap="round" />

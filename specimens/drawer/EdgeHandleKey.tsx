@@ -133,7 +133,7 @@ const NAMED_STATES: readonly NamedState[] = [
         <span className="flex min-h-10 items-center justify-between rounded-xl bg-white/5 px-3 font-semibold">
           Leaderboard
           <svg
-            className="size-4 rotate-180 fill-none stroke-current stroke-2"
+            className="size-4 shrink-0 rotate-180 fill-none stroke-current stroke-2"
             viewBox="0 0 24 24"
           >
             <path
