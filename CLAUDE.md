@@ -89,7 +89,9 @@ A reference site about interface design for developers who build UI with a codin
 
 ## Layout
 
-- `content/`: Blume's content root. `index.mdx` is the home page and `licence.mdx` the licence page. `about.mdx`
+- `content/`: Blume's content root. `index.mdx` is the home page (body `<HomePage />`, which `pages/index.astro` renders at
+  the whole width, as `pages/atlas/index.astro` renders the Atlas index's `<AtlasAreas />`: the two front doors,
+  `DESIGN.md`, "The opening of a front door") and `licence.mdx` the licence page. `about.mdx`
   (Principles, `/about`), `agents.mdx` (For agents, `/agents`) and `changelog.mdx` (`/changelog`) are the pages of the
   About section, written by hand and live in every build (`ABOUT_PAGES` in `lib/site.ts`). `CHANGELOG.md` at the root
   holds the versions of the site (format in its opening lines, codes DW2201 to DW2206). `atlas/index.mdx`
@@ -106,7 +108,7 @@ A reference site about interface design for developers who build UI with a codin
   picture, logo or sentence. A pick names the parts of its screen, and the page lists the entries that carry the names,
   found through the catalog (`partsOf`).
 - `components.ts`: Blume's component registry. `layout` replaces Blume's `Header` and `MobileNav`. `mdx` adds the tags
-  the content uses (`EntryPage`, `DecisionPage`, `EntryPageDirections`, `LiveContents`, `AtlasAreas`, `AreaEntries`,
+  the content uses (`EntryPage`, `DecisionPage`, `HomePage`, `AtlasAreas`, `AreaEntries`,
   `LicenceLinks`, `GalleryRows`, `PickRows`, `PickPage`). A file under `specimens/` never goes in it (`component-registry.test.ts` fails if one does).
 - `components/`: the site's chrome. `SiteHeader.astro` is the top bar. `MobileNav.astro` is the full-screen menu below
   64rem, the width at which Blume's drawer becomes the sidebar: use that width, never 1024px, for what goes with it.

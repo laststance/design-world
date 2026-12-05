@@ -1,0 +1,29 @@
+---
+/**
+ * The home page, at `/`, in the site's frame at the whole width with no page tree beside it: the headline at the display
+ * step, a picture of the site's own stills, the main action, the areas and the newest decisions ({@link HomePage}).
+ *
+ * `content/index.mdx` is a content page at the same address, so that Blume writes the page's Markdown copy, its search
+ * record and its line in `llms.txt`; this route outranks Blume's own page there (Astro prefers the more specific route
+ * and says so in the build's log), as the exhibitions' index does. The page's own list says "Nothing is published yet."
+ * while the site holds no entry.
+ *
+ * @example
+ * ```text
+ * /
+ * ```
+ */
+import SiteLayout from '../components/SiteLayout.astro'
+import HomePage from '../features/home/HomePage.astro'
+import { HOME_LEAD, HOME_TITLE } from '../features/home/home-view.ts'
+---
+
+<SiteLayout
+  description={HOME_LEAD}
+  frame="whole-width"
+  isListed={true}
+  route="/"
+  title={HOME_TITLE}
+>
+  <HomePage />
+</SiteLayout>

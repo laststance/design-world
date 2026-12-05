@@ -68,8 +68,7 @@ export const AREA_DESCRIPTIONS: Readonly<Record<AreaId, string>> = {
     'How things move and how long they take: easing, durations and the animations built from them.',
   effects:
     'Visual effects drawn with CSS, such as shadows, blurs and rounded corners.',
-  styles:
-    'The named looks of interfaces, from flat design to liquid glass.',
+  styles: 'The named looks of interfaces, from flat design to liquid glass.',
   pages:
     'The kinds of page and screen, such as a sign-in page, a product page or a checkout.',
   ux: 'The laws, principles and writing rules of user experience.',

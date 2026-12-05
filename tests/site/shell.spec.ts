@@ -274,11 +274,22 @@ for (const part of pagesInParts(SITE_PAGES)) {
 
     // Assert
     expect(SITE_PAGES).toEqual(
-      expect.arrayContaining(['/', '/atlas/components/drawer']),
+      expect.arrayContaining(['/', '/atlas', '/atlas/components/drawer']),
     )
-    // The two pages the rule is known by, in the part that opens them: an entry page has no white control, nor has the home page
-    expect(whiteControlsOf.get('/atlas/components/drawer') ?? '').toBe('')
-    expect(whiteControlsOf.get('/') ?? '').toBe('')
+    // The pages the rule is known by, each in the part that opens it: an entry page has no white control, and the home
+    // page and the Atlas index each have one, the pill of their main action
+    const whiteControlOfKnownPages = [
+      ['/atlas/components/drawer', ''],
+      ['/', 'a.pill'],
+      ['/atlas', 'a.pill'],
+    ] as const
+    // A part that does not open a page leaves its white controls to the part that does
+    for (const [address, expected] of whiteControlOfKnownPages) {
+      // The assertion is made where the part has opened the page
+      if (whiteControlsOf.has(address)) {
+        expect(whiteControlsOf.get(address)).toBe(expected)
+      }
+    }
     expect(pagesWithTwoWhiteControls).toEqual([])
   })
 }

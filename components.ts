@@ -12,10 +12,9 @@ import ExhibitionsIndex from './features/exhibition/ExhibitionsIndex.astro'
 import GalleryRows from './features/galleries/GalleryRows.astro'
 import PickPage from './features/galleries/PickPage.astro'
 import PickRows from './features/galleries/PickRows.astro'
+import HomePage from './features/home/HomePage.astro'
 import AreaEntries from './features/indexes/AreaEntries.astro'
 import AtlasAreas from './features/indexes/AtlasAreas.astro'
-import EntryPageDirections from './features/indexes/EntryPageDirections.astro'
-import LiveContents from './features/indexes/LiveContents.astro'
 import LicenceLinks from './features/licence/LicenceLinks.astro'
 import SystemPage from './features/system/SystemPage.astro'
 import SystemsIndex from './features/system/SystemsIndex.astro'
@@ -31,8 +30,7 @@ export default defineComponents({
   mdx: {
     EntryPage,
     DecisionPage,
-    EntryPageDirections,
-    LiveContents,
+    HomePage,
     AtlasAreas,
     AreaEntries,
     LicenceLinks,

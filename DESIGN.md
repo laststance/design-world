@@ -12,7 +12,8 @@ time out instead of taking its token.
 - Pills are for controls only. An entry's other names are plain text. One rule draws the pill ("The pill", below); a
   control's own rule adds only what sets it apart.
 - One white control on a screen at most, for the page's main action. The top bar has no white pill, and an entry page
-  has none, since it has no main action of its own.
+  has none, since it has no main action of its own. The home page and the Atlas index each have one ("The opening of a
+  front door").
 - No text is set on key art or any other picture. No announcement banner, no floating button.
 - The word is "Used for": it is what an entry says of where the thing is usually used and the job it does there.
 - Links, lists and chips show only what is live: nothing links to a section or an area with nothing published. A list
@@ -208,6 +209,55 @@ from 64rem) and one sentence under it (17px, the second grey, at most 640px wide
   entry's name in white with its area at the end, another name in the second grey with an arrow and the entry it
   points to ("slide-over", then Drawer). The Atlas index links to it under its list with a "Browse all entries" pill.
 
+## The opening of a front door
+
+The home page (`/`) and the Atlas index (`/atlas`) are the pages a reader meets first. Each stands in the frame at the
+whole width, like a decision (`components/SiteLayout.astro`, frame `whole-width`: no page tree beside it, which the menu
+below 64rem still holds), and opens as the decision page, the system page and the systems' index do, with the shared opening
+of `features/page-opening/page-opening.css`, set in the middle. Blume's own page at each address stays in the build, so that
+the page's Markdown copy, its search record and its line in `llms.txt` are written; the route outranks it and renders the
+same tag (`<HomePage />`, `<AtlasAreas />`), so that the copy and the page cannot say different things.
+
+- **The opening** holds, from the top: where the page has a section to name, the eyebrow ("Atlas"; 14px, the second grey);
+  the page's one headline (the doc title step, the display step from 64rem, at most 880px wide); one sentence (17px, the
+  second grey, at the measure); a line of facts (14px, the third grey, a dot between facts); and the page's actions, pills
+  12px apart in a row in the middle, **one white pill at most**.
+- **The facts come from the catalog**: how many entries in how many areas, how many variants, how many decisions. No number
+  is written out. With nothing published the facts go, and so does every pill that would lead to an empty place (each asks
+  `isLive`); the page says "Nothing is published yet." in the place of its lists.
+- **The main action** is the white pill ("The pill"): "Browse the Atlas" on the home page, "Browse all entries" (the A to Z
+  index) on the Atlas, which no longer has the link at the foot of its list. A second pill beside it is dark grey ("See
+  every variant"). Home says what the site is for in its headline, never the site's name alone: the tab says the name.
+- **The picture is made of the site's own material**: the recorded stills of variants (`variants/<entry>/<variant>.png`),
+  never another site's picture and never text laid over a picture. A still is a picture and loads nothing of another page's
+  specimen. It stands in a tile, as the Variants index draws it: the still shown whole on the second surface
+  (`--s2`) in the media corners (`--r-media`), the entry's name and the variant's under it (17px, weight 500,
+  underlined under the pointer), then the area, origin and platform (14px, the second grey); the whole tile is one link
+  that opens the entry on that variant. The tile's picture is no control, and its alternative text is empty, since the
+  link's words name it. The first pictures, the ones in the first screen, load at once; the others as the page scrolls.
+  - **The home page** shows three stills under the opening: the first across two thirds of the column from 64rem with the
+    two others stacked beside it; from 40rem the first across the whole width and the two others side by side; a phone
+    stacks them. The variants are named in `features/home/home-view.ts`, and one that is not published or has no still
+    leaves the row without it.
+  - **The Atlas** shows one tile for each live area, in the Atlas's order: one across on a phone, two from 40rem, three from
+    64rem. Its still is the first wide still of the area's entry that has the most variants (a rule over the catalog, never a
+    list of names, so that a new entry is considered at once). The tile holds the still, the area's name as the link (22px,
+    weight 500), the number of entries (14px, the third grey) and the area's sentence (17px, the second grey, at the
+    measure).
+- **An area is a name, a sentence and a count** wherever a list shows one: the home page's "Pattern library" (rows, in two
+  columns from 48rem: "Link rows"), the Atlas's tiles and the lead of the area's own index page. The sentence is
+  `AREA_DESCRIPTIONS` of `lib/schemas.ts`, written once in the site's own words, and each area's index page says the same
+  sentence as its `description` (`lib/area-descriptions.test.ts` fails when one differs, when an area has none and when two
+  share one). The count stands as "127 entries", never as "Atlas · 127 entries".
+- **The decisions are found from both pages**: a "Decisions" section under the areas lists the newest three decisions as
+  rows (the question as the link, its sentence, then its day and what it compares and checks), and an "All decisions" pill
+  under them while there are more. No section stands while no decision is published. An entry page links the decisions that
+  compare it ("The entry page").
+- **Proof.** `tests/site/front-doors.spec.ts` opens both pages at 390, 768 and 1280px and holds the headline and its step,
+  the one white pill, the stills that load, the sentence of each area, the link to the decision, axe and the page's width;
+  `tests/site/shell.spec.ts` counts the white controls of every page of the build; `features/home/home-view.test.ts` and
+  `features/indexes/atlas-view.test.ts` hold what the catalog gives each page.
+
 ## The entry page
 
 An entry page uses Blume's `wide` mode (sidebar and title, no contents column). From the top: the entry's name (the
@@ -335,16 +385,20 @@ patterns too, each with a section of its own.
 
 ### Link rows
 
-Used by: the home page's list of areas (`features/indexes/LiveContents.astro`), the Atlas index (`AtlasAreas.astro`),
-each area's index (`AreaEntries.astro`) and the licence page's links (`features/licence/LicenceLinks.astro`). All four
-draw their rows with `features/indexes/LinkRows.astro`.
+Used by: the home page's list of areas (`features/indexes/LiveContents.astro`), the decisions' rows of the home page and the
+Atlas index (`DecisionLinks.astro`), each area's index (`AreaEntries.astro`) and the licence page's links
+(`features/licence/LicenceLinks.astro`). All draw their rows with `features/indexes/LinkRows.astro`.
 
 - A list of rows, not of cards: a 1px `--line` rule above the list and under every row. The list reaches 12px
   (`--space-12`) past the text on both sides, so that a lifted row's shade frames the words; a row has 20px
   (`--space-20`) above and below and 12px at its sides.
 - The title is the row's one link, at the lead step (`--type-lead`, weight 500, underlined 3px under its words). The
   link's `::after` stretches over the whole row, so the row is the target. Under the title stands one line at the lead
-  step in `--fg-2`: the entry's definition, or a count.
+  step in `--fg-2`: the entry's definition, an area's sentence or a decision's sentence. A row that has a fact to give
+  (the number of an area's entries, the day and the checks of a decision) gives it as a last line at the UI step (14px) in
+  `--fg-3`, 4px under the sentence: an area row is its name, its sentence and its count, never a name and a count alone.
+- A list of rows that each hold a sentence of their own (the areas of the home page) stands in two columns from 48rem, 24px
+  apart: the list's rule stands above each column's first row, and every row keeps the rule under it. A phone has one.
 - Under the pointer or the keyboard the row lifts, as "Focus and motion" says: a lighter shade with a ring, an arrow at
   its end, a rise of 3px. All of it only under `prefers-reduced-motion: no-preference`.
 - Words that lead into the list carry the class `list-lead`, which has them arrive before the rows, and show only while
@@ -563,6 +617,16 @@ with a touch screen it is 44px high. One rule in `theme.css` draws it, for every
 the three controls Blume renders (its search button, "Copy page" and "Skip to content", which Blume draws white), and
 a control's own rule adds only what sets it apart: the search field its width and its darker ground, a tab of the stage its bare ground inside the tabs' track, and a
 pill of the stage its closer sides. `style-tokens.test.ts` fails when another rule gives a control the pill's radius.
+
+The **white pill** (`pill pill-main`) is the page's main action: black words on the text colour (`--bg` on `--fg`, 21:1) in
+the same shape, height, sides and type as every pill; under the pointer it falls to `--fg-2`, and a press darkens it as it
+does any pill. A page has one at most, and no control but a pill is white: `tests/site/shell.spec.ts` counts the white
+controls of every page of the build.
+
+One name for the page's copy action: **"Copy page"**, on every page that has the action (the entry and decision pages draw
+their own, the documentation pages Blume's). Blume words it "Copy as Markdown", and `blume.config.ts` says its own word
+for the whole site through the one `i18n.ui` block Blume documents for a string; `tests/site/markdown-copy.spec.ts` fails
+on a page of the build that says the old words.
 
 A pill with an icon at its start has 14px before the icon and 16px after its words: the icon is a mark, not text, so
 its side is a little lighter (an optical 2px). A pill whose words change in place ("Copy page" to "Copied!") keeps

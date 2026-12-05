@@ -22,11 +22,10 @@ import {
   pickPageMarkdown,
   pickRowsMarkdown,
 } from './features/galleries/gallery-markdown.ts'
+import { homePageMarkdown } from './features/home/home-markdown.ts'
 import {
   areaEntriesMarkdown,
   atlasAreasMarkdown,
-  entryPageDirectionsMarkdown,
-  liveContentsMarkdown,
 } from './features/indexes/index-markdown.ts'
 import { licenceLinksMarkdown } from './features/licence/licence-links.ts'
 import {
@@ -364,6 +363,14 @@ export default defineConfig({
   },
   // What the search dialog lists before a word is typed: the areas that have an entry, not the first pages of the tree
   search: { popular: searchPopularLinks(catalog) },
+  // One name for the page's copy action on every page ("Copy page", as an entry page and a decision say it): Blume words
+  // it "Copy as Markdown" and lets a site change a UI word only through `i18n.ui`, which asks for a list of locales. The
+  // list has the one language the site is written in, so no second language, switcher or prefixed address appears.
+  i18n: {
+    defaultLocale: 'en',
+    locales: [{ code: 'en', label: 'English' }],
+    ui: { en: { actions: { copyMarkdown: 'Copy page' } } },
+  },
   // No "Was this page helpful?" rating: without an analytics adapter the answers would go nowhere.
   feedback: false,
   // No "Open in chat": it hands the page's public address to other products, and a page copies one way only: its
@@ -396,8 +403,7 @@ export default defineConfig({
     markdownComponents: {
       EntryPage: entryPageMarkdown,
       DecisionPage: decisionPageMarkdown,
-      EntryPageDirections: entryPageDirectionsMarkdown,
-      LiveContents: liveContentsMarkdown,
+      HomePage: homePageMarkdown,
       AtlasAreas: atlasAreasMarkdown,
       AreaEntries: areaEntriesMarkdown,
       LicenceLinks: licenceLinksMarkdown,

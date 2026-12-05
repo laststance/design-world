@@ -85,7 +85,10 @@ test('a link on the Components index opens the entry', async ({ page }) => {
   ).toBeVisible()
 })
 
-test('the Atlas index lists each live area with its number of entries', async ({
+// protects=a reader of the Atlas index meets one tile for each live area with a picture, its name as the link, its number
+// of entries and the area's own sentence; fails_when=an area is a name and a count alone, or a tile has no picture or no
+// link; no_claim=which still stands for an area is not judged
+test('the Atlas index shows one tile for each live area: a still, its name as the link, its number of entries and its sentence', async ({
   page,
 }) => {
   // Arrange
@@ -93,19 +96,33 @@ test('the Atlas index lists each live area with its number of entries', async ({
 
   // Act
   await page.goto(atlasPath)
-  const list = page.locator('#blume-content article').getByRole('list')
-  const components = list
-    .getByRole('listitem')
-    .filter({ has: page.getByRole('link', { name: 'Components' }) })
+  const tiles = page.locator('[data-atlas-page] .atlas-tile')
+  const components = tiles.filter({
+    has: page.getByRole('link', { name: 'Components' }),
+  })
 
   // Assert
-  await expect(list.getByRole('listitem')).toHaveCount(ENTRIES_BY_AREA.size)
+  await expect(tiles).toHaveCount(ENTRIES_BY_AREA.size)
+  await expect(components.getByRole('link')).toHaveAttribute(
+    'href',
+    '/atlas/components',
+  )
   await expect(
     components.getByText(entryCount('components'), { exact: true }),
   ).toBeVisible()
+  await expect(
+    components.getByText(
+      'The parts an interface is built from, such as buttons, menus, dialogs and tables.',
+      { exact: true },
+    ),
+  ).toBeVisible()
+  await expect(components.locator('img')).toBeVisible()
 })
 
-test('the home page lists what is live, with a link to the Components area', async ({
+// protects=a reader of the home page meets every live area as a row with the area's sentence and its number of entries;
+// fails_when=a row is a name and a count alone, or says "Atlas ·" before the count; no_claim=the order of the areas is the
+// Atlas's and is held by the unit tests
+test('the home page lists what is live, each area with its sentence and its number of entries, with a link to the Components area', async ({
   page,
 }) => {
   // Arrange
@@ -113,20 +130,27 @@ test('the home page lists what is live, with a link to the Components area', asy
 
   // Act
   await page.goto(homePath)
-  const list = page.locator('#blume-content article').getByRole('list')
-  const components = list
-    .getByRole('listitem')
-    .filter({ has: page.getByRole('link', { name: 'Components' }) })
+  const rows = page.locator('[data-index-library] li')
+  const components = rows.filter({
+    has: page.getByRole('link', { name: 'Components' }),
+  })
 
   // Assert
-  await expect(list.getByRole('listitem')).toHaveCount(ENTRIES_BY_AREA.size)
+  await expect(rows).toHaveCount(ENTRIES_BY_AREA.size)
   await expect(components.getByRole('link')).toHaveAttribute(
     'href',
     '/atlas/components',
   )
   await expect(
-    components.getByText(`Atlas · ${entryCount('components')}`),
+    components.getByText(entryCount('components'), { exact: true }),
   ).toBeVisible()
+  await expect(
+    components.getByText(
+      'The parts an interface is built from, such as buttons, menus, dialogs and tables.',
+      { exact: true },
+    ),
+  ).toBeVisible()
+  await expect(page.getByText(/Atlas · /u)).toHaveCount(0)
 })
 
 test('the "Page not found" page gives a way on: under its words the list of what is live, with a link to the Components area, and no link to an address the build does not answer', async ({
@@ -231,6 +255,11 @@ test('no page offers "Open in chat": the home page, the indexes and an entry pag
   // Arrange
   await page.setViewportSize({ width: 1280, height: 720 })
   const paths = ['/', '/atlas', '/atlas/components', '/atlas/components/drawer']
+  // The home page and the Atlas index stand at the whole width and carry no page actions of their own
+  const pathsWithPageActions = new Set([
+    '/atlas/components',
+    '/atlas/components/drawer',
+  ])
 
   // Act
   const chatOffers: string[] = []
@@ -238,8 +267,11 @@ test('no page offers "Open in chat": the home page, the indexes and an entry pag
   for (const path of paths) {
     await page.goto(path)
     const pageActions = page.locator('[data-blume-page-actions]')
-    await expect(pageActions.locator('[data-blume-copy-page]')).toBeAttached()
-    const chatLinks = await pageActions.locator('[data-open-in]').count()
+    // A page that has page actions has the copy action at least
+    if (pathsWithPageActions.has(path)) {
+      await expect(pageActions.locator('[data-blume-copy-page]')).toBeAttached()
+    }
+    const chatLinks = await page.locator('[data-open-in]').count()
     const chatMenus = await pageActions.getByText('Open in chat').count()
     chatOffers.push(`${path}: ${chatLinks} chat links, ${chatMenus} chat menus`)
   }

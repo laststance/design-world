@@ -66,15 +66,18 @@ test('no description repeats the name of its area as its first word, which the r
 
 test("each area's index page says the area's sentence as its description, so that the sentence is written once and the page's lead agrees with the rows", () => {
   // Arrange
-  const descriptionsOfIndexPages: Record<string, unknown> = {}
+  const areasWhoseIndexPageSaysAnother: string[] = []
 
   // Act
   for (const area of AREA_IDS) {
     const path = join('content', 'atlas', area, 'index.mdx')
     const text = readFileSync(join(PROJECT_ROOT, path), 'utf8')
-    descriptionsOfIndexPages[area] = readFrontmatter(path, text).description
+    // An index page whose description is not the area's sentence is named
+    if (readFrontmatter(path, text).description !== AREA_DESCRIPTIONS[area]) {
+      areasWhoseIndexPageSaysAnother.push(area)
+    }
   }
 
   // Assert
-  expect(descriptionsOfIndexPages).toEqual(AREA_DESCRIPTIONS)
+  expect(areasWhoseIndexPageSaysAnother).toEqual([])
 })

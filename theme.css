@@ -622,7 +622,10 @@ a[class*='max-w-[48%]'] span.font-medium {
   #blume-content > [data-blume-page-end],
   .link-rows > li,
   .not-prose > .list-lead,
-  .not-prose > .empty {
+  .not-prose > .empty,
+  [data-home-page] > :is([data-page-opening], .home-stills),
+  [data-atlas-page] > :is([data-page-opening], .atlas-tiles),
+  [data-index-page] .index-section > :is(h2, .index-note) {
     animation: var(--dur-arrive) var(--ease-out)
       min(
         var(--delay-last),
@@ -634,8 +637,17 @@ a[class*='max-w-[48%]'] span.font-medium {
       backwards site-arrive;
   }
 
-  #blume-content article > p.text-lg {
+  #blume-content article > p.text-lg,
+  [data-index-page] > [data-page-opening] {
     --arrive-step: 1;
+  }
+
+  /* The front doors' picture and tiles, and the heading of each of their sections with the words under it, stand where
+     an article's second block stands. */
+  [data-home-page] > .home-stills,
+  [data-atlas-page] > .atlas-tiles,
+  [data-index-page] .index-section > :is(h2, .index-note) {
+    --arrive-step: 2;
   }
 
   #blume-content
