@@ -104,7 +104,7 @@ export const BUTTON_ROW_CLASS = 'flex flex-wrap gap-2'
 
 /** One ratio of the radio group: a pill that the checked one fills. */
 export const RATIO_CLASS =
-  'relative inline-flex h-9 any-pointer-coarse:h-11 min-w-12 any-pointer-coarse:min-w-12 cursor-pointer select-none items-center justify-center rounded-md border border-white/20 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 data-checked:border-white data-checked:bg-white data-checked:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-disabled:cursor-not-allowed data-disabled:opacity-40 motion-safe:transition-colors motion-safe:duration-150'
+  'relative inline-flex h-9 any-pointer-coarse:h-11 min-w-12 any-pointer-coarse:min-w-12 cursor-pointer select-none items-center justify-center rounded-md border border-white/20 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:bg-white/20 data-checked:border-white data-checked:bg-white data-checked:text-neutral-950 data-checked:hover:bg-neutral-200 data-checked:active:bg-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-disabled:cursor-not-allowed data-disabled:opacity-40 motion-safe:transition-colors motion-safe:duration-150'
 
 /** The main action of the page: a white button, Apply. */
 export const PRIMARY_BUTTON_CLASS =
@@ -158,7 +158,7 @@ export const SWITCH_ROW_CLASS =
 
 /** The switch's track: 24 px tall to look at, with a stretched `::after` that gives a finger 44 px. */
 export const SWITCH_CLASS =
-  'relative flex h-6 w-11 shrink-0 items-center rounded-full after:absolute after:inset-x-0 any-pointer-coarse:after:-inset-y-3 border border-white/30 bg-white/10 p-0.5 data-checked:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 motion-safe:transition-colors motion-safe:duration-150'
+  'relative flex h-6 w-11 shrink-0 items-center rounded-full after:absolute after:inset-x-0 any-pointer-coarse:after:-inset-y-3 border border-white/30 bg-white/10 p-0.5 hover:bg-white/20 active:bg-white/30 data-checked:bg-white data-checked:hover:bg-neutral-200 data-checked:active:bg-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 motion-safe:transition-colors motion-safe:duration-150'
 
 /** The switch's knob. */
 export const SWITCH_KNOB_CLASS =

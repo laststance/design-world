@@ -165,6 +165,25 @@ function placeOf(index: number): ControlPlace {
 }
 
 /**
+ * Says whether a marked control is still on the page: a list that loads its next batch as its end comes into view
+ * (Infinite scroll) replaces its Load more button with placeholder rows the moment the walk scrolls it into view, and
+ * what is gone shows no hover to judge.
+ *
+ * It runs in the page.
+ *
+ * @param index - The control's `data-probe` mark.
+ * @returns Whether the control is still in the document.
+ *
+ * @example
+ * ```ts
+ * const isThere = await page.evaluate(isOnPage, 3) // => true
+ * ```
+ */
+function isOnPage(index: number): boolean {
+  return document.querySelector(`[data-probe="${String(index)}"]`) !== null
+}
+
+/**
  * Says whether a control, or anything inside it, eases a change over a transition that has a time.
  *
  * It runs in the page.
@@ -234,6 +253,18 @@ async function pictureOf(
  */
 export async function feedbackProblemsOf(page: Page): Promise<string[]> {
   await page.emulateMedia({ reducedMotion: 'reduce' })
+  // A specimen that reads the setting (Typewriter, Text scramble, Keyframe) disables its controls once the browser has
+  // told it, a frame or two later: the controls are listed after that, so that a control the setting turns off is left
+  // out as the picture it has become
+  await page.evaluate(async () => {
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          resolve()
+        })
+      })
+    })
+  })
   const controls = await page.evaluate(findControls, MOST_CONTROLS)
   const answers: {
     control: ControlFound
@@ -257,6 +288,10 @@ export async function feedbackProblemsOf(page: Page): Promise<string[]> {
     // The button goes up away from the control, so that nothing is clicked
     await page.mouse.move(2, 2)
     await page.mouse.up()
+    // A control that left the page while it was walked has no pictures worth comparing
+    if (!(await page.evaluate(isOnPage, control.index))) {
+      continue
+    }
     answers.push({
       control,
       hasHover: !rest.equals(hovered),

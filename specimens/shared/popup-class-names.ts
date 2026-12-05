@@ -47,10 +47,11 @@ export const MENU_TRIGGER_SHAPE_CLASS =
   'relative inline-flex h-9 shrink-0 any-pointer-coarse:h-11 items-center justify-center gap-2 rounded-md border px-3 text-sm font-medium'
 
 /**
- * The button that opens a menu: the site's quiet button, a step lighter while its menu is open (`data-popup-open`),
- * with the focus ring the site's controls share. Only a look the menu itself marks is added here.
+ * The button that opens a menu: the site's quiet button, a step lighter while its menu is open (`data-popup-open`, and
+ * lighter again under the pointer, darker while pressed), with the focus ring the site's controls share. Only a look the
+ * menu itself marks is added here.
  */
-export const MENU_TRIGGER_CLASS = `${MENU_TRIGGER_SHAPE_CLASS} border-white/15 bg-white/5 text-neutral-100 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-popup-open:border-white/60 data-popup-open:bg-white/20 motion-safe:transition-colors motion-safe:duration-150`
+export const MENU_TRIGGER_CLASS = `${MENU_TRIGGER_SHAPE_CLASS} border-white/15 bg-white/5 text-neutral-100 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-popup-open:border-white/60 data-popup-open:bg-white/20 data-popup-open:hover:bg-white/25 data-popup-open:active:bg-white/30 motion-safe:transition-colors motion-safe:duration-150`
 
 /** The line under the live controls that says in words what the last action did (a live region). */
 export const STATUS_LINE_CLASS =

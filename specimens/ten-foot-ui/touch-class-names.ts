@@ -21,7 +21,7 @@ export const POSTER_BASE_CLASS =
 
 /** The looks a poster answers: a mouse lifts it, a finger sinks it, a selected one is ringed, a disabled one is dashed. */
 export const POSTER_LIVE_CLASS =
-  'hover:-translate-y-0.5 hover:border-white/60 active:scale-95 active:brightness-90 data-[selected=true]:border-emerald-300 aria-disabled:cursor-not-allowed aria-disabled:border-dashed aria-disabled:border-white/40 aria-disabled:opacity-60 aria-disabled:hover:translate-y-0'
+  'hover:-translate-y-0.5 hover:border-white/60 active:brightness-90 motion-safe:active:scale-95 data-[selected=true]:border-emerald-300 aria-disabled:cursor-not-allowed aria-disabled:border-dashed aria-disabled:border-white/40 aria-disabled:opacity-60 aria-disabled:hover:translate-y-0 aria-disabled:active:scale-100 aria-disabled:active:brightness-100'
 
 /** The pinned look of a poster in each state, for the samples of the state key. */
 export const POSTER_PINNED_CLASS = {
@@ -34,7 +34,7 @@ export const POSTER_PINNED_CLASS = {
 
 /** A button of the featured title: 44 px tall, in the page's control look. */
 export const FEATURED_BUTTON_CLASS =
-  'inline-flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white hover:brightness-110 active:scale-95 motion-safe:transition-[scale,filter] motion-safe:duration-150'
+  'inline-flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white hover:brightness-110 active:brightness-90 motion-safe:active:scale-95 motion-safe:transition-[scale,filter] motion-safe:duration-150'
 
 /** The play button's paint, and the quieter paint of My list. */
 export const FEATURED_PRIMARY_CLASS = 'border-white bg-white text-neutral-950'
@@ -48,7 +48,7 @@ export const TAB_BAR_CLASS =
 
 /** A tab of the bar. */
 export const TAB_CLASS =
-  'inline-flex h-12 cursor-pointer items-center justify-center text-sm font-medium text-white/90 hover:bg-white/10 active:bg-white/20 data-[selected=true]:text-emerald-300 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white'
+  'inline-flex h-12 cursor-pointer items-center justify-center text-sm font-medium text-white/90 hover:bg-white/10 active:bg-white/20 data-[selected=true]:text-emerald-300 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The strip that says what is showing, with a Close button. */
 export const NOW_STRIP_CLASS =

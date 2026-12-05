@@ -55,7 +55,7 @@ function Chip({ bar }: { readonly bar: BarControls }): ReactElement {
       </span>
       {bar.phase === 'waiting' ? (
         <button
-          className="inline-flex min-h-11 items-center rounded-full bg-amber-400 px-3 text-sm font-semibold text-neutral-950 hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="inline-flex min-h-11 items-center rounded-full bg-amber-400 px-3 text-sm font-semibold text-neutral-950 hover:bg-amber-300 active:bg-amber-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150"
           onClick={bar.onAnswer}
           type="button"
         >

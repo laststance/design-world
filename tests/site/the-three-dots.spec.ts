@@ -226,6 +226,8 @@ test('the disabled Publish item says Offline, cannot be chosen by a press, and t
   const plainLook = await lookOf(item(page, 'Duplicate'))
   await page.keyboard.press('End')
   await expect(item(page, 'Delete')).toBeFocused()
+  // The item's wash eases in over 150 ms, and the look is read where the ease has ended
+  await settle(page)
   const dangerLook = await lookOf(item(page, 'Delete'))
 
   // Act
