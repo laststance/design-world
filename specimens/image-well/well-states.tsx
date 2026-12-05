@@ -8,8 +8,8 @@ import {
   WELL_EMPTY_CLASS,
   WELL_ERROR_CLASS,
 } from './well-class-names.ts'
-import { backdropStyleOf, initialWellState } from './well-model.ts'
-import type { FitMode } from './well-model.ts'
+import { backdropStyleOf, initialWellState } from './background-model.ts'
+import type { FitMode } from './background-model.ts'
 
 /** The sentence under the States heading of the five image-well variants. */
 export const WELL_STATES_INTRO =

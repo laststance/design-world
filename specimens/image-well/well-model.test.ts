@@ -1,205 +1,305 @@
 import { expect, test } from 'vitest'
 
+import { makeSamplePicture } from './sample-picture.ts'
 import {
-  activePresetIdOf,
-  backdropStyleOf,
-  currentImageOf,
-  imageNameOf,
+  captionOf,
+  checkFile,
+  formatBytes,
   initialWellState,
-  MAX_IMAGE_BYTES,
-  paneColorOf,
-  summaryOf,
-  validateImageFile,
+  phaseOf,
+  wellAttributes,
+  wellName,
   wellReducer,
 } from './well-model.ts'
-import type { WellAction, WellState } from './well-model.ts'
+import type { Picture } from './well-model.ts'
 
-/**
- * Runs a list of actions over the starting state.
- *
- * @param actions - What the reader does, in order.
- * @returns The state after the last action.
- */
-function after(...actions: readonly WellAction[]): WellState {
-  return actions.reduce(wellReducer, initialWellState())
+const DROPPED_PICTURE: Picture = {
+  url: 'blob:made-up-address',
+  name: 'sunrise.png',
+  source: 'drop',
+  width: 640,
+  height: 480,
+  bytes: 38_400,
 }
 
-test('the settings start on the Dunes picture, laid to fill, centred, with the panes dark at 60 per cent', () => {
+test('a PNG, JPEG, WebP and GIF under two megabytes are taken', () => {
   // Arrange
-  const state = initialWellState()
+  const types = ['image/png', 'image/jpeg', 'image/webp', 'image/gif']
 
   // Act
-  const image = currentImageOf(state)
-
-  // Assert
-  expect(image?.name).toBe('Dunes')
-  expect(state.fit).toBe('fill')
-  expect(state.position).toBe('center')
-  expect(state.theme).toBe('dark')
-  expect(state.opacity).toBe(60)
-})
-
-test('choosing None or pressing Remove leaves no background picture and says so, and choosing a picture brings it back', () => {
-  // Arrange
-  const none = after({ type: 'choose', id: null })
-
-  // Act
-  const removed = after({ type: 'remove' })
-  const back = wellReducer(none, { type: 'choose', id: 'meadow' })
-
-  // Assert
-  expect(none.imageId).toBeNull()
-  expect(none.message).toBe('No background picture.')
-  expect(removed.message).toBe('Background picture removed.')
-  expect(summaryOf(removed)).toBe('No background picture')
-  expect(back.message).toBe('Background picture: Meadow.')
-})
-
-test('the layout and the position are kept and each names itself in the live message', () => {
-  // Arrange
-  const state = after(
-    { type: 'fit', fit: 'tile' },
-    { type: 'position', position: 'left' },
+  const answers = types.map((type) =>
+    checkFile({ name: 'a.img', size: 1_999_999, type }),
   )
 
-  // Act
-  const style = backdropStyleOf(state)
-
   // Assert
-  expect(state.fit).toBe('tile')
-  expect(state.message).toBe('Position: left.')
-  expect(style.backgroundRepeat).toBe('repeat')
-  expect(style.backgroundSize).toBe('120px')
-  expect(style.backgroundPosition).toBe('left center')
+  expect(answers).toEqual([null, null, null, null])
 })
 
-test('Fill crops the picture to cover its box, Fit shows it whole and a state with no picture gives a plain box', () => {
+test('a file that is no picture of those kinds is turned away with its name in the sentence', () => {
   // Arrange
-  const fill = backdropStyleOf(after({ type: 'fit', fit: 'fill' }))
-  const fit = backdropStyleOf(after({ type: 'fit', fit: 'fit' }))
-  const plain = backdropStyleOf(after({ type: 'remove' }))
+  const files = [
+    { name: 'notes.pdf', size: 3_000, type: 'application/pdf' },
+    { name: 'logo.svg', size: 3_000, type: 'image/svg+xml' },
+    { name: 'mystery', size: 3_000, type: '' },
+  ]
 
   // Act
-  const plainHasPicture = 'backgroundImage' in plain
+  const answers = files.map((file) => checkFile(file))
 
   // Assert
-  expect(fill.backgroundSize).toBe('cover')
-  expect(fit.backgroundSize).toBe('contain')
-  expect(fit.backgroundRepeat).toBe('no-repeat')
-  expect(plainHasPicture).toBe(false)
-})
-
-test('the opacity is kept between 30 and 100, and Reset brings it back to 60', () => {
-  // Arrange
-  const low = after({ type: 'opacity', opacity: 5 })
-  const high = after({ type: 'opacity', opacity: 400 })
-
-  // Act
-  const reset = wellReducer(low, { type: 'resetOpacity' })
-
-  // Assert
-  expect(low.opacity).toBe(30)
-  expect(high.opacity).toBe(100)
-  expect(reset.opacity).toBe(60)
-  expect(reset.message).toBe('Panel opacity reset to 60%.')
-})
-
-test('a preset sets the picture, the colours and the opacity together, and an unknown preset changes nothing', () => {
-  // Arrange
-  const sunny = after({ type: 'preset', id: 'sunny' })
-
-  // Act
-  const unknown = wellReducer(sunny, { type: 'preset', id: 'nope' })
-
-  // Assert
-  expect(sunny.imageId).toBe('dunes')
-  expect(sunny.theme).toBe('light')
-  expect(sunny.opacity).toBe(75)
-  expect(sunny.message).toBe('Look: Sunny.')
-  expect(unknown).toEqual(sunny)
-})
-
-test('the look is custom until a preset matches the picture, the colours and the opacity all at once', () => {
-  // Arrange
-  const dusk = after({ type: 'preset', id: 'dusk' })
-
-  // Act
-  const custom = wellReducer(dusk, { type: 'opacity', opacity: 65 })
-
-  // Assert
-  expect(activePresetIdOf(initialWellState())).toBeNull()
-  expect(activePresetIdOf(dusk)).toBe('dusk')
-  expect(activePresetIdOf(custom)).toBeNull()
-})
-
-test('an added picture joins the library and becomes the background, and a refused file leaves the background as it was', () => {
-  // Arrange
-  const added = after({
-    type: 'add',
-    image: { id: 'added-1', name: 'my-photo', css: 'url("blob:x")' },
-  })
-
-  // Act
-  const refused = wellReducer(added, {
-    type: 'reject',
-    reason: 'That image is over 2 MB.',
-  })
-
-  // Assert
-  expect(added.images).toHaveLength(5)
-  expect(added.imageId).toBe('added-1')
-  expect(added.message).toBe('Added my-photo.')
-  expect(refused.imageId).toBe('added-1')
-  expect(refused.error).toBe('That image is over 2 MB.')
-})
-
-test('only a PNG, a JPEG or a WebP picture of at most 2 MB is taken, and a refusal says why in words', () => {
-  // Arrange
-  const text = { type: 'text/plain', size: 10 }
-  const large = { type: 'image/png', size: MAX_IMAGE_BYTES + 1 }
-  const edge = { type: 'image/webp', size: MAX_IMAGE_BYTES }
-
-  // Act
-  const results = [text, large, edge].map(validateImageFile)
-
-  // Assert
-  expect(results).toEqual([
-    'That file is not a PNG, JPEG or WebP image.',
-    'That image is over 2 MB.',
-    null,
+  expect(answers).toEqual([
+    'notes.pdf is not a PNG, JPEG, WebP or GIF picture.',
+    'logo.svg is not a PNG, JPEG, WebP or GIF picture.',
+    'mystery is not a PNG, JPEG, WebP or GIF picture.',
   ])
 })
 
-test('a picture takes its file name without the extension as its name', () => {
+test('a picture over two megabytes is turned away with its size and the limit, and one at the limit is taken', () => {
   // Arrange
-  const names = ['harbour-at-dawn.png', 'plain', '.hidden', 'a.b.jpeg']
+  const tooLarge = { name: 'poster.png', size: 3_200_000, type: 'image/png' }
+  const atLimit = { name: 'poster.png', size: 2_000_000, type: 'image/png' }
 
   // Act
-  const result = names.map(imageNameOf)
+  const answers = [checkFile(tooLarge), checkFile(atLimit)]
 
   // Assert
-  expect(result).toEqual(['harbour-at-dawn', 'plain', '.hidden', 'a.b'])
+  expect(answers).toEqual(['poster.png is 3.2 MB. The most is 2.0 MB.', null])
 })
 
-test('a pane is dark or light at the opacity of the slider', () => {
+test('sizes are written in kilobytes below a megabyte, at least one, and in megabytes with a decimal above', () => {
   // Arrange
-  const dark = paneColorOf('dark', 60)
+  const sizes = [0, 400, 38_400, 999_999, 1_000_000, 3_200_000]
 
   // Act
-  const light = paneColorOf('light', 75)
+  const words = sizes.map((size) => formatBytes(size))
 
   // Assert
-  expect(dark).toBe('rgb(10 10 10 / 60%)')
-  expect(light).toBe('rgb(250 250 250 / 75%)')
+  expect(words).toEqual(['1 KB', '1 KB', '38 KB', '1.0 MB', '1.0 MB', '3.2 MB'])
 })
 
-test('the summary names the picture and the layout', () => {
+test('the caption says how a picture arrived, its name, its pixels and its weight, and leaves the weight out for a drawn sample', () => {
   // Arrange
-  const state = after({ type: 'fit', fit: 'tile' })
+  const pasted: Picture = { ...DROPPED_PICTURE, source: 'paste' }
+  const sample = makeSamplePicture(3)
 
   // Act
-  const summary = summaryOf(state)
+  const captions = [
+    captionOf(DROPPED_PICTURE),
+    captionOf(pasted),
+    captionOf(sample),
+  ]
 
   // Assert
-  expect(summary).toBe('Dunes · Tile')
+  expect(captions).toEqual([
+    'Dropped: sunrise.png, 640 by 480 px, 38 KB',
+    'Pasted: sunrise.png, 640 by 480 px, 38 KB',
+    'Drew: sample-3.svg, 320 by 320 px',
+  ])
+})
+
+test('the well starts with the picture it is given, nothing being read and no drag over it', () => {
+  // Arrange
+  const sample = makeSamplePicture(1)
+
+  // Act
+  const state = initialWellState(sample)
+
+  // Assert
+  expect(state.picture).toEqual(sample)
+  expect(state.intake).toEqual({ kind: 'idle' })
+  expect(state.isOver).toBe(false)
+  expect(state.message).toBe('A sample picture is in the well.')
+})
+
+test('a drag of files lights the well up and leaving puts it out', () => {
+  // Arrange
+  const state = initialWellState(null)
+
+  // Act
+  const over = wellReducer(state, { type: 'drag-over' })
+  const left = wellReducer(over, { type: 'drag-leave' })
+
+  // Assert
+  expect(over.isOver).toBe(true)
+  expect(left.isOver).toBe(false)
+})
+
+test('a file being read puts the well in the loading state, puts the drag out and says so', () => {
+  // Arrange
+  const over = wellReducer(initialWellState(null), { type: 'drag-over' })
+
+  // Act
+  const loading = wellReducer(over, {
+    type: 'loading',
+    name: 'sunrise.png',
+    source: 'drop',
+  })
+
+  // Assert
+  expect(loading.intake).toEqual({
+    kind: 'loading',
+    name: 'sunrise.png',
+    source: 'drop',
+  })
+  expect(loading.isOver).toBe(false)
+  expect(loading.message).toBe('Reading sunrise.png on this device.')
+})
+
+test('a picture that is read fills an empty well and says how it arrived', () => {
+  // Arrange
+  const state = initialWellState(null)
+
+  // Act
+  const loaded = wellReducer(state, {
+    type: 'loaded',
+    picture: DROPPED_PICTURE,
+  })
+
+  // Assert
+  expect(loaded.picture).toEqual(DROPPED_PICTURE)
+  expect(loaded.intake).toEqual({ kind: 'idle' })
+  expect(loaded.message).toBe('Dropped sunrise.png.')
+})
+
+test('a picture that replaces another says that it replaced one', () => {
+  // Arrange
+  const state = initialWellState(makeSamplePicture(1))
+
+  // Act
+  const loaded = wellReducer(state, {
+    type: 'loaded',
+    picture: { ...DROPPED_PICTURE, source: 'paste' },
+  })
+
+  // Assert
+  expect(loaded.message).toBe(
+    'Pasted sunrise.png, replacing the picture that was there.',
+  )
+})
+
+test('a file that was turned away leaves the picture that was there and says why', () => {
+  // Arrange
+  const state = initialWellState(makeSamplePicture(1))
+
+  // Act
+  const refused = wellReducer(state, {
+    type: 'refused',
+    message: 'notes.pdf is not a PNG, JPEG, WebP or GIF picture.',
+  })
+
+  // Assert
+  expect(refused.picture).toEqual(state.picture)
+  expect(refused.intake).toEqual({
+    kind: 'refused',
+    message: 'notes.pdf is not a PNG, JPEG, WebP or GIF picture.',
+  })
+  expect(refused.message).toBe(
+    'notes.pdf is not a PNG, JPEG, WebP or GIF picture.',
+  )
+})
+
+test('a file the browser cannot decode is reported as one that could not be read, and the picture stays', () => {
+  // Arrange
+  const state = initialWellState(makeSamplePicture(1))
+
+  // Act
+  const failed = wellReducer(state, { type: 'failed', name: 'broken.png' })
+
+  // Assert
+  expect(failed.picture).toEqual(state.picture)
+  expect(failed.intake).toEqual({
+    kind: 'refused',
+    message: 'broken.png could not be read as a picture.',
+  })
+})
+
+test('removing the picture empties the well and says so', () => {
+  // Arrange
+  const state = initialWellState(makeSamplePicture(1))
+
+  // Act
+  const removed = wellReducer(state, { type: 'remove' })
+
+  // Assert
+  expect(removed.picture).toBeNull()
+  expect(removed.message).toBe('Picture removed. The well is empty.')
+})
+
+test('the face shows a drag first, then a file being read, then the picture, then the empty well', () => {
+  // Arrange
+  const filled = initialWellState(makeSamplePicture(1))
+  const empty = initialWellState(null)
+  const loading = wellReducer(filled, {
+    type: 'loading',
+    name: 'a.png',
+    source: 'drop',
+  })
+  const over = wellReducer(loading, { type: 'drag-over' })
+
+  // Act
+  const phases = [filled, empty, loading, over].map((state) => phaseOf(state))
+
+  // Assert
+  expect(phases).toEqual(['filled', 'empty', 'loading', 'over'])
+})
+
+test('the attributes of the well follow its state: filled, loading, over and refused', () => {
+  // Arrange
+  const filled = initialWellState(makeSamplePicture(1))
+  const refused = wellReducer(filled, { type: 'refused', message: 'No.' })
+  const loading = wellReducer(initialWellState(null), {
+    type: 'loading',
+    name: 'a.png',
+    source: 'choose',
+  })
+
+  // Act
+  const results = [
+    filled,
+    refused,
+    loading,
+    wellReducer(loading, { type: 'drag-over' }),
+  ].map((state) => wellAttributes(state))
+
+  // Assert
+  expect(results).toEqual([
+    {
+      'data-filled': '',
+      'data-loading': undefined,
+      'data-over': undefined,
+      'data-refused': undefined,
+    },
+    {
+      'data-filled': '',
+      'data-loading': undefined,
+      'data-over': undefined,
+      'data-refused': '',
+    },
+    {
+      'data-filled': undefined,
+      'data-loading': '',
+      'data-over': undefined,
+      'data-refused': undefined,
+    },
+    {
+      'data-filled': undefined,
+      'data-loading': undefined,
+      'data-over': '',
+      'data-refused': undefined,
+    },
+  ])
+})
+
+test('the well is named after its picture, or says it is empty', () => {
+  // Arrange
+  const picture = DROPPED_PICTURE
+
+  // Act
+  const names = [wellName(picture), wellName(null)]
+
+  // Assert
+  expect(names).toEqual([
+    'Profile picture, sunrise.png',
+    'Profile picture, empty',
+  ])
 })

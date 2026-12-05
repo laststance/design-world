@@ -1,0 +1,103 @@
+---
+title: 'Inline edit'
+description: 'Inline edit lets a value that reads as plain text turn into an input in the same place when it is clicked, so the reader changes it without leaving the page.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Editable'
+  - 'Click to edit'
+  - 'Edit in place'
+  - 'Inline editing'
+describedAs:
+  - 'a title on a page that turns into a text box when I click it'
+  - 'a name I can change right where it is, with a tick and a cross to confirm or back out'
+  - 'a line of text with a little pencil beside it'
+  - 'clicking a heading, typing a new one and pressing Enter to keep it, without opening any settings'
+  - 'a field that shows "Saving…" for a second and then goes back to plain text with a Saved tick'
+describedAsJa:
+  - 'クリックすると入力欄に変わる、ページの上のタイトル'
+  - 'その場で直せて、確定と取り消しのボタンが出る名前'
+  - '横に小さな鉛筆が付いた一行の文字'
+  - '見出しを押して打ち直し、Enterで確定する、設定画面を開かない編集'
+  - '「保存中…」と一瞬出てから、チェック付きの普通の文字に戻る欄'
+notTheSameAs:
+  - entry: text-input
+    difference: 'always an input with its own edge; inline edit is plain text until it is clicked'
+  - entry: modal
+    difference: 'edits in a dialog that covers the page; inline edit changes the value where it stands'
+  - entry: form
+    difference: 'a set of fields sent together with one button; inline edit saves one value at a time'
+usedFor: 'Project titles, task names, table cells and profile facts use inline edit when changing one small value should not mean opening a form or a page of settings. In view mode the value is plain text; in edit mode the same box holds an input with a way to keep or drop the change. Editable text looks like text that cannot be edited, so it needs a signifier that does not depend on hover.'
+checks:
+  - 'The read view is a button reachable by Tab that opens the input with Enter, Space or F2 as well as a click.'
+  - 'The input appears in the same place at the same size with the value selected, so that the row does not jump.'
+  - 'Enter and a visible Save keep the change, Escape and a visible Cancel throw it away, and moving the focus to Save or Cancel does not itself save.'
+  - 'A value that is not allowed, such as an empty required name, stays open with an error line and is never saved.'
+  - 'While it saves the input stays focused and read-only and says so, and after the save the keyboard focus returns to the read view.'
+read:
+  - title: 'Inline edit (editable)'
+    url: 'https://vocab.design/inline-edit'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'view mode and edit mode in one box, and the signifier problem for readers without a pointer'
+  - title: 'Inline edit'
+    url: 'https://atlassian.design/components/inline-edit'
+    publisher: 'Atlassian Design System'
+    kind: 'Documentation'
+    lookFor: 'the read view and the edit view as props, and why the two must align so that the field does not jump'
+see: []
+platform: any
+tier: 2
+siteKinds:
+  - product-app
+search:
+  keywords:
+    - editable
+    - click to edit
+    - edit in place
+    - inline editing
+    - title
+    - page
+    - turns
+    - text
+    - box
+    - i
+    - name
+    - can
+    - change
+    - right
+    - tick
+    - cross
+    - confirm
+    - back
+    - line
+    - little
+    - pencil
+    - clicking
+    - heading
+    - typing
+    - new
+    - one
+    - pressing
+    - enter
+    - keep
+    - without
+    - opening
+    - any
+    - settings
+    - field
+    - shows
+    - saving
+    - second
+    - goes
+    - plain
+    - saved
+    - クリックすると入力欄に変わる、ページの上のタイトル
+    - その場で直せて、確定と取り消しのボタンが出る名前
+    - 横に小さな鉛筆が付いた一行の文字
+    - 見出しを押して打ち直し、Enterで確定する、設定画面を開かない編集
+    - 「保存中…」と一瞬出てから、チェック付きの普通の文字に戻る欄
+---
+
+<EntryPage />

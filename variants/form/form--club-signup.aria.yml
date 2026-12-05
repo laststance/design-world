@@ -1,0 +1,53 @@
+- main:
+  - heading "Club signup" [level=1]
+  - paragraph: Press Join with the fields empty, then fix them. The sample buttons fill the form for you. Nothing is saved or sent.
+  - region "Try it":
+    - heading "Join Harbour Rowing Club" [level=2]
+    - group "Sample data":
+      - button "Fill a valid signup"
+      - button "Fill a taken crew code"
+      - button "Clear the form"
+    - form "Join Harbour Rowing Club":
+      - text: Full name
+      - paragraph: First and last name, as on your invitation.
+      - textbox "Full name"
+      - text: Email
+      - paragraph: The welcome note is sent here.
+      - textbox "Email"
+      - text: Crew code
+      - paragraph: "Optional. The code on your invitation: 4 to 8 letters."
+      - textbox "Crew code"
+      - checkbox "I accept the club rules"
+      - text: I accept the club rules
+      - button "Join the club"
+    - paragraph:
+      - text: "Last step:"
+      - status: Nothing sent yet.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the form, held still and named. Use the signup above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Pristine" [level=3]
+        - paragraph: Nothing is entered and nothing is wrong yet. A form that shows errors before the first press scolds a reader who has not started.
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "Tab onto a field: a white outline stands off its edge. The label, the helper line and the error are tied to it, so a screen reader reads them with it."
+      - listitem:
+        - heading "Invalid after Join" [level=3]
+        - paragraph: The press of Join judges every field. A wrong one takes a rose edge and an error line with an icon and the word Error, and the focus moves to the first one.
+      - listitem:
+        - heading "Error summary" [level=3]
+        - paragraph: "At the top of the form a panel counts the problems and lists each as a row that takes the focus to its field. It follows the fields: fix one and its row goes."
+      - listitem:
+        - heading "Sending" [level=3]
+        - paragraph: While the server answers the fields and the button are off, the button shows a spinner and says Joining, and the form is marked busy. A second press cannot send twice.
+      - listitem:
+        - heading "Server error" [level=3]
+        - paragraph: The server can refuse what the form accepted. Its words land beside the same field and in the summary, and the focus goes to that field. Editing it takes the error away.
+      - listitem:
+        - heading "Disabled" [level=3]
+        - paragraph: A field that cannot be changed now is dim, shows the not-allowed cursor and takes no focus. The signup turns every field off while it sends.
+      - listitem:
+        - heading "Success" [level=3]
+        - paragraph: A signup the server takes replaces the form with a welcome. The focus lands on its heading, and a status line says the member number.

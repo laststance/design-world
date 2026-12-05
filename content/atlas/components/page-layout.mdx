@@ -1,0 +1,107 @@
+---
+title: 'Page layout'
+description: 'A page layout divides a page into named areas, usually a header, the content, a pane beside it and a footer, and says how they move when the width changes.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'PageLayout'
+describedAs:
+  - 'the way a page is split into a top bar, a side column, the main area and a bottom strip'
+  - 'a page frame where a side panel sits next to the content and drops below it on a phone'
+  - 'a template with named boxes for the header, the body, the sidebar and the footer'
+  - 'the skeleton of an admin screen that stays the same on every page'
+  - 'a layout where the side column can sit on the left or the right and can stick while you scroll'
+describedAsJa:
+  - 'ページを上の帯、横の列、本文、下の帯に分けた構成'
+  - '横のパネルが本文の隣にあり、スマホでは下に落ちるページの枠'
+  - 'ヘッダー、本文、サイドバー、フッターの名前付きの箱を持つひな形'
+  - 'どの画面でも同じ場所に同じ部分が来る管理画面の骨組み'
+  - '横の列を左右どちらにも置けて、スクロールしても貼り付くレイアウト'
+notTheSameAs:
+  - entry: split-view
+    difference: 'two panes of a window that the reader resizes, where a choice in the first fills the second; a page layout also has a header and a footer and sets the areas by a rule'
+  - entry: sidebar-layout
+    difference: 'a sidebar that runs the full height beside everything; the pane of a page layout sits only beside the content, between the header and the footer'
+  - entry: css-grid-layout
+    difference: 'the CSS tool that places boxes in rows and columns; a page layout is a named arrangement of page areas that is often built with it'
+usedFor: 'Admin screens, repository pages, documentation and settings pages share one page layout so that every screen puts the header, the content, a side pane and the footer in the same places. The pane holds navigation, filters or details at the start or the end. On a narrow window it stacks above or below the content, or goes away, and a sticky pane stays in view while the content scrolls.'
+checks:
+  - 'Each area is named in the layout, and the content area is the only main landmark of the page.'
+  - 'The pane sits at the start or the end by a rule, and on a narrow window it stacks above or below the content or is hidden, with no sideways scrolling.'
+  - 'The source order matches the reading order in every state, so keyboard focus never runs against the picture.'
+  - 'A sticky pane stays in view while the content scrolls and never covers the control that has the focus.'
+  - 'A hidden pane is out of the page for everyone, screen readers included, and not only out of sight.'
+read:
+  - title: 'PageLayout'
+    url: 'https://primer.style/product/components/page-layout/'
+    publisher: 'GitHub Primer'
+    kind: 'Documentation'
+    lookFor: 'the header, content, pane and footer areas, and the props for pane position, sticky and hidden at narrow widths'
+  - title: 'Layout'
+    url: 'https://primer.style/product/getting-started/foundations/layout/'
+    publisher: 'GitHub Primer'
+    kind: 'Guidelines'
+    lookFor: 'the layout regions and the responsive choices: split into pages, bottom sheet, stack vertically'
+  - title: 'Page layout'
+    url: 'https://atlassian.design/components/page-layout'
+    publisher: 'Atlassian Design System'
+    kind: 'Documentation'
+    lookFor: 'the heading "Page layout" and its line about composing the page layout of an application'
+see: []
+platform: web
+tier: 2
+siteKinds:
+  - product-app
+  - documentation
+search:
+  keywords:
+    - pagelayout
+    - way
+    - page
+    - split
+    - top
+    - bar
+    - side
+    - column
+    - main
+    - area
+    - bottom
+    - strip
+    - frame
+    - panel
+    - sits
+    - next
+    - content
+    - drops
+    - below
+    - phone
+    - template
+    - named
+    - boxes
+    - header
+    - body
+    - sidebar
+    - footer
+    - skeleton
+    - admin
+    - screen
+    - stays
+    - same
+    - every
+    - layout
+    - can
+    - sit
+    - left
+    - right
+    - stick
+    - you
+    - scroll
+    - ページを上の帯、横の列、本文、下の帯に分けた構成
+    - 横のパネルが本文の隣にあり、スマホでは下に落ちるページの枠
+    - ヘッダー、本文、サイドバー、フッターの名前付きの箱を持つひな形
+    - どの画面でも同じ場所に同じ部分が来る管理画面の骨組み
+    - 横の列を左右どちらにも置けて、スクロールしても貼り付くレイアウト
+---
+
+<EntryPage />

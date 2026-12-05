@@ -1,0 +1,13 @@
+{
+  "id": "virtual-keyboard--contact-card",
+  "entry": "virtual-keyboard",
+  "title": "A keyboard that follows the field",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A made-up on-screen keyboard that types into real fields: letters, numbers and symbols layers, shift and caps lock, the number pad, the email and web address layouts and a return key worded by enterkeyhint.",
+  "platform": "mobile",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "virtual-keyboard/OnScreenKeyboard.tsx",
+  "position": 1
+}

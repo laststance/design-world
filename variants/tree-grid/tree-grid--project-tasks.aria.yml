@@ -1,0 +1,101 @@
+- main:
+  - 'heading "Tasks: Launch project" [level=1]'
+  - paragraph: "Tab into the grid, then use the arrow keys, or press a chevron or a row. Nothing is saved: the line under the grid says what the last key did."
+  - region "Try it":
+    - treegrid "Launch project tasks":
+      - row "Task Owner Due":
+        - columnheader "Task"
+        - columnheader "Owner"
+        - columnheader "Due"
+      - row "Close Launch plan Launch plan Mira Mar 14" [expanded] [level=1]:
+        - rowheader "Close Launch plan Launch plan":
+          - button "Close Launch plan"
+          - text: Launch plan
+        - gridcell "Mira"
+        - gridcell "Mar 14"
+      - row "Close Write the copy Write the copy Tomas Feb 20" [expanded] [level=2]:
+        - rowheader "Close Write the copy Write the copy":
+          - button "Close Write the copy"
+          - text: Write the copy
+        - gridcell "Tomas"
+        - gridcell "Feb 20"
+      - row "First draft Tomas Feb 12" [level=3]:
+        - rowheader "First draft"
+        - gridcell "Tomas"
+        - gridcell "Feb 12"
+      - row "Review pass Ines Feb 18" [level=3]:
+        - rowheader "Review pass"
+        - gridcell "Ines"
+        - gridcell "Feb 18"
+      - row "Open Design the page Design the page Ines Mar 1" [level=2]:
+        - rowheader "Open Design the page Design the page":
+          - button "Open Design the page"
+          - text: Design the page
+        - gridcell "Ines"
+        - gridcell "Mar 1"
+      - row "Legal check Archived Ola Mar 5" [disabled] [level=2]:
+        - rowheader "Legal check Archived" [disabled]
+        - gridcell "Ola" [disabled]
+        - gridcell "Mar 5" [disabled]
+      - row "Open Event planning Event planning Ola Apr 2" [level=1]:
+        - rowheader "Open Event planning Event planning":
+          - button "Open Event planning"
+          - text: Event planning
+        - gridcell "Ola"
+        - gridcell "Apr 2"
+      - row "Budget review Mira Apr 15" [level=1]:
+        - rowheader "Budget review"
+        - gridcell "Mira"
+        - gridcell "Apr 15"
+    - status: "Last action: Nothing done yet."
+    - region "Keys":
+      - heading "Keys" [level=2]
+      - term: Tab
+      - definition: Enter the grid on one row or cell; the next Tab leaves it.
+      - term: Up, Down
+      - definition: On a row, the row above or below. On a cell, the cell above or below.
+      - term: Right
+      - definition: On a closed parent, open it. On an open parent or a leaf, step into its first cell. On a cell, the next cell.
+      - term: Left
+      - definition: On an open parent, close it. On the first cell, back to the row. On any other cell, the cell before.
+      - term: Home, End
+      - definition: On a row, the first or last row. On a cell, the first or last cell of the row.
+      - term: Ctrl + Home, End
+      - definition: The first or last row, keeping the column when on a cell.
+      - term: Page Up, Down
+      - definition: Four rows up or down.
+      - term: Space
+      - definition: Choose or unchoose the row; several can be chosen.
+      - term: Enter
+      - definition: Open the task (nothing is changed here).
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the tree grid, held still and named. Use the grid above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Row closed" [level=3]
+        - paragraph: "A parent whose children are hidden: its chevron points right and the row says aria-expanded false. The Right arrow or a press on the chevron opens it."
+      - listitem:
+        - heading "Row open" [level=3]
+        - paragraph: The children are drawn under the parent, one level further in, and the chevron points down. The Left arrow closes the row again.
+      - listitem:
+        - heading "Row with no children" [level=3]
+        - paragraph: A row that has nothing under it keeps an empty place where the chevron would be, and has no aria-expanded at all, so it is not told as a parent.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over a row: its surface gets a little lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Row focused" [level=3]
+        - paragraph: "The keyboard is on the whole row: a white outline runs round it. Tab brings the keyboard here, and Up and Down move from row to row."
+      - listitem:
+        - heading "Cell focused" [level=3]
+        - paragraph: The Right arrow from a row steps into its first cell, and then from cell to cell. The outline shrinks to the one cell, and Up and Down keep the column.
+      - listitem:
+        - heading "Row chosen" [level=3]
+        - paragraph: "Space or a press chooses a row: a white bar stands at its start and it says aria-selected true. Several rows can be chosen, and a closed parent keeps its children chosen."
+      - listitem:
+        - heading "Row archived" [level=3]
+        - paragraph: An archived task is dim and carries a badge that says so. The keyboard still stops on it, but Enter and Space only say why it cannot be opened or chosen.
+      - listitem:
+        - heading "Level, place and size" [level=3]
+        - paragraph: Each level is pushed in one step, and the row tells a screen reader its level, its place among its siblings and how many siblings it has.

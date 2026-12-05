@@ -12,7 +12,7 @@ import { CheckIcon } from '../shared/popup-icons.tsx'
 
 import { useWell } from './use-well.ts'
 import { WELL_CHANGE_CLASS } from './well-class-names.ts'
-import { currentImageOf } from './well-model.ts'
+import { currentImageOf } from './background-model.ts'
 import { QUICK_CHANGE_STATES } from './well-states.tsx'
 import {
   ImageWell,

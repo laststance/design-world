@@ -1,0 +1,74 @@
+- main:
+  - heading "App bar" [level=1]
+  - paragraph: "The bar across the top of an app screen: a leading navigation icon, a title, and a few action icons with an overflow for the rest. It comes in small, medium and large forms, and turns into a contextual bar while items are selected. Every icon is a 44 px target."
+  - heading "Small" [level=2]
+  - paragraph: "The base form: one row at 64 px. A navigation icon, a title that stops with an ellipsis, two actions and the overflow."
+  - button "Open menu"
+  - paragraph: Inbox
+  - button "Search"
+  - button "Notifications"
+  - button "More options"
+  - heading "Long title" [level=2]
+  - paragraph: The small bar keeps its height and its icons, so a long title is cut with an ellipsis at the room that is left.
+  - button "Back"
+  - paragraph: Quarterly planning notes for the harbour project
+  - button "Search"
+  - button "Notifications"
+  - button "More options"
+  - 'heading "Medium and large: collapsing" [level=2]'
+  - paragraph: At the top of the content the title has a row of its own, big. When the content scrolls under the bar the title moves up beside the icons and the bar shrinks to the small form. Pick where the content is.
+  - group "Content is":
+    - text: Content is
+    - radio "At the top" [checked]
+    - text: At the top
+    - radio "Scrolled"
+    - text: Scrolled
+  - button "Open menu, medium bar"
+  - paragraph: Library
+  - button "Search"
+  - button "More options"
+  - text: "Medium: 112 px, then 64 px"
+  - button "Open menu, large bar"
+  - paragraph: Library
+  - button "Search"
+  - button "More options"
+  - text: "Large: 152 px, then 64 px"
+  - heading "Three actions and the overflow" [level=2]
+  - paragraph: "As many as three actions stand in the bar. When the window is narrow the third one folds into the overflow, the one that has the least to lose: below 24rem the Delete action is not drawn here and would be in the overflow menu."
+  - button "Back, three actions"
+  - paragraph: Photos
+  - button "Share"
+  - button "Mark as favourite"
+  - button "More options"
+  - 'heading "Contextual: items selected" [level=2]'
+  - paragraph: Selecting an item replaces the bar. The leading icon becomes Cancel selection, the title counts, and the actions act on the selection.
+  - group "List is":
+    - text: List is
+    - radio "Browsing" [checked]
+    - text: Browsing
+    - radio "2 selected"
+    - text: 2 selected
+  - button "Open menu, files"
+  - paragraph: Files
+  - button "Search"
+  - button "Notifications"
+  - button "More options"
+  - heading "Action states" [level=2]
+  - paragraph: "An action is a round 44 px target: hover lightens it, Tab draws a ring, a press darkens it, and an action with nothing to act on is off and takes no focus."
+  - button "Share"
+  - text: Rest
+  - button "Share, hover held"
+  - text: Hover held
+  - button "Share, focus held"
+  - text: Focus held
+  - button "Share, press held"
+  - text: Press held
+  - button "Share, nothing selected" [disabled]
+  - text: Disabled
+  - heading "Overflow open" [level=2]
+  - paragraph: "The overflow holds what does not fit: a menu under the last icon, drawn here as a picture."
+  - button "Open menu, overflow shown"
+  - paragraph: Inbox
+  - button "Search"
+  - button "Notifications"
+  - button "More options"

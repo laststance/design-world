@@ -1,0 +1,163 @@
+- main:
+  - heading "Star rating" [level=1]
+  - paragraph: Five native radios drawn as stars, with a No rating option. Click a star, or Tab in once and use the arrow keys. A rating shown as a picture is a separate thing, at the bottom. A made-up recipe page, nothing is sent.
+  - heading "Unrated" [level=2]
+  - paragraph: Nothing is chosen. Tab enters the row once, and the arrow keys move the choice.
+  - group "Rate this recipe":
+    - text: Rate this recipe
+    - radio "1 star"
+    - text: 1 star
+    - radio "2 stars"
+    - text: 2 stars
+    - radio "3 stars"
+    - text: 3 stars
+    - radio "4 stars"
+    - text: 4 stars
+    - radio "5 stars"
+    - text: 5 stars
+    - radio "No rating"
+    - text: No rating
+    - paragraph: "Your rating: none yet"
+  - heading "Selected" [level=2]
+  - paragraph: "Three is chosen: the stars up to it are filled solid, and the words say so too."
+  - group "Rate this recipe":
+    - text: Rate this recipe
+    - radio "1 star"
+    - text: 1 star
+    - radio "2 stars"
+    - text: 2 stars
+    - radio "3 stars" [checked]
+    - text: 3 stars
+    - radio "4 stars"
+    - text: 4 stars
+    - radio "5 stars"
+    - text: 5 stars
+    - radio "No rating"
+    - text: No rating
+    - paragraph: "Your rating: 3 of 5"
+  - heading "Hover preview" [level=2]
+  - paragraph: Point at a star and every star up to it lights up before you click. The second row holds the preview on at four.
+  - group "Rate this recipe":
+    - text: Rate this recipe
+    - radio "1 star"
+    - text: 1 star
+    - radio "2 stars" [checked]
+    - text: 2 stars
+    - radio "3 stars"
+    - text: 3 stars
+    - radio "4 stars"
+    - text: 4 stars
+    - radio "5 stars"
+    - text: 5 stars
+    - radio "No rating"
+    - text: No rating
+    - paragraph: "Your rating: 2 of 5"
+  - group "Rate this recipe, hover held at four":
+    - text: Rate this recipe, hover held at four
+    - radio "1 star"
+    - text: 1 star
+    - radio "2 stars" [checked]
+    - text: 2 stars
+    - radio "3 stars"
+    - text: 3 stars
+    - radio "4 stars"
+    - text: 4 stars
+    - radio "5 stars"
+    - text: 5 stars
+    - radio "No rating"
+    - text: No rating
+    - paragraph: "Your rating: 2 of 5"
+  - heading "Focus" [level=2]
+  - paragraph: Press Tab for the real ring. The second row holds the ring on the second star.
+  - group "Rate this recipe":
+    - text: Rate this recipe
+    - radio "1 star"
+    - text: 1 star
+    - radio "2 stars"
+    - text: 2 stars
+    - radio "3 stars" [checked]
+    - text: 3 stars
+    - radio "4 stars"
+    - text: 4 stars
+    - radio "5 stars"
+    - text: 5 stars
+    - radio "No rating"
+    - text: No rating
+    - paragraph: "Your rating: 3 of 5"
+  - group "Rate this recipe, focus held":
+    - text: Rate this recipe, focus held
+    - radio "1 star"
+    - text: 1 star
+    - radio "2 stars"
+    - text: 2 stars
+    - radio "3 stars" [checked]
+    - text: 3 stars
+    - radio "4 stars"
+    - text: 4 stars
+    - radio "5 stars"
+    - text: 5 stars
+    - radio "No rating"
+    - text: No rating
+    - paragraph: "Your rating: 3 of 5"
+  - heading "Clear option" [level=2]
+  - paragraph: No rating takes a rating back. A star row alone has no way to say "never mind".
+  - group "Rate this recipe":
+    - text: Rate this recipe
+    - radio "1 star"
+    - text: 1 star
+    - radio "2 stars"
+    - text: 2 stars
+    - radio "3 stars"
+    - text: 3 stars
+    - radio "4 stars" [checked]
+    - text: 4 stars
+    - radio "5 stars"
+    - text: 5 stars
+    - radio "No rating"
+    - text: No rating
+    - paragraph: "Your rating: 4 of 5"
+  - heading "Disabled" [level=2]
+  - paragraph: The rating is closed, for example once a review is posted. No star takes focus.
+  - group "Rate this recipe":
+    - text: Rate this recipe
+    - radio "1 star" [disabled]
+    - text: 1 star
+    - radio "2 stars" [disabled]
+    - text: 2 stars
+    - radio "3 stars" [disabled]
+    - text: 3 stars
+    - radio "4 stars" [checked] [disabled]
+    - text: 4 stars
+    - radio "5 stars" [disabled]
+    - text: 5 stars
+    - radio "No rating" [disabled]
+    - text: No rating
+    - paragraph: "Your rating: 4 of 5"
+  - heading "Error" [level=2]
+  - paragraph: A rating was required and none was chosen. The message is tied to the group.
+  - group "Rate this recipe":
+    - text: Rate this recipe
+    - radio "1 star"
+    - text: 1 star
+    - radio "2 stars"
+    - text: 2 stars
+    - radio "3 stars"
+    - text: 3 stars
+    - radio "4 stars"
+    - text: 4 stars
+    - radio "5 stars"
+    - text: 5 stars
+    - radio "No rating"
+    - text: No rating
+    - paragraph: "Your rating: none yet"
+  - paragraph:
+    - strong: "Error:"
+    - text: Choose a rating before you send your review.
+  - heading "Read-only display" [level=2]
+  - paragraph: "The same stars as a picture, not a control: one text label says the score, so a screen reader never meets five unnamed marks. Fractions are for display only."
+  - paragraph:
+    - 'img "Average rating: 4.5 out of 5, from 212 ratings"'
+  - paragraph:
+    - 'img "Average rating: 3.7 out of 5, from 18 ratings"'
+  - paragraph:
+    - img "Not rated yet"

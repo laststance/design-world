@@ -1,0 +1,13 @@
+{
+  "id": "button-group--attached-buttons",
+  "entry": "button-group",
+  "title": "Attached buttons",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Horizontal and vertical groups with shared edges and outer corners only, equal height, a focus ring that stays whole, a disabled member, a destructive action set apart and a group that stacks on a narrow stage.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "button-group/attached-buttons.html",
+  "position": 1
+}

@@ -1,0 +1,43 @@
+- main:
+  - heading "Shift note" [level=1]
+  - paragraph: Type a note, or fill one with the buttons. The count under the box turns amber near the limit and rose past it. A paste is never cut. Nothing is sent.
+  - region "Try it":
+    - heading "Fill the note" [level=2]
+    - group "Fill the note":
+      - button "Fill a note"
+      - button "Paste a long text"
+      - button "Clear"
+    - text: Note to the crew
+    - paragraph: A message for tonight's shift, up to 120 characters.
+    - textbox "Note to the crew":
+      - /placeholder: Write a note…
+    - paragraph: 0 / 120
+    - button "Send note" [disabled]
+    - paragraph:
+      - text: "Said aloud:"
+      - status
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the counter, held still and named. Use the note above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Empty" [level=3]
+        - paragraph: "No characters yet: the box shows its placeholder and the count reads 0 of the limit, in a quiet colour."
+      - listitem:
+        - heading "Under the limit" [level=3]
+        - paragraph: Far from the limit the count is quiet and says only how many characters are used. Typing here announces nothing.
+      - listitem:
+        - heading "Near the limit" [level=3]
+        - paragraph: From 102 characters the count turns amber and adds how many are left. The status line says it once, not on every key.
+      - listitem:
+        - heading "At the limit" [level=3]
+        - paragraph: Exactly on the limit the count says "limit reached". The box does not stop the reader from typing on.
+      - listitem:
+        - heading "Over the limit" [level=3]
+        - paragraph: Past the limit the edge and the count turn rose, an error line with an icon says so, and the box is marked invalid. Nothing is cut off.
+      - listitem:
+        - heading "Disabled" [level=3]
+        - paragraph: Once the note is sent the box is dim and takes no focus, and the count stays as it was.
+      - listitem:
+        - heading "After a paste" [level=3]
+        - paragraph: A pasted text goes in whole, even past the limit, so the reader can cut it down. A line says how many characters came in.

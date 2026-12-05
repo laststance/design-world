@@ -7,8 +7,8 @@ import type {
   RefObject,
 } from 'react'
 
-import { imageNameOf, validateImageFile } from './well-model.ts'
-import type { WellAction } from './well-model.ts'
+import { imageNameOf, validateImageFile } from './background-model.ts'
+import type { WellAction } from './background-model.ts'
 
 /** The handlers that make an element a place to put a picture: a drop or a paste. */
 interface DropProps {

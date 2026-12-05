@@ -1,0 +1,105 @@
+---
+title: 'Agenda view'
+description: 'An agenda view lists the events that a calendar would draw as blocks in a plain list grouped by day, so that the next event is the first row.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Schedule view'
+  - 'Up next'
+  - 'Agenda'
+describedAs:
+  - 'a calendar shown as a plain list with a heading for each day'
+  - 'a screen that lists what happens next, with the first row being the next thing'
+  - 'a day-by-day list of meetings with the times on the left and the titles on the right'
+  - 'the list mode of a calendar app that works well on a phone'
+  - 'a scrolling schedule where a line marks the present time and an empty day says nothing planned'
+describedAsJa:
+  - '日ごとの見出しが付いた、カレンダーを普通のリストにした表示'
+  - '次に起きることが一番上に並ぶ予定の画面'
+  - '左に時刻、右に件名が並ぶ、日ごとの会議の一覧'
+  - 'スマホで見やすい、カレンダーアプリのリスト表示'
+  - '今の時刻に線が引かれ、予定のない日は「予定なし」と出るスクロールする予定表'
+notTheSameAs:
+  - entry: timeline
+    difference: 'records events that already happened along a line; an agenda view lists the events that are still to come, grouped by day'
+  - entry: list
+    difference: 'a plain run of items; an agenda view groups them under day headings, orders them by time and marks all-day events, a marker for now and empty days'
+  - entry: date-picker
+    difference: 'a control that chooses one date or a range; an agenda view only shows the events of the days it lists'
+usedFor: 'Calendar apps, planners and phone widgets offer an agenda when a person wants to know what happens next, not where a free hour is. Each day has a heading, often sticky, and its events follow in time order with all-day ones first. A marker shows where now falls, a day with nothing says so, and a cancelled event stays in view with its state written out.'
+checks:
+  - 'Each day has its own heading, and the heading stays at the top of the list while its events are on screen.'
+  - 'A day with no events says so in words instead of vanishing from the list.'
+  - 'All-day events come first in their day, and a marker shows where the present time falls among the others.'
+  - 'A cancelled event is struck out and also says Cancelled in text, and a long title wraps inside its row.'
+  - 'Times are time elements with a datetime value, and each event row is a control at least 44 px high.'
+read:
+  - title: 'Agenda view (schedule view)'
+    url: 'https://vocab.design/agenda-view'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the other names schedule view and up next, empty days, sticky day headings and the two meanings of the word'
+  - title: 'Agenda'
+    url: 'https://mobiscroll.com/docs/javascript/eventcalendar/agenda'
+    publisher: 'Mobiscroll'
+    kind: 'Documentation'
+    lookFor: 'the list of events by period, the order of all-day events first, and the option to show empty days'
+  - title: 'List View'
+    url: 'https://fullcalendar.io/docs/list-view'
+    publisher: 'FullCalendar'
+    kind: 'Documentation'
+    lookFor: 'events in a simple vertical list for a period of time, and the screen shown when no events fall in it'
+see: []
+platform: any
+tier: 2
+siteKinds:
+  - product-app
+search:
+  keywords:
+    - schedule view
+    - up next
+    - agenda
+    - calendar
+    - shown
+    - plain
+    - list
+    - heading
+    - each
+    - day
+    - screen
+    - lists
+    - what
+    - happens
+    - first
+    - row
+    - being
+    - thing
+    - day-by-day
+    - meetings
+    - times
+    - left
+    - titles
+    - right
+    - mode
+    - app
+    - works
+    - well
+    - phone
+    - scrolling
+    - line
+    - marks
+    - present
+    - time
+    - empty
+    - says
+    - nothing
+    - planned
+    - 日ごとの見出しが付いた、カレンダーを普通のリストにした表示
+    - 次に起きることが一番上に並ぶ予定の画面
+    - 左に時刻、右に件名が並ぶ、日ごとの会議の一覧
+    - スマホで見やすい、カレンダーアプリのリスト表示
+    - 今の時刻に線が引かれ、予定のない日は「予定なし」と出るスクロールする予定表
+---
+
+<EntryPage />

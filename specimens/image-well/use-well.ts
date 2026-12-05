@@ -3,8 +3,8 @@ import type { ActionDispatch } from 'react'
 
 import { useImageIntake } from './use-image-intake.ts'
 import type { ImageIntake } from './use-image-intake.ts'
-import { initialWellState, wellReducer } from './well-model.ts'
-import type { WellAction, WellState } from './well-model.ts'
+import { initialWellState, wellReducer } from './background-model.ts'
+import type { WellAction, WellState } from './background-model.ts'
 
 /** What an image-well variant gets from {@link useWell}. */
 interface Well {

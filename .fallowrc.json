@@ -126,7 +126,27 @@
     "specimens/exhibitions/liquid-glass/Layers.tsx",
     "specimens/exhibitions/liquid-glass/PullApart.tsx",
     "specimens/exhibitions/waiting/Five.tsx",
-    "specimens/exhibitions/waiting/Which.tsx"
+    "specimens/exhibitions/waiting/Which.tsx",
+    "specimens/form/ClubSignup.tsx",
+    "specimens/character-counter/CrewNote.tsx",
+    "specimens/inline-edit/ProjectDetails.tsx",
+    "specimens/navigation-rail/NavigationRail.tsx",
+    "specimens/virtual-keyboard/OnScreenKeyboard.tsx",
+    "specimens/copy-button/CodeAndLinks.tsx",
+    "specimens/alert-dialog/ErrorAndDiscard.tsx",
+    "specimens/confirmation-dialog/ProjectSettings.tsx",
+    "specimens/action-sheet/NoteActions.tsx",
+    "specimens/bottom-sheet/Modal.tsx",
+    "specimens/bottom-sheet/Standard.tsx",
+    "specimens/listbox/Choices.tsx",
+    "specimens/tree-grid/ProjectTasks.tsx",
+    "specimens/action-list/WorkspaceActions.tsx",
+    "specimens/menu/EditMenu.tsx",
+    "specimens/app-shortcut/HomeScreen.tsx",
+    "specimens/calendar/BookingCalendar.tsx",
+    "specimens/color-picker/AccentPicker.tsx",
+    "specimens/image-well/ProfilePictureWell.tsx",
+    "specimens/rich-text-editor/NoteEditor.tsx"
   ],
   "boundaries": {
     "zones": [

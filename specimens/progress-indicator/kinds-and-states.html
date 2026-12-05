@@ -1,0 +1,597 @@
+<main class="sp" id="sp-top">
+  <h1>Progress indicator</h1>
+  <p class="lead">
+    It says that work is under way, and, when the total is known, how much is
+    done. Each indicator here is a native progress element with a name, and its
+    value is also written as text.
+  </p>
+  <label class="opt"
+    ><input type="checkbox" id="sp-pi-play" />Play the unknown-length
+    loops</label
+  >
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Which kind for which task</h2>
+      <p class="note">
+        Two questions choose it: is the total known, and how much room is there.
+        A known total fills; an unknown one only shows that the work is alive.
+      </p>
+      <ul class="choices">
+        <li class="choice">
+          <div class="why">
+            <strong>Known total, room for a bar</strong
+            ><span>Linear, determinate. A file upload.</span>
+          </div>
+          <div class="show">
+            <progress
+              class="pi"
+              max="100"
+              value="60"
+              aria-label="Upload, known total"
+            >
+              60%
+            </progress>
+            <span class="val">60%</span>
+          </div>
+        </li>
+        <li class="choice">
+          <div class="why">
+            <strong>Known total, a small slot</strong
+            ><span>Circular, determinate. A file row or a button.</span>
+          </div>
+          <div class="show">
+            <span class="ringbox"
+              ><progress
+                class="pc v60"
+                max="100"
+                value="60"
+                aria-label="Download, known total"
+              >
+                60%
+              </progress>
+              <span class="in" aria-hidden="true">60%</span></span
+            >
+          </div>
+        </li>
+        <li class="choice">
+          <div class="why">
+            <strong>Unknown total, room for a bar</strong
+            ><span>Linear, indeterminate. Searching a server.</span>
+          </div>
+          <div class="show">
+            <progress class="pi" aria-label="Search, unknown total">
+              Working
+            </progress>
+            <span class="val">Working&hellip;</span>
+          </div>
+        </li>
+        <li class="choice">
+          <div class="why">
+            <strong>Unknown total, a small slot</strong
+            ><span>Circular, indeterminate. Signing in.</span>
+          </div>
+          <div class="show">
+            <span class="ringbox"
+              ><progress class="pc" aria-label="Sign-in, unknown total">
+                Working
+              </progress></span
+            ><span class="val">Working&hellip;</span>
+          </div>
+        </li>
+        <li class="choice">
+          <div class="why">
+            <strong>Under about a second</strong
+            ><span>None. A flash of a bar is noise.</span>
+          </div>
+          <div class="show">
+            <span class="none">Nothing is drawn</span>
+          </div>
+        </li>
+      </ul>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">States of one task</h2>
+      <p class="note">
+        One export, five moments. Each has a word and an icon as well as a
+        colour. The indicator takes no focus or press; the buttons beside it do.
+      </p>
+      <ul class="tasks">
+        <li class="task">
+          <div class="top">
+            <span class="tname">Photo export</span
+            ><span class="status"
+              ><svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+                <circle cx="10" cy="10" r="7" />
+                <path d="M10 6v4l3 2" /></svg
+              >Queued</span
+            >
+          </div>
+          <progress
+            class="pi"
+            max="100"
+            value="0"
+            aria-label="Photo export, queued"
+          >
+            0%
+          </progress>
+          <div class="bottom">
+            <span class="val">Waits for two other exports</span>
+          </div>
+        </li>
+        <li class="task">
+          <div class="top">
+            <span class="tname">Photo export</span
+            ><span class="status"
+              ><svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M4 10h12M11 5l5 5-5 5" /></svg
+              >Running</span
+            >
+          </div>
+          <progress
+            class="pi"
+            max="100"
+            value="45"
+            aria-label="Photo export, running"
+          >
+            45%
+          </progress>
+          <div class="bottom">
+            <span class="val">45%, 9 of 20 photos</span
+            ><button type="button" class="btn">Pause</button>
+          </div>
+        </li>
+        <li class="task">
+          <div class="top">
+            <span class="tname">Photo export</span
+            ><span class="status"
+              ><svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M7 5v10M13 5v10" /></svg
+              >Paused</span
+            >
+          </div>
+          <progress
+            class="pi paused"
+            max="100"
+            value="45"
+            aria-label="Photo export, paused"
+          >
+            45%
+          </progress>
+          <div class="bottom">
+            <span class="val">Paused at 45%</span
+            ><button type="button" class="btn">Resume</button>
+          </div>
+        </li>
+        <li class="task">
+          <div class="top">
+            <span class="tname">Photo export</span
+            ><span class="status bad"
+              ><svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+                <circle cx="10" cy="10" r="7" />
+                <path d="M7.5 7.5l5 5M12.5 7.5l-5 5" /></svg
+              >Failed</span
+            >
+          </div>
+          <progress
+            class="pi bad"
+            max="100"
+            value="45"
+            aria-label="Photo export, failed"
+          >
+            45%
+          </progress>
+          <div class="bottom">
+            <span class="val">Stopped at 45%: the disk is full</span
+            ><button type="button" class="btn">Try again</button>
+          </div>
+        </li>
+        <li class="task">
+          <div class="top">
+            <span class="tname">Photo export</span
+            ><span class="status good"
+              ><svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+                <circle cx="10" cy="10" r="7" />
+                <path d="M6.5 10.5l2.5 2.5 4.5-5" /></svg
+              >Complete</span
+            >
+          </div>
+          <progress
+            class="pi good"
+            max="100"
+            value="100"
+            aria-label="Photo export, complete"
+          >
+            100%
+          </progress>
+          <div class="bottom">
+            <span class="val">100%, 20 photos exported</span>
+          </div>
+        </li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">Name and value in text</h2>
+      <p class="note">
+        The shape is never the only place the value is. The name sits above, the
+        number beside it, and the element carries both for a screen reader.
+      </p>
+      <div class="named">
+        <div class="line">
+          <span class="tname" id="sp-pi-n">Importing contacts</span
+          ><span class="val">45%</span>
+        </div>
+        <progress class="pi" max="100" value="45" aria-labelledby="sp-pi-n">
+          45%
+        </progress>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Reduced motion</h2>
+      <p class="note">
+        For a reader who asks for less motion the stripe and the arc stand still
+        and the word Working stays. These two are held still.
+      </p>
+      <div class="show stillbox">
+        <progress class="pi still" aria-label="Search, held still">
+          Working
+        </progress>
+        <span class="val">Working&hellip;</span>
+      </div>
+      <div class="show stillbox">
+        <span class="ringbox"
+          ><progress class="pc still" aria-label="Sign-in, held still">
+            Working
+          </progress></span
+        ><span class="val">Working&hellip;</span>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    --accent: #7cb7ff;
+    --groove: #6e6e6e;
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .cell.wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .val {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #f5f5f5;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--accent);
+  }
+  .sp .ic {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* The linear indicator: a native progress element, drawn as a groove with a fill. */
+  .sp progress.pi {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    height: 10px;
+    border: 0;
+    border-radius: 5px;
+    background: var(--groove);
+    color: var(--accent);
+    overflow: hidden;
+  }
+  .sp progress.pi::-webkit-progress-bar {
+    background: var(--groove);
+  }
+  .sp progress.pi::-webkit-progress-value {
+    background: var(--accent);
+  }
+  .sp progress.pi::-moz-progress-bar {
+    background: var(--accent);
+  }
+  .sp progress.paused::-webkit-progress-value {
+    background: #a3a3a3;
+  }
+  .sp progress.paused::-moz-progress-bar {
+    background: #a3a3a3;
+  }
+  .sp progress.bad::-webkit-progress-value {
+    background: #ff8a80;
+  }
+  .sp progress.bad::-moz-progress-bar {
+    background: #ff8a80;
+  }
+  .sp progress.good::-webkit-progress-value {
+    background: #5fd08a;
+  }
+  .sp progress.good::-moz-progress-bar {
+    background: #5fd08a;
+  }
+
+  /* Unknown total: the element has no value, so a diagonal stripe stands in for the fill. */
+  .sp progress.pi:not([value]) {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      var(--accent) 0 8px,
+      var(--groove) 8px 16px
+    );
+    background-size: 22.63px 22.63px;
+  }
+  .sp progress.pi:not([value])::-webkit-progress-bar {
+    background: transparent;
+  }
+  .sp progress.pi:not([value])::-moz-progress-bar {
+    background: transparent;
+  }
+
+  /* The circular indicator: the same element, drawn as a conic fill with its middle cut away. */
+  .sp .ringbox {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    flex: none;
+  }
+  .sp progress.pc {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 48px;
+    height: 48px;
+    border: 0;
+    border-radius: 50%;
+    background: conic-gradient(var(--accent) 0 25%, var(--groove) 0 100%);
+    -webkit-mask: radial-gradient(circle, transparent 0 17px, #000 18px);
+    mask: radial-gradient(circle, transparent 0 17px, #000 18px);
+  }
+  .sp progress.pc[value] {
+    background: conic-gradient(
+      var(--accent) calc(var(--v) * 1%),
+      var(--groove) 0
+    );
+  }
+  .sp progress.pc.v60 {
+    --v: 60;
+  }
+  .sp progress.pc::-webkit-progress-bar,
+  .sp progress.pc::-webkit-progress-value {
+    background: transparent;
+  }
+  .sp progress.pc::-moz-progress-bar {
+    background: transparent;
+  }
+  .sp .ringbox .in {
+    position: absolute;
+    font-size: 0.75rem;
+    line-height: 1;
+    font-weight: 600;
+    color: #f5f5f5;
+  }
+
+  /* The kinds table: a short reason on the left, the sample on the right. */
+  .sp .choices {
+    display: grid;
+    gap: 8px;
+  }
+  .sp .choice {
+    display: grid;
+    gap: 10px 16px;
+    align-items: center;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 10px;
+    background: #1a1a1a;
+  }
+  @media (min-width: 40rem) {
+    .sp .choice {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+  .sp .why {
+    display: grid;
+    gap: 2px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .why strong {
+    color: #f5f5f5;
+  }
+  .sp .show {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+  }
+  .sp .none {
+    flex: 1;
+    padding: 10px 12px;
+    border: 1px dashed #6a6a6a;
+    border-radius: 8px;
+    font-size: 0.8125rem;
+    color: #b3b3b3;
+  }
+  .sp .stillbox {
+    min-height: 0;
+  }
+
+  /* The tasks: one export, five moments, each with its name, its words and its buttons. */
+  .sp .tasks {
+    display: grid;
+    gap: 10px;
+  }
+  .sp .task {
+    display: grid;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 10px;
+    background: #1a1a1a;
+  }
+  .sp .top,
+  .sp .bottom,
+  .sp .line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+  }
+  .sp .tname {
+    font-weight: 600;
+  }
+  .sp .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .status.bad {
+    color: #ff9c94;
+  }
+  .sp .status.good {
+    color: #7fe0a3;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: transparent;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sp .btn:hover {
+    background: #2c2c2c;
+  }
+  .sp .btn:active {
+    background: #3a3a3a;
+  }
+  .sp .named {
+    display: grid;
+    gap: 8px;
+  }
+
+  /* Motion: only when the reader allows it and ticks Play. Otherwise the stripe and the arc stand still. */
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes sp-pi-slide {
+      to {
+        background-position: 22.63px 0;
+      }
+    }
+    @keyframes sp-pi-turn {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    .sp:has(#sp-pi-play:checked) progress.pi:not([value]):not(.still) {
+      animation: sp-pi-slide 0.6s linear infinite;
+    }
+    .sp:has(#sp-pi-play:checked) progress.pc:not([value]):not(.still) {
+      animation: sp-pi-turn 0.9s linear infinite;
+    }
+    .sp .btn {
+      transition: background-color 0.15s ease;
+    }
+  }
+</style>

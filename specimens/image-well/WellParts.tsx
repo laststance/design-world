@@ -31,13 +31,13 @@ import {
   MIN_OPACITY,
   paneColorOf,
   summaryOf,
-} from './well-model.ts'
+} from './background-model.ts'
 import type {
   FitMode,
   PositionMode,
   WellAction,
   WellState,
-} from './well-model.ts'
+} from './background-model.ts'
 import { WELL_STATES_INTRO } from './well-states.tsx'
 
 /** The dispatcher every part of the settings calls. */

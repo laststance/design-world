@@ -1,260 +1,267 @@
-import { SAMPLE_IMAGES } from './sample-images.ts'
-import type { LibraryImage } from './sample-images.ts'
+/** Where a picture came from: the way it reached the well. */
+export type PictureSource = 'drop' | 'paste' | 'choose' | 'sample'
 
-/** How the picture is laid behind the window: cropped to fill it, shown whole, or repeated. */
-export type FitMode = 'fill' | 'fit' | 'tile'
-
-/** Where the picture sits in its box: the middle, or pushed to one side. */
-export type PositionMode = 'left' | 'center' | 'right' | 'top' | 'bottom'
-
-/** The window's colours: dark panes or light panes. */
-type ThemeMode = 'dark' | 'light'
-
-/** What the settings hold: the library, the picture in use, how it is laid and how much of it shows through the panes. */
-export interface WellState {
-  /** The pictures the library holds: the samples, then the ones the reader added. */
-  readonly images: readonly LibraryImage[]
-  /** The id of the picture in use, or `null` for no background picture. */
-  readonly imageId: string | null
-  /** How the picture is laid. */
-  readonly fit: FitMode
-  /** Where the picture sits. */
-  readonly position: PositionMode
-  /** How opaque the panes are, from 30 to 100: a lower number shows more of the picture. */
-  readonly opacity: number
-  /** The window's colours. */
-  readonly theme: ThemeMode
-  /** The sentence the live region says: what the last move did. */
-  readonly message: string
-  /** Why the last file was refused, or `null`. */
-  readonly error: string | null
-}
-
-/** A look that sets the picture, the colours and the opacity together. */
-interface Preset {
-  /** The preset's id. */
-  readonly id: string
-  /** The preset's name. */
+/** The picture the well shows. */
+export interface Picture {
+  /** Where the browser reads the picture: a blob address of a file, or a data address of a drawn sample. */
+  readonly url: string
+  /** The file's name, or the name of the drawn sample. */
   readonly name: string
-  /** The picture it uses. */
-  readonly imageId: string
-  /** The colours it uses. */
-  readonly theme: ThemeMode
-  /** The opacity it uses. */
-  readonly opacity: number
+  /** How the picture reached the well. */
+  readonly source: PictureSource
+  /** The picture's width in pixels. */
+  readonly width: number
+  /** The picture's height in pixels. */
+  readonly height: number
+  /** The file's size in bytes, or `null` for a picture the page drew itself. */
+  readonly bytes: number | null
 }
 
-/** What a reader does to the settings. */
+/** What a file is, as far as the well asks: the three facts the browser gives before it reads a byte. */
+interface FileFacts {
+  readonly name: string
+  readonly size: number
+  readonly type: string
+}
+
+/**
+ * What the well is doing with a file it was given. A file that is being read is the `loading` state; one that was
+ * turned away is `refused`, with its reason in words, and the picture that was there stays.
+ */
+export type Intake =
+  | { readonly kind: 'idle' }
+  | {
+      readonly kind: 'loading'
+      readonly name: string
+      readonly source: PictureSource
+    }
+  | { readonly kind: 'refused'; readonly message: string }
+
+/** What the specimen remembers. */
+export interface WellState {
+  /** The picture the well shows, or `null` for an empty well. */
+  readonly picture: Picture | null
+  /** What the well is doing with a file it was given. */
+  readonly intake: Intake
+  /** Whether a drag that carries files is over the well: it is the drop target. */
+  readonly isOver: boolean
+  /** The sentence the live region says: what happened last. */
+  readonly message: string
+}
+
+/** What the face of the well is showing: a base layer and, over it, nothing or a sheet. */
+export type WellPhase = 'empty' | 'filled' | 'over' | 'loading'
+
+/** What a reader or the page can do. */
 export type WellAction =
-  | { readonly type: 'choose'; readonly id: string | null }
+  | { readonly type: 'drag-over' }
+  | { readonly type: 'drag-leave' }
+  | {
+      readonly type: 'loading'
+      readonly name: string
+      readonly source: PictureSource
+    }
+  | { readonly type: 'loaded'; readonly picture: Picture }
+  | { readonly type: 'refused'; readonly message: string }
+  | { readonly type: 'failed'; readonly name: string }
   | { readonly type: 'remove' }
-  | { readonly type: 'fit'; readonly fit: FitMode }
-  | { readonly type: 'position'; readonly position: PositionMode }
-  | { readonly type: 'opacity'; readonly opacity: number }
-  | { readonly type: 'resetOpacity' }
-  | { readonly type: 'preset'; readonly id: string }
-  | { readonly type: 'add'; readonly image: LibraryImage }
-  | { readonly type: 'reject'; readonly reason: string }
-
-/** The lowest opacity the panes take: below it the words in them could no longer be read. */
-export const MIN_OPACITY = 30
-
-/** The opacity the panes start at and Reset returns to. */
-const DEFAULT_OPACITY = 60
-
-/** The largest image the well takes, in bytes: 2 MB. */
-export const MAX_IMAGE_BYTES = 2 * 1024 * 1024
 
 /** The kinds of file the well takes. */
-const IMAGE_TYPES: readonly string[] = ['image/png', 'image/jpeg', 'image/webp']
-
-/** The three looks of the presets variant. */
-export const PRESETS: readonly Preset[] = [
-  { id: 'dusk', name: 'Dusk', imageId: 'harbour', theme: 'dark', opacity: 60 },
-  { id: 'sunny', name: 'Sunny', imageId: 'dunes', theme: 'light', opacity: 75 },
-  { id: 'quiet', name: 'Quiet', imageId: 'meadow', theme: 'dark', opacity: 80 },
+export const ACCEPTED_TYPES: readonly string[] = [
+  'image/png',
+  'image/jpeg',
+  'image/webp',
+  'image/gif',
 ]
 
+/** The most bytes a picture may have: two megabytes. */
+const MAX_BYTES = 2_000_000
+
+/** The name a pasted picture gets when the browser gives it none. */
+export const PASTED_NAME = 'pasted-picture'
+
+/** How many bytes make a kilobyte, as a file's size is written. */
+const BYTES_PER_KILOBYTE = 1000
+
+/** How many bytes make a megabyte. */
+const BYTES_PER_MEGABYTE = 1_000_000
+
+/** The sentence the live region starts with, before anything is done. */
+const FIRST_MESSAGE = 'A sample picture is in the well.'
+
+/** The words that go before a picture's name, by the way it arrived. */
+const ARRIVAL_WORDS: Readonly<Record<PictureSource, string>> = {
+  drop: 'Dropped',
+  paste: 'Pasted',
+  choose: 'Chosen',
+  sample: 'Drew',
+}
+
 /**
- * The state the settings start in: the Dunes picture laid to fill, centred, with the panes at 60 per cent and dark.
+ * Writes a size in bytes the way a person reads it: kilobytes below a megabyte, megabytes above, with one decimal for
+ * megabytes.
  *
- * @returns The state.
+ * @param bytes - The size in bytes.
+ * @returns The size in words, such as `38 KB` or `3.2 MB`.
  *
  * @example
  * ```ts
- * initialWellState().imageId // => 'dunes'
+ * formatBytes(38_400) // => '38 KB'
+ * formatBytes(3_200_000) // => '3.2 MB'
  * ```
  */
-export function initialWellState(): WellState {
+export function formatBytes(bytes: number): string {
+  const kilobytes = Math.max(1, Math.round(bytes / BYTES_PER_KILOBYTE))
+  // Below a thousand kilobytes the kilobyte is the unit a reader knows
+  if (kilobytes < BYTES_PER_KILOBYTE) {
+    return `${kilobytes} KB`
+  }
+  return `${(bytes / BYTES_PER_MEGABYTE).toFixed(1)} MB`
+}
+
+/**
+ * Judges a file before it is read: only the kinds of picture the well takes, and none above the size limit.
+ *
+ * The page calls it for every file that is dropped, pasted or chosen, before it starts to read it.
+ *
+ * @param facts - The file's name, size and type.
+ * @returns The reason in words when the file is turned away, or `null` when it is taken.
+ *
+ * @example
+ * ```ts
+ * checkFile({ name: 'notes.pdf', size: 1000, type: 'application/pdf' }) // => 'notes.pdf is not a PNG, JPEG, WebP or GIF picture.'
+ * ```
+ */
+export function checkFile(facts: FileFacts): string | null {
+  // A file that is no picture of a kind the well takes is turned away first
+  if (!ACCEPTED_TYPES.includes(facts.type)) {
+    return `${facts.name} is not a PNG, JPEG, WebP or GIF picture.`
+  }
+  // A picture over the limit is turned away with its size and the limit
+  if (facts.size > MAX_BYTES) {
+    return `${facts.name} is ${formatBytes(facts.size)}. The most is ${formatBytes(MAX_BYTES)}.`
+  }
+  return null
+}
+
+/**
+ * Writes the line under the well that says what it holds: how the picture arrived, its name, its size in pixels and
+ * its weight.
+ *
+ * @param picture - The picture.
+ * @returns The caption, such as `Dropped: sunrise.png, 640 by 640 px, 38 KB`.
+ *
+ * @example
+ * ```ts
+ * captionOf({ url: 'blob:x', name: 'a.png', source: 'drop', width: 64, height: 32, bytes: 2048 }) // => 'Dropped: a.png, 64 by 32 px, 2 KB'
+ * ```
+ */
+export function captionOf(picture: Picture): string {
+  const size = picture.bytes === null ? '' : `, ${formatBytes(picture.bytes)}`
+  return `${ARRIVAL_WORDS[picture.source]}: ${picture.name}, ${picture.width} by ${picture.height} px${size}`
+}
+
+/**
+ * Tells what the face of the well shows: a drag over it comes first, then a file being read, then the picture, then the
+ * empty well.
+ *
+ * The well asks it on every render, to choose the sheet over the picture and the look of its edge.
+ *
+ * @param state - The well's state.
+ * @returns The phase.
+ *
+ * @example
+ * ```ts
+ * phaseOf(initialWellState(null)) // => 'empty'
+ * ```
+ */
+export function phaseOf(state: WellState): WellPhase {
+  // A drag of files over the well is what the reader is looking at
+  if (state.isOver) {
+    return 'over'
+  }
+  // A file that is being read comes before the picture it will replace
+  if (state.intake.kind === 'loading') {
+    return 'loading'
+  }
+  return state.picture === null ? 'empty' : 'filled'
+}
+
+/** The `data-` attributes the well carries: each is present, as an empty text, while its state is on. */
+interface WellAttributes {
+  /** Present while the well holds a picture: its edge turns solid. */
+  readonly 'data-filled'?: ''
+  /** Present while a file is being read. */
+  readonly 'data-loading'?: ''
+  /** Present while a drag of files is over the well. */
+  readonly 'data-over'?: ''
+  /** Present while the last file was turned away: its edge turns rose. */
+  readonly 'data-refused'?: ''
+}
+
+/**
+ * Works out the `data-` attributes that the well's looks read from its state.
+ *
+ * The well spreads them on its box, so that every look comes from one place.
+ *
+ * @param state - The well's state.
+ * @returns The attributes of the well's box.
+ *
+ * @example
+ * ```ts
+ * wellAttributes(initialWellState(null)) // => { 'data-filled': undefined, 'data-loading': undefined, 'data-over': undefined, 'data-refused': undefined }
+ * ```
+ */
+export function wellAttributes(state: WellState): WellAttributes {
+  const phase = phaseOf(state)
   return {
-    images: SAMPLE_IMAGES,
-    imageId: 'dunes',
-    fit: 'fill',
-    position: 'center',
-    opacity: DEFAULT_OPACITY,
-    theme: 'dark',
-    message: '',
-    error: null,
+    'data-filled': state.picture === null ? undefined : '',
+    'data-loading': phase === 'loading' ? '' : undefined,
+    'data-over': phase === 'over' ? '' : undefined,
+    'data-refused': state.intake.kind === 'refused' ? '' : undefined,
   }
 }
 
 /**
- * Finds the picture in use.
+ * Names the well for assistive technology: what it is and what it holds.
  *
- * @param state - The state.
- * @returns The picture, or `undefined` when none is in use.
+ * @param picture - The picture the well shows, or `null`.
+ * @returns The name of the well's file input.
  *
  * @example
  * ```ts
- * currentImageOf(initialWellState())?.name // => 'Dunes'
+ * wellName(null) // => 'Profile picture, empty'
  * ```
  */
-export function currentImageOf(state: WellState): LibraryImage | undefined {
-  return state.images.find((image) => image.id === state.imageId)
+export function wellName(picture: Picture | null): string {
+  return `Profile picture, ${picture === null ? 'empty' : picture.name}`
 }
 
 /**
- * Names a file's image by its file name without the extension.
+ * Gives the state the specimen starts in.
  *
- * @param fileName - The file's name.
- * @returns The name the library shows.
- *
- * @example
- * ```ts
- * imageNameOf('harbour-at-dawn.png') // => 'harbour-at-dawn'
- * ```
- */
-export function imageNameOf(fileName: string): string {
-  const dot = fileName.lastIndexOf('.')
-  return dot > 0 ? fileName.slice(0, dot) : fileName
-}
-
-/**
- * Judges a file before it goes into the library: only a PNG, a JPEG or a WebP picture, and none over 2 MB.
- *
- * @param file - The file's type and size.
- * @param file.type - The file's media type.
- * @param file.size - The file's size in bytes.
- * @returns The reason the file is refused, in words, or `null` when it is taken.
+ * @param first - The sample picture the well starts with.
+ * @returns A well that shows the picture, with nothing being read and no drag over it.
  *
  * @example
  * ```ts
- * validateImageFile({ type: 'text/plain', size: 10 }) // => 'That file is not a PNG, JPEG or WebP image.'
+ * initialWellState(null).picture // => null
  * ```
  */
-export function validateImageFile(file: {
-  readonly type: string
-  readonly size: number
-}): string | null {
-  // Anything but the three kinds of picture is refused
-  if (!IMAGE_TYPES.includes(file.type)) {
-    return 'That file is not a PNG, JPEG or WebP image.'
-  }
-  return file.size > MAX_IMAGE_BYTES ? 'That image is over 2 MB.' : null
-}
-
-/**
- * Writes the colour of a pane: dark or light, at the opacity the slider gives.
- *
- * @param theme - The window's colours.
- * @param opacity - The opacity, from 30 to 100.
- * @returns A CSS colour.
- *
- * @example
- * ```ts
- * paneColorOf('dark', 60) // => 'rgb(10 10 10 / 60%)'
- * ```
- */
-export function paneColorOf(theme: ThemeMode, opacity: number): string {
-  const channels = theme === 'dark' ? '10 10 10' : '250 250 250'
-  return `rgb(${channels} / ${String(opacity)}%)`
-}
-
-/** The CSS keywords of each position. */
-const POSITIONS: Readonly<Record<PositionMode, string>> = {
-  left: 'left center',
-  center: 'center',
-  right: 'right center',
-  top: 'center top',
-  bottom: 'center bottom',
-}
-
-/**
- * Writes the CSS that lays the picture behind the window: Fill crops it to cover the box, Fit shows it whole with the
- * rest of the box plain, and Tile repeats it small. A state with no picture gives a plain box.
- *
- * @param state - The state.
- * @returns The CSS properties for the layer behind the panes.
- *
- * @example
- * ```ts
- * backdropStyleOf({ ...initialWellState(), fit: 'tile' }).backgroundRepeat // => 'repeat'
- * ```
- */
-export function backdropStyleOf(state: WellState): Record<string, string> {
-  const image = currentImageOf(state)
-  // No picture in use: the layer is plain
-  if (image === undefined) {
-    return { backgroundColor: '#171717' }
-  }
+export function initialWellState(first: Picture | null): WellState {
   return {
-    backgroundColor: '#171717',
-    backgroundImage: image.css,
-    backgroundPosition: POSITIONS[state.position],
-    backgroundRepeat: state.fit === 'tile' ? 'repeat' : 'no-repeat',
-    backgroundSize:
-      state.fit === 'tile'
-        ? '120px'
-        : state.fit === 'fit'
-          ? 'contain'
-          : 'cover',
+    picture: first,
+    intake: { kind: 'idle' },
+    isOver: false,
+    message: FIRST_MESSAGE,
   }
 }
 
 /**
- * Says what the settings now show, for the line under the preview.
+ * The well's reducer: every drag over it, every file it starts to read, every picture it shows and every removal goes
+ * through it.
  *
- * @param state - The state.
- * @returns A phrase such as `Dunes · Fill`, or `No background picture`.
- *
- * @example
- * ```ts
- * summaryOf(initialWellState()) // => 'Dunes · Fill'
- * ```
- */
-export function summaryOf(state: WellState): string {
-  const image = currentImageOf(state)
-  const fit = { fill: 'Fill', fit: 'Fit', tile: 'Tile' }[state.fit]
-  return image === undefined
-    ? 'No background picture'
-    : `${image.name} · ${fit}`
-}
-
-/**
- * Finds the preset that the settings match: the one whose picture, colours and opacity are all the settings'.
- *
- * @param state - The state.
- * @returns The preset's id, or `null` when the look is custom.
- *
- * @example
- * ```ts
- * activePresetIdOf(wellReducer(initialWellState(), { type: 'preset', id: 'sunny' })) // => 'sunny'
- * ```
- */
-export function activePresetIdOf(state: WellState): string | null {
-  const match = PRESETS.find(
-    (preset) =>
-      preset.imageId === state.imageId &&
-      preset.theme === state.theme &&
-      preset.opacity === state.opacity,
-  )
-  return match?.id ?? null
-}
-
-/**
- * Moves the settings on one step.
- *
- * The specimens' components run it for every choice, slider move, drop and paste.
+ * A refused file leaves the picture that was there, and a picture that replaces another says so in its sentence.
  *
  * @param state - The state before.
  * @param action - What happened.
@@ -262,71 +269,56 @@ export function activePresetIdOf(state: WellState): string | null {
  *
  * @example
  * ```ts
- * wellReducer(initialWellState(), { type: 'fit', fit: 'tile' }).fit // => 'tile'
+ * wellReducer(initialWellState(null), { type: 'drag-over' }).isOver // => true
  * ```
  */
 export function wellReducer(state: WellState, action: WellAction): WellState {
-  // One case for each thing a reader can do
+  // One answer for each thing that can happen to the well
   switch (action.type) {
-    case 'choose':
+    case 'drag-over':
+      return { ...state, isOver: true }
+    case 'drag-leave':
+      return { ...state, isOver: false }
+    case 'loading':
       return {
         ...state,
-        imageId: action.id,
-        error: null,
-        message:
-          action.id === null
-            ? 'No background picture.'
-            : `Background picture: ${state.images.find((image) => image.id === action.id)?.name ?? 'unknown'}.`,
+        isOver: false,
+        intake: {
+          kind: 'loading',
+          name: action.name,
+          source: action.source,
+        },
+        message: `Reading ${action.name} on this device.`,
+      }
+    case 'loaded':
+      return {
+        picture: action.picture,
+        intake: { kind: 'idle' },
+        isOver: false,
+        message: `${ARRIVAL_WORDS[action.picture.source]} ${action.picture.name}${state.picture === null ? '' : ', replacing the picture that was there'}.`,
+      }
+    case 'refused':
+      return {
+        ...state,
+        intake: { kind: 'refused', message: action.message },
+        isOver: false,
+        message: action.message,
+      }
+    case 'failed':
+      return {
+        ...state,
+        intake: {
+          kind: 'refused',
+          message: `${action.name} could not be read as a picture.`,
+        },
+        message: `${action.name} could not be read as a picture.`,
       }
     case 'remove':
       return {
-        ...state,
-        imageId: null,
-        error: null,
-        message: 'Background picture removed.',
+        picture: null,
+        intake: { kind: 'idle' },
+        isOver: false,
+        message: 'Picture removed. The well is empty.',
       }
-    case 'fit':
-      return { ...state, fit: action.fit, message: `Layout: ${action.fit}.` }
-    case 'position':
-      return {
-        ...state,
-        position: action.position,
-        message: `Position: ${action.position}.`,
-      }
-    case 'opacity':
-      return {
-        ...state,
-        opacity: Math.min(100, Math.max(MIN_OPACITY, action.opacity)),
-        message: '',
-      }
-    case 'resetOpacity':
-      return {
-        ...state,
-        opacity: DEFAULT_OPACITY,
-        message: `Panel opacity reset to ${String(DEFAULT_OPACITY)}%.`,
-      }
-    case 'preset': {
-      const preset = PRESETS.find((candidate) => candidate.id === action.id)
-      return preset === undefined
-        ? state
-        : {
-            ...state,
-            imageId: preset.imageId,
-            theme: preset.theme,
-            opacity: preset.opacity,
-            error: null,
-            message: `Look: ${preset.name}.`,
-          }
-    }
-    case 'add':
-      return {
-        ...state,
-        images: [...state.images, action.image],
-        imageId: action.image.id,
-        error: null,
-        message: `Added ${action.image.name}.`,
-      }
-    case 'reject':
-      return { ...state, error: action.reason, message: action.reason }
   }
 }
