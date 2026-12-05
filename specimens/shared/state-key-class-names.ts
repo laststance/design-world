@@ -17,3 +17,10 @@ export const STATE_STACKED_LIST_CLASS = 'grid gap-3'
 /** One state of a stacked key: its sample above its words at every width, so that a sample may be as wide as the column. */
 export const STATE_STACKED_ITEM_CLASS =
   'grid gap-2 rounded-lg border border-white/10 bg-neutral-900/50 p-3'
+
+/**
+ * One state of the key whose sample is too wide for a column beside the words (a form with its rules or its messages):
+ * the sample stands above its name and its sentence, at the item's whole width.
+ */
+export const STATE_ITEM_ABOVE_CLASS =
+  'grid gap-3 rounded-lg border border-white/10 bg-neutral-900/50 p-3 content-start'

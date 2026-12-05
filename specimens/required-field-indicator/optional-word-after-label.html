@@ -1,0 +1,390 @@
+<main class="ro-root" id="ro-top">
+  <section class="ro-card" aria-labelledby="ro-title">
+    <h1 class="ro-title" id="ro-title">New shared folder</h1>
+    <div class="ro-field">
+      <label class="ro-label" for="ro-name"
+        ><span class="ro-label-name">Folder name</span>
+        <span class="ro-optional">Optional</span></label
+      >
+      <input
+        class="ro-input"
+        id="ro-name"
+        type="text"
+        placeholder="Spring photos"
+        autocomplete="off"
+        aria-describedby="ro-help"
+      />
+      <p class="ro-help" id="ro-help">
+        Leave it empty and the folder is called Untitled folder.
+      </p>
+    </div>
+    <div class="ro-actions">
+      <a class="ro-button ro-secondary" href="#ro-closed"
+        ><span class="ro-inside">Cancel</span></a
+      >
+      <a class="ro-button ro-primary" href="#ro-made"
+        ><span class="ro-inside">Create folder</span></a
+      >
+    </div>
+    <p class="ro-result" id="ro-made" role="status">
+      A real page makes the folder here. Nothing is saved in this specimen.
+    </p>
+    <p class="ro-result" id="ro-closed" role="status">
+      A real page closes the card here and makes no folder.
+    </p>
+  </section>
+
+  <section class="ro-key" aria-labelledby="ro-key-title">
+    <h2 id="ro-key-title">States</h2>
+    <p class="ro-key-intro">
+      Here the exception is marked and the rule is not: the one field that may
+      stay empty has a quiet word after its label, and the main button works
+      with nothing typed. Each look is held still here and named.
+    </p>
+    <ul class="ro-states">
+      <li class="ro-state">
+        <div class="ro-sample" aria-hidden="true">
+          <span class="ro-label"
+            ><span class="ro-label-name">Folder name</span>
+            <span class="ro-optional">Optional</span></span
+          >
+          <span class="ro-input is-empty">Spring photos</span>
+        </div>
+        <div class="ro-state-words">
+          <h3>Empty</h3>
+          <p>
+            The placeholder shows what a good value looks like. It is an
+            example, never the label.
+          </p>
+        </div>
+      </li>
+      <li class="ro-state">
+        <div class="ro-sample" aria-hidden="true">
+          <span class="ro-label"
+            ><span class="ro-label-name">Folder name</span>
+            <span class="ro-optional">Optional</span></span
+          >
+          <span class="ro-input is-empty is-focus">Spring photos</span>
+        </div>
+        <div class="ro-state-words">
+          <h3>Focus</h3>
+          <p>
+            A double ring stands off the box. The main button is already live:
+            nothing has to be typed.
+          </p>
+        </div>
+      </li>
+      <li class="ro-state">
+        <div class="ro-sample" aria-hidden="true">
+          <span class="ro-label"
+            ><span class="ro-label-name">Folder name</span>
+            <span class="ro-optional">Optional</span></span
+          >
+          <span class="ro-input">Spring photos</span>
+        </div>
+        <div class="ro-state-words">
+          <h3>Filled</h3>
+          <p>
+            The word stays after the box is filled: it describes the field, not
+            the box.
+          </p>
+        </div>
+      </li>
+      <li class="ro-state">
+        <div class="ro-sample" aria-hidden="true">
+          <span class="ro-actions">
+            <span class="ro-button ro-secondary is-hover"
+              ><span class="ro-inside">Cancel</span></span
+            >
+            <span class="ro-button ro-primary"
+              ><span class="ro-inside">Create folder</span></span
+            >
+          </span>
+        </div>
+        <div class="ro-state-words">
+          <h3>Cancel under the pointer</h3>
+          <p>The quiet button turns a shade lighter.</p>
+        </div>
+      </li>
+      <li class="ro-state">
+        <div class="ro-sample" aria-hidden="true">
+          <span class="ro-actions">
+            <span class="ro-button ro-secondary"
+              ><span class="ro-inside">Cancel</span></span
+            >
+            <span class="ro-button ro-primary is-press"
+              ><span class="ro-inside">Create folder</span></span
+            >
+          </span>
+        </div>
+        <div class="ro-state-words">
+          <h3>Create pressed</h3>
+          <p>The button darkens and its words give a little while held.</p>
+        </div>
+      </li>
+    </ul>
+  </section>
+</main>
+<style>
+  .ro-root,
+  .ro-root *,
+  .ro-root *::before,
+  .ro-root *::after {
+    box-sizing: border-box;
+  }
+  .ro-root {
+    display: grid;
+    gap: 32px;
+    align-self: start;
+    width: 100%;
+    max-width: 44rem;
+    min-width: 0;
+    text-align: left;
+    color: #f5f5f5;
+  }
+  :where(.ro-root) :is(h1, h2, h3, p, ul) {
+    margin: 0;
+    padding: 0;
+  }
+  :where(.ro-root) ul {
+    list-style: none;
+  }
+
+  /* A card drawn like a dialog: one heading, one field, two buttons */
+  .ro-card {
+    display: grid;
+    gap: 20px;
+    justify-self: center;
+    width: 100%;
+    max-width: 32rem;
+    min-width: 0;
+    padding: 24px;
+    border: 1px solid #2e2e2e;
+    border-radius: 22px;
+    background: #17181b;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
+  }
+  .ro-title {
+    font-size: 1.5rem;
+    line-height: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .ro-field {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+  .ro-label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  .ro-label-name {
+    font-weight: 600;
+  }
+
+  /* The exception is marked with a word, in a quieter weight and a calm grey (8.5:1 on the card) */
+  .ro-optional {
+    color: #b3b3b3;
+    font-weight: 400;
+  }
+  .ro-input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #8a8a8a;
+    border-radius: 10px;
+    background: #0a0a0a;
+    color: #f5f5f5;
+    font: inherit;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  .ro-input::placeholder {
+    color: #a3a3a3;
+    opacity: 1;
+  }
+  span.ro-input {
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  span.ro-input.is-empty {
+    color: #a3a3a3;
+  }
+  .ro-help {
+    color: #b3b3b3;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    text-wrap: pretty;
+  }
+
+  /* Two buttons that each fill half a row or have a width of their own; they stack on a phone */
+  .ro-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+  .ro-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 8.5rem;
+    min-height: 44px;
+    padding: 0 20px;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  @media (max-width: 29.99rem) {
+    .ro-card .ro-actions {
+      display: grid;
+    }
+  }
+  .ro-secondary {
+    background: #2a2b30;
+    color: #f5f5f5;
+  }
+  .ro-primary {
+    background: #eceef2;
+    color: #101114;
+  }
+  .ro-inside {
+    display: block;
+  }
+
+  /* The note that stands where a real page would answer */
+  .ro-result {
+    display: none;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: #1f2b26;
+    color: #b9ecd1;
+    font-size: 0.9375rem;
+    line-height: 1.375rem;
+    text-wrap: pretty;
+  }
+  .ro-result:target {
+    display: block;
+  }
+
+  /* Hover answers only where a pointer hovers; a tap leaves nothing lit */
+  @media (hover: hover) {
+    .ro-input:hover {
+      border-color: #d4d4d4;
+    }
+    .ro-secondary:hover {
+      background: #383a41;
+    }
+    .ro-primary:hover {
+      background: #cdd1d9;
+    }
+  }
+  .ro-secondary.is-hover {
+    background: #383a41;
+  }
+  /* The press is a shade that every reader sees, and it differs from the hover */
+  .ro-button:active,
+  .ro-button.is-press {
+    filter: brightness(0.82);
+  }
+  /* The double ring: black against the control, then white */
+  .ro-input:focus-visible,
+  .ro-input.is-focus,
+  .ro-button:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px #000;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ro-button {
+      transition:
+        background-color 0.15s ease,
+        filter 0.15s ease;
+    }
+    .ro-inside {
+      transition: scale 0.15s ease;
+    }
+    .ro-button:active .ro-inside,
+    .ro-button.is-press .ro-inside {
+      scale: 0.96;
+    }
+  }
+
+  /* The key of states: held-still pictures beside their names */
+  .ro-key {
+    display: grid;
+    gap: 12px;
+  }
+  .ro-key h2 {
+    font-size: 1.125rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .ro-key-intro {
+    max-width: 40rem;
+    color: #b3b3b3;
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+    text-wrap: pretty;
+  }
+  .ro-states {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    align-items: start;
+  }
+  .ro-state {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+    padding: 8px;
+    border: 1px solid #2e2e2e;
+    border-radius: 14px;
+    background: #141414;
+  }
+  .ro-sample {
+    display: grid;
+    gap: 8px;
+    align-content: center;
+    min-width: 0;
+    min-height: 96px;
+    padding: 16px;
+    border-radius: 6px;
+    background: #17181b;
+  }
+  .ro-sample .ro-actions {
+    justify-content: stretch;
+  }
+  .ro-sample .ro-button {
+    flex: 1 1 7rem;
+    min-width: 0;
+  }
+  .ro-state-words {
+    display: grid;
+    gap: 2px;
+    padding: 4px 4px 6px;
+  }
+  .ro-state h3 {
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .ro-state-words p {
+    color: #b3b3b3;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+</style>

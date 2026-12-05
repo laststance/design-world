@@ -1,0 +1,97 @@
+---
+title: 'Required field indicator'
+description: "A required field indicator is the part of a form field's label that says, in words and to a screen reader, whether the field may be left empty."
+type: term
+mode: wide
+area: accessibility
+otherNames:
+  - 'Asterisk convention'
+  - 'Required marker'
+  - 'Optional marking'
+describedAs:
+  - 'a small red tag beside a form question that means I have to answer it'
+  - 'the word optional in grey after the name of a box I can skip'
+  - 'a star next to a label that nobody explains'
+  - 'which boxes of a form must be filled and which can stay empty'
+  - 'a label that tells a screen reader the box cannot be left blank'
+describedAsJa:
+  - '答えを飛ばせない質問の横に付いた、小さな赤い札'
+  - '空けておいてよい欄の名前の後ろに付く、薄い灰色の「任意」の文字'
+  - '意味が説明されないまま項目名の横に付いている星印'
+  - 'フォームのどの欄が必須で、どの欄が空でよいかを見分ける目印'
+  - '空欄では送れないことを読み上げソフトにも伝えるための、ラベルの書き方'
+notTheSameAs:
+  - entry: error-identification
+    difference: 'tells the reader what went wrong after a mistake, where the indicator tells them before they type'
+  - entry: form-label
+    difference: 'the label is the name of the box, and the indicator is one fact the label adds to it'
+usedFor: 'Sign-up pages, checkouts and applications mix fields that must be filled with fields that may stay empty, and people need to know which is which before they type. The label says it in words, such as a Required badge or the word Optional, and the box says the same to assistive technology. A form marks one side only, usually the smaller, so that the mark stays rare enough to notice.'
+checks:
+  - 'The requirement is written in words in the label, such as Required or Optional, and is not carried by a colour or a symbol alone.'
+  - 'The box states it too: it has the required attribute, or aria-required where the page does its own checking, so that a screen reader says it before the reader types.'
+  - 'One rule holds for the whole form: either the required fields are marked or the optional ones are, never both and never a different rule from one page to the next.'
+  - 'A symbol such as a star has a sentence before the first field that says what it means.'
+  - 'The mark stays with its label when the layout stacks on a phone, so that it is never left alone at the far edge of a row.'
+read:
+  - title: 'Required field indicator'
+    url: 'https://vocab.design/required-field-indicator'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Required field indicator", its other names and the advice to mark the optional fields instead where almost everything is required'
+  - title: 'Understanding Success Criterion 3.3.2: Labels or Instructions'
+    url: 'https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html'
+    publisher: 'W3C'
+    kind: 'Guidelines'
+    lookFor: 'the sufficient techniques "H90: Indicating required form controls using label or legend" and "ARIA2: Identifying a required field with the aria-required property"'
+  - title: 'Marking Required Fields in Forms'
+    url: 'https://www.nngroup.com/articles/required-fields/'
+    publisher: 'Nielsen Norman Group'
+    kind: 'Article'
+    lookFor: 'the headings "How to Mark the Required Fields?" and "Should You Mark the Optional Fields, Too?"'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - asterisk convention
+    - required marker
+    - optional marking
+    - small
+    - red
+    - tag
+    - form
+    - question
+    - means
+    - i
+    - have
+    - answer
+    - word
+    - grey
+    - name
+    - box
+    - can
+    - skip
+    - star
+    - next
+    - label
+    - nobody
+    - explains
+    - boxes
+    - must
+    - filled
+    - stay
+    - empty
+    - tells
+    - screen
+    - reader
+    - cannot
+    - left
+    - blank
+    - 答えを飛ばせない質問の横に付いた、小さな赤い札
+    - 空けておいてよい欄の名前の後ろに付く、薄い灰色の「任意」の文字
+    - 意味が説明されないまま項目名の横に付いている星印
+    - フォームのどの欄が必須で、どの欄が空でよいかを見分ける目印
+    - 空欄では送れないことを読み上げソフトにも伝えるための、ラベルの書き方
+---
+
+<EntryPage />

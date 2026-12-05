@@ -1,0 +1,455 @@
+<main class="rb-root" id="rb-top">
+  <section class="rb-card" aria-labelledby="rb-title">
+    <h1 class="rb-title" id="rb-title">Parcel pick-up</h1>
+    <div class="rb-form">
+      <div class="rb-row">
+        <label class="rb-label" for="rb-order"
+          ><span>Order name</span><span class="rb-badge">Required</span></label
+        >
+        <div class="rb-cell">
+          <input
+            class="rb-input"
+            id="rb-order"
+            type="text"
+            required
+            autocomplete="off"
+            aria-describedby="rb-order-eg"
+          />
+          <p class="rb-eg" id="rb-order-eg">For example: Spring seed order</p>
+          <p class="rb-error" role="alert">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+              <circle cx="8" cy="8" r="7" />
+              <path d="M8 4.5v4M8 11v.5" />
+            </svg>
+            <span>Error: enter the order name.</span>
+          </p>
+        </div>
+      </div>
+      <div class="rb-row">
+        <label class="rb-label" for="rb-shop"><span>Shop name</span></label>
+        <div class="rb-cell">
+          <input
+            class="rb-input"
+            id="rb-shop"
+            type="text"
+            autocomplete="off"
+            aria-describedby="rb-shop-eg"
+          />
+          <p class="rb-eg" id="rb-shop-eg">For example: Alder Mill</p>
+        </div>
+      </div>
+      <div class="rb-row">
+        <label class="rb-label" for="rb-branch"><span>Branch</span></label>
+        <div class="rb-cell">
+          <input
+            class="rb-input"
+            id="rb-branch"
+            type="text"
+            autocomplete="off"
+            aria-describedby="rb-branch-eg"
+          />
+          <p class="rb-eg" id="rb-branch-eg">For example: Brindle Lane</p>
+        </div>
+      </div>
+      <div class="rb-row">
+        <label class="rb-label" for="rb-person"
+          ><span>Pick-up person</span
+          ><span class="rb-badge">Required</span></label
+        >
+        <div class="rb-cell">
+          <input
+            class="rb-input"
+            id="rb-person"
+            type="text"
+            required
+            autocomplete="off"
+            aria-describedby="rb-person-eg"
+          />
+          <p class="rb-eg" id="rb-person-eg">For example: Sam Cinder</p>
+          <p class="rb-error" role="alert">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+              <circle cx="8" cy="8" r="7" />
+              <path d="M8 4.5v4M8 11v.5" />
+            </svg>
+            <span>Error: enter the name of the person who collects.</span>
+          </p>
+        </div>
+      </div>
+      <div class="rb-row">
+        <label class="rb-label" for="rb-room"><span>Floor or room</span></label>
+        <div class="rb-cell">
+          <input
+            class="rb-input"
+            id="rb-room"
+            type="text"
+            autocomplete="off"
+            aria-describedby="rb-room-eg"
+          />
+          <p class="rb-eg" id="rb-room-eg">For example: Second floor</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rb-key" aria-labelledby="rb-key-title">
+    <h2 id="rb-key-title">States</h2>
+    <p class="rb-key-intro">
+      Only the rows that must be filled carry the badge, and it sits in the
+      label cell, so the badges line up down one edge. The badge is text and the
+      box has the required attribute, so a screen reader says it too. Each look
+      is held still here and named, drawn as it stands on a phone: the label
+      cell above the box, with the badge beside the label.
+    </p>
+    <ul class="rb-states">
+      <li class="rb-state">
+        <div class="rb-sample" aria-hidden="true">
+          <div class="rb-row is-stacked">
+            <span class="rb-label"><span>Shop name</span></span>
+            <div class="rb-cell">
+              <span class="rb-input"></span>
+              <span class="rb-eg">For example: Alder Mill</span>
+            </div>
+          </div>
+        </div>
+        <div class="rb-state-words">
+          <h3>Optional row</h3>
+          <p>
+            No badge and nothing else: the row that may stay empty is quiet.
+          </p>
+        </div>
+      </li>
+      <li class="rb-state">
+        <div class="rb-sample" aria-hidden="true">
+          <div class="rb-row is-stacked">
+            <span class="rb-label"
+              ><span>Order name</span
+              ><span class="rb-badge">Required</span></span
+            >
+            <div class="rb-cell">
+              <span class="rb-input"></span>
+              <span class="rb-eg">For example: Spring seed order</span>
+            </div>
+          </div>
+        </div>
+        <div class="rb-state-words">
+          <h3>Required row</h3>
+          <p>
+            A red badge with the word Required at the edge of the label cell.
+          </p>
+        </div>
+      </li>
+      <li class="rb-state">
+        <div class="rb-sample" aria-hidden="true">
+          <div class="rb-row is-stacked">
+            <span class="rb-label"
+              ><span>Order name</span
+              ><span class="rb-badge">Required</span></span
+            >
+            <div class="rb-cell">
+              <span class="rb-input is-hover"></span>
+              <span class="rb-eg">For example: Spring seed order</span>
+            </div>
+          </div>
+        </div>
+        <div class="rb-state-words">
+          <h3>Hover</h3>
+          <p>The edge of the box under the pointer turns lighter.</p>
+        </div>
+      </li>
+      <li class="rb-state">
+        <div class="rb-sample" aria-hidden="true">
+          <div class="rb-row is-stacked">
+            <span class="rb-label"
+              ><span>Order name</span
+              ><span class="rb-badge">Required</span></span
+            >
+            <div class="rb-cell">
+              <span class="rb-input is-focus"></span>
+              <span class="rb-eg">For example: Spring seed order</span>
+            </div>
+          </div>
+        </div>
+        <div class="rb-state-words">
+          <h3>Focus</h3>
+          <p>A double ring stands off the box for the keyboard.</p>
+        </div>
+      </li>
+      <li class="rb-state">
+        <div class="rb-sample" aria-hidden="true">
+          <div class="rb-row is-stacked">
+            <span class="rb-label"
+              ><span>Order name</span
+              ><span class="rb-badge">Required</span></span
+            >
+            <div class="rb-cell">
+              <span class="rb-input">Spring seed order</span>
+              <span class="rb-eg">For example: Spring seed order</span>
+            </div>
+          </div>
+        </div>
+        <div class="rb-state-words">
+          <h3>Filled</h3>
+          <p>The badge stays after the row is filled: it describes the row.</p>
+        </div>
+      </li>
+      <li class="rb-state">
+        <div class="rb-sample" aria-hidden="true">
+          <div class="rb-row is-stacked">
+            <span class="rb-label"
+              ><span>Order name</span
+              ><span class="rb-badge">Required</span></span
+            >
+            <div class="rb-cell">
+              <span class="rb-input is-bad"></span>
+              <span class="rb-eg">For example: Spring seed order</span>
+              <span class="rb-error is-shown">
+                <svg viewBox="0 0 16 16" width="16" height="16">
+                  <circle cx="8" cy="8" r="7" />
+                  <path d="M8 4.5v4M8 11v.5" />
+                </svg>
+                <span>Error: enter the order name.</span>
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="rb-state-words">
+          <h3>Left empty</h3>
+          <p>
+            After the reader leaves the empty box it gets a red edge and a
+            sentence with an icon.
+          </p>
+        </div>
+      </li>
+    </ul>
+  </section>
+</main>
+<style>
+  .rb-root,
+  .rb-root *,
+  .rb-root *::before,
+  .rb-root *::after {
+    box-sizing: border-box;
+  }
+  .rb-root {
+    display: grid;
+    gap: 32px;
+    align-self: start;
+    width: 100%;
+    max-width: 52rem;
+    min-width: 0;
+    text-align: left;
+    color: #f5f5f5;
+  }
+  :where(.rb-root) :is(h1, h2, h3, p, ul) {
+    margin: 0;
+    padding: 0;
+  }
+  :where(.rb-root) ul {
+    list-style: none;
+  }
+
+  /* The form: one bordered block whose rows are a grey label cell and a cell for the box */
+  .rb-card {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+  }
+  .rb-title {
+    font-size: 1.375rem;
+    line-height: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .rb-form {
+    display: grid;
+    min-width: 0;
+    border: 1px solid #3a3a3a;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #101010;
+  }
+  .rb-row {
+    display: grid;
+    min-width: 0;
+    border-top: 1px solid #3a3a3a;
+  }
+  .rb-row:first-child {
+    border-top: 0;
+  }
+  @media (min-width: 40rem) {
+    .rb-row:not(.is-stacked) {
+      grid-template-columns: minmax(9rem, 13rem) minmax(0, 1fr);
+    }
+  }
+
+  /* The label cell is the label itself, so a press anywhere on it puts the cursor in the box */
+  .rb-label {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    padding: 12px 16px;
+    background: #1c1c1e;
+    color: #f5f5f5;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  @media (min-width: 40rem) {
+    .rb-row:not(.is-stacked) .rb-label {
+      border-right: 1px solid #3a3a3a;
+    }
+  }
+  .rb-badge {
+    flex: none;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: #c4332b;
+    color: #fff;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .rb-cell {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+    min-width: 0;
+    padding: 12px 16px;
+  }
+
+  /* The box: a full-width field, never at the width its own words give it */
+  .rb-input {
+    display: block;
+    width: 100%;
+    max-width: 24rem;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #8a8a8a;
+    border-radius: 8px;
+    background: #0a0a0a;
+    color: #f5f5f5;
+    font: inherit;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  span.rb-input {
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .rb-eg {
+    color: #b3b3b3;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  /* The error appears once the reader has left the box empty; the native check decides, and no script runs */
+  .rb-error {
+    display: none;
+    align-items: flex-start;
+    gap: 8px;
+    color: #ff9a9a;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+  .rb-error svg {
+    flex: none;
+    margin-top: 2px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+  .rb-cell:has(.rb-input:user-invalid) .rb-error,
+  .rb-error.is-shown {
+    display: flex;
+  }
+  .rb-input:user-invalid,
+  .rb-input.is-bad {
+    border: 2px solid #ff6b6b;
+    padding: 0 11px;
+  }
+
+  /* Hover answers only where a pointer hovers; a tap leaves nothing lit */
+  @media (hover: hover) {
+    .rb-input:hover {
+      border-color: #d4d4d4;
+    }
+  }
+  .rb-input.is-hover {
+    border-color: #d4d4d4;
+  }
+  /* The double ring: black against the box, then white */
+  .rb-input:focus-visible,
+  .rb-input.is-focus {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px #000;
+  }
+
+  /* The key of states: held-still pictures beside their names */
+  .rb-key {
+    display: grid;
+    gap: 12px;
+  }
+  .rb-key h2 {
+    font-size: 1.125rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .rb-key-intro {
+    max-width: 40rem;
+    color: #b3b3b3;
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+    text-wrap: pretty;
+  }
+  .rb-states {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    align-items: start;
+  }
+  .rb-state {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+    padding: 8px;
+    border: 1px solid #2e2e2e;
+    border-radius: 14px;
+    background: #141414;
+  }
+  .rb-sample {
+    min-width: 0;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #101010;
+  }
+  .rb-sample .rb-row {
+    border-top: 0;
+  }
+
+  .rb-state-words {
+    display: grid;
+    gap: 2px;
+    padding: 4px 4px 6px;
+  }
+  .rb-state h3 {
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .rb-state-words p {
+    color: #b3b3b3;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+</style>

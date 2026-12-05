@@ -875,7 +875,9 @@ and its classes (`state-key-class-names.ts`).
   that stands in a page narrower than three samples side by side, asks for `layout="stacked"`: one column at every
   width, each sample above its words, so that no sample is squeezed into 152px and no word breaks inside itself (the
   review of #143 named such samples, V16). The sign-in blocks, the order button, the one card, the providers dialog and
-  the save bar use it.
+  the save bar use it. A key whose samples are that wide but whose page is wide enough for the columns (a form with
+  its rules or its messages) asks for `layout="samples-above"`: the columns of the default, each sample above its words
+  at the item's whole width.
 - The live specimen is the real thing, and the key is the page naming what each look is. A sample is held in its state
   by plain classes, not by the pointer, the keyboard or the board.
 - A sample is a picture: `aria-hidden`, with nothing in it that takes focus, so that it is never a Tab stop
