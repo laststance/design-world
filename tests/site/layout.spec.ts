@@ -101,10 +101,19 @@ test.describe('without scripts', () => {
         .locator('visible=true')
         .first()
 
+    // The area is a group, whose summary is the control that opens it ("The page tree" of DESIGN.md)
+    const areaGroup = page
+      .locator('[data-blume-nav-tree] summary')
+      .filter({ hasText: /^Components$/u })
+      .locator('visible=true')
+      .first()
+
     // Assert
+    await expect(areaGroup).toHaveCSS('color', 'rgb(255, 255, 255)')
+    // The group's own page is the first row inside it, a row like the entries': the second grey
     await expect(row('[href="/atlas/components"]')).toHaveCSS(
       'color',
-      'rgb(255, 255, 255)',
+      'rgb(182, 182, 182)',
     )
     await expect(row('[aria-current="page"]')).toHaveCSS(
       'color',
