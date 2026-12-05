@@ -41,6 +41,13 @@ export const TOKEN_CLASS =
   'rounded-sm bg-white/10 px-1.5 py-0.5 font-mono text-xs leading-[0] text-neutral-200'
 
 /**
+ * A `code` word inside a line of text. Its own face (Geist Mono) stands a different distance from the baseline than the
+ * text's, which makes the line one pixel taller or shorter on each machine (21 px and 20 px); with no line height of its
+ * own it adds nothing to the line, as {@link TOKEN_CLASS} adds nothing to its label's.
+ */
+export const INLINE_CODE_CLASS = 'leading-[0]'
+
+/**
  * The shape and the look every control of the form shares: 44 px tall, a quiet border that lightens under the pointer,
  * a white outline off its edge while it has the keyboard. The tint of a filled field (`data-autofilled`) is pale blue
  * with dark text, as a browser draws it whatever the page's colours are; an error (`data-invalid`) is a dashed rose

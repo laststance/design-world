@@ -935,10 +935,9 @@
             <text class="cat" x="211.2" y="205" text-anchor="middle">Thu</text>
             <text class="cat" x="259.5" y="205" text-anchor="middle">Fri</text>
             <text class="cat" x="307.8" y="205" text-anchor="middle">Sat</text>
-            <text class="none" x="187" y="121" text-anchor="middle">
-              No sales yet
-            </text>
           </svg>
+          <!-- The words stand over the drawing, in a box of a set width: the box of SVG text is the machine's own height -->
+          <span class="none" aria-hidden="true">No sales yet</span>
         </div>
         <p class="msg">
           No sales have been recorded yet. The bars appear after the first sale.
@@ -1212,12 +1211,26 @@
     line-height: 1.4;
     color: #d4d4d4;
   }
+  /* The empty chart's words are over the drawing (340 by 238 units): a box 8rem wide, centred on x = 187 and set so that
+     its 13px line stands where the words' baseline did (y = 121) */
   .sp .none {
+    position: absolute;
+    top: calc(121 / 238 * 100% - 10px);
+    left: calc(187 / 340 * 100% - 4rem);
+    display: block;
+    width: 8rem;
     font-size: 13px;
-    fill: #b3b3b3;
+    line-height: 16px;
+    text-align: center;
+    color: #b3b3b3;
+    pointer-events: none;
   }
   .sp .empty .grid-line {
     stroke-dasharray: 3 4;
+  }
+  /* As wide as its drawing (the drawing stops at 32rem), so that the words over it stand by the drawing's shares */
+  .sp .plot.empty {
+    max-width: 32rem;
   }
   .sp .msg {
     font-size: 0.875rem;

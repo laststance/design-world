@@ -59,9 +59,13 @@ export const BACK_BUTTON_CLASS =
 export const MINI_FRAME_CLASS =
   'relative block h-20 w-36 overflow-hidden rounded-md border border-white/15 bg-neutral-950'
 
-/** The small picture of a view, for the pair in the picture of a plain swap. */
+/**
+ * The small picture of a view, for the pair in the picture of a plain swap. It does not shrink: in a flex row it gave up
+ * the width of its neighbours' words (66.56 px on one machine, 66.97 on another), so what stands inside it came out a
+ * pixel apart.
+ */
 export const MINI_FRAME_SMALL_CLASS =
-  'relative block h-10 w-[4.25rem] overflow-hidden rounded border border-white/15 bg-neutral-950'
+  'relative block h-10 w-[4.25rem] shrink-0 overflow-hidden rounded border border-white/15 bg-neutral-950'
 
 /** The tiles of the list picture in the key: a grid of six. */
 export const MINI_GRID_CLASS = 'grid h-full grid-cols-3 gap-1 p-1.5'

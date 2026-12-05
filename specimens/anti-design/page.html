@@ -413,6 +413,16 @@
   .sp .ad-buy input[type='text'] {
     width: min(100%, 18rem);
   }
+  /* A select as the browser draws it takes its fill from the machine (white on one, light grey on another): the fill is
+     set, and the rest of the select is still the browser's own */
+  .sp .ad-buy select {
+    background-color: #ffffff;
+  }
+  /* A field's own width comes from the machine (twenty of its letters, which each machine measures its own way: 174px on
+     one, 215px on another), and the stage that holds it is as wide as its content: the field is set to a width */
+  .sp .ad-stage input[type='text'] {
+    width: 10.375rem;
+  }
   .sp .ad-check {
     display: flex;
     align-items: center;

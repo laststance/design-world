@@ -24,6 +24,7 @@ import {
   ACTIONS_CLASS,
   FILL_BUTTON_CLASS,
   FORM_CLASS,
+  INLINE_CODE_CLASS,
   SAVED_NOTE_CLASS,
   SAVE_BUTTON_CLASS,
   TOOLBAR_BUTTON_CLASS,
@@ -150,8 +151,8 @@ export default function ContactForm(): ReactElement {
           </h1>
           <p className="text-sm text-neutral-300">
             A pretend checkout form. Each field carries a real{' '}
-            <code>autocomplete</code> token, written under its label. Nothing is
-            saved or sent.
+            <code className={INLINE_CODE_CLASS}>autocomplete</code> token,
+            written under its label. Nothing is saved or sent.
           </p>
         </header>
         <div className="min-h-32 rounded-lg border border-white/10 bg-neutral-900 px-3 py-2 sm:min-h-24">

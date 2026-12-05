@@ -386,7 +386,10 @@
     border-left: 1px solid #4a4a4a;
     font-weight: 500;
   }
+  /* A select as the browser draws it is as wide as its own arrow and letters, which each machine measures its own way
+     (76px on one, 80px on another), and the field beside it moves with it: the select is set to a width */
   .sp .addsel {
+    width: 4.75rem;
     border-right: 1px solid #4a4a4a;
   }
   .sp .addbtn:hover {
