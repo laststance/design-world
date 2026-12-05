@@ -22,7 +22,7 @@ export const GRID_CLASS =
 export const HEADER_ROW_CLASS = `${COLUMNS_CLASS} border-b border-white/15 bg-white/5 text-xs font-medium tracking-wide text-neutral-400`
 
 /** A column name. */
-export const HEADER_CELL_CLASS = 'px-3 py-2'
+export const HEADER_CELL_CLASS = 'px-2 sm:px-3 py-2'
 
 /**
  * A row of the body: 44 px tall at least, a line under it, a lighter surface under the pointer, a white bar and a
@@ -32,7 +32,7 @@ export const ROW_CLASS = `${COLUMNS_CLASS} min-h-11 items-center border-b border
 
 /** A cell of a row: tall enough for a finger, with an inset outline when the cell has the keyboard. */
 export const CELL_CLASS =
-  'flex min-h-11 min-w-0 items-center px-3 py-1.5 outline-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white'
+  'flex min-h-11 min-w-0 items-center whitespace-nowrap px-2 sm:px-3 py-1.5 outline-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white'
 
 /** The first cell: the chevron, the name and the badge side by side, and less padding on the left for the chevron. */
 export const TITLE_CELL_CLASS =

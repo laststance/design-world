@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import type { Page } from '@playwright/test'
+import type { Browser, Page } from '@playwright/test'
 
 /**
  * Holds what the four visual reviews of batch 8 (#143) measured on its specimens (V2 to V17 of their record): each test
@@ -168,21 +168,18 @@ test('the app shortcut keeps three icons to a row where its panel shares the wid
   await openSpecimen(page, '/specimens/app-shortcut--home-screen')
 
   // Act
-  const iconsOfFirstRow = await page.evaluate(() => {
-    const icons = Array.from(document.querySelectorAll('button')).filter(
-      (button) =>
-        ['Tidewatch', 'Pocketbook', 'Beacon'].some((name) =>
-          button.textContent?.includes(name),
-        ),
+  const columns = await page.evaluate(() => {
+    const icon = Array.from(document.querySelectorAll('button')).find(
+      (button) => button.textContent?.includes('Tidewatch'),
     )
-    const first = icons[0]?.getBoundingClientRect().top ?? 0
-    return icons.filter(
-      (icon) => Math.abs(icon.getBoundingClientRect().top - first) < 2,
-    ).length
+    const grid = icon?.closest('.grid')
+    return grid === null || grid === undefined
+      ? 0
+      : getComputedStyle(grid).gridTemplateColumns.split(' ').length
   })
 
   // Assert
-  expect(iconsOfFirstRow).toBe(3)
+  expect(columns).toBe(3)
 })
 
 test('the navigation rail leaves its width to the page: it changes in one step and never through squeezed frames', async ({
@@ -320,6 +317,41 @@ test('the charts and the cards of the 1280 pages use the width they are given', 
   expect(new Set(cardHeights).size).toBeGreaterThan(1)
 })
 
+/**
+ * Presses the thing a specimen offers to press with the mouse, holds the press, and reads the transform it has then.
+ *
+ * @param browser - The browser, which makes a window of its own for the reader's preference.
+ * @param address - The specimen's address.
+ * @param selector - The thing to press.
+ * @param reducedMotion - What the reader asks of motion.
+ * @returns The computed transform of the pressed thing.
+ */
+async function transformWhilePressed(
+  browser: Browser,
+  address: string,
+  selector: string,
+  reducedMotion: 'no-preference' | 'reduce',
+): Promise<string> {
+  const context = await browser.newContext({
+    reducedMotion,
+    viewport: { width: 1280, height: 900 },
+  })
+  const page = await context.newPage()
+  await openSpecimen(page, address)
+  const target = page.locator(selector).first()
+  // The thing to press may stand below the first screen
+  await target.scrollIntoViewIfNeeded()
+  await target.hover()
+  await page.mouse.down()
+  await page.waitForTimeout(400)
+  const transform = await target.evaluate(
+    (element) => getComputedStyle(element).transform,
+  )
+  await page.mouse.up()
+  await context.close()
+  return transform
+}
+
 test.describe('the press of a specimen', () => {
   const PRESSED = [
     ['complication--families', 'a.cp'],
@@ -333,36 +365,25 @@ test.describe('the press of a specimen', () => {
       browser,
     }) => {
       // Arrange
-      const transforms: string[] = []
+      const address = `/specimens/${variant}`
 
       // Act
-      // The reader who allows motion first, then the one who asks for less
-      for (const reducedMotion of ['no-preference', 'reduce'] as const) {
-        const context = await browser.newContext({
-          reducedMotion,
-          viewport: { width: 1280, height: 900 },
-        })
-        const page = await context.newPage()
-        await openSpecimen(page, `/specimens/${variant}`)
-        const target = page.locator(selector).first()
-        const box = await target.boundingBox()
-        await page.mouse.move(
-          (box?.x ?? 0) + (box?.width ?? 0) / 2,
-          (box?.y ?? 0) + (box?.height ?? 0) / 2,
-        )
-        await page.mouse.down()
-        await page.waitForTimeout(400)
-        transforms.push(
-          await target.evaluate(
-            (element) => getComputedStyle(element).transform,
-          ),
-        )
-        await page.mouse.up()
-        await context.close()
-      }
+      const allowed = await transformWhilePressed(
+        browser,
+        address,
+        selector,
+        'no-preference',
+      )
+      const asked = await transformWhilePressed(
+        browser,
+        address,
+        selector,
+        'reduce',
+      )
 
       // Assert
-      expect(transforms).toEqual(['matrix(0.96, 0, 0, 0.96, 0, 0)', 'none'])
+      expect(allowed).toBe('matrix(0.96, 0, 0, 0.96, 0, 0)')
+      expect(asked).toBe('none')
     })
   }
 })
