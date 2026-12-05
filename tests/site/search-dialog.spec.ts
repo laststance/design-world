@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test'
 
 import { entryStates } from './content-state.ts'
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
+import { pressTab } from './tab-key.ts'
 
 /** A query that no page of the site matches: it has no word the index knows. */
 const MISS_QUERY = 'zxqvj kwpf'
@@ -114,7 +115,7 @@ test.describe('with a mouse and a keyboard', () => {
     await expect(firstArea).toBeVisible()
 
     // Act
-    await page.keyboard.press('Tab')
+    await pressTab(page)
 
     // Assert
     await expect(firstArea).toBeFocused()
@@ -331,15 +332,10 @@ test.describe('with a mouse and a keyboard', () => {
         page,
       }) => {
         // Arrange
+        // Without motion the page has arrived at once, and axe reads the colours as they end up
+        await page.emulateMedia({ reducedMotion: 'reduce' })
         await page.setViewportSize({ width, height: 800 })
         await page.goto('/')
-        await page.evaluate(async () => {
-          await Promise.allSettled(
-            document
-              .getAnimations()
-              .map(async (animation) => animation.finished),
-          )
-        })
         await page.keyboard.press('Control+k')
         const dialog = page.getByRole('dialog', { name: 'Search Design World' })
         await dialog.getByRole('combobox').fill(query)
