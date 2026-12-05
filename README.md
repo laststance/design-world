@@ -367,9 +367,12 @@ elements exactly (with the fingerprints in `tests/site/still-looks.json`), and t
 letters. After changing a specimen, run `pnpm specimens:record` and review the tree's diff with the still. The tests
 take their cases from the variants' files and the entries' files.
 
-CI runs the checks on every push to `main` and every pull request to `main` (`.github/workflows/`: Format, Lint,
-TypeCheck, Test, Build, E2E, Walk and Fallow), plus a report-only fallow job (audit, flags, security, similar code,
-suppressions) that writes to the job summary. The Live and Rebuild workflows are in "Hosting".
+CI runs the quick checks on every push to `main` and every pull request to `main` (`.github/workflows/`: Format, Lint,
+TypeCheck, Test, Build and Fallow), plus a report-only fallow job (audit, flags, security, similar code, suppressions)
+that writes to the job summary; the similar-code vectors are cached between runs, so that the job embeds only the
+functions that changed. E2E and Walk run on every push to `main` and on demand, not on a pull request
+(`gh workflow run e2e.yml --ref <branch>`, `gh workflow run walk.yml --ref <branch>`): in each of their jobs the browser
+download runs beside the builds (`parallel` steps). The Live and Rebuild workflows are in "Hosting".
 
 On a new machine, `pnpm test:e2e` and `pnpm walk` need the browsers once: `pnpm exec playwright install chromium
 firefox webkit`.
