@@ -1,0 +1,94 @@
+import { expect, test } from 'vitest'
+
+import {
+  bellName,
+  INITIAL_NOTICE_STATE,
+  noticeReducer,
+  unreadCount,
+  visibleNotices,
+} from './notice-model.ts'
+
+test('the list starts with three unread notices, so that the bell has something to count', () => {
+  // Arrange
+  const state = INITIAL_NOTICE_STATE
+
+  // Act
+  const count = unreadCount(state)
+
+  // Assert
+  expect(count).toBe(3)
+  expect(bellName(count)).toBe('Notifications, 3 unread')
+})
+
+test('opening a notice reads it, and the count falls by one', () => {
+  // Arrange
+  const state = INITIAL_NOTICE_STATE
+
+  // Act
+  const opened = noticeReducer(state, { type: 'open', id: 'launch' })
+
+  // Assert
+  expect(unreadCount(opened)).toBe(2)
+  expect(opened.note).toBe(
+    'Opened: New comment on Launch plan. A real page shows it here.',
+  )
+})
+
+test('marking all as read clears the count and the bell name loses its number', () => {
+  // Arrange
+  const state = INITIAL_NOTICE_STATE
+
+  // Act
+  const read = noticeReducer(state, { type: 'mark-all-read' })
+
+  // Assert
+  expect(unreadCount(read)).toBe(0)
+  expect(bellName(unreadCount(read))).toBe('Notifications')
+})
+
+test('removing a notice takes it out of the list and says which', () => {
+  // Arrange
+  const state = INITIAL_NOTICE_STATE
+
+  // Act
+  const removed = noticeReducer(state, { type: 'dismiss', id: 'export' })
+
+  // Assert
+  expect(removed.notices).toHaveLength(7)
+  expect(removed.note).toBe('Removed: Export to CSV finished.')
+})
+
+test('choosing not to hear comments takes them out of the list and out of the count', () => {
+  // Arrange
+  const state = INITIAL_NOTICE_STATE
+
+  // Act
+  const saved = noticeReducer(state, {
+    type: 'save-settings',
+    hearsTasks: true,
+    hearsComments: false,
+  })
+
+  // Assert
+  expect(visibleNotices(saved)).toHaveLength(5)
+  expect(unreadCount(saved)).toBe(2)
+})
+
+test('restoring the samples brings every notice back and keeps what the reader chose to hear', () => {
+  // Arrange
+  const emptied = {
+    ...noticeReducer(INITIAL_NOTICE_STATE, {
+      type: 'save-settings',
+      hearsTasks: true,
+      hearsComments: false,
+    }),
+    notices: [],
+  }
+
+  // Act
+  const restored = noticeReducer(emptied, { type: 'restore-samples' })
+
+  // Assert
+  expect(restored.notices).toHaveLength(8)
+  expect(restored.hearsComments).toBe(false)
+})

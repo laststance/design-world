@@ -1,0 +1,97 @@
+---
+title: Toggletip
+description: A toggletip is a small tip revealed by pressing its control rather than by hovering, so that it works by touch and by keyboard and may hold links or buttons.
+type: term
+mode: wide
+area: components
+otherNames:
+  - Toggle tip
+  - Info popover
+  - Help bubble
+  - Info label
+describedAs:
+  - a little bubble that opens when I tap a word with a dotted underline
+  - the box that explains a term and shows an arrow pointing back at it
+  - an explanation that appears on my phone where hovering is not possible
+  - the small i beside a form label that I press to read more
+  - a note that stays until I tap the word again or press Escape
+describedAsJa:
+  - 点線の下線がついた言葉をタップすると出てくる小さな吹き出し
+  - 用語の意味を説明して、その言葉を指す矢印がついた箱
+  - ホバーできないスマホで、押すと出てくる補足の説明
+  - フォームのラベルの横にある「i」を押すと読める案内
+  - もう一度タップするか Escape キーを押すまで出たままのメモ
+notTheSameAs:
+  - entry: tooltip
+    difference: a tooltip opens on hover or focus and holds plain text only, where a toggletip opens on a press and may hold links
+  - entry: popover
+    difference: a popover is any panel a press opens, where the whole job of a toggletip is to explain the control beside it
+usedFor: A glossary term in a sentence, an i beside a form label or a help icon next to a setting opens one when pressed. The tip stays until the person closes it, because nothing about it depends on where a pointer went. It is the touch and keyboard answer to a tooltip, and its words are read out when it opens.
+checks:
+  - The control that opens it is a real button with aria-expanded, and a second press, Escape and a press elsewhere all close the tip.
+  - The words of the tip are in a live region that was on the page before they were set, so that a screen reader reads them when the tip opens and the focus stays on the control.
+  - The tip stays inside the screen with a gutter, flips to the other side when there is no room, and its arrow keeps pointing at the control.
+  - The control has a target of 44 by 44 px on a touch screen even when it is a word inside a sentence.
+  - The tip fades in only where motion is welcome, and it never covers the control it explains.
+read:
+  - title: Toggletip
+    url: https://vocab.design/toggletip
+    publisher: vocab.design
+    kind: Reference
+    lookFor: why a press and not a hover opens it, and where it differs from a popover
+  - title: Tooltips and toggletips
+    url: https://inclusive-components.design/tooltips-toggletips/
+    publisher: Inclusive Components
+    kind: Article
+    lookFor: the live region that holds the tip's words and how the tip is announced when it opens
+  - title: Toggletip
+    url: https://carbondesignsystem.com/components/toggletip/usage/
+    publisher: Carbon Design System
+    kind: Guidelines
+    lookFor: the trigger, the caret tip, and what a toggletip may hold that a tooltip may not
+see: []
+platform: web
+tier: 2
+search:
+  keywords:
+    - toggle tip
+    - info popover
+    - help bubble
+    - info label
+    - little
+    - opens
+    - i
+    - tap
+    - word
+    - dotted
+    - underline
+    - box
+    - explains
+    - term
+    - shows
+    - arrow
+    - pointing
+    - back
+    - explanation
+    - appears
+    - my
+    - phone
+    - hovering
+    - possible
+    - small
+    - form
+    - press
+    - read
+    - more
+    - note
+    - stays
+    - again
+    - escape
+    - 点線の下線がついた言葉をタップすると出てくる小さな吹き出し
+    - 用語の意味を説明して、その言葉を指す矢印がついた箱
+    - ホバーできないスマホで、押すと出てくる補足の説明
+    - フォームのラベルの横にある「i」を押すと読める案内
+    - もう一度タップするか Escape キーを押すまで出たままのメモ
+---
+
+<EntryPage />

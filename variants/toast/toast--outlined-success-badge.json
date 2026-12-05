@@ -1,0 +1,14 @@
+{
+  "id": "toast--outlined-success-badge",
+  "entry": "toast",
+  "title": "Outlined toast with a corner badge",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "The outline, the words and a mark on the corner badge carry the outcome, so that the meaning shows from the border and never from colour alone.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "toast/OutlinedBadge.tsx",
+  "sourceHash": "e18a50ee8a52f9a308fb1f050311375cc1d8863202bfaaa7330f57f7215ccd32"
+}
