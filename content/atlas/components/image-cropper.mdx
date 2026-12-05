@@ -1,0 +1,133 @@
+---
+title: Image cropper
+description: An image cropper is a control that lets a person choose which part of a picture to keep, by moving and resizing a box over it, and shows what the box keeps.
+type: term
+mode: wide
+area: components
+otherNames:
+  - Image crop
+  - Cropper
+  - Image cropping tool
+describedAs:
+  - a box I drag over a photo to choose which part to keep
+  - the screen that trims my picture into a square before it becomes my profile photo
+  - little handles on the corners of a picture that I pull inwards to cut off the edges
+  - a bright rectangle over a dimmed photo with a small preview of what will be left
+  - sliders to zoom, turn and straighten a photo, then a button to apply
+describedAsJa:
+  - 写真の上の枠をドラッグして、残したい部分を選ぶ画面
+  - プロフィール写真を正方形に整える画面
+  - 写真の四隅のつまみを内側へ引っ張って、余分な端を落とすもの
+  - 暗くなった写真の上に明るい長方形が出て、残る部分の小さな見本も見える画面
+  - 拡大、回転、傾きを直すスライダーと「適用」ボタンがある写真の編集画面
+notTheSameAs:
+  - entry: file-upload
+    difference: takes a file in from the device; an image cropper works on a picture that is already on the page and keeps part of it
+  - entry: slider
+    difference: picks one value along a line; an image cropper uses two sliders for zoom and straighten, and also moves and resizes a box in two directions
+usedFor: 'Image croppers sit in the step where a picture is added: a profile photo set to a square, a cover image fitted to a banner, a scan trimmed before it is attached. The job is to let the person choose which part of the picture is kept, by moving and resizing a box over it, with a ratio to hold where the result must fit a fixed shape. A preview shows what will remain.'
+checks:
+  - The crop box moves by mouse, by finger or pen and by the arrow keys, each of its eight handles resizes it from its edge or corner, and neither the box nor a handle can take it outside the picture.
+  - Choosing an aspect ratio refits the box at once and keeps the ratio while a handle resizes it, and a preview shows what the box keeps.
+  - After every change a live region says the crop as x, y, width and height in pixels of the source and as a ratio, and says which edge held the box back when one did.
+  - Zoom, a quarter turn and a slight straightening change what the box keeps, Reset puts the starting crop back, and Apply shows the result.
+  - On a touch screen every handle and control takes a press of 44 by 44 px, and a finger on the picture outside the box and its handles still scrolls the page.
+read:
+  - title: Cropper.js
+    url: https://github.com/fengyuanchen/cropperjs
+    publisher: GitHub
+    kind: Library
+    lookFor: a JavaScript image cropper, the best known one, and the names of its parts
+  - title: ngx-image-cropper
+    url: https://github.com/Mawi137/ngx-image-cropper
+    publisher: GitHub
+    kind: Library
+    lookFor: an image cropper with an aspect ratio to keep, a focusable cropper frame with a label, and the events for an image that loaded or failed
+  - title: antd-img-crop
+    url: https://github.com/nanxiaobei/antd-img-crop
+    publisher: GitHub
+    kind: Library
+    lookFor: an image cropper placed in an upload, with a zoom slider, a rotation slider, an aspect slider and a reset button
+  - title: React Image Crop
+    url: https://github.com/DominicTobias/react-image-crop
+    publisher: GitHub
+    kind: Library
+    lookFor: an image cropping tool that works by touch and by keyboard, with a free or a fixed aspect and a smallest crop size
+  - title: react-easy-crop
+    url: https://github.com/ValentinH/react-easy-crop
+    publisher: GitHub
+    kind: Library
+    lookFor: drag, zoom and rotate on one crop, and the crop's size given as pixels and as percentages
+  - title: Cropping (image)
+    url: https://en.wikipedia.org/wiki/Cropping_(image)
+    publisher: Wikipedia
+    kind: Reference
+    lookFor: what cropping removes, and why it is done, such as framing and changing the aspect ratio
+  - title: Slider pattern
+    url: https://www.w3.org/WAI/ARIA/apg/patterns/slider/
+    publisher: W3C WAI
+    kind: Guide
+    lookFor: the keys of a slider (arrows, Page Up and Page Down, Home and End) and the value attributes that a handle on an edge takes
+  - title: touch-action
+    url: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/touch-action
+    publisher: MDN Web Docs
+    kind: Documentation
+    lookFor: how an element keeps the browser from scrolling or zooming under a finger, so that a drag reaches the page's own code
+  - title: Pinch zoom gestures
+    url: https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events/Pinch_zoom_gestures
+    publisher: MDN Web Docs
+    kind: Documentation
+    lookFor: how two pointers are followed through their events to read a pinch
+see: []
+platform: web
+tier: 2
+siteKinds:
+  - product-app
+search:
+  keywords:
+    - image crop
+    - cropper
+    - image cropping tool
+    - box
+    - i
+    - drag
+    - photo
+    - choose
+    - part
+    - keep
+    - screen
+    - trims
+    - my
+    - picture
+    - square
+    - becomes
+    - profile
+    - little
+    - handles
+    - corners
+    - pull
+    - inwards
+    - cut
+    - edges
+    - bright
+    - rectangle
+    - dimmed
+    - small
+    - preview
+    - what
+    - will
+    - left
+    - sliders
+    - zoom
+    - turn
+    - straighten
+    - button
+    - apply
+    - 写真の上の枠をドラッグして、残したい部分を選ぶ画面
+    - プロフィール写真を正方形に整える画面
+    - 写真の四隅のつまみを内側へ引っ張って、余分な端を落とすもの
+    - 暗くなった写真の上に明るい長方形が出て、残る部分の小さな見本も見える画面
+    - 拡大、回転、傾きを直すスライダーと「適用」ボタンがある写真の編集画面
+---
+
+<EntryPage />
