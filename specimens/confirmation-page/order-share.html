@@ -1,0 +1,497 @@
+<main class="cp-root" id="cp-top">
+  <div class="cp-window">
+    <header class="cp-bar">
+      <p class="cp-brand">Hollin &amp; Dray</p>
+      <p class="cp-bar-note">Checkout complete</p>
+    </header>
+    <div class="cp-page">
+      <article class="cp-order" aria-labelledby="cp-order-title">
+        <div class="cp-head">
+          <span class="cp-tick" aria-hidden="true"></span>
+          <h1 id="cp-order-title">Thank you, your order is confirmed</h1>
+        </div>
+        <p class="cp-text">
+          We have emailed a receipt to the address on your account.
+        </p>
+        <dl class="cp-ref">
+          <dt>Order number</dt>
+          <dd>B-4172</dd>
+        </dl>
+        <ul class="cp-facts">
+          <li>Both items go to the delivery address on the order.</li>
+          <li>Expected between 10 and&nbsp;12&nbsp;December.</li>
+        </ul>
+        <section class="cp-help" aria-labelledby="cp-help-title">
+          <h2 id="cp-help-title">No email after ten&nbsp;minutes?</h2>
+          <p class="cp-text">
+            Look in your spam folder, then check that the address on your
+            account is right. The order is kept either way.
+          </p>
+        </section>
+        <a class="cp-row" href="#cp-details"
+          ><span>View order details</span><span class="cp-chev" aria-hidden="true"></span
+        ></a>
+        <p class="cp-after" id="cp-details" role="status">
+          A real shop opens the order page here.
+        </p>
+      </article>
+      <section class="cp-share" aria-labelledby="cp-share-title">
+        <h2 class="cp-share-head" id="cp-share-title">
+          Show a friend what you bought
+        </h2>
+        <div class="cp-share-body">
+          <div class="cp-item">
+            <svg class="cp-lamp" viewBox="0 0 48 48" aria-hidden="true">
+              <rect width="48" height="48" rx="8" fill="#e6dccb" />
+              <path
+                d="M16 38h16M24 38V22l9-10"
+                fill="none"
+                stroke="#3a342b"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path d="M28 8l10 10-8 4z" fill="#1f6a4c" />
+            </svg>
+            <p class="cp-item-name">Slate desk lamp, warm light</p>
+          </div>
+          <button class="cp-btn" type="button">
+            <span class="cp-btn-in">Share by message</span>
+          </button>
+          <button class="cp-btn" type="button">
+            <span class="cp-btn-in">Copy link</span>
+          </button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="cp-key" aria-labelledby="cp-key-title">
+    <h2 id="cp-key-title">States</h2>
+    <p class="cp-key-intro">
+      The live page above answers a pointer, the keyboard and a press. Each look
+      is held still here and named.
+    </p>
+    <ul class="cp-states">
+      <li class="cp-state">
+        <div class="cp-sample" aria-hidden="true">
+          <span class="cp-btn is-hover"
+            ><span class="cp-btn-in">Copy link</span></span
+          >
+        </div>
+        <div class="cp-state-words">
+          <h3>Hover</h3>
+          <p>A button under the pointer takes a warmer ground.</p>
+        </div>
+      </li>
+      <li class="cp-state">
+        <div class="cp-sample" aria-hidden="true">
+          <span class="cp-btn is-focus"
+            ><span class="cp-btn-in">Copy link</span></span
+          >
+        </div>
+        <div class="cp-state-words">
+          <h3>Focus</h3>
+          <p>A blue ring stands off the control for the keyboard.</p>
+        </div>
+      </li>
+      <li class="cp-state">
+        <div class="cp-sample" aria-hidden="true">
+          <span class="cp-btn is-press"
+            ><span class="cp-btn-in">Copy link</span></span
+          >
+        </div>
+        <div class="cp-state-words">
+          <h3>Press</h3>
+          <p>The control darkens and its words give a little while held.</p>
+        </div>
+      </li>
+      <li class="cp-state">
+        <div class="cp-sample" aria-hidden="true">
+          <span class="cp-row is-hover"
+            ><span>View order details</span
+            ><span class="cp-chev"></span
+          ></span>
+        </div>
+        <div class="cp-state-words">
+          <h3>Row link</h3>
+          <p>The whole row is the target, 44px high. Words underline on hover.</p>
+        </div>
+      </li>
+    </ul>
+  </section>
+</main>
+<style>
+  .cp-root,
+  .cp-root *,
+  .cp-root *::before,
+  .cp-root *::after {
+    box-sizing: border-box;
+  }
+  .cp-root {
+    display: grid;
+    gap: 32px;
+    align-self: start;
+    width: 100%;
+    max-width: 64rem;
+    min-width: 0;
+    text-align: left;
+    color: #f5f5f5;
+  }
+  .cp-root h1,
+  .cp-root h2,
+  .cp-root h3,
+  .cp-root p,
+  .cp-root ul,
+  .cp-root dl,
+  .cp-root dd {
+    margin: 0;
+    padding: 0;
+  }
+  .cp-root ul {
+    list-style: none;
+  }
+
+  /* The shop's own page: a paper ground, a bar with its name, a card and a side panel */
+  .cp-window {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+    min-height: calc(100vh - 48px);
+    padding: 16px;
+    border-radius: 14px;
+    background: #efe8dc;
+    color: #231f1a;
+    overflow-wrap: anywhere;
+  }
+  .cp-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+    padding: 4px 8px;
+  }
+  .cp-brand {
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .cp-bar-note {
+    font-size: 0.875rem;
+    color: #5b5346;
+  }
+  .cp-page {
+    display: grid;
+    gap: 16px;
+    align-items: start;
+    min-width: 0;
+  }
+  @media (min-width: 46rem) {
+    .cp-page {
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    }
+  }
+  .cp-order,
+  .cp-share {
+    min-width: 0;
+    border: 1px solid #d9cfbe;
+    border-radius: 10px;
+    background: #fffdf9;
+  }
+  .cp-order {
+    display: grid;
+    gap: 16px;
+    padding: 24px 24px 8px;
+  }
+  .cp-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .cp-order h1 {
+    font-size: clamp(1.5rem, 1.1rem + 1.6vw, 1.875rem);
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .cp-order h2 {
+    font-size: 1rem;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  /* The tick is a shape and a green ground: the heading says the same in words */
+  .cp-tick {
+    position: relative;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    margin-top: 2px;
+    border-radius: 50%;
+    background: #1f6a4c;
+  }
+  .cp-tick::after {
+    content: '';
+    position: absolute;
+    left: 9px;
+    top: 7px;
+    width: 10px;
+    height: 5px;
+    border-left: 2.5px solid #fff;
+    border-bottom: 2.5px solid #fff;
+    transform: rotate(-45deg);
+  }
+  .cp-text {
+    max-width: 34rem;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: #3a342b;
+    text-wrap: pretty;
+  }
+  .cp-ref {
+    display: grid;
+    gap: 2px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    background: #f3eee6;
+  }
+  .cp-ref dt {
+    font-size: 0.875rem;
+    color: #5b5346;
+  }
+  /* One click selects the whole number, so it can be pasted into a message to the shop */
+  .cp-ref dd {
+    justify-self: start;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 1.75rem;
+    line-height: 1.3;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    user-select: all;
+  }
+  .cp-facts {
+    display: grid;
+    gap: 6px;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: #231f1a;
+  }
+  .cp-facts li {
+    position: relative;
+    padding-left: 16px;
+    text-wrap: pretty;
+  }
+  .cp-facts li::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 0.7em;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #1f6a4c;
+  }
+  .cp-help {
+    display: grid;
+    gap: 4px;
+    padding-top: 16px;
+    border-top: 1px solid #e3dccf;
+  }
+  .cp-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    margin: 0 -8px;
+    padding: 0 8px;
+    border-top: 1px solid #e3dccf;
+    border-radius: 8px;
+    color: #1d4f3a;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .cp-chev {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid currentColor;
+    border-top: 2px solid currentColor;
+    transform: rotate(45deg);
+  }
+  .cp-after {
+    display: none;
+    margin: 0 0 16px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #e5efe8;
+    color: #1d4f3a;
+    font-size: 0.9375rem;
+  }
+  .cp-after:target {
+    display: block;
+  }
+
+  .cp-share {
+    overflow: hidden;
+  }
+  .cp-share-head {
+    padding: 14px 16px;
+    background: #f1e6c9;
+    color: #3d3320;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .cp-share-body {
+    display: grid;
+    gap: 12px;
+    padding: 16px;
+  }
+  .cp-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .cp-lamp {
+    flex: none;
+    width: 48px;
+    height: 48px;
+  }
+  .cp-item-name {
+    font-size: 1rem;
+    line-height: 1.4;
+    font-weight: 500;
+  }
+  .cp-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7d7364;
+    border-radius: 10px;
+    background: #fffdf9;
+    color: #231f1a;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .cp-btn-in {
+    display: block;
+  }
+
+  /* Hover answers only where a pointer hovers; a tap leaves nothing lit */
+  @media (hover: hover) {
+    .cp-btn:hover {
+      background: #efe6d6;
+    }
+    .cp-row:hover span:first-child {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+  .cp-btn.is-hover {
+    background: #efe6d6;
+  }
+  .cp-row.is-hover span:first-child {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  /* The press is a shade that every reader sees, and it differs from the hover */
+  .cp-btn:active,
+  .cp-btn.is-press,
+  .cp-row:active {
+    filter: brightness(0.82);
+  }
+  .cp-btn:focus-visible,
+  .cp-row:focus-visible,
+  .cp-btn.is-focus {
+    outline: 3px solid #1a56c8;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cp-btn,
+    .cp-row {
+      transition:
+        background-color 0.15s ease,
+        filter 0.15s ease;
+    }
+    .cp-btn-in {
+      transition: scale 0.15s ease;
+    }
+    .cp-btn:active .cp-btn-in,
+    .cp-btn.is-press .cp-btn-in {
+      scale: 0.96;
+    }
+  }
+
+  /* The key of states: held-still pictures beside their names */
+  .cp-key {
+    display: grid;
+    gap: 12px;
+  }
+  .cp-key h2 {
+    font-size: 1.125rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .cp-key-intro {
+    max-width: 40rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: #b3b3b3;
+    text-wrap: pretty;
+  }
+  .cp-states {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    align-items: start;
+  }
+  .cp-state {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+    padding: 8px;
+    border: 1px solid #2e2e2e;
+    border-radius: 14px;
+    background: #141414;
+  }
+  .cp-sample {
+    display: grid;
+    align-items: center;
+    min-height: 88px;
+    padding: 16px;
+    border-radius: 6px;
+    background: #efe8dc;
+    color: #231f1a;
+  }
+  .cp-sample .cp-row {
+    margin: 0;
+    border-top: 0;
+    background: #fffdf9;
+  }
+  .cp-state-words {
+    display: grid;
+    gap: 2px;
+    padding: 4px 4px 6px;
+  }
+  .cp-state h3 {
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .cp-state-words p {
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: #b3b3b3;
+    text-wrap: pretty;
+  }
+</style>
