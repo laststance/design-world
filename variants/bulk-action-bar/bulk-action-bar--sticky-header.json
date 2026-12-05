@@ -4,7 +4,7 @@
   "title": "Sticky header",
   "origin": "trial",
   "credit": "Made for this site, December 2026, from an idea tried in a product",
-  "keptBecause": "A table-style header row stays over the list with the master check box in line with the rows' boxes, and becomes the count and the actions while the search above it stays in use.",
+  "keptBecause": "In a list of template packs: a table-style header row stays over the list with the master check box in line with the rows' boxes, and becomes the count and the actions while the search above it stays in use.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

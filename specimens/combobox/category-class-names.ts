@@ -40,9 +40,15 @@ export const COMBOBOX_INPUT_CLASS =
 export const COMBOBOX_CHEVRON_CLASS =
   'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-neutral-200 hover:bg-white/10 hover:text-white active:bg-white/20 motion-safe:transition-colors motion-safe:duration-150'
 
-/** The list of the combobox: it opens over the page under the field. */
+/**
+ * The list of the combobox: it opens over the page under the field. It fades in from 95 % of its size and fades out to it
+ * over 150 ms, as the select's popup does. It is always in the page and is closed by the `data-closed` mark, which makes
+ * it `invisible` (a `visibility` change waits for the transition, so the list is drawn until its fade has ended, and
+ * takes no press, no focus and no place in the accessibility tree once it has) and takes it out of reach of a press at
+ * once. Under reduced motion there is no transition: it shows and goes at once.
+ */
 export const COMBOBOX_LIST_CLASS =
-  'absolute top-full left-0 z-20 mt-1 flex max-h-64 w-full min-w-56 flex-col overflow-y-auto rounded-xl border border-white/10 bg-neutral-900 p-1 shadow-[0_16px_48px_rgb(0_0_0/0.55)]'
+  'absolute top-full left-0 z-20 mt-1 flex max-h-64 w-full min-w-56 origin-top flex-col overflow-y-auto rounded-xl border border-white/10 bg-neutral-900 p-1 shadow-[0_16px_48px_rgb(0_0_0/0.55)] motion-safe:transition-[opacity,scale,visibility] motion-safe:duration-150 data-closed:pointer-events-none data-closed:invisible data-closed:scale-95 data-closed:opacity-0'
 
 /** A row of a list: 44 px tall, lighter while it is the highlighted one, with an inset outline so it is not colour alone. */
 export const OPTION_CLASS =

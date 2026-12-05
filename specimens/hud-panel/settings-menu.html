@@ -10,18 +10,33 @@
       <p class="note">
         Press the settings button: a menu opens above the bar, in sections, with
         check items and sliders in it. A real menu would close after each
-        choice; here it stays open so each item can be seen.
+        choice; here it stays open so each item can be seen. Stop ends the
+        session and becomes Start; the transcript button shows the last lines
+        under the bar.
       </p>
-      <div class="stage">
+      <div class="stage rest">
         <div class="hudbar" role="group" aria-label="Cueboard bar, menu open">
           <span class="chip"
-            ><span class="dot" aria-hidden="true"></span>Running</span
-          ><button class="ib" type="button" aria-label="Show transcript">
+            ><span class="dot" aria-hidden="true"></span
+            ><span class="lbl"
+              ><span class="l-a">Running</span
+              ><span class="l-b">Stopped</span></span
+            ></span
+          ><button
+            class="ib"
+            type="button"
+            popovertarget="tx-rest"
+            popovertargetaction="toggle"
+          >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M5 6h14v9h-9l-5 3z" />
-              <path d="M9 10h6" />
-            </svg>
+              <path d="M9 10h6" /></svg
+            ><span class="vh"
+              ><span class="n-a">Show transcript</span
+              ><span class="n-b">Hide transcript</span></span
+            >
           </button>
+          <div class="txstate" id="tx-rest" popover="manual"></div>
           <details class="sd" open>
             <summary class="ib" aria-label="Settings">
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -30,19 +45,41 @@
                 <circle cx="9" cy="17" r="2.5" />
               </svg>
             </summary>
-            <div class="surface menu" role="group" aria-label="Settings menu">
+          </details>
+          <span class="sep" aria-hidden="true"></span
+          ><button
+            class="stop"
+            type="button"
+            popovertarget="stop-rest"
+            popovertargetaction="toggle"
+          >
+            <span class="ico" aria-hidden="true"
+              ><span class="sq"></span
+              ><svg class="play" viewBox="0 0 12 12" aria-hidden="true">
+                <path d="M3 1.5L10.5 6L3 10.5z" /></svg></span
+            ><span class="lbl"
+              ><span class="l-a">Stop</span><span class="l-b">Start</span></span
+            >
+          </button>
+          <div class="stopstate" id="stop-rest" popover="manual"></div>
+        </div>
+        <div class="surface menu wide2" role="group" aria-label="Settings menu">
+          <div class="cols">
+            <div class="sc">
               <div class="sh">Transcript</div>
               <label class="row"
                 ><input class="vh" type="checkbox" checked /><span
                   class="ck"
                   aria-hidden="true"
-                ></span
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span
                 ><span>Show transcript</span></label
               ><label class="row"
                 ><input class="vh" type="checkbox" checked /><span
                   class="ck"
                   aria-hidden="true"
-                ></span
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span
                 ><span>Fold long lines</span></label
               ><label class="row sl"
                 ><span>Text size</span
@@ -51,12 +88,15 @@
                 ><span>Background opacity</span
                 ><input type="range" min="0" max="100" value="90" /></label
               ><button class="row" type="button">Reset position</button>
+            </div>
+            <div class="sc">
               <div class="sh">Bar</div>
               <label class="row"
                 ><input class="vh" type="checkbox" checked /><span
                   class="ck"
                   aria-hidden="true"
-                ></span
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span
                 ><span>Flash on update</span></label
               ><label class="row sl"
                 ><span>Background opacity</span
@@ -67,7 +107,8 @@
                 ><input class="vh" type="checkbox" checked /><span
                   class="ck"
                   aria-hidden="true"
-                ></span
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span
                 ><span>Sound on confirm</span></label
               >
               <div class="sh">General</div>
@@ -75,17 +116,22 @@
                 ><input class="vh" type="checkbox" checked /><span
                   class="ck"
                   aria-hidden="true"
-                ></span
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span
                 ><span
-                  >Stop shortcut <span class="keys">⌃⌥⌘.</span></span
+                  >Stop shortcut <span class="keys">Ctrl+Opt+Cmd+S</span></span
                 ></label
               ><button class="row" type="button">Quit Cueboard</button>
             </div>
-          </details>
-          <span class="sep" aria-hidden="true"></span
-          ><button class="stop" type="button">
-            <span class="sq" aria-hidden="true"></span>Stop
-          </button>
+          </div>
+        </div>
+        <div class="transcript" role="group" aria-label="Transcript">
+          <div class="line">
+            <b>You</b> Open the report and check the totals.
+          </div>
+          <div class="line">
+            <b>Cueboard</b> Opened the report. Totals match the sheet.
+          </div>
         </div>
       </div>
     </section>
@@ -98,81 +144,38 @@
       <div class="stage short">
         <div class="hudbar" role="group" aria-label="Cueboard bar, menu folded">
           <span class="chip"
-            ><span class="dot" aria-hidden="true"></span>Running</span
+            ><span class="dot" aria-hidden="true"></span
+            ><span class="lbl"
+              ><span class="l-a">Running</span
+              ><span class="l-b">Stopped</span></span
+            ></span
           ><button class="ib" type="button" aria-label="Show transcript">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M5 6h14v9h-9l-5 3z" />
               <path d="M9 10h6" />
-            </svg>
-          </button>
-          <details class="sd">
-            <summary class="ib" aria-label="Settings">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 7h9M19 7h1M4 17h2M12 17h8" />
-                <circle cx="16" cy="7" r="2.5" />
-                <circle cx="9" cy="17" r="2.5" />
-              </svg>
-            </summary>
-            <div
-              class="surface menu"
-              role="group"
-              aria-label="Settings menu, folded"
+            </svg></button
+          ><button class="ib" type="button" aria-label="Settings">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h9M19 7h1M4 17h2M12 17h8" />
+              <circle cx="16" cy="7" r="2.5" />
+              <circle cx="9" cy="17" r="2.5" />
+            </svg></button
+          ><span class="sep" aria-hidden="true"></span
+          ><button
+            class="stop"
+            type="button"
+            popovertarget="stop-folded"
+            popovertargetaction="toggle"
+          >
+            <span class="ico" aria-hidden="true"
+              ><span class="sq"></span
+              ><svg class="play" viewBox="0 0 12 12" aria-hidden="true">
+                <path d="M3 1.5L10.5 6L3 10.5z" /></svg></span
+            ><span class="lbl"
+              ><span class="l-a">Stop</span><span class="l-b">Start</span></span
             >
-              <div class="sh">Transcript</div>
-              <label class="row"
-                ><input class="vh" type="checkbox" checked /><span
-                  class="ck"
-                  aria-hidden="true"
-                ></span
-                ><span>Show transcript</span></label
-              ><label class="row"
-                ><input class="vh" type="checkbox" checked /><span
-                  class="ck"
-                  aria-hidden="true"
-                ></span
-                ><span>Fold long lines</span></label
-              ><label class="row sl"
-                ><span>Text size</span
-                ><input type="range" min="0" max="100" value="40" /></label
-              ><label class="row sl"
-                ><span>Background opacity</span
-                ><input type="range" min="0" max="100" value="90" /></label
-              ><button class="row" type="button">Reset position</button>
-              <div class="sh">Bar</div>
-              <label class="row"
-                ><input class="vh" type="checkbox" checked /><span
-                  class="ck"
-                  aria-hidden="true"
-                ></span
-                ><span>Flash on update</span></label
-              ><label class="row sl"
-                ><span>Background opacity</span
-                ><input type="range" min="0" max="100" value="45" /></label
-              ><button class="row" type="button">Reset position</button>
-              <div class="sh">Confirm</div>
-              <label class="row"
-                ><input class="vh" type="checkbox" checked /><span
-                  class="ck"
-                  aria-hidden="true"
-                ></span
-                ><span>Sound on confirm</span></label
-              >
-              <div class="sh">General</div>
-              <label class="row"
-                ><input class="vh" type="checkbox" checked /><span
-                  class="ck"
-                  aria-hidden="true"
-                ></span
-                ><span
-                  >Stop shortcut <span class="keys">⌃⌥⌘.</span></span
-                ></label
-              ><button class="row" type="button">Quit Cueboard</button>
-            </div>
-          </details>
-          <span class="sep" aria-hidden="true"></span
-          ><button class="stop" type="button">
-            <span class="sq" aria-hidden="true"></span>Stop
           </button>
+          <div class="stopstate" id="stop-folded" popover="manual"></div>
         </div>
       </div>
     </section>
@@ -189,7 +192,11 @@
           aria-label="Cueboard bar, menu hover live"
         >
           <span class="chip"
-            ><span class="dot" aria-hidden="true"></span>Running</span
+            ><span class="dot" aria-hidden="true"></span
+            ><span class="lbl"
+              ><span class="l-a">Running</span
+              ><span class="l-b">Stopped</span></span
+            ></span
           ><button class="ib" type="button" aria-label="Show transcript">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M5 6h14v9h-9l-5 3z" />
@@ -202,9 +209,21 @@
               <circle cx="9" cy="17" r="2.5" />
             </svg></button
           ><span class="sep" aria-hidden="true"></span
-          ><button class="stop" type="button">
-            <span class="sq" aria-hidden="true"></span>Stop
+          ><button
+            class="stop"
+            type="button"
+            popovertarget="stop-hover"
+            popovertargetaction="toggle"
+          >
+            <span class="ico" aria-hidden="true"
+              ><span class="sq"></span
+              ><svg class="play" viewBox="0 0 12 12" aria-hidden="true">
+                <path d="M3 1.5L10.5 6L3 10.5z" /></svg></span
+            ><span class="lbl"
+              ><span class="l-a">Stop</span><span class="l-b">Start</span></span
+            >
           </button>
+          <div class="stopstate" id="stop-hover" popover="manual"></div>
         </div>
       </div>
       <div class="stage short">
@@ -246,7 +265,11 @@
           aria-label="Cueboard bar, menu focus live"
         >
           <span class="chip"
-            ><span class="dot" aria-hidden="true"></span>Running</span
+            ><span class="dot" aria-hidden="true"></span
+            ><span class="lbl"
+              ><span class="l-a">Running</span
+              ><span class="l-b">Stopped</span></span
+            ></span
           ><button class="ib" type="button" aria-label="Show transcript">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M5 6h14v9h-9l-5 3z" />
@@ -259,9 +282,21 @@
               <circle cx="9" cy="17" r="2.5" />
             </svg></button
           ><span class="sep" aria-hidden="true"></span
-          ><button class="stop" type="button">
-            <span class="sq" aria-hidden="true"></span>Stop
+          ><button
+            class="stop"
+            type="button"
+            popovertarget="stop-focus"
+            popovertargetaction="toggle"
+          >
+            <span class="ico" aria-hidden="true"
+              ><span class="sq"></span
+              ><svg class="play" viewBox="0 0 12 12" aria-hidden="true">
+                <path d="M3 1.5L10.5 6L3 10.5z" /></svg></span
+            ><span class="lbl"
+              ><span class="l-a">Stop</span><span class="l-b">Start</span></span
+            >
           </button>
+          <div class="stopstate" id="stop-focus" popover="manual"></div>
         </div>
       </div>
       <div class="stage short">
@@ -277,12 +312,7 @@
               <path d="M5 6h14v9h-9l-5 3z" />
               <path d="M9 10h6" />
             </svg></button
-          ><button
-            inert
-            class="ib is-focus"
-            type="button"
-            aria-label="Settings"
-          >
+          ><button inert class="ib is-focus" type="button" aria-label="Settings">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 7h9M19 7h1M4 17h2M12 17h8" />
               <circle cx="16" cy="7" r="2.5" />
@@ -308,7 +338,11 @@
           aria-label="Cueboard bar, menu press live"
         >
           <span class="chip"
-            ><span class="dot" aria-hidden="true"></span>Running</span
+            ><span class="dot" aria-hidden="true"></span
+            ><span class="lbl"
+              ><span class="l-a">Running</span
+              ><span class="l-b">Stopped</span></span
+            ></span
           ><button class="ib" type="button" aria-label="Show transcript">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M5 6h14v9h-9l-5 3z" />
@@ -321,9 +355,21 @@
               <circle cx="9" cy="17" r="2.5" />
             </svg></button
           ><span class="sep" aria-hidden="true"></span
-          ><button class="stop" type="button">
-            <span class="sq" aria-hidden="true"></span>Stop
+          ><button
+            class="stop"
+            type="button"
+            popovertarget="stop-press"
+            popovertargetaction="toggle"
+          >
+            <span class="ico" aria-hidden="true"
+              ><span class="sq"></span
+              ><svg class="play" viewBox="0 0 12 12" aria-hidden="true">
+                <path d="M3 1.5L10.5 6L3 10.5z" /></svg></span
+            ><span class="lbl"
+              ><span class="l-a">Stop</span><span class="l-b">Start</span></span
+            >
           </button>
+          <div class="stopstate" id="stop-press" popover="manual"></div>
         </div>
       </div>
       <div class="stage short">
@@ -393,7 +439,11 @@
       <div class="stage short dim">
         <div class="hudbar" role="group" aria-label="Cueboard bar, menu dim">
           <span class="chip"
-            ><span class="dot" aria-hidden="true"></span>Running</span
+            ><span class="dot" aria-hidden="true"></span
+            ><span class="lbl"
+              ><span class="l-a">Running</span
+              ><span class="l-b">Stopped</span></span
+            ></span
           ><button class="ib" type="button" aria-label="Show transcript">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M5 6h14v9h-9l-5 3z" />
@@ -406,9 +456,21 @@
               <circle cx="9" cy="17" r="2.5" />
             </svg></button
           ><span class="sep" aria-hidden="true"></span
-          ><button class="stop" type="button">
-            <span class="sq" aria-hidden="true"></span>Stop
+          ><button
+            class="stop"
+            type="button"
+            popovertarget="stop-dim"
+            popovertargetaction="toggle"
+          >
+            <span class="ico" aria-hidden="true"
+              ><span class="sq"></span
+              ><svg class="play" viewBox="0 0 12 12" aria-hidden="true">
+                <path d="M3 1.5L10.5 6L3 10.5z" /></svg></span
+            ><span class="lbl"
+              ><span class="l-a">Stop</span><span class="l-b">Start</span></span
+            >
           </button>
+          <div class="stopstate" id="stop-dim" popover="manual"></div>
         </div>
       </div>
     </section>
@@ -442,14 +504,9 @@
   .sp h2,
   .sp h3,
   .sp p,
-  .sp ul,
   .sp fieldset,
   .sp legend {
     margin: 0;
-  }
-  .sp ul {
-    padding: 0;
-    list-style: none;
   }
   .sp fieldset {
     min-width: 0;
@@ -514,121 +571,27 @@
   .sp :has(> input.vh) {
     position: relative;
   }
-  .sp :focus-visible {
-    outline: 3px solid #7cb7ff;
-    outline-offset: 2px;
-  }
+  .sp :focus-visible,
   .sp .is-focus {
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
   }
-  .sp .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-width: 44px;
-    min-height: 44px;
-    padding: 0 16px;
-    border: 1px solid #7a7a7a;
-    border-radius: 10px;
-    background: #1f1f1f;
-    color: #f5f5f5;
-    font: inherit;
-    font-weight: 500;
-    cursor: pointer;
-    justify-self: start;
+  /* The state of Stop and of the transcript is a popover that is never drawn: a button opens and closes it by mouse, finger, Enter or Space, with no script. */
+  .sp [popover] {
+    display: none !important;
   }
-  .sp .btn.is-hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
-  }
-  @media (hover: hover) {
-    .sp .btn:hover:not(:disabled) {
-      border-color: #b3b3b3;
-      background: #2c2c2c;
-    }
-  }
-  .sp .btn:active:not(:disabled),
-  .sp .btn.is-press {
-    background: #383838;
-  }
-  .sp .btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-  .sp .ring {
-    display: inline-block;
+  .sp svg {
     flex: none;
-    width: 16px;
-    height: 16px;
-    border: 2px solid #4a4a4a;
-    border-top-color: #7cb7ff;
-    border-radius: 50%;
-  }
-  .sp .seg {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 44px;
-    min-height: 44px;
-    padding: 0 14px;
-    border: 1px solid #7a7a7a;
-    border-radius: 10px;
-    background: #1f1f1f;
-    font-weight: 500;
-    cursor: pointer;
-  }
-  .sp .seg.is-hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
-  }
-  @media (hover: hover) {
-    .sp .seg:hover {
-      border-color: #b3b3b3;
-      background: #2c2c2c;
-    }
-  }
-  .sp .seg:has(input:checked) {
-    border-color: #7cb7ff;
-    background: #1d3558;
-    box-shadow: inset 0 -3px 0 #7cb7ff;
-  }
-  .sp .seg:has(input:focus-visible) {
-    outline: 3px solid #7cb7ff;
-    outline-offset: 2px;
-  }
-  .sp .segs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .sp .err {
-    margin: 0;
-    padding: 8px 12px;
-    border: 1px solid #ff9b9b;
-    border-radius: 10px;
-    background: #3a1717;
-    color: #ffd2d2;
-    font-size: 0.875rem;
-    line-height: 1.4;
-  }
-  .sp .ghost {
-    color: #b3b3b3;
-    font-size: 0.875rem;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    @keyframes sp-turn {
-      to {
-        transform: rotate(360deg);
-      }
-    }
-    .sp .ring {
-      animation: sp-turn 0.9s linear infinite;
-    }
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
+  /* The switch */
   .sp .swt {
     position: relative;
     flex: none;
@@ -651,6 +614,7 @@
     height: 18px;
     border-radius: 50%;
     background: #d4d4d4;
+    transform-origin: 0 50%;
   }
   .sp .swt:checked {
     border-color: #7cb7ff;
@@ -660,36 +624,13 @@
     background: #0a0a0a;
     transform: translateX(20px);
   }
-  .sp .swt:active:not(:disabled)::before,
-  .sp .swt.is-press::before {
-    width: 24px;
+  .sp .swt:active:not(:disabled)::before {
+    transform: scaleX(1.34);
   }
-  .sp .swt:checked:active:not(:disabled)::before,
-  .sp .swt:checked.is-press::before {
-    transform: translateX(14px);
+  .sp .swt:checked:active:not(:disabled)::before {
+    transform: translateX(14px) scaleX(1.34);
   }
-  .sp .row.is-hover .swt:not(:disabled) {
-    box-shadow: 0 0 0 4px rgba(124, 183, 255, 0.4);
-  }
-  @media (hover: hover) {
-    .sp .row:hover .swt:not(:disabled) {
-      box-shadow: 0 0 0 4px rgba(124, 183, 255, 0.4);
-    }
-  }
-  .sp span.swt {
-    display: block;
-    pointer-events: none;
-  }
-  .sp span.swt.on {
-    border-color: #7cb7ff;
-    background: #7cb7ff;
-  }
-  .sp span.swt.on::before {
-    background: #0a0a0a;
-    transform: translateX(20px);
-  }
-  .sp .swt:focus-visible,
-  .sp .swt.is-focus {
+  .sp .swt:focus-visible {
     outline: 3px solid #7cb7ff;
     outline-offset: 4px;
   }
@@ -698,23 +639,16 @@
     cursor: not-allowed;
   }
 
-  .sp svg {
-    flex: none;
-    width: 22px;
-    height: 22px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
+  /* The stage: the desk the bar floats over. The card, tray or panel above the bar and the transcript under it always
+     take their room, hidden or shown, so that opening one moves nothing and the page keeps its height. */
   .sp .stage {
     position: relative;
     display: grid;
-    align-content: end;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: center;
-    min-height: 31rem;
-    padding: 16px 8px 16px;
+    align-content: end;
+    row-gap: 12px;
+    padding: 16px 8px;
     border: 1px solid #6a6a6a;
     border-radius: 10px;
     background:
@@ -723,6 +657,15 @@
       linear-gradient(#cfd8e3, #cfd8e3) 16px 64px / 70% 10px no-repeat,
       linear-gradient(#cfd8e3, #cfd8e3) 16px 84px / 76% 10px no-repeat,
       linear-gradient(#3b5b86, #243a5a);
+  }
+  .sp .stage.rest {
+    align-content: start;
+  }
+  /* A window wide enough shows the lines of the page above the card; a narrow one gives the room to the card */
+  @media (min-width: 40rem) {
+    .sp .stage.rest {
+      padding-top: 7rem;
+    }
   }
   .sp .stage.short {
     min-height: 9rem;
@@ -733,6 +676,12 @@
   }
   .sp .stage.dim .stop {
     background: #7a4a48;
+  }
+
+  /* The bar */
+  .sp .stage.rest > .hudbar,
+  .sp .grow > .hudbar {
+    grid-row: 2;
   }
   .sp .hudbar {
     display: flex;
@@ -765,7 +714,31 @@
   .sp .idle .dot {
     background: #8a8a8a;
   }
+  .sp .hudbar:has(.stopstate:popover-open) .dot {
+    background: #8a8a8a;
+  }
+  /* Two words in one place: the one that holds shows, the other keeps its room, so the control keeps its width. */
+  .sp .lbl {
+    display: inline-grid;
+    justify-items: center;
+  }
+  .sp .chip .lbl {
+    justify-items: start;
+  }
+  .sp .lbl > span {
+    grid-area: 1 / 1;
+  }
+  .sp .lbl > .l-b,
+  .sp .hudbar:has(.stopstate:popover-open) .lbl > .l-a {
+    visibility: hidden;
+    opacity: 0;
+  }
+  .sp .hudbar:has(.stopstate:popover-open) .lbl > .l-b {
+    visibility: visible;
+    opacity: 1;
+  }
   .sp .ib {
+    position: relative;
     display: inline-grid;
     place-items: center;
     flex: none;
@@ -786,12 +759,6 @@
     border-color: rgba(255, 255, 255, 0.7);
     background: rgba(255, 255, 255, 0.24);
   }
-  @media (hover: hover) {
-    .sp .ib:hover {
-      border-color: rgba(255, 255, 255, 0.7);
-      background: rgba(255, 255, 255, 0.24);
-    }
-  }
   .sp .ib:active,
   .sp .ib.is-press {
     background: rgba(255, 255, 255, 0.36);
@@ -799,6 +766,13 @@
   .sp details[open] > .ib,
   .sp .tg:has(input:checked) {
     background: #2f5fa8;
+  }
+  .sp .tg {
+    position: relative;
+  }
+  .sp .tg:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
   }
   .sp .sep {
     flex: none;
@@ -810,29 +784,22 @@
   .sp .stop {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
     flex: none;
     min-height: 44px;
     padding: 0 14px;
     border: 1px solid transparent;
     border-radius: 10px;
-    background: #c93c37;
+    background: #b73530;
     color: #fff;
     font: inherit;
     font-weight: 700;
     cursor: pointer;
   }
-  .sp .stop.is-hover {
-    background: #de4a44;
-  }
-  @media (hover: hover) {
-    .sp .stop:hover:not(:disabled) {
-      background: #de4a44;
-    }
-  }
   .sp .stop:active:not(:disabled),
   .sp .stop.is-press {
-    background: #a8302c;
+    background: #9a2a26;
   }
   .sp .stop:disabled {
     background: #3a3a3a;
@@ -845,26 +812,100 @@
     border-radius: 2px;
     background: currentColor;
   }
-  /* A folded card is not drawn, so it has no box: a hidden card that laid out in the width of its button (28px) had text
-     that broke at every letter, and a height that each machine measured its own way */
-  .sp details:not([open]) > .surface {
+  .sp .ico {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 12px;
+    height: 12px;
+  }
+  .sp .ico > * {
+    grid-area: 1 / 1;
+  }
+  .sp .ico .play {
+    width: 12px;
+    height: 12px;
+    fill: currentColor;
+    stroke: none;
+    opacity: 0;
+  }
+  .sp .hudbar:has(.stopstate:popover-open) .ico .sq {
+    opacity: 0;
+  }
+  .sp .hudbar:has(.stopstate:popover-open) .ico .play {
+    opacity: 1;
+  }
+  .sp .hudbar:has(.stopstate:popover-open) .stop {
+    background: #1f6b42;
+  }
+  .sp .hudbar:has(.stopstate:popover-open) .stop:active {
+    background: #164f33;
+  }
+  .sp .n-b {
     display: none;
   }
+  .sp .stage:has(.txstate:popover-open) .n-a {
+    display: none;
+  }
+  .sp .stage:has(.txstate:popover-open) .n-b {
+    display: inline;
+  }
+  .sp .stage:has(.txstate:popover-open) .ib:has(+ .txstate) {
+    background: #2f5fa8;
+  }
+
+  /* The transcript, under the bar */
+  .sp .transcript {
+    grid-row: 3;
+    width: min(21rem, 100%);
+    padding: 8px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 14px;
+    background: rgba(24, 26, 34, 0.97);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    overflow-wrap: normal;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-8px);
+    pointer-events: none;
+  }
+  .sp .stage:has(.txstate:popover-open) .transcript {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  .sp .transcript .line + .line {
+    margin-top: 6px;
+  }
+  .sp .line b {
+    display: block;
+    color: #a8a8a8;
+    font-size: 0.75rem;
+  }
+
+  /* The surface that holds the settings (card, menu, panel): above the bar, always laid out */
   .sp .surface {
-    position: absolute;
-    bottom: 86px;
-    left: 50%;
-    translate: -50% 0;
-    z-index: 2;
-    width: min(21rem, calc(100% - 16px));
-    max-height: 21rem;
-    overflow: auto;
-    scroll-padding: 44px 0;
+    grid-row: 1;
+    width: min(21rem, 100%);
     padding: 0 8px 8px;
     border: 1px solid rgba(255, 255, 255, 0.35);
     border-radius: 14px;
     background: rgba(24, 26, 34, 0.97);
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+    overflow-wrap: normal;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+  }
+  .sp .stage:has(.sd[open]) > .surface {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
   }
   .sp .sh {
     padding: 10px 14px 4px;
@@ -880,22 +921,11 @@
     gap: 12px;
     min-height: 48px;
     padding: 4px 14px;
-    cursor: pointer;
-  }
-  .sp .row {
     border-radius: 8px;
-  }
-  .sp .row.is-hover {
-    background: rgba(255, 255, 255, 0.1);
-  }
-  @media (hover: hover) {
-    .sp .row:hover {
-      background: rgba(255, 255, 255, 0.1);
-    }
+    cursor: pointer;
   }
   .sp .row > span:first-child {
     flex: 1;
-    min-width: 0;
   }
   .sp .row.sl {
     display: grid;
@@ -916,83 +946,151 @@
     font: inherit;
     text-align: left;
   }
-  @media (hover: hover) {
-    .sp button.row:hover {
-      background: rgba(255, 255, 255, 0.1);
-    }
-  }
   /* A line height of 13px, under the 21px line it stands in: where the two sizes share a baseline, a taller box makes the
      line a pixel taller on one machine than on another */
   .sp .keys {
     color: #b3b3b3;
     font-size: 0.8125rem;
     line-height: 1;
-  }
-  .sp .surface:focus-visible,
-  .sp .col:focus-visible,
-  .sp .panes:focus-visible {
-    outline-offset: -3px;
-  }
-  .sp .tg {
-    position: relative;
-  }
-  .sp .tg:has(input:focus-visible) {
-    outline: 3px solid #7cb7ff;
-    outline-offset: 2px;
-  }
-  .sp .ck {
-    flex: none;
-    width: 16px;
-    color: #7cb7ff;
-    font-weight: 700;
-  }
-  .sp .ck::before {
-    content: '';
-  }
-  .sp .row:has(input:checked) .ck::before {
-    content: '✓';
+    white-space: nowrap;
   }
   .sp .row:has(input:focus-visible) {
     outline: 3px solid #7cb7ff;
     outline-offset: -3px;
   }
-  .sp .mini {
-    padding: 4px 12px 8px;
-    border: 1px solid #4a4a4a;
-    border-radius: 10px;
-    background: #1b1b1b;
+  .sp .row:active {
+    background: rgba(255, 255, 255, 0.18);
   }
-  .sp .lock {
-    color: #b3b3b3;
-    font-size: 0.8125rem;
+  .sp .ck {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: #7cb7ff;
+  }
+  .sp .ck svg {
+    width: 16px;
+    height: 16px;
+    stroke-width: 3;
+    opacity: 0;
+  }
+  .sp .row:has(input:checked) .ck svg {
+    opacity: 1;
+  }
+  .sp .card-title {
+    color: #f5f5f5;
+    font-size: 0.9375rem;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  /* Two columns of sections where the window is wide enough, one below */
+  .sp .cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 8px;
+  }
+  @media (min-width: 40rem) {
+    .sp .surface.wide2 {
+      width: min(40rem, 100%);
+    }
+    .sp .surface.wide2 .cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* The bar of a narrow window stands in two rows by design: the state above, the controls below. Nothing wraps by chance. */
+  @media (max-width: 28rem) {
+    .sp .hudbar {
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+    }
+    .sp .hudbar .chip {
+      flex: 1 0 100%;
+      justify-content: center;
+      padding-top: 4px;
+    }
+    .sp .hudbar .sep {
+      display: none;
+    }
+  }
+
+  /* Hover answers a pointer only; a tap leaves nothing lit */
+  @media (hover: hover) {
+    .sp .ib:hover {
+      border-color: rgba(255, 255, 255, 0.7);
+      background: rgba(255, 255, 255, 0.24);
+    }
+    .sp .ib:active {
+      border-color: transparent;
+      background: rgba(255, 255, 255, 0.36);
+    }
+    .sp details[open] > .ib:hover,
+    .sp .tg:has(input:checked):hover {
+      background: #3a6fc0;
+    }
+    .sp .stop:hover:not(:disabled) {
+      background: #cc413b;
+    }
+    .sp .stop:active:not(:disabled) {
+      background: #9a2a26;
+    }
+    .sp .hudbar:has(.stopstate:popover-open) .stop:hover {
+      background: #258050;
+    }
+    .sp .hudbar:has(.stopstate:popover-open) .stop:active {
+      background: #164f33;
+    }
+    .sp .row:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+    .sp .row:active {
+      background: rgba(255, 255, 255, 0.18);
+    }
+    .sp .row:hover .swt:not(:disabled) {
+      box-shadow: 0 0 0 4px rgba(124, 183, 255, 0.4);
+    }
+  }
+
+  /* Every change of state moves, and only for a reader who allows motion; under reduce each shows at once */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .swt {
+      transition:
+        background-color 200ms ease,
+        border-color 200ms ease,
+        box-shadow 150ms ease;
+    }
+    .sp .swt::before {
+      transition:
+        transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        background-color 200ms ease;
+    }
+    .sp .ib,
+    .sp .row {
+      transition:
+        background-color 150ms ease,
+        border-color 150ms ease;
+    }
+    .sp .stop,
+    .sp .dot {
+      transition: background-color 150ms ease;
+    }
+    .sp .lbl > span,
+    .sp .ico > *,
+    .sp .ck svg {
+      transition:
+        opacity 150ms ease,
+        visibility 150ms ease;
+    }
+    .sp .surface,
+    .sp .transcript {
+      transition:
+        opacity 220ms ease,
+        transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        visibility 220ms ease;
+    }
   }
 
   .sp .menu .row {
     min-height: 44px;
-  }
-
-  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
-  @media (prefers-reduced-motion: no-preference) {
-    .sp button.ib,
-    .sp summary.ib,
-    .sp button.row,
-    .sp button.stop {
-      transition:
-        filter 150ms ease-out,
-        background-color 150ms ease-out,
-        border-color 150ms ease-out,
-        color 150ms ease-out,
-        opacity 150ms ease-out;
-    }
-  }
-
-  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
-
-  .sp summary.ib:active:not(:disabled, [aria-disabled='true']),
-  .sp button.row:active:not(:disabled, [aria-disabled='true']) {
-    filter: brightness(0.82);
-  }
-  .sp button.stop:active:not(:disabled, [aria-disabled='true']) {
-    filter: brightness(0.82);
   }
 </style>

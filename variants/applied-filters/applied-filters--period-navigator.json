@@ -4,7 +4,7 @@
   "title": "Period navigator",
   "origin": "trial",
   "credit": "Made for this site, December 2026, from an idea tried in a product",
-  "keptBecause": "The period is browsed by arrows, one week or month at a time with Today and Reset, so adjacent periods are one press away and the other ranges are not.",
+  "keptBecause": "In a list of finished jobs: the period is browsed by arrows, one week or month at a time with Today and Reset, so adjacent periods are one press away and the other ranges are not.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

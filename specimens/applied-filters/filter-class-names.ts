@@ -21,9 +21,9 @@ export const DOT_SHAPE_CLASS = 'inline-block size-3 shrink-0 rounded-full'
 export const PANEL_CLASS =
   'flex max-w-3xl flex-col gap-4 rounded-xl border border-white/10 bg-neutral-900 p-4'
 
-/** The count of wins in the heading: a quiet pill with a monospaced number. */
+/** The count of wins in the heading: a quiet pill with a monospaced number. It never breaks inside: the heading's words give way to it. */
 export const COUNT_CLASS =
-  'rounded-full border border-white/20 px-3 py-1 font-mono text-xs tabular-nums text-neutral-100'
+  'shrink-0 rounded-full border border-white/20 px-3 py-1 font-mono text-xs tabular-nums whitespace-nowrap text-neutral-100'
 
 /** The toolbar of filters: controls that wrap onto a second row rather than overflow. */
 export const TOOLBAR_CLASS = 'flex flex-wrap items-center gap-2'
@@ -97,3 +97,11 @@ export const STEPPER_CLASS =
 /** An arrow of the navigator: 44 px wide. */
 export const ARROW_CLASS =
   'inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-neutral-50 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+
+/**
+ * The name between the navigator's arrows: one width for every month and every week ("September 2026", "28 Sep to 4 Oct
+ * 2026"), 11 rem, wider than the longest of either, with the name centred in it and its digits all of one width. A name
+ * that changed the width of the group would move the arrow after it, and with it every control that stands after it.
+ */
+export const NAVIGATOR_LABEL_CLASS =
+  'w-44 shrink-0 px-2 text-center text-sm font-medium whitespace-nowrap tabular-nums text-neutral-50'
