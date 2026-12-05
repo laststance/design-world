@@ -1,0 +1,42 @@
+- main:
+  - heading "Chat launcher" [level=1]
+  - paragraph: A round button in the corner of a made-up site that opens a conversation with a made-up Help desk. On a real site it is fixed to the window. Here each frame stands for the window, so every state can be seen at once.
+  - heading "Rest" [level=2]
+  - button "Chat with Help desk"
+  - heading "Hover (held)" [level=2]
+  - button "Chat with Help desk, hover held"
+  - heading "Focus (held)" [level=2]
+  - button "Chat with Help desk, focus held"
+  - heading "Press (held)" [level=2]
+  - button "Chat with Help desk, press held"
+  - heading "With a greeting" [level=2]
+  - paragraph: Hi, need a hand?
+  - button "Chat with Help desk"
+  - heading "With unread replies" [level=2]
+  - button "Chat with Help desk, 2 unread messages"
+  - paragraph: The count is part of the button's name.
+  - heading "Nobody there" [level=2]
+  - paragraph: Help desk is closed. Back tomorrow morning.
+  - button "Chat with Help desk, closed" [disabled]
+  - paragraph: Disabled, and the reason is written beside it.
+  - heading "Open" [level=2]
+  - region "Help desk":
+    - heading "Help desk" [level=3]
+    - paragraph: We reply in a few minutes.
+    - list:
+      - listitem: Hello! How can we help today?
+      - listitem: My export will not start.
+    - text: Message
+    - textbox "Message":
+      - /placeholder: Write a message
+    - button "Send"
+  - button "Close chat"
+  - paragraph: The launcher becomes the close button, and its name changes with it. Escape closes the window and puts the focus back on the launcher.
+  - heading "Desktop and phone" [level=2]
+  - paragraph: "Desktop: bottom right, 16 px in"
+  - button "Chat with Help desk, desktop"
+  - paragraph: "Phone: above the page's own button"
+  - button "Chat with Help desk, phone"
+  - button "Add to basket"
+  - paragraph: "Wrong: it covers the page's own button"
+  - paragraph: On a phone the launcher keeps clear of the bottom button and the home indicator. The last frame is a picture of the mistake.
