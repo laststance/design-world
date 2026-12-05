@@ -1,0 +1,53 @@
+- main:
+  - heading "Bidirectional text" [level=1]
+  - paragraph: Text that mixes a right-to-left script with left-to-right runs such as numbers or Latin words, where each run keeps its own direction. The sample sentences are short Hebrew phrases invented for this page; the notes describe them in English.
+  - heading "Base direction left to right" [level=2]
+  - paragraph: ההזמנה 482 של Tavi הגיעה
+  - paragraph:
+    - code: dir="ltr"
+    - text: ", the page default"
+  - paragraph: "A Hebrew sentence that holds a number and a Latin name: \"order 482 of Tavi arrived\". With the base direction left to right, the runs are laid out left to right, so a Hebrew reader meets the last word first. The characters are right; their order on screen is not."
+  - heading "Base direction declared right to left" [level=2]
+  - paragraph: ההזמנה 482 של Tavi הגיעה
+  - paragraph:
+    - code: dir="rtl"
+    - text: on the element
+  - paragraph: The same characters in the same memory order. The base direction now runs right to left, so the first word stands at the right edge and the sentence reads in order. The number and the Latin name still read left to right inside it.
+  - heading "Where the question mark lands" [level=2]
+  - paragraph: האם ההזמנה הגיעה?
+  - paragraph:
+    - code: dir="ltr"
+  - paragraph: האם ההזמנה הגיעה?
+  - paragraph:
+    - code: dir="rtl"
+  - paragraph: The phrase asks "did the order arrive?". A question mark has no direction of its own and takes one from its surroundings. At the end of a left-to-right paragraph it lands at the right edge, which is where a Hebrew reader starts, not where the sentence ends.
+  - heading "A user name inside a sentence" [level=2]
+  - paragraph: "Reply from כוכב: 5 new"
+  - paragraph: Name inserted as it is
+  - paragraph: "Reply from כוכב: 5 new"
+  - paragraph:
+    - text: Name inside
+    - code: <bdi>
+  - paragraph:
+    - text: The name is a single Hebrew word, "star". Inserted as it is, it takes the colon and the number into its own run, and the 5 jumps in front of the name. Inside
+    - code: <bdi>
+    - text: (or with
+    - code: "unicode-bidi: isolate"
+    - text: ) the name cannot reorder what is around it, and the English sentence stays whole.
+  - heading "One direction per item" [level=2]
+  - text: Whole list
+  - code: dir="ltr"
+  - paragraph: ההזמנה הגיעה היום.
+  - paragraph: The order arrived today.
+  - text: Each item
+  - code: dir="auto"
+  - paragraph: ההזמנה הגיעה היום.
+  - paragraph: The order arrived today.
+  - paragraph:
+    - text: User-written items come in any script. With
+    - code: dir="auto"
+    - text: "the browser takes each item's direction from its first strongly directional character: the Hebrew item aligns to the right and keeps its full stop at the left end, while the English item is unchanged."
+  - heading "Not the same as mirroring" [level=2]
+  - 'group "A header in a left-to-right layout whose title is Hebrew text: the arrow and the badge keep their places"': ההזמנות 3
+  - 'group "The same header in a mirrored layout: the arrow, the title and the badge stand in the reverse order and the arrow points the other way"': ההזמנות 3
+  - paragraph: "Left: an English layout showing a Hebrew title needs bidirectional handling and no mirroring. Right: a mirrored layout moves the arrow, the title and the badge and flips the arrow. Mirroring is a layout choice; bidirectional text is what happens inside a line."

@@ -1,0 +1,13 @@
+{
+  "id": "orphan--columns",
+  "entry": "orphan",
+  "title": "A first line stranded at the foot of a column",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "Two-column pages with orphans set to 1, 2 and 3, a heading left at the foot against break-after: avoid, and a short block kept whole by break-inside: avoid.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "orphan/columns.html"
+}

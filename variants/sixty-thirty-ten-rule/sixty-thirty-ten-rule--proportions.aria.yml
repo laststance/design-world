@@ -1,0 +1,41 @@
+- main:
+  - heading "60-30-10 rule" [level=1]
+  - paragraph: "A guideline for how much of a layout each colour takes: about sixty percent for a dominant colour, thirty for a secondary one and ten for an accent. It says how much to spend, not which colours are allowed. Every colour below is made for this page."
+  - heading "The three shares" [level=2]
+  - img "A bar split into sixty, thirty and ten percent": 60 30 10
+  - paragraph:
+    - strong: Dominant, about 60
+    - text: "The quiet neutral base: page background, cards, table rows."
+  - paragraph:
+    - strong: Secondary, about 30
+    - text: "A supporting tone that gives structure: sidebar, header."
+  - paragraph:
+    - strong: Accent, about 10
+    - text: "The colour that points: the main action, the current item."
+  - paragraph: An accent works by being rare, so the ten is not a limit placed on it but the way it works. A brand colour usually lives in that ten.
+  - 'heading "On a screen: the accent points" [level=2]'
+  - img "A small app screen with a neutral body, a blue sidebar and header, and one amber button": Save
+  - paragraph: Neutral body, blue structure about a third of the area, and amber on one button and the current item. The eye has one place to go.
+  - heading "Accent on half the screen" [level=2]
+  - img "The same screen with amber filling the body and the header": Save
+  - paragraph: "The same layout with the accent in the header and the whole body. It no longer points at anything: the button is one more amber thing, and the fix is subtraction, not a new colour."
+  - 'heading "Squint test: the same two screens in greyscale" [level=2]'
+  - img "The screen with the accent kept rare, in greyscale": Save
+  - paragraph: "Accent rare: the button is still the first thing found"
+  - img "The screen with the accent on half of it, in greyscale": Save
+  - paragraph: "Accent everywhere: the button is lost in the light grey"
+  - paragraph: Squint at a screen, or drop it to greyscale, and see whether the thing you want looked at is still found first. That is visual hierarchy, answered in paint.
+  - heading "Count elements, not area" [level=2]
+  - group "Two rows of ten coloured elements":
+    - paragraph: 1 of 10 wears the accent
+    - paragraph: 5 of 10 wear the accent
+  - paragraph: Nobody measures pixels. If more than one in ten of the coloured things on a screen wears the accent, the ratio is already lost.
+  - heading "A heuristic, not a law" [level=2]
+  - group "Three example splits":
+    - paragraph: Application screen
+    - img "Sixty, thirty and ten": 60 30 10
+    - paragraph: Marketing page, loud on purpose
+    - img "Thirty, twenty and fifty": 30 20 50
+    - paragraph: Illustration-led product
+    - img "Thirty-four, thirty-three and thirty-three": 34 33 33
+  - paragraph: Example splits, not measurements. Good work breaks the ratio on purpose; the rule earns its keep on ordinary application screens.

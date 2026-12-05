@@ -1,0 +1,339 @@
+<main class="sp" id="sp-top">
+  <h1>Em</h1>
+  <p class="lead">
+    A relative unit equal to the current font size: 1em is whatever size the
+    text beside it has. This is the unit, not the emphasis element that shares
+    its spelling.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Pixels: the padding ignores the text</h2>
+      <div
+        class="chips"
+        role="group"
+        aria-label="Three chips with padding in pixels"
+      >
+        <span class="chip px s12">Label</span>
+        <span class="chip px s16">Label</span>
+        <span class="chip px s24">Label</span>
+      </div>
+      <p class="val">
+        <code>padding: 8px 12px</code> on text of 12, 16 and 24px
+      </p>
+      <p class="note">
+        The same fixed padding is loose around small text and tight around large
+        text. Change the type size and the rule has to be edited.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Em: the padding follows the text</h2>
+      <div
+        class="chips"
+        role="group"
+        aria-label="Three chips with padding in em"
+      >
+        <span class="chip em s12">Label</span>
+        <span class="chip em s16">Label</span>
+        <span class="chip em s24">Label</span>
+      </div>
+      <p class="val">
+        <code>padding: 0.5em 0.75em</code> on text of 12, 16 and 24px
+      </p>
+      <p class="note">
+        One declaration resolves to 6 by 9px, 8 by 12px and 12 by 18px. The chip
+        keeps its shape at every size, so a value that belongs to the text is
+        written as a fraction of it.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">The square the size sets</h2>
+      <div
+        class="squares"
+        role="group"
+        aria-label="Squares one em wide and one em tall at three font sizes"
+      >
+        <div class="sq-wrap">
+          <span class="sq q24">m</span>
+          <span class="val">24px</span>
+        </div>
+        <div class="sq-wrap">
+          <span class="sq q40">m</span>
+          <span class="val">40px</span>
+        </div>
+        <div class="sq-wrap">
+          <span class="sq q64">m</span>
+          <span class="val">64px</span>
+        </div>
+      </div>
+      <p class="note">
+        Each box is <code>1em</code> by <code>1em</code>. The name comes from
+        metal type, where the em was the square body a letter was cast on, and
+        the em quad was that square used as a space.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Nested ems compound</h2>
+      <div
+        class="ladder"
+        role="group"
+        aria-label="Three boxes nested in one another, each with font-size 1.5em, giving 24, 36 and 54 pixels"
+      >
+        <div class="lvl l1">
+          <span>24px</span>
+          <div class="lvl l2">
+            <span>36px</span>
+            <div class="lvl l3"><span>54px</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="val">
+        <code>font-size: 1.5em</code> three deep, from a base of 16px
+      </p>
+      <p class="note">
+        Each 1.5em is 1.5 times the size of its parent, not of the page: 16
+        becomes 24, then 36, then 54. A component that lands inside another copy
+        of itself grows, or with 0.9em shrinks, at every level.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Rem stays fixed, for contrast</h2>
+      <div
+        class="ladder"
+        role="group"
+        aria-label="Three boxes nested in one another, each with font-size 1.5rem, all the same size"
+      >
+        <div class="lvl r1">
+          <span>1.5rem</span>
+          <div class="lvl r2">
+            <span>1.5rem</span>
+            <div class="lvl r3"><span>1.5rem</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="val"><code>font-size: 1.5rem</code> three deep</p>
+      <p class="note">
+        A rem asks the root of the document, so the depth makes no difference.
+        Use em for values that belong to the text beside them and rem for values
+        that belong to the page.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">One unit, two readings</h2>
+      <div
+        class="reading"
+        role="group"
+        aria-label="A 20 pixel parent holding a child with font-size 1.5em and padding 1em"
+      >
+        <div class="parent">
+          <span class="kid">30px</span>
+        </div>
+      </div>
+      <p class="val">parent 20px</p>
+      <p class="note">
+        On <code>font-size</code> itself an em reads the parent:
+        <code>1.5em</code> is 30px. On any other property it reads the element’s
+        own size, so the <code>padding: 1em</code> on the same box is also 30px.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .val {
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+    overflow-wrap: anywhere;
+  }
+
+  /* Chips: the same three text sizes, with padding in pixels and then in em. */
+  .sp .chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    padding: 12px;
+    border: 1px dashed #6b6b6b;
+    border-radius: 8px;
+  }
+  .sp .chip {
+    display: inline-block;
+    background: #2b3a55;
+    color: #e6eeff;
+    line-height: 1.2;
+  }
+  .sp .chip.s12 {
+    font-size: 12px;
+  }
+  .sp .chip.s16 {
+    font-size: 16px;
+  }
+  .sp .chip.s24 {
+    font-size: 24px;
+  }
+  .sp .chip.px {
+    padding: 8px 12px;
+    border-radius: 6px;
+  }
+  .sp .chip.em {
+    padding: 0.5em 0.75em;
+    border-radius: 0.4em;
+  }
+
+  /* The em square: a box one em wide and one em tall at three sizes. */
+  .sp .squares {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 16px;
+    padding: 12px;
+    border: 1px dashed #6b6b6b;
+    border-radius: 8px;
+  }
+  .sp .sq-wrap {
+    display: grid;
+    gap: 4px;
+    justify-items: start;
+  }
+  .sp .sq {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 1em;
+    height: 1em;
+    border: 1px dashed #5b8def;
+    background: #2b3a55;
+    color: #e6eeff;
+    line-height: 1;
+  }
+  .sp .sq.q24 {
+    font-size: 24px;
+  }
+  .sp .sq.q40 {
+    font-size: 40px;
+  }
+  .sp .sq.q64 {
+    font-size: 64px;
+  }
+
+  /* Nested boxes: every level sets 1.5em, or 1.5rem for the contrast cell. */
+  .sp .ladder {
+    padding: 12px;
+    border: 1px dashed #6b6b6b;
+    border-radius: 8px;
+    font-size: 16px;
+    line-height: 1.15;
+  }
+  .sp .lvl {
+    display: grid;
+    gap: 4px;
+    padding: 4px 10px 8px;
+    border-radius: 6px;
+    color: #e6eeff;
+  }
+  .sp .l1,
+  .sp .l2,
+  .sp .l3 {
+    font-size: 1.5em;
+  }
+  .sp .r1,
+  .sp .r2,
+  .sp .r3 {
+    font-size: 1.5rem;
+  }
+  .sp .l1,
+  .sp .r1 {
+    background: #1c2b45;
+  }
+  .sp .l2,
+  .sp .r2 {
+    background: #24365a;
+  }
+  .sp .l3,
+  .sp .r3 {
+    background: #2e4470;
+  }
+
+  /* One unit, two readings: font-size reads the parent, padding reads the element. */
+  .sp .reading {
+    padding: 12px;
+    border: 1px dashed #6b6b6b;
+    border-radius: 8px;
+  }
+  .sp .parent {
+    font-size: 20px;
+    line-height: 1;
+  }
+  .sp .kid {
+    display: inline-block;
+    font-size: 1.5em;
+    padding: 1em;
+    background: #2b3a55;
+    color: #e6eeff;
+    border-radius: 6px;
+  }
+</style>

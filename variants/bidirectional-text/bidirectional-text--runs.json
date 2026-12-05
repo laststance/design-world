@@ -1,0 +1,13 @@
+{
+  "id": "bidirectional-text--runs",
+  "entry": "bidirectional-text",
+  "title": "Runs of two directions in one line",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "The same invented Hebrew sentence under two base directions, a question mark at the end, a user name with and without isolation, dir=auto per item and a mirrored header beside an unmirrored one.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "bidirectional-text/runs.html"
+}

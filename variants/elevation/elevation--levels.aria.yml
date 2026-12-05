@@ -1,0 +1,84 @@
+- main:
+  - heading "Elevation" [level=1]
+  - paragraph: How high a surface sits above the one behind it, shown with a shadow, a lighter tint or both, and held to a few named steps so that height means something. The steps below are numbered 0 to 5; a component takes one and never writes a shadow of its own.
+  - 'heading "Without a scale: a shadow in every component" [level=2]'
+  - group "Three components with unrelated shadows":
+    - paragraph: Card
+    - paragraph: big, soft shadow
+    - paragraph: Menu
+    - paragraph: small, sharp shadow
+    - paragraph: Dialog
+    - paragraph: medium, spread shadow
+  - paragraph: Each component writes its own shadow. The menu, which should stand above the card, has the smallest one, and a reader cannot rank the three. A number that nobody else uses says nothing.
+  - heading "Levels 0 to 5 by shadow, on a light surface" [level=2]
+  - group "Six elevation levels drawn with shadows on a light surface":
+    - paragraph: Level 0
+    - paragraph: Page
+    - paragraph: Level 1
+    - paragraph: Card
+    - paragraph: Level 2
+    - paragraph: Raised card
+    - paragraph: Level 3
+    - paragraph: Floating button
+    - paragraph: Level 4
+    - paragraph: Menu
+    - paragraph: Level 5
+    - paragraph: Dialog
+  - paragraph: "A short, closed scale of six named steps. Offset and blur both grow with the level: a small sharp shadow says the surface is close to the one behind it, a larger soft one says it is farther away."
+  - heading "The same steps on a dark surface, shadow alone" [level=2]
+  - group "Six elevation levels drawn with shadows only on a dark surface":
+    - paragraph: Level 0
+    - paragraph: Page
+    - paragraph: Level 1
+    - paragraph: Card
+    - paragraph: Level 2
+    - paragraph: Raised card
+    - paragraph: Level 3
+    - paragraph: Floating button
+    - paragraph: Level 4
+    - paragraph: Menu
+    - paragraph: Level 5
+    - paragraph: Dialog
+  - paragraph: "A dark smudge on a near-black page has almost nothing left to darken. The shadows are there, and the six steps collapse into one colour: the scale no longer says which surface is higher."
+  - heading "Dark surface, a lighter film for each level" [level=2]
+  - group "Six elevation levels drawn with a lighter fill on a dark surface":
+    - paragraph: Level 0
+    - paragraph: Page
+    - paragraph: Level 1
+    - paragraph: Card
+    - paragraph: Level 2
+    - paragraph: Raised card
+    - paragraph: Level 3
+    - paragraph: Floating button
+    - paragraph: Level 4
+    - paragraph: Menu
+    - paragraph: Level 5
+    - paragraph: Dialog
+  - paragraph: "On a dark ground the signal moves from darkness to lightness: a translucent white film over the surface, a little stronger at each level. The scale is the same and only the signal has changed. Each step is lighter than the one below it."
+  - heading "Dark surface, a tint of the primary colour plus a shadow" [level=2]
+  - group "Six elevation levels drawn with a blue tint and a shadow on a dark surface":
+    - paragraph: Level 0
+    - paragraph: Page
+    - paragraph: Level 1
+    - paragraph: Card
+    - paragraph: Level 2
+    - paragraph: Raised card
+    - paragraph: Level 3
+    - paragraph: Floating button
+    - paragraph: Level 4
+    - paragraph: Menu
+    - paragraph: Level 5
+    - paragraph: Dialog
+  - paragraph: Mixing a little of the primary colour into the surface, in proportion to the level, is a tint. The two signals can be used together, as here, or the tint can stand alone.
+  - 'heading "Same level: no overlap" [level=2]'
+  - group "Two overlapping pairs of cards":
+    - paragraph: Both at level 2
+    - paragraph: Level 1 under level 3
+  - paragraph: At the same height nothing says which surface is in front, so the overlap looks like a rendering mistake. The fix is a step, not a stronger shadow.
+  - heading "One step up while pointed at" [level=2]
+  - group "A card at level 1 and the same card at level 2":
+    - paragraph: Trip plan
+    - paragraph: "At rest: level 1"
+    - paragraph: Trip plan
+    - paragraph: "Hover: level 2"
+  - paragraph: A drawing of the two states, not a live control. A card climbs one level under the pointer, and every similar card does the same. Material 3 keeps its top two levels for such states, hover and dragging.

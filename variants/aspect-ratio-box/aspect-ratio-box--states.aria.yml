@@ -1,0 +1,47 @@
+- main:
+  - heading "Aspect ratio box" [level=1]
+  - paragraph: A container that keeps one width to height proportion at every size, so the space for a picture or a video is reserved before the media arrives and nothing below it has to jump.
+  - 'heading "Without a ratio: the text jumps" [level=2]'
+  - figure "before":
+    - 'group "Before the picture arrives: the slot has no height and the caption sits at the top"':
+      - paragraph: Caption text
+    - text: before
+  - figure "after":
+    - 'group "After the picture arrives: the caption has been pushed down"':
+      - paragraph: Caption text
+    - text: after
+  - paragraph: The slot has no height of its own, so it collapses and the caption sits right under it. When the picture arrives the caption is pushed down. The dashed line marks where the text started.
+  - 'heading "With aspect-ratio: the hole is reserved" [level=2]'
+  - figure "before":
+    - 'group "Before the picture arrives: an empty 16 to 9 hole is already there and the caption is below it"':
+      - paragraph: Caption text
+    - text: before
+  - figure "after":
+    - 'group "After the picture arrives: it fills the hole and the caption has not moved"':
+      - paragraph: Caption text
+    - text: after
+  - code: "aspect-ratio: 16 / 9"
+  - paragraph: "The slot is 16 : 9 from the first frame, empty or full. The caption never moves, which is what keeps a page from shifting while its pictures load."
+  - 'heading "Ratios: one width, different shapes" [level=2]'
+  - text: 1 / 1 4 / 3 16 / 9 21 / 9 3 / 4
+  - paragraph: Every box has the same width. Only the ratio, written as two numbers, sets how tall each one is, from a square to a wide strip to a portrait.
+  - heading "Height first, width follows" [level=2]
+  - 'figure "height: 5rem"':
+    - text: 2 / 1
+    - code: "height: 5rem"
+  - 'figure "height: 3rem"':
+    - text: 2 / 1
+    - code: "height: 3rem"
+  - paragraph: "The ratio works from either side. With a height given and the width left open, the width follows: twice the height here."
+  - 'heading "The old way: padding-top" [level=2]'
+  - 'figure "padding-top: 56.25%"':
+    - code: "padding-top: 56.25%"
+  - 'figure "aspect-ratio: 16 / 9"':
+    - code: "aspect-ratio: 16 / 9"
+  - paragraph: Percentage padding is measured against the width, so 56.25% gives a height of nine sixteenths of it, and the picture has to be placed on top with absolute positioning. Both boxes look the same. The property does it in one line.
+  - heading "A preference, not a law" [level=2]
+  - figure "text inside": "Quarterly summary: sales rose in the north and fell in the south, and the team plans to rebalance stock before spring. text inside"
+  - figure "picture inside":
+    - img "A drawn landscape with a sun and two hills, cropped to fill a wide box"
+    - text: picture inside
+  - paragraph: "Content that cannot shrink wins over the ratio: the text pushes its box taller than the dashed 16 : 9 outline. The picture, cropped to fit with object-fit, keeps the exact shape. Use a ratio box for media and embeds, not for words."

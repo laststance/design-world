@@ -1,0 +1,633 @@
+<main class="sp" id="sp-top">
+  <h1>Top shelf</h1>
+  <p class="lead">
+    The band across the top of a television home screen. Whichever app has the
+    focus fills it with its own content, so an app speaks before anyone opens
+    it. Every name and picture here is invented.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">The focused app fills the band</h2>
+      <div class="pair">
+        <figure class="fig">
+          <div
+            class="tv"
+            role="group"
+            aria-label="Home screen with the Films app in focus"
+          >
+            <div class="shelf art-a">
+              <span class="say">New this week</span>
+              <span class="go">Play</span>
+            </div>
+            <div class="apps">
+              <span class="app on"><i class="i1"></i>Films</span>
+              <span class="app"><i class="i2"></i>Music</span>
+              <span class="app"><i class="i3"></i>Cook</span>
+              <span class="app"><i class="i4"></i>Sport</span>
+              <span class="app"><i class="i5"></i>Kids</span>
+            </div>
+          </div>
+          <figcaption>Focus on Films</figcaption>
+        </figure>
+        <figure class="fig">
+          <div
+            class="tv"
+            role="group"
+            aria-label="Home screen with the Music app in focus"
+          >
+            <div class="shelf art-b">
+              <span class="say">Fresh mixes</span>
+              <span class="go">Listen</span>
+            </div>
+            <div class="apps">
+              <span class="app"><i class="i1"></i>Films</span>
+              <span class="app on"><i class="i2"></i>Music</span>
+              <span class="app"><i class="i3"></i>Cook</span>
+              <span class="app"><i class="i4"></i>Sport</span>
+              <span class="app"><i class="i5"></i>Kids</span>
+            </div>
+          </div>
+          <figcaption>One tile to the right: the whole band changes</figcaption>
+        </figure>
+      </div>
+      <p class="note">
+        The row of apps stays where it is. Only the band above it is handed to
+        the app that holds the focus, and it is the app that fills it.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">An app that fills nothing</h2>
+      <div
+        class="tv"
+        role="group"
+        aria-label="Home screen where the focused app supplies no band content"
+      >
+        <div class="shelf empty">
+          <span class="none">No content supplied</span>
+        </div>
+        <div class="apps">
+          <span class="app"><i class="i1"></i>Films</span>
+          <span class="app"><i class="i2"></i>Music</span>
+          <span class="app on"><i class="i3"></i>Cook</span>
+          <span class="app"><i class="i4"></i>Sport</span>
+          <span class="app"><i class="i5"></i>Kids</span>
+        </div>
+      </div>
+      <p class="note">
+        The band is the one place an app can speak while it is closed, and here
+        it says nothing. A static picture is the least an app can leave in it.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Inset banner</h2>
+      <div
+        class="tv"
+        role="group"
+        aria-label="Band filled with one inset banner"
+      >
+        <div class="shelf inset">
+          <div class="banner art-a">
+            <span class="say">Season two</span>
+            <i class="dots" aria-hidden="true"
+              ><b class="d on"></b><b class="d"></b><b class="d"></b
+            ></i>
+          </div>
+        </div>
+        <div class="apps">
+          <span class="app on"><i class="i1"></i>Films</span>
+          <span class="app"><i class="i2"></i>Music</span>
+          <span class="app"><i class="i3"></i>Cook</span>
+          <span class="app"><i class="i4"></i>Sport</span>
+          <span class="app"><i class="i5"></i>Kids</span>
+        </div>
+      </div>
+      <p class="note">
+        One wide picture, often several in turn. It says what the app is about
+        and nothing else: a poster, with its words inside the picture.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Sectioned content</h2>
+      <div
+        class="tv"
+        role="group"
+        aria-label="Band filled with a labelled row of items"
+      >
+        <div class="shelf sect">
+          <span class="lbl">Continue</span>
+          <span class="items">
+            <span class="it"><i class="art-a"></i>Part 1</span>
+            <span class="it on"><i class="art-b"></i>Part 2</span>
+            <span class="it"><i class="art-c"></i>Part 3</span>
+          </span>
+        </div>
+        <div class="apps">
+          <span class="app on"><i class="i1"></i>Films</span>
+          <span class="app"><i class="i2"></i>Music</span>
+          <span class="app"><i class="i3"></i>Cook</span>
+          <span class="app"><i class="i4"></i>Sport</span>
+          <span class="app"><i class="i5"></i>Kids</span>
+        </div>
+      </div>
+      <p class="note">
+        Rows of single items with titles. The highlight can move up into them,
+        so one episode opens without the app being entered.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Read from across a room</h2>
+      <div class="stack">
+        <figure class="fig">
+          <div
+            class="strip"
+            role="group"
+            aria-label="Band with a long line of small text"
+          >
+            <span class="scrim small">
+              New episodes every week this spring, with a recap of the whole
+              first season and a note from the writers.
+            </span>
+          </div>
+          <figcaption>Too much, too small</figcaption>
+        </figure>
+        <figure class="fig">
+          <div
+            class="strip"
+            role="group"
+            aria-label="Band with one short line of large text"
+          >
+            <span class="scrim big">New this week</span>
+          </div>
+          <figcaption>One short line, large</figcaption>
+        </figure>
+      </div>
+      <p class="note">
+        The band is seen from a sofa and glanced at, not examined.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Held inside the safe area</h2>
+      <div class="pair">
+        <figure class="fig">
+          <div
+            class="tv"
+            role="group"
+            aria-label="Band text pushed against the screen edge"
+          >
+            <div class="shelf art-b edge">
+              <span class="say">New this week</span>
+            </div>
+            <div class="apps">
+              <span class="app on"><i class="i1"></i>Films</span>
+              <span class="app"><i class="i2"></i>Music</span>
+              <span class="app"><i class="i3"></i>Cook</span>
+              <span class="app"><i class="i4"></i>Sport</span>
+              <span class="app"><i class="i5"></i>Kids</span>
+            </div>
+            <i class="safe" aria-hidden="true"></i>
+          </div>
+          <figcaption>Hugging the edge: it can be cropped</figcaption>
+        </figure>
+        <figure class="fig">
+          <div
+            class="tv"
+            role="group"
+            aria-label="Band text kept inside the dashed safe area"
+          >
+            <div class="shelf art-b">
+              <span class="say">New this week</span>
+            </div>
+            <div class="apps">
+              <span class="app on"><i class="i1"></i>Films</span>
+              <span class="app"><i class="i2"></i>Music</span>
+              <span class="app"><i class="i3"></i>Cook</span>
+              <span class="app"><i class="i4"></i>Sport</span>
+              <span class="app"><i class="i5"></i>Kids</span>
+            </div>
+            <i class="safe" aria-hidden="true"></i>
+          </div>
+          <figcaption>Inside the dashed line: it stays whole</figcaption>
+        </figure>
+      </div>
+      <p class="note">
+        The band is cropped by the same overscan rules as the rest of the
+        screen, so nothing that matters goes near an edge. The dashed line marks
+        the safe area.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Not a content shelf</h2>
+      <div class="pair">
+        <figure class="fig">
+          <div class="tv" role="group" aria-label="One band on one home screen">
+            <div class="shelf art-c">
+              <span class="say">Top shelf</span>
+            </div>
+            <div class="apps">
+              <span class="app on"><i class="i1"></i>Films</span>
+              <span class="app"><i class="i2"></i>Music</span>
+              <span class="app"><i class="i3"></i>Cook</span>
+              <span class="app"><i class="i4"></i>Sport</span>
+              <span class="app"><i class="i5"></i>Kids</span>
+            </div>
+          </div>
+          <figcaption>Top shelf: one band, one for each app</figcaption>
+        </figure>
+        <figure class="fig">
+          <div
+            class="page"
+            role="group"
+            aria-label="A page with three rows of cards"
+          >
+            <div class="crow">
+              <b>Recent</b
+              ><span class="cards"><i></i><i></i><i></i><i></i></span>
+            </div>
+            <div class="crow">
+              <b>Popular</b
+              ><span class="cards"><i></i><i></i><i></i><i></i></span>
+            </div>
+            <div class="crow">
+              <b>Saved</b
+              ><span class="cards"><i></i><i></i><i></i><i></i></span>
+            </div>
+          </div>
+          <figcaption>
+            Content shelves: a row of cards for each category
+          </figcaption>
+        </figure>
+      </div>
+      <p class="note">
+        A content shelf is a scrolling row of cards, repeated down a page, and
+        any platform can have dozens. The top shelf is one named place on one
+        home screen, and it can hold a row or two.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp figure {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .cell.wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .pair {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  }
+  .sp .stack {
+    display: grid;
+    gap: 12px;
+  }
+  .sp .fig {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+  .sp figcaption {
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+  }
+
+  /* The television: a 16:9 screen. Every size inside is a share of its width, so the drawing scales. */
+  .sp .tv {
+    container-type: inline-size;
+    position: relative;
+    display: grid;
+    grid-template-rows: 56fr 44fr;
+    aspect-ratio: 16 / 9;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #4a4a4a;
+    border-radius: 10px;
+    background: #0f0f0f;
+  }
+
+  /* The band: the focused app paints it. */
+  .sp .shelf {
+    position: relative;
+    display: grid;
+    align-content: end;
+    justify-items: start;
+    gap: 1.5cqw;
+    min-width: 0;
+    padding: 3cqw 6cqw;
+    overflow: hidden;
+  }
+  .sp .shelf::before {
+    content: '';
+    position: absolute;
+    top: -14cqw;
+    right: -8cqw;
+    width: 38cqw;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.14);
+  }
+  .sp .art-a {
+    background: linear-gradient(120deg, #2a2f6b, #7a2f8f 55%, #c25a2a);
+  }
+  .sp .art-b {
+    background: linear-gradient(120deg, #0f4c5c, #2a8a6a 60%, #b8921f);
+  }
+  .sp .art-c {
+    background: linear-gradient(120deg, #5a2a4a, #8a3a3a 60%, #c27a2a);
+  }
+  .sp .say {
+    position: relative;
+    padding: 1cqw 3cqw;
+    border-radius: 999px;
+    background: #141414;
+    color: #f5f5f5;
+    font-size: max(0.75rem, 4.6cqw);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .sp .go {
+    position: relative;
+    padding: 0.6cqw 3cqw;
+    border-radius: 999px;
+    background: #e6eeff;
+    color: #1a2438;
+    font-size: max(0.75rem, 3.4cqw);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .sp .shelf.empty {
+    align-content: center;
+    justify-items: center;
+    border-bottom: 1px dashed #b3b3b3;
+    background: #0f0f0f;
+  }
+  .sp .shelf.empty::before {
+    display: none;
+  }
+  .sp .none {
+    position: relative;
+    color: #b3b3b3;
+    font-size: max(0.75rem, 3.6cqw);
+    line-height: 1.2;
+  }
+
+  /* Inset banner: one wide picture with a margin of the home screen around it. */
+  .sp .shelf.inset {
+    align-content: stretch;
+    justify-items: stretch;
+    padding: 3cqw 6cqw 0;
+    background: #0f0f0f;
+  }
+  .sp .shelf.inset::before {
+    display: none;
+  }
+  .sp .banner {
+    position: relative;
+    display: grid;
+    align-content: end;
+    justify-items: start;
+    gap: 1cqw;
+    padding: 2cqw 3cqw;
+    border-radius: 2cqw 2cqw 0 0;
+  }
+  .sp .dots {
+    position: absolute;
+    right: 3cqw;
+    bottom: 2cqw;
+    display: flex;
+    gap: 1cqw;
+  }
+  .sp .d {
+    width: 1.6cqw;
+    height: 1.6cqw;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.45);
+  }
+  .sp .d.on {
+    background: #f5f5f5;
+  }
+
+  /* Sectioned content: a labelled row of items the highlight can enter. */
+  .sp .shelf.sect {
+    align-content: center;
+    justify-items: stretch;
+    gap: 1cqw;
+    background: #1a1a22;
+  }
+  .sp .shelf.sect::before {
+    display: none;
+  }
+  .sp .lbl {
+    color: #d4d4d4;
+    font-size: max(0.75rem, 3.6cqw);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .sp .items {
+    display: flex;
+    gap: 3cqw;
+  }
+  .sp .it {
+    display: grid;
+    flex: 1 1 0;
+    gap: 0.6cqw;
+    min-width: 0;
+    color: #b3b3b3;
+    font-size: max(0.75rem, 3cqw);
+    line-height: 1.2;
+  }
+  .sp .it i {
+    display: block;
+    height: 7cqw;
+    border-radius: 1.2cqw;
+  }
+  .sp .it.on {
+    color: #f5f5f5;
+    font-weight: 600;
+  }
+  .sp .it.on i {
+    outline: 2px solid #f5f5f5;
+    outline-offset: 1px;
+  }
+
+  /* The row of apps; the focused one is lifted and outlined. */
+  .sp .apps {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 3cqw;
+    padding: 0 4cqw;
+  }
+  .sp .app {
+    display: grid;
+    justify-items: center;
+    gap: 0.8cqw;
+    color: #b3b3b3;
+    font-size: max(0.75rem, 3.4cqw);
+    line-height: 1.2;
+  }
+  .sp .app i {
+    display: block;
+    width: 12cqw;
+    height: 7.5cqw;
+    border-radius: 1.4cqw;
+  }
+  .sp .app.on {
+    color: #f5f5f5;
+    font-weight: 600;
+    transform: scale(1.12);
+  }
+  .sp .app.on i {
+    outline: 2px solid #f5f5f5;
+    outline-offset: 1px;
+  }
+  .sp .i1 {
+    background: #4a5fa8;
+  }
+  .sp .i2 {
+    background: #2a8a6a;
+  }
+  .sp .i3 {
+    background: #b8721f;
+  }
+  .sp .i4 {
+    background: #8a3a5a;
+  }
+  .sp .i5 {
+    background: #6a4aa8;
+  }
+
+  /* The safe area: a dashed line inset from the edges. */
+  .sp .safe {
+    position: absolute;
+    inset: 4cqw;
+    border: 1px dashed #f5d76e;
+    border-radius: 1cqw;
+    pointer-events: none;
+  }
+  .sp .shelf.edge {
+    padding-left: 1cqw;
+  }
+
+  /* One short line, read from far away. */
+  .sp .strip {
+    container-type: inline-size;
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    aspect-ratio: 16 / 5;
+    min-width: 0;
+    padding: 3cqw 5cqw;
+    overflow: hidden;
+    border-radius: 8px;
+    background: linear-gradient(120deg, #2a2f6b, #7a2f8f 55%, #c25a2a);
+  }
+  .sp .scrim {
+    padding: 1cqw 3cqw;
+    border-radius: 2cqw;
+    background: #141414;
+    color: #f5f5f5;
+    line-height: 1.25;
+  }
+  .sp .scrim.small {
+    font-size: max(0.75rem, 3cqw);
+  }
+  .sp .scrim.big {
+    font-size: max(1.25rem, 9cqw);
+    font-weight: 600;
+  }
+
+  /* A content shelf: rows of cards down a page. */
+  .sp .page {
+    container-type: inline-size;
+    display: grid;
+    align-content: space-evenly;
+    gap: 1.5cqw;
+    aspect-ratio: 16 / 9;
+    min-width: 0;
+    padding: 3cqw 0 3cqw 4cqw;
+    overflow: hidden;
+    border: 1px solid #4a4a4a;
+    border-radius: 10px;
+    background: #0f0f0f;
+  }
+  .sp .crow {
+    display: grid;
+    gap: 0.8cqw;
+  }
+  .sp .crow b {
+    color: #d4d4d4;
+    font-size: max(0.75rem, 3.4cqw);
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  .sp .cards {
+    display: flex;
+    gap: 2cqw;
+    overflow: hidden;
+  }
+  .sp .cards i {
+    flex: 0 0 24cqw;
+    height: 8cqw;
+    border-radius: 1.4cqw;
+    background: #3a3a44;
+  }
+</style>

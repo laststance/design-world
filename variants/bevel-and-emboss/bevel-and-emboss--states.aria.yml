@@ -1,0 +1,24 @@
+- main:
+  - heading "Bevel and emboss" [level=1]
+  - paragraph: Shading the edges of a shape makes it read as raised or carved. The light is imagined to come from the top left, so the edges on that side are paler than the face and the opposite edges are darker. Every button below is a drawing made of borders and inset shadows, not a control.
+  - heading "Flat" [level=2]
+  - paragraph: No edges at all. The label sits on the surface, and nothing says that it can be pressed.
+  - heading "Raised" [level=2]
+  - paragraph: Pale tones on the top and left, dark tones on the bottom and right. This edge uses four tones, an outer pair wrapped around an inner pair, which makes it thicker than a plain two-tone border.
+  - heading "Pressed" [level=2]
+  - paragraph: The same four tones with their places exchanged, and the label shifted a pixel towards the bottom right. The down state needs no second drawing.
+  - heading "Two tones are enough" [level=2]
+  - paragraph:
+    - code: "border-color: #fff #555 #555 #fff"
+  - paragraph: One light colour and one dark colour on four sides. Swap them and the same box reads as pressed in.
+  - heading "Emboss on type and rules" [level=2]
+  - paragraph: The same trick on a word and on a thin line. The word has the face's own colour and a light edge up and left, a dark one down and right. The rule is one dark line over one light line.
+  - heading "Border keywords" [level=2]
+  - paragraph:
+    - text: CSS has four
+    - code: border-style
+    - text: keywords for this. The browser works out the pale and dark tones from the single colour that is declared, so neither tone can be tuned.
+  - heading "Translucent edges travel" [level=2]
+  - paragraph: "Top row: fixed white and grey edges. They suit the grey face and clash on the blue and dark ones. Bottom row: white at 45 percent and black at 40 percent, which stay a lighter and a darker shade of each face."
+  - heading "One shade off the face" [level=2]
+  - paragraph: "Left: edges only one step away from the face, easy to miss and especially so with low vision. Shading alone cannot say that a shape can be pressed: the label, the pointer and the state changes have to say it as well."

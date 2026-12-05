@@ -1,0 +1,103 @@
+---
+title: 'Em'
+description: 'An em is a relative unit equal to the font size in force where it is written, so one em is as large as the text it belongs to; this entry is the unit, not the emphasis element.'
+type: term
+mode: wide
+area: typography
+otherNames:
+  - 'Em square'
+  - 'Em quad'
+describedAs:
+  - 'a length that is as big as the text next to it, so it grows and shrinks with the font size'
+  - 'padding written as a fraction of the letter size instead of a fixed number of pixels'
+  - "the unit that lets a button's padding scale along with its label"
+  - 'a size that gets multiplied again each time you nest it inside another one'
+  - "the printer's measure that began as the width of the body a capital M was cast on"
+describedAsJa:
+  - 'いま使っている文字の大きさそのものを1とする長さの単位'
+  - '文字サイズに合わせて余白や角丸も一緒に大きくなる書き方'
+  - '入れ子にすると、そのたびに掛け算で大きさが積み重なっていく単位'
+  - 'もともとは活字で、大文字のMが載る正方形の幅だった寸法'
+  - 'ピクセルで固定せず、まわりの文字に対する割合で値を決める単位'
+notTheSameAs:
+  - entry: font-size
+    difference: 'the property that sets how big the text is; an em is a unit that measures against that size'
+usedFor: 'Em is the unit for values that belong to the text beside them: the padding and radius of a chip or a button, the gap between an icon and its label, the width of a list bullet and the tracking of a heading. Written as fractions of the type size, these values stay in proportion when the type changes. Values that belong to the whole page, such as a spacing scale, are better set from the root size.'
+checks:
+  - 'Padding, radius and icon gaps that belong to a piece of text are written in em, so they scale with that text.'
+  - 'A nested element that sets font-size in em is checked at its deepest level, because every level multiplies the one above it.'
+  - 'A value that belongs to the page, such as a step of the spacing scale, is not written in em, so it does not compound.'
+  - 'On the font-size property an em reads the size of the parent, and on every other property it reads the size of the element itself.'
+  - 'Text sized in relative units still grows when the reader raises the default font size of the browser.'
+read:
+  - title: 'Em'
+    url: 'https://vocab.design/em-unit'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the em as a ratio, how it compounds when nested, and when to choose it over a root-relative unit'
+  - title: '<length> CSS type'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/length'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'the font-relative units next to the absolute ones, and why relative lengths keep a layout scalable'
+  - title: 'Em sizing'
+    url: 'https://practicaltypography.com/em-sizing.html'
+    publisher: "Butterick's Practical Typography"
+    kind: 'Article'
+    lookFor: 'where the em comes from in metal type, and why the em of a font equals its point size'
+see: []
+platform: any
+tier: 2
+search:
+  keywords:
+    - em square
+    - em quad
+    - length
+    - big
+    - text
+    - next
+    - grows
+    - shrinks
+    - font
+    - size
+    - padding
+    - written
+    - fraction
+    - letter
+    - instead
+    - fixed
+    - number
+    - pixels
+    - unit
+    - lets
+    - button's
+    - scale
+    - along
+    - label
+    - gets
+    - multiplied
+    - again
+    - each
+    - time
+    - you
+    - nest
+    - inside
+    - another
+    - one
+    - printer's
+    - measure
+    - began
+    - width
+    - body
+    - capital
+    - m
+    - was
+    - cast
+    - いま使っている文字の大きさそのものを1とする長さの単位
+    - 文字サイズに合わせて余白や角丸も一緒に大きくなる書き方
+    - 入れ子にすると、そのたびに掛け算で大きさが積み重なっていく単位
+    - もともとは活字で、大文字のMが載る正方形の幅だった寸法
+    - ピクセルで固定せず、まわりの文字に対する割合で値を決める単位
+---
+
+<EntryPage />

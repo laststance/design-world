@@ -1,0 +1,392 @@
+<main class="sp" id="sp-top">
+  <h1>Color interpolation</h1>
+  <p class="lead">
+    Between two colours there is a route, and where it goes depends on the
+    colour space it is walked in. Every bar below joins the same two colours,
+    pure blue and pure yellow. Only the method after <code>in</code> changes.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">in srgb: through the grey dead zone</h2>
+      <div
+        class="bar srgb"
+        role="img"
+        aria-label="A bar from blue to yellow that passes through a flat mid grey in the middle"
+      ></div>
+      <p class="mid">
+        <span class="chip c-srgb" aria-hidden="true"></span>
+        <code>color-mix(in srgb, blue, yellow)</code>
+      </p>
+      <p class="code-line">
+        <code>linear-gradient(to right in srgb, blue, yellow)</code>
+      </p>
+      <p class="note">
+        In srgb the two colours are points in a box whose edges are red, green
+        and blue, and the blend runs straight from one point to the other. Its
+        middle is <code>rgb(128 128 128)</code>: two vivid ends with a dull
+        patch between them, the dead zone.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">in oklab: a perceptual space</h2>
+      <div
+        class="bar oklab"
+        role="img"
+        aria-label="A bar from blue to yellow that passes through a muted steel blue in the middle"
+      ></div>
+      <p class="mid">
+        <span class="chip c-oklab" aria-hidden="true"></span>
+        <code>color-mix(in oklab, blue, yellow)</code>
+      </p>
+      <p class="code-line">
+        <code>linear-gradient(to right in oklab, blue, yellow)</code>
+      </p>
+      <p class="note">
+        Lightness gets its own axis, so the ramp climbs evenly from dark to
+        light. The middle is a muted steel blue: livelier than the srgb grey,
+        but still toned down, since these two ends sit on opposite sides of the
+        space.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">in oklch: the shorter hue</h2>
+      <div
+        class="bar oklch"
+        role="img"
+        aria-label="A bar from blue to yellow that turns through cyan and green, keeping its colour all the way"
+      ></div>
+      <p class="mid">
+        <span class="chip c-oklch" aria-hidden="true"></span>
+        <code>color-mix(in oklch, blue, yellow)</code>
+      </p>
+      <p class="code-line">
+        <code>linear-gradient(to right in oklch, blue, yellow)</code>
+      </p>
+      <p class="note">
+        Hue is an angle, so the walk turns instead of cutting across. The
+        shorter arc is the default, and here it passes through cyan and green
+        with colour in the middle.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">in oklch longer hue: the other way round</h2>
+      <div
+        class="bar longer"
+        role="img"
+        aria-label="A bar from blue to yellow that turns the long way, through magenta, red and orange"
+      ></div>
+      <p class="mid">
+        <span class="chip c-longer" aria-hidden="true"></span>
+        <code>color-mix(in oklch longer hue, blue, yellow)</code>
+      </p>
+      <p class="code-line">
+        <code>linear-gradient(to right in oklch longer hue, blue, yellow)</code>
+      </p>
+      <p class="note">
+        The same ends, the other arc: through magenta, red and orange. Use it
+        when the route itself is the point. Between two brand colours it sweeps
+        most of the wheel.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Two arcs between two hues</h2>
+      <div
+        class="wheel"
+        role="img"
+        aria-label="The hue scale from 0 to 360 degrees with yellow marked at 110 and blue marked at 264. The shorter arc from yellow to blue is 154 degrees and the longer arc, which wraps round the end of the scale, is 206 degrees."
+      >
+        <div class="hues"></div>
+        <span class="pin pin-y"></span>
+        <span class="pin pin-b"></span>
+        <div class="arc short"></div>
+        <div class="arc long-left"></div>
+        <div class="arc long-right"></div>
+      </div>
+      <ul class="legend">
+        <li>
+          <span class="key k-short" aria-hidden="true"></span>
+          <span
+            >Shorter hue: 154 degrees, from yellow at 110 through green and cyan
+            to blue at 264.</span
+          >
+        </li>
+        <li>
+          <span class="key k-long" aria-hidden="true"></span>
+          <span
+            >Longer hue: 206 degrees, from yellow back past orange, red and
+            magenta, wrapping at 360 to blue.</span
+          >
+        </li>
+      </ul>
+      <p class="note">
+        The scale is a circle laid flat, so its right end meets its left end.
+        Two keywords pin the direction outright instead:
+        <code>increasing hue</code> and <code>decreasing hue</code>.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">The same rule in color-mix()</h2>
+      <div class="mixes">
+        <div class="mix">
+          <span class="chip big m25" aria-hidden="true"></span>
+          <code>color-mix(in oklab, blue 25%, yellow)</code>
+        </div>
+        <div class="mix">
+          <span class="chip big m50" aria-hidden="true"></span>
+          <code>color-mix(in oklab, blue, yellow)</code>
+        </div>
+        <div class="mix">
+          <span class="chip big m75" aria-hidden="true"></span>
+          <code>color-mix(in oklab, blue 75%, yellow)</code>
+        </div>
+      </div>
+      <p class="note">
+        <code>color-mix()</code> names the method before the colours, and each
+        colour may carry a share. That picks a single point on the route without
+        drawing the whole gradient.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .cell.wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+    overflow-wrap: anywhere;
+  }
+  .sp .code-line {
+    overflow-wrap: anywhere;
+  }
+
+  /* The four bars: the same two end colours, only the method differs. */
+  .sp .bar {
+    height: 3.5rem;
+    border-radius: 8px;
+  }
+  .sp .bar.srgb {
+    background: linear-gradient(to right in srgb, blue, yellow);
+  }
+  .sp .bar.oklab {
+    background: linear-gradient(to right in oklab, blue, yellow);
+  }
+  .sp .bar.oklch {
+    background: linear-gradient(to right in oklch, blue, yellow);
+  }
+  .sp .bar.longer {
+    background: linear-gradient(to right in oklch longer hue, blue, yellow);
+  }
+  .sp .mid {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .sp .chip {
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 6px;
+    border: 1px solid #2e2e2e;
+  }
+  .sp .c-srgb {
+    background: color-mix(in srgb, blue, yellow);
+  }
+  .sp .c-oklab {
+    background: color-mix(in oklab, blue, yellow);
+  }
+  .sp .c-oklch {
+    background: color-mix(in oklch, blue, yellow);
+  }
+  .sp .c-longer {
+    background: color-mix(in oklch longer hue, blue, yellow);
+  }
+
+  /* The hue scale laid flat, with the two end hues and the two arcs. */
+  .sp .wheel {
+    position: relative;
+    height: 6rem;
+    margin: 0 4px;
+  }
+  .sp .hues {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2.5rem;
+    border-radius: 8px;
+    background: linear-gradient(
+      to right,
+      oklch(0.75 0.14 0),
+      oklch(0.75 0.14 30),
+      oklch(0.75 0.14 60),
+      oklch(0.75 0.14 90),
+      oklch(0.75 0.14 120),
+      oklch(0.75 0.14 150),
+      oklch(0.75 0.14 180),
+      oklch(0.75 0.14 210),
+      oklch(0.75 0.14 240),
+      oklch(0.75 0.14 270),
+      oklch(0.75 0.14 300),
+      oklch(0.75 0.14 330),
+      oklch(0.75 0.14 360)
+    );
+  }
+  .sp .pin {
+    position: absolute;
+    top: 0;
+    width: 4px;
+    height: 3.25rem;
+    margin-left: -2px;
+    border-radius: 2px;
+    background: #f5f5f5;
+    box-shadow: 0 0 0 1px #0a0a0a;
+  }
+  .sp .pin-y {
+    left: 30.56%;
+  }
+  .sp .pin-b {
+    left: 73.33%;
+  }
+  .sp .arc {
+    position: absolute;
+    height: 6px;
+    border-radius: 3px;
+  }
+  .sp .arc.short {
+    top: 3.6rem;
+    left: 30.56%;
+    width: 42.77%;
+    background: #6ee7b7;
+  }
+  .sp .arc.long-left {
+    top: 4.4rem;
+    left: 0;
+    width: 30.56%;
+    background: #fbbf24;
+  }
+  .sp .arc.long-right {
+    top: 4.4rem;
+    left: 73.33%;
+    width: 26.67%;
+    background: #fbbf24;
+  }
+  .sp .legend {
+    display: grid;
+    gap: 8px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+  }
+  .sp .legend li {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    min-width: 0;
+  }
+  .sp .legend span:last-child {
+    overflow-wrap: anywhere;
+  }
+  .sp .key {
+    flex: none;
+    width: 1.5rem;
+    height: 6px;
+    border-radius: 3px;
+  }
+  .sp .k-short {
+    background: #6ee7b7;
+  }
+  .sp .k-long {
+    background: #fbbf24;
+  }
+
+  /* color-mix(): three shares of the same pair. */
+  .sp .mixes {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  }
+  .sp .mix {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+  .sp .chip.big {
+    width: 100%;
+    height: 3rem;
+  }
+  .sp .m25 {
+    background: color-mix(in oklab, blue 25%, yellow);
+  }
+  .sp .m50 {
+    background: color-mix(in oklab, blue, yellow);
+  }
+  .sp .m75 {
+    background: color-mix(in oklab, blue 75%, yellow);
+  }
+</style>

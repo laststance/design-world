@@ -1,0 +1,13 @@
+{
+  "id": "breakout--three-widths",
+  "entry": "breakout",
+  "title": "Content, breakout and full-bleed widths",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "A table squeezed to the width of the text beside the same table on the breakout track, the three widths, the named-line grid, the clamp on a narrow screen and too many rungs.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "breakout/three-widths.html"
+}

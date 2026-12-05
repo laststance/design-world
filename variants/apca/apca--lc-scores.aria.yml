@@ -1,0 +1,103 @@
+- main:
+  - heading "APCA" [level=1]
+  - paragraph: A perceptual contrast algorithm proposed for WCAG 3. It scores a text and background pair as one signed number, Lc, and reads that number against the size and weight of the text. Every value below is computed from the colours shown beside it.
+  - heading "The ratio is symmetric, Lc is not" [level=2]
+  - paragraph: Aa Field notes
+  - paragraph:
+    - text: "Black on white. WCAG 2:"
+    - strong: 21:1
+    - text: ". Lc:"
+    - strong: "106"
+  - paragraph: Aa Field notes
+  - paragraph:
+    - text: "White on black. WCAG 2:"
+    - strong: 21:1
+    - text: ". Lc:"
+    - strong: −108
+  - paragraph: "Swapping the two colours leaves the WCAG 2 ratio unchanged, since it divides lighter by darker. Lc knows which colour is the text: the sign marks light text on a dark field."
+  - heading "One pair, two type settings" [level=2]
+  - paragraph: Field notes for the morning walk
+  - paragraph: Field notes
+  - paragraph:
+    - code: "#bdbdbd"
+    - text: "on"
+    - code: "#000000"
+    - text: ". WCAG 2:"
+    - strong: 11.18:1
+    - text: ". Lc:"
+    - strong: −67
+  - paragraph: Against the preliminary levels on the calculator page, Lc 67 clears the Lc 60 level that covers 32px at weight 600, and falls short of the Lc 75 asked of body text at 16px and weight 400. The pair did not change; the type did.
+  - heading "Passes WCAG 2 AAA, weak in Lc" [level=2]
+  - paragraph: Field notes for the morning walk
+  - paragraph: Field notes
+  - paragraph:
+    - code: "#999999"
+    - text: "on"
+    - code: "#000000"
+    - text: ". WCAG 2:"
+    - strong: 7.37:1
+    - text: ". Lc:"
+    - strong: −47
+  - paragraph: On a black ground the WCAG 2 formula is generous. This grey clears even the 7:1 line, yet Lc 47 sits just above the Lc 45 level for headlines and far below the Lc 75 for body text. Look at such pairs with your own eyes.
+  - heading "Levels on the calculator page" [level=2]
+  - list:
+    - listitem: Lc 90 Preferred for long body text, from 14px at weight 400
+    - listitem: Lc 75 Least for body columns at 18px/400 or 16px/500
+    - listitem: Lc 60 Least for other text to be read, such as 24px/400
+    - listitem: Lc 45 Least for headlines and fine icons
+    - listitem: "Lc 30 Spot reading only: placeholder and disabled text"
+    - listitem: Lc 15 Dividers that must show; below it, treat as invisible
+  - paragraph: The preliminary levels of apcacontrast.com. A lookup table by font size and weight refines them, which is why a score alone is not a verdict.
+  - heading "Four pairs that pass WCAG 2 AA, two kinds of answer" [level=2]
+  - paragraph: Field notes for the morning walk
+  - paragraph:
+    - code: "#f2f2f2"
+    - text: "on"
+    - code: "#1a1a1a"
+    - text: ":"
+    - strong: 15.55:1
+    - text: ", Lc"
+    - strong: −98
+    - text: . Meets the Lc 75 body level.
+  - paragraph: Field notes for the morning walk
+  - paragraph:
+    - code: "#b8b8b8"
+    - text: "on"
+    - code: "#1a1a1a"
+    - text: ":"
+    - strong: 8.77:1
+    - text: ", Lc"
+    - strong: −63
+    - text: . Short of the Lc 75 body level.
+  - paragraph: Field notes for the morning walk
+  - paragraph:
+    - code: "#8f8f8f"
+    - text: "on"
+    - code: "#1a1a1a"
+    - text: ":"
+    - strong: 5.38:1
+    - text: ", Lc"
+    - strong: −41
+    - text: . Short of the Lc 75 body level.
+  - paragraph: Field notes for the morning walk
+  - paragraph:
+    - code: "#707070"
+    - text: "on"
+    - code: "#ffffff"
+    - text: ":"
+    - strong: 4.95:1
+    - text: ", Lc"
+    - strong: "74"
+    - text: . One point short of the Lc 75 body level.
+  - paragraph: All four meet the 4.5:1 minimum of WCAG 2 AA. The second opinion differs most on the dark ground, which is where it is worth asking.
+  - heading "Where it stands" [level=2]
+  - list:
+    - listitem:
+      - strong: A proposal.
+      - text: APCA is a candidate for WCAG 3, and WCAG 3 is a working draft whose own text says its contrast algorithm is yet to be determined. Nothing about APCA is normative.
+    - listitem:
+      - strong: The rule of this site.
+      - text: "The WCAG 2 AA minimum stays the rule: audits quote 4.5:1, and a page that satisfies Lc is not thereby conformant."
+    - listitem:
+      - strong: A second opinion.
+      - text: Read Lc beside the ratio, most of all for dark themes and for small body text.

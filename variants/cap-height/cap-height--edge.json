@@ -1,0 +1,13 @@
+{
+  "id": "cap-height--edge",
+  "entry": "cap-height",
+  "title": "The edge that text lines up on",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "Cap height measured on flat capitals, an icon set to 1em against one set to 1cap, tops lined up by box against by cap height, and the cap, ex and em lengths.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "cap-height/edge.html"
+}

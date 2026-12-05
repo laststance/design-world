@@ -1,0 +1,13 @@
+{
+  "id": "ascender--lines",
+  "entry": "ascender",
+  "title": "Ruler lines on large letters",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "The ascender line drawn beside the x-height, cap height and baseline, the letters that carry one, the hair above a capital, the font's reserved ascent and a box that cuts the tops off.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "ascender/lines.html"
+}

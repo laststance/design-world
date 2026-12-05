@@ -1,0 +1,35 @@
+- main:
+  - heading "Counter" [level=1]
+  - paragraph: "The white space that the strokes of a letter shut in: the ring of an o, the bowl of a b. It is letter anatomy, drawn on purpose, and it is not a CSS counter and not a count of characters. Here the counters are tinted blue."
+  - 'heading "Closed counters: o, b and p" [level=2]'
+  - img "The letters o, b and p with the closed white space inside each one tinted blue"
+  - paragraph: The ring of the o and the bowls of the b and the p are fully shut in by strokes. That enclosed white is the counter.
+  - 'heading "More than one counter: B and 8" [level=2]'
+  - img "The letter B and the digit 8, each with two closed counters tinted blue"
+  - paragraph: A letter can enclose several shapes. B and 8 each hold two counters, one above the other, and both are tinted.
+  - 'heading "Counter beside an aperture: e" [level=2]'
+  - 'img "The letter e: the closed white space above the crossbar is tinted blue and the opening on the right, between the crossbar and the lower stroke, is marked with an orange dashed line"'
+  - paragraph: The shape above the crossbar is a closed counter (blue). The mouth on the right is an aperture, an opening where a stroke stops short (orange dashes). One letter often has both.
+  - heading "Single-storey g, double-storey a" [level=2]
+  - img "The letters g and a, each with one closed counter tinted blue"
+  - paragraph: This face draws a g with one closed counter and a hooked tail, and an a with a closed bowl under an open top. Stacked counters are called storeys.
+  - heading "Weight spends the counter" [level=2]
+  - img "The letter o at weight 400 with its counter tinted blue"
+  - paragraph: "weight 400: counter at 100%"
+  - img "The letter o at weight 500 with its counter tinted blue"
+  - paragraph: "weight 500: counter at 82%"
+  - img "The letter o at weight 600 with its counter tinted blue"
+  - paragraph: "weight 600: counter at 66%"
+  - paragraph: The same o at the same size in three weights. The outer contour hardly moves while the strokes thicken inward, so the counter is what gets used up. Counter area is measured against weight 400.
+  - 'heading "Not this: a CSS counter, a character count" [level=2]'
+  - paragraph:
+    - text: CSS
+    - code: counter()
+    - text: numbers a list
+  - list:
+    - listitem: Measure
+    - listitem: Cut
+    - listitem: Fit
+  - paragraph: A character counter under a field
+  - paragraph: 42 / 280
+  - paragraph: Both are called a counter, and neither is the white space inside a letter. The word in this entry belongs to type design.

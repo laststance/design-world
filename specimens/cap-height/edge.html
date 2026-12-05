@@ -1,0 +1,400 @@
+<main class="sp" id="sp-top">
+  <h1>Cap height</h1>
+  <p class="lead">
+    The height of a capital letter above the baseline, and the edge that
+    designers mean when they ask for text to line up flush. It is shorter than
+    the box that CSS draws around a line, which is why boxes that look aligned
+    are not.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Measured on a flat capital</h2>
+      <div
+        class="metric"
+        role="img"
+        aria-label="The capitals H and E drawn large, with ruler lines at the cap height and at the baseline"
+      >
+        <span class="word">HE</span>
+        <span class="rule cap"><span class="tag">cap height</span></span>
+        <span class="rule base"><span class="tag">baseline</span></span>
+      </div>
+      <p class="note">
+        The measurement is taken from flat capitals such as H and E: from the
+        baseline to their top edge, 0.7 em in this face. Round capitals like O
+        are drawn a few units taller so that they do not look short, so they are
+        not the ones measured.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Icon set to 1em</h2>
+      <div
+        class="row"
+        role="img"
+        aria-label="A flag icon one em tall beside the word Flagged: the icon stands higher than the capital F and the other letters, between a cap height line and a baseline"
+      >
+        <span class="strut"></span>
+        <svg
+          class="icon em"
+          viewBox="0 0 16 24"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M0 0h16l-4 6 4 6H2v12H0z" fill="#8fb4ff" />
+        </svg>
+        <span class="label">Flagged</span>
+        <span class="rule cap"></span>
+        <span class="rule base"></span>
+      </div>
+      <p class="note">
+        An icon sized to the em is drawn against the em box. It sits on the
+        baseline and towers 0.3 em over the capital F next to it, so it reads as
+        a thing beside the line, not part of it.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Icon set to 1cap</h2>
+      <div
+        class="row"
+        role="img"
+        aria-label="The same flag icon set to one cap height beside the word Flagged: its top edge meets the top of the capital F and its foot sits on the baseline"
+      >
+        <span class="strut"></span>
+        <svg
+          class="icon cap"
+          viewBox="0 0 16 24"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M0 0h16l-4 6 4 6H2v12H0z" fill="#8fb4ff" />
+        </svg>
+        <span class="label">Flagged</span>
+        <span class="rule cap"></span>
+        <span class="rule base"></span>
+      </div>
+      <p class="note">
+        <code>height: 1cap</code> stops where the capitals stop. The icon meets
+        the cap line and the baseline, and a change of typeface changes the icon
+        with it, which a fixed pixel size would not.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Tops lined up by box or by cap height</h2>
+      <div class="pair">
+        <div class="tops-wrap">
+          <div
+            class="tops boxes"
+            role="group"
+            aria-label="A large number and a small caption aligned by the tops of their boxes"
+          >
+            <span class="guide"></span>
+            <div class="num">24</div>
+            <div class="caption">Open items this week</div>
+          </div>
+          <p class="note">
+            Both boxes start at the top, yet the caption's capitals stand about
+            10 px above the numeral's.
+          </p>
+        </div>
+        <div class="tops-wrap">
+          <div
+            class="tops caps"
+            role="group"
+            aria-label="The same number and caption with each box pulled up so that the tops of their capitals meet one line"
+          >
+            <span class="guide"></span>
+            <div class="num">24</div>
+            <div class="caption">Open items this week</div>
+          </div>
+          <p class="note">
+            Each box is pulled up by the space above its capitals, so both meet
+            the blue line. In CSS this is
+            <code>text-box-trim: trim-start</code> with
+            <code>text-box-edge: cap alphabetic</code>; here it is drawn with
+            margins, which works in every browser.
+          </p>
+        </div>
+      </div>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">The same metric as a CSS length</h2>
+      <div
+        class="units"
+        role="group"
+        aria-label="Three bars next to letters: a bar one cap height tall beside H, a bar one ex tall beside x, and a bar one em tall beside M"
+      >
+        <div class="unit">
+          <span class="bar cap"></span>
+          <span class="glyph">H</span>
+        </div>
+        <div class="unit">
+          <span class="bar ex"></span>
+          <span class="glyph">x</span>
+        </div>
+        <div class="unit">
+          <span class="bar emu"></span>
+          <span class="glyph">M</span>
+        </div>
+      </div>
+      <p class="note">
+        Left to right: <code>1cap</code> is as tall as the H,
+        <code>1ex</code> is as tall as the x, and <code>1em</code> is taller
+        than both because it is the size of the font and not the size of a
+        letter. The first two follow the typeface; a pixel value does not.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .cell.wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+  }
+
+  /* A drawn stage: the box is one em tall at line-height 1, so the baseline stands at 0.85 em from its top. */
+  .sp .metric {
+    position: relative;
+    height: 0.9em;
+    margin-top: 0.5rem;
+    padding-right: 6.5rem;
+    font-size: 7rem;
+    line-height: 1;
+    font-weight: 500;
+  }
+  .sp .metric .word {
+    position: relative;
+    z-index: 1;
+    display: block;
+    white-space: nowrap;
+  }
+  .sp .rule {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 0;
+    border-top: 1px solid var(--c);
+  }
+  .sp .rule.cap {
+    --c: #8fb4ff;
+  }
+  .sp .rule.base {
+    --c: #ffb86b;
+  }
+  .sp .metric .rule.cap {
+    top: 0.15em;
+  }
+  .sp .metric .rule.base {
+    top: 0.85em;
+  }
+  .sp .tag {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 2px 4px;
+    background: #141414;
+    color: var(--c);
+    font:
+      500 0.75rem/1 'Geist Mono',
+      ui-monospace,
+      monospace;
+    transform: translateY(-50%);
+    white-space: nowrap;
+  }
+
+  /* An icon and a label on one baseline. The empty strut is 1em tall and sits on the baseline, so the baseline stands at the same place in both rows. */
+  .sp .row {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    gap: 0.3em;
+    height: 1.3em;
+    padding-top: 0.1em;
+    font-size: 2.5rem;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .sp .row .strut {
+    width: 0;
+    height: 1em;
+  }
+  .sp .row .label {
+    display: block;
+    white-space: nowrap;
+  }
+  .sp .row .icon {
+    flex: none;
+    width: auto;
+  }
+  .sp .row .icon.em {
+    height: 1em;
+  }
+  /* The cap unit is in every current browser; the second length is what an older one would have used. */
+  .sp .row .icon.cap {
+    height: 0.7em;
+  }
+  @supports (height: 1cap) {
+    .sp .row .icon.cap {
+      height: 1cap;
+    }
+  }
+  .sp .row .rule.cap {
+    top: 0.4em;
+  }
+  .sp .row .rule.base {
+    top: 1.1em;
+  }
+
+  /* A large number and a small caption, top-aligned in a flex row. */
+  .sp .pair {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  }
+  .sp .tops-wrap {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+  }
+  .sp .tops {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    min-height: 4.5rem;
+  }
+  .sp .tops .num {
+    flex: none;
+    font-size: 4rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .sp .tops .caption {
+    max-width: 6.5rem;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: #f5f5f5;
+  }
+  .sp .tops .guide {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 0;
+    border-top: 1px solid #8fb4ff;
+  }
+  /* The numeral's capitals start 0.25 em (16 px) below its box top. */
+  .sp .tops.boxes .guide {
+    top: 16px;
+  }
+  /* Each box is pulled up by the space above its capitals: 0.25 em for the numeral, 0.45 em for the caption (half-leading 0.2 em plus 0.25 em). */
+  .sp .tops.caps {
+    padding-top: 1px;
+  }
+  .sp .tops.caps .guide {
+    top: 0;
+  }
+  .sp .tops.caps .num {
+    margin-top: -0.25em;
+  }
+  .sp .tops.caps .caption {
+    margin-top: -0.45em;
+  }
+
+  /* Bars next to letters, one per CSS unit, standing on a shared baseline. */
+  .sp .units {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 32px;
+    font-size: 4rem;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .sp .unit {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .sp .unit .bar {
+    width: 10px;
+    background: #8fb4ff;
+  }
+  .sp .unit .bar.cap {
+    height: 0.7em;
+  }
+  @supports (height: 1cap) {
+    .sp .unit .bar.cap {
+      height: 1cap;
+    }
+  }
+  .sp .unit .bar.ex {
+    height: 1ex;
+    background: #7fd1a8;
+  }
+  .sp .unit .bar.emu {
+    height: 1em;
+    background: #ffb86b;
+  }
+</style>

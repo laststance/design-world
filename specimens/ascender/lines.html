@@ -1,0 +1,354 @@
+<main class="sp" id="sp-top">
+  <h1>Ascender</h1>
+  <p class="lead">
+    The part of a lowercase letter such as b, d or h that rises above the
+    x-height. Every vertical measure of a typeface is counted from the baseline,
+    and the ascender line is the one that the tallest lowercase strokes reach.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Where the ascender line stands</h2>
+      <div
+        class="metric"
+        role="img"
+        aria-label="The letters b, h and p drawn large, with ruler lines at the ascender line, the cap height, the x-height, the baseline and the descender line"
+      >
+        <span class="word">bhp</span>
+        <span class="rule asc"><span class="tag">ascender</span></span>
+        <span class="rule cap"><span class="tag">cap height</span></span>
+        <span class="rule x"><span class="tag">x-height</span></span>
+        <span class="rule base"><span class="tag">baseline</span></span>
+        <span class="rule desc"><span class="tag">descender</span></span>
+      </div>
+      <p class="note">
+        The stems of b and h climb past the x-height line to the ascender line.
+        The p has no ascender: its bowl stops at the x-height and its stem hangs
+        below the baseline as a descender. In this face the ascender line stands
+        at 0.72 em above the baseline.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Letters that carry one</h2>
+      <div class="pair">
+        <div
+          class="metric small"
+          role="img"
+          aria-label="The letters b, d, f, h, k, l and t, with the part above the x-height tinted blue"
+        >
+          <span class="word">bdfhklt</span>
+          <span class="word tint" aria-hidden="true">bdfhklt</span>
+          <span class="rule x"><span class="tag">x-height</span></span>
+        </div>
+        <div
+          class="metric small"
+          role="img"
+          aria-label="The letters a, c, e, o, r, s, u and z, none of which rises above the x-height"
+        >
+          <span class="word">aceorsuz</span>
+          <span class="rule x"><span class="tag">x-height</span></span>
+        </div>
+      </div>
+      <p class="note">
+        Top row: b, d, f, h, k, l and t, with the blue part above the x-height
+        line. Bottom row: letters that stay under that line and have no
+        ascender.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">A hair above the capital</h2>
+      <div
+        class="metric big"
+        role="img"
+        aria-label="A capital H beside a lowercase l, with one ruler line at the cap height and one slightly higher at the ascender line"
+      >
+        <span class="word">Hl</span>
+        <span class="rule asc"><span class="tag">ascender</span></span>
+        <span class="rule cap"><span class="tag">cap height</span></span>
+      </div>
+      <p class="note">
+        Here the l is 0.02 em taller than the H beside it, magnified so that the
+        gap can be seen. A capital and an ascender drawn to one height would
+        look like a collision, so the lowercase gets a little clearance.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Ascender is not the font's ascent</h2>
+      <div
+        class="metric air"
+        role="img"
+        aria-label="A capital E with an acute accent beside a lowercase b, with ruler lines at the font's declared ascent, the ascender line and the baseline, and the space between the first two hatched"
+      >
+        <span class="word">Éb</span>
+        <span class="rule ascent"><span class="tag">ascent</span></span>
+        <span class="rule asc"><span class="tag">ascender</span></span>
+        <span class="rule base"><span class="tag">baseline</span></span>
+      </div>
+      <p class="note">
+        A font declares an ascent that is taller than any ascender, here 0.95
+        em. The hatched band is room kept for accents: the acute on the capital
+        uses it, the b never does. That is why a line box looks taller than the
+        letters in it.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">A box shorter than the ink</h2>
+      <div
+        class="clipbox short"
+        role="group"
+        aria-label="The word Kind hall in a fixed-height box that cuts off its top"
+      >
+        <span class="clipword">Kind hall</span>
+      </div>
+      <p class="note">
+        A fixed height with <code>overflow: hidden</code> that is smaller than
+        the letters takes the tops of the ascenders first, and the capital K
+        goes with them. The x-height letters look fine, so a test string of
+        short letters passes.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">A box as tall as the ink</h2>
+      <div
+        class="clipbox fit"
+        role="group"
+        aria-label="The word Kind hall in a fixed-height box tall enough to show the whole ascender"
+      >
+        <span class="clipword">Kind hall</span>
+      </div>
+      <p class="note">
+        The same word and the same overflow rule in a box that reaches the
+        ascender line. Nothing is cut. The fix is an honest box, and the
+        leftover air can be cropped with <code>text-box-trim</code>, not hidden.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .cell.wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+  }
+
+  /* A drawn stage: the box is one em tall at line-height 1, so the baseline stands at 0.85 em from its top. */
+  .sp .metric {
+    position: relative;
+    height: 1.2em;
+    margin-top: 0.5rem;
+    padding-right: 6.5rem;
+    font-size: 7rem;
+    line-height: 1;
+    font-weight: 500;
+  }
+  .sp .metric.small {
+    font-size: 3rem;
+    padding-right: 5.5rem;
+  }
+  .sp .metric.big {
+    height: 0.9em;
+    font-size: 12rem;
+  }
+  /* The font's own line box (line-height 1.2): the baseline stands at 0.95 em, the font's declared ascent. */
+  .sp .metric.air {
+    font-size: 6rem;
+    line-height: 1.2;
+    padding-right: 5.5rem;
+  }
+  .sp .metric .word {
+    position: relative;
+    z-index: 1;
+    display: block;
+    white-space: nowrap;
+  }
+  /* The same letters again in blue, cut at the x-height line: only the part above it stays. */
+  .sp .metric .word.tint {
+    position: absolute;
+    top: 0;
+    left: 0;
+    color: #8fb4ff;
+    clip-path: inset(0 0 calc(100% - 0.35em) 0);
+  }
+  .sp .pair {
+    display: grid;
+    gap: 24px;
+  }
+  .sp .rule {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 0;
+    border-top: 1px solid var(--c);
+  }
+  .sp .rule.asc {
+    --c: #f08fb0;
+    top: 0.13em;
+  }
+  .sp .rule.cap {
+    --c: #8fb4ff;
+    top: 0.15em;
+  }
+  .sp .rule.x {
+    --c: #7fd1a8;
+    top: 0.35em;
+  }
+  .sp .rule.base {
+    --c: #ffb86b;
+    top: 0.85em;
+  }
+  .sp .rule.desc {
+    --c: #b9a3ff;
+    top: 1.05em;
+  }
+  .sp .metric.air .rule.ascent {
+    --c: #d4d4d4;
+    top: 0;
+  }
+  .sp .metric.air .rule.asc {
+    top: 0.23em;
+  }
+  .sp .metric.air .rule.base {
+    top: 0.95em;
+  }
+  /* Hatched band: the room between the ascender line and the font's ascent. */
+  .sp .metric.air::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 0.23em;
+    background: repeating-linear-gradient(
+      135deg,
+      rgba(240, 143, 176, 0.35) 0 3px,
+      transparent 3px 7px
+    );
+  }
+  .sp .metric.small .rule.x {
+    top: 0.35em;
+  }
+  .sp .metric.small + .metric.small {
+    margin-top: 0;
+  }
+  .sp .tag {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 2px 4px;
+    background: #141414;
+    color: var(--c);
+    font:
+      500 0.75rem/1 'Geist Mono',
+      ui-monospace,
+      monospace;
+    transform: translateY(-50%);
+    white-space: nowrap;
+  }
+  .sp .rule.asc .tag {
+    transform: translateY(-100%);
+  }
+  .sp .rule.cap .tag {
+    transform: translateY(0);
+  }
+  .sp .rule.x .tag {
+    transform: translateY(-20%);
+  }
+  .sp .metric.air .rule.ascent .tag {
+    transform: translateY(0);
+  }
+  .sp .metric.air .rule.asc .tag {
+    transform: translateY(0);
+  }
+  .sp .metric.air .rule.base .tag {
+    transform: translateY(-50%);
+  }
+
+  /* A fixed-height box that crops what overflows, with the baseline on its bottom edge. */
+  .sp .clipbox {
+    position: relative;
+    overflow: hidden;
+    width: max-content;
+    max-width: 100%;
+    outline: 1px dashed #8a8a8a;
+    font-size: 3.5rem;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .sp .clipbox .clipword {
+    display: block;
+    white-space: nowrap;
+  }
+  .sp .clipbox.short {
+    height: 0.62em;
+  }
+  .sp .clipbox.short .clipword {
+    margin-top: -0.23em;
+  }
+  .sp .clipbox.fit {
+    height: 0.78em;
+  }
+  .sp .clipbox.fit .clipword {
+    margin-top: -0.07em;
+  }
+</style>

@@ -1,0 +1,13 @@
+{
+  "id": "picture-in-picture--docked-mini-player",
+  "entry": "picture-in-picture",
+  "title": "A video docked in a corner",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "An article scrolled past its video beside the same article with a docked mini player, the four corners, a player grown too big, the controls, a page where the video fills the screen and the reserved slot.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "picture-in-picture/docked-mini-player.html"
+}

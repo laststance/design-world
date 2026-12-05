@@ -1,0 +1,115 @@
+---
+title: 'Color interpolation'
+description: 'Color interpolation is the rule for the colours between two end colours in a gradient or a mix: which colour space the blend is calculated in and, in hue-based spaces, which way round the hue circle it travels.'
+type: term
+mode: wide
+area: color
+otherNames:
+  - 'Hue interpolation'
+  - 'Longer hue'
+  - 'Shorter hue'
+  - 'in oklab'
+  - 'Grey dead zone'
+  - 'Gray dead zone'
+describedAs:
+  - 'why a blue to yellow fade goes dull and grey in the middle even though both ends are vivid'
+  - 'the choice of which road a fade between two colours takes around the colour wheel'
+  - 'the setting that decides whether a gradient from blue to yellow passes through green or through red'
+  - 'the maths space a blend is worked out in, which changes the look of the middle of a ramp'
+  - 'how the browser works out every colour between the two ends of a gradient or a mix'
+describedAsJa:
+  - '青から黄色へのグラデーションが、両端は鮮やかなのに真ん中だけくすんで灰色になる理由'
+  - '二つの色の間を、色相環のどちら回りで進むかを選ぶ指定'
+  - '青から黄色までのグラデーションが緑を通るか、赤を通るかを決める設定'
+  - 'どんな計算の空間でぼかすかによって、ぼかしの真ん中の見た目が変わる仕組み'
+  - 'グラデーションや色の混ぜ合わせで、両端の色の間にある色をブラウザが割り出す方法'
+notTheSameAs:
+  - entry: linear-gradient
+    difference: 'the shape that places colour stops along a line at an angle; interpolation is the rule for the colours between those stops'
+  - entry: rgb-color
+    difference: 'the red, green and blue way of writing one colour; sRGB is only one of the spaces in which a blend between two colours can be walked'
+usedFor: 'Gradients, backgrounds that blend two brand colours and mixed colour values all depend on it, because the same two end colours can give a dull, a bright or a rainbow-like middle depending on the space and the arc chosen. A designer states the method, often a perceptual space such as oklch with the shorter arc, so a ramp stays vivid, and changes the route only when the route is the point.'
+checks:
+  - 'The midpoint of a blue to yellow ramp in srgb is a flat grey, and in oklch it keeps its colour.'
+  - 'The method is written once for the whole gradient, after the direction, or as the first argument of color-mix().'
+  - 'With no hue keyword the hue travels the shorter arc, and longer hue sends it the other way round the wheel.'
+  - 'The ramp itself is looked at, because two vivid ends do not guarantee a vivid middle.'
+  - 'A ramp that sweeps most of the hue wheel between two brand colours is there on purpose.'
+read:
+  - title: 'Color interpolation'
+    url: 'https://vocab.design/color-interpolation'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the walk between two points in a colour space, the grey dead zone of srgb and the shorter and longer arcs of the hue wheel'
+  - title: '<color-interpolation-method> CSS type'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/color-interpolation-method'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'the syntax of the method, its rectangular and polar spaces and the hue keywords, with the functions that accept it'
+  - title: 'color-mix() CSS function'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/color_value/color-mix'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'mixing two colours in a chosen colour space and by a chosen share, with examples'
+  - title: 'CSS Color Module Level 4'
+    url: 'https://www.w3.org/TR/css-color-4/'
+    publisher: 'W3C'
+    kind: 'Reference'
+    lookFor: 'the interpolation section that defines the colour spaces and the hue interpolation methods'
+see: []
+platform: web
+tier: 3
+search:
+  keywords:
+    - hue interpolation
+    - longer hue
+    - shorter hue
+    - in oklab
+    - grey dead zone
+    - gray dead zone
+    - why
+    - blue
+    - yellow
+    - fade
+    - goes
+    - dull
+    - middle
+    - even
+    - though
+    - both
+    - ends
+    - vivid
+    - choice
+    - road
+    - two
+    - colours
+    - takes
+    - around
+    - colour
+    - wheel
+    - setting
+    - decides
+    - whether
+    - gradient
+    - passes
+    - green
+    - red
+    - maths
+    - space
+    - blend
+    - worked
+    - changes
+    - look
+    - ramp
+    - browser
+    - works
+    - every
+    - mix
+    - 青から黄色へのグラデーションが、両端は鮮やかなのに真ん中だけくすんで灰色になる理由
+    - 二つの色の間を、色相環のどちら回りで進むかを選ぶ指定
+    - 青から黄色までのグラデーションが緑を通るか、赤を通るかを決める設定
+    - どんな計算の空間でぼかすかによって、ぼかしの真ん中の見た目が変わる仕組み
+    - グラデーションや色の混ぜ合わせで、両端の色の間にある色をブラウザが割り出す方法
+---
+
+<EntryPage />

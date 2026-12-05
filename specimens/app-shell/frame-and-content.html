@@ -1,0 +1,455 @@
+<main class="sp" id="sp-top">
+  <h1>App shell</h1>
+  <p class="lead">
+    The frame of an application that is built once and kept: the header, the
+    navigation and the footer. When the reader opens another destination, only
+    the content region is swapped, so the frame is never drawn again.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Without a shell: the whole page is replaced</h2>
+      <div class="pair">
+        <div
+          class="app"
+          role="group"
+          aria-label="Invoices page, first page of the pair, nothing kept"
+        >
+          <div class="hd swap">Header · drawn again</div>
+          <div class="nv swap">
+            <ul>
+              <li>Inbox</li>
+              <li class="on">Invoices</li>
+              <li>Reports</li>
+              <li class="sub">Monthly</li>
+              <li class="sub">Yearly</li>
+            </ul>
+          </div>
+          <div class="ct swap">
+            <b>Invoices</b>
+            <i class="bar" aria-hidden="true"></i>
+            <i class="bar short" aria-hidden="true"></i>
+          </div>
+          <div class="ft swap">Now playing · 1:12</div>
+        </div>
+        <div
+          class="app"
+          role="group"
+          aria-label="Inbox page, second page of the pair, everything drawn again"
+        >
+          <div class="hd swap">Header · drawn again</div>
+          <div class="nv swap">
+            <ul>
+              <li class="on">Inbox</li>
+              <li>Invoices</li>
+              <li>Reports</li>
+            </ul>
+          </div>
+          <div class="ct swap">
+            <b>Inbox</b>
+            <i class="bar" aria-hidden="true"></i>
+            <i class="bar" aria-hidden="true"></i>
+            <i class="bar short" aria-hidden="true"></i>
+          </div>
+          <div class="ft swap">Now playing · 0:00</div>
+        </div>
+      </div>
+      <p class="note">
+        Every part is replaced. The Reports group the reader had opened has
+        folded shut again, and the player has gone back to 0:00.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">App shell: the frame stays, the content swaps</h2>
+      <div class="pair">
+        <div class="app" role="group" aria-label="Invoices page inside a shell">
+          <div class="hd keep">Header · kept</div>
+          <div class="nv keep">
+            <ul>
+              <li>Inbox</li>
+              <li class="on">Invoices</li>
+              <li>Reports</li>
+              <li class="sub">Monthly</li>
+              <li class="sub">Yearly</li>
+            </ul>
+          </div>
+          <div class="ct swap">
+            <b>Invoices</b>
+            <i class="bar" aria-hidden="true"></i>
+            <i class="bar short" aria-hidden="true"></i>
+          </div>
+          <div class="ft keep">Now playing · 1:12</div>
+        </div>
+        <div
+          class="app"
+          role="group"
+          aria-label="Inbox page inside the same shell"
+        >
+          <div class="hd keep">Header · kept</div>
+          <div class="nv keep">
+            <ul>
+              <li class="on">Inbox</li>
+              <li>Invoices</li>
+              <li>Reports</li>
+              <li class="sub">Monthly</li>
+              <li class="sub">Yearly</li>
+            </ul>
+          </div>
+          <div class="ct swap">
+            <b>Inbox</b>
+            <i class="bar" aria-hidden="true"></i>
+            <i class="bar" aria-hidden="true"></i>
+            <i class="bar short" aria-hidden="true"></i>
+          </div>
+          <div class="ft keep">Now playing · 1:12</div>
+        </div>
+      </div>
+      <p class="note">
+        Header, navigation and footer are the same nodes on both pages. The open
+        Reports group and the playing 1:12 survive the move. Only the content
+        region (amber) is swapped.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">What counts as shell</h2>
+      <div
+        class="app"
+        role="group"
+        aria-label="One screen with its parts named"
+      >
+        <div class="hd keep">Header · shell</div>
+        <div class="nv keep">
+          <ul>
+            <li>Inbox</li>
+            <li class="on">Invoices</li>
+            <li>Reports</li>
+          </ul>
+        </div>
+        <div class="ct swap">
+          <b>Invoices</b>
+          <span class="chip">Filter panel · content</span>
+          <i class="bar" aria-hidden="true"></i>
+        </div>
+        <div class="ft keep">Footer · shell</div>
+      </div>
+      <p class="note">
+        What every destination needs is in the frame. A filter panel that two
+        screens use belongs in the content region, because a thing in the shell
+        is promised to every screen.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Shell on a phone</h2>
+      <div class="phones">
+        <div
+          class="phone"
+          role="group"
+          aria-label="Phone showing Invoices inside a shell"
+        >
+          <div class="hd keep">Header</div>
+          <div class="ct swap">
+            <b>Invoices</b>
+            <i class="bar" aria-hidden="true"></i>
+            <i class="bar short" aria-hidden="true"></i>
+          </div>
+          <div class="bn keep">
+            <span>Inbox</span><span class="on">Bills</span><span>More</span>
+          </div>
+        </div>
+        <div
+          class="phone"
+          role="group"
+          aria-label="The same phone showing Inbox inside the same shell"
+        >
+          <div class="hd keep">Header</div>
+          <div class="ct swap">
+            <b>Inbox</b>
+            <i class="bar" aria-hidden="true"></i>
+            <i class="bar" aria-hidden="true"></i>
+            <i class="bar short" aria-hidden="true"></i>
+          </div>
+          <div class="bn keep">
+            <span class="on">Inbox</span><span>Bills</span><span>More</span>
+          </div>
+        </div>
+      </div>
+      <p class="note">
+        The navigation becomes a bottom bar, and the shell still stands around a
+        content region that changes.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Shell painted before the content</h2>
+      <div
+        class="app"
+        role="group"
+        aria-label="A shell whose content region is still loading"
+      >
+        <div class="hd keep">Header · kept</div>
+        <div class="nv keep">
+          <ul>
+            <li>Inbox</li>
+            <li>Invoices</li>
+            <li class="on">Reports</li>
+          </ul>
+        </div>
+        <div class="ct swap">
+          <b>Reports</b>
+          <i class="bar ghost" aria-hidden="true"></i>
+          <i class="bar ghost short" aria-hidden="true"></i>
+        </div>
+        <div class="ft keep">Footer · kept</div>
+      </div>
+      <p class="note">
+        The frame appears at once and the navigation can already be used, while
+        placeholders hold the place of the content. It earns its keep only when
+        the frame is useful on its own.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">State that outlives its page</h2>
+      <div class="pair tight">
+        <div
+          class="app small"
+          role="group"
+          aria-label="Settings page with a search left over from the previous page"
+        >
+          <div class="hd keep">Search: overdue</div>
+          <div class="ct swap">
+            <b>Settings</b>
+            <i class="bar short" aria-hidden="true"></i>
+          </div>
+        </div>
+        <div
+          class="app small"
+          role="group"
+          aria-label="Settings page with the search cleared on the move"
+        >
+          <div class="hd keep">Search: empty</div>
+          <div class="ct swap">
+            <b>Settings</b>
+            <i class="bar short" aria-hidden="true"></i>
+          </div>
+        </div>
+      </div>
+      <p class="note">
+        Nothing redraws the shell, so nothing clears it. The left box still
+        shows a search for the old page. The right box is cleared on purpose.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .cell.wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+  }
+
+  /* Two pages drawn side by side; they stack on a narrow cell. */
+  .sp .pair {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  }
+
+  /* One app window: header over a navigation and a content region over a footer. */
+  .sp .app {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    grid-template-areas:
+      'hd hd'
+      'nv ct'
+      'ft ft';
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #3d3d3d;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    line-height: 1.3;
+  }
+  .sp .app.small {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'hd'
+      'ct';
+  }
+  .sp .hd {
+    grid-area: hd;
+    padding: 6px 8px;
+    font-weight: 600;
+  }
+  .sp .nv {
+    grid-area: nv;
+    padding: 6px 4px;
+  }
+  .sp .ct {
+    grid-area: ct;
+    display: grid;
+    gap: 6px;
+    align-content: start;
+    min-height: 7.5rem;
+    padding: 8px;
+  }
+  .sp .ft {
+    grid-area: ft;
+    padding: 6px 8px;
+    font-weight: 600;
+  }
+  .sp .nv li {
+    padding: 4px 6px;
+    border-radius: 4px;
+  }
+  .sp .nv li.on {
+    background: #e6eeff;
+    color: #1a2438;
+    font-weight: 600;
+  }
+  .sp .nv li.sub {
+    padding-left: 14px;
+  }
+
+  /* Kept parts are blue; the swapped content region is amber and dashed. */
+  .sp .keep {
+    background: #2b3a55;
+    color: #e6eeff;
+  }
+  .sp .swap {
+    background: #3a2f12;
+    color: #ffeab5;
+    outline: 1px dashed #c9a24a;
+    outline-offset: -4px;
+  }
+  .sp .bar {
+    display: block;
+    height: 8px;
+    border-radius: 4px;
+    background: #8a7338;
+  }
+  .sp .bar.short {
+    width: 60%;
+  }
+  .sp .bar.ghost {
+    background: #5b4c24;
+  }
+  .sp .chip {
+    justify-self: start;
+    padding: 2px 8px;
+    border: 1px solid #c9a24a;
+    border-radius: 999px;
+  }
+
+  /* A phone: header, content and a bottom navigation bar. */
+  .sp .phones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .sp .phone {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    flex: 1 1 8rem;
+    min-width: 0;
+    max-width: 10rem;
+    min-height: 13rem;
+    overflow: hidden;
+    border: 1px solid #3d3d3d;
+    border-radius: 14px;
+    font-size: 0.75rem;
+    line-height: 1.3;
+  }
+  /* The phone has its own three rows, so the window's named areas do not apply. */
+  .sp .phone > * {
+    grid-area: auto;
+  }
+  .sp .phone .hd {
+    text-align: center;
+  }
+  .sp .phone .ct {
+    min-height: 0;
+  }
+  .sp .bn {
+    display: flex;
+    justify-content: space-around;
+    gap: 4px;
+    padding: 6px 4px;
+  }
+  .sp .bn span {
+    padding: 2px 6px;
+    border-radius: 999px;
+  }
+  .sp .bn span.on {
+    background: #e6eeff;
+    color: #1a2438;
+    font-weight: 600;
+  }
+  .sp .app.small .ct {
+    min-height: 3.5rem;
+  }
+</style>

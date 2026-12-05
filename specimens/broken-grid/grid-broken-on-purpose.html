@@ -1,0 +1,456 @@
+<main class="sp" id="sp-top">
+  <h1>Broken grid</h1>
+  <p class="lead">
+    A composition that sets up a grid and then breaks it on purpose, by
+    overlapping and offsetting. The faint bands are the six tracks of the grid
+    underneath. Only shapes overlap here, never two pieces of text.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">A plain grid</h2>
+      <div class="board">
+        <i class="lines" aria-hidden="true"></i>
+        <div
+          class="plane plain"
+          role="group"
+          aria-label="A picture and a text card, each on its own tracks"
+        >
+          <i class="img" aria-hidden="true"></i>
+          <div class="card">
+            <b>Field notes</b>
+            <i class="bar" aria-hidden="true"></i>
+            <i class="bar short" aria-hidden="true"></i>
+          </div>
+        </div>
+      </div>
+      <p class="note">
+        Each block sits on its own tracks and nothing touches. Tidy, and the
+        starting point for the next case.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Broken on purpose: overlap</h2>
+      <div class="board">
+        <i class="lines" aria-hidden="true"></i>
+        <div
+          class="plane broken"
+          role="group"
+          aria-label="The picture takes tracks that the text card owns"
+        >
+          <div class="card">
+            <b>Field notes</b>
+            <i class="bar" aria-hidden="true"></i>
+            <i class="bar short" aria-hidden="true"></i>
+          </div>
+          <i class="img" aria-hidden="true"></i>
+        </div>
+      </div>
+      <p class="note">
+        The picture takes two tracks that the card owns and covers its lower
+        left corner. The headline and the lines stay clear, and the grid is
+        still plain to see.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Broken on purpose: offset</h2>
+      <div class="board">
+        <i class="lines" aria-hidden="true"></i>
+        <div
+          class="plane offset"
+          role="group"
+          aria-label="Three cards, the middle one a row lower"
+        >
+          <div class="card a"><b>A</b></div>
+          <div class="card b"><b>B</b></div>
+          <div class="card c"><b>C</b></div>
+        </div>
+      </div>
+      <p class="note">
+        The middle card drops one whole row. It is offset by declaration, so it
+        stays tied to the tracks at every width.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">A mistake, not a broken grid</h2>
+      <div class="board">
+        <i class="lines" aria-hidden="true"></i>
+        <div
+          class="plane slip"
+          role="group"
+          aria-label="Three cards, the middle one a few pixels off its tracks"
+        >
+          <div class="card a"><b>A</b></div>
+          <div class="card b"><b>B</b></div>
+          <div class="card c"><b>C</b></div>
+        </div>
+      </div>
+      <p class="note">
+        The middle card lands a few pixels off its tracks. Nothing says it is
+        meant, so it reads as an error. What matters is not how far a block
+        moves but whether the grid stays legible.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Uneven columns: not broken</h2>
+      <div class="board">
+        <div
+          class="plane uneven"
+          role="group"
+          aria-label="A wide column beside a narrow one"
+        >
+          <div class="card"><b>Wide</b></div>
+          <div class="card two"><b>Narrow</b></div>
+        </div>
+      </div>
+      <p class="note">
+        A wide column beside a narrow one, with nothing overlapping and nothing
+        off its track. That is uneven columns, and it breaks no rule.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Too much: no grid left to break</h2>
+      <div class="board">
+        <div
+          class="plane mess"
+          role="img"
+          aria-label="Five shapes piled over one another with no tracks to read"
+        >
+          <i class="m1"></i><i class="m2"></i><i class="m3"></i
+          ><i class="m4"></i><i class="m5"></i>
+        </div>
+      </div>
+      <p class="note">
+        When every block overlaps another, the eye finds no structure to be
+        surprised by. The page reads as unresolved, not as composed.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Overlap has a stacking order</h2>
+      <div class="stack">
+        <div class="board">
+          <div
+            class="plane three above-a"
+            role="group"
+            aria-label="Block A above block B where they meet"
+          >
+            <div class="blk a"><b>A on top</b></div>
+            <div class="blk b"><b>B below</b></div>
+          </div>
+        </div>
+        <div class="board">
+          <div
+            class="plane three above-b"
+            role="group"
+            aria-label="Block B above block A where they meet"
+          >
+            <div class="blk a"><b>A below</b></div>
+            <div class="blk b"><b>B on top</b></div>
+          </div>
+        </div>
+      </div>
+      <p class="note">
+        Where two blocks meet, <code>z-index</code> decides which wins. It is
+        set on purpose, never found out afterwards.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">The eye and the source disagree</h2>
+      <div class="board">
+        <div
+          class="plane three order"
+          role="group"
+          aria-label="Three blocks whose visual order differs from their source order"
+        >
+          <div class="blk first"><b>Eye 2</b><span>Source 1</span></div>
+          <div class="blk second"><b>Eye 3</b><span>Source 2</span></div>
+          <div class="blk third"><b>Eye 1</b><span>Source 3</span></div>
+        </div>
+      </div>
+      <p class="note">
+        What looks like one order is read in another by the keyboard and the
+        screen reader, which follow the source. Check the reading order; do not
+        assume it.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+  }
+  .sp .stack {
+    display: grid;
+    gap: 10px;
+  }
+
+  /* The board draws the grid underneath: six tracks with a gap, as faint bands. */
+  .sp .board {
+    --g: 6px;
+    position: relative;
+    min-width: 0;
+    padding: 8px;
+    overflow: hidden;
+    border: 1px solid #4a4a4a;
+    border-radius: 8px;
+    background: #0f0f0f;
+  }
+  .sp .lines {
+    position: absolute;
+    inset: 8px;
+    background: linear-gradient(
+        90deg,
+        rgb(43 58 85 / 0.4) calc(100% - var(--g)),
+        transparent 0
+      )
+      0 0 / calc((100% + var(--g)) / 6) 100% repeat-x;
+  }
+  .sp .plane {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: repeat(4, 2.2rem);
+    gap: var(--g);
+  }
+  .sp .plane.three {
+    grid-template-rows: repeat(3, 2rem);
+  }
+
+  /* Pieces: a drawn picture, a text card and bars where lines of text would be. */
+  .sp .img {
+    display: block;
+    border-radius: 6px;
+    background: linear-gradient(135deg, #3b5bdb, #9c36b5 60%, #e8590c);
+  }
+  .sp .card {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+    min-width: 0;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: #2b3a55;
+    color: #e6eeff;
+    font-size: 0.75rem;
+    line-height: 1.3;
+  }
+  .sp .card b {
+    font-weight: 600;
+  }
+  .sp .bar {
+    display: block;
+    height: 6px;
+    border-radius: 3px;
+    background: #8fa3cc;
+  }
+  .sp .bar.short {
+    width: 60%;
+  }
+
+  /* A plain grid: each block on its own tracks. */
+  .sp .plane.plain {
+    grid-template-rows: repeat(3, 2.2rem);
+  }
+  .sp .plain .img {
+    grid-area: 1 / 1 / 4 / 4;
+  }
+  .sp .plain .card {
+    grid-area: 1 / 4 / 4 / 7;
+  }
+
+  /* Overlap: the picture covers tracks of the card, over its empty lower left. */
+  .sp .broken .card {
+    grid-area: 1 / 3 / 4 / 7;
+  }
+  .sp .broken .card .bar {
+    justify-self: end;
+    width: 45%;
+    margin-top: 1.1rem;
+  }
+  .sp .broken .card .bar.short {
+    width: 30%;
+    margin-top: 0;
+  }
+  .sp .broken .img {
+    grid-area: 2 / 1 / 5 / 5;
+    z-index: 2;
+    border: 2px solid #0f0f0f;
+  }
+
+  /* Offset: the middle card drops one row, still on the lines. */
+  .sp .offset .a {
+    grid-area: 1 / 1 / 3 / 3;
+  }
+  .sp .offset .b {
+    grid-area: 2 / 3 / 4 / 5;
+  }
+  .sp .offset .c {
+    grid-area: 1 / 5 / 3 / 7;
+  }
+
+  /* A slip: the middle card is a few pixels off its tracks. */
+  .sp .slip {
+    grid-template-rows: repeat(2, 2.4rem);
+  }
+  .sp .slip .a {
+    grid-area: 1 / 1 / 3 / 3;
+  }
+  .sp .slip .b {
+    grid-area: 1 / 3 / 3 / 5;
+    translate: 3px 2px;
+  }
+  .sp .slip .c {
+    grid-area: 1 / 5 / 3 / 7;
+  }
+
+  /* Uneven columns: two widths by design, nothing overlapping. */
+  .sp .uneven {
+    grid-template-columns: 2fr 1fr;
+    grid-template-rows: 4.5rem;
+  }
+  .sp .card.two {
+    background: #1f4a44;
+    color: #d6f5ef;
+  }
+
+  /* Too much: five shapes piled over one another. */
+  .sp .mess i {
+    display: block;
+    border: 2px solid #0f0f0f;
+    border-radius: 6px;
+    opacity: 0.9;
+  }
+  .sp .m1 {
+    grid-area: 1 / 1 / 3 / 4;
+    background: #2b3a55;
+  }
+  .sp .m2 {
+    grid-area: 2 / 3 / 4 / 6;
+    background: #8a3a5a;
+  }
+  .sp .m3 {
+    grid-area: 3 / 2 / 5 / 5;
+    background: #1f4a44;
+  }
+  .sp .m4 {
+    grid-area: 1 / 5 / 3 / 7;
+    background: #b8721f;
+  }
+  .sp .m5 {
+    grid-area: 3 / 5 / 5 / 7;
+    background: #6a4aa8;
+  }
+
+  /* Stacking order: two blocks meet, and z-index picks the winner. */
+  .sp .blk {
+    display: grid;
+    min-width: 0;
+    padding: 4px 8px;
+    border: 2px solid #0f0f0f;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    line-height: 1.3;
+  }
+  .sp .blk b {
+    font-weight: 600;
+  }
+  .sp .blk.a {
+    grid-area: 1 / 1 / 3 / 5;
+    align-content: start;
+    background: #2b3a55;
+    color: #e6eeff;
+  }
+  .sp .blk.b {
+    grid-area: 2 / 3 / 4 / 7;
+    align-content: end;
+    justify-items: end;
+    background: #7a5a1a;
+    color: #fff3d6;
+  }
+  .sp .above-a .a {
+    z-index: 2;
+  }
+  .sp .above-b .b {
+    z-index: 2;
+  }
+
+  /* Reading order: the grid reorders what the source says. */
+  .sp .order .blk {
+    align-content: center;
+    background: #2b3a55;
+    color: #e6eeff;
+  }
+  .sp .order .first {
+    grid-area: 1 / 3 / 4 / 5;
+  }
+  .sp .order .second {
+    grid-area: 1 / 5 / 4 / 7;
+    background: #1f4a44;
+    color: #d6f5ef;
+  }
+  .sp .order .third {
+    grid-area: 1 / 1 / 4 / 3;
+    background: #7a5a1a;
+    color: #fff3d6;
+  }
+</style>

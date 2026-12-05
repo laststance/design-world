@@ -1,0 +1,256 @@
+<main class="sp" id="sp-top">
+  <h1>Widow</h1>
+  <p class="lead">
+    The short last line of a paragraph, often a single word, stranded at the top
+    of the next column or page. Other books swap this word with orphan; this
+    page follows its sources. The column samples are drawn by hand, because
+    browsers differ in how far they honour <code>widows</code>.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">widows: 1, a lone last line</h2>
+      <div class="sheet">
+        <div class="pages">
+          <div class="col">
+            <p class="para">Rain stopped at six<br />and the street slept.</p>
+            <p class="para">
+              The kettle clicked<br />off and the whole<br />kitchen smelled of
+            </p>
+          </div>
+          <div class="col">
+            <p class="para"><span class="hit">toast.</span></p>
+          </div>
+        </div>
+      </div>
+      <div class="labels"><span>Column 1</span><span>Column 2</span></div>
+      <p class="note">
+        Three lines of the second paragraph fit and one word is left over. It
+        starts column 2 (amber) with nothing above it and nothing after it.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">widows: 2, two lines carried</h2>
+      <div class="sheet">
+        <div class="pages">
+          <div class="col">
+            <p class="para">Rain stopped at six<br />and the street slept.</p>
+            <p class="para">The kettle clicked<br />off and the whole</p>
+          </div>
+          <div class="col">
+            <p class="para">kitchen smelled of<br />toast.</p>
+          </div>
+        </div>
+      </div>
+      <div class="labels"><span>Column 1</span><span>Column 2</span></div>
+      <p class="note">
+        At least two lines must go to the next column, so one more line is
+        pulled over with the last word. Column 1 ends a line early.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">widows: 3, a longer minimum</h2>
+      <div class="sheet">
+        <div class="pages">
+          <div class="col">
+            <p class="para">Rain stopped at six<br />and the street slept.</p>
+            <p class="para">The kettle clicked<br />off and the whole</p>
+          </div>
+          <div class="col">
+            <p class="para">
+              kitchen slowly filled<br />with the smell of<br />toast.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="labels"><span>Column 1</span><span>Column 2</span></div>
+      <p class="note">
+        With a five-line paragraph and a minimum of three, three lines start
+        column 2. Two would have been enough to avoid the lone word.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">The web sense: one word on the last line</h2>
+      <div
+        class="web"
+        role="group"
+        aria-label="A paragraph whose last line holds one word"
+      >
+        <p class="lines">
+          The kettle clicked off and the whole kitchen slowly filled with the
+          smell of toast.
+        </p>
+      </div>
+      <p class="note">
+        Without columns there is nothing to be stranded at the top of, so on the
+        web the word usually means this: a paragraph whose last line holds one
+        lonely word.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Last two words tied with a no-break space</h2>
+      <div
+        class="web"
+        role="group"
+        aria-label="The same paragraph with its last two words kept together"
+      >
+        <p class="lines">
+          The kettle clicked off and the whole kitchen slowly filled with the
+          smell of&nbsp;toast.
+        </p>
+      </div>
+      <p class="note">
+        The oldest fix, and the one that works everywhere: the last two words
+        cannot be split, so they wrap together and the last line holds two.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">The fixes, cheapest first</h2>
+      <code class="markup"
+        >of&amp;nbsp;toast. text-wrap: pretty; text-wrap: balance; widows:
+        2;</code
+      >
+      <p class="note">
+        A no-break space binds the last words. <code>text-wrap: pretty</code>
+        asks the browser to avoid a short last line and
+        <code>balance</code> evens out a short heading. <code>widows</code>
+        sets the minimum for columns and pages. Do not distort the paragraph to
+        save one word.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+    overflow-wrap: anywhere;
+  }
+  .sp .markup {
+    display: block;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0a0a0a;
+    white-space: pre-wrap;
+    line-height: 1.5;
+  }
+
+  /* A page of two columns and a fixed height, drawn by hand so that it is the same in every browser. */
+  .sp .sheet {
+    padding: 8px;
+    border: 1px dashed #6b6b6b;
+    border-radius: 8px;
+    background: #0f0f0f;
+  }
+  .sp .pages {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 16px;
+    height: 120px;
+    overflow: hidden;
+    font-size: 12px;
+    line-height: 20px;
+    white-space: nowrap;
+  }
+  .sp .col {
+    position: relative;
+    min-width: 0;
+  }
+  /* The rule between the columns. */
+  .sp .col + .col::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -8px;
+    border-left: 1px dashed #4a4a4a;
+  }
+  .sp .para {
+    margin-bottom: 8px;
+  }
+  .sp .hit {
+    background: #7a4b12;
+  }
+  .sp .labels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    padding: 0 8px;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+  }
+
+  /* One column of real, wrapping text at a fixed width: the last line holds one word, or two. */
+  .sp .web {
+    padding: 12px;
+    border: 1px dashed #6b6b6b;
+    border-radius: 8px;
+  }
+  .sp .lines {
+    width: 15rem;
+    max-width: 100%;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+</style>
