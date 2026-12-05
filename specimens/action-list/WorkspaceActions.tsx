@@ -168,6 +168,8 @@ export default function WorkspaceActions(): ReactElement {
       >
         <RadioRow
           choices={MODE_CHOICES}
+          // Three choices in one row on a 390 px phone: the group never wraps inside its round edge
+          isCompact
           label="Use the list for"
           onChange={(mode) => {
             dispatch({ type: 'mode', mode })
