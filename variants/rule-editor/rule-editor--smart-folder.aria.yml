@@ -1,0 +1,118 @@
+- main:
+  - heading "Smart folder rules" [level=1]
+  - paragraph: Choose what a file must be to appear in this folder. The files below follow every change you make.
+  - paragraph:
+    - text: "State:"
+    - strong: Nested group
+  - status: Nested group loaded. 7 of 14 files match.
+  - region "Start from":
+    - heading "Start from" [level=2]
+    - button "No rules"
+    - button "One rule"
+    - button "Several rules"
+    - button "Nested group"
+    - button "Value that fails"
+    - button "No file matches"
+    - button "Locked rule"
+  - region "Rules":
+    - heading "Rules" [level=2]
+    - text: Match
+    - combobox "Match of the rule": all
+    - text: of the following
+    - button "Add a rule to the rule"
+    - list "Rules":
+      - listitem:
+        - combobox "Criterion of rule 1": Kind
+        - combobox "Operator of rule 1": is not
+        - combobox "Value of rule 1": Archive
+        - button "Remove rule 1"
+        - button "Add a rule below rule 1"
+        - button "Add a group below rule 1"
+      - listitem:
+        - combobox "Criterion of rule 2": Days since edit
+        - combobox "Operator of rule 2": is less than
+        - group:
+          - textbox "Value of rule 2 in days": "30"
+        - button "Remove rule 2"
+        - button "Add a rule below rule 2"
+        - button "Add a group below rule 2"
+      - listitem:
+        - text: Match
+        - combobox "Match of group 1": any
+        - text: of the following
+        - button "Remove group 1"
+        - button "Add a rule to group 1"
+        - list "Rules of group 1":
+          - listitem:
+            - combobox "Criterion of rule 3": Tag
+            - combobox "Operator of rule 3": is
+            - textbox "Value of rule 3":
+              - /placeholder: Type a word
+              - text: urgent
+            - button "Remove rule 3"
+            - button "Add a rule below rule 3"
+            - button "Add a group below rule 3"
+          - listitem:
+            - combobox "Criterion of rule 4": Status
+            - combobox "Operator of rule 4": is
+            - combobox "Value of rule 4": Draft
+            - button "Remove rule 4"
+            - button "Add a rule below rule 4"
+            - button "Add a group below rule 4"
+    - paragraph: 4 of 10 rules used.
+  - 'region "Matching files: 7 of 14"':
+    - 'heading "Matching files: 7 of 14" [level=2]'
+    - list "Matching files":
+      - listitem: Quarterly report Document, Draft, 48 KB, edited 2 days ago
+      - listitem: Report outline Document, Draft, 6 KB, edited 1 day ago
+      - listitem: Budget sheet Spreadsheet, In review, 120 KB, edited 9 days ago
+      - listitem: Launch slides Slides, In review, 2,400 KB, edited 6 days ago
+      - listitem: Banner drafts Image, Draft, 640 KB, edited 3 days ago
+      - listitem: Meeting notes Document, Draft, 9 KB, edited today
+      - listitem: Release notes Document, In review, 22 KB, edited 3 days ago
+  - region "Rules as a sentence":
+    - heading "Rules as a sentence" [level=2]
+    - paragraph: "Show files that match all of the following: Kind is not Archive; Days since edit is less than 30 days; (any of: Tag is “urgent”; Status is Draft)."
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the rule editor, held still and named. Use the editor above, and the Start from buttons, to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "No rules" [level=3]
+        - paragraph: The list holds no row, so only an Add button is left and every file is shown.
+      - listitem:
+        - heading "One rule" [level=3]
+        - paragraph: "One row: a criterion, an operator and a value, with a minus and a plus at its end."
+      - listitem:
+        - heading "Several rules" [level=3]
+        - paragraph: Rows stack under one line that says whether all, any or none of them must match.
+      - listitem:
+        - heading "Nested group" [level=3]
+        - paragraph: A group stands in under its own line, with a rule down its left edge, and has its own match.
+      - listitem:
+        - heading "Empty value" [level=3]
+        - paragraph: A value not yet entered has a dashed field and a line that says the rule filters nothing yet.
+      - listitem:
+        - heading "Invalid value" [level=3]
+        - paragraph: A value that cannot be used turns the row and its field rose and says why in words under the field.
+      - listitem:
+        - heading "No match" [level=3]
+        - paragraph: When the rules keep every file out, the results say so in words and what to do next.
+      - listitem:
+        - heading "Locked row" [level=3]
+        - paragraph: A row the folder sets is dashed and dim, its controls are disabled and it says Locked in words.
+      - listitem:
+        - heading "Rule full" [level=3]
+        - paragraph: At ten rows the add buttons turn dashed and dim. They still take focus, and a sentence says why nothing was added.
+      - listitem:
+        - heading "Pop-up open" [level=3]
+        - paragraph: The list opens over the row. The item under the pointer or the arrows is white on black, and the chosen one has a check.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over a pop-up or a button: its border and its surface get lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on a control: a white outline stands off its edge."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "A mouse button or a finger is down on a control: it turns darker and its border brighter."

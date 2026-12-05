@@ -1,0 +1,12 @@
+{
+  "id": "chat-launcher--corner",
+  "entry": "chat-launcher",
+  "title": "Launcher in the corner",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "The round launcher in each state and the open window on a made-up site, on a desktop and on a phone.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "chat-launcher/corner.html"
+}

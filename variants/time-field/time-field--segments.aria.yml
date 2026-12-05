@@ -1,0 +1,81 @@
+- main:
+  - heading "Book a visit" [level=1]
+  - paragraph: "Type a time into the first field, or step it with the arrow keys. Nothing is sent: the value is only written below."
+  - paragraph:
+    - text: "State:"
+    - strong: Filled
+  - status: Visit time is 2:30 PM.
+  - region "Times":
+    - heading "Times" [level=2]
+    - group "Visit time":
+      - text: Visit time
+      - spinbutton "Visit time hour": "02"
+      - spinbutton "Visit time minute": "30"
+      - spinbutton "Visit time AM/PM": PM
+      - paragraph: Type digits, or step with ArrowUp and ArrowDown.
+    - group "Check-in opens":
+      - text: Check-in opens
+      - spinbutton "Check-in opens hour": "08"
+      - spinbutton "Check-in opens minute": "30"
+      - spinbutton "Check-in opens AM/PM": AM
+      - paragraph: "Read-only: its segments take focus but cannot be changed."
+    - group "Last entry":
+      - text: Last entry
+      - spinbutton "Last entry hour" [disabled]: "05"
+      - spinbutton "Last entry minute" [disabled]: "00"
+      - spinbutton "Last entry AM/PM" [disabled]: PM
+      - paragraph: "Disabled: nothing here takes focus."
+    - switch "24-hour clock"
+    - text: 24-hour clock
+    - group "Fill the visit time":
+      - button "Clear"
+      - button "Afternoon"
+      - button "Too early"
+      - button "Hour only"
+    - paragraph:
+      - text: "Value a form would send:"
+      - code: 14:30
+  - region "Keys in a segment":
+    - heading "Keys in a segment" [level=2]
+    - list:
+      - listitem: 0 to 9 fills the segment and moves on when it is full
+      - listitem: ArrowUp, ArrowDown step the segment and wrap round
+      - listitem: PageUp, PageDown step by 15 minutes or 3 hours
+      - listitem: Home, End jump to the least or the greatest
+      - listitem: ArrowLeft, ArrowRight, Tab move between the segments
+      - listitem: Backspace, Delete empty the segment
+      - listitem: A, P set AM or PM
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the time field, held still and named. Use the fields above, and the buttons under them, to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Empty" [level=3]
+        - paragraph: "Nothing is entered: each segment shows two dashes in a quieter colour."
+      - listitem:
+        - heading "Partly filled" [level=3]
+        - paragraph: "Some segments are entered and some are not: the page says which are still empty and the value is not complete."
+      - listitem:
+        - heading "Filled" [level=3]
+        - paragraph: "Every segment is entered: the value is written below the field as 24-hour text."
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over a segment: its surface gets lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Focus on a segment" [level=3]
+        - paragraph: "The keyboard is in a segment: it turns white with dark text and a white outline stands off it. The arrows change only that segment."
+      - listitem:
+        - heading "Pressed" [level=3]
+        - paragraph: "A mouse button or a finger is down on a segment: its surface gets lighter still, and it takes focus on release."
+      - listitem:
+        - heading "Invalid" [level=3]
+        - paragraph: "The time is outside the allowed range: the frame and the numbers turn rose and a sentence under the field gives the range."
+      - listitem:
+        - heading "Read-only" [level=3]
+        - paragraph: "The time can be focused and read but not changed: the frame is quiet and no segment answers a key or the pointer."
+      - listitem:
+        - heading "Disabled" [level=3]
+        - paragraph: "Nothing can be changed and no segment takes focus: the frame is dashed and the numbers are dim."
+      - listitem:
+        - heading "24-hour clock" [level=3]
+        - paragraph: "The switch turns the period away: only the hour, from 0 to 23, and the minute are left."

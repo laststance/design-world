@@ -1,0 +1,102 @@
+---
+title: 'Hide-on-Scroll Header'
+description: 'A hide-on-scroll header is a top bar that slides out of view while the page is scrolled down and slides back in at the first scroll up, wherever the page stands.'
+type: term
+mode: wide
+area: motion
+otherNames:
+  - 'Quick return header'
+  - 'Hidey bar'
+  - 'Headroom'
+  - 'Auto-hiding header'
+describedAs:
+  - 'the top bar that disappears when I scroll down and comes back when I scroll up'
+  - 'a header that gets out of the way while I read'
+  - 'the strip of menu buttons on a phone page that slides up out of sight as I go down the feed'
+  - 'a bar that pops back the moment I flick the page the other way, without a trip to the very top'
+  - 'the toolbar that hides while I move through a long list so the content gets more of the screen'
+describedAsJa:
+  - '下にスクロールすると消えて、上に戻すとまた出てくる上のバー'
+  - '読んでいる間は邪魔にならないよう引っ込むヘッダー'
+  - '長いフィードを下っていくと上へ隠れていく、スマホ画面のメニューの帯'
+  - 'ページを少し逆向きに動かしただけで、一番上まで戻らなくてもすっと現れるバー'
+  - '長い一覧を見ている間は隠れて、画面を広く使わせてくれるツールバー'
+notTheSameAs:
+  - entry: sticky-positioning
+    difference: a sticky bar never leaves once it holds; this header leaves on the way down and returns on the way up
+  - entry: site-header
+    difference: the site header is the bar and what it holds; this entry is the behavior that hides it while the page scrolls
+usedFor: 'Long feeds, articles and listings, mostly on a phone, use it to give the content the whole screen while the reader goes down. The bar returns at the first scroll up, so search, the menu and the other sections are one flick away from any point of the page. It trades a strip of screen that is always taken for a bar that shows up when it is looked for.'
+checks:
+  - The header stays in its place until the page is scrolled down past its first screen.
+  - Scrolling down slides the header out of view, and the first scroll up of more than a few pixels slides it back in, wherever the page stands.
+  - The header stays on screen while focus is on one of its controls and while a menu opened from it is open.
+  - The scrolling page takes the keyboard, with a name, a tab stop, and the arrow keys and Page Down to scroll it.
+  - With less motion asked for, the header is either in or out and never slides.
+read:
+  - title: 'Scroll Reveal vs. Stacking Cards vs. Hide-on-Scroll Header'
+    url: 'https://namethatui.com/web/scroll-effects'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'how the header that slides away on the way down differs from a scroll reveal and from stacking cards'
+  - title: 'Quick return header (hidey bar)'
+    url: 'https://vocab.design/quick-return-header'
+    publisher: 'vocab.design'
+    kind: 'Reference'
+    lookFor: 'why the bar returns at the first upward scroll and how small thresholds stop it from flickering'
+  - title: 'Hide your header on scroll'
+    url: 'https://wicky.nillia.ms/headroom.js/'
+    publisher: 'Headroom.js'
+    kind: 'Documentation'
+    lookFor: 'the pinned and unpinned states of the header and the offset and tolerance options'
+see: []
+platform: web
+tier: 2
+search:
+  keywords:
+    - quick return header
+    - hidey bar
+    - headroom
+    - auto-hiding header
+    - top
+    - disappears
+    - i
+    - scroll
+    - down
+    - comes
+    - back
+    - gets
+    - way
+    - read
+    - strip
+    - menu
+    - buttons
+    - phone
+    - page
+    - slides
+    - sight
+    - go
+    - feed
+    - pops
+    - moment
+    - flick
+    - other
+    - without
+    - trip
+    - very
+    - toolbar
+    - hides
+    - move
+    - long
+    - list
+    - content
+    - more
+    - screen
+    - 下にスクロールすると消えて、上に戻すとまた出てくる上のバー
+    - 読んでいる間は邪魔にならないよう引っ込むヘッダー
+    - 長いフィードを下っていくと上へ隠れていく、スマホ画面のメニューの帯
+    - ページを少し逆向きに動かしただけで、一番上まで戻らなくてもすっと現れるバー
+    - 長い一覧を見ている間は隠れて、画面を広く使わせてくれるツールバー
+---
+
+<EntryPage />

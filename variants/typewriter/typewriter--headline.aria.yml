@@ -1,0 +1,44 @@
+- main:
+  - region "Typewriter":
+    - paragraph: Weekly planner
+    - heading "Plan the week in one place. Share the list with the whole crew. Ship it before Friday." [level=1]
+    - paragraph: Lists, due dates and reminders for a team of any size.
+    - paragraph:
+      - text: "State:"
+      - strong: Reduced motion
+      - text: · Line 1 of 3
+    - status: The system asks for less motion, so the first line is shown whole and the controls are off.
+    - button "Pause" [disabled]
+    - button "Replay" [disabled]
+    - button "Skip to end" [disabled]
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the typewriter, held still and named. Use the line above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Typing" [level=3]
+        - paragraph: One character appears every 70 milliseconds behind a solid caret, and the room for the whole line is already kept.
+      - listitem:
+        - heading "Caret at rest" [level=3]
+        - paragraph: A whole line waits 1.6 seconds, and an empty line 0.45 seconds, with the caret blinking on and off before the typing goes on.
+      - listitem:
+        - heading "Deleting" [level=3]
+        - paragraph: The line is taken back one character every 35 milliseconds, with the caret solid, until the empty line is left.
+      - listitem:
+        - heading "Paused" [level=3]
+        - paragraph: "The reader pressed Pause: the text stays where it is, the caret is solid, and the button says Play."
+      - listitem:
+        - heading "Finished" [level=3]
+        - paragraph: The last line stays on show with its caret blinking. Pause and Skip to end are dashed and dim; Replay starts again.
+      - listitem:
+        - heading "Reduced motion" [level=3]
+        - paragraph: When the system asks for less motion the first line is shown whole with a steady caret, nothing is typed, and the three controls are dashed and dim.
+      - listitem:
+        - heading "Button hover" [level=3]
+        - paragraph: "The pointer is over a control: its border and surface get lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Button press" [level=3]
+        - paragraph: "A mouse button or a finger is down on a control: its surface turns darker and its border brighter."
+      - listitem:
+        - heading "Button focus" [level=3]
+        - paragraph: "The keyboard is on a control: a white outline stands off its edge."
