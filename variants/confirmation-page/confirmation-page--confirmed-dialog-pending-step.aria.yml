@@ -1,0 +1,30 @@
+- main:
+  - heading "Studio plan checkout" [level=1]
+  - button "Run the wait again" [disabled]
+  - dialog "Payment received":
+    - heading "Payment received" [level=2]
+    - paragraph: Your order is paid and confirmed. One step is still running.
+    - button "Preparing your receipt…" [disabled]
+    - status: Preparing your receipt. This takes a few seconds.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: The card above is the real thing, and its wait ends by itself after six seconds. Each look of its button is held still here and named.
+    - list:
+      - listitem:
+        - heading "Pending" [level=3]
+        - paragraph: The button is dimmed, a ring turns and its words say what is running. A press does nothing.
+      - listitem:
+        - heading "Focus while pending" [level=3]
+        - paragraph: The dimmed button still takes the keyboard, so a screen reader finds it and hears that it is busy.
+      - listitem:
+        - heading "Ready" [level=3]
+        - paragraph: "The wait is over: the button is bright, its words name the next step and the line under it says so."
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: Only a ready button answers a pointer, with a lighter ground. A pending one does not.
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: The ready button darkens and its words give a little while it is held down.
+      - listitem:
+        - heading "Reduced motion" [level=3]
+        - paragraph: The ring stands still and the words carry the wait. Nothing about the state depends on the turning.

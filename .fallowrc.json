@@ -48,6 +48,8 @@
     "specimens/drawer/Push.tsx",
     "specimens/drawer/Inline.tsx",
     "specimens/bulk-action-bar/ParcelTable.tsx",
+    "specimens/confirmation-page/DemoLoop.tsx",
+    "specimens/confirmation-page/PendingStep.tsx",
     "specimens/bulk-action-bar/ToolbarSwap.tsx",
     "specimens/bulk-action-bar/FloatingBar.tsx",
     "specimens/bulk-action-bar/StickyHeader.tsx",
@@ -166,7 +168,8 @@
     "specimens/calendar/BookingCalendar.tsx",
     "specimens/color-picker/AccentPicker.tsx",
     "specimens/image-well/ProfilePictureWell.tsx",
-    "specimens/rich-text-editor/NoteEditor.tsx"
+    "specimens/rich-text-editor/NoteEditor.tsx",
+    "specimens/anticipation/Anticipation.tsx"
   ],
   "boundaries": {
     "zones": [

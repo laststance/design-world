@@ -90,7 +90,7 @@ const INDEX_FILES: readonly ContentFile[] = [
   },
 ]
 
-test("writes the home page's list of what is live as Markdown links, under the words that send the reader to an area first", () => {
+test("writes the home page's list of what is live as Markdown links, under the one paragraph that sends the reader to an area and says what an entry page gives", () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
@@ -102,7 +102,7 @@ test("writes the home page's list of what is live as Markdown links, under the w
 
   // Assert
   expect(markdown).toBe(
-    'Choose an area to find a pattern.\n\n- [Components](/atlas/components), 2 entries: The parts an interface is built from, such as buttons, menus, dialogs and tables.',
+    'Choose an area to find a pattern. On an entry page, read what the thing is used for and its checks.\n\n- [Components](/atlas/components), 2 entries: The parts an interface is built from, such as buttons, menus, dialogs and tables.',
   )
 })
 
@@ -191,7 +191,7 @@ test('once the site has a base address every list links absolute addresses', () 
 
   // Assert
   expect(lists).toEqual([
-    'Choose an area to find a pattern.\n\n- [Components](https://design-world.example/atlas/components), 2 entries: The parts an interface is built from, such as buttons, menus, dialogs and tables.',
+    'Choose an area to find a pattern. On an entry page, read what the thing is used for and its checks.\n\n- [Components](https://design-world.example/atlas/components), 2 entries: The parts an interface is built from, such as buttons, menus, dialogs and tables.',
     [
       'Each entry names one pattern, defines it in one sentence, says what it is used for and gives checks for it.',
       '2 entries in 1 area',

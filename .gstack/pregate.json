@@ -11,6 +11,7 @@
       "PR_CYCLE.md",
       "search-dialog-style.test.ts",
       "site-marks.test.ts",
+      "social-cards.test.ts",
       "specimen-files.test.ts",
       "text-words.test.ts",
       "text-words.ts",

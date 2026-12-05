@@ -1,10 +1,10 @@
 import { expect, test } from 'vitest'
 
 import { buildCatalog } from '../../lib/catalog.ts'
-import type { ContentFile, VariantFile } from '../../lib/catalog.ts'
+import type { ContentFile } from '../../lib/catalog.ts'
 import { deriveSearchKeywords } from '../../lib/search-keywords.ts'
 
-import { homePageList } from './home-markdown.ts'
+import { homePageList, homePartsList } from './home-markdown.ts'
 
 /** An entry of the Components area as its file reads. */
 function entryFile(id: string, title: string): ContentFile {
@@ -43,29 +43,21 @@ const INDEX_FILES: readonly ContentFile[] = [
   },
 ]
 
-/** A variant of the image cropper, one of the three the home page's picture names. */
-const CROPPER_VARIANT: VariantFile = {
-  path: 'variants/image-cropper/image-cropper--crop-box.json',
-  hasStill: true,
-  data: {
-    id: 'image-cropper--crop-box',
-    entry: 'image-cropper',
-    title: 'Crop box',
-    origin: 'original',
-    credit: 'Made for this site, December 2026',
-    keptBecause: 'It shows the crop box and its handles.',
-    platform: 'web',
-    movesByItself: false,
-    stillState: 'open',
-    specimen: 'image-cropper/CropBox.tsx',
-  },
-}
+/** The entries of the six parts of the stage, each with the definition its file gives. */
+const PART_FILES: readonly ContentFile[] = [
+  entryFile('segmented-control', 'Segmented control'),
+  entryFile('stepper', 'Stepper'),
+  entryFile('slider', 'Slider'),
+  entryFile('switch', 'Switch'),
+  entryFile('checkbox', 'Checkbox'),
+  entryFile('progress-bar', 'Progress bar'),
+]
 
-test('writes the home page as it is shown: the counts, the pills, the stills, the directions and the library with a sentence for each area', () => {
+test("writes the home page as it is shown: the counts, the pills, the stage's parts with their definitions, and the Atlas with one paragraph of directions and a sentence for each area", () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [...INDEX_FILES, entryFile('image-cropper', 'Image cropper')],
-    variantFiles: [CROPPER_VARIANT],
+    contentFiles: [...INDEX_FILES, ...PART_FILES],
+    variantFiles: [],
   })
 
   // Act
@@ -74,16 +66,56 @@ test('writes the home page as it is shown: the counts, the pills, the stills, th
   // Assert
   expect(markdown).toBe(
     [
-      '1 entry in 1 area · 1 variant',
-      '- [Browse the Atlas](/atlas)\n- [See every variant](/variants)',
-      'Parts that run on this site:\n\n- [Image cropper · Crop box](/atlas/components/image-cropper?variant=image-cropper--crop-box) (Components · original · web)',
-      'On an entry page, read what the thing is used for and its checks.',
-      '## Pattern library\n\nChoose an area to find a pattern.\n\n- [Components](/atlas/components), 1 entry: The parts an interface is built from, such as buttons, menus, dialogs and tables.',
+      '6 entries in 1 area · 0 variants',
+      '- [Browse the Atlas](/atlas)',
+      [
+        'Try the parts:',
+        '',
+        '- [Segmented control](/atlas/components/segmented-control): A segmented control is a part of an interface.',
+        '- [Stepper](/atlas/components/stepper): A stepper is a part of an interface.',
+        '- [Slider](/atlas/components/slider): A slider is a part of an interface.',
+        '- [Switch](/atlas/components/switch): A switch is a part of an interface.',
+        '- [Checkbox](/atlas/components/checkbox): A checkbox is a part of an interface.',
+        '- [Progress bar](/atlas/components/progress-bar): A progress bar is a part of an interface.',
+      ].join('\n'),
+      '## Atlas\n\nChoose an area to find a pattern. On an entry page, read what the thing is used for and its checks.\n\n- [Components](/atlas/components), 6 entries: The parts an interface is built from, such as buttons, menus, dialogs and tables.',
     ].join('\n\n'),
   )
 })
 
-test('writes the empty state alone under the library while the site has no entry, with no counts, pills, stills or directions', () => {
+test('lists only the parts whose entries are published, and no stage at all while none is', () => {
+  // Arrange
+  const withTwoParts = buildCatalog({
+    contentFiles: [
+      ...INDEX_FILES,
+      entryFile('slider', 'Slider'),
+      entryFile('switch', 'Switch'),
+      entryFile('drawer', 'Drawer'),
+    ],
+    variantFiles: [],
+  })
+  const withNoPart = buildCatalog({
+    contentFiles: [...INDEX_FILES, entryFile('drawer', 'Drawer')],
+    variantFiles: [],
+  })
+
+  // Act
+  const listWithTwoParts = homePartsList(withTwoParts)
+  const listWithNoPart = homePartsList(withNoPart)
+
+  // Assert
+  expect(listWithTwoParts).toBe(
+    [
+      'Try the parts:',
+      '',
+      '- [Slider](/atlas/components/slider): A slider is a part of an interface.',
+      '- [Switch](/atlas/components/switch): A switch is a part of an interface.',
+    ].join('\n'),
+  )
+  expect(listWithNoPart).toBe('')
+})
+
+test('writes the empty state alone under the Atlas heading while the site has no entry, with no counts, pills, parts or directions', () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES],
@@ -94,14 +126,14 @@ test('writes the empty state alone under the library while the site has no entry
   const markdown = homePageList(catalog)
 
   // Assert
-  expect(markdown).toBe('## Pattern library\n\nNothing is published yet.')
+  expect(markdown).toBe('## Atlas\n\nNothing is published yet.')
 })
 
 test('once the site has a base address every link of the home page is absolute', () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [...INDEX_FILES, entryFile('image-cropper', 'Image cropper')],
-    variantFiles: [CROPPER_VARIANT],
+    contentFiles: [...INDEX_FILES, entryFile('slider', 'Slider')],
+    variantFiles: [],
   })
 
   // Act
@@ -110,6 +142,9 @@ test('once the site has a base address every link of the home page is absolute',
   // Assert
   expect(markdown).toContain(
     '[Browse the Atlas](https://design-world.example/atlas)',
+  )
+  expect(markdown).toContain(
+    '[Slider](https://design-world.example/atlas/components/slider)',
   )
   expect(markdown).not.toMatch(/\]\(\//u)
 })

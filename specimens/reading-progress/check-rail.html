@@ -368,7 +368,10 @@
     gap: 12px;
     flex-wrap: wrap;
   }
+  /* A width of its own: the check mark is a character that the page's face lacks, which each machine draws at its own
+     width (90.66px on one, 90px on another), and the row's other items move with it */
   .sp .cnt {
+    width: 6rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
   }

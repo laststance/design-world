@@ -4,8 +4,9 @@
  * display step, the main action, one tile with a still for each area and the newest decisions ({@link AtlasAreas}).
  *
  * `content/atlas/index.mdx` is a content page at the same address, so that Blume writes the page's Markdown copy, its
- * search record and its line in `llms.txt`; this route outranks Blume's own page there (Astro prefers the more specific
- * route and says so in the build's log), as the exhibitions' index does. A build that holds no live area leaves the file
+ * search record, its line in `llms.txt` and its social card (from the page's own sentence); this route outranks Blume's
+ * own page there (Astro prefers the more specific route and says so in the build's log). The integration of
+ * `blume.config.ts` mounts it: a file of `pages/` would have Blume draw its card from the site's one subtitle. A build that holds no live area leaves the file
  * out ({@link unpublishedIndexPages}), and the route then says "Nothing is published yet." where a route that rendered
  * the file would have failed the build.
  *

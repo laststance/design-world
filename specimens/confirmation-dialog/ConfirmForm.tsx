@@ -155,8 +155,10 @@ function GateControls({
         <div className="mt-4">
           <label className={FIELD_LABEL_CLASS} htmlFor={FIELD_ID}>
             Type{' '}
-            <strong className="font-mono font-semibold">{gate.name}</strong> to
-            confirm
+            <strong className="font-mono leading-4 font-semibold">
+              {gate.name}
+            </strong>{' '}
+            to confirm
           </label>
           <input
             aria-describedby={GATE_LINE_ID}

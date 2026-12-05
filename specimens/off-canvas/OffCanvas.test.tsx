@@ -4,6 +4,8 @@ import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
+import type { SpecimenState } from '../../lib/specimen-states.ts'
+
 import { SLIDE_MS } from './off-canvas-model.ts'
 import { OffCanvas } from './OffCanvas.tsx'
 
@@ -33,11 +35,13 @@ afterEach(() => {
  *
  * @param layout - The layout to draw.
  * @param isMotionReduced - Whether the person's system asks for less motion.
+ * @param initialState - The state the specimen starts in: the phone variant's own is `closed`.
  * @returns Nothing: the specimen is in `container`.
  */
 function drawSpecimen(
   layout: 'phone' | 'desktop',
   isMotionReduced = false,
+  initialState: SpecimenState = 'closed',
 ): void {
   vi.stubGlobal('matchMedia', (query: string) => ({
     matches: isMotionReduced,
@@ -46,7 +50,7 @@ function drawSpecimen(
     removeEventListener: () => undefined,
   }))
   act(() => {
-    root.render(<OffCanvas initialState="closed" layout={layout} />)
+    root.render(<OffCanvas initialState={initialState} layout={layout} />)
   })
 }
 
@@ -102,6 +106,24 @@ test('the menu panel starts closed and out of reach of the keyboard and the scre
   expect(panel.hasAttribute('inert')).toBe(true)
   expect(buttonNamed('Menu').getAttribute('aria-expanded')).toBe('false')
   expect(stateName()).toBe('Closed')
+})
+
+test('a specimen asked for the open state starts with the panel open, and Close from there gives focus to Menu', () => {
+  // Arrange
+  drawSpecimen('phone', false, 'open')
+
+  // Act
+  const panel = panelElement()
+  const focusAtStart = document.activeElement
+  act(() => {
+    buttonNamed('Close').click()
+  })
+
+  // Assert
+  expect(panel.getAttribute('data-phase')).toBe('closing')
+  expect(focusAtStart).toBe(document.body)
+  expect(document.activeElement).toBe(buttonNamed('Menu'))
+  expect(stateName()).toBe('Closing')
 })
 
 test('pressing Menu slides the panel in, moves focus to Close and puts the page behind it out of reach', () => {

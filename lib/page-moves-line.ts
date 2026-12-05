@@ -27,6 +27,9 @@ declare global {
  * - `data-title-travels`: on the page a move has reached, when a title the two pages share (`shared-transitions.ts`
  *   names them: an entry's or an area's, on its row of an index and on its own page) moves from its place on the one
  *   to its place on the other. `theme.css` has the arriving page's blocks wait until the title has passed them.
+ * - `data-tree-opens`: on the page a move has reached, when it stands beside the page tree and the page the reader left did
+ *   not (a move from a front door, which has none, to an entry): the tree is then new to the window, and `theme.css` has it
+ *   fade in after the page that leaves, so that its words never lie over that page's.
  * - `data-island-failed` when an island of the page could not start, its script not having come: the page's styles then
  *   show the line that says so.
  *
@@ -52,12 +55,16 @@ export function markPageMoves(page: Document, view: Window): void {
   const moves = new Set<AbortSignal>()
   let path = page.location.pathname
   let titlesTravel = false
+  let treeOpens = false
   const titlesOf = (other: Document): string[] =>
     [
       ...other.documentElement.outerHTML.matchAll(
         /(entry|area)-title-[\w-]+/gu,
       ),
     ].map((found) => found[0])
+  const hasTreeBesideIt = (other: Document): boolean =>
+    other.querySelector('aside[data-blume-nav-drawer]:not(.lg\\:hidden)') !==
+    null
   const markAsked = (): void => {
     root.toggleAttribute('data-page-asked', moves.size > 0)
   }
@@ -99,11 +106,15 @@ export function markPageMoves(page: Document, view: Window): void {
     titlesTravel = titlesOf(page).some((title) =>
       titlesOfNextPage.includes(title),
     )
+    const treesOfNextPage = [move.newDocument].filter(hasTreeBesideIt)
+    const treesOfThisPage = [page].filter(hasTreeBesideIt)
+    treeOpens = treesOfNextPage.length > treesOfThisPage.length
   })
   page.addEventListener('astro:after-swap', () => {
     markAsked()
     markPath()
     root.toggleAttribute('data-title-travels', titlesTravel)
+    root.toggleAttribute('data-tree-opens', treeOpens)
     root.setAttribute('data-page-move', 'arrived')
   })
 }

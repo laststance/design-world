@@ -1,0 +1,297 @@
+<main class="cp-root" id="cp-top">
+  <div class="cp-window">
+    <section class="cp-card" aria-labelledby="cp-title">
+      <svg class="cp-mark" viewBox="0 0 72 72" aria-hidden="true">
+        <rect
+          x="8"
+          y="8"
+          width="52"
+          height="52"
+          rx="16"
+          transform="rotate(12 34 34)"
+          fill="#2b2f38"
+        />
+        <rect
+          x="22"
+          y="22"
+          width="24"
+          height="24"
+          rx="8"
+          transform="rotate(12 34 34)"
+          fill="#8fa2ff"
+        />
+        <circle cx="54" cy="54" r="13" fill="#121316" />
+        <circle cx="54" cy="54" r="10" fill="#5ed39a" />
+        <path
+          d="M49 54.5l3.4 3.3 6-7"
+          fill="none"
+          stroke="#0c2418"
+          stroke-width="2.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      <h1 id="cp-title">Authorisation complete</h1>
+      <p class="cp-text">You can close this tab.</p>
+      <a class="cp-pill" href="#cp-returned"
+        ><span class="cp-pill-in">Return to Tillow</span></a
+      >
+      <p class="cp-after" id="cp-returned" role="status">
+        A real page hands the focus to the desktop app here.
+      </p>
+    </section>
+  </div>
+
+  <section class="cp-key" aria-labelledby="cp-key-title">
+    <h2 id="cp-key-title">States</h2>
+    <p class="cp-key-intro">
+      The page serves two readers: the one who closes the tab and the one who
+      wants the app back. The pill answers a pointer, the keyboard and a press,
+      and each look is held still here and named.
+    </p>
+    <ul class="cp-states">
+      <li class="cp-state">
+        <div class="cp-sample" aria-hidden="true">
+          <span class="cp-pill is-hover"
+            ><span class="cp-pill-in">Return to Tillow</span></span
+          >
+        </div>
+        <div class="cp-state-words">
+          <h3>Hover</h3>
+          <p>The pill under the pointer turns a shade greyer.</p>
+        </div>
+      </li>
+      <li class="cp-state">
+        <div class="cp-sample" aria-hidden="true">
+          <span class="cp-pill is-focus"
+            ><span class="cp-pill-in">Return to Tillow</span></span
+          >
+        </div>
+        <div class="cp-state-words">
+          <h3>Focus</h3>
+          <p>A double ring stands off the pill for the keyboard.</p>
+        </div>
+      </li>
+      <li class="cp-state">
+        <div class="cp-sample" aria-hidden="true">
+          <span class="cp-pill is-press"
+            ><span class="cp-pill-in">Return to Tillow</span></span
+          >
+        </div>
+        <div class="cp-state-words">
+          <h3>Press</h3>
+          <p>The pill darkens and its words give a little while held.</p>
+        </div>
+      </li>
+      <li class="cp-state">
+        <div class="cp-sample" aria-hidden="true">
+          <span class="cp-after is-shown"
+            >A real page hands the focus to the desktop app here.</span
+          >
+        </div>
+        <div class="cp-state-words">
+          <h3>After the press</h3>
+          <p>The app comes forward. This tab stays open until it is closed.</p>
+        </div>
+      </li>
+    </ul>
+  </section>
+</main>
+<style>
+  .cp-root,
+  .cp-root *,
+  .cp-root *::before,
+  .cp-root *::after {
+    box-sizing: border-box;
+  }
+  .cp-root {
+    display: grid;
+    gap: 32px;
+    align-self: start;
+    width: 100%;
+    max-width: 64rem;
+    min-width: 0;
+    text-align: left;
+    color: #f5f5f5;
+  }
+  :where(.cp-root) :is(h1, h2, h3, p, ul) {
+    margin: 0;
+    padding: 0;
+  }
+  :where(.cp-root) ul {
+    list-style: none;
+  }
+
+  /* The page the browser shows after the round trip: one centred block on a dark ground */
+  .cp-window {
+    display: grid;
+    place-items: center;
+    min-height: calc(100vh - 48px);
+    padding: 32px 24px;
+    border-radius: 14px;
+    background: #121316;
+    color: #f2f3f5;
+  }
+  .cp-card {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 24rem;
+    text-align: center;
+  }
+  .cp-mark {
+    width: 72px;
+    height: 72px;
+    margin-bottom: 8px;
+  }
+  .cp-card h1 {
+    font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2rem);
+    line-height: 1.2;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .cp-text {
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    color: #aeb2bc;
+    text-wrap: pretty;
+  }
+
+  /* The one control: a pill that is never as narrow as its words */
+  .cp-pill {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 18rem;
+    min-width: 14rem;
+    min-height: 44px;
+    margin-top: 12px;
+    padding: 0 28px;
+    border-radius: 999px;
+    background: #eef0f3;
+    color: #121316;
+    font: inherit;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .cp-pill-in {
+    display: block;
+  }
+  .cp-after {
+    display: none;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: #1f2b26;
+    color: #b9ecd1;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    text-wrap: balance;
+  }
+  .cp-after:target,
+  .cp-after.is-shown {
+    display: block;
+  }
+
+  /* Hover answers only where a pointer hovers; a tap leaves nothing lit */
+  @media (hover: hover) {
+    .cp-pill:hover {
+      background: #cdd1d9;
+    }
+  }
+  .cp-pill.is-hover {
+    background: #cdd1d9;
+  }
+  /* The press is a shade that every reader sees, and it differs from the hover */
+  .cp-pill:active,
+  .cp-pill.is-press {
+    filter: brightness(0.82);
+  }
+  /* The double ring: black against the pill, then white */
+  .cp-pill:focus-visible,
+  .cp-pill.is-focus {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px #121316;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cp-pill {
+      transition:
+        background-color 0.15s ease,
+        filter 0.15s ease;
+    }
+    .cp-pill-in {
+      transition: scale 0.15s ease;
+    }
+    .cp-pill:active .cp-pill-in,
+    .cp-pill.is-press .cp-pill-in {
+      scale: 0.96;
+    }
+  }
+
+  /* The key of states: held-still pictures beside their names */
+  .cp-key {
+    display: grid;
+    gap: 12px;
+  }
+  .cp-key h2 {
+    font-size: 1.125rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .cp-key-intro {
+    max-width: 40rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: #b3b3b3;
+    text-wrap: pretty;
+  }
+  .cp-states {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    align-items: start;
+  }
+  .cp-state {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+    padding: 8px;
+    border: 1px solid #2e2e2e;
+    border-radius: 14px;
+    background: #141414;
+  }
+  .cp-sample {
+    display: grid;
+    align-items: center;
+    justify-items: center;
+    min-height: 88px;
+    padding: 16px;
+    border-radius: 6px;
+    background: #121316;
+  }
+  .cp-sample .cp-pill {
+    margin-top: 0;
+  }
+  .cp-state-words {
+    display: grid;
+    gap: 2px;
+    padding: 4px 4px 6px;
+  }
+  .cp-state h3 {
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .cp-state-words p {
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: #b3b3b3;
+    text-wrap: pretty;
+  }
+</style>
