@@ -55,6 +55,62 @@ test('writes the keywords an entry’s names and descriptions derive under searc
   )
 })
 
+test('writes the Japanese names of an entry among its keywords, right after its other names, and keeps the names as written', () => {
+  // Arrange
+  const file = [
+    '---',
+    'type: term',
+    'title: Drawer',
+    'otherNames:',
+    '  - side panel',
+    'namesJa:',
+    '  - name: ドロワー',
+    '    url: https://example.com/ja/drawer',
+    'describedAs:',
+    '  - panel that slides in',
+    '  - opens beside a list',
+    'describedAsJa:',
+    '  - 横から出るパネル',
+    '  - 一覧の横に開く',
+    '---',
+    '',
+  ].join('\n')
+
+  // Act
+  const written = withDerivedKeywords(file)
+
+  // Assert
+  expect(written).toBe(
+    [
+      '---',
+      'type: term',
+      'title: Drawer',
+      'otherNames:',
+      '  - side panel',
+      'namesJa:',
+      '  - name: ドロワー',
+      '    url: https://example.com/ja/drawer',
+      'describedAs:',
+      '  - panel that slides in',
+      '  - opens beside a list',
+      'describedAsJa:',
+      '  - 横から出るパネル',
+      '  - 一覧の横に開く',
+      'search:',
+      '  keywords:',
+      '    - side panel',
+      '    - ドロワー',
+      '    - slides',
+      '    - opens',
+      '    - list',
+      '    - 横から出るパネル',
+      '    - 一覧の横に開く',
+      '---',
+      '',
+    ].join('\n'),
+  )
+})
+
 test('replaces keywords that differ from the derived ones, where the entry has them', () => {
   // Arrange
   const file = [

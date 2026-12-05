@@ -272,12 +272,50 @@ test('a report of a held-aside set holds counts and no question, and a report wi
   expect(report).not.toContain('en-h001')
 })
 
+test('a report with groups counts the first three for each group, with each language of the group under it', () => {
+  // Arrange
+  const questions = parseDevQuestions([
+    { id: 'en-001', language: 'en', question: 'a', entry: 'drawer' },
+    { id: 'ja-001', language: 'ja', question: 'b', entry: 'drawer' },
+    { id: 'ja-n001', language: 'ja', question: 'ドロワー', entry: 'drawer' },
+    { id: 'ja-n002', language: 'ja', question: 'タブ', entry: 'tabs' },
+  ])
+  const ranked = rankQuestions(questions, (id) => `/atlas/${id}`, [
+    ['/atlas/drawer'],
+    ['/atlas/alert', '/atlas/card', '/atlas/banner', '/atlas/drawer'],
+    ['/atlas/drawer'],
+    ['/atlas/alert', '/atlas/tabs'],
+  ])
+  const groups = new Map([
+    ['en-001', 'dev'],
+    ['ja-001', 'dev'],
+    ['ja-n001', 'names'],
+    ['ja-n002', 'names'],
+  ])
+
+  // Act
+  const report = formatReport(ranked, { groups })
+
+  // Assert
+  expect(report).toContain(
+    [
+      'In the first 3, by group:',
+      '  dev          1 of 2     (50.0 %)',
+      '    en           1 of 1     (100.0 %)',
+      '    ja           0 of 1     (0.0 %)',
+      '  names        2 of 2     (100.0 %)',
+      '    ja           2 of 2     (100.0 %)',
+    ].join('\n'),
+  )
+})
+
 // The development set is read while tuning, so its own rules are held by a test: a question that copies the entry or
 // names it measures nothing about a reader who does not know the name
 
 /**
  * The files of questions: the first set, the fresh questions read while tuning, the half that round 3 held aside and
- * has spent, round 4's questions read while tuning, the half round 4 keeps aside, and the reviewers' descriptions.
+ * has spent, round 4's questions read while tuning, the half round 4 keeps aside, the reviewers' descriptions and the
+ * Japanese names of plain parts that a reviewer typed alone.
  */
 const QUESTION_FILES = {
   first: 'search-dev-questions.json',
@@ -286,6 +324,7 @@ const QUESTION_FILES = {
   meaning: 'search-meaning-questions.json',
   held: 'search-held-questions.json',
   reviewers: 'search-reviewers-questions.json',
+  names: 'search-names-questions.json',
 } as const
 
 /** The questions of one file of the development set, as the file holds them. */
@@ -297,7 +336,7 @@ function questionsOf(
   )
 }
 
-test('the first set has 243 English and 243 Japanese questions, the fresh set 183 and 183, the spent set 206 and 206, the meaning set 216 and 216, the held-aside set 188 and 188, the reviewers group 39 and 38, each about an entry that exists', () => {
+test('the first set has 243 English and 243 Japanese questions, the fresh set 183 and 183, the spent set 206 and 206, the meaning set 216 and 216, the held-aside set 188 and 188, the reviewers group 53 and 58, the names group 0 and 25, each about an entry that exists', () => {
   // Arrange
   const catalog = loadCatalog()
 
@@ -323,7 +362,8 @@ test('the first set has 243 English and 243 Japanese questions, the fresh set 18
     { name: 'spent', english: 206, japanese: 206, withoutEntry: [] },
     { name: 'meaning', english: 216, japanese: 216, withoutEntry: [] },
     { name: 'held', english: 188, japanese: 188, withoutEntry: [] },
-    { name: 'reviewers', english: 39, japanese: 38, withoutEntry: [] },
+    { name: 'reviewers', english: 53, japanese: 58, withoutEntry: [] },
+    { name: 'names', english: 0, japanese: 25, withoutEntry: [] },
   ])
 })
 
@@ -432,4 +472,23 @@ test('no question of the development set repeats four words or eight Japanese ch
 
   // Assert
   expect(breaches).toEqual([])
+})
+
+test('the definition of Primary color shares no run of four words with the two sentences it replaced, so that a person who describes the colour loosely repeats neither', () => {
+  // Arrange
+  const entry = entryById(loadCatalog(), 'primary-color')
+  const replaced = [
+    'A primary colour is the main brand colour of an interface, used for key actions and prominent components.',
+    'A primary color is the main brand color of an interface, used for key actions and prominent components.',
+    'Primary colour names the hue a product treats as its own: the one that fills its most important buttons and links and marks the standout parts of its screens.',
+  ]
+
+  // Act
+  const run = copiedRun(entry?.definition ?? '', 'en', replaced)
+
+  // Assert
+  expect(entry?.definition).toBe(
+    'The hue a design system ranks first: its tints, shades and state colours derive from it, its ready-made components use it unless told otherwise, and so it stands for the product.',
+  )
+  expect(run).toBeUndefined()
 })

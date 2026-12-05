@@ -71,6 +71,9 @@ export const CONTENT_PROBLEMS = {
   DW3101: 'A title is not in sentence case',
   DW3102: 'A text holds a curly quotation mark',
   DW3103: "A sentence of the site's own has an American spelling",
+  DW3401: 'A Japanese name of an entry is no name',
+  DW3402: 'A Japanese name of an entry is written twice',
+  DW3403: 'The address of a Japanese name is no https address',
 } as const
 
 /**

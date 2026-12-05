@@ -725,7 +725,7 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
 diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 --- a/src/search/orama-index.ts
 +++ b/src/search/orama-index.ts
-@@ -9,6 +9,17 @@ import type {
+@@ -9,6 +9,18 @@ import type {
  } from "@orama/orama";
  
  import { foldLatin, foldLatinTerm, stripSoftHyphens } from "./fold.ts";
@@ -738,12 +738,13 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 +  foldPlural,
 +  foldSpelling,
 +  isDroppedLittleWord,
++  japaneseNameOf,
 +  synonymGroupsOf,
 +} from "./words.ts";
  
  /**
   * The minimal document shape both the client-side search dialog and the
-@@ -50,7 +61,12 @@ const SCHEMA = {
+@@ -50,7 +62,12 @@ const SCHEMA = {
    // serves every project's facet keys, with `containsAll` matching a filter
    // set. Derived from `facets` at insert time.
    facetTerms: "enum[]",
@@ -757,7 +758,7 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
    locale: "enum",
    route: "string",
    title: "string",
-@@ -65,7 +81,17 @@ const toFacetTerms = (facets: Record<string, string>): string[] =>
+@@ -65,7 +82,17 @@ const toFacetTerms = (facets: Record<string, string>): string[] =>
   * Title and description outrank body text, matching the search dialog; a
   * page's keywords count as much as its title, since its author chose them.
   */
@@ -776,7 +777,7 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
  
  /** Databases holding a boosted page, which rank by boosted score. */
  const boostedDatabases = new WeakSet<AnyOrama>();
-@@ -184,24 +210,103 @@ const BIGRAM_SCRIPTS =
+@@ -184,24 +211,103 @@ const BIGRAM_SCRIPTS =
  const TERM =
    /[\p{L}\p{M}\p{N}]+(?:(?:['’](?=\p{L})|(?<=\p{N})[.,](?=\p{N}))[\p{L}\p{M}\p{N}]+)*/gu;
  
@@ -887,7 +888,7 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
  /**
   * Emit every overlapping 2-character window of `run`, or the lone character.
   * Windows are cut by code point: an ideograph outside the basic plane is a
-@@ -352,11 +457,82 @@ const dispatchingTokenizer = (
+@@ -352,11 +458,98 @@ const dispatchingTokenizer = (
    return {
      language: standard.language,
      normalizationCache: standard.normalizationCache,
@@ -935,8 +936,23 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 +const pageTerms = new WeakMap<AnyOrama, Map<string, Set<string>>>();
 +
 +/**
-+ * The index terms of every field the search reads, for each page: what the
-+ * page's own tokenizer makes of its title, description, keywords and text.
++ * The index terms each page holds in its title, description and keywords alone,
++ * by route: the words its author named it by, for {@link rerankByCoverage}.
++ */
++const pageHeadTerms = new WeakMap<AnyOrama, Map<string, Set<string>>>();
++
++/**
++ * The Japanese keywords each page holds, folded as names ({@link japaneseNameOf}), by route, for
++ * {@link rerankByCoverage}. The index stores a page's keywords as one joined string, so a keyword that is the whole
++ * of a query can only be told from the keywords as the page gave them.
++ */
++const pageJapaneseNames = new WeakMap<AnyOrama, Map<string, Set<string>>>();
++
++/**
++ * The index terms of the fields the search reads, for each page: what the
++ * page's own tokenizer makes of its title, description, keywords and text, or
++ * of the first four alone (`withText` false: what its author chose to name it
++ * by).
 + */
 +const termsOfPages = (
 +  db: AnyOrama,
@@ -948,7 +964,8 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 +    keywords: string;
 +    keywordsCjk: string;
 +    content: string;
-+  }[]
++  }[],
++  withText: boolean
 +): Map<string, Set<string>> => {
 +  const pages = new Map<string, Set<string>>();
 +  for (const row of rows) {
@@ -958,7 +975,7 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 +      row.description,
 +      row.keywords,
 +      row.keywordsCjk,
-+      row.content,
++      ...(withText ? [row.content] : []),
 +    ]) {
 +      for (const term of db.tokenizer.tokenize(text, row.locale, "terms")) {
 +        terms.add(term);
@@ -972,7 +989,7 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
  /**
   * Build an in-memory Orama full-text index from search documents. Shared by the
   * Orama client loader (browser), the MCP server, and assistant grounding (Node),
-@@ -373,9 +549,10 @@ export const buildOramaIndex = async (
+@@ -373,9 +566,10 @@ export const buildOramaIndex = async (
    documents: OramaDoc[],
    locale?: string
  ): Promise<AnyOrama> => {
@@ -986,15 +1003,25 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
    const tokenizer = segmentingTokenizer(locale);
    const translations = tokenizer ? undefined : localeTokenizers(documents);
    let db: AnyOrama;
-@@ -399,6 +576,7 @@ export const buildOramaIndex = async (
+@@ -399,6 +593,17 @@ export const buildOramaIndex = async (
    if (documents.some((doc) => (doc.boost ?? 1) !== 1)) {
      boostedDatabases.add(db);
    }
-+  pageTerms.set(db, termsOfPages(db, rows));
++  pageTerms.set(db, termsOfPages(db, rows, true));
++  pageHeadTerms.set(db, termsOfPages(db, rows, false));
++  pageJapaneseNames.set(
++    db,
++    new Map(
++      documents.map((doc) => [
++        doc.route,
++        new Set((doc.keywords ?? []).map(japaneseNameOf).filter(Boolean)),
++      ])
++    )
++  );
    return db;
  };
  
-@@ -474,6 +652,106 @@ const rankedHits = async (
+@@ -474,6 +679,132 @@ const rankedHits = async (
  const boostedScore = (hit: Hit): number =>
    hit.score * (hit.document.boost ?? 1);
  
@@ -1045,6 +1072,16 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 +    .join(" ");
 +
 +/**
++ * How much of a query term's weight a page holds when only its text holds the
++ * term, not its title, description or keywords. A word that the page's author
++ * chose to name it by says what the page is about; a word that its text holds
++ * somewhere says little, and a long page holds nearly every word a question
++ * may use, so a page about the thing outranked by a neighbour that merely
++ * mentions the words.
++ */
++const TEXT_ONLY_SHARE = 0.5;
++
++/**
 + * Rank the matches again by relevance times the share of the query's weight
 + * the page holds. A question is a bag of words, and the relevance of Orama sums
 + * the words' scores: a page that holds one rare word of the question many
@@ -1064,14 +1101,24 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 +  if (!pages || queryTerms.length === 0) {
 +    return hits;
 +  }
-+  // For each page, which of the query's terms it holds, and for each term how
-+  // many pages hold it
-+  const holdings = new Map<string, boolean[]>();
++  // For each page, how much of each of the query's terms it holds (all of it
++  // where its title, description or keywords hold the term, part of it where
++  // only its text does), and for each term how many pages hold it
++  const headPages = pageHeadTerms.get(db);
++  const holdings = new Map<string, number[]>();
 +  const pagesHolding = queryTerms.map(() => 0);
 +  for (const [route, terms] of pages) {
-+    const holds = queryTerms.map((queryTerm) => holdsTerm(terms, queryTerm));
-+    for (const [position, isHeld] of holds.entries()) {
-+      if (isHeld) {
++    const headTerms = headPages?.get(route);
++    const holds = queryTerms.map((queryTerm) => {
++      if (!holdsTerm(terms, queryTerm)) {
++        return 0;
++      }
++      return headTerms && !holdsTerm(headTerms, queryTerm)
++        ? TEXT_ONLY_SHARE
++        : 1;
++    });
++    for (const [position, held] of holds.entries()) {
++      if (held > 0) {
 +        pagesHolding[position] = (pagesHolding[position] ?? 0) + 1;
 +      }
 +    }
@@ -1084,15 +1131,21 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 +  const valueOf = (hit: Hit): number => {
 +    const holds = holdings.get(hit.document.route) ?? [];
 +    const heldWeight = weights.reduce(
-+      (sum, weight, position) => (holds[position] ? sum + weight : sum),
++      (sum, weight, position) => sum + weight * (holds[position] ?? 0),
 +      0
 +    );
 +    return boostedScore(hit) * (heldWeight / totalWeight) ** COVERAGE_POWER;
 +  };
 +  const asked = nameOf(term);
-+  // A page whose title is the whole question is what the reader named: it comes first, whatever boost its page has
++  const askedInJapanese = japaneseNameOf(term);
++  const namesOfPages = pageJapaneseNames.get(db);
++  // A page whose title is the whole question, or one of whose Japanese keywords is, is what the reader named: it
++  // comes first, whatever boost its page has. A Japanese keyword is a phrase or a name, and only a name can be
++  // typed whole.
 +  const isNamed = (hit: Hit): boolean =>
-+    asked !== "" && nameOf(hit.document.title) === asked;
++    (asked !== "" && nameOf(hit.document.title) === asked) ||
++    (askedInJapanese !== "" &&
++      Boolean(namesOfPages?.get(hit.document.route)?.has(askedInJapanese)));
 +  return hits.toSorted(
 +    (a, b) => Number(isNamed(b)) - Number(isNamed(a)) || valueOf(b) - valueOf(a)
 +  );
@@ -1101,7 +1154,7 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
  /**
   * Query the index, returning the matching documents (highest-ranked first).
   * `filters` narrows results by exact `where` matches on the enum fields:
-@@ -513,7 +791,8 @@ export const queryOramaIndex = async (
+@@ -513,7 +844,8 @@ export const queryOramaIndex = async (
    const unfiltered = {
      boost: BOOST,
      limit,
@@ -1111,7 +1164,7 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
      ...(boostedDatabases.has(db) && { sortBy: byBoostedScore }),
      term,
    };
-@@ -522,8 +801,15 @@ export const queryOramaIndex = async (
+@@ -522,8 +854,15 @@ export const queryOramaIndex = async (
    const translations = translationTokenizers.get(db);
    if (!translations) {
      const bigrammed = isBigramLanguage(db.tokenizer?.language ?? "");
@@ -1129,11 +1182,11 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
    }
    if (filters?.locale) {
      const { language = "" } = translations.get(filters.locale) ?? {};
-diff --git a/src/search/words.ts b/src/search/words.ts
+diff --git a/b/src/search/words.ts b/src/search/words.ts
 new file mode 100644
 --- /dev/null
 +++ b/src/search/words.ts
-@@ -0,0 +1,2300 @@
+@@ -0,0 +1,2389 @@
 +/**
 + * What the search index and the search dialog both read in a text: where a
 + * Latin word ends, which little words carry no meaning, where a run of Han,
@@ -1425,6 +1478,36 @@ new file mode 100644
 +
 +/** Starts the name of a synonym group in the index: no text holds it, so it never meets a word. */
 +export const SYNONYM_MARK = "~";
++
++/** Anything that is no letter, mark or digit: spaces, the middle dot, an ampersand, a bracket, a stop. */
++const NOT_PART_OF_A_NAME = /[^\p{L}\p{M}\p{N}]+/gu;
++
++/** A character of Han, Hiragana or Katakana. */
++const JAPANESE_CHARACTER = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
++
++/**
++ * A text as one Japanese name: the width of the characters folded (NFKC, so a
++ * half-width ﾄｰｽﾄ and a full-width ＡＢＣ are the plain ones), lowercase, with
++ * the spaces, the middle dot and every other mark taken out, so that
++ * "ドラッグ・アンド・ドロップ", "ドラッグ アンド ドロップ" and
++ * "ドラッグアンドドロップ" are one name. A text with no Han, Hiragana or
++ * Katakana character is no Japanese name and folds to the empty string.
++ *
++ * The index reads it to tell a page whose Japanese keyword is the whole query
++ * ("ドロワー", the name an entry holds beside its phrases) from a page that
++ * only holds some of its letters, as it tells a page whose title is the whole
++ * query from the rest.
++ *
++ * @param text - A keyword of a page or the question as typed.
++ * @returns The folded name; an empty string when the text holds no Japanese character.
++ */
++export const japaneseNameOf = (text: string): string => {
++  const folded = text
++    .normalize("NFKC")
++    .toLowerCase()
++    .replaceAll(NOT_PART_OF_A_NAME, "");
++  return JAPANESE_CHARACTER.test(folded) ? folded : "";
++};
 +
 +/**
 + * What a question typed in Japanese means in English, for the words of an
@@ -3413,6 +3496,65 @@ new file mode 100644
 +  ["ひと目で", "glance clear"],
 +  ["一目で", "glance clear"],
 +  ["一目瞭然", "glance clear"],
++  ["セレクトボックス", "select box dropdown"],
++  ["セレクト", "select"],
++  ["ピッカー", "picker"],
++  ["日付ピッカー", "date picker calendar"],
++  ["コマンドパレット", "command palette"],
++  ["アクションシート", "action sheet"],
++  ["シート", "sheet"],
++  ["ウインドウ", "window"],
++  ["イメージウェル", "image well"],
++  ["カラーウェル", "color well"],
++  ["スライダ", "slider"],
++  ["コンプリケーション", "complication"],
++  ["トップシェルフ", "top shelf"],
++  ["アフォーダンス", "affordance"],
++  ["アセンダー", "ascender"],
++  ["バンディング", "banding gradient"],
++  ["色域", "gamut color"],
++  ["色彩調和論", "color harmony"],
++  ["色空間", "color space"],
++  ["色温度", "color temperature"],
++  ["ダッシュボード", "dashboard"],
++  ["フィード", "feed"],
++  ["フィッツの法則", "fitts law target"],
++  ["パタパタ時計", "flip clock"],
++  ["ガウシアンぼかし", "gaussian blur"],
++  ["ぶら下げ組み", "hanging punctuation"],
++  ["キーフレーム", "keyframe"],
++  ["メディアクエリ", "media query"],
++  ["マイクロコピー", "microcopy"],
++  ["表計算ソフト", "spreadsheet"],
++  ["ドック", "dock"],
++  ["ハイパーリンク", "hyperlink link"],
++  ["ディスクロージャー", "disclosure"],
++  ["ディバイダー", "divider"],
++  ["パスコントロール", "path bar control"],
++  ["セグメントコントロール", "segmented control"],
++  ["分割ビュー", "split view"],
++  ["アウトラインビュー", "outline view"],
++  ["スクロールビュー", "scroll view"],
++  ["アクションボタン", "action button"],
++  ["ライブアクティビティ", "live activity"],
++  ["アクティビティリング", "activity rings"],
++  ["オーナメント", "ornament"],
++  ["仮想キーボード", "virtual keyboard"],
++  ["ソフトウェアキーボード", "virtual keyboard software"],
++  ["ボトムナビゲーション", "bottom navigation"],
++  ["インプットテキスト", "text input"],
++  ["スクロールトップボタン", "back to top button"],
++  ["データテーブル", "data table"],
++  ["認知負荷", "cognitive load"],
++  ["ブレンドモード", "blend mode"],
++  ["アルファチャンネル", "alpha channel transparency"],
++  ["スケルトンスクリーン", "skeleton loading placeholder"],
++  ["マウスポインター", "pointer cursor mouse"],
++  ["折り畳みウィジェット", "disclosure expander"],
++  ["開閉コントロール", "disclosure expander"],
++  ["階層リンク バー", "breadcrumbs"],
++  ["ツールヒント", "tooltip"],
++  ["ステップナビゲーション", "steps stepper"],
 +];
 +
 +/**

@@ -17,10 +17,11 @@ export const BROWSE_ALL_ENTRIES = 'Browse all entries'
 const SYMBOLS_NAME = 'Numbers and symbols'
 
 /**
- * The numbers of columns the names of a group stand in beside one another: two from 36rem of the list's width and three
- * from 55rem (`a-to-z.css`). Each has a custom property `--rows-<columns>` that holds the rows a group needs for it.
+ * The number of columns the names of a group stand in beside one another from 55rem of the list's width (`a-to-z.css`);
+ * below it they stand in one column, the lists one after another. A group is split into this many lists, one for each
+ * column, so that a name that wraps makes its own row taller and no neighbour's.
  */
-const COLUMN_COUNTS = [2, 3] as const
+const COLUMN_COUNT = 3
 
 /** One name of the A to Z index: an entry's own, or another name that points to the entry. */
 interface NameRow {
@@ -44,8 +45,11 @@ interface LetterGroup {
   readonly name: string
   /** The group's names, in alphabetical order. */
   readonly rows: readonly NameRow[]
-  /** The `style` of the group's list: the rows the names fill down each column, for each number of columns. */
-  readonly rowsStyle: string
+  /**
+   * The group's names split in their order into the lists of its columns, at most {@link COLUMN_COUNT} and none empty,
+   * so that read down the lists, one after another, the names are in order.
+   */
+  readonly columns: readonly (readonly NameRow[])[]
 }
 
 /** What the A to Z index shows. */
@@ -131,25 +135,37 @@ function nameRows(catalog: Catalog): NameRow[] {
 }
 
 /**
- * Gives the rows a group fills down each column, for each number of columns the names can stand in, as the custom
- * properties the style sheet reads (`grid-template-rows: repeat(var(--rows-2), auto)`). The first column holds the
- * first names down to its last row, and the next column goes on from there, so that a column read downward is in
- * alphabetical order. The last column is the one that may stand short.
+ * Splits a group's names in their order into the lists of its columns: as many as {@link COLUMN_COUNT}, as even as they
+ * can be, the longer lists first (7 names stand 3, 2 and 2), and never an empty one (a group of 2 names has 2 lists). A
+ * column read downward is in alphabetical order, and the next column goes on with the name after its last.
  *
  * {@link aToZView} calls it for each group.
  *
- * @param nameCount - The number of names in the group.
- * @returns A `style` value, `--rows-2: 4; --rows-3: 3` for seven names.
+ * @param rows - The group's names, in order.
+ * @returns The lists, the first column's first.
  *
  * @example
  * ```ts
- * rowsStyleOf(7) // => '--rows-2: 4; --rows-3: 3'
+ * columnsOf(sevenRows).map((column) => column.length) // => [3, 2, 2]
+ * columnsOf(twoRows).map((column) => column.length) // => [1, 1]
  * ```
  */
-function rowsStyleOf(nameCount: number): string {
-  return COLUMN_COUNTS.map(
-    (columns) => `--rows-${columns}: ${Math.ceil(nameCount / columns)}`,
-  ).join('; ')
+function columnsOf(rows: readonly NameRow[]): NameRow[][] {
+  const shortLength = Math.floor(rows.length / COLUMN_COUNT)
+  // The names beyond an even split, one more for each of the first columns
+  const longerCount = rows.length % COLUMN_COUNT
+  const columns: NameRow[][] = []
+  let start = 0
+  // Each column takes its length from where the one before ended
+  for (let column = 0; column < COLUMN_COUNT; column += 1) {
+    const length = shortLength + (column < longerCount ? 1 : 0)
+    // A group with fewer names than columns has no list for the columns it leaves empty
+    if (length > 0) {
+      columns.push(rows.slice(start, start + length))
+    }
+    start += length
+  }
+  return columns
 }
 
 /**
@@ -177,7 +193,7 @@ export function aToZView(catalog: Catalog): AToZView {
       letter,
       name: letter === '#' ? SYMBOLS_NAME : letter,
       rows: groupRows,
-      rowsStyle: rowsStyleOf(groupRows.length),
+      columns: columnsOf(groupRows),
     }))
   const entryCount = rows.filter((row) => row.kind === 'entry').length
   const pointerCount = rows.length - entryCount

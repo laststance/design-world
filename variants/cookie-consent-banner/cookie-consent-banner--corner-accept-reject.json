@@ -1,0 +1,15 @@
+{
+  "id": "cookie-consent-banner--corner-accept-reject",
+  "entry": "cookie-consent-banner",
+  "title": "Corner card with accept and reject",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "The baseline of a good first layer: Accept and Reject stand side by side at one size, a close icon counts as a refusal, and the card covers little of the page.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "cookie-consent-banner/CornerAcceptReject.tsx",
+  "position": 1,
+  "sourceHash": "98449015c64d33333241e215369b7cc8e447d864bcb7a59d9ee5125c547cd51f"
+}

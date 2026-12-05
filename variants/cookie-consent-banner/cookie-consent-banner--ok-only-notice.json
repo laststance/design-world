@@ -1,0 +1,15 @@
+{
+  "id": "cookie-consent-banner--ok-only-notice",
+  "entry": "cookie-consent-banner",
+  "title": "Notice with a single OK",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A notice with one OK is honest only when nothing but necessary storage runs, and its sentence has to say so; it is one row high and hides almost nothing.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "cookie-consent-banner/OkOnlyNotice.tsx",
+  "position": 9,
+  "sourceHash": "f002f37df596e86ad89b40686712fe594a06d118f46010f8c2d653874fa943e9"
+}
