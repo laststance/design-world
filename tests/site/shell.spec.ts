@@ -199,7 +199,7 @@ test('below 64rem the sections are behind "Menu", which opens the full-screen me
 
 // One test for each part of the build's pages, so that the parts run side by side
 for (const part of pagesInParts(SITE_PAGES)) {
-  test(`every page of the site ends with the shared footer: the licence line, and links that each lead to a page the build has (${part.name})`, async ({
+  test(`every page of the site ends with the shared footer: the links to Principles, For agents, the Changelog and the licence, the licence line, and links that each lead to a page the build has (${part.name})`, async ({
     page,
   }) => {
     // Arrange
@@ -216,7 +216,7 @@ for (const part of pagesInParts(SITE_PAGES)) {
       // A page with no footer, with two, or with other words in it is named with what it has
       if (
         footers.join(' + ') !==
-        'Licence Design World · content CC BY 4.0 · code MIT'
+        'Principles For agents Changelog Licence Design World · content CC BY 4.0 · code MIT'
       ) {
         footersThatDiffer.push(`${address}: ${footers.join(' + ')}`)
       }

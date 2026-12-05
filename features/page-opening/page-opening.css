@@ -1,0 +1,73 @@
+/* The opening of a page in the frame of the whole width: what kind of page this is, its name as the page's one
+   headline, what it is in one sentence and, under them, how much the page holds. The decision page, the system page and
+   the systems' index share it, so that the pages that open alike look alike. A page adds the parts that are its own
+   (its pills, its actions) beside these. Each rule carries the opening's root to outrank Blume's article styles, which
+   ignore `not-prose`. */
+
+/* The resets come first; each class rule below has the same weight and so wins by coming later. */
+.page-opening[data-page-opening] :where(h1, p, ul) {
+  margin: 0;
+}
+
+.page-opening[data-page-opening] :where(ul) {
+  padding: 0;
+  list-style: none;
+}
+
+[data-page-opening] {
+  display: grid;
+  justify-items: center;
+  padding-top: var(--space-32);
+  text-align: center;
+}
+
+[data-page-opening] .page-kicker {
+  color: var(--fg-2);
+  font-size: var(--type-ui);
+  line-height: 1.5;
+}
+
+[data-page-opening] .page-title {
+  max-width: 880px;
+  margin-top: var(--space-12);
+  color: var(--fg);
+  font-size: var(--type-doc-title);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+@media (min-width: 64rem) {
+  [data-page-opening] .page-title {
+    font-size: var(--type-display);
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+}
+
+[data-page-opening] .page-lead {
+  max-width: 640px;
+  margin-top: var(--space-20);
+  color: var(--fg-2);
+  font-size: var(--type-lead);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+[data-page-opening] .page-facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-4) var(--space-8);
+  margin-top: var(--space-16);
+  color: var(--fg-3);
+  font-size: var(--type-ui);
+  line-height: 1.5;
+}
+
+/* A dot between two facts, drawn before each but the first, so that a line never ends on one. */
+[data-page-opening] .page-facts li + li::before {
+  margin-right: var(--space-8);
+  content: '·';
+}

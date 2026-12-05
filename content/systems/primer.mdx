@@ -1,0 +1,55 @@
+---
+title: Primer
+description: GitHub's design system, built by GitHub for GitHub, with design tokens, components and patterns for product interfaces, plus a separate brand toolkit.
+type: system
+maker: GitHub
+whatItIs: "The design system behind GitHub's own interfaces. Its home page splits it into Product UI for building at GitHub, Brand UI for digital marketing experiences, a Brand toolkit for creating for GitHub, and shared foundations: accessibility guidance, the Octicons icon set and the Primitives, which are its design tokens for colour, spacing and type. Product UI holds components, UI patterns such as forms, empty states and loading, and scenario patterns such as create, edit and delete."
+servesWhom: People who build the pages of GitHub and its marketing. Its own words describe a global audience of developers with different abilities, devices and connections, so the design has to hold for all of them from the first sketch.
+principles:
+  - name: A cohesive experience
+    says: A page that behaves and looks familiar lets people stay on their task. Shared metaphors across the platform keep features easy to discover and to understand.
+  - name: Inclusive and accessible design
+    says: Accessibility is part of how a project is designed from its start, because adding it afterwards usually becomes a hard retrofit.
+  - name: Design for efficiency
+    says: GitHub is a place for productive work, so the system aims at flow, focus and a fast, compact interface. It keeps the desktop experience rather than reducing it to a mobile-first one.
+  - name: The Zen of GitHub
+    says: A set of 14 short sayings about taste and culture, kept in the GitHub API's own codebase, that the system's page offers as the shared assumptions behind its decisions.
+tokens:
+  - name: base-*
+    says: Base tokens. The lowest level, each mapped straight to a raw value, such as a size in the scale or a step of a colour.
+  - name: Functional tokens
+    says: Tokens for global interface patterns, named for the property they set, such as an inset background colour or a default border colour.
+  - name: Component and pattern tokens
+    says: Tokens meant for component CSS only, named after the component and its state, such as a primary button's background on hover.
+  - name: Color themes
+    says: Light and dark themes, each with colour-blind, high-contrast and tritanopia variants, plus a dimmed dark one, switched by data attributes on the page for colour mode, light theme and dark theme.
+inventorySource: primer
+read:
+  - title: Primer
+    url: https://primer.style/
+    publisher: GitHub
+    kind: Website
+    lookFor: the split into Product UI, Brand UI, the Brand toolkit and the shared foundations
+  - title: Getting started
+    url: https://primer.style/product/getting-started/
+    publisher: Primer
+    kind: Guidelines
+    lookFor: the three ideas about a cohesive, accessible and efficient experience, and the Zen of GitHub
+  - title: Primitives
+    url: https://primer.style/product/primitives/
+    publisher: Primer
+    kind: Guidelines
+    lookFor: how colour tokens are grouped in theme files, and the three data attributes that set a theme
+  - title: Token names
+    url: https://primer.style/product/primitives/token-names/
+    publisher: Primer
+    kind: Guidelines
+    lookFor: the three categories of tokens (base, functional, component and pattern) and the parts of a token name
+  - title: Accessibility
+    url: https://primer.style/accessibility/
+    publisher: Primer
+    kind: Guidelines
+    lookFor: the list of foundations, design guidance and annotation resources for accessible interfaces
+---
+
+<SystemPage />

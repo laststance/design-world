@@ -1048,11 +1048,15 @@ for (const part of pagesInParts(PAGES)) {
             // Only what is drawn is waited for: on an iPhone, WebKit never settles `finished` of a
             // transition on an element that is not shown, and the test ran out of time
             // A scroll-driven animation (a specimen's highlight that follows the scroll) finishes when the reader scrolls
-            // to the end, so waiting for it would never end
+            // to the end, so waiting for it would never end; nor does one that repeats for ever (the pulse of a loading
+            // state), which the page shows at every moment of its cycle
             .filter(
               (animation) =>
                 animation.effect instanceof KeyframeEffect &&
                 animation.effect.target?.checkVisibility() === true &&
+                Number.isFinite(
+                  animation.effect.getComputedTiming().iterations,
+                ) &&
                 !(animation.timeline && 'source' in animation.timeline),
             )
             .map(async (animation) => animation.finished),

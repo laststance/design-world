@@ -1,0 +1,35 @@
+---
+/**
+ * The index of the exhibitions, at `/exhibitions`, in the site's own frame at the whole width, with no page tree
+ * beside it: the title, then the newest exhibition as a lead tile with the next ones beside it and the rest in a grid
+ * ({@link ExhibitionsIndex}).
+ *
+ * Blume mounts it in every build. The index's file (`content/exhibitions/index.mdx`) is a content page too, at the same
+ * address, so that Blume writes its Markdown copy, its search record and its line in `llms.txt`; this route outranks
+ * Blume's own page there (Astro prefers the more specific route and says so in the build's log). The route renders the
+ * tag itself: a build that holds no exhibition leaves the file out ({@link unpublishedIndexPages}), and the page's own list
+ * then says "Nothing is published yet." where a route that rendered the file would have failed the build.
+ *
+ * @example
+ * ```text
+ * /exhibitions
+ * ```
+ */
+import SiteLayout from '../../components/SiteLayout.astro'
+import ExhibitionsIndex from '../../features/exhibition/ExhibitionsIndex.astro'
+import {
+  EXHIBITIONS_HEADING,
+  EXHIBITIONS_INTRO,
+} from '../../features/exhibition/exhibition-view.ts'
+import { EXHIBITIONS_ADDRESS } from '../../lib/catalog.ts'
+---
+
+<SiteLayout
+  description={EXHIBITIONS_INTRO}
+  frame="whole-width"
+  isListed={true}
+  route={EXHIBITIONS_ADDRESS}
+  title={EXHIBITIONS_HEADING}
+>
+  <ExhibitionsIndex />
+</SiteLayout>

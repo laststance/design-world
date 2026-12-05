@@ -273,3 +273,190 @@ Every page in `content/decisions/` but its index is a decision. Without `type: d
 **Two decisions have one title.**
 
 The Markdown copy of a decision's page finds its decision by the title. Give one of the two another title.
+
+## Systems
+
+### DW1701
+
+**A system is not at `content/systems/<slug>.mdx`.**
+
+A page with `type: system` is a system, and its address comes from its file: it stands in `content/systems/` itself, and
+its name is the system's id, lowercase words joined by single hyphens, starting with a letter and never `index`. Move or
+rename the file, or take `type: system` off a page that is no system.
+
+### DW1702
+
+**A page in the systems' folder is no system.**
+
+Every page in `content/systems/` but its index is a system. Without `type: system` its keys are not checked. Add
+`type: system` and the system's keys, or move the page elsewhere.
+
+### DW1703
+
+**Two systems have one title.**
+
+The Markdown copy of a system's page finds its system by the title. Give one of the two another title.
+
+## Galleries and picks
+
+### DW1801
+
+**A pick is not at `content/galleries/picks/<slug>.mdx`.**
+
+A page with `type: pick` is a pick, and its address comes from its file: it stands in `content/galleries/picks/`
+itself, and its name is the pick's slug, lowercase words joined by single hyphens, starting with a letter and never
+`index`. Move or rename the file, or take `type: pick` off a page that is no pick.
+
+### DW1802
+
+**The galleries are not on `content/galleries/index.mdx`.**
+
+A page with `type: galleries` lists the galleries of the site, and there is one such page: `content/galleries/index.mdx`,
+the Galleries page at `/galleries`. Move the page there, or take `type: galleries` off a page that lists none.
+
+### DW1803
+
+**Two galleries have one id or one name.**
+
+A pick names a gallery by its id, and the Galleries page shows each gallery by its name. Give one of the two galleries
+another id, or another name.
+
+### DW1804
+
+**A pick names a gallery that does not exist.**
+
+Under `findIn`, `gallery` is the id of a gallery on the Galleries page (`content/galleries/index.mdx`, under
+`galleries`). Correct the id, or add the gallery to the page first.
+
+### DW1805
+
+**An address of a pick is not on its gallery's site.**
+
+A pick sends the reader to the gallery or to one of the gallery's own pages for that kind of screen. The `url` of a line
+of `findIn` has to be on the same site as the `url` of the gallery it names under `gallery`. Correct the address, or
+name the gallery whose site it is on.
+
+### DW1806
+
+**Two picks have one title.**
+
+The Markdown copy of a pick's page finds its pick by the title. Give one of the two another title.
+
+### DW1807
+
+**A page in the galleries' folder is no galleries page and no pick.**
+
+Every page in `content/galleries/` is the Galleries page (`type: galleries`) or a pick (`type: pick`). Without a type
+its keys are not checked. Add `type: galleries` or `type: pick` and the keys of that type, or move the page elsewhere.
+
+### DW1808
+
+**A pick gives one address twice.**
+
+A pick lists each address once, under `findIn`. Remove the line that repeats an address, or give it the address of
+another page of the gallery.
+
+## Exhibitions
+
+### DW1901
+
+**An exhibition is not at `content/exhibitions/<slug>.mdx`.**
+
+A page with `type: exhibition` is an exhibition, and its address comes from its file: it stands in
+`content/exhibitions/` itself, and its name is the exhibition's slug, lowercase words joined by single hyphens, starting
+with a letter and never `index`. Move or rename the file, or take `type: exhibition` off a page that is no exhibition.
+
+### DW1902
+
+**A page in the exhibitions' folder is no exhibition.**
+
+Every page in `content/exhibitions/` but its index is an exhibition. Without `type: exhibition` its keys are not
+checked. Add `type: exhibition` and the exhibition's keys, or move the page elsewhere.
+
+### DW1903
+
+**Two exhibitions have one title.**
+
+The Markdown copy of an exhibition's page finds its exhibition by the title. Give one of the two another title.
+
+### DW1904
+
+**An exhibition names an entry that does not exist.**
+
+Under `entries`, each item is the id of an entry of the Atlas: the name of its file under `content/atlas/<area>/`,
+without `.mdx`. Correct the id, or write the entry first. An exhibition names each entry once.
+
+### DW1905
+
+**A piece id does not start with its exhibition, or two pieces share it.**
+
+A piece's `id` is its exhibition's slug, two hyphens and a slug of its own (`liquid-glass-layer-by-layer--layers`), and
+no two pieces of the site have one id: the page addresses a piece by it, and the body of the exhibition places it with
+`<ExhibitionPiece id="…" />`. Rename the piece.
+
+### DW1906
+
+**The specimen file of a piece does not exist.**
+
+A piece's `specimen` is the path of a React file under `specimens/`, such as `exhibitions/easing/Curves.tsx`, whose
+default export runs the piece on the page. Write the file, or correct the path.
+
+### DW1907
+
+**The index page of the exhibitions is missing.**
+
+The top bar links to `/exhibitions` while the site holds an exhibition, and that page is `content/exhibitions/index.mdx`,
+with the body `<ExhibitionsIndex />`. Copy the index page of the exhibitions from the repository and keep its body.
+
+## The changelog
+
+`CHANGELOG.md` at the project's root is read the same way, by the same commands, and a mistake in it fails them with
+a line of its own: the file, the line (`line 14`) and the code. Its format is in the file's own opening lines, and
+`pnpm changelog:draft` prints a section of the next version that follows it.
+
+### DW2201
+
+**A line of CHANGELOG.md is not in the format of a version.**
+
+After the opening lines, the file holds versions, each under a heading `## v1 (2026-12-06)` (the first, oldest version
+is `## Baseline (2026-12-03)`) with the fields and lists of the format. The message names the line and what the
+format wants there: a heading, a field, a list line such as `- components: 12`, or a blank line. Correct the line, or
+take it out.
+
+### DW2202
+
+**A version of CHANGELOG.md lacks a field or a section, or has one twice.**
+
+A version has the fields Commit, Entries, Variants, Areas and Findings (with the four reviews under it), then the
+sections `### Entries by area` and `### Names added`, each once. Write the one the message names, once, or remove the
+second.
+
+### DW2203
+
+**A number or a date of CHANGELOG.md is not valid.**
+
+A date is a day of the calendar in the form `2026-12-06`. A commit is 7 to 40 characters of 0-9 and a-f. Entries,
+variants and findings are whole numbers (a review that has not run says `not run` where it would give a number), and
+`Areas` is two numbers with `of` between them, the first not above the second.
+
+### DW2204
+
+**The versions of CHANGELOG.md are repeated or out of order.**
+
+The versions stand newest first: `v2` above `v1`, `v1` above `Baseline`, and no version twice. A later version has
+the same day or a later one, never an earlier one. The Baseline is the oldest, so it is the last.
+
+### DW2205
+
+**A version of CHANGELOG.md names an area that does not exist, or one twice.**
+
+A list line starts with an area's id: one of the fourteen the Atlas has (`AREA_IDS`, `components` and the rest), each
+at most once in a list. Correct the id, or merge the two lines.
+
+### DW2206
+
+**The numbers of a version of CHANGELOG.md do not add up.**
+
+The entries by area must add up to `Entries`, `Areas` counts the areas that have an entry, and the names added in an
+area cannot be more than the area's entries, nor stand twice. Count again from the catalog: `pnpm changelog:draft`
+does.

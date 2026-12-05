@@ -1,0 +1,46 @@
+---
+/**
+ * A live piece in an exhibition's article: the stage where the piece runs, and under it the piece's number, its title
+ * and the sentence that asks the reader to try it. The article's body places it with `<ExhibitionPiece id="…" />`.
+ *
+ * Registered as an MDX component in components.ts. The exhibition route renders each tag through its own wrapper,
+ * `pages/exhibitions/_PieceWithHost.astro`, which gives this component the island that runs the piece; this component
+ * is the figure around it and holds what a reader without scripts sees in the island's place (the piece's summary).
+ * The piece's Markdown copy comes from the tag's serializer, {@link exhibitionPieceMarkdown}.
+ *
+ * @example
+ * ```mdx
+ * <ExhibitionPiece id="five-ways-to-wait--five" />
+ * ```
+ */
+import { loadCatalog } from '../../lib/catalog.ts'
+import './exhibition-page.css'
+import { exhibitionPieceView } from './exhibition-view.ts'
+
+interface Props {
+  /** The id of the piece, as the exhibition's `pieces` holds it. */
+  id: string
+}
+
+const { id } = Astro.props
+const view = exhibitionPieceView(loadCatalog(), Astro.url.pathname, id)
+---
+
+<figure
+  class="exhibition-piece not-prose"
+  data-exhibition-piece={view.anchor}
+  id={view.anchor}
+>
+  <div class="exhibition-piece-stage">
+    <slot>
+      <p class="exhibition-piece-words">{view.piece.summary}</p>
+    </slot>
+  </div>
+  <figcaption>
+    <p class="exhibition-piece-position">{view.position}</p>
+    <h3 class="exhibition-piece-title">{view.piece.title}</h3>
+    <p class="exhibition-piece-try">
+      <span class="exhibition-piece-try-label">Try:</span> {view.piece.tryThis}
+    </p>
+  </figcaption>
+</figure>

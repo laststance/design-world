@@ -66,6 +66,53 @@ async function animationsEnded(page: Page): Promise<void> {
   })
 }
 
+/**
+ * The slowdown that the claim of the page-change test is made at: a machine six times slower than the one the budget of
+ * a second was set on.
+ */
+const SLOWDOWN_FROM_REFERENCE = 6
+
+/**
+ * How long {@link timeWorkOfAPageChange} takes on the machine the budget was set on, in ms: an Apple-silicon laptop,
+ * 7.0 to 8.0 ms over eight runs on the entry page of Drawer. The page change took 254 to 283 ms there at a throttle of
+ * six, and 1099 ms on a runner of CI. A runner is a slower machine, so a throttle of six on it is more than six times
+ * slower than the laptop: the claim of the test depended on the machine it ran on.
+ */
+const REFERENCE_WORK_MS = 7
+
+/**
+ * Times the work that a page change does on the page's main thread: reading the page's markup again, building a copy
+ * of its content, and laying it out. A change of page is that work (Astro fetches the next page's markup, parses it,
+ * swaps its content in and lays it out), so how long this takes is how fast the machine does the work of a change.
+ *
+ * Called by the page-change test before it throttles the CPU, to throttle by what the machine needs and not by a fixed
+ * number. The page is left as it was.
+ *
+ * @param page - The page, with its content in place.
+ * @returns The smallest of seven runs, in ms: the least disturbed by the other jobs of a shared machine.
+ */
+async function timeWorkOfAPageChange(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const runs: number[] = []
+    // Seven runs: the first warms the parser, and the smallest is the one the machine itself set
+    for (let run = 0; run < 7; run += 1) {
+      const start = performance.now()
+      const parsed = new DOMParser().parseFromString(
+        document.documentElement.outerHTML,
+        'text/html',
+      )
+      const copy = document.importNode(parsed.body, true)
+      copy.style.position = 'absolute'
+      copy.style.visibility = 'hidden'
+      document.documentElement.append(copy)
+      copy.getBoundingClientRect()
+      copy.remove()
+      runs.push(performance.now() - start)
+    }
+    return Math.min(...runs)
+  })
+}
+
 test.describe('for a reader who asked for reduced motion', () => {
   test.use({ reducedMotion: 'reduce' })
 
@@ -203,8 +250,15 @@ test.describe('for a reader who welcomes motion', () => {
       'ready',
     )
     await animationsEnded(page)
+    // The throttle makes this machine six times slower than the reference, whatever it is: a runner that is four times
+    // slower than the reference is throttled by one and a half, so that the claim does not depend on the runner's speed
+    const workMs = await timeWorkOfAPageChange(page)
+    const rate = Math.min(
+      24,
+      Math.max(1, (SLOWDOWN_FROM_REFERENCE * REFERENCE_WORK_MS) / workMs),
+    )
     const devtools = await context.newCDPSession(page)
-    await devtools.send('Emulation.setCPUThrottlingRate', { rate: 6 })
+    await devtools.send('Emulation.setCPUThrottlingRate', { rate })
     await page.evaluate(() => {
       const frames: string[] = []
       Reflect.set(window, 'framesSinceThePress', frames)
@@ -277,10 +331,13 @@ test.describe('for a reader who welcomes motion', () => {
       firstFrameOfTheNextPage,
       10,
     )
+    const cost = `the machine did the work of a page change in ${workMs.toFixed(1)} ms (the reference: ${REFERENCE_WORK_MS} ms), so the CPU was throttled by ${rate.toFixed(2)}; the next page took a press ${msFromThePressToTheNextPage} ms after the press on the link; its pictures ran for ${framesWithPictures.length} frames more`
     test.info().annotations.push({
       type: 'cost of a page change at a sixth of the speed',
-      description: `the next page took a press ${msFromThePressToTheNextPage} ms after the press on the link; its pictures ran for ${framesWithPictures.length} frames more`,
+      description: cost,
     })
+    // The line goes to the log of CI too, where the report is kept only when a test fails
+    console.info(cost)
 
     // Assert
     expect(framesWithPictures.length).toBeGreaterThan(0)
