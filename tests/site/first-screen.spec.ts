@@ -4,7 +4,7 @@ import { waitForScrollToSettle } from './scroll-settled.ts'
 import { pressTab } from './tab-key.ts'
 
 test(
-  'at 1280 by 800 the definition and the stage are in the first screen, the stage 920 px wide and its view starting under the definition',
+  'at 1280 by 800 the definition and the stage are in the first screen, the stage 936 px wide and its view starting under the definition',
   { tag: '@desktop' },
   async ({ page }) => {
     // Arrange
@@ -47,7 +47,7 @@ test(
       barInView: true,
       viewStartsUnderDefinition: true,
       viewTopAtMost: true,
-      viewWidth: 920,
+      viewWidth: 936,
     })
   },
 )
@@ -69,11 +69,12 @@ test(
     const viewBox = await page.locator('.stage-view').boundingBox()
 
     // Assert
+    // 936 by 526.5 (0.914 of 1024 by 576): the heights rounded down, so that a hair of drift cannot tip a half
     expect([
       Math.round(frameBox?.width ?? 0),
-      Math.round(frameBox?.height ?? 0),
-      Math.round(viewBox?.height ?? 0),
-    ]).toEqual([920, 518, 518])
+      Math.floor(frameBox?.height ?? 0),
+      Math.floor(viewBox?.height ?? 0),
+    ]).toEqual([936, 526, 526])
   },
 )
 
@@ -211,7 +212,7 @@ for (const windowSize of [
   })
 }
 
-test('between a tablet and a wide window the stage and Used for stand below each other, from a column of 1156 px on (a window of 1516 px) beside each other', async ({
+test('between a tablet and a wide window the stage and Used for stand below each other, from a column of 1156 px on (a window of 1500 px) beside each other', async ({
   page,
 }) => {
   // Arrange
@@ -219,7 +220,7 @@ test('between a tablet and a wide window the stage and Used for stand below each
   await page.goto('/atlas/components/drawer')
 
   // Act
-  for (const width of [1000, 1100, 1263, 1280, 1515, 1516, 1600]) {
+  for (const width of [1000, 1100, 1263, 1280, 1499, 1500, 1600]) {
     await page.setViewportSize({ width, height: 800 })
     const stage = await page.locator('.stage').boundingBox()
     const usedFor = await page
@@ -236,8 +237,8 @@ test('between a tablet and a wide window the stage and Used for stand below each
     '1100: below',
     '1263: below',
     '1280: below',
-    '1515: below',
-    '1516: beside',
+    '1499: below',
+    '1500: beside',
     '1600: beside',
   ])
 })

@@ -84,6 +84,12 @@ export const BACK_ID = 'back'
 /** The height of every row, in rem: 44 px at the browser's default size, so a finger has a target. */
 const ROW_REM = 2.75
 
+/**
+ * The width of the frame's border on one side, in px (the 1px `border` of the frame's classes). The frame's height counts its border
+ * box, so the rows of its levels, which fill the padding box, are this much short at each end unless the height adds it.
+ */
+const FRAME_BORDER_PX = 1
+
 /** One level of the menu with the words around it. */
 export interface MenuPanel {
   /** The id of the item that opens the level, or {@link ROOT_PANEL_ID} for the first level. */
@@ -135,13 +141,14 @@ export const PANELS: readonly MenuPanel[] = panelsOf(SAMPLE_MENU, {
 
 /**
  * Gives the height of the menu's frame for its tallest level, so that no level makes the page under the menu move: its
- * items, its title and, from the second level on, its Back button, each a row.
+ * items, its title and, from the second level on, its Back button, each a row, and the frame's two borders. Without the
+ * borders the last row would stand 2 px out of the frame's clip, and a finger would press it over 42 px, not 44.
  *
  * @returns The height as a CSS length.
  *
  * @example
  * ```ts
- * frameHeight() // => '16.5rem'
+ * frameHeight() // => 'calc(16.5rem + 2px)'
  * ```
  */
 export function frameHeight(): string {
@@ -150,7 +157,7 @@ export function frameHeight(): string {
       (panel) => panel.items.length + (panel.id === ROOT_PANEL_ID ? 1 : 2),
     ),
   )
-  return `${String(tallest * ROW_REM)}rem`
+  return `calc(${String(tallest * ROW_REM)}rem + ${String(FRAME_BORDER_PX * 2)}px)`
 }
 
 /** What the menu holds. */

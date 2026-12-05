@@ -53,6 +53,8 @@ export default function TheThreeDots({
   )
   const { focusRequest } = state
   const [menuBox, setMenuBox] = useState<HTMLElement | null>(null)
+  // A menu that is open takes the page: the controls under it wait, as the page behind a dialog does
+  const isMenuOpen = state.openMenuId !== null
 
   // After a row goes or the documents come back, focus goes where the reducer asked, once the page has drawn it
   useEffect(() => {
@@ -72,14 +74,16 @@ export default function TheThreeDots({
           message={state.message}
           phaseName={phaseOf(state)}
         />
-        <RadioRow
-          choices={ORIENTATION_CHOICES}
-          label="Dots"
-          onChange={(orientation) => {
-            dispatch({ type: 'orientation', orientation })
-          }}
-          value={state.orientation}
-        />
+        <div inert={isMenuOpen}>
+          <RadioRow
+            choices={ORIENTATION_CHOICES}
+            label="Dots"
+            onChange={(orientation) => {
+              dispatch({ type: 'orientation', orientation })
+            }}
+            value={state.orientation}
+          />
+        </div>
         {/* The menus are drawn in this box, inside the page's landmark and in step with its scroll */}
         <div className="relative" ref={setMenuBox}>
           {/* A list with no rows says so, and holds the way back */}
@@ -98,7 +102,7 @@ export default function TheThreeDots({
               </button>
             </div>
           ) : (
-            <ul className={ROW_LIST_CLASS}>
+            <ul className={ROW_LIST_CLASS} inert={isMenuOpen}>
               {state.documents.map((file) => (
                 <DocumentRow
                   chosenAction={
