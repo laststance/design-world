@@ -2,7 +2,7 @@ import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
 
-import { BAR_ROW_CLASS } from './class-names.ts'
+import { BAR_ROW_CLASS, TIP_MOTION_CLASS } from './class-names.ts'
 import { Desk } from './Desk.tsx'
 import type { BarControls, DeskState } from './Desk.tsx'
 import { isStoppable, PHASE_WORDS } from './macro-model.ts'
@@ -39,8 +39,10 @@ const STATES: readonly DeskState[] = [
 ]
 
 /**
- * Draws the chip at the start of the status line: the phase's mark and words, one width in every phase, and an Answer
- * button after it while the macro waits. It names the state first, where the eye starts reading.
+ * Draws the chip at the start of the status line: the phase's mark and words, one width in every phase, wide enough for
+ * the longest phase's words ("Waiting for you") on one line. It names the state first, where the eye starts reading.
+ * The Answer button of a waiting macro stands with the controls at the right end ({@link AnswerButton}), so that the
+ * chip and the status line keep their places.
  *
  * @param props - The desk's controls.
  * @param props.bar - The desk's controls.
@@ -48,21 +50,38 @@ const STATES: readonly DeskState[] = [
  */
 function Chip({ bar }: { readonly bar: BarControls }): ReactElement {
   return (
-    <div className="flex shrink-0 items-center gap-1.5">
-      <span className="inline-flex min-h-11 w-36 items-center gap-2 rounded-full bg-slate-950 px-3 text-sm font-semibold">
-        <PhaseMark phase={bar.phase} />
-        {PHASE_WORDS[bar.phase]}
-      </span>
-      {bar.phase === 'waiting' ? (
-        <button
-          className="inline-flex min-h-11 items-center rounded-full bg-amber-400 px-3 text-sm font-semibold text-neutral-950 hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-          onClick={bar.onAnswer}
-          type="button"
-        >
-          Answer
-        </button>
-      ) : null}
-    </div>
+    <span className="inline-flex min-h-11 w-40 shrink-0 items-center gap-2 rounded-full bg-slate-950 px-3 text-sm font-semibold whitespace-nowrap">
+      <PhaseMark phase={bar.phase} />
+      <span className="min-w-0 truncate">{PHASE_WORDS[bar.phase]}</span>
+    </span>
+  )
+}
+
+/**
+ * Draws the small Answer button that follows the chip while the macro waits: it stands at the left of the panel
+ * buttons, in the room the controls leave free, so that none of them moves when it comes.
+ *
+ * @param props - The desk's controls.
+ * @param props.bar - The desk's controls.
+ * @returns The button, or nothing while the macro does not wait.
+ */
+function AnswerButton({
+  bar,
+}: {
+  readonly bar: BarControls
+}): ReactElement | null {
+  // Only a waiting macro asks a question
+  if (bar.phase !== 'waiting') {
+    return null
+  }
+  return (
+    <button
+      className="inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-full bg-amber-400 px-3 text-sm font-semibold text-neutral-950 hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+      onClick={bar.onAnswer}
+      type="button"
+    >
+      Answer
+    </button>
   )
 }
 
@@ -81,7 +100,7 @@ function StopSlot({ bar }: { readonly bar: BarControls }): ReactElement {
       <StopControls bar={bar} describedBy="stop-name" />
       {isStoppable(bar.phase) ? (
         <span
-          className="pointer-events-none absolute top-full right-0 z-20 mt-1 hidden rounded-md bg-neutral-950 px-2 py-1 text-xs whitespace-nowrap ring-1 ring-white/25 group-focus-within:block group-hover:block"
+          className={`pointer-events-none absolute top-full right-0 z-20 mt-1 origin-top-right rounded-md bg-neutral-950 px-2 py-1 text-xs whitespace-nowrap ring-1 ring-white/25 ${TIP_MOTION_CLASS}`}
           id="stop-name"
           role="tooltip"
         >
@@ -117,6 +136,7 @@ export default function LeadingChip(): ReactElement {
       >
         {(bar) => (
           <div className={BAR_ROW_CLASS}>
+            <AnswerButton bar={bar} />
             <PanelButtons bar={bar} />
             <StopSlot bar={bar} />
           </div>

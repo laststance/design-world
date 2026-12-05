@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
 
@@ -176,3 +176,248 @@ test('the period navigator specimen has no axe violation arrived, after a step b
   // Assert
   expect(found).toEqual([])
 })
+
+/** The five variants of the trial's done list, by the slug that follows `applied-filters--`. */
+const DONE_LIST_VARIANTS = [
+  'filter-chips',
+  'period-navigator',
+  'preset-bar',
+  'two-selects',
+  'view-menu',
+] as const
+
+/** How many times the navigator's Next button is pressed in a row. */
+const NEXT_PRESSES = 12
+
+/** The width of the stage's window on a 390 px phone: the specimen runs in a window this wide there. */
+const STAGE_WINDOW_WIDTH_PX = 342
+
+/**
+ * Opens one applied-filters specimen on its own page, in the window the test has set, and waits until its island has
+ * run.
+ *
+ * @param page - The page.
+ * @param variant - The variant's slug, after `applied-filters--`.
+ */
+async function openInWindow(page: Page, variant: string): Promise<void> {
+  await page.goto(`/specimens/applied-filters--${variant}`)
+  await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
+}
+
+/**
+ * Presses the navigator's Next button again and again and reads where it and the Today button stand before each press.
+ *
+ * @param page - The page, with the period navigator open.
+ * @param press - How a press is made: a click of a mouse or a tap of a finger.
+ * @returns The left edge of Next and of Today before each press, rounded to a tenth of a pixel.
+ */
+async function nextAndTodayPositions(
+  page: Page,
+  press: (button: Locator) => Promise<void>,
+): Promise<{ next: number[]; today: number[] }> {
+  const next = page.getByRole('button', { name: /^Next/u })
+  const today = page.getByRole('button', { name: 'Today', exact: true })
+  const positions: { next: number[]; today: number[] } = { next: [], today: [] }
+  // Each press moves the view one month or one week on, and the name between the arrows changes with it
+  for (let pressNumber = 0; pressNumber < NEXT_PRESSES; pressNumber += 1) {
+    positions.next.push(
+      Math.round(((await next.boundingBox())?.x ?? -1) * 10) / 10,
+    )
+    positions.today.push(
+      Math.round(((await today.boundingBox())?.x ?? -1) * 10) / 10,
+    )
+    await press(next)
+  }
+  return positions
+}
+
+/**
+ * Tells how far apart the least and the greatest of some positions are.
+ *
+ * @param positions - The positions.
+ * @returns The greatest minus the least; 0 for no positions.
+ */
+function spreadOf(positions: readonly number[]): number {
+  return positions.length === 0
+    ? 0
+    : Math.max(...positions) - Math.min(...positions)
+}
+
+test.describe('with a mouse, on a laptop', () => {
+  test.use({
+    viewport: { width: 1280, height: 900 },
+    hasTouch: false,
+    isMobile: false,
+  })
+
+  // Each span the navigator steps by
+  for (const span of ['Month', 'Week']) {
+    test(`the period navigator keeps its Next and Today buttons where the pointer is over ${String(NEXT_PRESSES)} clicks on Next, stepping by ${span.toLowerCase()}`, async ({
+      page,
+    }) => {
+      // Arrange
+      await openInWindow(page, 'period-navigator')
+      await page.getByRole('radio', { name: span }).click()
+
+      // Act
+      const positions = await nextAndTodayPositions(page, async (button) => {
+        await button.click()
+      })
+
+      // Assert
+      expect(spreadOf(positions.next)).toBeLessThanOrEqual(1)
+      expect(spreadOf(positions.today)).toBeLessThanOrEqual(1)
+    })
+  }
+
+  test('the period navigator keeps Next where it was after a press of the keyboard, and the name between the arrows is one line in every month', async ({
+    page,
+  }) => {
+    // Arrange
+    await openInWindow(page, 'period-navigator')
+    const next = page.getByRole('button', { name: /^Next/u })
+    // The name between the arrows is the span before Next
+    const label = next.locator('xpath=preceding-sibling::span[1]')
+    const before = (await next.boundingBox())?.x ?? -1
+    const lines: number[] = []
+    const widths: number[] = []
+
+    // Act
+    await next.focus()
+    // Each press moves the view one month or one week on
+    for (let pressNumber = 0; pressNumber < NEXT_PRESSES; pressNumber += 1) {
+      await page.keyboard.press('Enter')
+      const box = await label.boundingBox()
+      widths.push(Math.round(box?.width ?? 0))
+      lines.push(
+        await label.evaluate((element) => {
+          const range = document.createRange()
+          range.selectNodeContents(element)
+          return new Set(
+            Array.from(range.getClientRects()).map((rect) =>
+              Math.round(rect.top),
+            ),
+          ).size
+        }),
+      )
+    }
+    const after = (await next.boundingBox())?.x ?? -1
+
+    // Assert
+    expect(Math.abs(after - before)).toBeLessThanOrEqual(1)
+    expect(new Set(lines)).toEqual(new Set([1]))
+    expect(new Set(widths)).toEqual(new Set([176]))
+  })
+
+  test('the period navigator holds the longest week name of five years inside its box, clear of the arrows', async ({
+    page,
+  }) => {
+    // Arrange
+    const WEEKS_IN_FIVE_YEARS = 260
+    await openInWindow(page, 'period-navigator')
+    await page.getByRole('radio', { name: 'Week' }).click()
+    const next = page.getByRole('button', { name: /^Next/u })
+    let widestNamePx = 0
+
+    // Act
+    // Each press moves the view one week on, and the name between the arrows is measured as its text is drawn
+    for (
+      let pressNumber = 0;
+      pressNumber < WEEKS_IN_FIVE_YEARS;
+      pressNumber += 1
+    ) {
+      const namePx = await next.evaluate((button) => {
+        const name = button.previousElementSibling
+        // The name stands before the Next button
+        if (name === null) {
+          return 0
+        }
+        const range = document.createRange()
+        range.selectNodeContents(name)
+        return range.getBoundingClientRect().width
+      })
+      widestNamePx = Math.max(widestNamePx, namePx)
+      await next.click()
+    }
+
+    // Assert
+    // The box is 176 px wide and its padding 8 px on each side
+    expect(widestNamePx).toBeLessThanOrEqual(160)
+    expect(widestNamePx).toBeGreaterThan(150)
+  })
+})
+
+test.describe('with a finger, on a phone', () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  })
+
+  // Each span the navigator steps by
+  for (const span of ['Month', 'Week']) {
+    test(`the period navigator keeps its Next and Today buttons where the finger is over ${String(NEXT_PRESSES)} taps on Next, stepping by ${span.toLowerCase()}`, async ({
+      page,
+    }) => {
+      // Arrange
+      await openInWindow(page, 'period-navigator')
+      await page.getByRole('radio', { name: span }).tap()
+
+      // Act
+      const positions = await nextAndTodayPositions(page, async (button) => {
+        await button.tap()
+      })
+
+      // Assert
+      expect(spreadOf(positions.next)).toBeLessThanOrEqual(1)
+      expect(spreadOf(positions.today)).toBeLessThanOrEqual(1)
+    })
+  }
+})
+
+// The stage's window on a phone, and the phone's own window
+for (const width of [STAGE_WINDOW_WIDTH_PX, 390]) {
+  test.describe(`in a window ${String(width)} px wide, with a touch screen`, () => {
+    test.use({
+      viewport: { width, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    })
+
+    // Each of the five variants of the done list
+    for (const variant of DONE_LIST_VARIANTS) {
+      test(`the "wins" count of the ${variant} variant is one line at most 28 px high, and the heading's words give way to it, at ${String(width)} px`, async ({
+        page,
+      }) => {
+        // Arrange
+        await openInWindow(page, variant)
+        // The count is found by its attributes: a role with a name makes Playwright read the reflected ARIA properties of
+        // the page's other sections, which crashes Firefox's content process (Mozilla bug 2090055)
+        const count = page.locator(
+          'section[aria-label="Done list"] p[role="status"]',
+        )
+
+        // Act
+        const box = await count.boundingBox()
+        const isOneLine = await count.evaluate((element) => {
+          const range = document.createRange()
+          range.selectNodeContents(element)
+          return (
+            new Set(
+              Array.from(range.getClientRects()).map((rect) =>
+                Math.round(rect.top),
+              ),
+            ).size === 1
+          )
+        })
+
+        // Assert
+        await expect(count).toBeVisible()
+        await expect(count).toHaveText('3 wins')
+        expect(isOneLine).toBe(true)
+        expect(box?.height).toBeLessThanOrEqual(28)
+        expect(box?.width).toBeGreaterThanOrEqual(69)
+      })
+    }
+  })
+}

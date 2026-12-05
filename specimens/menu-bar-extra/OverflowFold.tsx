@@ -2,7 +2,11 @@ import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
 
-import { BAR_ROW_CLASS, ROUND_BUTTON_CLASS } from './class-names.ts'
+import {
+  BAR_ROW_CLASS,
+  POPUP_MOTION_CLASS,
+  ROUND_BUTTON_CLASS,
+} from './class-names.ts'
 import { Desk } from './Desk.tsx'
 import type { BarControls, DeskState, PanelId } from './Desk.tsx'
 import { Glyph } from './Glyph.tsx'
@@ -44,38 +48,38 @@ const STATES: readonly DeskState[] = [
 /**
  * Draws the fold: one "more" button that holds the three panel buttons, with a dot for each open panel, and the capsule
  * they fan out into. The capsule opens under the mouse pointer, on a press and on the keyboard, and closes when the
- * pointer or the focus leaves it and on Escape, which hands the focus back to the "more" button.
+ * pointer or the focus leaves it and on Escape, which hands the focus back to the "more" button. The capsule fans out to
+ * the left of the button from 640 px up, and opens under it below that, where the room to its left is less than its
+ * width (in the stage's 342 px window). It is always in the page and closed by a mark (`data-closed`): it fades in from
+ * 95 % of its size and fades out to it, and under reduced motion it shows and goes at once.
  *
  * @param props - The desk's controls.
  * @param props.bar - The desk's controls.
  * @returns The fold with its capsule.
  */
 function Fold({ bar }: { readonly bar: BarControls }): ReactElement {
-  const { isOpen, setIsOpen, triggerRef, handlers } = useFlyout()
+  const { isOpen, onTriggerPress, triggerRef, handlers } = useFlyout()
   const openWords =
     bar.openPanels.length === 0
       ? ''
       : ` Open panels: ${bar.openPanels.join(', ')}.`
   return (
     <div className="relative" {...handlers}>
-      {isOpen ? (
-        <div
-          aria-label="Panels"
-          className="absolute top-1/2 right-full z-20 mr-1 flex -translate-y-1/2 gap-1 rounded-full bg-slate-950 p-0.5 ring-1 ring-white/25"
-          id="fold-panels"
-          role="group"
-        >
-          <PanelButtons bar={bar} />
-        </div>
-      ) : null}
+      <div
+        aria-label="Panels"
+        className={`absolute top-full right-0 z-20 mt-2 flex origin-top-right gap-1 rounded-full bg-slate-950 p-0.5 ring-1 ring-white/25 sm:top-1/2 sm:right-full sm:mt-0 sm:mr-1 sm:origin-right sm:-translate-y-1/2 ${POPUP_MOTION_CLASS}`}
+        data-closed={isOpen ? undefined : ''}
+        id="fold-panels"
+        role="group"
+      >
+        <PanelButtons bar={bar} />
+      </div>
       <button
         aria-controls="fold-panels"
         aria-expanded={isOpen}
         aria-label={`More controls.${openWords}`}
         className={ROUND_BUTTON_CLASS}
-        onClick={() => {
-          setIsOpen((wasOpen) => !wasOpen)
-        }}
+        onClick={onTriggerPress}
         ref={triggerRef}
         type="button"
       >

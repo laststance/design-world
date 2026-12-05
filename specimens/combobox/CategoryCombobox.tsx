@@ -1,15 +1,12 @@
-import { useId, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
 import type { ActionDispatch, KeyboardEvent, ReactElement } from 'react'
 
 import {
   CATEGORY_FIELD_CLASS,
   COMBOBOX_CHEVRON_CLASS,
   COMBOBOX_INPUT_CLASS,
-  COMBOBOX_LIST_CLASS,
-  CREATE_OPTION_CLASS,
   DOT_CLASS,
   DOT_SHAPE_CLASS,
-  OPTION_CLASS,
 } from './category-class-names.ts'
 import {
   activeCategoryOf,
@@ -22,6 +19,7 @@ import type {
   CategoryState,
   ComboOption,
 } from './category-model.ts'
+import { CategoryListbox, useListedRows } from './CategoryListbox.tsx'
 
 /** What {@link CategoryCombobox} draws. */
 interface CategoryComboboxProps {
@@ -38,6 +36,10 @@ interface CategoryComboboxProps {
  * offered even while other categories match, so that Work never stands in the way of Workout. The arrow keys move the
  * highlight (the focus stays in the field), Enter takes the highlighted row, Escape closes the list and gives the field
  * back its category's name, and leaving the field does the same.
+ *
+ * The list is always in the page and closed by a mark (`data-closed`): it fades in from 95 % of its size and fades out to
+ * it with the rows it showed, as the Base UI popups of the picker footer do, and under reduced motion it shows and goes
+ * at once.
  *
  * The create-inline variant draws it in the journal's bar.
  *
@@ -58,9 +60,13 @@ export function CategoryCombobox({
   const [highlight, setHighlight] = useState(0)
   const listId = useId()
   const active = activeCategoryOf(state)
-  const options = optionsOf(state.categories, query)
+  const options = useMemo(
+    () => optionsOf(state.categories, query),
+    [state.categories, query],
+  )
   const isShown = isOpen && options.length > 0
   const shownHighlight = Math.min(highlight, options.length - 1)
+  const listed = useListedRows(options, shownHighlight, isShown)
   const problem =
     query.trim() === '' ? null : nameProblemOf(state.categories, query, null)
   const close = (): void => {
@@ -155,59 +161,14 @@ export function CategoryCombobox({
         >
           <span aria-hidden="true">▾</span>
         </button>
-        {isShown ? (
-          <ul
-            aria-label="Categories"
-            className={COMBOBOX_LIST_CLASS}
-            data-open=""
-            data-specimen-overlay=""
-            id={listId}
-            role="listbox"
-          >
-            {options.map((option, place) => (
-              <li
-                aria-selected={place === shownHighlight}
-                className={
-                  option.kind === 'create' ? CREATE_OPTION_CLASS : OPTION_CLASS
-                }
-                data-highlighted={place === shownHighlight ? '' : undefined}
-                id={`${listId}-${String(place)}`}
-                key={option.kind === 'create' ? 'create' : option.category.id}
-                onClick={() => {
-                  choose(option)
-                }}
-                onMouseDown={(event) => {
-                  // Pressing a row must not take the focus out of the field
-                  event.preventDefault()
-                }}
-                onMouseEnter={() => {
-                  setHighlight(place)
-                }}
-                role="option"
-              >
-                {option.kind === 'create' ? (
-                  <>
-                    <span aria-hidden="true">+</span>
-                    Create “{option.name}”
-                  </>
-                ) : (
-                  <>
-                    <span
-                      aria-hidden="true"
-                      className={`${DOT_SHAPE_CLASS} ${DOT_CLASS[option.category.color]}`}
-                    />
-                    {option.category.name}
-                    {option.category.id === active.id ? (
-                      <span aria-hidden="true" className="ml-auto">
-                        ✓
-                      </span>
-                    ) : null}
-                  </>
-                )}
-              </li>
-            ))}
-          </ul>
-        ) : null}
+        <CategoryListbox
+          activeId={active.id}
+          id={listId}
+          isShown={isShown}
+          onChoose={choose}
+          onHighlight={setHighlight}
+          rows={listed}
+        />
       </div>
       {problem !== null && options.length === 0 ? (
         <p className="text-xs text-neutral-300" role="status">

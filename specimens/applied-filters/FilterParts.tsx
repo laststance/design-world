@@ -251,7 +251,7 @@ export function DonePanel({
   return (
     <section aria-label="Done list" className={PANEL_CLASS}>
       <header className="flex items-start justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           <h2 className="text-lg font-semibold text-neutral-50">Done list</h2>
           <p className="text-sm text-neutral-300">
             Your finished jobs, newest first

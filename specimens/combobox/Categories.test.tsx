@@ -103,9 +103,11 @@ async function press(target: HTMLElement, key: string): Promise<void> {
  * @returns The rows' text, or an empty list while the list is shut.
  */
 function rows(): string[] {
-  return Array.from(document.body.querySelectorAll('[role="option"]')).map(
-    (row) => row.textContent ?? '',
-  )
+  return Array.from(
+    document.body.querySelectorAll(
+      '[role="listbox"][data-open] [role="option"]',
+    ),
+  ).map((row) => row.textContent ?? '')
 }
 
 /**

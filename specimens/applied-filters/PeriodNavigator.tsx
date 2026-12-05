@@ -7,6 +7,7 @@ import { RadioRow } from '../shared/RadioRow.tsx'
 import {
   ARROW_CLASS,
   BUTTON_CLASS,
+  NAVIGATOR_LABEL_CLASS,
   STEPPER_CLASS,
   TOOLBAR_CLASS,
 } from './filter-class-names.ts'
@@ -43,7 +44,8 @@ const STARTING_NAVIGATOR: NavigatorState = {
  * while keeping the day the view is anchored on, a category select narrows the jobs, Today returns to the week or month
  * that holds today, and Reset returns to the starting look. A week runs Monday to Sunday and each range is half-open, so
  * a job on the last day is in and one on the next day is out. A period with nothing in it leaves a dashed box with a way
- * back to today. The count of wins in the heading is a live line.
+ * back to today. The count of wins in the heading is a live line. The name between the arrows has one width for every
+ * month and week, so that pressing Next again and again keeps the button under the pointer.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of `applied-filters--period-navigator`.
  * The state a specimen starts in makes no difference to the list, so it takes no props.
@@ -86,7 +88,7 @@ export default function PeriodNavigator(): ReactElement {
                 >
                   <span aria-hidden="true">‹</span>
                 </button>
-                <span className="px-2 text-sm font-medium text-neutral-50">
+                <span className={NAVIGATOR_LABEL_CLASS}>
                   {navigatorLabelOf(state)}
                 </span>
                 <button

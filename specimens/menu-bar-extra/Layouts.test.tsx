@@ -125,10 +125,12 @@ test('opens the island panel on a press and closes it on Escape, with the focus 
   // Arrange
   draw(NotchIsland)
   const trigger = buttonLabelled('Open the controls')
+  const panel = container.querySelector('#island-panel')
 
   // Act
+  const wasClosedAtFirst = panel?.hasAttribute('data-closed')
   press(trigger)
-  const wasOpen = container.querySelector('#island-panel') !== null
+  const wasOpen = panel?.hasAttribute('data-closed') === false
   act(() => {
     trigger.focus()
     trigger.dispatchEvent(
@@ -137,8 +139,11 @@ test('opens the island panel on a press and closes it on Escape, with the focus 
   })
 
   // Assert
+  expect(wasClosedAtFirst).toBe(true)
   expect(wasOpen).toBe(true)
-  expect(container.querySelector('#island-panel')).toBeNull()
+  // The panel stays in the page, marked closed, so that it can fade out
+  expect(container.querySelector('#island-panel')).toBe(panel)
+  expect(panel?.hasAttribute('data-closed')).toBe(true)
   expect(document.activeElement).toBe(trigger)
 })
 
@@ -152,13 +157,15 @@ test('fans the panel buttons out of the fold on a press, and says which panels a
   press(buttonLabelled('Log panel'))
 
   // Assert
-  expect(container.querySelector('#fold-panels')).not.toBeNull()
+  expect(
+    container.querySelector('#fold-panels')?.hasAttribute('data-closed'),
+  ).toBe(false)
   expect(buttonLabelled('More controls').getAttribute('aria-label')).toBe(
     'More controls. Open panels: log.',
   )
 })
 
-test('answers the question of a waiting macro with the button next to the chip', () => {
+test('answers the question of a waiting macro with the Answer button of the bar, and the button leaves once it is answered', () => {
   // Arrange
   draw(LeadingChip)
   const waiting = Array.from(
@@ -179,6 +186,11 @@ test('answers the question of a waiting macro with the button next to the chip',
   // Assert
   expect(answer).toBeDefined()
   expect(stateLine()).toBe('Macro state: Playing')
+  expect(
+    Array.from(container.querySelectorAll('button')).some(
+      (button) => button.textContent === 'Answer',
+    ),
+  ).toBe(false)
 })
 
 test('names the ring "Waiting for you" and lets it answer once the macro waits', () => {
@@ -196,4 +208,72 @@ test('names the ring "Waiting for you" and lets it answer once the macro waits',
 
   // Assert
   expect(stateLine()).toBe('Macro state: Playing')
+})
+
+test('keeps one ring box from playing to waiting, so that its ground can fade, and shows only the layers of the new phase', () => {
+  // Arrange
+  draw(IconRing)
+  const ring = container.querySelector('[data-fade-stack]')
+  const waiting = Array.from(
+    container.querySelectorAll<HTMLInputElement>('input[type="radio"]'),
+  ).find((input) => input.parentElement?.textContent === 'Waiting for you')
+  const shownLayers = (): string[] =>
+    Array.from(
+      container.querySelectorAll('[data-fade-stack] > [data-shown]'),
+    ).map((layer) => layer.getAttribute('data-fade-layer') ?? '')
+
+  // Act
+  const beforeLayers = shownLayers()
+  act(() => {
+    waiting?.click()
+  })
+
+  // Assert
+  expect(beforeLayers).toEqual(['arc', 'stop'])
+  expect(container.querySelector('[data-fade-stack]')).toBe(ring)
+  expect(shownLayers()).toEqual(['pause'])
+})
+
+test('keeps the stop pill one box through every phase, so that its ground and line fade into the next ones', () => {
+  // Arrange
+  draw(StopPill)
+  const pill = container.querySelector('[data-fade-stack]')?.parentElement
+
+  // Act
+  press(buttonLabelled('Playing. Stop the macro'))
+  const afterStop = container.querySelector('[data-fade-stack]')?.parentElement
+  press(buttonLabelled('Clear stop'))
+
+  // Assert
+  expect(afterStop).toBe(pill)
+  expect(container.querySelector('[data-fade-stack]')?.parentElement).toBe(pill)
+  expect(
+    container.querySelector('[data-fade-stack] > [data-shown]')?.textContent,
+  ).toBe('Idle')
+})
+
+test('keeps the island panel open when the press of a mouse follows the hover that opened it, and closes it on the next press', () => {
+  // Arrange
+  draw(NotchIsland)
+  const trigger = buttonLabelled('Open the controls')
+  const panel = container.querySelector('#island-panel')
+
+  // Act
+  act(() => {
+    trigger.dispatchEvent(
+      new PointerEvent('pointerover', {
+        bubbles: true,
+        pointerType: 'mouse',
+      }),
+    )
+  })
+  const afterHover = panel?.hasAttribute('data-closed')
+  press(trigger)
+  const afterFirstPress = panel?.hasAttribute('data-closed')
+  press(trigger)
+
+  // Assert
+  expect(afterHover).toBe(false)
+  expect(afterFirstPress).toBe(false)
+  expect(panel?.hasAttribute('data-closed')).toBe(true)
 })
