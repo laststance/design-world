@@ -304,7 +304,9 @@ function measureInPage(
       let isWhole = true
       // Each cell of the window: the first that goes elsewhere ends the asking
       for (let row = top; isWhole && row < top + side; row += 1) {
+        // Each cell of the row
         for (let column = left; column < left + side; column += 1) {
+          // A cell where the press goes elsewhere
           if (
             !isOn(centreOf(column, screenWidth), centreOf(row, screenHeight))
           ) {
@@ -579,6 +581,7 @@ function measureInPage(
         width: edges.right - edges.left,
         height: edges.bottom - edges.top,
       })
+      // The edges at the pixel are the minimum apart each way: the target is enough, and nothing more is asked
       if (hit.width >= minimum && hit.height >= minimum) {
         return { target: describe(target), box, hit, isEnough: true }
       }

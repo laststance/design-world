@@ -42,6 +42,7 @@ test('runs every test of a suite of 2268 tests in exactly one of 12 shards, 189 
     const excluded = new Set(testsOfOtherShards(tests, { current, total: 12 }))
     const kept = tests.filter((candidate) => !excluded.has(candidate))
     sizes.push(kept.length)
+    // Count each run of a test
     for (const keptTest of kept) {
       runsOfEachTest.set(keptTest, (runsOfEachTest.get(keptTest) ?? 0) + 1)
     }

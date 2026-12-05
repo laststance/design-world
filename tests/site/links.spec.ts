@@ -86,6 +86,7 @@ async function answersTo(
   const answers = new Map<string, Answer>()
   // Each path once, however many pages lead to it
   for (const { path } of links) {
+    // A path already asked for is not asked again
     if (!answers.has(path)) {
       const response = await page.request.get(path)
       answers.set(path, {
@@ -119,6 +120,7 @@ async function readPlacesOnOtherPages(
       answer?.isOk === true &&
       answer.isPage &&
       !placesOn.has(withoutFinalSlash(path))
+    // Open the page once, for its places
     if (isUnread) {
       await page.goto(path)
       placesOn.set(withoutFinalSlash(path), await placesOnOpenPage(page))

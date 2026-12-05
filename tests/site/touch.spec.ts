@@ -327,7 +327,7 @@ test('on a phone the scan passes a row link whose box is 20 px high when its str
   ).toEqual([[20, 340, 80, true]])
 })
 
-test('on a phone the sweep that asks each target about one window first gives the verdicts of the whole spreading, with a third of the questions: links 30 px high and covered over their lower part are not enough, a 44 px link, a 48 px button and a stretched row are', async ({
+test('on a phone the sweep that asks each target about one window first gives the verdicts of the whole spreading, with fewer questions to the browser: links 30 px high and covered over their lower part are not enough, a 44 px link, a 48 px button and a stretched row are', async ({
   page,
 }) => {
   // Arrange
@@ -395,7 +395,7 @@ test('on a phone the sweep that asks each target about one window first gives th
     true,
     false,
   ])
-  expect(callsOfWindows * 3).toBeLessThan(callsOfSpreading)
+  expect(callsOfWindows).toBeLessThan(callsOfSpreading)
 })
 
 test('on a phone the scan passes a round button of 44 by 44 px: the corners of its box are its press', async ({

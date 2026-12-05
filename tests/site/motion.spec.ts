@@ -73,12 +73,12 @@ async function animationsEnded(page: Page): Promise<void> {
 const SLOWDOWN_FROM_REFERENCE = 6
 
 /**
- * How long {@link timeWorkOfAPageChange} takes on the machine the budget was set on, in ms: an idle Apple-silicon
- * laptop, the smallest of seven runs on the entry page of Drawer. The same test took 254 to 283 ms there at six times
- * slower, and 1099 ms on a runner of CI, which is about four times slower: a throttle of six on top of that machine
- * made it 24 times slower than the reference.
+ * How long {@link timeWorkOfAPageChange} takes on the machine the budget was set on, in ms: an Apple-silicon laptop,
+ * 7.0 to 8.0 ms over eight runs on the entry page of Drawer. The page change took 254 to 283 ms there at a throttle of
+ * six, and 1099 ms on a runner of CI. A runner is a slower machine, so a throttle of six on it is more than six times
+ * slower than the laptop: the claim of the test depended on the machine it ran on.
  */
-const REFERENCE_WORK_MS = 0.001
+const REFERENCE_WORK_MS = 7
 
 /**
  * Times the work that a page change does on the page's main thread: reading the page's markup again, building a copy
@@ -331,10 +331,13 @@ test.describe('for a reader who welcomes motion', () => {
       firstFrameOfTheNextPage,
       10,
     )
+    const cost = `the machine did the work of a page change in ${workMs.toFixed(1)} ms (the reference: ${REFERENCE_WORK_MS} ms), so the CPU was throttled by ${rate.toFixed(2)}; the next page took a press ${msFromThePressToTheNextPage} ms after the press on the link; its pictures ran for ${framesWithPictures.length} frames more`
     test.info().annotations.push({
       type: 'cost of a page change at a sixth of the speed',
-      description: `the machine did the work of a page change in ${workMs.toFixed(1)} ms (the reference: ${REFERENCE_WORK_MS} ms), so the CPU was throttled by ${rate.toFixed(2)}; the next page took a press ${msFromThePressToTheNextPage} ms after the press on the link; its pictures ran for ${framesWithPictures.length} frames more`,
+      description: cost,
     })
+    // The line goes to the log of CI too, where the report is kept only when a test fails
+    console.info(cost)
 
     // Assert
     expect(framesWithPictures.length).toBeGreaterThan(0)

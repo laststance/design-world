@@ -39,6 +39,7 @@ class ShardReporter implements Reporter {
     const tests = suite.allTests()
     // A serial group must run in one job, and this suite has none: say so before a test is split from its group
     for (const test of tests) {
+      // A test in a serial or default suite stays with the tests of its suite
       if (testRun.mode(test.parent) !== 'parallel') {
         throw new Error(
           `${test.title} is not in a suite whose tests run side by side, so it cannot be dealt out to a shard.`,
@@ -47,6 +48,7 @@ class ShardReporter implements Reporter {
     }
     // Playwright's contiguous ranges are off: the tests of the other shards leave the run
     testRun.skipSharding()
+    // Each test that another shard runs
     for (const other of testsOfOtherShards(tests, config.shard)) {
       testRun.exclude(other)
     }
