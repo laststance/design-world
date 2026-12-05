@@ -254,6 +254,50 @@ for (const width of [390, 768]) {
   })
 }
 
+/** One row of the page as the browser draws it. */
+interface MeasuredRow {
+  readonly name: string
+  /** The row's own height in px, to a tenth. */
+  readonly height: number
+  /** Whether the area stands under the name, or the name itself runs over two lines. */
+  readonly wrapsItself: boolean
+  /** How far the row's bottom lies below its link's: 0 where the link fills the row. */
+  readonly gapUnderLink: number
+}
+
+/**
+ * Measures every row of the A to Z index: its height, whether its own words wrap in it, and whether its link fills it.
+ *
+ * @param page - The browser's page, on the A to Z index.
+ * @returns The rows, in the order of the markup.
+ */
+async function measuredRowsOf(page: Page): Promise<MeasuredRow[]> {
+  return page.locator('[data-a-to-z-page] .a-to-z-row').evaluateAll((items) => {
+    // A part of a row, which every row has
+    const partOf = (item: Element, selector: string): Element => {
+      const part = item.querySelector(selector)
+      // A row without its name, its area or its link is a page that is wrong
+      if (part === null) {
+        throw new Error(`a row has no ${selector}`)
+      }
+      return part
+    }
+    return items.map((item) => {
+      const name = partOf(item, '.a-to-z-name')
+      const nameBox = name.getBoundingClientRect()
+      const noteBox = partOf(item, '.a-to-z-note').getBoundingClientRect()
+      const linkBox = partOf(item, 'a').getBoundingClientRect()
+      const rowBox = item.getBoundingClientRect()
+      return {
+        name: name.textContent,
+        height: Math.round(rowBox.height * 10) / 10,
+        wrapsItself: noteBox.top - nameBox.top > 10 || nameBox.height > 30,
+        gapUnderLink: rowBox.bottom - linkBox.bottom,
+      }
+    })
+  })
+}
+
 // A card: protects = a row is as high as its own words need (the review's H2-10: a name that wrapped made its neighbours in
 // the other columns as high as itself, 70px among 45px rows at 1280, and the rhythm of the columns broke); fails_when = a
 // row is taller than one line when neither its name nor its area wraps in it, or one-line rows stand at different
@@ -268,29 +312,7 @@ for (const width of [390, 768, 1280]) {
     await page.goto('/atlas/a-z')
 
     // Act
-    const rows = await page
-      .locator('[data-a-to-z-page] .a-to-z-row')
-      .evaluateAll((items) =>
-        items.map((item) => {
-          const name = item
-            .querySelector('.a-to-z-name')
-            ?.getBoundingClientRect()
-          const note = item
-            .querySelector('.a-to-z-note')
-            ?.getBoundingClientRect()
-          const link = item.querySelector('a')?.getBoundingClientRect()
-          return {
-            name: item.querySelector('.a-to-z-name')?.textContent ?? '',
-            height: Math.round(item.getBoundingClientRect().height * 10) / 10,
-            // The area stands under the name, or the name itself runs over two lines
-            wrapsItself:
-              (note?.top ?? 0) - (name?.top ?? 0) > 10 ||
-              (name?.height ?? 0) > 30,
-            gapUnderLink:
-              item.getBoundingClientRect().bottom - (link?.bottom ?? 0),
-          }
-        }),
-      )
+    const rows = await measuredRowsOf(page)
     const oneLineHeights = new Set(
       rows
         .filter(({ wrapsItself }) => !wrapsItself)

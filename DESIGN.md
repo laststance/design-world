@@ -94,12 +94,12 @@ time out instead of taking its token.
   neighbour than the gap says (24px nearer a second bare pill): a gap beside one is the sides given back and the 4px.
   Below 64rem Menu stands 16px from the end of the name's words (the bar's gap, 12px and 8px below 400px, and Menu's
   own margin for the rest), which leaves 4px between the name's box and Menu's; from 64rem the bar's gap is 40px, which
-  leaves 16px between the name's box and the first section's, and the sections' own 32px leave 8px between two. The bar holds its parts at
-  their natural width: a list of sections that is squeezed makes its pills overlap (they did, by 10px at 1024, when
-  the field's 210px left them 40px too few), so a part that does not fit gives way (the search field to its button
-  from 64rem to 72rem) and is never squeezed. `tests/site/header-clearance.spec.ts` measures the gap of every
-  neighbouring pair and the window's edge at every width where the bar's layout changes (320, 360, 375, 400, 640,
-  64rem, 72rem) and at a step of 8px between them.
+  leaves 16px between the name's box and the first section's, and the sections' own 32px leave 8px between two. The
+  bar holds its parts at their natural width: a list of sections that is squeezed makes its pills overlap (they did, by
+  10px at 1024, when the seven sections and the 210px field needed 1,119px of window), so a part that does not fit
+  gives way (the search field to its button from 64rem to 72rem) and is never squeezed.
+  `tests/site/header-clearance.spec.ts` measures the gap of every neighbouring pair and the window's edge at every
+  width where the bar's layout changes (320, 360, 375, 400, 640, 64rem, 72rem) and at a step of 8px between them.
 - **Below 64rem** (1024px, or more for a reader whose browser has larger letters: the width from which Blume shows
   its navigation drawer as the sidebar) the section links move behind a "Menu" pill, which opens the full-screen
   menu: it covers the whole window under the top bar, edge to edge, and holds the sections, one to a row at the
