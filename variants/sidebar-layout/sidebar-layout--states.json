@@ -9,5 +9,6 @@
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",
+  "position": 1,
   "specimen": "sidebar-layout/states.html"
 }

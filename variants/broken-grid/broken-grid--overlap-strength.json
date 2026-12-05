@@ -1,0 +1,14 @@
+{
+  "id": "broken-grid--overlap-strength",
+  "entry": "broken-grid",
+  "title": "Overlap strength",
+  "origin": "original",
+  "credit": "Made for this site, December 2026, from the idea of a layout story in laststance/mui-storybook",
+  "added": "2026-12-06",
+  "keptBecause": "A portfolio page whose blocks overlap by a subtle, medium or dramatic amount chosen by radio, beside the same page with the overlap removed.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "position": 2,
+  "specimen": "broken-grid/overlap-strength.html"
+}

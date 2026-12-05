@@ -1,0 +1,16 @@
+{
+  "id": "bulk-action-bar--inspector",
+  "entry": "bulk-action-bar",
+  "title": "Inspector",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "keptBecause": "The list has no check boxes: modifier clicks select, and a side panel names the selection, lists its members and holds the actions, as a file manager's does.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "bulk-action-bar/Inspector.tsx",
+  "added": "2026-12-06",
+  "position": 5,
+  "chosen": false,
+  "sourceHash": "288c600f1db1cc6fe055f31bdc5b070575ace4971df76b675d8691c707febcf7"
+}

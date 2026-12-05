@@ -1,0 +1,16 @@
+{
+  "id": "reading-progress--check-rail",
+  "entry": "reading-progress",
+  "title": "Check rail",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A round check beside each block fills a rail and a counter, and Next ends the page with a short band.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "reading-progress/check-rail.html",
+  "position": 2,
+  "chosen": true,
+  "sourceHash": "675387b0a9505b394bf5d0f9c8e5b1e96a343919811cef9e47cc29a3e56a17e9"
+}

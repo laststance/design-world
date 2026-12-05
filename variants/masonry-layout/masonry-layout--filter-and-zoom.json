@@ -1,0 +1,14 @@
+{
+  "id": "masonry-layout--filter-and-zoom",
+  "entry": "masonry-layout",
+  "title": "Masonry wall with filter and zoom",
+  "origin": "original",
+  "credit": "Made for this site, December 2026, from the idea of a layout story in laststance/mui-storybook",
+  "added": "2026-12-06",
+  "keptBecause": "A wall with a category filter row, a column count of 2, 3 or 5 and a picture that opens larger and closes again, beside a minimal gallery with no zoom.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "position": 2,
+  "specimen": "masonry-layout/filter-and-zoom.html"
+}

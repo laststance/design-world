@@ -1,0 +1,87 @@
+- main:
+  - 'heading "HUD panel: settings in a card over the bar" [level=1]'
+  - paragraph: A settings button on a floating bar opens a card above it. Every setting is in view, grouped by section, and each change applies at once.
+  - heading "Rest" [level=2]
+  - paragraph: "Press the settings button: a card floats above the bar with every setting in one view, as switches, sliders and buttons by section. Changes apply as they are made, and the card stays open for the next one. Press the button again to fold it."
+  - group "Cueboard bar, card open":
+    - text: Running
+    - button "Show transcript"
+    - group:
+      - group "Settings card":
+        - text: Settings Transcript Show transcript
+        - switch "Show transcript" [checked]
+        - text: Fold long lines
+        - switch "Fold long lines" [checked]
+        - text: Text size
+        - slider "Text size": "40"
+        - text: Background opacity
+        - slider "Background opacity": "90"
+        - button "Reset position"
+        - text: Bar Flash on update
+        - switch "Flash on update" [checked]
+        - text: Background opacity
+        - slider "Background opacity": "45"
+        - button "Reset position"
+        - text: Confirm Sound on confirm
+        - switch "Sound on confirm" [checked]
+        - text: General Stop shortcut ⌃⌥⌘.
+        - switch "Stop shortcut ⌃⌥⌘." [checked]
+        - button "Quit Cueboard"
+    - button "Stop"
+  - heading "Folded" [level=2]
+  - paragraph: "With the settings folded away the bar holds only what a running session needs: its state, the transcript and one red Stop."
+  - group "Cueboard bar, card folded":
+    - text: Running
+    - button "Show transcript"
+    - group
+    - button "Stop"
+  - heading "Hover" [level=2]
+  - paragraph: The control under the pointer brightens. The second bar holds the settings button hovered.
+  - group "Cueboard bar, card hover live":
+    - text: Running
+    - button "Show transcript"
+    - button "Settings"
+    - button "Stop"
+  - group "Cueboard bar, card hover held":
+    - text: Running
+    - button "Show transcript"
+    - button "Settings"
+    - button "Stop"
+  - heading "Focus" [level=2]
+  - paragraph: Tab to a button for the real ring. The second bar holds it on the settings button.
+  - group "Cueboard bar, card focus live":
+    - text: Running
+    - button "Show transcript"
+    - button "Settings"
+    - button "Stop"
+  - group "Cueboard bar, card focus held":
+    - text: Running
+    - button "Show transcript"
+    - button "Settings"
+    - button "Stop"
+  - heading "Press" [level=2]
+  - paragraph: While Stop is held down it darkens. One press stops the session, with no question asked.
+  - group "Cueboard bar, card press live":
+    - text: Running
+    - button "Show transcript"
+    - button "Settings"
+    - button "Stop"
+  - group "Cueboard bar, card press held":
+    - text: Running
+    - button "Show transcript"
+    - button "Settings"
+    - button "Stop"
+  - heading "Disabled" [level=2]
+  - paragraph: With nothing running there is nothing to stop, so Stop is switched off and takes no focus.
+  - group "Cueboard bar, card idle":
+    - text: Idle
+    - button "Show transcript"
+    - button "Settings"
+    - button "Stop" [disabled]
+  - heading "Not in front" [level=2]
+  - paragraph: When its app is not in front the bar dims but stays on top, so the Stop stays one press away.
+  - group "Cueboard bar, card dim":
+    - text: Running
+    - button "Show transcript"
+    - button "Settings"
+    - button "Stop"

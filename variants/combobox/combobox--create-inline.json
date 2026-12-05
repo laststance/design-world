@@ -1,0 +1,15 @@
+{
+  "id": "combobox--create-inline",
+  "entry": "combobox",
+  "title": "Create inline",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "keptBecause": "A name that matches nothing adds a Create row that makes the option and picks it in one keystroke, and none is offered for a name that exists, so creating never leaves the flow.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "combobox/CreateInline.tsx",
+  "added": "2026-12-06",
+  "chosen": false,
+  "sourceHash": "00bc60ad09bcd88fb6138c3c39f8d197e6d870b5cc408c1a41a7e77c0dc13cd5"
+}

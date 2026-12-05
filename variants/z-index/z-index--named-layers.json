@@ -1,0 +1,14 @@
+{
+  "id": "z-index--named-layers",
+  "entry": "z-index",
+  "title": "A scale of named layers",
+  "origin": "original",
+  "credit": "Made for this site, December 2026, from the idea of a token story in laststance/mui-storybook",
+  "added": "2026-12-06",
+  "keptBecause": "Seven named layers from content to tooltip with gaps of one hundred, drawn stacked, tilted or as bars, a layer to pick that is lit in the drawing and explained, and the reason for the gaps.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "z-index/named-layers.html",
+  "position": 2
+}

@@ -1,0 +1,14 @@
+{
+  "id": "color-palette--shades-and-contrast",
+  "entry": "color-palette",
+  "title": "Shades and their contrast",
+  "origin": "original",
+  "credit": "Made for this site, December 2026, from the idea of a token story in laststance/mui-storybook",
+  "added": "2026-12-06",
+  "keptBecause": "Four made-up roles, each with a light, base and dark shade, the text colour that reads on its base, and the contrast ratio of every pair with a pass or fail word and a switch for normal and large text.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "color-palette/shades-and-contrast.html",
+  "position": 2
+}
