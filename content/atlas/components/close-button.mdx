@@ -1,0 +1,99 @@
+---
+title: 'Close button'
+description: 'A close button is the small X control in the corner of a dialog, banner or panel that puts that surface away, and does nothing else.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Dismiss button'
+  - 'X button'
+  - 'Close icon'
+describedAs:
+  - 'the little X in the top corner of a pop-up that makes it go away'
+  - 'a cross you press to get rid of a banner or a notification'
+  - 'the tiny x at the end of a tag that takes it off'
+  - 'a corner button that only says close and does nothing else'
+  - 'the round X on a toast that is easy to miss and hard to tap'
+describedAsJa:
+  - 'ポップアップの隅にある、押すと消える小さな「×」'
+  - 'バナーや通知を消すために押す、十字の印'
+  - 'タグの端にあって、押すと外れる小さな×'
+  - '「閉じる」だけをして、ほかには何もしない角のボタン'
+  - '小さくて見落としやすく、指でも押しにくい通知の×'
+notTheSameAs:
+  - entry: modal
+    difference: 'the dialog that the button closes; the close button is only one control in its corner'
+  - entry: chip
+    difference: 'a pill that holds a value, whose X removes that value and is named after it; a close button puts a whole surface away'
+  - entry: toast
+    difference: 'the short message that disappears by itself; its close button lets the reader dismiss it sooner'
+usedFor: 'Dialogs, drawers, banners and toasts carry a close button in the corner furthest from their content, so a reader always knows where to put the surface away. It means one thing, close, and a control there that saves or discards would be a trap. Because the cross is small, its target is padded out to a finger, and Escape or a click outside gives a faster second way to leave.'
+checks:
+  - 'The accessible name is "Close", or says what closes such as "Close filters", never "X", and the drawn cross is hidden from assistive technology.'
+  - 'The button sits in the corner furthest from the content and means only close: it never saves, cancels or discards.'
+  - 'The drawn cross is about 16 px but the hit area is at least 44 by 44 px, with room around it so that a neighbouring control does not take the press.'
+  - 'After the surface closes, the focus goes back to what opened it, and a modal surface can also be left with Escape.'
+  - 'Hover and focus each change what the button draws, and a close button that cannot work yet is dimmed and says why.'
+read:
+  - title: 'Close button (dismiss button)'
+    url: 'https://vocab.design/close-button'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the corner of a layered surface, the accessible name "Close" and why the hit area is padded past the drawing'
+  - title: 'Close button'
+    url: 'https://getbootstrap.com/docs/5.3/components/close-button/'
+    publisher: 'Bootstrap'
+    kind: 'Documentation'
+    lookFor: 'the generic close icon with an aria-label, and the disabled state'
+  - title: 'CloseButton'
+    url: 'https://mantine.dev/core/close-button/'
+    publisher: 'Mantine'
+    kind: 'Documentation'
+    lookFor: 'the accessibility note: an aria-label or visually hidden text, since the cross has no words'
+see: []
+platform: any
+tier: 1
+siteKinds:
+  - product-app
+search:
+  keywords:
+    - dismiss button
+    - x button
+    - close icon
+    - little
+    - top
+    - corner
+    - pop-up
+    - makes
+    - go
+    - away
+    - cross
+    - you
+    - press
+    - get
+    - rid
+    - banner
+    - notification
+    - tiny
+    - end
+    - tag
+    - takes
+    - only
+    - says
+    - does
+    - nothing
+    - else
+    - round
+    - toast
+    - easy
+    - miss
+    - hard
+    - tap
+    - ポップアップの隅にある、押すと消える小さな「×」
+    - バナーや通知を消すために押す、十字の印
+    - タグの端にあって、押すと外れる小さな×
+    - 「閉じる」だけをして、ほかには何もしない角のボタン
+    - 小さくて見落としやすく、指でも押しにくい通知の×
+---
+
+<EntryPage />

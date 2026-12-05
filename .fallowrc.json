@@ -83,7 +83,8 @@
     "specimens/character-counter/CrewNote.tsx",
     "specimens/inline-edit/ProjectDetails.tsx",
     "specimens/navigation-rail/NavigationRail.tsx",
-    "specimens/virtual-keyboard/OnScreenKeyboard.tsx"
+    "specimens/virtual-keyboard/OnScreenKeyboard.tsx",
+    "specimens/copy-button/CodeAndLinks.tsx"
   ],
   "boundaries": {
     "zones": [
