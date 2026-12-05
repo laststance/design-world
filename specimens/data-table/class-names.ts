@@ -57,9 +57,11 @@ export const BULK_BAR_CLASS =
 
 /**
  * The region that holds the table: a focusable region with a name, which scrolls sideways where the table does not fit
- * (a phone) and leaves the page itself still.
+ * (a phone) and leaves the page itself still. It keeps 16 px of room under the last row: WebKit paints the sideways scroll
+ * bar over the bottom edge of what it holds, and the bar took the press on the lower part of the last row's check box
+ * (a target of 44 by 26 px on a phone).
  */
-export const REGION_CLASS = `overflow-x-auto rounded-xl border border-white/10 bg-neutral-900/50 ${FOCUS_RING_CLASS}`
+export const REGION_CLASS = `overflow-x-auto pb-4 rounded-xl border border-white/10 bg-neutral-900/50 ${FOCUS_RING_CLASS}`
 
 /** The table: columns that keep their width as rows come and go, and no narrower than a phone's width can hold. */
 export const TABLE_CLASS =

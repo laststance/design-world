@@ -1,6 +1,8 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
+
+import { axeResultsOf } from './axe-results.ts'
+import { pressTab } from './tab-key.ts'
 
 /** The page of the Rotating words specimen, which the tests open on its own. */
 const HEADLINE_PAGE = '/specimens/rotating-words--headline'
@@ -138,7 +140,7 @@ test('the keyboard focus on a control holds the word, Pause then Play with the k
   await openHeadline(page)
 
   // Act
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   await expect(
     page.getByRole('button', { name: 'Previous word' }),
   ).toBeFocused()
@@ -148,7 +150,7 @@ test('the keyboard focus on a control holds the word, Pause then Play with the k
   await page.keyboard.press('Enter')
   const wrapped = await wordOnShow(page).textContent()
   const message = await page.getByRole('status').textContent()
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   await page.keyboard.press('Enter')
   await expect(stateName(page)).toHaveText('Paused')
   await page.keyboard.press('Enter')
@@ -316,7 +318,7 @@ test('each pinned sample of the key looks like a real control in the same state:
   await page.mouse.up()
   await page.mouse.move(5, 5)
   await page.getByRole('button', { name: 'Previous word' }).focus()
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   const focus = await paintOf(pause)
   await page.getByRole('button', { name: 'One word only' }).click()
   const disabled = await paintOf(pause)
@@ -393,11 +395,11 @@ test('the page has no accessibility violations that axe finds, playing, paused, 
   await openHeadline(page)
 
   // Act
-  const playing = await new AxeBuilder({ page }).analyze()
+  const playing = await axeResultsOf(page)
   await page.getByRole('button', { name: 'Pause' }).click()
-  const paused = await new AxeBuilder({ page }).analyze()
+  const paused = await axeResultsOf(page)
   await page.getByRole('button', { name: 'One word only' }).click()
-  const single = await new AxeBuilder({ page }).analyze()
+  const single = await axeResultsOf(page)
 
   // Assert
   expect(playing.violations).toEqual([])

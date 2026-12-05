@@ -320,22 +320,22 @@ the site names.
 
 ## Checks
 
-| Check                | Command             | What runs                                                                                              |
-| -------------------- | ------------------- | ------------------------------------------------------------------------------------------------------ |
-| Format               | `pnpm format:check` | Prettier with the Astro plugin                                                                         |
-| Types                | `pnpm typecheck`    | `tsc` over the TypeScript sources                                                                      |
-| Lint                 | `pnpm lint`         | ESLint with `eslint-config-ts-prefixer`; a warning fails it                                            |
-| Unit tests           | `pnpm test:unit`    | Vitest with V8 coverage; writes `coverage/coverage-final.json`                                         |
-| Content, Astro types | `pnpm check`        | `blume check --strict`: `astro check` of the components, and content diagnostics; a warning fails it   |
-| Links                | `pnpm validate`     | `blume validate --strict`: internal links, anchors and assets; warnings fail it                        |
-| Builds               | `pnpm build`        | `blume build`, the one build                                                                           |
-| End-to-end tests     | `pnpm test:e2e`     | `pnpm build:hosted` and `pnpm build`, then Playwright (Chromium) on `tests/site/`, served on port 8821 |
-| Walker               | `pnpm walk`         | `pnpm build`, then Playwright (Chromium, Firefox, WebKit) on `tests/walk/`, served on port 8824        |
-| Dead code            | `pnpm dead-code`    | `fallow dead-code`                                                                                     |
-| Duplication          | `pnpm dupes`        | `fallow dupes`                                                                                         |
-| Architecture         | `pnpm architecture` | `fallow architecture`: import cycles, the zone rules, every source file in a zone                      |
-| Health               | `pnpm health`       | `fallow health`, scored from the coverage of `pnpm test:unit` (run that first)                         |
-| Everything           | `pnpm verify`       | Every check above, in that order                                                                       |
+| Check                | Command             | What runs                                                                                            |
+| -------------------- | ------------------- | ---------------------------------------------------------------------------------------------------- |
+| Format               | `pnpm format:check` | Prettier with the Astro plugin                                                                       |
+| Types                | `pnpm typecheck`    | `tsc` over the TypeScript sources                                                                    |
+| Lint                 | `pnpm lint`         | ESLint with `eslint-config-ts-prefixer`; a warning fails it                                          |
+| Unit tests           | `pnpm test:unit`    | Vitest with V8 coverage; writes `coverage/coverage-final.json`                                       |
+| Content, Astro types | `pnpm check`        | `blume check --strict`: `astro check` of the components, and content diagnostics; a warning fails it |
+| Links                | `pnpm validate`     | `blume validate --strict`: internal links, anchors and assets; warnings fail it                      |
+| Builds               | `pnpm build`        | `blume build`, the one build                                                                         |
+| End-to-end tests     | `pnpm test:e2e`     | `pnpm build:e2e`, then Playwright (five projects, in parallel) on `tests/site/`, served on port 8821 |
+| Walker               | `pnpm walk`         | `pnpm build`, then Playwright (Chromium, Firefox, WebKit) on `tests/walk/`, served on port 8824      |
+| Dead code            | `pnpm dead-code`    | `fallow dead-code`                                                                                   |
+| Duplication          | `pnpm dupes`        | `fallow dupes`                                                                                       |
+| Architecture         | `pnpm architecture` | `fallow architecture`: import cycles, the zone rules, every source file in a zone                    |
+| Health               | `pnpm health`       | `fallow health`, scored from the coverage of `pnpm test:unit` (run that first)                       |
+| Everything           | `pnpm verify`       | Every check above, in that order                                                                     |
 
 In CI the unit tests run in shards (`.github/workflows/test.yml`): each shard runs a share of the test files with
 coverage and keeps its blob, and one job merges the blobs into the one `coverage/coverage-final.json` and runs
@@ -356,15 +356,16 @@ number to the matrix. Locally `pnpm test:unit` and `pnpm verify` run the suite w
 | The same in four `--shard` processes at once, 2 workers each          | 968   | 383 s        | 17      |
 
 A local run takes every core and no shard (`workers` in `playwright.config.ts`). A shard pays where it is a machine of
-its own, so CI runs the suite in shards. One test that opened every page alone set the time of the whole run,
+its own, so CI runs the suite in jobs of about ten minutes for each project (`E2E_SHARD`). One test that opened every page alone set the time of the whole run,
 whatever the workers: a rule of every page is one test for each ten pages (`pagesInParts` in `tests/site/built-pages.ts`).
 
 The jobs of CI take about the same time because the tests are dealt out to them one by one (`tests/site/shard-reporter.ts`,
 `lib/e2e-shard.ts`), not cut into ranges: Playwright's own sharding gives each job a range of the tests in file order,
 and the slow tests (the touch sweep, the keyboard sweep, the rule tests of every page) lie side by side, so on 209
 entries one range took 3087 s of tests and another 2 s. Each test is in exactly one job (`E2E_SHARD=3/12` and
-`playwright test --list` list a job's tests), and a job takes its total from the matrix (`strategy.job-total`): when
-the entries grow, add a number to the matrix in `.github/workflows/e2e.yml`.
+`playwright test --list` list a job's tests), and a job takes its total from the matrix: each project has its own (a WebKit
+job is about eight minutes of tests, so WebKit, iPhone and iPad have more jobs than Chromium and Firefox), and when the
+entries grow, raise the total of a project and add its jobs in `.github/workflows/e2e.yml`.
 
 The fallow checks fail on any finding at fallow's default thresholds. There are no baseline files and no suppression
 comments. The zones of `.fallowrc.json` let only the specimen route import `specimens/`, and only through its public
@@ -383,6 +384,14 @@ that writes to the job summary; the similar-code vectors are cached between runs
 functions that changed. E2E and Walk run on every push to `main` and on demand, not on a pull request
 (`gh workflow run e2e.yml --ref <branch>`, `gh workflow run walk.yml --ref <branch>`): in each of their jobs the browser
 download runs beside the builds (`parallel` steps). The Live and Rebuild workflows are in "Hosting".
+
+The end-to-end tests run in five Playwright projects: `chromium` (Desktop Chrome), `firefox` (Desktop Firefox), `webkit`
+(Desktop Safari), `iphone` (iPhone 15) and `ipad` (iPad Pro 11). To run one after the builds exist: `pnpm
+test:e2e:built --project=firefox`. In CI the E2E workflow makes the builds once, then runs each project as a matrix of
+jobs of about ten minutes (the tests dealt out to it, a blob report for each), and a report job merges the blob reports into
+one HTML report. A push to `main` runs the Chromium project alone (7 jobs); the five projects run every day at 03:00 UTC
+and on demand (`gh workflow run e2e.yml --ref <branch>`, or before a version is tagged), and no project runs on a pull
+request: 55 jobs of ten minutes on every merge would hold the runners that the quick checks of every pull request wait for. The Walk workflow runs the walker's three engines in two halves.
 
 On a new machine, `pnpm test:e2e` and `pnpm walk` need the browsers once: `pnpm exec playwright install chromium
 firefox webkit`.

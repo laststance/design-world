@@ -3,6 +3,60 @@ import { defineConfig, devices } from '@playwright/test'
 /** The port the suite serves the build (dist/) on, with `blume preview`. */
 const SITE_PORT = 8821
 
+/**
+ * The specs that only Chromium can run, each with its reason: the other four projects leave them out (`testIgnore`),
+ * and the guard test in `ci-workflows.test.ts` holds this list, so no spec leaves a project without a visible change.
+ *
+ * Read below by the projects' definitions, and by the guard test.
+ *
+ * @example
+ * ```ts
+ * CHROMIUM_ONLY_SPECS.map(({ spec }) => spec) // => ['stills.spec.ts', 'touch-laptop.spec.ts', 'lens.spec.ts', 'touch-tablet.spec.ts']
+ * ```
+ */
+export const CHROMIUM_ONLY_SPECS: readonly {
+  readonly spec: string
+  readonly reason: string
+}[] = [
+  {
+    spec: 'stills.spec.ts',
+    reason:
+      "the committed looks (still-looks.json) and PNG stills are recorded with Chromium's engine and its flags",
+  },
+  {
+    spec: 'touch-laptop.spec.ts',
+    reason:
+      'it launches Chromium with Blink settings that give a fine and a coarse pointer at once',
+  },
+  {
+    spec: 'lens.spec.ts',
+    reason:
+      "the committed accessibility trees (.aria.yml) are recorded with Chromium, and WebKit's tree of a dialog also holds the focus guards that Base UI makes buttons for VoiceOver",
+  },
+  {
+    spec: 'touch-tablet.spec.ts',
+    reason:
+      'it launches Chromium with Blink settings that make the one pointer coarse, an argument WebKit stops at',
+  },
+]
+
+/** The globs of {@link CHROMIUM_ONLY_SPECS}, as the other four projects name them in `testIgnore`. */
+const CHROMIUM_ONLY_FILES = CHROMIUM_ONLY_SPECS.map(({ spec }) => `**/${spec}`)
+
+/**
+ * Leaves out of Firefox and WebKit the tests tagged `@chromium`: such a test drives the browser through Chromium's
+ * DevTools protocol (the browser's default letter size, a slower processor, a finger's drag), which the others lack.
+ * The guard test in `ci-workflows.test.ts` holds every tagged test by its file.
+ */
+const NEEDS_CHROMIUM = /@chromium/u
+
+/**
+ * Leaves out of the iPhone and the iPad the tests tagged `@chromium` or `@desktop`. A test tagged `@desktop` is of
+ * the layout for a mouse and a keyboard in a desktop's window; a device with a touch screen gets the touch layout in
+ * that window too, which `touch.spec.ts` and `touch-tablet.spec.ts` hold.
+ */
+const NEEDS_CHROMIUM_OR_A_DESKTOP = /@chromium|@desktop/u
+
 /** Where the suite's own server answers. */
 const SITE_URL = `http://127.0.0.1:${SITE_PORT}`
 
@@ -11,18 +65,20 @@ const [SHARD_CURRENT = 0, SHARD_TOTAL = 0] = (process.env.E2E_SHARD ?? '')
   .split('/')
   .map(Number)
 
-// End-to-end tests in Chromium against the one build, which `pnpm test:e2e` makes first: what is written is published,
-// so the build the tests read is the site as it is deployed. Playwright starts the server and stops it itself.
+// End-to-end tests in five projects against the one build, which `pnpm test:e2e` makes first: Chrome (`chromium`),
+// Firefox (`firefox`), Safari (`webkit`), an iPhone (`iphone`) and an iPad (`ipad`). What is written is published, so the
+// build the tests read is the site as it is deployed. Playwright starts the server and stops it itself. The files of a
+// project's run are `pnpm exec playwright test --project=<name>`; CI runs each project in jobs of about ten minutes, each the tests it is dealt (`.github/workflows/e2e.yml`).
 export default defineConfig({
   testDir: './tests/site',
   outputDir: './test-results',
   forbidOnly: true,
-  // The tests of one file run side by side, so a shard is a share of the tests, not of the files
+  // Every test of a file runs on a worker of its own, so that the five projects share the machine's cores
   fullyParallel: true,
   // On a developer's machine every core takes a worker; CI keeps Playwright's default, half the cores of its runner.
-  // Measured on 16 cores with the suite's 968 tests: 218 to 228 s with half the cores, 157 s with three quarters and
-  // 132 to 134 s with all of them. Two or four `--shard` processes side by side took 211 to 383 s and failed tests, so
-  // a shard is for CI alone, where each one has a machine of its own (README, "How the run is split").
+  // Measured on 16 cores with the 968 tests of `chromium`: 218 to 228 s with half the cores, 157 s with three quarters
+  // and 134 s with all of them. Two or four `--shard` processes side by side took 211 to 383 s and failed tests, so a
+  // slice of the run is for CI alone, where each one has a machine of its own (README, "How the run is split").
   workers: process.env.CI === undefined ? '100%' : '50%',
   // One job of CI's matrix runs one part of the suite. The shard reporter deals the tests out to the jobs one by one;
   // Playwright's own ranges would put 3087 s of tests in one job and 2 s in another (README, "How the run is split")
@@ -30,12 +86,15 @@ export default defineConfig({
     SHARD_CURRENT > 0 && SHARD_TOTAL > 0
       ? { current: SHARD_CURRENT, total: SHARD_TOTAL }
       : null,
+  // CI writes a blob report for each job and merges the blobs into one HTML report (`.github/workflows/e2e.yml`)
   reporter: [
     ['list'],
     ['html', { open: 'never', outputFolder: 'playwright-report' }],
     ['./tests/site/shard-reporter.ts'],
+    ...(process.env.CI === undefined ? [] : [['blob'] satisfies [string]]),
   ],
   use: {
+    baseURL: SITE_URL,
     trace: 'retain-on-failure',
   },
   // The one kind of picture the suite compares is a variant's committed still; only `pnpm specimens:record` writes it.
@@ -47,8 +106,56 @@ export default defineConfig({
   },
   projects: [
     {
-      name: 'site',
-      use: { ...devices['Desktop Chrome'], baseURL: SITE_URL },
+      name: 'chromium',
+      use: {
+        ...devices['Desktop Chrome'],
+        permissions: ['clipboard-read', 'clipboard-write'],
+      },
+    },
+    {
+      name: 'firefox',
+      use: {
+        ...devices['Desktop Firefox'],
+        // Firefox has no clipboard permission: these two settings let a page read what it wrote
+        launchOptions: {
+          firefoxUserPrefs: {
+            'dom.events.asyncClipboard.readText': true,
+            'dom.events.testing.asyncClipboard': true,
+          },
+        },
+      },
+      testIgnore: CHROMIUM_ONLY_FILES,
+      grepInvert: NEEDS_CHROMIUM,
+    },
+    {
+      name: 'webkit',
+      use: {
+        ...devices['Desktop Safari'],
+        // WebKit has clipboard-read only: a page may always write
+        permissions: ['clipboard-read'],
+      },
+      testIgnore: CHROMIUM_ONLY_FILES,
+      grepInvert: NEEDS_CHROMIUM,
+    },
+    {
+      name: 'iphone',
+      use: {
+        ...devices['iPhone 15'],
+        // WebKit has clipboard-read only: a page may always write
+        permissions: ['clipboard-read'],
+      },
+      testIgnore: CHROMIUM_ONLY_FILES,
+      grepInvert: NEEDS_CHROMIUM_OR_A_DESKTOP,
+    },
+    {
+      name: 'ipad',
+      use: {
+        ...devices['iPad Pro 11'],
+        // WebKit has clipboard-read only: a page may always write
+        permissions: ['clipboard-read'],
+      },
+      testIgnore: CHROMIUM_ONLY_FILES,
+      grepInvert: NEEDS_CHROMIUM_OR_A_DESKTOP,
     },
   ],
   webServer: {

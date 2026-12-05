@@ -755,3 +755,11 @@ a[class*='max-w-[48%]'] span.font-medium {
 [data-blume-nav-drawer] {
   scroll-padding-block: var(--space-8);
 }
+
+/* Firefox leaves a row that Tab reaches where it is when a part of it lies inside the padded panel, so a row that
+   straddles the panel's edge by a few pixels keeps its focus ring cut (32 px rows, 22 of 33 window heights from 600 to
+   760 px), and WebKit on Linux ignores the padding. The row's own margin is honoured by every engine: a row that Tab
+   scrolls to stands that far from the edge. */
+[data-blume-nav-drawer] a {
+  scroll-margin-block: var(--space-8);
+}

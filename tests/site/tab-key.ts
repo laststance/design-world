@@ -26,3 +26,46 @@ export async function pressTab(
       : 'Tab'
   await page.keyboard.press(direction === 'back' ? `Shift+${tab}` : tab)
 }
+
+/**
+ * Presses Tab, and once more when the focus came to rest on a scrolling area that no author made a stop: the first
+ * control of the page is where the reader goes.
+ *
+ * It exists because Firefox makes every area that scrolls a Tab stop of its own, before the controls inside it (a
+ * specimen's `main`, which scrolls when its content is taller than the window), where Chromium and WebKit do so only
+ * for an area with no focusable content. A test that says "the first Tab reaches this control" holds in each of them
+ * once the area's own stop is passed. An area an author put in the Tab order (`tabindex`) is a control of the page and
+ * is not passed, nor is any other element.
+ *
+ * Called by the tests that start from the top of a page and name the first control the keyboard reaches.
+ *
+ * @param page - The page that has the focus.
+ *
+ * @example
+ * ```ts
+ * await pressTabToControl(page)
+ * await expect(page.getByLabel('Choose files')).toBeFocused()
+ * ```
+ */
+export async function pressTabToControl(page: Page): Promise<void> {
+  await pressTab(page)
+  const isImplicitScrollArea = await page.evaluate(() => {
+    const element = document.activeElement
+    // Focus on nothing, or on the page itself, is no scrolling area
+    if (element === null || element === document.body) {
+      return false
+    }
+    const isControl = element.matches(
+      'a[href], button, input, select, textarea, summary, iframe, [contenteditable], [tabindex]',
+    )
+    return (
+      !isControl &&
+      (element.scrollHeight > element.clientHeight ||
+        element.scrollWidth > element.clientWidth)
+    )
+  })
+  // The browser's own stop on a scrolling area is passed, on to the first control
+  if (isImplicitScrollArea) {
+    await pressTab(page)
+  }
+}

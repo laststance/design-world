@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { pressTab } from './tab-key.ts'
+
 test('the decision page reads from the top: its title, the question, each variant with when to choose it, the stage with its switch, then its checks', async ({
   page,
 }) => {
@@ -151,10 +153,8 @@ test('the first screen of the decision page has no Used for of its own, and no c
 
 test('"Report a problem" on the decision page opens a new GitHub issue that names the page, and "Copy page" copies the page’s Markdown copy', async ({
   page,
-  context,
 }) => {
   // Arrange
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/decisions/drawer-over-or-beside')
   const markdownCopy = await (
     await page.request.get('/decisions/drawer-over-or-beside.md')
@@ -187,27 +187,52 @@ test('the contents of the decision page list the article’s sections and then R
   const contents = page.getByRole('navigation', { name: 'On this page' })
 
   // Act
-  const links = await contents
-    .getByRole('link')
-    .evaluateAll((anchors) =>
-      anchors.map((anchor) => [
+  await page.locator('#what-does-not-differ').scrollIntoViewIfNeeded()
+  // The page scrolls by its own call: an iPhone and an iPad have no mouse wheel (mobile WebKit takes none)
+  await page.evaluate(() => {
+    scrollBy(0, 300)
+  })
+  // One resolve of the nav reads everything. Playwright 1.65's Firefox (Firefox 159) crashes the page ("Page crashed")
+  // when an element's reflected ARIA property (`ariaLabelledByElements`) is read from two JS worlds: Mozilla bug 2090055,
+  // Playwright issue 43967, fixed in Playwright 1.66. A role+name locator that the nav's `aria-labelledby` names reads it
+  // in Playwright's world each time it resolves, and a second resolve after a child locator ran crashed the page.
+  const read = await contents.evaluate(async (nav) => {
+    // Wait for the sticky contents to settle at their place, as long as `expect.poll` waits (five seconds)
+    const deadline = Date.now() + 5000
+    // One frame at a time, until the contents stand at their place or the time is out
+    while (
+      Math.round(nav.getBoundingClientRect().top) !== 88 &&
+      Date.now() < deadline
+    ) {
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+    }
+    // The ratio of the contents that shows in the viewport, as `toBeInViewport` reads it: an IntersectionObserver
+    // counts what an ancestor clips, which a bounding box does not
+    const ratio = await new Promise<number>((resolve) => {
+      const observer = new IntersectionObserver((entries) => {
+        resolve(entries[0]?.intersectionRatio ?? 0)
+        observer.disconnect()
+      })
+      observer.observe(nav)
+      // Firefox calls the observer back only when a frame is drawn
+      requestAnimationFrame(() => undefined)
+    })
+    return {
+      // Every link of the contents: an anchor, or what an author gave the role of one, as `getByRole('link')` found them
+      links: [...nav.querySelectorAll('a, [role="link"]')].map((anchor) => [
         anchor.textContent.trim(),
         anchor.getAttribute('href'),
         document
           .querySelector(anchor.getAttribute('href') ?? ':not(*)')
           ?.tagName.toLowerCase() ?? null,
       ]),
-    )
-  await page.locator('#what-does-not-differ').scrollIntoViewIfNeeded()
-  await page.mouse.wheel(0, 300)
-  await expect
-    .poll(async () =>
-      contents.evaluate((nav) => Math.round(nav.getBoundingClientRect().top)),
-    )
-    .toBe(88)
+      top: Math.round(nav.getBoundingClientRect().top),
+      ratio,
+    }
+  })
 
   // Assert
-  expect(links).toEqual([
+  expect(read.links).toEqual([
     ['Over the page', '#over-the-page', 'h2'],
     ['Beside the page', '#beside-the-page', 'h2'],
     ['Side by side', '#side-by-side', 'h2'],
@@ -215,7 +240,8 @@ test('the contents of the decision page list the article’s sections and then R
     ['Read', '#read', 'h2'],
     ['Used for', '#used-for', 'h2'],
   ])
-  await expect(contents).toBeInViewport()
+  expect(read.top).toBe(88)
+  expect(read.ratio).toBeGreaterThan(0)
 })
 
 test('the decision page compares its variants in two tables: when to choose each, above the stage, and aspect by aspect in the article', async ({
@@ -366,7 +392,7 @@ for (const variant of [
       .focus()
 
     // Act
-    await page.keyboard.press('Tab')
+    await pressTab(page)
     const operate = page.getByRole('button', { name: 'Operate the specimen' })
     await expect(operate).toBeFocused()
     await page.keyboard.press('Enter')
