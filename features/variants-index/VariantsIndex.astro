@@ -1,0 +1,71 @@
+---
+/**
+ * The Variants index: every variant of every entry as a tile, the newest first, each a picture (the variant's still),
+ * a title and one meta line in a link that opens the variant's entry on that variant (`?variant=<id>`). Above the
+ * tiles stand the controls that filter them by origin, platform and area ({@link VariantFilters}); the island keeps the
+ * filters in the page's address and hides the tiles that do not match. The tiles are this page's own HTML, so that a
+ * page without script lists every variant and a long list costs no hydration. While nothing is published the page says
+ * "Nothing is published yet." in the place of the controls and the tiles.
+ *
+ * Rendered by `pages/variants/index.astro` while the page builds, in the frame of the whole width.
+ *
+ * @example
+ * ```astro
+ * <VariantsIndex />
+ * ```
+ */
+import { loadCatalog, VARIANTS_ADDRESS } from '../../lib/catalog.ts'
+import '../indexes/index-page.css'
+import { NOTHING_PUBLISHED } from '../indexes/index-lists.ts'
+import { VariantFilters } from './VariantFilters.tsx'
+import './variants-index.css'
+import {
+  VARIANTS_INDEX_LEAD,
+  VARIANTS_INDEX_TITLE,
+  variantsIndexView,
+} from './variants-index-view.ts'
+
+const view = variantsIndexView(loadCatalog())
+---
+
+<div class="index-page variants-page" data-index-page data-variants-page>
+  <div class="index-opening not-prose">
+    <h1 class="index-title">{VARIANTS_INDEX_TITLE}</h1>
+    <p class="index-lead">{VARIANTS_INDEX_LEAD}</p>
+  </div>
+  {view.tiles.length > 0 ? (
+    <>
+      <VariantFilters
+        client:load
+        entryCount={view.entryCount}
+        facets={view.facets}
+        indexPath={VARIANTS_ADDRESS}
+        options={view.options}
+      />
+      <ul class="variants-grid not-prose">
+        {view.tiles.map((tile) => (
+          <li class="variants-tile" data-variant-tile data-variant-id={tile.id}>
+            <a class="variants-link" href={tile.address}>
+              <span class="variants-art">
+                {tile.still !== null && (
+                  <img
+                    alt=""
+                    decoding="async"
+                    height={tile.stillHeight}
+                    loading={tile.loading}
+                    src={tile.still}
+                    width={tile.stillWidth}
+                  />
+                )}
+              </span>
+              <span class="variants-tile-title">{tile.title}</span>
+              <span class="variants-meta">{tile.meta}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </>
+  ) : (
+    <p class="index-empty not-prose">{NOTHING_PUBLISHED}</p>
+  )}
+</div>

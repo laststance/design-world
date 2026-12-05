@@ -1,0 +1,162 @@
+/* The Variants index (`VariantsIndex.astro`): the controls that filter, and under them every variant as a tile, a
+   picture, a title and one meta line in one link, with no card round them. The opening is the index pages' own
+   (`../indexes/index-page.css`). The rules carry the page's root to outrank Blume's article styles. */
+
+/* The resets come first; each class rule below has the same weight and so wins by coming later. */
+.variants-page[data-variants-page]
+  :where(.variants-filters, .variants-grid)
+  :where(p, ul, li, label) {
+  margin: 0;
+}
+
+.variants-page[data-variants-page] .variants-grid {
+  padding: 0;
+  list-style: none;
+}
+
+/* The controls: a row of facets, each a label over its toggles or its list, then the count. */
+[data-variants-page] .variants-filters {
+  display: grid;
+  gap: var(--space-16);
+  margin-top: var(--space-40);
+}
+
+[data-variants-page] .variants-facets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-16) var(--space-32);
+}
+
+[data-variants-page] .variants-facet {
+  display: grid;
+  gap: var(--space-6);
+  justify-items: start;
+}
+
+[data-variants-page] .variants-facet-label {
+  color: var(--fg-2);
+  font-size: var(--type-ui);
+  line-height: 1.5;
+}
+
+[data-variants-page] .variants-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+/* The toggle chosen is lighter and underlined: a mark of state that is not a colour alone. */
+[data-variants-page] .variants-chip[aria-pressed='true'] {
+  background: var(--line-2);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+[data-variants-page] .variants-chip-count {
+  margin-left: var(--space-6);
+  color: var(--fg-2);
+  font-weight: 400;
+}
+
+/* The list of areas takes the pill's shape and type from the pill rule; it only needs room for its arrow and its
+   longest name, and never more than the window. */
+[data-variants-page] .variants-select {
+  min-width: 12rem;
+  max-width: 100%;
+  padding-right: var(--space-32);
+}
+
+[data-variants-page] .variants-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12) var(--space-16);
+  align-items: center;
+}
+
+[data-variants-page] .variants-count {
+  color: var(--fg-2);
+  font-size: var(--type-ui);
+  line-height: 1.5;
+}
+
+[data-variants-page] .variants-none {
+  color: var(--fg);
+  font-size: var(--type-lead);
+  line-height: 1.65;
+}
+
+/* The tiles: two across on a phone, as many as fit from 40rem, each a link that is the tile's whole target. */
+[data-variants-page] .variants-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: var(--space-24) var(--space-16);
+  margin-top: var(--space-32);
+}
+
+@media (min-width: 40rem) {
+  [data-variants-page] .variants-grid {
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: var(--space-32) var(--space-24);
+  }
+}
+
+/* The filter island hides a tile with the attribute, which a rule that sets a display would outrank. */
+[data-variants-page] .variants-tile[hidden] {
+  display: none;
+}
+
+[data-variants-page] .variants-link {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  color: var(--fg);
+  text-decoration: none;
+}
+
+/* The still shows whole, never cropped, on a ground of its own: a phone's window is taller than a tile and stands in
+   the middle of it. A variant without a still has the ground alone. */
+[data-variants-page] .variants-art {
+  display: block;
+  overflow: hidden;
+  margin-bottom: var(--space-4);
+  border-radius: var(--r-media);
+  background: var(--s2);
+  aspect-ratio: 16 / 9;
+}
+
+[data-variants-page] .variants-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+[data-variants-page] .variants-tile-title {
+  font-size: var(--type-compact);
+  font-weight: 500;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+[data-variants-page] .variants-meta {
+  color: var(--fg-2);
+  font-size: var(--type-ui);
+  line-height: 1.5;
+}
+
+[data-variants-page] .variants-link:hover .variants-tile-title {
+  text-decoration: underline;
+  text-decoration-color: var(--fg-3);
+  text-underline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-variants-page] .variants-art img {
+    transition: scale var(--dur-answer) var(--ease-out);
+  }
+
+  [data-variants-page] .variants-link:hover .variants-art img {
+    scale: 1.03;
+  }
+}

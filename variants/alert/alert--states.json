@@ -4,6 +4,7 @@
   "title": "Four alert levels",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "Information, success, warning and error boxes, each with its own icon and word, plus a close control that removes one with no script.",
   "platform": "web",
   "movesByItself": false,

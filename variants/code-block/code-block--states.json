@@ -4,6 +4,7 @@
   "title": "Seven code boxes",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "It shows one code sample in seven forms: default, with line numbers, with highlighted lines, with a file name, with a Copy button that says Copied, wrapped and scrolling.",
   "platform": "web",
   "movesByItself": false,

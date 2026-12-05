@@ -1,0 +1,32 @@
+---
+/**
+ * The A to Z index, at `/atlas/a-z`: every published entry by name, with its other names as pointers to the entry,
+ * under the letters. The design review's D19 added it to v1 and its D24 set the address. It stands in the site's frame
+ * at the whole width, with no page tree beside it, and writes its own first heading ({@link AToZ}); the Atlas index
+ * links to it while an entry is published ({@link isLive}).
+ *
+ * Blume mounts it in every build, beside the content pages of the Atlas.
+ *
+ * @example
+ * ```text
+ * /atlas/a-z
+ * ```
+ */
+import SiteLayout from '../../components/SiteLayout.astro'
+import AToZ from '../../features/indexes/AToZ.astro'
+import {
+  A_TO_Z_DESCRIPTION,
+  A_TO_Z_TITLE,
+} from '../../features/indexes/a-to-z.ts'
+import { A_TO_Z_ADDRESS } from '../../lib/catalog.ts'
+---
+
+<SiteLayout
+  description={A_TO_Z_DESCRIPTION}
+  frame="whole-width"
+  isListed={true}
+  route={A_TO_Z_ADDRESS}
+  title={A_TO_Z_TITLE}
+>
+  <AToZ />
+</SiteLayout>

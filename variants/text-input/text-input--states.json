@@ -4,6 +4,7 @@
   "title": "Nine input states",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "One text input in rest, hover, focus (each tried and held on), filled, disabled, read-only and error, each named.",
   "platform": "web",
   "movesByItself": false,
