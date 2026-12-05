@@ -189,6 +189,8 @@ for (const part of pagesInParts(SPECIMEN_PAGES)) {
 
       // Assert
       expect(SPECIMEN_PAGES.length).toBeGreaterThan(300)
+      // The full list is kept with the run, since an assertion's own message is cut short
+      await test.info().attach('problems', { body: found.join('\n') })
       expect(found).toEqual([])
     },
   )

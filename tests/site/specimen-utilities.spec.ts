@@ -57,17 +57,21 @@ function utilitiesThatDraw(): string[] {
         visit(rule.cssRules)
         continue
       }
-      // Only a rule whose selector is one class is a utility
-      if (
-        !(rule instanceof CSSStyleRule) ||
-        !/^\.(?:[\w-]|\\.)+$/u.test(rule.selectorText)
-      ) {
+      // Only the parts of a selector list that are one class are utilities (`.ring, .ring-1`)
+      const utilities =
+        rule instanceof CSSStyleRule
+          ? rule.selectorText
+              .split(',')
+              .map((selector) => selector.trim())
+              .filter((selector) => /^\.(?:[\w-]|\\.)+$/u.test(selector))
+          : []
+      if (!(rule instanceof CSSStyleRule) || utilities.length === 0) {
         continue
       }
       const properties = [...rule.style].filter(
         (name) => !name.startsWith('--'),
       )
-      const carriers = [...root.querySelectorAll(rule.selectorText)]
+      const carriers = [...root.querySelectorAll(utilities.join(','))]
       // A rule that no element of the specimen carries draws nothing of it
       if (carriers.length === 0 || properties.length === 0) {
         continue
@@ -90,7 +94,7 @@ function utilitiesThatDraw(): string[] {
         for (const [at, name] of properties.entries()) {
           if (withRule[index]?.[at] !== without[index]?.[at]) {
             found.push(
-              `${rule.selectorText} sets ${name} on ${element.localName}.${[...element.classList].join('.')}: ${without[index]?.[at] ?? ''} without it, ${withRule[index]?.[at] ?? ''} with it`,
+              `${utilities.join(', ')} sets ${name} on ${element.localName}.${[...element.classList].join('.')}: ${without[index]?.[at] ?? ''} without it, ${withRule[index]?.[at] ?? ''} with it`,
             )
           }
         }
@@ -165,7 +169,7 @@ test(
       <style>
         .fixed { position: fixed; }
         .grid { display: grid; }
-        .ring { box-shadow: 0 0 0 2px red; }
+        .ring, .ring-1 { box-shadow: 0 0 0 2px red; }
       </style>
       <div class="static-specimen">
         <style>
@@ -174,6 +178,7 @@ test(
         <main class="sp">
           <div class="pic fixed">After</div>
           <div class="grid">Grid</div>
+          <div class="ring">A wrapper named for a word Tailwind knows</div>
         </main>
       </div>
     `)
@@ -184,6 +189,7 @@ test(
     // Assert
     expect(found).toEqual([
       '.fixed sets position on div.pic.fixed: static without it, fixed with it',
+      '.ring, .ring-1 sets box-shadow on div.ring: none without it, rgb(255, 0, 0) 0px 0px 0px 2px with it',
     ])
   },
 )
