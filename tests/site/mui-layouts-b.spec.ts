@@ -816,26 +816,33 @@ for (const size of WINDOWS_AND_STAGE) {
 test.describe('the floating button answering the reader', () => {
   test.use({ reducedMotion: 'reduce' })
 
-  test('the floating button answers the pointer with a lighter face, and a press by mouse reports what it opened', async ({
-    page,
-  }) => {
-    // Arrange
-    await openSpecimen(page, 'floating-action-button--app-screens', WINDOWS[2])
-    const button = page.locator('.ph .fab').first()
-    const colourOf = async (): Promise<string> =>
-      button.evaluate((node) => getComputedStyle(node).backgroundColor)
-    const rest = await colourOf()
+  // A touch screen has no hover, so the pointer's answer is read where a mouse is
+  test(
+    'the floating button answers the pointer with a lighter face, and a press by mouse reports what it opened',
+    { tag: '@desktop' },
+    async ({ page }) => {
+      // Arrange
+      await openSpecimen(
+        page,
+        'floating-action-button--app-screens',
+        WINDOWS[2],
+      )
+      const button = page.locator('.ph .fab').first()
+      const colourOf = async (): Promise<string> =>
+        button.evaluate((node) => getComputedStyle(node).backgroundColor)
+      const rest = await colourOf()
 
-    // Act
-    await button.hover()
-    const hovered = await colourOf()
-    await button.click()
+      // Act
+      await button.hover()
+      const hovered = await colourOf()
+      await button.click()
 
-    // Assert
-    expect(rest).toBe('rgb(245, 165, 36)')
-    expect(hovered).toBe('rgb(255, 194, 71)')
-    await expect(page.locator('#o-mail').first()).toBeVisible()
-  })
+      // Assert
+      expect(rest).toBe('rgb(245, 165, 36)')
+      expect(hovered).toBe('rgb(255, 194, 71)')
+      await expect(page.locator('#o-mail').first()).toBeVisible()
+    },
+  )
 
   // Safari does not put a link on the Tab path by default, so the keyboard's ring is read in Chromium
   test(
