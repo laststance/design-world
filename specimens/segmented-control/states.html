@@ -1,0 +1,403 @@
+<main class="sp" id="sp-top">
+  <h1>Segmented control</h1>
+  <p class="lead">
+    One connected bar with exactly one segment selected. Choosing a segment
+    reshapes the content below at once.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Rest and selected</h2>
+      <p class="note">
+        Press a segment, or Tab in and use the arrow keys. The filled segment
+        with a check mark is the one in force.
+      </p>
+      <div class="demo">
+        <fieldset class="sg">
+          <legend class="vh">Task range</legend>
+          <label class="sl"
+            ><input class="vh" type="radio" name="sm" id="sm1" checked /><span
+              >Day</span
+            ></label
+          >
+          <label class="sl"
+            ><input class="vh" type="radio" name="sm" id="sm2" /><span
+              >Week</span
+            ></label
+          >
+          <label class="sl"
+            ><input class="vh" type="radio" name="sm" id="sm3" /><span
+              >Month</span
+            ></label
+          >
+        </fieldset>
+        <div class="out">
+          <p class="o1"><b>3 tasks due today.</b> Next: send invoice 1041.</p>
+          <p class="o2">
+            <b>12 tasks due this week.</b> Busiest day: Thursday.
+          </p>
+          <p class="o3"><b>41 tasks due this month.</b> Five are overdue.</p>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">
+        An unselected segment lightens under the pointer. The second bar holds
+        it on.
+      </p>
+      <fieldset class="sg">
+        <legend class="vh">Hover, real</legend>
+        <label class="sl"
+          ><input class="vh" type="radio" name="sh1" checked /><span
+            >Day</span
+          ></label
+        >
+        <label class="sl"
+          ><input class="vh" type="radio" name="sh1" /><span>Week</span></label
+        >
+        <label class="sl"
+          ><input class="vh" type="radio" name="sh1" /><span>Month</span></label
+        >
+      </fieldset>
+      <fieldset class="sg">
+        <legend class="vh">Hover, held on</legend>
+        <label class="sl"
+          ><input class="vh" type="radio" name="sh2" checked /><span
+            >Day</span
+          ></label
+        >
+        <label class="sl is-hover"
+          ><input class="vh" type="radio" name="sh2" /><span>Week</span></label
+        >
+        <label class="sl"
+          ><input class="vh" type="radio" name="sh2" /><span>Month</span></label
+        >
+      </fieldset>
+      <p class="note">Second bar: hover held on, Week.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">
+        Tab to the first bar for the real ring. The second bar holds it on.
+      </p>
+      <fieldset class="sg">
+        <legend class="vh">Focus, real</legend>
+        <label class="sl"
+          ><input class="vh" type="radio" name="sf1" checked /><span
+            >Day</span
+          ></label
+        >
+        <label class="sl"
+          ><input class="vh" type="radio" name="sf1" /><span>Week</span></label
+        >
+        <label class="sl"
+          ><input class="vh" type="radio" name="sf1" /><span>Month</span></label
+        >
+      </fieldset>
+      <fieldset class="sg">
+        <legend class="vh">Focus, held on</legend>
+        <label class="sl is-focus"
+          ><input class="vh" type="radio" name="sf2" checked /><span
+            >Day</span
+          ></label
+        >
+        <label class="sl"
+          ><input class="vh" type="radio" name="sf2" /><span>Week</span></label
+        >
+        <label class="sl"
+          ><input class="vh" type="radio" name="sf2" /><span>Month</span></label
+        >
+      </fieldset>
+      <p class="note">Second bar: focus held on, Day.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Pressed</h2>
+      <p class="note">The segment darkens while the press is down.</p>
+      <fieldset class="sg">
+        <legend class="vh">Pressed, held on</legend>
+        <label class="sl"
+          ><input class="vh" type="radio" name="sp1" checked /><span
+            >Day</span
+          ></label
+        >
+        <label class="sl is-pressed"
+          ><input class="vh" type="radio" name="sp1" /><span>Week</span></label
+        >
+        <label class="sl"
+          ><input class="vh" type="radio" name="sp1" /><span>Month</span></label
+        >
+      </fieldset>
+      <p class="note">Pressed, held on, Week.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">One segment disabled</h2>
+      <p class="note">
+        The locked segment is dimmed and dashed, and takes no focus.
+      </p>
+      <fieldset class="sg sg4">
+        <legend class="vh">Range with a locked segment</legend>
+        <label class="sl"
+          ><input class="vh" type="radio" name="sd" /><span>Day</span></label
+        >
+        <label class="sl"
+          ><input class="vh" type="radio" name="sd" checked /><span
+            >Week</span
+          ></label
+        >
+        <label class="sl"
+          ><input class="vh" type="radio" name="sd" /><span>Month</span></label
+        >
+        <label class="sl"
+          ><input class="vh" type="radio" name="sd" disabled /><span
+            >Year</span
+          ></label
+        >
+      </fieldset>
+    </section>
+    <section class="cell">
+      <h2 class="state">Whole control disabled</h2>
+      <p class="note">
+        Every segment is dimmed, the choice still shows, and no key reaches it.
+      </p>
+      <fieldset class="sg" disabled>
+        <legend class="vh">Range, unavailable</legend>
+        <label class="sl"
+          ><input class="vh" type="radio" name="sx" checked /><span
+            >Day</span
+          ></label
+        >
+        <label class="sl"
+          ><input class="vh" type="radio" name="sx" /><span>Week</span></label
+        >
+        <label class="sl"
+          ><input class="vh" type="radio" name="sx" /><span>Month</span></label
+        >
+      </fieldset>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Five segments</h2>
+      <p class="note">
+        Five is about the most a bar holds before the labels get too narrow.
+        Every segment has the same width and height.
+      </p>
+      <fieldset class="sg">
+        <legend class="vh">Weekday</legend>
+        <label class="sl"
+          ><input class="vh" type="radio" name="s5" /><span>Mon</span></label
+        >
+        <label class="sl"
+          ><input class="vh" type="radio" name="s5" /><span>Tue</span></label
+        >
+        <label class="sl"
+          ><input class="vh" type="radio" name="s5" checked /><span
+            >Wed</span
+          ></label
+        >
+        <label class="sl"
+          ><input class="vh" type="radio" name="s5" /><span>Thu</span></label
+        >
+        <label class="sl"
+          ><input class="vh" type="radio" name="s5" /><span>Fri</span></label
+        >
+      </fieldset>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .demo {
+    display: grid;
+    gap: 12px;
+  }
+  .sp .sg {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 2px;
+    padding: 4px;
+    border: 1px solid #7a7a7a;
+    border-radius: 12px;
+    background: #0a0a0a;
+  }
+  .sp .sl {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 4px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: #d4d4d4;
+    font-weight: 500;
+    text-align: center;
+    cursor: pointer;
+  }
+  .sp .sl:has(input:checked) {
+    background: #7cb7ff;
+    color: #0a0a0a;
+    font-weight: 700;
+  }
+  .sp .sl:has(input:checked)::before {
+    content: '';
+    flex: none;
+    width: 5px;
+    height: 9px;
+    margin: -3px 8px 0 0;
+    border: solid #0a0a0a;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  .sp .sl:hover:not(:has(input:checked)),
+  .sp .sl.is-hover:not(:has(input:checked)) {
+    background: #2e2e2e;
+    color: #fff;
+  }
+  .sp .sl:active:not(:has(input:checked)),
+  .sp .sl.is-pressed:not(:has(input:checked)) {
+    background: #4a4a4a;
+    color: #fff;
+  }
+  .sp .sl:has(input:focus-visible),
+  .sp .sl.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .sl:has(input:disabled) {
+    border: 1px dashed #6a6a6a;
+    color: #999;
+    cursor: not-allowed;
+  }
+  .sp .sg:disabled .sl {
+    border-color: transparent;
+  }
+  .sp .sl:has(input:disabled:checked) {
+    border: 1px solid #4a4a4a;
+    background: #3a3a3a;
+    color: #d4d4d4;
+  }
+  .sp .sl:has(input:disabled:checked)::before {
+    border-color: #d4d4d4;
+  }
+  .sp .out {
+    padding: 12px 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 10px;
+    background: #1c1c1c;
+  }
+  .sp .out p {
+    display: none;
+  }
+  .sp .demo:has(#sm1:checked) .o1,
+  .sp .demo:has(#sm2:checked) .o2,
+  .sp .demo:has(#sm3:checked) .o3 {
+    display: block;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .sl {
+      transition:
+        background-color 0.15s ease,
+        color 0.15s ease;
+    }
+  }
+</style>

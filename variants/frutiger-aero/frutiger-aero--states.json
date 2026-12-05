@@ -1,0 +1,12 @@
+{
+  "id": "frutiger-aero--states",
+  "entry": "frutiger-aero",
+  "title": "Glossy sky and grass",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "One work screen on a bright sky with a glass card, a glossy button and a green bar, shown at rest, hovered, focused, pressed, disabled and on or off.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "frutiger-aero/states.html"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "inspector--states",
+  "entry": "inspector",
+  "title": "Inspector states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "An inspector that follows a working selection, empty, hovered, focused, with mixed values, read-only, in error and loading.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "inspector/states.html"
+}

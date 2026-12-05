@@ -1,0 +1,12 @@
+{
+  "id": "parallax-scrolling--states",
+  "entry": "parallax-scrolling",
+  "title": "Parallax layer speeds",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A three-layer scene at chosen scroll positions and speed rules, three still frames, the fixed-background and reduced-motion looks, and a live frame to scroll.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "parallax-scrolling/states.html"
+}

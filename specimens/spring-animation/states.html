@@ -1,0 +1,611 @@
+<main class="sp" id="sp-top">
+  <h1>Spring animation</h1>
+  <p class="lead">
+    Motion set by stiffness, damping and mass instead of a duration, so the
+    element can overshoot and settle. Nothing moves until you press Release.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Rest</h2>
+      <p class="note">
+        The ball waits at the left. Pick a setting, then tick Release: the ball
+        is let go toward the dashed target and settles. Untick to pull it back.
+      </p>
+      <div class="tk"><span class="tl"></span><span class="bl"></span></div>
+      <fieldset>
+        <legend class="cap">Setting</legend>
+        <div class="row">
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-s"
+              id="sb"
+              checked
+            />Bouncy</label
+          >
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-s"
+              id="sl"
+            />Balanced</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-s" id="ss" />Soft</label
+          >
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-s"
+              id="se"
+            />Ease-out</label
+          >
+        </div>
+      </fieldset>
+      <p class="note rd">
+        <span class="r1"
+          >Stiffness 170, damping 12, mass 1: passes the target, then
+          settles.</span
+        ><span class="r2"
+          >Stiffness 170, damping 26, mass 1: reaches the target with no
+          overshoot.</span
+        ><span class="r3"
+          >Stiffness 60, damping 30, mass 1: slow, no overshoot.</span
+        ><span class="r4"
+          >Not a spring: a curve over a fixed 0.6 s that never crosses the
+          target.</span
+        >
+      </p>
+      <label class="opt"><input type="checkbox" id="rel" />Release</label>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Curves</h2>
+      <p class="note">
+        Position over time on the same 2.4 s scale. The dashed line is the
+        target.
+      </p>
+      <div class="pls">
+        <div class="pl">
+          <p class="cap">Bouncy</p>
+          <svg
+            viewBox="0 0 120 60"
+            role="img"
+            aria-label="Bouncy curve: stiffness 170, damping 12: overshoots by about 20%"
+          >
+            <line x1="4" y1="54" x2="116" y2="54" class="ax" />
+            <line x1="4" y1="17.1" x2="116" y2="17.1" class="tg" />
+            <path
+              d="M4.0 54.0 L6.4 47.5 L8.8 34.3 L11.1 21.6 L13.5 13.3 L15.9 10.0 L18.3 10.5 L20.7 12.8 L23.1 15.5 L25.4 17.4 L27.8 18.4 L30.2 18.5 L32.6 18.1 L35.0 17.5 L37.4 17.1 L39.7 16.9 L42.1 16.8 L44.5 16.9 L46.9 17.0 L49.3 17.0 L51.7 17.1 L54.0 17.1 L56.4 17.1 L58.8 17.1 L61.2 17.1 L63.6 17.1 L66.0 17.1 L68.3 17.1 L70.7 17.1 L73.1 17.1 L75.5 17.1 L77.9 17.1 L80.3 17.1 L82.6 17.1 L85.0 17.1 L87.4 17.1 L89.8 17.1 L92.2 17.1 L94.6 17.1 L96.9 17.1 L99.3 17.1 L101.7 17.1 L104.1 17.1 L106.5 17.1 L108.9 17.1 L111.2 17.1 L113.6 17.1 L116.0 17.1"
+              class="cv"
+            />
+          </svg>
+          <p class="note">stiffness 170, damping 12: overshoots by about 20%</p>
+        </div>
+        <div class="pl">
+          <p class="cap">Balanced</p>
+          <svg
+            viewBox="0 0 120 60"
+            role="img"
+            aria-label="Balanced curve: stiffness 170, damping 26: arrives fast, no overshoot"
+          >
+            <line x1="4" y1="54" x2="116" y2="54" class="ax" />
+            <line x1="4" y1="17.1" x2="116" y2="17.1" class="tg" />
+            <path
+              d="M4.0 54.0 L6.4 48.7 L8.8 39.8 L11.1 32.1 L13.5 26.5 L15.9 22.8 L18.3 20.4 L20.7 19.0 L23.1 18.2 L25.4 17.7 L27.8 17.4 L30.2 17.3 L32.6 17.2 L35.0 17.1 L37.4 17.1 L39.7 17.1 L42.1 17.1 L44.5 17.1 L46.9 17.1 L49.3 17.1 L51.7 17.1 L54.0 17.1 L56.4 17.1 L58.8 17.1 L61.2 17.1 L63.6 17.1 L66.0 17.1 L68.3 17.1 L70.7 17.1 L73.1 17.1 L75.5 17.1 L77.9 17.1 L80.3 17.1 L82.6 17.1 L85.0 17.1 L87.4 17.1 L89.8 17.1 L92.2 17.1 L94.6 17.1 L96.9 17.1 L99.3 17.1 L101.7 17.1 L104.1 17.1 L106.5 17.1 L108.9 17.1 L111.2 17.1 L113.6 17.1 L116.0 17.1"
+              class="cv"
+            />
+          </svg>
+          <p class="note">
+            stiffness 170, damping 26: arrives fast, no overshoot
+          </p>
+        </div>
+        <div class="pl">
+          <p class="cap">Soft</p>
+          <svg
+            viewBox="0 0 120 60"
+            role="img"
+            aria-label="Soft curve: stiffness 60, damping 30: slow, no overshoot"
+          >
+            <line x1="4" y1="54" x2="116" y2="54" class="ax" />
+            <line x1="4" y1="17.1" x2="116" y2="17.1" class="tg" />
+            <path
+              d="M4.0 54.0 L6.4 52.2 L8.8 49.0 L11.1 45.8 L13.5 42.8 L15.9 40.2 L18.3 37.8 L20.7 35.6 L23.1 33.7 L25.4 31.9 L27.8 30.4 L30.2 29.0 L32.6 27.8 L35.0 26.7 L37.4 25.7 L39.7 24.8 L42.1 24.0 L44.5 23.2 L46.9 22.6 L49.3 22.0 L51.7 21.5 L54.0 21.0 L56.4 20.6 L58.8 20.3 L61.2 19.9 L63.6 19.6 L66.0 19.4 L68.3 19.1 L70.7 18.9 L73.1 18.7 L75.5 18.6 L77.9 18.4 L80.3 18.3 L82.6 18.1 L85.0 18.0 L87.4 17.9 L89.8 17.8 L92.2 17.8 L94.6 17.7 L96.9 17.6 L99.3 17.6 L101.7 17.5 L104.1 17.5 L106.5 17.4 L108.9 17.4 L111.2 17.4 L113.6 17.3 L116.0 17.3"
+              class="cv"
+            />
+          </svg>
+          <p class="note">stiffness 60, damping 30: slow, no overshoot</p>
+        </div>
+        <div class="pl">
+          <p class="cap">Ease-out</p>
+          <svg
+            viewBox="0 0 120 60"
+            role="img"
+            aria-label="Ease-out curve: duration 0.6 s: slows into the target, never crosses it"
+          >
+            <line x1="4" y1="54" x2="116" y2="54" class="ax" />
+            <line x1="4" y1="17.1" x2="116" y2="17.1" class="tg" />
+            <path
+              d="M4.0 54.0 L6.4 41.1 L8.8 31.6 L11.1 25.5 L13.5 21.8 L15.9 19.6 L18.3 18.4 L20.7 17.7 L23.1 17.3 L25.4 17.2 L27.8 17.1 L30.2 17.1 L32.6 17.1 L35.0 17.1 L37.4 17.1 L39.7 17.1 L42.1 17.1 L44.5 17.1 L46.9 17.1 L49.3 17.1 L51.7 17.1 L54.0 17.1 L56.4 17.1 L58.8 17.1 L61.2 17.1 L63.6 17.1 L66.0 17.1 L68.3 17.1 L70.7 17.1 L73.1 17.1 L75.5 17.1 L77.9 17.1 L80.3 17.1 L82.6 17.1 L85.0 17.1 L87.4 17.1 L89.8 17.1 L92.2 17.1 L94.6 17.1 L96.9 17.1 L99.3 17.1 L101.7 17.1 L104.1 17.1 L106.5 17.1 L108.9 17.1 L111.2 17.1 L113.6 17.1 L116.0 17.1"
+              class="cv ea"
+            />
+          </svg>
+          <p class="note">
+            duration 0.6 s: slows into the target, never crosses it
+          </p>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Still frames, bouncy</h2>
+      <p class="note">
+        The ball at six moments. At 0.20 s and 0.30 s it is past the dashed
+        target.
+      </p>
+      <ul class="fl">
+        <li>
+          <span class="tm">0.00 s</span
+          ><span class="rw"><i class="q v0"></i></span>
+        </li>
+        <li>
+          <span class="tm">0.10 s</span
+          ><span class="rw"><i class="q v1"></i></span>
+        </li>
+        <li>
+          <span class="tm">0.20 s</span
+          ><span class="rw"><i class="q v2"></i></span>
+        </li>
+        <li>
+          <span class="tm">0.30 s</span
+          ><span class="rw"><i class="q v3"></i></span>
+        </li>
+        <li>
+          <span class="tm">0.45 s</span
+          ><span class="rw"><i class="q v4"></i></span>
+        </li>
+        <li>
+          <span class="tm">0.70 s</span
+          ><span class="rw"><i class="q v5"></i></span>
+        </li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">Overshoot clipped</h2>
+      <p class="note">
+        A parent with overflow hidden cuts the overshoot, so the bounce looks
+        flat. Leave room beyond the target.
+      </p>
+      <div class="cb"><span class="tl"></span><span class="bl cl"></span></div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Reduced motion</h2>
+      <p class="note">
+        With reduced motion the ball jumps straight to the settled position. No
+        bounce, no travel.
+      </p>
+      <div class="tk"><span class="tl"></span><span class="bl st"></span></div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp fieldset,
+  .sp legend {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    padding: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible,
+  .sp .is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp label:has(> input.vh:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .pick:hover {
+    box-shadow: inset 0 0 0 1px #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #7cb7ff;
+    background: #1d3350;
+    color: #fff;
+  }
+  .sp .pick:has(input:checked)::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #7cb7ff;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  .sp .tk,
+  .sp .cb {
+    position: relative;
+    height: 3rem;
+    border-radius: 8px;
+    background: #0f0f0f;
+  }
+  .sp .tk {
+    border: 1px solid #3a3a3a;
+  }
+  .sp .cb {
+    width: 80%;
+    overflow: hidden;
+    border: 1px solid #b3b3b3;
+  }
+  .sp .tl {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(70% + 20px);
+    border-left: 2px dashed #b3b3b3;
+  }
+  .sp .bl {
+    position: absolute;
+    top: 3px;
+    left: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #7cb7ff;
+  }
+  .sp .cl {
+    left: 90%;
+  }
+  .sp .st {
+    left: 70%;
+  }
+  .sp .rd span {
+    display: none;
+  }
+  .sp .rd .r1 {
+    display: inline;
+  }
+  .sp:has(#sl:checked) .rd span,
+  .sp:has(#ss:checked) .rd span,
+  .sp:has(#se:checked) .rd span {
+    display: none;
+  }
+  .sp:has(#sl:checked) .rd .r2,
+  .sp:has(#ss:checked) .rd .r3,
+  .sp:has(#se:checked) .rd .r4 {
+    display: inline;
+  }
+  .sp .pls {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  }
+  .sp .pl {
+    display: grid;
+    gap: 4px;
+    align-content: start;
+  }
+  .sp .pl svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid #3a3a3a;
+    border-radius: 8px;
+    background: #0f0f0f;
+  }
+  .sp .ax,
+  .sp .tg,
+  .sp .cv {
+    vector-effect: non-scaling-stroke;
+  }
+  .sp .ax {
+    stroke: #7a7a7a;
+    stroke-width: 1;
+  }
+  .sp .tg {
+    stroke: #b3b3b3;
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+  }
+  .sp .cv {
+    fill: none;
+    stroke: #7cb7ff;
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+  }
+  .sp .ea {
+    stroke: #d4d4d4;
+  }
+  .sp .fl {
+    display: grid;
+    gap: 4px;
+  }
+  .sp .fl li {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    font-size: 0.875rem;
+  }
+  .sp .rw {
+    position: relative;
+    height: 28px;
+    border-radius: 14px;
+    background: #0f0f0f;
+  }
+  .sp .rw::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(70% + 14px);
+    border-left: 2px dashed #b3b3b3;
+  }
+  .sp .q {
+    position: absolute;
+    top: 2px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #7cb7ff;
+  }
+  .sp .v0 {
+    left: 0%;
+  }
+  .sp .v1 {
+    left: 36.3%;
+  }
+  .sp .v2 {
+    left: 76.2%;
+  }
+  .sp .v3 {
+    left: 82.9%;
+  }
+  .sp .v4 {
+    left: 69.9%;
+  }
+  .sp .v5 {
+    left: 69.7%;
+  }
+  .sp:has(#sb:checked) {
+    --e: linear(
+      0,
+      0.129,
+      0.414,
+      0.723,
+      0.974,
+      1.13,
+      1.193,
+      1.184,
+      1.135,
+      1.074,
+      1.02,
+      0.982,
+      0.964,
+      0.962,
+      0.97,
+      0.981,
+      0.993,
+      1.001,
+      1.006,
+      1.008,
+      1.007,
+      1
+    );
+    --T: 0.9s;
+  }
+  .sp:has(#sl:checked) {
+    --e: linear(
+      0,
+      0.071,
+      0.217,
+      0.375,
+      0.52,
+      0.64,
+      0.735,
+      0.808,
+      0.863,
+      0.903,
+      0.932,
+      0.952,
+      0.967,
+      0.977,
+      0.984,
+      0.989,
+      0.993,
+      0.995,
+      0.997,
+      0.998,
+      0.998,
+      1
+    );
+    --T: 0.7s;
+  }
+  .sp:has(#ss:checked) {
+    --e: linear(
+      0,
+      0.205,
+      0.414,
+      0.57,
+      0.684,
+      0.767,
+      0.829,
+      0.874,
+      0.908,
+      0.932,
+      0.95,
+      0.963,
+      0.973,
+      0.98,
+      0.985,
+      0.989,
+      0.992,
+      0.994,
+      0.996,
+      0.997,
+      0.998,
+      1
+    );
+    --T: 3s;
+  }
+  .sp:has(#se:checked) {
+    --e: cubic-bezier(0.22, 1, 0.36, 1);
+    --T: 0.6s;
+  }
+  .sp:has(#rel:checked) .tk:not(:has(.st)) .bl {
+    left: 70%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .tk .bl {
+      transition: left var(--T, 0.9s) var(--e, ease);
+    }
+  }
+</style>

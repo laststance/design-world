@@ -1,0 +1,12 @@
+{
+  "id": "scroll-edge-fade--states",
+  "entry": "scroll-edge-fade",
+  "title": "Edge fade variations",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A live fading list, the top, middle and bottom positions, a scroll shadow, a hard cut, three fade lengths and a mask against a flat overlay on a colored ground.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "scroll-edge-fade/states.html"
+}

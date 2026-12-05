@@ -1,0 +1,131 @@
+---
+title: Property filter
+description: A property filter is a search control that asks for named properties and their values, such as an author, a range of days or a minimum count, and keeps each one as a part of a query that can be read, edited and removed.
+type: term
+mode: wide
+area: components
+otherNames:
+  - Query builder
+  - Filter builder
+  - Search syntax field
+  - Structured search
+describedAs:
+  - a big search form with a box for exact words, a box for words to leave out and a pair of dates
+  - a search box where I type rules like from:someone and a minus sign in front of a word to drop it
+  - a set of filter boxes that also shows up as one line of search text I can edit, and the boxes change to match
+  - little pills under a search, one for each rule I chose, each with an x, and a button to clear everything
+  - a search form that asks for a minimum number of likes and replies and for which days to look in
+describedAsJa:
+  - 一語一句そのままの言葉や入れたくない言葉、日付の範囲まで枠で細かく決められる大きな検索画面
+  - 検索欄に「from:だれそれ」や、言葉の前にマイナスを付けるような決まりを打って絞り込む箱
+  - 入力した条件が一行の検索文字にもなって、その文字を直すと条件の枠も合わせて変わるしくみ
+  - 検索の下に、選んだ条件ごとに×付きの小さな丸い札が並んで、「全部消す」ボタンもある表示
+  - いいねや返信の最低数、探す日の範囲まで入れられる縦に長い検索フォーム
+notTheSameAs:
+  - entry: search-field
+    difference: one box for words typed freely; a property filter asks for named properties and writes each one into a query that can be edited back
+  - entry: tag
+    difference: a label that marks an item; a property filter's chips are conditions that narrow a list, each with a property and a value
+usedFor: 'Mail, issue trackers, archives and feeds use it when a long list must be narrowed by author, day, language, popularity and words. Its job is to let a person ask for all of that in one place, then read it back as one line to copy, edit or share. Each applied part stays visible and can be removed alone, so a search can be tightened or loosened one step at a time.'
+checks:
+  - Every field of the form is a labelled control, and what is filled in is written at once as one query line that a person can read, copy and edit.
+  - Editing the query line fills the form in again, and a line that cannot be read says why in words next to it and leaves the form as the last readable line made it.
+  - Every applied filter is a chip with a Remove button named after it, and Clear all takes them all out and puts focus back in the query line.
+  - A field whose text cannot be applied, such as a negative count or an end date before the start, says why in words next to the field and is left out of the search.
+  - After each change the search settles once, a live region says how many results it found, and the words that matched are marked in the results.
+  - On a phone the groups of the form fold into disclosures whose buttons say whether they are expanded, and every control is a target of 44 by 44 px or more.
+read:
+  - title: Property filter
+    url: https://cloudscape.design/components/property-filter/
+    publisher: Cloudscape Design System
+    kind: Documentation
+    lookFor: how a property filter combines properties, values, free text and operators, and the custom form that a token can open to take its value
+  - title: Property filter (query builder)
+    url: https://vocab.design/property-filter
+    publisher: vocab.design
+    kind: Glossary
+    lookFor: the term with its other names, such as query builder and structured search, and how it differs from a faceted filter and a tag input
+  - title: Applied filters
+    url: https://vocab.design/applied-filters
+    publisher: vocab.design
+    kind: Glossary
+    lookFor: the chips that show each filter in use, and why each one can be removed alone
+  - title: '<input type="date">'
+    url: https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/date
+    publisher: MDN Web Docs
+    kind: Documentation
+    lookFor: how a date field holds one day as year-month-day text, and how a browser draws its own calendar for it
+  - title: ARIA live regions
+    url: https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Guides/Live_regions
+    publisher: MDN Web Docs
+    kind: Documentation
+    lookFor: how a region says a changed result count to a screen reader without moving the focus
+  - title: Disclosure pattern
+    url: https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/
+    publisher: W3C WAI-ARIA Authoring Practices Guide
+    kind: Guide
+    lookFor: a button whose aria-expanded says whether the content it controls is shown
+see: []
+platform: web
+tier: 2
+siteKinds:
+  - product-app
+search:
+  keywords:
+    - query builder
+    - filter builder
+    - search syntax field
+    - structured search
+    - big
+    - form
+    - box
+    - exact
+    - words
+    - leave
+    - pair
+    - dates
+    - i
+    - type
+    - rules
+    - like
+    - from:someone
+    - minus
+    - sign
+    - front
+    - word
+    - drop
+    - set
+    - boxes
+    - also
+    - shows
+    - one
+    - line
+    - text
+    - can
+    - edit
+    - change
+    - match
+    - little
+    - pills
+    - each
+    - rule
+    - chose
+    - x
+    - button
+    - clear
+    - everything
+    - asks
+    - minimum
+    - number
+    - likes
+    - replies
+    - days
+    - look
+    - 一語一句そのままの言葉や入れたくない言葉、日付の範囲まで枠で細かく決められる大きな検索画面
+    - 検索欄に「from:だれそれ」や、言葉の前にマイナスを付けるような決まりを打って絞り込む箱
+    - 入力した条件が一行の検索文字にもなって、その文字を直すと条件の枠も合わせて変わるしくみ
+    - 検索の下に、選んだ条件ごとに×付きの小さな丸い札が並んで、「全部消す」ボタンもある表示
+    - いいねや返信の最低数、探す日の範囲まで入れられる縦に長い検索フォーム
+---
+
+<EntryPage />

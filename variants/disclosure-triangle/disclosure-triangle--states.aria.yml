@@ -1,0 +1,33 @@
+- main:
+  - heading "Disclosure triangle" [level=1]
+  - paragraph: A small triangle that points right while its rows are hidden and turns down when they show.
+  - heading "Rest" [level=2]
+  - paragraph: A folder tree. Press a row, or Tab to it and press Space or Enter. Rows with no children have no triangle.
+  - group:
+    - text: Projects
+    - group:
+      - text: Apollo
+      - paragraph: brief.md
+      - paragraph: budget.xlsx
+    - group: Zephyr
+    - paragraph: notes.txt
+  - group: Invoices
+  - heading "Closed and open" [level=2]
+  - paragraph: Right means more is hidden. Down means you are looking at it.
+  - group: Closed folder
+  - group:
+    - text: Open folder
+    - paragraph: First file
+    - paragraph: Second file
+  - heading "Hover, focus and pressed" [level=2]
+  - paragraph: The first row is live. The other three hold one state each.
+  - group: Rest
+  - group: Hover, held on
+  - group: Focus, held on
+  - group: Pressed, held on
+  - heading "Disabled and leaf" [level=2]
+  - paragraph: A locked group keeps a dimmed triangle and takes no focus. A leaf has no triangle and keeps the text aligned.
+  - button "Archive, locked" [disabled]
+  - paragraph: readme.txt, a leaf
+  - heading "Hit area" [level=2]
+  - paragraph: The triangle draws about 8 px, but the whole row of 44 px or more takes the press.

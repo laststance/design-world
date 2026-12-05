@@ -1,0 +1,12 @@
+{
+  "id": "progress-ring--states",
+  "entry": "progress-ring",
+  "title": "Progress ring states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A ring you can set from empty to full, plus its complete, paused, failed, spinner-contrast, small and button forms with their words.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "progress-ring/states.html"
+}

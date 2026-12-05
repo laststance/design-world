@@ -1,0 +1,403 @@
+<main class="sp" id="sp-top">
+  <h1>Timeline</h1>
+  <p class="lead">
+    Dated events along a line, read in order. This one follows an invoice.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Rest</h2>
+      <p class="note">
+        Each entry owns the line below its marker, and the line stops at the
+        last one. The date sits across the line from the event.
+      </p>
+      <ol class="tl">
+        <li class="done">
+          <time datetime="2026-03-04T09:12"><b>Mar 4</b></time
+          ><span class="mk" aria-hidden="true"></span>
+          <div class="ev">
+            <b>Invoice created</b><span>3 line items</span
+            ><small class="st">Done</small>
+          </div>
+        </li>
+        <li class="done">
+          <time datetime="2026-03-04T09:40"><b>Mar 4</b></time
+          ><span class="mk" aria-hidden="true"></span>
+          <div class="ev">
+            <b>Sent to client</b><span>To billing@example.com</span
+            ><small class="st">Done</small>
+          </div>
+        </li>
+        <li class="done">
+          <time datetime="2026-03-06T14:05"><b>Mar 6</b></time
+          ><span class="mk" aria-hidden="true"></span>
+          <div class="ev">
+            <b>Viewed by client</b><span>Opened twice</span
+            ><small class="st">Done</small>
+          </div>
+        </li>
+        <li class="prog">
+          <time datetime="2026-03-18"><b>Mar 18</b></time
+          ><span class="mk" aria-hidden="true"></span>
+          <div class="ev">
+            <b>Payment due</b><span>In 3 days</span
+            ><small class="st">In progress</small>
+          </div>
+        </li>
+        <li class="next">
+          <time datetime="2026-03-21"><b>Mar 21</b></time
+          ><span class="mk" aria-hidden="true"></span>
+          <div class="ev">
+            <b>Paid</b><span>Expected by this date</span
+            ><small class="st">Upcoming</small>
+          </div>
+        </li>
+      </ol>
+    </section>
+    <section class="cell">
+      <h2 class="state">Marker states</h2>
+      <p class="note">
+        Shape and a word tell the states apart, not color alone.
+      </p>
+      <ul class="legend">
+        <li class="done">
+          <span class="mk" aria-hidden="true"></span>Done: a solid disc
+        </li>
+        <li class="prog">
+          <span class="mk" aria-hidden="true"></span>In progress: a ring with a
+          dot
+        </li>
+        <li class="next">
+          <span class="mk" aria-hidden="true"></span>Upcoming: a dashed ring
+        </li>
+        <li class="fail">
+          <span class="mk" aria-hidden="true"></span>Failed: a disc with a cross
+        </li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">Expandable entry</h2>
+      <p class="note">
+        The title row is a real disclosure control. The first is live; the
+        others hold hover and focus on, and the second is open.
+      </p>
+      <ol class="tl x xd">
+        <li class="done">
+          <span class="mk" aria-hidden="true"></span>
+          <details class="dt">
+            <summary>Reminder sent</summary>
+            <p>An e-mail went to billing@example.com on Mar 12.</p>
+          </details>
+        </li>
+        <li class="done is-hover">
+          <span class="mk" aria-hidden="true"></span>
+          <details class="dt is-hover" open>
+            <summary>Viewed, hover held on</summary>
+            <p>Opened twice on Mar 6, from two devices.</p>
+          </details>
+        </li>
+        <li class="done is-focus">
+          <span class="mk" aria-hidden="true"></span>
+          <details class="dt is-focus">
+            <summary>Paid, focus held on</summary>
+            <p>Receipt 5521 was issued on Mar 21.</p>
+          </details>
+        </li>
+      </ol>
+    </section>
+    <section class="cell">
+      <h2 class="state">Gap stated in words</h2>
+      <p class="note">
+        A long quiet stretch is written out instead of being drawn as empty
+        line.
+      </p>
+      <ol class="tl x">
+        <li class="done">
+          <span class="mk" aria-hidden="true"></span>
+          <div class="ev">
+            <b>Contract signed</b><span>Year one</span
+            ><small class="st">Done</small>
+          </div>
+        </li>
+        <li class="next gap">
+          <span class="mk" aria-hidden="true"></span>
+          <div class="ev"><b>8 months later</b></div>
+        </li>
+        <li class="done">
+          <span class="mk" aria-hidden="true"></span>
+          <div class="ev">
+            <b>Invoice created</b><span>Year two</span
+            ><small class="st">Done</small>
+          </div>
+        </li>
+      </ol>
+    </section>
+    <section class="cell">
+      <h2 class="state">Empty</h2>
+      <p class="note">Nothing has happened yet, so the line says so.</p>
+      <ol class="tl x">
+        <li class="next">
+          <span class="mk" aria-hidden="true"></span>
+          <div class="ev">
+            <b>No activity yet</b
+            ><span>Events appear here once the invoice is sent.</span>
+          </div>
+        </li>
+      </ol>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp fieldset,
+  .sp dl,
+  .sp dd {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .lab {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  .sp .tl li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 4rem 16px minmax(0, 1fr);
+    gap: 0 12px;
+    padding-bottom: 20px;
+  }
+  .sp .tl li:last-child {
+    padding-bottom: 0;
+  }
+  .sp .tl li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: calc(4rem + 19px);
+    top: 22px;
+    bottom: -2px;
+    width: 2px;
+    background: #7cb7ff;
+  }
+  .sp .tl time {
+    text-align: right;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #d4d4d4;
+    padding-top: 2px;
+  }
+  .sp .tl time b {
+    font-weight: 600;
+  }
+  .sp .x li {
+    grid-template-columns: 16px minmax(0, 1fr);
+  }
+  .sp .x li:not(:last-child)::before {
+    left: 7px;
+  }
+  .sp .mk {
+    position: relative;
+    z-index: 1;
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    border: 2px solid #7cb7ff;
+    border-radius: 50%;
+    background: #7cb7ff;
+  }
+  .sp .ev {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+  .sp .ev span {
+    font-size: 0.875rem;
+    color: #b3b3b3;
+  }
+  .sp .st {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #b3b3b3;
+  }
+  .sp .prog .mk {
+    background: #7cb7ff;
+    box-shadow: inset 0 0 0 3px #141414;
+  }
+  .sp .prog .st {
+    color: #9cc4ff;
+  }
+  .sp .next .mk {
+    border: 2px dashed #8a8a8a;
+    background: transparent;
+  }
+  .sp .next::before {
+    background: none !important;
+    border-left: 2px dashed #666;
+    width: 0 !important;
+  }
+  .sp .fail .mk {
+    border-color: #ef6a6a;
+    background: #ef6a6a;
+  }
+  .sp .fail .mk::before,
+  .sp .fail .mk::after {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 5px;
+    width: 8px;
+    height: 2px;
+    border-radius: 1px;
+    background: #2a0a0a;
+    transform: rotate(45deg);
+  }
+  .sp .fail .mk::after {
+    transform: rotate(-45deg);
+  }
+  .sp .legend {
+    display: grid;
+    gap: 12px;
+  }
+  .sp .legend li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.875rem;
+    color: #d4d4d4;
+  }
+  .sp .legend .mk {
+    margin: 0;
+    flex: none;
+  }
+  .sp .gap .ev b {
+    font-weight: 500;
+    font-style: italic;
+    color: #d4d4d4;
+  }
+  .sp .xd .mk {
+    margin-top: 14px;
+  }
+  .sp .xd li:not(:last-child)::before {
+    top: 34px;
+  }
+  .sp .dt summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    list-style: none;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  .sp .dt summary::-webkit-details-marker {
+    display: none;
+  }
+  .sp .dt summary::after {
+    content: '';
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-right: 4px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  .sp .dt[open] summary::after {
+    transform: rotate(-135deg);
+  }
+  .sp .dt summary:hover,
+  .sp .dt.is-hover summary {
+    background: #2c2c2c;
+  }
+  .sp .dt summary:focus-visible,
+  .sp .dt.is-focus summary {
+    outline: 3px solid #7cb7ff;
+    outline-offset: -3px;
+  }
+  .sp .dt p {
+    padding: 4px 8px 8px;
+    font-size: 0.875rem;
+    color: #b3b3b3;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .dt summary::after {
+      transition: transform 0.15s ease;
+    }
+  }
+</style>

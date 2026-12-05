@@ -1,0 +1,12 @@
+{
+  "id": "hamburger-menu--states",
+  "entry": "hamburger-menu",
+  "title": "Hamburger menu states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A hamburger button closed, open with its drawer, hovered, focused and pressed, and the wide layout where it is not needed.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "hamburger-menu/states.html"
+}
