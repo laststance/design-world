@@ -1,0 +1,98 @@
+---
+title: 'Scroll snap'
+description: 'Scroll snap makes a scrolling box come to rest on set positions, so that a scroll or a swipe ends with one section or one card lined up at the edge instead of anywhere in between.'
+type: term
+mode: wide
+area: layout
+otherNames:
+  - 'Snap scrolling'
+  - 'Snap points'
+  - 'Paging scroll'
+  - 'Full page scroll'
+describedAs:
+  - 'a page that jumps to the next full-screen section after a small scroll instead of stopping halfway'
+  - 'a swipeable strip where each picture clicks into the middle of the screen'
+  - 'scrolling that feels like turning pages, each flick landing on a whole panel'
+  - 'a story-style page where every screen is its own slide and the scroll locks onto it'
+  - 'a long page that stops at each section edge as if the scroll wheel had notches'
+describedAsJa:
+  - '少しスクロールすると、途中で止まらずに次の全画面の区切りまで進むページ'
+  - 'スワイプすると写真が一枚ずつ画面の真ん中にカチッとはまる横長の帯'
+  - 'ページをめくるように、一回の送りでパネルひとつ分ぴったり進むスクロール'
+  - '一画面ごとがスライドになっていて、スクロールがそのスライドに吸いつくページ'
+  - 'ホイールに段差がついたように、区切りの端で必ず止まる長いページ'
+notTheSameAs:
+  - entry: carousel
+    difference: 'a carousel is a strip of items moved by buttons or dots; scroll snap is the stopping rule that any scrolling box, such as that strip, can follow'
+  - entry: parallax-scrolling
+    difference: 'parallax moves layers at different speeds while the page scrolls; scroll snap leaves the speed alone and only decides where the scroll comes to rest'
+usedFor: 'Landing pages, onboarding walks and story-style screens use scroll snap so that each swipe or wheel turn ends on a whole section, and nobody is left looking at two halves. Photo strips, tab bodies and card rows use it on one axis so the item they stop on is always lined up. It takes no script, and the reader keeps the ordinary scroll bar, the keyboard and the touch gesture.'
+checks:
+  - 'A scroll or a swipe ends with a section lined up at the scroller edge, never between two sections.'
+  - 'A section taller than the scroller can still be scrolled through to its end, and the scroll snaps on only after that.'
+  - 'The scroller is a named region that the keyboard reaches, and the arrow keys and Page Down move from one section to the next.'
+  - 'Every jump control, such as a row of dots, is at least 44 by 44 px and marks the current section by more than colour.'
+  - 'With reduced motion asked for, a jump lands at once, with no smooth scrolling.'
+read:
+  - title: 'Scroll snap'
+    url: 'https://vocab.design/scroll-snap'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Scroll snap" and the other names "snap scrolling", "snap points", "paging scroll" and "full page scroll"'
+  - title: 'CSS scroll snap'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll_snap'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading "CSS scroll snap" and the line that the module lets you control scrolling by "defining snap positions"'
+see: []
+platform: web
+tier: 2
+search:
+  keywords:
+    - snap scrolling
+    - snap points
+    - paging scroll
+    - full page scroll
+    - jumps
+    - next
+    - full-screen
+    - section
+    - small
+    - instead
+    - stopping
+    - halfway
+    - swipeable
+    - strip
+    - each
+    - picture
+    - clicks
+    - middle
+    - screen
+    - feels
+    - like
+    - turning
+    - pages
+    - flick
+    - landing
+    - whole
+    - panel
+    - story-style
+    - every
+    - own
+    - slide
+    - locks
+    - long
+    - stops
+    - edge
+    - if
+    - wheel
+    - had
+    - notches
+    - 少しスクロールすると、途中で止まらずに次の全画面の区切りまで進むページ
+    - スワイプすると写真が一枚ずつ画面の真ん中にカチッとはまる横長の帯
+    - ページをめくるように、一回の送りでパネルひとつ分ぴったり進むスクロール
+    - 一画面ごとがスライドになっていて、スクロールがそのスライドに吸いつくページ
+    - ホイールに段差がついたように、区切りの端で必ず止まる長いページ
+---
+
+<EntryPage />
