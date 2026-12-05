@@ -14,14 +14,20 @@
     <nav class="os-side" aria-label="Brindle sidebar">
       <button class="os-new os-btn" type="button">New chat</button>
       <ul class="os-list">
-        <li><button class="os-row os-btn" type="button">Search chats</button></li>
+        <li>
+          <button class="os-row os-btn" type="button">Search chats</button>
+        </li>
         <li><button class="os-row os-btn" type="button">Library</button></li>
       </ul>
       <p class="os-label os-extra">Projects</p>
       <ul class="os-list os-extra">
-        <li><button class="os-row os-btn" type="button">Garden plan</button></li>
+        <li>
+          <button class="os-row os-btn" type="button">Garden plan</button>
+        </li>
         <li><button class="os-row os-btn" type="button">Moving day</button></li>
-        <li><button class="os-row os-btn" type="button">Bike repairs</button></li>
+        <li>
+          <button class="os-row os-btn" type="button">Bike repairs</button>
+        </li>
       </ul>
       <p class="os-label os-extra">Chats</p>
       <ul class="os-list os-extra">
@@ -34,7 +40,9 @@
           <button class="os-row os-btn" type="button">Trip to the coast</button>
         </li>
       </ul>
-      <p class="os-user os-extra"><span class="os-dot"></span>Visitor, free plan</p>
+      <p class="os-user os-extra">
+        <span class="os-dot"></span>Visitor, free plan
+      </p>
     </nav>
     <header class="os-top">
       <span class="os-model">Brindle 2</span>
@@ -61,7 +69,10 @@
   </div>
 
   <ul class="os-layers" aria-label="Fill of each layer">
-    <li><span class="os-chip">Window</span> glow behind everything, fading to near-black at the foot</li>
+    <li>
+      <span class="os-chip">Window</span> glow behind everything, fading to
+      near-black at the foot
+    </li>
     <li><span class="os-chip">Sidebar</span> no fill, one 8% hairline</li>
     <li><span class="os-chip">Top bar</span> no fill</li>
     <li><span class="os-chip">Composer</span> white at 8%, hairline at 16%</li>
@@ -82,7 +93,8 @@
       </li>
       <li>
         <span class="os-mini os-m-rest" aria-hidden="true"
-          ><span class="os-m-bar os-m-hover"></span><span class="os-m-comp"></span
+          ><span class="os-m-bar os-m-hover"></span
+          ><span class="os-m-comp"></span
         ></span>
         <span class="os-state-name">Row hover</span>
         <span class="os-state-note"
@@ -247,9 +259,21 @@
     inset: -30% -15% 25% -15%;
     z-index: -2;
     background:
-      radial-gradient(38% 52% at 22% 34%, rgba(168, 72, 52, 0.62), transparent 72%),
-      radial-gradient(34% 48% at 52% 22%, rgba(128, 128, 54, 0.5), transparent 72%),
-      radial-gradient(42% 54% at 84% 38%, rgba(54, 86, 170, 0.62), transparent 72%);
+      radial-gradient(
+        38% 52% at 22% 34%,
+        rgba(168, 72, 52, 0.62),
+        transparent 72%
+      ),
+      radial-gradient(
+        34% 48% at 52% 22%,
+        rgba(128, 128, 54, 0.5),
+        transparent 72%
+      ),
+      radial-gradient(
+        42% 54% at 84% 38%,
+        rgba(54, 86, 170, 0.62),
+        transparent 72%
+      );
     filter: blur(36px);
   }
   .sp .os-app::after {
@@ -350,6 +374,7 @@
   }
   .sp .os-main {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: center;
     justify-items: center;
     gap: 20px;
@@ -483,8 +508,16 @@
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 10px;
     background:
-      radial-gradient(60% 70% at 25% 20%, rgba(168, 72, 52, 0.6), transparent 75%),
-      radial-gradient(60% 70% at 80% 25%, rgba(54, 86, 170, 0.6), transparent 75%),
+      radial-gradient(
+        60% 70% at 25% 20%,
+        rgba(168, 72, 52, 0.6),
+        transparent 75%
+      ),
+      radial-gradient(
+        60% 70% at 80% 25%,
+        rgba(54, 86, 170, 0.6),
+        transparent 75%
+      ),
       #0b0b0e;
   }
   .sp .os-m-bar {
@@ -587,13 +620,13 @@
     .sp .os-side .os-list {
       display: contents;
     }
-    .sp .os-extra {
-      display: none;
-    }
     .sp .os-row,
     .sp .os-new {
       width: auto;
       padding: 0 10px;
+    }
+    .sp .os-side .os-extra {
+      display: none;
     }
   }
 </style>
