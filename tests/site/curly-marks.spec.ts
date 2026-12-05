@@ -151,11 +151,11 @@ test('the scan reports a curly mark in each place that carries words beside the 
   // Assert
   expect(marks).toEqual([
     'text: "The reader’s page"',
-    'meta: "The site’s words"',
     'attribute title: "Copy reader’s page"',
     'attribute aria-label: "Copy reader’s page"',
     'attribute alt: "The reader’s still"',
     'attribute placeholder: "Find reader’s notes"',
+    'meta: "The site’s words"',
   ])
 })
 

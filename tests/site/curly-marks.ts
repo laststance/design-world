@@ -29,13 +29,92 @@ const SPECIMEN_REGIONS = 'body.specimen-body, [data-piece]'
 const NOT_TEXT_ELEMENTS = 'script, style, template'
 
 /** The attributes whose words a reader sees or hears: a tooltip, a name for assistive technology, a picture's text. */
-const WORDS_ATTRIBUTES = ['title', 'aria-label', 'alt', 'placeholder'] as const
+const WORDS_ATTRIBUTES = ['title', 'aria-label', 'alt', 'placeholder']
 
 /** How many characters of the words around a mark a finding quotes, on each side of it. */
 const CONTEXT_CHARACTERS = 12
 
 /** The four curly marks of quotation: U+2018, U+2019, U+201C and U+201D. */
-const CURLY_MARKS = '[‘’“”]'
+const CURLY_MARK = /[‘’“”]/gu
+
+/** One text of a page that holds words, with what it is: an attribute's name, or a line's number. */
+interface Words {
+  readonly kind: string
+  readonly text: string
+}
+
+/**
+ * Lists the curly marks of a text, each with the words around it.
+ *
+ * @param kind - What the text is, or where it stands: the first part of a finding.
+ * @param text - The words to read; its runs of white space count as one space.
+ * @returns One line for each curly mark (`text: "The reader’s page"`).
+ */
+function marksIn(kind: string, text: string): string[] {
+  const words = text.replaceAll(/\s+/gu, ' ')
+  return [...words.matchAll(CURLY_MARK)].map((mark) => {
+    const first = Math.max(0, mark.index - CONTEXT_CHARACTERS)
+    return `${kind}: "${words.slice(first, mark.index + CONTEXT_CHARACTERS + 1)}"`
+  })
+}
+
+/**
+ * Reads the text nodes of the page, in the browser: each one that stands outside the places that keep their text as it
+ * is. The page's `<title>` is one of them.
+ *
+ * @param leftOut - The selector of the places that are left out.
+ * @returns The text of each node, in the order of the page.
+ */
+function textsOutside(leftOut: string): string[] {
+  const nodes = document.createTreeWalker(
+    document.documentElement,
+    NodeFilter.SHOW_TEXT,
+  )
+  const texts: string[] = []
+  // Each text node, in the order of the page
+  for (let node = nodes.nextNode(); node; node = nodes.nextNode()) {
+    // A text of code, of a specimen or of a script is not the site's words
+    if (!node.parentElement?.closest(leftOut)) {
+      texts.push(String(node.nodeValue))
+    }
+  }
+  return texts
+}
+
+/**
+ * Reads the attributes that carry words, in the browser: those of each element that stands outside the places that
+ * keep their text as it is.
+ *
+ * @param options - The selector of the places that are left out, and the names of the attributes.
+ * @returns Each attribute's value with its name, for each element that has the attribute.
+ */
+function attributesOutside(options: {
+  readonly leftOut: string
+  readonly names: readonly string[]
+}): { kind: string; text: string }[] {
+  return [...document.querySelectorAll('*')]
+    .filter((element) => !element.closest(options.leftOut))
+    .flatMap((element) =>
+      options.names
+        .filter((name) => element.hasAttribute(name))
+        .map((name) => ({
+          kind: `attribute ${name}`,
+          text: String(element.getAttribute(name)),
+        })),
+    )
+}
+
+/**
+ * Reads the `content` of the page's `<meta>` elements, in the browser: its description and the words of a social card,
+ * which whoever shares the page reads.
+ *
+ * @returns The content of each `<meta>` element, in the order of the page.
+ */
+function metaContents(): string[] {
+  return [...document.querySelectorAll('meta')].map(
+    (element) => element.content,
+  )
+}
 
 /**
  * Lists the curly marks of quotation (`‘ ’ “ ”`) in what a reader of the page sees and hears, so that the straight marks
@@ -49,8 +128,9 @@ const CURLY_MARKS = '[‘’“”]'
  * The rule of every page calls it for each page of the build, and the proof tests call it on pages built wrong.
  *
  * @param page - The page, loaded and whole: a text that an island writes once it hydrates is read after that.
- * @returns One line for each curly mark, as its kind and the words around it (`text: "the reader’s page"`), in the
- * order the page holds them; none when the page holds only straight marks.
+ * @returns One line for each curly mark, as its kind and the words around it (`text: "The reader’s page"`): the page's
+ * text first, then its attributes, then its `<meta>` elements, each in the order of the page; none when the page holds
+ * only straight marks.
  *
  * @example
  * ```ts
@@ -59,75 +139,18 @@ const CURLY_MARKS = '[‘’“”]'
  * ```
  */
 export async function curlyMarksOn(page: Page): Promise<string[]> {
-  return page.evaluate(
-    ({
-      codeElements,
-      contextCharacters,
-      curlyMarks,
-      notTextElements,
-      specimenRegions,
-      wordsAttributes,
-    }) => {
-      const curlyMark = new RegExp(curlyMarks, 'gu')
-      const leftOut = `${codeElements}, ${specimenRegions}, ${notTextElements}`
-      const found: string[] = []
-
-      /**
-       * Adds one finding for each curly mark of a text.
-       *
-       * @param kind - What the text is: its place on the page.
-       * @param text - The words to read.
-       */
-      const read = (kind: string, text: string): void => {
-        const words = text.replaceAll(/\s+/gu, ' ')
-        // Each curly mark of the words, with the words around it
-        for (const mark of words.matchAll(curlyMark)) {
-          const first = Math.max(0, mark.index - contextCharacters)
-          const quoted = words.slice(first, mark.index + contextCharacters + 1)
-          found.push(`${kind}: "${quoted}"`)
-        }
-      }
-
-      // Each text node of the page, its <title> too, outside the places that keep their text as it is
-      const texts = document.createTreeWalker(
-        document.documentElement,
-        NodeFilter.SHOW_TEXT,
-      )
-      // Each text node, in the order of the page
-      for (let node = texts.nextNode(); node; node = texts.nextNode()) {
-        // A text of code, of a specimen or of a script is not the site's words
-        if (node.parentElement?.closest(leftOut)) {
-          continue
-        }
-        read('text', node.nodeValue ?? '')
-      }
-
-      // Each element that carries words in an attribute, and each meta element's content
-      for (const element of document.querySelectorAll('*')) {
-        // An element inside code or a specimen has its words as written
-        if (element.closest(leftOut)) {
-          continue
-        }
-        // Each of the attributes that carry words
-        for (const attribute of wordsAttributes) {
-          read(`attribute ${attribute}`, element.getAttribute(attribute) ?? '')
-        }
-        // A description or a social card's words are read by whoever shares the page
-        if (element.localName === 'meta') {
-          read('meta', element.getAttribute('content') ?? '')
-        }
-      }
-      return found
-    },
-    {
-      codeElements: CODE_ELEMENTS,
-      contextCharacters: CONTEXT_CHARACTERS,
-      curlyMarks: CURLY_MARKS,
-      notTextElements: NOT_TEXT_ELEMENTS,
-      specimenRegions: SPECIMEN_REGIONS,
-      wordsAttributes: [...WORDS_ATTRIBUTES],
-    },
-  )
+  const leftOut = `${CODE_ELEMENTS}, ${SPECIMEN_REGIONS}, ${NOT_TEXT_ELEMENTS}`
+  const texts = await page.evaluate(textsOutside, leftOut)
+  const attributes = await page.evaluate(attributesOutside, {
+    leftOut,
+    names: WORDS_ATTRIBUTES,
+  })
+  const metas = await page.evaluate(metaContents)
+  return [
+    ...texts.flatMap((text) => marksIn('text', text)),
+    ...attributes.flatMap(({ kind, text }) => marksIn(kind, text)),
+    ...metas.flatMap((text) => marksIn('meta', text)),
+  ]
 }
 
 /** A fence of a code block in Markdown: three backticks or tildes or more, after at most three spaces. */
@@ -137,6 +160,55 @@ const CODE_FENCE = /^ {0,3}(?<run>`{3,}|~{3,})/u
 const CODE_SPAN = /(`+)[\s\S]*?\1/gu
 
 /**
+ * Says which block of code is open after a fence.
+ *
+ * @param openFence - The run of characters of the fence that opened the block the line is in, or none.
+ * @param run - The run of characters of the fence on the line.
+ * @returns The fence of the block that is open after the line: the line's own when no block was open, none when it
+ * closes the block (the same character, as long or longer), and the block's own fence otherwise.
+ */
+function fenceAfter(
+  openFence: string | undefined,
+  run: string,
+): string | undefined {
+  // With no block open, the fence opens one
+  if (openFence === undefined) {
+    return run
+  }
+  // In a block, a fence of the same character, as long or longer, closes it, and any other is a line of the code
+  if (run[0] === openFence[0] && run.length >= openFence.length) {
+    return undefined
+  }
+  return openFence
+}
+
+/**
+ * Lists the lines of a Markdown copy that are text: not a fence, not inside a block of code, and less their code spans.
+ *
+ * @param markdown - The copy's text.
+ * @returns Each such line's number (from 1) and its words.
+ */
+function linesOutsideCode(markdown: string): Words[] {
+  const lines: Words[] = []
+  // The fence that is open (its run of characters), or none
+  let openFence: string | undefined
+  // Each line of the copy, with its number
+  for (const [index, line] of markdown.split('\n').entries()) {
+    const run = CODE_FENCE.exec(line)?.groups?.run
+    // A line that is a fence opens or closes a block of code, and is no text; a line outside a block is text
+    if (run !== undefined) {
+      openFence = fenceAfter(openFence, run)
+    } else if (openFence === undefined) {
+      lines.push({
+        kind: String(index + 1),
+        text: line.replaceAll(CODE_SPAN, ''),
+      })
+    }
+  }
+  return lines
+}
+
+/**
  * Lists the curly marks of quotation in a page's Markdown copy, outside its code fences and its code spans: the copy
  * is the page written for an agent, and holds the same straight marks as the page.
  *
@@ -144,7 +216,7 @@ const CODE_SPAN = /(`+)[\s\S]*?\1/gu
  * wrong.
  *
  * @param markdown - The copy's text.
- * @returns One line for each curly mark, as its line number and the words around it (`3: "the reader’s page"`); none
+ * @returns One line for each curly mark, as its line number and the words around it (`3: "The reader’s page."`); none
  * when the copy holds only straight marks outside code.
  *
  * @example
@@ -153,36 +225,7 @@ const CODE_SPAN = /(`+)[\s\S]*?\1/gu
  * ```
  */
 export function curlyMarksOutsideCode(markdown: string): string[] {
-  const curlyMark = new RegExp(CURLY_MARKS, 'gu')
-  const found: string[] = []
-  // The fence that is open (its run of characters), or none
-  let openFence: string | undefined
-  // Each line of the copy, with its number
-  for (const [index, line] of markdown.split('\n').entries()) {
-    const run = CODE_FENCE.exec(line)?.groups?.run
-    // A line that is a fence opens or closes a block of code, and is no text
-    if (run !== undefined) {
-      // With no block open, the fence opens one; in a block, a fence of the same character, as long or longer, closes it
-      if (openFence === undefined) {
-        openFence = run
-      } else if (run[0] === openFence[0] && run.length >= openFence.length) {
-        openFence = undefined
-      }
-      continue
-    }
-    // A line inside a block of code is code
-    if (openFence !== undefined) {
-      continue
-    }
-    const words = line.replaceAll(CODE_SPAN, '')
-    // Each curly mark of the line that a code span does not hold
-    for (const mark of words.matchAll(curlyMark)) {
-      const quoted = words.slice(
-        Math.max(0, mark.index - CONTEXT_CHARACTERS),
-        mark.index + CONTEXT_CHARACTERS + 1,
-      )
-      found.push(`${String(index + 1)}: "${quoted}"`)
-    }
-  }
-  return found
+  return linesOutsideCode(markdown).flatMap(({ kind, text }) =>
+    marksIn(kind, text),
+  )
 }
