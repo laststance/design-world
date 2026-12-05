@@ -97,7 +97,7 @@ function JoinButton({ isSending }: { isSending: boolean }): ReactElement {
 }
 
 /**
- * The signup form: a Base UI `Form` with the error summary on top, the four fields and the Join button, under the
+ * The signup form: a Base UI Form with the error summary on top, the four fields and the Join button, under the
  * buttons that fill it. A press of Join with a field wrong is counted by the page and judged by each field; a correct one
  * goes to the made-up server. The server's refusals come in through the form's `errors`, so they land beside the field
  * they are about.
