@@ -5,9 +5,9 @@
     "liveEntries": 87,
     "indexedPages": 99,
     "pending": 30,
-    "all": { "active": 45, "hits": 40, "hitRate": 0.8889 },
-    "english": { "active": 23, "hits": 20, "hitRate": 0.8696 },
-    "japanese": { "active": 22, "hits": 20, "hitRate": 0.9091 }
+    "all": { "active": 45, "hits": 43, "hitRate": 0.9556 },
+    "english": { "active": 23, "hits": 21, "hitRate": 0.913 },
+    "japanese": { "active": 22, "hits": 22, "hitRate": 1 }
   },
   "questions": [
     {
@@ -213,8 +213,8 @@
       "rank": 1,
       "top3": [
         "/atlas/color/hex-color-code",
-        "/atlas/typography/text-alignment",
-        "/atlas/color/color-palette"
+        "/atlas/color/color-palette",
+        "/atlas/typography/text-alignment"
       ],
       "hit": true
     },
@@ -266,7 +266,7 @@
       "top3": [
         "/atlas/patterns/kanban-board",
         "/atlas/layout/sticky-positioning",
-        "/atlas/layout/gutter"
+        "/atlas/components/progress-bar"
       ],
       "hit": true
     },
@@ -288,11 +288,11 @@
       "language": "en",
       "text": "the gap between lines of a paragraph that makes it easier to read",
       "address": "/atlas/typography/line-height",
-      "rank": 2,
+      "rank": 1,
       "top3": [
-        "/atlas/layout/gutter",
         "/atlas/typography/line-height",
-        "/atlas/typography/body-text"
+        "/atlas/typography/body-text",
+        "/atlas/components/switch"
       ],
       "hit": true
     },
@@ -327,13 +327,13 @@
       "language": "en",
       "text": "a very clean look with lots of empty room and hardly anything on the screen",
       "address": "/atlas/styles/minimalism",
-      "rank": 4,
+      "rank": 3,
       "top3": [
         "/atlas/patterns/empty-state",
         "/atlas/components/switch",
-        "/atlas/layout/flexbox-layout"
+        "/atlas/styles/minimalism"
       ],
-      "hit": false
+      "hit": true
     },
     {
       "entry": "modal",
@@ -446,8 +446,8 @@
       "address": "/atlas/color/semantic-colors",
       "rank": 3,
       "top3": [
-        "/atlas/components/traffic-lights",
         "/atlas/components/alert",
+        "/atlas/components/traffic-lights",
         "/atlas/color/semantic-colors"
       ],
       "hit": true
@@ -474,7 +474,7 @@
       "top3": [
         "/atlas/layout/sidebar-layout",
         "/atlas/components/drawer",
-        "/atlas/patterns/kanban-board"
+        "/atlas/layout/card-grid"
       ],
       "hit": true
     },
@@ -522,11 +522,11 @@
       "language": "en",
       "text": "a header that scrolls away and then stays stuck to the top of the screen",
       "address": "/atlas/layout/sticky-positioning",
-      "rank": 2,
+      "rank": 3,
       "top3": [
         "/atlas/components/site-header",
-        "/atlas/layout/sticky-positioning",
-        "/atlas/layout/sidebar-layout"
+        "/atlas/motion/ease-out",
+        "/atlas/layout/sticky-positioning"
       ],
       "hit": true
     },
@@ -548,26 +548,26 @@
       "language": "ja",
       "text": "記事の下についている、小さな分類のラベル",
       "address": "/atlas/components/tag",
-      "rank": 21,
+      "rank": 1,
       "top3": [
+        "/atlas/components/tag",
         "/atlas/typography/type-hierarchy",
-        "/atlas/typography/body-text",
-        "/atlas/layout/twelve-column-grid"
+        "/atlas/typography/body-text"
       ],
-      "hit": false
+      "hit": true
     },
     {
       "entry": "text-alignment",
       "language": "ja",
       "text": "文章を左に寄せるか真ん中に置くか右に揃えるかの設定",
       "address": "/atlas/typography/text-alignment",
-      "rank": 5,
+      "rank": 1,
       "top3": [
+        "/atlas/typography/text-alignment",
         "/atlas/typography/italic",
-        "/atlas/layout/container",
-        "/atlas/layout/centering"
+        "/atlas/layout/container"
       ],
-      "hit": false
+      "hit": true
     },
     {
       "entry": "text-truncation",
@@ -578,7 +578,7 @@
       "top3": [
         "/atlas/typography/text-truncation",
         "/atlas/components/traffic-lights",
-        "/atlas/components/tag"
+        "/atlas/typography/serif-typeface"
       ],
       "hit": true
     },

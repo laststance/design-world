@@ -621,3 +621,14 @@ test('every recorded result agrees with itself: a hit is a rank of three or less
     proof.totals.all.active,
   )
 })
+
+test('at least 95 in 100 of the active questions find their entry among the first three results of the site’s search', () => {
+  // Arrange
+  const proof = readProof()
+
+  // Act
+  const passes = proofPasses(proof)
+
+  // Assert
+  expect(passes).toBe(true)
+})
