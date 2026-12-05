@@ -37,6 +37,7 @@
     "specimens/drawer/Inline.tsx",
     "specimens/file-upload/DropAndPaste.tsx",
     "specimens/kanban-board/Columns.tsx",
+    "specimens/node-graph/Canvas.tsx",
     "specimens/modal/Confirmation.tsx",
     "specimens/StaticSpecimen.tsx"
   ],
