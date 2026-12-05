@@ -34,8 +34,8 @@
         operator="arithmetic"
         k1="0"
         k2="1"
-        k3="0.12"
-        k4="-0.06"
+        k3="0.16"
+        k4="-0.08"
       />
     </filter>
   </svg>
@@ -82,9 +82,9 @@
       </div>
       <p class="note mode m-smooth">
         Smooth: the gradient uses the levels your display has. This panel is
-        <span class="fig" data-fig="panel-height">176</span> px tall and 86
-        levels deep, so a level changes every 2 px: too fine to see as a stripe.
-        A taller panel or a shallower ramp gives each level more pixels.
+        <span class="fig" data-fig="panel-height">176</span> px tall and 120
+        levels deep, so a level changes every 1.5 px: too fine to see as a
+        stripe. A taller panel or a shallower ramp gives each level more pixels.
       </p>
       <p class="note mode m-steps">
         Twelve levels, simulated: a screen with only twelve levels across this
@@ -102,16 +102,16 @@
     <section class="cell">
       <h2 class="state">The arithmetic behind the stripes</h2>
       <pre class="code">
-from #30387c to #0a0e26
-blue channel: 124 down to 38
-= 86 levels
+from #3a4496 to #04091e
+blue channel: 150 down to 30
+= 120 levels
 panel 176 px tall
-= about 2 px for each level</pre>
+= about 1.5 px for each level</pre>
       <pre class="code">
 twelve levels, one for each stripe
 176 px / 12 = 14.7 px for each stripe
 a stripe differs from the next by
-3.2 in red, 3.5 in green, 7.2 in blue</pre>
+4.5 in red, 4.9 in green, 10.0 in blue</pre>
       <p class="note">
         A screen stores eight bits for each channel, so only whole levels exist
         between the two ends. Fourteen pixels of one flat level beside fourteen
@@ -325,25 +325,25 @@ a stripe differs from the next by
   .sp .fill {
     display: block;
     height: 100%;
-    background: linear-gradient(to bottom, #30387c, #0a0e26);
+    background: linear-gradient(to bottom, #3a4496, #04091e);
   }
   /* Twelve flat stripes: the gradient at the middle of each twelfth, from specimens/color-banding/banding-levels.ts */
   .sp:has(#bd-steps:checked) .fill,
   .sp:has(#bd-grain:checked) .fill {
     background: linear-gradient(
       to bottom,
-      #2e3678 0% 8.333%,
-      #2b3371 8.333% 16.667%,
-      #282f6a 16.667% 25%,
-      #252c63 25% 33.333%,
-      #22285c 33.333% 41.667%,
-      #1f2555 41.667% 50%,
-      #1b214d 50% 58.333%,
-      #181e46 58.333% 66.667%,
-      #151a3f 66.667% 75%,
-      #121738 75% 83.333%,
-      #0f1331 83.333% 91.667%,
-      #0c102a 91.667% 100%
+      #384291 0% 8.333%,
+      #333d87 8.333% 16.667%,
+      #2f387d 16.667% 25%,
+      #2a3373 25% 33.333%,
+      #262e69 33.333% 41.667%,
+      #21295f 41.667% 50%,
+      #1d2455 50% 58.333%,
+      #181f4b 58.333% 66.667%,
+      #141a41 66.667% 75%,
+      #0f1537 75% 83.333%,
+      #0b102d 83.333% 91.667%,
+      #060b23 91.667% 100%
     );
   }
   /* The grain: noise with a mean of zero added to the stripes, so that the panel is as light as the smooth one */

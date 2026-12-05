@@ -46,12 +46,12 @@ test('keeps the mean of the twelve stripes within 0.5 of 255 of the smooth ramp 
   )
 
   // Assert
-  expect(stripeMean).toEqual([29, 35, 81])
-  expect(rampMean).toEqual([29, 35, 81])
+  expect(stripeMean).toEqual([31, 38.5, 90])
+  expect(rampMean).toEqual([31, 38.5, 90])
 })
 
 // protects=the visibility of the steps; fails_when=the ramp is made so shallow that two stripes differ by under 3 of 255 in a channel; no_claim=that 3 of 255 is visible on every screen
-test('steps from one stripe to the next by at least 3 of 255 in red, green and blue', () => {
+test('steps from one stripe to the next by at least 4 of 255 in red and green and 10 in blue', () => {
   // Arrange
   const stripes = stripeLevels(TOP, BOTTOM, 12)
 
@@ -67,11 +67,11 @@ test('steps from one stripe to the next by at least 3 of 255 in red, green and b
   )
 
   // Assert
-  expect(leastStep).toEqual([3, 3, 7])
+  expect(leastStep).toEqual([4, 5, 10])
 })
 
 // protects=the arithmetic printed beside the panel; fails_when=an end of the ramp or the panel's height changes and the printed numbers do not; no_claim=that the browser draws the panel at 176 px (the spec reads that from the page)
-test('prints the arithmetic of the ramp as it is: 86 levels over a panel 176 px tall, about 2 px each, and stripes of 14.7 px that step by 3.2, 3.5 and 7.2', () => {
+test('prints the arithmetic of the ramp as it is: 120 levels over a panel 176 px tall, about 1.5 px each, and stripes of 14.7 px that step by 4.5, 4.9 and 10.0', () => {
   // Arrange
   const panelHeight = 176
   const blueLevels = (TOP[2] ?? 0) - (BOTTOM[2] ?? 0)
@@ -84,20 +84,20 @@ test('prints the arithmetic of the ramp as it is: 86 levels over a panel 176 px 
   )
 
   // Assert
-  expect(toHex(TOP)).toBe('#30387c')
-  expect(toHex(BOTTOM)).toBe('#0a0e26')
-  expect(blueLevels).toBe(86)
-  expect(Math.round(pixelsForEachLevel)).toBe(2)
+  expect(toHex(TOP)).toBe('#3a4496')
+  expect(toHex(BOTTOM)).toBe('#04091e')
+  expect(blueLevels).toBe(120)
+  expect(pixelsForEachLevel.toFixed(1)).toBe('1.5')
   expect(stripeHeight.toFixed(1)).toBe('14.7')
   expect(stepPerStripe.map((step) => step.toFixed(1))).toEqual([
-    '3.2',
-    '3.5',
-    '7.2',
+    '4.5',
+    '4.9',
+    '10.0',
   ])
-  expect(SPECIMEN).toContain('blue channel: 124 down to 38')
-  expect(SPECIMEN).toContain('= 86 levels')
+  expect(SPECIMEN).toContain('blue channel: 150 down to 30')
+  expect(SPECIMEN).toContain('= 120 levels')
   expect(SPECIMEN).toContain('panel 176 px tall')
   expect(SPECIMEN).toContain('176 px / 12 = 14.7 px for each stripe')
-  expect(SPECIMEN).toContain('3.2 in red, 3.5 in green, 7.2 in blue')
+  expect(SPECIMEN).toContain('4.5 in red, 4.9 in green, 10.0 in blue')
   expect(SPECIMEN).toMatch(/\.sp \.hero \{[^}]*height: 176px;/u)
 })
