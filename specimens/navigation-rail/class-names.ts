@@ -28,10 +28,12 @@ export const COLLAPSED_RAIL_CLASS =
 
 /**
  * The expanded rail: 224 px wide, labels beside the icons. In a narrow window it lies over the pane with a shadow,
- * and the slot keeps the pane where it was.
+ * and the slot keeps the pane where it was. Its width does not animate: the two forms are different markup (a pill with
+ * the label under the icon, a row with the label beside it), so a width that moved would show the icons squeezed and
+ * the labels cut between them, and it would run one way only.
  */
 export const EXPANDED_RAIL_CLASS =
-  'flex h-full w-56 flex-col items-stretch gap-3 border-r border-white/10 bg-neutral-900 px-3 py-3 @max-md:absolute @max-md:inset-y-0 @max-md:left-0 @max-md:shadow-[8px_0_24px_rgb(0_0_0/0.55)] motion-safe:transition-[width] motion-safe:duration-200'
+  'flex h-full w-56 flex-col items-stretch gap-3 border-r border-white/10 bg-neutral-900 px-3 py-3 @max-md:absolute @max-md:inset-y-0 @max-md:left-0 @max-md:shadow-[8px_0_24px_rgb(0_0_0/0.55)]'
 
 /** The list of destinations: a column with room between the items. */
 export const DESTINATION_LIST_CLASS = 'flex flex-col gap-3'

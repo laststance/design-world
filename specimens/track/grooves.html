@@ -88,7 +88,8 @@
       </div>
       <p class="cap">Hover held</p>
       <div class="hit">
-        <input inert
+        <input
+          inert
           class="rg is-focus"
           type="range"
           min="0"
@@ -221,9 +222,12 @@
           ></label
         >
         <label class="swrow"
-          ><input inert class="sw is-focus" type="checkbox" role="switch" /><span
-            >Focus held</span
-          ></label
+          ><input
+            inert
+            class="sw is-focus"
+            type="checkbox"
+            role="switch"
+          /><span>Focus held</span></label
         >
         <label class="swrow"
           ><input class="sw" type="checkbox" role="switch" disabled /><span
@@ -581,7 +585,7 @@
     background: var(--accent);
   }
   .sp input.sw:checked::before {
-    left: calc(100% - 27px);
+    translate: 20px 0;
     background: #0a0a0a;
   }
   .sp input.sw.is-focus {
@@ -597,7 +601,7 @@
     .sp input.sw::before {
       transition:
         background-color 0.15s ease,
-        left 0.15s ease;
+        translate 0.15s ease;
     }
   }
 </style>

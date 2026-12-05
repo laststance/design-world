@@ -126,7 +126,7 @@ export function BadgeFace({
           >
             <span
               className={`block ${PROGRESS_FILL_CLASS} ${isEarned ? PROGRESS_DONE_CLASS : PROGRESS_ACTIVE_CLASS}`}
-              style={{ width: `${String(percent)}%` }}
+              style={{ translate: `${String(percent - 100)}% 0` }}
             />
           </span>
         )}

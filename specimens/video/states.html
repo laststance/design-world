@@ -485,16 +485,18 @@
     }
     @keyframes sp-bar {
       from {
-        width: 0;
+        scale: 0 1;
       }
       to {
-        width: 100%;
+        scale: 1 1;
       }
     }
     .sp:has(#sp-play:checked) .spin {
       animation: sp-spin 1s linear infinite;
     }
     .sp:has(#sp-play:checked) .live .fill {
+      width: 100%;
+      transform-origin: left;
       animation: sp-bar 6s linear infinite;
     }
   }

@@ -66,11 +66,13 @@ export const METER_TRACK_CLASS =
   'mt-auto h-2 w-full overflow-hidden rounded-full bg-current/20'
 
 /**
- * The fill of the hold meter: it grows to full over the hold's time while the key is held, and goes back at once. With
- * less motion it does not grow, since a bar that jumps to full would say the hold is over; the message says it instead.
+ * The fill of the hold meter: a pill as wide as its groove that waits out of sight on the left and slides in over the
+ * hold's time while the key is held, and goes back at once (`translate`, so that its round end stays round and the page
+ * is never laid out again). With less motion it does not slide, since a bar that jumps to full would say the hold is
+ * over; the message says it instead.
  */
 export const METER_FILL_CLASS =
-  'block h-full w-0 rounded-full bg-orange-500 data-[hold=holding]:w-full motion-safe:transition-[width] motion-safe:ease-linear motion-reduce:data-[hold=holding]:w-0'
+  'block h-full w-full -translate-x-full rounded-full bg-orange-500 data-[hold=holding]:translate-x-0 motion-safe:transition-[translate] motion-safe:ease-linear motion-reduce:data-[hold=holding]:-translate-x-full'
 
 /** The little screen of one state in the key. */
 export const MINI_SCREEN_CLASS =

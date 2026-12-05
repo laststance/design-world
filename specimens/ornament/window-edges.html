@@ -800,6 +800,7 @@
     overflow: hidden;
     white-space: nowrap;
     opacity: 0;
+    translate: -6px 0;
   }
   .sp .orn.side:focus-within .ob,
   .sp .orn.side.is-hover .ob {
@@ -814,11 +815,13 @@
   .sp .orn.side.is-hover .lab {
     max-width: 6rem;
     opacity: 1;
+    translate: 0 0;
   }
   @media (hover: hover) {
     .sp .orn.side:hover .lab {
       max-width: 6rem;
       opacity: 1;
+      translate: 0 0;
     }
   }
   .sp .ob.is-hover {
@@ -857,11 +860,12 @@
   .sp .moves .assembly .stack {
     flex: 1;
   }
+  /* The assembly is 80% wide and 10% in from the left: a tenth of its container is an eighth of itself */
   .sp .moves:has(#sp-or-left:checked) .assembly {
-    margin-left: 0;
+    translate: -12.5% 0;
   }
   .sp .moves:has(#sp-or-right:checked) .assembly {
-    margin-left: 20%;
+    translate: 12.5% 0;
   }
   .sp .hider:has(#sp-or-hide:checked) .orn {
     opacity: 0;
@@ -895,11 +899,11 @@
     }
     .sp .ob .lab {
       transition:
-        max-width 0.2s ease,
-        opacity 0.2s ease;
+        opacity 0.2s ease,
+        translate 0.2s ease;
     }
     .sp .moves .assembly {
-      transition: margin-left 0.3s ease;
+      transition: translate 0.3s ease;
     }
     .sp .hider .orn {
       transition:

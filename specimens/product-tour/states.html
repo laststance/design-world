@@ -551,31 +551,31 @@
     display: grid;
   }
   .sp:has(#s2:checked) .spot {
-    top: 62px;
+    translate: 0 56px;
   }
-  .sp:has(#s2:checked) .bb {
-    top: 134px;
+  .sp:has(#s2:checked) .stage > .bb {
+    translate: 0 56px;
   }
   .sp:has(#s2:checked) .stage > .bc {
-    top: 62px;
+    translate: 0 56px;
   }
   .sp:has(#s3:checked) .spot {
-    top: 118px;
+    translate: 0 112px;
   }
-  .sp:has(#s3:checked) .bb {
-    top: 190px;
+  .sp:has(#s3:checked) .stage > .bb {
+    translate: 0 112px;
   }
   .sp:has(#s3:checked) .stage > .bc {
-    top: 118px;
+    translate: 0 112px;
   }
   .sp:has(#s4:checked) .spot {
-    top: 174px;
+    translate: 0 168px;
   }
-  .sp:has(#s4:checked) .bb {
-    top: 246px;
+  .sp:has(#s4:checked) .stage > .bb {
+    translate: 0 168px;
   }
   .sp:has(#s4:checked) .stage > .bc {
-    top: 174px;
+    translate: 0 168px;
   }
   .sp:has(#s5:checked) .spot,
   .sp:has(#s5:checked) .bb,
@@ -590,9 +590,9 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .sp .spot,
-    .sp .bb,
+    .sp .stage > .bb,
     .sp .stage > .bc {
-      transition: top 0.3s ease;
+      transition: translate 0.3s ease;
     }
     .sp:has(#sp-play:checked) .bc {
       animation: sp-ping 1.4s ease-out infinite;
