@@ -25,9 +25,10 @@ const DEV_QUESTION = z.strictObject({
    * the title and the area of its entry alone, and read while tuning); an `h` marks a question that was held aside in
    * round 3 and is spent now (asked, so read like the others); an `m` marks a question of round 4, read while tuning;
    * a `k` marks a question of round 4 that is kept aside (asked once, never read while tuning); an `r` marks a
-   * description a reviewer typed into the deployed search box.
+   * description a reviewer typed into the deployed search box; an `n` marks the Japanese name of a part, typed alone
+   * as a reviewer typed it.
    */
-  id: z.string().regex(/^(?:en|ja)-[fhkmr]?\d{3}$/u),
+  id: z.string().regex(/^(?:en|ja)-[fhkmnr]?\d{3}$/u),
   language: z.enum(LANGUAGES),
   /** The words typed into the search box. */
   question: z.string().min(1),
@@ -323,6 +324,56 @@ interface ReportOptions {
    * never read while tuning, so a report of it holds counts alone. `true` unless given.
    */
   readonly listsMisses?: boolean
+  /**
+   * The group each question belongs to, by the question's id (the file it is read from). With it the report counts the
+   * first three for each group as well, so that a change that helps one kind of question and hurts another shows.
+   */
+  readonly groups?: ReadonlyMap<string, string>
+}
+
+/**
+ * Writes one line of the first-three rate for each kind a question can be of (its area, its group), the names in the
+ * order they first stand, and for each kind that asks for it a line for each language under it.
+ *
+ * {@link formatReport} calls it for the report's two lists by kind.
+ *
+ * @param ranked - The ranked questions.
+ * @param kindOf - The kind of a question, or `undefined` for one with none.
+ * @param nameWidth - The most characters of a kind's name the line shows.
+ * @param withLanguages - Whether each kind has a line for each of its languages under it.
+ * @returns The lines, in the order of the kinds.
+ *
+ * @example
+ * ```ts
+ * rateLinesBy(ranked, (question) => question.language, 12)[0] // => '  en           1 of 2     (50.0 %)'
+ * ```
+ */
+function rateLinesBy(
+  ranked: readonly RankedQuestion[],
+  kindOf: (question: RankedQuestion) => string | undefined,
+  nameWidth: number,
+  withLanguages = false,
+): string[] {
+  const kinds = [...new Set(ranked.map((question) => kindOf(question) ?? '?'))]
+  // A list by area reads in alphabetical order, a list by group in the order of the files
+  const named = withLanguages ? kinds : kinds.toSorted()
+  return named.flatMap((kind) => {
+    const inKind = ranked.filter(
+      (question) => (kindOf(question) ?? '?') === kind,
+    )
+    const languageLines = withLanguages
+      ? LANGUAGES.filter((language) =>
+          inKind.some((question) => question.language === language),
+        ).map(
+          (language) =>
+            `    ${rateLine(language, rateWithin(inKind, 3, language))}`,
+        )
+      : []
+    return [
+      `  ${rateLine(kind.slice(0, nameWidth), rateWithin(inKind, 3))}`,
+      ...languageLines,
+    ]
+  })
 }
 
 /**
@@ -344,7 +395,7 @@ export function formatReport(
   ranked: readonly RankedQuestion[],
   options: ReportOptions = {},
 ): string {
-  const { areas, listsMisses = true } = options
+  const { areas, listsMisses = true, groups } = options
   const lines: string[] = []
   // Three windows of the results: the goal's, the one the reader sees first, and all the dialog shows
   for (const places of [3, 1, 12]) {
@@ -359,17 +410,17 @@ export function formatReport(
   }
   // The areas the questions are about, so that a weak area shows
   if (areas !== undefined) {
-    lines.push('In the first 3, by area:')
-    const names = [
-      ...new Set(ranked.map((question) => areas.get(question.entry) ?? '?')),
-    ].toSorted()
-    // One line for each area
-    for (const name of names) {
-      const inArea = ranked.filter(
-        (question) => (areas.get(question.entry) ?? '?') === name,
-      )
-      lines.push(`  ${rateLine(name.slice(0, 12), rateWithin(inArea, 3))}`)
-    }
+    lines.push(
+      'In the first 3, by area:',
+      ...rateLinesBy(ranked, (question) => areas.get(question.entry), 12),
+    )
+  }
+  // The groups the questions come in, so that a group that gains or loses shows apart from the whole
+  if (groups !== undefined) {
+    lines.push(
+      'In the first 3, by group:',
+      ...rateLinesBy(ranked, (question) => groups.get(question.id), 24, true),
+    )
   }
   const misses = ranked.filter(
     (question) => question.rank === undefined || question.rank > 3,

@@ -100,6 +100,10 @@ delegates are `pstack:poteto-agent` subagents.
 - The words follow `DESIGN.md`, "The site's words", which the catalog checks: the title in sentence case (`Bar chart`,
   `DW3101`), the straight marks `'` and `"` and never `’ “ ”` (`DW3102`), and British spelling in your own sentences
   (`colour`, `centre`, `DW3103`; a name, a CSS name and a quoted term keep their source's). `pnpm writing:fix` writes them.
+- `namesJa`: the names that Japanese pages write for it, each with the address of a Japanese page that holds it (a
+  platform's documentation in Japanese, a government or company design system, Japanese Wikipedia, a Japanese article).
+  Open the page and see the name there before you write it; none where no page holds one, or where Japanese writes the
+  name in Latin letters. Then `pnpm keywords:fix` (`DW3401` to `DW3403`).
 - 3 checks, and 2 or more sources that pass the link check.
 - 1 or more specimens that run on the page. A specimen works with mouse, keyboard and touch, shows every state the thing
   has (hover, focus, press, disabled, loading, empty, error, dragging, drop target, after paste) and names each state. It

@@ -27,6 +27,7 @@ import type {
   ExhibitionKindId,
   ExhibitionPieceData,
   GalleryData,
+  JapaneseName,
   PickFindInData,
   SiteKindId,
   Source,
@@ -188,6 +189,8 @@ export interface Entry {
   /** The entry's one-sentence definition (its frontmatter `description`). */
   readonly definition: string
   readonly otherNames: readonly string[]
+  /** The names that Japanese pages write for it, each with the page that holds it; none where there is none. */
+  readonly namesJa: readonly JapaneseName[]
   readonly describedAs: readonly string[]
   /** The same plain phrases in Japanese. */
   readonly describedAsJa: readonly string[]
@@ -871,14 +874,15 @@ function readEntry(
     page.otherNames,
     page.describedAs,
     page.describedAsJa,
+    page.namesJa.map(({ name }) => name),
   )
-  // Blume indexes search.keywords, which have to follow otherNames, describedAs and describedAsJa
+  // Blume indexes search.keywords, which have to follow otherNames, namesJa, describedAs and describedAsJa
   if (JSON.stringify(page.search.keywords) !== JSON.stringify(keywords)) {
     problems.push({
       code: 'DW1204',
       file: file.path,
       key: 'search.keywords',
-      message: `must be ${JSON.stringify(keywords)}, the words derived from otherNames, describedAs and describedAsJa: run \`pnpm keywords:fix\`, which writes them.`,
+      message: `must be ${JSON.stringify(keywords)}, the words derived from otherNames, namesJa, describedAs and describedAsJa: run \`pnpm keywords:fix\`, which writes them.`,
     })
   }
   return {
@@ -889,6 +893,7 @@ function readEntry(
     title: page.title,
     definition: page.description,
     otherNames: page.otherNames,
+    namesJa: page.namesJa,
     describedAs: page.describedAs,
     describedAsJa: page.describedAsJa,
     notTheSameAs: page.notTheSameAs,
