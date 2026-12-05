@@ -358,7 +358,7 @@ test('the inventory holds this many rows of each of the goal’s thirteen kinds 
   })
 })
 
-test('the inventory holds 269 rows that have a destination in the Atlas, 12 of them with more than one entry', () => {
+test('the inventory holds 273 rows that have a destination in the Atlas, 12 of them with more than one entry', () => {
   // Arrange
   const catalog = loadCatalog()
   const inventory = readInventory()
@@ -367,7 +367,7 @@ test('the inventory holds 269 rows that have a destination in the Atlas, 12 of t
   const destinations = inventory.rows.map((row) => destinationsOf(catalog, row))
 
   // Assert
-  expect(destinations.filter((entries) => entries.length > 0)).toHaveLength(269)
+  expect(destinations.filter((entries) => entries.length > 0)).toHaveLength(273)
   expect(destinations.filter((entries) => entries.length > 1)).toHaveLength(12)
 })
 
@@ -385,7 +385,7 @@ test('this many rows are held by one source, by two, and so on up to nine', () =
 
   // Assert
   expect(rowsBySourceCount).toEqual({
-    1: 2092,
+    1: 2093,
     2: 160,
     3: 42,
     4: 16,
@@ -424,7 +424,7 @@ test('each source holds this many rows of the inventory: a source with two pages
     'wai-aria-apg': 29,
     'laws-of-ux': 30,
     mdn: 992,
-    'entries-cited': 25,
+    'entries-cited': 26,
   })
 })
 
