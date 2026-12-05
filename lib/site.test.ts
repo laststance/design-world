@@ -16,7 +16,7 @@ test('says in its one sentence what every entry gives, what it is used for and t
   // Arrange
   // The default meta description and the social card's subtitle, which every page without its own description carries
   const expectedDescription =
-    'Interface patterns for developers who build UI with a coding agent: each entry names a pattern, says what it is used for and runs the variants it has.'
+    'Interface patterns for developers who build UI with a coding agent: each entry names a pattern and says what it is used for.'
 
   // Act
   const description = SITE_DESCRIPTION

@@ -3,7 +3,7 @@ export const SITE_NAME = 'Design World'
 
 /** What the site is, in one sentence: the default meta description and the social card's subtitle. */
 export const SITE_DESCRIPTION =
-  'Interface patterns for developers who build UI with a coding agent: each entry names a pattern, says what it is used for and runs the variants it has.'
+  'Interface patterns for developers who build UI with a coding agent: each entry names a pattern and says what it is used for.'
 
 /**
  * What the search dialog asks for in its field, and what every control that opens the dialog says before the reader
