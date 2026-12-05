@@ -5,7 +5,7 @@
     - heading "Done list" [level=2]
     - paragraph: Your finished jobs, newest first
     - status: 3 wins
-    - button "Filter, 2 applied": Filter
+    - button "Filter 2 applied"
     - button "Clear all"
     - list "Applied filters":
       - listitem:
