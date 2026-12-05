@@ -810,6 +810,384 @@
     "entry": "drag-and-drop"
   },
   {
+    "id": "en-136",
+    "language": "en",
+    "question": "grid of rows and columns where clicking a column header sorts the list",
+    "entry": "data-table"
+  },
+  {
+    "id": "en-137",
+    "language": "en",
+    "question": "little calendar that opens under a field so I can pick a day",
+    "entry": "date-picker"
+  },
+  {
+    "id": "en-138",
+    "language": "en",
+    "question": "tiny arrow beside a folder label that rotates to open or close its contents",
+    "entry": "disclosure-triangle"
+  },
+  {
+    "id": "en-139",
+    "language": "en",
+    "question": "pressing a button drops a compact column of choices right underneath",
+    "entry": "dropdown-menu"
+  },
+  {
+    "id": "en-140",
+    "language": "en",
+    "question": "huge banner section at the very top of a site with a big headline and a main button",
+    "entry": "hero"
+  },
+  {
+    "id": "en-141",
+    "language": "en",
+    "question": "select a region of an uploaded photo by moving a rectangle's sides inward",
+    "entry": "image-cropper"
+  },
+  {
+    "id": "en-142",
+    "language": "en",
+    "question": "a wiggly line across a graph that shows how a number changes over weeks",
+    "entry": "line-chart"
+  },
+  {
+    "id": "en-143",
+    "language": "en",
+    "question": "dropdown where I can tick several options and they all show in the box",
+    "entry": "multi-select"
+  },
+  {
+    "id": "en-144",
+    "language": "en",
+    "question": "a circle sliced into coloured wedges showing the share each part takes",
+    "entry": "pie-chart"
+  },
+  {
+    "id": "en-145",
+    "language": "en",
+    "question": "small speech-bubble panel with a pointer, opened from a button, holding extra details",
+    "entry": "popover"
+  },
+  {
+    "id": "en-146",
+    "language": "en",
+    "question": "little grip at the corner of a panel that I grab to make it larger or smaller",
+    "entry": "resize-handle"
+  },
+  {
+    "id": "en-147",
+    "language": "en",
+    "question": "window split in halves with a draggable divider that changes how much room each side gets",
+    "entry": "split-view"
+  },
+  {
+    "id": "en-148",
+    "language": "en",
+    "question": "menu entry with a little arrow that opens another list to its side",
+    "entry": "submenu"
+  },
+  {
+    "id": "en-149",
+    "language": "en",
+    "question": "strip of clickable section names; selecting one reveals a different pane",
+    "entry": "tabs"
+  },
+  {
+    "id": "en-150",
+    "language": "en",
+    "question": "large input where I can type many lines, like a comment or a message",
+    "entry": "textarea"
+  },
+  {
+    "id": "en-151",
+    "language": "en",
+    "question": "events hung on a vertical line, ordered by date",
+    "entry": "timeline"
+  },
+  {
+    "id": "en-152",
+    "language": "en",
+    "question": "three dots lined up that open further options",
+    "entry": "the-three-dots"
+  },
+  {
+    "id": "en-153",
+    "language": "en",
+    "question": "grid of nine little squares in a header that opens a launcher for other apps",
+    "entry": "waffle-menu"
+  },
+  {
+    "id": "en-154",
+    "language": "en",
+    "question": "a strip of icon buttons above a document for the most used commands",
+    "entry": "toolbar"
+  },
+  {
+    "id": "en-155",
+    "language": "en",
+    "question": "stripped-down structure of a web page that assistive tools consume instead of pixels",
+    "entry": "accessibility-tree"
+  },
+  {
+    "id": "en-156",
+    "language": "en",
+    "question": "never-ending list of posts that loads more while scrolling down",
+    "entry": "feed"
+  },
+  {
+    "id": "en-157",
+    "language": "en",
+    "question": "text attached to a field telling what to type, which blind users hear read aloud",
+    "entry": "form-labels"
+  },
+  {
+    "id": "en-158",
+    "language": "en",
+    "question": "using headings in order so a page has a proper outline from big to small",
+    "entry": "heading-structure"
+  },
+  {
+    "id": "en-159",
+    "language": "en",
+    "question": "being able to do everything on a site with only the keyboard and no mouse",
+    "entry": "keyboard-accessibility"
+  },
+  {
+    "id": "en-160",
+    "language": "en",
+    "question": "never relying on colour alone, like red text only, to show something important",
+    "entry": "use-of-color"
+  },
+  {
+    "id": "en-161",
+    "language": "en",
+    "question": "the name shown in a browser tab telling which page is open",
+    "entry": "page-title"
+  },
+  {
+    "id": "en-162",
+    "language": "en",
+    "question": "how two overlapping layers mix, like multiply or screen",
+    "entry": "blend-mode"
+  },
+  {
+    "id": "en-163",
+    "language": "en",
+    "question": "how see-through something is, from fully solid to invisible",
+    "entry": "opacity"
+  },
+  {
+    "id": "en-164",
+    "language": "en",
+    "question": "hues neighbouring each other around the colour wheel, calm together",
+    "entry": "analogous-colors"
+  },
+  {
+    "id": "en-165",
+    "language": "en",
+    "question": "panel waiting outside the screen that slides in after tapping the menu button",
+    "entry": "off-canvas"
+  },
+  {
+    "id": "en-166",
+    "language": "en",
+    "question": "sending a smaller version of a picture to a phone so the page loads faster",
+    "entry": "responsive-images"
+  },
+  {
+    "id": "en-167",
+    "language": "en",
+    "question": "the small square picture representing an app on my phone's home screen",
+    "entry": "app-icons"
+  },
+  {
+    "id": "en-168",
+    "language": "en",
+    "question": "when the pointer rests over something without pressing it and the look changes",
+    "entry": "hover"
+  },
+  {
+    "id": "en-169",
+    "language": "en",
+    "question": "a look that tells you what you can do with a thing, like a button that seems pressable",
+    "entry": "affordance"
+  },
+  {
+    "id": "en-170",
+    "language": "en",
+    "question": "a board with no edges that I can move around and zoom in forever",
+    "entry": "infinite-canvas"
+  },
+  {
+    "id": "en-171",
+    "language": "en",
+    "question": "making a picture fill its frame by cropping instead of stretching it out of shape",
+    "entry": "object-fit"
+  },
+  {
+    "id": "en-172",
+    "language": "en",
+    "question": "elements piled vertically with identical spacing between each one",
+    "entry": "stack"
+  },
+  {
+    "id": "en-173",
+    "language": "en",
+    "question": "all sizes and gaps are multiples of 8 so everything lines up",
+    "entry": "eight-point-grid"
+  },
+  {
+    "id": "en-174",
+    "language": "en",
+    "question": "the first picture dissolves away while the second emerges over it",
+    "entry": "crossfade"
+  },
+  {
+    "id": "en-175",
+    "language": "en",
+    "question": "digits that roll up and down like the mileage counter of a car",
+    "entry": "odometer"
+  },
+  {
+    "id": "en-176",
+    "language": "en",
+    "question": "letters flicker through random characters before settling on the real word",
+    "entry": "text-scramble"
+  },
+  {
+    "id": "en-177",
+    "language": "en",
+    "question": "cards that swing slightly in 3D towards my mouse pointer",
+    "entry": "three-d-tilt"
+  },
+  {
+    "id": "en-178",
+    "language": "en",
+    "question": "navigation bar vanishing during downward scrolling, returning upon scrolling back up",
+    "entry": "hide-on-scroll-header"
+  },
+  {
+    "id": "en-179",
+    "language": "en",
+    "question": "numbers that flip over like cards on an old desk clock",
+    "entry": "flip-clock"
+  },
+  {
+    "id": "en-180",
+    "language": "en",
+    "question": "the first steps that welcome a new user and show them around",
+    "entry": "onboarding"
+  },
+  {
+    "id": "en-181",
+    "language": "en",
+    "question": "the browser filling in my name and address by itself",
+    "entry": "autofill"
+  },
+  {
+    "id": "en-182",
+    "language": "en",
+    "question": "a little reward icon I unlock for reaching a goal",
+    "entry": "achievement-badge"
+  },
+  {
+    "id": "en-183",
+    "language": "en",
+    "question": "grid of cells holding numbers and formulas that total them",
+    "entry": "spreadsheet"
+  },
+  {
+    "id": "en-184",
+    "language": "en",
+    "question": "buttons drawn like real leather, wood and metal objects",
+    "entry": "skeuomorphism"
+  },
+  {
+    "id": "en-185",
+    "language": "en",
+    "question": "shiny see-through panels that bend and blur the things behind them",
+    "entry": "liquid-glass"
+  },
+  {
+    "id": "en-186",
+    "language": "en",
+    "question": "metallic bubbly futuristic shapes typical of the late 1990s and early 2000s",
+    "entry": "y2k-digital-aesthetic"
+  },
+  {
+    "id": "en-187",
+    "language": "en",
+    "question": "puffy soft shapes that look moulded from modelling clay",
+    "entry": "claymorphism"
+  },
+  {
+    "id": "en-188",
+    "language": "en",
+    "question": "shared names that stand for exact colour and size values across a team",
+    "entry": "design-tokens"
+  },
+  {
+    "id": "en-189",
+    "language": "en",
+    "question": "writing a whole line only in capital letters",
+    "entry": "all-caps"
+  },
+  {
+    "id": "en-190",
+    "language": "en",
+    "question": "a sentence that mixes Arabic and English so the reading direction flips inside it",
+    "entry": "bidirectional-text"
+  },
+  {
+    "id": "en-191",
+    "language": "en",
+    "question": "shortened word whose full meaning appears on hover",
+    "entry": "abbreviation"
+  },
+  {
+    "id": "en-192",
+    "language": "en",
+    "question": "gap between words within a line of text",
+    "entry": "word-spacing"
+  },
+  {
+    "id": "en-193",
+    "language": "en",
+    "question": "splitting long information into small groups so people can remember it",
+    "entry": "chunking"
+  },
+  {
+    "id": "en-194",
+    "language": "en",
+    "question": "how much mental effort a screen demands from the person using it",
+    "entry": "cognitive-load"
+  },
+  {
+    "id": "en-195",
+    "language": "en",
+    "question": "big and close targets are quicker to hit with a pointer",
+    "entry": "fitts-law"
+  },
+  {
+    "id": "en-196",
+    "language": "en",
+    "question": "the app keeps telling me what is happening so I never have to guess",
+    "entry": "visibility-of-system-status"
+  },
+  {
+    "id": "en-197",
+    "language": "en",
+    "question": "pale example text inside an empty box that vanishes once I type",
+    "entry": "placeholder-text"
+  },
+  {
+    "id": "en-198",
+    "language": "en",
+    "question": "the front page you land on from the bare web address",
+    "entry": "home-page"
+  },
+  {
     "id": "ja-001",
     "language": "ja",
     "question": "アイコンの角についている赤い丸の数字",
@@ -1618,5 +1996,383 @@
     "language": "ja",
     "question": "マウスでつかんで、別の場所で離すと移動できる操作",
     "entry": "drag-and-drop"
+  },
+  {
+    "id": "ja-136",
+    "language": "ja",
+    "question": "見出しを押して順に並べ替えられる、たくさんの行と列が並んだ表",
+    "entry": "data-table"
+  },
+  {
+    "id": "ja-137",
+    "language": "ja",
+    "question": "入力欄の下にカレンダーが開いて、日にちを選べるもの",
+    "entry": "date-picker"
+  },
+  {
+    "id": "ja-138",
+    "language": "ja",
+    "question": "フォルダの名前の横にある、向きが変わって中身を出し入れする小さな三角",
+    "entry": "disclosure-triangle"
+  },
+  {
+    "id": "ja-139",
+    "language": "ja",
+    "question": "ボタンを押すと、すぐ下に操作の選択肢が並んで現れるもの",
+    "entry": "dropdown-menu"
+  },
+  {
+    "id": "ja-140",
+    "language": "ja",
+    "question": "ページ冒頭に大きく広がる宣伝の領域で、強い一言と目立つボタンが載る",
+    "entry": "hero"
+  },
+  {
+    "id": "ja-141",
+    "language": "ja",
+    "question": "写真の上の枠の角を動かして、残したい範囲を決める操作",
+    "entry": "image-cropper"
+  },
+  {
+    "id": "ja-142",
+    "language": "ja",
+    "question": "週ごとの数字の移り変わりを、折れた線でつないで見せるグラフ",
+    "entry": "line-chart"
+  },
+  {
+    "id": "ja-143",
+    "language": "ja",
+    "question": "複数の項目に印を付けて、選んだものが入力欄の中に並ぶ選択欄",
+    "entry": "multi-select"
+  },
+  {
+    "id": "ja-144",
+    "language": "ja",
+    "question": "円をいくつもの扇形に分けて、全体の中での割合を示す図",
+    "entry": "pie-chart"
+  },
+  {
+    "id": "ja-145",
+    "language": "ja",
+    "question": "押したボタンのそばに矢印つきで出て、補足の内容を見せる小さな吹き出し",
+    "entry": "popover"
+  },
+  {
+    "id": "ja-146",
+    "language": "ja",
+    "question": "パネルの角にある、つかんで大きさを変えるための小さな持ち手",
+    "entry": "resize-handle"
+  },
+  {
+    "id": "ja-147",
+    "language": "ja",
+    "question": "二つの領域が並んで、間の境界線を動かして広さを変えられる画面",
+    "entry": "split-view"
+  },
+  {
+    "id": "ja-148",
+    "language": "ja",
+    "question": "矢印の付いた項目に乗せると、横にもう一段メニューが開くもの",
+    "entry": "submenu"
+  },
+  {
+    "id": "ja-149",
+    "language": "ja",
+    "question": "見出しがずらっと並び、選んだ見出しの内容だけが下に現れる部品",
+    "entry": "tabs"
+  },
+  {
+    "id": "ja-150",
+    "language": "ja",
+    "question": "コメントやメッセージのように、何行も書き込める大きな入力欄",
+    "entry": "textarea"
+  },
+  {
+    "id": "ja-151",
+    "language": "ja",
+    "question": "出来事が日付の順に縦の線にぶら下がって並んでいる表示",
+    "entry": "timeline"
+  },
+  {
+    "id": "ja-152",
+    "language": "ja",
+    "question": "点が三つ並んでいて、押すと他の操作が出るアイコン",
+    "entry": "the-three-dots"
+  },
+  {
+    "id": "ja-153",
+    "language": "ja",
+    "question": "ヘッダーにある九つの点の格子で、押すとほかのアプリへの入口が開くもの",
+    "entry": "waffle-menu"
+  },
+  {
+    "id": "ja-154",
+    "language": "ja",
+    "question": "書類の上に並んで、よく使う操作ができる小さな絵のボタンの帯",
+    "entry": "toolbar"
+  },
+  {
+    "id": "ja-155",
+    "language": "ja",
+    "question": "読み上げソフトが、見た目ではなく読み取っているページの簡略な構造",
+    "entry": "accessibility-tree"
+  },
+  {
+    "id": "ja-156",
+    "language": "ja",
+    "question": "下へ進むほど新しい投稿がどんどん追加されて続いていく一覧",
+    "entry": "feed"
+  },
+  {
+    "id": "ja-157",
+    "language": "ja",
+    "question": "入力欄のそばにあって、何を入れるかを教え、読み上げ時にも伝わる言葉",
+    "entry": "form-labels"
+  },
+  {
+    "id": "ja-158",
+    "language": "ja",
+    "question": "大きい見出しから小さい見出しへと順序よく使って、ページの骨組みを作ること",
+    "entry": "heading-structure"
+  },
+  {
+    "id": "ja-159",
+    "language": "ja",
+    "question": "マウスなしで、キーボードだけでサイトのすべてを操作できること",
+    "entry": "keyboard-accessibility"
+  },
+  {
+    "id": "ja-160",
+    "language": "ja",
+    "question": "赤い文字の色だけに頼らず、色以外の手がかりでも大事なことを伝えること",
+    "entry": "use-of-color"
+  },
+  {
+    "id": "ja-161",
+    "language": "ja",
+    "question": "タブの上に書かれていて、いま開いているページが何かを示す文字",
+    "entry": "page-title"
+  },
+  {
+    "id": "ja-162",
+    "language": "ja",
+    "question": "重なった二つの層が混ざる方法で、乗算やスクリーンなどがあるもの",
+    "entry": "blend-mode"
+  },
+  {
+    "id": "ja-163",
+    "language": "ja",
+    "question": "完全に見えている状態から消えるまでの、どれくらい透けているかの度合い",
+    "entry": "opacity"
+  },
+  {
+    "id": "ja-164",
+    "language": "ja",
+    "question": "色相環で隣り合っていて、一緒に使うと穏やかに見える色どうし",
+    "entry": "analogous-colors"
+  },
+  {
+    "id": "ja-165",
+    "language": "ja",
+    "question": "画面の外に待機していて、メニューを押すと横から滑り込んでくるパネル",
+    "entry": "off-canvas"
+  },
+  {
+    "id": "ja-166",
+    "language": "ja",
+    "question": "スマホにはもっと軽い大きさの写真を渡して、ページを速く開かせる工夫",
+    "entry": "responsive-images"
+  },
+  {
+    "id": "ja-167",
+    "language": "ja",
+    "question": "スマホのホーム画面に並んでいる、アプリを表す小さな四角い絵",
+    "entry": "app-icons"
+  },
+  {
+    "id": "ja-168",
+    "language": "ja",
+    "question": "押さずにポインターを乗せただけで、見た目が変化する状態",
+    "entry": "hover"
+  },
+  {
+    "id": "ja-169",
+    "language": "ja",
+    "question": "押せそうなボタンのように、見ただけで何ができるかが伝わる手がかり",
+    "entry": "affordance"
+  },
+  {
+    "id": "ja-170",
+    "language": "ja",
+    "question": "端がなく、どこまでも動かして拡大縮小できる広い作業面",
+    "entry": "infinite-canvas"
+  },
+  {
+    "id": "ja-171",
+    "language": "ja",
+    "question": "写真を引き伸ばしてゆがませずに、切り取る形で枠いっぱいに収める設定",
+    "entry": "object-fit"
+  },
+  {
+    "id": "ja-172",
+    "language": "ja",
+    "question": "要素が上から下へ、同じ間隔をあけて積み重なって並ぶ配置",
+    "entry": "stack"
+  },
+  {
+    "id": "ja-173",
+    "language": "ja",
+    "question": "大きさやすき間を全部8の倍数にして、全体をそろえる決まり",
+    "entry": "eight-point-grid"
+  },
+  {
+    "id": "ja-174",
+    "language": "ja",
+    "question": "一つの画像が薄れていく間に、重なって次の画像が浮かび上がる切り替え",
+    "entry": "crossfade"
+  },
+  {
+    "id": "ja-175",
+    "language": "ja",
+    "question": "車の走行距離計のように、数字の桁がくるくる回って変わる表示",
+    "entry": "odometer"
+  },
+  {
+    "id": "ja-176",
+    "language": "ja",
+    "question": "ランダムな文字がちらちら入れ替わって、最後に本当の言葉に決まる演出",
+    "entry": "text-scramble"
+  },
+  {
+    "id": "ja-177",
+    "language": "ja",
+    "question": "カーソルの動きに合わせて、奥行きのあるように傾くカード",
+    "entry": "three-d-tilt"
+  },
+  {
+    "id": "ja-178",
+    "language": "ja",
+    "question": "下へ読み進めると見えなくなり、上へ戻すとまた現れる上部の帯",
+    "entry": "hide-on-scroll-header"
+  },
+  {
+    "id": "ja-179",
+    "language": "ja",
+    "question": "昔の卓上時計のように、数字の札がぱたんとめくれて変わる表示",
+    "entry": "flip-clock"
+  },
+  {
+    "id": "ja-180",
+    "language": "ja",
+    "question": "新しく使い始めた人を迎えて、最初に使い方を案内していく流れ",
+    "entry": "onboarding"
+  },
+  {
+    "id": "ja-181",
+    "language": "ja",
+    "question": "名前や住所を、ブラウザが自分で入力欄に入れてくれること",
+    "entry": "autofill"
+  },
+  {
+    "id": "ja-182",
+    "language": "ja",
+    "question": "目標を達成すると手に入る、ごほうびの小さな印",
+    "entry": "achievement-badge"
+  },
+  {
+    "id": "ja-183",
+    "language": "ja",
+    "question": "升目に数字や計算式を入れて、合計などを出せる表",
+    "entry": "spreadsheet"
+  },
+  {
+    "id": "ja-184",
+    "language": "ja",
+    "question": "革や木や金属の本物の物体に似せて描かれた、ボタンやアプリの見た目",
+    "entry": "skeuomorphism"
+  },
+  {
+    "id": "ja-185",
+    "language": "ja",
+    "question": "後ろにあるものを曲げたりぼかしたりして見せる、つやのある透明なパネル",
+    "entry": "liquid-glass"
+  },
+  {
+    "id": "ja-186",
+    "language": "ja",
+    "question": "二〇〇〇年前後の、銀色や泡のような未来っぽい形をした見た目",
+    "entry": "y2k-digital-aesthetic"
+  },
+  {
+    "id": "ja-187",
+    "language": "ja",
+    "question": "粘土でつくったように、ふっくらと柔らかく見える形",
+    "entry": "claymorphism"
+  },
+  {
+    "id": "ja-188",
+    "language": "ja",
+    "question": "色や大きさに名前をつけて、チーム全体で共有する値",
+    "entry": "design-tokens"
+  },
+  {
+    "id": "ja-189",
+    "language": "ja",
+    "question": "一行の文字をすべて大文字で書くこと",
+    "entry": "all-caps"
+  },
+  {
+    "id": "ja-190",
+    "language": "ja",
+    "question": "アラビア語と英語が混ざって、読む向きが途中で入れ替わる文章",
+    "entry": "bidirectional-text"
+  },
+  {
+    "id": "ja-191",
+    "language": "ja",
+    "question": "言葉を短くした形で、カーソルを乗せると元の意味が出るもの",
+    "entry": "abbreviation"
+  },
+  {
+    "id": "ja-192",
+    "language": "ja",
+    "question": "一行の文章で、言葉と言葉の間にあけるすき間",
+    "entry": "word-spacing"
+  },
+  {
+    "id": "ja-193",
+    "language": "ja",
+    "question": "長い情報を小さなかたまりに分けて、覚えやすくすること",
+    "entry": "chunking"
+  },
+  {
+    "id": "ja-194",
+    "language": "ja",
+    "question": "画面を使う人の頭にどれだけの負担がかかるかという度合い",
+    "entry": "cognitive-load"
+  },
+  {
+    "id": "ja-195",
+    "language": "ja",
+    "question": "大きくて近い的ほど、カーソルで素早く当てられるという法則",
+    "entry": "fitts-law"
+  },
+  {
+    "id": "ja-196",
+    "language": "ja",
+    "question": "今どうなっているかをアプリが伝え続けて、迷わせない考え方",
+    "entry": "visibility-of-system-status"
+  },
+  {
+    "id": "ja-197",
+    "language": "ja",
+    "question": "何も入っていない入力欄に薄く出ている例で、書き始めると消える文字",
+    "entry": "placeholder-text"
+  },
+  {
+    "id": "ja-198",
+    "language": "ja",
+    "question": "サイトのアドレスだけを入れたときに最初に開く玄関のページ",
+    "entry": "home-page"
   }
 ]
