@@ -1,6 +1,6 @@
-/* The Atlas index (`AtlasAreas.astro`): one tile for each area, a still, the name as the tile's link, the count and the
-   sentence, with no card round it. The opening and the sections are the front doors' own (`index-page.css`). The
-   rules carry the page's root to outrank Blume's article styles. */
+/* The Atlas index (`AtlasAreas.astro`): one tile for each area, the centre of a still, the name as the tile's link, the
+   count and the sentence, with no card round it. The opening and the sections are the front doors' own
+   (`index-page.css`). The rules carry the page's root to outrank Blume's article styles. */
 
 /* The resets come first; each class rule below has the same weight and so wins by coming later. */
 .atlas-page[data-atlas-page] :where(.atlas-tiles, .atlas-tile) {
@@ -34,20 +34,32 @@
   }
 }
 
+/* A tile has four rows: the picture, the name, the count and the sentence. Its link spans the four (below), so the link's
+   box is the whole tile, and the corners are the picture's. */
 [data-atlas-page] .atlas-tile {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(4, auto);
   align-content: start;
   gap: var(--space-4);
+  border-radius: var(--r-media);
 }
 
-/* The still shows whole, never cropped, on a ground of its own, in the corners of key art; the picture is no part of
-   the link, whose stretched box takes the press for the whole tile. */
+/* Every part stands in the one column: the link lies over the rows of the others, which a part with no column of its own
+   would not allow (it would find the next free one). */
+[data-atlas-page] .atlas-tile > * {
+  grid-column: 1;
+}
+
+/* The picture is the part of the still that tells the area, not the window at a third: the still's centre at
+   `--still-zoom`, scaled from its middle inside the box, which clips it to the media corners and draws its outline
+   (`.still-picture`, theme.css). The 16:9 box keeps its room before the picture arrives, and the picture is no part of
+   the link: the link's stretched box takes the press for the whole tile. */
 [data-atlas-page] .atlas-tile-art {
   display: block;
-  overflow: hidden;
+  grid-row: 1;
   margin-bottom: var(--space-8);
-  border-radius: var(--r-media);
   background: var(--s2);
   aspect-ratio: 16 / 9;
 }
@@ -56,10 +68,18 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
+  scale: var(--still-zoom);
 }
 
+/* The link's box is the whole tile, laid over the four rows, whose rows it takes over (a subgrid) so that its name stays
+   in the second. So the page's double focus ring (theme.css, `:focus-visible`) surrounds the whole tile, concentric with
+   the picture's corners, and stands on the control the keyboard is on. */
 [data-atlas-page] .atlas-tile-link {
+  display: grid;
+  grid-row: 1 / span 4;
+  grid-template-rows: subgrid;
+  border-radius: var(--r-media);
   color: var(--fg);
   font-size: var(--type-heading-4);
   font-weight: 500;
@@ -75,26 +95,36 @@
   content: '';
 }
 
+/* Under a hovering pointer anywhere on the tile the name is underlined and the picture's outline rises. */
 @media (hover: hover) {
   [data-atlas-page] .atlas-tile-link:hover .atlas-tile-title {
     text-decoration: underline;
     text-decoration-color: var(--fg-3);
     text-underline-offset: 3px;
   }
+
+  [data-atlas-page] .atlas-tile:hover .still-picture::after {
+    outline-color: var(--image-outline-hover);
+  }
 }
 
-/* One box of its own, which a picture can be taken of (lib/shared-transitions.ts). */
+/* One box of its own, which a picture can be taken of (lib/shared-transitions.ts): as wide as its words, in the second
+   row of the tile. */
 [data-atlas-page] .atlas-tile-title {
   display: inline-block;
+  grid-row: 2;
+  justify-self: start;
 }
 
 [data-atlas-page] .atlas-tile-count {
+  grid-row: 3;
   color: var(--fg-3);
   font-size: var(--type-ui);
   line-height: 1.5;
 }
 
 [data-atlas-page] .atlas-tile-description {
+  grid-row: 4;
   max-width: var(--measure);
   color: var(--fg-2);
   font-size: var(--type-lead);
