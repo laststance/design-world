@@ -80,7 +80,7 @@ async function outlineColourOf(
     }
     // A colour the canvas cannot read leaves the opaque black set first, which the test then reports
     context.fillStyle = '#000'
-    context.fillStyle = getComputedStyle(element, '::after').outlineColor
+    context.fillStyle = getComputedStyle(element).outlineColor
     context.fillRect(0, 0, 1, 1)
     const [red = 0, green = 0, blue = 0, alpha = 0] = context.getImageData(
       0,
@@ -98,9 +98,9 @@ async function outlineColourOf(
 // Each width is a set of tests of its own
 for (const width of WIDTHS_PX) {
   // protects=every picture of the Atlas and of the Variants index stands in a box with the image outline: 1px, inside
-  // the edge, pure white at 10%, over the media corners; fails_when=a tile draws a picture without the class, the
-  // outline takes a colour of the palette or another width, or the box no longer clips the picture; no_claim=how the
-  // edge looks to a reader is judged by a reader
+  // the edge, pure white at 10%, over the media corners, and the picture is not transformed; fails_when=a tile draws a
+  // picture without the class, the outline takes a colour of the palette or another width, the box no longer clips the
+  // picture, or the picture is scaled; no_claim=whether the line is seen is held by the test of the edge's pixels
   test(`every still on the Atlas and on the Variants index has the image outline: 1px, inside the edge, white at 10% (${width}px)`, async ({
     page,
   }) => {
@@ -138,11 +138,12 @@ for (const width of WIDTHS_PX) {
           if (box === null) {
             return [`${image.getAttribute('src')} stands in no .still-picture`]
           }
-          const outline = getComputedStyle(box, '::after')
+          const outline = getComputedStyle(box)
           const [red = 0, green = 0, blue = 0, alpha = 0] = colourAsRgba(
             outline.outlineColor,
           )
-          const boxStyle = getComputedStyle(box)
+          const boxStyle = outline
+          const imageStyle = getComputedStyle(image)
           return [
             ...(outline.outlineWidth === '1px'
               ? []
@@ -164,6 +165,10 @@ for (const width of WIDTHS_PX) {
             ...(boxStyle.borderTopLeftRadius === '8px'
               ? []
               : [`box corner is ${boxStyle.borderTopLeftRadius}`]),
+            // A scaled or moved picture is a layer of its own, which paints over the box's outline
+            ...(imageStyle.scale === 'none' && imageStyle.transform === 'none'
+              ? []
+              : ['the picture is transformed, so it paints over the outline']),
           ].map((problem) => `${image.getAttribute('src')}: ${problem}`)
         })
       })
@@ -176,6 +181,152 @@ for (const width of WIDTHS_PX) {
     expect(picturesByPage['/atlas']).toBeGreaterThanOrEqual(13)
     expect(picturesByPage['/variants']).toBeGreaterThan(100)
     expect(problemsByPage).toEqual({ '/atlas': [], '/variants': [] })
+  })
+
+  // protects=the outline is seen: the edge of a tile's picture, as the browser draws it, differs from the same edge with the
+  // outline made clear, and the inside of the picture does not; fails_when=the picture paints over the outline (it is
+  // transformed, or a box lies over it and hides it), or the outline is drawn outside the edge where the box clips it;
+  // no_claim=the colour of the outline is held by the test of the computed styles
+  test(`the outline shows on the edge of the picture of an Atlas tile and of a Variants tile, and not inside it (${width}px)`, async ({
+    page,
+  }) => {
+    // Arrange
+    const edgesByPage: Record<string, { edge: number; inside: number }> = {}
+
+    // Act
+    // Each page is looked at on one tile
+    for (const [address, tile] of [
+      ['/atlas', '[data-area-id="components"]'],
+      ['/variants', '[data-variant-id="drawer--push"]'],
+    ] as const) {
+      await openAt(page, address, width)
+      const picture = page.locator(`${tile} .still-picture`)
+      await picture.scrollIntoViewIfNeeded()
+      // The picture has been drawn before it is looked at
+      await expect
+        .poll(async () =>
+          picture
+            .locator('img')
+            .evaluate(
+              (image) =>
+                image instanceof HTMLImageElement &&
+                image.complete &&
+                image.naturalWidth > 0,
+            ),
+        )
+        .toBe(true)
+      const withOutline = (await picture.screenshot()).toString('base64')
+      await picture.evaluate((element) => {
+        element.style.outlineColor = 'transparent'
+      })
+      const withoutOutline = (await picture.screenshot()).toString('base64')
+      edgesByPage[address] = await page.evaluate(
+        async ({ first, second }) => {
+          const read = async (
+            base64: string,
+          ): Promise<{
+            data: Uint8ClampedArray
+            width: number
+            height: number
+          }> => {
+            const blob = await (
+              await fetch(`data:image/png;base64,${base64}`)
+            ).blob()
+            const bitmap = await createImageBitmap(blob)
+            const canvas = document.createElement('canvas')
+            canvas.width = bitmap.width
+            canvas.height = bitmap.height
+            const context = canvas.getContext('2d', {
+              willReadFrequently: true,
+            })
+            // A page without a canvas cannot read a picture: the test says so, and does not pass on nothing
+            if (context === null) {
+              throw new Error('The page has no 2D canvas.')
+            }
+            context.drawImage(bitmap, 0, 0)
+            return {
+              data: context.getImageData(0, 0, bitmap.width, bitmap.height)
+                .data,
+              width: bitmap.width,
+              height: bitmap.height,
+            }
+          }
+          const [one, other] = await Promise.all([read(first), read(second)])
+          const ringPx = Math.round(window.devicePixelRatio)
+          // A box at a fraction of a pixel leaves its last row and column of the picture half in, so a side's band is two
+          // outlines wide
+          const bandPx = 2 * ringPx
+          const cornerPx = 12 * ringPx
+          const differsAt = (row: number, column: number): boolean => {
+            const index = (row * one.width + column) * 4
+            return (
+              Math.abs((one.data[index] ?? 0) - (other.data[index] ?? 0)) +
+                Math.abs(
+                  (one.data[index + 1] ?? 0) - (other.data[index + 1] ?? 0),
+                ) +
+                Math.abs(
+                  (one.data[index + 2] ?? 0) - (other.data[index + 2] ?? 0),
+                ) >=
+              6
+            )
+          }
+          // Each side of the picture, with the pixels of its band along each place of the side
+          const sides = {
+            top: (place: number, depth: number) => differsAt(depth, place),
+            bottom: (place: number, depth: number) =>
+              differsAt(one.height - 1 - depth, place),
+            left: (place: number, depth: number) => differsAt(place, depth),
+            right: (place: number, depth: number) =>
+              differsAt(place, one.width - 1 - depth),
+          }
+          const isHorizontal = (side: string): boolean =>
+            side === 'top' || side === 'bottom'
+          // The share of the places of a side, corners left out, where some pixel of its band differs
+          const edge = Math.min(
+            ...Object.entries(sides).map(([side, differsIn]) => {
+              const length = isHorizontal(side) ? one.width : one.height
+              let places = 0
+              let placesThatDiffer = 0
+              // Each place along the side, but not the rounded corners
+              for (
+                let place = cornerPx;
+                place < length - cornerPx;
+                place += 1
+              ) {
+                places += 1
+                const isSeen = Array.from(
+                  { length: bandPx },
+                  (_unused, depth) => differsIn(place, depth),
+                ).some(Boolean)
+                placesThatDiffer += isSeen ? 1 : 0
+              }
+              return placesThatDiffer / places
+            }),
+          )
+          // Well inside the picture, past a margin of four outlines, nothing differs
+          let insidePixelsThatDiffer = 0
+          // Each row and column of the inside
+          for (let row = 4 * ringPx; row < one.height - 4 * ringPx; row += 1) {
+            for (
+              let column = 4 * ringPx;
+              column < one.width - 4 * ringPx;
+              column += 1
+            ) {
+              insidePixelsThatDiffer += differsAt(row, column) ? 1 : 0
+            }
+          }
+          return { edge, inside: insidePixelsThatDiffer }
+        },
+        { first: withOutline, second: withoutOutline },
+      )
+    }
+
+    // Assert
+    // On each of the four sides the outline is over the picture's dark edge along most of its length, and nothing inside changes
+    expect(edgesByPage['/atlas']?.edge).toBeGreaterThan(0.8)
+    expect(edgesByPage['/variants']?.edge).toBeGreaterThan(0.8)
+    expect(edgesByPage['/atlas']?.inside).toBe(0)
+    expect(edgesByPage['/variants']?.inside).toBe(0)
   })
 
   // protects=the 13 tiles of the Atlas show the centre of a marked still, enlarged 1.8 times, which has light, structure
@@ -488,30 +639,28 @@ test(
   },
 )
 
-// protects=a press darkens a whole Atlas tile to 0.82 of its brightness for a reader who asked for less motion too, and
-// the shade goes when the button is released; fails_when=the shade stands only under the motion block, or sticks after
-// the release; no_claim=the give of what is on a control is held by feedback.spec.ts
+// protects=a press darkens a whole Atlas tile to 0.82 of its brightness for a reader who asked for less motion too, so
+// that a pressed tile does not look like a hovered one; fails_when=the shade stands only under the motion block, or only
+// the name is pressed; no_claim=the shade's release and the give of what is on a control are held by feedback.spec.ts
 test(
-  'a press on an Atlas tile darkens the whole tile with reduced motion as well, and the shade goes on release',
+  'a press on an Atlas tile darkens the whole tile with reduced motion as well',
   { tag: '@desktop' },
   async ({ page }) => {
     // Arrange
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await openAt(page, '/atlas', 1280)
     const tile = page.locator('.atlas-tile').nth(1)
-    const filterOf = async (): Promise<string> =>
-      tile.evaluate((element) => getComputedStyle(element).filter)
+    // The pointer is on the tile's picture, not on its name
     await tile.hover({ position: { x: 40, y: 40 } })
 
     // Act
     await page.mouse.down()
-    const pressed = await filterOf()
-    // The pointer leaves before the release, so that the release is no click on the link
-    await page.mouse.move(2, 2)
-    await page.mouse.up()
-    const released = await filterOf()
 
     // Assert
-    expect([pressed, released]).toEqual(['brightness(0.82)', 'none'])
+    await expect
+      .poll(async () =>
+        tile.evaluate((element) => getComputedStyle(element).filter),
+      )
+      .toBe('brightness(0.82)')
   },
 )

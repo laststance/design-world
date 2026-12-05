@@ -585,10 +585,13 @@ picks up the surface behind it and reads as dirt on the edge.
 | `--image-outline-hover` | `oklch(1 0 0 / 0.3)` | The same outline under a hovering pointer, on a tile that is a link |
 
 - One rule in `theme.css` draws it, for every box of the class `still-picture` (a tile's picture on the Atlas and on the
-  Variants index): the box clips the still to the media corners, and its `::after` lies over the edge with
-  `outline: 1px solid var(--image-outline)` and `outline-offset: -1px`. The outline is drawn by the box, never by the
-  image: the Atlas scales the image inside its box, and an outline on the scaled image would grow with it and be cut off.
-  A page's own style sheet gives the box only what sets its tile apart (its ground and its shape), and raises the
+  Variants index): the box clips the still to the media corners and draws `outline: 1px solid var(--image-outline)` with
+  `outline-offset: -1px`, just inside its edge. The outline is the box's own, never the image's (the Atlas makes its image
+  larger than the box, and an outline on it would be cut off) and never a box laid over the picture: a block paints its
+  outline over the pictures inside it, a positioned `::after` is a layer of its own, and the touch scan of the Variants
+  index (489 tiles) took 26 seconds with one against 1.5 without (`tests/site/touch.spec.ts`). The picture inside is
+  never transformed (`scale`, `translate`, a hover zoom): a transformed image is a layer that paints over its box's
+  outline. A page's own style sheet gives the box only what sets its tile apart (its ground and its shape), and raises the
   outline to `--image-outline-hover` under a hovering pointer ("Feedback: hover, press and focus").
 - A new place that draws a still as a picture takes the class `still-picture` and writes no outline of its own. The
   entry page's stage has its own frame and is not a tile's picture.
@@ -803,9 +806,11 @@ of the still that tells the area: the still's centre, enlarged from its middle.
 | -------------- | ----- | ------------------------------------------------------------------------------------------- |
 | `--still-zoom` | `1.8` | How far the Atlas's tile enlarges a still, from its centre: 569 by 320px of the 1024 by 576 |
 
-- The crop is CSS only (`object-fit: cover` and `scale: var(--still-zoom)` on an image that keeps its `width` and
-  `height`), so the box keeps its room before the picture arrives and nothing shifts. At 1280px the still is drawn at
-  0.66 of its size, at 390px at 0.60, and never under 0.55, so that the 13px print of a specimen stays at about 8px.
+- The crop is CSS only: the image is made `--still-zoom` times as wide and as high as its box and centred in it (a margin
+  of half the excess; never `scale`, which would make it a layer over the box's outline, "Image outline"), and keeps its
+  `width` and `height` attributes, so the box keeps its room before the picture arrives and nothing shifts. At 1280px the
+  still is drawn at 0.66 of its size, at 390px at 0.60, and never under 0.55, so that the 13px print of a specimen stays
+  at about 8px.
 - **Which still is a variant's choice, by looking.** A variant file may carry `areaCover: true`: "this still stands for
   its area on the Atlas" (`lib/schemas.ts`). `coverOf` takes the marked variant of an area first (a published variant
   with a still that is no phone's), and falls back to the first wide still of the entry with the most variants where

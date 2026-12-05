@@ -73,9 +73,10 @@ const { tile, classNames } = Astro.props
   }
 
   /* The meta line wraps between its parts and never inside one, and a separator stands before a part only where another
-     part stands before it on the same line, so that none ends a line. Each part carries its separator in a gutter at its
-     start, and the row of parts is shifted left by that gutter inside a clip: the part that starts a line has its
-     separator outside the clip. */
+     part stands before it on the same line, so that none ends a line. Each part starts with its separator in a gutter of
+     its own, and the row of parts is shifted left by that gutter inside a clip: the part that starts a line has its
+     separator outside the clip. The separator is in the flow of the part, not laid over it: a positioned box is a layer
+     of its own, and a page of hundreds of tiles would ask hundreds of them about every press of a finger. */
   .tile-meta-clip {
     display: block;
     overflow: hidden;
@@ -88,15 +89,11 @@ const { tile, classNames } = Astro.props
   }
 
   .tile-meta-part {
-    position: relative;
-    padding-inline-start: var(--space-12);
     white-space: nowrap;
   }
 
   .tile-meta-part::before {
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-start: 0;
+    display: inline-block;
     width: var(--space-12);
     content: '·';
     text-align: center;

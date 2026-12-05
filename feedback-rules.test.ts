@@ -268,7 +268,7 @@ test('the outline of a still’s picture rises to --image-outline-hover only whe
     })),
   ).toEqual([
     {
-      where: 'theme.css: .still-picture::after',
+      where: 'theme.css: .still-picture',
       isUnderNoPreference: true,
       value: 'outline-color var(--dur-hint) ease-out',
     },

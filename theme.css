@@ -158,29 +158,22 @@
 }
 
 /* The image outline (DESIGN.md, "Image outline"): every still drawn as a picture, a tile's still on the Atlas and on the
-   Variants index, stands in a box of this class. The box clips the still to the media corners, and a 1px outline of pure
-   white at 10% lies over its edge, so that a dark still does not dissolve into the black page. A pseudo-element draws
-   the outline, never the image: the Atlas scales the image inside the box, and an outline on the scaled image would
-   grow with it and be cut off by the box. A tile's own rule raises it under a hovering pointer. */
+   Variants index, stands in a box of this class. The box clips the still to the media corners and draws a 1px outline of
+   pure white at 10% just inside its edge, so that a dark still does not dissolve into the black page. It is the box's
+   own outline: a block paints its outline over the pictures inside it, and a box laid over the picture (a positioned
+   `::after`) would be a layer of its own, which a page of hundreds of tiles pays for in every hit test of a finger (26
+   seconds for the 489 tiles of the Variants index, against 1.5). So the picture inside is never transformed, which would
+   make it a layer that paints over the outline: the Atlas sizes its picture, it does not scale it. A tile's own rule
+   raises the outline under a hovering pointer. */
 .still-picture {
-  position: relative;
   overflow: hidden;
   border-radius: var(--r-media);
-}
-
-.still-picture::after {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
   outline: 1px solid var(--image-outline);
   outline-offset: -1px;
-  content: '';
-  /* The outline lies over the picture and takes no press: the link that holds the picture keeps its whole target */
-  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .still-picture::after {
+  .still-picture {
     transition: outline-color var(--dur-hint) ease-out;
   }
 }

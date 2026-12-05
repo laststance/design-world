@@ -194,6 +194,6 @@ test('the image outline is drawn by one rule: only the still picture’s rule in
     .map(({ file, selector }) => `${file}: ${selector}`)
 
   // Assert
-  expect(rulesThatDrawTheOutline).toEqual(['theme.css: .still-picture::after'])
+  expect(rulesThatDrawTheOutline).toEqual(['theme.css: .still-picture'])
   expect(outlinesOnImages).toEqual([])
 })
