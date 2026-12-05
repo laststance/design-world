@@ -27,10 +27,10 @@ const { lead, side, rest } = exhibitionsIndexView(loadCatalog())
 ---
 
 <div class="exhibitions-index not-prose" data-exhibitions-index>
-  <header class="exhibitions-head">
+  <div class="exhibitions-head">
     <h1 class="exhibitions-heading">{EXHIBITIONS_HEADING}</h1>
     <p class="exhibitions-intro">{EXHIBITIONS_INTRO}</p>
-  </header>
+  </div>
   {lead === undefined ? (
     <p class="empty">{NOTHING_PUBLISHED}</p>
   ) : (

@@ -144,15 +144,15 @@ test('llms.txt lists the published pages section by section in the order of the 
     ...AREA_OUTLINE,
     '## Decisions',
     '/decisions/drawer-over-or-beside',
-    '## Galleries',
-    '/galleries',
-    '### Picks',
-    ...GALLERIES_PICK_PAGES,
     '## Exhibitions',
     '/exhibitions',
     '/exhibitions/easing-twelve-curves',
     '/exhibitions/five-ways-to-wait',
     '/exhibitions/liquid-glass-layer-by-layer',
+    '## Galleries',
+    '/galleries',
+    '### Picks',
+    ...GALLERIES_PICK_PAGES,
     '## Systems',
     ...SYSTEM_PAGES,
   ])
@@ -265,9 +265,12 @@ test('each section the sample publishes has every page of its own in one file at
   const pages = [...sectionFile.matchAll(/^Source: (?<address>.+)$/gmu)].map(
     (match) => match.groups?.address,
   )
-  const otherSections = ['decisions', 'systems', 'galleries'].filter(
-    (section) => existsSync(`${SAMPLE_OUTPUT}${section}/llms-full.txt`),
-  )
+  const otherSections = [
+    'decisions',
+    'exhibitions',
+    'galleries',
+    'systems',
+  ].filter((section) => existsSync(`${SAMPLE_OUTPUT}${section}/llms-full.txt`))
 
   // Assert
   expect(sectionFile.split('\n')[0]).toBe('# Design World: Atlas')
@@ -275,7 +278,12 @@ test('each section the sample publishes has every page of its own in one file at
   expect(sectionFile).toContain(
     'A drawer is a panel anchored to an edge of the screen that slides in over or beside the page while the page behind it stays in view.',
   )
-  expect(otherSections).toEqual(['decisions', 'galleries', 'systems'])
+  expect(otherSections).toEqual([
+    'decisions',
+    'exhibitions',
+    'galleries',
+    'systems',
+  ])
   expect(index).toContain(
     'Each section also has every page of its own in one file: Decisions at /decisions/llms-full.txt, Atlas at /atlas/llms-full.txt, Systems at /systems/llms-full.txt, Galleries at /galleries/llms-full.txt, Exhibitions at /exhibitions/llms-full.txt.',
   )
