@@ -69,11 +69,12 @@ test(
     const viewBox = await page.locator('.stage-view').boundingBox()
 
     // Assert
+    // 936 by 526.5 (0.914 of 1024 by 576): the heights rounded down, so that a hair of drift cannot tip a half
     expect([
       Math.round(frameBox?.width ?? 0),
-      Math.round(frameBox?.height ?? 0),
-      Math.round(viewBox?.height ?? 0),
-    ]).toEqual([936, 527, 527])
+      Math.floor(frameBox?.height ?? 0),
+      Math.floor(viewBox?.height ?? 0),
+    ]).toEqual([936, 526, 526])
   },
 )
 
