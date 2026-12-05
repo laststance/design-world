@@ -1,0 +1,42 @@
+- main:
+  - heading "Color token" [level=1]
+  - paragraph: A colour decision stored once under a name and asked for by that name everywhere. Change the value behind the name and every place that asks for it follows. Pick a brand colour and watch one token move four things.
+  - group "Point color.accent at":
+    - text: Point
+    - code: color.accent
+    - text: at
+    - radio "● blue.600" [checked]
+    - text: ● blue.600
+    - radio "○ orange.600"
+    - text: ○ orange.600
+    - radio "○ green.600"
+    - text: ○ green.600
+  - heading "Four places that ask for the token" [level=2]
+  - 'img "A small made-up screen: a filled button, a link, a focus ring and a selected row, all drawn in the accent token, and one badge that still uses a primitive directly"': Save changes View history Focus ring Selected row Reads blue.600 directly
+  - paragraph:
+    - text: The four use
+    - code: color.accent
+    - text: . The last one reached past it to
+    - code: blue.600
+    - text: ", so it stays blue when the token moves: exactly the coupling a token is meant to remove."
+  - heading "The tiers behind the name" [level=2]
+  - text: "primitive blue.600 = #1f5fd1 semantic color.accent = {blue.600} component button.background = {color.accent}"
+  - paragraph: A primitive is named for what the colour is. A semantic token is named for the job and holds a reference to a primitive. A component asks for the semantic token only, so a retheme is one edit instead of a search for a hex value that was also wrong in three places.
+  - heading "Names worth avoiding" [level=2]
+  - paragraph: Describes the job
+  - list:
+    - listitem:
+      - code: color.accent
+    - listitem:
+      - code: surface.subtle
+    - listitem:
+      - code: text.danger
+  - paragraph: Records a colour or a migration
+  - list:
+    - listitem:
+      - code: blue.600
+      - text: used in a component
+    - listitem:
+      - code: color.primary.new.2
+    - listitem: five aliases to reach one hex value
+  - paragraph: The same set also has to reach CSS custom properties, Figma variables and native code, which is why tokens have a shared file format with typed values and explicit references.

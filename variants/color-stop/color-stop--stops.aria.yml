@@ -1,0 +1,23 @@
+- main:
+  - heading "Color stop" [level=1]
+  - paragraph: A colour pinned at a position along a gradient. Everything between two stops is blended, and everything before the first or after the last is flat. A bare percentage between two stops is a hint that moves where they mix half and half. Pick a gradient and read where its stops sit.
+  - group "Gradient":
+    - text: Gradient
+    - radio "● Two stops" [checked]
+    - text: ● Two stops
+    - radio "○ Three stops"
+    - text: ○ Three stops
+    - radio "○ Hard stops"
+    - text: ○ Hard stops
+    - radio "○ A hint at 30%"
+    - text: ○ A hint at 30%
+    - radio "○ A stop written backwards"
+    - text: ○ A stop written backwards
+  - heading "The strip, its stops and the CSS" [level=2]
+  - img "A strip blending evenly from blue to amber"
+  - text: "linear-gradient(90deg, #1d63d2, #f2b23a)"
+  - paragraph: No positions are written, so the first stop sits at the start and the last at the end, with the blend spread evenly between.
+  - heading "Where stops stop being decoration" [level=2]
+  - img "A made-up photo with a dark scrim growing toward the bottom, where a caption stands":
+    - paragraph: Harbour mornings
+  - paragraph: A scrim is two or three stops chosen so that the dimming is heaviest exactly where the text sits. The stops are now part of the component.
