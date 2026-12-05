@@ -184,6 +184,20 @@ body > a[href='#blume-content'] {
   }
 }
 
+/* The white pill: a page's main action (DESIGN.md, "The pill"), black words on the text colour (21:1). A page has one at
+   most: the pill rule above stays the control's shape, size and type, and this adds only the ground. Under the pointer
+   it falls to the second grey, a shade the dark pills do not use, so that the one white control still answers. */
+.pill.pill-main {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+@media (hover: hover) {
+  .pill.pill-main:hover {
+    background: var(--fg-2);
+  }
+}
+
 /* The press: what a control does under the finger or the button, on every control of the site: a button, a tab, a
    pill drawn from a link, Blume's search button and "Skip to content", a row of the page tree and the link to report a
    problem. Its face darkens. The shade is the static cue and stands for every reader, under reduced motion too; only

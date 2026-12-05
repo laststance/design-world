@@ -46,3 +46,49 @@
   font-size: var(--type-lead);
   line-height: 1.65;
 }
+
+/* The opening of a front door (Home, the Atlas, the "Page not found" page): the same headline and lead as above, set in
+   the middle of the window, with an eyebrow over the headline, a line of counts under the lead and the page's actions
+   (one white pill at most, its main action) under that. */
+[data-index-page] .index-opening--centred {
+  padding-top: var(--space-48);
+  text-align: center;
+}
+
+@media (min-width: 40rem) {
+  [data-index-page] .index-opening--centred {
+    padding-top: var(--space-64);
+  }
+}
+
+[data-index-page] .index-eyebrow {
+  margin-bottom: var(--space-20);
+  color: var(--fg-2);
+  font-size: var(--type-ui);
+  line-height: 1.5;
+}
+
+[data-index-page] .index-opening--centred .index-title {
+  max-width: 14em;
+  margin-inline: auto;
+}
+
+[data-index-page] .index-opening--centred .index-lead {
+  margin-inline: auto;
+}
+
+[data-index-page] .index-counts {
+  margin-top: var(--space-16);
+  color: var(--fg-3);
+  font-size: var(--type-ui);
+  line-height: 1.5;
+}
+
+[data-index-page] .index-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  align-items: center;
+  justify-content: center;
+  margin-top: var(--space-32);
+}
