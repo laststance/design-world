@@ -1,0 +1,14 @@
+{
+  "id": "audio-description--three-alternatives",
+  "entry": "audio-description",
+  "title": "Captions, description and a transcript, and the two timelines",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "One moment of a made-up video given as captions, as audio description and as a transcript by a radio, and two timelines drawn to scale: standard description fitted into the gaps, and extended description that pauses the video for two seconds.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "audio-description/three-alternatives.html",
+  "position": 1
+}
