@@ -1,0 +1,12 @@
+{
+  "id": "submenu--states",
+  "entry": "submenu",
+  "title": "Submenu states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A menu row that opens a submenu, shown closed, open, hovered, focused, unavailable, with a checked choice, and as a drill-down on a narrow screen.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "submenu/states.html"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "split-view--states",
+  "entry": "split-view",
+  "title": "Split view states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A split view at rest, with hovered and dragged dividers, at its width limit, collapsed, with three panes, stacked on a narrow window and with nothing chosen.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "split-view/states.html"
+}

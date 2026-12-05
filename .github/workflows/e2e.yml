@@ -17,17 +17,18 @@ jobs:
   e2e:
     name: End-to-end tests
     runs-on: ubuntu-24.04
-    # Shard 3 holds 244 of the rule tests in site-rules.spec.ts, which Playwright shards by count, not by time: it took
-    # 16 to 19 minutes of tests on 146 entries and ran past 20 (issue #45). Thirty minutes carry this size until the
-    # rules are cheaper or spread over the shards
+    # The rule tests of site-rules.spec.ts are the slow ones, and Playwright shards by count in file order, so they lie
+    # side by side in a few shards: 244 of them in one shard took 16 to 19 minutes of tests on 146 entries and ran
+    # past 20 (issue #45). On 208 entries six shards put 368 of them in one (`playwright test --list` with
+    # `E2E_SHARD=3/6`), and twelve put at most 185 in one. Thirty minutes carry that size
     timeout-minutes: 30
-    # One job ran past its limit once the suite held 785 tests: six jobs take a sixth each
+    # One job ran past its limit once the suite held 785 tests: twelve jobs take a twelfth each
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     env:
-      E2E_SHARD: ${{ matrix.shard }}/6
+      E2E_SHARD: ${{ matrix.shard }}/12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

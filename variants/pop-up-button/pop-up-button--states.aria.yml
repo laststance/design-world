@@ -1,0 +1,48 @@
+- main:
+  - heading "Pop-up button" [level=1]
+  - paragraph: A button that shows the current choice. Press it to open the list of values.
+  - heading "Closed" [level=2]
+  - paragraph: The button shows the current value. The two small arrows say it opens a list. Press it to open.
+  - group: In progress
+  - heading "Open" [level=2]
+  - paragraph: The checked row is the current value. Pick another one and the button label follows. Press the button again to close.
+  - group:
+    - text: In progress
+    - list:
+      - listitem:
+        - radio "Not started"
+        - text: Not started
+      - listitem:
+        - radio "In progress" [checked]
+        - text: In progress
+      - listitem:
+        - radio "Blocked"
+        - text: Blocked
+      - listitem:
+        - radio "Done"
+        - text: Done
+  - heading "Hover" [level=2]
+  - paragraph: A lighter fill on hover. The second one holds it on.
+  - button "In progress"
+  - text: Real hover
+  - button "In progress"
+  - text: Hover, held on
+  - heading "Focus" [level=2]
+  - paragraph: Tab to the first for the real ring. The second holds the focus on.
+  - button "In progress"
+  - text: Real focus
+  - button "In progress"
+  - text: Focus, held on
+  - heading "Pressed" [level=2]
+  - paragraph: Darker fill while the button is held down.
+  - button "In progress"
+  - text: Real press
+  - button "In progress"
+  - text: Pressed, held on
+  - heading "No value chosen" [level=2]
+  - paragraph: Before anything is picked the button shows a prompt in place of a value, and no row is checked.
+  - group: Choose status
+  - heading "Disabled" [level=2]
+  - paragraph: Dimmed, with its value still readable. It takes no focus.
+  - button "In progress" [disabled]
+  - text: Locked while the project is archived

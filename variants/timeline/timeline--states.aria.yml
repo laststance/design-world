@@ -1,0 +1,49 @@
+- main:
+  - heading "Timeline" [level=1]
+  - paragraph: Dated events along a line, read in order. This one follows an invoice.
+  - heading "Rest" [level=2]
+  - paragraph: Each entry owns the line below its marker, and the line stops at the last one. The date sits across the line from the event.
+  - list:
+    - listitem:
+      - time: Mar 4
+      - text: Invoice created 3 line items Done
+    - listitem:
+      - time: Mar 4
+      - text: Sent to client To billing@example.com Done
+    - listitem:
+      - time: Mar 6
+      - text: Viewed by client Opened twice Done
+    - listitem:
+      - time: Mar 18
+      - text: Payment due In 3 days In progress
+    - listitem:
+      - time: Mar 21
+      - text: Paid Expected by this date Upcoming
+  - heading "Marker states" [level=2]
+  - paragraph: Shape and a word tell the states apart, not color alone.
+  - list:
+    - listitem: "Done: a solid disc"
+    - listitem: "In progress: a ring with a dot"
+    - listitem: "Upcoming: a dashed ring"
+    - listitem: "Failed: a disc with a cross"
+  - heading "Expandable entry" [level=2]
+  - paragraph: The title row is a real disclosure control. The first is live; the others hold hover and focus on, and the second is open.
+  - list:
+    - listitem:
+      - group: Reminder sent
+    - listitem:
+      - group:
+        - text: Viewed, hover held on
+        - paragraph: Opened twice on Mar 6, from two devices.
+    - listitem:
+      - group: Paid, focus held on
+  - heading "Gap stated in words" [level=2]
+  - paragraph: A long quiet stretch is written out instead of being drawn as empty line.
+  - list:
+    - listitem: Contract signed Year one Done
+    - listitem: 8 months later
+    - listitem: Invoice created Year two Done
+  - heading "Empty" [level=2]
+  - paragraph: Nothing has happened yet, so the line says so.
+  - list:
+    - listitem: No activity yet Events appear here once the invoice is sent.

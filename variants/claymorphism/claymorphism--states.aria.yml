@@ -1,0 +1,45 @@
+- main:
+  - heading "Puffy clay surface" [level=1]
+  - paragraph: "Each control looks moulded from soft clay: fat rounded corners, a pastel fill of its own and a soft shadow that lifts it off the page."
+  - heading "Rest" [level=2]
+  - paragraph: "One work screen: card, field, switch, progress bar, button, each its own colour."
+  - text: Invoice 1041 Draft Client
+  - textbox "Client": Northwind Studio
+  - switch "Auto-remind On" [checked]
+  - text: Auto-remind On Export 62%
+  - progressbar "Export"
+  - button "Send invoice"
+  - heading "Hover" [level=2]
+  - paragraph: "Live first, held on second. The clay lifts: a longer shadow and an underlined label."
+  - button "Send invoice"
+  - button "Send invoice"
+  - heading "Focus" [level=2]
+  - paragraph: Tab to the first. The others hold focus on. A thick indigo ring is added around the clay.
+  - button "Send invoice"
+  - button "Send invoice"
+  - text: Client
+  - textbox "Client": Northwind Studio
+  - heading "Pressed" [level=2]
+  - paragraph: "Hold the first down. The second is held on. The clay squashes: shadow shrinks, top light turns dark."
+  - button "Send invoice"
+  - button "Send invoice"
+  - heading "Disabled" [level=2]
+  - paragraph: "Real disabled controls take no focus. Grey-lilac fill and a small flat shadow: it has lost its puff."
+  - button "Send invoice" [disabled]
+  - text: Client
+  - textbox "Client" [disabled]: Northwind Studio
+  - switch "Auto-remind On" [checked] [disabled]
+  - text: Auto-remind On
+  - heading "On and off" [level=2]
+  - paragraph: Click or press Space to flip either. A puffy track and a white ball. Coral and the word say On.
+  - switch "Weekly digest Off"
+  - text: Weekly digest Off
+  - switch "Team alerts On" [checked]
+  - text: Team alerts On
+  - heading "Traits" [level=2]
+  - paragraph: Four traits of the style, in words.
+  - list:
+    - listitem: Fat radii. Corners are round enough that every shape reads as a blob.
+    - listitem: Own colour. Each object has a light pastel fill that differs from the page.
+    - listitem: Three shadows. A light inner one on top, a dark inner one below, and one soft outer drop.
+    - listitem: Squash on press. The shadow shrinks and the top light flips, so it feels soft.

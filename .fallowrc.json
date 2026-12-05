@@ -39,6 +39,7 @@
     "specimens/file-upload/DropAndPaste.tsx",
     "specimens/kanban-board/Columns.tsx",
     "specimens/modal/Confirmation.tsx",
+    "specimens/property-filter/FormAndQueryLine.tsx",
     "specimens/StaticSpecimen.tsx"
   ],
   "boundaries": {

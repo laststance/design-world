@@ -1,0 +1,71 @@
+- main:
+  - heading "Tabs" [level=1]
+  - paragraph: A row of labels over one shared panel. One tab is selected, and only its panel is shown.
+  - heading "Rest and selected" [level=2]
+  - paragraph: Press a label, or Tab in and use the arrow keys. The underline and the heavier weight mark the selected tab.
+  - group "Project sections":
+    - text: Project sections
+    - radio "Overview" [checked]
+    - text: Overview
+    - radio "Activity"
+    - text: Activity
+    - radio "Billing"
+    - text: Billing Overview. Invoice 1041 is due on 14 March. Three of five tasks are done.
+  - heading "Hover" [level=2]
+  - paragraph: A fill appears under the pointer. The second row holds it on.
+  - radio "Overview" [checked]
+  - text: Overview
+  - radio "Activity"
+  - text: Activity
+  - radio "Billing"
+  - text: Billing
+  - radio "Overview" [checked]
+  - text: Overview
+  - radio "Activity"
+  - text: Activity
+  - radio "Billing"
+  - text: Billing
+  - paragraph: "Second row: hover held on, Activity."
+  - heading "Focus" [level=2]
+  - paragraph: Tab to the first row for the real ring. The second row holds it on.
+  - radio "Overview" [checked]
+  - text: Overview
+  - radio "Activity"
+  - text: Activity
+  - radio "Billing"
+  - text: Billing
+  - radio "Overview"
+  - text: Overview
+  - radio "Activity" [checked]
+  - text: Activity
+  - radio "Billing"
+  - text: Billing
+  - paragraph: "Second row: focus held on, Activity."
+  - heading "Pressed" [level=2]
+  - paragraph: The fill darkens while the press is down. Press and hold a tab to see it, or read the held row.
+  - radio "Overview" [checked]
+  - text: Overview
+  - radio "Activity"
+  - text: Activity
+  - radio "Billing"
+  - text: Billing
+  - paragraph: Pressed, held on, Activity.
+  - heading "Disabled" [level=2]
+  - paragraph: A tab that cannot be used is dimmed, dashed and says so. It takes no focus.
+  - radio "Home" [checked]
+  - text: Home
+  - radio "Files"
+  - text: Files
+  - radio "Audit (locked)" [disabled]
+  - text: Audit (locked)
+  - heading "Vertical" [level=2]
+  - paragraph: Labels stacked at the side. Up and Down move between them.
+  - group "Account sections":
+    - text: Account sections
+    - radio "Profile" [checked]
+    - text: Profile
+    - radio "Team"
+    - text: Team
+    - radio "Plan"
+    - text: Plan
+    - paragraph: Name, photo and time zone.
