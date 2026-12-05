@@ -81,7 +81,8 @@
       <h2 class="state">Focus (held on)</h2>
       <div inert class="field is-focus">
         <label class="lbl" for="fl-focus">Project name</label>
-        <input inert
+        <input
+          inert
           class="in is-focus"
           id="fl-focus"
           type="text"
@@ -307,19 +308,22 @@
     line-height: 1.4;
     color: #b3b3b3;
     pointer-events: none;
+    /* The label rises by scale and translate, never by top and font-size: it keeps its resting box and shrinks toward its top left corner */
+    transform-origin: left top;
   }
   .sp .float .in:focus + label,
   .sp .float .in:not(:placeholder-shown) + label {
-    top: 5px;
-    font-size: 0.75rem;
-    line-height: 1.3;
+    /* 12px of 16px, lifted by 12.6px so that its text lands where 12px at top: 5px put it; the box is wider by the share it shrinks */
+    translate: 0 -12.6px;
+    scale: 0.75;
+    max-width: calc((100% - 26px) / 0.75);
     color: #d4d4d4;
   }
   @media (prefers-reduced-motion: no-preference) {
     .sp .float label {
       transition:
-        top 0.15s ease,
-        font-size 0.15s ease;
+        translate 0.15s ease,
+        scale 0.15s ease;
     }
   }
 </style>

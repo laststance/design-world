@@ -51,6 +51,7 @@ export default function Push({ initialState }: SpecimenProps): ReactElement {
         <div
           aria-labelledby={headingId}
           className={`${PANEL_SURFACE_CLASS} invisible max-h-[60dvh] w-full shrink-0 overflow-y-auto border-t border-white/10 outline-none not-data-open:max-md:hidden data-open:visible md:h-full md:max-h-none md:w-0 md:overflow-hidden md:border-t-0 md:data-open:w-[360px] md:data-open:border-l motion-safe:md:transition-[width,visibility] motion-safe:md:duration-300 motion-safe:md:ease-out motion-safe:md:data-open:transition-[width]`}
+          data-layout-motion="width"
           data-open={panel.isOpen ? '' : undefined}
           data-specimen-overlay=""
           id={panelId}

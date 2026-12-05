@@ -27,10 +27,11 @@ export const HUE_TRACK_CLASS =
 
 /**
  * The thumb of the field and of the strip: a ring that wears the colour. A stretched `::after` makes its target 44 px
- * square, and while a pointer drags it (`data-dragging`) it grows.
+ * square, and while a pointer is over it, or drags it (`data-dragging`), it grows from its centre to 24 px and to
+ * 28 px (`scale`, so that the page is never laid out again while it grows).
  */
 export const THUMB_CLASS =
-  'absolute size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgb(0_0_0/0.65)] after:absolute after:-inset-3 after:content-[""] hover:size-6 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white data-dragging:size-7 motion-safe:transition-[width,height] motion-safe:duration-100'
+  'absolute size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgb(0_0_0/0.65)] after:absolute after:-inset-3 after:content-[""] hover:scale-120 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white data-dragging:scale-140 motion-safe:transition-[scale] motion-safe:duration-100'
 
 /** The pinned look of a thumb in each state, for the samples of the state key. */
 export const PINNED_THUMB_CLASS = {

@@ -25,9 +25,12 @@ export const ROW_CLASS = 'contents'
 /** The label above a row of posters. */
 export const ROW_LABEL_CLASS = 'font-semibold text-white/90'
 
-/** The shape every tile shares, whatever its kind and state: it is placed by its units and eases only when motion is allowed. */
+/**
+ * The shape every tile shares, whatever its kind and state: it is placed by its units, a row's scroll slides it with
+ * `translate`, and it eases only when motion is allowed.
+ */
 export const TILE_BASE_CLASS =
-  'absolute flex flex-col overflow-hidden rounded-[1em] border-[0.3em] border-transparent leading-tight font-semibold motion-safe:transition-[scale,box-shadow,left,opacity,filter] motion-safe:duration-150'
+  'absolute flex flex-col overflow-hidden rounded-[1em] border-[0.3em] border-transparent leading-tight font-semibold motion-safe:transition-[scale,box-shadow,translate,opacity,filter] motion-safe:duration-150'
 
 /** The look of a tile in each state: a big white ring and a lift for the focus, amber while OK is down, dashed and dim when disabled. */
 export const TILE_LOOK_CLASS = {

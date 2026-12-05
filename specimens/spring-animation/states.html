@@ -380,6 +380,8 @@
     background: #0f0f0f;
   }
   .sp .tk {
+    /* The ball slides by a share of the track's width: cqw is that share, and translate draws it without a layout */
+    container-type: inline-size;
     border: 1px solid #3a3a3a;
   }
   .sp .cb {
@@ -603,11 +605,11 @@
     --T: 0.6s;
   }
   .sp:has(#rel:checked) .tk:not(:has(.st)) .bl {
-    left: 70%;
+    translate: 70cqw 0;
   }
   @media (prefers-reduced-motion: no-preference) {
     .sp .tk .bl {
-      transition: left var(--T, 0.9s) var(--e, ease);
+      transition: translate var(--T, 0.9s) var(--e, ease);
     }
   }
 </style>
