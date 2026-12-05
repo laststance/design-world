@@ -1,0 +1,41 @@
+- main:
+  - heading "Fixed positioning" [level=1]
+  - paragraph: "A fixed element leaves the flow and is anchored to the window, so it stays put while the page scrolls. The bar along the bottom edge of this window is a real fixed element: scroll the page and it holds."
+  - heading "Fixed to the viewport" [level=2]
+  - paragraph:
+    - text: The bar at the bottom edge has
+    - code: "position: fixed"
+    - text: and
+    - code: "bottom: 0"
+    - text: . Its place is measured from the window, not from any box on the page.
+  - paragraph: It keeps no room in the layout, so the page ends with a space as tall as the bar.
+  - 'heading "Takes no room: before, jump and placeholder" [level=2]'
+  - paragraph: Three pictures. Once the header is fixed the lines below slide up under it, unless a placeholder keeps the space the header used to take.
+  - heading "Fixed inside a transformed box" [level=2]
+  - region "Fixed inside a transformed box. Scroll it.":
+    - paragraph: Fixed
+    - paragraph: Scroll this box. The label at its corner is fixed too.
+    - paragraph: The box has a transform, so the label is anchored to the box.
+    - paragraph: It scrolls away with the text, as an absolute element would.
+    - paragraph: The window is no longer what it is fixed to.
+    - paragraph: Remove the transform and the label would hold on the window.
+    - paragraph: The end of the box.
+  - paragraph: A transform, a filter or a perspective on an ancestor takes over as the anchor.
+  - heading "Sticky in a box" [level=2]
+  - region "Sticky label in a scrolling box. Scroll it.":
+    - paragraph: Sticky
+    - paragraph: Scroll this box. The label stays at its top edge.
+    - paragraph: Sticky scrolls with the text until it reaches its offset.
+    - paragraph: Then it holds inside the box, and not on the window.
+    - paragraph: It also keeps its room in the flow, which fixed does not.
+    - paragraph: The label leaves with the end of its container.
+    - paragraph: The end of the box.
+  - paragraph: Sticky is held by its own scrolling container. Fixed is held by the window.
+  - heading "Scroll padding keeps focus clear" [level=2]
+  - paragraph: The page keeps a scroll padding as tall as the bar. When the keyboard moves to a control near the bottom, the browser scrolls it above the bar, never under it.
+  - button "Last control on the page"
+  - button "Last control on the page, focus held": Last control on the page
+  - paragraph: The second button shows the focus ring held on. Press Tab to reach the real one.
+  - paragraph: "Fixed bar: it stays here while the page scrolls."
+  - link "Back to top":
+    - /url: "#sp-top"

@@ -1,0 +1,35 @@
+- main:
+  - heading "Stacking cards" [level=1]
+  - paragraph: Scroll the box. Each card sticks a little lower than the one before it, and the next card rises over it.
+  - region "The pile":
+    - heading "The pile" [level=2]
+    - region "Cards of a seed-saving club's year, scrollable":
+      - heading "1. Gather" [level=3]
+      - paragraph: In late summer members pick the best pods and spread them to dry on paper, one variety to a sheet.
+      - heading "2. Sort" [level=3]
+      - paragraph: "Winter evenings go to sorting: plump seeds are kept, split ones are composted and every packet gets a label."
+      - heading "3. Swap" [level=3]
+      - paragraph: On the first Saturday of spring the club lays the packets on one long table and members trade a packet for a packet.
+      - heading "4. Sow" [level=3]
+      - paragraph: Trays go onto the windowsills and the cycle starts again, with a note of what grew best.
+    - paragraph: Card 1 of 4 is on top.
+    - button "Back to the first card"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the pile, held still and named. Scroll the box above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Arriving" [level=3]
+        - paragraph: A card that has not reached its place scrolls up with the page, below the cards already in the pile.
+      - listitem:
+        - heading "Stuck" [level=3]
+        - paragraph: The card that has reached its place stops there while the page scrolls on, and the next card rises over it.
+      - listitem:
+        - heading "Covered" [level=3]
+        - paragraph: A card the next one has covered keeps only its top strip in view, as a step of the pile, with its title in it.
+      - listitem:
+        - heading "Keyboard focus" [level=3]
+        - paragraph: The box can be reached with Tab and scrolled with the arrow keys, Page Down and Space. A white outline stands off it while it has the keyboard.
+      - listitem:
+        - heading "Complete pile" [level=3]
+        - paragraph: "At the end of the scroll every card has reached its place: the last one is stuck on top and each earlier one shows its strip."

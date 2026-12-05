@@ -1,0 +1,346 @@
+<main class="sp" id="sp-top">
+  <h1>Callout</h1>
+  <p class="lead">
+    A tinted box inside the content, next to the text it is about. Each kind has
+    its own icon and its own word, so colour is never the only sign. A callout
+    has no close button: it stays where the author put it.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Note</h2>
+      <div class="c note-k" role="note" aria-labelledby="sp-t-note">
+        <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="10" cy="10" r="8" />
+          <path d="M10 9v5M10 6v.01" />
+        </svg>
+        <div class="body">
+          <h3 class="t" id="sp-t-note">Note</h3>
+          <p>Exports keep the folder names as they are shown in the list.</p>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Tip</h2>
+      <div class="c tip-k" role="note" aria-labelledby="sp-t-tip">
+        <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M7 14h6M8 17h4M10 3a5 5 0 0 0-3 9v2h6v-2a5 5 0 0 0-3-9z" />
+        </svg>
+        <div class="body">
+          <h3 class="t" id="sp-t-tip">Tip</h3>
+          <p>Press the question mark to see every shortcut at once.</p>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Important</h2>
+      <div class="c imp-k" role="note" aria-labelledby="sp-t-imp">
+        <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M4 4h12v9H8l-4 3z" />
+          <path d="M10 7v3M10 11.5v.01" />
+        </svg>
+        <div class="body">
+          <h3 class="t" id="sp-t-imp">Important</h3>
+          <p>
+            Every member of the team needs the same version before the move.
+          </p>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Warning</h2>
+      <div class="c warn-k" role="note" aria-labelledby="sp-t-warn">
+        <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M10 3l8 14H2z" />
+          <path d="M10 8v4M10 14.5v.01" />
+        </svg>
+        <div class="body">
+          <h3 class="t" id="sp-t-warn">Warning</h3>
+          <p>
+            Resetting the project deletes its local drafts and cannot be undone.
+          </p>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Caution</h2>
+      <div class="c caut-k" role="note" aria-labelledby="sp-t-caut">
+        <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M7 3h6l4 4v6l-4 4H7l-4-4V7z" />
+          <path d="M7.5 7.5l5 5M12.5 7.5l-5 5" />
+        </svg>
+        <div class="body">
+          <h3 class="t" id="sp-t-caut">Caution</h3>
+          <p>Deleting the shared key signs everyone out of the workspace.</p>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Without a title</h2>
+      <div class="c plain-k">
+        <div class="body">
+          <p>
+            Quiet form: a bar down the left edge and the text, with no icon and
+            no title, for an aside that needs no kind.
+          </p>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">With a link</h2>
+      <div class="c tip-k" role="note" aria-labelledby="sp-t-link">
+        <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M7 14h6M8 17h4M10 3a5 5 0 0 0-3 9v2h6v-2a5 5 0 0 0-3-9z" />
+        </svg>
+        <div class="body">
+          <h3 class="t" id="sp-t-link">Tip</h3>
+          <p>A shorter route exists for projects with many files.</p>
+          <a class="act" href="#sp-top">Read the guide</a>
+        </div>
+      </div>
+      <div class="row tip-k">
+        <div class="held">
+          <a
+            class="act is-hover"
+            href="#sp-top"
+            aria-label="Read the guide, hover held"
+            >Read the guide</a
+          ><span class="note">Hover held</span>
+        </div>
+        <div class="held">
+          <a
+            class="act is-focus"
+            href="#sp-top"
+            aria-label="Read the guide, focus held"
+            >Read the guide</a
+          ><span class="note">Focus held</span>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Long text</h2>
+      <div class="c warn-k" role="note" aria-labelledby="sp-t-long">
+        <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M10 3l8 14H2z" />
+          <path d="M10 8v4M10 14.5v.01" />
+        </svg>
+        <div class="body">
+          <h3 class="t" id="sp-t-long">Warning</h3>
+          <p>
+            The file
+            /shared/archive/quarter-one/exports/yearly-summary-final-copy-without-any-spaces.csv
+            will be replaced. A long unbroken word wraps inside the box instead
+            of widening it.
+          </p>
+        </div>
+      </div>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Inside an article</h2>
+      <div class="article">
+        <p>
+          Before the move, export the project from its settings page. The file
+          keeps every draft.
+        </p>
+        <div class="c warn-k" role="note" aria-labelledby="sp-t-art">
+          <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M10 3l8 14H2z" />
+            <path d="M10 8v4M10 14.5v.01" />
+          </svg>
+          <div class="body">
+            <h3 class="t" id="sp-t-art">Warning</h3>
+            <p>Drafts made after the export are not in the file.</p>
+          </div>
+        </div>
+        <p>
+          Once the file is saved, open the new workspace and choose Import from
+          the menu.
+        </p>
+      </div>
+      <p class="note">
+        The box sits between the two paragraphs it concerns, and a screen reader
+        meets it in that order.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .cell.wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .ic {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .sp .held {
+    display: grid;
+    gap: 4px;
+    justify-items: start;
+  }
+
+  /* The callout: a tinted box with a bar down its left edge, an icon, a title word and the text. */
+  .sp .note-k {
+    --c: #7cb7ff;
+    --bg: #10243a;
+  }
+  .sp .tip-k {
+    --c: #5fd08a;
+    --bg: #0f2a1b;
+  }
+  .sp .imp-k {
+    --c: #c4a1ff;
+    --bg: #231a38;
+  }
+  .sp .warn-k {
+    --c: #f5c04a;
+    --bg: #2e2410;
+  }
+  .sp .caut-k {
+    --c: #ff8a80;
+    --bg: #331715;
+  }
+  .sp .plain-k {
+    --c: #808080;
+    --bg: #1a1a1a;
+  }
+  .sp .c {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    min-width: 0;
+    padding: 12px 16px;
+    border: 1px solid var(--c);
+    border-left-width: 4px;
+    border-radius: 10px;
+    background: var(--bg);
+  }
+  .sp .c > .ic {
+    margin-top: 2px;
+    color: var(--c);
+  }
+  .sp .body {
+    display: grid;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .sp .t {
+    font-size: 1rem;
+    line-height: 1.4;
+    font-weight: 600;
+    color: var(--c);
+  }
+  .sp .c p {
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    color: #ececec;
+  }
+  .sp .act {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--c);
+    border-radius: 999px;
+    color: var(--c);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .sp .act:hover,
+  .sp .act.is-hover {
+    background: var(--c);
+    color: #0a0a0a;
+  }
+  .sp .act:focus-visible,
+  .sp .act.is-focus {
+    outline: 3px solid #f5f5f5;
+    outline-offset: 2px;
+  }
+  .sp .article {
+    display: grid;
+    gap: 12px;
+    max-width: 34rem;
+  }
+  .sp .article > p {
+    color: #d4d4d4;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .act {
+      transition:
+        background-color 0.15s ease,
+        color 0.15s ease;
+    }
+  }
+</style>
