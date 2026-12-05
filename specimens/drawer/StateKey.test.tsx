@@ -130,6 +130,7 @@ test('the overlay drawer key draws its swipe with an arrow and its open state wi
   expect(pushScrims).toBe(0)
 })
 
+// One test for each kind of drawer
 for (const kind of ['overlay', 'push', 'inline'] as const) {
   test(`the ${kind} drawer key hides every sample from assistive technology and holds nothing that takes the focus`, () => {
     // Arrange
@@ -141,6 +142,7 @@ for (const kind of ['overlay', 'push', 'inline'] as const) {
 
     // Assert
     expect(samples).toHaveLength(6)
+    // Each sample of the key is hidden from assistive technology
     for (const sample of samples) {
       expect(sample.getAttribute('aria-hidden')).toBe('true')
     }
