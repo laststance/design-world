@@ -7,17 +7,100 @@
       "entry": "settings"
     },
     {
+      "hash": "286f6d155009f73d79f4ca9f2be67315f914fa4e80052cb6e7eac45da91ee6e5",
+      "manifest": "286f6d155009f73d79f4ca9f2be67315f914fa4e80052cb6e7eac45da91ee6e5",
+      "entry": "reading-progress"
+    },
+    {
+      "hash": "35dc094c6e1faca2d738d0e67ed3f4162fc333dc4c02b7a7c4ffad7718270029",
+      "manifest": "ccb0b1add83372eef00b1b4b8e8b2595f335f21df9d735d1f9f5e40e35b1490c",
+      "entry": "dashboard"
+    },
+    {
       "hash": "62682fec4b036b5e6ed1520c4bd04064d5e477f3e29134c9fa63936270b2bbc1",
       "manifest": "d142e3631e58850c23501ae49114801dd93e33ee02eb013ca93945366731fc55",
       "entry": "hud-panel"
+    },
+    {
+      "hash": "62c8f1eddc7c012e2624682a2f3237a10278e577af5c41113a7ca941cfbf3a20",
+      "manifest": "62c8f1eddc7c012e2624682a2f3237a10278e577af5c41113a7ca941cfbf3a20",
+      "entry": "recurring-event"
+    },
+    {
+      "hash": "aa294b2886747982ed46f9f20ecbe27818a796ae7f2fb4884512849fd9f2900f",
+      "manifest": "aa294b2886747982ed46f9f20ecbe27818a796ae7f2fb4884512849fd9f2900f",
+      "entry": "live-activity"
     }
   ],
   "files": [
+    {
+      "hash": "03ce553abd24dd5938e82f07914b2a18ca8ae21d69f47f01d59c2fe90dfd87f8",
+      "to": {
+        "kind": "variant",
+        "variant": "reading-progress--milestone-toast"
+      }
+    },
+    {
+      "hash": "0467586837a68182b5649dfa2a05fa82dff1a9e8adc20db0a76c47210e6734fb",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--overflow-fold"
+      }
+    },
+    {
+      "hash": "071da28a4719ac8b97965b29fe5f19ccc5aa7de29f04711e664f7e07a95b2313",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "fixture"
+      }
+    },
+    {
+      "hash": "07bd7e4cd0757dae6a310baebdac093f2ecca5af4d2bf9243e928bd3c2b9ab77",
+      "to": {
+        "kind": "variant",
+        "variant": "dashboard--decay-timeline"
+      }
+    },
+    {
+      "hash": "0821c2f9f5b339b6b9368cd4057f6a28655ab9a5061128f50ee7dbe693f9cfef",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--notch-island"
+      }
+    },
+    {
+      "hash": "09bd87e87f965651cfd21931abbaa2c1a9ace9d26c521422f91370acca12155f",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--leading-chip"
+      }
+    },
+    {
+      "hash": "0aea865d777f3fac67eef8aeb23744ff98f08279c4abc355d69aecb8b6769d08",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--overflow-fold"
+      }
+    },
     {
       "hash": "0c31b7694899f76b0745f6b538d189d8aa44e736a6a567c50a44f257d9bf01c6",
       "to": {
         "kind": "variant",
         "variant": "settings--section-menu"
+      }
+    },
+    {
+      "hash": "0e8befc05b9f376f45b72a1036d6d52a80db8af1ed42edcd9347c3dc7203ff02",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "index-page"
+      }
+    },
+    {
+      "hash": "104cd1b258b91ca2e8c1b1e1373321ad34ac1fee13f366e78d458e283f5cb7fc",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
       }
     },
     {
@@ -35,6 +118,27 @@
       }
     },
     {
+      "hash": "19fc787322fa1783e9b54f72afd01424b90500b38cbb4ab21476b906ed2bb7ac",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "index-page"
+      }
+    },
+    {
+      "hash": "1a9ab493fd309f716dbea567ca2f7f8ae1ef15acd24625195e9d8657ef03bae2",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--notch-island"
+      }
+    },
+    {
+      "hash": "1ba890aa4f4ea8ba38ebe988a9fd4a966efe9689de87e25393a20619e819061e",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--icon-ring"
+      }
+    },
+    {
       "hash": "1bb9fef6e078736af3096fdb37cba346e46fd32cdaa4b30e45d8ca96bcce5e8c",
       "to": {
         "kind": "variant",
@@ -49,10 +153,45 @@
       }
     },
     {
+      "hash": "214ad5a20e4b805093977da9abf7d33a0f604589491fa3f4fee6bb8d43516984",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--stop-pill"
+      }
+    },
+    {
+      "hash": "225e2bebb319780a7785540e68ec777bf69147cda50cb8c3ed0011a773fa711d",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--leading-chip"
+      }
+    },
+    {
+      "hash": "23383f34fa4a414cb18725a587385e42127c3eeea4be280a6d20644caf6da63a",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--overflow-fold"
+      }
+    },
+    {
       "hash": "276d9a66ef224dbecd4c20f1229279071c0722351d433c93ad0d64a0575364e8",
       "to": {
         "kind": "variant",
         "variant": "settings--tabs"
+      }
+    },
+    {
+      "hash": "28314017d14e5ca2685dea67d5842dc09ad9996a0a99cd943737859a95d86f09",
+      "to": {
+        "kind": "variant",
+        "variant": "dashboard--morning-delta"
+      }
+    },
+    {
+      "hash": "28ff3d149feb7a12c91db732db306808dc52083875d0c753f887dfc1f1e961fe",
+      "to": {
+        "kind": "variant",
+        "variant": "dashboard--triage-lanes"
       }
     },
     {
@@ -63,10 +202,80 @@
       }
     },
     {
+      "hash": "2f27b8e3120e31e9cdfb9837d461577de058fd7abdbce6d6684108157f948675",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "fixture"
+      }
+    },
+    {
+      "hash": "301c088e17b036bb2b8703c435f7cb348e5389e72fd2787e085485e728ccdcb4",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--notch-island"
+      }
+    },
+    {
+      "hash": "30f6f9d034af2b383e53c70e75904667282f63273f2546557786b1412b1fae01",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "index-page"
+      }
+    },
+    {
+      "hash": "34988a4721962322d3871c146d839cef9ccf02943f2e994b091241d81c231595",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--stop-pill"
+      }
+    },
+    {
       "hash": "3624863ba710b324491ee59e4911517249bbdcd40df8ab63bb8cd14e9cdfe4d6",
       "to": {
         "kind": "variant",
         "variant": "settings--list-and-detail"
+      }
+    },
+    {
+      "hash": "375af85a4648d73f51f4082b625090a00fe7aa3efec875d68a0c690a7916c9bb",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "fixture"
+      }
+    },
+    {
+      "hash": "386b8de0cb5d1e95958ff1f85b8c9d2a58f8bd08286fcfe08e8125331c345f1f",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--notch-island"
+      }
+    },
+    {
+      "hash": "3b861cd48d7fd57e0fa8b9661d18a8aea4c0f384c5b0b19dcb3466c93d1f814e",
+      "to": {
+        "kind": "variant",
+        "variant": "dashboard--morning-delta"
+      }
+    },
+    {
+      "hash": "3c931dbd8ac5e7d518d5db3e5914b596006509fc7bc860e12089d582c0c6bb05",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--leading-chip"
+      }
+    },
+    {
+      "hash": "3da974e31b50b1be865ab2dd9a6092302f3d06fd0e8137eca1fcd76f5d39c31d",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--stop-pill"
+      }
+    },
+    {
+      "hash": "3f96c947373f1836190a62f6df2e3b0b903f080ed4f90736ea4447a3fe1570dc",
+      "to": {
+        "kind": "variant",
+        "variant": "reading-progress--combo-gems"
       }
     },
     {
@@ -77,6 +286,34 @@
       }
     },
     {
+      "hash": "41e1b782bdf457b98fe9fbb8cba15214d5550481f11cb9c0bdb6f4b3c4af91ba",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "plumbing"
+      }
+    },
+    {
+      "hash": "41f773a6bd76e7d427635e1d3c516ada236820cd17055bc7ab6e3d2c24aa3ec5",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--overflow-fold"
+      }
+    },
+    {
+      "hash": "438889acd8733f144b4d2bc10a18f797f3c2d23309ae76ee47cb8925d883217e",
+      "to": {
+        "kind": "variant",
+        "variant": "reading-progress--focus-frame"
+      }
+    },
+    {
+      "hash": "449a49612b38e78332a0469d38b78b7dd9f4fda0f31a033b1b3641dd17fe2dd3",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--stop-pill"
+      }
+    },
+    {
       "hash": "4559e620e8f5630b4f8cb0aec486425877a6c2573e57fb50c44b6e6a69b6f811",
       "to": {
         "kind": "variant",
@@ -84,10 +321,122 @@
       }
     },
     {
+      "hash": "46f3b0cc46dbf561487280c3e5447372bdec45fda65616fdd680fb55fd870ab3",
+      "to": {
+        "kind": "variant",
+        "variant": "reading-progress--milestone-toast"
+      }
+    },
+    {
+      "hash": "49c337dfa0cdc6616e1d0d50ef10236116195149a65708a4b9928e8c1eeebb83",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "fixture"
+      }
+    },
+    {
+      "hash": "4a29b27c2198b06151ba3fb37b4a746955cb4ab1abc248ddd3b136d61ac0e943",
+      "to": {
+        "kind": "variant",
+        "variant": "dashboard--triage-lanes"
+      }
+    },
+    {
+      "hash": "4a82ce6a26d51d412b025cd7a51680801a540b04dd0045e9dcf10b2d69dcad3d",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "duplicate"
+      }
+    },
+    {
+      "hash": "4c0eb60be6ec15a4f0dd2f96d8862403d3faf4bf2f837dad3ece3fd2d052033c",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--icon-ring"
+      }
+    },
+    {
+      "hash": "4c2d8ebfcce75d25c1caee35234ba9061f3c1c90caf41057c260071b50216f6e",
+      "to": {
+        "kind": "variant",
+        "variant": "reading-progress--focus-frame"
+      }
+    },
+    {
+      "hash": "4d3cd27ab859c14e97871160bb02ebf9d40f276039062888104b5a5282cf2884",
+      "to": {
+        "kind": "variant",
+        "variant": "reading-progress--check-rail"
+      }
+    },
+    {
+      "hash": "4d50d554e8393c1e87144dbca732c90ece65a7c39fef538d0c0d18c6d3e20216",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--icon-ring"
+      }
+    },
+    {
+      "hash": "4dae02012c97cc35cea19a65caf68dfe875eec10d04fffba3787a85eb9b6f716",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "4fa8caa19dc0aace2b2aa954d9c50690b3d90b4261aff145175c3582ee0db4db",
+      "to": {
+        "kind": "variant",
+        "variant": "dashboard--triage-lanes"
+      }
+    },
+    {
+      "hash": "51ca81149871efe4187b5e57a4f0e4485cc5fa3aa1bf4bd77f2edba62a4b9648",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--leading-chip"
+      }
+    },
+    {
+      "hash": "51eb9d2dc76e108a46bd786c800c5f19b752b1bdebd5715114b454736509c3d3",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--leading-chip"
+      }
+    },
+    {
+      "hash": "521d393b1e8ff3ea3a5040cfb27672ce8673463fb9c8a88d9ceab3d628a8901c",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "53d5f24f1e64a06ae6a55764bb28f8ceff6b00d81dd1f44add947cc1c7826543",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "duplicate"
+      }
+    },
+    {
+      "hash": "5489ec6356e350e8af7d4ed05dc246a380bf7183415a1877e55a5b61132076d3",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--icon-ring"
+      }
+    },
+    {
       "hash": "54d5b39f4f1d98a3ec111e2e0f7b069323092ea2a5087829f29d2599ae4259f6",
       "to": {
         "kind": "variant",
         "variant": "settings--tabs"
+      }
+    },
+    {
+      "hash": "555565c933381bb21507f5fd9bc4bc4b9f014a7c9904d669adc2e760e054c3ae",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "shared-code"
       }
     },
     {
@@ -105,11 +454,124 @@
       }
     },
     {
+      "hash": "5837db1760b27be70785aa8c5169feba79a42e673f1e8ede99d99601d9caa8e4",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--icon-ring"
+      }
+    },
+    {
+      "hash": "5a81ffd8be35198e1c0df8752cbd2361ad5a4a8db0e7c4e880f8e75529fec15a",
+      "to": {
+        "kind": "check",
+        "entry": "dashboard",
+        "check": 3
+      }
+    },
+    {
       "hash": "5acf94804d35fc4b304b9c8b2a30f89bd83a6889f033b98a404fbe42665869d4",
       "to": {
         "kind": "check",
         "entry": "hud-panel",
         "check": 6
+      }
+    },
+    {
+      "hash": "5f15721dd17dc44eeaaf63c94158df4a65cbcbaee009b4d98651efad48c76e32",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--icon-ring"
+      }
+    },
+    {
+      "hash": "62aeb23dd72dc539e7bc9dadf093393d82de540e415d6e3febab01392a2d6ecc",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--overflow-fold"
+      }
+    },
+    {
+      "hash": "65a3aad99f0ada9673474a7e5b95c79856e3ba366202faae74ccfb61eb99797c",
+      "to": {
+        "kind": "variant",
+        "variant": "dashboard--decay-timeline"
+      }
+    },
+    {
+      "hash": "662488d2ad80cd89dc760e9386b6d9429c625c3635aa8d0ce8e7cb7f5022afde",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--icon-ring"
+      }
+    },
+    {
+      "hash": "66c341f2497a90679c73af499a844343297e529f0feb9c0095493e17d1665934",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "plumbing"
+      }
+    },
+    {
+      "hash": "6742e731edcea127d485bf45e5deb3acaa3d9a0db92086f6aa591091b57857d7",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "675387b0a9505b394bf5d0f9c8e5b1e96a343919811cef9e47cc29a3e56a17e9",
+      "to": {
+        "kind": "variant",
+        "variant": "reading-progress--check-rail"
+      }
+    },
+    {
+      "hash": "67a4a4e0660c1fbc001c9eb9ef7a6539b90d0dea850edb920e5b25ed11218c5f",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "6a514b1f8ab5d654114803ef048187dadfd7b65db8391567ebfd95b22d7e5ded",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--leading-chip"
+      }
+    },
+    {
+      "hash": "6c39b2fd9f34a6284ffb13bd291304a576643437526ab9d1f2f1a0a4f64a8f9b",
+      "to": {
+        "kind": "variant",
+        "variant": "reading-progress--milestone-toast"
+      }
+    },
+    {
+      "hash": "6cdcf0ac32ed821d670a85e74edbc06e29b2850041384816b693006f291339ab",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--icon-ring"
+      }
+    },
+    {
+      "hash": "70a12d9e72609ca01d862e8307c833735a7d04db96de7f5eeadc479abbfbba3f",
+      "to": {
+        "kind": "variant",
+        "variant": "dashboard--decay-timeline"
+      }
+    },
+    {
+      "hash": "70b8562d60af1c98059036c53429058a9aa0ef06bcd144d5f22b20640540c7ac",
+      "to": {
+        "kind": "variant",
+        "variant": "dashboard--morning-delta"
+      }
+    },
+    {
+      "hash": "74aca94541cf1ce52854d125574f127aeb035e690df29ecc383f52e8ac605d02",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--leading-chip"
       }
     },
     {
@@ -120,10 +582,117 @@
       }
     },
     {
+      "hash": "761f24ad93d62e0b522f305bbb5d4967b4038708e86650485e9eea75db0b4652",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--overflow-fold"
+      }
+    },
+    {
+      "hash": "7786d7950d4c202847a63a2bf51f547a7f531f68dd5e2ddcef48e905d44bdf72",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "capture-script"
+      }
+    },
+    {
+      "hash": "78714064b39cd677c3b6ad1be049a92167ddd0ea19403c99bcf95c43039f3abb",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--icon-ring"
+      }
+    },
+    {
+      "hash": "7b22435f70ba985c1221f8d16f1a0376b8fd6f1203945d50f3a867a90e7c99e7",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--stop-pill"
+      }
+    },
+    {
+      "hash": "7cf7861a0de27a3bb4a6167e961ea8ca1508b838109efa351a95232f479db558",
+      "to": {
+        "kind": "variant",
+        "variant": "dashboard--morning-delta"
+      }
+    },
+    {
+      "hash": "809c46d4e3a8acc9f7501d359275a7f93457abf218b1f0f2a50e2b4c55a8a49a",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--overflow-fold"
+      }
+    },
+    {
+      "hash": "82f0a77dc803c41852a7e29794f62b031e48752c566d60b0f92b72b69091e9de",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--stop-pill"
+      }
+    },
+    {
+      "hash": "82f4062f06835fe994af11de269d62d3f0d3db5de1a8a8ca6eadcd83f595661f",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--stop-pill"
+      }
+    },
+    {
+      "hash": "84346fc8209084b6c43dc6121863c37fb8265e4b66f5f25bf2323203eb22c40e",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "86c2c391f881e6e8164e9650ffc24855598f5e39af2db3c5c264fe7627f8eb53",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "plumbing"
+      }
+    },
+    {
+      "hash": "8ae4bd40e68cc87a5b2d289db42d3c468a69ea060ff792516c08659016fac253",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--overflow-fold"
+      }
+    },
+    {
       "hash": "8b1520df4af94c1ed46194dd540a5c948ecd72638fa30892233379e7acd226a6",
       "to": {
         "kind": "not-brought-in",
         "reason": "index-page"
+      }
+    },
+    {
+      "hash": "8c5733d25320761b66305b05700b1b498812380a96d4a7014591f4c2d044dae2",
+      "to": {
+        "kind": "variant",
+        "variant": "reading-progress--check-rail"
+      }
+    },
+    {
+      "hash": "8d0db6f15aa64efa1c2ca3e753527a9c36e73e25997ac8106d75991e6401f478",
+      "to": {
+        "kind": "check",
+        "entry": "live-activity",
+        "check": 3
+      }
+    },
+    {
+      "hash": "8e218d3dbb49da9ccd1e53858350d9699fa83e9718961028e9bb454f6a987c28",
+      "to": {
+        "kind": "check",
+        "entry": "reading-progress",
+        "check": 4
+      }
+    },
+    {
+      "hash": "8e7ad1baa69c1ec20c8f219a8fc4edaa185cee656a2302af3e1d1262de7bc99a",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--stop-pill"
       }
     },
     {
@@ -132,6 +701,13 @@
         "kind": "check",
         "entry": "hud-panel",
         "check": 7
+      }
+    },
+    {
+      "hash": "912739a3d0d60fda6619195de8be31fb56e29ed931294c38e3f40ad7e2055871",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--overflow-fold"
       }
     },
     {
@@ -149,6 +725,27 @@
       }
     },
     {
+      "hash": "930fba3773f197de1f2c0ffb2efcb070a4ca1fbfbe219c2ee86bba0b4163762d",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "shared-code"
+      }
+    },
+    {
+      "hash": "956072f4756043a8787cb3d062819a743ce22eca7213156a0348c85fa3ee038c",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--stop-pill"
+      }
+    },
+    {
+      "hash": "96a514eb14891d60b99e30af4ee601e0ec2620fcc63eadd8ca8536537a4b7479",
+      "to": {
+        "kind": "variant",
+        "variant": "reading-progress--level-up"
+      }
+    },
+    {
       "hash": "96ae5e9789fea201dc14509021f0d3aff51661e17de67ac79cf28655e675cd23",
       "to": {
         "kind": "not-brought-in",
@@ -156,10 +753,59 @@
       }
     },
     {
+      "hash": "97133ba0e03c9ad46cc3425d3bb13e799a5e69c879ccabe55719e50214863b96",
+      "to": {
+        "kind": "variant",
+        "variant": "reading-progress--combo-gems"
+      }
+    },
+    {
+      "hash": "97ca5368cb928d0e70a0f21bcb9662f6fe949571858151235736c8d348427014",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--icon-ring"
+      }
+    },
+    {
       "hash": "982d50db697d1199c4d2310be0067050619ecc99ef41e45b37eecef4482a75e8",
       "to": {
         "kind": "variant",
         "variant": "hud-panel--settings-card"
+      }
+    },
+    {
+      "hash": "984316a8d5f67e221e1d11308b51d3572a8c88309cc2bed3d4b6eefc5cad621c",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "99ba7be1fc1bd18358763f53f5cf0502f5fea7339745232fde3107b79cc6b5df",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--notch-island"
+      }
+    },
+    {
+      "hash": "9a97918350a14100908e0bcb7f7e959984fd4a7b77f345a58f14b426811c1052",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "plumbing"
+      }
+    },
+    {
+      "hash": "9b79964f30838b3d3ec1a70c4753f878ca5c0ed28cdb0b1a37408ea6370f40cf",
+      "to": {
+        "kind": "variant",
+        "variant": "dashboard--morning-delta"
+      }
+    },
+    {
+      "hash": "9bad114339352ce85499c0fa97f9fbfb5254500a762ab88c245de128114ee3a2",
+      "to": {
+        "kind": "variant",
+        "variant": "reading-progress--level-up"
       }
     },
     {
@@ -177,10 +823,60 @@
       }
     },
     {
+      "hash": "a0c11886cc3216c294000c2a5a32d169514e67dc4043cb042fb691f0e4722aa3",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "fixture"
+      }
+    },
+    {
       "hash": "a142cebda8e32dee696b3783c94552e8773e3d3b7a9da6a0032b37c803a02c9e",
       "to": {
         "kind": "variant",
         "variant": "hud-panel--settings-column"
+      }
+    },
+    {
+      "hash": "a16236df18db8be5d7be01318066478d098989286b6098dac12814007c8f23ab",
+      "to": {
+        "kind": "check",
+        "entry": "dashboard",
+        "check": 4
+      }
+    },
+    {
+      "hash": "a39e20112e3c241452d1588adced2cf91c34e4038aa32262a78db969b304d55c",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "fixture"
+      }
+    },
+    {
+      "hash": "a42fd4115e75914077045263c271ce61b00cf44bbcc75aeed736380118cb6a65",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--stop-pill"
+      }
+    },
+    {
+      "hash": "a5c29402836ca1f2128bebc218832a00d6178979c151cc75e99f53a2aa7069bb",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "index-page"
+      }
+    },
+    {
+      "hash": "a8c33b8f9bc00b2bb7100c9f5f183f20213632b1d2c50a31097e755e6b6e3447",
+      "to": {
+        "kind": "variant",
+        "variant": "reading-progress--milestone-toast"
+      }
+    },
+    {
+      "hash": "a9016fb6bcd7ff653f844c8b345ab93dfc6259b3a6501b48cb63bb0131348b60",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "fixture"
       }
     },
     {
@@ -198,6 +894,34 @@
       }
     },
     {
+      "hash": "abb6cea6711c49be188c7fd03df5fe4d637158b642fb1c84cf733c3a0f91da27",
+      "to": {
+        "kind": "variant",
+        "variant": "reading-progress--focus-frame"
+      }
+    },
+    {
+      "hash": "abdafe4a33818ae018e77fa8df8682d300599b95a0cf9fbb148390ce3dc7647f",
+      "to": {
+        "kind": "variant",
+        "variant": "reading-progress--combo-gems"
+      }
+    },
+    {
+      "hash": "ae64d3b97346feca8eedd97b9d9d973254d0ce2b66a9bfe58e6d7cc3fd07f48f",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "fixture"
+      }
+    },
+    {
+      "hash": "b1f0d9ba29febac24b2dde02f053fc144b8363c2530b28715b40763a2c9d9d27",
+      "to": {
+        "kind": "variant",
+        "variant": "reading-progress--focus-frame"
+      }
+    },
+    {
       "hash": "b222f536608db191db6ad76db83c87e7f4f0417d9e4a76451be4b9b269cc6241",
       "to": {
         "kind": "variant",
@@ -205,10 +929,59 @@
       }
     },
     {
+      "hash": "b2241f928a4d02685bf797215bd50a526ed276eb78ab25472ce88df69b6b521d",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "fixture"
+      }
+    },
+    {
+      "hash": "b2516ffc6912f24002367c73ef3f5906124f38b0a5d8789852ca334cbf0f18bd",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "shared-code"
+      }
+    },
+    {
+      "hash": "b2c7a89341f4ae7c696c161183ae756b0dcfdd2a615b10983705e3b3e329198e",
+      "to": {
+        "kind": "variant",
+        "variant": "dashboard--triage-lanes"
+      }
+    },
+    {
+      "hash": "b315e5150dcc5853261db4aab27c7bc81c68f7392f7376965e0b8c2d55e1e2a1",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--icon-ring"
+      }
+    },
+    {
+      "hash": "b349ec7532d5b2f6ea7a5d1de8d88bba41e62de6b6cc7a2d4d3a68a60ff9a453",
+      "to": {
+        "kind": "variant",
+        "variant": "dashboard--decay-timeline"
+      }
+    },
+    {
+      "hash": "b407325e2b5991db237195fc6efbd007178c3becc08564b2bbbf48d5c272e1db",
+      "to": {
+        "kind": "variant",
+        "variant": "dashboard--triage-lanes"
+      }
+    },
+    {
       "hash": "b4c8edf2d236d527030642b5591228476c217a1bc0d8432b58b5864dc1ef1cdc",
       "to": {
         "kind": "variant",
         "variant": "hud-panel--settings-menu"
+      }
+    },
+    {
+      "hash": "b534b8e7f0daf18081e61a29e214e1e73c5a9ea315b2231206b332ae17f97252",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--icon-ring"
       }
     },
     {
@@ -233,6 +1006,69 @@
       }
     },
     {
+      "hash": "b621ad0ae3397bca22da324e78515e8084f449d686e40650a883bc011d483312",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "fixture"
+      }
+    },
+    {
+      "hash": "b7592082ffb4ec207ba2f2e563dd8d6ed0d1eb92142e6ff71a5a85387b32f393",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "duplicate"
+      }
+    },
+    {
+      "hash": "b8344048ef778d6b3c4f208306c7bfe900c9a259b0ae2cf1b0d0a4d5224b3e1d",
+      "to": {
+        "kind": "variant",
+        "variant": "reading-progress--check-rail"
+      }
+    },
+    {
+      "hash": "bafc836af61925449431592fe44b37b2cafff48aca87ea0f9378c84c0f693622",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "bb70796a9655466fa7ddfd75ff4eb636c2cba4102c1aacd68d5f79c7b71d1ea4",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--stop-pill"
+      }
+    },
+    {
+      "hash": "bb81438ae38145b7f54f182de16fd1b863da8f0e7fdb1338661a1e03eb63f65f",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "shared-code"
+      }
+    },
+    {
+      "hash": "be11ca0cc88ad5628054dd2f865e95b40a939c6a8364a77cf98a558cba753aca",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--icon-ring"
+      }
+    },
+    {
+      "hash": "be26fc3626ad6c478dddd1e5daaada3f980838be62e657fa90eb39a1f7563c30",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--notch-island"
+      }
+    },
+    {
+      "hash": "be9a26623056e61c4e758360cbca31df5a01323b835dbb09988db2ade760cf15",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "duplicate"
+      }
+    },
+    {
       "hash": "bfa5fc3fffedb6a14ebdfa2a948d8f0a3ef6141f2d66c0d1e76e870de1fd2aaa",
       "to": {
         "kind": "variant",
@@ -254,6 +1090,13 @@
       }
     },
     {
+      "hash": "c2c5ba2e0fbc87beec5dc9166d442a8e5eb4fe0692c20dfb3f87e7c60423257f",
+      "to": {
+        "kind": "variant",
+        "variant": "reading-progress--focus-frame"
+      }
+    },
+    {
       "hash": "c366090ff2cb73f37d0104cc08b70914169d698d5493d2ff187df2b19814850d",
       "to": {
         "kind": "variant",
@@ -261,10 +1104,66 @@
       }
     },
     {
+      "hash": "c3c2d4c5233b50d9817e9e047c0f2b734551c858c4900680c86c5a2eae9488ae",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--overflow-fold"
+      }
+    },
+    {
+      "hash": "c435d3b2115c332b0eb9f06f4c6cc2e5c78216e0795c9a54576be4cdc59dbfe3",
+      "to": {
+        "kind": "variant",
+        "variant": "reading-progress--milestone-toast"
+      }
+    },
+    {
+      "hash": "c89031eee0582f18b4b13d20f079a4fcf1f3ed0d64b49790f032f54813944c52",
+      "to": {
+        "kind": "variant",
+        "variant": "reading-progress--level-up"
+      }
+    },
+    {
+      "hash": "ccb0b1add83372eef00b1b4b8e8b2595f335f21df9d735d1f9f5e40e35b1490c",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "plumbing"
+      }
+    },
+    {
       "hash": "cef81fa843516aca8f1e1b85f9bcf6773cca306efbac0c4c7082532791459d97",
       "to": {
         "kind": "variant",
         "variant": "hud-panel--settings-column"
+      }
+    },
+    {
+      "hash": "cf5420686c22874b48c812c65f03d2e20a59f42f1714199b6dd0d5902db91c7f",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--icon-ring"
+      }
+    },
+    {
+      "hash": "d0fc53962eaa3b155cdba53e69e63f92e2a22811c2448e6aa9f6ffc31ae6cca1",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--leading-chip"
+      }
+    },
+    {
+      "hash": "d15de5995bf82d960670400c401b8f7b83a3ba692000c2d94f12b9203132364c",
+      "to": {
+        "kind": "variant",
+        "variant": "reading-progress--combo-gems"
+      }
+    },
+    {
+      "hash": "d1f0df7f1447818f35c35af47ade99afb2268b5b015582914ad1a5dccb6db144",
+      "to": {
+        "kind": "variant",
+        "variant": "reading-progress--level-up"
       }
     },
     {
@@ -282,10 +1181,216 @@
       }
     },
     {
+      "hash": "d7144f19d5bf598a16516747fc264632913d114cdf332ffc870afc117fdd31c0",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--leading-chip"
+      }
+    },
+    {
+      "hash": "db86b98808d63ff92f92e40180cee40cbd56c7d19e9afcb6f94e806ca13054e1",
+      "to": {
+        "kind": "variant",
+        "variant": "reading-progress--combo-gems"
+      }
+    },
+    {
+      "hash": "dc1d8400284edb4c112b8e40ae1a6022d263f7cc9a288d0599223dc6f763cb37",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--notch-island"
+      }
+    },
+    {
+      "hash": "dc540cf3dee9d9e68cf504fa05a273028de54b7668c8b5b146facc405a118650",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "plumbing"
+      }
+    },
+    {
+      "hash": "def1dba8bf55f36649ba39cf18ffcd43567f64adc0ca167ae2dbee111a4a8d13",
+      "to": {
+        "kind": "variant",
+        "variant": "dashboard--triage-lanes"
+      }
+    },
+    {
+      "hash": "e2f774bc6683f8ff504aad59f41a3a2241bfa7552101a18ad26ee18088084580",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--notch-island"
+      }
+    },
+    {
+      "hash": "e4a9b207cdfc9dd02999b041e8cdb87f1582b91292f9875cd83428b9df5c9c4c",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "duplicate"
+      }
+    },
+    {
+      "hash": "e5c31c8331d099e4c5a2dd6c6a40b40b30bc5b9ed568a3bdd78ad9382598a7e6",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--icon-ring"
+      }
+    },
+    {
+      "hash": "e8182f66bf4a60d39093a11a367aeabc9301cc82544b758168aac0bf5851475e",
+      "to": {
+        "kind": "check",
+        "entry": "recurring-event",
+        "check": 3
+      }
+    },
+    {
+      "hash": "ea092b22c22f91ea17f1af9e8c6886067edf80f57c1f6cb3df1db4f6af8e94e6",
+      "to": {
+        "kind": "variant",
+        "variant": "reading-progress--check-rail"
+      }
+    },
+    {
+      "hash": "ea382ca16b78b1d90cae491de43806bdc7ebaa0bd39e3f924a09caa37b78f23d",
+      "to": {
+        "kind": "variant",
+        "variant": "reading-progress--level-up"
+      }
+    },
+    {
+      "hash": "ebb8fd4f27999daa2948555bb115f8fd9583e2c732672d22506ff2c947df1f2f",
+      "to": {
+        "kind": "variant",
+        "variant": "dashboard--triage-lanes"
+      }
+    },
+    {
+      "hash": "ecfe42617c7b755458980388a66db60c4281f2c153d9e0d93afc4d1305a1e1c7",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--icon-ring"
+      }
+    },
+    {
+      "hash": "ef9e2aaefd097fdbeca4870dd025c81354cad440bf40188dbbf353ae9f245538",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--icon-ring"
+      }
+    },
+    {
       "hash": "f01c546bfdb68224ff40d01ec523b809c33920de141de959973ad98845383ee2",
       "to": {
         "kind": "not-brought-in",
         "reason": "log"
+      }
+    },
+    {
+      "hash": "f08f70cdad80f351058521b0e1ae9ce44d638d6885fdbb61133f6ed332de6e8f",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--notch-island"
+      }
+    },
+    {
+      "hash": "f2fabf515bb3700f42eeb05dd810ce0116e719c4597b756af9a686a6f040e32b",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "plumbing"
+      }
+    },
+    {
+      "hash": "f444481835d5333226e3239697a47a18064549c3046b48625289ca2ad24d398e",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--overflow-fold"
+      }
+    },
+    {
+      "hash": "f5407a15090604ae1bc03c4dc76f4b364cfc86c3c5b401f4915e0197907f8592",
+      "to": {
+        "kind": "variant",
+        "variant": "reading-progress--focus-frame"
+      }
+    },
+    {
+      "hash": "f55a0310959059d216b5c32853dc76cee99f554b10bcca25dd31dfa909a214f5",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "duplicate"
+      }
+    },
+    {
+      "hash": "f60c9f1baa0fc89f74d5e29cdd1864b7469cefacb06a52039aaf715a00c5034d",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--icon-ring"
+      }
+    },
+    {
+      "hash": "f671ac2fe005606a5c25026c9361fefb951bd13fb52ee8d97528a59145aff662",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "fixture"
+      }
+    },
+    {
+      "hash": "f69eef7b290c8cb9dc1b4d478b86c8ed8f024e05f75c98e465a01141976ab12d",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--notch-island"
+      }
+    },
+    {
+      "hash": "f7bf2366da3cb5da372ca068b144965f347383be4474ea907460d84873f9a0ed",
+      "to": {
+        "kind": "variant",
+        "variant": "dashboard--decay-timeline"
+      }
+    },
+    {
+      "hash": "f8ca17d2c88230cc0c8e66585f1095b5fc9f26a5b95826298c5c7d588f3d2264",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--leading-chip"
+      }
+    },
+    {
+      "hash": "f93676d9b0e118bfd4f17b787888326b603958715572214c89afbc45bc0a1cd4",
+      "to": {
+        "kind": "check",
+        "entry": "live-activity",
+        "check": 2
+      }
+    },
+    {
+      "hash": "fb551ae0f1992cafd726a1c452930ccdfa0a7add508b9fdd2cd77b6008b9dedb",
+      "to": {
+        "kind": "check",
+        "entry": "reading-progress",
+        "check": 2
+      }
+    },
+    {
+      "hash": "fdfe51ff7eb1bf0599f4608a7281c3ec1bfeb6e414b4d4ceccc58d9fd59bb52f",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "shared-code"
+      }
+    },
+    {
+      "hash": "fe93f802eac187ec54ead98a3a947028d4339042e4cb7c691f384ebc95266b9e",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--notch-island"
+      }
+    },
+    {
+      "hash": "ff893f2bdf0baa245683d6aa1effb63f6c0c81baebf4f21cd89a1187fcd9cb26",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--leading-chip"
       }
     }
   ]

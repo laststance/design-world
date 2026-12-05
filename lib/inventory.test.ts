@@ -3,6 +3,7 @@ import { expect, test } from 'vitest'
 import { loadCatalog, shownEntries } from './catalog.ts'
 import {
   destinationsOf,
+  entriesCalled,
   foldName,
   namesOf,
   parseInventory,
@@ -358,7 +359,7 @@ test('the inventory holds this many rows of each of the goal’s thirteen kinds 
   })
 })
 
-test('the inventory holds 483 rows that have a destination in the Atlas, 15 of them with more than one entry', () => {
+test('the inventory holds 484 rows that have a destination in the Atlas, 15 of them with more than one entry', () => {
   // Arrange
   const catalog = loadCatalog()
   const inventory = readInventory()
@@ -367,7 +368,7 @@ test('the inventory holds 483 rows that have a destination in the Atlas, 15 of t
   const destinations = inventory.rows.map((row) => destinationsOf(catalog, row))
 
   // Assert
-  expect(destinations.filter((entries) => entries.length > 0)).toHaveLength(483)
+  expect(destinations.filter((entries) => entries.length > 0)).toHaveLength(484)
   expect(destinations.filter((entries) => entries.length > 1)).toHaveLength(15)
 })
 
@@ -588,4 +589,25 @@ test('folds a name the way the inventory compares names: lowercase, letters and 
     '12columngrid',
     'fittsslaw',
   ])
+})
+
+test('finds each live entry once, in the catalog’s order, for names that write the title with another letter case, punctuation or order, and finds none for a name no entry goes by', () => {
+  // Arrange
+  const catalog = loadCatalog()
+
+  // Act
+  const entriesFound = entriesCalled(catalog, [
+    'MODAL',
+    'drawer',
+    'Mo-dal',
+    'Drawer',
+    'Zzyzx',
+  ])
+  const entriesFoundForNoName = entriesCalled(catalog, ['Zzyzx'])
+  const entriesFoundWithNoNames = entriesCalled(catalog, [])
+
+  // Assert
+  expect(entriesFound.map((entry) => entry.id)).toEqual(['drawer', 'modal'])
+  expect(entriesFoundForNoName).toEqual([])
+  expect(entriesFoundWithNoNames).toEqual([])
 })

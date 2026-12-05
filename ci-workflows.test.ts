@@ -110,15 +110,24 @@ interface E2eMatrixJob {
   readonly total: number
 }
 
+/** The jobs of the end-to-end matrix, one for each project, in the order the workflow names them. */
+const E2E_JOBS = [
+  'e2e',
+  'e2e_firefox',
+  'e2e_webkit',
+  'e2e_iphone',
+  'e2e_ipad',
+] as const
+
 /**
  * Lists the jobs of the end-to-end matrix in the order the workflow names them: the Chromium job's, then those of the
- * job that runs the other four projects.
+ * jobs of the other four projects.
  *
  * @param workflow - The E2E workflow.
  * @returns Each matrix job, with its project, browser, number and total.
  */
 function e2eMatrixJobsOf(workflow: Workflow): E2eMatrixJob[] {
-  return ['e2e', 'e2e_others'].flatMap((name) => {
+  return E2E_JOBS.flatMap((name) => {
     const include = workflow.jobs[name]?.strategy?.matrix?.include
     return Array.isArray(include) ? include : []
   })
@@ -559,7 +568,7 @@ test('the lens, the keyboard, the flows, the accessibility check and the widths 
 test('runs the end-to-end matrix over the five projects of the config, each in the browser it needs, after the build job, and never stops at the first failure', () => {
   // Arrange
   const workflow = readWorkflow('e2e.yml')
-  const jobsOfTheWorkflow = [workflow.jobs.e2e, workflow.jobs.e2e_others]
+  const jobsOfTheWorkflow = E2E_JOBS.map((name) => workflow.jobs[name])
 
   // Act
   const projectsOfTheConfig = (playwrightConfig.projects ?? []).map(
@@ -570,17 +579,13 @@ test('runs the end-to-end matrix over the five projects of the config, each in t
   )
 
   // Assert
-  expect(Object.keys(workflow.jobs)).toEqual([
-    'build',
-    'e2e',
-    'e2e_others',
-    'report',
-  ])
-  expect(jobsOfTheWorkflow.map((job) => job?.needs)).toEqual(['build', 'build'])
-  expect(jobsOfTheWorkflow.map((job) => job?.strategy?.['fail-fast'])).toEqual([
-    false,
-    false,
-  ])
+  expect(Object.keys(workflow.jobs)).toEqual(['build', ...E2E_JOBS, 'report'])
+  expect(jobsOfTheWorkflow.map((job) => job?.needs)).toEqual(
+    E2E_JOBS.map(() => 'build'),
+  )
+  expect(jobsOfTheWorkflow.map((job) => job?.strategy?.['fail-fast'])).toEqual(
+    E2E_JOBS.map(() => false),
+  )
   expect(Object.keys(browserOfEachProject)).toEqual(projectsOfTheConfig)
   // The iPhone and the iPad run in WebKit, so each job installs the one browser of its project
   expect(browserOfEachProject).toEqual({
@@ -595,7 +600,7 @@ test('runs the end-to-end matrix over the five projects of the config, each in t
 test('deals the end-to-end tests of each project out to its jobs one by one: the jobs of a project are numbered 1 to its total with no gap, a WebKit job is about eight minutes of tests so WebKit has more jobs than Chromium and Firefox, the shard reporter is a reporter of the suite, and the limit of a job is 20 minutes', () => {
   // Arrange
   const workflow = readWorkflow('e2e.yml')
-  const jobsOfTheWorkflow = [workflow.jobs.e2e, workflow.jobs.e2e_others]
+  const jobsOfTheWorkflow = E2E_JOBS.map((name) => workflow.jobs[name])
   const reporters = playwrightConfig.reporter
 
   // Act
@@ -607,10 +612,9 @@ test('deals the end-to-end tests of each project out to its jobs one by one: the
     : []
 
   // Assert
-  expect(jobsOfTheWorkflow.map((job) => job?.env?.E2E_SHARD)).toEqual([
-    '${{ matrix.shard }}/${{ matrix.total }}',
-    '${{ matrix.shard }}/${{ matrix.total }}',
-  ])
+  expect(jobsOfTheWorkflow.map((job) => job?.env?.E2E_SHARD)).toEqual(
+    E2E_JOBS.map(() => '${{ matrix.shard }}/${{ matrix.total }}'),
+  )
   // Each project's jobs are 1 to the total, and the total is the number of its jobs
   for (const project of ['chromium', 'firefox', 'webkit', 'iphone', 'ipad']) {
     expect(jobsOf(project).map(({ shard }) => shard)).toEqual(
@@ -624,9 +628,9 @@ test('deals the end-to-end tests of each project out to its jobs one by one: the
   expect(jobsOf('iphone').length).toBeGreaterThanOrEqual(
     jobsOf('webkit').length,
   )
-  expect(jobsOfTheWorkflow.map((job) => job?.['timeout-minutes'])).toEqual([
-    20, 20,
-  ])
+  expect(jobsOfTheWorkflow.map((job) => job?.['timeout-minutes'])).toEqual(
+    E2E_JOBS.map(() => 20),
+  )
   expect(reporterFiles).toContain('./tests/site/shard-reporter.ts')
   expect(existsSync('tests/site/shard-reporter.ts')).toBe(true)
 })
@@ -679,16 +683,16 @@ test('runs the project of a job with the share of the tests the job is dealt, an
   expect(blobUpload?.if).toBe('${{ always() }}')
 })
 
-test('takes the same steps in the job of the other four projects as in the job of Chromium: the same installs, link, run and blob report', () => {
+test('takes the same steps in the job of each of the other four projects as in the job of Chromium: the same installs, link, run and blob report', () => {
   // Arrange
   const jobs = readWorkflow('e2e.yml').jobs
 
   // Act
   const stepsOfChromium = jobs.e2e?.steps
-  const stepsOfTheOthers = jobs.e2e_others?.steps
+  const stepsOfTheOthers = E2E_JOBS.slice(1).map((name) => jobs[name]?.steps)
 
   // Assert
-  expect(stepsOfTheOthers).toEqual(stepsOfChromium)
+  expect(stepsOfTheOthers).toEqual(E2E_JOBS.slice(1).map(() => stepsOfChromium))
 })
 
 test('merges the blob reports of every job into one HTML report in a job that always runs, and fails the run when the build or a job failed, a skipped job of the other projects (a push runs Chromium alone) being no failure', () => {
@@ -700,13 +704,13 @@ test('merges the blob reports of every job into one HTML report in a job that al
   const failStep = steps.find((step) => step.run?.includes('exit 1'))
 
   // Assert
-  expect(report?.needs).toEqual(['build', 'e2e', 'e2e_others'])
+  expect(report?.needs).toEqual(['build', ...E2E_JOBS])
   expect(report?.if).toBe('${{ always() }}')
   expect(runCommandsOf(report)[0]).toBe(
     'pnpm exec playwright merge-reports --reporter=html ./all-blob-reports',
   )
   expect(failStep?.if).toBe(
-    "${{ needs.build.result != 'success' || needs.e2e.result != 'success' || !contains(fromJSON('[\"success\", \"skipped\"]'), needs.e2e_others.result) }}",
+    "${{ needs.build.result != 'success' || contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}",
   )
 })
 
@@ -750,7 +754,11 @@ test('pins every action of every workflow to a full commit with its version in a
     'e2e-${{ github.ref }}',
     'walk-${{ github.ref }}',
   ])
+  // The build job, the five jobs of the matrix, the report job and the walk job
   expect(checkouts.map((step) => step.with?.['persist-credentials'])).toEqual([
+    false,
+    false,
+    false,
     false,
     false,
     false,
@@ -885,8 +893,6 @@ test('runs the slow suites, the Playwright tests (the lens and the keyboard amon
 test('runs the Chromium project alone on a push to main, and all five projects on a daily schedule and on demand, and no project on a pull request', () => {
   // Arrange
   const workflow = readWorkflow('e2e.yml')
-  const chromiumJob = workflow.jobs.e2e
-  const otherProjectsJob = workflow.jobs.e2e_others
 
   // Act
   const projectsOf = (job: Job | undefined): string[] =>
@@ -905,21 +911,59 @@ test('runs the Chromium project alone on a push to main, and all five projects o
   expect(workflow.on.schedule?.map(({ cron }) => cron)).toEqual(['0 3 * * *'])
   expect('workflow_dispatch' in workflow.on).toBe(true)
   expect('pull_request' in workflow.on).toBe(false)
-  // The job of Chromium has no condition: it runs for every event. The job of the other four does not run on a push.
-  expect(chromiumJob?.if).toBeUndefined()
-  expect(projectsOf(chromiumJob)).toEqual(['chromium'])
-  expect(otherProjectsJob?.if).toBe("${{ github.event_name != 'push' }}")
-  expect(projectsOf(otherProjectsJob)).toEqual([
-    'firefox',
-    'webkit',
-    'iphone',
-    'ipad',
+  // Each job runs the one project it is named for, and the jobs of the other four do not run on a push
+  expect(E2E_JOBS.map((name) => projectsOf(workflow.jobs[name]))).toEqual([
+    ['chromium'],
+    ['firefox'],
+    ['webkit'],
+    ['iphone'],
+    ['ipad'],
   ])
+  // Each of the other four
+  for (const name of E2E_JOBS.slice(1)) {
+    expect(workflow.jobs[name]?.if).toContain("github.event_name != 'push'")
+  }
   // One run at a time for a branch, a newer run taking the place of an older one
   expect(workflow.concurrency).toEqual({
     group: 'e2e-${{ github.ref }}',
     'cancel-in-progress': true,
   })
+})
+
+test('lets a run by hand name the projects to run, all five by default, and skips the jobs of a project it does not name, so that a run for one project costs its own jobs and not those of all five', () => {
+  // Arrange
+  const workflow = readWorkflow('e2e.yml')
+  const dispatch = workflow.on.workflow_dispatch as {
+    readonly inputs?: {
+      readonly projects?: { readonly default?: string; readonly type?: string }
+    }
+  }
+
+  // Act
+  const conditionOf = (name: (typeof E2E_JOBS)[number]): string =>
+    String(workflow.jobs[name]?.if)
+
+  // Assert
+  expect(dispatch.inputs?.projects?.type).toBe('string')
+  expect(dispatch.inputs?.projects?.default).toBe(
+    'chromium,firefox,webkit,iphone,ipad',
+  )
+  // The job of a project that the list does not name is skipped, so it takes no runner
+  expect(conditionOf('e2e')).toBe(
+    "${{ github.event_name != 'workflow_dispatch' || contains(inputs.projects, 'chromium') }}",
+  )
+  // Each of the other four skips on a push, and on demand when it is not named
+  for (const project of ['firefox', 'webkit', 'iphone', 'ipad']) {
+    expect(conditionOf(`e2e_${project}` as (typeof E2E_JOBS)[number])).toBe(
+      `\${{ github.event_name != 'push' && (github.event_name != 'workflow_dispatch' || contains(inputs.projects, '${project}')) }}`,
+    )
+  }
+  // The report merges what ran, and a skipped job is no failure
+  const report = workflow.jobs.report
+  expect(report?.if).toBe('${{ always() }}')
+  expect(
+    report?.steps.find((step) => step.run?.includes('exit 1'))?.if,
+  ).not.toContain('skipped')
 })
 
 test('installs the browsers beside the builds in the E2E and Walk jobs: one parallel group of the install and the build (in the E2E job the download of the builds that its build job made), then the step that runs the tests, so that the download does not wait for the build or the build for the download', () => {
@@ -1294,21 +1338,40 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'advanced-search.spec.ts': ['@desktop', '@desktop'],
     'data-grid.spec.ts': ['@desktop', '@chromium'],
     'data-table.spec.ts': ['@desktop'],
+    'entry-layout.spec.ts': ['@desktop'],
+    'feedback.spec.ts': ['@chromium'],
     'file-upload.spec.ts': ['@desktop'],
     'first-screen.spec.ts': ['@desktop', '@desktop'],
     'header.spec.ts': ['@chromium'],
     'hide-on-scroll-header.spec.ts': ['@chromium', '@chromium'],
-    'image-cropper.spec.ts': Array.from({ length: 6 }, () => '@chromium'),
-    'infinite-canvas.spec.ts': ['@chromium'],
+    'image-cropper.spec.ts': [
+      '@desktop',
+      ...Array.from({ length: 6 }, () => '@chromium'),
+    ],
+    'infinite-canvas.spec.ts': [
+      '@desktop',
+      ...Array.from({ length: 5 }, () => '@chromium'),
+    ],
     'kanban-board.spec.ts': ['@desktop', '@chromium', '@chromium', '@chromium'],
     'menus-specimens.spec.ts': Array.from({ length: 5 }, () => '@chromium'),
     'motion.spec.ts': ['@chromium'],
-    'node-graph.spec.ts': ['@chromium'],
+    'node-graph.spec.ts': ['@desktop', '@chromium', '@chromium', '@chromium'],
     'scroll-reveal.spec.ts': ['@chromium'],
     'specimens.spec.ts': ['@chromium'],
+    'rotating-words.spec.ts': ['@desktop'],
+    'rule-editor.spec.ts': ['@desktop'],
+    'search-dialog.spec.ts': ['@desktop'],
     'spreadsheet-touch.spec.ts': ['@chromium', '@chromium'],
+    'spreadsheet.spec.ts': ['@desktop'],
+    'site-rules.spec.ts': ['@desktop'],
     'stage-keyboard.spec.ts': ['@desktop'],
     'stage.spec.ts': ['@desktop', '@desktop'],
+    'systems.spec.ts': ['@desktop'],
+    'text-scramble.spec.ts': ['@desktop'],
+    'the-three-dots.spec.ts': ['@chromium'],
+    'time-field.spec.ts': ['@desktop'],
+    'typewriter.spec.ts': ['@desktop'],
+    'waffle-menu.spec.ts': ['@desktop', '@desktop'],
   })
 })
 

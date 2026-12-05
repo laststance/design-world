@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
-import { pressTab } from './tab-key.ts'
+import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The page of the Typewriter specimen, which the tests open on its own. */
 const TYPEWRITER_PAGE = '/specimens/typewriter--headline'
@@ -186,7 +186,7 @@ test('the keyboard reaches Pause, Replay and Skip to end in turn, and Space on P
   await openTypewriter(page)
 
   // Act
-  await pressTab(page)
+  await pressTabToControl(page)
   await expect(page.getByRole('button', { name: 'Pause' })).toBeFocused()
   await page.keyboard.press('Space')
   await expect(stateName(page)).toHaveText('Paused')
@@ -337,47 +337,49 @@ test('the key names all nine states under the line, each as a heading', async ({
   await expect(page.getByRole('heading', { name: 'Deleting' })).toBeVisible()
 })
 
-test('each pinned sample of the key looks like the real control in the same state: rest, hover, press, focus and disabled', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 800 })
-  await openTypewriter(page)
-  // The colours are read as they stand, with no transition on the way to them
-  await page.addStyleTag({
-    content:
-      '*, *::before, *::after { transition: none !important; animation: none !important; }',
-  })
-  const replay = page.getByRole('button', { name: 'Replay' })
-  const pause = page.getByRole('button', { name: 'Pause' })
-  /** The pinned face of a sample: the first of that look. */
-  const faceOf = (look: string): Locator =>
-    page.locator(`[data-sample] [data-face="${look}"]`).first()
+test(
+  'each pinned sample of the key looks like the real control in the same state: rest, hover, press, focus and disabled',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await openTypewriter(page)
+    // The colours are read as they stand, with no transition on the way to them
+    await page.addStyleTag({
+      content:
+        '*, *::before, *::after { transition: none !important; animation: none !important; }',
+    })
+    const replay = page.getByRole('button', { name: 'Replay' })
+    const pause = page.getByRole('button', { name: 'Pause' })
+    /** The pinned face of a sample: the first of that look. */
+    const faceOf = (look: string): Locator =>
+      page.locator(`[data-sample] [data-face="${look}"]`).first()
 
-  // Act
-  await page.mouse.move(5, 5)
-  const rest = await paintOf(replay)
-  await replay.hover()
-  const hover = await paintOf(replay)
-  await page.mouse.down()
-  const press = await paintOf(replay)
-  await page.mouse.move(5, 5)
-  await page.mouse.up()
-  await page.mouse.move(5, 5)
-  await pause.focus()
-  await pressTab(page)
-  const focus = await paintOf(replay)
-  await page.getByRole('button', { name: 'Skip to end' }).click()
-  await page.mouse.move(5, 5)
-  const disabled = await paintOf(pause)
+    // Act
+    await page.mouse.move(5, 5)
+    const rest = await paintOf(replay)
+    await replay.hover()
+    const hover = await paintOf(replay)
+    await page.mouse.down()
+    const press = await paintOf(replay)
+    await page.mouse.move(5, 5)
+    await page.mouse.up()
+    await page.mouse.move(5, 5)
+    await pause.focus()
+    await pressTab(page)
+    const focus = await paintOf(replay)
+    await page.getByRole('button', { name: 'Skip to end' }).click()
+    await page.mouse.move(5, 5)
+    const disabled = await paintOf(pause)
 
-  // Assert
-  expect(await paintOf(faceOf('rest'))).toEqual(rest)
-  expect(await paintOf(faceOf('hover'))).toEqual(hover)
-  expect(await paintOf(faceOf('press'))).toEqual(press)
-  expect(await paintOf(faceOf('focus'))).toEqual(focus)
-  expect(await paintOf(faceOf('disabled'))).toEqual(disabled)
-})
+    // Assert
+    expect(await paintOf(faceOf('rest'))).toEqual(rest)
+    expect(await paintOf(faceOf('hover'))).toEqual(hover)
+    expect(await paintOf(faceOf('press'))).toEqual(press)
+    expect(await paintOf(faceOf('focus'))).toEqual(focus)
+    expect(await paintOf(faceOf('disabled'))).toEqual(disabled)
+  },
+)
 
 test('no two pinned looks of a control are alike: rest, hover, press, focus and disabled each differ in surface, border or outline', async ({
   page,

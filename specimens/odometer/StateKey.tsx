@@ -1,6 +1,7 @@
 import { memo } from 'react'
 import type { ReactElement } from 'react'
 
+import { ArrowIcon } from '../shared/popup-icons.tsx'
 import { StateKeyList } from '../shared/StateKeyList.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
@@ -180,7 +181,7 @@ const NAMED_STATES: readonly NamedState[] = [
     sample: (
       <span className={SAMPLE_PAIR_CLASS} data-sample="reduced-motion">
         <SampleNumber from={7} id="reduced-motion-before" to={7} />
-        <span>→</span>
+        <ArrowIcon className="size-5" direction="right" />
         <SampleNumber from={8} id="reduced-motion-after" to={8} />
       </span>
     ),

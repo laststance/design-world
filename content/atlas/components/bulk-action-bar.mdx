@@ -32,6 +32,8 @@ checks:
   - The bar is announced politely in a live region when the count changes, and it never covers the last row, because the end of the page keeps room for it.
   - While the bar shows, each row's own action is off, an action that cannot apply to the selection says why in words, and Delete asks a second question with the focus on the safe answer.
   - Every check box and every action has a target of 44 by 44 px on a touch screen, and the focus returns to the header's check box when the bar goes away from under it.
+  - When a search or a filter hides rows, selecting all says in words that only the shown rows are ticked and offers one control that ticks the hidden ones too, and the count in the Delete button is the number of rows that will go.
+  - Ctrl or Command with A ticks every shown row, except inside the search field, where it selects the text and leaves the selection as it was.
 read:
   - title: Bubble Menu vs. Bulk Action Bar
     url: https://namethatui.com/web/selection-toolbar

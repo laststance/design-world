@@ -1,6 +1,7 @@
 import { memo } from 'react'
 import type { ReactElement } from 'react'
 
+import { ChevronDownIcon, NextLevelIcon } from '../shared/popup-icons.tsx'
 import { StateKeyList } from '../shared/StateKeyList.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
@@ -49,7 +50,9 @@ function SampleOption({
       {stateLook === 'disabled' ? (
         <span className={UNAVAILABLE_WORD_CLASS}>Unavailable</span>
       ) : hasArrow ? (
-        <span className={NEXT_ARROW_CLASS}>›</span>
+        <span className={NEXT_ARROW_CLASS}>
+          <NextLevelIcon />
+        </span>
       ) : null}
     </div>
   )
@@ -68,7 +71,9 @@ const NAMED_STATES: readonly NamedState[] = [
     sample: (
       <div className={SAMPLE_FIELD_CLASS}>
         <span className={PLACEHOLDER_CLASS}>Choose a place</span>
-        <span className="text-neutral-300">▾</span>
+        <span className="text-neutral-300">
+          <ChevronDownIcon />
+        </span>
       </div>
     ),
   },
@@ -80,7 +85,9 @@ const NAMED_STATES: readonly NamedState[] = [
     sample: (
       <div className={SAMPLE_FIELD_CLASS}>
         <span>Marlowe Coast / Tern Point / Windle</span>
-        <span className="text-neutral-300">▾</span>
+        <span className="text-neutral-300">
+          <ChevronDownIcon />
+        </span>
       </div>
     ),
   },

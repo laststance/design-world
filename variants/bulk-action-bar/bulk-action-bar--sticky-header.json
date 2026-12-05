@@ -1,0 +1,16 @@
+{
+  "id": "bulk-action-bar--sticky-header",
+  "entry": "bulk-action-bar",
+  "title": "Sticky header",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "keptBecause": "A table-style header row stays over the list with the master check box in line with the rows' boxes, and becomes the count and the actions while the search above it stays in use.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "bulk-action-bar/StickyHeader.tsx",
+  "added": "2026-12-06",
+  "position": 4,
+  "chosen": true,
+  "sourceHash": "38484f77aec8266815987f4d33a35d96e08c45c4c83f5619e7c1e49061433a4d"
+}

@@ -18,8 +18,11 @@ export const PAGE_COLUMN_CLASS =
 export const EYEBROW_CLASS =
   'mb-3 text-xs font-semibold tracking-widest text-neutral-400 uppercase'
 
-/** The line under a headline. */
-export const SUBLINE_CLASS = 'mt-4 max-w-prose text-base text-neutral-300'
+/**
+ * The line under a headline. Its width is 654px, not 65ch: a `ch` comes to a different thousandth on each machine
+ * (654.16 and 654.162), which a look compared exactly reads.
+ */
+export const SUBLINE_CLASS = 'mt-4 max-w-[654px] text-base text-neutral-300'
 
 /** The panel under the text: the name of the state and the live region that says what a press did. */
 export const STATUS_PANEL_CLASS =
