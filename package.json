@@ -15,6 +15,7 @@
     "specimens:record": "pnpm build && jiti scripts/record-specimens.ts",
     "keywords:fix": "jiti scripts/fix-keywords.ts",
     "search:proof": "SITE_URL= VERCEL= pnpm build && jiti scripts/search-proof.ts",
+    "names:check": "jiti scripts/check-japanese-names.ts",
     "writing:fix": "jiti scripts/fix-writing.ts",
     "changelog:draft": "jiti scripts/changelog-draft.ts",
     "search:dev": "jiti scripts/search-dev-set.ts",

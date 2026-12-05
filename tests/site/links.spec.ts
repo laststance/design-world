@@ -72,8 +72,15 @@ interface Answer {
   readonly isPage: boolean
 }
 
+/** How many paths the test asks the server for at once: the Variants index alone leads to hundreds of entries. */
+const REQUESTS_AT_ONCE = 16
+
 /**
  * Asks the server once for each path that the links lead to: whether it answers, and whether what it sends is a page.
+ *
+ * A path is asked with HEAD, which carries the status and the type of what a GET sends and none of its body: an entry's
+ * page is 288 kB, and the Variants index leads to 467 of them, so a GET of each took 2.9s here and over five seconds on
+ * the runner, the whole time that one page is given. The paths are asked in groups, a group's requests side by side.
  *
  * @param page - The browser's page, whose requests carry the site's address.
  * @param links - The links of a part of the build's pages.
@@ -85,11 +92,16 @@ async function answersTo(
 ): Promise<Map<string, Answer>> {
   const answers = new Map<string, Answer>()
   // Each path once, however many pages lead to it
-  for (const { path } of links) {
-    // A path already asked for is not asked again
-    if (!answers.has(path)) {
-      const response = await page.request.get(path)
-      answers.set(path, {
+  const paths = [...new Set(links.map(({ path }) => path))]
+  // One group of paths at a time, so that the server is never asked for hundreds of files at once
+  for (let first = 0; first < paths.length; first += REQUESTS_AT_ONCE) {
+    const group = paths.slice(first, first + REQUESTS_AT_ONCE)
+    const responses = await Promise.all(
+      group.map(async (path) => page.request.head(path)),
+    )
+    // Each answer is kept under the path that was asked
+    for (const [index, response] of responses.entries()) {
+      answers.set(group[index] ?? '', {
         isOk: response.ok(),
         isPage: (response.headers()['content-type'] ?? '').includes('html'),
       })

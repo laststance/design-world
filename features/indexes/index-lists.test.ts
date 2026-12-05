@@ -5,11 +5,13 @@ import type { ContentFile } from '../../lib/catalog.ts'
 
 import {
   areaEntryLinks,
+  areaListLead,
   areaNamed,
   areaTitleStyles,
   browseAllEntriesLink,
   entriesInAreasLine,
   entryPageDirections,
+  homeAreaRows,
   liveAreaLinks,
 } from './index-lists.ts'
 
@@ -187,6 +189,62 @@ test('the home page gives no directions about an entry page while the site has n
 
   // Assert
   expect(directions).toBeNull()
+})
+
+test('the home page leads into its list of areas with one paragraph that holds the step a row leads to and the directions about an entry page, so that no sentence stands loose above the heading', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    variantFiles: [],
+  })
+
+  // Act
+  const lead = areaListLead(catalog)
+
+  // Assert
+  expect(lead).toBe(
+    'Choose an area to find a pattern. On an entry page, read what the thing is used for and its checks.',
+  )
+})
+
+test('the home page leads into no list of areas while the site has no entry, since the page says that nothing is published and no more', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES],
+    variantFiles: [],
+  })
+
+  // Act
+  const lead = areaListLead(catalog)
+
+  // Assert
+  expect(lead).toBeNull()
+})
+
+test("the home page's rows for the areas carry no shared title name, while the Atlas's links to the same areas still carry area-title-components, so that the name stands on one front door only", () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    variantFiles: [],
+  })
+
+  // Act
+  const homeRows = homeAreaRows(catalog)
+  const atlasLinks = liveAreaLinks(catalog)
+
+  // Assert
+  expect(homeRows).toEqual([
+    {
+      title: 'Components',
+      address: '/atlas/components',
+      note: 'The parts an interface is built from, such as buttons, menus, dialogs and tables.',
+      meta: '2 entries',
+      titleStyle: '',
+    },
+  ])
+  expect(atlasLinks.map((link) => link.titleStyle)).toEqual([
+    'view-transition-name: area-title-components; view-transition-class: site-shared',
+  ])
 })
 
 test('reads an area index page that names one of the twelve areas', () => {

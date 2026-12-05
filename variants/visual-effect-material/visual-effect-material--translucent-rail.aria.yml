@@ -1,0 +1,57 @@
+- main:
+  - group "Window":
+    - text: Window
+    - radio "Focused" [checked]
+    - text: Focused
+    - radio "Unfocused"
+    - text: Unfocused
+  - group "Desktop picture":
+    - text: Desktop picture
+    - radio "Teal" [checked]
+    - text: Teal
+    - radio "Plum"
+    - text: Plum
+  - navigation "Sections":
+    - link "Chats":
+      - /url: "#vm-top"
+    - link "Calls":
+      - /url: "#vm-top"
+    - link "People":
+      - /url: "#vm-top"
+    - link "Files":
+      - /url: "#vm-top"
+    - link "Alerts":
+      - /url: "#vm-top"
+  - region "Chats":
+    - heading "Chats" [level=1]
+    - button "Filter chats"
+    - button "Start a call"
+    - button "Write a new chat"
+    - group:
+      - text: Recent
+      - link "Shared notes":
+        - /url: "#vm-top"
+      - button "More options for Shared notes"
+    - button "Invite a friend"
+  - region "Shared notes":
+    - heading "Shared notes" [level=2]
+    - paragraph: No messages yet. Say hello.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: "The window above is live: switch it between focused and unfocused, or change the picture behind it. Its rail items, buttons and row are real controls that do nothing, since a specimen has no chats. Each look below is held still beside its name."
+    - list:
+      - listitem:
+        - heading "Selected row" [level=3]
+        - paragraph: A 2px light outline round a darker row, not a fill, so that it reads over any tint the picture gives.
+      - listitem:
+        - heading "Row, hover" [level=3]
+        - paragraph: The pointer lightens the row. A touch screen has no hover.
+      - listitem:
+        - heading "Row, focus" [level=3]
+        - paragraph: "The keyboard is on the row: a blue ring stands off it, apart from the selection's light outline."
+      - listitem:
+        - heading "Window in front" [level=3]
+        - paragraph: The material blurs the picture behind it and takes its tint, so chrome and content are told apart by material, not by borders.
+      - listitem:
+        - heading "Window behind another" [level=3]
+        - paragraph: The material goes flat and grey, the picture no longer shows through, and the window's dots lose their colour.

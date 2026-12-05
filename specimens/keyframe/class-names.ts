@@ -36,11 +36,14 @@ export const TIMELINE_CLASS = 'relative px-[22px]'
 /** The track the handles stand on: the box the pointer's place is measured against. */
 export const TRACK_CLASS = 'relative h-[100px]'
 
-/** The scrubber row: a full-width bar that takes the pointer and sets the playhead. */
+/** The scrubber row: a full-width bar that takes the pointer and sets the playhead, and selects no text when it is dragged. */
 export const SCRUBBER_CLASS =
-  'absolute inset-x-[-22px] top-0 h-11 touch-none rounded-md bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+  'absolute inset-x-[-22px] top-0 h-11 touch-none rounded-md select-none bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
-/** The playhead's grip: a small triangle marker that sits on the scrubber at the playhead's time. */
+/**
+ * The playhead's grip: a small white bar that sits on the scrubber at the playhead's time. It is a child of the track, as the
+ * line is, so that both take their `left` from the track's width and stand on one line.
+ */
 export const PLAYHEAD_GRIP_CLASS =
   'pointer-events-none absolute top-1 block h-9 w-1.5 -translate-x-1/2 rounded-full bg-white'
 
@@ -50,14 +53,14 @@ export const PLAYHEAD_LINE_CLASS =
 
 /** The row of keyframe handles under the scrubber. */
 export const HANDLE_ROW_CLASS =
-  'absolute inset-x-0 top-14 h-11 border-t border-white/10'
+  'absolute inset-x-0 top-14 h-11 border-t border-white/10 select-none'
 
 /**
  * A keyframe's handle: a diamond in a 44 px box, centred on its time. It shows a ring for the keyboard, a brighter
  * fill while it is selected and a fixed look while it is pinned to an end of the timeline.
  */
 export const HANDLE_CLASS =
-  'absolute top-0 flex size-11 -translate-x-1/2 touch-none items-center justify-center rounded-md text-amber-200 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-[selected=true]:bg-white/15'
+  'absolute top-0 flex size-11 -translate-x-1/2 touch-none items-center select-none justify-center rounded-md text-amber-200 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-[selected=true]:bg-white/15'
 
 /** The diamond inside a handle. */
 export const DIAMOND_CLASS =
@@ -73,7 +76,7 @@ export const RULER_TIME_CLASS =
 
 /** The words on the scrubber bar, which say what the bar is for. */
 export const SCRUBBER_LABEL_CLASS =
-  'pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-neutral-300'
+  'pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-neutral-300 select-none'
 
 /** The readout of the playhead. */
 export const READOUT_CLASS = 'text-sm text-neutral-100 tabular-nums'

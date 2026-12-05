@@ -475,28 +475,42 @@ test.describe('for a reader who welcomes motion', () => {
       )
   })
 
-  test("opening an area from the home page carries the area's name to the title of its index", async ({
+  // protects=a shared title name stands on one front door only: the Atlas's tile carries the area's name to the title of
+  // the area's index, and the home page's row for the same area carries none; fails_when=the home page's rows carry the
+  // name again, so that a move from the home page to the Atlas shows the thirteen names crossing the headline, or the
+  // Atlas's tile loses it; no_claim=the travelling itself is judged on video
+  test("the area's name stands on the Atlas's tile and not on the home page's row, and the tile carries it to the title of the area's index", async ({
     page,
   }) => {
     // Arrange
     await page.setViewportSize({ width: 1280, height: 720 })
     await page.goto('/')
-    const rowTitle = page
+    const nameOnRow = await page
       .getByRole('main')
       .getByRole('link', { name: 'Components', exact: true })
-    const nameOnRow = await rowTitle
       .locator('.row-title')
       .evaluate((title) => getComputedStyle(title).viewTransitionName)
 
     // Act
-    await rowTitle.click()
+    await page.goto('/atlas')
+    const tile = page.locator('[data-atlas-page] a[href="/atlas/components"]')
+    const nameOnTile = await tile
+      .first()
+      .evaluate(
+        (link) =>
+          [link, ...link.querySelectorAll('*')]
+            .map((element) => getComputedStyle(element).viewTransitionName)
+            .find((name) => name !== 'none') ?? 'none',
+      )
+    await tile.first().click()
     await expect(page).toHaveURL('/atlas/components')
     const nameOnPage = await page
       .getByRole('heading', { level: 1, name: 'Components' })
       .evaluate((title) => getComputedStyle(title).viewTransitionName)
 
     // Assert
-    expect([nameOnRow, nameOnPage]).toEqual([
+    expect([nameOnRow, nameOnTile, nameOnPage]).toEqual([
+      'none',
       'area-title-components',
       'area-title-components',
     ])
@@ -513,10 +527,11 @@ test.describe('for a reader who welcomes motion', () => {
     await page.goto('/')
     const arrivals = await Promise.all(
       [
-        article.getByRole('heading', { level: 2, name: 'Pattern library' }),
-        article.getByText('Choose an area to find a pattern.', {
-          exact: true,
-        }),
+        article.getByRole('heading', { level: 2, name: 'Atlas' }),
+        article.getByText(
+          'Choose an area to find a pattern. On an entry page, read what the thing is used for and its checks.',
+          { exact: true },
+        ),
         article.locator('.link-rows > li').first(),
       ].map(async (block) =>
         block.evaluate((element) => {

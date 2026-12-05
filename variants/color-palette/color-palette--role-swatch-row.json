@@ -1,0 +1,14 @@
+{
+  "id": "color-palette--role-swatch-row",
+  "entry": "color-palette",
+  "title": "Role swatches with codes",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A palette stated as roles: each swatch is named for its job, numbered, prints its code and flips its label colour for contrast; a press copies the code.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "color-palette/role-swatch-row.html",
+  "sourceHash": "5d7f532cb570b6fae7b8da7d4a72579ee7eeb33270eaeccef461550f27c6a8a0"
+}

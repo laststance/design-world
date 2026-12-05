@@ -256,6 +256,19 @@ const buildSteps: AstroIntegration = {
         entrypoint: projectFile('./features/variant-files/still-endpoint.ts'),
         prerender: true,
       })
+      // The two front doors: a route of its own outranks Blume's page at the address, which stays for the copy, the
+      // search record and the card. They are mounted here and not as files of `pages/`, because Blume draws the card of
+      // a page it finds there from the site's one subtitle, and the card of a content page from the page's own sentence.
+      injectRoute({
+        pattern: '/',
+        entrypoint: projectFile('./pages/_front-doors/index.astro'),
+        prerender: true,
+      })
+      injectRoute({
+        pattern: '/atlas',
+        entrypoint: projectFile('./pages/_front-doors/atlas.astro'),
+        prerender: true,
+      })
       // A route with no page still has its island bundled, so a site without a variant has no specimen route
       if (variants.length > 0) {
         injectRoute({

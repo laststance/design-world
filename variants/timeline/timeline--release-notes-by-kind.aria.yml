@@ -1,0 +1,69 @@
+- main:
+  - heading "Tarnpool release notes" [level=1]
+  - list:
+    - listitem:
+      - heading "Tarnpool 3.2" [level=2]
+      - time: 18 November 2026
+      - text: Latest
+      - link "Link to Tarnpool 3.2":
+        - /url: "#rn-3-2"
+      - region "New":
+        - heading "New" [level=3]
+        - list:
+          - listitem:
+            - strong: "Quick capture:"
+            - text: Press Ctrl Shift N anywhere to jot a note without opening the window.
+          - listitem:
+            - strong: "Notebooks:"
+            - text: Pin your favourite notebooks to the top of the sidebar for quick access.
+      - region "Improvements":
+        - heading "Improvements" [level=3]
+        - list:
+          - listitem:
+            - strong: "Search:"
+            - text: Results load faster.
+            - emphasis: We have been rebuilding the index lately to deliver the best speed. Please tell us if a search feels slower than before.
+          - listitem:
+            - strong: "Notebooks:"
+            - text: Jump between the first nine notebooks with Ctrl 1 , Ctrl 2 and so on.
+          - listitem:
+            - strong: "Notes:"
+            - text: When a note is started from
+            - code: Quick capture
+            - text: ", it is now saved with a generated title."
+          - listitem:
+            - strong: "Editor:"
+            - text: The smallest window width has been reduced.
+      - region "Fixes":
+        - heading "Fixes" [level=3]
+        - list:
+          - listitem:
+            - strong: "Sync:"
+            - text: A note edited on two devices no longer keeps only the last edit.
+          - listitem:
+            - strong: "Export:"
+            - text: Tables keep their column order in the exported file.
+    - listitem:
+      - group:
+        - text: Tarnpool 3.1
+        - time: 4 November 2026
+    - listitem:
+      - group:
+        - text: Tarnpool 3.0
+        - time: 14 October 2026
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: The older releases above fold and unfold, and each link icon points at its own release. Each look below is held still beside its name.
+    - list:
+      - listitem:
+        - heading "Anchor link, hover" [level=3]
+        - paragraph: The link icon beside a release lightens under a pointer. A touch screen shows nothing.
+      - listitem:
+        - heading "Anchor link, focus" [level=3]
+        - paragraph: "The keyboard is on the link: a blue ring stands off it."
+      - listitem:
+        - heading "Older release, folded" [level=3]
+        - paragraph: Only its version and day show, with an arrow that points right.
+      - listitem:
+        - heading "Older release, open" [level=3]
+        - paragraph: The arrow turns down and the release's groups appear under it.

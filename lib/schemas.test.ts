@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 
+import { problemsFromIssues } from './content-problems.ts'
 import {
   AREA_IDS,
   AREA_LABELS,
@@ -581,6 +582,41 @@ test('accepts chosen on a variant from a trial', () => {
   expect(result.success).toBe(true)
 })
 
+test('accepts areaCover as a true or false on a variant, and refuses any other value, naming the key', () => {
+  // Arrange
+  const variant = {
+    id: 'drawer--push',
+    entry: 'drawer',
+    title: 'Push',
+    origin: 'original',
+    credit: 'Made for this site, November 2026',
+    keptBecause: 'The list stays readable.',
+    platform: 'web',
+    movesByItself: false,
+    stillState: 'open',
+    specimen: 'drawer/Overlay.tsx',
+  }
+
+  // Act
+  const results = [
+    VARIANT.safeParse({ ...variant, areaCover: true }),
+    VARIANT.safeParse({ ...variant, areaCover: false }),
+    VARIANT.safeParse(variant),
+    VARIANT.safeParse({ ...variant, areaCover: 'yes' }),
+  ]
+
+  // Assert
+  expect(results.map((result) => result.success)).toEqual([
+    true,
+    true,
+    true,
+    false,
+  ])
+  expect(results[3]?.error?.issues.map((issue) => issue.path)).toEqual([
+    ['areaCover'],
+  ])
+})
+
 test('a find or a trial names the capture or the session it came from by its hash: one without it is refused, naming the key and the origin', () => {
   // Arrange
   const variant = {
@@ -1127,6 +1163,97 @@ test('an entry is described in Japanese too, by two to ten phrases that hold Jap
     [
       'describedAsJa.1: Write the phrase in Japanese: the way a person describes the thing in that language before they know its name.',
     ],
+  ])
+})
+
+test('an entry may hold Japanese names, each with the https address of the page that holds it, and holds none when the key is left out', () => {
+  // Arrange
+  const entry = {
+    title: 'Drawer',
+    description: 'A drawer is a panel anchored to an edge of the screen.',
+    area: 'components',
+    otherNames: [],
+    describedAs: [
+      'panel that slides in from the right',
+      'slides in from the right',
+    ],
+    describedAsJa: ['右から出てくるパネル', '横から開く板'],
+    usedFor: USED_FOR,
+    checks: ['Escape closes it.', 'Focus returns.', 'It has a close button.'],
+    read: [],
+  }
+  const named = {
+    ...entry,
+    namesJa: [
+      { name: 'ドロワー', url: 'https://example.com/ja/drawer' },
+      { name: 'ドラッグ＆ドロップ', url: 'https://example.com/ja/dnd' },
+    ],
+  }
+
+  // Act
+  const withoutNames = TERM_PAGE.parse(entry)
+  const withNames = TERM_PAGE.parse(named)
+
+  // Assert
+  expect(withoutNames.namesJa).toEqual([])
+  expect(withNames.namesJa).toEqual([
+    { name: 'ドロワー', url: 'https://example.com/ja/drawer' },
+    { name: 'ドラッグ＆ドロップ', url: 'https://example.com/ja/dnd' },
+  ])
+})
+
+test('refuses a Japanese name that is Latin letters alone, a sentence or a long phrase (DW3401), a name written twice (DW3402) and an address that is no https address (DW3403), each naming its key and its code', () => {
+  // Arrange
+  const entry = {
+    title: 'Drawer',
+    description: 'A drawer is a panel anchored to an edge of the screen.',
+    area: 'components',
+    otherNames: [],
+    describedAs: [
+      'panel that slides in from the right',
+      'slides in from the right',
+    ],
+    describedAsJa: ['右から出てくるパネル', '横から開く板'],
+    usedFor: USED_FOR,
+    checks: ['Escape closes it.', 'Focus returns.', 'It has a close button.'],
+    read: [],
+  }
+  const address = 'https://example.com/ja/drawer'
+  const candidates = [
+    { name: 'drawer', url: address },
+    { name: '右から出てくるパネルのことです。', url: address },
+    {
+      name: '画面の端から出てきて元のページに重なって見える大きな板',
+      url: address,
+    },
+    { name: 'ドロワー', url: 'http://example.com/ja/drawer' },
+    { name: 'ドロワー', url: 'not an address' },
+  ].map((name) => [name])
+
+  // Act
+  const problems = [
+    ...candidates,
+    [
+      { name: 'ドロワー', url: address },
+      { name: 'ドロワー', url: 'https://example.com/ja/other' },
+    ],
+  ].map((namesJa) => {
+    const candidate = { ...entry, namesJa }
+    return problemsFromIssues(
+      'content/atlas/components/drawer.mdx',
+      TERM_PAGE.safeParse(candidate).error?.issues ?? [],
+      candidate,
+    ).map((problem) => `${problem.key} ${problem.code}`)
+  })
+
+  // Assert
+  expect(problems).toEqual([
+    ['namesJa[0].name DW3401'],
+    ['namesJa[0].name DW3401'],
+    ['namesJa[0].name DW3401'],
+    ['namesJa[0].url DW3403'],
+    ['namesJa[0].url DW3403'],
+    ['namesJa[1].name DW3402'],
   ])
 })
 

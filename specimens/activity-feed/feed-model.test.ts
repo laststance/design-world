@@ -508,6 +508,20 @@ test('the banner pressed with nothing behind it changes nothing', () => {
   expect(next).toBe(state)
 })
 
+test('the banner pressed while Load earlier is on its way keeps the new items waiting and changes nothing', () => {
+  // Arrange
+  const waiting = run([{ type: 'arrive' }])
+  const loading = feedReducer(waiting, { type: 'load-earlier' })
+
+  // Act
+  const next = feedReducer(loading, { type: 'show-new' })
+
+  // Assert
+  expect(next).toBe(loading)
+  expect(next.incoming.map((event) => event.id)).toEqual(['n1-1', 'n1-2'])
+  expect(next.events).toBe(waiting.events)
+})
+
 test('the second arrival brings a different pair with ids that are new', () => {
   // Arrange
   const first = run([{ type: 'arrive' }, { type: 'show-new' }])

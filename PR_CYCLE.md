@@ -100,6 +100,10 @@ delegates are `pstack:poteto-agent` subagents.
 - The words follow `DESIGN.md`, "The site's words", which the catalog checks: the title in sentence case (`Bar chart`,
   `DW3101`), the straight marks `'` and `"` and never `’ “ ”` (`DW3102`), and British spelling in your own sentences
   (`colour`, `centre`, `DW3103`; a name, a CSS name and a quoted term keep their source's). `pnpm writing:fix` writes them.
+- `namesJa`: the names that Japanese pages write for it, each with the address of a Japanese page that holds it (a
+  platform's documentation in Japanese, a government or company design system, Japanese Wikipedia, a Japanese article).
+  Open the page and see the name there before you write it; none where no page holds one, or where Japanese writes the
+  name in Latin letters. Then `pnpm keywords:fix` (`DW3401` to `DW3403`).
 - 3 checks, and 2 or more sources that pass the link check.
 - 1 or more specimens that run on the page. A specimen works with mouse, keyboard and touch, shows every state the thing
   has (hover, focus, press, disabled, loading, empty, error, dragging, drop target, after paste) and names each state. It
@@ -110,6 +114,12 @@ delegates are `pstack:poteto-agent` subagents.
   motion only under `prefers-reduced-motion: no-preference`, no horizontal overflow at 390, 768 and 1280.
 - `lib/inventory.json` holds a row that names the entry (`lib/inventory.test.ts`). If none does, add a row made from
   sources: the name, its spellings and the source addresses only. Update the counts in `lib/inventory.test.ts`.
+- No box of a specimen depends on a machine's own measure (`DESIGN.md`, "Specimens"; the stills are recorded on one
+  machine and compared on another): a field and a select have a `width`, no length is in `ch` or `ex`, no font family
+  starts with a face the page does not serve, no character is one that the served faces lack (`← → ↑ ↓ ▾ › ‹ ✓`: draw
+  an icon), no text sets a `text-rendering` of its own, no `line-height` is 0 on a block, and a row of different sizes
+  does not stand on its baseline. `specimens/machine-measures.test.ts` reads the specimens added from 7 December on for
+  the first five; the daily Linux run of `tests/site/stills.spec.ts` measures the rest.
 - After adding or changing a specimen: `pnpm specimens:record`, look at the stills, commit what it writes.
 
 ### Before you push

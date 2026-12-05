@@ -31,6 +31,9 @@ import { StateKey } from './StateKey.tsx'
  * fourth run a table sets the two builds side by side and one sentence made from those numbers says what kind of gap
  * this run shows, if any. A key under it names every state.
  *
+ * The stage keeps the brief of the run above Start run and Reset in every state, and puts what a state brings (the form,
+ * the question, the result, the summary) under them, so that a press never moves the button just pressed.
+ *
  * Loaded through the specimen registry by the specimen host, on the specimen page of
  * `aesthetic-usability-effect--builds`. The state a specimen starts in makes no difference here, so it takes no props.
  * Nothing moves by itself; the polished build's hover and focus transitions run only for a reader who has not asked
@@ -93,31 +96,36 @@ export default function AestheticUsability(): ReactElement {
             {statusLine(state)}
           </p>
         </div>
-        <Stage dispatch={dispatch} state={state} />
-        <div className={CONTROLS_CLASS}>
-          <button
-            aria-disabled={!canStartRun(state)}
-            className={START_RUN_CLASS}
-            data-aue-start=""
-            data-focus-target="start-run"
-            onClick={() => {
-              dispatch({ type: 'begin', at: performance.now() })
-            }}
-            type="button"
-          >
-            Start run
-          </button>
-          <button
-            className={RESET_CLASS}
-            data-focus-target="reset"
-            onClick={() => {
-              dispatch({ type: 'reset' })
-            }}
-            type="button"
-          >
-            Reset
-          </button>
-        </div>
+        <Stage
+          controls={
+            <div className={CONTROLS_CLASS}>
+              <button
+                aria-disabled={!canStartRun(state)}
+                className={START_RUN_CLASS}
+                data-aue-start=""
+                data-focus-target="start-run"
+                onClick={() => {
+                  dispatch({ type: 'begin', at: performance.now() })
+                }}
+                type="button"
+              >
+                Start run
+              </button>
+              <button
+                className={RESET_CLASS}
+                data-focus-target="reset"
+                onClick={() => {
+                  dispatch({ type: 'reset' })
+                }}
+                type="button"
+              >
+                Reset
+              </button>
+            </div>
+          }
+          dispatch={dispatch}
+          state={state}
+        />
         <StateKey />
       </div>
     </AppScreen>
