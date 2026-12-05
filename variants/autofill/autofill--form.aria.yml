@@ -1,0 +1,70 @@
+- main:
+  - heading "Delivery contact" [level=1]
+  - paragraph:
+    - text: A pretend checkout form. Each field carries a real
+    - code: autocomplete
+    - text: token, written under its label. Nothing is saved or sent.
+  - paragraph:
+    - text: "State:"
+    - strong: Empty
+  - status: Ready. Press Fill from saved details, or focus the Given name field to see the browser offer them.
+  - button "Fill from saved details (simulated)"
+  - button "Clear all"
+  - button "Disable the phone field"
+  - text: Given name
+  - code: autocomplete="given-name"
+  - textbox "Given name"
+  - text: Family name
+  - code: autocomplete="family-name"
+  - textbox "Family name"
+  - text: Email address
+  - code: autocomplete="email"
+  - textbox "Email address"
+  - text: Phone (optional)
+  - code: autocomplete="tel"
+  - textbox "Phone (optional)"
+  - text: Street address
+  - code: autocomplete="street-address"
+  - textbox "Street address"
+  - text: Postal code
+  - code: autocomplete="postal-code"
+  - textbox "Postal code"
+  - text: Country
+  - code: autocomplete="country-name"
+  - combobox "Country":
+    - option "Choose a country" [selected]
+    - option "Aldermere"
+    - option "Valdrenn"
+    - option "Quillon Isles"
+  - button "Save details"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the contact form, held still and named. Use the buttons and the fields above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Empty" [level=3]
+        - paragraph: No field holds a value. Each field names the token it carries, and the form has nothing to say about where a value came from.
+      - listitem:
+        - heading "Suggestion offered" [level=3]
+        - paragraph: The browser shows its saved entry under the Given name field, as it does when an empty field gets the focus. Picking it fills the form.
+      - listitem:
+        - heading "Typed by hand" [level=3]
+        - paragraph: "The reader typed into an empty field. The field looks like any other: the browser did not fill it."
+      - listitem:
+        - heading "Autofilled" [level=3]
+        - paragraph: The fill put its value in the field and the field wears the pale blue tint of a browser. The words under it say so too, so colour is not the only sign.
+      - listitem:
+        - heading "Edited after fill" [level=3]
+        - paragraph: The reader changed a value the browser filled. The tint ends at once, as it does for a real filled field, and the note says what happened.
+      - listitem:
+        - heading "Error" [level=3]
+        - paragraph: Save refused a field. It gets a dashed rose border and a sentence that starts with the word Error and says what to change.
+      - listitem:
+        - heading "Disabled" [level=3]
+        - paragraph: The Phone field is switched off. It is dashed and dim and takes no value, and a fill leaves it empty.
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is in a field or on a button: a white outline stands off its edge."
+      - listitem:
+        - heading "Saved" [level=3]
+        - paragraph: Every enabled field passed, and Save said so in words. Changing a field takes the state away again.

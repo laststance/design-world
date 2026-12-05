@@ -1,0 +1,80 @@
+- main:
+  - paragraph: The same screen, touched
+  - heading "10-foot UI by pointer and touch" [level=1]
+  - paragraph: "Take the TV away and the same app is a phone app: nothing is ten feet off, nothing waits for a d-pad, and every poster is a button that a finger or a mouse presses."
+  - region "Harbour TV on a handheld":
+    - heading "Harbour Lights" [level=2]
+    - paragraph: A ferry, a fog and one last crossing
+    - button "Play"
+    - button "My list"
+    - heading "Continue watching" [level=3]
+    - button "Tide Tables"
+    - button "Night Ferry Selected"
+    - button "Salt Flats"
+    - button "Lamp Street"
+    - button "Paper Boats"
+    - button "Quiet Harbour"
+    - button "Old Lighthouse"
+    - heading "New this week" [level=3]
+    - button "Dock Cats"
+    - button "Gull Morning"
+    - button "Rope Makers"
+    - button "Fog Horn"
+    - button "Net Menders"
+    - button "Tin Roofs"
+    - button "Low Tide"
+    - button "Coming soon" [disabled]
+    - text: "Now showing: Night Ferry"
+    - button "Close"
+    - navigation "Tabs":
+      - button "Home"
+      - button "Search"
+      - button "Library"
+      - button "Settings"
+  - region "What changes":
+    - heading "What changes" [level=2]
+    - status: Night Ferry is showing. Tap Close to put it away.
+    - list:
+      - listitem:
+        - paragraph: Distance
+        - paragraph: With a remote About three metres away, from a sofa, so type is big and few things fit.
+        - paragraph: Touched An arm’s length, so type is small and many things fit.
+      - listitem:
+        - paragraph: Input
+        - paragraph: With a remote A d-pad, OK and Back. There is no pointer.
+        - paragraph: Touched A finger or a mouse. Nothing has to be focused before it is pressed.
+      - listitem:
+        - paragraph: Where you are
+        - paragraph: With a remote One tile wears a large ring and a lift, always, because nothing else says where you are.
+        - paragraph: Touched No standing mark. A tile answers a press, and a mouse also gets a lift on hover.
+      - listitem:
+        - paragraph: Edges
+        - paragraph: With a remote Key content stays inside a safe margin, since a TV may cut the edge off.
+        - paragraph: "Touched No margin of that kind: rows run to the edge of the glass."
+      - listitem:
+        - paragraph: Scrolling
+        - paragraph: With a remote Moving the focus scrolls the row to keep it in view.
+        - paragraph: Touched A swipe scrolls the row, and the focus does not matter.
+      - listitem:
+        - paragraph: Back
+        - paragraph: With a remote The remote’s Back button. No button is drawn on the screen.
+        - paragraph: Touched A visible Close button on the page, since a finger has no Back key.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: The five states of a poster, held still and named. The screen above is the live one.
+    - list:
+      - listitem:
+        - heading "Rest" [level=3]
+        - paragraph: "A poster that nothing touches: flat, with no ring. No tile holds a standing focus on a touch screen."
+      - listitem:
+        - heading "Hover (mouse)" [level=3]
+        - paragraph: A mouse resting on it lifts the poster and brightens its edge. A finger gives no hover, so nothing depends on it.
+      - listitem:
+        - heading "Pressed" [level=3]
+        - paragraph: "A finger or a mouse button is down: the poster sinks and darkens until it is let go."
+      - listitem:
+        - heading "Selected" [level=3]
+        - paragraph: "The tap was let go on the poster: it is tagged Selected, and the strip names it and offers Close."
+      - listitem:
+        - heading "Disabled" [level=3]
+        - paragraph: A poster that is not out yet is dashed and dim. A tap says why nothing opens, in words.

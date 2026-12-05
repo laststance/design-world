@@ -1,0 +1,42 @@
+- main:
+  - heading "Reading order" [level=1]
+  - paragraph: A keyboard and a screen reader follow the order of the source, not the order of the picture. Pick a version, then press Tab through the buttons and watch the ring.
+  - group "Show the café page with":
+    - text: Show the café page with
+    - radio "● Order matches" [checked]
+    - text: ● Order matches
+    - radio "○ Order differs"
+    - text: ○ Order differs
+    - radio "○ Order fixed"
+    - text: ○ Order fixed
+  - paragraph: The number Tab and a screen reader give the card, in source order. The number the eye gives it, reading the picture left to right and top to bottom.
+  - heading "Order matches" [level=2]
+  - heading "Menu" [level=3]
+  - button "Open menu"
+  - heading "Opening hours" [level=3]
+  - button "See hours"
+  - heading "Book a table" [level=3]
+  - button "Book now"
+  - heading "Contact" [level=3]
+  - button "Call us"
+  - paragraph:
+    - strong: "Keyboard:"
+    - text: Tab goes Menu, Hours, Book, Contact. The ring moves the way the eye does.
+  - paragraph:
+    - strong: "Screen reader:"
+    - text: reads Menu, Hours, Book, Contact. What is heard is what is seen.
+  - paragraph: Source order (no styles, reader mode, a list of headings)
+  - list:
+    - listitem: Menu
+    - listitem: Opening hours
+    - listitem: Book a table
+    - listitem: Contact
+  - heading "The rule and the fix" [level=2]
+  - paragraph:
+    - text: When the order of the content changes its meaning, the source must hold a meaningful order (WCAG 1.3.2). CSS
+    - code: order
+    - text: ", grid placement and absolute positioning move the picture and leave the source where it was."
+  - paragraph:
+    - text: Write the source in the order it should be read, then let CSS place it. Do not repair a wrong source order with
+    - code: tabindex
+    - text: above 0.

@@ -1,0 +1,48 @@
+- main:
+  - heading "Aesthetic-usability effect" [level=1]
+  - paragraph: Do the same task on the same form four times, once plain and once polished, twice each. Tap how easy it felt first. Then see how it went.
+  - paragraph: The builds come in the order plain, polished, polished, plain, so that getting used to the task evens out between them.
+  - paragraph:
+    - text: "State:"
+    - strong: Ready
+    - text: · Run 1 of 4
+  - status: Press Start run. Run 1 of 4 is the plain build.
+  - 'heading "Run 1 of 4: the plain build" [level=2]'
+  - paragraph: "Task: Ask for a callback on Thursday morning. Name: Ayla Rowe. Phone: 555 0142."
+  - paragraph: Press Start run when you have read the task. The clock starts then.
+  - button "Start run"
+  - button "Reset"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the specimen, held still and named. Press Start run above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Ready" [level=3]
+        - paragraph: The task and the build of the next run are written out. Start run is white, and nothing is timed yet.
+      - listitem:
+        - heading "Working" [level=3]
+        - paragraph: The task stays above one build of the form, plain or polished. The clock runs from Start run to Send request and is not shown.
+      - listitem:
+        - heading "Rating" [level=3]
+        - paragraph: The form is gone. One question and five numbers wait, and the page shows nothing about your time or your slips yet.
+      - listitem:
+        - heading "Revealed" [level=3]
+        - paragraph: After the rating, your time, your slips in words and the number you gave stand side by side.
+      - listitem:
+        - heading "Finished" [level=3]
+        - paragraph: After the fourth run a table sets the two builds side by side, with one sentence made only from your numbers.
+      - listitem:
+        - heading "Reset" [level=3]
+        - paragraph: Reset clears every run. The page waits at run 1 until Start run is pressed.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over Start run: it turns brighter. A touch screen has no hover."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on a control: an outline stands off its edge, white on the page, black in the plain build and emerald in the polished one."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "A mouse button or a finger is down on Start run: it turns darker for as long as it is held."
+      - listitem:
+        - heading "Disabled" [level=3]
+        - paragraph: "While a run is on, Start run has nothing to do: it turns dashed and dim and keeps its place in the tab order."

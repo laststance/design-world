@@ -1,0 +1,58 @@
+- main:
+  - heading "View transition" [level=1]
+  - paragraph: Press a postcard. Its tile moves and grows into the detail view where the browser can animate it, and the page says which path ran.
+  - paragraph:
+    - text: "State:"
+    - strong: List
+    - text: "· Last change: no change yet"
+  - status: Press a postcard to open it, and Back to return. The page says which path each change took.
+  - text: Test as
+  - radiogroup "Test as":
+    - radio "This browser" [checked]
+    - radio "No startViewTransition"
+    - radio "Reduced motion"
+  - paragraph: "This browser: startViewTransition present · reduced motion asked for"
+  - list:
+    - listitem:
+      - button "Cedar Ridge"
+    - listitem:
+      - button "Lantern Bay"
+    - listitem:
+      - button "Plum Hollow"
+    - listitem:
+      - button "Saffron Dunes"
+    - listitem:
+      - button "Birch Row"
+    - listitem:
+      - button "Harbor Mist"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the gallery, held still and named. Press a postcard above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "List" [level=3]
+        - paragraph: Six cards in a grid. Press one to open it. The tile of the card that was opened last carries the shared name.
+      - listitem:
+        - heading "Detail" [level=3]
+        - paragraph: One postcard, with a large tile at the top. It carries the same shared name, so it is the other end of the tile that was pressed.
+      - listitem:
+        - heading "Transition running" [level=3]
+        - paragraph: The browser has taken a picture of the old view and one of the new, and moves the shared tile from its old place to its new one while the rest fades. The cards and Back wait until it ends.
+      - listitem:
+        - heading "Plain swap, unsupported" [level=3]
+        - paragraph: The browser has no startViewTransition, or the reader pretends it has none. The new view comes at once and the page works the same.
+      - listitem:
+        - heading "Plain swap, reduced motion" [level=3]
+        - paragraph: The reader asked their system for less motion, so the change is a plain swap even where the browser could animate it.
+      - listitem:
+        - heading "Waiting" [level=3]
+        - paragraph: While a transition runs, the cards and Back are dashed and dim and stay on the Tab path; a press does nothing until it ends.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over a card or Back: its border gets lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on a card or Back: a white outline stands off its edge."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "A mouse button or a finger is down on a card or Back: its border gets brighter."

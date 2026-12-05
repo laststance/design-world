@@ -1,0 +1,36 @@
+- main:
+  - heading "App icons" [level=1]
+  - paragraph: One made-up icon for a made-up tide table app, Kelpwick. The maker draws square layers; the system applies the mask and the look. Change the look and the mask, and turn the guides on.
+  - 'heading "Try it: look, mask and guides" [level=2]'
+  - group "Look":
+    - text: Look
+    - radio "Default" [checked]
+    - text: Default
+    - radio "Dark"
+    - text: Dark
+    - radio "Tinted"
+    - text: Tinted
+  - group "Mask":
+    - text: Mask
+    - radio "Rounded square" [checked]
+    - text: Rounded square
+    - radio "Circle"
+    - text: Circle
+  - paragraph: Guides
+  - checkbox "Show the grid and centre area"
+  - text: Show the grid and centre area
+  - paragraph: Default look
+  - paragraph: "Full colour, as drawn: a teal background, a pale moon and two deep blue swells."
+  - paragraph: "Mask: rounded square, as on iPhone, iPad and Mac."
+  - 'heading "Layers: what the maker hands over" [level=2]'
+  - paragraph: "Square, unmasked layers with clean edges: a full-bleed opaque background and one or more foreground layers. The system stacks them and cuts the mask."
+  - 'heading "Sizes: one picture, smaller everywhere else" [level=2]'
+  - paragraph: The maker supplies one large square. The system makes the smaller sizes that show in places such as Settings and notifications. Sizes below are drawn for this page.
+  - heading "Simple (holds up small)" [level=2]
+  - paragraph: Two big filled shapes on a plain background. At 24 px you can still tell what it is.
+  - heading "Too much detail (a bad example)" [level=2]
+  - paragraph: Hair-thin lines, small dots and small words. At 24 px they blur into noise. Text in an icon also cannot be localised.
+  - heading "What the sources give as numbers" [level=2]
+  - list:
+    - listitem: Apple (iOS, iPadOS, macOS) layout size 1024 by 1024 px, a square the system masks
+    - listitem: Android adaptive icon layers 108 by 108 dp, the logo no larger than 66 by 66 dp; the outer 18 dp of each side is left for the mask and effects
