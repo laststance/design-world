@@ -1,0 +1,12 @@
+{
+  "id": "hover-card--states",
+  "entry": "hover-card",
+  "title": "Hover card states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A hover card closed, opened by hover, opened by keyboard focus, loading and failed, each with its name.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "hover-card/states.html"
+}

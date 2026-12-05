@@ -1,0 +1,302 @@
+<main class="sp" id="sp-top">
+  <h1>Disclosure triangle</h1>
+  <p class="lead">
+    A small triangle that points right while its rows are hidden and turns down
+    when they show.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Rest</h2>
+      <p class="note">
+        A folder tree. Press a row, or Tab to it and press Space or Enter. Rows
+        with no children have no triangle.
+      </p>
+      <div class="tree">
+        <details class="" open>
+          <summary>Projects</summary>
+          <div class="kids">
+            <details class="" open>
+              <summary>Apollo</summary>
+              <div class="kids">
+                <p class="leaf">brief.md</p>
+                <p class="leaf">budget.xlsx</p>
+              </div>
+            </details>
+            <details class="">
+              <summary>Zephyr</summary>
+              <div class="kids"><p class="leaf">plan.md</p></div>
+            </details>
+            <p class="leaf">notes.txt</p>
+          </div>
+        </details>
+        <details class="">
+          <summary>Invoices</summary>
+          <div class="kids">
+            <p class="leaf">inv-1041.pdf</p>
+            <p class="leaf">inv-1042.pdf</p>
+          </div>
+        </details>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Closed and open</h2>
+      <p class="note">
+        Right means more is hidden. Down means you are looking at it.
+      </p>
+      <div class="tree">
+        <details class="">
+          <summary>Closed folder</summary>
+          <div class="kids"><p class="leaf">Hidden file</p></div>
+        </details>
+        <details class="" open>
+          <summary>Open folder</summary>
+          <div class="kids">
+            <p class="leaf">First file</p>
+            <p class="leaf">Second file</p>
+          </div>
+        </details>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover, focus and pressed</h2>
+      <p class="note">
+        The first row is live. The other three hold one state each.
+      </p>
+      <div class="tree">
+        <details class="">
+          <summary>Rest</summary>
+          <div class="kids"><p class="leaf">Child row</p></div>
+        </details>
+        <details class="is-hover">
+          <summary>Hover, held on</summary>
+          <div class="kids"><p class="leaf">Child row</p></div>
+        </details>
+        <details class="is-focus">
+          <summary>Focus, held on</summary>
+          <div class="kids"><p class="leaf">Child row</p></div>
+        </details>
+        <details class="is-pressed">
+          <summary>Pressed, held on</summary>
+          <div class="kids"><p class="leaf">Child row</p></div>
+        </details>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Disabled and leaf</h2>
+      <p class="note">
+        A locked group keeps a dimmed triangle and takes no focus. A leaf has no
+        triangle and keeps the text aligned.
+      </p>
+      <div class="tree">
+        <button type="button" class="dis" disabled aria-expanded="false">
+          <span class="tri" aria-hidden="true"></span>Archive, locked
+        </button>
+        <p class="leaf">readme.txt, a leaf</p>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hit area</h2>
+      <p class="note">
+        The triangle draws about 8 px, but the whole row of 44 px or more takes
+        the press.
+      </p>
+      <div class="hit" aria-hidden="true">
+        <span class="box"><span class="tri"></span></span
+        ><span class="bar">Row label opens it too</span>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp fieldset,
+  .sp dl,
+  .sp dd {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .lab {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  .sp .tree {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  .sp summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 8px;
+    border-radius: 8px;
+    color: #f5f5f5;
+    font-weight: 500;
+    cursor: pointer;
+    list-style: none;
+  }
+  .sp summary::-webkit-details-marker {
+    display: none;
+  }
+  .sp summary::before,
+  .sp .tri {
+    content: '';
+    flex: none;
+    display: block;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 5px 0 5px 8px;
+    border-color: transparent transparent transparent #d4d4d4;
+  }
+  .sp details[open] > summary::before {
+    transform: rotate(90deg);
+  }
+  .sp summary:hover,
+  .sp .is-hover > summary {
+    background: #262626;
+  }
+  .sp summary:hover::before,
+  .sp .is-hover > summary::before {
+    border-left-color: #fff;
+  }
+  .sp summary:active,
+  .sp .is-pressed > summary {
+    background: #3a3a3a;
+  }
+  .sp summary:focus-visible,
+  .sp .is-focus > summary {
+    outline: 3px solid #7cb7ff;
+    outline-offset: -3px;
+  }
+  .sp .kids {
+    display: grid;
+    gap: 2px;
+    margin-left: 20px;
+  }
+  .sp .leaf {
+    min-height: 36px;
+    padding: 6px 8px 6px 24px;
+    color: #d4d4d4;
+  }
+  .sp .tree > .leaf,
+  .sp .kids > .leaf {
+    display: flex;
+    align-items: center;
+  }
+  .sp .dis {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    text-align: left;
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .sp .hit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    color: #d4d4d4;
+  }
+  .sp .box {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px dashed #7cb7ff;
+    border-radius: 8px;
+  }
+  .sp .bar {
+    font-size: 0.875rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp summary::before {
+      transition: transform 0.15s ease;
+    }
+    .sp summary {
+      transition: background-color 0.12s ease;
+    }
+  }
+</style>

@@ -1,0 +1,35 @@
+- main:
+  - heading "Color well" [level=1]
+  - paragraph: A small control painted with the color it holds. Pressing it opens a color picker, and it repaints as the color changes.
+  - heading "Rest" [level=2]
+  - paragraph: A real color well. Press the square to open your browser's picker and change the paint.
+  - textbox "Fill color": "#7cb7ff"
+  - text: Fill color
+  - heading "Hover" [level=2]
+  - paragraph: The frame brightens under the pointer. The second well holds it on.
+  - textbox "Fill color": "#7cb7ff"
+  - text: Fill color
+  - textbox "Hover held on": "#ffcf70"
+  - text: Hover held on
+  - heading "Focus" [level=2]
+  - paragraph: Tab to the first well for the real ring. The second holds it on.
+  - textbox "Text color": "#7ee2a8"
+  - text: Text color
+  - textbox "Focus held on": "#7ee2a8"
+  - text: Focus held on
+  - heading "Pressed" [level=2]
+  - paragraph: The paint sinks while the press is down, just before the picker opens.
+  - textbox "Pressed held on": "#c4a8ff"
+  - text: Pressed held on
+  - heading "Open" [level=2]
+  - paragraph: "The picker is a separate panel: a grid of swatches, a field for the hex code and an eyedropper. The well is only its trigger."
+  - heading "Pale and transparent" [level=2]
+  - paragraph: The frame keeps a pale paint visible. A transparent paint sits on a checkerboard.
+  - textbox "Pale fill": "#f5f5f5"
+  - text: Pale fill
+  - heading "Three styles" [level=2]
+  - paragraph: The same control drawn three ways.
+  - heading "Disabled" [level=2]
+  - paragraph: Dimmed and dashed. It takes no focus and opens nothing.
+  - textbox "Fill color" [disabled]: "#7cb7ff"
+  - text: Fill color

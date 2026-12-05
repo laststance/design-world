@@ -53,6 +53,7 @@
     "specimens/pull-down-button/NewMenu.tsx",
     "specimens/account-menu/TopBar.tsx",
     "specimens/chip/RecipeChips.tsx",
+    "specimens/property-filter/FormAndQueryLine.tsx",
     "specimens/StaticSpecimen.tsx"
   ],
   "boundaries": {

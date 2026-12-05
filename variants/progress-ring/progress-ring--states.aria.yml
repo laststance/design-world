@@ -1,0 +1,68 @@
+- main:
+  - heading "Progress ring" [level=1]
+  - paragraph: An arc fills around a track from the top, clockwise, in step with a known value.
+  - checkbox "Play motion (still when reduced motion is on)"
+  - text: Play motion (still when reduced motion is on)
+  - heading "Determinate" [level=2]
+  - paragraph: Pick a value. The number in the hole always agrees with the arc.
+  - group "Set the value":
+    - text: Set the value
+    - radio "0%"
+    - text: 0%
+    - radio "25%"
+    - text: 25%
+    - radio "60%" [checked]
+    - text: 60%
+    - radio "85%"
+    - text: 85%
+    - radio "100%"
+    - text: 100%
+  - heading "Complete" [level=2]
+  - paragraph: The ring closes, turns green and shows a check, with a word.
+  - progressbar "Upload"
+  - paragraph: Upload done
+  - heading "Paused" [level=2]
+  - paragraph: The arc stops where it was. Amber, two bars and the word Paused.
+  - progressbar "Upload, paused"
+  - paragraph: Paused at 60%
+  - heading "Failed" [level=2]
+  - paragraph: Red, a cross and a sentence that says what to do.
+  - progressbar "Upload, failed"
+  - paragraph: Upload failed at 45%. Try again.
+  - heading "Spinner, for contrast" [level=2]
+  - paragraph: "No value, so no filling arc: it only loops, and only while Play is ticked."
+  - progressbar "Loading"
+  - paragraph: Working, time unknown
+  - heading "Small, in a file row" [level=2]
+  - paragraph: A 24 px ring leads each row; the percentage stays in text.
+  - list:
+    - listitem:
+      - progressbar "report.pdf"
+      - text: report.pdf 40%
+    - listitem:
+      - progressbar "budget.xlsx"
+      - text: budget.xlsx 85%
+    - listitem:
+      - progressbar "notes.txt"
+      - text: notes.txt 0%
+  - heading "Hover, focus and pressed" [level=2]
+  - paragraph: The ring sits in a real Cancel button. The first is live; the rest hold a state on.
+  - list:
+    - listitem:
+      - button "Cancel upload, 60 percent"
+      - text: Rest
+    - listitem:
+      - button "Cancel upload, hover held on"
+      - text: Hover
+    - listitem:
+      - button "Cancel upload, focus held on"
+      - text: Focus
+    - listitem:
+      - button "Cancel upload, pressed held on"
+      - text: Pressed
+  - heading "Disabled" [level=2]
+  - paragraph: Grey ring and button. It takes no focus and no press.
+  - list:
+    - listitem:
+      - button "Cancel upload, unavailable" [disabled]
+      - text: Disabled

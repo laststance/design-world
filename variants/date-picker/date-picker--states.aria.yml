@@ -1,0 +1,98 @@
+- main:
+  - heading "Date picker" [level=1]
+  - paragraph: A date field paired with a calendar of days. The month grid shows the weekday, today, the chosen day and the days that are not on offer.
+  - checkbox "Play"
+  - text: Play
+  - heading "Open, selected and today" [level=2]
+  - paragraph: Press a day, or Tab in and use the arrow keys. Outlined 5 is today, filled 14 is chosen, struck-through 25 and 26 are not available. The month arrows are drawn only.
+  - group "Due date, December 2026":
+    - text: Due date, December 2026
+    - radio "1"
+    - text: "1"
+    - radio "2"
+    - text: "2"
+    - radio "3"
+    - text: "3"
+    - radio "4"
+    - text: "4"
+    - radio "5"
+    - text: "5"
+    - radio "6"
+    - text: "6"
+    - radio "7"
+    - text: "7"
+    - radio "8"
+    - text: "8"
+    - radio "9"
+    - text: "9"
+    - radio "10"
+    - text: "10"
+    - radio "11"
+    - text: "11"
+    - radio "12"
+    - text: "12"
+    - radio "13"
+    - text: "13"
+    - radio "14" [checked]
+    - text: "14"
+    - radio "15"
+    - text: "15"
+    - radio "16"
+    - text: "16"
+    - radio "17"
+    - text: "17"
+    - radio "18"
+    - text: "18"
+    - radio "19"
+    - text: "19"
+    - radio "20"
+    - text: "20"
+    - radio "21"
+    - text: "21"
+    - radio "22"
+    - text: "22"
+    - radio "23"
+    - text: "23"
+    - radio "24"
+    - text: "24"
+    - radio "25" [disabled]
+    - text: "25"
+    - radio "26" [disabled]
+    - text: "26"
+    - radio "27"
+    - text: "27"
+    - radio "28"
+    - text: "28"
+    - radio "29"
+    - text: "29"
+    - radio "30"
+    - text: "30"
+    - radio "31"
+    - text: "31"
+  - heading "Day states" [level=2]
+  - paragraph: Each kind of day, named. Tab to the real day for the ring.
+  - list:
+    - listitem: Today
+    - listitem: Selected
+    - listitem: Hover, held on
+    - listitem:
+      - radio "10"
+      - text: 10 Focus, held on
+    - listitem: Unavailable
+    - listitem: Other month
+  - heading "Range" [level=2]
+  - paragraph: Two ends and a tinted span between them. Here 14 to 18 is chosen.
+  - heading "Loading" [level=2]
+  - paragraph: Availability is still coming in. The ring turns only while Play is ticked.
+  - heading "Rest" [level=2]
+  - paragraph: A real date field. Type the date, or use the calendar icon to open your browser's picker.
+  - text: Due date
+  - textbox "Due date"
+  - heading "Error" [level=2]
+  - paragraph: The date is before today. The field is outlined and the message says what to do.
+  - textbox "Due date" [invalid]: 2026-12-01
+  - paragraph: Pick a date after today.
+  - heading "Disabled and read-only" [level=2]
+  - paragraph: Disabled is dimmed and takes no focus. Read-only keeps focus and shows its date.
+  - textbox "Due date, disabled" [disabled]: 2026-12-14
+  - textbox "Due date, read-only": 2026-12-14

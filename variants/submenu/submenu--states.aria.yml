@@ -1,0 +1,72 @@
+- main:
+  - heading "Submenu" [level=1]
+  - paragraph: A menu row that ends in an arrow opens a second menu beside it.
+  - heading "Closed" [level=2]
+  - paragraph: Hover Sort by, or Tab to it, to open its submenu. A tap does the same on a touch screen.
+  - list:
+    - listitem:
+      - button "Sort by"
+    - listitem:
+      - button "Open"
+    - listitem:
+      - button "Rename"
+  - heading "Open" [level=2]
+  - paragraph: The arrow row stays lit while its menu is open. The submenu lines up with that row and keeps a check on the chosen sort.
+  - list:
+    - listitem:
+      - button "Sort by" [expanded]
+      - list:
+        - listitem:
+          - radio "Name"
+          - text: Name
+        - listitem:
+          - radio "Date" [checked]
+          - text: Date
+        - listitem:
+          - radio "Size"
+          - text: Size
+    - listitem:
+      - button "Open"
+    - listitem:
+      - button "Rename"
+  - heading "Row hover" [level=2]
+  - paragraph: Hover any row for the real fill. Rename holds it on.
+  - list:
+    - listitem:
+      - button "Open"
+    - listitem:
+      - button "Rename"
+    - listitem:
+      - button "Duplicate"
+  - heading "Row focus" [level=2]
+  - paragraph: Tab to a row for the real ring. Rename holds the focus on.
+  - list:
+    - listitem:
+      - button "Open"
+    - listitem:
+      - button "Rename"
+    - listitem:
+      - button "Duplicate"
+  - heading "Unavailable row" [level=2]
+  - paragraph: A row with an arrow can be dimmed too, with its reason. It opens nothing and takes no focus.
+  - list:
+    - listitem:
+      - button "Open"
+    - listitem:
+      - button "Move to No folders yet" [disabled]
+    - listitem:
+      - button "Rename"
+  - heading "Drill-down on a narrow screen" [level=2]
+  - paragraph: Small screens replace the side panel with a list that swaps in place. The back row names the parent.
+  - list:
+    - listitem:
+      - button "Sort by"
+    - listitem:
+      - radio "Name"
+      - text: Name
+    - listitem:
+      - radio "Date" [checked]
+      - text: Date
+    - listitem:
+      - radio "Size"
+      - text: Size

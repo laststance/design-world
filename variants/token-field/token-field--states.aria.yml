@@ -1,0 +1,36 @@
+- main:
+  - heading "Token field" [level=1]
+  - paragraph: A text field that turns each finished entry into a small rounded token. Every token can be selected or removed on its own.
+  - heading "Rest" [level=2]
+  - paragraph: Press the cross on a token to remove only that one. Restore brings them back. The caret waits after the last token.
+  - text: design@example.com
+  - checkbox "Remove design@example.com"
+  - text: Remove design@example.com billing@example.com
+  - checkbox "Remove billing@example.com"
+  - text: Remove billing@example.com support@example.com
+  - checkbox "Remove support@example.com"
+  - text: Remove support@example.com
+  - textbox "Add a recipient"
+  - button "Restore recipients"
+  - heading "Typing and completion" [level=2]
+  - paragraph: A suggestion appears under the typed text. Return or a comma turns the text into a token.
+  - heading "Selected token" [level=2]
+  - paragraph: One press selects a whole token. Backspace or Delete then removes it.
+  - paragraph: "Selected: billing@example.com, filled and bold."
+  - heading "Hover" [level=2]
+  - paragraph: A token lightens under the pointer. The second field holds it on.
+  - paragraph: "Second field: hover held on."
+  - heading "Focus" [level=2]
+  - paragraph: Tab to the first field for the real ring. The second field holds it on.
+  - textbox "Recipients, real focus":
+    - /placeholder: Add a recipient
+  - textbox "Recipients, focus held on":
+    - /placeholder: Add a recipient
+  - paragraph: "Second field: focus held on."
+  - heading "Invalid token" [level=2]
+  - paragraph: A value that is not an address is marked with an icon and words, not colour alone.
+  - paragraph: billing@ is not an address.
+  - heading "Disabled and read-only" [level=2]
+  - paragraph: Disabled is dimmed and takes no focus. Read-only keeps focus, with no crosses.
+  - text: design@example.com
+  - textbox "Recipients, read-only"

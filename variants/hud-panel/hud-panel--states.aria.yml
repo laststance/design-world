@@ -1,0 +1,48 @@
+- main:
+  - heading "HUD panel" [level=1]
+  - paragraph: A small, dark, see-through window of controls that floats over the content instead of taking space beside it.
+  - heading "Rest" [level=2]
+  - paragraph: The photo keeps its full size. The panel floats above it, has a strip to drag it by, and holds only the few controls needed while looking.
+  - group "Adjust photo":
+    - text: Adjust
+    - button "Close panel"
+    - text: Exposure
+    - slider "Exposure": "60"
+    - text: Contrast
+    - slider "Contrast": "35"
+    - button "Reset"
+  - heading "Hover" [level=2]
+  - paragraph: The button under the pointer brightens. The second panel holds Reset hovered.
+  - group "Hover, live":
+    - text: Adjust
+    - button "Reset"
+  - group "Hover, held on":
+    - text: Adjust
+    - button "Reset"
+  - heading "Focus" [level=2]
+  - paragraph: A blue ring on the slider. The second panel holds the ring on the slider.
+  - group "Focus, live":
+    - text: Adjust Exposure
+    - slider "Exposure": "60"
+  - group "Focus, held on":
+    - text: Adjust Exposure
+    - slider "Exposure": "60"
+  - heading "Dragging" [level=2]
+  - paragraph: Held by its strip, the panel lifts with a deeper shadow. The dashed frame marks where it was.
+  - heading "App state" [level=2]
+  - paragraph: When its app is not in front, the panel dims, or hides completely. Choose a state.
+  - radiogroup "App state":
+    - radio "Active" [checked]
+    - text: Active
+    - radio "Inactive"
+    - text: Inactive
+    - radio "Hidden"
+    - text: Hidden
+  - heading "Disabled" [level=2]
+  - paragraph: No photo is open, so every control is switched off and takes no focus.
+  - group "Nothing to adjust":
+    - text: Adjust Exposure
+    - slider "Exposure" [disabled]: "60"
+    - button "Reset" [disabled]
+  - heading "Loading" [level=2]
+  - paragraph: A change is being applied. The panel says so and keeps still.
