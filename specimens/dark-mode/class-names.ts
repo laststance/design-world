@@ -7,6 +7,10 @@
  * list of colours (`theme-model.ts`) feeds the page, the pictures of the key and the numbers.
  */
 
+/** What gives the content of a pressed control a small give under motion: its children shrink to 0.96 while it is held, and the control itself keeps its size. Under reduced motion only the shade shows. */
+const PRESS_GIVE_CLASS =
+  'motion-safe:*:transition-transform motion-safe:*:duration-150 motion-safe:active:*:scale-[0.96]'
+
 /** The column the specimen stands in. */
 export const MODE_PAGE_CLASS = 'flex flex-col gap-5 px-4 py-5 md:px-6'
 
@@ -42,8 +46,7 @@ export const MODE_SWITCH_CLASS = `m-0 inline-flex min-w-0 gap-1 rounded-full bor
  * One option of the switch: a pill 44 px tall. Hover brightens it and a press darkens it, whichever theme the page is in,
  * and a ring that takes the page's accent stands off it for the keyboard.
  */
-export const MODE_OPTION_CLASS =
-  'inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full px-4 text-sm font-medium select-none hover:brightness-125 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-[background-color,color,filter] motion-safe:duration-250'
+export const MODE_OPTION_CLASS = `inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full px-4 text-sm font-medium select-none hover:brightness-125 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-[background-color,color,filter] motion-safe:duration-250 ${PRESS_GIVE_CLASS}`
 
 /** The row of the system setting's stand-in: a check box and its words, 44 px tall. */
 export const MODE_SYSTEM_ROW_CLASS =

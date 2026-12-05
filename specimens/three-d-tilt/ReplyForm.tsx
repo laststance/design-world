@@ -75,7 +75,7 @@ export function ReplyForm(): ReactElement {
         />
       </div>
       <button className={KEEPSAKE_SUBMIT_CLASS} type="submit">
-        Send reply
+        <span>Send reply</span>
       </button>
       <p className={KEEPSAKE_NOTE_CLASS} id={noteId} role="status">
         {status === null ? '' : status.message}

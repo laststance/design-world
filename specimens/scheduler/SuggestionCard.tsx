@@ -113,14 +113,14 @@ export function SuggestionCard({
             onClick={onYes}
             type="button"
           >
-            Yes
+            <span>Yes</span>
           </button>
           <button
             className={SCHEDULER_ANSWER_CLASS}
             onClick={onPutAway}
             type="button"
           >
-            No
+            <span>No</span>
           </button>
         </div>
       ) : (
@@ -129,7 +129,7 @@ export function SuggestionCard({
           onClick={onPutAway}
           type="button"
         >
-          Stop
+          <span>Stop</span>
         </button>
       )}
     </section>

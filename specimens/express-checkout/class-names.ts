@@ -7,12 +7,15 @@
  * class has to appear whole in a source file, so the two cannot be built from one string.
  */
 
+/** What gives the content of a pressed control a small give under motion: its children shrink to 0.96 while it is held, and the control itself keeps its size. Under reduced motion only the shade shows. */
+const PRESS_GIVE_CLASS =
+  'motion-safe:*:transition-transform motion-safe:*:duration-150 motion-safe:active:*:scale-[0.96]'
+
 /** The column of the page behind the sheet: a made-up support page. */
 export const CHECKOUT_PAGE_CLASS = 'flex flex-col gap-5 px-4 py-5 md:px-6'
 
 /** The button that opens the sheet, in the page's one white. */
-export const CHECKOUT_OPEN_CLASS =
-  'inline-flex h-11 w-fit cursor-pointer items-center justify-center rounded-lg bg-neutral-100 px-4 text-sm font-semibold text-neutral-950 hover:bg-white active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,filter] motion-safe:duration-150'
+export const CHECKOUT_OPEN_CLASS = `inline-flex h-11 w-fit cursor-pointer items-center justify-center rounded-lg bg-neutral-100 px-4 text-sm font-semibold text-neutral-950 hover:bg-white active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,filter] motion-safe:duration-150 ${PRESS_GIVE_CLASS}`
 
 /** The dimmed layer behind the sheet, fading in and out where motion is welcome. */
 export const CHECKOUT_BACKDROP_CLASS =
@@ -34,20 +37,16 @@ export const CHECKOUT_AVATAR_CLASS =
   'flex size-14 items-center justify-center rounded-full bg-linear-to-br from-teal-500 to-indigo-600 text-lg font-semibold text-white'
 
 /** The close button: a round 44 px target at the sheet's top right. */
-export const CHECKOUT_CLOSE_CLASS =
-  'absolute -top-2 -right-2 inline-flex size-11 cursor-pointer items-center justify-center rounded-full text-neutral-900 hover:bg-neutral-100 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 motion-safe:transition-[background-color,filter] motion-safe:duration-150'
+export const CHECKOUT_CLOSE_CLASS = `absolute -top-2 -right-2 inline-flex size-11 cursor-pointer items-center justify-center rounded-full text-neutral-900 hover:bg-neutral-100 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 motion-safe:transition-[background-color,filter] motion-safe:duration-150 ${PRESS_GIVE_CLASS}`
 
 /** The wallet button: dark and wide, with the wallet's mark, its name and the saved card on it. */
-export const CHECKOUT_WALLET_CLASS =
-  'flex min-h-14 w-full cursor-pointer flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-lg bg-neutral-800 px-4 py-2 text-base font-medium text-white hover:bg-neutral-700 active:brightness-[0.82] aria-busy:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 motion-safe:transition-[background-color,filter] motion-safe:duration-150'
+export const CHECKOUT_WALLET_CLASS = `flex min-h-14 w-full cursor-pointer flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-lg bg-neutral-800 px-4 py-2 text-base font-medium text-white hover:bg-neutral-700 active:brightness-[0.82] aria-busy:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 motion-safe:transition-[background-color,filter] motion-safe:duration-150 ${PRESS_GIVE_CLASS}`
 
 /** A second wallet inside "See more": the same shape with a quieter fill. */
-export const CHECKOUT_OTHER_WALLET_CLASS =
-  'flex min-h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-lg border border-neutral-400 bg-white px-4 text-base font-medium text-neutral-900 hover:bg-neutral-100 active:brightness-[0.82] aria-busy:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 motion-safe:transition-[background-color,filter] motion-safe:duration-150'
+export const CHECKOUT_OTHER_WALLET_CLASS = `flex min-h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-lg border border-neutral-400 bg-white px-4 text-base font-medium text-neutral-900 hover:bg-neutral-100 active:brightness-[0.82] aria-busy:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 motion-safe:transition-[background-color,filter] motion-safe:duration-150 ${PRESS_GIVE_CLASS}`
 
 /** The "See more" control: words and a chevron, in a blue that reads on white. */
-export const CHECKOUT_MORE_CLASS =
-  'mx-auto flex min-h-11 cursor-pointer items-center gap-1 rounded-lg px-3 text-sm font-medium text-blue-700 hover:underline active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900'
+export const CHECKOUT_MORE_CLASS = `mx-auto flex min-h-11 cursor-pointer items-center gap-1 rounded-lg px-3 text-sm font-medium text-blue-700 hover:underline active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 ${PRESS_GIVE_CLASS}`
 
 /** The divider with its words: a line, "Pay with", a line. */
 export const CHECKOUT_DIVIDER_CLASS =
@@ -68,8 +67,7 @@ export const CHECKOUT_METHODS_CLASS =
   'flex flex-col gap-2 rounded-2xl border border-neutral-300 p-2'
 
 /** One saved way to pay: a row 56 px tall with a round mark that is filled when it is the one chosen. */
-export const CHECKOUT_METHOD_CLASS =
-  'group flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-xl border border-transparent bg-neutral-100 px-3 text-left text-base text-neutral-900 hover:bg-neutral-200 active:brightness-[0.82] data-checked:border-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 motion-safe:transition-[background-color,filter] motion-safe:duration-150'
+export const CHECKOUT_METHOD_CLASS = `group flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-xl border border-transparent bg-neutral-100 px-3 text-left text-base text-neutral-900 hover:bg-neutral-200 active:brightness-[0.82] data-checked:border-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 motion-safe:transition-[background-color,filter] motion-safe:duration-150 ${PRESS_GIVE_CLASS}`
 
 /** The round mark of a saved way to pay. */
 export const CHECKOUT_RADIO_MARK_CLASS =
@@ -83,8 +81,7 @@ export const CHECKOUT_FOOT_CLASS =
   'sticky bottom-0 -mx-5 mt-4 flex flex-col gap-3 border-t border-neutral-200 bg-white px-5 pt-3 pb-4'
 
 /** The Pay button: black and wide. */
-export const CHECKOUT_PAY_CLASS =
-  'inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-neutral-950 text-base font-semibold text-white hover:bg-neutral-800 active:brightness-[0.82] aria-busy:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 motion-safe:transition-[background-color,filter] motion-safe:duration-150'
+export const CHECKOUT_PAY_CLASS = `inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-neutral-950 text-base font-semibold text-white hover:bg-neutral-800 active:brightness-[0.82] aria-busy:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 motion-safe:transition-[background-color,filter] motion-safe:duration-150 ${PRESS_GIVE_CLASS}`
 
 /** The footnote under the button. */
 export const CHECKOUT_FOOTNOTE_CLASS = 'text-center text-xs text-neutral-700'

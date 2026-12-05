@@ -113,7 +113,7 @@ export default function WeekGrid({
                 }}
                 type="button"
               >
-                Show the suggestion again
+                <span>Show the suggestion again</span>
               </button>
             ) : null}
           </aside>
@@ -128,7 +128,7 @@ export default function WeekGrid({
                 ref={todayButton}
                 type="button"
               >
-                Today
+                <span>Today</span>
               </button>
               {/* The arrows step the day view; the week view shows every day, so it has nothing to step */}
               {state.view === 'day' ? (

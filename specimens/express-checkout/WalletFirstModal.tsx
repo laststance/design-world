@@ -96,7 +96,7 @@ export default function WalletFirstModal({
             data-specimen-start=""
             id={OPEN_BUTTON_ID}
           >
-            Support {AMOUNT_TEXT}
+            <span>Support {AMOUNT_TEXT}</span>
           </Dialog.Trigger>
           <section aria-labelledby="recent-heading">
             <h2

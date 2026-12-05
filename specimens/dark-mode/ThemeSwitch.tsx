@@ -65,7 +65,7 @@ export function ThemeSwitch({
             }}
             value={option.id}
           >
-            {option.label}
+            <span>{option.label}</span>
           </Radio.Root>
         )
       })}

@@ -126,7 +126,7 @@ export function PaymentSheet({
           data-specimen-start=""
           ref={doneButton}
         >
-          Done
+          <span>Done</span>
         </Dialog.Close>
       </div>
     )
@@ -178,7 +178,7 @@ export function PaymentSheet({
           open={state.isMoreOpen}
         >
           <Collapsible.Trigger className={CHECKOUT_MORE_CLASS}>
-            See more
+            <span>See more</span>
             <svg
               aria-hidden="true"
               className={`size-4 ${state.isMoreOpen ? 'rotate-180' : ''}`}
@@ -263,7 +263,7 @@ export function PaymentSheet({
             <span aria-hidden="true" className={CHECKOUT_RADIO_MARK_CLASS}>
               <Radio.Indicator className={CHECKOUT_RADIO_DOT_CLASS} />
             </span>
-            {method.name}
+            <span>{method.name}</span>
           </Radio.Root>
         ))}
       </RadioGroup>
@@ -286,7 +286,7 @@ export function PaymentSheet({
           {isBusy ? (
             <span aria-hidden="true" className={CHECKOUT_SPINNER_CLASS} />
           ) : null}
-          {payLabelOf(state.phase)}
+          <span>{payLabelOf(state.phase)}</span>
         </button>
         <p className={CHECKOUT_FOOTNOTE_CLASS}>
           Payment is handled by Tidepool Payments. After paying you will see a

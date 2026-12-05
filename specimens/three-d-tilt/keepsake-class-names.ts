@@ -3,6 +3,10 @@
  * it holds no rule of these classes (`../shared/class-names.ts` says why).
  */
 
+/** What gives the content of a pressed control a small give under motion: its children shrink to 0.96 while it is held, and the control itself keeps its size. Under reduced motion only the shade shows. */
+const PRESS_GIVE_CLASS =
+  'motion-safe:*:transition-transform motion-safe:*:duration-150 motion-safe:active:*:scale-[0.96]'
+
 /** The column the specimen stands in. */
 export const KEEPSAKE_PAGE_CLASS = 'flex flex-col gap-5 px-4 py-5 md:px-6'
 
@@ -79,8 +83,7 @@ export const KEEPSAKE_FIELD_CLASS =
   'h-11 w-full rounded-lg border border-white/30 bg-neutral-950 px-3 text-base text-neutral-50 placeholder:text-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-invalid:border-red-300'
 
 /** The form's one button: it fills the form's width, in the page's one white. */
-export const KEEPSAKE_SUBMIT_CLASS =
-  'inline-flex h-11 w-full items-center justify-center rounded-lg bg-neutral-100 px-4 text-sm font-semibold text-neutral-950 hover:bg-white active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,filter] motion-safe:duration-150'
+export const KEEPSAKE_SUBMIT_CLASS = `inline-flex h-11 w-full items-center justify-center rounded-lg bg-neutral-100 px-4 text-sm font-semibold text-neutral-950 hover:bg-white active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,filter] motion-safe:duration-150 ${PRESS_GIVE_CLASS}`
 
 /** The sentence under the form's button: what the last press did. */
 export const KEEPSAKE_NOTE_CLASS = 'min-h-6 text-sm text-neutral-100'

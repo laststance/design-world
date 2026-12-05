@@ -3,6 +3,10 @@
  * holds no rule of these classes (`../shared/class-names.ts` says why).
  */
 
+/** What gives the content of a pressed control a small give under motion: its children shrink to 0.96 while it is held, and the control itself keeps its size. Under reduced motion only the shade shows. */
+const PRESS_GIVE_CLASS =
+  'motion-safe:*:transition-transform motion-safe:*:duration-150 motion-safe:active:*:scale-[0.96]'
+
 /** The scene: the made-up landscape fills it and the glass panels stand on it. */
 export const SCHEDULER_SCENE_CLASS =
   'relative isolate min-h-full overflow-hidden'
@@ -42,8 +46,7 @@ export const SCHEDULER_TOOLBAR_CLASS =
   'flex flex-wrap items-center gap-2 border-b border-white/20 p-3'
 
 /** A button of the toolbar: 44 px tall, with a ring for the keyboard and a darker shade while it is pressed. */
-export const SCHEDULER_BUTTON_CLASS =
-  'inline-flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border border-white/30 bg-white/10 px-3 text-sm font-medium text-white hover:bg-white/20 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:border-dashed disabled:text-white/70 disabled:hover:bg-white/10 disabled:active:brightness-100 motion-safe:transition-[background-color,filter] motion-safe:duration-150'
+export const SCHEDULER_BUTTON_CLASS = `inline-flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border border-white/30 bg-white/10 px-3 text-sm font-medium text-white hover:bg-white/20 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:border-dashed disabled:text-white/70 disabled:hover:bg-white/10 disabled:active:brightness-100 motion-safe:transition-[background-color,filter] motion-safe:duration-150 ${PRESS_GIVE_CLASS}`
 
 /** The grid: an hours column, then a column for each day shown. `--hour` is the height of an hour: 44 px, and 96 px where the pointer is a finger. */
 export const SCHEDULER_GRID_CLASS =
@@ -65,12 +68,10 @@ export const SCHEDULER_DATE_CLASS =
 export const SCHEDULER_TODAY_DATE_CLASS = `${SCHEDULER_DATE_CLASS} bg-white text-slate-900`
 
 /** The block of an event: it fills its slot, with the title and, for an hour or more, the time. */
-export const SCHEDULER_EVENT_CLASS =
-  'block size-full cursor-pointer overflow-hidden rounded-md px-1.5 py-0.5 text-left hover:brightness-110 active:brightness-[0.82] aria-pressed:ring-2 aria-pressed:ring-white focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter] motion-safe:duration-150'
+export const SCHEDULER_EVENT_CLASS = `block size-full cursor-pointer overflow-hidden rounded-md px-1.5 py-0.5 text-left hover:brightness-110 active:brightness-[0.82] aria-pressed:ring-2 aria-pressed:ring-white focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter] motion-safe:duration-150 ${PRESS_GIVE_CLASS}`
 
 /** The line of a rail's calendar: a check box, a dot, the name and the count, 44 px tall. */
-export const SCHEDULER_CALENDAR_ROW_CLASS =
-  'flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2 hover:bg-white/10 active:brightness-[0.82] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-white motion-safe:transition-[background-color,filter] motion-safe:duration-150'
+export const SCHEDULER_CALENDAR_ROW_CLASS = `flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2 hover:bg-white/10 active:brightness-[0.82] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-white motion-safe:transition-[background-color,filter] motion-safe:duration-150 ${PRESS_GIVE_CLASS}`
 
 /** The check box of a calendar's line. */
 export const SCHEDULER_CHECK_CLASS = 'size-5 cursor-pointer accent-white'
@@ -82,8 +83,7 @@ export const SCHEDULER_DOT_CLASS = 'size-3 shrink-0 rounded-full border-2'
 export const SCHEDULER_CARD_CLASS = `${SCHEDULER_GLASS_CLASS} fixed right-4 bottom-4 z-20 flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-3 rounded-2xl p-4 max-sm:inset-x-4 max-sm:w-auto motion-safe:transition-[opacity,translate] motion-safe:duration-300 motion-safe:ease-out starting:opacity-0 starting:translate-y-2`
 
 /** The close button of the card: a round 44 px target. */
-export const SCHEDULER_CLOSE_CLASS =
-  'inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-white hover:bg-white/15 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,filter] motion-safe:duration-150'
+export const SCHEDULER_CLOSE_CLASS = `inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-white hover:bg-white/15 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,filter] motion-safe:duration-150 ${PRESS_GIVE_CLASS}`
 
 /** The two answers of the card: Yes and No fill half of its width each. */
 export const SCHEDULER_ANSWER_CLASS = `${SCHEDULER_BUTTON_CLASS} flex-1`
