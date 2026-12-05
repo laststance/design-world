@@ -56,6 +56,24 @@ function find(selector: string): HTMLElement {
 }
 
 /**
+ * Finds the Filter button of the filter chips specimen: the button whose words start with Filter. It has no
+ * `aria-label`: its name is its words, so that the words it shows are a part of the name.
+ *
+ * @returns The button.
+ * @throws When the page has no such button.
+ */
+function filterButton(): HTMLElement {
+  const found = Array.from(
+    document.body.querySelectorAll<HTMLElement>('button'),
+  ).find((candidate) => candidate.textContent?.startsWith('Filter '))
+  // A button the page lacks is a mistake of the test
+  if (found === undefined) {
+    throw new Error('The page has no Filter button.')
+  }
+  return found
+}
+
+/**
  * Finds a button, a radio or a menu item by its words.
  *
  * @param words - The text it holds.
@@ -233,26 +251,25 @@ test('filter chips: each filter in force is a chip named by what it removes, and
   ).toBeNull()
 })
 
-test('filter chips: Clear all takes every chip away, and the Filter button names how many filters are applied', async () => {
+test('filter chips: Clear all takes every chip away, and the Filter button is named by the words it shows and how many filters are applied', async () => {
   // Arrange
   await mount(<FilterChips />)
-  const label = find('button[aria-label^="Filter,"]').getAttribute('aria-label')
+  const label = filterButton().textContent
 
   // Act
   await click(control('Clear all'))
 
   // Assert
-  expect(label).toBe('Filter, 2 applied')
+  expect(label).toBe('Filter 2 applied')
+  expect(filterButton().hasAttribute('aria-label')).toBe(false)
   expect(count()).toBe('30 wins')
-  expect(find('button[aria-label^="Filter,"]').getAttribute('aria-label')).toBe(
-    'Filter, 0 applied',
-  )
+  expect(filterButton().textContent).toBe('Filter 0 applied')
 })
 
 test('filter chips: the Filter popover chooses a period and a category as radio choices, and the chips follow', async () => {
   // Arrange
   await mount(<FilterChips />)
-  await open(find('button[aria-label^="Filter,"]'))
+  await open(filterButton())
 
   // Act
   await click(control('This week'))

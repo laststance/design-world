@@ -1,0 +1,14 @@
+{
+  "id": "chartjunk--erase-test",
+  "entry": "chartjunk",
+  "title": "A cluttered bar chart with six marks to erase",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "One bar chart of made-up sign-ups dressed with gradient fills, bevels, a mascot, a heavy frame, a thicket of gridlines and a redundant legend, each with a check box that erases it, a counter of the marks erased, and the numbers that stay as readable as before.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "chartjunk/erase-test.html",
+  "position": 1
+}

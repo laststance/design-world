@@ -1,0 +1,29 @@
+- main:
+  - heading "Color gamut" [level=1]
+  - paragraph: The set of colours a space or a screen can actually produce. A value can be legal CSS and still be impossible on the screen in front of you. The diagram draws the three common triangles inside the area of all colours a person can see. Pick one to see how it sits.
+  - group "Triangle to light up":
+    - text: Triangle to light up
+    - radio "● sRGB" [checked]
+    - text: ● sRGB
+    - radio "○ Display P3"
+    - text: ○ Display P3
+    - radio "○ Rec. 2020"
+    - text: ○ Rec. 2020
+  - heading "Three gamuts inside every visible colour" [level=2]
+  - 'img "A chromaticity diagram: a rounded shape of every colour a person can see, with three triangles inside it, sRGB the smallest, Display P3 larger and Rec. 2020 the largest"'
+  - list:
+    - listitem: sRGB
+    - listitem: Display P3
+    - listitem: Rec. 2020
+  - paragraph: "sRGB is the triangle the web assumed for about twenty years: the smallest of the three, and one that nearly every colour display can show."
+  - heading "Asking for more than the screen can show" [level=2]
+  - text: asked oklch(0.7 0.3 150) inside oklch(0.7 0.15 150)
+  - paragraph:
+    - text: A chroma of 0.3 is beyond every common display, because
+    - code: oklch()
+    - text: "is bounded by no device. The browser does not fail: it brings the colour back inside the range, keeping hue and lightness as far as it can and giving up chroma first. Two screens can draw the asked colour differently."
+  - heading "Layer the wide value over a plain one" [level=2]
+  - text: ".accent { color: #d6283a; } @media (color-gamut: p3) { .accent { color: color(display-p3 0.95 0.16 0.2); } }"
+  - paragraph: The plain value, then the P3 value. A screen that cannot show P3 keeps the first.
+  - text: Failed
+  - paragraph: "Wide gamut is decoration, never information: the meaning is in the word and the icon, and the extra vividness is a bonus. A status that is only distinguishable as a more vivid red on a good laptop is broken everywhere else."

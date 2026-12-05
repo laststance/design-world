@@ -138,6 +138,9 @@ test('each internal of Blume the site uses is imported by one file of the site, 
     ],
     'blume/components/layout/RootLayout.astro': ['components/SiteLayout.astro'],
     'blume/components/layout/Search.astro': ['components/SiteHeader.astro'],
+    'blume/components/layout/TableOfContents.astro': [
+      'components/PageContents.astro',
+    ],
     'blume/components/layout/search/types.ts': ['lib/blume-search.ts'],
     'blume/core/frontmatter.ts': ['lib/catalog.ts'],
     'blume/search/orama-index.ts': ['lib/blume-search.ts'],
@@ -165,6 +168,44 @@ test('Blume still has the page tree the menu renders, NavTree.astro, with the pr
 
   // Assert
   expect(propsBlumeNoLongerTakes).toEqual([])
+})
+
+test('Blume still has the contents of a page, TableOfContents.astro, with the props components/PageContents.astro passes it, and still moves the page’s actions into the mount its layout gives the footer part', () => {
+  // Arrange
+  const propsTheContentsPartPasses = ['headings', 'title', 'variant']
+
+  // Act
+  const contentsSource = blumeSource('components/layout/TableOfContents.astro')
+  const layoutSource = blumeSource('components/layout/RootLayout.astro')
+  const propsOfTheContents = propsOfBlumePart(
+    'components/layout/TableOfContents.astro',
+  )
+  const propsBlumeNoLongerTakes = propsTheContentsPartPasses.filter(
+    (prop) => !propsOfTheContents.includes(prop),
+  )
+  const whatTheContentsPartReads = [
+    'Astro.slots.has("default")',
+    'headings.length > 0 || hasChildren',
+  ].filter((written) => contentsSource.includes(written))
+  const slotsTheLayoutReads = [
+    'layout.TableOfContents',
+    'layout.PageFooter',
+  ].filter((slot) => layoutSource.includes(slot))
+  const mountTheLayoutPasses = layoutSource.includes(
+    '<div data-blume-page-actions-mount />',
+  )
+
+  // Assert
+  expect(propsBlumeNoLongerTakes).toEqual([])
+  expect(whatTheContentsPartReads).toEqual([
+    'Astro.slots.has("default")',
+    'headings.length > 0 || hasChildren',
+  ])
+  expect(slotsTheLayoutReads).toEqual([
+    'layout.TableOfContents',
+    'layout.PageFooter',
+  ])
+  expect(mountTheLayoutPasses).toBe(true)
 })
 
 test('Blume still has the page’s actions an entry page and a decision page render, PageActions.astro, with the props features/page-actions/PageActionsRow.astro passes it', () => {
@@ -214,6 +255,7 @@ test('Blume still has the layout the site’s own pages stand in, RootLayout.ast
     'indexable',
     'layout',
     'logo',
+    'navFragmentBase',
     'navigation',
     'noindex',
     'page',

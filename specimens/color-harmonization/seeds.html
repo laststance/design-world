@@ -1,0 +1,369 @@
+<main class="sp" id="sp-top">
+  <h1>Color harmonization</h1>
+  <p class="lead">
+    Nudging an outside colour's hue a short way toward the scheme's own hue, so
+    that a fixed brand, partner or status colour sits inside a generated palette
+    without looking imported. Only hue moves, by half the gap and never more
+    than 15 degrees. This page rotates an <code>oklch</code> hue. Pick the hue
+    the scheme was generated from.
+  </p>
+  <fieldset class="choice">
+    <legend>The scheme's seed hue</legend>
+    <div class="opts">
+      <label class="opt"
+        ><input class="vh" type="radio" name="seed" id="hz-blue" checked /><span
+          >Blue, 260</span
+        ></label
+      >
+      <label class="opt"
+        ><input class="vh" type="radio" name="seed" id="hz-green" /><span
+          >Green, 145</span
+        ></label
+      >
+      <label class="opt"
+        ><input class="vh" type="radio" name="seed" id="hz-purple" /><span
+          >Purple, 305</span
+        ></label
+      >
+      <label class="opt"
+        ><input class="vh" type="radio" name="seed" id="hz-orange" /><span
+          >Orange, 60</span
+        ></label
+      >
+    </div>
+  </fieldset>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Three outside colours, as given and harmonized</h2>
+      <div class="trio">
+        <div class="fig">
+          <div class="pair" aria-hidden="true">
+            <span class="chip brand-before"></span
+            ><span class="chip brand-after"></span>
+          </div>
+          <p class="cap">Brand red</p>
+        </div>
+        <div class="fig">
+          <div class="pair" aria-hidden="true">
+            <span class="chip partner-before"></span
+            ><span class="chip partner-after"></span>
+          </div>
+          <p class="cap">Partner green</p>
+        </div>
+        <div class="fig">
+          <div class="pair" aria-hidden="true">
+            <span class="chip status-before"></span
+            ><span class="chip status-after"></span>
+          </div>
+          <p class="cap">Status amber</p>
+        </div>
+      </div>
+      <ul class="shifts mode m-blue">
+        <li><strong>Brand red</strong>: hue 28 to 13.0 (-15.0)</li>
+        <li><strong>Partner green</strong>: hue 150 to 165.0 (+15.0)</li>
+        <li><strong>Status amber</strong>: hue 85 to 100.0 (+15.0)</li>
+      </ul>
+      <ul class="shifts mode m-green">
+        <li><strong>Brand red</strong>: hue 28 to 43.0 (+15.0)</li>
+        <li><strong>Partner green</strong>: hue 150 to 147.5 (-2.5)</li>
+        <li><strong>Status amber</strong>: hue 85 to 100.0 (+15.0)</li>
+      </ul>
+      <ul class="shifts mode m-purple">
+        <li><strong>Brand red</strong>: hue 28 to 13.0 (-15.0)</li>
+        <li><strong>Partner green</strong>: hue 150 to 165.0 (+15.0)</li>
+        <li><strong>Status amber</strong>: hue 85 to 70.0 (-15.0)</li>
+      </ul>
+      <ul class="shifts mode m-orange">
+        <li><strong>Brand red</strong>: hue 28 to 43.0 (+15.0)</li>
+        <li><strong>Partner green</strong>: hue 150 to 135.0 (-15.0)</li>
+        <li><strong>Status amber</strong>: hue 85 to 72.5 (-12.5)</li>
+      </ul>
+      <p class="note">
+        The left chip of each pair is the colour as given and the right one is
+        harmonized. Lightness and chroma never change, so every contrast ratio
+        the colour was chosen for survives.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Why the rotation has a cap</h2>
+      <p class="note">
+        Some colours are not yours to move. A status colour carries a meaning
+        agreed outside your palette, so a red rotated far enough stops reading
+        as an error before it starts reading as harmonized, and a green that
+        drifts to teal no longer says safe. The same holds for a brand mark
+        under a contract. A colour already near the scheme barely shifts, and a
+        colour on the far side shifts by the cap and no further.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .cap {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  /* The toggle: a fieldset of radio buttons or check boxes drawn as pills */
+  .sp .choice {
+    min-width: 0;
+    margin: 0;
+    border: 0;
+    padding: 0;
+  }
+  .sp .choice legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #767676;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .opt:hover,
+  .sp .opt.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .opt:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #14243a;
+  }
+  .sp .opt:has(input:focus-visible),
+  .sp .opt.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt span::before {
+    content: '' / '\25CB  ';
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 8px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    vertical-align: -1px;
+  }
+  .sp .opt input:checked + span::before {
+    content: '' / '\25CF  ';
+    background: currentColor;
+  }
+  .sp .opt.chk span::before {
+    content: '' / '\25A1  ';
+    border-radius: 2px;
+  }
+  .sp .opt.chk input:checked + span::before {
+    content: '' / '\25A0  ';
+    background: currentColor;
+  }
+
+  /* A listing of made-up markup or values */
+  .sp .code {
+    margin: 0;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0f0f0f;
+    color: #d4d4d4;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  /* The outside colours as given. */
+  .sp .brand-before {
+    background: oklch(0.62 0.19 28);
+  }
+  .sp .partner-before {
+    background: oklch(0.68 0.16 150);
+  }
+  .sp .status-before {
+    background: oklch(0.8 0.15 85);
+  }
+
+  /* The same colours after the hue has been rotated toward the seed hue named by the radio group. */
+  .sp:has(#hz-blue:checked) .brand-after {
+    background: oklch(0.62 0.19 13);
+  }
+  .sp:has(#hz-blue:checked) .partner-after {
+    background: oklch(0.68 0.16 165);
+  }
+  .sp:has(#hz-blue:checked) .status-after {
+    background: oklch(0.8 0.15 100);
+  }
+  .sp:has(#hz-green:checked) .brand-after {
+    background: oklch(0.62 0.19 43);
+  }
+  .sp:has(#hz-green:checked) .partner-after {
+    background: oklch(0.68 0.16 147.5);
+  }
+  .sp:has(#hz-green:checked) .status-after {
+    background: oklch(0.8 0.15 100);
+  }
+  .sp:has(#hz-purple:checked) .brand-after {
+    background: oklch(0.62 0.19 13);
+  }
+  .sp:has(#hz-purple:checked) .partner-after {
+    background: oklch(0.68 0.16 165);
+  }
+  .sp:has(#hz-purple:checked) .status-after {
+    background: oklch(0.8 0.15 70);
+  }
+  .sp:has(#hz-orange:checked) .brand-after {
+    background: oklch(0.62 0.19 43);
+  }
+  .sp:has(#hz-orange:checked) .partner-after {
+    background: oklch(0.68 0.16 135);
+  }
+  .sp:has(#hz-orange:checked) .status-after {
+    background: oklch(0.8 0.15 72.5);
+  }
+  .sp .mode {
+    display: none;
+  }
+  .sp:has(#hz-blue:checked) .m-blue,
+  .sp:has(#hz-green:checked) .m-green,
+  .sp:has(#hz-purple:checked) .m-purple,
+  .sp:has(#hz-orange:checked) .m-orange {
+    display: grid;
+  }
+
+  /* Chips, in pairs. */
+  .sp .trio {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: 14px;
+  }
+  .sp .fig {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+  }
+  .sp .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+  }
+  .sp .chip {
+    height: 3.5rem;
+    border-radius: 8px;
+  }
+  .sp .shifts {
+    gap: 4px;
+    margin: 0;
+    padding-left: 18px;
+    font-size: 0.875rem;
+    color: #d4d4d4;
+  }
+</style>

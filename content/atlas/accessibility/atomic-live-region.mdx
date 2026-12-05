@@ -1,0 +1,111 @@
+---
+title: 'Atomic live region'
+description: 'An atomic live region is a live region with aria-atomic set to true, so that assistive technology re-reads the whole region when any part of it changes instead of only the changed part.'
+type: term
+mode: wide
+area: accessibility
+otherNames:
+  - 'aria-atomic'
+  - 'aria-relevant'
+  - 'Whole region announcement'
+describedAs:
+  - 'a part of the page where a screen reader says the entire message again whenever one piece of it changes'
+  - 'a flight row where changing the gate makes the reader say the flight, the gate and the time together'
+  - 'a status line that is read as one sentence, not in loose fragments'
+  - 'the setting that stops a screen reader announcing just the number that changed with no context'
+  - 'an alert box that always reads out in full, even when only a word inside it changes'
+describedAsJa:
+  - '一部が変わるたびに、スクリーンリーダーがメッセージ全体を最初から読み直す領域'
+  - '搭乗口を変えると、便名と搭乗口と時刻をまとめて読み上げる出発案内の行'
+  - 'ばらばらの断片ではなく、ひとつの文として読み上げられる状況表示'
+  - '変わった数字だけが前後の説明なしで読まれるのを防ぐ設定'
+  - '中の一語だけが変わっても、いつも全文を読み上げる警告ボックス'
+notTheSameAs:
+  - entry: log-role
+    difference: 'a log role is a polite live region for a stream of lines where each new line stands alone; an atomic live region is read whole each time'
+  - entry: alert
+    difference: 'an alert interrupts the reader with one urgent message, and carries atomic reading by its role; atomic is a setting any live region can have'
+  - entry: toast
+    difference: 'a toast is the visible short message; atomic decides how much of a live region a screen reader reads when it changes'
+usedFor: 'Flight and train boards, order totals, countdowns, form summaries and any status line whose changed piece means nothing alone use it. A row that changes its gate from B4 to B7 reads as a bare B7 when it is not atomic, and as the flight, the new gate and the time when it is. It is the wrong choice for a running log or a chat, where re-reading every earlier line for each new one is punishing.'
+checks:
+  - 'The region has a live setting, polite or assertive, and aria-atomic is true only where a changed piece means nothing without the rest.'
+  - 'Changing one piece of the region makes a screen reader read the whole region, in a sentence that stands on its own.'
+  - 'A stream of independent lines, such as a log or a chat, is not atomic, so that earlier lines are not read again for each new one.'
+  - 'The region exists in the page before its content changes, so that the first change is announced.'
+  - 'The atomic setting is chosen apart from the politeness: a region can be polite and atomic, or assertive and atomic, and a hand-made status line that must read whole sets it itself.'
+read:
+  - title: 'Atomic live region'
+    url: 'https://vocab.design/atomic-live-region'
+    publisher: 'vocab.design'
+    kind: 'Reference'
+    lookFor: 'the heading "Atomic live region (aria-atomic)", the departure board row that reads as a bare gate when it is not atomic, and the difference from aria-relevant'
+  - title: 'aria-atomic'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-atomic'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'the heading "aria-atomic" and the values true and false, which say whether assistive technology presents all of a live region or only the changed part'
+  - title: 'Accessible Rich Internet Applications (WAI-ARIA) 1.2: aria-atomic'
+    url: 'https://www.w3.org/TR/wai-aria-1.2/#aria-atomic'
+    publisher: 'W3C'
+    kind: 'Specification'
+    lookFor: 'the entry "aria-atomic", the live region attribute that indicates whether assistive technologies present all, or only parts of, the changed region'
+see: []
+platform: web
+tier: 3
+search:
+  keywords:
+    - aria-atomic
+    - aria-relevant
+    - whole region announcement
+    - part
+    - page
+    - screen
+    - reader
+    - says
+    - entire
+    - message
+    - again
+    - whenever
+    - one
+    - piece
+    - changes
+    - flight
+    - row
+    - changing
+    - gate
+    - makes
+    - say
+    - time
+    - together
+    - status
+    - line
+    - read
+    - sentence
+    - loose
+    - fragments
+    - setting
+    - stops
+    - announcing
+    - just
+    - number
+    - changed
+    - no
+    - context
+    - alert
+    - box
+    - always
+    - reads
+    - full
+    - even
+    - only
+    - word
+    - inside
+    - 一部が変わるたびに、スクリーンリーダーがメッセージ全体を最初から読み直す領域
+    - 搭乗口を変えると、便名と搭乗口と時刻をまとめて読み上げる出発案内の行
+    - ばらばらの断片ではなく、ひとつの文として読み上げられる状況表示
+    - 変わった数字だけが前後の説明なしで読まれるのを防ぐ設定
+    - 中の一語だけが変わっても、いつも全文を読み上げる警告ボックス
+---
+
+<EntryPage />

@@ -14,12 +14,20 @@ export const FIELD_LABEL = 'text-[14px] leading-6 text-[var(--fg-2)]'
 /** A sentence in a piece, at the size of text to read beside a stage. */
 export const SENTENCE = 'text-[16px] leading-[1.55] text-[var(--fg-2)]'
 
-/** A range input: 44px high, so that a finger lands on it, in the grey of secondary text. */
-export const RANGE = 'h-11 w-full cursor-pointer accent-[var(--fg-2)]'
+/**
+ * A range input: 44px high, so that a finger lands on it, with the track and the thumb the site draws itself
+ * (`drawn-range` of `theme.css`, the thumb in the grey of secondary text). Drawn, so that WebKit keeps the inner ring of
+ * the focus mark, which it clears from a native range.
+ */
+export const RANGE = 'drawn-range h-11 w-full cursor-pointer'
 
-/** A native select: 44px high, the field surface, white words at the size of text. */
+/**
+ * A native select: 44px high, the field surface, white words at the size of text, and the site's own chevron
+ * (`drawn-select` of `theme.css`, which also sets the end padding that clears it). Drawn, so that WebKit keeps the inner
+ * ring of the focus mark, which it clears from a native select.
+ */
 export const SELECT =
-  'h-11 w-full rounded-lg border border-[var(--line-2)] bg-[var(--s3)] px-3 text-[16px] text-[var(--fg)]'
+  'drawn-select h-11 w-full rounded-lg border border-[var(--line-2)] bg-[var(--s3)] ps-4 text-[16px] text-[var(--fg)]'
 
 /**
  * A button that is a pill of the site. The pill's colours are `theme.css`'s, which no utility class outranks; what a

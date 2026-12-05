@@ -72,15 +72,19 @@ const columns = footerColumns(loadCatalog())
     line-height: 1.5;
   }
 
+  /* A link is a row as high as a mouse's target (--hit-mouse, DESIGN.md, "Hit areas"), one under another with no gap: a
+     row 21px high with a gap of 8 would be pressed over 21px. */
   .footer-links {
     display: grid;
-    gap: var(--space-8);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
   .footer-links a {
+    display: flex;
+    align-items: center;
+    min-height: var(--hit-mouse);
     color: var(--fg-2);
     font-size: var(--type-ui);
     line-height: 1.5;
@@ -111,13 +115,7 @@ const columns = footerColumns(loadCatalog())
 
   /* A device with a touch screen: each link is a target 44px high and wide, the whole row of its column's width. */
   @media (any-pointer: coarse) {
-    .footer-links {
-      gap: 0;
-    }
-
     .footer-links a {
-      display: flex;
-      align-items: center;
       min-width: 44px;
       min-height: 44px;
     }

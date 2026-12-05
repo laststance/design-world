@@ -352,6 +352,10 @@ export default defineConfig({
       system: { frontmatter: SYSTEM_KEYS },
     },
   },
+  // The page tree: every group is a disclosure (`<details>`), closed unless it holds the page on screen, and the rows of
+  // a closed group are left out of the page and fetched when it first opens. With 400 entries in a dozen areas a tree
+  // of every row on every page was 20,000px tall in the menu (DESIGN.md, "The page tree").
+  navigation: { sidebar: { display: 'group' } },
   // A static build; the base address is configuration (SITE_URL) and stays unset until a domain is chosen.
   deployment: {
     site: siteUrlFrom(process.env),

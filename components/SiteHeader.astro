@@ -65,7 +65,7 @@ const sectionLinks = liveSectionLinks(loadCatalog(), route)
 ---
 
 <header class="site-header" data-blume-header>
-  <a class="site-name" href="/">
+  <a class="site-name pill pill-bare" href="/">
     {SITE_NAME}
   </a>
   <button
@@ -126,14 +126,12 @@ const sectionLinks = liveSectionLinks(loadCatalog(), route)
     backdrop-filter: blur(14px);
   }
 
+  /* The name is a pill with no ground (theme.css), in the site's name's own type: the pill gives it its shape, its
+     height, its ring and its shade under the pointer. */
   .site-name {
-    flex-shrink: 0;
-    color: var(--fg);
     font-size: var(--type-site-name);
     font-weight: 600;
     letter-spacing: -0.035em;
-    text-decoration: none;
-    white-space: nowrap;
   }
 
   .tools {
@@ -225,15 +223,6 @@ const sectionLinks = liveSectionLinks(loadCatalog(), route)
 
     .github {
       display: inline-flex;
-    }
-  }
-
-  /* A device with a touch screen gets controls at least 44px tall, the site's name included. */
-  @media (any-pointer: coarse) {
-    .site-name {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
     }
   }
 

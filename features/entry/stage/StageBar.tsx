@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import type { KeyboardEvent, ReactElement } from 'react'
 
 import type { FirstScreenView, StageVariantView } from './first-screen-view.ts'
+import { useScrollingTabs } from './stage-hooks.ts'
 import { tabIndexAfterKey } from './tab-keys.ts'
 
 /** What {@link StageBar} shows and does. */
@@ -85,7 +86,8 @@ export function StageBar({
 /**
  * The variant switch: one tab per variant, the selected one in the tab order, the others reached with the arrow
  * keys (which select as they move), Home and End. Each tab's selected look comes from the page's CSS, which follows
- * the address from the first paint.
+ * the address from the first paint. Tabs that do not fit the stage's width stay in one row that scrolls inside its own
+ * track ({@link useScrollingTabs} marks which side holds more and brings the selected tab into view).
  *
  * @param props - The view, the variant on the stage and how to show another.
  * @returns The tab list.
@@ -96,6 +98,7 @@ function VariantTabs({
   onSelect,
 }: Pick<StageBarProps, 'view' | 'selected' | 'onSelect'>): ReactElement {
   const tabList = useRef<HTMLDivElement>(null)
+  useScrollingTabs(tabList, selected.id)
 
   const onKeyDown = (
     event: KeyboardEvent<HTMLButtonElement>,

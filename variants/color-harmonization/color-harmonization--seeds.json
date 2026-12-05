@@ -1,0 +1,13 @@
+{
+  "id": "color-harmonization--seeds",
+  "entry": "color-harmonization",
+  "title": "Three outside colours rotated toward four seed hues",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "A choice among four seed hues that rotates a brand red, a partner green and a status amber by half the gap capped at 15 degrees, with each colour shown as given and harmonized and the hue shift written out.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "color-harmonization/seeds.html"
+}

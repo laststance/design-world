@@ -1,0 +1,14 @@
+{
+  "id": "autoplay--hero-loop",
+  "entry": "autoplay",
+  "title": "A hero loop that starts muted, and the request with sound the browser refuses",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "A made-up loop drawn in CSS that starts by itself when the page asks for it muted, a radio that asks for sound and is refused until a press, Pause, Play and a simulated Sound switch, a clip that waits for a reader who asked for less motion, a readout of the play promise and a key of four states.",
+  "platform": "web",
+  "movesByItself": true,
+  "stillState": "open",
+  "specimen": "autoplay/Autoplay.tsx",
+  "position": 1
+}

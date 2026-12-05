@@ -1,0 +1,287 @@
+<main class="sp" id="sp-top">
+  <h1>Chart description</h1>
+  <p class="lead">
+    The same bar chart three ways. A person who cannot see it needs the main
+    point in words and the figures in a table. Open the table with Enter or
+    Space.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Picture only</h2>
+      <div class="plot" aria-hidden="true">
+        <svg viewBox="0 0 300 150" focusable="false">
+          <rect class="bar" x="20" y="60" width="38" height="70" />
+          <rect class="bar" x="76" y="40" width="38" height="90" />
+          <rect class="bar" x="132" y="50" width="38" height="80" />
+          <rect class="bar" x="188" y="20" width="38" height="110" />
+          <rect class="bar" x="244" y="85" width="38" height="45" />
+          <line class="axis" x1="10" y1="130" x2="290" y2="130" />
+        </svg>
+      </div>
+      <p class="note">
+        This is what a screen reader meets: nothing it can say. There is no name
+        and no figure, so the chart is lost to the reader.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">With a summary</h2>
+      <figure class="chart">
+        <svg
+          viewBox="0 0 300 150"
+          role="img"
+          aria-labelledby="t-summary"
+          aria-describedby="d-summary"
+          focusable="false"
+        >
+          <title id="t-summary">Library visits by weekday</title>
+          <desc id="d-summary">
+            Thursday is the busiest day and Friday the quietest.
+          </desc>
+          <rect class="bar" x="20" y="60" width="38" height="70" />
+          <rect class="bar" x="76" y="40" width="38" height="90" />
+          <rect class="bar" x="132" y="50" width="38" height="80" />
+          <rect class="bar peak" x="188" y="20" width="38" height="110" />
+          <rect class="bar" x="244" y="85" width="38" height="45" />
+          <line class="axis" x1="10" y1="130" x2="290" y2="130" />
+        </svg>
+        <figcaption>
+          Library visits by weekday. Thursday is the busiest day and Friday the
+          quietest.
+        </figcaption>
+      </figure>
+      <p class="note">
+        One sentence states the point of the chart. It is also the chart's name
+        and description for a screen reader.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Summary and data table</h2>
+      <figure class="chart">
+        <svg
+          viewBox="0 0 300 150"
+          role="img"
+          aria-labelledby="t-table"
+          aria-describedby="d-table"
+          focusable="false"
+        >
+          <title id="t-table">Library visits by weekday</title>
+          <desc id="d-table">
+            Thursday is the busiest day and Friday the quietest. The figures are
+            in the table below.
+          </desc>
+          <rect class="bar" x="20" y="60" width="38" height="70" />
+          <rect class="bar" x="76" y="40" width="38" height="90" />
+          <rect class="bar" x="132" y="50" width="38" height="80" />
+          <rect class="bar peak" x="188" y="20" width="38" height="110" />
+          <rect class="bar" x="244" y="85" width="38" height="45" />
+          <line class="axis" x1="10" y1="130" x2="290" y2="130" />
+        </svg>
+        <figcaption>
+          Library visits by weekday. Thursday is the busiest day.
+        </figcaption>
+      </figure>
+      <details class="data">
+        <summary>Show the figures as a table</summary>
+        <table>
+          <caption class="vh">
+            Library visits by weekday
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Day</th>
+              <th scope="col">Visits</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Monday</th>
+              <td>120</td>
+            </tr>
+            <tr>
+              <th scope="row">Tuesday</th>
+              <td>180</td>
+            </tr>
+            <tr>
+              <th scope="row">Wednesday</th>
+              <td>150</td>
+            </tr>
+            <tr>
+              <th scope="row">Thursday</th>
+              <td>210</td>
+            </tr>
+            <tr>
+              <th scope="row">Friday</th>
+              <td>90</td>
+            </tr>
+          </tbody>
+        </table>
+      </details>
+      <p class="note">
+        The exact figures sit in a real table that opens beside the chart, so a
+        reader can move through them cell by cell.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Table control, hover (held on)</h2>
+      <details class="data">
+        <summary class="is-hover">Show the figures as a table</summary>
+        <p class="hint">The figures would show here.</p>
+      </details>
+      <p class="note">Hover lightens the whole row.</p>
+      <h2 class="state">Table control, focus (held on)</h2>
+      <details class="data">
+        <summary class="is-focus">Show the figures as a table</summary>
+        <p class="hint">The figures would show here.</p>
+      </details>
+      <p class="note">Tab puts a ring round the control.</p>
+    </section>
+  </div>
+  <p class="note">
+    Real hover and keyboard focus work on every control above: press Tab, then
+    Enter or Space.
+  </p>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2 {
+    margin: 0;
+  }
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note,
+  .sp .hint {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp .plot,
+  .sp .chart {
+    margin: 0;
+    padding: 8px;
+    border: 1px solid #3a3a3a;
+    border-radius: 10px;
+    background: #1b1b1b;
+  }
+  .sp svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .sp .bar {
+    fill: #7cb7ff;
+  }
+  .sp .peak {
+    fill: #ffd166;
+  }
+  .sp .axis {
+    stroke: #8a8a8a;
+    stroke-width: 1;
+  }
+  .sp figcaption {
+    padding: 8px 4px 0;
+    color: #d4d4d4;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .sp .data {
+    border: 1px solid #3a3a3a;
+    border-radius: 10px;
+    background: #1b1b1b;
+  }
+  .sp .data summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .sp .data summary:hover,
+  .sp .data summary.is-hover {
+    background: #2a2a2a;
+  }
+  .sp .data summary:focus-visible,
+  .sp .data summary.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: -3px;
+  }
+  .sp .data .hint {
+    padding: 4px 12px 12px;
+  }
+  .sp table {
+    width: 100%;
+    margin: 0;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+  .sp th,
+  .sp td {
+    padding: 8px 12px;
+    border-top: 1px solid #2e2e2e;
+    text-align: left;
+  }
+  .sp thead th {
+    color: #d4d4d4;
+  }
+</style>
