@@ -172,7 +172,7 @@ test('shows the other names as plain text, joined by commas', () => {
   const view = entryPageView(catalog, '/atlas/components/drawer', null)
 
   // Assert
-  expect(view.otherNames).toBe('side panel, slide-over')
+  expect(view.otherNames).toEqual(['side panel', 'slide-over'])
 })
 
 test('has no "Also called" text for an entry without other names', () => {
@@ -186,7 +186,7 @@ test('has no "Also called" text for an entry without other names', () => {
   const view = entryPageView(catalog, '/atlas/components/modal', null)
 
   // Assert
-  expect(view.otherNames).toBe('')
+  expect(view.otherNames).toEqual([])
 })
 
 test('names each near entry with its difference and a link to its page', () => {
@@ -305,20 +305,6 @@ test('leaves Read out when it is empty and keeps See', () => {
   expect(
     view.sourceSections.map((section) => [section.heading, section.count]),
   ).toEqual([['See', '1 place']])
-})
-
-test('counts the checks', () => {
-  // Arrange
-  const catalog = buildCatalog({
-    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
-    variantFiles: VARIANT_FILES,
-  })
-
-  // Act
-  const view = entryPageView(catalog, '/atlas/components/drawer', null)
-
-  // Assert
-  expect(view.checkCount).toBe('4 checks')
 })
 
 test('reports a problem with the full address of the page once the site has one', () => {

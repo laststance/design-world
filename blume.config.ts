@@ -113,12 +113,11 @@ const TEXT = readCustomProperty(themeStylesheet, '--fg')
 const SECONDARY_TEXT = readCustomProperty(themeStylesheet, '--fg-2')
 const LINE = readCustomProperty(themeStylesheet, '--line')
 
-// The fonts are the woff2 files of the installed Fontsource packages, found through each package by name: the site
-// serves them itself, the build fetches nothing, and package.json pins their versions.
-const ALBERT_SANS_FILES = new URL(
-  'files/',
-  import.meta.resolve('@fontsource/albert-sans/package.json'),
-)
+// The fonts are woff2 files the site serves itself, and the build fetches nothing. Geist Mono's are the installed
+// Fontsource package's, found through the package by name, and package.json pins its version. Albert Sans has no
+// tabular figures, so the site's own build of Fontsource's four faces stands in `fonts/albert-sans/`, made from the
+// package's files by `make-tabular-figures.py` (the package stays, for the specimens' documents).
+const ALBERT_SANS_FOLDER = 'fonts/albert-sans/'
 const GEIST_MONO_FILES = new URL(
   'files/',
   import.meta.resolve('@fontsource/geist-mono/package.json'),
@@ -134,22 +133,22 @@ const ALBERT_SANS: LocalFontConfig = {
   name: 'Albert Sans',
   variants: [
     {
-      src: fontFile(ALBERT_SANS_FILES, 'albert-sans-latin-400-normal.woff2'),
+      src: `${ALBERT_SANS_FOLDER}albert-sans-latin-400-normal.woff2`,
       weight: 400,
       style: 'normal',
     },
     {
-      src: fontFile(ALBERT_SANS_FILES, 'albert-sans-latin-400-italic.woff2'),
+      src: `${ALBERT_SANS_FOLDER}albert-sans-latin-400-italic.woff2`,
       weight: 400,
       style: 'italic',
     },
     {
-      src: fontFile(ALBERT_SANS_FILES, 'albert-sans-latin-500-normal.woff2'),
+      src: `${ALBERT_SANS_FOLDER}albert-sans-latin-500-normal.woff2`,
       weight: 500,
       style: 'normal',
     },
     {
-      src: fontFile(ALBERT_SANS_FILES, 'albert-sans-latin-600-normal.woff2'),
+      src: `${ALBERT_SANS_FOLDER}albert-sans-latin-600-normal.woff2`,
       weight: 600,
       style: 'normal',
     },

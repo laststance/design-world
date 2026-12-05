@@ -5,8 +5,8 @@
  * would be lost.
  */
 
-/** How long the tab's mark slides. */
-const SLIDE_DURATION_MS = 360
+/** How long the tab's mark slides: as long as the stage's strip (`--dur-switch` of theme.css), so that they arrive together. */
+const SLIDE_DURATION_MS = 240
 
 /** The site's easing (`--ease-out` of theme.css), read by a script as the styles read it. */
 const EASING_PROPERTY = '--ease-out'

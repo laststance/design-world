@@ -166,6 +166,15 @@ no-preference`.
 - `specimens/specimen-styles.ts` lists what Tailwind must not read for classes (the tests, the scripts, the test files
   and the documents at the root: `ROOT_DOCUMENTS`) and gives Blume's two generated style sheets an `@source not` for each.
   A new document at the root goes in `ROOT_DOCUMENTS`. Every specimen is part of every build, so no specimen is left out.
+- `fonts/albert-sans/`: the site's own build of the four faces of Albert Sans that `blume.config.ts` serves, with
+  `OFL.txt` (the licence a copy keeps). Albert Sans has no `tnum` feature, so a `1` was half as wide as a `0` in a
+  table and `font-variant-numeric: tabular-nums` did nothing. `make-tabular-figures.py` (fonttools and brotli in a
+  virtual environment outside the project; its docstring says how) copies Fontsource's four faces from `node_modules`,
+  adds ten tabular digits and a `tnum` feature to each, and writes them again, the same bytes on every run.
+  `lib/tabular-figures.test.ts` fails when a face loses `tnum` (its reader is `lib/woff2-font.ts`), and
+  `tests/site/numerals.spec.ts` measures the digits in a browser. The `@fontsource/albert-sans` package stays: the
+  specimens' documents import its CSS, and the script reads it. A new face goes through the script, never in as
+  Fontsource has it (`site-assets.test.ts` names the four files).
 - `pages/`: `404.astro` (the "Page not found" page, in `SiteLayout`), `decisions/index.astro` (the Decisions index),
   `variants/index.astro` (the Variants index), `atlas/a-z.astro` (the A to Z index), `decisions/[slug].astro` (the
   decision route, one page for each decision) and `_specimens/[id].astro` (the specimen page of each variant, mounted by the integration in
@@ -258,7 +267,10 @@ no-preference`.
 - `theme.css` holds the tokens, and `DESIGN.md` lists each with its value (`design-document.test.ts` fails when the
   two differ): the palette, the radii by role (`--r-media`, `--r-card`, `--r-panel`, `--r-pill`), `--header-height`
   (the top bar, what sticks under it and where a heading stops all follow it), the sizes of type (`--type-*`), the
-  spacing scale (`--space-*`), the durations and delays (`--dur-*`, `--delay-*`).
+  spacing scale (`--space-*`), the durations and delays (`--dur-*`, `--delay-*`), and the measure (`--measure`).
+- Running text stops at `--measure` (at most 75 characters to a line); rules, rows and blocks go to the column's right
+  edge. Text to read on an entry page is 17px only (16px is Geist Mono's): `tests/site/entry-layout.spec.ts` counts the
+  characters of each line and lists the sizes of type.
 - In the site's own style sheets a margin, a padding or a gap takes its lengths from the spacing scale, a font size
   is a step of the type scale, and a time of a transition or an animation is a duration or a delay of the theme: none
   is written out (`style-tokens.test.ts`). A heading set at a step of the type scale takes that step's line height
@@ -310,6 +322,11 @@ no-preference`.
   padding is `min(240px, 35vh)`: Firefox reveals a control only when none of it lies inside the padded scroller, so the
   padding must clear the tallest stop (a 224 px scroll area). `AppScreen`'s `main` draws a focus ring, because Firefox
   makes a scrolling `main` a Tab stop of its own.
+- The entry's first screen holds the stage, Used for and all of the checks (the one place a page says them: there is no
+  Check section and no caption under the stage). The stage and the side column stand beside each other only where the
+  frame (`.first-screen-frame`, a container) is 1156px wide, and the stage is never drawn under 0.85 of its window
+  (`MIN_FRAME_SCALE`). The facts (other names, near entries) and the page's actions stand under the first screen, so
+  that the stage starts at 560px or above on a 390 by 844 phone for every entry (`entry-layout.spec.ts`).
 - The entry's first screen is rendered on the server for every variant at once. CSS shows the one that the `<html>`
   attribute `data-entry-variant` names. An inline head line sets it from `?variant=` before the first paint
   (`markVariantFromAddress`), and the stage's own store reads it. The other head line (`markPageMoves`) marks `<html>`

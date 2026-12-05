@@ -239,7 +239,8 @@ test('at 360 px every part of the top bar fits: the Menu pill holds its word and
 
   // Assert
   await expect(header.getByRole('link', { name: 'GitHub' })).toBeVisible()
-  expect([menuWordOverflowPx, githubRightEdgePx]).toEqual([0, 348])
+  // The pill ends 16px from the window's edge: the page's side under 375px (DESIGN.md, "The page's sides")
+  expect([menuWordOverflowPx, githubRightEdgePx]).toEqual([0, 344])
 })
 
 test('at 320 px the top bar keeps the name, Menu and search, and "GitHub" is the last row of the menu', async ({

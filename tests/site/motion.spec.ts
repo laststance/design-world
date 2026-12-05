@@ -183,7 +183,7 @@ test.describe('for a reader who asked for reduced motion', () => {
     ).toEqual([])
   })
 
-  test('a button stays as it is under the press: its face keeps its light and what is on it its size', async ({
+  test('a button still darkens under the press, which is a state and no movement, but what is on it keeps its size', async ({
     page,
   }) => {
     // Arrange
@@ -207,7 +207,7 @@ test.describe('for a reader who asked for reduced motion', () => {
     await page.mouse.up()
 
     // Assert
-    expect(underPress).toEqual({ face: 'none', content: 'none' })
+    expect(underPress).toEqual({ face: 'brightness(0.82)', content: 'none' })
   })
 })
 
@@ -284,7 +284,7 @@ test.describe('for a reader who welcomes motion', () => {
           // press, and whether a picture of the transition is still on its way
           if (pressedAt > 0) {
             const control = document.querySelector(
-              '#blume-content .entry-near a',
+              '#blume-content .stage-bar .stage-tool',
             )
             const box = control?.getBoundingClientRect()
             const hit =
@@ -551,27 +551,27 @@ test.describe('for a reader who welcomes motion', () => {
     await page.getByRole('tab', { name: 'Push' }).click()
     await expect
       .poll(async () => recordedAnimations(page))
-      .toContain('entry-stage-in:440')
+      .toContain('entry-stage-in:240')
     await animationsEnded(page)
     const forward = await recordedAnimations(page)
     await page.getByRole('tab', { name: 'Overlay' }).click()
     await expect
       .poll(async () => recordedAnimations(page))
-      .toContain('entry-stage-in-back:440')
+      .toContain('entry-stage-in-back:240')
     await animationsEnded(page)
     const both = await recordedAnimations(page)
 
     // Assert
     expect(forward).toEqual(
-      expect.arrayContaining(['entry-stage-out:440', 'entry-stage-in:440']),
+      expect.arrayContaining(['entry-stage-out:240', 'entry-stage-in:240']),
     )
     expect(
       forward.some((animation) => animation.includes('entry-stage-out-back')),
     ).toBe(false)
     expect(both).toEqual(
       expect.arrayContaining([
-        'entry-stage-out-back:440',
-        'entry-stage-in-back:440',
+        'entry-stage-out-back:240',
+        'entry-stage-in-back:240',
       ]),
     )
   })
@@ -593,12 +593,12 @@ test.describe('for a reader who welcomes motion', () => {
     await page.getByRole('tab', { name: 'Push' }).click()
     await expect
       .poll(async () => recordedAnimations(page))
-      .toContain('entry-stage-in:440')
+      .toContain('entry-stage-in:240')
     await animationsEnded(page)
     const animations = await recordedAnimations(page)
 
     // Assert
-    expect(animations).toEqual(expect.arrayContaining(['entry-stage-tab:360']))
+    expect(animations).toEqual(expect.arrayContaining(['entry-stage-tab:240']))
     expect(
       animations.filter((animation) =>
         /^entry-stage-(?:copy|prompt)/u.test(animation),
@@ -638,6 +638,73 @@ test.describe('for a reader who welcomes motion', () => {
       )
   })
 
+  test('a page that a shared title travels to starts its blocks 160ms later, so that none rises under the title, and a page that no title travels to does not wait', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
+    /** Notes, on every frame, the delay of the definition's arrival, which the page that comes in runs. */
+    const startNotingDefinitionDelay = async (): Promise<void> => {
+      await page.evaluate(() => {
+        const delays = new Set<number>()
+        Reflect.set(window, 'definitionDelays', delays)
+        const note = (): void => {
+          // Whatever runs on this frame, once for each frame it lasts
+          for (const animation of document.getAnimations()) {
+            const target =
+              animation.effect instanceof KeyframeEffect
+                ? animation.effect.target
+                : null
+            // Only the arrival of the definition under an entry's title
+            if (
+              animation instanceof CSSAnimation &&
+              animation.animationName === 'site-arrive' &&
+              target?.matches('#blume-content article > p.text-lg')
+            ) {
+              delays.add(
+                Math.round(Number(animation.effect?.getTiming().delay)),
+              )
+            }
+          }
+          requestAnimationFrame(note)
+        }
+        requestAnimationFrame(note)
+      })
+    }
+    const delaysNoted = async (): Promise<number[]> =>
+      page.evaluate(() => {
+        const delays: unknown = Reflect.get(window, 'definitionDelays')
+        return delays instanceof Set ? [...delays].map(Number) : []
+      })
+
+    // Act
+    // From an index, on whose row the entry's title stands: the title travels to the entry's page
+    await page.goto('/atlas/components')
+    await animationsEnded(page)
+    await startNotingDefinitionDelay()
+    await page.locator('.link-rows a', { hasText: 'Drawer' }).click()
+    await expect(page).toHaveURL('/atlas/components/drawer')
+    await expect.poll(delaysNoted).not.toEqual([])
+    const delaysAfterATitleTravelled = await delaysNoted()
+    // From an entry to its neighbour, whose title is on no row of this page: no title travels
+    await animationsEnded(page)
+    await startNotingDefinitionDelay()
+    await page
+      .locator('.entry-near')
+      .getByRole('link', { name: 'Modal' })
+      .click()
+    await expect(page).toHaveURL('/atlas/components/modal')
+    await expect.poll(delaysNoted).not.toEqual([])
+    const delaysAfterNoTitleTravelled = await delaysNoted()
+
+    // Assert
+    // The definition is the first step of the arrival: 40ms, one step of 45ms, and the wait of the title's 160ms
+    expect([delaysAfterATitleTravelled, delaysAfterNoTitleTravelled]).toEqual([
+      [245],
+      [85],
+    ])
+  })
+
   test('a button gives under the press: its face darkens and what is on it shrinks a little', async ({
     page,
   }) => {
@@ -652,17 +719,25 @@ test.describe('for a reader who welcomes motion', () => {
     // Act
     await search.hover()
     await page.mouse.down()
-    const underPress = await search.evaluate((button) => ({
-      face: getComputedStyle(button).filter,
-      content: button.firstElementChild
-        ? getComputedStyle(button.firstElementChild).scale
-        : 'nothing on it',
-    }))
+    // Once the shade and the give have eased in, over the 150ms of a hint
+    const underPress = await search.evaluate(async (button) => {
+      await Promise.allSettled(
+        button
+          .getAnimations({ subtree: true })
+          .map(async (movement) => movement.finished),
+      )
+      return {
+        face: getComputedStyle(button).filter,
+        content: button.firstElementChild
+          ? getComputedStyle(button.firstElementChild).scale
+          : 'nothing on it',
+      }
+    })
     // The press is called off: the pointer leaves the button before it lets go
     await page.mouse.move(0, 400)
     await page.mouse.up()
 
     // Assert
-    expect(underPress).toEqual({ face: 'brightness(0.82)', content: '0.97' })
+    expect(underPress).toEqual({ face: 'brightness(0.82)', content: '0.96' })
   })
 })

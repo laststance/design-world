@@ -348,8 +348,10 @@ const view = changelogView(readChangelog(), loadCatalog())
     text-underline-offset: 3px;
   }
 
-  .changelog a:hover {
-    text-decoration-color: var(--fg);
+  @media (hover: hover) {
+    .changelog a:hover {
+      text-decoration-color: var(--fg);
+    }
   }
 
   .changelog .version-actions a {

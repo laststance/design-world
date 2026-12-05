@@ -101,13 +101,8 @@ test('a link to the Drawer on Push shows Push from the first paint, before any s
     )
 
   // Assert
-  // Four parts of Push: the three the stage had, and the "Accessibility tree" button that each variant with a recorded tree has
-  expect(shownParts).toEqual([
-    'drawer--push',
-    'drawer--push',
-    'drawer--push',
-    'drawer--push',
-  ])
+  // Three parts of Push: its still, its "Open in a new tab" link and the "Accessibility tree" button that each variant with a recorded tree has
+  expect(shownParts).toEqual(['drawer--push', 'drawer--push', 'drawer--push'])
   await expect(
     page.getByRole('img', {
       name: 'Drawer, the Push variant, in its open state',
@@ -273,7 +268,7 @@ test('a reader who leaves the specimen in the very moment the stage lets them in
   expect(focusAfter).toBe('first-screen-side')
 })
 
-test('the stage shows its variant under it: the credit and why it was kept', async ({
+test('the stage has no caption: why a variant was kept stands once, in its row of Variants', async ({
   page,
 }) => {
   // Arrange
@@ -283,10 +278,9 @@ test('the stage shows its variant under it: the credit and why it was kept', asy
   await page.goto('/atlas/components/drawer?variant=drawer--push')
 
   // Assert
-  await expect(
-    page.locator('.stage-caption').filter({ visible: true }),
-  ).toHaveText(
-    'Made for this site, November 2026 · Kept because: The list stays readable and usable while one row is edited.',
+  await expect(page.locator('.stage-caption')).toHaveCount(0)
+  await expect(page.locator('#drawer--push')).toContainText(
+    'The list stays readable and usable while one row is edited.',
   )
 })
 
@@ -307,7 +301,7 @@ test('the stage of an entry with one variant is named after that variant', async
   await expect(stageView).toBeVisible()
 })
 
-test('a press on the lower edge of "Copy page" reaches that button, not the hidden skip link above the stage', async ({
+test('a press on the last line of the definition reaches the definition, not the hidden skip link above the stage', async ({
   page,
 }) => {
   // Arrange
@@ -329,20 +323,21 @@ test('a press on the lower edge of "Copy page" reaches that button, not the hidd
         .map(async (animation) => animation.finished),
     )
   })
-  const copyPage = page.getByRole('button', { name: 'Copy page' })
-  const box = await copyPage.boundingBox()
+  const box = await page
+    .locator('#blume-content article > h1 + p')
+    .boundingBox()
 
   // Act
   const pressed = await page.evaluate(
     (point) => document.elementFromPoint(point.x, point.y)?.textContent?.trim(),
     {
-      x: (box?.x ?? 0) + (box?.width ?? 0) / 2,
+      x: (box?.x ?? 0) + 20,
       y: (box?.y ?? 0) + (box?.height ?? 0) - 4,
     },
   )
 
   // Assert
-  expect(pressed).toBe('Copy page')
+  expect(pressed).toContain('stays in view')
 })
 
 test("on a phone the label that lets the reader into the specimen stands at the top of the stage, which comes into view before the specimen's own controls, in a strip above the specimen that leaves all of it in view", async ({
@@ -464,7 +459,7 @@ test(
       view && specimen
         ? [Math.round(specimen.y - view.y), Math.round(view.height)]
         : null,
-    ).toEqual([0, 346])
+    ).toEqual([0, 518])
   },
 )
 
