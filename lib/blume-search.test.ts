@@ -436,3 +436,104 @@ test('does not mark the letters of an entity that the result text turns into', (
   // Assert
   expect(marked).toEqual([])
 })
+
+test('finds the page that says picture for a question that says photo, since the two words stand for each other', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/frame', 'Frame', ['a picture hung on a wall']),
+    pageOf('/things/clock', 'Clock', ['a dial hung on a wall']),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['photo on a wall'])
+
+  // Assert
+  expect(routes?.[0]).toBe('/things/frame')
+})
+
+test('ranks the page that holds the very word of the question above the page that holds only a word standing for it', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/frame', 'Frame', ['a picture hung on a wall']),
+    pageOf('/things/album', 'Album', ['a photo kept in a book']),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['photo'])
+
+  // Assert
+  expect(routes).toEqual(['/things/album', '/things/frame'])
+})
+
+test('does not make two parts a reader tells apart one word: a badge is not found by tag', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/badge', 'Badge', ['small count on an icon']),
+    pageOf('/things/tag', 'Tag', ['small label on a post']),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['tag'])
+
+  // Assert
+  expect(routes).toEqual(['/things/tag'])
+})
+
+test('finds a page by the English text of its content for a question typed in Japanese', async () => {
+  // Arrange
+  const documents = [
+    pageOf(
+      '/things/switch',
+      'Switch',
+      ['light'],
+      'A control that turns one setting on or off.',
+    ),
+    pageOf(
+      '/things/clock',
+      'Clock',
+      ['wall clock'],
+      'A dial that tells the time.',
+    ),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['設定をオンかオフにする'])
+
+  // Assert
+  expect(routes?.[0]).toBe('/things/switch')
+})
+
+test('finds a page by the English word of a Japanese word of the question and the words that stand for it', async () => {
+  // Arrange
+  const documents = [
+    pageOf(
+      '/things/frame',
+      'Frame',
+      ['hung on a wall'],
+      'A picture in a wooden border.',
+    ),
+    pageOf(
+      '/things/clock',
+      'Clock',
+      ['wall clock'],
+      'A dial that tells the time.',
+    ),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['写真'])
+
+  // Assert
+  expect(routes?.[0]).toBe('/things/frame')
+})
+
+test('marks only the words of the question, not the words that stand for them', () => {
+  // Arrange
+  const text = 'A big picture and a large photo.'
+
+  // Act
+  const marked = markedWords(text, 'large photo')
+
+  // Assert
+  expect(marked).toEqual(['large', 'photo'])
+})
