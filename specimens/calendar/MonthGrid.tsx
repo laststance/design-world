@@ -3,8 +3,14 @@ import type { Dispatch, KeyboardEvent, ReactElement } from 'react'
 
 import { dateAfterKey, monthWeeks, weekdayHeaders } from './calendar-model.ts'
 import type { CalendarAction, CalendarState } from './calendar-model.ts'
-import { GRID_CLASS, WEEKDAY_CLASS } from './class-names.ts'
+import { GRID_CLASS, SPARE_WEEK_CLASS, WEEKDAY_CLASS } from './class-names.ts'
 import { DayCell } from './DayCell.tsx'
+
+/** The most weeks a month needs: a month of fewer keeps this many rows of height. */
+const WEEKS_IN_TALLEST_MONTH = 6
+
+/** The days of a week, which the spare row spans. */
+const DAYS_IN_A_WEEK = 7
 
 /** What {@link MonthGrid} draws. */
 interface MonthGridProps {
@@ -42,6 +48,7 @@ export function MonthGrid({
   headingId,
 }: MonthGridProps): ReactElement {
   const { visibleMonth, focusDate, weekStart, selection } = state
+  const weeks = monthWeeks(visibleMonth, weekStart)
   const gridRef = useRef<HTMLTableElement>(null)
   // Only a key moves the browser's focus; the buttons around the grid keep theirs
   const hasKeyMovedFocus = useRef(false)
@@ -92,7 +99,7 @@ export function MonthGrid({
         </tr>
       </thead>
       <tbody>
-        {monthWeeks(visibleMonth, weekStart).map((week) => (
+        {weeks.map((week) => (
           <tr key={week[0]}>
             {week.map((date) => (
               <DayCell
@@ -106,6 +113,12 @@ export function MonthGrid({
             ))}
           </tr>
         ))}
+        {/* A month of five weeks keeps the height of six, so that what stands under the grid does not jump as the months turn */}
+        {weeks.length < WEEKS_IN_TALLEST_MONTH ? (
+          <tr aria-hidden="true">
+            <td className={SPARE_WEEK_CLASS} colSpan={DAYS_IN_A_WEEK} />
+          </tr>
+        ) : null}
       </tbody>
     </table>
   )

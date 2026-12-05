@@ -3,7 +3,7 @@ import type { Browser, Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
-import { pressTab } from './tab-key.ts'
+import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The specimens this file operates: the copy button, which needs script, and the native controls of the static ones. */
 const COPY_PAGE = '/specimens/copy-button--code-and-links'
@@ -224,7 +224,7 @@ test('Tab reaches the copy buttons in order, Enter and Space press them, and the
 
   // Act
   // The switch is the first stop, then the first copy button
-  await pressTab(page)
+  await pressTabToControl(page)
   await expect(page.getByRole('switch')).toBeFocused()
   await pressTab(page)
   await expect(copyCommand).toBeFocused()

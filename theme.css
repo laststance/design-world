@@ -459,6 +459,14 @@ body > a[href='#blume-content']:focus {
   letter-spacing: -0.02em;
 }
 
+/* A word that cannot break (a title with an API's name in it) breaks where it must, so that no heading widens the
+   page. A page's title is as wide as its words while a title travels (`width: fit-content`, lib/shared-transitions.ts)
+   and a heading's anchor is a flex box: both count a word's whole length as the least they can be with Blume's
+   `break-word`, and only `anywhere` lets them shrink (DESIGN.md, "Text and controls fit a phone"). */
+.prose :where(h1, h2, h3, h4, h5, h6) {
+  overflow-wrap: anywhere;
+}
+
 /* Code inside a sentence is text to read too: the mono face at the compact reading size, where Blume sets it at
    0.875em of the words around it (under 15px). A code block and a heading's code keep their own sizes. */
 .prose

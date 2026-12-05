@@ -68,10 +68,10 @@ interface TaskTitleProps {
  */
 export function TaskTitle({ title, isArchived }: TaskTitleProps): ReactElement {
   return (
-    <>
+    <span className="flex min-w-0 flex-col items-start gap-0.5 sm:flex-row sm:items-center">
       <span className="min-w-0">{title}</span>
       {isArchived ? <span className={BADGE_CLASS}>Archived</span> : null}
-    </>
+    </span>
   )
 }
 
