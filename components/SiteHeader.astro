@@ -114,12 +114,13 @@ const sectionLinks = liveSectionLinks(loadCatalog(), route)
      contents column stick below). It takes no part in a change of page: it stays still, and takes a press, while the
      content moves (theme.css). */
   .site-header {
+    --bar-gap: var(--space-12);
     position: sticky;
     top: 0;
     z-index: 40;
     display: flex;
     align-items: center;
-    gap: var(--space-12);
+    gap: var(--bar-gap);
     height: var(--header-height);
     padding-inline: var(--page-side);
     background: rgb(0 0 0 / 0.86);
@@ -140,6 +141,14 @@ const sectionLinks = liveSectionLinks(loadCatalog(), route)
     align-items: center;
     gap: var(--space-10);
     margin-left: auto;
+  }
+
+  /* Menu stands 16px from the name's words' end: the name (a pill with no ground) gives back its 12px of side by a
+     negative margin, and a gap is measured between margin boxes, so the bar's gap alone leaves the name's box touching
+     Menu's (and overlapping it below 400px). The 4px more are the reach of the focus mark, 2px of black and then a 2px white
+     outline at a 2px offset, which a nearer neighbour would cut (DESIGN.md, "The frame", "The bar's room"). */
+  .menu-button {
+    margin-inline-start: calc(var(--space-16) - var(--bar-gap));
   }
 
   /* The controls of the bar are pills (theme.css has the pill's rule): Menu and GitHub as the rule draws them, the
@@ -196,7 +205,7 @@ const sectionLinks = liveSectionLinks(loadCatalog(), route)
      the bar and is the last row of the menu. */
   @media (max-width: 399.98px) {
     .site-header {
-      gap: var(--space-8);
+      --bar-gap: var(--space-8);
     }
 
     .tools {
@@ -226,7 +235,10 @@ const sectionLinks = liveSectionLinks(loadCatalog(), route)
     }
   }
 
-  @media (min-width: 640px) {
+  /* The field stands from 640px, except from 64rem to 72rem: there the seven sections need 560px of the bar and the field
+     210px, which together overflow the bar (they needed 1,119px), so the sections' pills overlapped. The search is its
+     44px button there, as on a phone (DESIGN.md, "The frame"). */
+  @media (640px <= width < 64rem), (width >= 72rem) {
     .tools :global([data-blume-search-open]) {
       justify-content: flex-start;
       gap: var(--space-10);

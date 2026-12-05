@@ -254,6 +254,19 @@ select.drawn-select {
   background-size: 12px 12px;
 }
 
+/* A select that stands in a field's place takes a field's corners, the card radius (DESIGN.md, "Radii"), where a pill's
+   are round. It answers the pointer as a pill does: a lighter ground under a hovering pointer (the colour alone, which
+   leaves the chevron), and the press of the list below. */
+select.drawn-select {
+  border-radius: var(--r-card);
+}
+
+@media (hover: hover) {
+  select.drawn-select:hover {
+    background-color: var(--s4);
+  }
+}
+
 /* A range the site draws itself: a 4px track in the third grey and a 20px thumb in the second, on the 44px height the
    control's own rule gives (the hit area stays the whole input, so a finger lands on it). The thumb is centred on the
    track by a margin of half the difference, which Chromium and WebKit need and Firefox does without. The focus mark is
@@ -296,6 +309,33 @@ input[type='range'].drawn-range {
   background: var(--fg-2);
 }
 
+/* The thumb is what a reader grips, so it is what answers: it goes from the second grey to the text colour under a
+   hovering pointer anywhere on the range, and it gives while the button is down (the press's shade is the list below,
+   the whole range darkened). Both fade over the time of a hint, the give only where motion is welcome. */
+@media (hover: hover) {
+  .drawn-range:hover::-webkit-slider-thumb {
+    background: var(--fg);
+  }
+
+  .drawn-range:hover::-moz-range-thumb {
+    background: var(--fg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .drawn-range::-webkit-slider-thumb,
+  .drawn-range::-moz-range-thumb {
+    transition:
+      background-color var(--dur-hint) ease-out,
+      scale var(--dur-hint) var(--ease-out);
+  }
+
+  .drawn-range:active::-webkit-slider-thumb,
+  .drawn-range:active::-moz-range-thumb {
+    scale: var(--press-scale);
+  }
+}
+
 /* The white pill: a page's main action (DESIGN.md, "The pill"), black words on the text colour (21:1). A page has one at
    most: the pill rule above stays the control's shape, size and type, and this adds only the ground. Under the pointer
    it falls to the second grey, a shade the dark pills do not use, so that the one white control still answers. */
@@ -311,20 +351,23 @@ input[type='range'].drawn-range {
 }
 
 /* The press: what a control does under the finger or the button, on every control of the site: a button, a tab, a
-   pill drawn from a link, Blume's search button and "Skip to content", a row of the page tree and the link to report a
-   problem. Its face darkens. The shade is the static cue and stands for every reader, under reduced motion too; only
-   what moves stands under `no-preference`: what is on the control gives a little, and the shade, the give and the fade
-   of a hover run over one short time, so that a release in the middle of a press eases back and never snaps. The
-   control itself keeps its size, because one that shrank would slip away from a press near its edge. A button that
-   takes no focus ("Leave the specimen") is one by its role. A row of the search dialog (a result, an area of its miss
-   state) is one by its place. A row of an index or a tile takes the same shade (their own style sheets). The list of
-   controls stands here once, and the three rules nest in it. */
+   pill drawn from a link, a select or a range the site draws, Blume's search button and "Skip to content", a row of the
+   page tree and the link to report a problem. Its face darkens. The shade is the static cue and stands for every
+   reader, under reduced motion too; only what moves stands under `no-preference`: what is on the control gives a
+   little, and the shade, the give and the fade of a hover run over one short time, so that a release in the middle of
+   a press eases back and never snaps. The control itself keeps its size, because one that shrank would slip away from
+   a press near its edge. A button that takes no focus ("Leave the specimen") is one by its role. A row of the search
+   dialog (a result, an area of its miss state) is one by its place. A row of an index or a tile takes the same shade
+   (their own style sheets). The list of controls stands here once, and the three rules nest in it. A drawn range's
+   thumb is no child of the range, so its give is a rule of its own (above). */
 :is(
   button,
   [role='button'],
   [role='tab'],
   summary,
   .pill:not(button *),
+  select.drawn-select,
+  input.drawn-range,
   [data-blume-search-open],
   body > a[href='#blume-content'],
   [data-blume-nav-tree] a,
@@ -629,9 +672,13 @@ a[class*='max-w-[48%]'] span.font-medium {
 }
 
 /* On a device with a touch screen Blume's own rows and links are 44px targets too: the path above a title and the page's
-   actions (the page tree's rows: components/page-tree.css). The footer's links are the site's own (SiteFooter.astro). */
+   rail (the page tree's rows: components/page-tree.css). The rail is its contents and its actions, in the three places
+   Blume puts them: the aside from 1280px, the disclosure "On this page" above the title below it, and the mount at the
+   end of a page that has no headings (`blume-toc` holds the rows of the first two, `[data-blume-page-actions]` the
+   actions of all three). The footer's links are the site's own (SiteFooter.astro). */
 @media (any-pointer: coarse) {
-  [data-blume-page-actions] :is(a, button, summary),
+  :is([data-blume-toc], [data-blume-page-actions], blume-toc)
+    :is(a, button, summary),
   #blume-content > nav:first-child a {
     display: flex;
     align-items: center;
@@ -653,7 +700,8 @@ a[class*='max-w-[48%]'] span.font-medium {
 }
 
 /* With no touch screen a mouse presses 40px or more each way (--hit-mouse; DESIGN.md, "Hit areas"). A pill is that high
-   itself, a row of the page tree is (components/page-tree.css), and the rows of the page's rail are made so here. A link
+   itself, a row of the page tree is (components/page-tree.css), and the rows of the page's rail are made so here, in each
+   of the three places the rail stands in (the aside, the disclosure and the mount at the end of a page: see above). A link
    of words (the path above a title, a heading's link, and the links of an entry's rows) keeps its
    line and reaches 40px with a stretched `::after`, a part that draws nothing: it reaches 14px above and below the
    words, which is 40px or more for a line of 12px or more, as wide as the words or 40px (a word of one short link, such
@@ -661,7 +709,8 @@ a[class*='max-w-[48%]'] span.font-medium {
    over the page's title, which is no target and which the path above it touches. A heading's own link keeps its
    `::after` for Blume's "#", so it takes the `::before`. */
 @media not (any-pointer: coarse) {
-  [data-blume-toc] :is(a, button, summary) {
+  :is([data-blume-toc], [data-blume-page-actions], blume-toc)
+    :is(a, button, summary) {
     display: flex;
     align-items: center;
     min-height: var(--hit-mouse);

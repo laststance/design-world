@@ -193,16 +193,54 @@ test('the A to Z index has no horizontal overflow at 390, 768 and 1280 px', asyn
   expect(overflows.map((overflow) => Math.max(overflow, 0))).toEqual([0, 0, 0])
 })
 
-// The two widths where the names stand in columns: two from 36rem of the list and three from 55rem
-for (const { width, columnCount } of [
-  { width: 768, columnCount: 2 },
-  { width: 1280, columnCount: 3 },
-]) {
-  test(`the names of the largest group read down each column in alphabetical order, and each column goes on with the name after the last of the one before (${width} px, ${columnCount} columns)`, async ({
+/**
+ * Gives the lengths of an even split of a group's names into three lists, the longer first, which is how the page splits
+ * them (the unit test of `a-to-z.ts` holds the split itself): 7 names stand 3, 2 and 2.
+ *
+ * @param nameCount - The number of names in the group.
+ * @returns How many names each column holds, none of them 0.
+ */
+function evenColumnLengths(nameCount: number): number[] {
+  const shortLength = Math.floor(nameCount / 3)
+  const longerCount = nameCount % 3
+  return [0, 1, 2]
+    .map((column) => shortLength + (column < longerCount ? 1 : 0))
+    .filter((length) => length > 0)
+}
+
+test('at 1280 px the names of the largest group read down three columns in alphabetical order, each a list of its own, and each column goes on with the name after the last of the one before', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/atlas/a-z')
+
+  // Act
+  const largest = await largestGroupOf(page)
+  const placed = await namesOf(largest)
+  const columns = columnsOf(placed)
+  const listCount = await largest.locator('ul').count()
+
+  // Assert
+  const names = placed.map(({ name }) => name)
+  const lengths = evenColumnLengths(names.length)
+  expect(columns).toHaveLength(3)
+  // One list for each column: the browser's own columns, never one grid whose rows the columns share
+  expect(listCount).toBe(3)
+  // The first column holds the group's first names down to its length, the next column goes on from the name after
+  expect(columns.map((column) => column.length)).toEqual(lengths)
+  expect(columns.flat()).toEqual(names)
+  // Read down the columns, from the left, the names are in the page's alphabet
+  expect(columns.flat()).toEqual(names.toSorted(ALPHABET.compare))
+})
+
+// Below 55rem of the list's width the lists stand one after another, which reads as one column of the whole group
+for (const width of [390, 768]) {
+  test(`at ${String(width)} px the names of the largest group stand in one column, in the order of the markup`, async ({
     page,
   }) => {
     // Arrange
-    await page.setViewportSize({ width, height: 900 })
+    await page.setViewportSize({ width, height: 844 })
     await page.goto('/atlas/a-z')
 
     // Act
@@ -210,20 +248,19 @@ for (const { width, columnCount } of [
     const columns = columnsOf(placed)
 
     // Assert
-    const names = placed.map(({ name }) => name)
-    const rows = Math.ceil(names.length / columnCount)
-    expect(columns).toHaveLength(columnCount)
-    // The first column holds the group's first names down to its row count, the next column goes on from the name after
-    expect(columns).toEqual(
-      Array.from({ length: columnCount }, (_, column) =>
-        names.slice(column * rows, (column + 1) * rows),
-      ),
-    )
-    // Read down the columns, from the left, the names are in the page's alphabet
-    expect(columns.flat()).toEqual(names.toSorted(ALPHABET.compare))
+    expect(columns).toHaveLength(1)
+    expect(columns[0]).toEqual(placed.map(({ name }) => name))
+    expect(columns[0]).toEqual(columns[0]?.toSorted(ALPHABET.compare))
   })
+}
 
-  test(`every link reaches the bottom of its row, so that no hairline stands short of the row's end (${width} px)`, async ({
+// A card: protects = a row is as high as its own words need (the review's H2-10: a name that wrapped made its neighbours in
+// the other columns as high as itself, 70px among 45px rows at 1280, and the rhythm of the columns broke); fails_when = a
+// row is taller than one line when neither its name nor its area wraps in it, or one-line rows stand at different
+// heights, at 390 (one column, where a wrap has no neighbour), 768 or 1280; no_claim = where the hairlines of two columns
+// meet (they need not: the rows of two columns have their own heights).
+for (const width of [390, 768, 1280]) {
+  test(`at ${String(width)} px a row is taller than one line only when its own name or area wraps, and every one-line row is as high as the others`, async ({
     page,
   }) => {
     // Arrange
@@ -235,19 +272,47 @@ for (const { width, columnCount } of [
       .locator('[data-a-to-z-page] .a-to-z-row')
       .evaluateAll((items) =>
         items.map((item) => {
+          const name = item
+            .querySelector('.a-to-z-name')
+            ?.getBoundingClientRect()
+          const note = item
+            .querySelector('.a-to-z-note')
+            ?.getBoundingClientRect()
           const link = item.querySelector('a')?.getBoundingClientRect()
-          const row = item.getBoundingClientRect()
           return {
             name: item.querySelector('.a-to-z-name')?.textContent ?? '',
-            height: row.height,
-            gapUnderLink: row.bottom - (link?.bottom ?? 0),
+            height: Math.round(item.getBoundingClientRect().height * 10) / 10,
+            // The area stands under the name, or the name itself runs over two lines
+            wrapsItself:
+              (note?.top ?? 0) - (name?.top ?? 0) > 10 ||
+              (name?.height ?? 0) > 30,
+            gapUnderLink:
+              item.getBoundingClientRect().bottom - (link?.bottom ?? 0),
           }
         }),
       )
+    const oneLineHeights = new Set(
+      rows
+        .filter(({ wrapsItself }) => !wrapsItself)
+        .map(({ height }) => height),
+    )
 
     // Assert
-    // A name that wraps makes its row taller than its neighbours' names need; a page without one would pass on nothing
-    expect(rows.filter(({ height }) => height > 60).length).toBeGreaterThan(0)
+    // A page without a wrapped row would pass on nothing: the longest names wrap at 390 and at 1280
+    if (width !== 768) {
+      expect(
+        rows.filter(({ wrapsItself }) => wrapsItself).length,
+      ).toBeGreaterThan(0)
+    }
+    // A row is taller than 60px exactly when it wraps itself: no neighbour stretches it
+    expect(
+      rows
+        .filter(({ height, wrapsItself }) => height > 60 !== wrapsItself)
+        .map(({ name, height }) => `${name}: ${String(height)}px`),
+    ).toEqual([])
+    // Every one-line row is one height
+    expect([...oneLineHeights]).toHaveLength(1)
+    // The link fills its row, so that no hairline stands short of the row's end
     expect(
       rows
         .filter(({ gapUnderLink }) => Math.abs(gapUnderLink) > 0.5)
@@ -256,22 +321,6 @@ for (const { width, columnCount } of [
   })
 }
 
-test('at 390 px the names stand in one column, in the order of the markup', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/atlas/a-z')
-
-  // Act
-  const placed = await namesOf(await largestGroupOf(page))
-  const columns = columnsOf(placed)
-
-  // Assert
-  expect(columns).toHaveLength(1)
-  expect(columns[0]).toEqual(placed.map(({ name }) => name))
-})
-
 test('a link in the second and in the third column scrolls to just under the top bar and takes the focus into view, as one in the first does', async ({
   page,
 }) => {
@@ -279,14 +328,14 @@ test('a link in the second and in the third column scrolls to just under the top
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('/atlas/a-z')
   const largest = await largestGroupOf(page)
-  const rows = Math.ceil((await largest.locator('li').count()) / 3)
 
   // Act
   // Halfway down each column: a link below the window, whichever column it stands in
   for (const column of [1, 2]) {
-    const link = largest
+    const list = largest.locator('ul').nth(column)
+    const link = list
       .locator('li')
-      .nth(column * rows + Math.floor(rows / 2))
+      .nth(Math.floor((await list.locator('li').count()) / 2))
       .getByRole('link')
     await page.evaluate(() => {
       window.scrollTo({ top: 0, behavior: 'instant' })

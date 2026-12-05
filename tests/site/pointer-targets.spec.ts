@@ -67,3 +67,85 @@ for (const address of PAGES) {
     },
   )
 }
+
+/**
+ * The windows where the page's rail (its contents and its actions) changes place: the disclosure "On this page" above
+ * the title below 1280px, the aside from it, and at both sides of the change, 1279 and 1280, with a tablet's and a small
+ * laptop's width before it. The review found its rows 32 to 33px high with a mouse at the three below 1280.
+ */
+const RAIL_WIDTHS = [768, 1023, 1279, 1280]
+
+/**
+ * A page of each way the rail is made: a documentation page with headings (the disclosure holds the rows and "Copy page"),
+ * an area's index with none (its "Copy page" stands at the end of the page), an entry page (its own actions) and a decision
+ * page. The rail is measured on the controls that Blume draws, wherever they stand.
+ */
+const RAIL_PAGES = [
+  '/licence',
+  '/atlas/color',
+  '/atlas/components/drawer',
+  '/decisions/drawer-over-or-beside',
+]
+
+// A card: protects = a mouse's press on the page's rail, whichever of its three places the page puts it in (the review's
+// H2-2: the disclosure's rows, its "Copy page" and the end-of-page "Copy page" were 32 to 33px below 1280, the aside's 40);
+// fails_when = a row or a button of the rail takes a press smaller than 40px each way at 768, 1023, 1279 or 1280; no_claim
+// = the other targets of these pages below 1280 (the page's own rows are the other tests' at 1280), and a finger's 44px
+// (`page-rail-touch.spec.ts`).
+for (const address of RAIL_PAGES) {
+  // Each width, a test of its own so that the width that fails names itself
+  for (const width of RAIL_WIDTHS) {
+    test(
+      `with a mouse, the rail of ${address} (its rows and its actions, the disclosure open) takes a press over 40 by 40 px at ${String(width)} px`,
+      { tag: '@desktop' },
+      async ({ page }) => {
+        // Arrange
+        await page.emulateMedia({ reducedMotion: 'reduce' })
+        await page.setViewportSize({ width, height: 900 })
+        await page.goto(address)
+        await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+        // The disclosure hides its rows while it is closed, and a closed row takes no press to measure
+        await page
+          .locator('details:has(blume-toc)')
+          .evaluateAll((disclosures) => {
+            // Each disclosure that holds a rail (a page has one, or none)
+            for (const disclosure of disclosures) {
+              disclosure.setAttribute('open', '')
+            }
+          })
+
+        // Act
+        const smallTargets: string[] = []
+        let measuredCount = 0
+        // The rail's three places, each root measured for the links and buttons inside it
+        for (const root of [
+          page.locator('blume-toc'),
+          page.locator('[data-blume-toc]'),
+          page.locator('[data-blume-page-actions]'),
+        ]) {
+          // A page has each of them once or not at all, and a root that is not there is a place the page does not use
+          for (const element of await root.all()) {
+            const areas = await measureHitAreas(element, {
+              stopWhenEnough: true,
+              minimum: MOUSE_TARGET_PX,
+            })
+            measuredCount += areas.length
+            smallTargets.push(
+              ...areas
+                .filter((area) => !area.isEnough)
+                .map(
+                  (area) =>
+                    `${area.target}: box ${String(area.box.width)}x${String(area.box.height)}, hit ${String(area.hit.width)}x${String(area.hit.height)}`,
+                ),
+            )
+          }
+        }
+
+        // Assert
+        // A page whose rail was not there would pass on nothing: each page has at least its "Copy page"
+        expect(measuredCount).toBeGreaterThan(0)
+        expect(smallTargets).toEqual([])
+      },
+    )
+  }
+}

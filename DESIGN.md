@@ -74,17 +74,32 @@ time out instead of taking its token.
 
 - **Top bar** (`components/SiteHeader.astro`, as high as `--header-height` says: 4rem, 64px): the site's name at the
   left, then the live sections, then at the right the search field (Blume's search button shown as a field, from 640px
-  with the key that opens it at its end: ⌘K, or Ctrl K off an Apple device) and a dark grey "GitHub" pill. The current
-  section has heavier type and a 2px white bar at the bar's lower edge, under its words. **Every control of the bar is a
-  pill** ("The pill"): the name and the sections are pills with no ground of their own (`pill pill-bare`: transparent,
-  12px of side that a negative margin gives back, so that the bar's words stand where plain links would), so that one
-  shape is the focus mark of the whole bar, a capsule 40px high at 12px from the window's top, never cut by it, and one
-  answer to the pointer: a shade (`--s4`, `--line-2` on the dark pills) that fades in over `--dur-hint`, on the name
-  too. A section's link reaches the bar's whole height all the same (a part that draws nothing). What sticks
-  under the bar follows that one value: the sidebar, the contents column, the menu, the place where a heading stops
-  when a link scrolls to it, and the edge below which a change of page is drawn. Every page has this bar and no
-  other: the documentation pages through Blume's layout, a page of the site's own (the "Page not found" page) through
-  `components/SiteLayout.astro`, which hands the same parts to the same layout.
+  with the key that opens it at its end: ⌘K, or Ctrl K off an Apple device; from 64rem to 72rem it is the 44px button
+  alone, since the seven sections need 560px of the bar there and the field 210px more than the bar has) and a dark
+  grey "GitHub" pill. The current section has heavier type and a 2px white bar at the bar's lower edge, under its
+  words. **Every control of the bar is a pill** ("The pill"): the name and the sections are pills with no ground of
+  their own (`pill pill-bare`: transparent, 12px of side that a negative margin gives back, so that the bar's words
+  stand where plain links would), so that one shape is the focus mark of the whole bar, a capsule 40px high at 12px
+  from the window's top, never cut by it, and one answer to the pointer: a shade (`--s4`, `--line-2` on the dark
+  pills) that fades in over `--dur-hint`, on the name too. A section's link reaches the bar's whole height all the
+  same (a part that draws nothing). What sticks under the bar follows that one value: the sidebar, the contents
+  column, the menu, the place where a heading stops when a link scrolls to it, and the edge below which a change of
+  page is drawn. Every page has this bar and no other: the documentation pages through Blume's layout, a page of the
+  site's own (the "Page not found" page) through `components/SiteLayout.astro`, which hands the same parts to the same
+  layout.
+- **The bar's room.** No two controls of the bar are nearer than 4px, and no two hit areas overlap, at any window
+  width from 320 to 1440. 4px is the reach of the focus mark (2px of black against the box, then a 2px white outline at
+  a 2px offset): a neighbour nearer than that, whose ground is drawn over it, cuts the mark. A flex `gap` is measured
+  between margin boxes, and a bare pill's negative margin takes its 12px of side back, so its box stands 12px nearer a
+  neighbour than the gap says (24px nearer a second bare pill): a gap beside one is the sides given back and the 4px.
+  Below 64rem Menu stands 16px from the end of the name's words (the bar's gap, 12px and 8px below 400px, and Menu's
+  own margin for the rest), which leaves 4px between the name's box and Menu's; from 64rem the bar's gap is 40px, which
+  leaves 16px between the name's box and the first section's, and the sections' own 32px leave 8px between two. The bar holds its parts at
+  their natural width: a list of sections that is squeezed makes its pills overlap (they did, by 10px at 1024, when
+  the field's 210px left them 40px too few), so a part that does not fit gives way (the search field to its button
+  from 64rem to 72rem) and is never squeezed. `tests/site/header-clearance.spec.ts` measures the gap of every
+  neighbouring pair and the window's edge at every width where the bar's layout changes (320, 360, 375, 400, 640,
+  64rem, 72rem) and at a step of 8px between them.
 - **Below 64rem** (1024px, or more for a reader whose browser has larger letters: the width from which Blume shows
   its navigation drawer as the sidebar) the section links move behind a "Menu" pill, which opens the full-screen
   menu: it covers the whole window under the top bar, edge to edge, and holds the sections, one to a row at the
@@ -93,7 +108,7 @@ time out instead of taking its token.
   Blume's navigation drawer, laid out anew in `theme.css`; nothing is left of the page for a press outside it to land
   on. Where the window keeps room for its scrollbar, that room stays, empty, while the menu is
   open, so that nothing moves: the menu reaches as far as a page can draw.
-- **Below 400px** the bar's parts sit closer (8px apart, 12px from the edges), and no part is ever squeezed.
+- **Below 400px** the tools sit closer (8px apart, 16px from the edges under 375px), and no part is ever squeezed.
   **Below 360px** the "GitHub" pill leaves the bar and is the last row of the menu, so that the bar fits a 320px
   screen; where no script runs, and the menu cannot open, it stands in the bar in the Menu pill's place.
 - **"Skip to content"** (Blume's link, the first stop of the keyboard) shows once the keyboard is on it: a pill 8px in
@@ -362,18 +377,25 @@ from 64rem) and one sentence under it (17px, the second grey, at most 640px wide
   heading (the 30px step) over its names in columns that read down. A column is in order: the first holds the group's
   first names down to its last row and the next goes on with the name after it, so that a reader who knows a name
   and runs a finger down a column finds the alphabet. The width of the list gives the columns, not the window's: one
-  below 36rem, two from 36rem, three from 55rem (17rem a column, 32px between two). The names are a grid that flows by
-  column, `grid-auto-flow: column` over a number of rows that `features/indexes/a-to-z.ts` writes for each group (the
-  names divided by the columns, rounded up: `--rows-2`, `--rows-3`), and never CSS columns: WebKit's scroll to a link
-  and to the focus ignores where a CSS column breaks, so a link of the second column was left under the top bar, out
-  of reach of a finger and of a key. The markup is in the order of the columns, so Tab goes down the first column,
-  then the second. A rule ends where its row ends: a row is as high as its tallest name, the item stretches to it and
-  the link, which carries the hairline, fills the item, so that the hairlines of a row meet and the row's whole
-  height is the target; a name that is shorter than its row stands in the middle of it. A row is one link, the whole
-  row its target: an entry's name in white with its area at the end, another name in the second grey with an arrow
-  and the entry it points to ("slide-over", then Drawer). The Atlas index links to it with its white "Browse all
-  entries" pill ("The opening of a front door"). `tests/site/a-to-z.spec.ts` reads the largest group down each column and holds every link to its
-  row's bottom.
+  below 55rem, three from it (17rem a column, 32px between two).
+  - **A column is a list of its own, so that a row is as high as its own words need.** A name that wraps (its area
+    drops under it) makes its own row taller and never its neighbours' (the review's H2-10: one grid shared its row
+    tracks, and 33 of the 50 rows of 70px at 1280 stood so for a neighbour's wrap, among 45px rows).
+    `features/indexes/a-to-z.ts` splits a group's names, in their order, into at most three lists, as even as they can
+    be with the longer first (7 names stand 3, 2, 2) and none empty; the names are never CSS columns and never one grid
+    with `grid-auto-flow: column`. Below 55rem the lists stand one after another, which reads as one column.
+  - **Why not CSS columns:** WebKit's scroll to a link and to the focus ignores where a CSS column breaks, so a link of
+    the second column was left under the top bar, out of reach of a finger and of a key (#37). A list keeps each link
+    where the browser can find it, and the markup is in the order of the columns, so Tab goes down the first column,
+    then the second.
+  - **A rule ends where its row ends:** the link carries the hairline and fills its row, so that the row's whole height
+    is the target. The hairlines of two columns meet only where their rows happen to be as high as one another, and
+    need not.
+  - A row is one link, the whole row its target: an entry's name in white with its area at the end, another name in
+    the second grey with an arrow and the entry it points to ("slide-over", then Drawer). The Atlas index links to it
+    with its white "Browse all entries" pill ("The opening of a front door"). `tests/site/a-to-z.spec.ts` reads the
+    largest group down each column at 390, 768 and 1280, holds a row's height to its own words (no row is taller for a
+    neighbour's wrap, and one-line rows are all one height) and every link to its row's bottom.
 
 ## The opening of a front door
 
@@ -1010,11 +1032,11 @@ Up to 16px the scale rises by 2, for the inside of a control; above it by wider 
 | `--space-2`  | `2px`  | Between the tabs of the stage, between rows of the menu                     |
 | `--space-4`  | `4px`  | Inside the tabs' track; between a title and its meta line                   |
 | `--space-6`  | `6px`  | Between a label and its mark                                                |
-| `--space-8`  | `8px`  | Between the parts of a control; the bar's parts on a phone                  |
+| `--space-8`  | `8px`  | Between the parts of a control; the bar's tools on a phone                  |
 | `--space-10` | `10px` | A row's sides; a pill's top and bottom when it has two lines                |
-| `--space-12` | `12px` | The bar's parts; a small pill's sides                                       |
+| `--space-12` | `12px` | A bare pill's sides (the name, a section); a small pill's sides             |
 | `--space-14` | `14px` | The sides of a pill of the stage                                            |
-| `--space-16` | `16px` | A pill's sides; the page's sides under 375px                                |
+| `--space-16` | `16px` | A pill's sides; the page's sides under 375px; Menu's distance from the name |
 | `--space-20` | `20px` | The inside of a row                                                         |
 | `--space-24` | `24px` | Between the parts of a section; the menu's top; the page's sides on a phone |
 | `--space-32` | `32px` | Between the section links; the page's sides from 640px                      |
@@ -1097,7 +1119,10 @@ the three controls Blume renders (its search button, "Copy page" and "Skip to co
 a control's own rule adds only what sets it apart: the search field its width and its darker ground, a tab of the stage its bare ground inside the tabs' track, and a
 pill of the stage its closer sides. A pill with no ground of its own is `pill pill-bare` (the site's name and the section
 links of the top bar): transparent, and a shade (`--s4`) under the pointer, with 12px of side that a negative margin gives
-back, so that its words stand where plain words would. `style-tokens.test.ts` fails when another rule gives a control the pill's radius.
+back, so that its words stand where plain words would. The margin takes those 12px from the room round the pill: a
+neighbour in a flex row or a grid stands 12px nearer than its gap says, and 24px nearer a second bare pill, so a gap
+beside a bare pill is the sides given back and the 4px that the focus mark reaches ("The frame", "The bar's room").
+`style-tokens.test.ts` fails when another rule gives a control the pill's radius.
 
 A native `select` takes the pill too, as `select.pill`, with `appearance: none` and a chevron of its own (a 12px
 SVG in the background, white, 16px in from the end, with 40px of padding at the end so that no word of an option
@@ -1140,18 +1165,26 @@ rules stand under `@media not (any-pointer: coarse)`, so that a laptop with a to
   4px that holds it, and its `::after` reaches the track's edge: 40px.
 - The sidebar, the page's rail (its contents and actions) and every pill are 40px. The top bar's sections reach the bar's
   whole height (64px) through a part that draws nothing.
+- **The rail stands in three places and is one set of targets.** Blume puts the page's contents and actions in the aside
+  from 1280px, in the disclosure "On this page" above the title below it (`blume-toc` holds the rows, and the actions
+  follow them), and, on a page that has no headings, in the mount at the end of the page. One rule of `theme.css` names
+  the rows of all three (`[data-blume-toc]`, `blume-toc`, `[data-blume-page-actions]`): 40px with a mouse, 44px with a
+  finger. A rule that names one place leaves the others at Blume's 32px, the height of its own line and padding (the
+  review's H2-2: below 1280 the rows and "Copy page" were 32 to 33px).
 - **Proof.** `tests/site/pointer-targets.spec.ts` asks the browser where a press lands on every link and control of a page
-  of each kind at 1280 by 800 and wants 40px each way (`measureHitAreas` with `minimum: 40`), as `touch.spec.ts` wants 44px
-  of a finger.
+  of each kind at 1280 by 800 and wants 40px each way (`measureHitAreas` with `minimum: 40`), and on four pages at 768,
+  1023, 1279 and 1280 with the disclosure open, where the rail changes places; `touch.spec.ts` wants 44px of a finger on
+  every page, and `tests/site/page-rail-touch.spec.ts` on the rail's rows with the disclosure open, which a closed
+  disclosure hides from a scan.
 
 ## Radii
 
-| Token       | Value   | Use                                                   |
-| ----------- | ------- | ----------------------------------------------------- |
-| `--r-media` | `8px`   | Key art, images, video                                |
-| `--r-card`  | `14px`  | Cards, code blocks, callouts, fields (Blume's radius) |
-| `--r-panel` | `22px`  | Panels and the stage                                  |
-| `--r-pill`  | `999px` | The pill: controls only                               |
+| Token       | Value   | Use                                                                   |
+| ----------- | ------- | --------------------------------------------------------------------- |
+| `--r-media` | `8px`   | Key art, images, video                                                |
+| `--r-card`  | `14px`  | Cards, code blocks, callouts, fields (Blume's radius), a drawn select |
+| `--r-panel` | `22px`  | Panels and the stage                                                  |
+| `--r-pill`  | `999px` | The pill: controls only                                               |
 
 ### A still in a tile
 
@@ -1231,6 +1264,17 @@ Its values are tokens of `theme.css`:
   of `theme.css`: a chevron; a 4px track and a 20px thumb on the control's 44px height), because WebKit sets a native
   one back to its own look and clears its `box-shadow`, which is the black inner ring: the ring would stand as a white
   outline alone there. `tests/site/native-controls.spec.ts` reads the ring on each.
+- **A control the site draws itself answers as a pill does.** Drawing a native control with `appearance: none` takes
+  from it what the browser drew for hover and press, so the site gives both back (the review's H2-9: a drawn select and
+  range showed 0 differing pixels at rest, under the pointer and pressed, in three engines). A drawn select is a field,
+  so it takes a field's corners (`--r-card`), a lighter ground under a hovering pointer (`--s4` over `--s3`, the colour
+  alone so that the chevron stays) and the press of every control: the shade, outside the motion block. A drawn range
+  answers on its thumb, which is what a reader grips: it goes from `--fg-2` to `--fg` under a hovering pointer anywhere
+  on the range, and gives `--press-scale` while pressed, under `no-preference` only, with the shade of the press
+  on the whole range. Both fade over `--dur-hint`. A control drawn by the site joins the one list of controls of the
+  press (`theme.css`, the list that `feedback-rules.test.ts` holds) the day it is drawn; it never gets a rule of its
+  own. `tests/site/native-controls.spec.ts` compares the control's pixels at rest, under the pointer and pressed in
+  Chromium, Firefox and WebKit, and wants each different from the others.
 - **A tile** (an Atlas tile, a tile of the Variants index) is one link whose box is the whole tile, and answers on all of
   it. Under a hovering pointer anywhere on the tile the name underlines and the picture's outline rises from
   `--image-outline` to `--image-outline-hover`, a fade over `--dur-hint` that stands under `no-preference`. Under the
