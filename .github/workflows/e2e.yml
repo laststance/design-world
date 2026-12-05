@@ -17,18 +17,16 @@ jobs:
   e2e:
     name: End-to-end tests
     runs-on: ubuntu-24.04
-    # The rule tests of site-rules.spec.ts are the slow ones, and Playwright shards by count in file order, so they lie
-    # side by side in a few shards: 244 of them in one shard took 16 to 19 minutes of tests on 146 entries and ran
-    # past 20 (issue #45). On 208 entries six shards put 368 of them in one (`playwright test --list` with
-    # `E2E_SHARD=3/6`), and twelve put at most 185 in one. Thirty minutes carry that size
-    timeout-minutes: 30
-    # One job ran past its limit once the suite held 785 tests: twelve jobs take a twelfth each
+    # The tests are dealt out to the jobs one by one (tests/site/shard-reporter.ts), so every job takes about the same
+    # time. Playwright's own ranges put 3087 s of tests in one job and 2 s in another on 209 entries (issue #96)
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
+        # More entries mean more tests: add a number here, and each job takes its share of the new total
         shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     env:
-      E2E_SHARD: ${{ matrix.shard }}/12
+      E2E_SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -37,14 +35,19 @@ jobs:
       - name: Prepare environment
         uses: ./.github/actions/prepare
 
-      # Chromium is the one browser the suite runs; --with-deps adds the system libraries it needs on the runner.
-      - name: Install Chromium for Playwright
-        run: pnpm exec playwright install --with-deps chromium
+      # The browser download (network and apt) and the builds (CPU) do not wait for each other.
+      - parallel:
+          # Chromium is the one browser the suite runs; --with-deps adds the system libraries it needs on the runner.
+          - name: Install Chromium for Playwright
+            run: pnpm exec playwright install --with-deps chromium
 
-      # Builds the site twice (once with a base address, for the files only such a build writes), serves the build on
-      # 127.0.0.1 and runs tests/site/ against it.
+          # Builds the site twice (once with a base address, for the files only such a build writes).
+          - name: Build the site
+            run: pnpm build:e2e
+
+      # Serves the build on 127.0.0.1 and runs this job's share of tests/site/ against it.
       - name: Run end-to-end tests
-        run: pnpm test:e2e
+        run: pnpm exec playwright test
 
       - name: Keep the Playwright report and traces
         if: ${{ failure() }}
