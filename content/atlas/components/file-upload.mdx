@@ -1,0 +1,98 @@
+---
+title: File upload
+description: A file upload is a control that adds files from a person's own device to a page, through the system's file picker and often by drop or paste, and lists what it took in.
+type: term
+mode: wide
+area: components
+otherNames:
+  - File uploader
+  - File input
+  - File dropzone
+describedAs:
+  - a box where you drag a file in to send it
+  - a button that picks files from my computer to attach
+  - a place to drop or paste a picture to upload it
+describedAsJa:
+  - ファイルをドラッグして入れて送る四角い枠
+  - パソコンからファイルを選んで添付するボタン
+  - 貼り付けた画像や落としたファイルをアップロードする場所
+notTheSameAs:
+  - entry: progress-bar
+    difference: shows how far one task has got; a file upload also takes the files, lists them and refuses some
+usedFor: 'People use it wherever a file has to be handed over: a document attached to a form, pictures added to a post, a spreadsheet sent to an import screen. Its job is to take the file by the picker, a drop or a paste, and to show what was taken, how far each file has got and why one was turned away. For a single optional attachment a plain labelled picker is enough.'
+checks:
+  - A file can be added by choosing it in the file picker, by dropping it on the zone and by pasting it from the clipboard, and the picker opens from a labelled control that the keyboard alone reaches.
+  - Each file in the list shows its name, size and type with a Remove button named after the file, and a file that is refused stays in the list with the reason said in words and not by colour alone.
+  - Every add, refusal, removal and finished upload is said in a live region, and the zone and the list show distinct drag over, uploading, done, error, disabled and empty states, each named on the page.
+read:
+  - title: File upload
+    url: https://design-system.service.gov.uk/components/file-upload/
+    publisher: GOV.UK Design System
+    kind: Guide
+    lookFor: when a file upload is worth asking for, how to label it, and the error cases to write a message for
+  - title: File upload
+    url: https://cloudscape.design/components/file-upload/
+    publisher: Cloudscape Design System
+    kind: Documentation
+    lookFor: the control as a form element that takes one or more local files, and the parts it is made of
+  - title: File dropzone
+    url: https://cloudscape.design/components/file-dropzone/
+    publisher: Cloudscape Design System
+    kind: Documentation
+    lookFor: the dropzone as an area of its own, beside the file input, the file upload and the file token group
+  - title: File uploader
+    url: https://carbondesignsystem.com/components/file-uploader/usage/
+    publisher: Carbon Design System
+    kind: Guide
+    lookFor: the button and the drag and drop versions, and the loading, success and error states of a file
+  - title: File input
+    url: https://designsystem.digital.gov/components/file-input/
+    publisher: USWDS
+    kind: Documentation
+    lookFor: drag and drop on a file input, limiting file types, and the labelling that passed its accessibility testing
+  - title: File drag and drop
+    url: https://developer.mozilla.org/en-US/docs/Web/API/HTML_Drag_and_Drop_API/File_drag_and_drop
+    publisher: MDN Web Docs
+    kind: Documentation
+    lookFor: how a page receives dropped files, and why dragover must be cancelled for a drop to arrive
+  - title: Using files from web applications
+    url: https://developer.mozilla.org/en-US/docs/Web/API/File_API/Using_files_from_web_applications
+    publisher: MDN Web Docs
+    kind: Documentation
+    lookFor: reading each file's name, size and type, and a label that opens a visually hidden file input
+  - title: ClipboardEvent.clipboardData
+    url: https://developer.mozilla.org/en-US/docs/Web/API/ClipboardEvent/clipboardData
+    publisher: MDN Web Docs
+    kind: Documentation
+    lookFor: the data a paste event carries, where a pasted file or image is read from
+see: []
+platform: web
+tier: 1
+siteKinds:
+  - product-app
+search:
+  keywords:
+    - file uploader
+    - file input
+    - file dropzone
+    - box
+    - you
+    - drag
+    - send
+    - button
+    - picks
+    - files
+    - my
+    - computer
+    - attach
+    - place
+    - drop
+    - paste
+    - picture
+    - upload
+    - ファイルをドラッグして入れて送る四角い枠
+    - パソコンからファイルを選んで添付するボタン
+    - 貼り付けた画像や落としたファイルをアップロードする場所
+---
+
+<EntryPage />
