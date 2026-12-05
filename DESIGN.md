@@ -39,7 +39,8 @@ time out instead of taking its token.
   kept is said in its row of Variants, not under the stage as well.
 - Text contrast is at least 4.5:1; marks of state are at least 3:1 and never colour alone.
 - Controls are at least 44px high and 44px wide on a device with a touch screen (`any-pointer: coarse`, so a laptop
-  with a touch screen counts): the site's own, Blume's rows and links, and the buttons inside a specimen. A specimen
+  with a touch screen counts), and at least 40px each way with a mouse ("Hit areas", below): the site's own, Blume's
+  rows and links, and the buttons inside a specimen (a specimen has no mouse rule of its own). A specimen
   keeps that size in its own window; where the stage scales the window (a fine primary pointer, as on such a laptop)
   its controls are drawn scaled with it, never under 0.85 of their size (37px), and "Open in a new tab" shows them at
   full size.
@@ -61,9 +62,14 @@ time out instead of taking its token.
 ## The frame
 
 - **Top bar** (`components/SiteHeader.astro`, as high as `--header-height` says: 4rem, 64px): the site's name at the
-  left, then the live sections as text links, then at the right the search field (Blume's search button shown as a
-  field, from 640px with the key that opens it at its end: ⌘K, or Ctrl K off an Apple device) and a dark grey "GitHub"
-  pill. The current section has heavier type and a 2px white bar under it. What sticks
+  left, then the live sections, then at the right the search field (Blume's search button shown as a field, from 640px
+  with the key that opens it at its end: ⌘K, or Ctrl K off an Apple device) and a dark grey "GitHub" pill. The current
+  section has heavier type and a 2px white bar at the bar's lower edge, under its words. **Every control of the bar is a
+  pill** ("The pill"): the name and the sections are pills with no ground of their own (`pill pill-bare`: transparent,
+  12px of side that a negative margin gives back, so that the bar's words stand where plain links would), so that one
+  shape is the focus mark of the whole bar, a capsule 40px high at 12px from the window's top, never cut by it, and one
+  answer to the pointer: a shade (`--s4`, `--line-2` on the dark pills) that fades in over `--dur-hint`, on the name
+  too. A section's link reaches the bar's whole height all the same (a part that draws nothing). What sticks
   under the bar follows that one value: the sidebar, the contents column, the menu, the place where a heading stops
   when a link scrolls to it, and the edge below which a change of page is drawn. Every page has this bar and no
   other: the documentation pages through Blume's layout, a page of the site's own (the "Page not found" page) through
@@ -83,8 +89,63 @@ time out instead of taking its token.
   from the window's corner, over the start of the top bar. The site's name and "Menu" are not painted while it shows,
   so that no part of them shows beside it; both keep their place and still take the keyboard, so the next Tab reaches
   the name.
-- **Sidebar**: Blume's page tree. "You are here" is a 2px white bar beside the row and heavier type, on top of the
-  row's shade.
+- **Sidebar**: Blume's page tree ("The page tree", below). "You are here" is a 2px white bar beside the row and
+  heavier type, on top of the row's shade.
+- **The page's height.** From 64rem a page is at least the window high, with its footer at the foot, and it scrolls
+  only when its own words are longer: the footer is never what makes a short page scroll. The sidebar is as high as its
+  rows and no higher than the window less the bar and the footer (`--footer-height`: the footer's row of 4rem and its
+  1px rule), and the page's grid is at least that high, so that the sum of bar, grid and footer is the window. Blume
+  gave the sidebar the window's height under the bar, which put the footer under it, one footer below the fold, on every
+  short page (`/changelog`: 865px in a window of 800).
+
+## The page tree
+
+Blume's navigation: the sidebar from 64rem and the menu below it, one panel (`[data-blume-nav-drawer]`). Every group of it
+is a disclosure, so that a tree of 430 entries and more is a list of a few rows that the reader opens where they need it,
+and not a list of every row on every page (the review's C1: 788 links in a page, a menu 20,000px tall).
+
+- **A group opens and closes.** `navigation.sidebar.display` is `group` (`blume.config.ts`): each group is a native
+  `<details>` with a `<summary>`, so its state is the element's own, named to a screen reader without an attribute of
+  ours. Tab reaches the summary; Enter and Space open and close it. A group is open when it holds the page on screen, and
+  closed otherwise. The Atlas stays open on every page (`content/atlas/meta.ts`, `collapsed: false`), so that its areas
+  are one press from anywhere; an area is open only when the page is in it.
+- **A page carries the rows of the area it is in.** The rows of a closed group are not in the page: Blume fetches them
+  from a prerendered fragment (`/blume-nav/current/default/<id>`) when the group opens, and when the pointer or the
+  keyboard reaches its row. A closed group whose fragment cannot load closes again. Every page names the base of the
+  fragments, the pages of `pages/` too (`components/SiteLayout.astro`: Blume keeps a group's rendered rows in one cache
+  for the whole build, and a page that rendered a group in full filled it for the pages after it, so that 34 pages
+  carried the whole tree). Without scripts a closed group shows no rows; every page stays reachable from its area's
+  index, A to Z, the sitemap and the pager.
+- **A summary is one control.** Its label and its chevron are the whole of it: a press anywhere on the row, or Enter and
+  Space on it, opens or closes the group, and goes nowhere. The group's own page is the first row inside the group,
+  named "Overview" (`scripts/patches/blume@2.2.7.patch`: Blume put a link to that page inside the summary, which is a
+  control inside a control, `nested-interactive` of axe, a serious violation on every page; and two stops of the
+  keyboard for one row). A group has such a row only where it has an own page (an area's index, the Atlas), and
+  "you are here" stands on it when that page is on screen. The chevron turns a quarter turn over `--dur-hint`, only
+  under `prefers-reduced-motion: no-preference`; nothing else in the tree moves. A change of Blume that the patch no
+  longer applies to fails `scripts/blume-page-tree-patch.test.ts`.
+- **Each level has a rank of its own** (`components/page-tree.css`), so that a group, an area and an entry are told apart
+  by more than their place:
+
+  | Level                                   | Type                | Colour   | Place                         |
+  | --------------------------------------- | ------------------- | -------- | ----------------------------- |
+  | A group of the first level (Atlas, ...) | UI step, weight 600 | `--fg`   | At the panel's edge           |
+  | An area (a group inside a group)        | UI step, weight 500 | `--fg`   | 12px further in, a 1px guide  |
+  | An entry or a page                      | UI step, weight 400 | `--fg-2` | 12px further in than its area |
+  | "You are here", at any level            | UI step, weight 600 | `--fg`   | A 2px white bar at the row    |
+
+- **A row is 40px high** with a mouse (`--hit-mouse`) and 48px on a touch screen (the menu's row, above the 44px a finger
+  asks for), a summary and a link alike, whatever its level, and as wide as the panel.
+- **One order of areas.** `AREA_IDS` (`lib/schemas.ts`) is the order every list of the areas takes: the home page, the
+  Atlas index, the search dialog's "Browse by area", the Variants filter and this tree (`content/atlas/meta.ts` hands
+  Blume `pages: [...AREA_IDS]`, where Blume would sort the folders by name). A new list of areas takes `liveAreas` or
+  `AREA_IDS`, never a sort of its own.
+- **The menu opens at its top** (`components/menu-toggle.ts`): the sections stand first, and the area of the page on
+  screen is open below them with its row marked. Blume's own script centres the current row of the tree when a page
+  loads, which left the menu open at row 300 of 790 with the section row out of sight above it.
+- **Proof.** `tests/site/page-tree.spec.ts` reads the built tree: the rows a page carries, the order of the areas against
+  the Atlas index's, a press and the keys on a summary, the rank of each level, the menu's first screen, and the rows'
+  hit areas with a mouse (a finger's are `touch.spec.ts`'s). `content/atlas/meta.test.ts` holds the order in the folder's meta.
 
 ## Search
 
@@ -245,8 +306,8 @@ characters (`DW1112`).
   strip (60px) at the top of the view; the strip counts in the 560px.
 - The stage is as wide as the page's column allows and is never drawn smaller than 0.85 of its window, so a
   specimen's text is read in place. Without a touch screen at 1280 by 800 the stage is 936px wide (0.914 of its
-  window), its view starts at 300px and is 527px high: the whole stage is in the first screen from 827px high, and at
-  720px high the top 80% of it is. The page scrolls to the rest: the first screen is not narrowed to fit a short
+  window), its view starts at 304px (the bar above it is 40px, as high as a pill) and is 527px high: the whole stage
+  is in the first screen from 831px high, and at 720px high the top 79% of it is. The page scrolls to the rest: the first screen is not narrowed to fit a short
   window, since a narrower stage would draw the specimen's text smaller. Under a coarse primary pointer (a tablet) the
   window is not scaled and keeps its height at any width: the view is 636px high (the 576px window under the label's
   strip), and the whole stage is in the first screen from 977px high at 768 wide.
@@ -557,16 +618,42 @@ narrower than the measure.
 
 ## The pill
 
-The pill is the site's control: dark grey (`--s4`) with white words at the UI step (14px, weight 500), 36px high with
-16px at its sides, and fully round (`--r-pill`). Under the pointer it is a shade lighter (`--line-2`); on a device
-with a touch screen it is 44px high. One rule in `theme.css` draws it, for every element of the class `pill` and for
+The pill is the site's control: dark grey (`--s4`) with white words at the UI step (14px, weight 500), 40px high
+(`--hit-mouse`) with 16px at its sides, and fully round (`--r-pill`). Under the pointer it is a shade lighter
+(`--line-2`); on a device with a touch screen it is 44px high. It was 36px in the mockups; a mouse's target is 40px each
+way ("Hit areas"), and a pill is its own target. One rule in `theme.css` draws it, for every element of the class `pill` and for
 the three controls Blume renders (its search button, "Copy page" and "Skip to content", which Blume draws white), and
 a control's own rule adds only what sets it apart: the search field its width and its darker ground, a tab of the stage its bare ground inside the tabs' track, and a
-pill of the stage its closer sides. `style-tokens.test.ts` fails when another rule gives a control the pill's radius.
+pill of the stage its closer sides. A pill with no ground of its own is `pill pill-bare` (the site's name and the section
+links of the top bar): transparent, and a shade (`--s4`) under the pointer, with 12px of side that a negative margin gives
+back, so that its words stand where plain words would. `style-tokens.test.ts` fails when another rule gives a control the pill's radius.
 
 A pill with an icon at its start has 14px before the icon and 16px after its words: the icon is a mark, not text, so
 its side is a little lighter (an optical 2px). A pill whose words change in place ("Copy page" to "Copied!") keeps
 one width, so that nothing beside it moves.
+
+## Hit areas
+
+The smallest a target is, each way, measured where a press lands (`tests/site/hit-area.ts`), not by the control's box.
+
+| Token         | Value  | Use                                                                                  |
+| ------------- | ------ | ------------------------------------------------------------------------------------ |
+| `--hit-mouse` | `40px` | With a mouse: a pill, a row of the page tree, a link of the frame, a row of the rail |
+
+A device with a touch screen (`any-pointer: coarse`) has 44px, 48px in the menu ("Rules"). With no touch screen the
+rules stand under `@media not (any-pointer: coarse)`, so that a laptop with a touch screen has the finger's size.
+
+- A control is a pill (40px), or a row (`--hit-mouse` as its `min-height`), or a link whose words keep their line and
+  whose press reaches 40px through a stretched `::after`: 14px above and below its words (40px or more for a line of 12px
+  or more), as wide as its words or 40px, over no other target. A heading's own link takes `::before`, since Blume draws its "#"
+  with the `::after`. The path above a title, the footer's links, a heading's link and the links of an entry's rows
+  (`entry-report`, `entry-source-title`, the name of a variant) are such links. A tab of the stage is 32px in a track of
+  4px that holds it, and its `::after` reaches the track's edge: 40px.
+- The sidebar, the page's rail (its contents and actions) and every pill are 40px. The top bar's sections reach the bar's
+  whole height (64px) through a part that draws nothing.
+- **Proof.** `tests/site/pointer-targets.spec.ts` asks the browser where a press lands on every link and control of a page
+  of each kind at 1280 by 800 and wants 40px each way (`measureHitAreas` with `minimum: 40`), as `touch.spec.ts` wants 44px
+  of a finger.
 
 ## Radii
 
@@ -613,8 +700,12 @@ content", a row of the page tree, a row of an index. Its values are tokens of `t
   0.96 and never below 0.95, which already feels exaggerated; a transition names the properties it moves (`filter`,
   `scale`, `background-color`, `opacity`), never `all`, and none of a press, a hover or the arrow of a row runs longer
   than the 150ms of a hint.
+- **One time in a bar.** Every control of the top bar fades its shade in over `--dur-hint` under the pointer, the site's
+  name and the section links included (each is a pill with no ground, "The frame"): no control of the bar answers at once
+  while another fades, and none answers with a line under its words, which no time can fade.
 - **Focus** is the double ring (below), at once, for every reader: the keyboard's answer needs no motion, and no
-  `:hover` stands in for it.
+  `:hover` stands in for it. One shape in a bar: every control of the top bar is a pill, so its ring is a capsule inside
+  the bar, never cut by the window's top (`tests/site/header.spec.ts`).
 
 `feedback-rules.test.ts` holds these: no `:hover` rule outside `(hover: hover)`, the shade outside and the give inside
 `no-preference` and both from the tokens, one list of controls for the shade, the ease and the give, and no

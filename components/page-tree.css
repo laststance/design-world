@@ -1,0 +1,57 @@
+/* The page tree (DESIGN.md, "The page tree"): Blume's navigation, the sidebar from 64rem and the menu below it, with
+   every group a disclosure. A group is a `<details>` whose `<summary>` is its label and its chevron, one control that
+   opens and closes it; the group's own page is the first row inside it ("Overview"; scripts/patches/blume@2.2.7.patch,
+   which keeps a link out of the summary, where axe finds a control inside a control). Blume leaves the rows of a closed
+   group out of the page and fetches them when the group opens, so a page carries the rows of the area it is in and no
+   others. Blume's utilities are in a cascade layer, and these rules are not: they win without a selector's weight. */
+
+/* A row and a group's summary are one height: 40px with a mouse (`--hit-mouse`), where a finger has 48px below. A row is
+   no more than its words and this height. A link stays a block, with padding for the height, so that Blume's `truncate`
+   still ends a long name in an ellipsis (it does nothing to the text of a flex box); a summary is a flex box whose label
+   is the part that truncates. */
+[data-blume-nav-tree] a.blume-nav-link {
+  display: block;
+  padding-block: var(--space-10);
+}
+
+[data-blume-nav-tree] summary.blume-nav-summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--hit-mouse);
+  padding-block: 0;
+}
+
+/* Each level has a rank of its own, so that a group, an area and an entry are told apart by more than their place:
+   a group of the first level (Atlas, Decisions, ...) is heavy and white, an area is white at the middle weight, an
+   entry is the second grey at the regular weight, and "you are here" is white and heavy (theme.css). An area is a
+   summary inside another group's disclosure. */
+[data-blume-nav-tree] summary.blume-nav-summary {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+[data-blume-nav-tree] details details > summary.blume-nav-summary {
+  font-weight: 500;
+}
+
+/* The row that holds the page on screen keeps its words white and heavy at every level. */
+[data-blume-nav-tree] a[aria-current='page'] {
+  color: var(--fg);
+}
+
+/* The chevron stays the third grey, a mark and no words. */
+[data-blume-nav-tree] summary.blume-nav-summary > span:last-child {
+  color: var(--fg-3);
+}
+
+/* On a device with a touch screen a row is 48px, above the 44px a finger asks for: the menu rises as it opens, so a row
+   lies between whole pixels, and the two edges of a box of exactly 44px, read as floats, can come out a hair under 44. */
+@media (any-pointer: coarse) {
+  [data-blume-nav-tree] a.blume-nav-link {
+    padding-block: var(--space-14);
+  }
+
+  [data-blume-nav-tree] summary.blume-nav-summary {
+    min-height: var(--space-48);
+  }
+}

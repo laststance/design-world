@@ -768,3 +768,101 @@ index 0000000..a179241
 +  }
 +  return word.endsWith("s") ? word.slice(0, -1) : word;
 +};
+diff --git a/src/components/layout/NavTree.astro b/src/components/layout/NavTree.astro
+index 477584d..b65dc92 100644
+--- a/src/components/layout/NavTree.astro
++++ b/src/components/layout/NavTree.astro
+@@ -399,42 +399,21 @@ const initialId =
+             <li class={spacing}>
+               <details open={open}>
+                 <summary class="blume-nav-summary">
+-                  {item.route ? (
+-                    <a
+-                      aria-current={
+-                        isGroupRowCurrent(item, currentRoute)
+-                          ? "page"
+-                          : undefined
+-                      }
+-                      class="blume-nav-summary-link"
+-                      href={withMountedBase(item.route)}
+-                    >
+-                      {item.icon && (
+-                        <Icon
+-                          class="shrink-0 text-muted-foreground"
+-                          name={item.icon}
+-                          size={14}
+-                        />
+-                      )}
+-                      <span class="flex-1 truncate">{item.label}</span>
+-                      {item.badge && (
+-                        <span class={badgeClassFor(item.badge)}>{item.badge}</span>
+-                      )}
+-                    </a>
+-                  ) : (
+-                    <>
+-                      {item.icon && (
+-                        <Icon
+-                          class="shrink-0 text-muted-foreground"
+-                          name={item.icon}
+-                          size={14}
+-                        />
+-                      )}
+-                      <span class="flex-1 truncate">{item.label}</span>
+-                      {item.badge && (
+-                        <span class={badgeClassFor(item.badge)}>{item.badge}</span>
+-                      )}
+-                    </>
++                  {/* The summary holds no link: a link inside a summary is
++                      interactive content inside an interactive element (axe's
++                      nested-interactive), and a summary is one stop of the
++                      keyboard that opens and closes. The group's own page is
++                      the first row inside the group (below). */}
++                  {item.icon && (
++                    <Icon
++                      class="shrink-0 text-muted-foreground"
++                      name={item.icon}
++                      size={14}
++                    />
++                  )}
++                  <span class="flex-1 truncate">{item.label}</span>
++                  {item.badge && (
++                    <span class={badgeClassFor(item.badge)}>{item.badge}</span>
+                   )}
+                   {/* Scope the rotation to this group's own `details` — the
+                       `group-open` variant matches any open ancestor `.group`,
+@@ -448,6 +427,35 @@ const initialId =
+                   class="space-y-0.5 border-border border-s ps-3"
+                   data-nav-src={open ? undefined : fragmentFor(item, id)}
+                 >
++                  {/* The group's own page is its first row, so that the row of
++                      the group opens and closes it and nothing else; its name
++                      says whose overview it is, since a list of links reads
++                      without the summary above it. It is in
++                      the page even where the rest of the group is deferred (the
++                      fetched rows are appended after it), and a group whose
++                      index page is listed among its children has it already. */}
++                  {item.route &&
++                    !item.children.some(
++                      (child) =>
++                        child.kind === "page" && child.route === item.route
++                    ) && (
++                      <ul class="m-0 list-none space-y-px p-0">
++                        <li>
++                          <a
++                            aria-current={
++                              isGroupRowCurrent(item, currentRoute)
++                                ? "page"
++                                : undefined
++                            }
++                            aria-label={`Overview of ${item.label}`}
++                            class="blume-nav-link truncate"
++                            href={withMountedBase(item.route)}
++                          >
++                            Overview
++                          </a>
++                        </li>
++                      </ul>
++                    )}
+                   {/* A closed group's children are deferred (fetched into this
+                       element on first open) when it has a fragment. */}
+                   {!open && fragmentFor(item, id) ? null : active ? (

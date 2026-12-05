@@ -1,0 +1,80 @@
+import { readdirSync } from 'node:fs'
+
+import { expect, test } from 'vitest'
+
+import atlasFolderMeta from './meta.ts'
+
+// A card: protects = the page tree lists the areas in the order of every other list of them (Home, the Atlas index,
+// the search dialog's "Browse by area", the Variants filter); fails_when = Blume's own sort (by name, Accessibility
+// first) comes back, or an area with an entry is left out of the folder's `pages`; no_claim = how Blume orders the tree
+// from `pages` (tests/site/page-tree.spec.ts reads the built tree).
+test('the Atlas folder hands Blume the areas that have an entry, in the order of the areas, so that the page tree and every list of areas agree', () => {
+  // Arrange
+  const meta = atlasFolderMeta()
+
+  // Act
+  const orderOfTheAreas = [
+    'components',
+    'patterns',
+    'interactions',
+    'layout',
+    'typography',
+    'color',
+    'motion',
+    'effects',
+    'styles',
+    'pages',
+    'ux',
+    'accessibility',
+    'devices',
+    'systems',
+  ]
+  const positions = meta.pages.map((area) => orderOfTheAreas.indexOf(area))
+
+  // Assert
+  expect(meta.pages.length).toBeGreaterThan(5)
+  expect(positions).not.toContain(-1)
+  expect(positions).toEqual(
+    positions.toSorted((first, second) => first - second),
+  )
+  expect(meta.pages.slice(0, 4)).toEqual([
+    'components',
+    'patterns',
+    'interactions',
+    'layout',
+  ])
+})
+
+test('every folder of content/atlas that holds an entry is named by the folder’s meta, so that no area with entries stands outside the order the page tree is given', () => {
+  // Arrange
+  const foldersWithAnEntry = readdirSync(new URL('./', import.meta.url), {
+    withFileTypes: true,
+  })
+    .filter((folder) => folder.isDirectory())
+    .filter((folder) =>
+      readdirSync(new URL(`./${folder.name}/`, import.meta.url)).some(
+        (file) => file.endsWith('.mdx') && file !== 'index.mdx',
+      ),
+    )
+    .map((folder) => folder.name)
+
+  // Act
+  const foldersOutsideTheOrder = foldersWithAnEntry.filter(
+    (folder) => !atlasFolderMeta().pages.includes(folder),
+  )
+
+  // Assert
+  expect(foldersWithAnEntry.length).toBeGreaterThan(5)
+  expect(foldersOutsideTheOrder).toEqual([])
+})
+
+test('keeps the Atlas open in the page tree on every page, so that its areas are one press away', () => {
+  // Arrange
+  const meta = atlasFolderMeta()
+
+  // Act
+  const isForcedOpen = meta.collapsed === false
+
+  // Assert
+  expect(isForcedOpen).toBe(true)
+})

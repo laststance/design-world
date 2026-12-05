@@ -1,6 +1,8 @@
 import { defineComponents } from 'blume'
 
 import MobileNav from './components/MobileNav.astro'
+import PageActionsMount from './components/PageActionsMount.astro'
+import PageContents from './components/PageContents.astro'
 import SiteHeader from './components/SiteHeader.astro'
 import AgentAddresses from './features/agents/AgentAddresses.astro'
 import Changelog from './features/changelog/Changelog.astro'
@@ -27,6 +29,8 @@ export default defineComponents({
   layout: {
     Header: SiteHeader,
     MobileNav,
+    TableOfContents: PageContents,
+    PageFooter: PageActionsMount,
   },
   mdx: {
     EntryPage,

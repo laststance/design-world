@@ -1,0 +1,42 @@
+---
+/**
+ * The mount at the end of a page that has no headings, where Blume's script puts the page's actions ("Copy as
+ * Markdown") below 1280 px: {@link PageContents} leaves out the disclosure they would ride in above the title, so the
+ * actions stand under the page, where an entry page's actions stand. From 1280 px they are in the rail beside the page
+ * and this mount stays empty.
+ *
+ * Registered in components.ts as Blume's page footer part (`layout.PageFooter`), with the props Blume's layout gives
+ * its footer part. A page of `pages/` stands in a frame that has no contents and no rail, so {@link SiteLayout} hands
+ * Blume neither this part nor {@link PageContents}.
+ *
+ * @example
+ * ```ts
+ * // components.ts
+ * export default defineComponents({ layout: { PageFooter: PageActionsMount } })
+ * ```
+ */
+import type { Heading } from 'blume'
+
+import { loadCatalog } from '../lib/catalog.ts'
+import {
+  addressesWithTheirOwnLayout,
+  mountsActionsAtPageEnd,
+} from './page-contents.ts'
+
+interface Props {
+  /** The headings the page lists. */
+  headings: Heading[]
+  /** The route of the page being rendered. */
+  route: string
+}
+
+const { headings, route } = Astro.props
+// The pages that draw their own actions: Blume's script would carry them to this mount, which they must not get
+const ownLayouts = addressesWithTheirOwnLayout(loadCatalog())
+---
+
+{mountsActionsAtPageEnd(
+  headings.length,
+  route,
+  addressesWithTheirOwnLayout,
+) && <div class="page-actions-end" data-blume-page-actions-mount></div>}
