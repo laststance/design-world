@@ -674,6 +674,31 @@ characters (`DW1112`).
   hanging two characters further in than the line's own words, so that nothing is cut and nothing scrolls sideways
   (the box scrolls downwards only, and the keyboard reaches it).
 
+### Sizes, states and words in a specimen
+
+What a specimen draws, names and says agrees with what it is. Held by `tests/site/mui-tokens-pages.spec.ts`,
+`mui-layouts-columns.spec.ts`, `mui-layouts-b.spec.ts` and `specimens/responsive-layout/width-names.test.ts`.
+
+- **A drawn bar, column or frame never leaves its card.** A width that comes from a value is a share of the column
+  (`min()` against it), and the bars keep their proportions, which the words say where a narrow window shrinks the scale.
+- **A control and the state the page names agree.** A frame never draws another count than the checked choice; a box that
+  cannot hold the choice scrolls, as a labelled Tab stop. What a card tells the reader to do names the control that is
+  there: a check box is pressed or ticked, a button is pressed.
+- **A number in a specimen's words that names a measure of the specimen** (a width, a count) equals the measured one;
+  where the window changes the measure, the words change with it, in real text and never a character.
+- **A set of N equal items stands in a count of columns that divides N** (four contrast pairs: one row, two by two, or one
+  column, never three and one).
+- **A disclosure shows whether it is open or closed by a drawn marker** (an inline SVG or a CSS-drawn chevron, never a
+  character) that differs between the two and turns only under `no-preference`; its whole name stays a 44px target.
+- **A box inside a rounded box takes the outer radius minus the distance between their edges** (padding plus border),
+  never under 2px.
+- **A specimen that has states carries a key that names each of them, and only them** ("State key", above): a state the
+  specimen does not have is not in the key.
+- **In a picture of a state, the part that marks the state stands at 3:1 or more against what it stands on** (it never
+  rests on colour alone), and the picture says its state in a word.
+- **One name per window width across specimens:** `responsive-layout` takes the names of `breakpoints` (phone, tablet,
+  laptop from 1024px, desktop from 1360px), and a unit test reads both.
+
 ### Specimens
 
 - A specimen is a page of its own: no part of the site's frame, Blume's examples theme, React with Base UI and
@@ -835,31 +860,6 @@ both through `features/entry/EntryFirstScreen.astro`.
 - The first screen is rendered on the server for every variant at once; CSS shows the one that `data-entry-variant`
   names, which the inline head line sets from `?variant=` before the first paint.
 - The measures of "The first screen" and "The stage" hold on every page that uses it.
-
-### Sizes, states and words in a specimen
-
-What a specimen draws, names and says agrees with what it is. Held by `tests/site/mui-tokens-pages.spec.ts`,
-`mui-layouts-columns.spec.ts`, `mui-layouts-b.spec.ts` and `specimens/responsive-layout/width-names.test.ts`.
-
-- **A drawn bar, column or frame never leaves its card.** A width that comes from a value is a share of the column
-  (`min()` against it), and the bars keep their proportions, which the words say where a narrow window shrinks the scale.
-- **A control and the state the page names agree.** A frame never draws another count than the checked choice; a box that
-  cannot hold the choice scrolls, as a labelled Tab stop. What a card tells the reader to do names the control that is
-  there: a check box is pressed or ticked, a button is pressed.
-- **A number in a specimen's words that names a measure of the specimen** (a width, a count) equals the measured one;
-  where the window changes the measure, the words change with it, in real text and never a character.
-- **A set of N equal items stands in a count of columns that divides N** (four contrast pairs: one row, two by two, or one
-  column, never three and one).
-- **A disclosure shows whether it is open or closed by a drawn marker** (an inline SVG or a CSS-drawn chevron, never a
-  character) that differs between the two and turns only under `no-preference`; its whole name stays a 44px target.
-- **A box inside a rounded box takes the outer radius minus the distance between their edges** (padding plus border),
-  never under 2px.
-- **A specimen that has states carries a key that names each of them, and only them** ("State key", above): a state the
-  specimen does not have is not in the key.
-- **In a picture of a state, the part that marks the state stands at 3:1 or more against what it stands on** (it never
-  rests on colour alone), and the picture says its state in a word.
-- **One name per window width across specimens:** `responsive-layout` takes the names of `breakpoints` (phone, tablet,
-  laptop from 1024px, desktop from 1360px), and a unit test reads both.
 
 ## Colours
 
