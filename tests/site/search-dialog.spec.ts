@@ -20,6 +20,31 @@ const LIVE_AREA_ADDRESSES = [
   ...new Set(entryStates().map(({ area }) => `/atlas/${area}`)),
 ].toSorted()
 
+/**
+ * Reads, in the page, where the shade and the give of a pressed element are going: the last value of the `filter` of
+ * the element and of the `scale` of what is on it among the transitions that run. A held press may leave `:active`
+ * sooner in one engine than in another, so the test reads the targets and not the value at one moment.
+ *
+ * @param element - The pressed element.
+ * @returns The target of the shade and of the give; `undefined` for one that no transition runs to.
+ */
+function pressTargetsOf(element: Element): {
+  shade: string | undefined
+  give: string | undefined
+} {
+  const keyframes = element
+    .getAnimations({ subtree: true })
+    .flatMap((run) =>
+      run.effect instanceof KeyframeEffect ? run.effect.getKeyframes() : [],
+    )
+  const last = (property: string): string | undefined =>
+    keyframes
+      .map((keyframe) => keyframe[property])
+      .filter((value): value is string => typeof value === 'string')
+      .at(-1)
+  return { shade: last('filter'), give: last('scale') }
+}
+
 /** The screens the dialog is judged on: a phone, a tablet and a laptop. */
 const WIDTHS = [390, 768, 1280]
 
@@ -441,18 +466,16 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     await expect(lastArea).toBeInViewport()
   })
 
-  test('a held press shades a result row and an area of the miss state, as it does every control, and the area fades its hover over 150ms', async ({
+  test('a held press on a result row darkens it and gives what is on it, as on every control', async ({
     page,
   }) => {
     // Arrange
     await page.goto('/')
     await page.keyboard.press('Control+k')
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
-    const field = dialog.getByRole('combobox')
-    await field.fill('drawer')
+    await dialog.getByRole('combobox').fill('drawer')
     const row = dialog.getByRole('option').nth(1)
     await expect(dialog.getByRole('option').first()).toHaveText(/^\s*Drawer\s/u)
-    await expect(row).toBeVisible()
     const rowBox = await row.boundingBox()
     // A row with no box is not on the screen
     if (rowBox === null) {
@@ -462,22 +485,25 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Act
     await page.mouse.move(rowBox.x + 40, rowBox.y + 10)
     await page.mouse.down()
-    // The shade and the give run over one hint (150ms): the press is read once they have run
-    const pressedRow = await row.evaluate(async (element) => {
-      await Promise.all(
-        element
-          .getAnimations({ subtree: true })
-          .map(async (run) => run.finished),
-      )
-      return {
-        shade: getComputedStyle(element).filter,
-        give: getComputedStyle(element.firstElementChild ?? element).scale,
-      }
-    })
+
+    // Assert
+    // The press starts a transition to the shade and the give; the engines differ in how long a held press stays :active
+    await expect
+      .poll(async () => row.evaluate(pressTargetsOf))
+      .toEqual({ shade: 'brightness(0.82)', give: '0.96' })
     // Away from the row before the release, so that the press leaves nothing opened
     await page.mouse.move(5, 5)
     await page.mouse.up()
-    await field.fill(MISS_QUERY)
+  })
+
+  test('a held press on an area of the miss state darkens it and gives what is on it, and its hover fades over 150ms', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    await dialog.getByRole('combobox').fill(MISS_QUERY)
     const area = dialog
       .locator('[data-blume-search-miss]')
       .getByRole('link')
@@ -493,28 +519,20 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     if (areaBox === null) {
       throw new Error('the first area has no box')
     }
+
+    // Act
     await page.mouse.move(areaBox.x + 20, areaBox.y + 10)
     await page.mouse.down()
-    const pressedArea = await area.evaluate(async (element) => {
-      await Promise.all(
-        element
-          .getAnimations({ subtree: true })
-          .map(async (run) => run.finished),
-      )
-      return {
-        shade: getComputedStyle(element).filter,
-        give: getComputedStyle(element.firstElementChild ?? element).scale,
-      }
-    })
-    await page.mouse.move(5, 5)
-    await page.mouse.up()
 
     // Assert
-    expect(pressedRow).toEqual({ shade: 'brightness(0.82)', give: '0.96' })
-    expect(pressedArea).toEqual({ shade: 'brightness(0.82)', give: '0.96' })
+    await expect
+      .poll(async () => area.evaluate(pressTargetsOf))
+      .toEqual({ shade: 'brightness(0.82)', give: '0.96' })
     expect(resting.shade).toBe('none')
     expect(resting.transition).toContain('background-color')
     expect(resting.duration).toContain('0.15s')
+    await page.mouse.move(5, 5)
+    await page.mouse.up()
   })
 
   test('the strip of key hints is shown with results and gone in the miss state, where none of its three keys does anything', async ({
