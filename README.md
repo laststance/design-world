@@ -230,6 +230,18 @@ with the address of its page for that screen, and what to look at there) and In 
 names of its parts). No page of the section shows a picture, and none names a real product as an example. `/galleries`
 is live while its page lists a gallery (`isLive`), which is what puts Galleries in the top bar.
 
+## The front doors
+
+The home page (`/`) and the Atlas index (`/atlas`) are the first pages a reader meets. Each is a content page for Blume
+(`content/index.mdx`, `content/atlas/index.mdx`, whose body is one tag, `<HomePage />` or `<AtlasAreas />`, so that the
+page's Markdown copy, search record and `llms.txt` line are written) and a route under `pages/` that outranks it
+(`pages/index.astro`, `pages/atlas/index.astro`) and renders the same tag in the site's frame at the whole width. Each opens
+with the shared opening (`features/page-opening/`): a headline, a lead, the facts (counts from the catalog) and one white
+main action. The home page shows a picture of three recorded stills of the site's own variants (`features/home/`), the
+areas as rows with a sentence each, and the newest decisions; the Atlas shows one tile for each area (a still, its name,
+its count and its sentence). The sentence of each area is `AREA_DESCRIPTIONS` in `lib/schemas.ts`, which each area's index
+page repeats as its `description`. `DESIGN.md` ("The opening of a front door") has the rules.
+
 ## The index pages
 
 Three pages list what the content holds. Each is a page of the site's own, a route under `pages/`, in the site's frame

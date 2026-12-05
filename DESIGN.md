@@ -207,7 +207,7 @@ from 64rem) and one sentence under it (17px, the second grey, at most 640px wide
 - **A to Z**: pills of one letter (44px wide) link to the groups of the letters that have a name, then each letter as a
   heading (the 30px step) over its names in columns 17rem wide from 40rem. A row is one link, the whole row its target: an
   entry's name in white with its area at the end, another name in the second grey with an arrow and the entry it
-  points to ("slide-over", then Drawer). The Atlas index links to it under its list with a "Browse all entries" pill.
+  points to ("slide-over", then Drawer). The Atlas index links to it with its white "Browse all entries" pill ("The opening of a front door").
 
 ## The opening of a front door
 
