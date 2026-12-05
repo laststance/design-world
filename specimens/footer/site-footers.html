@@ -152,7 +152,8 @@
           <span class="note">Hover held</span>
         </li>
         <li>
-          <a inert
+          <a
+            inert
             class="row-link is-focus"
             href="#ft-top"
             aria-label="Fares, focus held"
@@ -170,7 +171,8 @@
           <span class="note">Press held</span>
         </li>
         <li>
-          <select inert
+          <select
+            inert
             class="held-select is-focus"
             aria-label="Language, focus held"
           >
@@ -552,6 +554,26 @@
       transition:
         background-color 0.15s ease,
         color 0.15s ease;
+    }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp details.group summary:hover:not(:disabled, [aria-disabled='true']) {
+      filter: brightness(1.12);
+    }
+  }
+  .sp details.group summary:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp details.group summary {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
     }
   }
 </style>

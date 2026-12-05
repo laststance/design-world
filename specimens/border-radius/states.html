@@ -375,4 +375,27 @@
   .sp:has(#rr-9999:checked) .tbtn {
     border-radius: 9999px;
   }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  .sp button.rbtn.r0:active:not(:disabled, [aria-disabled='true']),
+  .sp button.rbtn.r8:active:not(:disabled, [aria-disabled='true']),
+  .sp button.rbtn.r16:active:not(:disabled, [aria-disabled='true']),
+  .sp button.rbtn.r9999:active:not(:disabled, [aria-disabled='true']),
+  .sp button.rbtn.tbtn:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp button.rbtn.r0,
+    .sp button.rbtn.r8,
+    .sp button.rbtn.r16,
+    .sp button.rbtn.r9999,
+    .sp button.rbtn.tbtn {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
 </style>

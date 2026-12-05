@@ -82,7 +82,8 @@
           >Pressed held
         </div>
         <div class="fabi">
-          <button inert
+          <button
+            inert
             type="button"
             class="fab is-focus"
             aria-label="Create invoice, focus held"
@@ -561,6 +562,28 @@
       transition:
         box-shadow 0.2s ease,
         background-color 0.2s ease;
+    }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp label.sw:hover:not(:has(input:disabled, input[aria-disabled='true'])) {
+      filter: brightness(1.12);
+    }
+  }
+  .sp button.mtext:active:not(:disabled, [aria-disabled='true']),
+  .sp label.sw:active:not(:has(input:disabled, input[aria-disabled='true'])) {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp button.mtext,
+    .sp label.sw {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
     }
   }
 </style>

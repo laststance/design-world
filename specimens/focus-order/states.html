@@ -361,4 +361,26 @@
     border-width: 5px 0 5px 8px;
     border-color: transparent transparent transparent currentColor;
   }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  .sp button.btn:active:not(:disabled, [aria-disabled='true']),
+  .sp button.btn.o3:active:not(:disabled, [aria-disabled='true']),
+  .sp button.btn.o1:active:not(:disabled, [aria-disabled='true']),
+  .sp button.btn.o2:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp button.btn,
+    .sp button.btn.o3,
+    .sp button.btn.o1,
+    .sp button.btn.o2,
+    .sp label.pick {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
 </style>

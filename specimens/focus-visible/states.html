@@ -29,11 +29,14 @@
         gap.
       </p>
       <div class="stack">
-        <button inert type="button" class="btn is-focus">Save (focus held)</button>
+        <button inert type="button" class="btn is-focus">
+          Save (focus held)
+        </button>
         <a inert href="#sp-top" class="link is-focus">Open file (focus held)</a>
         <div class="fld">
           <label for="sp-f2">Name (focus held)</label
-          ><input inert
+          ><input
+            inert
             class="input is-focus"
             id="sp-f2"
             type="text"
@@ -53,7 +56,8 @@
         <button type="button" class="btn is-pressed">Save (clicked)</button>
         <div class="fld">
           <label for="sp-f3">Name (clicked into)</label
-          ><input inert
+          ><input
+            inert
             class="input is-focus"
             id="sp-f3"
             type="text"
@@ -329,5 +333,17 @@
   .sp .input.bare:focus-visible,
   .sp .input.bare.is-focus {
     border-color: #8a8a8a;
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp a.link {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
   }
 </style>

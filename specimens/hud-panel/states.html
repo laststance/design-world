@@ -73,7 +73,13 @@
           <div class="hb">Adjust</div>
           <label class="rg2"
             ><span>Exposure</span
-            ><input inert class="is-focus" type="range" min="0" max="100" value="60"
+            ><input
+              inert
+              class="is-focus"
+              type="range"
+              min="0"
+              max="100"
+              value="60"
           /></label>
         </div>
       </div>
@@ -557,5 +563,22 @@
     gap: 8px;
     min-height: 44px;
     margin: 0;
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  .sp button.cx:active:not(:disabled, [aria-disabled='true']),
+  .sp button.btn:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp button.cx,
+    .sp button.btn {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
   }
 </style>

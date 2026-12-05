@@ -36,7 +36,8 @@
       <h2 class="state">Focus (held)</h2>
       <div class="site">
         <div class="bars" aria-hidden="true"><i></i><i></i><i></i></div>
-        <button inert
+        <button
+          inert
           type="button"
           class="lau is-focus"
           aria-label="Chat with Help desk, focus held"
@@ -597,5 +598,11 @@
         background-color 0.15s ease,
         box-shadow 0.15s ease;
     }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  .sp button.send:active:not(:disabled, [aria-disabled='true']),
+  .sp button.own:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

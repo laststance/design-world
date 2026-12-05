@@ -107,7 +107,8 @@
           ><span class="note">Hover held</span>
         </div>
         <div class="held">
-          <a inert
+          <a
+            inert
             class="act is-focus"
             href="#sp-top"
             aria-label="Read the guide, focus held"
@@ -347,5 +348,10 @@
         background-color 0.15s ease,
         color 0.15s ease;
     }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  .sp a.act:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

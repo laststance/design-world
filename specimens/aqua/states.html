@@ -70,7 +70,11 @@
         <button type="button" class="btn">Send invoice</button
         ><button inert type="button" class="btn is-focus">Send invoice</button
         ><label class="field"
-          >Client<input inert type="text" class="is-focus" value="Northwind Studio"
+          >Client<input
+            inert
+            type="text"
+            class="is-focus"
+            value="Northwind Studio"
         /></label>
       </div>
     </section>
@@ -507,5 +511,26 @@
         rgba(255, 255, 255, 0) 8px 16px
       ),
       linear-gradient(#6aaaf8, #2f78e6);
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp label.sw:hover:not(:has(input:disabled, input[aria-disabled='true'])) {
+      filter: brightness(1.12);
+    }
+  }
+  .sp label.sw:active:not(:has(input:disabled, input[aria-disabled='true'])) {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.sw,
+    .sp button.btn {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
   }
 </style>

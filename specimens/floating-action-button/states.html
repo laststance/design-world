@@ -67,7 +67,12 @@
       <div class="stage">
         <button type="button" class="fab" aria-label="New invoice">
           <i class="pl"></i></button
-        ><button inert type="button" class="fab is-focus" aria-label="New invoice">
+        ><button
+          inert
+          type="button"
+          class="fab is-focus"
+          aria-label="New invoice"
+        >
           <i class="pl"></i>
         </button>
       </div>
@@ -351,6 +356,26 @@
     .sp .act:hover {
       background: #3d3d3d;
       text-decoration: underline;
+    }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  .sp a.act:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp button.fab,
+    .sp summary.fab,
+    .sp a.act,
+    .sp button.fab.sm,
+    .sp button.fab.lg,
+    .sp button.fab.ext {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
     }
   }
 </style>

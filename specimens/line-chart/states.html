@@ -497,4 +497,27 @@
         background-color 0.15s ease;
     }
   }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  .sp button.pt.p1:active:not(:disabled, [aria-disabled='true']),
+  .sp button.pt.p2:active:not(:disabled, [aria-disabled='true']),
+  .sp button.pt.p3:active:not(:disabled, [aria-disabled='true']),
+  .sp button.pt.p4:active:not(:disabled, [aria-disabled='true']),
+  .sp button.pt.p5:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp button.pt.p1,
+    .sp button.pt.p2,
+    .sp button.pt.p3,
+    .sp button.pt.p4,
+    .sp button.pt.p5 {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
 </style>

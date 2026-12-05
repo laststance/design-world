@@ -66,7 +66,8 @@
         ></label
       >
       <label class="sw"
-        ><input inert
+        ><input
+          inert
           type="checkbox"
           role="switch"
           id="sw-foc2"
@@ -356,6 +357,21 @@
     }
     .sp:has(#sp-play:checked) .ring {
       animation: sp-turn 0.9s linear infinite;
+    }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  .sp label.sw:active:not(:has(input:disabled, input[aria-disabled='true'])) {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.opt {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
     }
   }
 </style>
