@@ -131,6 +131,46 @@ function fieldsWithoutWidthIn(markup: string): string[] {
     )
 }
 
+/** What a file's text shows that is a cause in itself, with the words for it. */
+const CAUSES_OF_THE_TEXT: readonly {
+  readonly pattern: RegExp
+  readonly words: string
+}[] = [
+  {
+    pattern: MISSING_CHARACTERS,
+    words: 'a character that the served faces lack',
+  },
+  {
+    pattern: MACHINE_LENGTH,
+    words: 'a length in ch or ex, or the prose measure',
+  },
+  { pattern: OWN_TEXT_RENDERING, words: 'a text-rendering of its own' },
+]
+
+/**
+ * Lists the font families of a file's text that start with a face the page does not serve: it is drawn in the machine's
+ * own face.
+ *
+ * @param text - The file's text.
+ * @returns One line for each declaration, none for a file whose families all start with a served face.
+ */
+function unservedFamiliesIn(text: string): string[] {
+  return [...text.matchAll(FONT_FAMILY_DECLARATION)]
+    .map(
+      (declaration) =>
+        // A class writes a space as an underscore (`[font-family:Geist_Mono,monospace]`), and a family may be quoted
+        (declaration[1] ?? '')
+          .split(',')[0]
+          ?.replaceAll('_', ' ')
+          .replaceAll(/["'`]/gu, '')
+          .trim() ?? '',
+    )
+    .filter(
+      (first) => !SERVED_FACE.test(first) && !INHERITED_FAMILY.test(first),
+    )
+    .map((first) => `a font family that starts with ${first}`)
+}
+
 /**
  * Lists the causes that the text of a specimen's file shows.
  *
@@ -144,38 +184,14 @@ function fieldsWithoutWidthIn(markup: string): string[] {
  * ```
  */
 function machineMeasuresIn(fileName: string, text: string): string[] {
-  const found: string[] = []
-  // A family list that starts with a face the page does not serve is drawn in the machine's own
-  for (const declaration of text.matchAll(FONT_FAMILY_DECLARATION)) {
-    // A class writes a space as an underscore (`[font-family:Geist_Mono,monospace]`), and a family may be quoted
-    const first =
-      (declaration[1] ?? '')
-        .split(',')[0]
-        ?.replaceAll('_', ' ')
-        .replaceAll(/["'`]/gu, '')
-        .trim() ?? ''
-    // Neither a served face nor a value that the page gives
-    if (!SERVED_FACE.test(first) && !INHERITED_FAMILY.test(first)) {
-      found.push(`a font family that starts with ${first}`)
-    }
-  }
-  // A character that a machine draws in its own face
-  if (MISSING_CHARACTERS.test(text)) {
-    found.push('a character that the served faces lack')
-  }
-  // A length that comes to a different thousandth on each machine
-  if (MACHINE_LENGTH.test(text)) {
-    found.push('a length in ch or ex, or the prose measure')
-  }
-  // A text-rendering that leaves the letters' advances to the browser
-  if (OWN_TEXT_RENDERING.test(text)) {
-    found.push('a text-rendering of its own')
-  }
-  // Markup says its fields' widths in its own style sheet
-  if (fileName.endsWith('.html')) {
-    found.push(...fieldsWithoutWidthIn(text))
-  }
-  return found
+  return [
+    ...unservedFamiliesIn(text),
+    ...CAUSES_OF_THE_TEXT.filter(({ pattern }) => pattern.test(text)).map(
+      ({ words }) => words,
+    ),
+    // Markup says its fields' widths in its own style sheet
+    ...(fileName.endsWith('.html') ? fieldsWithoutWidthIn(text) : []),
+  ]
 }
 
 /** A test beside a specimen's code: it is no part of the specimen. */
