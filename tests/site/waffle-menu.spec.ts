@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
-import { pressTab } from './tab-key.ts'
+import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The page of the Waffle menu specimen, which the tests open on its own, with the panel closed. */
 const WAFFLE_PAGE = '/specimens/waffle-menu--app-launcher?state=closed'
@@ -152,41 +152,43 @@ test('the panel is a dialog of buttons and not a menu, three tiles to a row, eac
   await expect(tile(page, 'calendar').locator('svg')).toBeVisible()
 })
 
-test('the button keeps a paler circle while the panel is open than it has at rest, and the sample of each state on the key has the same fill', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 800 })
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await openPage(page)
-  const rest = await lookOf(appsButton(page))
+test(
+  'the button keeps a paler circle while the panel is open than it has at rest, and the sample of each state on the key has the same fill',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await openPage(page)
+    const rest = await lookOf(appsButton(page))
 
-  // Act
-  await appsButton(page).hover()
-  const hover = await lookOf(appsButton(page))
-  await page.mouse.down()
-  const press = await lookOf(appsButton(page))
-  await page.mouse.up()
-  await expect(page.getByRole('dialog', { name: 'Apps' })).toBeVisible()
-  await page.mouse.move(640, 400)
-  const open = await lookOf(appsButton(page))
+    // Act
+    await appsButton(page).hover()
+    const hover = await lookOf(appsButton(page))
+    await page.mouse.down()
+    const press = await lookOf(appsButton(page))
+    await page.mouse.up()
+    await expect(page.getByRole('dialog', { name: 'Apps' })).toBeVisible()
+    await page.mouse.move(640, 400)
+    const open = await lookOf(appsButton(page))
 
-  // Assert
-  expect(rest.background).toBe('rgba(0, 0, 0, 0)')
-  expect(hover.background).toBe(
-    (await lookOf(page.locator('[data-sample="hover"]'))).background,
-  )
-  expect(press.background).toBe(
-    (await lookOf(page.locator('[data-sample="press"]'))).background,
-  )
-  expect(open.background).toBe(
-    (await lookOf(page.locator('[data-sample="open"]'))).background,
-  )
-  expect(alphaOf(open.background)).toBe(0.2)
-  expect(rest.background).toBe(
-    (await lookOf(page.locator('[data-sample="closed"]'))).background,
-  )
-})
+    // Assert
+    expect(rest.background).toBe('rgba(0, 0, 0, 0)')
+    expect(hover.background).toBe(
+      (await lookOf(page.locator('[data-sample="hover"]'))).background,
+    )
+    expect(press.background).toBe(
+      (await lookOf(page.locator('[data-sample="press"]'))).background,
+    )
+    expect(open.background).toBe(
+      (await lookOf(page.locator('[data-sample="open"]'))).background,
+    )
+    expect(alphaOf(open.background)).toBe(0.2)
+    expect(rest.background).toBe(
+      (await lookOf(page.locator('[data-sample="closed"]'))).background,
+    )
+  },
+)
 
 test('the keyboard reaches the Apps button with a ring that matches the sample, opens the panel with Enter, and puts the focus on the first tile', async ({
   page,
@@ -197,7 +199,7 @@ test('the keyboard reaches the Apps button with a ring that matches the sample, 
   await openPage(page)
 
   // Act
-  await pressTab(page)
+  await pressTabToControl(page)
   const ring = await lookOf(appsButton(page))
   await page.keyboard.press('Enter')
 
@@ -345,28 +347,30 @@ test('the locked tile is reachable by the keyboard, looks locked like its sample
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Notes')
 })
 
-test('a tile under the pointer and a tile pressed look like their samples', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 800 })
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await openPage(page)
-  await appsButton(page).click()
+test(
+  'a tile under the pointer and a tile pressed look like their samples',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await openPage(page)
+    await appsButton(page).click()
 
-  // Act
-  await tile(page, 'chat').hover()
-  const hover = await lookOf(tile(page, 'chat'))
-  await page.mouse.down()
-  const press = await lookOf(tile(page, 'chat'))
-  await page.mouse.up()
+    // Act
+    await tile(page, 'chat').hover()
+    const hover = await lookOf(tile(page, 'chat'))
+    await page.mouse.down()
+    const press = await lookOf(tile(page, 'chat'))
+    await page.mouse.up()
 
-  // Assert
-  expect(hover.background).toBe(
-    (await lookOf(page.locator('[data-sample="hover"]').nth(0))).background,
-  )
-  expect(alphaOf(press.background)).toBe(0.2)
-})
+    // Assert
+    expect(hover.background).toBe(
+      (await lookOf(page.locator('[data-sample="hover"]').nth(0))).background,
+    )
+    expect(alphaOf(press.background)).toBe(0.2)
+  },
+)
 
 test('on a slow network the panel shows nine placeholders and says it is loading, then the tiles take their place and the focus goes to the first', async ({
   page,
@@ -446,9 +450,10 @@ test('every state of the Apps button and its panel is named on the key, each wit
   await openPage(page)
 
   // Assert
+  // The section is found by its attribute: a role with a name makes Playwright read the reflected ARIA properties of the
+  // page's dialog, which crashes Firefox's content process (Mozilla bug 2090055)
   const names = await page
-    .getByRole('region', { name: 'States' })
-    .getByRole('heading', { level: 3 })
+    .locator('section[aria-labelledby="states-heading"] h3')
     .allTextContents()
   expect(names).toEqual([
     'Closed',

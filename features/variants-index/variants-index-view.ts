@@ -3,7 +3,7 @@ import {
   stillAddress,
   variantsNewestFirst,
 } from '../../lib/catalog.ts'
-import type { Catalog } from '../../lib/catalog.ts'
+import type { Catalog, Entry, Variant } from '../../lib/catalog.ts'
 import { AREA_IDS, AREA_LABELS, ORIGINS, PLATFORMS } from '../../lib/schemas.ts'
 
 import type {
@@ -44,7 +44,7 @@ export const VARIANTS_INDEX_LEAD =
   'Every variant of every entry, the newest first. A tile opens its entry on that variant.'
 
 /** One variant as the Variants index draws it: a picture, a title and one meta line, all in one link. */
-interface VariantTile {
+export interface VariantTile {
   /** The variant's id, which names its tile for a test and for the picture's file. */
   readonly id: string
   /** The address of the variant's entry opened on that variant (`?variant=<id>`). */
@@ -73,6 +73,46 @@ interface VariantsIndexView {
   readonly options: FacetOptions
   /** How many entries the variants belong to. */
   readonly entryCount: number
+}
+
+/**
+ * Works out one variant as a tile: its still, its title and its one meta line, in a link to the variant's entry
+ * opened on that variant.
+ *
+ * {@link variantsIndexView} calls it for every tile of the Variants index; the home page and the Atlas index call it
+ * for the stills they show, so that a still is drawn from the same words everywhere.
+ *
+ * @param entry - The variant's entry.
+ * @param variant - The variant.
+ * @param loading - Whether the picture loads at once or as the page scrolls to it.
+ * @returns The tile.
+ *
+ * @example
+ * ```ts
+ * variantTile(drawer, push, 'lazy').title // => 'Drawer · Push'
+ * ```
+ */
+export function variantTile(
+  entry: Entry,
+  variant: Variant,
+  loading: VariantTile['loading'],
+): VariantTile {
+  const still = variant.platform === 'mobile' ? PHONE_STILL : WINDOW_STILL
+  // A trial that was chosen says so on its meta line: the one mark a variant carries beyond where it came from
+  const origin = [
+    ORIGIN_LABELS[variant.origin].toLowerCase(),
+    ...(variant.chosen === true ? ['chosen'] : []),
+  ].join(', ')
+  return {
+    id: variant.id,
+    address: entryOnVariantAddress(entry, variant.id),
+    still: variant.hasStill ? stillAddress(variant.id) : null,
+    stillWidth: still.width,
+    stillHeight: still.height,
+    loading,
+    title: `${entry.title} · ${variant.title}`,
+    meta: `${AREA_LABELS[entry.area]} · ${origin} · ${PLATFORM_LABELS[variant.platform].toLowerCase()}`,
+  }
 }
 
 /**
@@ -108,25 +148,9 @@ function optionsPresent<Value extends string>(
  */
 export function variantsIndexView(catalog: Catalog): VariantsIndexView {
   const variants = variantsNewestFirst(catalog)
-  const tiles = variants.map(({ entry, variant }, index): VariantTile => {
-    const isPhone = variant.platform === 'mobile'
-    const still = isPhone ? PHONE_STILL : WINDOW_STILL
-    // A trial that was chosen says so on its meta line: the one mark a variant carries beyond where it came from
-    const origin = [
-      ORIGIN_LABELS[variant.origin].toLowerCase(),
-      ...(variant.chosen === true ? ['chosen'] : []),
-    ].join(', ')
-    return {
-      id: variant.id,
-      address: entryOnVariantAddress(entry, variant.id),
-      still: variant.hasStill ? stillAddress(variant.id) : null,
-      stillWidth: still.width,
-      stillHeight: still.height,
-      loading: index < EAGER_TILES ? 'eager' : 'lazy',
-      title: `${entry.title} · ${variant.title}`,
-      meta: `${AREA_LABELS[entry.area]} · ${origin} · ${PLATFORM_LABELS[variant.platform].toLowerCase()}`,
-    }
-  })
+  const tiles = variants.map(({ entry, variant }, index) =>
+    variantTile(entry, variant, index < EAGER_TILES ? 'eager' : 'lazy'),
+  )
   const present = {
     origin: new Set(variants.map(({ variant }) => variant.origin)),
     platform: new Set(variants.map(({ variant }) => variant.platform)),

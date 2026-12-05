@@ -60,7 +60,17 @@ test('a press shows for every reader: the shade of a pressed control stands outs
   // The shade: the rows and tiles of the indexes, and the theme's list of controls; never under the motion block
   expect(shades).toEqual([
     {
+      file: 'features/home/home.css',
+      value: 'brightness(var(--press-brightness))',
+      isUnderNoPreference: false,
+    },
+    {
       file: 'features/indexes/a-to-z.css',
+      value: 'brightness(var(--press-brightness))',
+      isUnderNoPreference: false,
+    },
+    {
+      file: 'features/indexes/atlas.css',
       value: 'brightness(var(--press-brightness))',
       isUnderNoPreference: false,
     },

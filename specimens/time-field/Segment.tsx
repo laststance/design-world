@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { Dispatch, ReactElement, SetStateAction } from 'react'
 
 import { SEGMENT_CLASS } from './class-names.ts'
@@ -44,6 +45,9 @@ interface SegmentProps {
  * element only shows what the field holds. Its range, its number and the words for it are `aria-valuemin`,
  * `aria-valuemax`, `aria-valuenow` and `aria-valuetext`; an empty segment says Empty.
  *
+ * The press is drawn from the segment's own `data-pressed`, set while a pointer is down on it, and not from `:active`:
+ * Firefox never gives an editable element that state, so a press would show nothing there.
+ *
  * A time field draws one for each part of the time.
  *
  * @param props - The part, the field, the label, the modes, the sentences it points to and the handlers.
@@ -67,6 +71,8 @@ export function Segment({
   isStart,
 }: SegmentProps): ReactElement {
   const spin = spinValueOf(state, segment)
+  // Whether a pointer is down on the segment
+  const [isPressed, setPressed] = useState(false)
   const { elementRef, onKeyDown } = useSegmentInput({
     state,
     segment,
@@ -92,6 +98,7 @@ export function Segment({
       aria-valuetext={spin.text}
       autoCapitalize="off"
       className={SEGMENT_CLASS}
+      data-pressed={isPressed ? '' : undefined}
       data-segment={segment}
       enterKeyHint="next"
       onBlur={() => {
@@ -99,6 +106,18 @@ export function Segment({
         onChange((previous) => endTyping(previous))
       }}
       onKeyDown={onKeyDown}
+      onPointerCancel={() => {
+        setPressed(false)
+      }}
+      onPointerDown={() => {
+        setPressed(true)
+      }}
+      onPointerLeave={() => {
+        setPressed(false)
+      }}
+      onPointerUp={() => {
+        setPressed(false)
+      }}
       ref={elementRef}
       role="spinbutton"
       spellCheck={false}

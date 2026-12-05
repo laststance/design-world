@@ -5,6 +5,7 @@ import ts from 'typescript'
 import { expect, test } from 'vitest'
 
 import { projectFiles } from './git-files.ts'
+import { mayHold } from './text-words.ts'
 
 /**
  * The folders that hold the site's islands: the stage and the copy control of the entry page, the filters of the
@@ -225,6 +226,9 @@ function importedTsModules(file: string): string[] {
   )
 }
 
+/** The word that every module of React, react-dom and Base UI holds in its name: `react`, `react-dom`, `@base-ui/react`. */
+const REACT_WORDS = /react/u
+
 /**
  * Lists the modules a source file imports from React, react-dom and Base UI.
  *
@@ -232,7 +236,24 @@ function importedTsModules(file: string): string[] {
  * @returns The names of the React modules it imports, empty when it imports none.
  */
 function reactModulesImportedBy(file: string): string[] {
-  const text = readFileSync(file, 'utf8')
+  return reactModulesIn(file, readFileSync(file, 'utf8'))
+}
+
+/**
+ * Lists the modules the text of a source file imports from React, react-dom and Base UI.
+ *
+ * A file whose text never writes `react` cannot import one of them, so only the files that do are parsed: the parser
+ * is the cost of the scan, and nearly all of the project's files are specimens that import none.
+ *
+ * @param file - The path of the source file, which tells an `.astro` file (read by its frontmatter) from a module.
+ * @param text - The file's text.
+ * @returns The names of the React modules it imports, empty when it imports none.
+ */
+function reactModulesIn(file: string, text: string): string[] {
+  // A text that cannot name a module of React is not parsed
+  if (!mayHold(text, REACT_WORDS)) {
+    return []
+  }
   const code = file.endsWith('.astro')
     ? (/^---\n([\s\S]*?)\n---/u.exec(text)?.[1] ?? '')
     : text
@@ -357,4 +378,43 @@ test('runs React only in islands: every .tsx file and every file that imports Re
   expect(reactFiles).toContain('features/entry/stage/EntryStage.tsx')
   expect(reactFilesOutsideIslands).toEqual([])
   expect(componentsWithoutDirective).toEqual([])
+})
+
+test('finds the React modules a file imports however it writes the import, so that the text test that skips the files with no word react leaves no React file out of the scan', () => {
+  // Arrange
+  const reactImports: [file: string, text: string][] = [
+    ['probe.ts', "import { useState } from 'react'"],
+    ['probe.ts', "import { createRoot } from 'react-dom/client'"],
+    ['probe.ts', "import { Dialog } from '@base-ui/react/dialog'"],
+    ['probe.ts', "import { Dialog } from '@base-ui/react'"],
+    ['probe.ts', "import type { ReactNode } from 'react'"],
+    ['probe.ts', "export { useState } from 'react'\nimport 'react'"],
+    ['Probe.astro', '---\nimport { useState } from "react"\n---\n<p />'],
+    ['probe.ts', "import { useState } from 'r\\u0065act'"],
+  ]
+  const importsNoReact = [
+    ['probe.ts', "import { join } from 'node:path'"],
+    ['probe.ts', 'export const Toggle = () => null'],
+  ] as const
+
+  // Act
+  const modulesFound = reactImports.map(([file, text]) =>
+    reactModulesIn(file, text),
+  )
+  const modulesFoundInOthers = importsNoReact.map(([file, text]) =>
+    reactModulesIn(file, text),
+  )
+
+  // Assert
+  expect(modulesFound).toEqual([
+    ['react'],
+    ['react-dom/client'],
+    ['@base-ui/react/dialog'],
+    ['@base-ui/react'],
+    ['react'],
+    ['react'],
+    ['react'],
+    ['react'],
+  ])
+  expect(modulesFoundInOthers).toEqual([[], []])
 })

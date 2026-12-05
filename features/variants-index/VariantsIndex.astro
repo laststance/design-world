@@ -18,6 +18,7 @@ import { loadCatalog, VARIANTS_ADDRESS } from '../../lib/catalog.ts'
 import '../indexes/index-page.css'
 import { NOTHING_PUBLISHED } from '../indexes/index-lists.ts'
 import { VariantFilters } from './VariantFilters.tsx'
+import VariantTileLink from './VariantTileLink.astro'
 import './variants-index.css'
 import {
   VARIANTS_INDEX_LEAD,
@@ -45,22 +46,15 @@ const view = variantsIndexView(loadCatalog())
       <ul class="variants-grid not-prose">
         {view.tiles.map((tile) => (
           <li class="variants-tile" data-variant-tile data-variant-id={tile.id}>
-            <a class="variants-link" href={tile.address}>
-              <span class="variants-art">
-                {tile.still !== null && (
-                  <img
-                    alt=""
-                    decoding="async"
-                    height={tile.stillHeight}
-                    loading={tile.loading}
-                    src={tile.still}
-                    width={tile.stillWidth}
-                  />
-                )}
-              </span>
-              <span class="variants-tile-title">{tile.title}</span>
-              <span class="variants-meta">{tile.meta}</span>
-            </a>
+            <VariantTileLink
+              classNames={{
+                link: 'variants-link',
+                art: 'variants-art',
+                title: 'variants-tile-title',
+                meta: 'variants-meta',
+              }}
+              tile={tile}
+            />
           </li>
         ))}
       </ul>
