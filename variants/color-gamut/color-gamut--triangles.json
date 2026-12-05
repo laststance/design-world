@@ -1,0 +1,13 @@
+{
+  "id": "color-gamut--triangles",
+  "entry": "color-gamut",
+  "title": "sRGB, Display P3 and Rec. 2020 inside visible colour",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "A drawn chromaticity diagram with a choice of triangle to light up, a colour asked beyond every display next to one inside it, and a plain value with a wide one layered over it in a media query.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "color-gamut/triangles.html"
+}
