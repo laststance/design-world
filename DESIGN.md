@@ -147,13 +147,14 @@ field keeps its name, "Search".
   `prefers-reduced-motion: no-preference`.
 - **Marks.** A mark stands on a whole word that the index matched, in white (`--fg`) on `--line-2` (11.4:1): never on
   a little word of a question ("the", "a", "in", "that"), never on a direction or a joining word the index reads
-  ("on", "off", "up", "out", "over", "to", "one", "something", "between", "after"), nor on the letters inside another
-  word. A question typed in Japanese is asked in English as well (the site's vocabulary of Japanese words and their
+  ("on", "off", "up", "out", "over", "to", "one", "something", "between", "after"; a word still being typed that
+  begins with one, "over" for "overlay", marks the longer word), nor on the letters inside another word. A question typed in Japanese is asked in English as well (the site's vocabulary of Japanese words and their
   English words), and the English words it was asked as are marked like the words of an English question, each whole,
   so that a result found through them shows its reason in its row and in its preview. The last word of the
   query, still being typed, marks the word it begins; every other word marks that word alone, a plural folded to its
   singular as the index folds it. A window of text shown under a result's title or in the preview begins and ends
-  between words: never inside a word that its hyphen or apostrophe joins ("signed-in", "person's"), and the `…` that
+  between words: never inside a word that its hyphen or apostrophe joins ("signed-in", "person's") or a token that a dot
+  or colon joins ("4.5:1", "llms-full.txt"), and the `…` that
   fences it stands only where the text goes on in the middle of a sentence: none after a full stop or before a line, and
   none before a sentence's first word. The count in a filter chip is `--fg-3` on an unselected chip and the chip's own black on the selected
   one, with no opacity: Blume's count, the chip's grey at 0.6 of its strength, was 4.05:1.
@@ -162,8 +163,8 @@ field keeps its name, "Search".
   line break. A label (a few words with no stop in them, alone or before a colon: "Also called", "Not the same as",
   "Used for") is set apart from its text, white and weight 500 over the grey text, and never with a colon, so that all
   labels read alike; a label that stands alone heads the part under it with 12px above it. The two lines of an
-  entry's copy that are for a coding agent (a variant's "Address" and "Data") are left out: the entry page shows
-  neither. A line with a stop in it, or
+  entry's copy that are for a coding agent (a variant's "Address" and "Data") are left out of the preview and of a
+  row's excerpt alike: the entry page shows neither. A line with a stop in it, or
   a line a window cut (it carries `…`), is text. It does not scroll: what does not fit fades out at its foot, since a
   region that scrolls and holds nothing the keyboard reaches fails axe (`scrollable-region-focusable`), and the arrow
   keys belong to the results. While it has nothing to show (before a word is typed, or while no hit stands in it) it is
@@ -172,11 +173,11 @@ field keeps its name, "Search".
   being typed matches by its first letters, so a list that follows every key flashes entries that have nothing to do
   with the question (the first row changed 17 times in 43 keys). Enter and the arrows wait for the answer to the words
   typed, so that Enter opens the first result of them and never of the list before. The filter chips stand at the foot of
-  the list's column, under the list, so that the first key typed leaves the list where it started and only its foot
-  gives way.
+  the list's column, under the list in the page as well as on the screen, so that the first key typed leaves the list
+  where it started (only its foot gives way) and the Tab key meets them where the eye does.
 - **Scrolling.** A box of the dialog that scrolls (the list of results or of areas, the miss state) fades out at its
   foot while there is more under it, as the preview does, so that its last visible row never looks like the last; at
-  the end of the box the last row stands above the fade. On a finger the chips are one row that moves sideways and
+  the end of the box the last row stands above the fade, and so does the row the arrow keys select (`scroll-padding`). On a finger the chips are one row that moves sideways and
   fades out at its end in the same way.
 - **A search that finds nothing** puts a panel in the place of the results, at the dialog's whole width: "0 results
   for" and the query between straight double quotes (the lead step, 17px, white; a long query wraps), "Nothing in the atlas is described with these

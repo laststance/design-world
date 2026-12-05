@@ -4,6 +4,7 @@ import {
   markedWords,
   previewOf,
   searchRoutes,
+  shownOf,
   snippetOf,
 } from './blume-search.ts'
 
@@ -679,18 +680,52 @@ test('never marks a direction, a joining word or the number one, which the index
   expect(marked).toEqual(['dot', 'number', 'icon'])
 })
 
-test('leaves out of the preview the two lines of an entry copy that are for a coding agent, its addresses, and keeps the credit under them', () => {
+test('leaves out of the row and of the preview the two lines of an entry copy that are for a coding agent, its addresses, and keeps the credit under them', () => {
   // Arrange
-  const text =
-    'Variants\nOverlay\nAddress: https://example.test/atlas/components/drawer?variant=drawer--overlay\nData: /variants/drawer--overlay.json\nCredit: Made for this site, November 2026'
+  const document = {
+    route: '/atlas/components/drawer',
+    title: 'Drawer',
+    description: '',
+    content:
+      'A drawer is a panel.\nVariants\nOverlay\nAddress: https://example.test/atlas/components/drawer?variant=drawer--overlay\nData: /variants/drawer--overlay.json\nCredit: Made for this site, November 2026',
+  }
 
   // Act
-  const html = previewOf(text, 'zzz')
+  const shown = shownOf(document, 'overlay')
 
   // Assert
-  expect(html).toBe(
-    '<div data-preview-line="heading"><span data-preview-label>Variants</span></div>' +
-      '<div data-preview-line="heading"><span data-preview-label>Overlay</span></div>' +
-      '<div data-preview-line="labelled"><span data-preview-label>Credit</span> Made for this site, November 2026</div>',
+  expect(shown.content).toBe(
+    'A drawer is a panel.\nVariants\nOverlay\nCredit: Made for this site, November 2026',
   )
+  expect(shown.excerpt).toBe(
+    'A drawer is a panel.\nVariants\n<mark>Overlay</mark>\nCredit: Made for this site, November 2026',
+  )
+})
+
+test('marks the word that a typed word of a direction begins, though it never marks the direction itself', () => {
+  // Arrange
+  const text =
+    'An overlay opens over the page, and a toast goes up after a while.'
+
+  // Act
+  const typingOver = markedWords(text, 'over')
+  const typingToa = markedWords(text, 'to toa')
+
+  // Assert
+  expect(typingOver).toEqual(['overlay'])
+  expect(typingToa).toEqual(['toast'])
+})
+
+test('ends a window before a token that a dot or a colon joins, so that "4.5:1" and "llms-full.txt" never show in halves', () => {
+  // Arrange
+  const text =
+    'Body text keeps a contrast of 4.5:1 or more against its ground, and the file llms-full.txt holds the whole site.'
+
+  // Act
+  const insideRatio = snippetOf(text, 'contrast', 24)
+  const insideFileName = snippetOf(text, 'file', 21)
+
+  // Assert
+  expect(insideRatio).toBe('…keeps a contrast of…')
+  expect(insideFileName).toBe('…the file…')
 })

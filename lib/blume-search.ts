@@ -1,4 +1,5 @@
 import {
+  buildResult,
   highlight,
   matchSnippet,
   previewHtml,
@@ -113,4 +114,29 @@ export function snippetOf(text: string, query: string, radius: number): string {
  */
 export function previewOf(text: string, query: string): string {
   return previewHtml(text, query)
+}
+
+/**
+ * Gives what Blume's search dialog shows of one page for a query: the excerpt under the result's title and the text the
+ * preview pane is made from.
+ *
+ * It calls Blume's `buildResult`, which makes both from the page's plain text, so that a test sees what a reader
+ * sees. `lib/blume-search.test.ts` calls it.
+ *
+ * @param document - The page as `blume-search.json` holds it.
+ * @param query - The words typed into the search box.
+ * @returns The excerpt (with its marks) and the plain text of the page that the preview is cut from, both without the
+ * lines of the page that are for a coding agent; empty strings when the page is not a result.
+ *
+ * @example
+ * ```ts
+ * shownOf(drawerDocument, 'drawer').content.includes('Address:') // => false
+ * ```
+ */
+export function shownOf(
+  document: IndexedDocument,
+  query: string,
+): { excerpt: string; content: string } {
+  const [hit] = buildResult([document], query).hits
+  return { excerpt: hit?.excerpt ?? '', content: hit?.content ?? '' }
 }

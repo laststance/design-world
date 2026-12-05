@@ -81,7 +81,9 @@
   margin-top: var(--space-4);
 }
 
-[data-blume-search-preview] [data-preview-line='heading'] {
+[data-blume-search-preview]
+  [data-preview-line]
+  + [data-preview-line='heading'] {
   margin-top: var(--space-12);
 }
 
@@ -102,23 +104,6 @@
   );
 }
 
-/* The filter chips stand at the foot of the list's column, under the list, not over it: they are not there before a word
-   is typed and appear with the first key, and over the list they pushed it down (92px) and shrank it. Under it the list
-   keeps its place and only its foot gives way. The chips are the one stop of the keyboard in the column (the rows are
-   reached by the arrows), so the order of the Tab key is the order of the eye. */
-[data-blume-search-results] {
-  order: 1;
-}
-
-[data-blume-search-message] {
-  order: 2;
-}
-
-[data-blume-search-filters] {
-  order: 3;
-  border-block-width: 1px 0;
-}
-
 /* Before a word is typed, and for as long as no hit stands in the preview, the pane has nothing to show: the list takes
    the dialog's whole width, and the pane comes back with the first hit. */
 [data-blume-search-preview]:empty {
@@ -131,6 +116,12 @@
 
 [data-blume-search-grid]:has(> [data-blume-search-preview]:empty) > div {
   border-inline-end-width: 0;
+}
+
+/* The row the arrow keys select, or the link the Tab key reaches, is scrolled to just clear of the fade at the foot. */
+[data-blume-search-results],
+[data-blume-search-miss] {
+  scroll-padding-block-end: var(--space-32);
 }
 
 /* A box of the dialog that scrolls (the list, the miss state) fades out at its foot while there is more under it, as

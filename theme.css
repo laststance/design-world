@@ -229,6 +229,7 @@ body > a[href='#blume-content'] {
     > * {
       transition:
         background-color var(--dur-hint) ease-out,
+        border-color var(--dur-hint) ease-out,
         color var(--dur-hint) ease-out,
         filter var(--dur-hint) ease-out,
         scale var(--dur-hint) var(--ease-out);

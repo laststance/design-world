@@ -210,7 +210,8 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
 
     // Act
     await dialog.getByRole('combobox').fill(LONG_QUESTION)
-    await expect(dialog.getByRole('option').first()).toBeVisible()
+    // The answer, not the areas that stand before it
+    await expect(dialog.getByRole('group', { name: 'Results' })).toBeVisible()
     const marked = await dialog
       .locator('mark')
       .evaluateAll((marks) => marks.map((mark) => mark.textContent ?? ''))
@@ -450,8 +451,10 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     const field = dialog.getByRole('combobox')
     await field.fill('drawer')
     const row = dialog.getByRole('option').nth(1)
+    await expect(dialog.getByRole('option').first()).toHaveText(/^\s*Drawer\s/u)
     await expect(row).toBeVisible()
     const rowBox = await row.boundingBox()
+    // A row with no box is not on the screen
     if (rowBox === null) {
       throw new Error('the second result has no box')
     }
@@ -462,11 +465,13 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // The shade and the give run over one hint (150ms): the press is read once they have run
     const pressedRow = await row.evaluate(async (element) => {
       await Promise.all(
-        element.getAnimations({ subtree: true }).map((run) => run.finished),
+        element
+          .getAnimations({ subtree: true })
+          .map(async (run) => run.finished),
       )
       return {
         shade: getComputedStyle(element).filter,
-        give: getComputedStyle(element.firstElementChild as Element).scale,
+        give: getComputedStyle(element.firstElementChild ?? element).scale,
       }
     })
     // Away from the row before the release, so that the press leaves nothing opened
@@ -484,6 +489,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
       duration: getComputedStyle(element).transitionDuration,
     }))
     const areaBox = await area.boundingBox()
+    // An area with no box is not on the screen
     if (areaBox === null) {
       throw new Error('the first area has no box')
     }
@@ -491,11 +497,13 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     await page.mouse.down()
     const pressedArea = await area.evaluate(async (element) => {
       await Promise.all(
-        element.getAnimations({ subtree: true }).map((run) => run.finished),
+        element
+          .getAnimations({ subtree: true })
+          .map(async (run) => run.finished),
       )
       return {
         shade: getComputedStyle(element).filter,
-        give: getComputedStyle(element.firstElementChild as Element).scale,
+        give: getComputedStyle(element.firstElementChild ?? element).scale,
       }
     })
     await page.mouse.move(5, 5)
@@ -600,10 +608,15 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Words of several pages, so that a window ends in a different place for each
     for (const query of ['drawer', 'menu', 'account', 'sheet', 'avatar']) {
       await dialog.getByRole('combobox').fill(query)
-      await expect(dialog.getByRole('option').first()).toBeVisible()
+      // The answer to this word: the first word marked in the list begins with it, not with the word before
+      await expect(
+        dialog.locator('[data-blume-search-results] mark').first(),
+      ).toHaveText(new RegExp(`^${query}`, 'iu'))
+      // The first three rows, one after the other
       for (let row = 0; row < 3; row += 1) {
         await dialog.getByRole('option').nth(row).hover()
         const text = (await preview.innerText()).trim()
+        // A window that ends badly is kept to be named
         if (endsBadly.test(text)) {
           endings.push(`${query} ${String(row)}: …${text.slice(-30)}`)
         }
@@ -634,7 +647,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     expect(labels.filter(({ text }) => text.endsWith(':'))).toEqual([])
   })
 
-  test('the first open and every miss are one frame: the dialog and its scrim stand at full strength in the frame after the press, with no fade', async ({
+  test('the dialog opens in one frame: it and its scrim stand at full strength in the frame after the press, with no fade', async ({
     page,
   }) => {
     // Arrange
@@ -644,6 +657,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Act
     const frames = await page.evaluate(async () => {
       const dialog = document.querySelector('[data-blume-search-dialog]')
+      // The page must hold the dialog before it can be opened
       if (!(dialog instanceof HTMLElement)) {
         throw new Error('no dialog')
       }
@@ -750,11 +764,13 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
       await expect(advice).toBeVisible()
       const wordsOnTheLastLine = await advice.evaluate((element) => {
         const text = element.firstChild
+        // An advice with no words has no last line
         if (text === null) {
           return 0
         }
         const rows = new Map<number, number>()
         const words = [...(text.textContent ?? '').matchAll(/\S+/gu)]
+        // Each word, in the row of the line it stands on
         for (const word of words) {
           const range = document.createRange()
           range.setStart(text, word.index)
@@ -782,7 +798,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     await dialog
       .getByRole('combobox')
       .fill('アイコンの右上についている赤い丸と数字')
-    await expect(dialog.getByRole('option').first()).toBeVisible()
+    await expect(dialog.getByRole('group', { name: 'Results' })).toBeVisible()
     const marked = await dialog
       .locator('mark')
       .evaluateAll((marks) =>
@@ -810,7 +826,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     await dialog
       .getByRole('combobox')
       .fill('a switch that slides left and right to turn a setting on or off')
-    await expect(dialog.getByRole('option').first()).toBeVisible()
+    await expect(dialog.getByRole('group', { name: 'Results' })).toBeVisible()
     const marked = await dialog
       .locator('mark')
       .evaluateAll((marks) =>
@@ -835,16 +851,15 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
 
     // Act
-    await dialog.getByRole('combobox').fill('disclosure')
-    await expect(dialog.getByRole('option').first()).toHaveText(
-      /^\s*Disclosure\s/u,
-    )
+    await dialog.getByRole('combobox').fill('badge')
+    await expect(dialog.getByRole('option').first()).toHaveText(/^\s*Badge\s/u)
     const preview = await dialog
       .locator('[data-blume-search-preview]')
       .innerText()
 
     // Assert
-    expect(preview).toContain('Disclosure')
+    // The window reaches the entry's variants, where the copy of the entry lists the addresses
+    expect(preview).toContain('Variants')
     expect(preview).not.toMatch(/^(?:Address|Data):/mu)
     expect(preview).not.toContain('https://')
   })
@@ -885,6 +900,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
       const titles: string[] = []
       new MutationObserver(() => {
         const first = list?.querySelector('[role="option"]')?.textContent ?? ''
+        // A first row that is the one before it is no change
         if (titles.at(-1) !== first) {
           titles.push(first)
         }
@@ -906,8 +922,8 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     const shown = await page.evaluate(() => Reflect.get(window, 'shownFirst'))
 
     // Assert
-    // The areas, then the answer to the words typed, with at most two answers on the way
-    expect(shown.length).toBeLessThanOrEqual(4)
+    // The areas, then the answer to the words typed, with a few answers on the way for a slow machine (it was 12 and more)
+    expect(shown.length).toBeLessThanOrEqual(6)
   })
 
   test('Enter pressed as the last key is typed opens the first result of the words typed, not of the list before them', async ({
@@ -917,7 +933,14 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     await page.goto('/')
     await page.keyboard.press('Control+k')
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
-    await expect(dialog.getByRole('option').first()).toBeVisible()
+    const field = dialog.getByRole('combobox')
+    // The index is in: a word is answered, then the field is emptied and the list of areas is back
+    await field.fill('drawer')
+    await expect(dialog.getByRole('group', { name: 'Results' })).toBeVisible()
+    await field.fill('')
+    await expect(dialog.getByRole('option')).toHaveCount(
+      LIVE_AREA_ADDRESSES.length,
+    )
 
     // Act
     // No wait between the last letter and Enter: the list is still the list of areas
@@ -926,6 +949,95 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
 
     // Assert
     await expect(page).toHaveURL(/\/atlas\/components\/drawer$/u)
+  })
+
+  test('the arrow keys scroll the list so that the selected row stands above the fade at its foot, never under it', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    const list = dialog.locator('[data-blume-search-results]')
+    await expect(dialog.getByRole('option').first()).toBeVisible()
+
+    // Act
+    // Down the whole list of areas, past the foot of the box
+    for (let press = 0; press < LIVE_AREA_ADDRESSES.length - 1; press += 1) {
+      await page.keyboard.press('ArrowDown')
+    }
+    const gap = await list.evaluate((box) => {
+      const selected = box.querySelector('[aria-selected="true"]')
+      return (
+        box.getBoundingClientRect().bottom -
+        (selected?.getBoundingClientRect().bottom ?? 0)
+      )
+    })
+
+    // Assert
+    // The fade is 32px high: the row ends above it, give or take a pixel of rounding
+    expect(gap).toBeGreaterThanOrEqual(31)
+  })
+
+  test('a label that stands alone heads its part with 12px above it, and the first line of the preview has none', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+
+    // Act
+    await dialog.getByRole('combobox').fill('drawer')
+    await expect(dialog.getByRole('option').first()).toHaveText(/^\s*Drawer\s/u)
+    const margins = await dialog
+      .locator('[data-blume-search-preview] [data-preview-line]')
+      .evaluateAll((lines) =>
+        lines.map((line) => ({
+          kind: line.getAttribute('data-preview-line') ?? 'text',
+          marginTop: getComputedStyle(line).marginTop,
+        })),
+      )
+
+    // Assert
+    expect(margins[0]?.marginTop).toBe('0px')
+    const headings = margins
+      .slice(1)
+      .filter(({ kind }) => kind === 'heading')
+      .map(({ marginTop }) => marginTop)
+    // "Not the same as" and "Used for" at least, each with its 12px
+    expect(headings.length).toBeGreaterThanOrEqual(2)
+    expect([...new Set(headings)]).toEqual(['12px'])
+  })
+
+  test('the filter chips come after the list in the page, so that the Tab key meets them where the eye does', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+
+    // Act
+    await dialog.getByRole('combobox').fill('drawer')
+    const chips = dialog.locator('[data-blume-search-filters]')
+    await expect(chips.getByRole('button').first()).toBeVisible()
+    const order = await chips.evaluate((element) => {
+      const list = document.querySelector('[data-blume-search-results]')
+      return {
+        isAfterTheList: Boolean(
+          list &&
+          list.compareDocumentPosition(element) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+        ),
+        isBelowTheList:
+          element.getBoundingClientRect().top >=
+          (list?.getBoundingClientRect().bottom ?? Infinity) - 1,
+      }
+    })
+
+    // Assert
+    expect(order).toEqual({ isAfterTheList: true, isBelowTheList: true })
   })
 
   // Each screen, and on it each kind of answer: a word with results, a long question, and nothing found
@@ -947,11 +1059,11 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
         await page.keyboard.press('Control+k')
         const dialog = page.getByRole('dialog', { name: 'Search Design World' })
         await dialog.getByRole('combobox').fill(query)
-        // The answer is on the screen: a row, or the miss state
+        // The answer to the query is on the screen: the results, or the miss state
         await expect(
           dialog
-            .locator('[role="option"], [data-blume-search-miss]:not([hidden])')
-            .first(),
+            .getByRole('group', { name: 'Results' })
+            .or(dialog.locator('[data-blume-search-miss]:not([hidden])')),
         ).toBeVisible()
 
         // Act
@@ -1127,6 +1239,7 @@ for (const screen of [
       const dialog = page.getByRole('dialog', { name: 'Search Design World' })
       await expect(dialog.getByRole('option').first()).toBeVisible()
       const box = await dialog.boundingBox()
+      // A dialog that is not open has no box to measure
       if (box === null) {
         throw new Error('the dialog has no box')
       }

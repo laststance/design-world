@@ -356,9 +356,13 @@ test("Blume's search dialog draws the list that needs no index in the frame it o
   // Assert
   expect({
     rendersBeforeItWaits,
-    rendersAgainAfterTheLoad:
-      openBeforeTheLoad.split('this.render();').length === 3,
-  }).toEqual({ rendersBeforeItWaits: true, rendersAgainAfterTheLoad: true })
+    rendersAgainOnlyForAWordTyped: openBeforeTheLoad.includes(
+      'if (!this.input.value.trim()) {\n            return;\n          }',
+    ),
+  }).toEqual({
+    rendersBeforeItWaits: true,
+    rendersAgainOnlyForAWordTyped: true,
+  })
 })
 
 test("Blume's search dialog shows the preview through the site's own markup: a block for each line, a label set apart, never the page's text as one run", () => {
@@ -377,7 +381,7 @@ test("Blume's search dialog shows the preview through the site's own markup: a b
     marksExportIt: marks.includes('export const previewHtml'),
     marksWriteALabel: marks.includes('<span data-preview-label>'),
     marksCutBetweenJoinedWords: marks.includes(
-      "const WORD_CHARACTER = /[\\p{Script=Latin}\\p{M}0-9_'\\u00AD-]/u;",
+      "const WORD_CHARACTER = /[\\p{Script=Latin}\\p{M}0-9_'\\u2019\\u00AD-]/u;",
     ),
   }
 
@@ -422,9 +426,15 @@ test("Blume's search dialog answers a typed query once the field has rested for 
         'this.settleTimer = window.setTimeout(() => this.render(), SETTLE_MS);',
       ),
     renderStopsTheTimer: code.includes(
-      'async render() {\n        window.clearTimeout(this.settleTimer);',
+      'async search() {\n        window.clearTimeout(this.settleTimer);',
     ),
     arrowsWait: code.includes('this.whenSettled(() => this.move(1));'),
+    waitsForASearchInFlight: code.includes(
+      'if (this.settleTimer === undefined && this.answer === undefined) {',
+    ),
+    dropsAKeyForANewerAnswer: code.includes(
+      'if (generation === this.renderGeneration && this.dialog.open) {',
+    ),
     enterWaits: code.includes(
       'this.whenSettled(() => {\n              const item',
     ),
@@ -440,6 +450,8 @@ test("Blume's search dialog answers a typed query once the field has rested for 
     emptiedAnswersAtOnce: true,
     renderStopsTheTimer: true,
     arrowsWait: true,
+    waitsForASearchInFlight: true,
+    dropsAKeyForANewerAnswer: true,
     enterWaits: true,
     closeStopsTheTimer: true,
   })
@@ -458,12 +470,12 @@ test("Blume's search dialog marks a question typed in Japanese through the Engli
     namesTheWordsNeverMarked: marks.includes(
       'const NEVER_MARKED: ReadonlySet<string> = new Set([',
     ),
-    skipsThem: marks.includes(
-      'STOP_WORDS.has(piece) || NEVER_MARKED.has(piece)',
-    ),
-    leavesOutTheAddresses: marks.includes(
-      'const FOR_AGENTS = /^(?:Address|Data): /u;',
-    ),
+    leavesTheQueryWordsAlone: !marks.includes('NEVER_MARKED.has(piece)'),
+    leavesOutTheAddresses:
+      marks.includes('const FOR_AGENTS = /^(?:Address|Data): /u;') &&
+      marks.includes('content: withoutAgentLines(doc.content),'),
+    judgesTheWordOfTheText: marks.includes('!NEVER_MARKED.has(folded) &&'),
+    keepsATokenWhole: marks.includes('const JOINING_MARK = /[.:]/u;'),
   }
 
   // Assert
@@ -471,7 +483,31 @@ test("Blume's search dialog marks a question typed in Japanese through the Engli
     importsTheTranslation: true,
     marksTheEnglishWords: true,
     namesTheWordsNeverMarked: true,
-    skipsThem: true,
+    leavesTheQueryWordsAlone: true,
     leavesOutTheAddresses: true,
+    judgesTheWordOfTheText: true,
+    keepsATokenWhole: true,
+  })
+})
+
+test("Blume's search dialog draws the filter chips under the list in its markup, so that the Tab key and the eye meet them in one order, and the first key typed leaves the list in its place", () => {
+  // Arrange
+  const code = readFileSync(BLUME_SEARCH_DIALOG, 'utf8')
+
+  // Act
+  const listAt = code.indexOf('data-blume-search-results\n')
+  const messageAt = code.indexOf('data-blume-search-message\n')
+  const chipsAt = code.indexOf('data-blume-search-filters\n')
+  const chipsHaveTheirBorderOnTop = code.includes(
+    'border-border border-t px-3 py-2 scrollbar-thin',
+  )
+
+  // Assert
+  expect({
+    listThenMessageThenChips: listAt < messageAt && messageAt < chipsAt,
+    chipsHaveTheirBorderOnTop,
+  }).toEqual({
+    listThenMessageThenChips: true,
+    chipsHaveTheirBorderOnTop: true,
   })
 })
