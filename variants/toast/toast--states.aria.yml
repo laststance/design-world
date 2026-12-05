@@ -1,0 +1,87 @@
+- main:
+  - heading "Toast" [level=1]
+  - paragraph: A small message that appears over the page, confirms what just happened and leaves by itself.
+  - checkbox "Play"
+  - text: Play
+  - heading "Rest" [level=2]
+  - paragraph: A short message, a status icon and a close button. The thin bar is the time left. Press the cross to dismiss it.
+  - status:
+    - text: Draft saved
+    - checkbox "Dismiss"
+    - text: Dismiss
+  - heading "With action" [level=2]
+  - paragraph: One optional action, such as Undo, can sit before the close button.
+  - status:
+    - text: Link copied
+    - button "Undo"
+    - checkbox "Dismiss"
+    - text: Dismiss
+  - heading "Hover" [level=2]
+  - paragraph: Pointing at a toast pauses its timer, so the bar greys out. The second one holds that on.
+  - status:
+    - text: Draft saved
+    - checkbox "Dismiss"
+    - text: Dismiss
+  - text: Real hover
+  - status:
+    - text: Draft saved
+    - checkbox "Dismiss"
+    - text: Dismiss
+  - text: "Hover, held on: timer paused"
+  - heading "Focus" [level=2]
+  - paragraph: Tab to Undo for the real ring. Focus inside a toast also pauses the timer. The second holds the ring on.
+  - status:
+    - text: Link copied
+    - button "Undo"
+    - checkbox "Dismiss"
+    - text: Dismiss
+  - text: Real focus
+  - status:
+    - text: Link copied
+    - button "Undo"
+    - checkbox "Dismiss"
+    - text: Dismiss
+  - text: Focus, held on
+  - heading "Pressed" [level=2]
+  - paragraph: The action turns darker while it is held down.
+  - status:
+    - text: Link copied
+    - button "Undo"
+    - checkbox "Dismiss"
+    - text: Dismiss
+  - text: Real press
+  - status:
+    - text: Link copied
+    - button "Undo"
+    - checkbox "Dismiss"
+    - text: Dismiss
+  - text: Pressed, held on
+  - heading "Stacked" [level=2]
+  - paragraph: Several toasts stack with a gap, the newest on top. Older ones sit a little narrower and none covers another.
+  - status:
+    - text: Invoice sent
+    - checkbox "Dismiss"
+    - text: Dismiss
+  - status:
+    - text: Draft saved
+    - checkbox "Dismiss"
+    - text: Dismiss
+  - status:
+    - text: Link copied
+    - checkbox "Dismiss"
+    - text: Dismiss
+  - heading "Loading" [level=2]
+  - paragraph: A task that takes a while keeps its toast and has no timer. The ring turns only while Play is ticked; with reduced motion it stands still.
+  - status:
+    - text: Uploading 3 files…
+    - button "Cancel"
+  - heading "Error" [level=2]
+  - paragraph: A failure uses a different icon and says so in words. Because it needs attention, it carries Retry.
+  - status:
+    - strong: Not saved.
+    - text: Check your connection.
+    - button "Retry"
+    - checkbox "Dismiss"
+    - text: Dismiss
+  - heading "Gone" [level=2]
+  - paragraph: After a few seconds the toast leaves by itself and the corner is empty again. Nothing is left to dismiss.

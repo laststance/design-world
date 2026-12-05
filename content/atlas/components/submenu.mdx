@@ -1,0 +1,101 @@
+---
+title: 'Submenu'
+description: "A submenu is a menu that opens beside a row of another menu, signalled by an arrow at that row's end, and holds a further set of choices instead of running a command itself."
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Nested menu'
+  - 'Cascading menu'
+  - 'Child menu'
+describedAs:
+  - 'a second list that slides out sideways from an entry marked with a small arrow'
+  - 'the menu inside a menu that opens when you point at an item ending in a small arrow'
+  - 'a smaller menu that pops up next to one of the items of a bigger menu'
+  - 'tap an item with a chevron and its own set of choices opens next to it'
+  - 'the second level of a menu, where an item leads to more choices instead of running'
+describedAsJa:
+  - '矢印のついた項目に合わせると、横にすっと開くもう一つの選択肢の一覧'
+  - 'メニューの中の項目から出てくる、小さな二段目のメニュー'
+  - '右クリックで出る一覧で「アプリで開く」などを選ぶと、さらに横に広がる行き先の一覧'
+  - 'スマホでは項目をタップすると、画面が切り替わって、さらに下の階層の選択肢が出てくる'
+  - '「メニューの中のメニュー」と言われる、項目の右端に「>」が付いた行から開くもの'
+notTheSameAs:
+  - entry: context-menu
+    difference: 'is a whole menu opened by a secondary click, where a submenu is reached only from a row of another menu'
+  - entry: popover
+    difference: 'can hold free content and hangs from a button, where a submenu holds a list of choices and hangs from a menu row'
+usedFor: 'Desktop-style menus, context menus and toolbars use a submenu to tuck a group of related options under a single row, such as Move to, Sort by or Share. It keeps the first level short while the rarer choices stay one hover or arrow key away. One level of nesting works well; a third level is a sign that the choices need a different control.'
+checks:
+  - 'The row that owns the submenu shows an arrow and stays highlighted while the submenu is open.'
+  - 'The submenu opens on hover with a forgiving diagonal path, on a click or tap, and with Right Arrow.'
+  - 'Left Arrow or Escape closes only the submenu and puts focus back on its row.'
+  - 'Where there is no room on the right, the submenu opens on the left.'
+  - 'The row announces that it opens a menu and whether that menu is open.'
+read:
+  - title: 'Submenu vs. Cascader vs. Drill-Down Menu'
+    url: 'https://namethatui.com/web/cascading-menus'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'the heading "Submenu vs. Cascader vs. Drill-Down Menu" and the line "also called cascading menu, flyout menu, nested menu"'
+  - title: 'Submenu (nested menu)'
+    url: 'https://vocab.design/submenu'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Submenu" and the line "also called nested menu (community), cascading menu (community), child menu (community)"'
+  - title: 'Menu and Menubar Pattern'
+    url: 'https://www.w3.org/WAI/ARIA/apg/patterns/menubar/'
+    publisher: 'W3C APG'
+    kind: 'Pattern'
+    lookFor: 'the heading "Menu and Menubar Pattern" and the line "Submenus, also known as popup menus, are elements with role menu."'
+  - title: 'Menu (computing)'
+    url: 'https://en.wikipedia.org/wiki/Menu_(computing)'
+    publisher: 'Wikipedia'
+    kind: 'Reference'
+    lookFor: 'the heading "Submenus"'
+see: []
+platform: any
+tier: 2
+search:
+  keywords:
+    - nested menu
+    - cascading menu
+    - child menu
+    - second
+    - list
+    - slides
+    - sideways
+    - entry
+    - marked
+    - small
+    - arrow
+    - inside
+    - opens
+    - you
+    - point
+    - item
+    - ending
+    - smaller
+    - pops
+    - next
+    - one
+    - items
+    - bigger
+    - tap
+    - chevron
+    - own
+    - set
+    - choices
+    - level
+    - leads
+    - more
+    - instead
+    - running
+    - 矢印のついた項目に合わせると、横にすっと開くもう一つの選択肢の一覧
+    - メニューの中の項目から出てくる、小さな二段目のメニュー
+    - 右クリックで出る一覧で「アプリで開く」などを選ぶと、さらに横に広がる行き先の一覧
+    - スマホでは項目をタップすると、画面が切り替わって、さらに下の階層の選択肢が出てくる
+    - 「メニューの中のメニュー」と言われる、項目の右端に「>」が付いた行から開くもの
+---
+
+<EntryPage />

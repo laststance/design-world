@@ -1,0 +1,51 @@
+- main:
+  - heading "Hover card" [level=1]
+  - paragraph: A small card that opens when the pointer rests on a link, or keyboard focus reaches it, and leaves with it.
+  - heading "Closed" [level=2]
+  - paragraph: Only the link shows. Rest the pointer on it, or Tab to it, and the card opens below after a moment.
+  - link "Design team":
+    - /url: "#sp-top"
+  - paragraph: Design team
+  - paragraph: 12 members
+  - paragraph: Owns the brand site and the invoice templates.
+  - paragraph: 4 open tasks, updated today
+  - link "View team":
+    - /url: "#sp-top"
+  - heading "Open by hover" [level=2]
+  - paragraph: The pointer rests on the link, so the card opens. It stays while the pointer moves onto it.
+  - link "Design team":
+    - /url: "#sp-top"
+  - paragraph: Design team
+  - paragraph: 12 members
+  - paragraph: Owns the brand site and the invoice templates.
+  - paragraph: 4 open tasks, updated today
+  - link "View team":
+    - /url: "#sp-top"
+  - heading "Open by focus" [level=2]
+  - paragraph: Keyboard focus reaches the link and opens the same card, with no pointer needed.
+  - link "Design team":
+    - /url: "#sp-top"
+  - paragraph: Design team
+  - paragraph: 12 members
+  - paragraph: Owns the brand site and the invoice templates.
+  - paragraph: 4 open tasks, updated today
+  - link "View team":
+    - /url: "#sp-top"
+  - heading "Loading" [level=2]
+  - paragraph: The card keeps its shape while the facts load. Bars stand in for the text.
+  - link "Design team":
+    - /url: "#sp-top"
+  - paragraph: Loading team…
+  - heading "Failed" [level=2]
+  - paragraph: If the facts cannot load, the card says so in words and offers a retry.
+  - link "Design team":
+    - /url: "#sp-top"
+  - paragraph: Could not load this team.
+  - button "Try again"
+  - heading "Touch screen" [level=2]
+  - paragraph: There is no hover on touch. A tap follows the link, and the page it opens, shown below, holds the same facts.
+  - link "Design team":
+    - /url: "#sp-top"
+  - paragraph: Design team
+  - paragraph: Owns the brand site and the invoice templates.
+  - paragraph: 12 members, 4 open tasks, updated today

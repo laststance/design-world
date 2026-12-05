@@ -1,0 +1,194 @@
+- main:
+  - heading "Search the design notes" [level=1]
+  - paragraph: "Nothing is sent: forty invented posts are searched in this page."
+  - region "Query line":
+    - heading "Query line" [level=2]
+    - button "Try an example"
+    - textbox "Query line":
+      - /placeholder: design system "focus ring" (button OR link) -modal from:@ana since:2026-01-01
+      - text: design system "focus ring" (button OR link) -modal from:@ana since:2026-01-01
+    - paragraph: "Edit the line and the form follows. Words are all needed, a quoted phrase is kept whole, (a OR b) wants one of them, -word leaves a word out, #tag, @name, from:@name, to:@name, lang:en, min-replies:5, min-likes:20, min-shares:3, since:2026-01-01 and until:2026-06-30 are the rest."
+  - region "Applied filters":
+    - heading "Applied filters" [level=2]
+    - button "Clear all"
+    - list:
+      - listitem:
+        - text: design
+        - button "Remove design"
+      - listitem:
+        - text: system
+        - button "Remove system"
+      - listitem:
+        - text: “focus ring”
+        - button "Remove “focus ring”"
+      - listitem:
+        - text: button OR link
+        - button "Remove button OR link"
+      - listitem:
+        - text: not modal
+        - button "Remove not modal"
+      - listitem:
+        - text: from @ana
+        - button "Remove from @ana"
+      - listitem:
+        - text: since 2026-01-01
+        - button "Remove since 2026-01-01"
+  - paragraph:
+    - text: "State:"
+    - strong: Results
+  - status: 3 results.
+  - region "Filters":
+    - heading "Filters" [level=2]
+    - region "Words and tags":
+      - heading "Words and tags" [level=3]
+      - text: All of these words
+      - textbox "All of these words":
+        - /placeholder: design system
+        - text: design system
+      - paragraph: Every word must be in the post.
+      - text: This exact phrase
+      - textbox "This exact phrase":
+        - /placeholder: focus ring
+        - text: focus ring
+      - paragraph: The words in this order, side by side.
+      - text: Any of these words
+      - textbox "Any of these words":
+        - /placeholder: button link
+        - text: button link
+      - paragraph: At least one of them must be in the post.
+      - text: None of these words
+      - textbox "None of these words":
+        - /placeholder: modal
+        - text: modal
+      - paragraph: A post with one of them is left out.
+      - text: These tags
+      - textbox "These tags":
+        - /placeholder: "#a11y"
+      - paragraph: A post must carry every tag.
+      - text: Language
+      - combobox "Language":
+        - option "Any language" [selected]
+        - option "English"
+        - option "Japanese"
+        - option "Spanish"
+      - paragraph: The language the post is written in.
+    - region "Accounts":
+      - heading "Accounts" [level=3]
+      - text: From this account
+      - textbox "From this account":
+        - /placeholder: "@ana"
+        - text: "@ana"
+      - paragraph: The account that wrote the post.
+      - text: To this account
+      - textbox "To this account":
+        - /placeholder: "@bo"
+      - paragraph: The account the post replies to.
+      - text: Mentioning this account
+      - textbox "Mentioning this account":
+        - /placeholder: "@cy"
+      - paragraph: An account the post names.
+    - region "Minimum counts":
+      - heading "Minimum counts" [level=3]
+      - text: Minimum replies
+      - spinbutton "Minimum replies"
+      - paragraph: A whole number, 0 or more.
+      - text: Minimum likes
+      - spinbutton "Minimum likes"
+      - paragraph: A whole number, 0 or more.
+      - text: Minimum shares
+      - spinbutton "Minimum shares"
+      - paragraph: A whole number, 0 or more.
+    - region "Dates":
+      - heading "Dates" [level=3]
+      - text: From date
+      - textbox "From date": 2026-01-01
+      - paragraph: The first day, counted in.
+      - text: To date
+      - textbox "To date"
+      - paragraph: The last day, counted in.
+  - region "Results":
+    - heading "Results" [level=2]
+    - list:
+      - listitem:
+        - paragraph:
+          - text: "@ana ·"
+          - time: 2026-10-19
+          - text: · English
+        - paragraph:
+          - mark: Design
+          - mark: system
+          - text: "note: the"
+          - mark: focus ring
+          - text: of a
+          - mark: link
+          - text: is two pixels wide, and the
+          - mark: button
+          - text: "'s ring is three."
+        - paragraph: "#system #a11y"
+        - paragraph: 5 replies · 27 likes · 4 shares · 5 words marked
+      - listitem:
+        - paragraph:
+          - text: "@ana ·"
+          - time: 2026-05-28
+          - text: · English
+        - paragraph:
+          - mark: Focus ring
+          - text: or outline? Pick one, then use it on every
+          - mark: button
+          - text: ","
+          - mark: link
+          - text: and field in the
+          - mark: design
+          - mark: system
+          - text: .
+        - paragraph: "#system #a11y #focus"
+        - paragraph: 13 replies · 58 likes · 17 shares · 5 words marked
+      - listitem:
+        - paragraph:
+          - text: "@ana ·"
+          - time: 2026-01-14
+          - text: · English
+        - paragraph:
+          - text: "Shipped: the"
+          - mark: design
+          - mark: system
+          - mark: focus ring
+          - text: now follows each
+          - mark: button
+          - text: "'s radius."
+        - paragraph: "#system #focus #a11y"
+        - paragraph: 8 replies · 41 likes · 10 shares · 4 words marked
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the form and of the results, held still and named. Use the form above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Rest" [level=3]
+        - paragraph: A field with nothing in it shows its example in grey. With every field empty the results rest and say how to start.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over a field: its border gets brighter. A touch screen has no hover."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is in a field: a white outline stands off it. Tab and Shift and Tab move from field to field."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "A mouse button or a finger is down on a button such as Clear all: its surface turns darker and its border white."
+      - listitem:
+        - heading "Disabled" [level=3]
+        - paragraph: "Clear all while nothing is filled in: its look is dimmed, a press does nothing and it leaves the tab order."
+      - listitem:
+        - heading "Filled" [level=3]
+        - paragraph: A field that holds a value has a brighter border, and what it asks for shows as a chip under the query line.
+      - listitem:
+        - heading "Invalid" [level=3]
+        - paragraph: A field whose text cannot be applied has a red border and says why in words next to it. It is left out of the search.
+      - listitem:
+        - heading "Empty results" [level=3]
+        - paragraph: "No post matches the filters: a dashed box says so and what to do, and the live region says the same."
+      - listitem:
+        - heading "Loading" [level=3]
+        - paragraph: "A search is on its way: pale bars pulse for a reader who allows motion, and the live region stays quiet until it settles."
+      - listitem:
+        - heading "Applied chips" [level=3]
+        - paragraph: Each filter the search uses is a chip with a Remove button. The words of an OR bracket are one chip.

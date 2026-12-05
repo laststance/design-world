@@ -39,6 +39,7 @@
     "specimens/kanban-board/Columns.tsx",
     "specimens/node-graph/Canvas.tsx",
     "specimens/modal/Confirmation.tsx",
+    "specimens/property-filter/FormAndQueryLine.tsx",
     "specimens/StaticSpecimen.tsx"
   ],
   "boundaries": {
