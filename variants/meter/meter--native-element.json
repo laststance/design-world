@@ -1,7 +1,7 @@
 {
   "id": "meter--native-element",
   "entry": "meter",
-  "title": "The browser's own meter element",
+  "title": "Native meter element",
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "added": "2026-12-06",
