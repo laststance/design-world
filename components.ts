@@ -1,6 +1,7 @@
 import { defineComponents } from 'blume'
 
 import MobileNav from './components/MobileNav.astro'
+import SiteFooter from './components/SiteFooter.astro'
 import SiteHeader from './components/SiteHeader.astro'
 import AgentAddresses from './features/agents/AgentAddresses.astro'
 import Changelog from './features/changelog/Changelog.astro'
@@ -24,6 +25,7 @@ import SystemsIndex from './features/system/SystemsIndex.astro'
 // (a file under specimens/) never belongs here: registered, it would be a tag every page could render.
 export default defineComponents({
   layout: {
+    Footer: SiteFooter,
     Header: SiteHeader,
     MobileNav,
   },

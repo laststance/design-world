@@ -151,7 +151,7 @@ file.
 
 Three pages of the About section are written by hand and stand in every build (`ABOUT_PAGES` in `lib/site.ts`, which
 `isLive` judges live): Principles at `/about`, For agents at `/agents` and the Changelog at `/changelog`. The top bar
-links About, the footer of every page links the three and the licence, and the page tree lists them.
+links About, the footer of every page links the three and the licence (its About column), and the page tree lists them.
 
 - **Principles** (`content/about.mdx`) says what the site is for, how an entry is made, what is published and what
   never goes in, in plain prose.
@@ -312,10 +312,12 @@ No registry file is edited: the catalog finds the entry and the variants, and `r
 ## The frame and the tokens
 
 Every page stands in one frame: the top bar (`components/SiteHeader.astro`), below 64rem the full-screen menu behind
-"Menu" (`components/MobileNav.astro`), and Blume's footer with the licence line. A documentation page gets it through
-Blume's layout, whose `Header` and `MobileNav` parts `components.ts` replaces. A page under `pages/` gets it through
-`components/SiteLayout.astro`. `pages/404.astro` is the "Page not found" page. `tests/site/shell.spec.ts` opens every
-page a build writes and fails on one with another bar, a second header, another footer or a second white control.
+"Menu" (`components/MobileNav.astro`), and the site's footer (`components/SiteFooter.astro`: columns of links to the
+live sections, the About pages and the repository, then the licence line). A documentation page gets it through
+Blume's layout, whose `Footer`, `Header` and `MobileNav` parts `components.ts` replaces. A page under `pages/` gets it
+through `components/SiteLayout.astro`. `pages/404.astro` is the "Page not found" page (`features/not-found/`): a search
+field that opens the search dialog and one pill for each live section. `tests/site/shell.spec.ts` opens every page a
+build writes and fails on one with another bar, a second header, another footer or a second white control.
 
 `theme.css` holds the tokens: the palette, the radii, `--header-height`, the sizes of type, the spacing scale, the
 durations and delays, and the one rule that draws a pill. `style-tokens.test.ts` fails on a margin, a padding, a gap, a

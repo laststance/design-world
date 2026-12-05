@@ -87,6 +87,36 @@ time out instead of taking its token.
 - **Sidebar**: Blume's page tree. "You are here" is a 2px white bar beside the row and heavier type, on top of the
   row's shade.
 
+## The footer
+
+Every page ends with the site's own footer (`components/SiteFooter.astro`, registered as the layout's `Footer` and
+handed to `components/SiteLayout.astro` too; its lists come from `components/footer-view.ts`). It is quiet: columns of
+small grey links under small grey headings, then the licence line. It carries the mark `data-blume-footer`, which
+`theme.css` gives the page's sides (`--page-side`), so that its words start where the top bar's name and the page's
+text start ("The page's sides").
+
+- **Columns.** Browse: each section that is live, in the top bar's order (`liveSections`, which asks `isLive`; a
+  section with nothing published is not linked). About: the pages of the About section that are live (Principles, For
+  agents, Changelog), then Licence. Project: "GitHub", the repository, and "Issues". The two of Project lead outside
+  the site and carry the attributes of the top bar's "GitHub" pill (none: they open in the same tab). A column with no
+  link is left out whole, heading and all.
+- **Width.** Two columns to a row on a phone (under 40rem: `1fr` each, 24px apart, 32px between rows), so that the
+  third stands under the first; from 40rem three columns, each at most 12rem wide and 48px apart, at the left edge of
+  the page's side. Nothing in it is fixed to the screen.
+- **Type.** A heading is 13px (the label step, `--type-label`) in `--fg-3`, weight 400, with 12px under it. A link is
+  14px (the UI step, `--type-ui`) in `--fg-2` on a line of 1.5, the rows 8px apart. Under a pointer that hovers
+  (`@media (hover: hover)`) a link is white and underlined 3px under its words, never colour alone; the keyboard has the
+  page's double focus ring.
+- **Licence line.** "Design World · content CC BY 4.0 · code MIT" (`LICENCE_LINE`), 13px in `--fg-3`, 48px under the
+  columns and 24px under a 1px `--line` rule that reaches from side to side; 32px of room under it. It says both
+  licences in one line, whatever else changes.
+- **Touch.** On a device with a touch screen (`any-pointer: coarse`) each link is a row 44px high and wide, with no
+  gap between rows: the footer's one rule for it lives in the component, beside the links it sizes.
+- **Proof.** `components/footer-view.test.ts` holds what is live, the order and the column left out;
+  `tests/site/footer.spec.ts` reads the columns, their places, the type and the hairline at 390, 768 and 1280px;
+  `tests/site/shell.spec.ts` holds that every page of the build has the same footer, that each internal link leads to
+  a page of the build and that the other two lead to the repository; `tests/site/touch.spec.ts` holds the 44px.
+
 ## Search
 
 The search dialog is Blume's (Orama), worded and drawn for this site (`components/search-dialog.ts`,
@@ -257,6 +287,43 @@ same tag (`<HomePage />`, `<AtlasAreas />`), so that the copy and the page canno
   the one white pill, the stills that load, the sentence of each area, the link to the decision, axe and the page's width;
   `tests/site/shell.spec.ts` counts the white controls of every page of the build; `features/home/home-view.test.ts` and
   `features/indexes/atlas-view.test.ts` hold what the catalog gives each page.
+
+## The "Page not found" page
+
+The page a host gives for an address the site does not have (`pages/404.astro`, `features/not-found/`) stands in the
+site's frame at the whole width: the same top bar and footer, no page tree beside it, and its own first heading. The
+answer is 404, the tab reads "Page not found - Design World" and a search engine is told not to list it. It is a front
+door for a reader who is lost, so it offers two ways on, a search and the sections, and nothing else: no list of areas
+(the home page's "Pattern library" is gone from it) and no white control, since it has no main action of its own.
+
+- **The opening** is the one the decision page and the systems' index share (`features/page-opening/page-opening.css`),
+  set in the middle: "404" (the kicker, 14px, the second grey), "Page not found" as the page's one headline (the doc
+  title step, the display step from 64rem) and a lead (17px, the second grey, at the measure): "The address may have
+  changed when a page was renamed or moved. Search for what you were looking for."
+- **The search field** stands 32px under the opening, in the middle. It is a button (`pill`, `type="button"`), not a
+  text field: a press, Enter or Space, or a tap opens the site's search dialog, which Blume draws in the top bar, by
+  pressing Blume's own search button (`features/not-found/search-opener.ts`, one listener on the document, so it
+  works after a move by the client router too). It takes the pill's shape and size (36px high, 44px on a touch screen,
+  fully round) and adds what sets it apart, as the top bar's field does: the third surface (`--s3`) for its ground, the
+  second grey for its words, weight 400, left-aligned, at most 36rem wide (the column between the page's sides on a
+  phone). From its start: a magnifier (18px), the words the dialog's own field asks, "Search or describe a UI"
+  (`SEARCH_PROMPT` of `lib/site.ts`), and at its end the key that opens the dialog (13px, `--fg-3`, plain text: ⌘K, or
+  Ctrl K where Blume's script wrote that chord into its button's tooltip mark, the one place the platform is read). A
+  finger has no key, so the hint is gone where the main pointer is coarse. Under a pointer that hovers the ground is
+  the fourth surface (`--s4`), the words white and the hint the second grey, since the third grey is not read on that
+  ground. Its name is its words (a name that holds the visible words, so that voice control can say them), and it
+  names its shortcuts (`aria-keyshortcuts`). Where no script runs it would look as if it answered and would not, so it
+  is not drawn (`scripting: none`) and the pills stay.
+- **The sections** stand 32px under the field: the words "Start from a section." (14px, the second grey; they name
+  the step the pills lead to, and stand only above a row that holds a pill), 12px lower a row of pills, one for each
+  section that is live (`liveSections`, which asks `isLive`, in the top bar's order), 12px apart, wrapping in the
+  middle. They are the dark pill of "The pill"; a section with nothing published has none.
+- **Room.** 32px above the opening's own 32px and 64px under the last row, before the footer.
+- **Proof.** `features/not-found/not-found-view.test.ts` and `search-opener.test.ts` hold the words, the pills and the
+  opener; `tests/site/not-found.spec.ts` opens a missing address at 390, 768 and 1280px and holds the answer, the one
+  headline, the search field by mouse, keyboard and touch, the pills against the footer's Browse column, that every
+  link answers 200, no white control, axe and no sideways scroll; `tests/site/page-sides.spec.ts` holds the field's
+  place on a phone, and `tests/site/touch.spec.ts` the 44px targets.
 
 ## The entry page
 

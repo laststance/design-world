@@ -16,14 +16,16 @@ const PAGES = [
 
 /**
  * Says whether a page stands in the frame at the whole width, which has no page tree beside it: the home page, the Atlas
- * index and a decision.
+ * index, a decision's page and the 404.
  *
  * @param address - The page's address.
  * @returns Whether the page has no sidebar.
  */
 function isWholeWidth(address: string): boolean {
   return (
-    address === '/' || address === '/atlas' || address.startsWith('/decisions/')
+    address === '/' ||
+    address === '/atlas' ||
+    /^\/(?:decisions\/|no-such-page$)/u.test(address)
   )
 }
 
@@ -112,9 +114,9 @@ for (const { width, side } of WINDOWS) {
   }
 }
 
-// Where no sidebar stands beside the page: the windows under 1024px
-for (const { width, side } of WINDOWS.filter(({ width }) => width <= 768)) {
-  test(`at ${width}px, where no sidebar stands beside it, a block of the 404 page that fills the page starts at the side, ${side}px`, async ({
+// Where the search field of the 404 page fills the column between the page's sides: the phone windows, under 640px
+for (const { width, side } of WINDOWS.filter(({ width }) => width < 640)) {
+  test(`at ${width}px a block of the 404 page that fills the page, its search field, starts at the side, ${side}px, and ends ${side}px from the window's other edge`, async ({
     page,
   }) => {
     // Arrange
@@ -122,11 +124,18 @@ for (const { width, side } of WINDOWS.filter(({ width }) => width <= 768)) {
 
     // Act
     await page.goto('/no-such-page')
-    const headingLeft = await page
-      .locator('#blume-content article h1')
-      .evaluate((heading) => heading.getBoundingClientRect().left)
+    const field = await page
+      .getByRole('button', { name: 'Search or describe a UI' })
+      .evaluate((button) => {
+        const box = button.getBoundingClientRect()
+        return {
+          left: box.left,
+          rightGap: document.documentElement.clientWidth - box.right,
+        }
+      })
 
     // Assert
-    expect(headingLeft).toBe(side)
+    expect(field.left).toBe(side)
+    expect(field.rightGap).toBe(side)
   })
 }

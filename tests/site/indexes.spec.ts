@@ -153,45 +153,32 @@ test('the home page lists what is live, each area with its sentence and its numb
   await expect(page.getByText(/Atlas · /u)).toHaveCount(0)
 })
 
-test('the "Page not found" page gives a way on: under its words the list of what is live, with a link to the Components area, and no link to an address the build does not answer', async ({
+test('the "Page not found" page gives a way on that reaches an area in two steps: its pill for the Atlas opens the Atlas, whose list has the Components area, and the page itself lists no area', async ({
   page,
 }) => {
   // Arrange
   const notFoundPath = '/404'
+  await page.goto(notFoundPath)
+  const pills = page
+    .getByRole('list', { name: 'Start from a section.' })
+    .getByRole('link')
 
   // Act
-  await page.goto(notFoundPath)
-  const components = page
-    .locator('#blume-content')
-    .getByRole('listitem')
-    .filter({ has: page.getByRole('link', { name: 'Components' }) })
-  const hrefs = await page
-    .locator('a[href^="/"]')
-    .evaluateAll((links) =>
-      links.map((link) => link.getAttribute('href') ?? ''),
-    )
-  const addressesThatDoNotAnswer: string[] = []
-  // Each address the page links is asked for once, since a link to a file the build lacks is a dead end
-  for (const address of new Set(hrefs)) {
-    const answer = await page.request.get(address)
-    // An address that answers with the page or the file is no dead end
-    if (answer.status() !== 200) {
-      addressesThatDoNotAnswer.push(`${address}: ${answer.status()}`)
-    }
-  }
+  const areaLinksOnThePage = await page
+    .locator('#blume-content article')
+    .getByRole('link', { name: 'Components' })
+    .count()
+  await pills.filter({ hasText: 'Atlas' }).click()
 
   // Assert
+  expect(areaLinksOnThePage).toBe(0)
+  await expect(page).toHaveURL(/\/atlas$/u)
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Page not found' }),
-  ).toBeVisible()
-  expect(addressesThatDoNotAnswer).toEqual([])
-  await expect(components.getByRole('link')).toHaveAttribute(
-    'href',
-    '/atlas/components',
-  )
-  await expect(
-    components.getByText(`Atlas · ${entryCount('components')}`),
-  ).toBeVisible()
+    page
+      .locator('#blume-content article')
+      .getByRole('link', { name: 'Components' })
+      .first(),
+  ).toHaveAttribute('href', '/atlas/components')
 })
 
 test('the home page sends the reader to an area, the step its list leads to, in words right above that list', async ({

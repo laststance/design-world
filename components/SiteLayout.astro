@@ -5,9 +5,10 @@
  * tree beside it and the footer under it. Blume's `PageLayout`, which its own custom pages use, renders Blume's
  * header instead: no page of the site uses it.
  *
- * A page under `pages/` wraps its body in it (`pages/404.astro` is the first). It hands Blume's `RootLayout` the two
- * parts `components.ts` registers for content pages, and the page's title and description as the first blocks of the
- * article, as Blume's own route writes them. The page has no contents column: its body takes the column's width.
+ * A page under `pages/` wraps its body in it (`pages/404.astro` is the first). It hands Blume's `RootLayout` the three
+ * parts `components.ts` registers for content pages (the top bar, the menu and the footer), and the page's title and
+ * description as the first blocks of the article, as Blume's own route writes them. The page has no contents column:
+ * its body takes the column's width.
  *
  * A page with a layout of its own (a decision) asks for the whole width: no page tree stands beside it, the body
  * spans the window under the top bar (`theme.css` widens Blume's centred column for it), and the page writes its own
@@ -27,6 +28,7 @@ import MobileNav from './MobileNav.astro'
 import { frameLayoutOf } from './site-frame.ts'
 import { socialCardOf } from './social-card.ts'
 import type { SiteFrame } from './site-frame.ts'
+import SiteFooter from './SiteFooter.astro'
 import SiteHeader from './SiteHeader.astro'
 
 interface Props {
@@ -75,7 +77,7 @@ const socialCard = socialCardOf(route, config.site, hasSocialCard)
   headings={[]}
   imageZoom={config.imageZoom}
   indexable={isListed}
-  layout={{ Header: SiteHeader, MobileNav }}
+  layout={{ Footer: SiteFooter, Header: SiteHeader, MobileNav }}
   logo={config.logo}
   navigation={navigation}
   noindex={!isListed}

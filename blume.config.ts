@@ -34,7 +34,6 @@ import {
 } from './features/system/system-markdown.ts'
 import {
   CONTENT_FOLDER,
-  isLive,
   loadCatalog,
   shownVariants,
   unpublishedIndexPages,
@@ -62,8 +61,6 @@ import {
   writeSectionLlmsFiles,
 } from './lib/section-llms.ts'
 import {
-  footerLinks,
-  LICENCE_LINE,
   SECTIONS,
   SITE_DESCRIPTION,
   SITE_NAME,
@@ -376,12 +373,6 @@ export default defineConfig({
   // No "Open in chat": it hands the page's public address to other products, and a page copies one way only: its
   // own "Copy page".
   ai: { openInChat: false },
-  // The foot of every page: which licence covers what, in one line, and the pages of About and the licence as links,
-  // each only while it is live.
-  footer: {
-    copyright: LICENCE_LINE,
-    links: footerLinks((path) => isLive(catalog, path)),
-  },
   agents: {
     // llms.txt names the full file of each section that has a page (`<section>/llms-full.txt`)
     llmsTxt: {
