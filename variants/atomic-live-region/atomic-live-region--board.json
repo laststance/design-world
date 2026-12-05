@@ -1,0 +1,14 @@
+{
+  "id": "atomic-live-region--board",
+  "entry": "atomic-live-region",
+  "title": "A flight row and a chat in two live regions, atomic and not",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "Two real polite live regions that hold the same words and differ only in aria-atomic, a button that changes the gate of a flight row, a radio that switches to a chat where the other setting is right, a strip under each that says what a screen reader reads, and a key of three settings.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "atomic-live-region/AtomicLiveRegion.tsx",
+  "position": 1
+}

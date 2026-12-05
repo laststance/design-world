@@ -1,0 +1,13 @@
+{
+  "id": "cmyk--ink-and-light",
+  "entry": "cmyk",
+  "title": "Ink takes light away, light adds it",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "Overlapping circles that add as light and subtract as ink, the key plate beside a muddy mix, three samples to pick whose four ink percentages move, and a screen colour beside the duller one a printer would give.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "cmyk/ink-and-light.html"
+}

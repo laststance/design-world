@@ -1,6 +1,12 @@
 import { expect, test } from 'vitest'
 
-import { markedWords, searchRoutes, snippetOf } from './blume-search.ts'
+import {
+  markedWords,
+  previewOf,
+  searchRoutes,
+  shownOf,
+  snippetOf,
+} from './blume-search.ts'
 
 /** A page of a made-up index, as `blume-search.json` writes one. */
 function pageOf(
@@ -92,6 +98,98 @@ test('matches nothing for a sentence made only of little words, which would othe
 
   // Assert
   expect(routes).toEqual([])
+})
+
+test('finds pages by the first letters of a little word that is the whole of the query, which a reader types on the way to a longer word', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/animation', 'Animation', ['moving picture']),
+    pageOf('/things/anchor', 'Anchor', ['mooring']),
+    pageOf('/things/lantern', 'Lantern', ['glowing lamp']),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['an'])
+
+  // Assert
+  expect(routes?.toSorted()).toEqual(['/things/anchor', '/things/animation'])
+})
+
+test('matches nothing for a little word that has a space after it, since the reader has finished the word', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/animation', 'Animation', ['moving picture']),
+    pageOf('/things/lantern', 'Lantern', ['glowing lamp']),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['an '])
+
+  // Assert
+  expect(routes).toEqual([])
+})
+
+test('finds the pages that begin with a little word typed whole, such as for, which a reader types on the way to form', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/form', 'Form', ['questionnaire']),
+    pageOf('/things/lantern', 'Lantern', ['glowing lamp']),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['for'])
+
+  // Assert
+  expect(routes).toEqual(['/things/form'])
+})
+
+test('finds the page that spells a word the British way for a question that spells it the American way', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/pencil', 'Pencil', ['grey']),
+    pageOf('/things/rope', 'Rope', ['behaviour']),
+    pageOf('/things/lantern', 'Lantern', ['glowing lamp']),
+  ]
+
+  // Act
+  const [grayRoutes] = await searchRoutes(documents, ['gray'])
+  const [behaviorRoutes] = await searchRoutes(documents, ['behavior'])
+
+  // Assert
+  expect({ grayRoutes, behaviorRoutes }).toEqual({
+    grayRoutes: ['/things/pencil'],
+    behaviorRoutes: ['/things/rope'],
+  })
+})
+
+test('finds the page that spells a word the American way for a question that spells it the British way', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/pencil', 'Pencil', ['gray']),
+    pageOf('/things/rope', 'Rope', ['behavior']),
+    pageOf('/things/lantern', 'Lantern', ['glowing lamp']),
+  ]
+
+  // Act
+  const [greyRoutes] = await searchRoutes(documents, ['grey'])
+  const [behaviourRoutes] = await searchRoutes(documents, ['behaviour'])
+
+  // Assert
+  expect({ greyRoutes, behaviourRoutes }).toEqual({
+    greyRoutes: ['/things/pencil'],
+    behaviourRoutes: ['/things/rope'],
+  })
+})
+
+test('marks a word of a result that the question spells the other way', () => {
+  // Arrange
+  const text = 'The grey colour of the centre.'
+
+  // Act
+  const marked = markedWords(text, 'gray color center')
+
+  // Assert
+  expect(marked).toEqual(['grey', 'colour', 'centre'])
 })
 
 test('ranks by the meaningful words of a sentence, whatever little words stand between them', async () => {
@@ -249,6 +347,40 @@ test('puts the page that holds two of the three words of the question above a pa
   expect(routes).toEqual(['/things/lamp', '/things/zeppelin'])
 })
 
+test('puts the page that holds all four words of the question once above the page that holds two of them in its keywords and again in its text, because the share of the question a page holds counts squared', async () => {
+  // Arrange
+  const holdsTwoOften = {
+    route: '/things/burner',
+    title: 'Burner',
+    description: 'Burner.',
+    content:
+      'A zeppelin has a wick. Zeppelin wick. Zeppelin wick. Zeppelin wick.',
+    keywords: ['zeppelin', 'wick'],
+  }
+  const holdsAllFour = pageOf(
+    '/things/lamp',
+    'Lamp',
+    ['lantern'],
+    'A lamp holds a zeppelin and a wick and a chimney of glass.',
+  )
+  const filler = [
+    pageOf('/things/rope', 'Rope', ['cord']),
+    pageOf('/things/mast', 'Mast', ['pole']),
+    pageOf('/things/sail', 'Sail', ['canvas']),
+    pageOf('/things/hull', 'Hull', ['keel']),
+    pageOf('/things/deck', 'Deck', ['planks']),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(
+    [holdsTwoOften, holdsAllFour, ...filler],
+    ['zeppelin wick chimney glass'],
+  )
+
+  // Assert
+  expect(routes?.slice(0, 2)).toEqual(['/things/lamp', '/things/burner'])
+})
+
 test('puts the page that holds the one rare word of the question above pages that hold only the words most pages hold', async () => {
   // Arrange
   const documents = [
@@ -312,7 +444,7 @@ test('ranks a page that asks for a lower rank (search.boost below 1) below a pag
   expect(routes).toEqual(['/things/lamp', '/things'])
 })
 
-test('marks the words of a result that a long question matches, and none of its little words', () => {
+test('marks the words of a result that a long question matches, and none of its little words or directions', () => {
   // Arrange
   const text = 'The dot on the icon shows a number in a corner.'
 
@@ -320,7 +452,7 @@ test('marks the words of a result that a long question matches, and none of its 
   const marked = markedWords(text, 'little dot on an icon showing a number')
 
   // Assert
-  expect(marked).toEqual(['dot', 'on', 'icon', 'number'])
+  expect(marked).toEqual(['dot', 'icon', 'number'])
 })
 
 test('marks nothing for a question made only of little words', () => {
@@ -332,6 +464,17 @@ test('marks nothing for a question made only of little words', () => {
 
   // Assert
   expect(marked).toEqual([])
+})
+
+test('marks the words that begin with a little word that is the whole of the question, and none of the little words themselves', () => {
+  // Arrange
+  const text = 'An anchor and an animation.'
+
+  // Act
+  const marked = markedWords(text, 'an')
+
+  // Assert
+  expect(marked).toEqual(['anchor', 'animation'])
 })
 
 test('marks a finished word of the question whole and never as the letters that begin a longer word', () => {
@@ -415,7 +558,7 @@ test('shows the head of the result text, cut at a whole word, when the query mat
   expect(snippet).toBe('Pagination is a set of…')
 })
 
-test('shows a window of Japanese text as it is cut, since a Japanese phrase has no spaces to cut at', () => {
+test('shows a window of Japanese text as it is cut, since a Japanese phrase has no spaces to cut at, and puts no ellipsis after its full stop', () => {
   // Arrange
   const text = 'ボタンを押すとメニューが開く。画面の端から出てくる'
 
@@ -423,7 +566,106 @@ test('shows a window of Japanese text as it is cut, since a Japanese phrase has 
   const snippet = snippetOf(text, 'メニュー', 12)
 
   // Assert
-  expect(snippet).toBe('…を押すとメニューが開く。…')
+  expect(snippet).toBe('…を押すとメニューが開く。')
+})
+
+test('ends a window before a hyphenated word that the cut would split, so that the preview never ends in "signed-…"', () => {
+  // Arrange
+  const text =
+    'The account menu gathers what a signed-in person needs in one place, and it opens from the avatar at the top.'
+
+  // Act
+  const snippet = snippetOf(text, 'gathers', 33)
+
+  // Assert
+  expect(snippet).toBe('…menu gathers what a…')
+})
+
+test('ends a window before an apostrophe word that the cut would split, so that no "person\'" or "person\'s" fragment shows', () => {
+  // Arrange
+  const text =
+    "The panel keeps a person's place: it never moves the page when it opens."
+
+  // Act
+  const snippet = snippetOf(text, 'panel', 24)
+
+  // Assert
+  expect(snippet).toBe('The panel keeps a…')
+})
+
+test('puts no ellipsis after a window that ends on a full stop, since the sentence is whole there', () => {
+  // Arrange
+  const text =
+    'A list of orders opens a panel. The person reads one row in context. A quick look beats a decision that must be answered first.'
+
+  // Act
+  const snippet = snippetOf(text, 'person', 48)
+
+  // Assert
+  expect(snippet).toBe('…a panel. The person reads one row in context.')
+})
+
+test('puts no ellipsis in front of a window that opens on a line of its own, and none after the full stop that ends the sentence before it', () => {
+  // Arrange
+  const lines = 'Used for\nA list of orders opens a panel from the screen edge.'
+  const sentences =
+    'A list of orders opens a panel. The person reads one row in context. A quick look beats a decision.'
+
+  // Act
+  const afterALine = snippetOf(lines, 'orders', 40)
+  const afterAStop = snippetOf(sentences, 'person', 30)
+
+  // Assert
+  expect(afterALine).toBe('A list of orders opens a panel from…')
+  expect(afterAStop).toBe('The person reads one row…')
+})
+
+test('sets a label of the preview apart from its text with no colon: a label that stands alone heads its part, and a label before its text is white and the text grey', () => {
+  // Arrange
+  const text =
+    'A drawer is a panel.\nAlso called: side panel, slide-over.\nNot the same as:\nModal: always blocks the page\nUsed for\nA list of orders.'
+
+  // Act
+  const html = previewOf(text, 'orders')
+
+  // Assert
+  expect(html).toBe(
+    '<div data-preview-line>A drawer is a panel.</div>' +
+      '<div data-preview-line="labelled"><span data-preview-label>Also called</span> side panel, slide-over.</div>' +
+      '<div data-preview-line="heading"><span data-preview-label>Not the same as</span></div>' +
+      '<div data-preview-line="labelled"><span data-preview-label>Modal</span> always blocks the page</div>' +
+      '<div data-preview-line="heading"><span data-preview-label>Used for</span></div>' +
+      '<div data-preview-line>A list of <mark>orders</mark>.</div>',
+  )
+})
+
+test('takes a line that a window cut, or a long sentence, for text and never for a label', () => {
+  // Arrange
+  const text =
+    '…gathers what a signed-in person\nThe account menu gathers what a signed-in person needs in one place of the page\nA list of orders…'
+
+  // Act
+  const html = previewOf(text, 'zzz')
+
+  // Assert
+  expect(html).toBe(
+    '<div data-preview-line>…gathers what a signed-in person</div>' +
+      '<div data-preview-line>The account menu gathers what a signed-in person needs in one place of the page</div>' +
+      '<div data-preview-line>A list of orders…</div>',
+  )
+})
+
+test('escapes the markup of a line of the preview, so that a page text can never write a tag into the dialog', () => {
+  // Arrange
+  const text = 'Tip: <img src=x onerror=alert(1)>'
+
+  // Act
+  const html = previewOf(text, 'zzz')
+
+  // Assert
+  expect(html).toBe(
+    '<div data-preview-line="labelled"><span data-preview-label>Tip</span> &lt;img src=x onerror=alert(1)&gt;</div>',
+  )
 })
 
 test('does not mark the letters of an entity that the result text turns into', () => {
@@ -503,6 +745,40 @@ test('finds a page by the English text of its content for a question typed in Ja
   expect(routes?.[0]).toBe('/things/switch')
 })
 
+test('finds a page by the English words of a Japanese word people say instead of the technical name, such as 回る and ぐいっと', async () => {
+  // Arrange
+  const documents = [
+    pageOf(
+      '/things/turntable',
+      'Turntable',
+      ['record player'],
+      'A turntable rotates a record under a needle.',
+    ),
+    pageOf(
+      '/things/lantern',
+      'Lantern',
+      ['glowing lamp'],
+      'A lantern is a lamp with a handle that you carry in the dark.',
+    ),
+  ]
+
+  // Act
+  const [rotating] = await searchRoutes(documents, ['回るもの'])
+  const [dragging] = await searchRoutes(
+    [
+      ...documents,
+      pageOf('/things/rope', 'Rope', ['cord'], 'You drag a rope to pull it.'),
+    ],
+    ['ぐいっとするもの'],
+  )
+
+  // Assert
+  expect({ rotating: rotating?.[0], dragging: dragging?.[0] }).toEqual({
+    rotating: '/things/turntable',
+    dragging: '/things/rope',
+  })
+})
+
 test('finds a page by the English word of a Japanese word of the question and the words that stand for it', async () => {
   // Arrange
   const documents = [
@@ -536,4 +812,134 @@ test('marks only the words of the question, not the words that stand for them', 
 
   // Assert
   expect(marked).toEqual(['large', 'photo'])
+})
+
+test('puts the page whose title is the whole question first, even when it is a list page that ranks at half the relevance', async () => {
+  // Arrange
+  const list = {
+    ...pageOf('/things', 'Things', ['collection']),
+    boost: 0.5,
+  }
+  const documents = [
+    pageOf(
+      '/things/thing-box',
+      'Thing box',
+      ['things', 'thing', 'things in a box'],
+      'A thing box holds things. Things go in, things come out.',
+    ),
+    list,
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['things'])
+
+  // Assert
+  expect(routes).toEqual(['/things', '/things/thing-box'])
+})
+
+test('puts the page whose title is the whole question first when the question spells it the other way', async () => {
+  // Arrange
+  const list = { ...pageOf('/colour', 'Colour', ['hues']), boost: 0.5 }
+  const documents = [
+    pageOf(
+      '/colour/colour-wheel',
+      'Colour wheel',
+      ['colour', 'colour', 'colour'],
+      'A colour wheel orders every colour by hue.',
+    ),
+    list,
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['color'])
+
+  // Assert
+  expect(routes).toEqual(['/colour', '/colour/colour-wheel'])
+})
+
+test('marks the English words that a question typed in Japanese is asked as, so that a result found through them shows its reason', () => {
+  // Arrange
+  const text = 'A small blue dot with a number sits on the corner of an icon.'
+
+  // Act
+  const marked = markedWords(text, 'アイコンの右上についている赤い丸と数字')
+
+  // Assert
+  expect(marked).toEqual(['number', 'corner', 'icon'])
+})
+
+test('marks nothing in an English text for a Japanese question that shares no word of its vocabulary with it', () => {
+  // Arrange
+  const text = 'A panel anchored to an edge of the screen.'
+
+  // Act
+  const marked = markedWords(text, 'ぐるぐる回る待ち時間のマーク')
+
+  // Assert
+  expect(marked).toEqual([])
+})
+
+test('never marks a direction, a joining word or the number one, which the index reads but no reader takes for the reason of a result', () => {
+  // Arrange
+  const text =
+    'A status dot shows a number on an icon, and up to one count, off to the side, over something.'
+
+  // Act
+  const marked = markedWords(
+    text,
+    'the little red dot with a number on an icon',
+  )
+
+  // Assert
+  expect(marked).toEqual(['dot', 'number', 'icon'])
+})
+
+test('leaves out of the row and of the preview the two lines of an entry copy that are for a coding agent, its addresses, and keeps the credit under them', () => {
+  // Arrange
+  const document = {
+    route: '/atlas/components/drawer',
+    title: 'Drawer',
+    description: '',
+    content:
+      'A drawer is a panel.\nVariants\nOverlay\nAddress: https://example.test/atlas/components/drawer?variant=drawer--overlay\nData: /variants/drawer--overlay.json\nCredit: Made for this site, November 2026',
+  }
+
+  // Act
+  const shown = shownOf(document, 'overlay')
+
+  // Assert
+  expect(shown.content).toBe(
+    'A drawer is a panel.\nVariants\nOverlay\nCredit: Made for this site, November 2026',
+  )
+  expect(shown.excerpt).toBe(
+    'A drawer is a panel.\nVariants\n<mark>Overlay</mark>\nCredit: Made for this site, November 2026',
+  )
+})
+
+test('marks the word that a typed word of a direction begins, though it never marks the direction itself', () => {
+  // Arrange
+  const text =
+    'An overlay opens over the page, and a toast goes up after a while.'
+
+  // Act
+  const typingOver = markedWords(text, 'over')
+  const typingToa = markedWords(text, 'to toa')
+
+  // Assert
+  expect(typingOver).toEqual(['overlay'])
+  expect(typingToa).toEqual(['toast'])
+})
+
+test('ends a window before a token that a dot or a colon joins, so that "4.5:1" and "llms-full.txt" never show in halves', () => {
+  // Arrange
+  const text =
+    'Body text keeps a contrast of 4.5:1 or more against its ground, and the file llms-full.txt holds the whole site.'
+
+  // Act
+  const insideRatio = snippetOf(text, 'contrast', 24)
+  const insideFileName = snippetOf(text, 'file', 21)
+
+  // Assert
+  expect(insideRatio).toBe('…keeps a contrast of…')
+  expect(insideFileName).toBe('…the file…')
 })

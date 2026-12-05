@@ -15,12 +15,22 @@ describedAs:
   - 'the list of form fields that sit one under another with an even gap'
   - 'a rule that adds space between neighbours only, never above the first or below the last'
   - 'a container that lines its children up in a run and keeps them evenly apart'
+  - margin-bottom on every child leaves a stray space below the last one
+  - reuse a component somewhere else without its old outer spacing clashing
+  - sibling rule that spaces every element except the first
+  - nested groups where inner spacing is tighter than the space between groups
+  - settings panel sections following one another with a steady vertical rhythm
 describedAsJa:
   - '同じ間隔で縦に並んだ箱の列で、いちばん下には余白が余らないもの'
   - '子の一つ一つに余白を付けず、親に一度だけ間隔を決めさせるやり方'
   - '入力欄が上から順に、均等なすき間で積み重なっている並び'
   - '隣り合うもの同士の間だけに余白を入れて、先頭の上や末尾の下には入れない決まり'
   - '中身を一列に並べて、互いの距離をそろえて保つ入れ物'
+  - 各子要素に下の余白を付けたせいで、最後の要素の下に余計な空きが残る
+  - 部品を別の場所へ移すとき、前の余白が残って隣と喧嘩する問題を避けたい
+  - 最初の要素を除く兄弟要素だけに、上の余白を与えるCSSの書き方
+  - グループの中は狭く、グループ同士の間は広くしたい入れ子の並び
+  - 設定パネルや記事本文のように、パーツが次々に縦へ連なる画面の間隔のそろえ方
 notTheSameAs:
   - entry: css-grid-layout
     difference: 'places items on two axes so that they line up in rows and columns; a stack has one axis and each item keeps its own size'
@@ -105,11 +115,42 @@ search:
     - them
     - evenly
     - apart
+    - margin-bottom
+    - leaves
+    - stray
+    - reuse
+    - component
+    - somewhere
+    - else
+    - without
+    - old
+    - outer
+    - spacing
+    - clashing
+    - sibling
+    - spaces
+    - element
+    - except
+    - nested
+    - groups
+    - inner
+    - tighter
+    - settings
+    - panel
+    - sections
+    - following
+    - steady
+    - rhythm
     - 同じ間隔で縦に並んだ箱の列で、いちばん下には余白が余らないもの
     - 子の一つ一つに余白を付けず、親に一度だけ間隔を決めさせるやり方
     - 入力欄が上から順に、均等なすき間で積み重なっている並び
     - 隣り合うもの同士の間だけに余白を入れて、先頭の上や末尾の下には入れない決まり
     - 中身を一列に並べて、互いの距離をそろえて保つ入れ物
+    - 各子要素に下の余白を付けたせいで、最後の要素の下に余計な空きが残る
+    - 部品を別の場所へ移すとき、前の余白が残って隣と喧嘩する問題を避けたい
+    - 最初の要素を除く兄弟要素だけに、上の余白を与えるCSSの書き方
+    - グループの中は狭く、グループ同士の間は広くしたい入れ子の並び
+    - 設定パネルや記事本文のように、パーツが次々に縦へ連なる画面の間隔のそろえ方
 ---
 
 <EntryPage />

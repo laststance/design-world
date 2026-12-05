@@ -656,7 +656,8 @@ function measureInPage(
  * @param options - `stopWhenEnough`: ask each target about one window round the middle of its box first, so that the
  * work does not grow with the area a stretched link covers. The verdict `isEnough` is the same; the `hit` of a target
  * that the window shows to be enough is the window's edges and not the whole area. The sweep of every page asks for
- * it; a test of exact `hit` numbers does not.
+ * it; a test of exact `hit` numbers does not. `minimum`: the size each way that makes a target enough, 44 px for a
+ * finger unless the caller asks for the 40 px that a mouse's pointer needs (`pointer-targets.spec.ts`).
  * @returns One measurement for each target a finger can press, in document order.
  *
  * @example
@@ -667,11 +668,14 @@ function measureInPage(
  */
 export async function measureHitAreas(
   root: Locator,
-  { stopWhenEnough = false }: { stopWhenEnough?: boolean } = {},
+  {
+    stopWhenEnough = false,
+    minimum = MINIMUM_TARGET,
+  }: { stopWhenEnough?: boolean; minimum?: number } = {},
 ): Promise<HitArea[]> {
   return root.evaluate(measureInPage, {
     selector: TARGET_SELECTOR,
-    minimum: MINIMUM_TARGET,
+    minimum,
     stopWhenEnough,
   })
 }

@@ -15,12 +15,22 @@ describedAs:
   - 'the page looks neat but the arrangement behind the scenes is jumbled'
   - 'what you hear or tab through when the layout tricks of a page are ignored'
   - 'why a page stripped of its styling reads in a different arrangement than the pretty version'
+  - removing the stylesheet to check the content still makes sense in sequence
+  - flexbox order shuffling cards while keyboard users get the original sequence
+  - sidebar placed visually first but spoken last on a blog page
+  - absolute positioning that puts content somewhere other than where it is written
+  - call to action heard by blind visitors only after unrelated links
 describedAsJa:
   - 'Tabキーを押すと、見た目の並びとは違う場所へ枠が飛んでいく現象'
   - '画面の上にあるボタンが、読み上げではずっと後で出てくること'
   - '見た目はきれいなのに、裏側の並びがばらばらになっている状態'
   - 'スタイルを外したときに現れる、ページ本来の並び'
   - '見ている順番と、キーボードや読み上げが進む順番がずれていないかという点'
+  - スタイルを無効にしたときも、内容が意味の通じる順で並んでいるかの確認
+  - orderでカードを並べ替えたら、キー操作だけ元の順のままだった
+  - 見た目では最初に出るサイドバーが、読み上げでは最後に回ってくる
+  - 絶対配置で置いた部品が、HTMLに書かれた位置と違う場所に出ている
+  - ページの本文より先に広告や補足が読み上げられてしまう並び方
 notTheSameAs:
   - entry: focus-order
     difference: 'the order of the Tab stops only; reading order also covers what a screen reader reads, and a mismatch of it is what makes a focus order jump'
@@ -100,11 +110,50 @@ search:
     - different
     - pretty
     - version
+    - removing
+    - stylesheet
+    - check
+    - content
+    - still
+    - makes
+    - sense
+    - flexbox
+    - shuffling
+    - cards
+    - keyboard
+    - users
+    - get
+    - original
+    - sidebar
+    - placed
+    - visually
+    - first
+    - spoken
+    - last
+    - blog
+    - absolute
+    - positioning
+    - puts
+    - somewhere
+    - other
+    - written
+    - call
+    - action
+    - heard
+    - visitors
+    - only
+    - unrelated
+    - links
     - Tabキーを押すと、見た目の並びとは違う場所へ枠が飛んでいく現象
     - 画面の上にあるボタンが、読み上げではずっと後で出てくること
     - 見た目はきれいなのに、裏側の並びがばらばらになっている状態
     - スタイルを外したときに現れる、ページ本来の並び
     - 見ている順番と、キーボードや読み上げが進む順番がずれていないかという点
+    - スタイルを無効にしたときも、内容が意味の通じる順で並んでいるかの確認
+    - orderでカードを並べ替えたら、キー操作だけ元の順のままだった
+    - 見た目では最初に出るサイドバーが、読み上げでは最後に回ってくる
+    - 絶対配置で置いた部品が、HTMLに書かれた位置と違う場所に出ている
+    - ページの本文より先に広告や補足が読み上げられてしまう並び方
 ---
 
 <EntryPage />

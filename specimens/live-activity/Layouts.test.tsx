@@ -97,7 +97,8 @@ for (const [name, Layout] of LAYOUTS) {
     // Act
     press(buttonLabelled('Stop the macro'))
     const afterStop = stateLine()
-    press(buttonLabelled('Clear the stop'))
+    // The button that clears the stop is named "Clear the stop" or, where it shows words, "Clear stop" and more
+    press(buttonLabelled('Clear'))
 
     // Assert
     expect(afterStop).toBe('Macro state: Stopped')

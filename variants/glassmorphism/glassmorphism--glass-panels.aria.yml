@@ -1,0 +1,37 @@
+- main:
+  - heading "Glassmorphism" [level=1]
+  - paragraph: Frosted, see-through panels over a vivid backdrop. Switch the blur and the light edge on the first panel to see what each one adds, then compare it with the same panel over a plain backdrop.
+  - heading "Over a vivid backdrop" [level=2]
+  - checkbox "Blur" [checked]
+  - text: Blur
+  - checkbox "Light edge" [checked]
+  - text: Light edge
+  - heading "Weekly report" [level=3]
+  - paragraph: Calm week. Three tasks are left.
+  - button "Open report"
+  - paragraph: Turn the blur off and the panel is only a pale film. Blur is what makes it glass.
+  - heading "Over a plain backdrop" [level=2]
+  - heading "Weekly report" [level=3]
+  - paragraph: Calm week. Three tasks are left.
+  - paragraph: With nothing colourful behind it, the glass reads as a flat grey panel. The backdrop is most of the style.
+  - heading "Without blur support" [level=2]
+  - heading "Weekly report" [level=3]
+  - paragraph: Calm week. Three tasks are left.
+  - paragraph: A browser that cannot blur gets a nearly solid panel, so that the text stays readable.
+  - heading "Reduced transparency" [level=2]
+  - heading "Weekly report" [level=3]
+  - paragraph: Calm week. Three tasks are left.
+  - paragraph: A person who asked the system for less transparency gets a solid panel with the same border.
+  - heading "With a contrast scrim" [level=2]
+  - heading "Weekly report" [level=3]
+  - paragraph: Calm week. Three tasks are left.
+  - paragraph: A darker layer behind the words keeps them readable over the brightest part of the backdrop.
+  - heading "Hover (held on)" [level=2]
+  - heading "Weekly report" [level=3]
+  - button "Open report"
+  - paragraph: The control on glass gets lighter under the pointer, and keeps its edge.
+  - heading "Focus (held on)" [level=2]
+  - heading "Weekly report" [level=3]
+  - button "Open report"
+  - paragraph: A solid ring shows the keyboard focus, because a faint edge is not enough on glass.
+  - paragraph: "Real hover and keyboard focus work on every button above: press Tab, then Enter or Space."

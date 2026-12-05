@@ -1,0 +1,13 @@
+{
+  "id": "color-role--schemes",
+  "entry": "color-role",
+  "title": "One card in light, dark and high contrast schemes",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "A choice of scheme that redraws one card written with roles alone and prints what each role resolves to with its measured contrast, and a comparison of role names with a palette in costume.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "color-role/schemes.html"
+}

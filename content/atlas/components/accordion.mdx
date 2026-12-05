@@ -1,0 +1,159 @@
+---
+title: 'Accordion'
+description: 'An accordion is a vertical stack of headings that are each a button, where each heading shows or hides its own section of content and the sections together keep the page short.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Accordion Pattern'
+  - 'Sections With Show/Hide Functionality'
+  - 'Expansion panel'
+  - 'Collapsible list'
+describedAs:
+  - 'a list of headings where each one drops open to show its own text'
+  - 'a stack of questions, each opening its answer underneath while the rest stay folded'
+  - 'folding sections down the side of a filter or settings panel, where opening one closes the one before'
+  - 'rows with an arrow that turns over when the row opens, piled one on top of another'
+  - 'bars stacked like the drawers of a cabinet that each slide out their own content'
+  - fitting a long list of specifications onto a short product page
+  - visitors scroll through a wall of text to reach one answer
+  - click a heading and everything beneath shuffles down to make room
+  - letting several sections stay open at once to compare them
+  - sections that announce open or closed state to a screen reader
+describedAsJa:
+  - '見出しが縦に並んでいて、押すとそれぞれの中身が下へ開く一覧'
+  - 'よくある質問の行が積み重なっていて、押した行の答えだけが下に出てくる並び'
+  - '一つを開くと前に開いていたものが閉じる、折りたたみの積み重ね'
+  - '矢印がくるっと回って、その段だけが広がる縦長のリスト'
+  - '設定やフィルターの画面で、項目ごとに畳んだり広げたりできる段々の部分'
+  - スマホの小さな画面に、長い商品スペックを収めるための見せ方
+  - 長い説明文を延々と読まなくても、知りたい項目だけ読める画面
+  - 見出しをタップすると、その下の部分が押し下げられて内容が現れる動き
+  - いくつかの項目を同時に開いたままにして、見比べられる作り
+  - Enterキーで開閉でき、読み上げソフトに開閉の状態が伝わる縦並びの見出し
+notTheSameAs:
+  - entry: disclosure
+    difference: 'one control that opens one block, where an accordion is a set of them in one stack, and may close one when another opens'
+  - entry: tabs
+    difference: 'labels in a row that swap one panel in one place, where an accordion lets every section keep its own place in the page'
+usedFor: 'Help centres, product pages with specifications, filter panels and settings screens use accordions to put many sections in a short space. A reader scans the headings and opens only the section they need, and the page keeps its length for everyone else. Some accordions let one panel stand open at a time and others let several, so the choice should follow whether people compare sections.'
+checks:
+  - 'Each header is a button inside a heading element, and it is the only thing in that heading.'
+  - 'A header button says whether its panel is open with aria-expanded.'
+  - 'Enter and Space on a header open its panel, or close it when it is open.'
+  - 'Every header is a Tab stop and shows a visible focus ring.'
+  - 'When the accordion allows one open panel, opening a panel closes the one that was open.'
+  - 'A header that is switched off is skipped by Tab and takes no press.'
+read:
+  - title: 'Accordion Pattern (Sections With Show/Hide Functionality)'
+    url: 'https://www.w3.org/WAI/ARIA/apg/patterns/accordion/'
+    publisher: 'W3C WAI-ARIA Authoring Practices'
+    kind: 'Pattern'
+    lookFor: 'the heading "Accordion Pattern (Sections With Show/Hide Functionality)", the keyboard interaction (Enter or Space, Tab) and the aria-expanded, aria-controls and heading roles for each header'
+  - title: 'Accordion'
+    url: 'https://component.gallery/components/accordion/'
+    publisher: 'The Component Gallery'
+    kind: 'Glossary'
+    lookFor: 'the heading "Accordion" and the list of other names such as Collapsible sections, Expander and Disclosure'
+  - title: 'Accordion (expansion panel)'
+    url: 'https://vocab.design/accordion'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Accordion" and the other names "expansion panel" and "collapsible list"'
+  - title: 'Accordion'
+    url: 'https://getbootstrap.com/docs/5.3/components/accordion/'
+    publisher: 'Bootstrap'
+    kind: 'Documentation'
+    lookFor: 'the heading "Accordion" and the "Flush" and "Always open" examples'
+see:
+  - title: 'Accordion'
+    url: 'https://base-ui.com/react/components/accordion'
+    publisher: 'Base UI'
+    kind: 'Documentation'
+    lookFor: 'the heading "Accordion" and the live example with the one-at-a-time and several-at-once options'
+platform: web
+tier: 1
+search:
+  keywords:
+    - accordion pattern
+    - sections with show/hide functionality
+    - expansion panel
+    - collapsible list
+    - headings
+    - each
+    - one
+    - drops
+    - open
+    - show
+    - own
+    - text
+    - stack
+    - questions
+    - opening
+    - answer
+    - underneath
+    - rest
+    - stay
+    - folded
+    - folding
+    - down
+    - side
+    - filter
+    - settings
+    - closes
+    - rows
+    - arrow
+    - turns
+    - row
+    - opens
+    - piled
+    - top
+    - another
+    - bars
+    - stacked
+    - like
+    - drawers
+    - cabinet
+    - slide
+    - their
+    - content
+    - fitting
+    - long
+    - specifications
+    - short
+    - product
+    - page
+    - visitors
+    - scroll
+    - wall
+    - reach
+    - click
+    - heading
+    - everything
+    - beneath
+    - shuffles
+    - make
+    - room
+    - letting
+    - several
+    - once
+    - compare
+    - them
+    - announce
+    - closed
+    - state
+    - screen
+    - reader
+    - 見出しが縦に並んでいて、押すとそれぞれの中身が下へ開く一覧
+    - よくある質問の行が積み重なっていて、押した行の答えだけが下に出てくる並び
+    - 一つを開くと前に開いていたものが閉じる、折りたたみの積み重ね
+    - 矢印がくるっと回って、その段だけが広がる縦長のリスト
+    - 設定やフィルターの画面で、項目ごとに畳んだり広げたりできる段々の部分
+    - スマホの小さな画面に、長い商品スペックを収めるための見せ方
+    - 長い説明文を延々と読まなくても、知りたい項目だけ読める画面
+    - 見出しをタップすると、その下の部分が押し下げられて内容が現れる動き
+    - いくつかの項目を同時に開いたままにして、見比べられる作り
+    - Enterキーで開閉でき、読み上げソフトに開閉の状態が伝わる縦並びの見出し
+---
+
+<EntryPage />

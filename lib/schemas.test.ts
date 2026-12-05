@@ -333,7 +333,7 @@ test('accepts a Used for of exactly 200 characters and one of exactly 400, each 
   expect(results).toEqual([true, true])
 })
 
-test('refuses an entry described by one phrase, or by six, naming the key and how many belong there: two to five ways people describe the thing before they know its name', () => {
+test('refuses an entry described by one phrase, or by eleven, naming the key and how many belong there: two to ten ways people describe the thing before they know its name', () => {
   // Arrange
   const describedByTwo = {
     title: 'Drawer',
@@ -355,17 +355,7 @@ test('refuses an entry described by one phrase, or by six, naming the key and ho
     ...describedByTwo,
     describedAs: ['panel that slides in from the right'],
   }
-  const describedByFive = {
-    ...describedByTwo,
-    describedAs: [
-      'panel that slides in from the right',
-      'sidebar that opens over the page',
-      'details panel beside a list',
-      'sheet from the edge of the screen',
-      'settings panel that covers part of the page',
-    ],
-  }
-  const describedBySix = {
+  const describedByTen = {
     ...describedByTwo,
     describedAs: [
       'panel that slides in from the right',
@@ -374,15 +364,23 @@ test('refuses an entry described by one phrase, or by six, naming the key and ho
       'sheet from the edge of the screen',
       'settings panel that covers part of the page',
       'menu that comes in from the side',
+      'filter list that pulls out and goes back',
+      'something I want to open without leaving the list',
+      'extra controls tucked behind the edge',
+      'a strip that appears when I tap the three lines',
     ],
+  }
+  const describedByEleven = {
+    ...describedByTen,
+    describedAs: [...describedByTen.describedAs, 'one phrase too many'],
   }
 
   // Act
   const problems = [
     describedByOne,
     describedByTwo,
-    describedByFive,
-    describedBySix,
+    describedByTen,
+    describedByEleven,
   ].map(
     (frontmatter) =>
       TERM_PAGE.safeParse(frontmatter).error?.issues.map(
@@ -393,12 +391,12 @@ test('refuses an entry described by one phrase, or by six, naming the key and ho
   // Assert
   expect(problems).toEqual([
     [
-      'describedAs: Write two to five phrases: the ways people describe the thing before they know its name.',
+      'describedAs: Write two to ten phrases: the ways people describe the thing before they know its name.',
     ],
     [],
     [],
     [
-      'describedAs: Write two to five phrases: the ways people describe the thing before they know its name.',
+      'describedAs: Write two to ten phrases: the ways people describe the thing before they know its name.',
     ],
   ])
 })
@@ -1089,7 +1087,7 @@ test('a source of a page is written whole: its address on the web, its title, it
   ])
 })
 
-test('an entry is described in Japanese too, by two to five phrases that hold Japanese writing; one without them, or with a phrase in Latin letters alone, is refused, naming the key', () => {
+test('an entry is described in Japanese too, by two to ten phrases that hold Japanese writing; one without them, or with a phrase in Latin letters alone, is refused, naming the key', () => {
   // Arrange
   const entry = {
     title: 'Drawer',
@@ -1124,7 +1122,7 @@ test('an entry is described in Japanese too, by two to five phrases that hold Ja
     [],
     ['describedAsJa: Invalid input: expected array, received undefined'],
     [
-      'describedAsJa: Write two to five phrases: the ways people describe the thing before they know its name.',
+      'describedAsJa: Write two to ten phrases: the ways people describe the thing before they know its name.',
     ],
     [
       'describedAsJa.1: Write the phrase in Japanese: the way a person describes the thing in that language before they know its name.',

@@ -14,12 +14,22 @@ describedAs:
   - 'a long page of cards that a blind person can still hop through one by one'
   - 'the scroll-and-more-appears page, where Page Down jumps to the next post'
   - 'a stream that has no end until it suddenly says you have seen everything'
+  - endless scrolling that blind users can still step through post by post
+  - list that grows as I read and has an unknown total
+  - news reader showing more stories automatically near the bottom
+  - marking a list as busy while extra posts are being fetched
+  - leaving a long timeline with Ctrl and End keys
 describedAsJa:
   - 'スクロールするとどんどん続きが出てくる、終わりの見えない投稿の流れ'
   - '下へ進むたびに新しい投稿が足されていくタイムラインのような画面'
   - '長く続くカードの並びを、目の見えない人も一つずつ飛びながら読める仕組み'
   - 'Page Downで次の投稿へ移れる、読み込みつづける一覧'
   - '最後まで来ると「これで全部です」と出る、追加読み込みのある並び'
+  - 無限スクロールの一覧を、読み上げ利用者が一件ずつ移動できる仕組み
+  - 読み進めるほど増えて全体の件数が分からない、ニュースの一覧
+  - 追加の投稿を取得している間は、読み込み中であることを支援技術に伝える属性
+  - SNSのタイムラインで、ページ送りボタンなしに続きを読み進めたい
+  - 次の記事と前の記事にキーで移れて、読み込み失敗時に再試行もできる一覧
 notTheSameAs:
   - entry: list
     difference: 'a fixed set of items, where a feed grows while it is read and has to say how many items it has so far'
@@ -95,11 +105,39 @@ search:
     - have
     - seen
     - everything
+    - endless
+    - scrolling
+    - users
+    - step
+    - list
+    - grows
+    - read
+    - unknown
+    - total
+    - reader
+    - showing
+    - more
+    - stories
+    - automatically
+    - near
+    - marking
+    - busy
+    - extra
+    - being
+    - fetched
+    - leaving
+    - ctrl
+    - keys
     - スクロールするとどんどん続きが出てくる、終わりの見えない投稿の流れ
     - 下へ進むたびに新しい投稿が足されていくタイムラインのような画面
     - 長く続くカードの並びを、目の見えない人も一つずつ飛びながら読める仕組み
     - Page Downで次の投稿へ移れる、読み込みつづける一覧
     - 最後まで来ると「これで全部です」と出る、追加読み込みのある並び
+    - 無限スクロールの一覧を、読み上げ利用者が一件ずつ移動できる仕組み
+    - 読み進めるほど増えて全体の件数が分からない、ニュースの一覧
+    - 追加の投稿を取得している間は、読み込み中であることを支援技術に伝える属性
+    - SNSのタイムラインで、ページ送りボタンなしに続きを読み進めたい
+    - 次の記事と前の記事にキーで移れて、読み込み失敗時に再試行もできる一覧
 ---
 
 <EntryPage />

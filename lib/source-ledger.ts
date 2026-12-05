@@ -256,29 +256,25 @@ export function hashOfHashes(hashes: readonly string[]): string {
 }
 
 /**
- * Compares a walk of the owner's folders with the ledger, and says each thing that does not agree: a file or a session
- * with no row, and a row that matches no file or session.
- *
- * `pnpm sources:ledger` calls it with the walk of this machine; CI cannot, since the folders are not there.
+ * Compares the files of a walk with the file rows of the ledger: a file or a found design with no row, and a row that
+ * matches no file.
  *
  * @param walked - The sessions the walk found.
  * @param ledger - The ledger.
- * @returns One sentence for each disagreement, naming the first characters of the hash; none when all agree.
- *
- * @example
- * ```ts
- * walkProblems(walkSessions(home), readSourceLedger()) // => []
- * ```
+ * @param foundDesigns - The SHA-256 of each file of the folder of found designs.
+ * @returns One sentence for each file or row that does not agree.
  */
-export function walkProblems(
+function fileWalkProblems(
   walked: readonly WalkedSession[],
   ledger: SourceLedger,
+  foundDesigns: readonly string[],
 ): string[] {
   const problems: string[] = []
-  const walkedFiles = new Set(walked.flatMap((session) => session.files))
+  const sessionFiles = new Set(walked.flatMap((session) => session.files))
+  const foundFiles = new Set(foundDesigns)
   const rowedFiles = new Set(ledger.files.map((row) => row.hash))
   // A file the ledger does not know has no destination yet
-  for (const hash of [...walkedFiles].toSorted()) {
+  for (const hash of [...sessionFiles].toSorted()) {
     // The ledger holds no row for this file
     if (!rowedFiles.has(hash)) {
       problems.push(
@@ -286,15 +282,40 @@ export function walkProblems(
       )
     }
   }
+  // A found design the ledger does not know has no destination yet, and is named by its hash
+  for (const hash of [...foundFiles].toSorted()) {
+    // The ledger holds no row for this capture (a hash a session holds too was named above)
+    if (!rowedFiles.has(hash) && !sessionFiles.has(hash)) {
+      problems.push(
+        `A found design (${shown(hash)}) has no row in ${SOURCE_LEDGER_FILE}: give it a destination.`,
+      )
+    }
+  }
   // A row for a file that is no longer there was written for another file
   for (const hash of [...rowedFiles].toSorted()) {
-    // No file of the walk has this row’s hash
-    if (!walkedFiles.has(hash)) {
+    // No file of the walk has this row's hash
+    if (!sessionFiles.has(hash) && !foundFiles.has(hash)) {
       problems.push(
         `A row of ${SOURCE_LEDGER_FILE} (${shown(hash)}) matches no file of the walk: remove it.`,
       )
     }
   }
+  return problems
+}
+
+/**
+ * Compares the sessions of a walk with the session rows of the ledger: a session with no row, a row with no session,
+ * and a row whose manifest is no longer the session's.
+ *
+ * @param walked - The sessions the walk found.
+ * @param ledger - The ledger.
+ * @returns One sentence for each session or row that does not agree.
+ */
+function sessionWalkProblems(
+  walked: readonly WalkedSession[],
+  ledger: SourceLedger,
+): string[] {
+  const problems: string[] = []
   const walkedSessions = new Map(
     walked.map((session) => [hashOfHashes(session.files), session.manifest]),
   )
@@ -327,6 +348,36 @@ export function walkProblems(
   return problems
 }
 
+/**
+ * Compares a walk of the owner's folders with the ledger, and says each thing that does not agree: a file, a found
+ * design or a session with no row, and a row that matches no file.
+ *
+ * `pnpm sources:ledger` calls it with the walk of this machine; CI cannot, since the folders are not there. The found
+ * designs (`PRODUCT_GOAL.md`, "載せるもの 2", "見つけた design") are files with no session: each has a row of its own,
+ * by hash, and a capture with no row is named by the first characters of its hash.
+ *
+ * @param walked - The sessions the walk found.
+ * @param ledger - The ledger.
+ * @param foundDesigns - The SHA-256 of each file of the folder of the owner's found designs, in no order; the same
+ * hash twice counts as one file with a row.
+ * @returns One sentence for each disagreement, naming the first characters of the hash; none when all agree.
+ *
+ * @example
+ * ```ts
+ * walkProblems(walkSessions(home), readSourceLedger(), walkFoundDesigns(root, home)) // => []
+ * ```
+ */
+export function walkProblems(
+  walked: readonly WalkedSession[],
+  ledger: SourceLedger,
+  foundDesigns: readonly string[],
+): string[] {
+  return [
+    ...fileWalkProblems(walked, ledger, foundDesigns),
+    ...sessionWalkProblems(walked, ledger),
+  ]
+}
+
 /** How many files went where: by the files of the walk, and by the distinct hashes the ledger holds. */
 interface DestinationCounts {
   /** The files of the walk, a file with the same bytes as another counted each time. */
@@ -348,26 +399,28 @@ interface DestinationCounts {
 }
 
 /**
- * Counts the files of a walk by their destination, so that the script can say how many went into variants, how many
- * into checks and how many stayed out.
+ * Counts a list of files by their destination: how many went into variants, how many into checks and how many stayed
+ * out, by files and by distinct hashes.
  *
- * @param walked - The sessions the walk found.
+ * {@link destinationCounts} counts the files of the sessions with it, and `pnpm sources:ledger` counts the found designs
+ * and the two together with it.
+ *
+ * @param files - The SHA-256 of each file; a file with the same bytes as another is counted each time.
  * @param ledger - The ledger.
  * @returns The counts; a file with no row is in none of the three (the script fails on it before it prints this).
  *
  * @example
  * ```ts
- * destinationCounts(walked, ledger).filesBy // => { variant: 280, check: 40, notBroughtIn: 256 }
+ * countDestinations(walkFoundDesigns(root, home), ledger).hashesBy // => { variant: 98, check: 3, notBroughtIn: 8 }
  * ```
  */
-export function destinationCounts(
-  walked: readonly WalkedSession[],
+export function countDestinations(
+  files: readonly string[],
   ledger: SourceLedger,
 ): DestinationCounts {
   const kindOf = new Map(ledger.files.map((row) => [row.hash, row.to.kind]))
   const filesBy = { variant: 0, check: 0, notBroughtIn: 0 }
   const hashesBy = { variant: 0, check: 0, notBroughtIn: 0 }
-  const files = walked.flatMap((session) => session.files)
   const hashes = new Set(files)
   const tally = (
     by: { variant: number; check: number; notBroughtIn: number },
@@ -392,6 +445,58 @@ export function destinationCounts(
     tally(hashesBy, hash)
   }
   return { files: files.length, hashes: hashes.size, filesBy, hashesBy }
+}
+
+/**
+ * Counts the files of a walk of the sessions by their destination, so that the script can say how many went into
+ * variants, how many into checks and how many stayed out.
+ *
+ * @param walked - The sessions the walk found.
+ * @param ledger - The ledger.
+ * @returns The counts; a file with no row is in none of the three (the script fails on it before it prints this).
+ *
+ * @example
+ * ```ts
+ * destinationCounts(walked, ledger).filesBy // => { variant: 280, check: 40, notBroughtIn: 256 }
+ * ```
+ */
+export function destinationCounts(
+  walked: readonly WalkedSession[],
+  ledger: SourceLedger,
+): DestinationCounts {
+  return countDestinations(
+    walked.flatMap((session) => session.files),
+    ledger,
+  )
+}
+
+/**
+ * Words the counts of a list of files as the lines the script prints: by files and by distinct hashes, and, when a
+ * hash has no row, how many have none, so that a capture with no destination is counted where the counts are read.
+ *
+ * @param counts - The counts of {@link countDestinations} or {@link destinationCounts}.
+ * @returns `Files by destination: ...` and `Distinct hashes by destination: ...`, and `N distinct hashes have no row.`
+ * when some have none.
+ *
+ * @example
+ * ```ts
+ * destinationLines(counts)[0] // => 'Files by destination: 280 into variants, 40 into checks, 256 not brought in.'
+ * ```
+ */
+export function destinationLines(counts: DestinationCounts): string[] {
+  const hashesWithRow =
+    counts.hashesBy.variant +
+    counts.hashesBy.check +
+    counts.hashesBy.notBroughtIn
+  const hashesWithoutRow = counts.hashes - hashesWithRow
+  return [
+    `Files by destination: ${counts.filesBy.variant} into variants, ${counts.filesBy.check} into checks, ${counts.filesBy.notBroughtIn} not brought in.`,
+    `Distinct hashes by destination: ${counts.hashesBy.variant} into variants, ${counts.hashesBy.check} into checks, ${counts.hashesBy.notBroughtIn} not brought in.`,
+    // A hash with no row is named by the problems; here it is counted
+    ...(hashesWithoutRow > 0
+      ? [`${hashesWithoutRow} distinct hashes have no row.`]
+      : []),
+  ]
 }
 
 /**

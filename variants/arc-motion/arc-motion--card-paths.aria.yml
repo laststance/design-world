@@ -1,0 +1,18 @@
+- main:
+  - heading "Arc motion" [level=1]
+  - paragraph: "A card that crosses the screen on a diagonal looks mechanical on a straight path. Choose Move to play all three cards, then read the dots: each one is where the card is after another eighth of its time."
+  - group "Cards":
+    - text: Cards
+    - radio "● At rest" [checked]
+    - text: ● At rest
+    - radio "○ Move"
+    - text: ○ Move
+  - paragraph: "Your system asks for reduced motion: Move puts each card at its goal at once. The dots still show the path it would have taken."
+  - 'heading "Straight: one curve on both axes" [level=2]'
+  - paragraph: "x and y: cubic-bezier(0.4, 0, 0.2, 1)"
+  - paragraph: Both numbers move together, so the card runs down a ruled line.
+  - 'heading "Arc: one curve for each axis" [level=2]'
+  - paragraph: "x: ease-out, y: ease-in, same 1000 ms"
+  - paragraph: The sideways move finishes early and the rise finishes late, so the path bows. Same start, same goal.
+  - 'heading "One axis: no arc" [level=2]'
+  - paragraph: A card that only moves sideways stays on a straight line. Bending a one-axis move adds a wobble that looks unsure.

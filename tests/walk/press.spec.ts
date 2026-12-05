@@ -10,6 +10,8 @@ const CONTROLS = [
   '[data-blume-header] :is(a, button)',
   // "You are here" slides to its row as a picture; a press on it would only open the page the reader is on
   '[data-blume-nav-tree] a:not([aria-current])',
+  // A group of the page tree opens and closes by a press on its summary, which is no link
+  '[data-blume-nav-tree] summary',
 ]
 
 /**

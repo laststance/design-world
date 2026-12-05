@@ -1,0 +1,35 @@
+- main:
+  - heading "Check your answers before you send your application" [level=1]
+  - paragraph: The last page of a made-up form. Every answer stands under its question with a Change link. Press a Change link to see where it would take the reader.
+  - region "Applicant":
+    - heading "Applicant" [level=2]
+    - term: Full name
+    - definition: Alex Rivera
+    - definition:
+      - link "Change full name":
+        - /url: "#change-name"
+    - term: Email address
+    - definition: alex@example.test
+    - definition:
+      - link "Change email address":
+        - /url: "#change-email"
+    - term: Phone number
+    - definition: Not provided
+    - definition:
+      - link "Add phone number":
+        - /url: "#change-phone"
+    - term: Delivery notes Hover (held on)
+    - definition: Leave the parcel with the neighbour
+    - definition:
+      - link "Change delivery notes":
+        - /url: "#change-notes"
+    - term: Delivery date Focus (held on)
+    - definition: Tuesday 15 December
+    - definition:
+      - link "Change delivery date":
+        - /url: "#change-date"
+  - region "Now send your application":
+    - heading "Now send your application" [level=2]
+    - paragraph: Your application is not sent yet. By sending it you confirm that these answers are correct.
+    - button "Send application"
+  - paragraph: "Real hover and keyboard focus work on every link and the button: press Tab, then Enter."

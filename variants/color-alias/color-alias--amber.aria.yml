@@ -1,0 +1,50 @@
+- main:
+  - heading "Color alias" [level=1]
+  - paragraph: "A second name pointing at an existing scale. An alias holds no colour of its own: the value stays one layer down, and the alias says what the colour is for. One amber scale can answer to several meanings. Switch the theme and watch which names move."
+  - group "Theme":
+    - text: Theme
+    - radio "● Light" [checked]
+    - text: ● Light
+    - radio "○ Dark"
+    - text: ○ Dark
+  - heading "Three aliases over one amber scale" [level=2]
+  - table:
+    - rowgroup:
+      - row "Alias Points at Resolves to":
+        - columnheader "Alias"
+        - columnheader "Points at"
+        - columnheader "Resolves to"
+    - rowgroup:
+      - 'row "color-warning amber-500 #d4890a"':
+        - rowheader "color-warning":
+          - code: color-warning
+        - cell "amber-500":
+          - code: amber-500
+        - cell "#d4890a":
+          - code: "#d4890a"
+      - 'row "color-pending amber-300 #f0c260"':
+        - rowheader "color-pending":
+          - code: color-pending
+        - cell "amber-300":
+          - code: amber-300
+        - cell "#f0c260":
+          - code: "#f0c260"
+      - 'row "color-warning-surface amber-100 #fbefd2"':
+        - rowheader "color-warning-surface":
+          - code: color-warning-surface
+        - cell "amber-100":
+          - code: amber-100
+        - cell "#fbefd2":
+          - code: "#fbefd2"
+  - paragraph: "Yellow serves as both warning and pending without a second scale. The last alias is mutable: it resolves to a different step in the light theme and the dark one, and nothing that asks for it is edited."
+  - heading "A banner that asks for the alias" [level=2]
+  - paragraph: Your plan renews in three days.
+  - paragraph:
+    - text: The banner reads
+    - code: color-warning-surface
+    - text: for its fill and keeps its text readable in both themes. Swapping the theme edits the alias table and nothing else.
+  - heading "Keep the chain at two hops" [level=2]
+  - text: "button.background -> color-warning -> amber-500 = #d4890a"
+  - paragraph: "Two hops: the resolved value can be read at a glance."
+  - text: button.background -> a -> b -> c -> d -> amber-500 = ?
+  - paragraph: "Five hops: nobody can see the value without tracing it. Print the resolved value beside the name in tooling."

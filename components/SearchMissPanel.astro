@@ -63,6 +63,8 @@ const miss = searchMiss(loadCatalog())
     color: var(--fg-2);
     font-size: var(--type-compact);
     line-height: 1.5;
+    /* Two or three lines of advice end on more than a word ("instead."), in the three engines */
+    text-wrap: balance;
   }
 
   .miss-label {

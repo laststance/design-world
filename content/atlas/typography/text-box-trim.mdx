@@ -14,12 +14,22 @@ describedAs:
   - 'making the space around a heading equal the gap you typed, with no hidden air over the capitals'
   - 'a way to remove the mystery empty strip that sits above the first line of a paragraph'
   - 'a box that starts exactly at the top of the capital letters and ends exactly at the line they stand on'
+  - design tools measure to letter tops but browsers add air above
+  - a CSS property that replaces my negative-margin hack for tightening line boxes
+  - ascent and descent room built into each font that I cannot remove
+  - heading gaps differ from my design file, drawn to letter edges
+  - badge lettering looks off-centre because the line carries spare room
 describedAsJa:
   - '文字の上下に残る余白の帯を切り落として、箱を文字にぴったり合わせること'
   - '余白の数字は同じなのに、ボタンのラベルが少し上や下に寄って見えるのを直す方法'
   - '見出しのまわりの余白を、書いた数値どおりの見た目にして、大文字の上に隠れた空きをなくすこと'
   - '段落の最初の行の上に勝手にある、正体不明の空きを取り除くやり方'
   - '大文字の上端から始まり、文字が立つ線で終わる箱'
+  - デザインでは文字の端から測った余白なのに、ブラウザだと余計な隙間が出る
+  - 負のマージンで打ち消していた文字上下の空きを、CSSの新しい指定で消したい
+  - フォントのアセントとディセントのせいで入る、行ボックスの上下の余分な空き
+  - バッジやチップの中の文字が、上下ど真ん中に見えない原因
+  - 見出しの上の余白がデザイン案より広くなってしまうとき、確かめる点
 notTheSameAs:
   - entry: line-height
     difference: 'sets the distance from one baseline to the next; text box trim cuts the space that the box keeps outside the first and last lines and leaves the spacing between lines alone'
@@ -112,11 +122,50 @@ search:
     - ends
     - they
     - stand
+    - design
+    - tools
+    - measure
+    - letter
+    - tops
+    - browsers
+    - add
+    - css
+    - property
+    - replaces
+    - my
+    - negative-margin
+    - hack
+    - tightening
+    - boxes
+    - ascent
+    - descent
+    - room
+    - built
+    - each
+    - font
+    - i
+    - cannot
+    - gaps
+    - differ
+    - file
+    - drawn
+    - edges
+    - badge
+    - lettering
+    - off-centre
+    - because
+    - carries
+    - spare
     - 文字の上下に残る余白の帯を切り落として、箱を文字にぴったり合わせること
     - 余白の数字は同じなのに、ボタンのラベルが少し上や下に寄って見えるのを直す方法
     - 見出しのまわりの余白を、書いた数値どおりの見た目にして、大文字の上に隠れた空きをなくすこと
     - 段落の最初の行の上に勝手にある、正体不明の空きを取り除くやり方
     - 大文字の上端から始まり、文字が立つ線で終わる箱
+    - デザインでは文字の端から測った余白なのに、ブラウザだと余計な隙間が出る
+    - 負のマージンで打ち消していた文字上下の空きを、CSSの新しい指定で消したい
+    - フォントのアセントとディセントのせいで入る、行ボックスの上下の余分な空き
+    - バッジやチップの中の文字が、上下ど真ん中に見えない原因
+    - 見出しの上の余白がデザイン案より広くなってしまうとき、確かめる点
 ---
 
 <EntryPage />

@@ -13,12 +13,22 @@ describedAs:
   - 'a heading that ends up at the bottom of a column with its text on the next column'
   - 'a lonely opening line you read before having to turn to the next page'
   - 'a paragraph that is cut right after its first line by the edge of the column'
+  - rule preventing a paragraph from breaking after a single row
+  - report section title stranded on one sheet while its text starts overleaf
+  - newspaper-style columns where a paragraph's opener gets split from the rest
+  - print stylesheet keeping at least two rows together before the page ends
+  - keeping a caption or table row from splitting across a column break
 describedAsJa:
   - '段落の最初の1行だけが段の下に残され、続きが次の段に送られたもの'
   - 'ページの最下部にぽつんと取り残された、文章の書き出しの行'
   - '見出しだけが段の末尾にあって、本文が次の段から始まってしまう状態'
   - 'ページをめくる前に1行だけ読めてしまう、中途半端な書き出し'
   - '段の境目で、段落が最初の1行のすぐ後に切られてしまうこと'
+  - 段落が段の終わりで一行だけ置かれて次の段へ続くのを防ぐCSS
+  - 印刷した報告書で、節のタイトルだけが紙の下端に残り本文が次の用紙になる
+  - 新聞のような多段組で、段落の書き出しだけが別の段に離れてしまう
+  - 印刷用スタイルシートで、改ページの前に最低二行は残す指定
+  - 図の説明文や表の行が、段の切れ目をまたいで分断されないようにしたい
 notTheSameAs:
   - entry: widow
     difference: 'the short last line of a paragraph stranded at the top of the next column; an orphan is the first line left at the bottom of the previous one'
@@ -79,11 +89,44 @@ search:
     - right
     - first
     - edge
+    - rule
+    - preventing
+    - breaking
+    - row
+    - report
+    - section
+    - title
+    - stranded
+    - sheet
+    - starts
+    - overleaf
+    - newspaper-style
+    - columns
+    - paragraph's
+    - opener
+    - split
+    - print
+    - stylesheet
+    - keeping
+    - least
+    - two
+    - rows
+    - together
+    - caption
+    - table
+    - splitting
+    - across
+    - break
     - 段落の最初の1行だけが段の下に残され、続きが次の段に送られたもの
     - ページの最下部にぽつんと取り残された、文章の書き出しの行
     - 見出しだけが段の末尾にあって、本文が次の段から始まってしまう状態
     - ページをめくる前に1行だけ読めてしまう、中途半端な書き出し
     - 段の境目で、段落が最初の1行のすぐ後に切られてしまうこと
+    - 段落が段の終わりで一行だけ置かれて次の段へ続くのを防ぐCSS
+    - 印刷した報告書で、節のタイトルだけが紙の下端に残り本文が次の用紙になる
+    - 新聞のような多段組で、段落の書き出しだけが別の段に離れてしまう
+    - 印刷用スタイルシートで、改ページの前に最低二行は残す指定
+    - 図の説明文や表の行が、段の切れ目をまたいで分断されないようにしたい
 ---
 
 <EntryPage />
