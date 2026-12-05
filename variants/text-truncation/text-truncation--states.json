@@ -4,6 +4,7 @@
   "title": "Cut and expand text",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "One-line, two-line and middle cuts that each open to the whole text, plus a hover cell and a box width switch.",
   "platform": "web",
   "movesByItself": false,

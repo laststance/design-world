@@ -1,0 +1,35 @@
+- main:
+  - heading "Combobox" [level=1]
+  - paragraph: A text field joined to a popup list. Typing narrows the list, and choosing an option puts its value in the field.
+  - checkbox "Play"
+  - text: Play
+  - heading "Rest" [level=2]
+  - paragraph: A real field with a list behind it. Type de and your browser lists the matching teams.
+  - text: Assign to team
+  - combobox "Assign to team"
+  - heading "Hover" [level=2]
+  - paragraph: The edge lightens under the pointer. The second field holds it on.
+  - paragraph: "Second field: hover held on."
+  - heading "Focus" [level=2]
+  - paragraph: Tab to the first field for the real ring. The second field holds it on.
+  - textbox "Team, real focus":
+    - /placeholder: Search teams
+  - textbox "Team, focus held on":
+    - /placeholder: Search teams
+  - paragraph: "Second field: focus held on."
+  - heading "Open, typing" [level=2]
+  - paragraph: The list shows only the matches. The typed letters are bold.
+  - heading "Chosen" [level=2]
+  - paragraph: The list closes and the value stays in the field. The chosen option carries a check.
+  - heading "No match" [level=2]
+  - paragraph: The list stays open and says that nothing matches.
+  - heading "Loading" [level=2]
+  - paragraph: Matches come from a server. The ring turns only while Play is ticked.
+  - heading "Error" [level=2]
+  - paragraph: The text matches no option. The field is outlined and the message says what to do.
+  - textbox "Team" [invalid]: Desgin
+  - paragraph: Pick a team from the list.
+  - heading "Disabled and read-only" [level=2]
+  - paragraph: Disabled is dimmed and takes no focus. Read-only keeps focus and shows its value.
+  - textbox "Team, disabled" [disabled]: Design
+  - textbox "Team, read-only": Design

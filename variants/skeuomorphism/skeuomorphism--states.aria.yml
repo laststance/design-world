@@ -1,0 +1,45 @@
+- main:
+  - heading "Leather, paper and metal" [level=1]
+  - paragraph: "The screen is drawn as the real objects it replaces: a stitched leather cover, a ruled paper pad and a brushed metal button, all lit from above."
+  - heading "Rest" [level=2]
+  - paragraph: "One work screen as a leather notebook: a paper card, a metal button, a brass label."
+  - text: Invoice 1041 Draft Client
+  - textbox "Client": Northwind Studio
+  - switch "Auto-remind On" [checked]
+  - text: Auto-remind On Export 62%
+  - progressbar "Export"
+  - button "Send invoice"
+  - heading "Hover" [level=2]
+  - paragraph: Live first, held on second. The metal brightens and the label is underlined.
+  - button "Send invoice"
+  - button "Send invoice"
+  - heading "Focus" [level=2]
+  - paragraph: Tab to the first. The others hold focus on. A cream ring is added; on paper it is dark brown.
+  - button "Send invoice"
+  - button "Send invoice"
+  - text: Client
+  - textbox "Client": Northwind Studio
+  - heading "Pressed" [level=2]
+  - paragraph: Hold the first down. The second is held on. The metal goes dark at the top and the button sinks.
+  - button "Send invoice"
+  - button "Send invoice"
+  - heading "Disabled" [level=2]
+  - paragraph: Real disabled controls take no focus. Dull flat metal with no shine, no bevel.
+  - button "Send invoice" [disabled]
+  - text: Client
+  - textbox "Client" [disabled]: Northwind Studio
+  - switch "Auto-remind On" [checked] [disabled]
+  - text: Auto-remind On
+  - heading "On and off" [level=2]
+  - paragraph: Click or press Space to flip either. A groove with a polished metal ball. Green and the word say On.
+  - switch "Weekly digest Off"
+  - text: Weekly digest Off
+  - switch "Team alerts On" [checked]
+  - text: Team alerts On
+  - heading "Traits" [level=2]
+  - paragraph: Four traits of the style, in words.
+  - list:
+    - listitem: Real materials. Leather, paper and brushed metal are imitated, with visible grain.
+    - listitem: One light from above. Raised parts have a bright top edge; fields are cut into the surface.
+    - listitem: Crafted details. Stitching, ruled lines and engraved labels show how the real thing was made.
+    - listitem: A familiar object. The whole screen is a notebook, so its use needs no explaining.

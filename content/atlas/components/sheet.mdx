@@ -1,0 +1,107 @@
+---
+title: 'Sheet'
+description: "A sheet is a panel that hangs from the title bar of one window, takes over that window with a focused task such as a confirmation or a short form, and leaves the app's other windows usable."
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Window-modal dialog'
+  - 'Attached sheet'
+describedAs:
+  - "a box that slides down from a window's top and blocks only that window until you answer"
+  - "a box attached to the window's title bar asking you to confirm or fill something in"
+  - 'the question that drops onto one window when you delete or save, while other windows keep working'
+  - 'a popup that hangs off the top of a window rather than sitting over everything'
+  - 'a question box you cannot click away from, because its window stays blocked until you press a button'
+describedAsJa:
+  - 'ウィンドウの上端からすっと降りてきて、答えるまでそのウィンドウだけ操作できなくなる小さな画面'
+  - 'タイトルバーにくっついて現れる、確認や入力のための小さな画面'
+  - '書類を閉じるときの「保存しますか？」で、そのウィンドウにだけぶら下がって出てくる確認'
+  - '外側をクリックしても閉じず、ボタンを押すまで後ろのウィンドウだけが動かせない確認の画面'
+  - 'ポップアップと呼ばれがちだが、画面全体ではなく一つのウィンドウにだけ付く、上から出る入力画面'
+notTheSameAs:
+  - entry: modal
+    difference: 'blocks the whole app from the middle of the screen, where a sheet blocks only the window it hangs from'
+  - entry: drawer
+    difference: 'slides in from a side edge and often leaves the page usable, where a sheet hangs from the top and is modal'
+usedFor: "Desktop document apps use a sheet for a focused question about the document in front of the person: confirm a delete, choose where to save, fill in a short form. Because the sheet belongs to one window, the person can still use the app's other windows. Pick a sheet when the answer affects only that window, and a dialog when the whole app must wait."
+checks:
+  - 'The sheet is attached to the top edge of its parent window, not floating in the middle of the screen.'
+  - "The parent window is dimmed and cannot be used, while the app's other windows still work."
+  - 'Focus moves into the sheet and returns to the control that opened it when the sheet closes.'
+  - 'The default button is clearly marked, and Escape cancels.'
+  - 'The buttons are named for what they do, such as Archive and Cancel, not OK.'
+read:
+  - title: 'Sheet'
+    url: 'https://namethatui.com/macos/sheet'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'the heading "Sheet" and the line "also called window-modal dialog, document-modal dialog, attached sheet"'
+  - title: 'Sheets'
+    url: 'https://developer.apple.com/design/human-interface-guidelines/sheets'
+    publisher: 'Apple Human Interface Guidelines'
+    kind: 'Guidelines'
+    lookFor: 'the heading "Sheets" and the sentence "A sheet helps people perform a scoped task"'
+  - title: 'Modal Dialog vs. Drawer vs. Sheet'
+    url: 'https://namethatui.com/web/dialog-drawer-sheet'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'the heading "Modal Dialog vs. Drawer vs. Sheet"'
+  - title: 'Modal window'
+    url: 'https://en.wikipedia.org/wiki/Modal_window'
+    publisher: 'Wikipedia'
+    kind: 'Reference'
+    lookFor: 'the heading "Modal sheets in Mac OS X"'
+see: []
+platform: desktop
+tier: 3
+search:
+  keywords:
+    - window-modal dialog
+    - attached sheet
+    - box
+    - slides
+    - down
+    - window's
+    - top
+    - blocks
+    - only
+    - window
+    - you
+    - answer
+    - title
+    - bar
+    - asking
+    - confirm
+    - fill
+    - something
+    - question
+    - drops
+    - one
+    - delete
+    - save
+    - other
+    - windows
+    - keep
+    - working
+    - popup
+    - hangs
+    - rather
+    - sitting
+    - everything
+    - cannot
+    - click
+    - away
+    - because
+    - stays
+    - blocked
+    - press
+    - button
+    - ウィンドウの上端からすっと降りてきて、答えるまでそのウィンドウだけ操作できなくなる小さな画面
+    - タイトルバーにくっついて現れる、確認や入力のための小さな画面
+    - 書類を閉じるときの「保存しますか？」で、そのウィンドウにだけぶら下がって出てくる確認
+    - 外側をクリックしても閉じず、ボタンを押すまで後ろのウィンドウだけが動かせない確認の画面
+    - ポップアップと呼ばれがちだが、画面全体ではなく一つのウィンドウにだけ付く、上から出る入力画面
+---
+
+<EntryPage />

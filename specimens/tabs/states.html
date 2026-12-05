@@ -1,0 +1,428 @@
+<main class="sp" id="sp-top">
+  <h1>Tabs</h1>
+  <p class="lead">
+    A row of labels over one shared panel. One tab is selected, and only its
+    panel is shown.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Rest and selected</h2>
+      <p class="note">
+        Press a label, or Tab in and use the arrow keys. The underline and the
+        heavier weight mark the selected tab.
+      </p>
+      <fieldset class="tabs">
+        <legend class="vh">Project sections</legend>
+        <div class="tl">
+          <label class="tb"
+            ><input class="vh" type="radio" name="tm" id="tm1" checked /><span
+              >Overview</span
+            ></label
+          >
+          <label class="tb"
+            ><input class="vh" type="radio" name="tm" id="tm2" /><span
+              >Activity</span
+            ></label
+          >
+          <label class="tb"
+            ><input class="vh" type="radio" name="tm" id="tm3" /><span
+              >Billing</span
+            ></label
+          >
+        </div>
+        <div class="pn pn1">
+          <b>Overview.</b> Invoice 1041 is due on 14 March. Three of five tasks
+          are done.
+        </div>
+        <div class="pn pn2">
+          <b>Activity.</b> The design team added two files today. The billing
+          team sent a reminder.
+        </div>
+        <div class="pn pn3">
+          <b>Billing.</b> 1,200 paid so far. The next invoice goes out on 1
+          April.
+        </div>
+      </fieldset>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">
+        A fill appears under the pointer. The second row holds it on.
+      </p>
+      <div class="tl">
+        <label class="tb"
+          ><input class="vh" type="radio" name="th1" checked /><span
+            >Overview</span
+          ></label
+        >
+        <label class="tb"
+          ><input class="vh" type="radio" name="th1" /><span
+            >Activity</span
+          ></label
+        >
+        <label class="tb"
+          ><input class="vh" type="radio" name="th1" /><span
+            >Billing</span
+          ></label
+        >
+      </div>
+      <div class="tl">
+        <label class="tb"
+          ><input class="vh" type="radio" name="th2" checked /><span
+            >Overview</span
+          ></label
+        >
+        <label class="tb is-hover"
+          ><input class="vh" type="radio" name="th2" /><span
+            >Activity</span
+          ></label
+        >
+        <label class="tb"
+          ><input class="vh" type="radio" name="th2" /><span
+            >Billing</span
+          ></label
+        >
+      </div>
+      <p class="note">Second row: hover held on, Activity.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">
+        Tab to the first row for the real ring. The second row holds it on.
+      </p>
+      <div class="tl">
+        <label class="tb"
+          ><input class="vh" type="radio" name="tf1" checked /><span
+            >Overview</span
+          ></label
+        >
+        <label class="tb"
+          ><input class="vh" type="radio" name="tf1" /><span
+            >Activity</span
+          ></label
+        >
+        <label class="tb"
+          ><input class="vh" type="radio" name="tf1" /><span
+            >Billing</span
+          ></label
+        >
+      </div>
+      <div class="tl">
+        <label class="tb"
+          ><input class="vh" type="radio" name="tf2" /><span
+            >Overview</span
+          ></label
+        >
+        <label class="tb is-focus"
+          ><input class="vh" type="radio" name="tf2" checked /><span
+            >Activity</span
+          ></label
+        >
+        <label class="tb"
+          ><input class="vh" type="radio" name="tf2" /><span
+            >Billing</span
+          ></label
+        >
+      </div>
+      <p class="note">Second row: focus held on, Activity.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Pressed</h2>
+      <p class="note">
+        The fill darkens while the press is down. Press and hold a tab to see
+        it, or read the held row.
+      </p>
+      <div class="tl">
+        <label class="tb"
+          ><input class="vh" type="radio" name="tp1" checked /><span
+            >Overview</span
+          ></label
+        >
+        <label class="tb is-pressed"
+          ><input class="vh" type="radio" name="tp1" /><span
+            >Activity</span
+          ></label
+        >
+        <label class="tb"
+          ><input class="vh" type="radio" name="tp1" /><span
+            >Billing</span
+          ></label
+        >
+      </div>
+      <p class="note">Pressed, held on, Activity.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Disabled</h2>
+      <p class="note">
+        A tab that cannot be used is dimmed, dashed and says so. It takes no
+        focus.
+      </p>
+      <div class="tl">
+        <label class="tb"
+          ><input class="vh" type="radio" name="td" checked /><span
+            >Home</span
+          ></label
+        >
+        <label class="tb"
+          ><input class="vh" type="radio" name="td" /><span>Files</span></label
+        >
+        <label class="tb"
+          ><input class="vh" type="radio" name="td" disabled /><span
+            >Audit (locked)</span
+          ></label
+        >
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Vertical</h2>
+      <p class="note">
+        Labels stacked at the side. Up and Down move between them.
+      </p>
+      <fieldset class="vt">
+        <legend class="vh">Account sections</legend>
+        <div class="vl">
+          <label class="tb"
+            ><input class="vh" type="radio" name="tv" id="tv1" checked /><span
+              >Profile</span
+            ></label
+          >
+          <label class="tb"
+            ><input class="vh" type="radio" name="tv" id="tv2" /><span
+              >Team</span
+            ></label
+          >
+          <label class="tb"
+            ><input class="vh" type="radio" name="tv" id="tv3" /><span
+              >Plan</span
+            ></label
+          >
+        </div>
+        <div class="vp">
+          <p class="vp1">Name, photo and time zone.</p>
+          <p class="vp2">Five members, two admins.</p>
+          <p class="vp3">Team plan, billed monthly.</p>
+        </div>
+      </fieldset>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .tabs {
+    display: grid;
+    min-width: 0;
+  }
+  .sp .tl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    border-bottom: 2px solid #5a5a5a;
+  }
+  .sp .tb {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    margin-bottom: -2px;
+    padding: 0 12px;
+    border-radius: 8px 8px 0 0;
+    color: #b3b3b3;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .tb::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+  }
+  .sp .tb:has(input:checked) {
+    color: #f5f5f5;
+    font-weight: 600;
+  }
+  .sp .tb:has(input:checked)::after {
+    background: #7cb7ff;
+  }
+  .sp .tb:hover,
+  .sp .tb.is-hover {
+    background: #2a2a2a;
+    color: #fff;
+  }
+  .sp .tb:active,
+  .sp .tb.is-pressed {
+    background: #444;
+    color: #fff;
+  }
+  .sp .tb:has(input:focus-visible),
+  .sp .tb.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: -3px;
+  }
+  .sp .tb:has(input:disabled),
+  .sp .tb:has(input:disabled):hover {
+    background: transparent;
+    color: #999;
+    cursor: not-allowed;
+  }
+  .sp .tb:has(input:disabled)::after {
+    height: 0;
+    border-bottom: 3px dashed #6a6a6a;
+    background: none;
+  }
+  .sp .pn {
+    display: none;
+    padding: 16px;
+    border: 1px solid #5a5a5a;
+    border-top: 0;
+    border-radius: 0 0 10px 10px;
+    background: #1c1c1c;
+  }
+  .sp .tabs:has(#tm1:checked) .pn1,
+  .sp .tabs:has(#tm2:checked) .pn2,
+  .sp .tabs:has(#tm3:checked) .pn3 {
+    display: block;
+  }
+  .sp .vt {
+    display: grid;
+    grid-template-columns: minmax(0, 6rem) minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+  }
+  .sp .vl {
+    display: grid;
+    border-left: 2px solid #5a5a5a;
+  }
+  .sp .vl .tb {
+    justify-content: flex-start;
+    margin: 0 0 0 -2px;
+    padding-left: 16px;
+    border-radius: 0 8px 8px 0;
+  }
+  .sp .vl .tb::after {
+    top: 0;
+    right: auto;
+    width: 3px;
+    height: auto;
+  }
+  .sp .vp {
+    min-height: 44px;
+    padding: 8px 0;
+  }
+  .sp .vp p {
+    display: none;
+  }
+  .sp .vt:has(#tv1:checked) .vp1,
+  .sp .vt:has(#tv2:checked) .vp2,
+  .sp .vt:has(#tv3:checked) .vp3 {
+    display: block;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .tb {
+      transition:
+        background-color 0.15s ease,
+        color 0.15s ease;
+    }
+  }
+</style>

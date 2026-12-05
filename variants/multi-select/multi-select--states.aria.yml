@@ -1,0 +1,53 @@
+- main:
+  - heading "Multi-select" [level=1]
+  - paragraph: One field that holds several chosen values. The list stays open while picks add up, and the field keeps a summary.
+  - checkbox "Play"
+  - text: Play
+  - heading "Open, with choices" [level=2]
+  - paragraph: Tick or untick rows. Each choice becomes a chip in the field, and the line below counts them.
+  - group:
+    - text: Design Urgent
+    - list:
+      - listitem:
+        - checkbox "Design" [checked]
+        - text: Design
+      - listitem:
+        - checkbox "Billing"
+        - text: Billing
+      - listitem:
+        - checkbox "Urgent" [checked]
+        - text: Urgent
+      - listitem:
+        - checkbox "Archive"
+        - text: Archive
+  - paragraph
+  - heading "Rest" [level=2]
+  - paragraph: "Closed and empty: the placeholder says what to pick. Close and clear the field above to see it live."
+  - heading "Count summary" [level=2]
+  - paragraph: A closed field can show a count instead of chips when room is short.
+  - heading "Row hover and focus" [level=2]
+  - paragraph: Tab to the first row for the real ring. The next rows hold hover and focus on.
+  - list:
+    - listitem:
+      - checkbox "Design rest, real hover and focus"
+      - text: Design rest, real hover and focus
+    - listitem:
+      - checkbox "Billing hover held on"
+      - text: Billing hover held on
+    - listitem:
+      - checkbox "Urgent focus held on" [checked]
+      - text: Urgent focus held on
+  - heading "Disabled" [level=2]
+  - paragraph: A dimmed, dashed trigger and a locked row. Neither takes focus.
+  - button "Choose labels" [disabled]
+  - list:
+    - listitem:
+      - checkbox "Archive (locked)" [checked] [disabled]
+      - text: Archive (locked)
+  - heading "Empty search" [level=2]
+  - paragraph: Filtering finds nothing. The chosen rows stay chosen, and the list says so in words.
+  - heading "Loading" [level=2]
+  - paragraph: Options come from a server. The ring turns only while Play is ticked.
+  - heading "Error" [level=2]
+  - paragraph: The form needs at least one. The field is outlined and the message says what to do.
+  - paragraph: Choose at least one label.

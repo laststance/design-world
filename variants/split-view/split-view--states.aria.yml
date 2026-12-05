@@ -1,0 +1,48 @@
+- main:
+  - heading "Split view" [level=1]
+  - paragraph: One window area cut into panes with a divider. A choice in the list pane decides what the detail pane shows.
+  - heading "Rest" [level=2]
+  - paragraph: "Pick a row: the chosen row stays marked while the detail changes. The three options set the list width between a minimum and a maximum."
+  - radiogroup "Projects":
+    - radio "Website" [checked]
+    - text: Website
+    - radio "Hiring"
+    - text: Hiring
+    - radio "Q3 launch"
+    - text: Q3 launch
+  - text: "Website 12 tasks, 3 overdue. Owner: Team Orchid."
+  - radiogroup "List width":
+    - radio "Narrow"
+    - text: Narrow
+    - radio "Medium" [checked]
+    - text: Medium
+    - radio "Wide"
+    - text: Wide
+  - heading "Divider hover" [level=2]
+  - paragraph: The divider lights up, and the pointer becomes a left-right arrow. The second one is held on.
+  - heading "Focus" [level=2]
+  - paragraph: The marked row takes a blue ring. The second list holds it on. A real divider takes the same ring.
+  - radiogroup "Focus, live":
+    - radio "Website" [checked]
+    - text: Website
+    - radio "Hiring"
+    - text: Hiring
+  - radiogroup "Focus, held on":
+    - radio "Website" [checked]
+    - text: Website
+    - radio "Hiring"
+    - text: Hiring
+  - heading "Dragging" [level=2]
+  - paragraph: While the divider is held, it turns blue and a readout shows the list width. The dashed line is where it started.
+  - heading "At the limit" [level=2]
+  - paragraph: The list stops at its minimum width, 112 px, however far the divider is pulled.
+  - heading "Collapsed" [level=2]
+  - paragraph: The list folds away and the detail takes its width. Tick Hide list to try it.
+  - checkbox "Hide list"
+  - text: Hide list
+  - heading "Three panes" [level=2]
+  - paragraph: "The same rule applied twice: a choice in each pane fills the next one."
+  - heading "Narrow window" [level=2]
+  - paragraph: "When panes no longer fit side by side, they stack: the list first, then the detail pushed in with a Back control."
+  - heading "Nothing chosen" [level=2]
+  - paragraph: With no row marked, the detail pane says how to fill itself instead of staying blank.

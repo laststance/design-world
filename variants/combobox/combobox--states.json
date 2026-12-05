@@ -1,0 +1,12 @@
+{
+  "id": "combobox--states",
+  "entry": "combobox",
+  "title": "Combobox states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A real type-ahead field plus drawn closed, hovered, focused, open, chosen, empty, loading, error, disabled and read-only states, each with its name.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "combobox/states.html"
+}

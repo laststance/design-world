@@ -4,6 +4,7 @@
   "title": "Four checkout steps",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "Address, shipping, payment and review as four named steps with an order summary, where the delivery choice changes the total.",
   "platform": "web",
   "movesByItself": false,

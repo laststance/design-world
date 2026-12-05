@@ -4,6 +4,7 @@
   "title": "Choice cards",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-04",
   "keptBecause": "Cards that are real radio buttons, so selection and focus come from the browser.",
   "platform": "web",
   "movesByItself": false,

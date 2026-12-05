@@ -1,0 +1,57 @@
+- main:
+  - heading "Hamburger menu" [level=1]
+  - paragraph: A button of three stacked lines that opens the site navigation, usually as a panel over the page.
+  - heading "Closed" [level=2]
+  - paragraph: Only the button and the page title show. Press Menu to open the drawer.
+  - checkbox "Menu"
+  - text: Menu Team hub
+  - heading "Open" [level=2]
+  - paragraph: The icon becomes a cross, the page dims, and the current page is marked in the list.
+  - checkbox "Menu" [checked]
+  - text: Menu Team hub
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Projects":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Tasks":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Invoices":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Team":
+          - /url: "#sp-top"
+  - heading "Hover" [level=2]
+  - paragraph: The button gets a lighter fill. The second one holds it on.
+  - checkbox "Menu"
+  - text: Menu Team hub Real hover
+  - checkbox "Menu"
+  - text: Menu Team hub Hover, held on
+  - heading "Focus" [level=2]
+  - paragraph: Tab to the first for the real ring. The second holds the focus on.
+  - checkbox "Menu"
+  - text: Menu Team hub Real focus
+  - checkbox "Menu"
+  - text: Menu Team hub Focus, held on
+  - heading "Pressed" [level=2]
+  - paragraph: Darker fill while the button is held down.
+  - checkbox "Menu"
+  - text: Menu Team hub Pressed, held on
+  - heading "Wide screen" [level=2]
+  - paragraph: With room for the links, all four stand in the bar, the current page is underlined, and no button is needed.
+  - navigation "Main, wide screen":
+    - list:
+      - listitem:
+        - link "Projects":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Tasks":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Invoices":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Team":
+          - /url: "#sp-top"

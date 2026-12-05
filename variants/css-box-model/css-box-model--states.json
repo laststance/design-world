@@ -4,6 +4,7 @@
   "title": "Four nested boxes",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "Margin, border, padding and content drawn nested, with content-box and border-box widths as numbers, and a real box that switches box-sizing.",
   "platform": "web",
   "movesByItself": false,

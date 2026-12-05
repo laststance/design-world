@@ -4,6 +4,7 @@
   "title": "Grid areas",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "Five named areas take 3, 2 and 1 column forms with an amber gap, and a live grid picks its form from its width and a gap radio.",
   "platform": "web",
   "movesByItself": false,
