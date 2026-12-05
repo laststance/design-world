@@ -7,7 +7,7 @@
   {
     "entry": "alt-text",
     "language": "en",
-    "text": "what a blind visitor hears instead of seeing a photo on a website"
+    "text": "a short sentence read out loud for a photo that someone is unable to look at on a web page"
   },
   {
     "entry": "avatar",
@@ -17,12 +17,12 @@
   {
     "entry": "backdrop-blur",
     "language": "en",
-    "text": "a half see-through pane with the picture behind it all smudged and soft"
+    "text": "a half see-through pane where whatever lies underneath looks smudged and soft"
   },
   {
     "entry": "badge",
     "language": "en",
-    "text": "the little red number on an app icon"
+    "text": "a small red circle with a count in it, sitting on the corner of an app's icon"
   },
   {
     "entry": "bar-chart",
@@ -42,7 +42,7 @@
   {
     "entry": "bottom-navigation",
     "language": "en",
-    "text": "the strip of icons along the lower edge of a phone app for moving between main sections"
+    "text": "the row of icons stuck at the foot of a phone app's screen for moving between its main sections"
   },
   {
     "entry": "box-shadow",
@@ -52,7 +52,7 @@
   {
     "entry": "breadcrumbs",
     "language": "en",
-    "text": "the small trail of links near a page title that goes Home, then a category, then this page"
+    "text": "the small trail of links above a page's heading that goes Home, then a category, then this page"
   },
   {
     "entry": "breakpoints",
@@ -92,7 +92,7 @@
   {
     "entry": "dark-mode",
     "language": "en",
-    "text": "switching an app to a dark look so it is easier on the eyes at night"
+    "text": "switching an app to a dark look so it does not hurt my eyes at night"
   },
   {
     "entry": "dark-mode-system-setting",
@@ -107,7 +107,7 @@
   {
     "entry": "divider",
     "language": "ja",
-    "text": "項目と項目の間に引いてある薄い線"
+    "text": "並んだ二つのものを区切っている、目立たない細い線"
   },
   {
     "entry": "drawer",
@@ -207,7 +207,7 @@
   {
     "entry": "list",
     "language": "ja",
-    "text": "箇条書きの黒丸が付いて縦に並んでいる項目"
+    "text": "先頭に黒い丸がついた短い文が上から下へ連なっているもの"
   },
   {
     "entry": "margin",
@@ -237,7 +237,7 @@
   {
     "entry": "pagination",
     "language": "en",
-    "text": "the row of 1 2 3 ... 10 at the bottom of a list of search results"
+    "text": "the little numbered buttons with arrows beneath a list of search results, for moving on to the following set"
   },
   {
     "entry": "pointer",
@@ -282,7 +282,7 @@
   {
     "entry": "scrollbar",
     "language": "ja",
-    "text": "長いページの右端にある、動かすと上下に移れる細い棒"
+    "text": "縦に長い文章の端にある、つまんで動かすと上や下に移れる細い棒"
   },
   {
     "entry": "select",
@@ -312,7 +312,7 @@
   {
     "entry": "skeleton",
     "language": "en",
-    "text": "grey boxes that shimmer where the text will appear while a page loads"
+    "text": "grey blocks that pulse and stand in for the words and pictures until the page has loaded"
   },
   {
     "entry": "skip-link",
@@ -693,5 +693,210 @@
     "entry": "placeholder-text",
     "language": "ja",
     "text": "入力欄の中に薄く出ている、何を書けばよいかの例"
+  },
+  {
+    "entry": "typewriter",
+    "language": "ja",
+    "text": "文字が一文字ずつ打たれていくように現れて、最後に縦棒が点滅している見出しの動き"
+  },
+  {
+    "entry": "live-activity",
+    "language": "en",
+    "text": "the small card on a phone's lock screen that keeps updating while my food delivery or a timer is running"
+  },
+  {
+    "entry": "floating-navbar",
+    "language": "ja",
+    "text": "ページの上の端に張りつかず、少し離れて浮いているような丸みのあるメニューバー"
+  },
+  {
+    "entry": "chat-launcher",
+    "language": "en",
+    "text": "the round button stuck to the bottom right of a web page that opens a help conversation with a support person"
+  },
+  {
+    "entry": "activity-feed",
+    "language": "ja",
+    "text": "誰がいつ何をしたかが、最近のものを上にして縦に流れていく更新の並び"
+  },
+  {
+    "entry": "pill",
+    "language": "en",
+    "text": "a tiny capsule-shaped label, round at both ends, showing a status or a category"
+  },
+  {
+    "entry": "pull-down-button",
+    "language": "ja",
+    "text": "押すとボタンの真下に項目の一覧が開いて、選んだ操作がその場で実行される、矢印つきのボタン"
+  },
+  {
+    "entry": "action-sheet",
+    "language": "en",
+    "text": "choices that rise over a phone screen from its lower edge after I tap something, with a cancel button at the end"
+  },
+  {
+    "entry": "accessibility-tree",
+    "language": "ja",
+    "text": "読み上げ用のソフトに渡すために、ブラウザがページの内容から作る、見た目とは別の階層構造"
+  },
+  {
+    "entry": "button-group",
+    "language": "en",
+    "text": "several buttons stuck together in one row, sharing their borders, like bold, italic and underline in an editor toolbar"
+  },
+  {
+    "entry": "fixed-positioning",
+    "language": "ja",
+    "text": "ページを下に送っても、画面の同じ場所に張りついて動かない要素の置き方"
+  },
+  {
+    "entry": "baseline-grid",
+    "language": "en",
+    "text": "invisible horizontal lines that every line of text sits on so that columns of text standing next to each other stay level"
+  },
+  {
+    "entry": "comment",
+    "language": "ja",
+    "text": "記事や写真の下で、見に来た人が書き込んだ感想や返事が、名前と時間つきで並んでいるところ"
+  },
+  {
+    "entry": "blockquote",
+    "language": "en",
+    "text": "a passage taken from another writer, set apart from the paragraphs with an indent and a line down its left edge"
+  },
+  {
+    "entry": "stacking-cards",
+    "language": "ja",
+    "text": "ページを下に進めるたびに、新しいカードが下から来て、前のカードの上に重なっていく見せ方"
+  },
+  {
+    "entry": "pie-chart",
+    "language": "en",
+    "text": "a round graph cut into slices, each one as big as that part's portion of the total"
+  },
+  {
+    "entry": "footer",
+    "language": "ja",
+    "text": "ページの一番下に並んでいる、著作権の表記や規約へのリンクがまとまった部分"
+  },
+  {
+    "entry": "sixty-thirty-ten-rule",
+    "language": "en",
+    "text": "a rule of thumb about the amounts of the main colour, a second colour and an accent to paint a screen with"
+  },
+  {
+    "entry": "anti-pattern",
+    "language": "ja",
+    "text": "よく見かけるけれど、使う人を困らせたり騙したりするので避けるべきだと言われる設計のやり方"
+  },
+  {
+    "entry": "description-list",
+    "language": "en",
+    "text": "a list where each term has its explanation next to it, like a glossary or a spec sheet"
+  },
+  {
+    "entry": "accessibility-grouping",
+    "language": "ja",
+    "text": "読み上げソフトが、近くにある複数の部品を一つのかたまりとして扱って読んでくれるようにする指定"
+  },
+  {
+    "entry": "access-key",
+    "language": "en",
+    "text": "a letter you press together with a modifier key to go directly to a link or a field without using the mouse"
+  },
+  {
+    "entry": "rich-text-editor",
+    "language": "ja",
+    "text": "文字を太くしたり見出しをつけたりを、ボタンで見た目のまま編集できる大きな入力欄"
+  },
+  {
+    "entry": "text-box-trim",
+    "language": "en",
+    "text": "the CSS setting that removes the extra empty space over the first line and under the last line of a block of words so that it sits flush with the edge of its box"
+  },
+  {
+    "entry": "columns",
+    "language": "ja",
+    "text": "新聞みたいに、一つの長い文章を何本かの縦の帯に分けて並べるレイアウト"
+  },
+  {
+    "entry": "log-role",
+    "language": "en",
+    "text": "the markup that tells a screen reader a panel only ever gets new lines at the bottom, like a chat history or a console"
+  },
+  {
+    "entry": "counter",
+    "language": "ja",
+    "text": "見出しに手で数字を書かずに、1、2、3 と自動で連番がつくようにする書き方"
+  },
+  {
+    "entry": "adaptive-layout",
+    "language": "en",
+    "text": "a site that swaps to a differently designed page at certain screen widths instead of stretching smoothly"
+  },
+  {
+    "entry": "keyframe",
+    "language": "ja",
+    "text": "動きの始まりと途中と終わりの状態を、何パーセント地点かで書いていくアニメーションの指定"
+  },
+  {
+    "entry": "rating",
+    "language": "en",
+    "text": "a row of five stars I can press to give my score for a product"
+  },
+  {
+    "entry": "aesthetic-usability-effect",
+    "language": "ja",
+    "text": "デザインが美しいと、実際より使いやすいと思ってしまう人の心の傾向"
+  },
+  {
+    "entry": "baseline",
+    "language": "en",
+    "text": "the imaginary line that letters in a row of text stand on, while g and y dip below it"
+  },
+  {
+    "entry": "tooltip",
+    "language": "ja",
+    "text": "アイコンにカーソルを重ねると、少し遅れて出てくる、短い説明の小さな黒い吹き出し"
+  },
+  {
+    "entry": "icon-button",
+    "language": "en",
+    "text": "a small clickable thing that shows only a drawing, never any words, like the trash can or the gear"
+  },
+  {
+    "entry": "broken-grid",
+    "language": "ja",
+    "text": "きちんと並んだ枠からわざと画像や文字をずらして重ねる、雑誌みたいな配置"
+  },
+  {
+    "entry": "level-indicator",
+    "language": "en",
+    "text": "a segmented gauge that shows how full something is, such as a storage meter"
+  },
+  {
+    "entry": "the-three-dots",
+    "language": "ja",
+    "text": "点が三つ並んだだけのアイコンで、押すと隠れていた操作が選べるようになるボタン"
+  },
+  {
+    "entry": "neobrutalism",
+    "language": "en",
+    "text": "a trend of heavy black borders, flat bright colours and hard offset shadows that looks deliberately raw"
+  },
+  {
+    "entry": "blend-mode",
+    "language": "ja",
+    "text": "重ねた二枚の絵の色を、掛け算のように計算して混ぜる設定"
+  },
+  {
+    "entry": "additive-animation",
+    "language": "en",
+    "text": "I want a second animation on the same element to add to the first one instead of overriding it"
+  },
+  {
+    "entry": "app-shortcut",
+    "language": "ja",
+    "text": "ホーム画面で、あるアプリを押したままにすると現れる、特定の画面へ直接飛べる一覧"
   }
 ]
