@@ -45,6 +45,67 @@ function utilitiesThatDraw(): string[] {
   }
   const found: string[] = []
   /**
+   * Reads the utilities of a rule: the parts of its selector list that are one class (`.ring, .ring-1`).
+   *
+   * @param rule - A rule of a style sheet.
+   * @returns The class selectors, none when the rule is no style rule or names no utility.
+   */
+  const utilitiesOf = (rule: CSSRule): string[] =>
+    rule instanceof CSSStyleRule
+      ? rule.selectorText
+          .split(',')
+          .map((selector) => selector.trim())
+          .filter((selector) => /^\.(?:[\w-]|\\.)+$/u.test(selector))
+      : []
+  /**
+   * Reads the computed values of some properties on some elements.
+   *
+   * @param carriers - The elements.
+   * @param properties - The property names.
+   * @returns One reading for each element and property, element by element.
+   */
+  const readingOf = (
+    carriers: readonly Element[],
+    properties: readonly string[],
+  ): { element: Element; name: string; value: string }[] =>
+    carriers.flatMap((element) =>
+      properties.map((name) => ({
+        element,
+        name,
+        value: getComputedStyle(element).getPropertyValue(name),
+      })),
+    )
+  /**
+   * Lists what a style rule changes on the elements that carry its class: each element and property whose computed
+   * value differs with the rule and without it.
+   *
+   * @param rule - A style rule.
+   * @param utilities - The class selectors of the rule.
+   * @returns One line for each collision.
+   */
+  const collisionsOf = (rule: CSSStyleRule, utilities: string[]): string[] => {
+    const properties = [...rule.style].filter((name) => !name.startsWith('--'))
+    const carriers = [...root.querySelectorAll(utilities.join(','))]
+    // A rule that no element of the specimen carries draws nothing of it
+    if (carriers.length === 0 || properties.length === 0) {
+      return []
+    }
+    const withRule = readingOf(carriers, properties)
+    const written = rule.style.cssText
+    rule.style.cssText = ''
+    const without = readingOf(carriers, properties)
+    rule.style.cssText = written
+    // Each element and property whose value the rule changes is a collision
+    return withRule.flatMap((reading, at) => {
+      const other = without[at]
+      return other === undefined || other.value === reading.value
+        ? []
+        : [
+            `${utilities.join(', ')} sets ${reading.name} on ${reading.element.localName}.${[...reading.element.classList].join('.')}: ${other.value} without it, ${reading.value} with it`,
+          ]
+    })
+  }
+  /**
    * Visits the style rules of a list of rules, inside the at-rules (`@media`, `@layer`, `@supports`) that hold them.
    *
    * @param rules - The rules of a style sheet or of a grouping rule.
@@ -55,51 +116,11 @@ function utilitiesThatDraw(): string[] {
       // A grouping rule (`@media`, `@layer`, `@supports`) holds the rules of its own
       if (rule instanceof CSSGroupingRule && !(rule instanceof CSSStyleRule)) {
         visit(rule.cssRules)
-        continue
-      }
-      // Only the parts of a selector list that are one class are utilities (`.ring, .ring-1`)
-      const utilities =
-        rule instanceof CSSStyleRule
-          ? rule.selectorText
-              .split(',')
-              .map((selector) => selector.trim())
-              .filter((selector) => /^\.(?:[\w-]|\\.)+$/u.test(selector))
-          : []
-      // A rule with no utility in its selector, or one that no element carries, draws nothing of the specimen
-      if (!(rule instanceof CSSStyleRule) || utilities.length === 0) {
-        continue
-      }
-      const properties = [...rule.style].filter(
-        (name) => !name.startsWith('--'),
-      )
-      const carriers = [...root.querySelectorAll(utilities.join(','))]
-      // A rule that no element of the specimen carries draws nothing of it
-      if (carriers.length === 0 || properties.length === 0) {
-        continue
-      }
-      const withRule = carriers.map((element) =>
-        properties.map((name) =>
-          getComputedStyle(element).getPropertyValue(name),
-        ),
-      )
-      const written = rule.style.cssText
-      rule.style.cssText = ''
-      const without = carriers.map((element) =>
-        properties.map((name) =>
-          getComputedStyle(element).getPropertyValue(name),
-        ),
-      )
-      rule.style.cssText = written
-      // Each element and property whose value the rule changes is a collision
-      for (const [index, element] of carriers.entries()) {
-        // Each property of the rule is compared on its own
-        for (const [at, name] of properties.entries()) {
-          // A value that changes is a collision
-          if (withRule[index]?.[at] !== without[index]?.[at]) {
-            found.push(
-              `${utilities.join(', ')} sets ${name} on ${element.localName}.${[...element.classList].join('.')}: ${without[index]?.[at] ?? ''} without it, ${withRule[index]?.[at] ?? ''} with it`,
-            )
-          }
+      } else if (rule instanceof CSSStyleRule) {
+        const utilities = utilitiesOf(rule)
+        // A rule with no utility in its selector draws nothing of the specimen
+        if (utilities.length > 0) {
+          found.push(...collisionsOf(rule, utilities))
         }
       }
     }

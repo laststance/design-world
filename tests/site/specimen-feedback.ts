@@ -75,52 +75,81 @@ function findControls(limit: number): ControlFound[] {
   ].join(', ')
   const pictures =
     '[inert], [aria-hidden="true"], .is-hover, .is-focus, .is-active, .is-pressed, .is-drag'
-  const found: ControlFound[] = []
-  // Each element a reader could press, in the order of the page
-  for (const control of document.querySelectorAll(operable)) {
-    // A picture, a disabled control, or one that takes no pointer is no control of the reader's
-    if (
-      control.closest(pictures) !== null ||
-      control.matches(':disabled') ||
-      control.getAttribute('aria-disabled') === 'true' ||
-      getComputedStyle(control).pointerEvents === 'none'
-    ) {
-      continue
-    }
-    // A check box or radio that the browser draws itself, with no label round it, answers a mouse in the browser's own way
-    if (
-      control.matches('input[type="checkbox"], input[type="radio"]') &&
-      control.closest('label') === null &&
-      getComputedStyle(control).appearance !== 'none'
-    ) {
-      continue
-    }
-    // A check box or radio is drawn by its label: the label is what a reader sees light up and sink
-    const drawn = control.matches('input[type="checkbox"], input[type="radio"]')
-      ? (control.closest('label') ?? control)
-      : control
+  const choice = 'input[type="checkbox"], input[type="radio"]'
+  /**
+   * Says whether a reader can press an element: it is no picture, is not disabled and takes a pointer.
+   *
+   * @param control - The element.
+   * @returns Whether it is the reader's.
+   */
+  const isPressable = (control: Element): boolean =>
+    control.closest(pictures) === null &&
+    !control.matches(':disabled') &&
+    control.getAttribute('aria-disabled') !== 'true' &&
+    getComputedStyle(control).pointerEvents !== 'none'
+  /**
+   * Says whether a check box or radio is the browser's own, with no label round it: it answers a mouse in the
+   * browser's way, which CSS cannot ease.
+   *
+   * @param control - The element.
+   * @returns Whether it is.
+   */
+  const isBrowserDrawn = (control: Element): boolean =>
+    control.matches(choice) &&
+    control.closest('label') === null &&
+    getComputedStyle(control).appearance !== 'none'
+  /**
+   * Finds the element that draws a control: a check box or radio is drawn by its label, the label is what a reader sees
+   * light up and sink.
+   *
+   * @param control - The element.
+   * @returns The element whose box a reader sees.
+   */
+  const drawnBy = (control: Element): Element =>
+    control.matches(choice) ? (control.closest('label') ?? control) : control
+  /**
+   * Says whether an element is drawn at a size that can be pressed: not a speck, not hidden.
+   *
+   * @param drawn - The element that draws a control.
+   * @returns Whether it can be pressed.
+   */
+  const isBigEnough = (drawn: Element): boolean => {
     const { width, height } = drawn.getBoundingClientRect()
-    // A control that is not drawn, or a speck, cannot be pressed
-    if (
-      width < 6 ||
-      height < 6 ||
-      !drawn.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
-    ) {
-      continue
-    }
+    return (
+      width >= 6 &&
+      height >= 6 &&
+      drawn.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
+    )
+  }
+  /**
+   * Names a control by its tag, id, first classes and the start of its words.
+   *
+   * @param control - The element.
+   * @returns The name.
+   */
+  const nameOf = (control: Element): string => {
     const classes =
       typeof control.className === 'string'
         ? control.className.trim().split(/\s+/u).slice(0, 3).join('.')
         : ''
-    control.setAttribute('data-probe', String(found.length))
     const words = (control.getAttribute('aria-label') ?? control.textContent)
       .replaceAll(/\s+/gu, ' ')
       .trim()
       .slice(0, 24)
-    found.push({
-      index: found.length,
-      name: `${control.localName}${control.id === '' ? '' : `#${control.id}`}${classes === '' ? '' : `.${classes}`} "${words}"`,
-    })
+    return `${control.localName}${control.id === '' ? '' : `#${control.id}`}${classes === '' ? '' : `.${classes}`} "${words}"`
+  }
+  const found: ControlFound[] = []
+  // Each element a reader could press, in the order of the page
+  for (const control of document.querySelectorAll(operable)) {
+    // A picture, a disabled control, one that takes no pointer, the browser's own box, a speck and a hidden one are no controls of the reader's
+    if (
+      isPressable(control) &&
+      !isBrowserDrawn(control) &&
+      isBigEnough(drawnBy(control))
+    ) {
+      control.setAttribute('data-probe', String(found.length))
+      found.push({ index: found.length, name: nameOf(control) })
+    }
     // A page with more controls than the test can take is cut, not walked for ever
     if (found.length >= limit) {
       break
@@ -235,6 +264,84 @@ async function pictureOf(
   })
 }
 
+/** What a control did to a mouse: whether it showed a hover and a press unlike the hover and unlike rest. */
+interface ControlAnswer {
+  /** The control. */
+  readonly control: ControlFound
+  /** Whether the hovered control looked unlike the one at rest. */
+  readonly hasHover: boolean
+  /** Whether the pressed control looked unlike the hovered one and unlike the one at rest. */
+  readonly hasPress: boolean
+}
+
+/**
+ * Moves the mouse to one control, takes its pictures at rest, hovered and pressed, and lets the button go away from it.
+ *
+ * @param page - The page, with the reader's reduced motion on.
+ * @param control - The control to try.
+ * @returns What the control did, or undefined when another element lies over it or it left the page on the way.
+ */
+async function answerOf(
+  page: Page,
+  control: ControlFound,
+): Promise<ControlAnswer | undefined> {
+  const { box, isReached } = await page.evaluate(placeOf, control.index)
+  // A control that another element lies over cannot be pressed, and a picture of it would say nothing
+  if (!isReached) {
+    return undefined
+  }
+  const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+  await page.mouse.move(2, 2)
+  const rest = await pictureOf(page, box)
+  await page.mouse.move(centre.x, centre.y)
+  const hovered = await pictureOf(page, box)
+  await page.mouse.down()
+  const pressed = await pictureOf(page, box)
+  // The button goes up away from the control, so that nothing is clicked
+  await page.mouse.move(2, 2)
+  await page.mouse.up()
+  // A control that left the page while it was walked has no pictures worth comparing
+  if (!(await page.evaluate(isOnPage, control.index))) {
+    return undefined
+  }
+  return {
+    control,
+    hasHover: !rest.equals(hovered),
+    hasPress: !pressed.equals(hovered) && !pressed.equals(rest),
+  }
+}
+
+/**
+ * Turns what a control did into the lines that name its faults, reading its transitions for a reader who welcomes motion.
+ *
+ * @param page - The page, with motion welcome.
+ * @param answer - What the control did.
+ * @returns One line for each fault: no hover, a press like the hover or like rest, a hover that snaps.
+ */
+async function faultsOf(page: Page, answer: ControlAnswer): Promise<string[]> {
+  const { control, hasHover, hasPress } = answer
+  const faults: string[] = []
+  // A hover that shows nothing is the first way to answer wrongly
+  if (!hasHover) {
+    faults.push(`${control.name}: it shows no hover`)
+  }
+  // A press that looks like the hover, or like rest, is the second
+  if (!hasPress) {
+    faults.push(`${control.name}: its press looks like its hover or like rest`)
+  }
+  // Only a control that shows a hover has one to ease, and one that left the page since its pictures (a popup closes while the browser records a trace) has none left to read
+  if (
+    hasHover &&
+    (await page.evaluate(isOnPage, control.index)) &&
+    !(await page.evaluate(easesOver, control.index))
+  ) {
+    faults.push(
+      `${control.name}: its hover snaps, with no transition for a reader who welcomes motion`,
+    )
+  }
+  return faults
+}
+
 /**
  * Moves a mouse over every operable control of the open page and lists what answers wrongly: no hover, no press, a
  * press that looks like the hover, or a hover that snaps where motion is welcome.
@@ -266,58 +373,20 @@ export async function feedbackProblemsOf(page: Page): Promise<string[]> {
     })
   })
   const controls = await page.evaluate(findControls, MOST_CONTROLS)
-  const answers: {
-    control: ControlFound
-    hasHover: boolean
-    hasPress: boolean
-  }[] = []
+  const answers: ControlAnswer[] = []
   // Each control in turn: at rest, hovered, pressed
   for (const control of controls) {
-    const { box, isReached } = await page.evaluate(placeOf, control.index)
-    // A control that another element lies over cannot be pressed, and a picture of it would say nothing
-    if (!isReached) {
-      continue
+    const answer = await answerOf(page, control)
+    // A control that could not be tried leaves no answer to judge
+    if (answer !== undefined) {
+      answers.push(answer)
     }
-    const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
-    await page.mouse.move(2, 2)
-    const rest = await pictureOf(page, box)
-    await page.mouse.move(centre.x, centre.y)
-    const hovered = await pictureOf(page, box)
-    await page.mouse.down()
-    const pressed = await pictureOf(page, box)
-    // The button goes up away from the control, so that nothing is clicked
-    await page.mouse.move(2, 2)
-    await page.mouse.up()
-    // A control that left the page while it was walked has no pictures worth comparing
-    if (!(await page.evaluate(isOnPage, control.index))) {
-      continue
-    }
-    answers.push({
-      control,
-      hasHover: !rest.equals(hovered),
-      hasPress: !pressed.equals(hovered) && !pressed.equals(rest),
-    })
   }
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   const problems: string[] = []
   // With motion welcome each control's eases are read, and each way a control answers wrongly is a line of its own
-  for (const { control, hasHover, hasPress } of answers) {
-    // A hover that shows nothing is the first way to answer wrongly
-    if (!hasHover) {
-      problems.push(`${control.name}: it shows no hover`)
-    }
-    // A press that looks like the hover, or like rest, is the second
-    if (!hasPress) {
-      problems.push(
-        `${control.name}: its press looks like its hover or like rest`,
-      )
-    }
-    // Only a control that shows a hover has one to ease
-    if (hasHover && !(await page.evaluate(easesOver, control.index))) {
-      problems.push(
-        `${control.name}: its hover snaps, with no transition for a reader who welcomes motion`,
-      )
-    }
+  for (const answer of answers) {
+    problems.push(...(await faultsOf(page, answer)))
   }
   return problems
 }

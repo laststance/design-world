@@ -361,6 +361,92 @@ function scrollProblemOf(
 }
 
 /**
+ * Presses Tab and takes the element that holds the focus, so long as it is a new stop of the page.
+ *
+ * @param page - The page, whole.
+ * @param visited - The stops already reached; the new one is added to it.
+ * @returns The element, or `null` when the focus left the page for the browser, is on the page itself, or has come
+ * round again to a stop it was at.
+ */
+async function tabToNextStop(
+  page: Page,
+  visited: JSHandle<Element>[],
+): Promise<JSHandle<Element> | null> {
+  await pressTab(page)
+  const element = (
+    await page.evaluateHandle(() => document.activeElement)
+  ).asElement()
+  // The focus has left the page for the browser
+  if (element === null) {
+    return null
+  }
+  const isPageItself = await element.evaluate(
+    (active) => active === document.body || active === document.documentElement,
+  )
+  const hasBeenHere = await element.evaluate(
+    (active, before) => before.includes(active),
+    visited,
+  )
+  // The focus is back on the page itself, or round again to a stop it was at
+  if (isPageItself || hasBeenHere) {
+    return null
+  }
+  visited.push(element)
+  return element
+}
+
+/**
+ * Judges one stop the focus has just reached: its mark, its place, its cover, whether it is a held-on copy and whether
+ * the Tab scrolled the page for it.
+ *
+ * @param page - The page.
+ * @param element - The element that holds the focus.
+ * @param scrollBefore - The page's scroll position before the Tab, in px.
+ * @returns Whether the stop is a guard of the page's own (no stop of the reader's), its name and what is wrong with it.
+ */
+async function examineStop(
+  page: Page,
+  element: JSHandle<Element>,
+  scrollBefore: number,
+): Promise<{ isGuard: boolean; name: string; found: string[] }> {
+  await element.evaluate(waitUntilSettled)
+  const label = await element.evaluateHandle(labelOf)
+  const identity = await element.evaluate(readIdentity, label)
+  // A guard of the page's own passes the focus on, so that it is no stop of the reader's
+  if (identity.isGuard) {
+    return { isGuard: true, name: '', found: [] }
+  }
+  const place = await element.evaluate(readPlace, label)
+  const found = placeProblemsOf(identity.hasLabel, place, ROUNDING_PX)
+  // A copy of a state held on by its class is a picture: Tab landing on it is a stop that already looks focused
+  if (identity.isHeldOn) {
+    found.push(
+      'it is a copy of the focus held on by its class, which is a picture and never a Tab stop (make it inert)',
+    )
+  }
+  const scrolledBy = await page.evaluate(() => scrollY)
+  const scrolledOverStop = scrollProblemOf(
+    scrolledBy - scrollBefore,
+    place,
+    await page.evaluate(
+      () =>
+        Number.parseFloat(
+          getComputedStyle(document.documentElement).scrollPaddingTop,
+        ) || 0,
+    ),
+  )
+  // A page that scrolled for a stop that was in view already moved under the reader's eyes for nothing
+  if (scrolledOverStop !== null) {
+    found.push(scrolledOverStop)
+  }
+  // A box that is off the screen or covered shows no mark whatever it draws, and its picture would say no more
+  if (found.length === 0 && !(await showsAMark(page, element))) {
+    found.push('the focus changes nothing that the page draws')
+  }
+  return { isGuard: false, name: nameOf(identity), found }
+}
+
+/**
  * Tabs through the open page, once round, and lists what is wrong with each stop: its mark, its place and its cover.
  *
  * It ends when the focus leaves the page, comes back to a stop it has been at, or has gone through {@link MOST_STOPS}
@@ -383,67 +469,21 @@ async function walkTabStops(
   // One Tab for each stop, up to the most a specimen has
   for (let tab = 0; tab < MOST_STOPS; tab++) {
     const scrollBefore = await page.evaluate(() => scrollY)
-    await pressTab(page)
-    const element = (
-      await page.evaluateHandle(() => document.activeElement)
-    ).asElement()
-    // The focus has left the page for the browser
+    const element = await tabToNextStop(page, visited)
+    // The focus left the page, or came round to a stop it was at
     if (element === null) {
       return { stops, problems }
     }
-    const isPageItself = await element.evaluate(
-      (active) =>
-        active === document.body || active === document.documentElement,
-    )
-    const hasBeenHere = await element.evaluate(
-      (active, before) => before.includes(active),
-      visited,
-    )
-    // The focus is back on the page itself, or round again to a stop it was at
-    if (isPageItself || hasBeenHere) {
-      return { stops, problems }
-    }
-    visited.push(element)
-    await element.evaluate(waitUntilSettled)
-    const label = await element.evaluateHandle(labelOf)
-    const identity = await element.evaluate(readIdentity, label)
-    // A guard of the page's own passes the focus on, so that it is no stop of the reader's
-    if (identity.isGuard) {
-      continue
-    }
-    stops += 1
-    const place = await element.evaluate(readPlace, label)
-    const found = placeProblemsOf(identity.hasLabel, place, ROUNDING_PX)
-    // A copy of a state held on by its class is a picture: Tab landing on it is a stop that already looks focused
-    if (identity.isHeldOn) {
-      found.push(
-        'it is a copy of the focus held on by its class, which is a picture and never a Tab stop (make it inert)',
+    const stop = await examineStop(page, element, scrollBefore)
+    // A guard is no stop of the reader's, and counts for nothing
+    if (!stop.isGuard) {
+      stops += 1
+      problems.push(
+        ...stop.found.map(
+          (problem) => `stop ${String(stops)} ${stop.name}: ${problem}`,
+        ),
       )
     }
-    const scrolledBy = await page.evaluate(() => scrollY)
-    const scrolledOverStop = scrollProblemOf(
-      scrolledBy - scrollBefore,
-      place,
-      await page.evaluate(
-        () =>
-          Number.parseFloat(
-            getComputedStyle(document.documentElement).scrollPaddingTop,
-          ) || 0,
-      ),
-    )
-    // A page that scrolled for a stop that was in view already moved under the reader's eyes for nothing
-    if (scrolledOverStop !== null) {
-      found.push(scrolledOverStop)
-    }
-    // A box that is off the screen or covered shows no mark whatever it draws, and its picture would say no more
-    if (found.length === 0 && !(await showsAMark(page, element))) {
-      found.push('the focus changes nothing that the page draws')
-    }
-    problems.push(
-      ...found.map(
-        (problem) => `stop ${String(stops)} ${nameOf(identity)}: ${problem}`,
-      ),
-    )
   }
   problems.push(
     `the focus went through ${String(MOST_STOPS)} stops and did not leave the page`,

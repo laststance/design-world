@@ -53,36 +53,72 @@ const INSET_LIMITS = {
 function equalInsets(limits: typeof INSET_LIMITS): string[] {
   const pictures =
     '[inert], [aria-hidden="true"], .is-hover, .is-focus, .is-active, .is-pressed, .is-drag'
-  const found: string[] = []
-  // Each control that a reader presses
-  for (const control of document.querySelectorAll(
-    'button, a[href], summary, [role="button"]',
-  )) {
+  /**
+   * Says whether a control has insets to judge: it is drawn, is no picture, is not disabled and is no wider than a
+   * padding lays out.
+   *
+   * @param control - The control.
+   * @returns Whether the rule judges it.
+   */
+  const isJudged = (control: Element): boolean => {
     // A picture, a disabled control or one that is not drawn has no insets to judge
     if (
       control.closest(pictures) !== null ||
       control.matches(':disabled') ||
       !control.checkVisibility()
     ) {
-      continue
+      return false
     }
-    const box = control.getBoundingClientRect()
     // A row that fills its column is laid out by its width, not by a padding
-    if (box.width > limits.widestControlPx) {
-      continue
-    }
+    return control.getBoundingClientRect().width <= limits.widestControlPx
+  }
+  /**
+   * Finds the one icon of a control: an `svg` or an `img` of 40px or less.
+   *
+   * @param control - The control.
+   * @returns The icon, or undefined when the control holds none or several.
+   */
+  const lonelyIcon = (control: Element): Element | undefined => {
     const icons = [...control.querySelectorAll('svg, img')].filter((icon) => {
       const { width, height } = icon.getBoundingClientRect()
       return width > 0 && width <= 40 && height <= 40
     })
-    const [icon] = icons
     // One icon beside words is the case; two icons, or none, are another layout
-    if (icons.length !== 1 || icon === undefined) {
-      continue
+    return icons.length === 1 ? icons[0] : undefined
+  }
+  /**
+   * Says whether a text node is a word of the cluster: not empty, not the icon's own, drawn, and not a positioned badge.
+   *
+   * @param node - The text node.
+   * @param icon - The control's icon.
+   * @returns Whether it is.
+   */
+  const isWord = (node: Node, icon: Element): boolean => {
+    const holder = node.parentElement
+    // Empty text and the icon's own text are no words
+    if ((node.textContent ?? '').trim() === '' || icon.contains(node)) {
+      return false
     }
-    const iconBox = icon.getBoundingClientRect()
-    let wordsLeft = Number.POSITIVE_INFINITY
-    let wordsRight = Number.NEGATIVE_INFINITY
+    // A hidden word and a positioned badge are no words of the cluster
+    return (
+      holder !== null &&
+      holder.checkVisibility() &&
+      getComputedStyle(holder).position !== 'absolute'
+    )
+  }
+  /**
+   * Measures the box of all the words of a control.
+   *
+   * @param control - The control.
+   * @param icon - The control's icon.
+   * @returns The words' left and right edges, or undefined when the control has no words drawn.
+   */
+  const wordsOf = (
+    control: Element,
+    icon: Element,
+  ): { left: number; right: number } | undefined => {
+    let left = Number.POSITIVE_INFINITY
+    let right = Number.NEGATIVE_INFINITY
     const range = document.createRange()
     const walker = document.createTreeWalker(control, NodeFilter.SHOW_TEXT)
     // The box of all the words: each text node that is drawn and is no part of the icon
@@ -91,60 +127,106 @@ function equalInsets(limits: typeof INSET_LIMITS): string[] {
       node !== null;
       node = walker.nextNode()
     ) {
-      const holder = node.parentElement
-      // Empty text, the icon's own text, a hidden word and a positioned badge are no words of the cluster
-      if (
-        (node.textContent ?? '').trim() === '' ||
-        icon.contains(node) ||
-        holder === null ||
-        !holder.checkVisibility() ||
-        getComputedStyle(holder).position === 'absolute'
-      ) {
-        continue
+      // Only a word of the cluster that draws more than a clipped pixel counts
+      if (isWord(node, icon)) {
+        range.selectNodeContents(node)
+        const box = range.getBoundingClientRect()
+        // A hidden word (clipped to a pixel) draws nothing
+        if (box.width >= 2) {
+          left = Math.min(left, box.left)
+          right = Math.max(right, box.right)
+        }
       }
-      range.selectNodeContents(node)
-      const { left, right, width } = range.getBoundingClientRect()
-      // A hidden word (clipped to a pixel) draws nothing
-      if (width < 2) {
-        continue
-      }
-      wordsLeft = Math.min(wordsLeft, left)
-      wordsRight = Math.max(wordsRight, right)
     }
     // A control with no words is an icon button, which the rule leaves alone
-    if (!Number.isFinite(wordsLeft)) {
-      continue
-    }
-    const isIconFirst = iconBox.right <= wordsLeft + 1
-    const isIconLast = iconBox.left >= wordsRight - 1
+    return Number.isFinite(left) ? { left, right } : undefined
+  }
+  /**
+   * Reads the three distances of a control whose icon stands at one end of its words.
+   *
+   * @param control - The control.
+   * @param icon - The control's icon.
+   * @param words - The words' left and right edges.
+   * @returns The gap between icon and words, the inset on the icon's side and the inset on the words' side; undefined
+   * when the icon stands between the words or over them.
+   */
+  const distancesOf = (
+    control: Element,
+    icon: Element,
+    words: { left: number; right: number },
+  ): { gap: number; iconInset: number; wordsInset: number } | undefined => {
+    const box = control.getBoundingClientRect()
+    const iconBox = icon.getBoundingClientRect()
+    const isIconFirst = iconBox.right <= words.left + 1
+    const isIconLast = iconBox.left >= words.right - 1
     // An icon between words, or over them, is not a cluster at one end
     if (!isIconFirst && !isIconLast) {
-      continue
+      return undefined
     }
-    const gap = isIconFirst
-      ? wordsLeft - iconBox.right
-      : iconBox.left - wordsRight
-    const iconInset = isIconFirst
-      ? iconBox.left - box.left
-      : box.right - iconBox.right
-    const wordsInset = isIconFirst
-      ? box.right - wordsRight
-      : wordsLeft - box.left
+    return {
+      gap: isIconFirst
+        ? words.left - iconBox.right
+        : iconBox.left - words.right,
+      iconInset: isIconFirst
+        ? iconBox.left - box.left
+        : box.right - iconBox.right,
+      wordsInset: isIconFirst ? box.right - words.right : words.left - box.left,
+    }
+  }
+  /**
+   * Says whether the two insets are paddings of one cluster and equal, so that the icon's side takes too much room.
+   *
+   * @param distances - The three distances.
+   * @returns Whether the control is wrong.
+   */
+  const isEqual = (distances: {
+    gap: number
+    iconInset: number
+    wordsInset: number
+  }): boolean => {
+    const { gap, iconInset, wordsInset } = distances
     // Both sides are a padding and the two are one cluster: the icon's side must take less
-    if (
+    return (
       gap <= limits.longestClusterGapPx &&
       iconInset >= 0 &&
       wordsInset >= 0 &&
       iconInset <= limits.longestPaddingPx &&
       wordsInset <= limits.longestPaddingPx &&
       wordsInset - iconInset < limits.leastDifferencePx
-    ) {
-      const classes =
-        typeof control.className === 'string'
-          ? control.className.trim().split(/\s+/u).slice(0, 3).join('.')
-          : ''
+    )
+  }
+  /**
+   * Names a control by its tag, its first classes and the start of its words.
+   *
+   * @param control - The control.
+   * @returns The name.
+   */
+  const nameOf = (control: Element): string => {
+    const classes =
+      typeof control.className === 'string'
+        ? control.className.trim().split(/\s+/u).slice(0, 3).join('.')
+        : ''
+    const words = (control.textContent ?? '')
+      .replaceAll(/\s+/gu, ' ')
+      .trim()
+      .slice(0, 24)
+    return `${control.localName}${classes === '' ? '' : `.${classes}`} "${words}"`
+  }
+  const found: string[] = []
+  // Each control that a reader presses
+  for (const control of document.querySelectorAll(
+    'button, a[href], summary, [role="button"]',
+  )) {
+    const icon = isJudged(control) ? lonelyIcon(control) : undefined
+    const words = icon === undefined ? undefined : wordsOf(control, icon)
+    const distances =
+      icon === undefined || words === undefined
+        ? undefined
+        : distancesOf(control, icon, words)
+    // A control that is no cluster at one end, or whose sides differ, is right
+    if (distances !== undefined && isEqual(distances)) {
       found.push(
-        `${control.localName}${classes === '' ? '' : `.${classes}`} "${control.textContent.replaceAll(/\s+/gu, ' ').trim().slice(0, 24)}": the icon stands ${iconInset.toFixed(1)}px from its edge and the words ${wordsInset.toFixed(1)}px`,
+        `${nameOf(control)}: the icon stands ${distances.iconInset.toFixed(1)}px from its edge and the words ${distances.wordsInset.toFixed(1)}px`,
       )
     }
   }
