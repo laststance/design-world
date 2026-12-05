@@ -748,7 +748,7 @@ test('fails on search keywords that differ from the derived ones, giving the rig
 
   // Assert
   expect(build).toThrow(
-    '- content/atlas/components/drawer.mdx, search.keywords: must be ["side panel","slides","right","右から出てくるパネル","横から開く板"], the words derived from otherNames, describedAs and describedAsJa: run `pnpm keywords:fix`, which writes them. (DW1204)',
+    '- content/atlas/components/drawer.mdx, search.keywords: must be ["side panel","slides","right","右から出てくるパネル","横から開く板"], the words derived from otherNames, namesJa, describedAs and describedAsJa: run `pnpm keywords:fix`, which writes them. (DW1204)',
   )
 })
 

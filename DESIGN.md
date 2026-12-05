@@ -220,6 +220,13 @@ field keeps its name, "Search".
   walker and the touch measure would read. The menu (below 64rem) is a place the reader goes to, and it fades in and
   out over `--dur-answer` and `--dur-leave`. If the dialog ever fades, it stays under those two times and only under
   `prefers-reduced-motion: no-preference`.
+- **Names.** A name typed whole puts its entry first: the title in English, and in Japanese a name the entry holds in
+  `namesJa` (`ドロワー`, `パンくずリスト`), which the build writes among the entry's search keywords. The question and
+  each Japanese keyword are compared with the width of the letters, the spaces, the middle dot and every mark folded,
+  so "ドラッグ・アンド・ドロップ" and "ドラッグアンドドロップ" are one name; only a name can equal a question, since a
+  phrase of `describedAsJa` is a sentence. No page shows `namesJa`: the entry page, its Markdown copy and the dialog's
+  preview say what they said before. A name is one that a Japanese page holds (its `url` is beside it): a name that is
+  made up, a sentence or a name in Latin letters alone is no entry of the list (`DW3401` to `DW3403`).
 - **Marks.** A mark stands on a whole word that the index matched, in white (`--fg`) on `--line-2` (11.4:1): never on
   a little word of a question ("the", "a", "in", "that"), never on a direction or a joining word the index reads
   ("on", "off", "up", "out", "over", "to", "one", "something", "between", "after"; a word still being typed that
