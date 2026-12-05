@@ -22,7 +22,9 @@ publicHoistPattern:
 # had a keyword field of length 0 and outranked the others for every word of its keywords: the patch hands Orama the
 # keywords as one string each. It matches a finished word of a query as that word (WORD_END; a plural folds to its
 # singular) and only the last word, which is still being typed, by its first letters, and it ranks the matches again by
-# the share of the query's terms a page holds (rerankByCoverage). lib/blume-search.test.ts and
+# the share of the query's weight a page holds, a term weighing what its rarity in the index gives it
+# (rerankByCoverage). It counts the length of a field at 0.25 where Orama's default is 0.75 (LENGTH_NORMALIZATION), so
+# that an entry with few keywords does not outrank the entry a question is about. lib/blume-search.test.ts and
 # scripts/blume-search-patch.test.ts fail on a Blume without it.
 # Astro's router runs the update of a navigation that a newer one called off before its page came (a second link
 # pressed, or Back, while the first page was on its way): it put that page in place and gave it a history entry of its

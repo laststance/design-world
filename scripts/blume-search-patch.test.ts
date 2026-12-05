@@ -77,7 +77,7 @@ test("Blume's search keeps the Japanese keywords of a page in a field of their o
   })
 })
 
-test("Blume's search ranks the matches again by the share of the question's terms each page holds, from the terms it recorded when it built the index", () => {
+test("Blume's search ranks the matches again by the share of the question's weight each page holds, a term weighing what BM25 gives it for its rarity in the index, from the terms the search recorded when it built the index", () => {
   // Arrange
   const code = readFileSync(BLUME_SEARCH_INDEX, 'utf8')
 
@@ -88,6 +88,10 @@ test("Blume's search ranks the matches again by the share of the question's term
     ),
     ranksAgain: code.includes('return rerankByCoverage(db, term, hits)'),
     pullsAWidePool: code.includes('limit: Math.max(limit, RERANK_POOL)'),
+    weighsATermByItsRarity: code.includes(
+      'Math.log(1 + (pages.size - count + 0.5) / (count + 0.5))',
+    ),
+    dividesByTheWholeWeight: code.includes('heldWeight / totalWeight'),
   }
 
   // Assert
@@ -95,5 +99,21 @@ test("Blume's search ranks the matches again by the share of the question's term
     recordsTermsOfPages: true,
     ranksAgain: true,
     pullsAWidePool: true,
+    weighsATermByItsRarity: true,
+    dividesByTheWholeWeight: true,
   })
+})
+
+test("Blume's search lets the length of a field count at 0.25 against a page, where Orama's default is 0.75", () => {
+  // Arrange
+  const code = readFileSync(BLUME_SEARCH_INDEX, 'utf8')
+
+  // Act
+  const marks = {
+    setsTheLength: code.includes('const LENGTH_NORMALIZATION = 0.25;'),
+    handsItToOrama: code.includes('relevance: { b: LENGTH_NORMALIZATION },'),
+  }
+
+  // Assert
+  expect(marks).toEqual({ setsTheLength: true, handsItToOrama: true })
 })

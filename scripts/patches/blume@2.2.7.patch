@@ -21,7 +21,7 @@ index b7fe6a45a7e103b38c4faf6e299e54b768e5c878..b376aef9b46ce913ba2ecae1648e5b9b
    });
    const contents = await pMap(files, (file) => readOptional(join11(root, file)), {
 diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
-index 6023fdd59861df0bcc90889cb03610c7e24d33ff..1959231bed93c71d91269de66c92a54d079fa631 100644
+index 6023fdd59861df0bcc90889cb03610c7e24d33ff..b764561d1ebb12752f3c9d675c0bfc798b8df2ef 100644
 --- a/src/search/orama-index.ts
 +++ b/src/search/orama-index.ts
 @@ -50,7 +50,12 @@ const SCHEMA = {
@@ -38,16 +38,26 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..1959231bed93c71d91269de66c92a54d
    locale: "enum",
    route: "string",
    title: "string",
-@@ -65,7 +70,7 @@ const toFacetTerms = (facets: Record<string, string>): string[] =>
+@@ -65,7 +70,17 @@ const toFacetTerms = (facets: Record<string, string>): string[] =>
   * Title and description outrank body text, matching the search dialog; a
   * page's keywords count as much as its title, since its author chose them.
   */
 -const BOOST = { description: 2, keywords: 3, title: 3 };
 +const BOOST = { description: 2, keywords: 3, keywordsCjk: 3, title: 3 };
++
++/**
++ * How much the length of a field counts against a page in Orama's BM25 (its
++ * `b`: 0 ignores the length, 1 divides by it; Orama's default is 0.75). The
++ * pages of a reference site differ in how many keywords their authors gave
++ * them, not in how well they answer: at the default a page with a short
++ * keyword field outranks the page a question is about for every word they
++ * share.
++ */
++const LENGTH_NORMALIZATION = 0.25;
  
  /** Databases holding a boosted page, which rank by boosted score. */
  const boostedDatabases = new WeakSet<AnyOrama>();
-@@ -186,20 +191,126 @@ const TERM =
+@@ -186,20 +201,126 @@ const TERM =
  
  const LATIN_SEPARATOR = /[^\p{Script=Latin}0-9_'-]+/u;
  
@@ -180,7 +190,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..1959231bed93c71d91269de66c92a54d
  });
  
  /**
-@@ -352,11 +463,82 @@ const dispatchingTokenizer = (
+@@ -352,11 +473,82 @@ const dispatchingTokenizer = (
    return {
      language: standard.language,
      normalizationCache: standard.normalizationCache,
@@ -265,7 +275,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..1959231bed93c71d91269de66c92a54d
  /**
   * Build an in-memory Orama full-text index from search documents. Shared by the
   * Orama client loader (browser), the MCP server, and assistant grounding (Node),
-@@ -373,9 +555,10 @@ export const buildOramaIndex = async (
+@@ -373,9 +565,10 @@ export const buildOramaIndex = async (
    documents: OramaDoc[],
    locale?: string
  ): Promise<AnyOrama> => {
@@ -279,7 +289,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..1959231bed93c71d91269de66c92a54d
    const tokenizer = segmentingTokenizer(locale);
    const translations = tokenizer ? undefined : localeTokenizers(documents);
    let db: AnyOrama;
-@@ -399,6 +582,7 @@ export const buildOramaIndex = async (
+@@ -399,6 +592,7 @@ export const buildOramaIndex = async (
    if (documents.some((doc) => (doc.boost ?? 1) !== 1)) {
      boostedDatabases.add(db);
    }
@@ -287,7 +297,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..1959231bed93c71d91269de66c92a54d
    return db;
  };
  
-@@ -474,6 +658,53 @@ const rankedHits = async (
+@@ -474,6 +668,77 @@ const rankedHits = async (
  const boostedScore = (hit: Hit): number =>
    hit.score * (hit.document.boost ?? 1);
  
@@ -315,14 +325,18 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..1959231bed93c71d91269de66c92a54d
 +};
 +
 +/**
-+ * Rank the matches again by relevance times the share of the query's terms the
-+ * page holds. A question is a bag of words, and the relevance of Orama sums the
-+ * words' scores: a page that holds one rare word of the question many times, or
-+ * one word in each of several fields, outscores the page that holds most of
-+ * the question's words once each. The share puts the pages that hold most of
-+ * the question first, whatever the length of the page; a page that holds every
-+ * term of the question keeps its relevance whole. A query without terms keeps
-+ * Orama's order.
++ * Rank the matches again by relevance times the share of the query's weight
++ * the page holds. A question is a bag of words, and the relevance of Orama sums
++ * the words' scores: a page that holds one rare word of the question many
++ * times, or one word in each of several fields, outscores the page that holds
++ * most of the question's words once each. The share puts the pages that hold
++ * most of the question first, whatever the length of the page; a page that
++ * holds every term of the question keeps its relevance whole.
++ *
++ * A term weighs what BM25 gives a term for its rarity: the more of the index's
++ * pages hold it, the less it counts, so that a word every page holds ("screen",
++ * "button", a particle) does not make up the share a page needs. A query
++ * without terms keeps Orama's order.
 + */
 +const rerankByCoverage = (db: AnyOrama, term: string, hits: Hit[]): Hit[] => {
 +  const pages = pageTerms.get(db);
@@ -330,10 +344,30 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..1959231bed93c71d91269de66c92a54d
 +  if (!pages || queryTerms.length === 0) {
 +    return hits;
 +  }
++  // For each page, which of the query's terms it holds, and for each term how
++  // many pages hold it
++  const holdings = new Map<string, boolean[]>();
++  const pagesHolding = queryTerms.map(() => 0);
++  for (const [route, terms] of pages) {
++    const holds = queryTerms.map((queryTerm) => holdsTerm(terms, queryTerm));
++    for (const [position, isHeld] of holds.entries()) {
++      if (isHeld) {
++        pagesHolding[position] = (pagesHolding[position] ?? 0) + 1;
++      }
++    }
++    holdings.set(route, holds);
++  }
++  const weights = pagesHolding.map((count) =>
++    Math.log(1 + (pages.size - count + 0.5) / (count + 0.5))
++  );
++  const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
 +  const valueOf = (hit: Hit): number => {
-+    const terms = pages.get(hit.document.route) ?? new Set<string>();
-+    const held = queryTerms.filter((queryTerm) => holdsTerm(terms, queryTerm));
-+    return boostedScore(hit) * (held.length / queryTerms.length);
++    const holds = holdings.get(hit.document.route) ?? [];
++    const heldWeight = weights.reduce(
++      (sum, weight, position) => (holds[position] ? sum + weight : sum),
++      0
++    );
++    return boostedScore(hit) * (heldWeight / totalWeight);
 +  };
 +  return hits.toSorted((a, b) => valueOf(b) - valueOf(a));
 +};
@@ -341,16 +375,17 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..1959231bed93c71d91269de66c92a54d
  /**
   * Query the index, returning the matching documents (highest-ranked first).
   * `filters` narrows results by exact `where` matches on the enum fields:
-@@ -513,7 +744,7 @@ export const queryOramaIndex = async (
+@@ -513,7 +778,8 @@ export const queryOramaIndex = async (
    const unfiltered = {
      boost: BOOST,
      limit,
 -    properties: ["title", "keywords", "description", "content"],
++    relevance: { b: LENGTH_NORMALIZATION },
 +    properties: ["title", "keywords", "keywordsCjk", "description", "content"],
      ...(boostedDatabases.has(db) && { sortBy: byBoostedScore }),
      term,
    };
-@@ -522,8 +753,15 @@ export const queryOramaIndex = async (
+@@ -522,8 +788,15 @@ export const queryOramaIndex = async (
    const translations = translationTokenizers.get(db);
    if (!translations) {
      const bigrammed = isBigramLanguage(db.tokenizer?.language ?? "");

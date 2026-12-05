@@ -249,6 +249,57 @@ test('puts the page that holds two of the three words of the question above a pa
   expect(routes).toEqual(['/things/lamp', '/things/zeppelin'])
 })
 
+test('puts the page that holds the one rare word of the question above pages that hold only the words most pages hold', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/airship', 'Airship', ['zeppelin']),
+    pageOf('/things/console', 'Console', ['screen', 'button', 'window']),
+    pageOf('/things/dialog', 'Dialog', ['screen', 'button', 'window']),
+    pageOf('/things/toolbar', 'Toolbar', ['screen', 'button', 'window']),
+    pageOf('/things/palette', 'Palette', ['screen', 'button', 'window']),
+    pageOf('/things/anchor', 'Anchor', ['mooring']),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, [
+    'zeppelin screen button window',
+  ])
+
+  // Assert
+  expect(routes?.[0]).toBe('/things/airship')
+})
+
+test('does not put a page with a one-word keyword list above the page that holds the word in a long keyword list and in its description', async () => {
+  // Arrange
+  const longList = {
+    ...pageOf('/things/kettle', 'Kettle', [
+      'boil',
+      'alpha',
+      'bravo',
+      'charlie',
+      'delta',
+      'echo',
+      'foxtrot',
+      'golf',
+      'hotel',
+      'india',
+      'juliet',
+      'kilo',
+      'lima',
+      'mike',
+      'november',
+    ]),
+    description: 'A vessel made to boil water.',
+  }
+  const shortList = pageOf('/things/pot', 'Pot', ['boil'])
+
+  // Act
+  const [routes] = await searchRoutes([shortList, longList], ['boil'])
+
+  // Assert
+  expect(routes).toEqual(['/things/kettle', '/things/pot'])
+})
+
 test('ranks a page that asks for a lower rank (search.boost below 1) below a page that holds the same words', async () => {
   // Arrange
   const entry = pageOf('/things/lamp', 'Lamp', ['lantern'])

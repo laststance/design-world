@@ -32,8 +32,10 @@ A reference site about interface design for developers who build UI with a codin
   its keywords), a finished word matched every longer word that begins with it ("line" and "linear-gradient"), and a
   page that held one word of a question many times outranked a page that held most of its words. The patch indexes
   the keywords as one string each, matches a finished word as that word (a plural folds to its singular) and the word
-  still being typed by its first letters, and ranks again by the share of the question's terms a page holds. An upgrade
-  of Blume needs it made anew; `lib/blume-search.test.ts` and `scripts/blume-search-patch.test.ts` fail without it.
+  still being typed by its first letters, counts the length of a field at 0.25 (`LENGTH_NORMALIZATION`; Orama's
+  default of 0.75 let an entry with few keywords outrank the entry a question was about), and ranks again by the
+  share of the question's weight a page holds, a term weighing what its rarity in the index gives it. An upgrade of
+  Blume needs it made anew; `lib/blume-search.test.ts` and `scripts/blume-search-patch.test.ts` fail without it.
 - The home page, the Atlas index and every area index carry `search: boost: 0.5` in their frontmatter, so that a
   question lands on an entry and not on a list of entries (`list-pages-search.test.ts` fails on one without it). A
   new area's index page takes the same two lines.
