@@ -89,8 +89,7 @@ test('every tag the site adds to MDX has a Markdown serializer in the configurat
   expect(tags).toEqual([
     'EntryPage',
     'DecisionPage',
-    'EntryPageDirections',
-    'LiveContents',
+    'HomePage',
     'AtlasAreas',
     'AreaEntries',
     'LicenceLinks',

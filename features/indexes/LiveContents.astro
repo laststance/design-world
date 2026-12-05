@@ -1,15 +1,15 @@
 ---
 /**
- * The home page's "Pattern library": every area with something published, linked, with its section and its number of
- * entries, under words that name the step a row leads to ({@link CHOOSE_AN_AREA}: a row opens an area, not yet a
- * pattern), which arrive between the heading and the rows (`theme.css`, `.list-lead`); "Nothing is published yet."
- * alone while there is none, so that the home page links nowhere empty and sends the reader nowhere.
+ * The home page's "Pattern library": every area with something published, linked, with its sentence and its number of
+ * entries, in two columns from 48rem, under words that name the step a row leads to ({@link CHOOSE_AN_AREA}: a row
+ * opens an area, not yet a pattern), which arrive between the heading and the rows (`theme.css`, `.list-lead`);
+ * "Nothing is published yet." alone while there is none, so that the home page links nowhere empty and sends the
+ * reader nowhere.
  *
- * Registered as an MDX component in components.ts and used in content/index.mdx; Blume renders it at build time.
- * The home page's Markdown copy comes from its serializer, {@link liveContentsMarkdown}.
+ * Rendered by {@link HomePage} while the home page builds; its Markdown copy is written from {@link liveContentsList}.
  *
  * @example
- * ```mdx
+ * ```astro
  * <LiveContents />
  * ```
  */
@@ -20,12 +20,13 @@ import LinkRows from './LinkRows.astro'
 const rows = liveAreaLinks(loadCatalog()).map((link) => ({
   title: link.label,
   address: link.address,
-  note: `${link.section} · ${link.entryCount}`,
+  note: link.description,
+  meta: link.entryCount,
   titleStyle: link.titleStyle,
 }))
 ---
 
-<LinkRows rows={rows}>
+<LinkRows columns={2} rows={rows}>
   <p class="list-lead" slot="lead">
     {CHOOSE_AN_AREA}
   </p>

@@ -184,6 +184,20 @@ body > a[href='#blume-content'] {
   }
 }
 
+/* The white pill: a page's main action (DESIGN.md, "The pill"), black words on the text colour (21:1). A page has one at
+   most: the pill rule above stays the control's shape, size and type, and this adds only the ground. Under the pointer
+   it falls to the second grey, a shade the dark pills do not use, so that the one white control still answers. */
+.pill.pill-main {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+@media (hover: hover) {
+  .pill.pill-main:hover {
+    background: var(--fg-2);
+  }
+}
+
 /* The press: what a control does under the finger or the button, on every control of the site: a button, a tab, a
    pill drawn from a link, Blume's search button and "Skip to content", a row of the page tree and the link to report a
    problem. Its face darkens. The shade is the static cue and stands for every reader, under reduced motion too; only
@@ -480,7 +494,7 @@ a[class*='max-w-[48%]'] span.font-medium {
 }
 
 /* On a device with a touch screen Blume's own rows and links are 44px targets too: the page tree (the menu below
-   1024px), the path above a title, the page's actions, and the links of the footer. */
+   1024px), the path above a title and the page's actions. The footer's links are the site's own (SiteFooter.astro). */
 @media (any-pointer: coarse) {
   [data-blume-nav-tree] a,
   [data-blume-page-actions] :is(a, button, summary),
@@ -497,8 +511,7 @@ a[class*='max-w-[48%]'] span.font-medium {
   }
 
   #blume-content > nav:first-child a,
-  #blume-content .blume-heading-anchor,
-  [data-blume-footer] a {
+  #blume-content .blume-heading-anchor {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -616,7 +629,10 @@ a[class*='max-w-[48%]'] span.font-medium {
   #blume-content > [data-blume-page-end],
   .link-rows > li,
   .not-prose > .list-lead,
-  .not-prose > .empty {
+  .not-prose > .empty,
+  [data-home-page] > :is([data-page-opening], .home-stills),
+  [data-atlas-page] > :is([data-page-opening], .atlas-tiles),
+  [data-index-page] .index-section > :is(h2, .index-note) {
     animation: var(--dur-arrive) var(--ease-out)
       min(
         var(--delay-last),
@@ -628,8 +644,17 @@ a[class*='max-w-[48%]'] span.font-medium {
       backwards site-arrive;
   }
 
-  #blume-content article > p.text-lg {
+  #blume-content article > p.text-lg,
+  [data-index-page] > [data-page-opening] {
     --arrive-step: 1;
+  }
+
+  /* The front doors' picture and tiles, and the heading of each of their sections with the words under it, stand where
+     an article's second block stands. */
+  [data-home-page] > .home-stills,
+  [data-atlas-page] > .atlas-tiles,
+  [data-index-page] .index-section > :is(h2, .index-note) {
+    --arrive-step: 2;
   }
 
   #blume-content
