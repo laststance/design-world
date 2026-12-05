@@ -140,7 +140,8 @@ web-designer agent and `/make-interfaces-feel-better`), then `### Entries by are
 `### Names added` (`- components: Drawer; Modal`, names split by `;`). `pnpm changelog:draft` prints the section of the
 next version: the next number, the commit checked out, the counts of the catalog, and the names added since the last
 tag (the newest `v1`, `v2` and so on; without one, since the commit of the newest version in the file), with the four
-reviews as `not run` for whoever runs them to replace. It writes no file.
+reviews as `not run` for whoever runs them to replace. It writes no file: the section goes to standard output (run it as
+`pnpm -s changelog:draft` to keep pnpm's own line out of it) and what it counted from to standard error.
 
 ## The inventory
 
