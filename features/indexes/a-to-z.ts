@@ -136,7 +136,7 @@ function nameRows(catalog: Catalog): NameRow[] {
  * first names down to its last row, and the next column goes on from there, so that a column read downward is in
  * alphabetical order. The last column is the one that may stand short.
  *
- * `aToZView` calls it for each group.
+ * {@link aToZView} calls it for each group.
  *
  * @param nameCount - The number of names in the group.
  * @returns A `style` value, `--rows-2: 4; --rows-3: 3` for seven names.

@@ -434,6 +434,7 @@ test('the longest area name ends before the chevron begins, so that words and ch
     element.style.width = 'auto'
     const style = getComputedStyle(element)
     const canvas = document.createElement('canvas').getContext('2d')
+    // The two things the measure needs: a canvas to measure words with, and the select's options
     if (canvas === null || !(element instanceof HTMLSelectElement)) {
       throw new Error('no canvas, or the Area list is no select')
     }
@@ -471,7 +472,7 @@ test('the chevron stays on the list of areas under the pointer, where a pointer 
   // The shade eases in over a moment, so the colour is read until it has arrived: `--line-2` under a hovering pointer,
   // `--s4` on a touch screen, which keeps no hover
   await expect
-    .poll(() =>
+    .poll(async () =>
       areas.evaluate((element) => getComputedStyle(element).backgroundColor),
     )
     .toBe(canHover ? 'rgb(58, 58, 58)' : 'rgb(46, 46, 46)')

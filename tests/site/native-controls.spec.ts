@@ -30,6 +30,7 @@ async function openWhole(page: Page, address: string): Promise<void> {
   ).toHaveCount(0)
 }
 
+// One test for each page, so that a page that fails says which
 for (const { address, kinds } of PAGES) {
   test(`every select and range of ${address} has no native look and keeps the inner ring of the focus mark when the keyboard reaches it`, async ({
     page,
@@ -81,6 +82,7 @@ for (const { address, kinds } of PAGES) {
   })
 }
 
+// The exhibitions' pieces size their controls themselves; the Variants index's list is the pill's own 36px
 for (const { address } of PAGES.slice(1)) {
   test(`every select and range of ${address} stays 44px high, so that a finger lands on it`, async ({
     page,

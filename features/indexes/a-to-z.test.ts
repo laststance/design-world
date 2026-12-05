@@ -238,6 +238,30 @@ test('gives each group the rows it fills down each column for two and for three 
   ])
 })
 
+test('has no group, and so no letter to link to, for a letter that no name begins with', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [
+      ...INDEX_FILES,
+      entryFile('drawer', 'Drawer', 'components', ['slide-over']),
+      entryFile('modal', 'Modal', 'components', []),
+    ],
+    variantFiles: [],
+  })
+
+  // Act
+  const { groups } = aToZView(catalog)
+
+  // Assert
+  // No name begins with X, so the letters row, which is made of the groups, never offers it
+  expect(groups.map((group) => group.id)).toEqual([
+    'letter-d',
+    'letter-m',
+    'letter-s',
+  ])
+  expect(groups.map((group) => group.letter)).not.toContain('X')
+})
+
 test('counts the entries and the other names in the sentence under the title', () => {
   // Arrange
   const catalog = buildCatalog({

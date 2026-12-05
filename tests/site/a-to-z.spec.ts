@@ -142,8 +142,16 @@ test('the letters at the top link to the letters’ groups, and only the letters
     .getByRole('link')
     .evaluateAll((links) => links.map((link) => link.getAttribute('href')))
   expect(linkTargets).toEqual(lettersWithAName.map((id) => `#${id}`))
-  // No entry begins with X or Y, so the letters never offer a group that is empty
-  expect(linkTargets).not.toContain('#letter-x')
+  // A letter of A to Z that the page has no group for, whatever the catalog holds today, is no link: the letters never
+  // offer a group that is empty (the loop is empty while every letter has a name, and `a-to-z.test.ts` holds that case)
+  const lettersWithNoGroup = [...'abcdefghijklmnopqrstuvwxyz'].filter(
+    (letter) => !lettersWithAName.includes(`letter-${letter}`),
+  )
+  expect(
+    linkTargets.filter((target) =>
+      lettersWithNoGroup.some((letter) => target === `#letter-${letter}`),
+    ),
+  ).toEqual([])
 })
 
 test('the Atlas index leads to the A to Z index with "Browse all entries"', async ({
