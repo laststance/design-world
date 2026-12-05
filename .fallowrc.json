@@ -91,6 +91,7 @@
     "specimens/fitts-law/FittsLaw.tsx",
     "specimens/log-role/Log.tsx",
     "specimens/off-canvas/Desktop.tsx",
+    "specimens/off-canvas/Edges.tsx",
     "specimens/off-canvas/Phone.tsx",
     "specimens/onboarding/Checklist.tsx",
     "specimens/onboarding/Steps.tsx",
