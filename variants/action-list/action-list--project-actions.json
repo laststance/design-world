@@ -1,0 +1,14 @@
+{
+  "id": "action-list--project-actions",
+  "entry": "action-list",
+  "title": "Project actions",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "One list body in three uses: commands in two groups with pictures, descriptions, shortcuts, an item that is off, one at work and one that destroys; then the same body as a choice of one and a choice of several.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "action-list/WorkspaceActions.tsx",
+  "position": 1,
+  "siteKinds": ["product-app"]
+}

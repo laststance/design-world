@@ -1,0 +1,114 @@
+---
+title: 'Description list'
+description: 'A description list shows labels paired with their values as a list of facts about one thing, such as its owner, its date of creation and its status.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Descriptions'
+  - 'Summary list'
+  - 'Key-value pairs'
+  - 'Definition list'
+  - 'Properties list'
+describedAs:
+  - 'a panel of small grey labels with their values next to them, like Owner and Status'
+  - 'a details section showing name, email and plan as pairs of lines'
+  - 'the summary at the end of a form that lists each answer with a Change button'
+  - 'a list of facts about one record where every label has its value beside it'
+  - 'rows of property names on the left and their values on the right, but not a table with headers'
+describedAsJa:
+  - '「担当者」「状態」のような小さな項目名と、その値が並んだ欄'
+  - '名前、メール、プランが項目と値のペアで並ぶ詳細エリア'
+  - 'フォームの最後に、答えが1行ずつ並び「変更」が付いた確認欄'
+  - '1件のデータについて、項目名ごとにすぐ横に値がある一覧'
+  - '左に項目名、右に値が並ぶが、表のような見出し行はないもの'
+notTheSameAs:
+  - entry: table
+    difference: 'compares many things across shared columns under a header row; a description list holds the facts of one thing, each label with its own value'
+  - entry: list
+    difference: 'plain items one under another with no pairing; a description list ties each label to its values'
+  - entry: inspector
+    difference: 'a panel whose contents follow the selection and which often holds several kinds of control; a description list is only the read-only pairs, and an inspector may contain one'
+usedFor: 'Detail pages, order summaries, profile panels and review screens use a description list to show the facts of a single record: who owns it, when it was made, what state it is in. The label sits beside its value on a wide stage and above it on a narrow one. A summary list adds a Change action to each row, so that a person can check the answers and fix one line.'
+checks:
+  - 'Labels and values are dt and dd pairs of one dl, so a screen reader announces each value together with its label.'
+  - 'A key can hold several values, and an empty value shows a dash that has a text alternative such as Not provided.'
+  - 'Long values wrap inside their column without widening the page, and the default left margin of dd is reset.'
+  - 'The pairs change from side by side to stacked on a narrow stage without any change of markup.'
+  - 'A row action names the row it changes, for example Change name, and not just Change.'
+read:
+  - title: 'Description list (descriptions)'
+    url: 'https://vocab.design/description-list'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the other names such as summary list and key-value pairs, and when a table is the better choice'
+  - title: '<dl>: The Description List element'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dl'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'how dt and dd pair up, the div wrapper around each pair, and a term that has several descriptions'
+  - title: 'Summary list'
+    url: 'https://design-system.service.gov.uk/components/summary-list/'
+    publisher: 'GOV.UK Design System'
+    kind: 'Pattern'
+    lookFor: 'a description list with a Change action on each row, and the rows without an action'
+see: []
+platform: any
+tier: 1
+siteKinds:
+  - product-app
+  - shop
+search:
+  keywords:
+    - descriptions
+    - summary list
+    - key-value pairs
+    - definition list
+    - properties list
+    - panel
+    - small
+    - grey
+    - labels
+    - their
+    - values
+    - next
+    - them
+    - like
+    - owner
+    - status
+    - details
+    - section
+    - showing
+    - name
+    - email
+    - plan
+    - lines
+    - end
+    - form
+    - lists
+    - each
+    - answer
+    - change
+    - button
+    - facts
+    - one
+    - record
+    - every
+    - label
+    - has
+    - value
+    - rows
+    - property
+    - names
+    - left
+    - right
+    - table
+    - headers
+    - 「担当者」「状態」のような小さな項目名と、その値が並んだ欄
+    - 名前、メール、プランが項目と値のペアで並ぶ詳細エリア
+    - フォームの最後に、答えが1行ずつ並び「変更」が付いた確認欄
+    - 1件のデータについて、項目名ごとにすぐ横に値がある一覧
+    - 左に項目名、右に値が並ぶが、表のような見出し行はないもの
+---
+
+<EntryPage />

@@ -1,0 +1,14 @@
+{
+  "id": "bottom-sheet--modal",
+  "entry": "bottom-sheet",
+  "title": "Modal",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A modal sheet that rests at half or full height behind a dimmed page, dragged by its 96 by 44 px handle with a mouse or a finger, and moved or closed by the Expand button, Close or Escape.",
+  "platform": "mobile",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "bottom-sheet/Modal.tsx",
+  "position": 1,
+  "siteKinds": ["product-app"]
+}

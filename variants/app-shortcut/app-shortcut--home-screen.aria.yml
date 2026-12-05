@@ -1,0 +1,6 @@
+- main:
+  - menu:
+    - menuitem "New note"
+    - menuitem "New checklist"
+    - menuitem "Scan a page"
+    - menuitem "Last note Pack list"

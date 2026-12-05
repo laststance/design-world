@@ -1,0 +1,109 @@
+---
+title: 'Button group'
+description: 'A button group sets a few related buttons flush against each other, with shared edges and rounded outer corners only, so that they read as one unit of actions on the same thing.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Button bar'
+  - 'Grouped buttons'
+  - 'Btn-group'
+describedAs:
+  - 'a row of buttons stuck together like one long bar with a thin line between each'
+  - 'three buttons side by side with no gaps where only the two ends are rounded'
+  - 'the Copy, Duplicate and Archive buttons joined into one strip above a file'
+  - 'a stack of attached buttons, like the plus and minus that zoom a map'
+  - 'several buttons that look like a single control but each one does its own thing'
+describedAsJa:
+  - '間に細い線が入って、くっついて並んでいるボタンの列'
+  - 'すき間なく横に並び、両端だけが丸くなった三つのボタン'
+  - 'ファイルの上にある「コピー」「複製」「アーカイブ」が一本の帯にまとまったもの'
+  - '地図の拡大と縮小のように、縦にくっついて積まれたボタン'
+  - '一つの部品に見えるのに、押すとそれぞれ別のことが起きる複数のボタン'
+notTheSameAs:
+  - entry: segmented-control
+    difference: 'always has exactly one segment selected and reports a choice; a button group holds no state and each button just acts'
+  - entry: toggle-group
+    difference: 'joined buttons that each stay pressed after the press; in a button group nothing stays pressed once the press ends'
+  - entry: toolbar
+    difference: 'takes one Tab stop for the whole set and moves between members with the arrow keys; the buttons of a group keep a Tab stop each'
+  - entry: combo-button
+    difference: 'one main action with an attached arrow that opens more actions; the buttons of a group are equals that sit side by side'
+usedFor: 'Toolbars, table headers and detail pages use a button group to collect a few actions that all work on the same object, such as Copy, Duplicate and Archive for one file. Setting the buttons flush makes the eye read one unit instead of three loose buttons, and it saves room. A destructive action stays apart from the joined row, because edges that touch make a slip cheap.'
+checks:
+  - 'The buttons touch, share one edge between neighbours and round only the outer corners: the two ends of a row, or the top and bottom of a vertical group.'
+  - 'Every member acts on the same object, and a destructive member stands apart from the joined row instead of sitting in the middle of it.'
+  - 'The group is a role="group" with an accessible name, and each member is a native button with its own Tab stop and its own accessible name.'
+  - 'Members share one height, so a label that wraps stretches its neighbours instead of leaving a ragged edge, and each member is at least 44 by 44 px for a finger.'
+  - 'The focus ring of the member in focus is drawn whole and above its neighbours, a disabled member keeps its place and edges while it is dimmed, and on a narrow stage the group stacks instead of running past the page.'
+read:
+  - title: 'Button group (button bar)'
+    url: 'https://vocab.design/button-group'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'why the joined look is the point, how a group differs from a segmented control and a toggle group, and the role="group" with a name'
+  - title: 'Button group'
+    url: 'https://getbootstrap.com/docs/5.3/components/button-group/'
+    publisher: 'Bootstrap'
+    kind: 'Documentation'
+    lookFor: 'the requirement of a role and an explicit label on the group, and the vertical variation'
+  - title: 'ButtonGroup'
+    url: 'https://primer.style/product/components/button-group/'
+    publisher: 'Primer'
+    kind: 'Documentation'
+    lookFor: 'a series of buttons rendered as one group, with its guidelines and accessibility tabs'
+see: []
+platform: any
+tier: 2
+siteKinds:
+  - product-app
+search:
+  keywords:
+    - button bar
+    - grouped buttons
+    - btn-group
+    - row
+    - stuck
+    - together
+    - like
+    - one
+    - long
+    - thin
+    - line
+    - each
+    - three
+    - side
+    - no
+    - gaps
+    - only
+    - two
+    - ends
+    - rounded
+    - copy
+    - duplicate
+    - archive
+    - joined
+    - strip
+    - above
+    - file
+    - stack
+    - attached
+    - plus
+    - minus
+    - zoom
+    - map
+    - several
+    - look
+    - single
+    - control
+    - does
+    - own
+    - thing
+    - 間に細い線が入って、くっついて並んでいるボタンの列
+    - すき間なく横に並び、両端だけが丸くなった三つのボタン
+    - ファイルの上にある「コピー」「複製」「アーカイブ」が一本の帯にまとまったもの
+    - 地図の拡大と縮小のように、縦にくっついて積まれたボタン
+    - 一つの部品に見えるのに、押すとそれぞれ別のことが起きる複数のボタン
+---
+
+<EntryPage />

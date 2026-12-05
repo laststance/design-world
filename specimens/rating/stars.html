@@ -1,0 +1,1070 @@
+<svg
+  width="0"
+  height="0"
+  style="position: absolute"
+  aria-hidden="true"
+  focusable="false"
+>
+  <symbol id="rt-star" viewBox="0 0 24 24">
+    <path
+      d="M12 2.8l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.6l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"
+    />
+  </symbol>
+</svg>
+<main class="sp" id="sp-top">
+  <h1>Star rating</h1>
+  <p class="lead">
+    Five native radios drawn as stars, with a No rating option. Click a star, or
+    Tab in once and use the arrow keys. A rating shown as a picture is a
+    separate thing, at the bottom. A made-up recipe page, nothing is sent.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Unrated</h2>
+      <p class="note">
+        Nothing is chosen. Tab enters the row once, and the arrow keys move the
+        choice.
+      </p>
+      <fieldset class="rate">
+        <legend>Rate this recipe</legend>
+        <div class="stars">
+          <label class="star"
+            ><input type="radio" name="rt-unrated" value="1" /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">1 star</span></label
+          >
+          <label class="star"
+            ><input type="radio" name="rt-unrated" value="2" /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">2 stars</span></label
+          >
+          <label class="star"
+            ><input type="radio" name="rt-unrated" value="3" /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">3 stars</span></label
+          >
+          <label class="star"
+            ><input type="radio" name="rt-unrated" value="4" /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">4 stars</span></label
+          >
+          <label class="star"
+            ><input type="radio" name="rt-unrated" value="5" /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">5 stars</span></label
+          >
+          <label class="none"
+            ><input type="radio" name="rt-unrated" value="0" /><span
+              >No rating</span
+            ></label
+          >
+        </div>
+        <p class="out">
+          Your rating: <span class="n0">none yet</span
+          ><span class="n1">1 of 5</span><span class="n2">2 of 5</span
+          ><span class="n3">3 of 5</span><span class="n4">4 of 5</span
+          ><span class="n5">5 of 5</span>
+        </p>
+      </fieldset>
+    </section>
+    <section class="cell">
+      <h2 class="state">Selected</h2>
+      <p class="note">
+        Three is chosen: the stars up to it are filled solid, and the words say
+        so too.
+      </p>
+      <fieldset class="rate">
+        <legend>Rate this recipe</legend>
+        <div class="stars">
+          <label class="star"
+            ><input type="radio" name="rt-selected" value="1" /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">1 star</span></label
+          >
+          <label class="star"
+            ><input type="radio" name="rt-selected" value="2" /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">2 stars</span></label
+          >
+          <label class="star"
+            ><input type="radio" name="rt-selected" value="3" checked /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">3 stars</span></label
+          >
+          <label class="star"
+            ><input type="radio" name="rt-selected" value="4" /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">4 stars</span></label
+          >
+          <label class="star"
+            ><input type="radio" name="rt-selected" value="5" /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">5 stars</span></label
+          >
+          <label class="none"
+            ><input type="radio" name="rt-selected" value="0" /><span
+              >No rating</span
+            ></label
+          >
+        </div>
+        <p class="out">
+          Your rating: <span class="n0">none yet</span
+          ><span class="n1">1 of 5</span><span class="n2">2 of 5</span
+          ><span class="n3">3 of 5</span><span class="n4">4 of 5</span
+          ><span class="n5">5 of 5</span>
+        </p>
+      </fieldset>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover preview</h2>
+      <p class="note">
+        Point at a star and every star up to it lights up before you click. The
+        second row holds the preview on at four.
+      </p>
+      <fieldset class="rate">
+        <legend>Rate this recipe</legend>
+        <div class="stars">
+          <label class="star"
+            ><input type="radio" name="rt-hover-real" value="1" /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">1 star</span></label
+          >
+          <label class="star"
+            ><input type="radio" name="rt-hover-real" value="2" checked /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">2 stars</span></label
+          >
+          <label class="star"
+            ><input type="radio" name="rt-hover-real" value="3" /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">3 stars</span></label
+          >
+          <label class="star"
+            ><input type="radio" name="rt-hover-real" value="4" /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">4 stars</span></label
+          >
+          <label class="star"
+            ><input type="radio" name="rt-hover-real" value="5" /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">5 stars</span></label
+          >
+          <label class="none"
+            ><input type="radio" name="rt-hover-real" value="0" /><span
+              >No rating</span
+            ></label
+          >
+        </div>
+        <p class="out">
+          Your rating: <span class="n0">none yet</span
+          ><span class="n1">1 of 5</span><span class="n2">2 of 5</span
+          ><span class="n3">3 of 5</span><span class="n4">4 of 5</span
+          ><span class="n5">5 of 5</span>
+        </p>
+      </fieldset>
+      <fieldset class="rate">
+        <legend>Rate this recipe, hover held at four</legend>
+        <div class="stars is-preview-4">
+          <label class="star"
+            ><input type="radio" name="rt-hover-held" value="1" /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">1 star</span></label
+          >
+          <label class="star"
+            ><input type="radio" name="rt-hover-held" value="2" checked /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">2 stars</span></label
+          >
+          <label class="star"
+            ><input type="radio" name="rt-hover-held" value="3" /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">3 stars</span></label
+          >
+          <label class="star"
+            ><input type="radio" name="rt-hover-held" value="4" /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">4 stars</span></label
+          >
+          <label class="star"
+            ><input type="radio" name="rt-hover-held" value="5" /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">5 stars</span></label
+          >
+          <label class="none"
+            ><input type="radio" name="rt-hover-held" value="0" /><span
+              >No rating</span
+            ></label
+          >
+        </div>
+        <p class="out">
+          Your rating: <span class="n0">none yet</span
+          ><span class="n1">1 of 5</span><span class="n2">2 of 5</span
+          ><span class="n3">3 of 5</span><span class="n4">4 of 5</span
+          ><span class="n5">5 of 5</span>
+        </p>
+      </fieldset>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">
+        Press Tab for the real ring. The second row holds the ring on the second
+        star.
+      </p>
+      <fieldset class="rate">
+        <legend>Rate this recipe</legend>
+        <div class="stars">
+          <label class="star"
+            ><input type="radio" name="rt-focus-real" value="1" /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">1 star</span></label
+          >
+          <label class="star"
+            ><input type="radio" name="rt-focus-real" value="2" /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">2 stars</span></label
+          >
+          <label class="star"
+            ><input type="radio" name="rt-focus-real" value="3" checked /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">3 stars</span></label
+          >
+          <label class="star"
+            ><input type="radio" name="rt-focus-real" value="4" /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">4 stars</span></label
+          >
+          <label class="star"
+            ><input type="radio" name="rt-focus-real" value="5" /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">5 stars</span></label
+          >
+          <label class="none"
+            ><input type="radio" name="rt-focus-real" value="0" /><span
+              >No rating</span
+            ></label
+          >
+        </div>
+        <p class="out">
+          Your rating: <span class="n0">none yet</span
+          ><span class="n1">1 of 5</span><span class="n2">2 of 5</span
+          ><span class="n3">3 of 5</span><span class="n4">4 of 5</span
+          ><span class="n5">5 of 5</span>
+        </p>
+      </fieldset>
+      <fieldset class="rate">
+        <legend>Rate this recipe, focus held</legend>
+        <div class="stars">
+          <label class="star"
+            ><input type="radio" name="rt-focus-held" value="1" /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">1 star</span></label
+          >
+          <label class="star is-focus"
+            ><input type="radio" name="rt-focus-held" value="2" /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">2 stars</span></label
+          >
+          <label class="star"
+            ><input type="radio" name="rt-focus-held" value="3" checked /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">3 stars</span></label
+          >
+          <label class="star"
+            ><input type="radio" name="rt-focus-held" value="4" /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">4 stars</span></label
+          >
+          <label class="star"
+            ><input type="radio" name="rt-focus-held" value="5" /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">5 stars</span></label
+          >
+          <label class="none"
+            ><input type="radio" name="rt-focus-held" value="0" /><span
+              >No rating</span
+            ></label
+          >
+        </div>
+        <p class="out">
+          Your rating: <span class="n0">none yet</span
+          ><span class="n1">1 of 5</span><span class="n2">2 of 5</span
+          ><span class="n3">3 of 5</span><span class="n4">4 of 5</span
+          ><span class="n5">5 of 5</span>
+        </p>
+      </fieldset>
+    </section>
+    <section class="cell">
+      <h2 class="state">Clear option</h2>
+      <p class="note">
+        No rating takes a rating back. A star row alone has no way to say "never
+        mind".
+      </p>
+      <fieldset class="rate">
+        <legend>Rate this recipe</legend>
+        <div class="stars">
+          <label class="star"
+            ><input type="radio" name="rt-clear" value="1" /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">1 star</span></label
+          >
+          <label class="star"
+            ><input type="radio" name="rt-clear" value="2" /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">2 stars</span></label
+          >
+          <label class="star"
+            ><input type="radio" name="rt-clear" value="3" /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">3 stars</span></label
+          >
+          <label class="star"
+            ><input type="radio" name="rt-clear" value="4" checked /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">4 stars</span></label
+          >
+          <label class="star"
+            ><input type="radio" name="rt-clear" value="5" /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">5 stars</span></label
+          >
+          <label class="none"
+            ><input type="radio" name="rt-clear" value="0" /><span
+              >No rating</span
+            ></label
+          >
+        </div>
+        <p class="out">
+          Your rating: <span class="n0">none yet</span
+          ><span class="n1">1 of 5</span><span class="n2">2 of 5</span
+          ><span class="n3">3 of 5</span><span class="n4">4 of 5</span
+          ><span class="n5">5 of 5</span>
+        </p>
+      </fieldset>
+    </section>
+    <section class="cell">
+      <h2 class="state">Disabled</h2>
+      <p class="note">
+        The rating is closed, for example once a review is posted. No star takes
+        focus.
+      </p>
+      <fieldset class="rate" disabled>
+        <legend>Rate this recipe</legend>
+        <div class="stars">
+          <label class="star"
+            ><input type="radio" name="rt-off" value="1" /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">1 star</span></label
+          >
+          <label class="star"
+            ><input type="radio" name="rt-off" value="2" /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">2 stars</span></label
+          >
+          <label class="star"
+            ><input type="radio" name="rt-off" value="3" /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">3 stars</span></label
+          >
+          <label class="star"
+            ><input type="radio" name="rt-off" value="4" checked /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">4 stars</span></label
+          >
+          <label class="star"
+            ><input type="radio" name="rt-off" value="5" /><svg
+              class="gl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#rt-star" /></svg
+            ><span class="vh">5 stars</span></label
+          >
+          <label class="none"
+            ><input type="radio" name="rt-off" value="0" /><span
+              >No rating</span
+            ></label
+          >
+        </div>
+        <p class="out">
+          Your rating: <span class="n0">none yet</span
+          ><span class="n1">1 of 5</span><span class="n2">2 of 5</span
+          ><span class="n3">3 of 5</span><span class="n4">4 of 5</span
+          ><span class="n5">5 of 5</span>
+        </p>
+      </fieldset>
+    </section>
+    <section class="cell">
+      <h2 class="state">Error</h2>
+      <p class="note">
+        A rating was required and none was chosen. The message is tied to the
+        group.
+      </p>
+      <div class="bad">
+        <fieldset class="rate" aria-describedby="rt-error-text">
+          <legend>Rate this recipe</legend>
+          <div class="stars">
+            <label class="star"
+              ><input type="radio" name="rt-error" value="1" /><svg
+                class="gl"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <use href="#rt-star" /></svg
+              ><span class="vh">1 star</span></label
+            >
+            <label class="star"
+              ><input type="radio" name="rt-error" value="2" /><svg
+                class="gl"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <use href="#rt-star" /></svg
+              ><span class="vh">2 stars</span></label
+            >
+            <label class="star"
+              ><input type="radio" name="rt-error" value="3" /><svg
+                class="gl"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <use href="#rt-star" /></svg
+              ><span class="vh">3 stars</span></label
+            >
+            <label class="star"
+              ><input type="radio" name="rt-error" value="4" /><svg
+                class="gl"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <use href="#rt-star" /></svg
+              ><span class="vh">4 stars</span></label
+            >
+            <label class="star"
+              ><input type="radio" name="rt-error" value="5" /><svg
+                class="gl"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <use href="#rt-star" /></svg
+              ><span class="vh">5 stars</span></label
+            >
+            <label class="none"
+              ><input type="radio" name="rt-error" value="0" /><span
+                >No rating</span
+              ></label
+            >
+          </div>
+          <p class="out">
+            Your rating: <span class="n0">none yet</span
+            ><span class="n1">1 of 5</span><span class="n2">2 of 5</span
+            ><span class="n3">3 of 5</span><span class="n4">4 of 5</span
+            ><span class="n5">5 of 5</span>
+          </p>
+        </fieldset>
+        <p class="msg" id="rt-error-text">
+          <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="10" cy="10" r="8" />
+            <path d="M7 7l6 6M13 7l-6 6" /></svg
+          ><span
+            ><strong>Error:</strong> Choose a rating before you send your
+            review.</span
+          >
+        </p>
+      </div>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Read-only display</h2>
+      <p class="note">
+        The same stars as a picture, not a control: one text label says the
+        score, so a screen reader never meets five unnamed marks. Fractions are
+        for display only.
+      </p>
+      <p class="ro">
+        <span
+          class="ro-stars"
+          role="img"
+          aria-label="Average rating: 4.5 out of 5, from 212 ratings"
+          ><span class="ro-star"
+            ><svg class="gl empty" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#rt-star" /></svg
+            ><span class="clip" style="--fill: 100%"
+              ><svg class="gl full" viewBox="0 0 24 24" aria-hidden="true">
+                <use href="#rt-star" /></svg></span></span
+          ><span class="ro-star"
+            ><svg class="gl empty" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#rt-star" /></svg
+            ><span class="clip" style="--fill: 100%"
+              ><svg class="gl full" viewBox="0 0 24 24" aria-hidden="true">
+                <use href="#rt-star" /></svg></span></span
+          ><span class="ro-star"
+            ><svg class="gl empty" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#rt-star" /></svg
+            ><span class="clip" style="--fill: 100%"
+              ><svg class="gl full" viewBox="0 0 24 24" aria-hidden="true">
+                <use href="#rt-star" /></svg></span></span
+          ><span class="ro-star"
+            ><svg class="gl empty" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#rt-star" /></svg
+            ><span class="clip" style="--fill: 100%"
+              ><svg class="gl full" viewBox="0 0 24 24" aria-hidden="true">
+                <use href="#rt-star" /></svg></span></span
+          ><span class="ro-star"
+            ><svg class="gl empty" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#rt-star" /></svg
+            ><span class="clip" style="--fill: 50%"
+              ><svg class="gl full" viewBox="0 0 24 24" aria-hidden="true">
+                <use href="#rt-star" /></svg></span></span
+        ></span>
+        <span class="ro-words" aria-hidden="true">4.5 (212 ratings)</span>
+      </p>
+      <p class="ro">
+        <span
+          class="ro-stars"
+          role="img"
+          aria-label="Average rating: 3.7 out of 5, from 18 ratings"
+          ><span class="ro-star"
+            ><svg class="gl empty" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#rt-star" /></svg
+            ><span class="clip" style="--fill: 100%"
+              ><svg class="gl full" viewBox="0 0 24 24" aria-hidden="true">
+                <use href="#rt-star" /></svg></span></span
+          ><span class="ro-star"
+            ><svg class="gl empty" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#rt-star" /></svg
+            ><span class="clip" style="--fill: 100%"
+              ><svg class="gl full" viewBox="0 0 24 24" aria-hidden="true">
+                <use href="#rt-star" /></svg></span></span
+          ><span class="ro-star"
+            ><svg class="gl empty" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#rt-star" /></svg
+            ><span class="clip" style="--fill: 100%"
+              ><svg class="gl full" viewBox="0 0 24 24" aria-hidden="true">
+                <use href="#rt-star" /></svg></span></span
+          ><span class="ro-star"
+            ><svg class="gl empty" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#rt-star" /></svg
+            ><span class="clip" style="--fill: 70%"
+              ><svg class="gl full" viewBox="0 0 24 24" aria-hidden="true">
+                <use href="#rt-star" /></svg></span></span
+          ><span class="ro-star"
+            ><svg class="gl empty" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#rt-star" /></svg
+            ><span class="clip" style="--fill: 0%"
+              ><svg class="gl full" viewBox="0 0 24 24" aria-hidden="true">
+                <use href="#rt-star" /></svg></span></span
+        ></span>
+        <span class="ro-words" aria-hidden="true">3.7 (18 ratings)</span>
+      </p>
+      <p class="ro">
+        <span class="ro-stars" role="img" aria-label="Not rated yet"
+          ><span class="ro-star"
+            ><svg class="gl empty" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#rt-star" /></svg
+            ><span class="clip" style="--fill: 0%"
+              ><svg class="gl full" viewBox="0 0 24 24" aria-hidden="true">
+                <use href="#rt-star" /></svg></span></span
+          ><span class="ro-star"
+            ><svg class="gl empty" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#rt-star" /></svg
+            ><span class="clip" style="--fill: 0%"
+              ><svg class="gl full" viewBox="0 0 24 24" aria-hidden="true">
+                <use href="#rt-star" /></svg></span></span
+          ><span class="ro-star"
+            ><svg class="gl empty" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#rt-star" /></svg
+            ><span class="clip" style="--fill: 0%"
+              ><svg class="gl full" viewBox="0 0 24 24" aria-hidden="true">
+                <use href="#rt-star" /></svg></span></span
+          ><span class="ro-star"
+            ><svg class="gl empty" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#rt-star" /></svg
+            ><span class="clip" style="--fill: 0%"
+              ><svg class="gl full" viewBox="0 0 24 24" aria-hidden="true">
+                <use href="#rt-star" /></svg></span></span
+          ><span class="ro-star"
+            ><svg class="gl empty" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#rt-star" /></svg
+            ><span class="clip" style="--fill: 0%"
+              ><svg class="gl full" viewBox="0 0 24 24" aria-hidden="true">
+                <use href="#rt-star" /></svg></span></span
+        ></span>
+        <span class="ro-words" aria-hidden="true">Not rated yet</span>
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp .rate {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    padding: 0;
+    margin-bottom: 4px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .rate:disabled legend {
+    color: #9a9a9a;
+  }
+  .sp .stars {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .sp .star,
+  .sp .none {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .sp .none {
+    padding: 0 12px;
+    color: #d4d4d4;
+    font-size: 0.875rem;
+  }
+  .sp .star input,
+  .sp .none input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .sp .gl {
+    width: 28px;
+    height: 28px;
+    flex: none;
+    fill: none;
+    stroke: #9a9a9a;
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+  .sp .rate:has(input[value='1']:checked) .star:nth-of-type(-n + 1) .gl {
+    fill: #ffc857;
+    stroke: #ffc857;
+  }
+  .sp .rate:has(input[value='2']:checked) .star:nth-of-type(-n + 2) .gl {
+    fill: #ffc857;
+    stroke: #ffc857;
+  }
+  .sp .rate:has(input[value='3']:checked) .star:nth-of-type(-n + 3) .gl {
+    fill: #ffc857;
+    stroke: #ffc857;
+  }
+  .sp .rate:has(input[value='4']:checked) .star:nth-of-type(-n + 4) .gl {
+    fill: #ffc857;
+    stroke: #ffc857;
+  }
+  .sp .rate:has(input[value='5']:checked) .star:nth-of-type(-n + 5) .gl {
+    fill: #ffc857;
+    stroke: #ffc857;
+  }
+  .sp .rate:has(input[value='1']:checked) .out .n1 {
+    display: inline;
+  }
+  .sp .rate:has(input[value='2']:checked) .out .n2 {
+    display: inline;
+  }
+  .sp .rate:has(input[value='3']:checked) .out .n3 {
+    display: inline;
+  }
+  .sp .rate:has(input[value='4']:checked) .out .n4 {
+    display: inline;
+  }
+  .sp .rate:has(input[value='5']:checked) .out .n5 {
+    display: inline;
+  }
+  .sp .star:has(input:focus-visible),
+  .sp .none:has(input:focus-visible),
+  .sp .star.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 0;
+  }
+  .sp .none:has(input:checked) {
+    background: #2c2c2c;
+    box-shadow: inset 0 0 0 1px #8a8a8a;
+  }
+  .sp .none:hover {
+    background: #202020;
+  }
+  /* The held preview doubles .star so that it outranks the chosen fill, as a real hover does */
+  .sp .rate .stars.is-preview-1 .star.star:nth-of-type(-n + 1) .gl {
+    fill: rgb(255 200 87 / 0.4);
+    stroke: #ffc857;
+  }
+  .sp .rate .stars.is-preview-2 .star.star:nth-of-type(-n + 2) .gl {
+    fill: rgb(255 200 87 / 0.4);
+    stroke: #ffc857;
+  }
+  .sp .rate .stars.is-preview-3 .star.star:nth-of-type(-n + 3) .gl {
+    fill: rgb(255 200 87 / 0.4);
+    stroke: #ffc857;
+  }
+  .sp .rate .stars.is-preview-4 .star.star:nth-of-type(-n + 4) .gl {
+    fill: rgb(255 200 87 / 0.4);
+    stroke: #ffc857;
+  }
+  .sp .rate .stars.is-preview-5 .star.star:nth-of-type(-n + 5) .gl {
+    fill: rgb(255 200 87 / 0.4);
+    stroke: #ffc857;
+  }
+  @media (hover: hover) {
+    .sp .stars:has(.star:nth-of-type(1):hover) .star:nth-of-type(-n + 1) .gl {
+      fill: rgb(255 200 87 / 0.4);
+      stroke: #ffc857;
+    }
+    .sp .stars:has(.star:nth-of-type(2):hover) .star:nth-of-type(-n + 2) .gl {
+      fill: rgb(255 200 87 / 0.4);
+      stroke: #ffc857;
+    }
+    .sp .stars:has(.star:nth-of-type(3):hover) .star:nth-of-type(-n + 3) .gl {
+      fill: rgb(255 200 87 / 0.4);
+      stroke: #ffc857;
+    }
+    .sp .stars:has(.star:nth-of-type(4):hover) .star:nth-of-type(-n + 4) .gl {
+      fill: rgb(255 200 87 / 0.4);
+      stroke: #ffc857;
+    }
+    .sp .stars:has(.star:nth-of-type(5):hover) .star:nth-of-type(-n + 5) .gl {
+      fill: rgb(255 200 87 / 0.4);
+      stroke: #ffc857;
+    }
+  }
+  .sp .rate:disabled .star,
+  .sp .rate:disabled .none {
+    cursor: not-allowed;
+  }
+  .sp .rate:disabled .none {
+    color: #9a9a9a;
+  }
+  .sp .rate:disabled .star input,
+  .sp .rate:disabled .none input {
+    cursor: not-allowed;
+  }
+  .sp .out {
+    font-size: 0.875rem;
+    color: #b3b3b3;
+  }
+  .sp .out span {
+    display: none;
+  }
+  .sp .out .n0 {
+    display: inline;
+  }
+  .sp .rate:has(input:checked) .out .n0 {
+    display: none;
+  }
+  .sp .rate:has(input[value='0']:checked) .out .n0 {
+    display: inline;
+  }
+  .sp .bad {
+    display: grid;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid #ff8a80;
+    border-radius: 10px;
+    background: #331715;
+  }
+  .sp .msg {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #ffb4ac;
+  }
+  .sp .ic {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    margin-top: 1px;
+    fill: none;
+    stroke: #ff8a80;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sp .ro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+  }
+  .sp .ro-stars {
+    display: inline-flex;
+    gap: 2px;
+  }
+  .sp .ro-star {
+    position: relative;
+    display: block;
+    width: 22px;
+    height: 22px;
+  }
+  .sp .ro-star .gl {
+    width: 22px;
+    height: 22px;
+  }
+  .sp .ro-star .clip {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--fill);
+    overflow: hidden;
+  }
+  .sp .ro-star .full {
+    fill: #ffc857;
+    stroke: #ffc857;
+  }
+  .sp .ro-words {
+    font-size: 0.875rem;
+    color: #d4d4d4;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .gl {
+      transition:
+        fill 0.12s ease,
+        stroke 0.12s ease;
+    }
+  }
+</style>
