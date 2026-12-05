@@ -109,10 +109,12 @@ export const BOX_CLASS =
 /**
  * The real check box of a row or of the header: invisible, and laid over the whole cell so that the cell is the target.
  * It reaches over the cell's right and bottom rule (a pixel each), so that it is the whole 48 by 44 px of the row and not
- * the 47 by 43 inside its rules. It never takes the focus (the cell does), so the grid keeps its one Tab stop.
+ * the 47 by 43 inside its rules. Its size is set, not left to its right and bottom edges: an input is a replaced element,
+ * which WebKit keeps at its own 12 px when only the edges are set (Chromium stretches it), so the cell was no target
+ * there. It never takes the focus (the cell does), so the grid keeps its one Tab stop.
  */
 export const BOX_INPUT_CLASS =
-  'absolute top-0 left-0 -right-px -bottom-px cursor-pointer opacity-0'
+  'absolute top-0 left-0 h-[calc(100%+1px)] w-[calc(100%+1px)] cursor-pointer opacity-0'
 
 /** The handle at the right edge of a header: 44 px wide so that a finger takes it, with a thin line drawn in it. */
 export const HANDLE_CLASS =

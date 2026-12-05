@@ -1030,6 +1030,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
   })
   expect(taggedIn).toEqual({
     'advanced-search.spec.ts': ['@desktop', '@desktop'],
+    'data-grid.spec.ts': ['@desktop', '@chromium'],
     'data-table.spec.ts': ['@desktop'],
     'first-screen.spec.ts': ['@desktop', '@desktop'],
     'file-upload.spec.ts': ['@desktop'],
