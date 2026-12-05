@@ -1,0 +1,32 @@
+- main:
+  - heading "Autoplay" [level=1]
+  - paragraph: A clip that starts by itself. Choose what the page asks for, then use the controls the guidelines ask every moving thing to have.
+  - button "Play the loop"
+  - button "Sound off"
+  - text: Page asks for
+  - radiogroup "Page asks for":
+    - radio "Muted" [checked]
+    - radio "With sound"
+  - status: Reduced motion is on, so the loop waits. Press Play to start it.
+  - term: State
+  - definition: Held
+  - term: play() promise
+  - definition: not called
+  - term: Sound
+  - definition: "off"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the clip, held still and named. Choose a request, then Pause, Play and Sound above to put the live clip in each of them.
+    - list:
+      - listitem:
+        - heading "Playing" [level=3]
+        - paragraph: The loop moves. It started by itself because the request was muted, and a Pause control is always there.
+      - listitem:
+        - heading "Paused" [level=3]
+        - paragraph: The reader pressed Pause. The picture stops where it is and the control becomes Play.
+      - listitem:
+        - heading "Blocked" [level=3]
+        - paragraph: The request wanted sound with no press first, so the browser refused. The poster frame waits for a gesture.
+      - listitem:
+        - heading "Held" [level=3]
+        - paragraph: The reader asked their system for less motion, so the loop does not start by itself.

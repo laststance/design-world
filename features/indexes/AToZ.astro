@@ -49,7 +49,7 @@ const view = aToZView(loadCatalog())
             <h2 aria-label={group.name} id={group.id}>
               {group.letter}
             </h2>
-            <ul>
+            <ul style={group.rowsStyle}>
               {group.rows.map((row) => (
                 <li class="a-to-z-row" data-kind={row.kind}>
                   <a class="a-to-z-link" href={row.address}>

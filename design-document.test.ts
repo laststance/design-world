@@ -458,6 +458,30 @@ test('DESIGN.md gives the measure that theme.css declares as --measure: 540px, a
   )
 })
 
+test('DESIGN.md gives the smallest target of a mouse that theme.css declares as --hit-mouse: 40px each way, which the pill, a row of the page tree and a link of the frame reach', () => {
+  // Arrange
+  const designDocument = readFileSync(
+    new URL('./DESIGN.md', import.meta.url),
+    'utf8',
+  )
+  const themeStylesheet = readFileSync(
+    new URL('./theme.css', import.meta.url),
+    'utf8',
+  )
+
+  // Act
+  const declared = readCustomProperty(themeStylesheet, '--hit-mouse')
+  const documented = [...designDocument.matchAll(TOKEN_ROW)].find(
+    (row) => row.groups?.token === '--hit-mouse',
+  )?.groups?.value
+
+  // Assert
+  expect([declared, documented]).toEqual(['40px', '40px'])
+  expect(designDocument.replaceAll(/\s+/gu, ' ')).toContain(
+    'With a mouse: a pill, a row of the page tree, a link of the frame, a row of the rail',
+  )
+})
+
 test('DESIGN.md lists exactly the tokens that the comparisons check', () => {
   // Arrange
   const designDocument = readFileSync(
@@ -511,6 +535,7 @@ test('DESIGN.md lists exactly the tokens that the comparisons check', () => {
     '--space-56',
     '--space-64',
     '--measure',
+    '--hit-mouse',
     '--r-media',
     '--r-card',
     '--r-panel',

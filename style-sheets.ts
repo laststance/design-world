@@ -135,7 +135,7 @@ function rulesIn(css: string, file: string): StyleRule[] {
  * ```ts
  * ownStyleRules().find((rule) => rule.selector === '.pill:hover')
  * // => { file: 'theme.css', selector: '.pill:hover', conditions: [],
- * //      declarations: [{ property: 'background', value: 'var(--line-2)' }] }
+ * //      declarations: [{ property: 'background-color', value: 'var(--line-2)' }] }
  * ```
  */
 export function ownStyleRules(): StyleRule[] {

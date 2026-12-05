@@ -1,0 +1,111 @@
+---
+title: 'Color harmonization'
+description: 'Colour harmonization nudges the hue of an outside colour a short way toward the current scheme, so that a fixed brand or status colour sits inside a generated palette without looking imported.'
+type: term
+mode: wide
+area: color
+otherNames:
+  - 'Harmonize'
+  - 'HarmonizedColors'
+describedAs:
+  - 'a small nudge to a brand colour so that it stops looking pasted onto an automatically generated palette'
+  - 'how a fixed red or green that someone insisted on is tinted slightly toward the theme without losing its meaning'
+  - 'the change where only the hue turns a little toward the scheme and the brightness and vividness stay as they were'
+  - 'the quiet fix for a partner colour that clashes with a dynamic theme taken from a wallpaper'
+  - 'the reason a status colour must not be rotated far, or red stops looking like an error'
+describedAsJa:
+  - 'ブランドの色が、自動生成されたパレットに貼りつけたように見えないよう、ほんの少し寄せる調整'
+  - '指定された赤や緑を、意味を損なわない範囲でテーマの色合いへわずかに近づけること'
+  - '明るさや鮮やかさはそのままで、色相だけをスキームのほうへ少しだけ回す処理'
+  - '壁紙から作った動的なテーマと、取引先の色が喧嘩するときの静かな直し方'
+  - '状態を表す色を大きく回すと、赤がエラーに見えなくなるから、動かす量に上限がある理由'
+notTheSameAs:
+  - entry: color-harmony
+    difference: 'the rules for choosing hues from the wheel, where harmonization moves one outside hue a short way toward a scheme that already exists'
+  - entry: semantic-colors
+    difference: 'colours with a fixed meaning such as success or danger, which harmonization must move only a little so that the meaning survives'
+usedFor: 'Apps that generate a palette from one seed colour, such as one taken from a wallpaper, still have to show colours fixed outside it: a brand red, a partner green, a status amber. Harmonization rotates such a colour a short way toward the scheme and leaves its lightness and chroma alone, so that contrast survives. The rotation is capped, because a colour that moves too far stops meaning what it did.'
+checks:
+  - 'Only the hue of the outside colour changes: its lightness and chroma stay as they were, and so does its contrast.'
+  - 'The rotation is capped, so that a status or brand colour never moves far enough to change its meaning.'
+  - 'A colour already near the scheme barely moves, and a colour far away moves by the cap and no further.'
+  - 'The colour wheel used for the rotation is named, because a perceptual hue circle and another give different results.'
+  - 'A colour fixed by a contract or by a physical product is left as it is.'
+read:
+  - title: 'Color harmonization'
+    url: 'https://vocab.design/color-harmonization'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Color harmonization" with the other names "harmonize", "HarmonizedColors" and "color blending", the rule of moving the hue by half the angular difference capped at 15 degrees, and the reason for the cap'
+  - title: 'HarmonizedColors'
+    url: 'https://developer.android.com/reference/com/google/android/material/color/HarmonizedColors'
+    publisher: 'Android Developers'
+    kind: 'Documentation'
+    lookFor: 'the class description, A class for harmonizing colour resources and attributes, and the methods that harmonize the colour resources of a Context'
+  - title: 'material-color-utilities'
+    url: 'https://github.com/material-foundation/material-color-utilities'
+    publisher: 'Material Foundation'
+    kind: 'Documentation'
+    lookFor: 'the components table, where blend is described as interpolating, harmonizing, animating and gradating colours in HCT'
+see: []
+platform: any
+tier: 3
+search:
+  keywords:
+    - harmonize
+    - harmonizedcolors
+    - small
+    - nudge
+    - brand
+    - colour
+    - stops
+    - looking
+    - pasted
+    - automatically
+    - generated
+    - palette
+    - fixed
+    - red
+    - green
+    - someone
+    - insisted
+    - tinted
+    - slightly
+    - toward
+    - theme
+    - without
+    - losing
+    - meaning
+    - change
+    - only
+    - hue
+    - turns
+    - little
+    - scheme
+    - brightness
+    - vividness
+    - stay
+    - they
+    - were
+    - quiet
+    - fix
+    - partner
+    - clashes
+    - dynamic
+    - taken
+    - wallpaper
+    - reason
+    - status
+    - must
+    - rotated
+    - far
+    - like
+    - error
+    - ブランドの色が、自動生成されたパレットに貼りつけたように見えないよう、ほんの少し寄せる調整
+    - 指定された赤や緑を、意味を損なわない範囲でテーマの色合いへわずかに近づけること
+    - 明るさや鮮やかさはそのままで、色相だけをスキームのほうへ少しだけ回す処理
+    - 壁紙から作った動的なテーマと、取引先の色が喧嘩するときの静かな直し方
+    - 状態を表す色を大きく回すと、赤がエラーに見えなくなるから、動かす量に上限がある理由
+---
+
+<EntryPage />

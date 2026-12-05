@@ -9,6 +9,7 @@
       "host-headers.test.ts",
       "pr-cycle-document.test.ts",
       "PR_CYCLE.md",
+      "search-dialog-style.test.ts",
       "site-marks.test.ts",
       "specimen-rules.test.ts",
       "specimen-files.test.ts",

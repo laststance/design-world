@@ -10,6 +10,11 @@
   font-size: var(--type-lead);
   line-height: 1.65;
   letter-spacing: -0.01em;
+  /* A word that cannot break (an API signature, a long name) breaks where it must, so that no text widens the page. It
+     is `anywhere` and not Blume's `break-word`: a box that the width of its words sizes (a flex or grid item, as the
+     links of a touch screen are, `fit-content`) counts a word's whole length as the least it can be with `break-word`,
+     and only `anywhere` lets it shrink. The names of the first screen's tabs and pills are `nowrap` and stand outside this. */
+  overflow-wrap: anywhere;
 }
 
 /* An entry page's top is tighter than Blume's article top, so that the stage starts as high as it can. The
@@ -92,8 +97,8 @@
   line-height: 1.6;
 }
 
-/* Other names are plain text: pills are for controls only. A name is one unit: a line breaks between names, never
-   inside one. */
+/* Other names are plain text: pills are for controls only. A name is one unit: a line breaks between names, and inside
+   one only when the name is wider than the whole column. */
 [data-entry-page] .entry-fact dd {
   max-width: var(--measure);
   color: var(--fg);
@@ -101,8 +106,11 @@
   line-height: 1.55;
 }
 
+/* A name is a box that is as wide as its words while they fit the column, so it moves to the next line whole; one
+   wider than the column wraps inside its own box (a `nowrap` name reached past the window). */
 [data-entry-page] .entry-name {
-  white-space: nowrap;
+  display: inline-block;
+  max-width: 100%;
 }
 
 /* The near entries are rows of a list: the title, which leads to the entry, and the difference in a few words. The
@@ -110,7 +118,8 @@
    text. The titles stand in a column of their own, wide as the longest. */
 [data-entry-page] .entry-near {
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
+  /* The titles' column is as wide as the longest title while it fits, and shrinks (a long title breaks) when it does not */
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
   border-top: 1px solid var(--line);
 }
 
@@ -405,24 +414,63 @@
 }
 
 /* The variant switch: a segmented control. The selected segment's look comes from the rules that follow the
-   address (EntryFirstScreen.astro), so it is right from the first paint. */
+   address (EntryFirstScreen.astro), so it is right from the first paint. Tabs that do not fit the stage (a phone, with
+   three tabs or one long name) stay in one row, which scrolls sideways inside the track: a bar of any number of rows
+   would push the stage's view down the phone's first screen, and a round track holding two rows is a capsule. The tabs
+   keep their order, their height and their keys. */
 [data-entry-page] .stage-tabs {
   display: inline-flex;
-  /* An entry with many variants has more tabs than a phone is wide: they stand in a second row, and no tab is cut off by the window's edge */
-  flex-wrap: wrap;
   max-width: 100%;
   gap: var(--space-2);
   padding: var(--space-4);
+  overflow-x: auto;
   border-radius: var(--r-pill);
   background: var(--s3);
   /* The mark slides behind every tab's word, also another tab's: the list is what it is stacked in, not its own tab */
   isolation: isolate;
+  /* A swipe along the row scrolls the row and never the page behind it; the room is for a focus mark to stay whole */
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--space-32);
+  /* The sign that the row scrolls is the fade below, not a scrollbar inside a track as high as a tab */
+  scrollbar-width: none;
+}
+
+[data-entry-page] .stage-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+/* The sign that more tabs lie beyond an edge: the row fades out there, as far as the margin that a tab brought into
+   view keeps (`TAB_REVEAL_MARGIN_PX`). `useScrollingTabs` marks each side that holds more. */
+[data-entry-page] .stage-tabs[data-more-after] {
+  mask-image: linear-gradient(
+    to right,
+    var(--bg) calc(100% - var(--space-32)),
+    transparent
+  );
+}
+
+[data-entry-page] .stage-tabs[data-more-before] {
+  mask-image: linear-gradient(
+    to left,
+    var(--bg) calc(100% - var(--space-32)),
+    transparent
+  );
+}
+
+[data-entry-page] .stage-tabs[data-more-before][data-more-after] {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    var(--bg) var(--space-32),
+    var(--bg) calc(100% - var(--space-32)),
+    transparent
+  );
 }
 
 /* A tab is a pill with no ground of its own: the mark behind the selected one is its ground. */
 [data-entry-page] .stage-tab {
   position: relative;
-  height: 28px;
+  height: calc(var(--hit-mouse) - 2 * var(--space-4));
   padding: 0 var(--space-14);
   background: transparent;
   color: var(--fg-2);
@@ -435,6 +483,17 @@
   z-index: -1;
   border-radius: inherit;
   content: '';
+}
+
+/* With no touch screen a tab is pressed over the 4px of the track above and below it too: 40px high, the height of the
+   track and of every pill beside it (DESIGN.md, "Hit areas"). A part that draws nothing, inside the track. */
+@media not (any-pointer: coarse) {
+  [data-entry-page] .stage-tab::after {
+    position: absolute;
+    inset-block: calc(-1 * var(--space-4));
+    inset-inline: 0;
+    content: '';
+  }
 }
 
 @media (hover: hover) {
@@ -565,9 +624,22 @@
   visibility: hidden;
 }
 
+/* The view is a part of the specimen while more of it lies below (`data-more-below`, set once the frame is ready): it
+   fades into its own ground at its lower edge, as a window onto something taller does. The fade is a picture over the
+   frame and under the buttons (they stand at `z-index: 1`), and takes no press. */
+[data-entry-page] .stage-view[data-more-below]::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--space-64);
+  background: linear-gradient(to bottom, transparent, var(--s2));
+  content: '';
+  pointer-events: none;
+}
+
 /* The lens: the committed accessibility tree replaces the picture. */
 [data-entry-page] .stage-view[data-tree] .stage-frame,
-[data-entry-page] .stage-view[data-tree] .stage-still {
+[data-entry-page] .stage-view[data-tree] .stage-still,
+[data-entry-page] .stage-view[data-tree]::after {
   visibility: hidden;
 }
 
@@ -843,6 +915,11 @@
 /* ---------- Motion: only for a reader who has not asked for less ---------- */
 
 @media (prefers-reduced-motion: no-preference) {
+  /* A tab brought into view slides into it. */
+  [data-entry-page] .stage-tabs {
+    scroll-behavior: smooth;
+  }
+
   /* The running specimen fades in over its still, which goes only once the fade is over. */
   [data-entry-page] .stage-frame {
     transition: opacity var(--dur-fade) ease-out;

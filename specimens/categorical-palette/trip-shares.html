@@ -1,0 +1,326 @@
+<main class="sp" id="sp-top">
+  <h1>Categorical palette</h1>
+  <p class="lead">
+    Six groups with no order between them, drawn with two palettes. Switch to
+    greyscale to check whether a reader could still tell the groups apart
+    without hue.
+  </p>
+  <fieldset class="chips">
+    <legend class="vh">View</legend>
+    <label class="chip"
+      ><input type="radio" name="view" id="v-colour" checked /><span
+        >Colour</span
+      ></label
+    >
+    <label class="chip"
+      ><input type="radio" name="view" id="v-grey" /><span
+        >Greyscale</span
+      ></label
+    >
+  </fieldset>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Distinct hues, level weight</h2>
+      <ul class="chart">
+        <li>
+          <span class="name">Bike</span
+          ><span class="track"><span class="fill k1 v28"></span></span
+          ><span class="num">28%</span>
+        </li>
+        <li>
+          <span class="name">Bus</span
+          ><span class="track"><span class="fill k2 v22"></span></span
+          ><span class="num">22%</span>
+        </li>
+        <li>
+          <span class="name">Tram</span
+          ><span class="track"><span class="fill k3 v17"></span></span
+          ><span class="num">17%</span>
+        </li>
+        <li>
+          <span class="name">Walk</span
+          ><span class="track"><span class="fill k4 v15"></span></span
+          ><span class="num">15%</span>
+        </li>
+        <li>
+          <span class="name">Car</span
+          ><span class="track"><span class="fill k5 v12"></span></span
+          ><span class="num">12%</span>
+        </li>
+        <li>
+          <span class="name">Ferry</span
+          ><span class="track"><span class="fill k6 v6"></span></span
+          ><span class="num">6%</span>
+        </li>
+      </ul>
+      <p class="note">
+        The hues are spread round the colour wheel at about the same lightness
+        and colourfulness, so no group looks more important. Each bar also has
+        its name written beside it.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">One hue in six shades (wrong here)</h2>
+      <ul class="chart">
+        <li>
+          <span class="name">Bike</span
+          ><span class="track"><span class="fill s1 v28"></span></span
+          ><span class="num">28%</span>
+        </li>
+        <li>
+          <span class="name">Bus</span
+          ><span class="track"><span class="fill s2 v22"></span></span
+          ><span class="num">22%</span>
+        </li>
+        <li>
+          <span class="name">Tram</span
+          ><span class="track"><span class="fill s3 v17"></span></span
+          ><span class="num">17%</span>
+        </li>
+        <li>
+          <span class="name">Walk</span
+          ><span class="track"><span class="fill s4 v15"></span></span
+          ><span class="num">15%</span>
+        </li>
+        <li>
+          <span class="name">Car</span
+          ><span class="track"><span class="fill s5 v12"></span></span
+          ><span class="num">12%</span>
+        </li>
+        <li>
+          <span class="name">Ferry</span
+          ><span class="track"><span class="fill s6 v6"></span></span
+          ><span class="num">6%</span>
+        </li>
+      </ul>
+      <p class="note">
+        Shades of one hue say that the groups are ordered from more to less.
+        These groups have no order, so the palette tells a story that is not
+        true.
+      </p>
+    </section>
+  </div>
+  <p class="note">
+    Real hover and keyboard focus work on the view buttons: press Tab, then the
+    arrow keys.
+  </p>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2 {
+    margin: 0;
+  }
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .chip {
+    position: relative;
+    display: block;
+  }
+  .sp .chip input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .sp .chip span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #4a4a4a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  .sp .chip:hover span {
+    border-color: #8a8a8a;
+    background: #2c2c2c;
+  }
+  .sp .chip input:checked + span {
+    border-color: #7cb7ff;
+    background: #1b2b40;
+  }
+  .sp .chip input:focus-visible + span {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .chart {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sp .chart li {
+    display: grid;
+    grid-template-columns: 3.25rem minmax(0, 1fr) 2.75rem;
+    gap: 8px;
+    align-items: center;
+    font-size: 0.875rem;
+  }
+  .sp .name {
+    color: #e8e8e8;
+  }
+  .sp .num {
+    color: #b3b3b3;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    text-align: right;
+  }
+  .sp .track {
+    display: block;
+    height: 1.25rem;
+    border-radius: 6px;
+    background: #232323;
+  }
+  .sp .fill {
+    display: block;
+    height: 100%;
+    border-radius: 6px;
+  }
+  .sp .v28 {
+    width: 93%;
+  }
+  .sp .v22 {
+    width: 73%;
+  }
+  .sp .v17 {
+    width: 57%;
+  }
+  .sp .v15 {
+    width: 50%;
+  }
+  .sp .v12 {
+    width: 40%;
+  }
+  .sp .v6 {
+    width: 20%;
+  }
+  .sp .k1 {
+    background: #f7857d;
+  }
+  .sp .k2 {
+    background: #e4b750;
+  }
+  .sp .k3 {
+    background: #62c37a;
+  }
+  .sp .k4 {
+    background: #26b7d3;
+  }
+  .sp .k5 {
+    background: #5283e0;
+  }
+  .sp .k6 {
+    background: #c76ac0;
+  }
+  .sp .s1 {
+    background: #0e5794;
+  }
+  .sp .s2 {
+    background: #3275b4;
+  }
+  .sp .s3 {
+    background: #5194d5;
+  }
+  .sp .s4 {
+    background: #70b3f7;
+  }
+  .sp .s5 {
+    background: #a6d2ff;
+  }
+  .sp .s6 {
+    background: #d1e7ff;
+  }
+  .sp:has(#v-grey:checked) .track {
+    filter: grayscale(1);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .track {
+      transition: filter 0.2s ease;
+    }
+  }
+</style>

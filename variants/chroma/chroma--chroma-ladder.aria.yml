@@ -1,0 +1,39 @@
+- main:
+  - heading "Chroma" [level=1]
+  - paragraph: Chroma is how much colour a colour has, counted from grey. Pick a hue and watch the same lightness go from grey to vivid as chroma rises. Then compare a row with a fixed chroma against a row with a fixed HSL saturation.
+  - heading "Chroma rising at one lightness" [level=2]
+  - group "Hue":
+    - text: Hue
+    - radio "Blue" [checked]
+    - text: Blue
+    - radio "Green"
+    - text: Green
+    - radio "Magenta"
+    - text: Magenta
+    - radio "Orange"
+    - text: Orange
+  - list:
+    - listitem: 0 Neutral grey
+    - listitem: 0.04 Muted
+    - listitem: 0.08 Soft
+    - listitem: 0.12 Clear
+    - listitem: 0.16 Vivid
+    - listitem: "0.37 Beyond sRGB: clipped"
+  - paragraph: Every swatch has the same lightness (0.7) and hue. Only chroma changes. The last one asks for more colour than an sRGB screen can show, so the screen clips it to the nearest colour it can.
+  - heading "Fixed chroma" [level=2]
+  - list:
+    - listitem: L 0.30
+    - listitem: L 0.45
+    - listitem: L 0.60
+    - listitem: L 0.75
+    - listitem: L 0.90
+  - paragraph: Chroma holds at 0.12 as lightness changes.
+  - heading "Fixed HSL saturation" [level=2]
+  - list:
+    - listitem: C 0.14
+    - listitem: C 0.21
+    - listitem: C 0.23
+    - listitem: C 0.16
+    - listitem: C 0.08
+  - paragraph: Saturation stays at 70%, yet the chroma underneath swings from 0.08 to 0.23.
+  - paragraph: "Real hover and keyboard focus work on the hue buttons: press Tab, then the arrow keys."
