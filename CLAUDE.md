@@ -27,8 +27,13 @@ A reference site about interface design for developers who build UI with a codin
   `reference/` out (`patchedDependencies` in `pnpm-workspace.yaml`). An upgrade of Blume needs the patch made anew;
   `scripts/blume-patch.test.ts` fails without it.
 - The same patch holds a second change, to Blume's search (`src/search/orama-index.ts`): Japanese keywords were not
-  indexed at all, and the little words of a question ranked pages by their first letters. An upgrade of Blume needs it
-  made anew; `lib/blume-search.test.ts` and `scripts/blume-search-patch.test.ts` fail without it.
+  indexed at all, the little words of a question ranked pages by their first letters, Orama scored an entry's keyword
+  list by its last keyword alone (an entry whose last keyword was a little word outranked the rest for every word of
+  its keywords), a finished word matched every longer word that begins with it ("line" and "linear-gradient"), and a
+  page that held one word of a question many times outranked a page that held most of its words. The patch indexes
+  the keywords as one string each, matches a finished word as that word (a plural folds to its singular) and the word
+  still being typed by its first letters, and ranks again by the share of the question's terms a page holds. An upgrade
+  of Blume needs it made anew; `lib/blume-search.test.ts` and `scripts/blume-search-patch.test.ts` fail without it.
 - Two more patches stand in `scripts/patches/`. Astro's router: a navigation that a newer one called off before its page
   came changes nothing (no swap, no history entry of its own), and a transition the browser skips is no error. An
   upgrade of Astro needs that patch made anew; `tests/walk/moves.spec.ts` fails without it. Astro's React renderer:

@@ -12,14 +12,19 @@ const BLUME_SEARCH_INDEX = new URL(
 const LATIN_TOKENIZER =
   /const latinTokenizer = \(\): Tokenizer => \(\{(?<body>[\s\S]*?)\n\}\);/u
 
-test("Blume's search tokenizer for a site with no locale drops the little words of English and indexes runs of Han, Hiragana and Katakana as pairs of characters and each Han character alone", () => {
+test("Blume's search tokenizer for a site with no locale drops the little words of English, indexes each English word whole with its plural folded, and indexes runs of Han, Hiragana and Katakana as pairs of characters and each Han character alone", () => {
   // Arrange
   const code = readFileSync(BLUME_SEARCH_INDEX, 'utf8')
 
   // Act
   const body = LATIN_TOKENIZER.exec(code)?.groups?.body ?? ''
   const marks = {
-    dropsLittleWords: body.includes('STOP_WORDS.has(word)'),
+    dropsLittleWords: body.includes('STOP_WORDS.has(piece)'),
+    foldsPlurals: body.includes('foldPlural(piece)'),
+    marksWholeWords: body.includes('`${word}${WORD_END}`'),
+    leavesTheTypedWordOpen: body.includes(
+      'property === undefined && position === pieces.length - 1',
+    ),
     pairsOfRuns:
       body.includes('text.matchAll(CJK_RUN)') &&
       body.includes('addBigrams(run, tokens)'),
@@ -29,22 +34,32 @@ test("Blume's search tokenizer for a site with no locale drops the little words 
   // Assert
   expect(marks).toEqual({
     dropsLittleWords: true,
+    foldsPlurals: true,
+    marksWholeWords: true,
+    leavesTheTypedWordOpen: true,
     pairsOfRuns: true,
     eachHanCharacter: true,
   })
 })
 
-test("Blume's search keeps the Japanese keywords of a page in a field of their own, searched with the same weight as the Latin ones, so that they do not lengthen the field of the Latin keywords", () => {
+test("Blume's search keeps the Japanese keywords of a page in a field of their own, searched with the same weight as the Latin ones, and keeps each of the two as one string, so that Orama scores the whole list and not its last keyword", () => {
   // Arrange
   const code = readFileSync(BLUME_SEARCH_INDEX, 'utf8')
 
   // Act
   const marks = {
-    schemaHasField: code.includes('keywordsCjk: "string[]"'),
+    schemaHasField: code.includes('keywordsCjk: "string",'),
+    schemaKeepsKeywordsWhole: code.includes('  keywords: "string",'),
     boostMatchesKeywords: code.includes(
       'const BOOST = { description: 2, keywords: 3, keywordsCjk: 3, title: 3 };',
     ),
     rowsSplitKeywords: code.includes('...splitKeywords(doc.keywords)'),
+    latinKeywordsJoined: code.includes(
+      'keywords: keywords.filter((keyword) => !CJK_KEYWORD.test(keyword)).join(" "),',
+    ),
+    japaneseKeywordsJoined: code.includes(
+      'keywordsCjk: keywords.filter((keyword) => CJK_KEYWORD.test(keyword)).join(" "),',
+    ),
     queryReadsField: code.includes(
       'properties: ["title", "keywords", "keywordsCjk", "description", "content"]',
     ),
@@ -53,8 +68,32 @@ test("Blume's search keeps the Japanese keywords of a page in a field of their o
   // Assert
   expect(marks).toEqual({
     schemaHasField: true,
+    schemaKeepsKeywordsWhole: true,
     boostMatchesKeywords: true,
     rowsSplitKeywords: true,
+    latinKeywordsJoined: true,
+    japaneseKeywordsJoined: true,
     queryReadsField: true,
+  })
+})
+
+test("Blume's search ranks the matches again by the share of the question's terms each page holds, from the terms it recorded when it built the index", () => {
+  // Arrange
+  const code = readFileSync(BLUME_SEARCH_INDEX, 'utf8')
+
+  // Act
+  const marks = {
+    recordsTermsOfPages: code.includes(
+      'pageTerms.set(db, termsOfPages(db, rows));',
+    ),
+    ranksAgain: code.includes('return rerankByCoverage(db, term, hits)'),
+    pullsAWidePool: code.includes('limit: Math.max(limit, RERANK_POOL)'),
+  }
+
+  // Assert
+  expect(marks).toEqual({
+    recordsTermsOfPages: true,
+    ranksAgain: true,
+    pullsAWidePool: true,
   })
 })

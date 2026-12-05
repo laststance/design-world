@@ -1,5 +1,5 @@
 diff --git a/dist/cli/chunk-8qc6p7b7.js b/dist/cli/chunk-8qc6p7b7.js
-index b7fe6a4..b376aef 100644
+index b7fe6a45a7e103b38c4faf6e299e54b768e5c878..b376aef9b46ce913ba2ecae1648e5b9bbc219654 100644
 --- a/dist/cli/chunk-8qc6p7b7.js
 +++ b/dist/cli/chunk-8qc6p7b7.js
 @@ -2892,7 +2892,7 @@ var readUserCss = async (file, outputDir) => {
@@ -21,20 +21,24 @@ index b7fe6a4..b376aef 100644
    });
    const contents = await pMap(files, (file) => readOptional(join11(root, file)), {
 diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
-index 6023fdd..73ceb88 100644
+index 6023fdd59861df0bcc90889cb03610c7e24d33ff..1959231bed93c71d91269de66c92a54d079fa631 100644
 --- a/src/search/orama-index.ts
 +++ b/src/search/orama-index.ts
-@@ -51,6 +51,9 @@ const SCHEMA = {
+@@ -50,7 +50,12 @@ const SCHEMA = {
+   // serves every project's facet keys, with `containsAll` matching a filter
    // set. Derived from `facets` at insert time.
    facetTerms: "enum[]",
-   keywords: "string[]",
+-  keywords: "string[]",
++  // Whole strings, not arrays: Orama scores an array field by its last element
++  // alone (see `splitKeywords`). Derived from `keywords` at insert time.
++  keywords: "string",
 +  // The keywords written in Han, Hiragana or Katakana, kept out of `keywords`
 +  // (see `splitKeywords`). Derived from `keywords` at insert time.
-+  keywordsCjk: "string[]",
++  keywordsCjk: "string",
    locale: "enum",
    route: "string",
    title: "string",
-@@ -65,7 +68,7 @@ const toFacetTerms = (facets: Record<string, string>): string[] =>
+@@ -65,7 +70,7 @@ const toFacetTerms = (facets: Record<string, string>): string[] =>
   * Title and description outrank body text, matching the search dialog; a
   * page's keywords count as much as its title, since its author chose them.
   */
@@ -43,7 +47,7 @@ index 6023fdd..73ceb88 100644
  
  /** Databases holding a boosted page, which rank by boosted score. */
  const boostedDatabases = new WeakSet<AnyOrama>();
-@@ -186,20 +189,71 @@ const TERM =
+@@ -186,20 +191,126 @@ const TERM =
  
  const LATIN_SEPARATOR = /[^\p{Script=Latin}0-9_'-]+/u;
  
@@ -79,6 +83,50 @@ index 6023fdd..73ceb88 100644
 +/** One Han character: it carries a word's meaning, and kana inflect it. */
 +const HAN_CHARACTER = /\p{Script=Han}/gu;
 +
++/**
++ * Ends every whole word of an English text in the index: the word's index term
++ * is the word followed by this mark (a control character no text holds). A
++ * query term without the mark is a prefix and matches every word that begins
++ * with it; a query term with the mark matches that word alone. One index thus
++ * serves a word typed to its end ("line" is no part of "linear-gradient") and
++ * the word still being typed ("dra" finds "drawer").
++ */
++const WORD_END = "\u0001";
++
++/**
++ * Fold an English plural to its singular, so that "lines" and "line" are one
++ * word: a question and the page it is about often differ in number, and a
++ * whole-word match (see {@link WORD_END}) no longer lets "line" find "lines" by
++ * its first letters. A rule of endings, not a dictionary, run on the index and
++ * on the query alike, so a word the rule gets wrong still meets itself. Only a
++ * word of plain letters folds, and a word that ends in ss, us or is (class,
++ * status, analysis) is left as it is.
++ */
++const foldPlural = (word: string): string => {
++  if (word.length <= 3 || !PLAIN_WORD.test(word)) {
++    return word;
++  }
++  if (word.endsWith("ies")) {
++    return `${word.slice(0, -3)}y`;
++  }
++  if (PLURAL_KEPT.test(word)) {
++    return word;
++  }
++  if (PLURAL_ES.test(word)) {
++    return word.slice(0, -2);
++  }
++  return word.endsWith("s") ? word.slice(0, -1) : word;
++};
++
++/** A word of lowercase letters alone. */
++const PLAIN_WORD = /^[a-z]+$/u;
++
++/** Endings of a singular that ends in s: class, status, analysis. */
++const PLURAL_KEPT = /(?:ss|us|is)$/u;
++
++/** Endings of a plural made with es: boxes, matches, dishes, classes. */
++const PLURAL_ES = /(?:ch|sh|ss|x|z)es$/u;
++
  /**
   * Modeled on Orama's default tokenizer, with the splitter widened from the
   * accented vowels it keeps (`àèéìòóù`) to every Latin letter: Prüfung, når and
@@ -86,6 +134,11 @@ index 6023fdd..73ceb88 100644
 - * fold with {@link foldLatin}, and ASCII text tokenizes exactly as in Orama's.
 + * fold with {@link foldLatin}, and ASCII text tokenizes as in Orama's, less
 + * the {@link STOP_WORDS}.
++ *
++ * Each English word is indexed as a whole word ({@link WORD_END}), with its
++ * plural folded ({@link foldPlural}). A query, which Orama tokenizes without a
++ * property, leaves its last word without the mark: that word is still being
++ * typed, and matches by prefix.
 + *
 + * Japanese and Chinese in a text no locale declared (an English site whose
 + * keywords hold Japanese phrases) would otherwise vanish, and every question
@@ -103,12 +156,18 @@ index 6023fdd..73ceb88 100644
 -      foldLatin(raw.toLowerCase()).split(LATIN_SEPARATOR).filter(Boolean)
 -    ),
 -  ],
-+  tokenize: (raw: string): string[] => {
-+    const tokens = new Set(
-+      foldLatin(raw.toLowerCase())
-+        .split(LATIN_SEPARATOR)
-+        .filter((word) => word !== "" && !STOP_WORDS.has(word))
-+    );
++  tokenize: (raw: string, _language?: string, property?: string): string[] => {
++    const pieces = foldLatin(raw.toLowerCase()).split(LATIN_SEPARATOR);
++    const tokens = new Set<string>();
++    for (const [position, piece] of pieces.entries()) {
++      if (piece === "" || STOP_WORDS.has(piece)) {
++        continue;
++      }
++      const word = foldPlural(piece);
++      // Only a query (no property) has a word still being typed: its last
++      const isTyped = property === undefined && position === pieces.length - 1;
++      tokens.add(isTyped ? word : `${word}${WORD_END}`);
++    }
 +    const text = raw.normalize("NFC");
 +    for (const [run] of text.matchAll(CJK_RUN)) {
 +      addBigrams(run, tokens);
@@ -121,7 +180,18 @@ index 6023fdd..73ceb88 100644
  });
  
  /**
-@@ -357,6 +411,25 @@ const dispatchingTokenizer = (
+@@ -352,11 +463,82 @@ const dispatchingTokenizer = (
+   return {
+     language: standard.language,
+     normalizationCache: standard.normalizationCache,
+-    tokenize: (raw, language) =>
+-      (tokenizers.get(language ?? "") ?? standard).tokenize(raw),
++    tokenize: (raw, language, property) =>
++      (tokenizers.get(language ?? "") ?? standard).tokenize(
++        raw,
++        language,
++        property
++      ),
    };
  };
  
@@ -130,24 +200,72 @@ index 6023fdd..73ceb88 100644
 +
 +/**
 + * Split a page's keywords into those written in Latin script and those
-+ * written in Han, Hiragana or Katakana, so that each group is its own field.
++ * written in Han, Hiragana or Katakana, so that each group is its own field,
++ * and join each group into one string.
++ *
 + * Orama scores a field on its length: a Japanese phrase indexes as a pair for
 + * every character, so one page's few Latin keywords, in a field that also held
 + * its Japanese phrases, would score lower than the same keywords on a page with
 + * fewer phrases, and every English question would rank by how much Japanese
 + * the pages hold.
++ *
++ * One string, not an array of strings: for an array field Orama sets up the
++ * field's length and its term frequencies once for each element, and each
++ * element replaces what the one before it set, so that the whole field is
++ * scored by its last element alone. A page whose last keyword was a word the
++ * tokenizer drops had a field length of 0, which BM25 reads as the shortest
++ * field there is, and the page outranked every other for every word of its
++ * keywords.
 + */
 +const splitKeywords = (
 +  keywords: string[] = []
-+): { keywords: string[]; keywordsCjk: string[] } => ({
-+  keywords: keywords.filter((keyword) => !CJK_KEYWORD.test(keyword)),
-+  keywordsCjk: keywords.filter((keyword) => CJK_KEYWORD.test(keyword)),
++): { keywords: string; keywordsCjk: string } => ({
++  keywords: keywords.filter((keyword) => !CJK_KEYWORD.test(keyword)).join(" "),
++  keywordsCjk: keywords.filter((keyword) => CJK_KEYWORD.test(keyword)).join(" "),
 +});
++
++/** The index terms each page holds, by route, for {@link rerankByCoverage}. */
++const pageTerms = new WeakMap<AnyOrama, Map<string, Set<string>>>();
++
++/**
++ * The index terms of every field the search reads, for each page: what the
++ * page's own tokenizer makes of its title, description, keywords and text.
++ */
++const termsOfPages = (
++  db: AnyOrama,
++  rows: {
++    route: string;
++    locale?: string;
++    title: string;
++    description: string;
++    keywords: string;
++    keywordsCjk: string;
++    content: string;
++  }[]
++): Map<string, Set<string>> => {
++  const pages = new Map<string, Set<string>>();
++  for (const row of rows) {
++    const terms = new Set<string>();
++    for (const text of [
++      row.title,
++      row.description,
++      row.keywords,
++      row.keywordsCjk,
++      row.content,
++    ]) {
++      for (const term of db.tokenizer.tokenize(text, row.locale, "terms")) {
++        terms.add(term);
++      }
++    }
++    pages.set(row.route, terms);
++  }
++  return pages;
++};
 +
  /**
   * Build an in-memory Orama full-text index from search documents. Shared by the
   * Orama client loader (browser), the MCP server, and assistant grounding (Node),
-@@ -373,9 +446,10 @@ export const buildOramaIndex = async (
+@@ -373,9 +555,10 @@ export const buildOramaIndex = async (
    documents: OramaDoc[],
    locale?: string
  ): Promise<AnyOrama> => {
@@ -161,7 +279,69 @@ index 6023fdd..73ceb88 100644
    const tokenizer = segmentingTokenizer(locale);
    const translations = tokenizer ? undefined : localeTokenizers(documents);
    let db: AnyOrama;
-@@ -513,7 +587,7 @@ export const queryOramaIndex = async (
+@@ -399,6 +582,7 @@ export const buildOramaIndex = async (
+   if (documents.some((doc) => (doc.boost ?? 1) !== 1)) {
+     boostedDatabases.add(db);
+   }
++  pageTerms.set(db, termsOfPages(db, rows));
+   return db;
+ };
+ 
+@@ -474,6 +658,53 @@ const rankedHits = async (
+ const boostedScore = (hit: Hit): number =>
+   hit.score * (hit.document.boost ?? 1);
+ 
++/**
++ * How many matches a query pulls to be re-ranked by {@link rerankByCoverage}
++ * before the limit applies.
++ */
++const RERANK_POOL = 200;
++
++/**
++ * Whether a page holds a query term: a whole word ({@link WORD_END}) as that
++ * word, any other term as the start of one of the page's terms, the way the
++ * index matches it.
++ */
++const holdsTerm = (terms: Set<string>, queryTerm: string): boolean => {
++  if (queryTerm.endsWith(WORD_END)) {
++    return terms.has(queryTerm);
++  }
++  for (const term of terms) {
++    if (term.startsWith(queryTerm)) {
++      return true;
++    }
++  }
++  return false;
++};
++
++/**
++ * Rank the matches again by relevance times the share of the query's terms the
++ * page holds. A question is a bag of words, and the relevance of Orama sums the
++ * words' scores: a page that holds one rare word of the question many times, or
++ * one word in each of several fields, outscores the page that holds most of
++ * the question's words once each. The share puts the pages that hold most of
++ * the question first, whatever the length of the page; a page that holds every
++ * term of the question keeps its relevance whole. A query without terms keeps
++ * Orama's order.
++ */
++const rerankByCoverage = (db: AnyOrama, term: string, hits: Hit[]): Hit[] => {
++  const pages = pageTerms.get(db);
++  const queryTerms = db.tokenizer.tokenize(term);
++  if (!pages || queryTerms.length === 0) {
++    return hits;
++  }
++  const valueOf = (hit: Hit): number => {
++    const terms = pages.get(hit.document.route) ?? new Set<string>();
++    const held = queryTerms.filter((queryTerm) => holdsTerm(terms, queryTerm));
++    return boostedScore(hit) * (held.length / queryTerms.length);
++  };
++  return hits.toSorted((a, b) => valueOf(b) - valueOf(a));
++};
++
+ /**
+  * Query the index, returning the matching documents (highest-ranked first).
+  * `filters` narrows results by exact `where` matches on the enum fields:
+@@ -513,7 +744,7 @@ export const queryOramaIndex = async (
    const unfiltered = {
      boost: BOOST,
      limit,
@@ -170,3 +350,21 @@ index 6023fdd..73ceb88 100644
      ...(boostedDatabases.has(db) && { sortBy: byBoostedScore }),
      term,
    };
+@@ -522,8 +753,15 @@ export const queryOramaIndex = async (
+   const translations = translationTokenizers.get(db);
+   if (!translations) {
+     const bigrammed = isBigramLanguage(db.tokenizer?.language ?? "");
+-    const hits = await rankedHits(db, params, undefined, bigrammed);
+-    return hits.map((hit) => hit.document);
++    const hits = await rankedHits(
++      db,
++      { ...params, limit: Math.max(limit, RERANK_POOL) },
++      undefined,
++      bigrammed
++    );
++    return rerankByCoverage(db, term, hits)
++      .slice(0, limit)
++      .map((hit) => hit.document);
+   }
+   if (filters?.locale) {
+     const { language = "" } = translations.get(filters.locale) ?? {};

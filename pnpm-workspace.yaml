@@ -17,7 +17,13 @@ publicHoistPattern:
 # whatever the word, so "a" and "the" in a question ranked pages by their first letters. The patch drops the little words
 # of English (STOP_WORDS), indexes each run of Han, Hiragana and Katakana as pairs of characters and each Han character
 # alone, and keeps the Japanese keywords in a field of their own (keywordsCjk), so that they do not lengthen the field of
-# the Latin ones. lib/blume-search.test.ts and scripts/blume-search-patch.test.ts fail on a Blume without it.
+# the Latin ones. Orama also scores a string[] field by its last element alone (it sets the field's length and term
+# frequencies once for each element, and each replaces the one before), so an entry whose last keyword was a little word
+# had a keyword field of length 0 and outranked the others for every word of its keywords: the patch hands Orama the
+# keywords as one string each. It matches a finished word of a query as that word (WORD_END; a plural folds to its
+# singular) and only the last word, which is still being typed, by its first letters, and it ranks the matches again by
+# the share of the query's terms a page holds (rerankByCoverage). lib/blume-search.test.ts and
+# scripts/blume-search-patch.test.ts fail on a Blume without it.
 # Astro's router runs the update of a navigation that a newer one called off before its page came (a second link
 # pressed, or Back, while the first page was on its way): it put that page in place and gave it a history entry of its
 # own, so that the address and the page on screen parted. The patch has such a navigation change nothing, and the one
