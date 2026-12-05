@@ -80,7 +80,8 @@
     "specimens/exhibitions/waiting/Five.tsx",
     "specimens/exhibitions/waiting/Which.tsx",
     "specimens/listbox/Choices.tsx",
-    "specimens/tree-grid/ProjectTasks.tsx"
+    "specimens/tree-grid/ProjectTasks.tsx",
+    "specimens/action-list/WorkspaceActions.tsx"
   ],
   "boundaries": {
     "zones": [
