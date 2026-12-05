@@ -42,7 +42,7 @@ import { UpwardStateKey } from './UpwardStateKey.tsx'
 
 /**
  * Combobox, Upward list that adds a chip: a narrow tool panel with its input pinned at the foot. Typing opens a list
- * above the input, capped at 240 px and scrolling inside, narrowing as letters are typed and closing when nothing matches.
+ * above the input, capped at 224 px and scrolling inside, narrowing as letters are typed and closing when nothing matches.
  * Each row shows a name and, at the right, what choosing it does. A plus button shows only once the input has text, in a
  * slot that is always there so the input never changes width, and adds exactly what is typed. A chosen row becomes a chip
  * whose check box turns the item on and off; the focus stays in the input throughout (`aria-activedescendant`).

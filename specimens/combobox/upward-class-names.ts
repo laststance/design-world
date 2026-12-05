@@ -63,9 +63,9 @@ export const INPUT_CLASS =
 export const PLUS_CLASS =
   'inline-flex size-10 any-pointer-coarse:size-11 shrink-0 items-center justify-center rounded-md bg-sky-300 text-neutral-950 hover:bg-sky-200 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white data-empty:invisible motion-safe:transition-[filter,background-color]'
 
-/** The list: it opens upward from the panel's foot, above the label, capped at 240 px and scrolling inside. */
+/** The list: it opens upward from the panel's foot, above the label, capped at 224 px and scrolling inside. */
 export const LIST_CLASS =
-  'absolute inset-x-3 bottom-full mb-2 max-h-60 overflow-y-auto rounded-md border border-white/20 bg-neutral-950 p-1 shadow-[0_-12px_32px_rgb(0_0_0/0.5)]'
+  'absolute inset-x-3 bottom-full mb-2 max-h-56 overflow-y-auto rounded-md border border-white/20 bg-neutral-950 p-1 shadow-[0_-12px_32px_rgb(0_0_0/0.5)]'
 
 /** One row: an icon, the name in mono and what it does at the right. */
 export const ROW_CLASS =
