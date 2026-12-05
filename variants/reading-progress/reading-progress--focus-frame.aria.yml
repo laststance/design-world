@@ -1,0 +1,63 @@
+- main:
+  - heading "How a returned book finds its shelf" [level=1]
+  - paragraph: The frame sits on the block you are reading. Press Read to slide it to the next one, or press any block to move the frame without marking.
+  - radiogroup "Where you are reading":
+    - list:
+      - listitem:
+        - radio "Introduction"
+        - text: Introduction
+        - paragraph: A returned book passes four stations before it is back on a shelf. Knowing what each one looks at tells you where to search when a book goes missing.
+      - listitem:
+        - radio "Route diagram"
+        - text: Route diagram
+        - img "Drop box, then sorting, then check, then cart, then shelf": Drop box Sorting Check Cart Shelf
+      - listitem:
+        - radio "The four stations"
+        - text: The four stations
+        - list:
+          - listitem:
+            - strong: Sorting
+            - text: reads the barcode and picks a bin.
+          - listitem:
+            - strong: Check
+            - text: looks at the cover and the pages.
+          - listitem:
+            - strong: Cart
+            - text: groups books by floor.
+          - listitem:
+            - strong: Shelf
+            - text: puts each book where its call number says.
+      - listitem:
+        - radio "Where a failure shows up" [checked]
+        - text: Where a failure shows up
+        - table:
+          - rowgroup:
+            - row "Station Looks at If it stops":
+              - columnheader "Station"
+              - columnheader "Looks at"
+              - columnheader "If it stops"
+          - rowgroup:
+            - row "Sorting Barcode Unknown book":
+              - rowheader "Sorting"
+              - cell "Barcode"
+              - cell "Unknown book"
+            - row "Check Condition Held for repair":
+              - rowheader "Check"
+              - cell "Condition"
+              - cell "Held for repair"
+            - row "Cart Floor label Wrong floor":
+              - rowheader "Cart"
+              - cell "Floor label"
+              - cell "Wrong floor"
+            - row "Shelf Call number Misplaced":
+              - rowheader "Shelf"
+              - cell "Call number"
+              - cell "Misplaced"
+      - listitem:
+        - radio "Summary"
+        - text: Summary
+        - paragraph: Read the stations in order. A book that stopped early is found by the station before the one that never saw it.
+    - radio "Finished reading"
+    - text: Finished reading
+  - checkbox "Dim what is ahead" [checked]
+  - text: Dim what is ahead

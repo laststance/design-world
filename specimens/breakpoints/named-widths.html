@@ -1,0 +1,442 @@
+<main class="sp" id="sp-top">
+  <h1>Named breakpoints</h1>
+  <p class="lead">
+    One list gives each width range a name and a minimum. Pick a window width
+    and see which range it falls in, which queries apply and how a small page
+    changes. Names and numbers here are this site's own.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">The list, and the range a width falls in</h2>
+      <fieldset>
+        <legend class="cap">Window width</legend>
+        <div class="row">
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-w" id="w360" checked />360
+            px</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-w" id="w640" />640
+            px</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-w" id="w900" />900
+            px</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-w" id="w1024" />1024
+            px</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-w" id="w1200" />1200
+            px</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-w" id="w1400" />1400
+            px</label
+          >
+        </div>
+      </fieldset>
+      <ol class="ruler">
+        <li class="seg s-phone"><b>phone</b><span>from 0</span></li>
+        <li class="seg s-tablet"><b>tablet</b><span>from 640</span></li>
+        <li class="seg s-laptop"><b>laptop</b><span>from 1024</span></li>
+        <li class="seg s-desktop"><b>desktop</b><span>from 1360</span></li>
+      </ol>
+      <p class="note">
+        A range starts at its minimum and ends where the next one starts, so
+        every width belongs to exactly one range.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Which queries apply</h2>
+      <ul class="qs">
+        <li class="qa">
+          <code>tablet and up</code>
+          <span class="yes">applies</span><span class="no">does not apply</span>
+        </li>
+        <li class="qb">
+          <code>below laptop</code>
+          <span class="yes">applies</span><span class="no">does not apply</span>
+        </li>
+        <li class="qc">
+          <code>tablet only</code>
+          <span class="yes">applies</span><span class="no">does not apply</span>
+        </li>
+        <li class="qd">
+          <code>desktop and up</code>
+          <span class="yes">applies</span><span class="no">does not apply</span>
+        </li>
+      </ul>
+      <p class="note">
+        "Up" asks for a minimum, "below" for less than the next minimum, and
+        "only" for both edges of one range.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">The page at that width, drawn at one quarter</h2>
+      <div class="stage" aria-hidden="true">
+        <div class="mock">
+          <span class="b b1"></span><span class="b b2"></span
+          ><span class="b b3"></span><span class="b b4"></span
+          ><span class="b b5"></span><span class="b b6"></span>
+        </div>
+      </div>
+      <p class="note cols">
+        <span class="c1">One column</span><span class="c2">Two columns</span
+        ><span class="c3">Three columns</span
+        ><span class="c4">Four columns</span> at this width.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Live: the window this page is in</h2>
+      <p class="note">
+        Now in range:
+        <b class="lv lv-phone">phone</b><b class="lv lv-tablet">tablet</b
+        ><b class="lv lv-laptop">laptop</b><b class="lv lv-desktop">desktop</b>.
+        Resize the window and the name changes at the minimum of each range.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+    --w: 360;
+    --cols: 1;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ol,
+  .sp ul,
+  .sp fieldset,
+  .sp legend {
+    margin: 0;
+  }
+  .sp ol,
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    padding: 0;
+    margin-bottom: 8px;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #f5f5f5;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .pick:hover {
+    box-shadow: inset 0 0 0 1px #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #7cb7ff;
+    background: #1d3350;
+    color: #fff;
+  }
+  .sp .pick:has(input:checked)::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #7cb7ff;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .ruler {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .sp .seg {
+    display: grid;
+    gap: 2px;
+    align-content: center;
+    min-height: 56px;
+    padding: 6px 8px;
+    border: 1px solid #4a4a4a;
+    border-radius: 8px;
+    background: #1b1b1b;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+  }
+  .sp .seg span {
+    color: #b3b3b3;
+  }
+  .sp:has(#w360:checked) .s-phone,
+  .sp:has(#w640:checked, #w900:checked) .s-tablet,
+  .sp:has(#w1024:checked, #w1200:checked) .s-laptop,
+  .sp:has(#w1400:checked) .s-desktop {
+    border-color: #7cb7ff;
+    background: #1d3350;
+  }
+  .sp:has(#w360:checked) .s-phone span,
+  .sp:has(#w640:checked, #w900:checked) .s-tablet span,
+  .sp:has(#w1024:checked, #w1200:checked) .s-laptop span,
+  .sp:has(#w1400:checked) .s-desktop span {
+    color: #f5f5f5;
+  }
+  .sp .qs {
+    display: grid;
+    gap: 6px;
+  }
+  .sp .qs li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
+    padding: 8px 10px;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0f0f0f;
+    font-size: 0.875rem;
+  }
+  .sp .yes {
+    display: none;
+    color: #7cb7ff;
+    font-weight: 600;
+  }
+  .sp .no {
+    color: #b3b3b3;
+  }
+  .sp:has(
+      #w640:checked,
+      #w900:checked,
+      #w1024:checked,
+      #w1200:checked,
+      #w1400:checked
+    )
+    .qa
+    .yes,
+  .sp:has(#w360:checked, #w640:checked, #w900:checked) .qb .yes,
+  .sp:has(#w640:checked, #w900:checked) .qc .yes,
+  .sp:has(#w1400:checked) .qd .yes {
+    display: inline;
+  }
+  .sp:has(
+      #w640:checked,
+      #w900:checked,
+      #w1024:checked,
+      #w1200:checked,
+      #w1400:checked
+    )
+    .qa
+    .no,
+  .sp:has(#w360:checked, #w640:checked, #w900:checked) .qb .no,
+  .sp:has(#w640:checked, #w900:checked) .qc .no,
+  .sp:has(#w1400:checked) .qd .no {
+    display: none;
+  }
+  .sp .stage {
+    min-height: 120px;
+  }
+  .sp .mock {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: 4px;
+    width: calc(var(--w) / 4 * 1px);
+    max-width: 100%;
+    padding: 6px;
+    border: 2px solid #8a8a8a;
+    border-radius: 6px;
+    background: #0f0f0f;
+  }
+  .sp .b {
+    height: 26px;
+    border-radius: 3px;
+    background: #1d3350;
+  }
+  .sp .b:nth-child(2n) {
+    background: #2a2438;
+  }
+  .sp:has(#w640:checked, #w900:checked) {
+    --cols: 2;
+  }
+  .sp:has(#w1024:checked, #w1200:checked) {
+    --cols: 3;
+  }
+  .sp:has(#w1400:checked) {
+    --cols: 4;
+  }
+  .sp:has(#w640:checked) {
+    --w: 640;
+  }
+  .sp:has(#w900:checked) {
+    --w: 900;
+  }
+  .sp:has(#w1024:checked) {
+    --w: 1024;
+  }
+  .sp:has(#w1200:checked) {
+    --w: 1200;
+  }
+  .sp:has(#w1400:checked) {
+    --w: 1400;
+  }
+  .sp .cols span {
+    display: none;
+    color: #7cb7ff;
+    font-weight: 600;
+  }
+  .sp .cols .c1 {
+    display: inline;
+  }
+  .sp:has(#w640:checked, #w900:checked) .cols .c1,
+  .sp:has(#w1024:checked, #w1200:checked) .cols .c1,
+  .sp:has(#w1400:checked) .cols .c1 {
+    display: none;
+  }
+  .sp:has(#w640:checked, #w900:checked) .cols .c2,
+  .sp:has(#w1024:checked, #w1200:checked) .cols .c3,
+  .sp:has(#w1400:checked) .cols .c4 {
+    display: inline;
+  }
+  .sp .lv {
+    display: none;
+    color: #7cb7ff;
+  }
+  .sp .lv-phone {
+    display: inline;
+  }
+  @media (min-width: 640px) {
+    .sp .lv-phone {
+      display: none;
+    }
+    .sp .lv-tablet {
+      display: inline;
+    }
+  }
+  @media (min-width: 1024px) {
+    .sp .lv-tablet {
+      display: none;
+    }
+    .sp .lv-laptop {
+      display: inline;
+    }
+  }
+  @media (min-width: 1360px) {
+    .sp .lv-laptop {
+      display: none;
+    }
+    .sp .lv-desktop {
+      display: inline;
+    }
+  }
+</style>

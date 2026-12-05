@@ -1,0 +1,16 @@
+{
+  "id": "reading-progress--level-up",
+  "entry": "reading-progress",
+  "title": "Level up",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Each mark earns experience, a cursor points at the next block and Next ends the page with a level-up window.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "reading-progress/level-up.html",
+  "position": 5,
+  "chosen": false,
+  "sourceHash": "9bad114339352ce85499c0fa97f9fbfb5254500a762ab88c245de128114ee3a2"
+}

@@ -1,0 +1,543 @@
+<main class="sp" id="sp-top">
+  <h1>Text columns with rules</h1>
+  <p class="lead">
+    One run of text poured into several columns by CSS: it fills the first
+    column, continues at the top of the next, and a heading or a picture can
+    cross or avoid the breaks. The number of columns, the rule between them and
+    the gap are all set on one box.
+  </p>
+  <section class="cell wide">
+    <h2 class="state">Try it: count, rule and gap</h2>
+    <div class="controls">
+      <fieldset>
+        <legend class="cap">Columns</legend>
+        <div class="row">
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-count" id="n-2" /> 2</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-count" id="n-3" checked />
+            3</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-count" id="n-4" /> 4</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-count" id="n-auto" />
+            Auto</label
+          >
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend class="cap">Rule between columns</legend>
+        <div class="row">
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-rule" id="r-none" />
+            None</label
+          >
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-rule"
+              id="r-line"
+              checked
+            />
+            Line</label
+          >
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend class="cap">Gap</legend>
+        <div class="row">
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-gap"
+              id="g-normal"
+              checked
+            />
+            Normal 16px</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-gap" id="g-wide" /> Wide
+            48px</label
+          >
+        </div>
+      </fieldset>
+    </div>
+    <p class="note">
+      <span class="val c-2">column-count: 2</span
+      ><span class="val c-3">column-count: 3</span
+      ><span class="val c-4">column-count: 4</span
+      ><span class="val c-auto">column-width: 11rem</span> <br /><span
+        class="val rl-line"
+        >column-rule: 1px solid</span
+      ><span class="val rl-none">column-rule: none</span> <br /><span
+        class="val gp-n"
+        >column-gap: 16px</span
+      ><span class="val gp-w">column-gap: 48px</span>
+    </p>
+    <div class="frame">
+      <div class="mc">
+        <h3>Notes from the weekly harbour walk</h3>
+        <p>
+          The walk starts at the east pier at seven. By then the first boats are
+          out and the water is still.
+        </p>
+        <p>
+          We count the berths that are empty and write the number on the board
+          by the gate.
+        </p>
+        <figure class="fig">
+          <div class="pic" aria-hidden="true"></div>
+          <figcaption>A figure never splits across two columns.</figcaption>
+        </figure>
+        <p>
+          Loose ropes are coiled and hung on the posts. A frayed one gets a red
+          tag so that someone replaces it before the weekend.
+        </p>
+        <p>
+          The last stop is the fuel dock, where the log of the week is signed
+          and handed in.
+        </p>
+        <p>
+          Anyone may join, and nobody needs to bring anything but a pair of dry
+          shoes.
+        </p>
+      </div>
+    </div>
+    <p class="note now">
+      Frame now:
+      <b class="is-wide">the chosen count of columns</b
+      ><b class="is-narrow">at most two columns, and a smaller gap</b>
+    </p>
+  </section>
+  <section class="cell wide">
+    <h2 class="state">Fill order: balanced or in order</h2>
+    <div class="controls">
+      <fieldset>
+        <legend class="cap">Columns are filled</legend>
+        <div class="row">
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-fill"
+              id="f-balance"
+              checked
+            />
+            Balanced</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-fill" id="f-auto" /> In
+            order, fixed height</label
+          >
+        </div>
+      </fieldset>
+    </div>
+    <p class="note">
+      <span class="val fl-b">column-fill: balance</span
+      ><span class="val fl-a">column-fill: auto; height: 15rem</span> Numbers
+      show the reading order: down one column, then the next.
+    </p>
+    <div class="fillbox">
+      <div class="blk">1</div>
+      <div class="blk">2</div>
+      <div class="blk">3</div>
+      <div class="blk">4</div>
+      <div class="blk">5</div>
+      <div class="blk">6</div>
+      <div class="blk">7</div>
+      <div class="blk">8</div>
+      <div class="blk">9</div>
+    </div>
+  </section>
+  <section class="cell wide">
+    <h2 class="state">Auto count follows the width</h2>
+    <div class="trio">
+      <div>
+        <h3 class="cap">At 1280 px</h3>
+        <div class="sd d" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <p class="note"><span class="val">4</span> columns</p>
+      </div>
+      <div>
+        <h3 class="cap">At 768 px</h3>
+        <div class="sd t" aria-hidden="true"><i></i><i></i><i></i></div>
+        <p class="note"><span class="val">3</span> columns</p>
+      </div>
+      <div>
+        <h3 class="cap">At 390 px</h3>
+        <div class="sd p" aria-hidden="true"><i></i></div>
+        <p class="note"><span class="val">1</span> column</p>
+      </div>
+    </div>
+    <p class="note">
+      With <span class="val">column-width: 11rem</span> the browser fits as many
+      columns of that width as the box holds, so a narrow window gets fewer.
+    </p>
+  </section>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--sp-max, 46rem);
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp dl,
+  .sp dd,
+  .sp figure,
+  .sp fieldset,
+  .sp legend {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    padding: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .trio {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp code,
+  .sp .val {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
+  .sp .val {
+    color: #f5a524;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible,
+  .sp .is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .pick:hover,
+  .sp .pick.is-hover {
+    box-shadow: inset 0 0 0 1px #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #f5a524;
+    background: #2a2008;
+    color: #fff;
+  }
+  .sp .pick:has(input:checked)::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f5a524;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .bar {
+    display: block;
+    height: 5px;
+    border-radius: 2px;
+    background: #8a8a8a;
+  }
+  .sp {
+    --sp-max: 60rem;
+    --n: 3;
+    --gap: 16px;
+    --rule: 1px solid #7a7a7a;
+  }
+  .sp:has(#n-2:checked) {
+    --n: 2;
+  }
+  .sp:has(#n-4:checked) {
+    --n: 4;
+  }
+  .sp:has(#r-none:checked) {
+    --rule: 0 none transparent;
+  }
+  .sp:has(#g-wide:checked) {
+    --gap: 48px;
+  }
+  .sp .c-2,
+  .sp .c-4,
+  .sp .c-auto,
+  .sp .rl-none,
+  .sp .gp-w,
+  .sp .fl-a,
+  .sp .is-narrow {
+    display: none;
+  }
+  .sp:has(#n-2:checked) .c-2,
+  .sp:has(#n-4:checked) .c-4,
+  .sp:has(#n-auto:checked) .c-auto,
+  .sp:has(#r-none:checked) .rl-none,
+  .sp:has(#g-wide:checked) .gp-w,
+  .sp:has(#f-auto:checked) .fl-a {
+    display: inline;
+  }
+  .sp:has(#n-2:checked) .c-3,
+  .sp:has(#n-4:checked) .c-3,
+  .sp:has(#n-auto:checked) .c-3,
+  .sp:has(#r-none:checked) .rl-line,
+  .sp:has(#g-wide:checked) .gp-n,
+  .sp:has(#f-auto:checked) .fl-b {
+    display: none;
+  }
+  .sp .frame {
+    container-type: inline-size;
+    padding: 12px;
+    border: 1px dashed #8a8a8a;
+    border-radius: 8px;
+    background: #0f0f0f;
+  }
+  .sp .mc {
+    column-count: var(--n);
+    column-gap: var(--gap);
+    column-rule: var(--rule);
+    font-size: 0.875rem;
+    line-height: 1.55;
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+  .sp:has(#n-auto:checked) .mc {
+    column-count: auto;
+    column-width: 11rem;
+  }
+  .sp .mc h3 {
+    column-span: all;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #f5a524;
+    font-size: 1.125rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .sp .mc p {
+    margin: 0 0 10px;
+    color: #d4d4d4;
+  }
+  .sp .fig {
+    break-inside: avoid;
+    margin: 0 0 10px;
+    padding: 8px;
+    border: 1px solid #f5a524;
+    border-radius: 8px;
+    background: rgba(245, 165, 36, 0.12);
+  }
+  .sp .pic {
+    height: 64px;
+    border-radius: 4px;
+    background:
+      linear-gradient(135deg, transparent 0 55%, #1d3350 55% 100%),
+      linear-gradient(#2a2438, #2a2438);
+  }
+  .sp .fig figcaption {
+    margin-top: 6px;
+    font-size: 0.75rem;
+    color: #d4d4d4;
+  }
+  .sp .now b {
+    color: #f5a524;
+  }
+  @container (max-width: 30rem) {
+    .sp .mc {
+      column-count: 2;
+    }
+    .sp:has(#g-wide:checked) .mc {
+      column-gap: 20px;
+    }
+    .sp .is-wide {
+      display: none;
+    }
+    .sp .is-narrow {
+      display: inline;
+    }
+  }
+  .sp .fillbox {
+    column-count: 3;
+    column-gap: 12px;
+    column-fill: balance;
+    padding: 12px;
+    border: 1px dashed #8a8a8a;
+    border-radius: 8px;
+    background: #0f0f0f;
+  }
+  .sp:has(#f-auto:checked) .fillbox {
+    column-fill: auto;
+    height: 15rem;
+    overflow: hidden;
+  }
+  .sp .blk {
+    display: grid;
+    place-items: center;
+    height: 2.5rem;
+    margin-bottom: 0.5rem;
+    break-inside: avoid;
+    border: 1px solid #f5a524;
+    border-radius: 6px;
+    background: rgba(245, 165, 36, 0.18);
+    font-weight: 600;
+  }
+  .sp .blk:nth-child(3n + 2) {
+    border-color: #7cb7ff;
+    background: #1d3350;
+  }
+  .sp .trio h3 {
+    margin-bottom: 8px;
+  }
+  .sp .sd {
+    display: grid;
+    gap: 4px;
+    height: 80px;
+    padding: 6px;
+    border: 2px solid #8a8a8a;
+    border-radius: 6px;
+    background: #0f0f0f;
+  }
+  .sp .sd.d {
+    grid-template-columns: repeat(4, 1fr);
+    max-width: 200px;
+  }
+  .sp .sd.t {
+    grid-template-columns: repeat(3, 1fr);
+    max-width: 150px;
+  }
+  .sp .sd.p {
+    grid-template-columns: 1fr;
+    max-width: 72px;
+  }
+  .sp .sd i {
+    display: block;
+    border: 1px solid #f5a524;
+    border-radius: 3px;
+    background: rgba(245, 165, 36, 0.35);
+  }
+</style>

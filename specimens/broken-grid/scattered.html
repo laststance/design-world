@@ -1,0 +1,522 @@
+<main class="sp" id="sp-top">
+  <h1>Scattered around one message</h1>
+  <p class="lead">
+    Shapes are strewn around a single central message. The message does the
+    work; the shapes are decoration, hidden from a screen reader, and carry no
+    information.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">An occasion, a form and the decoration</h2>
+      <p class="note">
+        Choose the occasion, a compact or a tall form, and whether the
+        decoration shows. The words and the button stay the same when the shapes
+        go.
+      </p>
+      <fieldset>
+        <legend class="cap">Occasion</legend>
+        <div class="row">
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-th"
+              id="th-sale"
+              checked
+            />Sale</label
+          >
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-th"
+              id="th-launch"
+            />Launch</label
+          >
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-th"
+              id="th-party"
+            />Celebration</label
+          >
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend class="cap">Form</legend>
+        <div class="row">
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-fm"
+              id="fm-compact"
+              checked
+            />Compact</label
+          >
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-fm"
+              id="fm-tall"
+            />Tall</label
+          >
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend class="cap">Decoration</legend>
+        <div class="row">
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-dc"
+              id="dc-on"
+              checked
+            />Shown</label
+          >
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-dc"
+              id="dc-off"
+            />Off</label
+          >
+        </div>
+      </fieldset>
+      <div class="stage">
+        <div class="decor" aria-hidden="true">
+          <span class="d"></span><span class="d"></span><span class="d"></span>
+          <span class="d"></span><span class="d"></span><span class="d"></span>
+          <span class="d"></span><span class="d"></span><span class="d"></span>
+          <span class="d"></span><span class="d"></span><span class="d"></span>
+        </div>
+        <div class="msg m-sale">
+          <h3>Lamp week is on</h3>
+          <p>A third off every desk and floor lamp until Sunday night.</p>
+          <a class="cta" href="#sp-top">See the lamps</a>
+        </div>
+        <div class="msg m-launch">
+          <h3>Pocket Atlas is here</h3>
+          <p>The map that keeps working with no signal is out today.</p>
+          <a class="cta" href="#sp-top">Get it now</a>
+        </div>
+        <div class="msg m-party">
+          <h3>One thousand thank-yous</h3>
+          <p>We reached a thousand members this week. Come and celebrate.</p>
+          <a class="cta" href="#sp-top">Join the party</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">
+        The one control answers the pointer; the shapes never do. The second
+        holds hover on.
+      </p>
+      <div class="pair">
+        <a class="cta" href="#sp-top">See the lamps</a>
+        <a class="cta is-hover" href="#sp-top">See the lamps</a>
+      </div>
+    </section>
+
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">
+        Tab goes to the button and nowhere else. The second holds focus on.
+      </p>
+      <div class="pair">
+        <a class="cta" href="#sp-top">Get it now</a>
+        <a class="cta is-focus" href="#sp-top">Get it now</a>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp fieldset,
+  .sp legend {
+    margin: 0;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    padding: 0;
+    margin-bottom: 8px;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible,
+  .sp .is-focus {
+    outline: 3px solid #f5a524;
+    outline-offset: 2px;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .pick:hover {
+    box-shadow: inset 0 0 0 1px #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #f5a524;
+    background: #2a2008;
+    color: #fff;
+  }
+  .sp .pick:has(input:checked)::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f5a524;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #f5a524;
+    outline-offset: 2px;
+  }
+
+  /* The stage: one message in the middle, the shapes around it */
+  .sp .stage {
+    --a: #f5a524;
+    --b: #c2410c;
+    --c: #fde68a;
+    --sa: circle(50%);
+    --sb: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    --sc: inset(0 round 24%);
+    --ground: #1c1306;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    min-height: 18rem;
+    padding: 28px 16px;
+    overflow: clip;
+    border-radius: 12px;
+    background: var(--ground);
+  }
+  .sp:has(#th-launch:checked) .stage {
+    --a: #4c8fc7;
+    --b: #7dd3fc;
+    --c: #a78bfa;
+    --sa: polygon(50% 0, 100% 100%, 0 100%);
+    --sb: circle(50%);
+    --sc: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    --ground: #0b1622;
+  }
+  .sp:has(#th-party:checked) .stage {
+    --a: #f472b6;
+    --b: #facc15;
+    --c: #34d399;
+    --sa: polygon(
+      50% 0,
+      61% 35%,
+      98% 35%,
+      68% 57%,
+      79% 91%,
+      50% 70%,
+      21% 91%,
+      32% 57%,
+      2% 35%,
+      39% 35%
+    );
+    --sb: circle(50%);
+    --sc: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    --ground: #1d0b17;
+  }
+  .sp:has(#fm-tall:checked) .stage {
+    min-height: 32rem;
+  }
+  .sp .decor {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .sp:has(#dc-off:checked) .decor {
+    display: none;
+  }
+  .sp .d {
+    position: absolute;
+    display: block;
+    width: var(--sz, 34px);
+    aspect-ratio: 1;
+    background: var(--a);
+    clip-path: var(--sa);
+    opacity: 0.9;
+  }
+  .sp .d:nth-child(3n + 2) {
+    background: var(--b);
+    clip-path: var(--sb);
+  }
+  .sp .d:nth-child(3n) {
+    background: var(--c);
+    clip-path: var(--sc);
+  }
+  .sp .d:nth-child(1) {
+    left: 4%;
+    top: 8%;
+    --sz: 44px;
+    rotate: -14deg;
+  }
+  .sp .d:nth-child(2) {
+    left: 24%;
+    top: 4%;
+    --sz: 22px;
+  }
+  .sp .d:nth-child(3) {
+    left: 46%;
+    top: 6%;
+    --sz: 28px;
+    rotate: 20deg;
+  }
+  .sp .d:nth-child(4) {
+    right: 22%;
+    top: 7%;
+    --sz: 36px;
+    rotate: 10deg;
+  }
+  .sp .d:nth-child(5) {
+    right: 5%;
+    top: 12%;
+    --sz: 26px;
+  }
+  .sp .d:nth-child(6) {
+    left: 6%;
+    top: 46%;
+    --sz: 24px;
+    rotate: 30deg;
+  }
+  .sp .d:nth-child(7) {
+    right: 4%;
+    top: 50%;
+    --sz: 40px;
+    rotate: -20deg;
+  }
+  .sp .d:nth-child(8) {
+    left: 10%;
+    bottom: 8%;
+    --sz: 30px;
+  }
+  .sp .d:nth-child(9) {
+    left: 32%;
+    bottom: 5%;
+    --sz: 20px;
+    rotate: 45deg;
+  }
+  .sp .d:nth-child(10) {
+    left: 58%;
+    bottom: 7%;
+    --sz: 38px;
+    rotate: -8deg;
+  }
+  .sp .d:nth-child(11) {
+    right: 16%;
+    bottom: 6%;
+    --sz: 24px;
+  }
+  .sp .d:nth-child(12) {
+    right: 4%;
+    bottom: 9%;
+    --sz: 32px;
+    rotate: 16deg;
+  }
+  .sp .msg {
+    position: relative;
+    z-index: 1;
+    display: none;
+    gap: 10px;
+    justify-items: center;
+    max-width: 22rem;
+    text-align: center;
+  }
+  .sp .m-sale {
+    display: grid;
+  }
+  .sp:has(#th-launch:checked) .m-sale,
+  .sp:has(#th-party:checked) .m-sale {
+    display: none;
+  }
+  .sp:has(#th-launch:checked) .m-launch,
+  .sp:has(#th-party:checked) .m-party {
+    display: grid;
+  }
+  .sp .msg h3 {
+    font-size: 1.75rem;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .sp .msg p {
+    color: #e4e4e4;
+    font-size: 1rem;
+  }
+  .sp .cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 20px;
+    border-radius: 999px;
+    background: #f5f5f5;
+    color: #111;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .sp .cta:hover,
+  .sp .cta.is-hover {
+    background: #f5a524;
+  }
+  .sp .pair {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 10px;
+    background: #1c1306;
+  }
+
+  @media (max-width: 30rem) {
+    .sp .msg h3 {
+      font-size: 1.5rem;
+    }
+    .sp:has(#fm-tall:checked) .stage {
+      min-height: 28rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .cta {
+      transition: background-color 0.15s ease;
+    }
+    @keyframes sp-in {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+    .sp .msg {
+      animation: sp-in 0.25s ease-out;
+    }
+  }
+</style>

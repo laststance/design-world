@@ -1,0 +1,16 @@
+{
+  "id": "settings--disclosure",
+  "entry": "settings",
+  "title": "Collapsible sections",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Sections as headings that fold, with one open at a time.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "settings/disclosure.html",
+  "position": 4,
+  "chosen": false,
+  "sourceHash": "4559e620e8f5630b4f8cb0aec486425877a6c2573e57fb50c44b6e6a69b6f811"
+}

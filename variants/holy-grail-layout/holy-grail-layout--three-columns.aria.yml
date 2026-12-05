@@ -1,0 +1,61 @@
+- main:
+  - heading "Holy grail layout" [level=1]
+  - paragraph: "A header on top, a footer at the bottom and three columns between them: a navigation on the left, the main text in the middle and a side column on the right. The main text comes first in the source, so it is read first."
+  - 'heading "Try it: widths and a narrow window" [level=2]'
+  - group "Width of the three columns":
+    - text: Width of the three columns
+    - radio "Fixed sides" [checked]
+    - text: Fixed sides
+    - radio "Equal"
+    - text: Equal
+    - radio "Left-heavy"
+    - text: Left-heavy
+    - radio "Right-heavy"
+    - text: Right-heavy
+  - group "When the frame is narrow":
+    - text: When the frame is narrow
+    - radio "Stack" [checked]
+    - text: Stack
+    - radio "Hide the sides"
+    - text: Hide the sides
+  - paragraph: "Wide frame: grid-template-columns: 10rem 1fr 10rem"
+  - paragraph: "Frame now: three columns"
+  - text: "1"
+  - heading "Header" [level=3]
+  - paragraph: Harbour log
+  - text: "2"
+  - heading "Main" [level=3]
+  - paragraph: Today the water is high at 06:40 and again at 19:05.
+  - link "Open the table":
+    - /url: "#sp-top"
+  - navigation "Harbour sections":
+    - text: "3"
+    - heading "Navigation" [level=3]
+    - link "Tides":
+      - /url: "#sp-top"
+    - link "Moorings":
+      - /url: "#sp-top"
+  - text: "4"
+  - heading "Side column" [level=3]
+  - paragraph: Pier 4 is closed until noon.
+  - link "All notices":
+    - /url: "#sp-top"
+  - text: "5"
+  - heading "Footer" [level=3]
+  - paragraph: Contact and licence.
+  - heading "Source order, not screen order" [level=2]
+  - list:
+    - listitem: 1 Header
+    - listitem: 2 Main
+    - listitem: 3 Navigation
+    - listitem: 4 Side column
+    - listitem: 5 Footer
+  - paragraph: The numbers are the order of the markup. Grid areas put the main text in the middle of the screen, but the Tab key and a screen reader meet it before the two side columns.
+  - heading "At 1280 px" [level=2]
+  - paragraph: 10rem 1fr 10rem The centre takes what the sides leave.
+  - heading "At 768 px" [level=2]
+  - paragraph: 10rem 1fr 10rem Same columns; the centre is narrower.
+  - heading "At 390 px, stacked" [level=2]
+  - paragraph: 1fr One column, in source order.
+  - heading "At 390 px, sides hidden" [level=2]
+  - paragraph: "display: none Only the main text is left."

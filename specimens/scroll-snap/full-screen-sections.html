@@ -1,0 +1,532 @@
+<main class="sp" id="sp-top">
+  <h1>Full-screen sections that snap</h1>
+  <p class="lead">
+    A scroller whose sections each fill its height and stop on a set position.
+    Choose how firmly it stops, jump with the dots, and scroll a strip on the
+    other axis.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Sections, snapping on the block axis</h2>
+      <p class="note">
+        Scroll the box with a wheel, a swipe or the arrow keys, or use the dots.
+        The dot marks the section the last jump went to.
+      </p>
+      <fieldset>
+        <legend class="cap">Snap strictness</legend>
+        <div class="row">
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-snap"
+              id="snap-mand"
+              checked
+            />Mandatory</label
+          >
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-snap"
+              id="snap-prox"
+            />Proximity</label
+          >
+        </div>
+      </fieldset>
+      <p class="rule"></p>
+      <div class="stagebox">
+        <nav class="dots" aria-label="Jump to a section">
+          <a href="#sp-s1"><span class="vh">Section 1, Arrive</span></a>
+          <a href="#sp-s2"><span class="vh">Section 2, Read on</span></a>
+          <a href="#sp-s3"><span class="vh">Section 3, Join</span></a>
+          <a href="#sp-s4"><span class="vh">Section 4, Leave</span></a>
+        </nav>
+        <div
+          class="snapper"
+          role="region"
+          aria-label="Full-screen sections"
+          tabindex="0"
+        >
+          <section id="sp-s1" class="screen s-a" aria-labelledby="sp-t1">
+            <p class="eyebrow">Section 1 of 4</p>
+            <h3 id="sp-t1">Arrive</h3>
+            <p>
+              One idea fills the box. Scroll a little and the next one slides in
+              whole.
+            </p>
+          </section>
+          <section id="sp-s2" class="screen tall s-b" aria-labelledby="sp-t2">
+            <p class="eyebrow">Section 2 of 4, taller than the box</p>
+            <h3 id="sp-t2">Read on</h3>
+            <p>
+              This section is taller than the box, so the scroll passes through
+              all of it before the next stop. A snap never traps a reader inside
+              a long section.
+            </p>
+            <p class="deep">The far end of the long section.</p>
+          </section>
+          <section id="sp-s3" class="screen s-c" aria-labelledby="sp-t3">
+            <p class="eyebrow">Section 3 of 4</p>
+            <h3 id="sp-t3">Join the list</h3>
+            <form class="form" action="#sp-s3">
+              <label for="sp-mail">Where should the note go?</label>
+              <input
+                id="sp-mail"
+                type="text"
+                inputmode="email"
+                autocomplete="off"
+                placeholder="name at place"
+              />
+              <button type="button">Send the note</button>
+            </form>
+          </section>
+          <section id="sp-s4" class="screen s-d" aria-labelledby="sp-t4">
+            <p class="eyebrow">Section 4 of 4</p>
+            <h3 id="sp-t4">Leave</h3>
+            <p>
+              The last section stops at the end. Nothing is hidden below it.
+            </p>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="cell wide">
+      <h2 class="state">A strip that snaps on the inline axis</h2>
+      <p class="note">
+        Each card stops centred. Swipe it, or focus the strip and press the left
+        and right arrow keys.
+      </p>
+      <div
+        class="strip"
+        role="region"
+        aria-label="Cards that snap to the centre"
+        tabindex="0"
+      >
+        <div class="card k1"><span>Card 1</span></div>
+        <div class="card k2"><span>Card 2</span></div>
+        <div class="card k3"><span>Card 3</span></div>
+        <div class="card k4"><span>Card 4</span></div>
+        <div class="card k5"><span>Card 5</span></div>
+      </div>
+    </section>
+
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">
+        A dot grows under the pointer. The second holds hover on.
+      </p>
+      <div class="dots pin">
+        <a href="#sp-s1"><span class="vh">Section 1</span></a>
+        <a class="is-hover" href="#sp-s2"><span class="vh">Section 2</span></a>
+      </div>
+    </section>
+
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">
+        Tab reaches the dots, then the box. The second dot holds focus on.
+      </p>
+      <div class="dots pin">
+        <a href="#sp-s1"><span class="vh">Section 1</span></a>
+        <a class="is-focus" href="#sp-s2"><span class="vh">Section 2</span></a>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp fieldset,
+  .sp legend {
+    margin: 0;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    padding: 0;
+    margin-bottom: 8px;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible,
+  .sp .is-focus {
+    outline: 3px solid #f5a524;
+    outline-offset: 2px;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .pick:hover {
+    box-shadow: inset 0 0 0 1px #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #f5a524;
+    background: #2a2008;
+    color: #fff;
+  }
+  .sp .pick:has(input:checked)::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f5a524;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #f5a524;
+    outline-offset: 2px;
+  }
+
+  /* The rule in force, written from the radio */
+  .sp .rule {
+    font-size: 0.875rem;
+    color: #d4d4d4;
+  }
+  .sp .rule::before {
+    content: 'scroll-snap-type: y mandatory. The box always stops on a section.';
+  }
+  .sp:has(#snap-prox:checked) .rule::before {
+    content: 'scroll-snap-type: y proximity. The box snaps only when a stop is near.';
+  }
+
+  /* The scroller: a focusable, named region that snaps */
+  .sp .stagebox {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px;
+    align-items: stretch;
+  }
+  .sp .snapper {
+    --snap-type: y mandatory;
+    height: min(70vh, 22rem);
+    min-width: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-snap-type: var(--snap-type);
+    scroll-padding: 0;
+    border: 1px solid #4a4a4a;
+    border-radius: 10px;
+    background: #0d0d0d;
+  }
+  .sp:has(#snap-prox:checked) .snapper {
+    --snap-type: y proximity;
+  }
+  .sp .screen {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 8px;
+    height: 100%;
+    padding: 20px 24px;
+    scroll-snap-align: start;
+    scroll-snap-stop: normal;
+    overflow-wrap: anywhere;
+  }
+  .sp .screen.tall {
+    height: 150%;
+    align-content: start;
+    padding-top: 28px;
+  }
+  .sp .screen h3 {
+    font-size: 1.75rem;
+    line-height: 1.15;
+    font-weight: 700;
+  }
+  .sp .screen p {
+    max-width: 28rem;
+  }
+  .sp .eyebrow {
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+  }
+  .sp .deep {
+    align-self: end;
+    padding-top: 14rem;
+    color: #fde68a;
+  }
+  .sp .s-a {
+    background-image: linear-gradient(160deg, #3b2a0c, #0d0d0d 70%);
+  }
+  .sp .s-b {
+    background-image: linear-gradient(160deg, #14293d, #0d0d0d 80%);
+  }
+  .sp .s-c {
+    background-image: linear-gradient(160deg, #123524, #0d0d0d 70%);
+  }
+  .sp .s-d {
+    background-image: linear-gradient(160deg, #2e1a3d, #0d0d0d 70%);
+  }
+  .sp .form {
+    display: grid;
+    justify-items: start;
+    gap: 8px;
+    width: min(100%, 20rem);
+    text-align: left;
+  }
+  .sp .form label {
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  .sp .form input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #8a8a8a;
+    border-radius: 10px;
+    background: #141414;
+    color: #fff;
+    font: inherit;
+  }
+  .sp .form button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 10px;
+    background: #f5a524;
+    color: #1a1204;
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* The dots: each a 44 px target with a small mark inside */
+  .sp .dots {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+  }
+  .sp .dots.pin {
+    flex-direction: row;
+    justify-content: flex-start;
+  }
+  .sp .dots a {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    text-decoration: none;
+  }
+  .sp .dots a::before {
+    content: '';
+    width: 12px;
+    height: 12px;
+    border: 2px solid #b3b3b3;
+    border-radius: 50%;
+    background: transparent;
+  }
+  .sp .dots a:hover::before,
+  .sp .dots a.is-hover::before {
+    border-color: #fff;
+    background: #4a4a4a;
+  }
+  .sp:not(:has(.snapper section:target)) .stagebox .dots a:first-child::before,
+  .sp:has(#sp-s1:target) .stagebox .dots a[href='#sp-s1']::before,
+  .sp:has(#sp-s2:target) .stagebox .dots a[href='#sp-s2']::before,
+  .sp:has(#sp-s3:target) .stagebox .dots a[href='#sp-s3']::before,
+  .sp:has(#sp-s4:target) .stagebox .dots a[href='#sp-s4']::before {
+    width: 18px;
+    height: 18px;
+    border-color: #f5a524;
+    background: #f5a524;
+  }
+
+  /* The strip */
+  .sp .strip {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0;
+    padding: 12px 0;
+    border: 1px solid #4a4a4a;
+    border-radius: 10px;
+    background: #0d0d0d;
+  }
+  .sp .card {
+    flex: 0 0 min(72%, 14rem);
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4/3;
+    border: 1px solid #5a5a5a;
+    border-radius: 10px;
+    scroll-snap-align: center;
+    font-weight: 600;
+  }
+  .sp .card:first-child {
+    margin-left: 14%;
+  }
+  .sp .card:last-child {
+    margin-right: 14%;
+  }
+  .sp .k1 {
+    background-image: linear-gradient(135deg, #f5a524 0 36%, #3b2a0c 36%);
+    color: #111;
+  }
+  .sp .k2 {
+    background-image: repeating-linear-gradient(
+      45deg,
+      #1d3350 0 10px,
+      #26446b 10px 20px
+    );
+  }
+  .sp .k3 {
+    background-image: radial-gradient(circle at 70% 30%, #74c69d, #14261e 70%);
+  }
+  .sp .k4 {
+    background-image: linear-gradient(200deg, #7a3d0c, #2a1606);
+  }
+  .sp .k5 {
+    background-image: radial-gradient(circle at 30% 70%, #a78bfa, #1d1130 70%);
+  }
+  .sp .card span {
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.7);
+    color: #fff;
+  }
+
+  @media (max-width: 30rem) {
+    .sp .stagebox {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .sp .stagebox .dots {
+      flex-direction: row;
+      justify-content: center;
+    }
+    .sp .screen {
+      padding: 16px;
+    }
+    .sp .screen h3 {
+      font-size: 1.5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .snapper {
+      scroll-behavior: smooth;
+    }
+    .sp .dots a::before {
+      transition:
+        width 0.15s ease,
+        height 0.15s ease,
+        background-color 0.15s ease;
+    }
+  }
+</style>

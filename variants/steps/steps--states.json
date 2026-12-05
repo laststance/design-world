@@ -8,5 +8,6 @@
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",
+  "position": 1,
   "specimen": "steps/states.html"
 }
