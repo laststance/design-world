@@ -38,6 +38,8 @@ const GOAL_PERCENT = 95
 const TUNED_FILES = [
   'lib/search-dev-questions.json',
   'lib/search-fresh-questions.json',
+  'lib/search-spent-questions.json',
+  'lib/search-meaning-questions.json',
   'lib/search-reviewers-questions.json',
 ]
 

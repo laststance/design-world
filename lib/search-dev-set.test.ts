@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 
 import { expect, test } from 'vitest'
@@ -274,10 +275,15 @@ test('a report of a held-aside set holds counts and no question, and a report wi
 // The development set is read while tuning, so its own rules are held by a test: a question that copies the entry or
 // names it measures nothing about a reader who does not know the name
 
-/** The three files of questions: the first set, the fresh questions read while tuning, and the held-aside ones. */
+/**
+ * The files of questions: the first set, the fresh questions read while tuning, the half that round 3 held aside and
+ * has spent, round 4's questions read while tuning, the half round 4 keeps aside, and the reviewers' descriptions.
+ */
 const QUESTION_FILES = {
   first: 'search-dev-questions.json',
   fresh: 'search-fresh-questions.json',
+  spent: 'search-spent-questions.json',
+  meaning: 'search-meaning-questions.json',
   held: 'search-held-questions.json',
   reviewers: 'search-reviewers-questions.json',
 } as const
@@ -291,7 +297,7 @@ function questionsOf(
   )
 }
 
-test('the first set has 243 English and 243 Japanese questions, the fresh set 183 and 183, the held-aside set 206 and 206, the reviewers group 39 and 38, each about an entry that exists', () => {
+test('the first set has 243 English and 243 Japanese questions, the fresh set 183 and 183, the spent set 206 and 206, the meaning set 216 and 216, the held-aside set 188 and 188, the reviewers group 39 and 38, each about an entry that exists', () => {
   // Arrange
   const catalog = loadCatalog()
 
@@ -314,15 +320,17 @@ test('the first set has 243 English and 243 Japanese questions, the fresh set 18
   expect(counts).toEqual([
     { name: 'first', english: 243, japanese: 243, withoutEntry: [] },
     { name: 'fresh', english: 183, japanese: 183, withoutEntry: [] },
-    { name: 'held', english: 206, japanese: 206, withoutEntry: [] },
+    { name: 'spent', english: 206, japanese: 206, withoutEntry: [] },
+    { name: 'meaning', english: 216, japanese: 216, withoutEntry: [] },
+    { name: 'held', english: 188, japanese: 188, withoutEntry: [] },
     { name: 'reviewers', english: 39, japanese: 38, withoutEntry: [] },
   ])
 })
 
-test('the fresh questions stand for every entry once in each language, split between the set read while tuning and the set held aside', () => {
+test('the fresh questions stand for every entry once in each language, split between the set read while tuning and the set round 3 held aside', () => {
   // Arrange
   const fresh = questionsOf(QUESTION_FILES.fresh)
-  const held = questionsOf(QUESTION_FILES.held)
+  const held = questionsOf(QUESTION_FILES.spent)
 
   // Act
   const entriesOf = (language: 'en' | 'ja') =>
@@ -348,6 +356,52 @@ test('the fresh questions stand for every entry once in each language, split bet
     japaneseEntries: 389,
     japaneseRepeats: 0,
     entriesInBothSets: [],
+  })
+})
+
+test('round 4 questions stand for every entry of its 404 once in each language, split by a hash of the entry id between the set read while tuning and the set held aside', () => {
+  // Arrange
+  const meaning = questionsOf(QUESTION_FILES.meaning)
+  const held = questionsOf(QUESTION_FILES.held)
+
+  // Act
+  const entriesOf = (language: 'en' | 'ja') =>
+    [...meaning, ...held]
+      .filter((question) => question.language === language)
+      .map((question) => question.entry)
+  const english = entriesOf('en')
+  const japanese = entriesOf('ja')
+  const entriesInBoth = meaning
+    .map((question) => question.entry)
+    .filter((entry) => held.some((question) => question.entry === entry))
+  const halfOf = (entry: string) =>
+    createHash('sha256').update(`round4:${entry}`).digest()[0]! % 2 === 0
+      ? 'read'
+      : 'held'
+  const wrongHalf = [
+    ...meaning
+      .filter((question) => halfOf(question.entry) !== 'read')
+      .map((question) => question.id),
+    ...held
+      .filter((question) => halfOf(question.entry) !== 'held')
+      .map((question) => question.id),
+  ]
+
+  // Assert
+  expect({
+    englishEntries: new Set(english).size,
+    englishRepeats: english.length - new Set(english).size,
+    japaneseEntries: new Set(japanese).size,
+    japaneseRepeats: japanese.length - new Set(japanese).size,
+    entriesInBothSets: entriesInBoth,
+    questionsInTheWrongHalf: wrongHalf,
+  }).toEqual({
+    englishEntries: 404,
+    englishRepeats: 0,
+    japaneseEntries: 404,
+    japaneseRepeats: 0,
+    entriesInBothSets: [],
+    questionsInTheWrongHalf: [],
   })
 })
 
