@@ -7,7 +7,6 @@
       - text: Latest
       - link "Link to Tarnpool 3.2":
         - /url: "#rn-3-2"
-        - text: "#"
       - region "New":
         - heading "New" [level=3]
         - list:
@@ -54,11 +53,11 @@
         - time: 14 October 2026
   - region "States":
     - heading "States" [level=2]
-    - paragraph: "The older releases above fold and unfold, and each # link points at its own release. Each look below is held still beside its name."
+    - paragraph: The older releases above fold and unfold, and each link icon points at its own release. Each look below is held still beside its name.
     - list:
       - listitem:
         - heading "Anchor link, hover" [level=3]
-        - paragraph: "The # beside a release lightens under a pointer. A touch screen shows nothing."
+        - paragraph: The link icon beside a release lightens under a pointer. A touch screen shows nothing.
       - listitem:
         - heading "Anchor link, focus" [level=3]
         - paragraph: "The keyboard is on the link: a blue ring stands off it."
