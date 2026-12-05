@@ -1,0 +1,365 @@
+<main class="sp" id="sp-top">
+  <h1>Dark patterns in a cancel screen</h1>
+  <p class="lead">
+    The same plan, the same moment. One screen is honest. The other pushes you
+    to the answer it wants.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Honest</h2>
+      <div class="dlg">
+        <p class="d-title">Cancel your plan?</p>
+        <p class="d-text">
+          Your Team plan ends at the end of the month. You keep access until
+          then.
+        </p>
+        <div class="d-act">
+          <button type="button" class="btn">Keep plan</button>
+          <button type="button" class="btn">Cancel plan</button>
+        </div>
+      </div>
+      <ul class="why">
+        <li>
+          <span class="mk" aria-hidden="true"></span>Two buttons of equal size
+          and weight
+        </li>
+        <li>
+          <span class="mk" aria-hidden="true"></span>Plain words, with the end
+          date
+        </li>
+        <li>
+          <span class="mk" aria-hidden="true"></span>Nothing is ticked for you
+        </li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">Deceptive</h2>
+      <div class="dlg">
+        <p class="d-title">Wait! Do not miss out!</p>
+        <p class="d-text">Stay today and get 3 months at half price.</p>
+        <label class="opt chk"
+          ><input class="vh" type="checkbox" id="dp-x" checked /><span
+            ><b class="n" aria-hidden="true">1</b>Add team backup for $4 a
+            month</span
+          ></label
+        >
+        <button type="button" class="btn big">
+          <b class="n" aria-hidden="true">2</b>Yes, keep my savings
+        </button>
+        <button type="button" class="tiny">
+          <b class="n" aria-hidden="true">3</b>No thanks, I like paying full
+          price
+        </button>
+      </div>
+      <ol class="why">
+        <li>
+          <b class="n" aria-hidden="true">1</b>An extra that costs money is
+          ticked for you.
+        </li>
+        <li>
+          <b class="n" aria-hidden="true">2</b>One answer is big and bright.
+        </li>
+        <li>
+          <b class="n" aria-hidden="true">3</b>The way out is small, grey and
+          worded to shame you.
+        </li>
+      </ol>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp ol {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #f5f5f5;
+  }
+
+  .sp .choice {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp .choice legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #767676;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .opt:hover,
+  .sp .opt.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .opt:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #14243a;
+  }
+  .sp .opt:has(input:focus-visible),
+  .sp .opt.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt span::before {
+    content: '' / '\25CB  ';
+    display: inline-block;
+    box-sizing: border-box;
+    width: 12px;
+    height: 12px;
+    margin-right: 8px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    vertical-align: -1px;
+  }
+  .sp .opt input:checked + span::before {
+    content: '' / '\25CF  ';
+    background: currentColor;
+  }
+  .sp .opt.chk span::before {
+    content: '' / '\25A1  ';
+    border-radius: 2px;
+  }
+  .sp .opt.chk input:checked + span::before {
+    content: '' / '\25A0  ';
+    background: currentColor;
+  }
+
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #767676;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .btn.sq {
+    width: 44px;
+    padding: 0;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .sp .btn:focus-visible,
+  .sp .btn.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  .sp .dlg {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+    padding: 16px;
+    border: 1px solid #4a4a4a;
+    border-radius: 12px;
+    background: #1a1a1a;
+  }
+  .sp .d-title {
+    font-weight: 600;
+  }
+  .sp .d-text {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .d-act {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .btn.big {
+    min-height: 48px;
+    padding: 0 20px;
+    border-color: #f5f5f5;
+    background: #f5f5f5;
+    color: #0a0a0a;
+    font-weight: 700;
+  }
+  .sp .btn.big:hover {
+    background: #d4d4d4;
+  }
+  .sp .tiny {
+    min-height: 44px;
+    padding: 0 4px;
+    border: 0;
+    background: transparent;
+    color: #b3b3b3;
+    font: inherit;
+    font-size: 0.75rem;
+    text-align: left;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .sp .tiny:hover {
+    color: #f5f5f5;
+  }
+  .sp .tiny:focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .why {
+    display: grid;
+    gap: 8px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .sp .why li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .sp .mk {
+    flex: none;
+    width: 16px;
+    font-weight: 700;
+    color: #4ade80;
+  }
+  .sp .n {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: #ffb86b;
+    color: #0a0a0a;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .sp .why .n {
+    margin-right: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp .mk::before {
+    content: '';
+    display: block;
+    box-sizing: border-box;
+    width: 6px;
+    height: 11px;
+    margin: 1px 0 0 4px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+</style>

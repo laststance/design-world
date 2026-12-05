@@ -1,0 +1,12 @@
+{
+  "id": "landmark-regions--states",
+  "entry": "landmark-regions",
+  "title": "Four page regions",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Four named page regions drawn as a wireframe one by one, a page with no landmarks, and a radio group that marks the region you jump to.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "landmark-regions/states.html"
+}

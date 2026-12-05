@@ -1,0 +1,12 @@
+{
+  "id": "touch-target-size--states",
+  "entry": "touch-target-size",
+  "title": "Three target sizes",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "The same page buttons at 24, 44 and 48 px with a fingertip circle that can be turned on.",
+  "platform": "mobile",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "touch-target-size/states.html"
+}

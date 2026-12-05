@@ -1,0 +1,11 @@
+- main:
+  - heading "Landing page" [level=1]
+  - paragraph: A landing page is built around one goal. The same page is drawn at three widths, with each region named. Tick the box to mark the goal.
+  - checkbox "Mark the one goal"
+  - text: Mark the one goal
+  - heading "At 1280 px" [level=2]
+  - paragraph: Two columns in the hero, three benefits in a row. The headline and the main button are in the first screen.
+  - heading "At 768 px" [level=2]
+  - paragraph: "The hero stacks: words first, then the picture. Benefits stay in a row."
+  - heading "At 390 px" [level=2]
+  - paragraph: One column. The nav folds to Menu. The main button still comes before the picture.

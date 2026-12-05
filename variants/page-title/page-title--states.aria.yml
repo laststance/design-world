@@ -1,0 +1,33 @@
+- main:
+  - heading "Page title" [level=1]
+  - paragraph: The page title is the name in the browser tab. The first tab changes with the page you pick. Then one kept case and two broken cases.
+  - group "Open a page":
+    - text: Open a page
+    - radio "Invoices" [checked]
+    - text: Invoices
+    - radio "Projects"
+    - text: Projects
+    - radio "Team"
+    - text: Team
+  - heading "Tab title" [level=2]
+  - paragraph: The words in the browser tab are the page title. Pick a page above and the tab changes with it.
+  - list:
+    - listitem: Invoices - Sample Desk
+  - paragraph: Invoices
+  - paragraph: <title>Invoices - Sample Desk</title>
+  - heading "Unique titles" [level=2]
+  - paragraph: "Kept: each tab names its page first, then the site. A tab cuts long titles, so the page name comes first."
+  - list:
+    - listitem: Invoices - Sample Desk
+    - listitem: Projects - Sample Desk
+    - listitem: Team - Sample Desk
+  - heading "Same title on every page" [level=2]
+  - paragraph: "Broken: every tab says only the site name, so you cannot tell the pages apart."
+  - list:
+    - listitem: Sample Desk
+    - listitem: Sample Desk
+    - listitem: Sample Desk
+  - heading "No title" [level=2]
+  - paragraph: "Broken: with no title element the tab shows the address instead of a name."
+  - list:
+    - listitem: example.com/team

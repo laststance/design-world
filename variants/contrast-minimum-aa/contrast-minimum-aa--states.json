@@ -1,0 +1,12 @@
+{
+  "id": "contrast-minimum-aa--states",
+  "entry": "contrast-minimum-aa",
+  "title": "Three grey pairs",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Three grey texts on white with measured ratios, each marked passes or fails for body text and for large text.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "contrast-minimum-aa/states.html"
+}

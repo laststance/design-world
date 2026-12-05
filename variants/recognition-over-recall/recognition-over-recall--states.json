@@ -1,0 +1,12 @@
+{
+  "id": "recognition-over-recall--states",
+  "entry": "recognition-over-recall",
+  "title": "Typing versus picking",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A command line that needs remembered words against a menu of recent files, plus menu item states.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "recognition-over-recall/states.html"
+}

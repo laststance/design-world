@@ -1,0 +1,12 @@
+{
+  "id": "video--states",
+  "entry": "video",
+  "title": "Nine player states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A drawn video player in poster, playing, paused, muted, loading, ended, error, hover and focus states, with a Play checkbox for the motion.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "video/states.html"
+}

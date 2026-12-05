@@ -1,0 +1,23 @@
+- main:
+  - heading "Dark patterns in a cancel screen" [level=1]
+  - paragraph: The same plan, the same moment. One screen is honest. The other pushes you to the answer it wants.
+  - heading "Honest" [level=2]
+  - paragraph: Cancel your plan?
+  - paragraph: Your Team plan ends at the end of the month. You keep access until then.
+  - button "Keep plan"
+  - button "Cancel plan"
+  - list:
+    - listitem: Two buttons of equal size and weight
+    - listitem: Plain words, with the end date
+    - listitem: Nothing is ticked for you
+  - heading "Deceptive" [level=2]
+  - paragraph: Wait! Do not miss out!
+  - paragraph: Stay today and get 3 months at half price.
+  - checkbox "■ Add team backup for $4 a month" [checked]
+  - text: ■ Add team backup for $4 a month
+  - button "Yes, keep my savings"
+  - button "No thanks, I like paying full price"
+  - list:
+    - listitem: An extra that costs money is ticked for you.
+    - listitem: One answer is big and bright.
+    - listitem: The way out is small, grey and worded to shame you.

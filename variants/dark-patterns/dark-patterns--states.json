@@ -1,0 +1,12 @@
+{
+  "id": "dark-patterns--states",
+  "entry": "dark-patterns",
+  "title": "Honest and deceptive",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "One cancel screen written honestly beside one that ticks an extra, makes one answer big and hides the way out, with each trick numbered.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "dark-patterns/states.html"
+}

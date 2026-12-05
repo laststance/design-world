@@ -1,0 +1,467 @@
+<main class="sp" id="sp-top">
+  <h1>Gestalt principles</h1>
+  <p class="lead">
+    Three grouping principles, each with a small made-up example that keeps the
+    rule and one that breaks it.
+  </p>
+  <label class="opt"
+    ><input type="checkbox" id="sp-groups" />Outline the groups</label
+  >
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Proximity</h2>
+      <p class="note">Things that sit close together read as one group.</p>
+      <div class="pair">
+        <div class="ex">
+          <p class="cap ok">
+            <span class="mark tick" aria-hidden="true"></span>Rule kept
+          </p>
+          <div class="form tight" aria-hidden="true">
+            <div class="g">
+              <span class="lb">Name</span><span class="fd"></span>
+            </div>
+            <div class="g">
+              <span class="lb">Email</span><span class="fd"></span>
+            </div>
+          </div>
+          <p class="note">
+            Each label sits close to its own field. A wider gap separates the
+            two pairs.
+          </p>
+        </div>
+        <div class="ex">
+          <p class="cap no">
+            <span class="mark cross" aria-hidden="true"></span>Rule broken
+          </p>
+          <div class="form even" aria-hidden="true">
+            <div class="g">
+              <span class="lb">Name</span><span class="fd"></span>
+            </div>
+            <div class="g">
+              <span class="lb">Email</span><span class="fd"></span>
+            </div>
+          </div>
+          <p class="note">
+            Equal gaps everywhere: a label could belong to the field above or
+            the one below.
+          </p>
+        </div>
+      </div>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Similarity</h2>
+      <p class="note">
+        Things that look alike read as one group, even when they are not side by
+        side.
+      </p>
+      <div class="pair">
+        <div class="ex">
+          <p class="cap ok">
+            <span class="mark tick" aria-hidden="true"></span>Rule kept
+          </p>
+          <div class="chips2" aria-hidden="true">
+            <span class="ch a">Open</span><span class="ch b">Done</span
+            ><span class="ch a">Open</span><span class="ch b">Done</span
+            ><span class="ch a">Open</span><span class="ch b">Done</span>
+          </div>
+          <p class="note">
+            Every Open chip has one look and every Done chip has another, so two
+            groups show.
+          </p>
+        </div>
+        <div class="ex">
+          <p class="cap no">
+            <span class="mark cross" aria-hidden="true"></span>Rule broken
+          </p>
+          <div class="chips2" aria-hidden="true">
+            <span class="ch c1">Open</span><span class="ch c2">Done</span
+            ><span class="ch c3">Open</span><span class="ch c4">Done</span
+            ><span class="ch c5">Open</span><span class="ch c6">Done</span>
+          </div>
+          <p class="note">
+            Six different looks: no group shows, and the words must be read one
+            by one.
+          </p>
+        </div>
+      </div>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Common region</h2>
+      <p class="note">Things inside one boundary read as one group.</p>
+      <div class="pair">
+        <div class="ex">
+          <p class="cap ok">
+            <span class="mark tick" aria-hidden="true"></span>Rule kept
+          </p>
+          <div class="cards boxed" aria-hidden="true">
+            <div class="box g">
+              <span class="rw">Invoices</span><span class="rw">Receipts</span>
+            </div>
+            <div class="box g">
+              <span class="rw">Members</span><span class="rw">Roles</span>
+            </div>
+          </div>
+          <p class="note">
+            Each pair of rows sits inside its own box, so two groups show.
+          </p>
+        </div>
+        <div class="ex">
+          <p class="cap no">
+            <span class="mark cross" aria-hidden="true"></span>Rule broken
+          </p>
+          <div class="cards flat" aria-hidden="true">
+            <div class="box g">
+              <span class="rw">Invoices</span><span class="rw">Receipts</span>
+            </div>
+            <div class="box g">
+              <span class="rw">Members</span><span class="rw">Roles</span>
+            </div>
+          </div>
+          <p class="note">
+            The same rows with no box and even gaps: nothing says which rows go
+            together.
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp fieldset,
+  .sp figure {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .val {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #f5f5f5;
+    overflow-wrap: anywhere;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .choice {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .sp .choice legend {
+    padding: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .mark {
+    display: inline-block;
+    width: 1.25em;
+    flex: none;
+    font-weight: 700;
+  }
+  .sp .ok .mark {
+    color: #7cb7ff;
+  }
+  .sp .list {
+    display: grid;
+    gap: 4px;
+  }
+  .sp .list li {
+    display: flex;
+    gap: 8px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+  }
+  .sp summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  .sp summary::-webkit-details-marker {
+    display: none;
+  }
+  .sp summary::before {
+    content: '+';
+    width: 1em;
+    font-weight: 700;
+  }
+  .sp details[open] > summary::before {
+    content: '\2212';
+  }
+  .sp .pair {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  }
+  .sp .ex {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0a0a0a;
+  }
+  .sp .cap {
+    display: flex;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .form {
+    display: grid;
+  }
+  .sp .form.tight {
+    gap: 20px;
+  }
+  .sp .form.even {
+    gap: 12px;
+  }
+  .sp .g {
+    display: grid;
+    gap: 4px;
+  }
+  .sp .form.even .g {
+    gap: 12px;
+  }
+  .sp .lb {
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: #d4d4d4;
+  }
+  .sp .fd {
+    display: block;
+    height: 24px;
+    border: 1px solid #7a7a7a;
+    border-radius: 6px;
+    background: #141414;
+  }
+  .sp .chips2 {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .ch {
+    padding: 4px 10px;
+    border: 1px solid #7a7a7a;
+    border-radius: 6px;
+    color: #d4d4d4;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+  .sp .ch.a {
+    border-color: #7cb7ff;
+    background: #1b2a3f;
+    color: #f5f5f5;
+  }
+  .sp .ch.b {
+    border-style: dashed;
+    background: transparent;
+  }
+  .sp .ch.c1 {
+    border-color: #7cb7ff;
+    background: #1b2a3f;
+    border-radius: 14px;
+  }
+  .sp .ch.c2 {
+    border-style: dotted;
+    border-width: 2px;
+  }
+  .sp .ch.c3 {
+    background: #3a3a3a;
+    border-color: #3a3a3a;
+    font-weight: 700;
+  }
+  .sp .ch.c4 {
+    border-radius: 14px;
+    border-style: dashed;
+    color: #f5f5f5;
+  }
+  .sp .ch.c5 {
+    background: #f5f5f5;
+    border-color: #f5f5f5;
+    color: #0a0a0a;
+    border-radius: 0;
+  }
+  .sp .ch.c6 {
+    border-style: double;
+    border-width: 4px;
+    font-style: italic;
+  }
+  .sp .cards {
+    display: grid;
+    gap: 12px;
+  }
+  .sp .rw {
+    display: block;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+  }
+  .sp .cards.boxed .box {
+    display: grid;
+    gap: 4px;
+    padding: 8px 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 8px;
+    background: #1f1f1f;
+  }
+  .sp .cards.flat {
+    gap: 12px;
+  }
+  .sp .cards.flat .box {
+    display: grid;
+    gap: 12px;
+  }
+  .sp:has(#sp-groups:checked) .g {
+    outline: 2px dashed #7cb7ff;
+    outline-offset: 4px;
+  }
+  .sp .mark.tick,
+  .sp .mark.cross,
+  .sp .mark.play {
+    position: relative;
+    height: 1.4em;
+    vertical-align: top;
+  }
+  .sp .mark.tick::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 5px;
+    box-sizing: border-box;
+    width: 6px;
+    height: 11px;
+    margin-top: -7px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  .sp .mark.cross::before,
+  .sp .mark.cross::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 3px;
+    width: 12px;
+    height: 2px;
+    margin-top: -1px;
+    background: currentColor;
+    transform: rotate(45deg);
+  }
+  .sp .mark.cross::after {
+    transform: rotate(-45deg);
+  }
+  .sp .mark.play::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 4px;
+    margin-top: -5px;
+    border-style: solid;
+    border-width: 5px 0 5px 8px;
+    border-color: transparent transparent transparent currentColor;
+  }
+</style>

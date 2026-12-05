@@ -1,0 +1,322 @@
+<main class="sp" id="sp-top">
+  <h1>Law of proximity</h1>
+  <p class="lead">
+    Things that sit close together read as one group. Same fields at two
+    spacings, then set the gap yourself.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Far</h2>
+      <p class="note">
+        Every gap is the same, so nothing groups. Six dots, equal gaps; a label
+        could belong to the field above or below.
+      </p>
+      <div class="dots far" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <div class="form far">
+        <label for="sp-fa">Project name</label
+        ><input id="sp-fa" type="text" /><label for="sp-fb">Due date</label
+        ><input id="sp-fb" type="text" />
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Near</h2>
+      <p class="note">
+        The label sits close to its own field and far from the next pair. Same
+        six dots in three pairs.
+      </p>
+      <div class="dots near" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <div class="form near">
+        <div class="grp">
+          <label for="sp-na">Project name</label
+          ><input id="sp-na" type="text" />
+        </div>
+        <div class="grp">
+          <label for="sp-nb">Due date</label><input id="sp-nb" type="text" />
+        </div>
+      </div>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Try it: label distance</h2>
+      <p class="note">
+        Pick a gap. The gap between the two pairs stays at 28 px.
+      </p>
+      <fieldset class="pick">
+        <legend>Gap between label and field</legend>
+        <div class="opts">
+          <label class="opt" for="sp-g1"
+            ><input type="radio" name="sp-gap" id="sp-g1" checked /><span
+              >4 px</span
+            ></label
+          ><label class="opt" for="sp-g2"
+            ><input type="radio" name="sp-gap" id="sp-g2" /><span
+              >12 px</span
+            ></label
+          ><label class="opt" for="sp-g3"
+            ><input type="radio" name="sp-gap" id="sp-g3" /><span
+              >28 px</span
+            ></label
+          >
+        </div>
+      </fieldset>
+      <div class="form near live">
+        <div class="grp">
+          <label for="sp-la">Project name</label
+          ><input id="sp-la" type="text" />
+        </div>
+        <div class="grp">
+          <label for="sp-lb">Due date</label><input id="sp-lb" type="text" />
+        </div>
+      </div>
+      <p class="note read">
+        <span class="g1">4 px: each label reads as part of its own field.</span
+        ><span class="g2"
+          >12 px: the label starts to float between two fields.</span
+        ><span class="g3">28 px: the label could belong to either field.</span>
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1a1a1a;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    flex: none;
+    accent-color: #7cb7ff;
+  }
+  .sp .opt:hover {
+    border-color: #bdbdbd;
+  }
+  .sp .opt:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #17202e;
+  }
+  .sp .opt:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .pick {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp .pick legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .field {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+  }
+  .sp .field label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .field input {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #8a8a8a;
+    border-radius: 8px;
+    background: #0f0f0f;
+    color: #f5f5f5;
+    font: inherit;
+  }
+  .sp .field input:hover,
+  .sp .field input.is-hover {
+    border-color: #d4d4d4;
+    background: #1a1a1a;
+  }
+  .sp .field input:focus-visible,
+  .sp .field input.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+    border-color: #7cb7ff;
+  }
+  .sp .field input[readonly],
+  .sp .field input[readonly]:hover {
+    border-style: dashed;
+    border-color: #8a8a8a;
+    background: #141414;
+  }
+  .sp .field input:disabled {
+    border-style: dashed;
+    border-color: #5a5a5a;
+    background: #141414;
+    color: #9a9a9a;
+    cursor: not-allowed;
+  }
+  .sp .field input.bad,
+  .sp .field input[aria-invalid='true'] {
+    border-color: #ff6b61;
+    box-shadow: inset 0 0 0 1px #ff6b61;
+  }
+  .sp .dots {
+    display: flex;
+    align-items: center;
+  }
+  .sp .dots i {
+    display: block;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #7cb7ff;
+  }
+  .sp .dots.far {
+    gap: 22px;
+  }
+  .sp .dots.near {
+    gap: 6px;
+  }
+  .sp .dots.near i:nth-child(2n) {
+    margin-right: 22px;
+  }
+  .sp .form {
+    display: grid;
+    gap: 28px;
+    min-width: 0;
+  }
+  .sp .form.far {
+    gap: 20px;
+  }
+  .sp .form label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .form input {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #8a8a8a;
+    border-radius: 8px;
+    background: #0f0f0f;
+    color: #f5f5f5;
+    font: inherit;
+  }
+  .sp .form.far {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp .grp {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+  .sp:has(#sp-g2:checked) .live .grp {
+    gap: 12px;
+  }
+  .sp:has(#sp-g3:checked) .live .grp {
+    gap: 28px;
+  }
+  .sp .read span {
+    display: none;
+  }
+  .sp:has(#sp-g1:checked) .read .g1,
+  .sp:has(#sp-g2:checked) .read .g2,
+  .sp:has(#sp-g3:checked) .read .g3 {
+    display: inline;
+  }
+</style>

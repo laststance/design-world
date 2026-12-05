@@ -1,0 +1,12 @@
+{
+  "id": "select--states",
+  "entry": "select",
+  "title": "Select states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A real select with hover, focus, disabled and error states, plus drawn open and option-highlighted lists with check marks.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "select/states.html"
+}

@@ -1,0 +1,70 @@
+---
+title: 'Media queries'
+description: 'Media queries apply CSS conditionally based on characteristics of the device or viewport, such as width, orientation and user preferences.'
+type: term
+mode: wide
+area: devices
+otherNames:
+  - '@media'
+  - 'CSS media query'
+describedAs:
+  - 'style rules that apply only on screens of certain width, orientation or colour setting'
+  - 'code that says "if the window is narrower than 600 pixels, do this"'
+describedAsJa:
+  - '特定の幅、向き、配色の設定の画面だけに当てはまるスタイルの決まり'
+  - '「窓が600ピクセルより狭いならこうする」と書くコード'
+notTheSameAs:
+  - entry: responsive-layout
+    difference: 'the whole page that adapts; a media query is one rule inside it'
+usedFor: 'A single page has to answer to the screen it lands on, whether a narrow phone, a wide monitor, a rotated tablet or a person who prefers a dark appearance. Media queries are how designers decide when and where the layout changes, so that something made for a big window does not break on a small one. Hiding material a phone user depends on is the classic misuse.'
+checks:
+  - 'The base styles work at 390 px with no media query.'
+  - 'Each min-width rule changes the layout only at or above its width.'
+  - 'At 390, 768 and 1280 px the page has no sideways scroll.'
+  - 'No media query hides content that a phone user needs.'
+read:
+  - title: 'Using media queries'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Media_queries/Using'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading "Using media queries" and the text under it'
+  - title: 'Media queries'
+    url: 'https://web.dev/learn/design/media-queries'
+    publisher: 'web.dev'
+    kind: 'Article'
+    lookFor: 'the heading "Media queries Stay organized with collections Save and categorize content based on your preferences" and the text under it'
+  - title: 'width CSS media feature'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/width'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the paragraph that begins "@media" and uses the name "@media"'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - '@media'
+    - css media query
+    - style
+    - rules
+    - apply
+    - only
+    - screens
+    - certain
+    - width
+    - orientation
+    - colour
+    - setting
+    - code
+    - says
+    - if
+    - window
+    - narrower
+    - '600'
+    - pixels
+    - do
+    - 特定の幅、向き、配色の設定の画面だけに当てはまるスタイルの決まり
+    - 「窓が600ピクセルより狭いならこうする」と書くコード
+---
+
+<EntryPage />

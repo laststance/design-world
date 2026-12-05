@@ -1,0 +1,489 @@
+<main class="sp" id="sp-top">
+  <h1>Line chart</h1>
+  <p class="lead">
+    One made-up series of paid invoices over five weeks, drawn eight ways. Hover
+    a point or Tab to it to read its value.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Default</h2>
+      <p class="note">One line through five weekly values, with a baseline.</p>
+      <div class="chart">
+        <svg
+          viewBox="0 0 200 100"
+          role="img"
+          aria-label="Line chart of invoices paid per week: 4, 6, 5, 9, 10"
+        >
+          <path class="axl" d="M0,90H200" />
+          <polyline class="ln1" points="20,58 60,42 100,50 140,18 180,10" />
+        </svg>
+      </div>
+      <div class="axis" aria-hidden="true">
+        <span>Wk 1</span><span>Wk 2</span><span>Wk 3</span><span>Wk 4</span
+        ><span>Wk 5</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover point</h2>
+      <p class="note">
+        Hover a point or Tab to it: it grows and a label shows its value.
+      </p>
+      <div class="chart">
+        <svg
+          viewBox="0 0 200 100"
+          role="img"
+          aria-label="Line chart of invoices paid per week: 4, 6, 5, 9, 10"
+        >
+          <path class="axl" d="M0,90H200" />
+          <polyline
+            class="ln1"
+            points="20,58 60,42 100,50 140,18 180,10"
+          /></svg
+        ><button type="button" class="pt p1">
+          <span class="vh">Week 1: 4 paid</span
+          ><span class="tip" aria-hidden="true">Wk 1: 4 paid</span></button
+        ><button type="button" class="pt p2">
+          <span class="vh">Week 2: 6 paid</span
+          ><span class="tip" aria-hidden="true">Wk 2: 6 paid</span></button
+        ><button type="button" class="pt p3">
+          <span class="vh">Week 3: 5 paid</span
+          ><span class="tip" aria-hidden="true">Wk 3: 5 paid</span></button
+        ><button type="button" class="pt p4">
+          <span class="vh">Week 4: 9 paid</span
+          ><span class="tip" aria-hidden="true">Wk 4: 9 paid</span></button
+        ><button type="button" class="pt p5">
+          <span class="vh">Week 5: 10 paid</span
+          ><span class="tip" aria-hidden="true">Wk 5: 10 paid</span>
+        </button>
+      </div>
+      <div class="axis" aria-hidden="true">
+        <span>Wk 1</span><span>Wk 2</span><span>Wk 3</span><span>Wk 4</span
+        ><span>Wk 5</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover point (held on)</h2>
+      <p class="note">
+        The same hover look held on for week 3, so a phone shows it.
+      </p>
+      <div class="chart">
+        <svg
+          viewBox="0 0 200 100"
+          role="img"
+          aria-label="Line chart of invoices paid per week: 4, 6, 5, 9, 10"
+        >
+          <path class="axl" d="M0,90H200" />
+          <polyline
+            class="ln1"
+            points="20,58 60,42 100,50 140,18 180,10"
+          /></svg
+        ><span class="pt p1" aria-hidden="true"></span
+        ><span class="pt p2" aria-hidden="true"></span
+        ><span class="pt p3 is-hover" aria-hidden="true"
+          ><span class="tip">Wk 3: 5 paid</span></span
+        ><span class="pt p4" aria-hidden="true"></span
+        ><span class="pt p5" aria-hidden="true"></span>
+      </div>
+      <div class="axis" aria-hidden="true">
+        <span>Wk 1</span><span>Wk 2</span><span>Wk 3</span><span>Wk 4</span
+        ><span>Wk 5</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Multiple lines</h2>
+      <p class="note">Two series differ by dash as well as by colour.</p>
+      <ul class="legend">
+        <li>
+          <svg viewBox="0 0 24 8" width="24" height="8" aria-hidden="true">
+            <path class="ln1" d="M0,4H24" /></svg
+          >Paid
+        </li>
+        <li>
+          <svg viewBox="0 0 24 8" width="24" height="8" aria-hidden="true">
+            <path class="ln2" d="M0,4H24" /></svg
+          >Sent (dashed)
+        </li>
+      </ul>
+      <div class="chart">
+        <svg
+          viewBox="0 0 200 100"
+          role="img"
+          aria-label="Two lines, paid and sent invoices per week"
+        >
+          <path class="axl" d="M0,90H200" />
+          <polyline class="ln1" points="20,58 60,42 100,50 140,18 180,10" />
+          <polyline class="ln2" points="20,34 60,50 100,26 140,42 180,26" />
+        </svg>
+      </div>
+      <div class="axis" aria-hidden="true">
+        <span>Wk 1</span><span>Wk 2</span><span>Wk 3</span><span>Wk 4</span
+        ><span>Wk 5</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">With markers</h2>
+      <p class="note">A ring marks each measured value.</p>
+      <div class="chart">
+        <svg
+          viewBox="0 0 200 100"
+          role="img"
+          aria-label="Line chart of invoices paid per week: 4, 6, 5, 9, 10"
+        >
+          <path class="axl" d="M0,90H200" />
+          <polyline class="ln1" points="20,58 60,42 100,50 140,18 180,10" />
+          <circle class="mk" cx="20" cy="58" r="3.2" />
+          <circle class="mk" cx="60" cy="42" r="3.2" />
+          <circle class="mk" cx="100" cy="50" r="3.2" />
+          <circle class="mk" cx="140" cy="18" r="3.2" />
+          <circle class="mk" cx="180" cy="10" r="3.2" />
+        </svg>
+      </div>
+      <div class="axis" aria-hidden="true">
+        <span>Wk 1</span><span>Wk 2</span><span>Wk 3</span><span>Wk 4</span
+        ><span>Wk 5</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Smoothed</h2>
+      <p class="note">
+        A curve joins the points. It can swing past a value, so show markers
+        when exact numbers matter.
+      </p>
+      <div class="chart">
+        <svg
+          viewBox="0 0 200 100"
+          role="img"
+          aria-label="Line chart of invoices paid per week: 4, 6, 5, 9, 10"
+        >
+          <path class="axl" d="M0,90H200" />
+          <path
+            class="ln1"
+            d="M20,58 C26.7,55.3 46.7,43.3 60,42 C73.3,40.7 86.7,54.0 100,50 C113.3,46.0 126.7,24.7 140,18 C153.3,11.3 173.3,11.3 180,10"
+          />
+        </svg>
+      </div>
+      <div class="axis" aria-hidden="true">
+        <span>Wk 1</span><span>Wk 2</span><span>Wk 3</span><span>Wk 4</span
+        ><span>Wk 5</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">With grid lines</h2>
+      <p class="note">Faint lines at 10, 5 and 0 make the values readable.</p>
+      <div class="withy">
+        <div class="ylab" aria-hidden="true">
+          <span class="y1">10</span><span class="y2">5</span
+          ><span class="y3">0</span>
+        </div>
+        <div class="chart">
+          <svg
+            viewBox="0 0 200 100"
+            role="img"
+            aria-label="Line chart of invoices paid per week: 4, 6, 5, 9, 10"
+          >
+            <path class="grl" d="M0,10H200" />
+            <path class="grl" d="M0,50H200" />
+            <path class="axl" d="M0,90H200" />
+            <polyline class="ln1" points="20,58 60,42 100,50 140,18 180,10" />
+          </svg>
+        </div>
+        <div class="axis" aria-hidden="true">
+          <span>Wk 1</span><span>Wk 2</span><span>Wk 3</span><span>Wk 4</span
+          ><span>Wk 5</span>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Empty</h2>
+      <p class="note">
+        No data yet: say so in words instead of showing a bare frame.
+      </p>
+      <div class="chart is-empty">
+        <svg
+          viewBox="0 0 200 100"
+          role="img"
+          aria-label="Empty line chart, no data"
+        >
+          <path class="axl" d="M0,90H200" />
+        </svg>
+        <p class="empty">
+          No invoices paid yet. The line starts with the first payment.
+        </p>
+      </div>
+      <div class="axis" aria-hidden="true">
+        <span>Wk 1</span><span>Wk 2</span><span>Wk 3</span><span>Wk 4</span
+        ><span>Wk 5</span>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp .chart {
+    position: relative;
+  }
+  .sp .chart svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .sp .axl {
+    fill: none;
+    stroke: #8a8a8a;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .sp .grl {
+    fill: none;
+    stroke: #3a3a3a;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .sp .ln1,
+  .sp .ln2 {
+    fill: none;
+    stroke: #7cb7ff;
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .sp .ln2 {
+    stroke: #ffb35c;
+    stroke-dasharray: 6 4;
+  }
+  .sp .mk {
+    fill: #0a0a0a;
+    stroke: #7cb7ff;
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+  .sp .axis {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    margin-top: 4px;
+    text-align: center;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .withy {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    column-gap: 8px;
+  }
+  .sp .withy .chart {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .sp .withy .axis {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .sp .ylab {
+    position: relative;
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .sp .ylab span {
+    position: absolute;
+    right: 0;
+    transform: translateY(-50%);
+    font-size: 0.75rem;
+    line-height: 1;
+    color: #b3b3b3;
+  }
+  .sp .y1 {
+    top: 10%;
+  }
+  .sp .y2 {
+    top: 50%;
+  }
+  .sp .y3 {
+    top: 90%;
+  }
+  .sp .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.875rem;
+  }
+  .sp .legend li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .pt {
+    position: absolute;
+    display: block;
+    width: 44px;
+    height: 44px;
+    margin: -22px 0 0 -22px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+  }
+  .sp .pt::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    border-radius: 50%;
+    background: #7cb7ff;
+    box-shadow: 0 0 0 2px #0a0a0a;
+  }
+  .sp .pt:hover::after,
+  .sp .pt:focus-visible::after,
+  .sp .pt.is-hover::after {
+    background: #f5f5f5;
+    box-shadow:
+      0 0 0 2px #0a0a0a,
+      0 0 0 5px #7cb7ff;
+  }
+  .sp .pt:focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 0;
+  }
+  .sp .tip {
+    display: none;
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    z-index: 2;
+    transform: translateX(-50%);
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: #f5f5f5;
+    color: #0a0a0a;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+  .sp .pt:hover .tip,
+  .sp .pt:focus-visible .tip,
+  .sp .pt.is-hover .tip {
+    display: block;
+  }
+  .sp .p1 {
+    left: 10%;
+    top: 58%;
+  }
+  .sp .p2 {
+    left: 30%;
+    top: 42%;
+  }
+  .sp .p3 {
+    left: 50%;
+    top: 50%;
+  }
+  .sp .p4 {
+    left: 70%;
+    top: 18%;
+  }
+  .sp .p5 {
+    left: 90%;
+    top: 10%;
+  }
+  .sp .is-empty {
+    border: 1px dashed #5a5a5a;
+    border-radius: 8px;
+  }
+  .sp .empty {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 0 16px;
+    text-align: center;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .pt::after {
+      transition:
+        box-shadow 0.15s ease,
+        background-color 0.15s ease;
+    }
+  }
+</style>

@@ -1,0 +1,12 @@
+{
+  "id": "list--states",
+  "entry": "list",
+  "title": "Six list forms",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "The same items as a plain, bulleted, numbered, nested, divided and icon list.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "list/states.html"
+}
