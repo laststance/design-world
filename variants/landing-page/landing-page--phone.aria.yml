@@ -1,7 +1,7 @@
 - main:
   - heading "Landing page on a phone" [level=1]
   - paragraph: "The same page, built for one thumb: a folded menu, one column, a call to action that stays in reach and sections you can fold. Scroll inside the phone. The product here is made up."
-  - heading "The page, 360 px wide" [level=2]
+  - heading "The page, 300 px wide" [level=2]
   - region "Landing page of a made-up habit app, scrollable":
     - text: Tallymark
     - group: Menu
