@@ -125,6 +125,24 @@ export function counterWords(count: number): string {
 }
 
 /**
+ * Counts characters in words, in the singular for one.
+ *
+ * {@link announcementFor} calls it for each sentence that holds a count.
+ *
+ * @param count - How many characters.
+ * @returns "1 character", "0 characters", "26 characters".
+ *
+ * @example
+ * ```ts
+ * charactersWords(1) // => '1 character'
+ * charactersWords(26) // => '26 characters'
+ * ```
+ */
+function charactersWords(count: number): string {
+  return count === 1 ? '1 character' : `${String(count)} characters`
+}
+
+/**
  * Writes what the polite status line says when a note moves from one status to another. A line that spoke on every key
  * would turn typing into a stream of numbers, so it speaks only where a threshold is crossed.
  *
@@ -139,6 +157,7 @@ export function counterWords(count: number): string {
  * ```ts
  * announcementFor('under', 'near', 102) // => '18 characters left.'
  * announcementFor('near', 'over', 125) // => '5 characters over the limit. Shorten the note to send it.'
+ * announcementFor('at', 'over', 121) // => '1 character over the limit. Shorten the note to send it.'
  * announcementFor('over', 'near', 118) // => 'Back within the limit. 2 characters left.'
  * announcementFor('empty', 'under', 1) // => ''
  * ```
@@ -151,7 +170,7 @@ export function announcementFor(
   const left = NOTE_LIMIT - count
   // Crossing the limit is the one change that asks the reader to act
   if (next === 'over') {
-    return `${String(count - NOTE_LIMIT)} characters over the limit. Shorten the note to send it.`
+    return `${charactersWords(count - NOTE_LIMIT)} over the limit. Shorten the note to send it.`
   }
   // On the limit the line says it is reached
   if (next === 'at') {
@@ -159,11 +178,11 @@ export function announcementFor(
   }
   // Coming back from over says so, once
   if (previous === 'over') {
-    return `Back within the limit. ${String(left)} characters left.`
+    return `Back within the limit. ${charactersWords(left)} left.`
   }
   // Near the limit the line says how many are left
   if (next === 'near') {
-    return `${String(left)} characters left.`
+    return `${charactersWords(left)} left.`
   }
   return ''
 }

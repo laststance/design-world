@@ -21,6 +21,8 @@ time out instead of taking its token.
   with nothing published reads "Nothing is published yet.", and no words above it invite the reader in: the home
   page's list stands under "Pattern library", a name that holds with rows and without. Words that lead into a list
   name the step it leads to: the home page's rows open areas, so they stand under "Choose an area to find a pattern."
+- No page is wider than its window on a phone, measured as a phone (a window 390px wide with a touch screen): a long word
+  breaks where it must and a row of controls scrolls inside its own box ("Text and controls fit a phone", below).
 - Directions hold at every width: words that send the reader to a part of a page name the part ("the sources under
   Read"), never the side of the screen it stands on, since the Used for text and the checks stand beside the stage only
   in a wide window. They name the page they are about first, promise only what every such page gives (an entry page always
@@ -331,7 +333,7 @@ door for a reader who is lost, so it offers two ways on, a search and the sectio
 An entry page uses Blume's `wide` mode (sidebar and title, no contents column). From the top: the entry's name (the
 documentation title step), its one-sentence definition (17px, white, at the measure), then the first screen (below),
 which holds what the entry is used for and its checks. Under the first screen, in one block: "Also called" with the
-other names as plain text (each name one unit: a line breaks between names, never inside one), "Not the same as" with
+other names as plain text (each name one unit: a line breaks between names, and inside one only when the name is wider than the column), "Not the same as" with
 one to three near entries, each a row (its title, which leads to the entry, and its difference in a few words; the
 whole row is the target), and the page's actions at the right ("Copy page", a dark grey pill, and a "Report a
 problem" link). The facts stand under the first screen because their length is not bounded (up to five names and
@@ -396,8 +398,9 @@ characters (`DW1112`).
 - A bar on top: the variants as tabs (Left, Right, Home and End move between them, once while a key is held; with a
   modifier they are the browser's), "Accessibility tree" (the committed tree in
   place of the specimen) and "Open in a new tab" (the specimen page). The selected tab is the raised segment with a
-  white line under its name, as the top bar marks the current section. The stage has no caption: the variant's credit
-  and why it was kept are in its row of Variants, once.
+  white line under its name, as the top bar marks the current section. Tabs that do not fit the stage's width stay in
+  one row that scrolls sideways inside its own track, and never wrap or widen the page ("Text and controls fit a
+  phone"). The stage has no caption: the variant's credit and why it was kept are in its row of Variants, once.
 - The stage shows the variant's window: 1024 by 576 for web and desktop, 390 by 844 for mobile. Under a fine primary
   pointer (a mouse or a trackpad, also on a laptop with a touch screen) the window is scaled to the stage's width (never
   above 1, never below 0.85) and the stage takes the scaled height; otherwise, and where the stage is narrower than
@@ -727,6 +730,38 @@ Variants and Read, and the decision's article and table.
 Rules, rows, cards and tables go to the column's right edge, which is the edge of the first screen and of the pager; the
 words inside them stop at the measure. A table of several columns stands at the column's width, its cells each
 narrower than the measure.
+
+## Text and controls fit a phone
+
+No page is wider than its window on a phone, measured as a phone: a window 390px wide with a touch screen (`isMobile`
+and `hasTouch`, which gives a coarse pointer). A desktop window of the same width has a fine pointer and hides a fault
+that only a coarse one shows: under `any-pointer: coarse` the links that are made 44px targets (a source's title, a
+variant's name) are `display: inline-flex`, and a flex box does not break a long word that a line of text would.
+
+- **A long word breaks where it must.** The text that sources, entries and writers give a page (a source's title, a
+  publisher, a name, an other name, a near entry, a variant's name, a check, what a thing is used for, a page's title,
+  a heading, a sentence of the decision's table) never widens the page. Blume sets `overflow-wrap: break-word`, which
+  does not lower the least width of a box that its own words size (a flex or a grid item, `width: fit-content`, a table
+  cell): that width stays the longest word's. So the site's own parts set `overflow-wrap: anywhere`: the entry page's
+  root, `[data-entry-page]` (the decision, pick, exhibition and system pages stand their lists in it too), a page's
+  opening, a page's title, the headings of an article and the sentence column of the decision's table. Running text and
+  the other tables keep `break-word`, since `anywhere` would let an auto-sized table squeeze a column to one letter. An
+  other name is one unit: it moves to the next line whole and breaks inside only when it is wider than the column.
+- **A row of controls scrolls inside its own box.** The stage's tabs stay in one row, which scrolls sideways inside
+  their track, for any number of variants and any length of name. They do not wrap: rows inside the track's round
+  corners make a capsule (the review of #143 named one a fault), and each row is 44px on a touch screen, so the stage's
+  view would start lower than 560px on a phone. The row says that it scrolls by fading out at each edge that holds more
+  tabs (`data-more-before`, `data-more-after`, set by `useScrollingTabs`, as wide as `--space-32`, the room that a tab
+  brought into view keeps from the edge), and the tab of the variant on the stage is brought into view when the
+  variant changes. The tabs keep their order, their 44px height and their keys, and have no scrollbar.
+- **What the site writes itself is short.** The words of a control (a pill, a tab's own label) do not wrap; the
+  site's own labels are written to fit a phone. A name that an entry gives to a tab is data, and scrolls.
+- **Proof.** `tests/site/phone-overflow.spec.ts` opens every built page, the specimens' pages too, in a phone's window
+  and names the element that reaches furthest on any page wider than its window; it puts a word of 90 characters into
+  every kind of text above on a page of each kind, puts eight long tabs into the stage's row, and builds pages that are
+  wrong in one way each to show that the measure reports them (`lib/page-overflow.ts` holds the measure). The production
+  QA opens its 390px width the same way (`contextOptionsOf` in `scripts/production-qa.ts`): Chromium and WebKit with
+  `isMobile` and `hasTouch`, Firefox with `hasTouch` alone, which has no mobile mode.
 
 ## The pill
 

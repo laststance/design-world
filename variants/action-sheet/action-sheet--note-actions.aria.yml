@@ -1,9 +1,55 @@
-- dialog "Trip ideas has unsaved changes":
-  - heading "Trip ideas has unsaved changes" [level=2]
-  - paragraph: Choose what happens to your edits.
-  - list:
-    - listitem:
-      - button "Delete draft"
-    - listitem:
-      - button "Save draft"
-  - button "Cancel"
+- main:
+  - heading "Notes" [level=1]
+  - paragraph: "Press an opener. The rows are full-width buttons: the arrow keys move between them, and Escape, Cancel and a press on the dimmed page all cancel. Nothing is shared or deleted."
+  - region "Try it":
+    - article "Trip ideas":
+      - heading "Trip ideas" [level=2]
+      - paragraph: 214 words, edited a minute ago. Three places to see and two to book.
+    - list "Sheets":
+      - listitem:
+        - button "More"
+        - paragraph: "No title and no message: the button just pressed is the title. One row is off, and one label is long."
+      - listitem:
+        - button "Close note"
+        - paragraph: A title and a message because the choices need explaining, and the destructive row at the top.
+    - status: "Last choice: Nothing has been chosen yet."
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the action sheet, held still and named. Use the buttons above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Closed" [level=3]
+        - paragraph: Until its button is pressed the sheet is not in the page. The button that raises it stands where the thumb is.
+      - listitem:
+        - heading "Open, no title" [level=3]
+        - paragraph: "The common sheet has only rows: the button just pressed is its title. Focus lands on the first row that does no harm."
+      - listitem:
+        - heading "Open, title and message" [level=3]
+        - paragraph: When the choices need explaining the sheet grows a short title and a message, with the destructive row at the top.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over a row: its surface gets lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Keyboard focus" [level=3]
+        - paragraph: The Up and Down arrows, Home and End move between the rows, Cancel included. The row takes a white outline inside its edge.
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "A mouse button or a finger is down on a row: its surface is at its lightest until it is let go."
+      - listitem:
+        - heading "Destructive row" [level=3]
+        - paragraph: The choice that destroys something has rose words and stands at the top of the list, away from Cancel.
+      - listitem:
+        - heading "Disabled row" [level=3]
+        - paragraph: A row that cannot be used now is dim and says why. It stays in the list and keeps its place for the arrow keys, and pressing it does nothing.
+      - listitem:
+        - heading "Cancel row" [level=3]
+        - paragraph: Cancel is a card of its own at the bottom, in heavier type, so that it is never read as one more choice.
+      - listitem:
+        - heading "Backdrop press" [level=3]
+        - paragraph: A press on the dimmed page cancels the sheet, as Escape and the Cancel row do, and the status line says which way it was.
+      - listitem:
+        - heading "Long label" [level=3]
+        - paragraph: A long label wraps inside its row, and the row grows to hold it. The sheet never scrolls sideways.
+      - listitem:
+        - heading "Wide window" [level=3]
+        - paragraph: On a wide window the sheet keeps the width of a phone and sits near the bottom edge, so that its rows never stretch across the screen.

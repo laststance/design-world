@@ -19,6 +19,10 @@
   justify-items: center;
   padding-top: var(--space-32);
   text-align: center;
+  /* A title or a lead is a grid item as wide as its words, so a word that cannot break (a name with no space in it)
+     must be allowed to: `anywhere`, not Blume's `break-word`, lets the item shrink to the window (DESIGN.md, "Text and
+     controls fit a phone"). */
+  overflow-wrap: anywhere;
 }
 
 [data-page-opening] .page-kicker {
