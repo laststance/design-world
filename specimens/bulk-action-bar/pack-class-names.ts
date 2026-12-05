@@ -79,7 +79,7 @@ export const PACK_TEXT_BUTTON_CLASS = `${PACK_UNDERLINED_CLASS} inline-flex h-10
 
 /** The inspector's row: a pack the pointer or the keyboard can select, with no check box. */
 export const PACK_OPTION_CLASS =
-  'flex min-h-14 cursor-default select-none items-center gap-3 border-b border-l-2 border-white/10 border-l-transparent px-3 outline-none last:border-b-0 hover:bg-white/5 aria-selected:border-l-white aria-selected:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'flex min-h-14 cursor-default select-none items-center gap-3 border-b border-l-2 border-white/10 border-l-transparent px-3 outline-0 last:border-b-0 hover:bg-white/5 aria-selected:border-l-white aria-selected:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The inspector: the panel beside the list that says what the selection is and what can be done to it. */
 export const PACK_INSPECTOR_CLASS =

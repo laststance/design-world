@@ -34,7 +34,7 @@ export const SELECT_CLASS =
 
 /** A control with its name beside it: the name in quiet text, the select in the same box. */
 export const LABELLED_CLASS =
-  'inline-flex h-11 items-center gap-2 rounded-md border border-white/20 bg-neutral-950 pl-3 text-sm text-neutral-300 hover:border-white/50 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-white'
+  'inline-flex h-11 items-center gap-2 rounded-md bg-neutral-950 pl-3 text-sm text-neutral-300 ring-1 ring-white/20 ring-inset hover:ring-white/50 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-white'
 
 /** The select inside a labelled control: it carries no border of its own. */
 export const LABELLED_SELECT_CLASS =

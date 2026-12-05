@@ -1,0 +1,67 @@
+- main:
+  - heading "Appearance" [level=1]
+  - paragraph: "Press a look: it sets the picture, the colours and the opacity together. Then change any of them by hand."
+  - region "Settings":
+    - heading "Make yourself at home" [level=2]
+    - radiogroup "Looks":
+      - radio "Dusk Dark · 60% opacity"
+      - radio "Sunny Light · 75% opacity"
+      - radio "Quiet Dark · 80% opacity"
+    - paragraph: Custom look
+    - heading "Customize" [level=3]
+    - 'button "Background picture: Dunes"'
+    - paragraph: Dunes
+    - button "Choose image…"
+    - button "Remove image"
+    - paragraph: Press to choose a PNG, JPEG or WebP image up to 2 MB, or drop or paste one. Delete clears it.
+    - text: Image layout
+    - radiogroup "Image layout":
+      - radio "Fill" [checked]
+      - radio "Fit"
+      - radio "Tile"
+    - text: Panel opacity 60%
+    - button "Reset"
+    - slider "Panel opacity": "60"
+    - paragraph: Lower it to show more of the picture. Text stays clear.
+    - status
+  - paragraph: Dunes · Fill
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the well and its settings, held still and named. Use the settings above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Preset at rest" [level=3]
+        - paragraph: "A card with a thumbnail, a name and what it sets: the colours and the opacity. A preset is a radio choice."
+      - listitem:
+        - heading "Preset in use" [level=3]
+        - paragraph: The preset whose picture, colours and opacity all match the settings has a white border and a lighter fill.
+      - listitem:
+        - heading "Custom look" [level=3]
+        - paragraph: Changing the picture or the opacity by hand leaves no preset in use, and the line under the presets says the look is custom.
+      - listitem:
+        - heading "Empty well" [level=3]
+        - paragraph: "No picture is in use: a dashed box says in words that an image can be dropped here or the box pressed."
+      - listitem:
+        - heading "Well with a picture" [level=3]
+        - paragraph: The well shows the picture in use, with its name on a solid chip so that it reads over any picture.
+      - listitem:
+        - heading "Well hover" [level=3]
+        - paragraph: "The pointer is over the well: its border turns white. A touch screen has no hover."
+      - listitem:
+        - heading "Well focus" [level=3]
+        - paragraph: "The keyboard is on the well: a white outline stands off it. Enter or Space opens the chooser, Delete clears it, and a paste replaces it."
+      - listitem:
+        - heading "Drop target" [level=3]
+        - paragraph: "A picture is being dragged over the well: its border turns solid white, its fill lightens and the chip says Drop to use this image."
+      - listitem:
+        - heading "File refused" [level=3]
+        - paragraph: A file that is no PNG, JPEG or WebP picture, or is over 2 MB, is refused with the reason in a dashed amber box, and the background stays as it was.
+      - listitem:
+        - heading "Layout Fill" [level=3]
+        - paragraph: The picture is cropped to cover the whole window, so that no part of the window is bare.
+      - listitem:
+        - heading "Layout Fit" [level=3]
+        - paragraph: The picture is shown whole, and the rest of the window stays plain.
+      - listitem:
+        - heading "Layout Tile" [level=3]
+        - paragraph: The picture is repeated small, side by side, to cover the window.

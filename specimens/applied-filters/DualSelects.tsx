@@ -1,6 +1,10 @@
 import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
+import {
+  NATIVE_SELECT_ARROW_STYLE,
+  NATIVE_SELECT_CLASS,
+} from '../shared/native-select.ts'
 
 import {
   LABELLED_CLASS,
@@ -53,13 +57,14 @@ export default function DualSelects(): ReactElement {
                 Period
                 <select
                   aria-label="Period"
-                  className={LABELLED_SELECT_CLASS}
+                  className={`${LABELLED_SELECT_CLASS} ${NATIVE_SELECT_CLASS}`}
                   onChange={(event) => {
                     const period = PERIODS.find(
                       (candidate) => candidate === event.target.value,
                     )
                     setPeriod(period ?? 'all')
                   }}
+                  style={NATIVE_SELECT_ARROW_STYLE}
                   value={state.period}
                 >
                   {PERIODS.map((period) => (

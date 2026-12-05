@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 
+import {
+  NATIVE_SELECT_ARROW_STYLE,
+  NATIVE_SELECT_CLASS,
+} from '../shared/native-select.ts'
 import { PickerPage } from '../shared/PickerPage.tsx'
 import { StateKeyList } from '../shared/StateKeyList.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
@@ -145,13 +149,14 @@ export function CategorySelect({
   return (
     <select
       aria-label={label}
-      className={className}
+      className={`${className} ${NATIVE_SELECT_CLASS}`}
       onChange={(event) => {
         const choice = CATEGORIES.find(
           (category) => category.id === event.target.value,
         )
         onChange(choice?.id ?? 'all')
       }}
+      style={NATIVE_SELECT_ARROW_STYLE}
       value={value}
     >
       <option value="all">All categories</option>

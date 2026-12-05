@@ -4,13 +4,13 @@ import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
 
+import { currentImageOf } from './background-model.ts'
 import { useWell } from './use-well.ts'
 import {
   WELL_TILE_CLASS,
   WELL_TILE_THUMB_CLASS,
   WELL_TILES_CLASS,
 } from './well-class-names.ts'
-import { currentImageOf } from './background-model.ts'
 import { GALLERY_STATES } from './well-states.tsx'
 import {
   ChooseButtons,

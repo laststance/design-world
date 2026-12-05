@@ -6,6 +6,19 @@ import { RadioRow } from '../shared/RadioRow.tsx'
 import { StateKeyList } from '../shared/StateKeyList.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
+import {
+  backdropStyleOf,
+  currentImageOf,
+  MIN_OPACITY,
+  paneColorOf,
+  summaryOf,
+} from './background-model.ts'
+import type {
+  FitMode,
+  PositionMode,
+  WellAction,
+  WellState,
+} from './background-model.ts'
 import type { ImageIntake } from './use-image-intake.ts'
 import {
   WELL_CHIP_CLASS,
@@ -25,19 +38,6 @@ import {
   WELL_SUMMARY_CLASS,
   WELL_WINDOW_CLASS,
 } from './well-class-names.ts'
-import {
-  backdropStyleOf,
-  currentImageOf,
-  MIN_OPACITY,
-  paneColorOf,
-  summaryOf,
-} from './background-model.ts'
-import type {
-  FitMode,
-  PositionMode,
-  WellAction,
-  WellState,
-} from './background-model.ts'
 import { WELL_STATES_INTRO } from './well-states.tsx'
 
 /** The dispatcher every part of the settings calls. */

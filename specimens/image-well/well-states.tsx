@@ -2,14 +2,14 @@ import type { ReactElement, ReactNode } from 'react'
 
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
+import { backdropStyleOf, initialWellState } from './background-model.ts'
+import type { FitMode } from './background-model.ts'
 import { SAMPLE_IMAGES } from './sample-images.ts'
 import {
   WELL_CHIP_CLASS,
   WELL_EMPTY_CLASS,
   WELL_ERROR_CLASS,
 } from './well-class-names.ts'
-import { backdropStyleOf, initialWellState } from './background-model.ts'
-import type { FitMode } from './background-model.ts'
 
 /** The sentence under the States heading of the five image-well variants. */
 export const WELL_STATES_INTRO =

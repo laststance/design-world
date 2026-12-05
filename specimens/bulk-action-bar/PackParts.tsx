@@ -7,6 +7,10 @@ import type {
   ReactNode,
 } from 'react'
 
+import {
+  NATIVE_SELECT_ARROW_STYLE,
+  NATIVE_SELECT_CLASS,
+} from '../shared/native-select.ts'
 import { PickerPage } from '../shared/PickerPage.tsx'
 import { StateKeyList } from '../shared/StateKeyList.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
@@ -237,13 +241,14 @@ export function PackSearchFields({
       />
       <select
         aria-label="Shelf"
-        className={`${PACK_FIELD_CLASS} w-32 shrink-0`}
+        className={`${PACK_FIELD_CLASS} ${NATIVE_SELECT_CLASS} w-32 shrink-0`}
         onChange={(event) => {
           const choice = SOURCES.find(
             (source) => source.id === event.target.value,
           )
           dispatch({ type: 'source', source: choice?.id ?? 'all' })
         }}
+        style={NATIVE_SELECT_ARROW_STYLE}
         value={state.sourceFilter}
       >
         <option value="all">All shelves</option>
