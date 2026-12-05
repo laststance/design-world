@@ -493,6 +493,56 @@ test.describe('on a phone with a touch screen', () => {
   }
 })
 
+/** Where a page is scrolled and how tall it is. */
+interface PageScroll {
+  readonly y: number
+  readonly height: number
+}
+
+/**
+ * Reads where the page is scrolled and how tall it is.
+ *
+ * @param page - The page.
+ * @returns The scroll position and the height of the document.
+ */
+async function pageScrollOf(page: Page): Promise<PageScroll> {
+  return page.evaluate(() => ({
+    y: window.scrollY,
+    height: document.documentElement.scrollHeight,
+  }))
+}
+
+/**
+ * Says, in whole pixels, how far a measure moved: a move of 1 px or less reads as 0, the tolerance of a rounded box.
+ *
+ * @param distance - The signed distance.
+ * @returns The distance rounded, or 0 within 1 px.
+ */
+function wholePixels(distance: number): number {
+  return Math.abs(distance) <= 1 ? 0 : Math.round(distance)
+}
+
+/**
+ * Describes in words what a press on the settings button did to the button and to the page.
+ *
+ * @param opener - Where the button stood before and stands after.
+ * @param opener.before - The button's box before the press.
+ * @param opener.after - The button's box after the press.
+ * @param scroll - How the page's scroll and height stood before and after.
+ * @param scroll.before - The page before the press.
+ * @param scroll.after - The page after the press.
+ * @returns One sentence with the three distances.
+ */
+function describePress(
+  opener: { before: { y: number } | null; after: { y: number } | null },
+  scroll: { before: PageScroll; after: PageScroll },
+): string {
+  const moved = wholePixels((opener.after?.y ?? 0) - (opener.before?.y ?? 0))
+  const scrolled = wholePixels(scroll.after.y - scroll.before.y)
+  const grew = scroll.after.height - scroll.before.height
+  return `moved ${String(moved)} px, scrolled ${String(scrolled)} px, grew ${String(grew)} px`
+}
+
 // One test for each of the five variants
 for (const variant of ['card', 'menu', 'panel', 'tray', 'column'] as const) {
   // A laptop's window and a phone's
@@ -505,10 +555,7 @@ for (const variant of ['card', 'menu', 'panel', 'tray', 'column'] as const) {
       const opener = openerOf(page, variant)
       await opener.scrollIntoViewIfNeeded()
       const before = await opener.boundingBox()
-      const scrollBefore = await page.evaluate(() => ({
-        y: window.scrollY,
-        height: document.documentElement.scrollHeight,
-      }))
+      const scrollBefore = await pageScrollOf(page)
       const found: string[] = []
 
       // Act
@@ -516,14 +563,11 @@ for (const variant of ['card', 'menu', 'panel', 'tray', 'column'] as const) {
         await opener.click()
         // Longer than the longest transition of the surface
         await page.waitForTimeout(400)
-        const after = await opener.boundingBox()
-        const scrollAfter = await page.evaluate(() => ({
-          y: window.scrollY,
-          height: document.documentElement.scrollHeight,
-        }))
-        found.push(
-          `${press}: moved ${String(Math.abs((after?.y ?? 0) - (before?.y ?? 0)) <= 1 ? 0 : Math.round((after?.y ?? 0) - (before?.y ?? 0)))} px, scrolled ${String(Math.abs(scrollAfter.y - scrollBefore.y) <= 1 ? 0 : scrollAfter.y - scrollBefore.y)} px, grew ${String(scrollAfter.height - scrollBefore.height)} px`,
+        const description = describePress(
+          { before, after: await opener.boundingBox() },
+          { before: scrollBefore, after: await pageScrollOf(page) },
         )
+        found.push(`${press}: ${description}`)
       }
 
       // Assert
