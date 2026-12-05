@@ -4,6 +4,7 @@
   "title": "Four corner radii",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A card and a button at 0, 8, 16 and 9999 px, nested corners, and a radius switch.",
   "platform": "web",
   "movesByItself": false,

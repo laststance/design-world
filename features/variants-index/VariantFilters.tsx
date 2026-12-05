@@ -1,0 +1,271 @@
+import { useEffect, useMemo, useSyncExternalStore } from 'react'
+import type { ReactElement, ReactNode } from 'react'
+
+import {
+  currentSearch,
+  subscribeToFilters,
+  writeFilters,
+} from './variants-address.ts'
+import {
+  countLine,
+  facetCounts,
+  filtersOfSearch,
+  isFiltered,
+  keptTiles,
+  NO_FILTERS,
+  withFilter,
+} from './variants-filters.ts'
+import type {
+  Facet,
+  FacetOption,
+  FacetOptions,
+  TileFacets,
+} from './variants-filters.ts'
+import { showKeptTiles } from './variants-tiles.ts'
+
+/** What the filter island is given: the page's facts, which the server worked out from the catalog. */
+export interface VariantFiltersProps {
+  /** Each tile's value in each facet, in the order of the tiles the page lists. */
+  readonly facets: readonly TileFacets[]
+  /** The values each facet offers. */
+  readonly options: FacetOptions
+  /** How many entries the variants belong to. */
+  readonly entryCount: number
+  /** The path of the page, which the address must still be at when the filters are written into it. */
+  readonly indexPath: string
+}
+
+/** The words that name each facet's control. */
+const FACET_LABELS: Readonly<Record<Facet, string>> = {
+  origin: 'Origin',
+  platform: 'Platform',
+  area: 'Area',
+}
+
+/** Subscribes the island's store to the address of the page on screen. */
+const subscribe = (onChange: () => void): (() => void) =>
+  subscribeToFilters(window, onChange)
+
+/** Reads the address's query on the page. */
+const readSearch = (): string => currentSearch(window)
+
+/** What the server renders and the island hydrates with: an address that names no filter. */
+const readServerSearch = (): string => ''
+
+/**
+ * Adds up what a facet's values count: the number of variants the facet's "All" gives with the other facets as the
+ * reader has them.
+ *
+ * @param counts - The count of each value of the facet.
+ * @returns The sum of the counts.
+ */
+function sumOf(counts: ReadonlyMap<string, number>): number {
+  return [...counts.values()].reduce((sum, count) => sum + count, 0)
+}
+
+/**
+ * One value of a facet as a toggle: a pill that says how many variants it shows and whether it is the one chosen.
+ *
+ * {@link FacetChips} renders one for "All" and one for each value.
+ *
+ * @param props - What the toggle shows and does.
+ * @returns The button.
+ *
+ * @example
+ * ```tsx
+ * <Chip count={12} isPressed={false} onPress={choose}>Trial</Chip>
+ * ```
+ */
+function Chip({
+  children,
+  count,
+  isPressed,
+  onPress,
+}: {
+  readonly children: ReactNode
+  readonly count: number
+  readonly isPressed: boolean
+  readonly onPress: () => void
+}): ReactElement {
+  return (
+    <button
+      aria-pressed={isPressed}
+      className="pill variants-chip"
+      type="button"
+      onClick={onPress}
+    >
+      {children} <span className="variants-chip-count">{count}</span>
+    </button>
+  )
+}
+
+/**
+ * A facet with few values (where a variant came from, what it runs on) as a row of toggles: "All" and one for each
+ * value, the chosen one pressed. Each carries the number of variants it would show.
+ *
+ * {@link VariantFilters} renders one for each such facet.
+ *
+ * @param props - The facet, its values, their counts and what is chosen.
+ * @returns The labelled group of toggles.
+ *
+ * @example
+ * ```tsx
+ * <FacetChips chosen={null} counts={counts} facet="origin" options={options.origin} onChoose={choose} />
+ * ```
+ */
+function FacetChips({
+  chosen,
+  counts,
+  facet,
+  options,
+  onChoose,
+}: {
+  readonly chosen: string | null
+  readonly counts: ReadonlyMap<string, number>
+  readonly facet: Facet
+  readonly options: readonly FacetOption[]
+  readonly onChoose: (value: string | null) => void
+}): ReactElement {
+  const labelId = `variants-${facet}-label`
+  return (
+    <div aria-labelledby={labelId} className="variants-facet" role="group">
+      <span className="variants-facet-label" id={labelId}>
+        {FACET_LABELS[facet]}
+      </span>
+      <div className="variants-chips">
+        <Chip
+          count={sumOf(counts)}
+          isPressed={chosen === null}
+          onPress={() => {
+            onChoose(null)
+          }}
+        >
+          All
+        </Chip>
+        {options.map((option) => (
+          <Chip
+            key={option.value}
+            count={counts.get(option.value) ?? 0}
+            isPressed={chosen === option.value}
+            onPress={() => {
+              onChoose(option.value)
+            }}
+          >
+            {option.label}
+          </Chip>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/**
+ * The Variants index's controls: where a variant came from and what it runs on as toggles, the area of its entry as a
+ * list to pick from (a dozen values do not fit a row, and a phone's own picker does the picking), the number of
+ * variants that show, and "Clear filters" while anything is chosen. It keeps what is chosen in the page's address
+ * (`?origin=trial&area=components`) and hides the tiles that do not match, so that a filtered address reloads to the
+ * same list, and Back from an entry that a tile opened returns to it.
+ *
+ * The tiles are the page's own HTML, not this island's: with no script the page lists every variant, and the line
+ * above the controls ({@link VariantFiltersProps}) says that they will not answer.
+ *
+ * `VariantsIndex.astro` renders it with `client:load`.
+ *
+ * @param props - The page's facts.
+ * @returns The controls.
+ *
+ * @example
+ * ```tsx
+ * <VariantFilters entryCount={117} facets={facets} indexPath="/variants" options={options} />
+ * ```
+ */
+export function VariantFilters({
+  entryCount,
+  facets,
+  indexPath,
+  options,
+}: VariantFiltersProps): ReactElement {
+  const search = useSyncExternalStore(subscribe, readSearch, readServerSearch)
+  const filters = useMemo(
+    () => filtersOfSearch(search, options),
+    [search, options],
+  )
+  const kept = useMemo(() => keptTiles(facets, filters), [facets, filters])
+  const keptCount = kept.filter(Boolean).length
+  const isChosen = isFiltered(filters)
+  // The tiles are the page's HTML, outside React: this keeps them in step with what the address asks for
+  useEffect(() => {
+    showKeptTiles(document, kept)
+  }, [kept])
+  const choose = (facet: Facet, value: string | null): void => {
+    writeFilters(window, withFilter(filters, facet, value), indexPath)
+  }
+  const areaCounts = facetCounts(facets, filters, 'area')
+  return (
+    <div className="variants-filters" data-variants-filters>
+      <p className="island-failed" role="status">
+        Part of this page did not load: the filters may not answer. Load the
+        page again.
+      </p>
+      <div className="variants-facets">
+        <FacetChips
+          chosen={filters.origin}
+          counts={facetCounts(facets, filters, 'origin')}
+          facet="origin"
+          options={options.origin}
+          onChoose={(value) => {
+            choose('origin', value)
+          }}
+        />
+        <FacetChips
+          chosen={filters.platform}
+          counts={facetCounts(facets, filters, 'platform')}
+          facet="platform"
+          options={options.platform}
+          onChoose={(value) => {
+            choose('platform', value)
+          }}
+        />
+        <div className="variants-facet">
+          <label className="variants-facet-label" htmlFor="variants-area">
+            {FACET_LABELS.area}
+          </label>
+          <select
+            className="pill variants-select"
+            id="variants-area"
+            value={filters.area ?? ''}
+            onChange={(event) => {
+              choose('area', event.currentTarget.value || null)
+            }}
+          >
+            <option value="">{`All areas (${sumOf(areaCounts)})`}</option>
+            {options.area.map((option) => (
+              <option key={option.value} value={option.value}>
+                {`${option.label} (${areaCounts.get(option.value) ?? 0})`}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+      <div className="variants-status">
+        <p className="variants-count" role="status">
+          {countLine(keptCount, facets.length, entryCount, isChosen)}
+        </p>
+        {isChosen && (
+          <button
+            className="pill variants-clear"
+            type="button"
+            onClick={() => {
+              writeFilters(window, NO_FILTERS, indexPath)
+            }}
+          >
+            Clear filters
+          </button>
+        )}
+      </div>
+      {keptCount === 0 && (
+        <p className="variants-none">No variant matches these filters.</p>
+      )}
+    </div>
+  )
+}

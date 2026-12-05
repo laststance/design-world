@@ -1,0 +1,48 @@
+/* The opening every index page of the whole width shares (Decisions, Variants, A to Z): the page's one headline, set
+   at the left, and one sentence under it. Each such page's block carries `data-index-page`, from which these rules
+   hang, and outranks Blume's article styles (`.prose :where(...)`), which ignore `not-prose`. The page's own rules
+   (`decisions-index.css`, `variants-index.css`, `a-to-z.css`) add what its list needs. */
+
+/* The resets come first; each class rule below has the same weight and so wins by coming later. */
+.index-page[data-index-page] :where(.index-opening) :where(h1, p) {
+  margin: 0;
+}
+
+[data-index-page] .index-opening {
+  padding-top: var(--space-32);
+}
+
+/* The page's one headline: the documentation title step, and the display step from 64rem, as a decision's. */
+[data-index-page] .index-title {
+  color: var(--fg);
+  font-size: var(--type-doc-title);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+@media (min-width: 64rem) {
+  [data-index-page] .index-title {
+    font-size: var(--type-display);
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+}
+
+[data-index-page] .index-lead {
+  max-width: 640px;
+  margin-top: var(--space-20);
+  color: var(--fg-2);
+  font-size: var(--type-lead);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+/* What an index page says while nothing is published: the honest empty state, in the place of its list. */
+.index-page[data-index-page] .index-empty {
+  margin: var(--space-40) 0 0;
+  color: var(--fg);
+  font-size: var(--type-lead);
+  line-height: 1.65;
+}

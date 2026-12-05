@@ -1251,3 +1251,47 @@ test('a variant’s file says nothing of a review: a status or the hash of a rev
   // Assert
   expect(codes).toEqual([['unrecognized_keys'], ['unrecognized_keys']])
 })
+
+test('a variant says the day it was added as YYYY-MM-DD, and any other way of writing a day is refused', () => {
+  // Arrange
+  const variant = {
+    id: 'drawer--overlay',
+    entry: 'drawer',
+    title: 'Overlay',
+    origin: 'original',
+    credit: 'Made for this site, November 2026',
+    keptBecause: 'The page stays in view but dimmed.',
+    platform: 'web',
+    movesByItself: false,
+    stillState: 'open',
+    specimen: 'drawer/Overlay.tsx',
+  }
+
+  // Act
+  const accepted = ['2026-12-05', '2026-02-28'].map(
+    (added) => VARIANT.safeParse({ ...variant, added }).success,
+  )
+  const refused = ['5 December 2026', '2026-13-01', '2026-12-5', 20261205].map(
+    (added) => VARIANT.safeParse({ ...variant, added }).success,
+  )
+
+  // Assert
+  expect([accepted, refused]).toEqual([
+    [true, true],
+    [false, false, false, false],
+  ])
+})
+
+test('a decision’s day is the text YYYY-MM-DD, also where YAML has read an unquoted day as a date', () => {
+  // Arrange
+  const unquotedDayRead = new Date('2026-12-03T00:00:00.000Z')
+
+  // Act
+  const days = [unquotedDayRead, '2026-12-03'].map(
+    (date) =>
+      DECISION_PAGE.safeParse({ ...DECISION_FRONTMATTER, date }).data?.date,
+  )
+
+  // Assert
+  expect(days).toEqual(['2026-12-03', '2026-12-03'])
+})

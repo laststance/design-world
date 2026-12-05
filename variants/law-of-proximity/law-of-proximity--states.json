@@ -4,6 +4,7 @@
   "title": "Far and near spacing",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "The same dots and form at equal gaps and at grouped gaps, plus radios that set the label-to-field gap.",
   "platform": "web",
   "movesByItself": false,
