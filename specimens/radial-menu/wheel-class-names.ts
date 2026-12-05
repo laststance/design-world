@@ -27,13 +27,13 @@ export const ORIGIN_CLASS: Readonly<Record<WheelArc, string>> = {
 }
 
 /** The centre button: a round control 64 px across that opens and closes the wheel. */
-export const CENTRE_BUTTON_CLASS = `absolute -top-8 -left-8 z-10 grid size-16 place-items-center rounded-full border border-white/30 bg-neutral-100 text-sm font-semibold text-neutral-950 hover:bg-white active:bg-neutral-300 ${FOCUS_RING_CLASS}`
+export const CENTRE_BUTTON_CLASS = `absolute -top-8 -left-8 z-10 grid size-16 place-items-center rounded-full border border-white/30 bg-neutral-100 text-sm font-semibold text-neutral-950 hover:bg-white active:bg-neutral-300 ${FOCUS_RING_CLASS} motion-safe:transition-colors motion-safe:duration-150`
 
 /** The menu that holds the items: a box with no size at the centre button's middle, so that each item is placed from it. */
 export const MENU_CLASS = 'absolute size-0'
 
 /** One item of the wheel: a pill with its label, 80 by 44 px, centred on its place. */
-export const ITEM_CLASS = `absolute -mt-[22px] -ml-10 grid h-11 w-20 place-items-center rounded-full border border-white/30 bg-neutral-800 text-sm font-medium text-neutral-50 hover:border-white/60 hover:bg-neutral-700 active:bg-neutral-900 motion-safe:transition-[translate,opacity] motion-safe:duration-200 motion-safe:ease-out ${FOCUS_RING_CLASS}`
+export const ITEM_CLASS = `absolute -mt-[22px] -ml-10 grid h-11 w-20 place-items-center rounded-full border border-white/30 bg-neutral-800 text-sm font-medium text-neutral-50 hover:border-white/60 hover:bg-neutral-700 active:bg-neutral-900 motion-safe:transition-[translate,opacity,border-color,background-color] motion-safe:duration-200 motion-safe:ease-out ${FOCUS_RING_CLASS}`
 
 /** The box the stage stands in: a dim ground that shows where the wheel may open. */
 export const GROUND_CLASS =

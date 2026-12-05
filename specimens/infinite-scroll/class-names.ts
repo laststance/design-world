@@ -8,7 +8,7 @@ const FOCUS_RING_CLASS =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
 /** A button: 44 px tall, answered by hover, press and the keyboard's ring. */
-export const BUTTON_CLASS = `inline-flex h-11 min-w-11 items-center justify-center rounded-md border border-white/25 bg-white/5 px-4 text-sm font-medium text-neutral-50 hover:border-white/50 hover:bg-white/10 active:bg-white/5 ${FOCUS_RING_CLASS} motion-safe:transition-colors motion-safe:duration-150`
+export const BUTTON_CLASS = `inline-flex h-11 min-w-11 items-center justify-center rounded-md border border-white/25 bg-white/5 px-4 text-sm font-medium text-neutral-50 hover:border-white/50 hover:bg-white/10 active:bg-white/20 ${FOCUS_RING_CLASS} motion-safe:transition-colors motion-safe:duration-150`
 
 /** The shape of a sample of a button, which a pinned state gives its paint. */
 export const SAMPLE_BUTTON_CLASS =
@@ -29,7 +29,7 @@ export const DEMO_BOX_CLASS =
   'flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-white/25 p-3'
 
 /** A switch of the demo controls: a label around a native check box, 44 px tall. */
-export const SWITCH_LABEL_CLASS = `inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-2 text-sm text-neutral-100 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-white`
+export const SWITCH_LABEL_CLASS = `inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-2 text-sm text-neutral-100 hover:bg-white/10 active:bg-white/20 motion-safe:transition-colors motion-safe:duration-150 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-white`
 
 /** The check box inside a switch label: large enough to press. */
 export const SWITCH_BOX_CLASS = 'size-5 accent-amber-400'
@@ -71,4 +71,4 @@ export const ERROR_CLASS =
 export const FOOTER_CLASS = `flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/10 bg-neutral-900 px-3 py-3 text-sm text-neutral-200 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white`
 
 /** A link of the footer: 44 px tall. */
-export const FOOTER_LINK_CLASS = `inline-flex min-h-11 min-w-11 items-center rounded-md px-2 text-neutral-50 underline underline-offset-4 ${FOCUS_RING_CLASS}`
+export const FOOTER_LINK_CLASS = `inline-flex min-h-11 min-w-11 items-center rounded-md px-2 text-neutral-50 underline underline-offset-4 hover:bg-white/10 active:bg-white/20 ${FOCUS_RING_CLASS} motion-safe:transition-colors motion-safe:duration-150`

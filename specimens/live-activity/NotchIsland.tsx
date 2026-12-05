@@ -80,7 +80,7 @@ function Island({ bar }: { readonly bar: BarControls }): ReactElement {
           <div className="flex flex-wrap gap-2">
             {bar.phase === 'waiting' ? (
               <button
-                className="inline-flex min-h-11 items-center rounded-full bg-amber-400 px-4 text-sm font-semibold text-neutral-950 hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="inline-flex min-h-11 items-center rounded-full bg-amber-400 px-4 text-sm font-semibold text-neutral-950 hover:bg-amber-300 active:bg-amber-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150"
                 onClick={bar.onAnswer}
                 type="button"
               >
@@ -89,7 +89,7 @@ function Island({ bar }: { readonly bar: BarControls }): ReactElement {
             ) : null}
             {isStoppable(bar.phase) ? (
               <button
-                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-red-600 px-4 text-sm font-semibold text-white hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-red-600 px-4 text-sm font-semibold text-white hover:bg-red-700 active:bg-red-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150"
                 onClick={bar.onStop}
                 type="button"
               >
@@ -99,7 +99,7 @@ function Island({ bar }: { readonly bar: BarControls }): ReactElement {
             ) : null}
             {bar.phase === 'stopped' ? (
               <button
-                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-red-300 px-4 text-sm font-semibold text-red-100 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-red-300 px-4 text-sm font-semibold text-red-100 hover:bg-white/15 active:bg-white/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150"
                 onClick={bar.onClear}
                 type="button"
               >

@@ -38,7 +38,7 @@ export function StatePill({
     return (
       <button
         aria-label="Playing. Stop the macro"
-        className={`${PILL_BUTTON_CLASS} group bg-red-600 text-white hover:bg-red-700`}
+        className={`${PILL_BUTTON_CLASS} group bg-red-600 text-white hover:bg-red-700 active:bg-red-800`}
         onClick={bar.onStop}
         type="button"
       >
@@ -60,7 +60,7 @@ export function StatePill({
     return isAnswerInPill ? (
       <button
         aria-label="Waiting for you. Answer the question"
-        className={`${PILL_BUTTON_CLASS} bg-amber-400 text-neutral-950 hover:bg-amber-300`}
+        className={`${PILL_BUTTON_CLASS} bg-amber-400 text-neutral-950 hover:bg-amber-300 active:bg-amber-500`}
         onClick={bar.onAnswer}
         type="button"
       >
@@ -79,7 +79,7 @@ export function StatePill({
     return (
       <button
         aria-label="Clear the stop"
-        className={`${PILL_BUTTON_CLASS} border border-red-300 text-red-100 hover:bg-white/15`}
+        className={`${PILL_BUTTON_CLASS} border border-red-300 text-red-100 hover:bg-white/15 active:bg-white/30`}
         onClick={bar.onClear}
         type="button"
       >
