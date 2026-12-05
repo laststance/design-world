@@ -251,7 +251,7 @@ test('choosing a layer by keyboard rebuilds the inspector, typing a position mov
 }) => {
   // Arrange
   await openSpecimen(page, INSPECTOR_PAGE)
-  const panel = page.getByRole('region', { name: 'Properties' })
+  const panel = page.locator('[aria-labelledby="inspector-title"]')
   const layer = page.getByRole('button', { name: 'Card B shape' })
 
   // Act
@@ -295,7 +295,7 @@ test('a tap on a layer of the inspector chooses it and a tap on a section header
   // Arrange
   const screen = await openOnTouchScreen(baseURL, INSPECTOR_PAGE, WIDTHS[1])
   const { page } = screen
-  const panel = page.getByRole('region', { name: 'Properties' })
+  const panel = page.locator('[aria-labelledby="inspector-title"]')
 
   // Act
   await page.getByRole('button', { name: 'Closing frame' }).tap()
