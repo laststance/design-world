@@ -222,13 +222,14 @@
     display: none;
   }
   /* The box's own cue, drawn whatever the platform does with its bar: a light edge under the box while more waits
-     below it (and above it once the reader has scrolled). The two covers move with the content, so they hide an
-     edge at the very start and the very end; the two edges stay with the box. */
+     below it (and above it once the reader has scrolled). The two covers move with the content and are as tall as the
+     edges plus a short fade, so they hide an edge wholly at the very start and at the very end; the edges stay with the
+     box. */
   .sp .pane-cue {
     background:
-      linear-gradient(#1b1b1b 30%, rgb(27 27 27 / 0)) 0 0 / 100% 20px no-repeat
+      linear-gradient(#1b1b1b 80%, rgb(27 27 27 / 0)) 0 0 / 100% 20px no-repeat
         local,
-      linear-gradient(rgb(27 27 27 / 0), #1b1b1b 70%) 0 100% / 100% 20px
+      linear-gradient(rgb(27 27 27 / 0), #1b1b1b 20%) 0 100% / 100% 20px
         no-repeat local,
       linear-gradient(rgb(255 255 255 / 0.2), rgb(255 255 255 / 0)) 0 0 / 100%
         16px no-repeat scroll,

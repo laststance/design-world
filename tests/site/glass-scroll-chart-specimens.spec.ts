@@ -1092,6 +1092,7 @@ function lineKindOf(colour: RgbTriple): LineKind {
   if (isThicketPink(colour)) {
     return 'pink'
   }
+  // The axis is the lighter grey
   if (isGrey && red >= 110 && red <= 170) {
     return 'axis'
   }
