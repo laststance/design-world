@@ -1,0 +1,73 @@
+import { useEffect, useReducer } from 'react'
+import type { Dispatch } from 'react'
+
+import type { SpecimenState } from '../../lib/specimen-states.ts'
+
+import { storageKeyOf } from './consent-config.ts'
+import type { ConsentConfig } from './consent-config.ts'
+import { consentReducer, initialConsentState } from './consent-model.ts'
+import type { ConsentAction, ConsentState } from './consent-model.ts'
+import {
+  readStoredSelection,
+  sessionStorageOrNull,
+  writeStoredSelection,
+} from './consent-storage.ts'
+
+/** What a notice gets from the hook: its state, and the way to tell the shell what the reader did. */
+export interface Consent {
+  /** What the notice's rules know now. */
+  readonly state: ConsentState
+  /** Sends one event to the notice's reducer. */
+  readonly dispatch: Dispatch<ConsentAction>
+  /** Whether a modal layer holds the page behind it: the shell makes the page inert while it does. */
+  readonly isBlocked: boolean
+}
+
+/** What every variant's first layer gets: the notice's state and its dispatcher. */
+export interface NoticeProps {
+  /** The notice's state and the way to change it. */
+  readonly consent: Consent
+}
+
+/**
+ * Runs the rules of a cookie notice for one variant: it starts from the answer the tab holds (so a reload does not ask
+ * again) and keeps every new answer in the tab. Nothing optional is ever stored by the specimen itself: the only thing
+ * kept is the reader's answer.
+ *
+ * The specimen shell calls it once, when a variant mounts.
+ *
+ * @param config - The variant's config: its id keys the answer, its entry says which layer shows first.
+ * @param initialState - The state the specimen starts in; `closed` shows no layer.
+ * @returns The state, the dispatcher and whether a modal layer holds the page back.
+ *
+ * @example
+ * ```tsx
+ * const consent = useConsent(CONFIG, initialState)
+ * consent.dispatch({ type: 'reject' })
+ * ```
+ */
+export function useConsent(
+  config: ConsentConfig,
+  initialState: SpecimenState,
+): Consent {
+  const key = storageKeyOf(config)
+  const [state, dispatch] = useReducer(consentReducer, undefined, () =>
+    initialConsentState(
+      config.entry,
+      readStoredSelection(sessionStorageOrNull(), key),
+      initialState === 'open',
+    ),
+  )
+  // Every answer the reader gives is kept in the tab, so that a reload finds it
+  useEffect(() => {
+    // Before an answer there is nothing to keep
+    if (state.answer !== null) {
+      writeStoredSelection(sessionStorageOrNull(), key, state.answer)
+    }
+  }, [state.answer, key])
+  // The preference layer is always modal; the first layer is modal only for a variant that is a dialog
+  const isBlocked =
+    state.layer === 'preferences' ||
+    (config.blocksPage && state.layer === 'first')
+  return { state, dispatch, isBlocked }
+}
