@@ -115,7 +115,7 @@ async function watchPresses(
         const [x, y] = [left + width / 2, top + height / 2]
         const hit = document.elementFromPoint(x, y)
         const isShown =
-          control.checkVisibility() &&
+          control.checkVisibility({ visibilityProperty: true }) &&
           isBetween(x, innerWidth) &&
           isBetween(y, innerHeight) &&
           !isScrolledOut(control, x, y) &&
@@ -132,12 +132,13 @@ async function watchPresses(
               : null,
         }
       }
-      // Whether a control is drawn at all: in the page, visible, and of some size
+      // Whether a control is drawn at all: in the page, visible (`visibility` too: a step of the tabs that has faded out
+      // stays in the page, hidden), and of some size
       const hasBox = (control: Element): boolean => {
         const { width, height } = control.getBoundingClientRect()
         return (
           control.isConnected &&
-          control.checkVisibility() &&
+          control.checkVisibility({ visibilityProperty: true }) &&
           width > 0 &&
           height > 0
         )

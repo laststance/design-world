@@ -220,6 +220,40 @@ test('marks neither side of a tab list whose tabs all fit', () => {
   ]).toEqual([false, false])
 })
 
+test('leaves a tab that the page does not draw out of the count: it is neither in sight nor out of it, so no step stands for it', () => {
+  // Arrange
+  const { list } = mountBar(COMPACT)
+  sizeTrack(list, {
+    clientWidth: 342,
+    scrollWidth: 380,
+    scrollLeft: 0,
+    tabLefts: [4, 126, 248],
+  })
+  // The track stands 100 px from the window's left, and its last tab has no box at all: a tab with `display: none`
+  // reports every edge as 0 from the window's left, which is left of the track
+  vi.spyOn(list, 'getBoundingClientRect').mockReturnValue(
+    new DOMRect(100, 0, 342, 52),
+  )
+  const boxes = [new DOMRect(104, 4, 120, 44), new DOMRect(226, 4, 120, 44)]
+  const tabs = [...list.querySelectorAll('[role="tab"]')]
+  tabs.forEach((tab, index) => {
+    vi.spyOn(tab, 'getBoundingClientRect').mockReturnValue(
+      boxes[index] ?? new DOMRect(0, 0, 0, 0),
+    )
+  })
+
+  // Act
+  act(() => {
+    list.dispatchEvent(new Event('scroll'))
+  })
+
+  // Assert
+  expect([
+    list.hasAttribute('data-more-before'),
+    list.hasAttribute('data-more-after'),
+  ]).toEqual([false, false])
+})
+
 test('names each step after the tabs it says are out of sight, with their number on it', () => {
   // Arrange
   const { list } = mountBar(COMPACT)

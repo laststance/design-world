@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
+import { waitForArrivalToEnd } from './arrival-settled.ts'
+import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
 
 test('the Drawer page shows the stage running the Overlay drawer, styled, inside its frame', async ({
@@ -116,9 +118,11 @@ test('a link to the Drawer on Push shows Push from the first paint, before any s
     .evaluateAll((tabs) =>
       tabs.map((tab) => getComputedStyle(tab, '::before').backgroundColor),
     )
+  // The Drawer has four variants (Overlay, Push, Inline, Edge handle): only Push has its mark drawn
   expect(markColours).toEqual([
     'rgba(0, 0, 0, 0)',
     'rgb(46, 46, 46)',
+    'rgba(0, 0, 0, 0)',
     'rgba(0, 0, 0, 0)',
   ])
 })
@@ -1128,6 +1132,35 @@ test.describe(
     })
   },
 )
+
+// Each screen the steps are read at, a test of its own so that the width that fails names itself
+for (const width of [1280, 390]) {
+  test(`at ${String(width)} px a stage whose tabs scroll, with a step at each end, has no accessibility violations that axe finds`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width, height: 900 })
+    await openNineTabs(page, NINE_TABS_ENTRY)
+    await expect(page.locator('.stage-view')).toHaveAttribute(
+      'data-phase',
+      'ready',
+    )
+    // A step at each end: the row is in its middle
+    await page
+      .getByRole('tablist')
+      .evaluate((list) => list.scrollTo({ left: 400, behavior: 'instant' }))
+    await expect(page.locator('[data-tab-step="before"]')).toBeVisible()
+    await expect(page.locator('[data-tab-step="after"]')).toBeVisible()
+    // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
+    await waitForArrivalToEnd(page)
+
+    // Act
+    const results = await axeResultsOf(page)
+
+    // Assert
+    expect(results.violations).toEqual([])
+  })
+}
 
 /** Entries whose stages have 1, 3, 6 and 9 variants: the number of tabs must change nothing about where the tools stand. */
 const ENTRIES_BY_TABS = [

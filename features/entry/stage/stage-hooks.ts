@@ -143,13 +143,19 @@ export function useElementWidth(): readonly [
   return [measure, widthPx]
 }
 
-/** The tabs of a track, each by its place from the start of the track's content (scrolled or not). */
+/**
+ * The tabs of a track, each by its place from the start of the track's content (scrolled or not). A tab with no box
+ * (one the page does not draw) is neither in sight nor out of it, so it is left out.
+ */
 function tabBoxesOf(track: HTMLElement): TabBox[] {
   const trackLeft = track.getBoundingClientRect().left
-  return [...track.querySelectorAll<HTMLElement>('[role="tab"]')].map((tab) => {
-    const box = tab.getBoundingClientRect()
-    return { left: box.left - trackLeft + track.scrollLeft, width: box.width }
-  })
+  return [...track.querySelectorAll<HTMLElement>('[role="tab"]')]
+    .map((tab) => tab.getBoundingClientRect())
+    .filter((box) => box.width > 0)
+    .map((box) => ({
+      left: box.left - trackLeft + track.scrollLeft,
+      width: box.width,
+    }))
 }
 
 /** What {@link useScrollingTabs} gives the tab list. */
