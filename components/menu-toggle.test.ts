@@ -36,24 +36,31 @@ test('hangs the open menu from the bottom edge of the header', () => {
   ).toBe('0px')
 })
 
-test('opens the menu at its top, though the page tree inside it was scrolled to the current row', () => {
+test('brings the page’s row of the tree into view when the menu opens, and not when it closes', () => {
   // Arrange
   document.documentElement.removeAttribute('data-blume-nav-open')
   document.body.innerHTML =
-    '<header data-blume-header><button data-blume-nav-toggle type="button">Menu</button></header><aside data-blume-nav-drawer></aside>'
-  const drawer = document.querySelector('aside')
-  // The drawer is there: the markup above puts it in
-  if (drawer) {
-    // Blume's own script centres the current row of the tree when the page loads
-    drawer.scrollTop = 4896
-  }
-  onTestFinished(installMenuToggle(window, () => false))
+    '<header data-blume-header><button data-blume-nav-toggle type="button">Menu</button></header>'
+  let timesRowWasRevealed = 0
+  onTestFinished(
+    installMenuToggle(
+      window,
+      () => false,
+      () => {
+        timesRowWasRevealed += 1
+      },
+    ),
+  )
+  const menuButton = document.querySelector('button')
 
   // Act
-  document.querySelector('button')?.click()
+  menuButton?.click()
+  const timesAfterOpening = timesRowWasRevealed
+  menuButton?.click()
 
   // Assert
-  expect(document.querySelector('aside')?.scrollTop).toBe(0)
+  expect(timesAfterOpening).toBe(1)
+  expect(timesRowWasRevealed).toBe(1)
 })
 
 test('leaves the drawer where the reader scrolled it when the menu is closed again', () => {

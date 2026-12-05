@@ -4,7 +4,7 @@
   "title": "Quick change",
   "origin": "trial",
   "credit": "Made for this site, December 2026, from an idea tried in a product",
-  "keptBecause": "A Change image button on the picture opens a menu of the library, Upload and Remove, so the choice stays next to its result at the cost of one more step.",
+  "keptBecause": "In an Appearance settings page: a Change image button on the picture opens a menu of the library, Upload and Remove, so the choice stays next to its result at the cost of one more step.",
   "platform": "desktop",
   "movesByItself": false,
   "stillState": "closed",

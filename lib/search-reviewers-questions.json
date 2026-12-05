@@ -460,5 +460,209 @@
     "language": "ja",
     "question": "背景を暗くしてポップアップだけ目立たせる",
     "entry": "scrim"
+  },
+  {
+    "id": "en-r040",
+    "language": "en",
+    "question": "a text box that shows a list of suggestions under it as you type",
+    "entry": "combobox"
+  },
+  {
+    "id": "en-r041",
+    "language": "en",
+    "question": "three stacked lines button that opens the navigation on a phone",
+    "entry": "hamburger-menu"
+  },
+  {
+    "id": "en-r042",
+    "language": "en",
+    "question": "grey placeholder shapes shown while content is still loading",
+    "entry": "skeleton"
+  },
+  {
+    "id": "en-r043",
+    "language": "en",
+    "question": "soft glow that follows the mouse across the page",
+    "entry": "cursor-spotlight"
+  },
+  {
+    "id": "en-r044",
+    "language": "en",
+    "question": "press a shortcut and type to run any command from a list",
+    "entry": "command-palette"
+  },
+  {
+    "id": "en-r045",
+    "language": "en",
+    "question": "small bubble that explains a button when you hover on it",
+    "entry": "tooltip"
+  },
+  {
+    "id": "en-r046",
+    "language": "en",
+    "question": "toggle you flip on and off like a light switch",
+    "entry": "switch"
+  },
+  {
+    "id": "ja-r039",
+    "language": "ja",
+    "question": "今いるページまでの道筋を上に並べて、前の階層に戻れるもの",
+    "entry": "breadcrumbs"
+  },
+  {
+    "id": "ja-r040",
+    "language": "ja",
+    "question": "検索結果を1ページ、2ページと分けて、番号で移動するボタン",
+    "entry": "pagination"
+  },
+  {
+    "id": "ja-r041",
+    "language": "ja",
+    "question": "見出しをクリックすると中身が開いたり閉じたりする一覧",
+    "entry": "accordion"
+  },
+  {
+    "id": "ja-r042",
+    "language": "ja",
+    "question": "カレンダーから日付を選ぶ入力欄",
+    "entry": "date-picker"
+  },
+  {
+    "id": "ja-r043",
+    "language": "ja",
+    "question": "読み込みがどれくらい進んだか横棒で見せるもの",
+    "entry": "progress-bar"
+  },
+  {
+    "id": "ja-r044",
+    "language": "ja",
+    "question": "ものを掴んで別の場所にドラッグして置く操作",
+    "entry": "drag-and-drop"
+  },
+  {
+    "id": "ja-r045",
+    "language": "ja",
+    "question": "画面全体を暗い配色に切り替える設定",
+    "entry": "dark-mode"
+  },
+  {
+    "id": "ja-r046",
+    "language": "ja",
+    "question": "右クリックしたときに出てくるメニュー",
+    "entry": "context-menu"
+  },
+  {
+    "id": "ja-r047",
+    "language": "ja",
+    "question": "初めて使う人に使い方を順番に案内する画面",
+    "entry": "onboarding"
+  },
+  {
+    "id": "ja-r048",
+    "language": "ja",
+    "question": "下までスクロールすると自動でどんどん次の内容が読み込まれる",
+    "entry": "infinite-scroll"
+  },
+  {
+    "id": "ja-r049",
+    "language": "ja",
+    "question": "入力した文字数を表示して上限を知らせる",
+    "entry": "character-counter"
+  },
+  {
+    "id": "en-r047",
+    "language": "en",
+    "question": "the bar at the top that stays stuck while you scroll down",
+    "entry": "sticky-positioning"
+  },
+  {
+    "id": "en-r048",
+    "language": "en",
+    "question": "numbers that count up quickly to a final value",
+    "entry": "count-up"
+  },
+  {
+    "id": "en-r049",
+    "language": "en",
+    "question": "a card that turns over to show its back side",
+    "entry": "card-flip"
+  },
+  {
+    "id": "en-r050",
+    "language": "en",
+    "question": "the thin blinking line that shows where you will type",
+    "entry": "insertion-caret"
+  },
+  {
+    "id": "en-r051",
+    "language": "en",
+    "question": "a bar that shows how much of the article you have read",
+    "entry": "reading-progress"
+  },
+  {
+    "id": "en-r052",
+    "language": "en",
+    "question": "button that copies text to the clipboard",
+    "entry": "copy-button"
+  },
+  {
+    "id": "en-r053",
+    "language": "en",
+    "question": "two images with a divider you drag to compare before and after",
+    "entry": "comparison-slider"
+  },
+  {
+    "id": "ja-r050",
+    "language": "ja",
+    "question": "スマホで下から出てくる選択肢のパネル",
+    "entry": "action-sheet"
+  },
+  {
+    "id": "ja-r051",
+    "language": "ja",
+    "question": "ボタンを押すと一覧が下に開いて選ぶ欄",
+    "entry": "select"
+  },
+  {
+    "id": "ja-r052",
+    "language": "ja",
+    "question": "写真をクリックして画面いっぱいに拡大表示する",
+    "entry": "lightbox"
+  },
+  {
+    "id": "ja-r053",
+    "language": "ja",
+    "question": "文字が一文字ずつ打たれていくように表示される",
+    "entry": "typewriter"
+  },
+  {
+    "id": "ja-r054",
+    "language": "ja",
+    "question": "読み込み中にくるくる回るマーク",
+    "entry": "spinner"
+  },
+  {
+    "id": "ja-r055",
+    "language": "ja",
+    "question": "入力欄の上に小さく浮かび上がる説明の文字",
+    "entry": "floating-label"
+  },
+  {
+    "id": "ja-r056",
+    "language": "ja",
+    "question": "機能を順番に吹き出しで案内してくれるツアー",
+    "entry": "product-tour"
+  },
+  {
+    "id": "ja-r057",
+    "language": "ja",
+    "question": "ONとOFFをスライドで切り替えるボタン",
+    "entry": "switch"
+  },
+  {
+    "id": "ja-r058",
+    "language": "ja",
+    "question": "操作してもすぐ元に戻せる取り消しの表示",
+    "entry": "toast"
   }
 ]

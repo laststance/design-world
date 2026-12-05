@@ -1,0 +1,15 @@
+{
+  "id": "cookie-consent-banner--corner-switch-panel",
+  "entry": "cookie-consent-banner",
+  "title": "Corner panel with switches",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Makes the choices the first layer: the necessary switch is fixed on and the optional ones start off, so that Accept selection with nothing touched refuses everything optional.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "cookie-consent-banner/CornerSwitchPanel.tsx",
+  "position": 5,
+  "sourceHash": "b794cc344d7f13c197045bf9c215b4ea9402c7a9bbb05a81d79c75b9a9eb65bd"
+}

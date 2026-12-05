@@ -86,7 +86,7 @@ test("Blume's search ranks the matches again by the share of the question's weig
   // Act
   const marks = {
     recordsTermsOfPages: code.includes(
-      'pageTerms.set(db, termsOfPages(db, rows));',
+      'pageTerms.set(db, termsOfPages(db, rows, true));',
     ),
     ranksAgain: code.includes('return rerankByCoverage(db, term, hits)'),
     pullsAWidePool: code.includes('limit: Math.max(limit, RERANK_POOL)'),
@@ -312,6 +312,40 @@ test("Blume's search indexes a word also as the name of each group of words that
     indexAddsTheGroupNames: true,
     indexKeepsTheWordItself: true,
     indexTranslatesOnlyAQuery: true,
+  })
+})
+
+test("Blume's search puts a page whose Japanese keyword is the whole question first from a store of the keywords as the page gave them, and counts a word that only the text of a page holds for half in the share of the question's weight", () => {
+  // Arrange
+  const index = readFileSync(BLUME_SEARCH_INDEX, 'utf8')
+  const words = readFileSync(BLUME_SEARCH_WORDS, 'utf8')
+
+  // Act
+  const reading = {
+    wordsExportTheNameFold: words.includes('export const japaneseNameOf'),
+    indexKeepsTheNamesOfEachPage:
+      index.includes('const pageJapaneseNames = new WeakMap') &&
+      index.includes(
+        'new Set((doc.keywords ?? []).map(japaneseNameOf).filter(Boolean))',
+      ),
+    indexNamesAPageByAJapaneseKeyword: index.includes(
+      'namesOfPages?.get(hit.document.route)?.has(askedInJapanese)',
+    ),
+    indexKeepsTheHeadTermsOfEachPage:
+      index.includes('const pageHeadTerms = new WeakMap') &&
+      index.includes('pageHeadTerms.set(db, termsOfPages(db, rows, false));'),
+    indexHalvesAWordOfTheTextAlone:
+      index.includes('const TEXT_ONLY_SHARE = 0.5;') &&
+      index.includes('? TEXT_ONLY_SHARE'),
+  }
+
+  // Assert
+  expect(reading).toEqual({
+    wordsExportTheNameFold: true,
+    indexKeepsTheNamesOfEachPage: true,
+    indexNamesAPageByAJapaneseKeyword: true,
+    indexKeepsTheHeadTermsOfEachPage: true,
+    indexHalvesAWordOfTheTextAlone: true,
   })
 })
 

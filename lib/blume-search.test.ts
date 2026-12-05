@@ -360,7 +360,7 @@ test('puts the page that holds all four words of the question once above the pag
   const holdsAllFour = pageOf(
     '/things/lamp',
     'Lamp',
-    ['lantern'],
+    ['lantern', 'zeppelin wick chimney glass'],
     'A lamp holds a zeppelin and a wick and a chimney of glass.',
   )
   const filler = [
@@ -912,7 +912,101 @@ test('leaves out of the row and of the preview the two lines of an entry copy th
     'A drawer is a panel.\nVariants\nOverlay\nCredit: Made for this site, November 2026',
   )
   expect(shown.excerpt).toBe(
-    'A drawer is a panel.\nVariants\n<mark>Overlay</mark>\nCredit: Made for this site, November 2026',
+    '<mark>Overlay</mark> Credit: Made for this site, November 2026',
+  )
+})
+
+test('keeps the excerpt of a row inside the one part of the entry that holds the match, so that it never runs the end of a part into the start of the next', () => {
+  // Arrange
+  const document = {
+    route: '/atlas/components/modal',
+    title: 'Modal',
+    description: '',
+    content:
+      'A modal blocks the page until it is answered.\nA close button lets the reader dismiss it sooner\nUsed for\nDialogs, drawers, banners and toasts carry a close button in the corner.',
+  }
+
+  // Act
+  const shown = shownOf(document, 'dismiss')
+
+  // Assert
+  expect(shown.excerpt).toBe(
+    'A close button lets the reader <mark>dismiss</mark> it sooner',
+  )
+})
+
+test('puts the ellipsis of a row’s excerpt only where its part goes on, and none where the window reaches the start or the end of the part', () => {
+  // Arrange
+  const document = {
+    route: '/atlas/components/drawer',
+    title: 'Drawer',
+    description: '',
+    content:
+      'A drawer is a panel.\nUsed for\nA list of orders, a set of filters or the menu of a small screen opens a panel from the screen edge, and the page stays in sight behind it. The person reads or edits one row in context, without losing their place in the list. A drawer fits a quick look better than a decision that must be answered first.',
+  }
+
+  // Act
+  const inTheMiddle = shownOf(document, 'context')
+  const atTheStart = shownOf(document, 'panel')
+
+  // Assert
+  expect(inTheMiddle.excerpt).toBe(
+    '…behind it. The person reads or edits one row in <mark>context</mark>, without losing their place in the list. A drawer fits a quick look better than a decision that…',
+  )
+  expect(atTheStart.excerpt).toBe('A drawer is a <mark>panel</mark>.')
+})
+
+test('goes on from a label that stands alone into the line under it, so that a row never shows a bare label, and keeps the two lines after it apart', () => {
+  // Arrange
+  const document = {
+    route: '/atlas/components/drawer',
+    title: 'Drawer',
+    description: '',
+    content:
+      'A drawer is a panel.\nUsed for\nA list of orders opens a panel from the screen edge.\nVariants\nOverlay',
+  }
+
+  // Act
+  const shown = shownOf(document, 'used')
+
+  // Assert
+  expect(shown.excerpt).toBe(
+    '<mark>Used</mark> for A list of orders opens a panel from the screen edge.',
+  )
+})
+
+test('shows a label that stands alone and ends the page as it is, since no line stands under it', () => {
+  // Arrange
+  const document = {
+    route: '/atlas/components/drawer',
+    title: 'Drawer',
+    description: '',
+    content: 'A drawer is a panel.\nUsed for',
+  }
+
+  // Act
+  const shown = shownOf(document, 'used')
+
+  // Assert
+  expect(shown.excerpt).toBe('<mark>Used</mark> for')
+})
+
+test('shows the head of the first part, cut between words, for a query that matches nowhere in a page with no description', () => {
+  // Arrange
+  const document = {
+    route: '/atlas/components/drawer',
+    title: 'Drawer',
+    description: '',
+    content:
+      'A drawer is a panel anchored to an edge of the screen that slides in over or beside the page while the page behind it stays in view, and it can be pushed aside again.\nAlso called: side panel.',
+  }
+
+  // Act
+  const shown = shownOf(document, 'zzzz')
+
+  // Assert
+  expect(shown.excerpt).toBe(
+    'A drawer is a panel anchored to an edge of the screen that slides in over or beside the page while the page behind it stays in view, and it…',
   )
 })
 
@@ -942,4 +1036,176 @@ test('ends a window before a token that a dot or a colon joins, so that "4.5:1" 
   // Assert
   expect(insideRatio).toBe('…keeps a contrast of…')
   expect(insideFileName).toBe('…the file…')
+})
+
+test('puts the page whose Japanese keyword is the whole question first, ahead of a page that repeats the name inside its own phrases', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/rail', 'Rail', [
+      'narrow strip',
+      'ケトルより細い、ケトルの代わりの縦の帯',
+      'ケトルを出さずに切り替えられる列',
+      'ケトルの中身をいつも見せておく帯',
+    ]),
+    pageOf('/things/kettle', 'Pot with a spout', [
+      'ケトル',
+      '注ぎ口のついた、湯を沸かす入れ物',
+      '火にかけて使う金属の道具',
+      '朝のお茶のために使う台所の道具',
+      '取っ手を持って傾けて注ぐもの',
+    ]),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['ケトル'])
+
+  // Assert
+  expect(routes).toEqual(['/things/kettle', '/things/rail'])
+})
+
+test('reads a Japanese name the same with a middle dot, a space or nothing between its words', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/rail', 'Rail', [
+      'narrow strip',
+      'ドラッグ・アンド・ドロップより細い、ドラッグ・アンド・ドロップの代わりの帯',
+      'ドラッグ・アンド・ドロップを出さずに切り替えられる列',
+    ]),
+    pageOf('/things/moving', 'Moving things', [
+      'ドラッグ・アンド・ドロップ',
+      '持ち上げて別の場所へ運ぶ操作',
+      'つかんで離して置き直す動き',
+      '指やマウスで物の場所を変える',
+    ]),
+  ]
+
+  // Act
+  const answers = await searchRoutes(documents, [
+    'ドラッグ・アンド・ドロップ',
+    'ドラッグ アンド ドロップ',
+    'ドラッグアンドドロップ',
+  ])
+
+  // Assert
+  expect(answers.map((routes) => routes[0])).toEqual([
+    '/things/moving',
+    '/things/moving',
+    '/things/moving',
+  ])
+})
+
+test('names no page for a question that is only part of one long Japanese phrase, which only a name can equal', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/lid', 'Lid', [
+      'cover',
+      'ケトルのふたが外れないとき',
+      'ケトルのふたをしっかり閉める',
+    ]),
+    pageOf('/things/kettle', 'Pot with a spout', [
+      'ケトル',
+      '注ぎ口のついた、湯を沸かす入れ物',
+    ]),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['ケトルのふた'])
+
+  // Assert
+  expect(routes?.[0]).toBe('/things/lid')
+})
+
+test('does not name a page for an English question that equals one of its English keywords, since only a Japanese keyword can be a name', async () => {
+  // Arrange
+  const documents = [
+    pageOf(
+      '/things/pump',
+      'Pump',
+      ['pump', 'kettle', 'kettle'],
+      'A pump moves water. It can fill a kettle.',
+    ),
+    pageOf(
+      '/things/kettle',
+      'Kettle pot',
+      ['teapot'],
+      'A kettle pot boils water. The kettle sits on a stove. The kettle whistles.',
+    ),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['kettle'])
+
+  // Assert
+  expect(routes?.[0]).toBe('/things/kettle')
+})
+
+test('counts a word that only the text of a page holds for half, so that a page which lifts itself with a boost and only mentions the words does not outrank the page that names them', async () => {
+  // Arrange
+  const mentionsThem = {
+    ...pageOf(
+      '/things/log',
+      'Log of the day',
+      ['diary'],
+      'A log lists what happened. A shelf, a rack and a hook are named in it.',
+    ),
+    boost: 10,
+  }
+  const namesThem = pageOf(
+    '/things/rack',
+    'Rack',
+    ['shelf', 'rack', 'hook'],
+    'A rack holds coats by the door.',
+  )
+  const filler = [
+    pageOf('/things/rope', 'Rope', ['cord']),
+    pageOf('/things/mast', 'Mast', ['pole']),
+    pageOf('/things/sail', 'Sail', ['canvas']),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(
+    [mentionsThem, namesThem, ...filler],
+    ['shelf rack hook'],
+  )
+
+  // Assert
+  expect(routes).toEqual(['/things/rack', '/things/log'])
+})
+
+test('still finds a page by a word that only its text holds, when no other page holds more of the question', async () => {
+  // Arrange
+  const documents = [
+    pageOf(
+      '/things/log',
+      'Log of the day',
+      ['diary'],
+      'A log of the day lists what happened. A lantern hangs by the door.',
+    ),
+    pageOf('/things/rack', 'Rack', ['shelf', 'hook']),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['lantern'])
+
+  // Assert
+  expect(routes).toEqual(['/things/log'])
+})
+
+test('asks a Japanese name written as a compound of loan words in English as well, so that a question that holds the whole name finds the page about the thing', async () => {
+  // Arrange
+  const documents = [
+    pageOf(
+      '/things/sheet',
+      'Action sheet',
+      ['bottom menu'],
+      'An action sheet lists choices.',
+    ),
+    pageOf('/things/clock', 'Clock', ['wall clock'], 'A clock shows the time.'),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['アクションシートが出る'])
+
+  // Assert
+  expect(routes?.[0]).toBe('/things/sheet')
 })

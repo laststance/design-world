@@ -132,7 +132,7 @@ test('each internal of Blume the site uses is imported by one file of the site, 
       'pages/exhibitions/[slug].astro',
       'pages/systems/[slug].astro',
     ],
-    'blume/components/layout/NavTree.astro': ['components/MobileNav.astro'],
+    'blume/components/layout/NavTree.astro': ['components/SiteNavTree.astro'],
     'blume/components/layout/PageActions.astro': [
       'features/page-actions/PageActionsRow.astro',
     ],
@@ -150,9 +150,9 @@ test('each internal of Blume the site uses is imported by one file of the site, 
   })
 })
 
-test('Blume still has the page tree the menu renders, NavTree.astro, with the props components/MobileNav.astro passes it', () => {
+test('Blume still has the page tree the menu and the sidebar render, NavTree.astro, with the props components/SiteNavTree.astro passes it', () => {
   // Arrange
-  const propsTheMenuPasses = [
+  const propsTheTreePasses = [
     'currentRoute',
     'fragmentBase',
     'ids',
@@ -162,7 +162,7 @@ test('Blume still has the page tree the menu renders, NavTree.astro, with the pr
 
   // Act
   const propsOfThePageTree = propsOfBlumePart('components/layout/NavTree.astro')
-  const propsBlumeNoLongerTakes = propsTheMenuPasses.filter(
+  const propsBlumeNoLongerTakes = propsTheTreePasses.filter(
     (prop) => !propsOfThePageTree.includes(prop),
   )
 
@@ -238,7 +238,7 @@ test('Blume still has the part that renders a content page’s body inside a pag
   expect(propsBlumeNoLongerTakes).toEqual([])
 })
 
-test('Blume still has the layout the site’s own pages stand in, RootLayout.astro: it takes the props components/SiteLayout.astro passes it and the three parts the site replaces, Footer, Header and MobileNav', () => {
+test('Blume still has the layout the site’s own pages stand in, RootLayout.astro: it takes the props components/SiteLayout.astro passes it and the four parts the site replaces in its own pages, Footer, Header, MobileNav and Sidebar', () => {
   // Arrange
   const propsThePageShellPasses = [
     'analytics',
@@ -283,6 +283,7 @@ test('Blume still has the layout the site’s own pages stand in, RootLayout.ast
     'layout.Footer',
     'layout.Header',
     'layout.MobileNav',
+    'layout.Sidebar',
   ].filter((part) => layoutSource.includes(part))
 
   // Assert
@@ -291,6 +292,7 @@ test('Blume still has the layout the site’s own pages stand in, RootLayout.ast
     'layout.Footer',
     'layout.Header',
     'layout.MobileNav',
+    'layout.Sidebar',
   ])
 })
 

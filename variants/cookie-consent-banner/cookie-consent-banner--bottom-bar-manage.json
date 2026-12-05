@@ -1,0 +1,15 @@
+{
+  "id": "cookie-consent-banner--bottom-bar-manage",
+  "entry": "cookie-consent-banner",
+  "title": "Bottom bar with a manage button",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Shows the plain-text trap: Accept is a button and Manage a bare word, with no refusal on the first layer, so refusing takes two presses to the one of accepting.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "cookie-consent-banner/BottomBarManage.tsx",
+  "position": 8,
+  "sourceHash": "79dea3203d9b968be44a3542991e880f8379441246752471298b5eccba707a47"
+}
