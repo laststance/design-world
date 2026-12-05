@@ -1,0 +1,99 @@
+name: Diag the 6 failures of main's Chromium run
+
+# Diagnostic only: lives on a `diag/` branch and is deleted with it, never on main. One build, then one job that runs only
+# the six tests that failed on main's head (run 47578007313) and the spec files next to the changes, in Chromium, and the
+# two swipes of the remote's screen side by side.
+on:
+  push:
+    branches: ['diag/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: diag-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Prepare environment
+        uses: ./.github/actions/prepare
+
+      - name: Build the site twice
+        run: pnpm build:e2e
+
+      - name: Keep the builds for the job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-builds
+          path: |
+            dist
+            .hosted-build/dist
+            .blume
+            !.blume/node_modules
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  tests:
+    name: The 6 tests, Chromium
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Prepare environment
+        uses: ./.github/actions/prepare
+
+      - name: Download the builds
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site-builds
+
+      - name: Install the browser for Playwright
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Link the build to its modules
+        run: ln -s "$(dirname "$(realpath node_modules/blume)")" .blume/node_modules
+
+      # The sweep is named by the part of ten pages that holds the page, and the parts shift as pages are added
+      - name: Name the part that holds the scheduler's page
+        run: |
+          node --input-type=module -e "
+          import { builtAddresses, pagesInParts } from './tests/site/built-pages.ts'
+          const specimens = builtAddresses('.html').filter((a) => a.startsWith('/specimens/'))
+          const part = pagesInParts(specimens).find((p) => p.addresses.includes('/specimens/scheduler--week-grid-with-suggestion')).name
+          console.log('PART=' + part)
+          " | tee part.txt
+          echo "SCHEDULER_PART=$(sed -n 's/^PART=//p' part.txt)" >> "$GITHUB_ENV"
+
+      - name: Run the six tests that failed on main
+        run: |
+          pnpm exec playwright test --project=chromium --reporter=list \
+            tests/site/pointer-targets.spec.ts tests/site/specimen-keyboard.spec.ts tests/site/stills.spec.ts \
+            tests/site/lens.spec.ts tests/site/ten-foot-ui.spec.ts tests/site/variants-index.spec.ts \
+            -g "$GREP"
+        env:
+          GREP: (with a mouse, every link and control of / takes a press over 40 by 40 px at 1280)|(every Tab stop of a specimen page .*${{ env.SCHEDULER_PART }})|(chat-bubble--terminal-transcript)|(a swipe on the screen scrolls it sideways)|(keeps the double ring of the focus mark)
+
+      - name: The two swipes of the remote's screen on this machine
+        if: ${{ always() }}
+        run: pnpm exec playwright test --project=chromium --reporter=list tests/site/zz-diag-swipe.spec.ts
+
+      - name: Run the spec files next to the changes
+        if: ${{ always() }}
+        run: |
+          pnpm exec playwright test --project=chromium --reporter=list \
+            tests/site/home-parts.spec.ts tests/site/front-doors.spec.ts tests/site/pointer-targets.spec.ts \
+            tests/site/found-colour-misc.spec.ts tests/site/variants-index.spec.ts
