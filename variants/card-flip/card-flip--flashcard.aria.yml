@@ -1,0 +1,27 @@
+- main:
+  - heading "Card flip" [level=1]
+  - paragraph: One card, two faces, turned about its own middle. Press the card, or use the switch under it, to see the back. The face that is turned away is not drawn and not read.
+  - heading "Flashcard" [level=2]
+  - text: Question At what temperature does water boil at sea level?
+  - checkbox "Question At what temperature does water boil at sea level? Show the back"
+  - text: Show the back
+  - paragraph: "Your system asks for reduced motion: the card shows the other face at once, with no turn."
+  - heading "The turn, held still" [level=2]
+  - figure "0°. The front faces you.":
+    - strong: 0°.
+    - text: The front faces you.
+  - figure "60°. The near edge is taller, so it reads as a turn.":
+    - strong: 60°.
+    - text: The near edge is taller, so it reads as a turn.
+  - 'figure "90°. Edge on: neither face is drawn."':
+    - strong: 90°.
+    - text: "Edge on: neither face is drawn."
+  - figure "180°. The back faces you.":
+    - strong: 180°.
+    - text: The back faces you.
+  - heading "With perspective" [level=2]
+  - paragraph: "perspective: 700px on the container"
+  - paragraph: The viewer stands a plausible distance away, so the card is an object turning.
+  - heading "Without perspective" [level=2]
+  - paragraph: "no perspective: the same 60°"
+  - paragraph: The card only narrows and widens, which the eye reads as scaling and not as a turn.

@@ -1,0 +1,22 @@
+- main:
+  - heading "Color temperature" [level=1]
+  - paragraph: Whether a colour leans warm, toward red and orange, or cool, toward blue. Designers use the axis mostly to bias a grey without moving its lightness. Pick a bias for every grey of the card below.
+  - group "Bias of the neutrals":
+    - text: Bias of the neutrals
+    - radio "● Warm" [checked]
+    - text: ● Warm
+    - radio "○ Neutral"
+    - text: ○ Neutral
+    - radio "○ Cool"
+    - text: ○ Cool
+    - radio "○ Warm with one cool border"
+    - text: ○ Warm with one cool border
+  - heading "The same card, one bias" [level=2]
+  - paragraph: Storage plan
+  - paragraph: 12 GB of 50 GB used
+  - paragraph: "Warm greys hold a trace of yellow or red. Text on the card: 14.91 to 1, muted text: 7.01 to 1."
+  - paragraph: The bias changes only the hue of each grey, never its lightness, so the contrast ratios hardly move when a team changes direction. Pick one direction for every neutral and choose accents that lean the same way.
+  - heading "Kelvin runs the other way" [level=2]
+  - img "Colour of light at 2000, 3000, 4000, 5000, 6500 and 10000 kelvins, from amber through near white to pale blue": 2000 3000 4000 5000 6500 10000
+  - paragraph: Approximate colours of light at each temperature in kelvins. A higher figure is bluer light, so the number goes up as a designer would say the colour gets cooler. Night shift modes move a whole screen back toward amber after dark.
+  - paragraph: "Temperature is relative, not absolute: a colour only reads warm next to something cooler, and shifting a grey warm does nothing for legibility, which stays a matter of lightness."

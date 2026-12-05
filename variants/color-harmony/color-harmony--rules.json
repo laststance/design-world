@@ -1,0 +1,13 @@
+{
+  "id": "color-harmony--rules",
+  "entry": "color-harmony",
+  "title": "Six rules on one oklch wheel",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "A choice of six harmony rules that marks the hues each adds to a blue lead on a wheel and shows them as chips, and one triad drawn in equal thirds and at sixty, thirty and ten.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "color-harmony/rules.html"
+}

@@ -1,0 +1,112 @@
+---
+title: 'Color gamut'
+description: 'A colour gamut is the set of colours that a colour space or a particular display can actually produce, which is why a value that is legal in one notation can be impossible to show on a given screen.'
+type: term
+mode: wide
+area: color
+otherNames:
+  - 'Gamut'
+  - 'color-gamut media query'
+describedAs:
+  - 'the range of colours a screen or a printer is able to show, wider on a fancy display than on a cheap one'
+  - 'why a bright neon green in a design file looks duller once it is shown on an ordinary monitor'
+  - 'the triangle drawn inside a horseshoe-shaped chart of all the colours a person can see'
+  - 'the line between colours a device can really produce and colours that only exist as numbers'
+  - 'what a newer phone screen has more of than an old laptop, so that reds and greens look richer'
+describedAsJa:
+  - '画面や印刷機が出せる色の範囲で、高級なディスプレイほど広い'
+  - 'デザインデータでは鮮やかな蛍光グリーンが、普通のモニターに出すとくすんで見える理由'
+  - '目に見える全部の色を表した馬蹄形の図の中に描かれる三角形'
+  - '機器が実際に出せる色と、数字の上にしか存在しない色との境目'
+  - '新しいスマホの画面が古いノートパソコンより多く持っている、赤や緑を濃く見せられる余裕'
+notTheSameAs:
+  - entry: color-space
+    difference: 'the coordinate system that gives a colour its numbers, where the gamut says which of those colours a space or a screen can show'
+usedFor: 'Designers and developers meet gamut when a brand colour looks duller on one screen than on another, when a design file in Display P3 is exported for the web, or when a picker warns that a colour will change. CSS can name colours beyond sRGB, and the browser maps what a screen cannot show. The usual pattern is a plain sRGB value with a wider one layered over it for screens that report the range.'
+checks:
+  - 'The page states the space of every colour it writes and does not assume that bare numbers are in a wide space.'
+  - 'A wide-gamut value sits over a plain sRGB value that works alone, inside a color-gamut query or after a support check.'
+  - 'No meaning depends on a colour that only a wide screen can show: a label, an icon or a shape carries it too.'
+  - 'Contrast is measured on the value that reaches the reader after gamut mapping, not on the value that was written.'
+  - 'A colour that cannot be shown is brought into range on purpose, with hue and lightness kept, and is not left to each screen.'
+read:
+  - title: 'Color gamut'
+    url: 'https://vocab.design/color-gamut'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Color gamut" with the other names "gamut" and "color-gamut media query", the triangle inside the horseshoe, and the rule that wide gamut is decoration and never information'
+  - title: 'Gamut'
+    url: 'https://en.wikipedia.org/wiki/Gamut'
+    publisher: 'Wikipedia'
+    kind: 'Reference'
+    lookFor: 'the opening that a gamut, or colour gamut, is a convex set containing the colours that can be accurately represented by an output device, and the part that compares various systems, including wide-color gamut'
+  - title: 'color-gamut'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/color-gamut'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the keywords srgb, p3 and rec2020, and the statement that the P3 gamut is larger than and includes the sRGB gamut'
+see: []
+platform: any
+tier: 3
+search:
+  keywords:
+    - gamut
+    - color-gamut media query
+    - range
+    - colours
+    - screen
+    - printer
+    - able
+    - show
+    - wider
+    - fancy
+    - display
+    - cheap
+    - one
+    - why
+    - bright
+    - neon
+    - green
+    - design
+    - file
+    - looks
+    - duller
+    - once
+    - shown
+    - ordinary
+    - monitor
+    - triangle
+    - drawn
+    - inside
+    - horseshoe-shaped
+    - chart
+    - all
+    - person
+    - can
+    - see
+    - line
+    - device
+    - really
+    - produce
+    - only
+    - exist
+    - numbers
+    - what
+    - newer
+    - phone
+    - has
+    - more
+    - old
+    - laptop
+    - reds
+    - greens
+    - look
+    - richer
+    - 画面や印刷機が出せる色の範囲で、高級なディスプレイほど広い
+    - デザインデータでは鮮やかな蛍光グリーンが、普通のモニターに出すとくすんで見える理由
+    - 目に見える全部の色を表した馬蹄形の図の中に描かれる三角形
+    - 機器が実際に出せる色と、数字の上にしか存在しない色との境目
+    - 新しいスマホの画面が古いノートパソコンより多く持っている、赤や緑を濃く見せられる余裕
+---
+
+<EntryPage />

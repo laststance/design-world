@@ -1,0 +1,31 @@
+- main:
+  - heading "Color wheel" [level=1]
+  - paragraph:
+    - text: Hue has no ends, so the hues sit on a circle and a relationship between colours becomes an angle. This wheel is drawn from
+    - code: oklch
+    - text: hue angles. Pick a relationship and read where it lands.
+  - group "Relationship to the base hue 25":
+    - text: Relationship to the base hue 25
+    - radio "● Neighbour, 30 degrees" [checked]
+    - text: ● Neighbour, 30 degrees
+    - radio "○ Triad, 120 degrees"
+    - text: ○ Triad, 120 degrees
+    - radio "○ Opposite, 180 degrees"
+    - text: ○ Opposite, 180 degrees
+  - heading "Chosen relationship on the wheel" [level=2]
+  - img "A colour wheel with the base hue 25 marked and the colours of the chosen relationship marked around it"
+  - paragraph: "Neighbour: hue 25 and hue 55, thirty degrees apart. They read as one warm family, so nothing between them clashes."
+  - heading "Three wheels, three answers for red" [level=2]
+  - paragraph: "Paint wheel (red, yellow, blue): green is opposite"
+  - paragraph: "Light wheel (red, green, blue): cyan is opposite"
+  - paragraph:
+    - code: oklch
+    - text: "wheel: hue 29 and hue 209, a teal"
+  - paragraph: Say which wheel you are on. A scheme taken off one wheel and rebuilt on another does not land in the same places.
+  - heading "Equal steps of angle are not equal steps of look" [level=2]
+  - paragraph: "Twelve steps of thirty degrees on an HSL wheel, one HSL lightness: yellow, green and cyan glare, blue and red sink"
+  - paragraph:
+    - text: The same twelve steps on the
+    - code: oklch
+    - text: "wheel at one lightness: the circle is even, so the wheel is a better place to pick from"
+  - paragraph: The wheel picks the family. Lightness and chroma, set afterwards, make the family usable.
