@@ -78,7 +78,9 @@
     "specimens/exhibitions/liquid-glass/Layers.tsx",
     "specimens/exhibitions/liquid-glass/PullApart.tsx",
     "specimens/exhibitions/waiting/Five.tsx",
-    "specimens/exhibitions/waiting/Which.tsx"
+    "specimens/exhibitions/waiting/Which.tsx",
+    "specimens/navigation-rail/NavigationRail.tsx",
+    "specimens/virtual-keyboard/OnScreenKeyboard.tsx"
   ],
   "boundaries": {
     "zones": [
