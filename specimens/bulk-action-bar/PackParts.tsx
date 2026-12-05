@@ -481,7 +481,9 @@ interface PackListMessageProps {
 
 /**
  * The line above the list: a live region that says what the last move did, and the button that brings the sample list
- * back. A screen reader hears each change of the selection here.
+ * back. The button never drops under the sentence: a sentence longer than the room takes a second line beside it, and on
+ * a touch screen the button is as tall as two lines, so that the list under it does not move whatever the last move said.
+ * A screen reader hears each change of the selection here.
  *
  * Every variant draws it once.
  *
@@ -498,8 +500,8 @@ export function PackListMessage({
   dispatch,
 }: PackListMessageProps): ReactElement {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <p className="min-h-5 text-sm text-neutral-300" role="status">
+    <div className="flex items-center justify-between gap-2">
+      <p className="min-h-5 min-w-0 text-sm text-neutral-300" role="status">
         {state.message}
       </p>
       <button

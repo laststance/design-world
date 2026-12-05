@@ -218,6 +218,44 @@ test.describe('the swapped row with the keyboard', { tag: '@desktop' }, () => {
   })
 })
 
+for (const { label, options } of [
+  { label: 'on a phone (390 px, touch)', options: PHONE },
+  { label: "in the stage's 342 px window (touch)", options: STAGE_PHONE },
+] as const) {
+  test.describe(
+    `the question that Delete asks ${label}`,
+    { tag: '@chromium' },
+    () => {
+      test.use(options)
+
+      // One test for each variant whose swapped row holds the question
+      for (const variant of ['toolbar-swap', 'smart-select'] as const) {
+        // protects=nothing moves while Delete asks either; fails_when=the question wraps, or the status line drops its button
+        test(`${variant}: the first pack's row stays within 1 px while Delete asks its question and after Cancel`, async ({
+          page,
+        }) => {
+          // Arrange
+          await openSpecimen(page, variant)
+          await page
+            .getByRole('checkbox', { name: 'Select Aster ledger' })
+            .tap()
+          const tickedTop = await firstRowTop(page)
+
+          // Act
+          await page.getByRole('button', { name: 'Delete 1 pack' }).tap()
+          const askingTop = await firstRowTop(page)
+          await page.getByRole('button', { name: 'Cancel' }).tap()
+          const cancelledTop = await firstRowTop(page)
+
+          // Assert
+          expect(Math.abs(askingTop - tickedTop)).toBeLessThanOrEqual(1)
+          expect(Math.abs(cancelledTop - tickedTop)).toBeLessThanOrEqual(1)
+        })
+      }
+    },
+  )
+}
+
 test.describe(
   'the toolbar swap on a phone, row height',
   { tag: '@chromium' },
