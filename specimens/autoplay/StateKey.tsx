@@ -1,0 +1,104 @@
+import { memo } from 'react'
+import type { ReactElement } from 'react'
+
+import { StateKeyList } from '../shared/StateKeyList.tsx'
+import type { NamedState } from '../shared/StateKeyList.tsx'
+
+import { PHASE_NAMES } from './autoplay-model.ts'
+import {
+  SAMPLE_CLASS,
+  SAMPLE_CLIP_CLASS,
+  SAMPLE_CODE_CLASS,
+} from './class-names.ts'
+
+/** What {@link Sample} draws. */
+interface SampleProps {
+  /** The words in the small clip. */
+  readonly picture: string
+  /** The line under the picture: what tells the state apart. */
+  readonly code: string
+}
+
+/**
+ * A clip pinned in one state, for the state key: a small box with a word for what it shows, and the words that tell the
+ * state apart. It is a picture, so it holds nothing that takes focus.
+ *
+ * @param props - The picture's word and the line under it.
+ * @returns The sample.
+ */
+function Sample({ picture, code }: SampleProps): ReactElement {
+  return (
+    <div className={SAMPLE_CLASS}>
+      <div className={SAMPLE_CLIP_CLASS}>{picture}</div>
+      <code className={SAMPLE_CODE_CLASS}>{code}</code>
+    </div>
+  )
+}
+
+/** The four named states, each with its pinned sample. */
+const NAMED_STATES: readonly NamedState[] = [
+  {
+    id: 'playing',
+    name: PHASE_NAMES.playing,
+    description:
+      'The loop moves. It started by itself because the request was muted, and a Pause control is always there.',
+    sample: (
+      <Sample code={'muted: granted\nplay() resolved'} picture="moving" />
+    ),
+  },
+  {
+    id: 'paused',
+    name: PHASE_NAMES.paused,
+    description:
+      'The reader pressed Pause. The picture stops where it is and the control becomes Play.',
+    sample: (
+      <Sample code={'stopped by a press\nPlay offered'} picture="still" />
+    ),
+  },
+  {
+    id: 'blocked',
+    name: PHASE_NAMES.blocked,
+    description:
+      'The request wanted sound with no press first, so the browser refused. The poster frame waits for a gesture.',
+    sample: (
+      <Sample
+        code={'play() rejected\nNotAllowedError'}
+        picture="poster frame"
+      />
+    ),
+  },
+  {
+    id: 'held',
+    name: PHASE_NAMES.held,
+    description:
+      'The reader asked their system for less motion, so the loop does not start by itself.',
+    sample: (
+      <Sample
+        code={'prefers-reduced-motion\nnot started'}
+        picture="poster frame"
+      />
+    ),
+  },
+]
+
+/**
+ * The key of the clip's four named states, held still and named, each with the words that tell it apart. The live clip
+ * above is the real thing; this is the page naming what each look is.
+ *
+ * The specimen draws it under the facts. It never changes, so it is memoised.
+ *
+ * @returns The key's section.
+ *
+ * @example
+ * ```tsx
+ * <StateKey />
+ * ```
+ */
+export const StateKey = memo(function StateKey(): ReactElement {
+  return (
+    <StateKeyList
+      intro="Every state of the clip, held still and named. Choose a request, then Pause, Play and Sound above to put the live clip in each of them."
+      states={NAMED_STATES}
+    />
+  )
+})
