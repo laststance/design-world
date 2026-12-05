@@ -40,7 +40,7 @@ export const STANDARD_POPUP_CLASS = `${POPUP_CLASS} pointer-events-auto`
 
 /** The part under the title that holds the facts: it scrolls within the part of the sheet that shows, and takes the keyboard. */
 export const CONTENT_CLASS =
-  'min-h-0 flex-1 touch-auto overflow-y-auto overscroll-contain px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white'
+  'min-h-0 flex-1 touch-auto overflow-y-auto overscroll-contain px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white'
 
 /**
  * The drag handle's zone: 96 by 44 px, so that a finger or a pointer finds it, with the bar drawn inside. It is no

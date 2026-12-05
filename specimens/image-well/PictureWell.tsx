@@ -1,6 +1,10 @@
 import type { Dispatch, KeyboardEvent, ReactElement, RefObject } from 'react'
 
-import { WELL_CLASS, WELL_INPUT_CLASS } from './class-names.ts'
+import {
+  WELL_CLASS,
+  WELL_INPUT_CLASS,
+  WELL_LABEL_CLASS,
+} from './class-names.ts'
 import type { WellHandlers } from './use-well-intake.ts'
 import {
   ACCEPTED_TYPES,
@@ -72,17 +76,20 @@ export function PictureWell({
       role="group"
     >
       <WellFace phase={phaseOf(state)} picture={picture} />
-      <input
-        accept={ACCEPTED_TYPES.join(',')}
-        aria-describedby={describedBy}
-        aria-label={wellName(picture)}
-        className={WELL_INPUT_CLASS}
-        data-specimen-start=""
-        onChange={handlers.onChoose}
-        onKeyDown={pressKey}
-        ref={inputRef}
-        type="file"
-      />
+      {/* The label is the box that draws the invisible input, so that its focus and its place are the well's */}
+      <label className={WELL_LABEL_CLASS}>
+        <input
+          accept={ACCEPTED_TYPES.join(',')}
+          aria-describedby={describedBy}
+          aria-label={wellName(picture)}
+          className={WELL_INPUT_CLASS}
+          data-specimen-start=""
+          onChange={handlers.onChoose}
+          onKeyDown={pressKey}
+          ref={inputRef}
+          type="file"
+        />
+      </label>
     </div>
   )
 }

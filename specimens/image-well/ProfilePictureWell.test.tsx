@@ -90,8 +90,8 @@ function wellInput(): HTMLInputElement {
  * @throws When the specimen has no well.
  */
 function wellBox(): HTMLElement {
-  const box = wellInput().parentElement
-  // The input stands inside the well's box
+  const box = wellInput().closest<HTMLElement>('[role="group"]')
+  // The input stands in its label, inside the well's box
   if (box === null) {
     throw new Error('The input has no well.')
   }

@@ -29,6 +29,9 @@ export const PINNED_WELL_CLASS = {
   focus: 'outline-2 outline-offset-2 outline-white',
 } as const
 
+/** The label of the file input: as large as the well, so that it is the box that draws the invisible input. */
+export const WELL_LABEL_CLASS = 'absolute inset-0 block cursor-pointer'
+
 /** The real file input: invisible, as large as the well, so that a press anywhere on the well presses it. */
 export const WELL_INPUT_CLASS =
   'absolute inset-0 size-full cursor-pointer opacity-0'
