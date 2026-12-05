@@ -4,7 +4,7 @@
   "title": "Inspector",
   "origin": "trial",
   "credit": "Made for this site, December 2026, from an idea tried in a product",
-  "keptBecause": "The list has no check boxes: modifier clicks select, and a side panel names the selection, lists its members and holds the actions, as a file manager's does.",
+  "keptBecause": "In a list of template packs: the list has no check boxes: modifier clicks select, and a side panel names the selection, lists its members and holds the actions, as a file manager's does.",
   "platform": "desktop",
   "movesByItself": false,
   "stillState": "closed",
