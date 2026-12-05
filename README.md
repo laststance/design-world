@@ -73,8 +73,8 @@ file.
   description its one-sentence definition. The other keys:
   - `area`: the folder's name.
   - `otherNames`: other names of the pattern.
-  - `describedAs`: two to five phrases people use before they know the name.
-  - `describedAsJa`: two to five such phrases in Japanese.
+  - `describedAs`: two to ten phrases people use before they know the name.
+  - `describedAsJa`: two to ten such phrases in Japanese.
   - `notTheSameAs`: near entries, each with `entry` (an entry id) and `difference`; none by default.
   - `usedFor`: where the thing is usually used and the job it does there (feedback, choice, navigation, waiting and so
     on), in 2 to 4 sentences of 200 to 400 characters, in the site's own words and never holding the retired word

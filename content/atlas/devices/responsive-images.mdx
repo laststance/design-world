@@ -14,12 +14,22 @@ describedAs:
   - 'why a huge photo makes a phone download megabytes for no reason'
   - 'one photo that exists as several files in different widths, each ready for a different screen'
   - 'a sharper version of a photo that only loads on a high-density screen like a Retina laptop'
+  - shop pages crawl on mobile data because every photo is huge
+  - the browser choosing a narrow, medium or wide copy of a photo
+  - photo galleries saving bandwidth by sending small handsets a lighter file
+  - text jumping down once a photo finishes loading on a slow connection
+  - portfolio photos blurry on a sharp monitor yet heavy on a phone
 describedAsJa:
   - '携帯では小さなファイル、大きな画面では大きなファイルを読む画像'
   - '複数の大きさを用意して、ブラウザが適切なものを選ぶ1枚の画像'
   - '巨大な写真のせいで、スマホが無駄に何メガバイトも読み込むこと'
   - '画面ごとに使える、幅の違う何種類ものファイルとして用意された1枚の写真'
   - '高精細な画面でだけ、より鮮明な版が読み込まれる写真'
+  - モバイル回線でショップのページが遅いのは、写真が大きすぎるせいかもしれない
+  - 画質を保ったまま通信量を抑えて、読み込みを速くする方法
+  - 同じ写真の小・中・大のファイルを並べて書き、ブラウザに選ばせる指定
+  - 写真が読み込み終わると本文がガクッと下がるのを防ぐ、場所の確保
+  - スマホでは軽く、高精細モニターではぼやけない写真の出し方
 notTheSameAs: []
 usedFor: 'Photo-heavy pages such as shops, news sites and portfolios show the same picture to a small phone and to a large sharp monitor. Offering several sizes lets each device fetch only what it needs, which saves data and speeds up loading while keeping the picture crisp. Reserving the space in advance also stops the text from jumping when the image appears.'
 checks:
@@ -83,11 +93,49 @@ search:
     - like
     - retina
     - laptop
+    - shop
+    - pages
+    - crawl
+    - mobile
+    - data
+    - because
+    - every
+    - choosing
+    - narrow
+    - medium
+    - wide
+    - copy
+    - galleries
+    - saving
+    - bandwidth
+    - sending
+    - handsets
+    - lighter
+    - text
+    - jumping
+    - down
+    - once
+    - finishes
+    - loading
+    - slow
+    - connection
+    - portfolio
+    - photos
+    - blurry
+    - sharp
+    - monitor
+    - yet
+    - heavy
     - 携帯では小さなファイル、大きな画面では大きなファイルを読む画像
     - 複数の大きさを用意して、ブラウザが適切なものを選ぶ1枚の画像
     - 巨大な写真のせいで、スマホが無駄に何メガバイトも読み込むこと
     - 画面ごとに使える、幅の違う何種類ものファイルとして用意された1枚の写真
     - 高精細な画面でだけ、より鮮明な版が読み込まれる写真
+    - モバイル回線でショップのページが遅いのは、写真が大きすぎるせいかもしれない
+    - 画質を保ったまま通信量を抑えて、読み込みを速くする方法
+    - 同じ写真の小・中・大のファイルを並べて書き、ブラウザに選ばせる指定
+    - 写真が読み込み終わると本文がガクッと下がるのを防ぐ、場所の確保
+    - スマホでは軽く、高精細モニターではぼやけない写真の出し方
 ---
 
 <EntryPage />

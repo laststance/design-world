@@ -14,12 +14,22 @@ describedAs:
   - 'a coloured strip beside code that shows author initials and a short message'
   - 'the screen you open to find out why a strange line exists and who wrote it'
   - 'lines grouped in blocks, each block labelled with a short note like 2 weeks ago'
+  - credits each line of source to whoever edited it last
+  - heat shading showing which parts of a file were rewritten recently
+  - lines I just typed show as not yet saved to history
+  - follow a strange line back to the review thread that introduced it
+  - short commit hash and relative age beside each chunk of a file
 describedAsJa:
   - '各行の左に名前と日付が列で並んでいるソースコード'
   - '行ごとに最後に変えた人が分かり、古さで色が薄くなるファイル表示'
   - 'コードの横に、作者のイニシャルと短いメモが入った色付きの帯'
   - '変な行がなぜあるのか、誰が書いたのかを調べるために開く画面'
   - '行がまとまりごとに分かれ、「2週間前」のような短い注釈が付いたもの'
+  - ソースの各行を最後に書き換えた同僚の名前に結びつけて見せる画面
+  - 最近いじった部分ほど濃く色が付き、何年も触っていない所は薄い表示
+  - まだコミットしていない行は、昔の作者の名前ではなく未保存と出る
+  - 不思議な行を見つけて、それを入れた変更の経緯までたどりたい
+  - 短い識別子と「3か月前」のような経過時間が、まとまりごとの左に並ぶ
 notTheSameAs:
   - entry: code-block
     difference: 'shows lines of code to read or copy, with no history; a blame view puts the last change of each line beside it'
@@ -102,11 +112,41 @@ search:
     - '2'
     - weeks
     - ago
+    - credits
+    - whoever
+    - edited
+    - heat
+    - shading
+    - showing
+    - parts
+    - were
+    - rewritten
+    - recently
+    - i
+    - just
+    - typed
+    - show
+    - yet
+    - saved
+    - follow
+    - back
+    - review
+    - thread
+    - introduced
+    - commit
+    - hash
+    - relative
+    - chunk
     - 各行の左に名前と日付が列で並んでいるソースコード
     - 行ごとに最後に変えた人が分かり、古さで色が薄くなるファイル表示
     - コードの横に、作者のイニシャルと短いメモが入った色付きの帯
     - 変な行がなぜあるのか、誰が書いたのかを調べるために開く画面
     - 行がまとまりごとに分かれ、「2週間前」のような短い注釈が付いたもの
+    - ソースの各行を最後に書き換えた同僚の名前に結びつけて見せる画面
+    - 最近いじった部分ほど濃く色が付き、何年も触っていない所は薄い表示
+    - まだコミットしていない行は、昔の作者の名前ではなく未保存と出る
+    - 不思議な行を見つけて、それを入れた変更の経緯までたどりたい
+    - 短い識別子と「3か月前」のような経過時間が、まとまりごとの左に並ぶ
 ---
 
 <EntryPage />

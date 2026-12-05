@@ -14,12 +14,22 @@ describedAs:
   - 'the reason a dialog looks higher than a card, which looks higher than the page behind it'
   - 'on a dark screen, the way a higher panel is a little lighter than the one under it because a shadow would not show'
   - 'a rule that stops every component from inventing its own drop shadow'
+  - design tokens ranking each surface from flat on the page to floating
+  - floating action button that should look nearer than the cards beneath
+  - two cards that overlap yet look equally high
+  - a stepped scale telling every new component how far to float
+  - ranking menus, dialogs and cards by how near they appear
 describedAsJa:
   - 'カードがページの手前にどれくらい浮いて見えるかを、下の柔らかい影で表したもの'
   - 'アプリ内のすべての箱やメニューやダイアログが、決まった少数の高さのどれか一つを持つ仕組み'
   - 'ダイアログがカードより高く、カードが背景のページより高く見える理由'
   - '暗い画面では影が見えないので、高いパネルほど下のパネルより少し明るくして高さを伝える方法'
   - '部品ごとに勝手な影を付けるのをやめさせるための取り決め'
+  - 浮き上がって見える度合いを、平らから最前面まで数段階の名前で管理すること
+  - フローティングボタンがその下のカードより手前に見えるようにしたい
+  - ボタンやメニューやモーダルのどれを一番手前に見せるかの序列
+  - 重なった二枚のカードが同じ高さに見えて、どちらが上か分からない問題
+  - デザインシステムで、各コンポーネントに割り当てる影の段階表
 notTheSameAs:
   - entry: box-shadow
     difference: 'the CSS property that draws one shadow; elevation is the named scale that decides which shadow a surface gets, and it can be shown with a tint instead'
@@ -93,11 +103,44 @@ search:
     - inventing
     - own
     - drop
+    - design
+    - tokens
+    - ranking
+    - each
+    - surface
+    - flat
+    - floating
+    - action
+    - button
+    - should
+    - look
+    - nearer
+    - cards
+    - beneath
+    - two
+    - overlap
+    - yet
+    - equally
+    - high
+    - stepped
+    - scale
+    - telling
+    - new
+    - menus
+    - dialogs
+    - near
+    - they
+    - appear
     - カードがページの手前にどれくらい浮いて見えるかを、下の柔らかい影で表したもの
     - アプリ内のすべての箱やメニューやダイアログが、決まった少数の高さのどれか一つを持つ仕組み
     - ダイアログがカードより高く、カードが背景のページより高く見える理由
     - 暗い画面では影が見えないので、高いパネルほど下のパネルより少し明るくして高さを伝える方法
     - 部品ごとに勝手な影を付けるのをやめさせるための取り決め
+    - 浮き上がって見える度合いを、平らから最前面まで数段階の名前で管理すること
+    - フローティングボタンがその下のカードより手前に見えるようにしたい
+    - ボタンやメニューやモーダルのどれを一番手前に見せるかの序列
+    - 重なった二枚のカードが同じ高さに見えて、どちらが上か分からない問題
+    - デザインシステムで、各コンポーネントに割り当てる影の段階表
 ---
 
 <EntryPage />
