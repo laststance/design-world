@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { specimenWindowOf } from './specimen-window.ts'
+import { narrowWindowOf, specimenWindowOf } from './specimen-window.ts'
 
 test('runs web, desktop and terminal variants in a 1024 by 576 window', () => {
   // Arrange
@@ -26,4 +26,18 @@ test('runs a mobile variant in an upright 390 by 844 window', () => {
 
   // Assert
   expect(window).toEqual({ widthPx: 390, heightPx: 844 })
+})
+
+test("gives a phone's stage a window as wide as the stage for a wide variant and for a mobile one, which differ in height", () => {
+  // Arrange
+  const platforms = ['web', 'mobile'] as const
+
+  // Act
+  const windows = platforms.map(narrowWindowOf)
+
+  // Assert
+  expect(windows).toEqual([
+    { widthPx: 342, heightPx: 576 },
+    { widthPx: 342, heightPx: 844 },
+  ])
 })

@@ -59,9 +59,11 @@ export interface FirstScreenView {
  * @returns The narrow still, or `null` for a variant that has none.
  */
 function narrowStillOf(variant: Variant): StageVariantView['narrowStill'] {
-  const window = narrowWindowOf(variant.platform)
-  return window !== null && variant.hasNarrowStill
-    ? { address: stillAddress(variant.id, 'narrow'), window }
+  return variant.hasNarrowStill
+    ? {
+        address: stillAddress(variant.id, 'narrow'),
+        window: narrowWindowOf(variant.platform),
+      }
     : null
 }
 
