@@ -23,6 +23,7 @@
         "scripts/check-live-site.ts",
         "scripts/daily-rebuild.ts",
         "scripts/record-specimens.ts",
+        "scripts/search-proof.ts",
         "scripts/review.ts",
         "scripts/spec-status.ts"
       ],

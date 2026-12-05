@@ -259,18 +259,24 @@ test('the content comes from its files through the catalog alone: of the modules
     'blume.config.ts',
     // The real path of the command that runs, to tell which of Blume's commands it is
     'lib/blume-command.ts',
+    // The search index a build wrote (dist/blume-search.json), which the search proof asks of Blume's own search
+    'lib/blume-search.ts',
     // The content: every page, source and variant file, and whether a variant has its stills and its tree
     'lib/catalog.ts',
     // The host files of a build and of the checkout (vercel.json, _headers, _redirects)
     'lib/host-headers.ts',
     // The inventory of the world's interface names (lib/inventory.json), which is no content of the site: it checks the file with its schema
     'lib/inventory.ts',
+    // The search proof's own data, no content of the site: the questions and the results it keeps in lib/
+    'lib/search-proof.ts',
     // The Markdown twins a build has written, and the full file of each section it writes from them
     'lib/section-llms.ts',
     // The entries' files, whose search keywords it writes anew (pnpm keywords:fix)
     'scripts/fix-keywords.ts',
     // The proof file by which a script knows the server of the build it started
     'scripts/own-build-server.ts',
+    // The search proof's results, which it writes (pnpm search:proof)
+    'scripts/search-proof.ts',
     // The stills and trees it writes beside the variants' files
     'scripts/specimen-recording.ts',
     // The code under specimens/ and what it imports, for the style sheets' scan

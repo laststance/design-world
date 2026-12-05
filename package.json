@@ -14,6 +14,7 @@
     "preview": "blume preview",
     "specimens:record": "pnpm build && jiti scripts/record-specimens.ts",
     "keywords:fix": "jiti scripts/fix-keywords.ts",
+    "search:proof": "SITE_URL= VERCEL= pnpm build && jiti scripts/search-proof.ts",
     "check": "jiti scripts/check-content.ts",
     "live": "jiti scripts/check-live-site.ts",
     "rebuild:daily": "jiti scripts/daily-rebuild.ts",

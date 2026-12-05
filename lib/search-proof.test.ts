@@ -5,7 +5,11 @@ import {
   charactersOf,
   isOnlyAName,
   languageGap,
+  parseProof,
   parseQuestions,
+  proofOf,
+  proofPasses,
+  readProof,
   readQuestions,
   requiredQuestionCount,
   sharedRun,
@@ -377,4 +381,243 @@ test('half of all the questions, the pending ones too, are English and half Japa
 
   // Assert
   expect(gap).toBeLessThanOrEqual(1)
+})
+
+/** The routes of a made-up site, as the search ranks them. */
+const BADGE = '/atlas/components/badge'
+const DRAWER = '/atlas/components/drawer'
+
+test('puts the rank of the entry a question asks for into the proof, with the first three pages the search gave', () => {
+  // Arrange
+  const questions: SearchQuestion[] = [
+    {
+      entry: 'badge',
+      language: 'en',
+      text: 'the little red number on an app icon',
+    },
+    {
+      entry: 'drawer',
+      language: 'ja',
+      text: '画面の端からすっと出てくる板のようなもの',
+    },
+  ]
+
+  // Act
+  const proof = proofOf({
+    liveEntries: 2,
+    indexedPages: 5,
+    pending: 1,
+    questions,
+    addressOf: new Map([
+      ['badge', BADGE],
+      ['drawer', DRAWER],
+    ]),
+    routesOf: [
+      [
+        '/atlas/components',
+        '/atlas/components/alert',
+        '/atlas/components/skeleton',
+        '/atlas/components/tag',
+        BADGE,
+      ],
+      [DRAWER, BADGE],
+    ],
+  })
+
+  // Assert
+  expect(proof.questions).toEqual([
+    {
+      entry: 'badge',
+      language: 'en',
+      text: 'the little red number on an app icon',
+      address: BADGE,
+      rank: 5,
+      top3: [
+        '/atlas/components',
+        '/atlas/components/alert',
+        '/atlas/components/skeleton',
+      ],
+      hit: false,
+    },
+    {
+      entry: 'drawer',
+      language: 'ja',
+      text: '画面の端からすっと出てくる板のようなもの',
+      address: DRAWER,
+      rank: 1,
+      top3: [DRAWER, BADGE],
+      hit: true,
+    },
+  ])
+})
+
+test('counts a question whose entry the search did not rank at all as a miss with no rank', () => {
+  // Arrange
+  const questions: SearchQuestion[] = [
+    {
+      entry: 'drawer',
+      language: 'ja',
+      text: '画面の端からすっと出てくる板のようなもの',
+    },
+  ]
+
+  // Act
+  const proof = proofOf({
+    liveEntries: 1,
+    indexedPages: 3,
+    pending: 0,
+    questions,
+    addressOf: new Map([['drawer', DRAWER]]),
+    routesOf: [[]],
+  })
+
+  // Assert
+  expect(proof.questions[0]).toMatchObject({ rank: null, top3: [], hit: false })
+  expect(proof.totals.japanese).toEqual({ active: 1, hits: 0, hitRate: 0 })
+})
+
+test('totals the hits of all the questions and of each language, with the share to four places', () => {
+  // Arrange
+  const questions: SearchQuestion[] = [
+    { entry: 'badge', language: 'en', text: 'one' },
+    { entry: 'drawer', language: 'en', text: 'two' },
+    { entry: 'alert', language: 'en', text: 'three' },
+    { entry: 'tag', language: 'ja', text: '四' },
+  ]
+
+  // Act
+  const proof = proofOf({
+    liveEntries: 4,
+    indexedPages: 9,
+    pending: 2,
+    questions,
+    addressOf: new Map([
+      ['badge', BADGE],
+      ['drawer', DRAWER],
+      ['alert', '/atlas/components/alert'],
+      ['tag', '/atlas/components/tag'],
+    ]),
+    routesOf: [[BADGE], [DRAWER], [], ['/atlas/components/tag']],
+  })
+
+  // Assert
+  expect(proof.totals).toEqual({
+    liveEntries: 4,
+    indexedPages: 9,
+    pending: 2,
+    all: { active: 4, hits: 3, hitRate: 0.75 },
+    english: { active: 3, hits: 2, hitRate: 0.6667 },
+    japanese: { active: 1, hits: 1, hitRate: 1 },
+  })
+})
+
+test('refuses to pair the questions with answers when there are not as many answers as questions', () => {
+  // Arrange
+  const questions: SearchQuestion[] = [
+    { entry: 'badge', language: 'en', text: 'one' },
+  ]
+
+  // Act
+  const pairing = () =>
+    proofOf({
+      liveEntries: 1,
+      indexedPages: 1,
+      pending: 0,
+      questions,
+      addressOf: new Map([['badge', BADGE]]),
+      routesOf: [],
+    })
+
+  // Assert
+  expect(pairing).toThrow('1 questions were asked and 0 answers came back.')
+})
+
+test('the proof passes at 19 hits of 20 questions and fails at 18, whatever the rounding of the share', () => {
+  // Arrange
+  const proofWith = (hits: number, active: number) =>
+    parseProof(
+      JSON.stringify({
+        topRanks: 3,
+        requiredHitPercent: 95,
+        totals: {
+          liveEntries: active,
+          indexedPages: active,
+          pending: 0,
+          all: { active, hits, hitRate: hits / active },
+          english: { active, hits, hitRate: hits / active },
+          japanese: { active: 0, hits: 0, hitRate: 1 },
+        },
+        questions: [],
+      }),
+    )
+
+  // Act
+  const results = [
+    proofPasses(proofWith(19, 20)),
+    proofPasses(proofWith(18, 20)),
+    proofPasses(proofWith(57, 60)),
+    proofPasses(proofWith(56, 60)),
+  ]
+
+  // Assert
+  expect(results).toEqual([true, false, true, false])
+})
+
+test('the proof file refuses a key it does not know', () => {
+  // Arrange
+  const text = JSON.stringify({ topRanks: 3, requiredHitPercent: 95, extra: 1 })
+
+  // Act
+  const parsing = () => parseProof(text)
+
+  // Assert
+  expect(parsing).toThrow('lib/search-results.json is wrong')
+})
+
+test('the recorded results are those of the questions asked now: the same entries, languages and words, in the order of the question file, with the counts of the live entries', () => {
+  // Arrange
+  const catalog = loadCatalog()
+  const { active, pending } = splitByLiveness(
+    readQuestions(),
+    new Set(catalog.entries.map((entry) => entry.id)),
+  )
+
+  // Act
+  const proof = readProof()
+
+  // Assert
+  expect(
+    proof.questions.map(({ entry, language, text }) => ({
+      entry,
+      language,
+      text,
+    })),
+  ).toEqual(active)
+  expect(proof.totals.liveEntries).toBe(catalog.entries.length)
+  expect(proof.totals.pending).toBe(pending.length)
+  expect(proof.totals.all.active).toBe(active.length)
+})
+
+test('every recorded result agrees with itself: a hit is a rank of three or less, the first three pages start the list, and the totals add up', () => {
+  // Arrange
+  const proof = readProof()
+
+  // Act
+  const disagreements = proof.questions.flatMap((result) => {
+    const hit = result.rank !== null && result.rank <= 3
+    const listedFirst = result.rank !== null && result.rank <= 3
+    // The entry's own page stands in the first three exactly when the question hit
+    const inTopThree = result.top3.includes(result.address)
+    return hit === result.hit && listedFirst === inTopThree
+      ? []
+      : [`${result.entry}:${result.language}`]
+  })
+  const hits = proof.questions.filter(({ hit }) => hit).length
+
+  // Assert
+  expect(disagreements).toEqual([])
+  expect(proof.totals.all.hits).toBe(hits)
+  expect(proof.totals.english.active + proof.totals.japanese.active).toBe(
+    proof.totals.all.active,
+  )
 })

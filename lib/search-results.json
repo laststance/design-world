@@ -1,0 +1,511 @@
+{
+  "topRanks": 3,
+  "requiredHitPercent": 95,
+  "totals": {
+    "liveEntries": 87,
+    "indexedPages": 99,
+    "pending": 30,
+    "all": { "active": 45, "hits": 15, "hitRate": 0.3333 },
+    "english": { "active": 23, "hits": 15, "hitRate": 0.6522 },
+    "japanese": { "active": 22, "hits": 0, "hitRate": 0 }
+  },
+  "questions": [
+    {
+      "entry": "alert",
+      "language": "ja",
+      "text": "操作がうまくいったかどうかを知らせる、色のついた帯みたいな通知",
+      "address": "/atlas/components/alert",
+      "rank": null,
+      "top3": [],
+      "hit": false
+    },
+    {
+      "entry": "backdrop-blur",
+      "language": "en",
+      "text": "a half see-through pane with the picture behind it all smudged and soft",
+      "address": "/atlas/effects/backdrop-blur",
+      "rank": 17,
+      "top3": [
+        "/atlas/typography/letter-spacing",
+        "/atlas/components/alert",
+        "/atlas/components/banner"
+      ],
+      "hit": false
+    },
+    {
+      "entry": "badge",
+      "language": "en",
+      "text": "the little red number on an app icon",
+      "address": "/atlas/components/badge",
+      "rank": 2,
+      "top3": [
+        "/atlas/motion/reduced-motion",
+        "/atlas/components/badge",
+        "/atlas/components/form-field"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "border-radius",
+      "language": "ja",
+      "text": "四角い箱の角を丸くする指定",
+      "address": "/atlas/effects/border-radius",
+      "rank": null,
+      "top3": [],
+      "hit": false
+    },
+    {
+      "entry": "box-shadow",
+      "language": "en",
+      "text": "that soft dark edge that makes a card look like it floats above the page",
+      "address": "/atlas/effects/box-shadow",
+      "rank": 1,
+      "top3": [
+        "/atlas/effects/box-shadow",
+        "/atlas/components/banner",
+        "/atlas/color/dark-mode"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "breadcrumbs",
+      "language": "en",
+      "text": "the small trail of links near a page title that goes Home, then a category, then this page",
+      "address": "/atlas/components/breadcrumbs",
+      "rank": 4,
+      "top3": [
+        "/atlas/components/banner",
+        "/atlas/components/alert",
+        "/atlas/components/pagination"
+      ],
+      "hit": false
+    },
+    {
+      "entry": "card",
+      "language": "ja",
+      "text": "写真とタイトルと文章をひとまとめにした四角いブロック",
+      "address": "/atlas/components/card",
+      "rank": null,
+      "top3": [],
+      "hit": false
+    },
+    {
+      "entry": "centering",
+      "language": "en",
+      "text": "how to make a box sit in the exact center, both sideways and up and down",
+      "address": "/atlas/layout/centering",
+      "rank": 1,
+      "top3": [
+        "/atlas/layout/centering",
+        "/atlas/components/banner",
+        "/atlas/typography/text-alignment"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "checkbox",
+      "language": "ja",
+      "text": "四角にチェックを入れて、当てはまるものを全部選べる欄",
+      "address": "/atlas/components/checkbox",
+      "rank": null,
+      "top3": [],
+      "hit": false
+    },
+    {
+      "entry": "dark-mode",
+      "language": "en",
+      "text": "switching an app to a dark look so it is easier on the eyes at night",
+      "address": "/atlas/color/dark-mode",
+      "rank": 2,
+      "top3": [
+        "/atlas/components/banner",
+        "/atlas/color/dark-mode",
+        "/atlas/components/alert"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "divider",
+      "language": "ja",
+      "text": "項目と項目の間に引いてある薄い線",
+      "address": "/atlas/components/divider",
+      "rank": null,
+      "top3": [],
+      "hit": false
+    },
+    {
+      "entry": "drawer",
+      "language": "ja",
+      "text": "画面の端からすっと出てくる板のようなもの",
+      "address": "/atlas/components/drawer",
+      "rank": null,
+      "top3": [],
+      "hit": false
+    },
+    {
+      "entry": "ease-out",
+      "language": "en",
+      "text": "motion that begins with a burst and then gently settles into place",
+      "address": "/atlas/motion/ease-out",
+      "rank": 4,
+      "top3": [
+        "/atlas/layout/centering",
+        "/atlas/components/alert",
+        "/atlas/components/banner"
+      ],
+      "hit": false
+    },
+    {
+      "entry": "empty-state",
+      "language": "en",
+      "text": "the friendly screen with an illustration when a list has no items yet",
+      "address": "/atlas/patterns/empty-state",
+      "rank": 2,
+      "top3": [
+        "/atlas/components/banner",
+        "/atlas/patterns/empty-state",
+        "/atlas/components/alert"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "gutter",
+      "language": "en",
+      "text": "the thin lane of nothing separating one column from the next",
+      "address": "/atlas/layout/gutter",
+      "rank": 8,
+      "top3": [
+        "/atlas/patterns/kanban-board",
+        "/atlas/patterns/empty-state",
+        "/atlas/layout/layout-grid"
+      ],
+      "hit": false
+    },
+    {
+      "entry": "hex-color-code",
+      "language": "ja",
+      "text": "#ff8800 のようにシャープから始まる色の書き方",
+      "address": "/atlas/color/hex-color-code",
+      "rank": null,
+      "top3": [],
+      "hit": false
+    },
+    {
+      "entry": "hover-effect",
+      "language": "ja",
+      "text": "カーソルを重ねた途端に色が変わったりふわっと浮いたりする動き",
+      "address": "/atlas/motion/hover-effect",
+      "rank": null,
+      "top3": [],
+      "hit": false
+    },
+    {
+      "entry": "insertion-caret",
+      "language": "en",
+      "text": "the blinking line in a text box that shows where my typing will go",
+      "address": "/atlas/components/insertion-caret",
+      "rank": 1,
+      "top3": [
+        "/atlas/components/insertion-caret",
+        "/atlas/color/linear-gradient",
+        "/atlas/typography/line-height"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "italic",
+      "language": "ja",
+      "text": "斜めに傾いた文字",
+      "address": "/atlas/typography/italic",
+      "rank": null,
+      "top3": [],
+      "hit": false
+    },
+    {
+      "entry": "kanban-board",
+      "language": "en",
+      "text": "a board with To Do, Doing and Done columns where you drag sticky notes across",
+      "address": "/atlas/patterns/kanban-board",
+      "rank": 1,
+      "top3": [
+        "/atlas/patterns/kanban-board",
+        "/atlas/color/semantic-colors",
+        "/atlas/components/banner"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "keyframe-animation",
+      "language": "ja",
+      "text": "途中の動きを段階ごとに決めて、自動で動かす仕組み",
+      "address": "/atlas/motion/keyframe-animation",
+      "rank": null,
+      "top3": [],
+      "hit": false
+    },
+    {
+      "entry": "line-height",
+      "language": "en",
+      "text": "the gap between lines of a paragraph that makes it easier to read",
+      "address": "/atlas/typography/line-height",
+      "rank": 10,
+      "top3": [
+        "/atlas/typography/italic",
+        "/atlas/components/banner",
+        "/atlas/typography/text-alignment"
+      ],
+      "hit": false
+    },
+    {
+      "entry": "linear-gradient",
+      "language": "ja",
+      "text": "背景が左から右へじわっと色が変わっていくやつ",
+      "address": "/atlas/color/linear-gradient",
+      "rank": null,
+      "top3": [],
+      "hit": false
+    },
+    {
+      "entry": "margin",
+      "language": "ja",
+      "text": "箱の外側にあけるすき間",
+      "address": "/atlas/layout/margin",
+      "rank": null,
+      "top3": [],
+      "hit": false
+    },
+    {
+      "entry": "minimalism",
+      "language": "en",
+      "text": "a very clean look with lots of empty room and hardly anything on the screen",
+      "address": "/atlas/styles/minimalism",
+      "rank": 1,
+      "top3": [
+        "/atlas/styles/minimalism",
+        "/atlas/layout/whitespace",
+        "/atlas/components/alert"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "modal",
+      "language": "en",
+      "text": "a window that jumps up over the app and blocks everything else until I press OK",
+      "address": "/atlas/components/modal",
+      "rank": 24,
+      "top3": [
+        "/atlas/components/window",
+        "/atlas/components/alert",
+        "/atlas/components/inline-alert"
+      ],
+      "hit": false
+    },
+    {
+      "entry": "monospaced-font",
+      "language": "en",
+      "text": "the typewriter-looking letters used for code, where every letter is equally wide",
+      "address": "/atlas/typography/monospaced-font",
+      "rank": 2,
+      "top3": [
+        "/atlas/typography/letter-spacing",
+        "/atlas/typography/monospaced-font",
+        "/atlas/typography/serif-typeface"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "pagination",
+      "language": "en",
+      "text": "the row of 1 2 3 ... 10 at the bottom of a list of search results",
+      "address": "/atlas/components/pagination",
+      "rank": 14,
+      "top3": [
+        "/atlas/components/alert",
+        "/atlas/color/linear-gradient",
+        "/atlas/components/banner"
+      ],
+      "hit": false
+    },
+    {
+      "entry": "pointer",
+      "language": "ja",
+      "text": "マウスを動かすと一緒に動く矢印の形",
+      "address": "/atlas/components/pointer",
+      "rank": null,
+      "top3": [],
+      "hit": false
+    },
+    {
+      "entry": "progress-bar",
+      "language": "ja",
+      "text": "ダウンロードの進み具合を左から埋まっていく帯で見せるやつ",
+      "address": "/atlas/components/progress-bar",
+      "rank": null,
+      "top3": [],
+      "hit": false
+    },
+    {
+      "entry": "reduced-motion",
+      "language": "en",
+      "text": "a setting for anyone who gets dizzy when things move around on screens",
+      "address": "/atlas/motion/reduced-motion",
+      "rank": 1,
+      "top3": [
+        "/atlas/motion/reduced-motion",
+        "/atlas/components/form-field",
+        "/atlas/components/switch"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "responsive-layout",
+      "language": "ja",
+      "text": "画面の幅に合わせて並び方が変わるページの作り",
+      "address": "/atlas/layout/responsive-layout",
+      "rank": null,
+      "top3": [],
+      "hit": false
+    },
+    {
+      "entry": "scrollbar",
+      "language": "ja",
+      "text": "長いページの右端にある、動かすと上下に移れる細い棒",
+      "address": "/atlas/components/scrollbar",
+      "rank": null,
+      "top3": [],
+      "hit": false
+    },
+    {
+      "entry": "semantic-colors",
+      "language": "ja",
+      "text": "成功は緑、危険は赤のように、意味が決まっている色",
+      "address": "/atlas/color/semantic-colors",
+      "rank": null,
+      "top3": [],
+      "hit": false
+    },
+    {
+      "entry": "serif-typeface",
+      "language": "ja",
+      "text": "文字の端に小さな飾りがある、明朝体みたいな書体",
+      "address": "/atlas/typography/serif-typeface",
+      "rank": null,
+      "top3": [],
+      "hit": false
+    },
+    {
+      "entry": "sidebar-layout",
+      "language": "ja",
+      "text": "左に細いメニュー、右に広い本文が並んでいる二列の画面",
+      "address": "/atlas/layout/sidebar-layout",
+      "rank": null,
+      "top3": [],
+      "hit": false
+    },
+    {
+      "entry": "skeleton",
+      "language": "en",
+      "text": "grey boxes that shimmer where the text will appear while a page loads",
+      "address": "/atlas/components/skeleton",
+      "rank": 2,
+      "top3": [
+        "/atlas/components/alert",
+        "/atlas/components/skeleton",
+        "/atlas/components/banner"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "slider",
+      "language": "en",
+      "text": "the little handle you pull along a bar to make the volume louder",
+      "address": "/atlas/components/slider",
+      "rank": 1,
+      "top3": [
+        "/atlas/components/slider",
+        "/atlas/components/banner",
+        "/atlas/color/linear-gradient"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "spinner",
+      "language": "en",
+      "text": "that little circle going round and round while an app thinks",
+      "address": "/atlas/components/spinner",
+      "rank": 6,
+      "top3": [
+        "/atlas/components/banner",
+        "/atlas/effects/border-radius",
+        "/atlas/layout/sidebar-layout"
+      ],
+      "hit": false
+    },
+    {
+      "entry": "sticky-positioning",
+      "language": "en",
+      "text": "a header that scrolls away and then stays stuck to the top of the screen",
+      "address": "/atlas/layout/sticky-positioning",
+      "rank": 2,
+      "top3": [
+        "/atlas/components/banner",
+        "/atlas/layout/sticky-positioning",
+        "/atlas/components/site-header"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "switch",
+      "language": "en",
+      "text": "a little pill you slide left or right to turn a setting on",
+      "address": "/atlas/components/switch",
+      "rank": 1,
+      "top3": [
+        "/atlas/components/switch",
+        "/atlas/components/banner",
+        "/atlas/components/alert"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "tag",
+      "language": "ja",
+      "text": "記事の下についている、小さな分類のラベル",
+      "address": "/atlas/components/tag",
+      "rank": null,
+      "top3": [],
+      "hit": false
+    },
+    {
+      "entry": "text-alignment",
+      "language": "ja",
+      "text": "文章を左に寄せるか真ん中に置くか右に揃えるかの設定",
+      "address": "/atlas/typography/text-alignment",
+      "rank": null,
+      "top3": [],
+      "hit": false
+    },
+    {
+      "entry": "text-truncation",
+      "language": "en",
+      "text": "when a long title gets cut off and ends in three dots",
+      "address": "/atlas/typography/text-truncation",
+      "rank": 1,
+      "top3": [
+        "/atlas/typography/text-truncation",
+        "/atlas/components/alert",
+        "/atlas/components/inline-alert"
+      ],
+      "hit": true
+    },
+    {
+      "entry": "web-font",
+      "language": "ja",
+      "text": "ページを開いたときにダウンロードされて、好きな書体で表示させるファイル",
+      "address": "/atlas/typography/web-font",
+      "rank": null,
+      "top3": [],
+      "hit": false
+    }
+  ]
+}

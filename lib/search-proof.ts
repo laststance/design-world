@@ -331,3 +331,222 @@ export function textsOfEntry(
     ...entry.checks,
   ]
 }
+
+/**
+ * The file the proof's results are kept in, from the project's root: for each active question the rank of the entry it
+ * asks for and the three pages the search put first, and the totals. `pnpm search:proof` writes it, and
+ * {@link readProof} reads it.
+ */
+export const PROOF_FILE = 'lib/search-results.json'
+
+/** How far up the search's list the right entry must stand to count as found: the first three (`PRODUCT_GOAL.md`). */
+const TOP_RANKS = 3
+
+/** The share of the active questions whose entry must be among the first {@link TOP_RANKS}: 95 in 100. */
+const REQUIRED_HIT_PERCENT = 95
+
+/** The results of one question. */
+const QUESTION_RESULT = z.strictObject({
+  entry: ENTRY_ID,
+  language: z.enum(QUESTION_LANGUAGES),
+  text: z.string(),
+  /** The route of the entry's page, which is what the search gives for a hit. */
+  address: z.string(),
+  /** The place of the entry's page in the search's list, from 1; none when the page is not among the ranked matches. */
+  rank: z.number().int().positive().nullable(),
+  /** The routes of the first three pages of the list. */
+  top3: z.array(z.string()).max(TOP_RANKS),
+  /** Whether the entry is among the first three. */
+  hit: z.boolean(),
+})
+
+/** How many questions of a group there are, how many found their entry in the first three, and the share. */
+const GROUP_TOTALS = z.strictObject({
+  active: z.number().int().nonnegative(),
+  hits: z.number().int().nonnegative(),
+  hitRate: z.number().min(0).max(1),
+})
+
+/** The proof file. */
+const SEARCH_PROOF = z.strictObject({
+  topRanks: z.literal(TOP_RANKS),
+  requiredHitPercent: z.literal(REQUIRED_HIT_PERCENT),
+  totals: z.strictObject({
+    /** The entries on the site when the questions were asked. */
+    liveEntries: z.number().int().nonnegative(),
+    /** The pages of the site's search index, which the questions were asked of. */
+    indexedPages: z.number().int().nonnegative(),
+    /** The questions of entries that were not on the site: they were not asked. */
+    pending: z.number().int().nonnegative(),
+    all: GROUP_TOTALS,
+    english: GROUP_TOTALS,
+    japanese: GROUP_TOTALS,
+  }),
+  questions: z.array(QUESTION_RESULT),
+})
+
+/** What the search proof found out: the rank of each question's entry, and the totals. */
+type SearchProof = z.infer<typeof SEARCH_PROOF>
+
+/** The results of one active question. */
+type QuestionResult = z.infer<typeof QUESTION_RESULT>
+
+/**
+ * Counts a group of results.
+ *
+ * @param results - The results of the group's questions.
+ * @returns How many there are, how many are hits, and the share of hits to four places.
+ */
+function totalsOf(results: readonly QuestionResult[]): {
+  active: number
+  hits: number
+  hitRate: number
+} {
+  const hits = results.filter(({ hit }) => hit).length
+  return {
+    active: results.length,
+    hits,
+    // A group with no question has no share to miss
+    hitRate:
+      results.length === 0
+        ? 1
+        : Math.round((hits / results.length) * 10_000) / 10_000,
+  }
+}
+
+/**
+ * Turns what the search answered into the proof: the rank of each question's entry, the first three pages, and the
+ * totals of all the questions and of each language.
+ *
+ * `scripts/search-proof.ts` calls it with the routes {@link searchRoutes} (`lib/blume-search.ts`) gives for the
+ * questions; tests call it with routes written by hand.
+ *
+ * @param options.liveEntries - How many entries are on the site.
+ * @param options.indexedPages - How many pages the search index holds.
+ * @param options.pending - How many questions wait for their entry.
+ * @param options.questions - The active questions, in the order of the file.
+ * @param options.addressOf - The route of each live entry's page, by the entry's id.
+ * @param options.routesOf - For each question, in the same order, the routes the search ranked, best first.
+ * @returns The proof.
+ * @throws When a question's entry has no address, or the questions and the answers are not as many.
+ *
+ * @example
+ * ```ts
+ * proofOf({ liveEntries: 1, indexedPages: 2, pending: 0, questions: [badgeQuestion], addressOf: new Map([['badge', '/atlas/components/badge']]), routesOf: [['/atlas/components/badge']] }).totals.hitRate
+ * // => 1
+ * ```
+ */
+export function proofOf(options: {
+  readonly liveEntries: number
+  readonly indexedPages: number
+  readonly pending: number
+  readonly questions: readonly SearchQuestion[]
+  readonly addressOf: ReadonlyMap<string, string>
+  readonly routesOf: readonly (readonly string[])[]
+}): SearchProof {
+  const { liveEntries, indexedPages, pending, questions, addressOf, routesOf } =
+    options
+  // One answer for each question, or a result would be paired with the wrong question
+  if (routesOf.length !== questions.length) {
+    throw new Error(
+      `${questions.length} questions were asked and ${routesOf.length} answers came back.`,
+    )
+  }
+  const results = questions.map((question, index): QuestionResult => {
+    const address = addressOf.get(question.entry)
+    // An active question's entry is on the site, which gives it an address
+    if (address === undefined) {
+      throw new Error(`The entry ${question.entry} has no address.`)
+    }
+    const routes = routesOf[index] ?? []
+    const position = routes.indexOf(address)
+    const rank = position === -1 ? null : position + 1
+    return {
+      entry: question.entry,
+      language: question.language,
+      text: question.text,
+      address,
+      rank,
+      top3: routes.slice(0, TOP_RANKS),
+      hit: rank !== null && rank <= TOP_RANKS,
+    }
+  })
+  return {
+    topRanks: TOP_RANKS,
+    requiredHitPercent: REQUIRED_HIT_PERCENT,
+    totals: {
+      liveEntries,
+      indexedPages,
+      pending,
+      all: totalsOf(results),
+      english: totalsOf(results.filter(({ language }) => language === 'en')),
+      japanese: totalsOf(results.filter(({ language }) => language === 'ja')),
+    },
+    questions: results,
+  }
+}
+
+/**
+ * Says whether the search found the entries well enough: at least 95 in 100 of the active questions have their entry
+ * among the first three pages.
+ *
+ * The unit test of the proof file and `scripts/search-proof.ts` ask it; integers are compared, so that no rounding
+ * decides a close case.
+ *
+ * @param proof - The proof.
+ * @returns `true` when the hits are at least 95 in 100 of the questions.
+ *
+ * @example
+ * ```ts
+ * proofPasses(proof) // => true
+ * ```
+ */
+export function proofPasses(proof: SearchProof): boolean {
+  return (
+    proof.totals.all.hits * 100 >=
+    proof.totals.all.active * REQUIRED_HIT_PERCENT
+  )
+}
+
+/**
+ * Checks the text of a proof file against its schema and hands the proof out.
+ *
+ * @param text - The file's text: JSON.
+ * @returns The proof.
+ * @throws When the text is no JSON or a key is wrong: the error names each problem with its place.
+ *
+ * @example
+ * ```ts
+ * parseProof(text).totals.all.active // => 45
+ * ```
+ */
+export function parseProof(text: string): SearchProof {
+  const parsed = SEARCH_PROOF.safeParse(JSON.parse(text))
+  // A wrong file fails at once, with every problem named by its place
+  if (!parsed.success) {
+    throw new Error(
+      `${PROOF_FILE} is wrong:\n${parsed.error.issues
+        .map((issue) => `- ${issue.path.join('.')}: ${issue.message}`)
+        .join('\n')}`,
+    )
+  }
+  return parsed.data
+}
+
+/**
+ * Reads the proof file that `pnpm search:proof` wrote.
+ *
+ * The unit test of the proof and the spec that holds the proof against the search box call it.
+ *
+ * @param projectRoot - The project's folder; the working directory unless given.
+ * @returns The proof.
+ * @throws When the file is wrong ({@link parseProof}) or missing.
+ *
+ * @example
+ * ```ts
+ * readProof().questions[0]?.rank // => 1
+ * ```
+ */
+export function readProof(projectRoot: string = process.cwd()): SearchProof {
+  return parseProof(readFileSync(join(projectRoot, PROOF_FILE), 'utf8'))
+}
