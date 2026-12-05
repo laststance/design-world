@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { pressTab } from './tab-key.ts'
+
 /** The eight systems of the product goal, by the title of each, in the order the index lists them. */
 const SYSTEMS = [
   { title: 'Airbnb Design Language System', slug: 'airbnb' },
@@ -101,9 +103,9 @@ test('the floating navigation of a system page takes the keyboard in the order o
   await navigation.getByRole('link', { name: 'Overview' }).focus()
 
   // Act
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   const second = await page.evaluate(() => document.activeElement?.textContent)
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   const third = await page.evaluate(() => document.activeElement?.textContent)
   await page.keyboard.press('Enter')
 
