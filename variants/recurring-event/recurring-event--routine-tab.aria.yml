@@ -1,0 +1,30 @@
+- main:
+  - text: My days Wed
+  - switch "Reading Every day" [checked]
+  - text: Reading Every day
+  - switch "English Every day" [checked]
+  - text: English Every day
+  - switch "Work Weekdays"
+  - text: Work Weekdays ＋ New routine
+  - radiogroup "Sections":
+    - radio "Today"
+    - text: Today
+    - radio "Calendar"
+    - text: Calendar
+    - radio "Routines" [checked]
+    - text: Routines
+    - radio "Stats"
+    - text: Stats
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: The screen is live. Each state the idea has is named here.
+    - term: Routines tab
+    - definition: A tab of its own lists every routine with its switch, so the whole set can be seen and changed in one place.
+    - term: Selected tab
+    - definition: The chosen tab is green with a bar on its top edge and bold words; the others are grey.
+    - term: Auto tag
+    - definition: On the Today tab a task that a routine added carries an "auto" tag, so it is plain which tasks came by themselves.
+    - term: Switch off
+    - definition: A routine whose switch is off stays in the list.
+    - term: Hover and focus
+    - definition: A tab brightens under the pointer; a blue ring runs round it while the keyboard is on it. Arrow keys move between tabs.

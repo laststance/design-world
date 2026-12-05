@@ -1,0 +1,67 @@
+- main:
+  - text: Routines by weekday
+  - paragraph: Choose the days each task is added. Today is Wednesday.
+  - group "Reading":
+    - text: Reading
+    - checkbox "Reading on Mon" [checked]
+    - text: Reading on Mon
+    - checkbox "Reading on Tue" [checked]
+    - text: Reading on Tue
+    - checkbox "Reading on Wed" [checked]
+    - text: Reading on Wed
+    - checkbox "Reading on Thu" [checked]
+    - text: Reading on Thu
+    - checkbox "Reading on Fri" [checked]
+    - text: Reading on Fri
+    - checkbox "Reading on Sat" [checked]
+    - text: Reading on Sat
+    - checkbox "Reading on Sun" [checked]
+    - text: Reading on Sun
+    - paragraph: "Tomorrow (Thu): Reading is added."
+  - group "Work":
+    - text: Work
+    - checkbox "Work on Mon" [checked]
+    - text: Work on Mon
+    - checkbox "Work on Tue" [checked]
+    - text: Work on Tue
+    - checkbox "Work on Wed" [checked]
+    - text: Work on Wed
+    - checkbox "Work on Thu" [checked]
+    - text: Work on Thu
+    - checkbox "Work on Fri" [checked]
+    - text: Work on Fri
+    - checkbox "Work on Sat"
+    - text: Work on Sat
+    - checkbox "Work on Sun"
+    - text: Work on Sun
+    - paragraph: "Tomorrow (Thu): Work is added."
+  - group "Exercise":
+    - text: Exercise
+    - checkbox "Exercise on Mon" [checked]
+    - text: Exercise on Mon
+    - checkbox "Exercise on Tue"
+    - text: Exercise on Tue
+    - checkbox "Exercise on Wed" [checked]
+    - text: Exercise on Wed
+    - checkbox "Exercise on Thu"
+    - text: Exercise on Thu
+    - checkbox "Exercise on Fri" [checked]
+    - text: Exercise on Fri
+    - checkbox "Exercise on Sat"
+    - text: Exercise on Sat
+    - checkbox "Exercise on Sun"
+    - text: Exercise on Sun
+    - paragraph: "Tomorrow (Thu): Exercise is not added."
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: The screen is live. Each state the idea has is named here.
+    - term: Day on
+    - definition: "A green square with a bold abbreviation: the task is added on that day."
+    - term: Day off
+    - definition: "A grey outlined square: the task is skipped that day."
+    - term: Next added
+    - definition: Under each task a line says in words whether it is added tomorrow, so the grid is never the only answer.
+    - term: Small screens
+    - definition: Each task keeps its own row of seven 44 px squares, so the grid never needs a column of names that squeezes the days.
+    - term: Hover and focus
+    - definition: A square brightens its edge under the pointer; a blue ring stands off it while the keyboard is on it.
