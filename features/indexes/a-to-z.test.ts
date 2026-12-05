@@ -202,6 +202,42 @@ test('gives the letters that have a name a heading id of their own, # last-named
   ])
 })
 
+test('gives each group the rows it fills down each column for two and for three columns: 1 name, 2 names, 4 names and 7 names', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [
+      ...INDEX_FILES,
+      entryFile('drawer', 'Drawer', 'components', [
+        'side a',
+        'side b',
+        'side c',
+        'side d',
+        'side e',
+        'side f',
+        'side g',
+      ]),
+      entryFile('menu', 'Menu', 'components', ['mega']),
+      entryFile('tabs', 'Tabs', 'layout', ['tab a', 'tab b', 'tab c']),
+    ],
+    variantFiles: [],
+  })
+
+  // Act
+  const groups = aToZView(catalog).groups.map((group) => [
+    group.letter,
+    group.rows.length,
+    group.rowsStyle,
+  ])
+
+  // Assert
+  expect(groups).toEqual([
+    ['D', 1, '--rows-2: 1; --rows-3: 1'],
+    ['M', 2, '--rows-2: 1; --rows-3: 1'],
+    ['S', 7, '--rows-2: 4; --rows-3: 3'],
+    ['T', 4, '--rows-2: 2; --rows-3: 2'],
+  ])
+})
+
 test('counts the entries and the other names in the sentence under the title', () => {
   // Arrange
   const catalog = buildCatalog({
