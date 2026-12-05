@@ -80,7 +80,7 @@ entry 2、variant 4、12 area のうち 1、全部 draft。inventory なし。
 - v99: entry 3,000 以上。inventory に行き先のない行が 0。
 
 ■ 全 entry が持つもの
-名前、別名、あいまいな説明（英語と日本語）、1 文の定義、Prompt、check 3 つ、link check が通る source 2 つ以上、
+名前、別名、あいまいな説明（英語と日本語）、1 文の定義、Used for（よく使われる場面とそこでの役目を、自分の言葉で 2〜4 文）、check 3 つ、link check が通る source 2 つ以上、
 その page で動く見本 1 つ以上。見本は mouse、keyboard、touch で操作できる。
 その部品にある状態（hover、focus、press、disabled、loading、empty、error、drag 中、drop 先、paste 後）を
 全部見せて、状態の名前も書く。390、768、1280 px で崩れない。device で形が変わるものは device ごとの variant。
