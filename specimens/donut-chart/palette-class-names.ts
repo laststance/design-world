@@ -1,0 +1,101 @@
+/**
+ * The Tailwind classes of the Donut chart specimen with a palette menu: the card, the donut and its middle, the legend,
+ * the menu whose rows draw their ramps and the pinned looks of the key of states. Only that specimen loads this file, so
+ * a build that shows none of it holds no rule of these classes. A Tailwind class has to appear whole in a source file, so
+ * each state's classes are written out in full. Every movement sits behind `motion-safe:` and every hover behind
+ * `hover:`, which Tailwind answers only for a pointer that hovers.
+ */
+
+import { MENU_POPUP_CLASS } from '../shared/popup-class-names.ts'
+
+/** The page: the card, the sentence and the key. */
+export const PAGE_CLASS = 'flex flex-col gap-4 p-3 md:p-4'
+
+/** The card that holds the chart and its menu. */
+export const CARD_CLASS =
+  'rounded-xl border border-white/10 bg-neutral-900/60 p-4'
+
+/** The card's head: the title and the palette button. */
+export const CARD_HEAD_CLASS =
+  'flex flex-wrap items-center justify-between gap-3'
+
+/** The card's title. */
+export const TITLE_CLASS = 'text-base font-semibold text-neutral-50'
+
+/** The chart and the legend side by side from 768 px, one over the other below. */
+export const CHART_GRID_CLASS =
+  'mt-4 grid items-center gap-6 md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)]'
+
+/** The donut's box: square, with the total laid over its middle. */
+export const DONUT_BOX_CLASS = 'relative mx-auto aspect-square w-full max-w-72'
+
+/** The donut's drawing. */
+export const DONUT_CLASS = 'size-full'
+
+/** One arc of the donut: its colour fades over 200 ms where motion is welcome. */
+export const ARC_CLASS =
+  'motion-safe:transition-[stroke] motion-safe:duration-200'
+
+/** The number and its label in the donut's middle, as HTML over the drawing. */
+export const CENTRE_CLASS =
+  'pointer-events-none absolute inset-0 flex flex-col items-center justify-center'
+
+/** The total. */
+export const TOTAL_CLASS = 'text-4xl font-semibold text-neutral-50 tabular-nums'
+
+/** The word under the total. */
+export const TOTAL_WORD_CLASS = 'text-sm text-neutral-300'
+
+/** The legend: one row for each segment, so that colour is never the only carrier of the data. */
+export const LEGEND_CLASS = 'divide-y divide-white/10 text-sm'
+
+/** One legend row: the colour, the team, its tickets and its share. */
+export const LEGEND_ROW_CLASS =
+  'grid min-h-10 grid-cols-[1rem_minmax(0,1fr)_3rem_3rem] items-center gap-3 py-1 text-neutral-100'
+
+/** The colour square of a legend row. */
+export const LEGEND_DOT_CLASS =
+  'size-4 rounded-sm motion-safe:transition-[background-color] motion-safe:duration-200'
+
+/** A number of a legend row, aligned on its right with digits of one width. */
+export const LEGEND_NUMBER_CLASS = 'text-right text-neutral-100 tabular-nums'
+
+/** The share of a legend row, a step quieter. */
+export const LEGEND_SHARE_CLASS = 'text-right text-neutral-300 tabular-nums'
+
+/** The line that says which palette is in force (a live region). */
+export const NOTE_CLASS = 'min-h-5 text-sm text-neutral-200'
+
+/** The palette button: 40 px with a mouse, 44 px under a finger. */
+export const TRIGGER_CLASS =
+  'inline-flex h-10 any-pointer-coarse:h-11 min-w-44 items-center justify-between gap-3 rounded-md border border-white/20 bg-white/5 px-3 text-sm text-neutral-100 hover:bg-white/10 active:brightness-[0.82] data-popup-open:border-white/60 data-popup-open:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
+
+/** The menu's popup: the shared menu surface, 15 rem wide, as tall as the window leaves room for. */
+export const POPUP_CLASS = `${MENU_POPUP_CLASS} w-60 max-h-[min(30rem,var(--available-height))] overflow-y-auto`
+
+/** The ramp of a menu row: five swatches at the row's right end. */
+export const SWATCHES_CLASS = 'ml-auto flex shrink-0 gap-0.5'
+
+/** One swatch. */
+export const SWATCH_CLASS = 'size-3.5 rounded-sm'
+
+/** The words of Auto's row under its name, which say what Auto chose. */
+export const AUTO_NOTE_CLASS = 'text-xs text-neutral-400'
+
+/** A sample donut of the key. */
+export const SAMPLE_DONUT_CLASS = 'size-24'
+
+/** A sample menu row of the key, as the keyboard or the pointer has it. */
+export const SAMPLE_ROW_CLASS =
+  'flex min-h-9 items-center gap-2 rounded-lg px-3 text-sm whitespace-nowrap text-neutral-100'
+
+/** A sample menu row, pinned as highlighted: a lighter ground and a line inside it. */
+export const SAMPLE_ROW_ON_CLASS = `${SAMPLE_ROW_CLASS} bg-white/10 text-white outline-2 -outline-offset-2 outline-white/70`
+
+/** A sample menu surface of the key. */
+export const SAMPLE_MENU_CLASS =
+  'rounded-xl border border-white/10 bg-neutral-900 p-1 shadow-[0_16px_48px_rgb(0_0_0/0.55)]'
+
+/** A sample palette button of the key. */
+export const SAMPLE_TRIGGER_CLASS =
+  'inline-flex flex-col gap-2 rounded-md border border-white/20 bg-white/5 px-3 py-2 text-sm whitespace-nowrap text-neutral-100'

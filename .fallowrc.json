@@ -176,7 +176,15 @@
     "specimens/three-d-tilt/KeepsakeCard.tsx",
     "specimens/inspector/TokenInspector.tsx",
     "specimens/status-bar/EngineBar.tsx",
-    "specimens/trace-viewer/AsyncLanes.tsx"
+    "specimens/trace-viewer/AsyncLanes.tsx",
+    "specimens/inline-autocomplete/CaretList.tsx",
+    "specimens/search-field/CenteredField.tsx",
+    "specimens/search-field/ExpandingField.tsx",
+    "specimens/combobox/UpwardPanel.tsx",
+    "specimens/popover/OverridesPopover.tsx",
+    "specimens/donut-chart/PaletteDonut.tsx",
+    "specimens/choice-cards/StylePicker.tsx",
+    "specimens/choice-cards/BillingBar.tsx"
   ],
   "boundaries": {
     "zones": [

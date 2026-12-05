@@ -1,0 +1,823 @@
+import { chromium, expect, test } from '@playwright/test'
+import type { Browser, Locator, Page } from '@playwright/test'
+
+import { axeResultsOf } from './axe-results.ts'
+import { measureHitAreas } from './hit-area.ts'
+
+/** The eight specimens of the search and pickers group: each needs script, so each has its page. */
+const INLINE_PAGE = '/specimens/inline-autocomplete--completion-list-caret'
+const CENTERED_PAGE = '/specimens/search-field--centered-enter-hint'
+const EXPANDING_PAGE = '/specimens/search-field--expanding-header-field'
+const UPWARD_PAGE = '/specimens/combobox--upward-list-add-chip'
+const OVERRIDES_PAGE = '/specimens/popover--overrides-panel-with-apply'
+const PALETTE_PAGE = '/specimens/donut-chart--palette-menu-with-ramps'
+const STYLE_PAGE = '/specimens/choice-cards--style-picker-with-previews'
+const BILLING_PAGE = '/specimens/choice-cards--billing-period-bar'
+
+/** Every page of the group, for the checks that hold for each. */
+const ALL_PAGES = [
+  INLINE_PAGE,
+  CENTERED_PAGE,
+  EXPANDING_PAGE,
+  UPWARD_PAGE,
+  OVERRIDES_PAGE,
+  PALETTE_PAGE,
+  STYLE_PAGE,
+  BILLING_PAGE,
+] as const
+
+/** The windows the specimens must hold in without a sideways scroll: the stage's narrowest, a phone, a tablet, a laptop. */
+const WIDTHS = [
+  { width: 342, height: 844 },
+  { width: 390, height: 844 },
+  { width: 768, height: 1024 },
+  { width: 1280, height: 720 },
+] as const
+
+/** The Blink settings that make a browser's one pointer a touch screen: `(any-pointer: coarse)` and no hover. */
+const TOUCH_SCREEN = {
+  args: [
+    '--blink-settings=primaryPointerType=2,availablePointerTypes=2,primaryHoverType=1,availableHoverTypes=1',
+  ],
+}
+
+/** A touch screen as a test uses it: its page, which the test closes with {@link TouchScreen.close}. */
+interface TouchScreen {
+  /** The page, open on the specimen. */
+  readonly page: Page
+  /** Closes the browser. */
+  readonly close: () => Promise<void>
+}
+
+/**
+ * Opens a specimen and waits until its island has run.
+ *
+ * @param page - The page.
+ * @param address - The specimen page's address, with `?state=closed` to start without the popup that its still shows.
+ */
+async function openSpecimen(page: Page, address: string): Promise<void> {
+  await page.goto(address)
+  await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
+}
+
+/**
+ * Opens a specimen on a touch screen: a Chromium whose one pointer is a finger, in a mobile window of the given width.
+ * It launches a browser of its own, because those settings belong to a launch, not to a context.
+ *
+ * @param baseURL - Where the suite's server answers, which the config gives every test.
+ * @param address - The specimen page's address.
+ * @param size - The window's width and height.
+ * @returns The touch screen.
+ */
+async function openOnTouchScreen(
+  baseURL: string | undefined,
+  address: string,
+  size: { readonly width: number; readonly height: number },
+): Promise<TouchScreen> {
+  const browser: Browser = await chromium.launch(TOUCH_SCREEN)
+  const context = await browser.newContext({
+    baseURL,
+    viewport: size,
+    hasTouch: true,
+    isMobile: true,
+  })
+  const page = await context.newPage()
+  await openSpecimen(page, address)
+  return {
+    page,
+    close: async (): Promise<void> => {
+      await browser.close()
+    },
+  }
+}
+
+/**
+ * Reads how far the page and its scrolling main reach beyond their window, sideways.
+ *
+ * @param page - The page.
+ * @returns The overflow in pixels; zero or less means none.
+ */
+async function sidewaysOverflow(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const scroller = document.querySelector('main')
+    return Math.max(
+      document.documentElement.scrollWidth - window.innerWidth,
+      (scroller?.scrollWidth ?? 0) - (scroller?.clientWidth ?? 0),
+    )
+  })
+}
+
+/**
+ * Asks axe about the page in the state it is in, and fails with what it found.
+ *
+ * @param page - The page.
+ */
+async function expectNoViolations(page: Page): Promise<void> {
+  const results = await axeResultsOf(page)
+  expect(results.violations).toEqual([])
+}
+
+/**
+ * Reads the box of an element that must be on the page.
+ *
+ * @param target - The element.
+ * @returns Its box.
+ * @throws When the element has no box.
+ */
+async function boxOf(
+  target: Locator,
+): Promise<{ x: number; y: number; width: number; height: number }> {
+  const box = await target.boundingBox()
+  // An element with no box is not drawn, which the test must show
+  if (box === null) {
+    throw new Error('The element has no box.')
+  }
+  return box
+}
+
+// Each page holds in each window without a sideways scroll, and axe finds nothing in it at arrival
+for (const address of ALL_PAGES) {
+  // Each of the four windows gets a test of its own
+  for (const size of WIDTHS) {
+    test(`${address} fits a ${String(size.width)} px window without a sideways scroll and has no accessibility violation`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.setViewportSize(size)
+
+      // Act
+      await openSpecimen(page, address)
+      const overflowPx = await sidewaysOverflow(page)
+
+      // Assert
+      expect(overflowPx).toBeLessThanOrEqual(0)
+      await expectNoViolations(page)
+    })
+  }
+}
+
+// Every control of each page takes a press of a finger over 44 by 44 px, on a phone and on a tablet
+for (const address of ALL_PAGES) {
+  // The phone and the tablet each get a test of their own
+  for (const size of [WIDTHS[1], WIDTHS[2]]) {
+    test(`${address} offers a hit area of 44 by 44 px for every control on a touch screen ${String(size.width)} px wide`, async ({
+      baseURL,
+    }) => {
+      // Arrange
+      const screen = await openOnTouchScreen(baseURL, address, size)
+
+      // Act
+      const areas = await measureHitAreas(screen.page.locator('html'))
+      await screen.close()
+
+      // Assert
+      expect(areas.length).toBeGreaterThan(0)
+      expect(
+        areas.filter(({ isEnough }) => !isEnough).map(({ target }) => target),
+      ).toEqual([])
+    })
+  }
+}
+
+test('typing over the selected guess replaces it, the arrow keys change the guess in the text, Enter takes it and Escape drops it', async ({
+  page,
+}) => {
+  // Arrange
+  await openSpecimen(page, `${INLINE_PAGE}?state=closed`)
+  const field = page.getByRole('combobox', { name: 'Note line' })
+
+  // Act
+  await field.focus()
+  await page.keyboard.type('to')
+  const guess = await field.evaluate((input) =>
+    input instanceof HTMLInputElement
+      ? {
+          value: input.value,
+          start: input.selectionStart,
+          end: input.selectionEnd,
+        }
+      : null,
+  )
+  await page.keyboard.type('m')
+  const afterOverType = await field.inputValue()
+  await page.keyboard.press('Backspace')
+  await page.keyboard.press('Backspace')
+  await page.keyboard.press('Backspace')
+  await page.keyboard.press('ArrowDown')
+  const afterDown = await field.inputValue()
+  await page.keyboard.press('Enter')
+  const afterEnter = await field.inputValue()
+  await page.keyboard.type(' to')
+  await page.keyboard.press('Escape')
+  const afterEscape = await field.inputValue()
+
+  // Assert
+  expect(guess).toEqual({ value: 'today', start: 2, end: 5 })
+  expect(afterOverType).toBe('tomorrow')
+  expect(afterDown).toBe('today')
+  expect(afterEnter).toBe('today')
+  expect(afterEscape).toBe('today to')
+  await expect(page.getByRole('option')).toHaveCount(0)
+})
+
+test('the list hangs under the start of the word being typed, shows eight of sixteen rows, and a press on a row takes that word', async ({
+  page,
+}) => {
+  // Arrange
+  await openSpecimen(page, INLINE_PAGE)
+  const field = page.getByRole('combobox', { name: 'Note line' })
+  const list = page.getByRole('listbox', { name: 'Completions' })
+
+  // Act
+  const fieldBox = await boxOf(field)
+  const listBox = await boxOf(list)
+  const rows = await page.getByRole('option').count()
+  await page.getByRole('option', { name: 'around' }).click()
+
+  // Assert
+  expect(rows).toBe(8)
+  expect(listBox.y).toBeGreaterThanOrEqual(fieldBox.y + fieldBox.height)
+  expect(listBox.x).toBeGreaterThan(fieldBox.x + 100)
+  await expect(field).toHaveValue('Bring the cards, around')
+  await expect(field).toBeFocused()
+})
+
+test('a tap on a row of the inline list takes that word on a phone', async ({
+  baseURL,
+}) => {
+  // Arrange
+  const screen = await openOnTouchScreen(baseURL, INLINE_PAGE, WIDTHS[1])
+  const { page } = screen
+
+  // Act
+  await page.getByRole('option', { name: 'again' }).tap()
+  const value = await page
+    .getByRole('combobox', { name: 'Note line' })
+    .inputValue()
+  await screen.close()
+
+  // Assert
+  expect(value).toBe('Bring the cards, again')
+})
+
+test('axe finds nothing in the inline field with the list narrowed, after Escape, and with no candidates', async ({
+  page,
+}) => {
+  // Arrange
+  await openSpecimen(page, INLINE_PAGE)
+  const field = page.getByRole('combobox', { name: 'Note line' })
+  await field.focus()
+
+  // Act
+  await page.keyboard.type('l')
+  await expectNoViolations(page)
+  await page.keyboard.press('Escape')
+  await expectNoViolations(page)
+  await page.keyboard.type('zq')
+
+  // Assert
+  await expect(page.getByRole('status').first()).toContainText(
+    'No completions for',
+  )
+  await expectNoViolations(page)
+})
+
+test('Enter and a press on the hint both submit the search of the centred field, and axe finds nothing in each state', async ({
+  page,
+}) => {
+  // Arrange
+  await openSpecimen(page, `${CENTERED_PAGE}?state=closed`)
+  const field = page.getByRole('searchbox', { name: 'Search the notebook' })
+  const hint = page.getByRole('button', { name: 'Enter, run the search' })
+
+  // Act
+  await field.focus()
+  await expectNoViolations(page)
+  await page.keyboard.type('journal')
+  await page.keyboard.press('Enter')
+  const afterEnter = await page.getByRole('status').first().textContent()
+  await expectNoViolations(page)
+  await field.fill('soil')
+  await hint.click()
+  const afterHint = await page.getByRole('status').first().textContent()
+
+  // Assert
+  expect(afterEnter).toBe('3 pages match journal.')
+  expect(afterHint).toBe('1 page matches soil.')
+  await expect(page.getByRole('list', { name: 'Results' })).toContainText(
+    'Soil notes',
+  )
+})
+
+test('the Enter hint reaches 44 by 44 px through its stretched press area and says that nothing is typed while the field is empty', async ({
+  page,
+}) => {
+  // Arrange
+  await openSpecimen(page, `${CENTERED_PAGE}?state=closed`)
+  const hint = page.getByRole('button', { name: 'Enter, run the search' })
+
+  // Act
+  const areas = await measureHitAreas(hint.locator('xpath=..'), {
+    minimum: 44,
+  })
+  await hint.click()
+
+  // Assert
+  expect(areas.filter(({ isEnough }) => !isEnough)).toEqual([])
+  await expect(page.getByRole('status').first()).toHaveText(
+    'Type a word to search.',
+  )
+})
+
+test('a press on the pill grows the field across the header over the tabs, Escape shrinks it and gives the focus back to the pill', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize(WIDTHS[3])
+  await openSpecimen(page, `${EXPANDING_PAGE}?state=closed`)
+  const header = page.locator('header')
+  const pill = page.getByRole('button', { name: 'Search', exact: true })
+
+  // Act
+  const collapsed = await boxOf(pill)
+  await pill.click()
+  const field = page.getByRole('searchbox', { name: 'Search the guides' })
+  await expect(field).toBeFocused()
+  await expect
+    .poll(async () => (await boxOf(field)).width)
+    .toBeGreaterThan(collapsed.width * 3)
+  const headerBox = await boxOf(header)
+  await page.keyboard.type('se')
+  await expectNoViolations(page)
+  const results = await page
+    .getByRole('list', { name: 'Results' })
+    .textContent()
+  await page.keyboard.press('Escape')
+
+  // Assert
+  expect(collapsed.width).toBe(220)
+  expect(headerBox.width).toBeGreaterThan(900)
+  expect(results).toBe('Seed storageGuidesSeasonal checklistGuides')
+  await expect(
+    page.getByRole('button', { name: 'Search', exact: true }),
+  ).toBeFocused()
+})
+
+test('leaving an empty grown field with the keyboard shrinks it, and the pill is an icon on a phone', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize(WIDTHS[1])
+  await openSpecimen(page, `${EXPANDING_PAGE}?state=closed`)
+  const pill = page.getByRole('button', { name: 'Search', exact: true })
+
+  // Act
+  const collapsed = await boxOf(pill)
+  await pill.click()
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+
+  // Assert
+  expect(collapsed.width).toBe(44)
+  await expect(page.getByRole('searchbox')).toHaveCount(0)
+})
+
+test('choosing a result of the grown field by keyboard names the page opened and shrinks the bar', async ({
+  page,
+}) => {
+  // Arrange
+  await openSpecimen(page, `${EXPANDING_PAGE}?state=closed`)
+
+  // Act
+  await page.getByRole('button', { name: 'Search', exact: true }).press('Enter')
+  await page.keyboard.type('soil')
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+  await expectNoViolations(page)
+  await page.keyboard.press('Enter')
+
+  // Assert
+  await expect(page.getByRole('status')).toHaveText(
+    'Opened Soil notes. A specimen has no pages.',
+  )
+  await expect(page.getByRole('searchbox')).toHaveCount(0)
+})
+
+test('the list of the upward combobox opens above the input, narrows live, and Down then Enter adds a chip with the focus kept in the input', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize(WIDTHS[3])
+  await openSpecimen(page, `${UPWARD_PAGE}?state=closed`)
+  const input = page.getByRole('combobox', { name: 'Add tokens' })
+  const list = page.getByRole('listbox', { name: 'Tokens that match' })
+
+  // Act
+  await input.focus()
+  await page.keyboard.type('pad')
+  const inputBox = await boxOf(input)
+  const listBox = await boxOf(list)
+  const rowsForPad = await page.getByRole('option').count()
+  await expectNoViolations(page)
+  await page.keyboard.press('Backspace')
+  await page.keyboard.press('Backspace')
+  await page.keyboard.press('Backspace')
+  await page.keyboard.type('fa')
+  const rowsForFa = await page.getByRole('option').count()
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Enter')
+
+  // Assert
+  expect(listBox.y + listBox.height).toBeLessThanOrEqual(inputBox.y)
+  expect(rowsForPad).toBe(9)
+  expect(rowsForFa).toBe(3)
+  await expect(page.getByRole('checkbox', { name: 'fade-50' })).toBeChecked()
+  await expect(page.getByRole('status')).toHaveText('Added fade-50.')
+  await expect(input).toBeFocused()
+  await expect(list).toHaveCount(0)
+})
+
+test('the plus button shows only once there is text, adds a free name, and a chip turns off by its check box and goes by its remove button', async ({
+  page,
+}) => {
+  // Arrange
+  await openSpecimen(page, `${UPWARD_PAGE}?state=closed`)
+  const input = page.getByRole('combobox', { name: 'Add tokens' })
+  const plus = page.getByRole('button', { name: 'Add typed token' })
+
+  // Act
+  const isHiddenWhileEmpty = await plus.isHidden()
+  const widthBefore = (await boxOf(input)).width
+  await input.fill('tilt-2')
+  const widthAfter = (await boxOf(input)).width
+  await expect(plus).toBeVisible()
+  await plus.click()
+  await page.getByRole('checkbox', { name: 'gap-2' }).click()
+  await expectNoViolations(page)
+  await page.getByRole('button', { name: 'Remove round-md' }).click()
+
+  // Assert
+  expect(isHiddenWhileEmpty).toBe(true)
+  expect(widthAfter).toBe(widthBefore)
+  await expect(page.getByRole('checkbox', { name: 'tilt-2' })).toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'gap-2' })).not.toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'round-md' })).toHaveCount(0)
+  await expect(page.getByText('1 on, 1 off')).toBeVisible()
+})
+
+test('axe finds nothing in the upward combobox with a scrolled list, a name no token holds, and a chip turned off', async ({
+  page,
+}) => {
+  // Arrange
+  await openSpecimen(page, UPWARD_PAGE)
+  const input = page.getByRole('combobox', { name: 'Add tokens' })
+
+  // Act
+  await input.focus()
+  await page.keyboard.press('End')
+  await page.keyboard.press('ArrowUp')
+  await expectNoViolations(page)
+  await input.fill('zq')
+  await expectNoViolations(page)
+  await page.getByRole('checkbox', { name: 'gap-2' }).click()
+
+  // Assert
+  await expectNoViolations(page)
+})
+
+test('the overrides panel opens beside its pill inside the main area, Apply stays dim until an override is chosen, then makes it real and enables Share', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize(WIDTHS[3])
+  await openSpecimen(page, OVERRIDES_PAGE)
+  const panel = page.locator('main').getByText('Flag overrides', {
+    exact: true,
+  })
+  const apply = page.getByRole('button', { name: 'Apply', exact: true })
+
+  // Act
+  await expect(panel).toBeVisible()
+  const dimAtFirst = await apply.getAttribute('aria-disabled')
+  await expectNoViolations(page)
+  await page.getByRole('button', { name: 'Override faster-search' }).click()
+  const dimAfterChoosing = await apply.getAttribute('aria-disabled')
+  await expectNoViolations(page)
+  await apply.click()
+
+  // Assert
+  expect(dimAtFirst).toBe('true')
+  expect(dimAfterChoosing).toBe('false')
+  await expect(page.getByRole('status')).toHaveText(
+    'Applied 1 override on main, for this tab only.',
+  )
+  await expect(page.getByRole('button', { name: 'Share' })).toHaveAttribute(
+    'aria-disabled',
+    'false',
+  )
+})
+
+test('the Filter menu and the Apply menu of the overrides panel open inside the page, narrow the rows and apply another way, and axe finds nothing in either', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize(WIDTHS[3])
+  await openSpecimen(page, OVERRIDES_PAGE)
+
+  // Act
+  await page.getByRole('button', { name: 'Filter', exact: true }).click()
+  await expect(
+    page.getByRole('menuitemradio', { name: 'Drafts' }),
+  ).toBeVisible()
+  await expectNoViolations(page)
+  await page.getByRole('menuitemradio', { name: 'Drafts' }).click()
+  const rows = await page
+    .getByRole('list', { name: 'Flags' })
+    .getByRole('listitem')
+    .count()
+  await page.getByRole('button', { name: 'Override new-sidebar' }).click()
+  await page.getByRole('button', { name: 'More ways to apply' }).click()
+  await expectNoViolations(page)
+  await page.getByRole('menuitem', { name: 'Apply and reload' }).click()
+
+  // Assert
+  expect(rows).toBe(2)
+  await expect(page.getByRole('status')).toHaveText(
+    'Applied 1 override on main, and the page reloaded.',
+  )
+})
+
+test('Escape shuts the overrides panel and gives the focus back to its pill, and the pill opens it again by keyboard', async ({
+  page,
+}) => {
+  // Arrange
+  await openSpecimen(page, OVERRIDES_PAGE)
+  const pill = page.getByRole('button', { name: 'Flag overrides' })
+
+  // Act
+  await page.getByRole('searchbox', { name: 'Search flags' }).focus()
+  await page.keyboard.press('Escape')
+  await expect(pill).toBeFocused()
+  await expect(
+    page.getByRole('searchbox', { name: 'Search flags' }),
+  ).toHaveCount(0)
+  await expectNoViolations(page)
+  await page.keyboard.press('Enter')
+
+  // Assert
+  await expect(
+    page.getByRole('searchbox', { name: 'Search flags' }),
+  ).toBeVisible()
+})
+
+test('a tap on a dashed button chooses the override and a tap on Apply makes it real on a phone', async ({
+  baseURL,
+}) => {
+  // Arrange
+  const screen = await openOnTouchScreen(baseURL, OVERRIDES_PAGE, WIDTHS[1])
+  const { page } = screen
+
+  // Act
+  await page.getByRole('button', { name: 'Override export-csv' }).tap()
+  await page.getByRole('button', { name: 'Apply', exact: true }).tap()
+  const status = await page.getByRole('status').textContent()
+  await screen.close()
+
+  // Assert
+  expect(status).toBe('Applied 1 override on main, for this tab only.')
+})
+
+test('the palette menu opens inside the page with a ramp of five swatches on each row, and choosing Green recolours the legend', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize(WIDTHS[3])
+  await openSpecimen(page, `${PALETTE_PAGE}?state=closed`)
+  const trigger = page.getByRole('button', { name: /^Palette:/u })
+
+  // Act
+  await trigger.click()
+  const rows = await page.getByRole('menuitemradio').count()
+  const swatches = await page
+    .getByRole('menuitemradio', { name: 'Blue' })
+    .locator('span[style]')
+    .count()
+  await expectNoViolations(page)
+  await page.getByRole('menuitemradio', { name: 'Green' }).click()
+  const colours = await page
+    .getByRole('list', { name: 'Tickets by team' })
+    .locator('li span[style]')
+    .evaluateAll((dots) =>
+      dots.map((dot) => getComputedStyle(dot).backgroundColor),
+    )
+
+  // Assert
+  expect(rows).toBe(11)
+  expect(swatches).toBe(5)
+  expect(new Set(colours).size).toBe(7)
+  await expect(page.getByRole('status')).toHaveText(
+    'Palette: Green. One hue, strong to pale as the teams get smaller.',
+  )
+  await expect(trigger).toBeFocused()
+  await expectNoViolations(page)
+})
+
+test('the palette menu by keyboard: Enter opens it, the arrow keys move through its rows, Enter chooses, and Escape shuts it', async ({
+  page,
+}) => {
+  // Arrange
+  await openSpecimen(page, `${PALETTE_PAGE}?state=closed`)
+  const trigger = page.getByRole('button', { name: /^Palette:/u })
+
+  // Act
+  await trigger.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('menuitemradio', { name: 'Auto' })).toBeVisible()
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Enter')
+  const afterChoosing = await page.getByRole('status').textContent()
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Escape')
+
+  // Assert
+  expect(afterChoosing).toContain('Palette:')
+  await expect(page.getByRole('menuitemradio', { name: 'Auto' })).toHaveCount(0)
+  await expect(trigger).toBeFocused()
+})
+
+test('a tap on the palette button and on a row recolours the donut on a phone', async ({
+  baseURL,
+}) => {
+  // Arrange
+  const screen = await openOnTouchScreen(baseURL, PALETTE_PAGE, WIDTHS[1])
+  const { page } = screen
+
+  // Act
+  await page.getByRole('menuitemradio', { name: 'Red' }).tap()
+  const status = await page.getByRole('status').textContent()
+  await screen.close()
+
+  // Assert
+  expect(status).toBe(
+    'Palette: Red. One hue, strong to pale as the teams get smaller.',
+  )
+})
+
+test('the style dialog holds nine cards, the arrow keys move the choice between them, Use this style applies it and focus returns to the page button', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize(WIDTHS[3])
+  await openSpecimen(page, STYLE_PAGE)
+  const dialog = page.getByRole('dialog')
+
+  // Act
+  await expect(dialog).toBeVisible()
+  const cards = await dialog.getByRole('radio').count()
+  await expectNoViolations(page)
+  await dialog.getByRole('radio', { name: 'Harbour Day' }).focus()
+  await page.keyboard.press('ArrowRight')
+  const chosen = await dialog
+    .getByRole('radio', { checked: true })
+    .textContent()
+  await expectNoViolations(page)
+  await dialog.getByRole('button', { name: 'Use this style' }).press('Enter')
+
+  // Assert
+  expect(cards).toBe(9)
+  expect(chosen).toContain('Harbour')
+  await expect(dialog).toHaveCount(0)
+  await expect(page.getByRole('status')).toHaveText(
+    'Style in force: Harbour, Dusk',
+  )
+  await expect(
+    page.getByRole('button', { name: 'Choose a style' }),
+  ).toBeFocused()
+})
+
+test('Escape shuts the style dialog and forgets the choice, and the grid scrolls inside the dialog while its head and foot stay in reach', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 480 })
+  await openSpecimen(page, STYLE_PAGE)
+  const dialog = page.getByRole('dialog')
+  const useButton = dialog.getByRole('button', { name: 'Use this style' })
+
+  // Act
+  const footBefore = await boxOf(useButton)
+  await dialog.getByRole('radio', { name: 'Slate Mist' }).click()
+  const footAfter = await boxOf(useButton)
+  const isInsideWindow = footAfter.y + footAfter.height <= 480
+  await page.keyboard.press('Escape')
+
+  // Assert
+  expect(footAfter.y).toBe(footBefore.y)
+  expect(isInsideWindow).toBe(true)
+  await expect(dialog).toHaveCount(0)
+  await expect(page.getByRole('status')).toHaveText(
+    'Style in force: Harbour, Day',
+  )
+})
+
+test('a tap on a style card and on Use this style recolours the preview on a phone', async ({
+  baseURL,
+}) => {
+  // Arrange
+  const screen = await openOnTouchScreen(baseURL, STYLE_PAGE, WIDTHS[1])
+  const { page } = screen
+  const dialog = page.getByRole('dialog')
+
+  // Act
+  await dialog.getByRole('radio', { name: 'Plum Evening' }).tap()
+  await dialog.getByRole('button', { name: 'Use this style' }).tap()
+  const status = await page.getByRole('status').textContent()
+  await screen.close()
+
+  // Assert
+  expect(status).toBe('Style in force: Plum, Evening')
+})
+
+test('the billing bar stays at the foot of the window while the benefits scroll, and choosing the monthly card changes the amount on the button', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize(WIDTHS[1])
+  await openSpecimen(page, BILLING_PAGE)
+  const bar = page.getByRole('radiogroup', { name: 'Billing period' })
+  const pay = page.getByRole('button', { name: /^Upgrade and pay/u })
+
+  // Act
+  const barBottomAtTop = (await boxOf(bar)).y
+  await page.locator('main').evaluate((main) => {
+    main.scrollTo({ top: 200 })
+  })
+  const barAfterScroll = (await boxOf(bar)).y
+  const yearlyWords = await pay.textContent()
+  await page.getByRole('radio', { name: /^Monthly/u }).click()
+  const monthlyWords = await pay.textContent()
+
+  // Assert
+  expect(barAfterScroll).toBe(barBottomAtTop)
+  expect(yearlyWords).toBe('Upgrade and pay $84')
+  expect(monthlyWords).toBe('Upgrade and pay $9.50')
+  await expect(page.getByRole('radio', { name: /^Yearly/u })).toContainText(
+    'Save 26%',
+  )
+})
+
+test('pressing pay shows Processing, keeps the button where it is and ends with Upgraded, and axe finds nothing in each state', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize(WIDTHS[1])
+  await openSpecimen(page, BILLING_PAGE)
+  const pay = page.getByRole('button', { name: /^Upgrade and pay/u })
+
+  // Act
+  await page.getByRole('radio', { name: /^Monthly/u }).focus()
+  await page.keyboard.press('ArrowLeft')
+  await expectNoViolations(page)
+  const before = await boxOf(pay)
+  await pay.click()
+  const whileRunning = await page
+    .getByRole('button', { name: 'Processing' })
+    .boundingBox()
+  await expectNoViolations(page)
+  await expect(page.getByRole('button', { name: 'Upgraded' })).toBeVisible({
+    timeout: 5_000,
+  })
+  const after = await boxOf(page.getByRole('button', { name: 'Upgraded' }))
+
+  // Assert
+  expect(whileRunning?.y).toBe(before.y)
+  expect(after.y).toBe(before.y)
+  await expect(page.getByRole('status')).toHaveText(
+    'You are on Orchard Plus, yearly. A specimen charges nothing.',
+  )
+  await expectNoViolations(page)
+})
+
+test('a tap on the monthly card and on pay upgrades on a phone', async ({
+  baseURL,
+}) => {
+  // Arrange
+  const screen = await openOnTouchScreen(baseURL, BILLING_PAGE, WIDTHS[1])
+  const { page } = screen
+
+  // Act
+  await page.getByRole('radio', { name: /^Monthly/u }).tap()
+  await page.getByRole('button', { name: /^Upgrade and pay/u }).tap()
+  await expect(page.getByRole('button', { name: 'Upgraded' })).toBeVisible({
+    timeout: 5_000,
+  })
+  const status = await page.getByRole('status').textContent()
+  await screen.close()
+
+  // Assert
+  expect(status).toBe(
+    'You are on Orchard Plus, monthly. A specimen charges nothing.',
+  )
+})

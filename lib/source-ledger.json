@@ -96,6 +96,13 @@
       }
     },
     {
+      "hash": "0397ddab41e3c7cb94fdce61853ddfc34cdecb20d8f329d145ff68525f975c04",
+      "to": {
+        "kind": "variant",
+        "variant": "popover--overrides-panel-with-apply"
+      }
+    },
+    {
       "hash": "03ce553abd24dd5938e82f07914b2a18ca8ae21d69f47f01d59c2fe90dfd87f8",
       "to": {
         "kind": "variant",
@@ -297,6 +304,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "107538f1c1d69495fb403b73f4479076cc5811e5f7e8281f348bed2b9a324a66",
+      "to": {
+        "kind": "variant",
+        "variant": "choice-cards--style-picker-with-previews"
       }
     },
     {
@@ -634,6 +648,13 @@
       "to": {
         "kind": "variant",
         "variant": "live-activity--overflow-fold"
+      }
+    },
+    {
+      "hash": "239fe2ee6682300eb128d4556f1bbba9859bbc1f280e60c2808ade82a3a3521a",
+      "to": {
+        "kind": "variant",
+        "variant": "search-field--expanding-header-field"
       }
     },
     {
@@ -1323,6 +1344,13 @@
       }
     },
     {
+      "hash": "536a713b40eed3844ec796770c12088f7839b278efcccc3c34a44ec7ca7ba00e",
+      "to": {
+        "kind": "variant",
+        "variant": "donut-chart--palette-menu-with-ramps"
+      }
+    },
+    {
       "hash": "53d5f24f1e64a06ae6a55764bb28f8ceff6b00d81dd1f44add947cc1c7826543",
       "to": {
         "kind": "not-brought-in",
@@ -1514,6 +1542,13 @@
       }
     },
     {
+      "hash": "5e33116b3f68216917d964fab4af5dd524b45cb6922722bef54e506773398f5b",
+      "to": {
+        "kind": "variant",
+        "variant": "combobox--upward-list-add-chip"
+      }
+    },
+    {
       "hash": "5f15721dd17dc44eeaaf63c94158df4a65cbcbaee009b4d98651efad48c76e32",
       "to": {
         "kind": "variant",
@@ -1525,6 +1560,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "6111836d88f8fb1cfa70b7a6f721db73bfd362a5b8556192f41a64136a4fd8c8",
+      "to": {
+        "kind": "variant",
+        "variant": "inline-autocomplete--completion-list-caret"
       }
     },
     {
@@ -1784,6 +1826,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "plumbing"
+      }
+    },
+    {
+      "hash": "6d8c8b753ec17c4d4e6b9a5168999e89a666c482c31f545ff73c27553dbe8a7e",
+      "to": {
+        "kind": "variant",
+        "variant": "choice-cards--billing-period-bar"
       }
     },
     {
@@ -3857,6 +3906,13 @@
       "to": {
         "kind": "variant",
         "variant": "inspector--token-aware-property-inspector"
+      }
+    },
+    {
+      "hash": "ef55a0c9f8c5fe6cc04d1308f53dd1010152fc72bc6d235bd7b0176bce92727c",
+      "to": {
+        "kind": "variant",
+        "variant": "search-field--centered-enter-hint"
       }
     },
     {
