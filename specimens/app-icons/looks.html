@@ -368,6 +368,15 @@
   .sp .ic.s24 {
     --s: 24px;
   }
+  /* The edge: a 1px inner line over the layers, cut by the same mask, so that a dark icon has an edge against a dark panel */
+  .sp .ic::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+    pointer-events: none;
+  }
   .sp .l-bg {
     position: absolute;
     inset: 0;
@@ -448,12 +457,29 @@
     display: block;
   }
 
-  /* The layers shown apart: unmasked squares */
-  .sp .layers,
-  .sp .sizes {
+  /* The layers shown apart: unmasked squares, two and two on a phone and four in a row from 40rem, so that none stands alone */
+  .sp .layers {
     display: grid;
     gap: 16px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* The sizes shown in one row that never wraps: four columns as wide as what they hold, spread over the row */
+  .sp .sizes {
+    display: grid;
+    gap: 16px 8px;
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-between;
+    align-items: end;
+  }
+  @media (min-width: 40rem) {
+    .sp .layers {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .sp .sizes {
+      gap: 16px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      justify-content: normal;
+    }
   }
   .sp .layers li,
   .sp .sizes li {
@@ -474,10 +500,6 @@
   .sp .chk {
     background: repeating-conic-gradient(#2c2c2c 0 25%, #1a1a1a 0 50%) 0 0 /
       14px 14px;
-  }
-  .sp .sizes {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr));
-    align-items: end;
   }
   .sp .pair {
     display: flex;

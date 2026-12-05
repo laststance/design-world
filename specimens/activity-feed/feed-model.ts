@@ -659,6 +659,7 @@ export function feedReducer(state: FeedState, action: FeedAction): FeedState {
     case 'arrive':
       return arrived(state)
     case 'show-new':
-      return newShown(state)
+      // The banner waits for a load that is on its way, as the other buttons do
+      return state.pending === null ? newShown(state) : state
   }
 }

@@ -16,7 +16,7 @@ import {
 import { FeedBody } from './FeedBody.tsx'
 import { DemoControls, FilterChips } from './FeedControls.tsx'
 import { FeedHeader } from './FeedHeader.tsx'
-import { NewItemsBanner } from './FeedNotices.tsx'
+import { NewItemsSlot } from './FeedNotices.tsx'
 import { StateKey } from './StateKey.tsx'
 import { useFeedRequests } from './use-feed-requests.ts'
 
@@ -25,9 +25,10 @@ import { useFeedRequests } from './use-feed-requests.ts'
  * who did what to which thing, with a dot that marks it unread and a button that flips it. Chips narrow the list to
  * mentions or files, and a filter that matches nothing says what it looked in and points at Load earlier. Load earlier
  * adds older days until the feed says it has reached the start. New events wait behind a banner that says how many, and
- * join the top of the list only when the banner is pressed. A load shows a skeleton, and a failed load keeps what is on
- * the page, names what failed and offers Try again. A live region says each result in words, and a key under the feed
- * names every state.
+ * join the top of the list only when the banner is pressed. The banner has a slot of its own above the list, which holds
+ * a quiet "Up to date" line while nothing waits, so that the list never moves when events arrive. A load shows a
+ * skeleton, and a failed load keeps what is on the page, names what failed and offers Try again. A live region says each
+ * result in words, and a key under the feed names every state.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of `activity-feed--workspace`. The
  * state a specimen starts in makes no difference here, so it takes no props.
@@ -105,14 +106,13 @@ export default function ActivityFeed(): ReactElement {
                 dispatch({ type: 'filter', filter })
               }}
             />
-            {state.incoming.length > 0 && !isLoading ? (
-              <NewItemsBanner
-                count={state.incoming.length}
-                onShow={() => {
-                  dispatch({ type: 'show-new' })
-                }}
-              />
-            ) : null}
+            <NewItemsSlot
+              count={state.incoming.length}
+              isLoading={isLoading}
+              onShow={() => {
+                dispatch({ type: 'show-new' })
+              }}
+            />
             <FeedBody
               onLoadEarlier={() => {
                 dispatch({ type: 'load-earlier' })

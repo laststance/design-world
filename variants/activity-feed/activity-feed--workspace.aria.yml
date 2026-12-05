@@ -17,6 +17,7 @@
       - button "All" [pressed]
       - button "Mentions"
       - button "Files"
+    - paragraph: Up to date
     - heading "Today" [level=3]
     - list:
       - listitem:
@@ -98,6 +99,9 @@
       - listitem:
         - heading "New items" [level=3]
         - paragraph: New events wait behind a banner that counts them. They join the top of the list only when it is pressed, so nothing moves under the reader.
+      - listitem:
+        - heading "Up to date" [level=3]
+        - paragraph: Nothing waits. A dashed line holds the place of the banner, so that when new events arrive the list stays where it is.
       - listitem:
         - heading "Error with retry" [level=3]
         - paragraph: A load failed. What is already on the page stays, the panel names what failed, and Try again asks once more.
