@@ -150,6 +150,7 @@ async function settle(page: Page): Promise<void> {
           })
         }),
       )
+      // Still nothing: the page is at rest
       if (running().length === 0) {
         break
       }

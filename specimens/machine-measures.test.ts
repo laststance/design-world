@@ -91,6 +91,7 @@ function cssSetsWidth(css: string, element: FieldInMarkup): boolean {
             .at(-1) ?? '',
       )
       .some((last) => names.some((name) => last.includes(name)))
+    // One rule that sets the width is enough
     if (endsInName) {
       return true
     }
@@ -153,16 +154,20 @@ function machineMeasuresIn(fileName: string, text: string): string[] {
         ?.replaceAll('_', ' ')
         .replaceAll(/["'`]/gu, '')
         .trim() ?? ''
+    // Neither a served face nor a value that the page gives
     if (!SERVED_FACE.test(first) && !INHERITED_FAMILY.test(first)) {
       found.push(`a font family that starts with ${first}`)
     }
   }
+  // A character that a machine draws in its own face
   if (MISSING_CHARACTERS.test(text)) {
     found.push('a character that the served faces lack')
   }
+  // A length that comes to a different thousandth on each machine
   if (MACHINE_LENGTH.test(text)) {
     found.push('a length in ch or ex, or the prose measure')
   }
+  // A text-rendering that leaves the letters' advances to the browser
   if (OWN_TEXT_RENDERING.test(text)) {
     found.push('a text-rendering of its own')
   }
