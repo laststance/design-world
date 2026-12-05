@@ -1,10 +1,13 @@
 name: Walk
 
+# The walker run on every push to main and on demand, and on no pull request: on every pull request they held the
+# account's runners while the quick checks of every other pull request waited in the queue. A pull request merges on
+# the quick checks, production is this project's staging, and what the slow suites find is fixed in a later pull
+# request. `main` is green in all of them when a version is tagged
 on:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
