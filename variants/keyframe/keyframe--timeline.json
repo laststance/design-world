@@ -1,0 +1,14 @@
+{
+  "id": "keyframe--timeline",
+  "entry": "keyframe",
+  "title": "Timeline of up to four keyframes",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "A 0 to 1000 ms timeline where the reader drags up to four keyframes, sets their position and opacity, scrubs a playhead and plays it, sees the worked-out in-between frames drawn, and reads the same keyframes as CSS.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "keyframe/KeyframeTimeline.tsx",
+  "position": 1
+}

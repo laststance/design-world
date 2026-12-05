@@ -1,0 +1,36 @@
+- main:
+  - 'heading "Adaptive layout: medium window" [level=1]'
+  - paragraph: The same Bench Notes app drawn for a medium window, a tablet held upright. The bottom bar becomes a navigation rail, and the list and the note stand side by side, so opening a note no longer hides the list.
+  - 'heading "Try it: open a note" [level=2]'
+  - group "Open note":
+    - text: Open note
+    - radio "None" [checked]
+    - text: None
+    - radio "Note 1"
+    - text: Note 1
+    - radio "Note 2"
+    - text: Note 2
+    - radio "Note 3"
+    - text: Note 3
+  - list:
+    - listitem: "Navigation: a rail"
+    - listitem: List pane
+    - listitem: Note pane
+  - paragraph: "Two panes: the list, and an empty note pane that says to pick a note."
+  - heading "What stays and what swaps" [level=2]
+  - paragraph: Stays
+  - list:
+    - listitem: The same three notes, in the same order.
+    - listitem: The open note stays marked in the list.
+    - listitem: The destinations of the rail, in the same order as in the bottom bar.
+  - paragraph: Swaps
+  - list:
+    - listitem: Navigation is a rail down the left edge, not a bottom bar.
+    - listitem: "Two panes: the list stays while a note is open."
+    - listitem: There is no Back arrow, since the list is already on screen.
+  - heading "Nothing open" [level=2]
+  - paragraph: The note pane is an empty state that says to pick a note.
+  - heading "Note open" [level=2]
+  - paragraph: The list marks the open note and the note pane shows it.
+  - heading "A choice, not a law" [level=2]
+  - paragraph: Android's own list-detail scaffold shows two panes only from the expanded class, and one pane in compact and medium. This made-up app chose two panes for medium. Each size class is a design decision of the team, which is what separates an adaptive layout from one that only stretches.

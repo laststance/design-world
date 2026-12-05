@@ -1,0 +1,14 @@
+{
+  "id": "chunking--recall-test",
+  "entry": "chunking",
+  "title": "Recall test",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "Four made-up 12-digit codes, shown as one run and in groups of four (in the order run, groups, groups, run), hidden after six seconds and typed back, with the digits the reader got right counted for each form.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "chunking/Chunking.tsx",
+  "position": 1
+}

@@ -1,0 +1,50 @@
+- main:
+  - paragraph: Habit log
+  - heading "Badges" [level=1]
+  - paragraph: "Do something real and a badge fills. Log walks and write notes: each press moves a bar, and a full bar unlocks its badge."
+  - region "Actions":
+    - button "Log a walk"
+    - button "Write a note"
+    - button "Reset"
+    - paragraph:
+      - text: "Walks logged:"
+      - strong: "2"
+      - text: "Notes written:"
+      - strong: "3"
+  - paragraph:
+    - text: "State:"
+    - strong: 2 of 4 badges unlocked
+    - text: · Walks 2, notes 3
+  - status: "Note 3 logged. Unlocked: Three notes."
+  - region "Your badges":
+    - heading "Your badges" [level=2]
+    - list:
+      - listitem:
+        - text: "Three walks Log 3 walks In progress: 2 of 3"
+        - progressbar "Three walks progress"
+      - listitem:
+        - text: Three notes New Earned by writing 3 notes Just unlocked
+        - progressbar "Three notes progress"
+      - listitem:
+        - text: Both feet Earned by logging 2 walks and writing 2 notes Unlocked
+        - progressbar "Both feet progress"
+      - listitem: Hidden badge Keep logging to find it. Hidden until earned
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: The five statuses a badge has, held still and named. The badges above are the live ones.
+    - list:
+      - listitem:
+        - heading "Locked" [level=3]
+        - paragraph: Greyed out with a padlock, its goal in words and 0 of 3. It stays on the page so the person can see what is left.
+      - listitem:
+        - heading "In progress" [level=3]
+        - paragraph: The bar and the count fill with each real action, such as 2 of 3, and the padlock stays until the goal is met.
+      - listitem:
+        - heading "Just unlocked" [level=3]
+        - paragraph: A ring, a New tag and one band of light mark the badge the last action earned, and the strip above announces it. The band is left out when motion is reduced.
+      - listitem:
+        - heading "Unlocked" [level=3]
+        - paragraph: Full colour with no padlock, and the reason it was given. The next action takes the ring and the tag away; the badge stays.
+      - listitem:
+        - heading "Hidden until earned" [level=3]
+        - paragraph: "A surprise: no name, no goal and no bar, only a question mark. It shows what it is once its unlock is met."

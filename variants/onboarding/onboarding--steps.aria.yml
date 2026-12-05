@@ -1,0 +1,58 @@
+- main:
+  - heading "Quillmark" [level=1]
+  - paragraph: A pretend notes app, with a first-run welcome. Nothing is saved or sent.
+  - paragraph:
+    - text: "State:"
+    - strong: First step
+    - text: "· Motion:"
+    - strong: reduced
+  - status: Welcome is open at step 1. Choose Next to go on, or Skip tour to leave it.
+  - region "Welcome to Quillmark":
+    - paragraph: Step 1 of 4
+    - heading "Welcome to Quillmark" [level=2]
+    - paragraph: Quillmark keeps your notes in notebooks. This welcome takes under a minute, and you can leave it at any step.
+    - paragraph: Nothing here changes your notes.
+    - button "Skip tour"
+    - button "Close for now"
+    - button "Back" [disabled]
+    - button "Next"
+  - region "Your notes":
+    - heading "Your notes" [level=2]
+    - list:
+      - listitem: "Pottery class: bring the blue glaze"
+      - listitem: Ideas for the allotment shed
+      - listitem: Reading list for the long train ride
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the welcome, held still and named. Use the buttons above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "First step" [level=3]
+        - paragraph: Step 1 of 4. Back stays on screen, dashed and dim, so that no button moves from step to step.
+      - listitem:
+        - heading "Middle step" [level=3]
+        - paragraph: Steps 2 and 3. Back and Next both work, and the progress keeps every step it has reached filled.
+      - listitem:
+        - heading "Last step" [level=3]
+        - paragraph: Step 4 of 4. Next turns into Done, the one button that ends the welcome as finished.
+      - listitem:
+        - heading "Closed for now" [level=3]
+        - paragraph: Close for now puts the welcome away and keeps the step. Resume welcome brings it back at the same step.
+      - listitem:
+        - heading "Skipped" [level=3]
+        - paragraph: Skip tour works on every step. The welcome leaves a notice that says nothing was lost and how to take it again.
+      - listitem:
+        - heading "All set" [level=3]
+        - paragraph: Done was pressed on the last step. Every segment is filled, and a heading says the reader is all set.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over a button: its border and surface get lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on a button: a white outline stands off its edge. After a press the heading of the new step takes focus."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "A mouse button or a finger is down on a button: its border turns brighter."
+      - listitem:
+        - heading "Reduced motion" [level=3]
+        - paragraph: With less motion asked for, a step comes in at once and the progress segments fill without fading. Nothing else moves.

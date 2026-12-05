@@ -1,0 +1,109 @@
+- main:
+  - heading "Design tokens" [level=1]
+  - paragraph: A made-up pantry app, Larder, is styled only by named values. Switch the token set, or change one brand value, and every use of it restyles. The table lists the names and what each points to.
+  - 'heading "Try it: a token set and one brand value" [level=2]'
+  - group "Token set":
+    - text: Token set
+    - radio "Light" [checked]
+    - text: Light
+    - radio "Dark"
+    - text: Dark
+    - radio "Dense"
+    - text: Dense
+  - group "Brand reference value":
+    - text: Brand reference value
+    - radio "Green" [checked]
+    - text: Green
+    - radio "Plum"
+    - text: Plum
+    - radio "Amber"
+    - text: Amber
+  - paragraph: "Light set: the system tokens point at the pale and deep neutrals, and the primary colour at the brand's deep tone."
+  - paragraph: Larder
+  - article "Brown rice":
+    - heading "Brown rice" [level=3]
+    - text: Low stock
+    - paragraph: 2 bags left. Order more when only 1 is left.
+    - text: Bags to add
+    - spinbutton "Bags to add": "2"
+    - button "Add to list"
+    - button "Skip"
+  - heading "The token table" [level=2]
+  - paragraph: Three tiers. A reference token holds a value. A system token says what a value is for, and points at a reference token. A component token names a part of a component, and points at a system token. Switch the token set to watch the system rows change what they point at.
+  - 'heading "Reference tokens: the values on offer" [level=3]'
+  - list:
+    - listitem:
+      - code: lw.ref.brand-40
+      - text: "→ #2b7a4b The brand colour at a deep tone."
+    - listitem:
+      - code: lw.ref.brand-80
+      - text: "→ #9ad7a9 The same brand colour at a pale tone."
+    - listitem:
+      - code: lw.ref.neutral-98
+      - text: "→ #f7f6f1 A near-white warm grey."
+    - listitem:
+      - code: lw.ref.neutral-10
+      - text: "→ #1b1c19 A near-black warm grey."
+  - 'heading "System tokens: what a value is for" [level=3]'
+  - list:
+    - listitem:
+      - code: lw.sys.color.primary
+      - text: → lw.ref.brand-40 The colour of the main action.
+    - listitem:
+      - code: lw.sys.color.surface
+      - text: → lw.ref.neutral-98 The face of a card.
+    - listitem:
+      - code: lw.sys.color.on-surface
+      - text: → lw.ref.neutral-10 Text and icons that sit on a surface.
+    - listitem:
+      - code: lw.sys.size.control
+      - text: → 52 px The height of a button or a field.
+    - listitem:
+      - code: lw.sys.space.gap
+      - text: → 16 px The space between parts of a card.
+  - 'heading "Component tokens: the parts of a component" [level=3]'
+  - list:
+    - listitem:
+      - code: lw.comp.button.container
+      - text: → lw.sys.color.primary The fill of the Add to list button.
+    - listitem:
+      - code: lw.comp.button.height
+      - text: → lw.sys.size.control The height of the same button.
+    - listitem:
+      - code: lw.comp.card.container
+      - text: → lw.sys.color.surface The fill of the card.
+    - listitem:
+      - code: lw.comp.field.border
+      - text: → lw.sys.color.outline The edge of the Bags to add field.
+  - heading "Parts of a token name" [level=2]
+  - paragraph: The name goes from the most general part to the most specific. A value can change without the name changing, so a design file and the code can keep using the same name.
+  - heading "Default" [level=2]
+  - paragraph: Button, field and badge at rest. Every colour is a token.
+  - heading "Hover (held on)" [level=2]
+  - paragraph:
+    - text: "The button container mixes in a little of the on-surface colour:"
+    - code: lw.comp.button.container-hover
+    - text: .
+  - heading "Focus (held on)" [level=2]
+  - paragraph:
+    - text: "A ring in the primary colour, off the edge:"
+    - code: lw.comp.field.focus-ring
+    - text: .
+  - heading "Pressed (held on)" [level=2]
+  - paragraph:
+    - text: "A deeper mix than hover:"
+    - code: lw.comp.button.container-pressed
+    - text: .
+  - heading "Disabled" [level=2]
+  - paragraph: Dashed edge, faint fill. Name the state in the token, not in the component.
+  - button "Add to list" [disabled]
+  - heading "Error (held on)" [level=2]
+  - paragraph:
+    - text: The field edge and the message take
+    - code: lw.sys.color.error
+    - text: .
+  - heading "What the sources say" [level=2]
+  - list:
+    - listitem: "Material Design 3 Three classes of token: reference, system and component. Theming happens at the system class, which can point to different reference tokens in a dark or a dense context."
+    - listitem: Atlassian Design System Tokens are the single source of truth for naming and storing design decisions.
+    - listitem: Design Tokens Community Group format A token is a name with at least a value, and a value can be the name of another token, which makes it an alias.

@@ -1,0 +1,27 @@
+- main:
+  - heading "Affordance" [level=1]
+  - paragraph: An affordance is what a person can do with a thing. A sign can match that, lie about it, or be missing. Four made-up cases follow; each says which one it is.
+  - heading "Visible affordance" [level=2]
+  - paragraph: Looks pressable and is. Press it, or Tab to it and press Space. It is a check box drawn as a button.
+  - checkbox "Pin note"
+  - text: "Pin note Resting: not pinned Hover held on Focus held on"
+  - paragraph: The sign matches the action
+  - heading "False affordance" [level=2]
+  - paragraph: Looks pressable and is not. Pressing does nothing.
+  - text: Free delivery Raised like a button, only a label Terms apply Underlined like a link, not a link
+  - heading "Better" [level=3]
+  - text: Free delivery Flat, so it reads as a label
+  - paragraph: The sign promises an action that is not there
+  - heading "Hidden affordance" [level=2]
+  - paragraph: Pressable and gives no sign. The first row opens when pressed, and shows its only sign when it has focus.
+  - 'checkbox "Order #4821"'
+  - text: "Order #4821"
+  - 'heading "Better: a chevron says it opens" [level=3]'
+  - 'checkbox "Order #4822"'
+  - text: "Order #4822"
+  - paragraph: Nobody learns the first row opens unless they try it
+  - heading "Hover-only affordance" [level=2]
+  - paragraph: A pressable action that shows only while a mouse pointer is on the row. A touch screen has no pointer to rest on it.
+  - paragraph: "Pointer on the row: the action shows"
+  - paragraph: "Touch, or no pointer: no sign at all"
+  - paragraph: The action is hidden for everyone without a pointer

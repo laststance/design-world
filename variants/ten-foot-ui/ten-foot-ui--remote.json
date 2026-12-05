@@ -1,0 +1,14 @@
+{
+  "id": "ten-foot-ui--remote",
+  "entry": "ten-foot-ui",
+  "title": "A TV home screen driven by a remote",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "A 16 by 9 screen scaled to fit any width, where the arrow keys, OK and Back or the on-screen d-pad move a large focus ring by nearest neighbour, rows scroll to keep it inside the safe margin, and every state is named.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "ten-foot-ui/TvRemote.tsx",
+  "position": 1
+}

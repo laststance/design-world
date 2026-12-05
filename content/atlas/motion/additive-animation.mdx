@@ -1,0 +1,109 @@
+---
+title: 'Additive animation'
+description: 'Additive animation puts a new animation on top of the one already running on the same property and sums them, so that a repeated trigger carries on from where the motion is instead of restarting it.'
+type: term
+mode: wide
+area: motion
+otherNames:
+  - 'composite: add'
+  - 'Accumulate'
+  - 'Additive transform'
+  - 'animation-composition'
+describedAs:
+  - 'a box that keeps gliding smoothly when you tap again while it is still moving'
+  - 'motion that piles up when you trigger it twice, instead of snapping back to the start'
+  - 'a nudge effect where each new nudge builds on the last one'
+  - 'an animation that does not jerk when you interrupt it'
+  - 'two movements on the same thing that are totalled up rather than one winning'
+describedAsJa:
+  - '動いている途中でもう一度タップしても、箱がなめらかに動き続ける動き'
+  - '二回起こしても最初に戻らず、動きが積み重なっていく仕組み'
+  - '押すたびに前の動きの上に新しい動きが乗っていく効果'
+  - '途中で割り込んでも、ガクッとならない動き'
+  - '同じものにかかった二つの動きが、どちらかが勝つのではなく合計される様子'
+notTheSameAs:
+  - entry: keyframe-animation
+    difference: 'a keyframe animation is one sequence of steps; additive animation is how several animations on the same property combine'
+  - entry: css-transition
+    difference: 'a transition that is interrupted starts again from the value shown and replaces the old one; additive animations keep running and are summed'
+usedFor: 'A card nudged again before it has settled, a list that takes new items while others still slide, and a pointer effect laid over an intro animation use it. Each new motion is added to the running ones, so the element never jumps back. Without it the later animation overrides the earlier one and the element snaps to the start of the new one.'
+checks:
+  - 'A second move started during the first carries on from where the element is on screen, with no jump.'
+  - 'Both moves end with their full distances added together.'
+  - 'The same two moves with composite replace show a jump at the moment the second one starts.'
+  - 'The animation sets composite to add in the Web Animations API, or animation-composition in CSS.'
+  - 'The value an animation leaves behind is kept in the element style, so the total does not drop when it is removed.'
+  - 'With less motion asked for, the element goes to its end position at once.'
+read:
+  - title: 'Additive animation'
+    url: 'https://vocab.design/additive-animation'
+    publisher: 'vocab.design'
+    kind: 'Reference'
+    lookFor: 'what additive animation is, how it differs from the default replace, and the trap of animations that fill forwards'
+  - title: 'animation-composition'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/animation-composition'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'the values replace, add and accumulate and what each does to the underlying value'
+  - title: 'Additive Animation with the Web Animations API'
+    url: 'https://css-tricks.com/additive-animation-web-animations-api/'
+    publisher: 'CSS-Tricks'
+    kind: 'Article'
+    lookFor: 'composite add on animations of the same transform and the combined value at each moment'
+  - title: 'KeyframeEffect: composite property'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/API/KeyframeEffect/composite'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'the composite option of a keyframe effect in script, with its three values'
+see: []
+platform: web
+tier: 3
+search:
+  keywords:
+    - 'composite: add'
+    - accumulate
+    - additive transform
+    - animation-composition
+    - box
+    - keeps
+    - gliding
+    - smoothly
+    - you
+    - tap
+    - again
+    - still
+    - moving
+    - motion
+    - piles
+    - trigger
+    - twice
+    - instead
+    - snapping
+    - back
+    - start
+    - nudge
+    - effect
+    - each
+    - new
+    - builds
+    - last
+    - one
+    - animation
+    - does
+    - jerk
+    - interrupt
+    - two
+    - movements
+    - same
+    - thing
+    - totalled
+    - rather
+    - winning
+    - 動いている途中でもう一度タップしても、箱がなめらかに動き続ける動き
+    - 二回起こしても最初に戻らず、動きが積み重なっていく仕組み
+    - 押すたびに前の動きの上に新しい動きが乗っていく効果
+    - 途中で割り込んでも、ガクッとならない動き
+    - 同じものにかかった二つの動きが、どちらかが勝つのではなく合計される様子
+---
+
+<EntryPage />

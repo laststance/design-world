@@ -1,0 +1,113 @@
+---
+title: 'Design tokens'
+description: 'Design tokens are named values for design decisions, such as a colour, a size or a space, that both designs and code use by name, so that changing one value restyles every place that names it.'
+type: term
+mode: wide
+area: styles
+otherNames:
+  - 'Design token'
+  - 'Tokens'
+describedAs:
+  - 'named values for colours and sizes that a whole product uses instead of typing the numbers each time'
+  - 'the shared list of names like primary colour or small gap that designers and developers both point at'
+  - 'the setting that lets one edit turn every blue button in an app a different blue'
+  - 'the layer behind a theme, where light, dark and compact looks give the same names other values'
+  - 'the table of names and values that keeps a design file and the code saying the same thing'
+describedAsJa:
+  - '色や大きさに付けた名前で、数字を毎回書く代わりに製品全体で使う値'
+  - '主要な色、小さな余白、のような名前を、デザイナーと開発者のどちらも指す共通の一覧'
+  - '一か所を直すと、アプリ中の青いボタンがそろって別の青になる仕組み'
+  - '明るい、暗い、詰めた、といった見た目が、同じ名前に別の値を割り当てる、テーマの裏側の層'
+  - 'デザインのファイルとコードが同じことを言うように保つ、名前と値の表'
+notTheSameAs:
+  - entry: color-palette
+    difference: 'a chosen set of colours; tokens give names and roles to colours and also to sizes, spaces and type, and can point at a palette'
+  - entry: semantic-colors
+    difference: 'colour names that say a role, such as danger or success; design tokens are the wider scheme of named values, with tiers that point at one another'
+usedFor: 'Design systems use tokens for colour, type, space, shape and motion, so that a design file, a web page and a phone app all name the same decision. A theme such as dark or dense changes what the names point at while the components stay as they are. One change to a value reaches every place that uses the name.'
+checks:
+  - 'No component rule holds a raw colour, size or space: each one is a token.'
+  - 'Token names say what a value is for, not what it looks like.'
+  - 'Component tokens point at system tokens, and system tokens point at reference tokens.'
+  - 'Switching a theme changes what the system tokens point at and leaves the component rules untouched.'
+  - 'Changing one reference value restyles every component that points at it.'
+read:
+  - title: 'Design tokens – Material Design 3'
+    url: 'https://m3.material.io/foundations/design-tokens/overview'
+    publisher: 'Material Design 3'
+    kind: 'Guidelines'
+    lookFor: 'the heading "Design tokens" and the sections on what a design token is, the classes of tokens (reference, system, component) and contexts'
+  - title: 'Design tokens - All tokens - Components - Atlassian Design'
+    url: 'https://atlassian.design/components/tokens'
+    publisher: 'Atlassian Design System'
+    kind: 'Guidelines'
+    lookFor: 'the heading "Design tokens" and the first sentence under it'
+  - title: 'Design Tokens Format Module'
+    url: 'https://www.designtokens.org/tr/drafts/format/'
+    publisher: 'Design Tokens Community Group'
+    kind: 'Specification'
+    lookFor: 'the definition of a design token as a name with at least a value, and the passage on a value that references another token as an alias'
+see: []
+platform: any
+tier: 2
+search:
+  keywords:
+    - design token
+    - tokens
+    - named
+    - values
+    - colours
+    - sizes
+    - whole
+    - product
+    - uses
+    - instead
+    - typing
+    - numbers
+    - each
+    - time
+    - shared
+    - list
+    - names
+    - like
+    - primary
+    - colour
+    - small
+    - gap
+    - designers
+    - developers
+    - both
+    - point
+    - setting
+    - lets
+    - one
+    - edit
+    - turn
+    - every
+    - blue
+    - button
+    - app
+    - different
+    - layer
+    - theme
+    - light
+    - dark
+    - compact
+    - looks
+    - give
+    - same
+    - other
+    - table
+    - keeps
+    - file
+    - code
+    - saying
+    - thing
+    - 色や大きさに付けた名前で、数字を毎回書く代わりに製品全体で使う値
+    - 主要な色、小さな余白、のような名前を、デザイナーと開発者のどちらも指す共通の一覧
+    - 一か所を直すと、アプリ中の青いボタンがそろって別の青になる仕組み
+    - 明るい、暗い、詰めた、といった見た目が、同じ名前に別の値を割り当てる、テーマの裏側の層
+    - デザインのファイルとコードが同じことを言うように保つ、名前と値の表
+---
+
+<EntryPage />

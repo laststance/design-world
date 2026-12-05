@@ -1,0 +1,117 @@
+---
+title: 'Accessibility tree'
+description: 'The accessibility tree is the structure a browser builds from a page, with a role, a name and a state for each part, which assistive technology reads in place of the picture.'
+type: term
+mode: wide
+area: accessibility
+otherNames:
+  - 'a11y tree'
+  - 'Accessibility node'
+  - 'Accessibility API'
+  - 'UI Automation'
+  - 'IAccessible2'
+  - 'Off-screen model'
+describedAs:
+  - 'the hidden version of a page that speech software reads out instead of looking at the picture'
+  - 'a stripped-down outline of buttons, headings and fields that a screen reader walks through'
+  - 'the list of parts a browser hands to assistive tools, each with a kind, a name and a state'
+  - 'why a box can look like a button and still be invisible to speech software'
+  - "the browser's behind-the-scenes map of what each thing on the page is"
+describedAsJa:
+  - 'スクリーンリーダーが見た目の代わりに読む、ページの裏側の構造'
+  - 'ボタン、見出し、入力欄だけを並べた、読み上げソフト向けの簡単な骨組み'
+  - 'ブラウザが支援ツールに渡す、部品ごとの種類・名前・状態の一覧'
+  - '見た目はボタンなのに、読み上げソフトには何も伝わらない理由'
+  - 'ページの各部品が何なのかを、ブラウザが内部で持っている地図'
+notTheSameAs:
+  - entry: accessible-name
+    difference: 'one thing a node holds, the words a screen reader says for it; the tree is the whole structure of nodes'
+  - entry: landmark-regions
+    difference: 'a few nodes of the tree, the named areas of a page; the tree also holds every heading, field and button'
+usedFor: "Developers open the browser's accessibility panel while they build or fix a page, to see what a screen reader would meet before they test with one. A div that acts as a button, an icon with no name or a field without a label shows up there as a node with a missing role or name. Checkers and interface tests read the same tree, so one fix to the markup helps all of them."
+checks:
+  - 'Every control in the tree has a role that says what it is, such as button, link or textbox.'
+  - 'Every control and every informative image has a name in the tree.'
+  - 'A part that is hidden or only decorative has no node in the tree.'
+  - 'Every control that looks like a button is a button node and takes a Tab stop.'
+  - 'A state such as pressed or expanded shows on its node and changes when the control changes.'
+read:
+  - title: 'Accessibility tree - Glossary | MDN'
+    url: 'https://developer.mozilla.org/en-US/docs/Glossary/Accessibility_tree'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading "Accessibility tree" and the list of what each node holds: name, description, role and state'
+  - title: 'Introduction to the Accessibility Tree'
+    url: 'https://web.dev/articles/the-accessibility-tree'
+    publisher: 'web.dev'
+    kind: 'Article'
+    lookFor: 'the title "Introduction to the Accessibility Tree" and the section on semantics in native HTML'
+  - title: 'Full accessibility tree in Chrome DevTools'
+    url: 'https://developer.chrome.com/blog/full-accessibility-tree'
+    publisher: 'Chrome for Developers'
+    kind: 'Article'
+    lookFor: 'the headings "What is the accessibility tree?" and "How is the tree created?" and the text under them'
+  - title: 'Accessibility tree'
+    url: 'https://vocab.design/accessibility-tree'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Accessibility tree" and the line of other names under it'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - a11y tree
+    - accessibility node
+    - accessibility api
+    - ui automation
+    - iaccessible2
+    - off-screen model
+    - hidden
+    - version
+    - page
+    - speech
+    - software
+    - reads
+    - instead
+    - looking
+    - picture
+    - stripped-down
+    - outline
+    - buttons
+    - headings
+    - fields
+    - screen
+    - reader
+    - walks
+    - list
+    - parts
+    - browser
+    - hands
+    - assistive
+    - tools
+    - each
+    - kind
+    - name
+    - state
+    - why
+    - box
+    - can
+    - look
+    - like
+    - button
+    - still
+    - invisible
+    - browser's
+    - behind-the-scenes
+    - map
+    - what
+    - thing
+    - スクリーンリーダーが見た目の代わりに読む、ページの裏側の構造
+    - ボタン、見出し、入力欄だけを並べた、読み上げソフト向けの簡単な骨組み
+    - ブラウザが支援ツールに渡す、部品ごとの種類・名前・状態の一覧
+    - 見た目はボタンなのに、読み上げソフトには何も伝わらない理由
+    - ページの各部品が何なのかを、ブラウザが内部で持っている地図
+---
+
+<EntryPage />

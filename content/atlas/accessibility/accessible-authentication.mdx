@@ -1,0 +1,116 @@
+---
+title: 'Accessible authentication'
+description: 'Accessible authentication is a sign-in that does not require a person to remember, retype or solve something, unless the step also offers another way in or a tool that helps, or fits one of the narrower exceptions its criterion names.'
+type: term
+mode: wide
+area: accessibility
+otherNames:
+  - 'Cognitive function test'
+  - 'No CAPTCHA'
+  - 'Allow paste in password'
+  - 'Accessible Authentication (Minimum)'
+describedAs:
+  - 'logging in without being made to pick out traffic lights or decode squiggly letters to prove you are human'
+  - 'a login box that lets your password manager drop the secret in, instead of making you type it by hand'
+  - 'a way to get in with a code that arrives on your phone rather than a riddle to work out'
+  - 'the rule that logging in should not lean on memory tricks or brain-teasers'
+  - 'login forms where the browser can fill things in for you and the box does not fight it'
+describedAsJa:
+  - '人間かどうかを確かめるために、信号機の写真を選ばせたり歪んだ文字を読ませたりしないログイン'
+  - 'パスワード管理ソフトが入力してくれるのを邪魔しないログイン欄'
+  - 'なぞなぞではなく、スマホに届いた番号でログインできる仕組み'
+  - 'ログインのために、記憶力や頭の体操のようなことを求めないという決まり'
+  - 'ブラウザが自動で入力してくれて、入力欄がそれを拒まないログイン画面'
+notTheSameAs:
+  - entry: one-time-code-input
+    difference: 'a one-time code input is the field that takes a code, where accessible authentication is the rule about every step of a sign-in'
+  - entry: sign-in-page
+    difference: 'a sign-in page is the screen that holds the form, where accessible authentication judges what each step of the form asks of a person'
+  - entry: form-field
+    difference: 'a form field is one labelled input, where accessible authentication asks whether the sign-in as a whole leaves a way in that needs no recall or puzzle'
+usedFor: 'Sign-in, account recovery and payment confirmation pages use it so that people who cannot hold a password in mind, read warped letters or work out a puzzle can still get in. Password fields accept paste and autofill, a code can be pasted whole into one field, and a link, a code or another method stands beside any step that tests memory or puzzle-solving.'
+checks:
+  - 'A password field accepts paste and carries a name, a label and an autocomplete token such as current-password, so that a browser or a password manager can fill it.'
+  - 'A code can be pasted whole into one field, instead of being split across single-digit boxes that take only typing.'
+  - 'A step that asks the person to recall or solve something also offers another way in, or a tool that helps with it.'
+  - 'A wrong answer says what was wrong in words and what to do next, and keeps what was typed.'
+  - 'The show-password toggle is a real button with a name that says what it does and a pressed state.'
+  - 'A resend control can be reached and pressed by keyboard, and the page says in words that a new code was sent.'
+read:
+  - title: 'Understanding SC 3.3.8: Accessible Authentication (Minimum) (Level AA)'
+    url: 'https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html'
+    publisher: 'W3C'
+    kind: 'Guidelines'
+    lookFor: 'the heading "Understanding SC 3.3.8 Accessible Authentication (Minimum) (Level AA)" and the four exceptions listed under the criterion'
+  - title: 'Accessible authentication'
+    url: 'https://vocab.design/accessible-authentication'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Accessible authentication" with "also called cognitive function test (wcag), no CAPTCHA (community), allow paste in password (community)"'
+  - title: 'F109: Failure of Success Criteria 3.3.8 and 3.3.9 due to preventing password or code re-entry in the same format'
+    url: 'https://www.w3.org/WAI/WCAG22/Techniques/failures/F109'
+    publisher: 'W3C'
+    kind: 'Documentation'
+    lookFor: 'the title of the failure technique, and the description of a restriction that prevents the use of a password manager or pasting from a local copy of the password'
+see: []
+platform: web
+tier: 2
+search:
+  keywords:
+    - cognitive function test
+    - no captcha
+    - allow paste in password
+    - accessible authentication (minimum)
+    - logging
+    - without
+    - being
+    - made
+    - pick
+    - traffic
+    - lights
+    - decode
+    - squiggly
+    - letters
+    - prove
+    - you
+    - human
+    - login
+    - box
+    - lets
+    - your
+    - manager
+    - drop
+    - secret
+    - instead
+    - making
+    - type
+    - hand
+    - way
+    - get
+    - code
+    - arrives
+    - phone
+    - rather
+    - riddle
+    - work
+    - rule
+    - should
+    - lean
+    - memory
+    - tricks
+    - brain-teasers
+    - forms
+    - browser
+    - can
+    - fill
+    - things
+    - does
+    - fight
+    - 人間かどうかを確かめるために、信号機の写真を選ばせたり歪んだ文字を読ませたりしないログイン
+    - パスワード管理ソフトが入力してくれるのを邪魔しないログイン欄
+    - なぞなぞではなく、スマホに届いた番号でログインできる仕組み
+    - ログインのために、記憶力や頭の体操のようなことを求めないという決まり
+    - ブラウザが自動で入力してくれて、入力欄がそれを拒まないログイン画面
+---
+
+<EntryPage />

@@ -1,0 +1,15 @@
+{
+  "id": "onboarding--steps",
+  "entry": "onboarding",
+  "title": "Step by step welcome",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "A four-step welcome with a count and progress, Back, Skip and Done, a Close that keeps the step, focus that follows to each new heading, and a notice in place of the panel when it is skipped or finished.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "onboarding/Steps.tsx",
+  "position": 1,
+  "siteKinds": ["product-app"]
+}

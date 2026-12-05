@@ -1,0 +1,45 @@
+- main:
+  - 'heading "Off canvas: a narrow window" [level=1]'
+  - paragraph: The menu sits off the left edge. The Menu button slides it in over the page with a scrim. Focus moves into the panel, Tab stays inside it, and Escape, the scrim and Close shut it, with focus going back to the Menu button.
+  - paragraph: State
+  - paragraph: Open
+  - paragraph: Focus is inside the panel and the page behind it is out of reach. Escape, the scrim and Close shut it.
+  - button "Menu" [expanded]
+  - text: Orchard Log
+  - heading "Beds" [level=2]
+  - paragraph: "Bed 1: beans, sown last week"
+  - paragraph: "Bed 2: carrots, thinned"
+  - paragraph: "Bed 3: resting under straw"
+  - dialog "Menu":
+    - heading "Menu" [level=2]
+    - button "Close"
+    - navigation "Orchard Log":
+      - list:
+        - listitem:
+          - button "Beds"
+        - listitem:
+          - button "Harvest"
+        - listitem:
+          - button "Notes"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the off canvas panel, held still and named. Use the Menu button and the keyboard above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Closed" [level=3]
+        - paragraph: The panel is off the left edge. It is invisible, out of the Tab order and out of the accessibility tree, so nothing in it can be reached by mistake.
+      - listitem:
+        - heading "Opening" [level=3]
+        - paragraph: The Menu button was pressed. The panel slides in, the scrim fades up, and focus moves to the Close button inside the panel.
+      - listitem:
+        - heading "Open" [level=3]
+        - paragraph: "The panel covers the left of the page and the scrim dims the rest. The page behind is out of reach: Tab wraps round inside the panel."
+      - listitem:
+        - heading "Closing" [level=3]
+        - paragraph: Escape, the scrim, Close or a destination was pressed. The panel slides back out and the scrim fades away.
+      - listitem:
+        - heading "Focus returned" [level=3]
+        - paragraph: The panel is closed again and focus is back on the Menu button, in the place where the reader left off.
+      - listitem:
+        - heading "Desktop inline" [level=3]
+        - paragraph: "In a wide window the same menu is a column of the page: no button, no scrim, no trap, and nothing hidden."

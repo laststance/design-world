@@ -1,0 +1,14 @@
+{
+  "id": "anticipation--wind-up",
+  "entry": "anticipation",
+  "title": "Icon with and without a wind-up",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "One icon that pulls back before it travels, beside the same move with no wind-up, played by a radio, with the three poses held still as a labelled strip.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "anticipation/states.html",
+  "position": 1
+}
