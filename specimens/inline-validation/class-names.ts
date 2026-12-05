@@ -35,7 +35,7 @@ export const REVEAL_ICON_CLASS =
 export const RULE_LIST_CLASS = 'grid gap-2'
 
 /** One row of the list: the mark, then the rule. */
-export const RULE_ROW_CLASS = 'flex items-start gap-2 text-sm leading-snug'
+export const RULE_ROW_CLASS = 'flex items-start gap-2 text-sm leading-5'
 
 /** The words of a rule in each status: quiet while it waits, plain when it is met, rose when it failed. */
 export const RULE_WORDS_CLASS: Record<RuleStatus, string> = {
@@ -47,8 +47,9 @@ export const RULE_WORDS_CLASS: Record<RuleStatus, string> = {
 /** The mark in front of a rule. It is drawn, 20 px, and hidden from assistive technology: a hidden word says the same. */
 export const RULE_MARK_CLASS = 'mt-px size-5 shrink-0'
 
-/** The symbols of the third rule, in the mono face, a space between each. */
-export const SYMBOLS_CLASS = 'font-mono text-neutral-50'
+/** The symbols of the third rule, in the served mono face, named, with a fixed line height, a space between each. */
+export const SYMBOLS_CLASS =
+  '[font-family:Geist_Mono,monospace] leading-5 text-neutral-50'
 
 /** The pinned box of the state key: the shape of the real one, a div that holds no focus. */
 export const SAMPLE_BOX_CLASS =
