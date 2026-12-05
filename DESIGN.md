@@ -796,8 +796,6 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   character) that differs between the two and turns only under `no-preference`; its whole name stays a 44px target.
 - **A box inside a rounded box takes the outer radius minus the distance between their edges** (padding plus border),
   never under 2px.
-- **A specimen that has states carries a key that names each of them, and only them** ("State key", under Patterns): a state the
-  specimen does not have is not in the key.
 - **In a picture of a state, the part that marks the state stands at 3:1 or more against what it stands on** (it never
   rests on colour alone), and the picture says its state in a word.
 - **One name per window width across specimens:** `responsive-layout` takes the names of `breakpoints` (phone, tablet,
