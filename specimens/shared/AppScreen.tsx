@@ -1,5 +1,29 @@
 import type { ReactElement, ReactNode } from 'react'
 
+/**
+ * The sections of the fake application, drawn on its rail: a house, a folder, a speech bubble and a gear, in the first
+ * of which the reader is. The rail is a picture of the application's frame, hidden from assistive technology and no
+ * control, so its marks are drawn and carry no name.
+ */
+const RAIL_SECTIONS: readonly {
+  readonly name: string
+  readonly path: string
+  readonly isCurrent: boolean
+}[] = [
+  {
+    name: 'home',
+    path: 'M2.5 7.5 8 3l5.5 4.5M4 6.8V13h8V6.8',
+    isCurrent: true,
+  },
+  { name: 'files', path: 'M2 4.5h4l1.2 1.5H14v6.5H2z', isCurrent: false },
+  { name: 'chat', path: 'M2.5 3.5h11v7h-6L4.5 13v-2.5h-2z', isCurrent: false },
+  {
+    name: 'settings',
+    path: 'M8 5.6a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8M8 2v1.4M8 12.6V14M2 8h1.4M12.6 8H14M3.8 3.8l1 1M11.2 11.2l1 1M3.8 12.2l1-1M11.2 4.8l1-1',
+    isCurrent: false,
+  },
+]
+
 /** What {@link AppScreen} lays out. */
 interface AppScreenProps {
   /** The main area: the file list. */
@@ -43,10 +67,24 @@ export function AppScreen({
         aria-hidden="true"
         className="hidden w-14 shrink-0 flex-col items-center gap-3 border-r border-white/10 bg-neutral-900 py-4 md:flex"
       >
-        <span className="size-7 rounded-lg bg-neutral-200" />
-        <span className="size-7 rounded-lg bg-white/15" />
-        <span className="size-7 rounded-lg bg-white/10" />
-        <span className="size-7 rounded-lg bg-white/10" />
+        {RAIL_SECTIONS.map((section) => (
+          <span
+            className={`flex size-7 items-center justify-center rounded-lg ${section.isCurrent ? 'bg-neutral-200 text-neutral-900' : 'text-neutral-400'}`}
+            key={section.name}
+          >
+            <svg
+              className="size-4"
+              fill="none"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="1.6"
+              viewBox="0 0 16 16"
+            >
+              <path d={section.path} />
+            </svg>
+          </span>
+        ))}
       </div>
       <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white">
         {children}
