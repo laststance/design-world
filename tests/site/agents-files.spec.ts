@@ -182,7 +182,7 @@ test('every page the sample publishes has a title and a description of its own: 
     ],
     [
       'Components - Design World',
-      'The parts an interface is built from, one entry for each part.',
+      'The parts an interface is built from, such as buttons, menus, dialogs and tables.',
     ],
     [
       'Drawer - Design World',

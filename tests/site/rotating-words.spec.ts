@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
-import { pressTab } from './tab-key.ts'
+import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The page of the Rotating words specimen, which the tests open on its own. */
 const HEADLINE_PAGE = '/specimens/rotating-words--headline'
@@ -140,7 +140,7 @@ test('the keyboard focus on a control holds the word, Pause then Play with the k
   await openHeadline(page)
 
   // Act
-  await pressTab(page)
+  await pressTabToControl(page)
   await expect(
     page.getByRole('button', { name: 'Previous word' }),
   ).toBeFocused()
@@ -291,45 +291,47 @@ test('the key names all eight states under the headline, each as a heading', asy
   await expect(page.getByRole('heading', { name: 'Paused' })).toBeVisible()
 })
 
-test('each pinned sample of the key looks like a real control in the same state: rest, hover, press, focus and disabled', async ({
-  page,
-}) => {
-  // Arrange
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.setViewportSize({ width: 1280, height: 800 })
-  await openHeadline(page)
-  // Under reduced motion the second button reads Play, so the control is found by its place
-  const pause = page
-    .locator('section[aria-label="Rotating headline"] button')
-    .nth(1)
-  const next = page.getByRole('button', { name: 'Next word' })
-  /** The border, surface and text of a pinned face of a sample: the first of that look. */
-  const faceOf = (look: string): Locator =>
-    page.locator(`[data-sample] [data-face="${look}"]`).first()
+test(
+  'each pinned sample of the key looks like a real control in the same state: rest, hover, press, focus and disabled',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await openHeadline(page)
+    // Under reduced motion the second button reads Play, so the control is found by its place
+    const pause = page
+      .locator('section[aria-label="Rotating headline"] button')
+      .nth(1)
+    const next = page.getByRole('button', { name: 'Next word' })
+    /** The border, surface and text of a pinned face of a sample: the first of that look. */
+    const faceOf = (look: string): Locator =>
+      page.locator(`[data-sample] [data-face="${look}"]`).first()
 
-  // Act
-  await page.mouse.move(5, 5)
-  const rest = await paintOf(next)
-  await pause.hover()
-  const hover = await paintOf(pause)
-  await page.mouse.down()
-  const press = await paintOf(pause)
-  await page.mouse.move(5, 5)
-  await page.mouse.up()
-  await page.mouse.move(5, 5)
-  await page.getByRole('button', { name: 'Previous word' }).focus()
-  await pressTab(page)
-  const focus = await paintOf(pause)
-  await page.getByRole('button', { name: 'One word only' }).click()
-  const disabled = await paintOf(pause)
+    // Act
+    await page.mouse.move(5, 5)
+    const rest = await paintOf(next)
+    await pause.hover()
+    const hover = await paintOf(pause)
+    await page.mouse.down()
+    const press = await paintOf(pause)
+    await page.mouse.move(5, 5)
+    await page.mouse.up()
+    await page.mouse.move(5, 5)
+    await page.getByRole('button', { name: 'Previous word' }).focus()
+    await pressTab(page)
+    const focus = await paintOf(pause)
+    await page.getByRole('button', { name: 'One word only' }).click()
+    const disabled = await paintOf(pause)
 
-  // Assert
-  expect(await paintOf(faceOf('rest'))).toEqual(rest)
-  expect(await paintOf(faceOf('hover'))).toEqual(hover)
-  expect(await paintOf(faceOf('press'))).toEqual(press)
-  expect(await paintOf(faceOf('focus'))).toEqual(focus)
-  expect(await paintOf(faceOf('disabled'))).toEqual(disabled)
-})
+    // Assert
+    expect(await paintOf(faceOf('rest'))).toEqual(rest)
+    expect(await paintOf(faceOf('hover'))).toEqual(hover)
+    expect(await paintOf(faceOf('press'))).toEqual(press)
+    expect(await paintOf(faceOf('focus'))).toEqual(focus)
+    expect(await paintOf(faceOf('disabled'))).toEqual(disabled)
+  },
+)
 
 test('no two pinned looks of a control are alike: rest, hover, press, focus and disabled each differ in surface, border or outline', async ({
   page,

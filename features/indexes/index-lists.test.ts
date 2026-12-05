@@ -8,6 +8,7 @@ import {
   areaNamed,
   areaTitleStyles,
   browseAllEntriesLink,
+  entriesInAreasLine,
   entryPageDirections,
   liveAreaLinks,
 } from './index-lists.ts'
@@ -90,7 +91,7 @@ const INDEX_FILES: readonly ContentFile[] = [
   },
 ]
 
-test('links each live area with its section and its number of entries', () => {
+test('links each live area with its sentence and its number of entries, and no section name', () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
@@ -103,14 +104,44 @@ test('links each live area with its section and its number of entries', () => {
   // Assert
   expect(links).toEqual([
     {
+      id: 'components',
       label: 'Components',
       address: '/atlas/components',
-      section: 'Atlas',
+      description:
+        'The parts an interface is built from, such as buttons, menus, dialogs and tables.',
       entryCount: '2 entries',
       titleStyle:
         'view-transition-name: area-title-components; view-transition-class: site-shared',
     },
   ])
+})
+
+test('counts the entries and the areas that hold them, so that a front door says how much there is', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    variantFiles: [],
+  })
+
+  // Act
+  const line = entriesInAreasLine(catalog)
+
+  // Assert
+  expect(line).toBe('2 entries in 1 area')
+})
+
+test('counts nothing while the site has no entry, so that no front door boasts of an empty library', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES],
+    variantFiles: [],
+  })
+
+  // Act
+  const line = entriesInAreasLine(catalog)
+
+  // Assert
+  expect(line).toBeNull()
 })
 
 test('links no area while the site has no entry, even with the index pages of its areas', () => {

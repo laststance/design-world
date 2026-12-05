@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from 'node:fs'
+
 import { expect, test } from '@playwright/test'
 
 import { entryStates } from './content-state.ts'
@@ -144,12 +146,67 @@ test('the Markdown copies of the home page and the indexes list what is live, th
   expect(count).toBeGreaterThan(1)
   // The home page's copy sends the reader to an area first, as the page does
   expect(markdowns[0]).toContain(
-    `## Pattern library\n\nChoose an area to find a pattern.\n\n- [Components](/atlas/components), in the Atlas: ${count} entries`,
+    `## Pattern library\n\nChoose an area to find a pattern.\n\n- [Components](/atlas/components), ${count} entries: The parts an interface is built from, such as buttons, menus, dialogs and tables.`,
+  )
+  // The home page's copy leads on to the decisions, as the page does
+  expect(markdowns[0]).toContain(
+    '## Decisions\n\nNot sure which variant to use? Each decision compares them and says when to choose which.\n\n- [A drawer over the page or beside it?](/decisions/drawer-over-or-beside)',
   )
   expect(markdowns[1]).toContain(
-    `- [Components](/atlas/components): ${count} entries`,
+    `- [Components](/atlas/components), ${count} entries: The parts an interface is built from, such as buttons, menus, dialogs and tables.`,
+  )
+  expect(markdowns[1]).toContain('[Browse all entries](/atlas/a-z)')
+  expect(markdowns[1]).toContain(
+    '- [A drawer over the page or beside it?](/decisions/drawer-over-or-beside)',
   )
   expect(markdowns[2]).toContain(
     '- [Modal](/atlas/components/modal): A modal is a dialog that takes over the screen and blocks the page behind it until the reader answers or closes it.',
   )
+})
+
+// protects=the copy action has one name on every page of the site, "Copy page"; fails_when=Blume's own word "Copy as
+// Markdown" comes back on any page of the build, for example when the i18n block that words it is dropped or renamed in
+// an upgrade; no_claim=the page's address reaches the clipboard through Blume's script, which a click test would hold
+test('no page of the build calls the copy action "Copy as Markdown": its one name is "Copy page", on a documentation page, the licence and an entry alike', async ({
+  page,
+}) => {
+  // Arrange
+  const buildFolder = new URL('../../dist/', import.meta.url)
+  const pageFiles = readdirSync(buildFolder, { recursive: true })
+    .map(String)
+    .filter((file) => file.endsWith('.html'))
+
+  // Act
+  // The build's own pages are read as files, so that no page can say the old words unseen
+  const pagesWithTheOldName = pageFiles.filter((file) =>
+    readFileSync(new URL(file, buildFolder), 'utf8').includes(
+      'Copy as Markdown',
+    ),
+  )
+  const labels: Record<string, string> = {}
+  // Three kinds of page that draw Blume's own page actions, and the entry page that draws its own
+  for (const address of [
+    '/atlas/components',
+    '/licence',
+    '/about',
+    '/atlas/components/drawer',
+  ]) {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto(address)
+    labels[address] =
+      (await page
+        .locator('[data-blume-copy-page]:visible')
+        .first()
+        .innerText()) ?? ''
+  }
+
+  // Assert
+  expect(pageFiles.length).toBeGreaterThan(100)
+  expect(pagesWithTheOldName).toEqual([])
+  expect(labels).toEqual({
+    '/atlas/components': 'Copy page',
+    '/licence': 'Copy page',
+    '/about': 'Copy page',
+    '/atlas/components/drawer': 'Copy page',
+  })
 })

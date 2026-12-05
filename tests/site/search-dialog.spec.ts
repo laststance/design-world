@@ -23,7 +23,7 @@ const LIVE_AREA_ADDRESSES = [
 /** The screens the dialog is judged on: a phone, a tablet and a laptop. */
 const WIDTHS = [390, 768, 1280]
 
-test.describe('with a mouse and a keyboard', () => {
+test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
   test.use({ viewport: { width: 1280, height: 800 } })
 
   test('the dialog names itself after the site, asks for a name or a description, and lists the areas with an entry before a word is typed', async ({

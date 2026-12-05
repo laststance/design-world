@@ -396,59 +396,61 @@ test('the key names the ten states under the fields, each as a heading', async (
   await expect(page.getByRole('heading', { name: 'Read-only' })).toBeVisible()
 })
 
-test('the pinned samples of the key look like a real segment in the same state: hover, press, focus and invalid', async ({
-  page,
-}) => {
-  // Arrange
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.setViewportSize({ width: 1280, height: 800 })
-  await openField(page)
-  /** What a state paints on a segment: the surface, the colour of the text and the outline. */
-  const paintOf = async (locator: Locator): Promise<string[]> =>
-    locator.evaluate((element) => {
-      const style = getComputedStyle(element)
-      return [
-        style.backgroundColor,
-        style.color,
-        style.outlineStyle,
-        style.outlineWidth,
-        style.outlineColor,
-      ]
-    })
-  const sample = (name: string): Locator =>
-    page.locator(`[data-sample="${name}"]`)
-  const minute = segment(page, 'minute')
-  const hour = segment(page, 'hour')
+test(
+  'the pinned samples of the key look like a real segment in the same state: hover, press, focus and invalid',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await openField(page)
+    /** What a state paints on a segment: the surface, the colour of the text and the outline. */
+    const paintOf = async (locator: Locator): Promise<string[]> =>
+      locator.evaluate((element) => {
+        const style = getComputedStyle(element)
+        return [
+          style.backgroundColor,
+          style.color,
+          style.outlineStyle,
+          style.outlineWidth,
+          style.outlineColor,
+        ]
+      })
+    const sample = (name: string): Locator =>
+      page.locator(`[data-sample="${name}"]`)
+    const minute = segment(page, 'minute')
+    const hour = segment(page, 'hour')
 
-  // Act
-  await page.mouse.move(5, 5)
-  await minute.hover()
-  const hover = await paintOf(minute)
-  await page.mouse.down()
-  const press = await paintOf(minute)
-  await page.mouse.up()
-  await page.mouse.move(5, 5)
-  await hour.focus()
-  const focus = await paintOf(hour)
-  await page.getByRole('button', { name: 'Too early', exact: true }).click()
-  await page.mouse.move(5, 5)
-  const invalid = await paintOf(segment(page, 'AM/PM'))
+    // Act
+    await page.mouse.move(5, 5)
+    await minute.hover()
+    const hover = await paintOf(minute)
+    await page.mouse.down()
+    const press = await paintOf(minute)
+    await page.mouse.up()
+    await page.mouse.move(5, 5)
+    await hour.focus()
+    const focus = await paintOf(hour)
+    await page.getByRole('button', { name: 'Too early', exact: true }).click()
+    await page.mouse.move(5, 5)
+    const invalid = await paintOf(segment(page, 'AM/PM'))
 
-  // Assert
-  expect((await paintOf(sample('hover'))).slice(0, 2)).toEqual(
-    hover.slice(0, 2),
-  )
-  expect((await paintOf(sample('press'))).slice(0, 2)).toEqual(
-    press.slice(0, 2),
-  )
-  expect(await paintOf(sample('focus'))).toEqual(focus)
-  expect((await paintOf(sample('invalid'))).slice(0, 2)).not.toEqual(
-    hover.slice(0, 2),
-  )
-  expect(invalid[1]).toBe(
-    (await paintOf(sample('invalid').locator('span').last()))[1],
-  )
-})
+    // Assert
+    expect((await paintOf(sample('hover'))).slice(0, 2)).toEqual(
+      hover.slice(0, 2),
+    )
+    expect((await paintOf(sample('press'))).slice(0, 2)).toEqual(
+      press.slice(0, 2),
+    )
+    expect(await paintOf(sample('focus'))).toEqual(focus)
+    expect((await paintOf(sample('invalid'))).slice(0, 2)).not.toEqual(
+      hover.slice(0, 2),
+    )
+    expect(invalid[1]).toBe(
+      (await paintOf(sample('invalid').locator('span').last()))[1],
+    )
+  },
+)
 
 test('a segment changes colour with a transition for a reader who allows motion, and at once for one who asked for less', async ({
   page,

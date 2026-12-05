@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
+import { waitForScrollToSettle } from './scroll-settled.ts'
 import { swipe } from './swipe.ts'
 import { pressTab } from './tab-key.ts'
 
@@ -29,17 +30,17 @@ function almanac(page: Page): Locator {
 }
 
 /**
- * Puts the pointer over the middle of the made-up page, so that the wheel scrolls it.
+ * Scrolls the made-up page by a distance, at once, by the page's own call: the wheel is the way a reader asks for it, which
+ * an iPhone and an iPad do not have (mobile WebKit takes no mouse wheel) and which WebKit eases over many small steps, and
+ * the scroll is what the header answers.
  *
  * @param page - The specimen page.
+ * @param distance - How far down to scroll, in CSS px; a negative distance scrolls up.
  */
-async function pointAtAlmanac(page: Page): Promise<void> {
-  const box = await almanac(page).boundingBox()
-  // A page that is not on the screen has no middle to point at
-  if (box === null) {
-    throw new Error('The almanac page has no box on the screen.')
-  }
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+async function scrollAlmanac(page: Page, distance: number): Promise<void> {
+  await almanac(page).evaluate((element, by) => {
+    element.scrollBy({ top: by, behavior: 'instant' })
+  }, distance)
 }
 
 /**
@@ -113,15 +114,14 @@ test('scrolling down with the wheel slides the header out, through Hiding to Hid
   await page.setViewportSize({ width: 1280, height: 800 })
   await openSpecimen(page)
   await recordPhases(page)
-  await pointAtAlmanac(page)
 
   // Act
-  await page.mouse.wheel(0, 300)
+  await scrollAlmanac(page, 300)
   await expect(page.locator('[data-header-phase]')).toHaveText('Hidden')
 
   // Assert
   expect(await phasesSeen(page)).toEqual(['At the top', 'Hiding', 'Hidden'])
-  expect(await isHeaderOnScreen(page)).toBe(false)
+  await expect.poll(async () => isHeaderOnScreen(page)).toBe(false)
   await expect(page.locator('[data-header]')).toHaveAttribute(
     'data-visible',
     'false',
@@ -134,18 +134,17 @@ test('the first scroll up of more than a few pixels brings the header back from 
   // Arrange
   await page.setViewportSize({ width: 1280, height: 800 })
   await openSpecimen(page)
-  await pointAtAlmanac(page)
-  await page.mouse.wheel(0, 700)
+  await scrollAlmanac(page, 700)
   await expect(page.locator('[data-header-phase]')).toHaveText('Hidden')
   await recordPhases(page)
 
   // Act
-  await page.mouse.wheel(0, -40)
+  await scrollAlmanac(page, -40)
   await expect(page.locator('[data-header-phase]')).toHaveText('Shown')
 
   // Assert
   expect(await phasesSeen(page)).toEqual(['Hidden', 'Returning', 'Shown'])
-  expect(await isHeaderOnScreen(page)).toBe(true)
+  await expect.poll(async () => isHeaderOnScreen(page)).toBe(true)
   expect(await offsetOf(page)).toBeGreaterThan(300)
 })
 
@@ -172,7 +171,7 @@ test('a nudge of a few pixels at the top, or a bounce of a few pixels up far dow
   // Assert
   expect(nameAfterNudge).toBe('At the top')
   await expect(page.locator('[data-header-phase]')).toHaveText('Hidden')
-  expect(await isHeaderOnScreen(page)).toBe(false)
+  await expect.poll(async () => isHeaderOnScreen(page)).toBe(false)
 })
 
 test('focus on the search field keeps the header on screen while the page scrolls down, and focus leaving lets it go', async ({
@@ -182,10 +181,9 @@ test('focus on the search field keeps the header on screen while the page scroll
   await page.setViewportSize({ width: 1280, height: 800 })
   await openSpecimen(page)
   await page.getByRole('searchbox', { name: 'Search the almanac' }).click()
-  await pointAtAlmanac(page)
 
   // Act
-  await page.mouse.wheel(0, 500)
+  await scrollAlmanac(page, 500)
   await expect.poll(async () => offsetOf(page)).toBeGreaterThan(400)
   const nameWhileFocused = await page
     .locator('[data-header-phase]')
@@ -197,7 +195,7 @@ test('focus on the search field keeps the header on screen while the page scroll
   expect(nameWhileFocused).toBe('Pinned by focus')
   expect(isOnScreenWhileFocused).toBe(true)
   await expect(page.locator('[data-header-phase]')).toHaveText('Hidden')
-  expect(await isHeaderOnScreen(page)).toBe(false)
+  await expect.poll(async () => isHeaderOnScreen(page)).toBe(false)
 })
 
 test('Tab from the page into a hidden header brings the header back and pins it by focus', async ({
@@ -206,8 +204,7 @@ test('Tab from the page into a hidden header brings the header back and pins it 
   // Arrange
   await page.setViewportSize({ width: 1280, height: 800 })
   await openSpecimen(page)
-  await pointAtAlmanac(page)
-  await page.mouse.wheel(0, 500)
+  await scrollAlmanac(page, 500)
   await expect(page.locator('[data-header-phase]')).toHaveText('Hidden')
   await almanac(page).focus()
 
@@ -272,17 +269,23 @@ test('the keyboard scrolls the page: Page Down sends the header away, Page Up br
 
   // Act
   await page.keyboard.press('PageDown')
+  // WebKit eases a scroll that a key asks for, and a second key pressed in the middle of it is lost
+  await expect.poll(async () => offsetOf(page)).toBeGreaterThan(0)
+  await waitForScrollToSettle(page)
   await page.keyboard.press('PageDown')
   await expect(page.locator('[data-header-phase]')).toHaveText('Hidden')
+  await waitForScrollToSettle(page)
   const offsetDown = await offsetOf(page)
   await page.keyboard.press('PageUp')
   await expect(page.locator('[data-header-phase]')).toHaveText('Shown')
+  await waitForScrollToSettle(page)
   await page.keyboard.press('Home')
   await expect(page.locator('[data-header-phase]')).toHaveText('At the top')
 
   // Assert
   expect(offsetDown).toBeGreaterThan(300)
-  expect(await offsetOf(page)).toBe(0)
+  // The browser eases the scroll that Home asks for, and the phase is named a frame before it arrives
+  await expect.poll(async () => offsetOf(page)).toBe(0)
 })
 
 test('the tool buttons scroll the page, Scroll up and Back to top are disabled at the top, and Back to top goes home', async ({
@@ -334,13 +337,23 @@ test('the header slides by a transition of 0.2 s, and with less motion asked for
   const withMotion = await transitionOf()
   await page.emulateMedia({ reducedMotion: 'reduce' })
   const withReducedMotion = await transitionOf()
+  // The specimen takes the new preference from its media query's change event, which reaches it within two frames
+  await page.evaluate(
+    async () =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            resolve()
+          })
+        })
+      }),
+  )
   await recordPhases(page)
-  await pointAtAlmanac(page)
 
   // Act
-  await page.mouse.wheel(0, 400)
+  await scrollAlmanac(page, 400)
   await expect(page.locator('[data-header-phase]')).toHaveText('Hidden')
-  await page.mouse.wheel(0, -40)
+  await scrollAlmanac(page, -40)
   await expect(page.locator('[data-header-phase]')).toHaveText('Shown')
 
   // Assert
@@ -427,11 +440,10 @@ test(
 
     // Act
     const atTop = await axeResultsOf(page)
-    await pointAtAlmanac(page)
-    await page.mouse.wheel(0, 500)
+    await scrollAlmanac(page, 500)
     await expect(page.locator('[data-header-phase]')).toHaveText('Hidden')
     const hidden = await axeResultsOf(page)
-    await page.mouse.wheel(0, -60)
+    await scrollAlmanac(page, -60)
     await expect(page.locator('[data-header-phase]')).toHaveText('Shown')
     await page.getByRole('button', { name: /^Sections/u }).click()
     await expect(

@@ -80,9 +80,13 @@ async function measureDigits(page: Page): Promise<{
     // Laying the text out asks for the faces; the page measures once they are all in
     host.getBoundingClientRect()
     await document.fonts.ready
+    // To a hundredth of a pixel: WebKit lays text out in steps of 1/1024 px, so five digits of one advance come out a
+    // step apart, which is no difference in the face
     const widthOf = (face: string, place: string, digit: string): number =>
-      spans.get(`${face}|${place}|${digit}`)?.getBoundingClientRect().width ??
-      Number.NaN
+      Math.round(
+        (spans.get(`${face}|${place}|${digit}`)?.getBoundingClientRect()
+          .width ?? Number.NaN) * 100,
+      ) / 100
     return {
       widths: Object.fromEntries(
         faces.map((face) => [
