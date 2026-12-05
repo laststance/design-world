@@ -430,20 +430,14 @@ test('the payment sheet starts open with the wallet button first, and Escape clo
   await expect(sheet).toBeVisible()
 
   // Act
-  const firstTwo = await sheet
-    .getByRole('button')
-    .evaluateAll((buttons) =>
-      buttons
-        .slice(0, 2)
-        .map(
-          (button) =>
-            button.getAttribute('aria-label') ?? button.textContent ?? '',
-        ),
-    )
+  const buttons = sheet.getByRole('button')
+  const firstName = await buttons.nth(0).getAttribute('aria-label')
+  const secondWords = await buttons.nth(1).textContent()
   await page.keyboard.press('Escape')
 
   // Assert
-  expect(firstTwo).toEqual(['Close', 'Tidepool WalletCard•••• 0000, pay £5.00'])
+  expect(firstName).toBe('Close')
+  expect(secondWords).toBe('Tidepool WalletCard•••• 0000, pay £5.00')
   await expect(sheet).toHaveCount(0)
   await expect(
     page.getByRole('button', { name: 'Support £5.00' }),
