@@ -81,7 +81,8 @@ interface DropZoneProps {
 
 /**
  * The drop zone: a real `<input type="file" multiple>` that stays in the tab order and in the accessibility tree, with a
- * label drawn as the Choose files button, and the area that takes dropped files. A full list disables the input
+ * label drawn as the Choose files button, and the area that takes dropped files. The input is invisible and fills the
+ * button's box, so that a browser scrolls to the button when the input takes focus, and a screen magnifier follows it. A full list disables the input
  * and dims the zone. Pointer and keyboard open the picker by the input; paste works anywhere on the page
  * ({@link useFileIntake}).
  *
@@ -113,11 +114,11 @@ export function DropZone({
     >
       <ZoneFace
         choose={
-          <>
+          <span className="relative inline-flex">
             <input
               {...{ [FILE_INPUT_ATTRIBUTE]: '' }}
               aria-describedby={HINT_ID}
-              className="peer sr-only"
+              className="peer pointer-events-none absolute inset-0 size-full opacity-0"
               disabled={isDisabled}
               id={INPUT_ID}
               multiple
@@ -131,7 +132,7 @@ export function DropZone({
             >
               Choose files
             </label>
-          </>
+          </span>
         }
         hasIds
         phase={phase}

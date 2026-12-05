@@ -12,7 +12,7 @@
 
 /** The zone: a dashed panel that lights up under dragged files and dims when the list is full. */
 export const ZONE_CLASS =
-  'relative flex flex-col items-center gap-3 rounded-xl border-2 border-dashed border-white/25 bg-neutral-900/50 px-4 py-8 text-center data-drag-over:border-solid data-drag-over:border-white data-drag-over:bg-neutral-800 data-disabled:border-white/10 data-disabled:bg-neutral-900/30 data-disabled:text-neutral-400 motion-safe:transition-colors motion-safe:duration-150'
+  'flex flex-col items-center gap-3 rounded-xl border-2 border-dashed border-white/25 bg-neutral-900/50 px-4 py-8 text-center data-drag-over:border-solid data-drag-over:border-white data-drag-over:bg-neutral-800 data-disabled:border-white/10 data-disabled:bg-neutral-900/30 data-disabled:text-neutral-400 motion-safe:transition-colors motion-safe:duration-150'
 
 /** What the zone says in large type: the invitation, the drag, or the full list. */
 export const ZONE_TITLE_CLASS = 'text-base font-semibold text-neutral-50'

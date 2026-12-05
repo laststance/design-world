@@ -453,6 +453,36 @@ test('the focused file input shows a white outline on its button, which the pinn
   expect(await paintOf(page.locator('[data-sample="focus"]'))).toEqual(after)
 })
 
+// One test for each width: the box is read where the browser has scrolled the focus to
+for (const { width, height } of [
+  { width: 390, height: 844 },
+  { width: 1280, height: 720 },
+]) {
+  test(`at ${String(width)} px the invisible file input fills the Choose files button, so that the browser scrolls to the button and a magnifier follows it`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width, height })
+    await openUpload(page)
+    const input = page.getByLabel('Choose files')
+    const button = page.locator('label', { hasText: 'Choose files' })
+
+    // Act
+    await page.keyboard.press('Tab')
+    const inputBox = await input.boundingBox()
+    const buttonBox = await button.boundingBox()
+    const opacity = await input.evaluate(
+      (element) => getComputedStyle(element).opacity,
+    )
+
+    // Assert
+    await expect(input).toBeFocused()
+    expect(inputBox).not.toBeNull()
+    expect(inputBox).toEqual(buttonBox)
+    expect(opacity).toBe('0')
+  })
+}
+
 test('a file over the size limit and a file of another type are refused with the reason in words, and stay in the list as error rows that Remove takes out', async ({
   page,
 }) => {
