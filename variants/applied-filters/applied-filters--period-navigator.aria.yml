@@ -1,0 +1,60 @@
+- main:
+  - heading "Done list" [level=1]
+  - paragraph: Step back through the weeks or months with the arrows, switch between Week and Month, and press Today to come back.
+  - region "Done list":
+    - heading "Done list" [level=2]
+    - paragraph: Your finished jobs, newest first
+    - status: 3 wins
+    - group "Filters":
+      - button "Previous month"
+      - text: December 2026
+      - button "Next month"
+      - text: Step by
+      - radiogroup "Step by":
+        - radio "Week"
+        - radio "Month" [checked]
+      - combobox "Category":
+        - option "All categories"
+        - option "Garden" [selected]
+        - option "Studio"
+        - option "Home"
+        - option "Learning"
+      - button "Today"
+      - button "Reset the view": Reset
+    - region "Wednesday, 9 December 2026":
+      - heading "Wednesday, 9 December 2026" [level=3]
+      - list:
+        - listitem: Repot the lemon seedlings Garden 09:20
+    - region "Monday, 7 December 2026":
+      - heading "Monday, 7 December 2026" [level=3]
+      - list:
+        - listitem: Mulch the herb bed Garden 14:30
+    - region "Thursday, 3 December 2026":
+      - heading "Thursday, 3 December 2026" [level=3]
+      - list:
+        - listitem: Prune the climbing rose Garden 16:25
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the filters, held still and named. Use the filters above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Stepper" [level=3]
+        - paragraph: Two arrows step to the week or month before or after the one named between them; their names say Previous month or Previous week.
+      - listitem:
+        - heading "Week or Month" [level=3]
+        - paragraph: The step is a week or a month; changing it keeps the day the view is anchored on, and a week runs from Monday to Sunday.
+      - listitem:
+        - heading "Today and Reset" [level=3]
+        - paragraph: "Today returns to the week or month that holds today, and Reset returns to the starting look: this month, one category."
+      - listitem:
+        - heading "Count of wins" [level=3]
+        - paragraph: A pill in the heading says how many jobs match. It is a live line, so a screen reader hears each change, and it is a number, never a percentage or a goal.
+      - listitem:
+        - heading "Control focus" [level=3]
+        - paragraph: "The keyboard is on a control: a white outline stands off it, and every control is 44 px tall."
+      - listitem:
+        - heading "Clear while a filter is in force" [level=3]
+        - paragraph: A text button takes every filter away. It appears only while a filter is in force, so that it is never a button that does nothing.
+      - listitem:
+        - heading "No match" [level=3]
+        - paragraph: A view that matches nothing leaves a dashed box that says so and offers the way out, where the list was.

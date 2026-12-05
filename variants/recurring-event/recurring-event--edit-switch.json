@@ -1,0 +1,16 @@
+{
+  "id": "recurring-event--edit-switch",
+  "entry": "recurring-event",
+  "title": "Edit switch",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A switch with a plain sentence about what happens from tomorrow, and a way to leave out today only, sits in the screen the task is already edited in.",
+  "platform": "mobile",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "recurring-event/edit-switch.html",
+  "position": 1,
+  "chosen": true,
+  "sourceHash": "62c8f1eddc7c012e2624682a2f3237a10278e577af5c41113a7ca941cfbf3a20"
+}

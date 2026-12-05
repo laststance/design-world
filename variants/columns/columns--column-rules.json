@@ -1,0 +1,14 @@
+{
+  "id": "columns--column-rules",
+  "entry": "columns",
+  "title": "Text columns with rules",
+  "origin": "original",
+  "credit": "Made for this site, December 2026, from the idea of a layout story in laststance/mui-storybook",
+  "added": "2026-12-06",
+  "keptBecause": "CSS text columns with a count of 2, 3, 4 or auto, column rules, a wide gap, a spanning heading, a picture that never splits, and filled or balanced columns.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "position": 3,
+  "specimen": "columns/column-rules.html"
+}

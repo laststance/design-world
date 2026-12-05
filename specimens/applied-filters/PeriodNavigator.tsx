@@ -1,0 +1,145 @@
+import { useState } from 'react'
+import type { ReactElement } from 'react'
+
+import { AppScreen } from '../shared/AppScreen.tsx'
+import { RadioRow } from '../shared/RadioRow.tsx'
+
+import {
+  ARROW_CLASS,
+  BUTTON_CLASS,
+  STEPPER_CLASS,
+  TOOLBAR_CLASS,
+} from './filter-class-names.ts'
+import {
+  jobsIn,
+  navigatorLabelOf,
+  rangeOfNavigator,
+  stepNavigator,
+  TODAY,
+} from './filter-model.ts'
+import type { NavigatorState } from './filter-model.ts'
+import { PERIOD_NAVIGATOR_STATES } from './filter-states.tsx'
+import { CategorySelect, DonePanel, FilterPage } from './FilterParts.tsx'
+
+/** The span choices of the navigator. */
+const SPANS: readonly {
+  readonly value: 'week' | 'month'
+  readonly label: string
+}[] = [
+  { value: 'week', label: 'Week' },
+  { value: 'month', label: 'Month' },
+]
+
+/** The look the navigator starts in and Reset returns to: this month, the Garden category. */
+const STARTING_NAVIGATOR: NavigatorState = {
+  span: 'month',
+  anchor: TODAY,
+  category: 'garden',
+}
+
+/**
+ * Applied filters, Period navigator: the period is browsed rather than picked. Two arrows step to the week or month before
+ * or after the one shown, whose name stands between them ("December 2026"), a Week and Month choice changes the step
+ * while keeping the day the view is anchored on, a category select narrows the jobs, Today returns to the week or month
+ * that holds today, and Reset returns to the starting look. A week runs Monday to Sunday and each range is half-open, so
+ * a job on the last day is in and one on the next day is out. A period with nothing in it leaves a dashed box with a way
+ * back to today. The count of wins in the heading is a live line.
+ *
+ * Loaded through the specimen registry by the specimen host, on the specimen page of `applied-filters--period-navigator`.
+ * The state a specimen starts in makes no difference to the list, so it takes no props.
+ *
+ * @returns The page with the done list, the navigator and the key of states.
+ *
+ * @example
+ * ```tsx
+ * <PeriodNavigator />
+ * ```
+ */
+export default function PeriodNavigator(): ReactElement {
+  const [state, setState] = useState<NavigatorState>(STARTING_NAVIGATOR)
+  const jobs = jobsIn(rangeOfNavigator(state), state.category)
+  return (
+    <AppScreen>
+      <FilterPage
+        lead="Step back through the weeks or months with the arrows, switch between Week and Month, and press Today to come back."
+        states={PERIOD_NAVIGATOR_STATES}
+        title="Done list"
+      >
+        <DonePanel
+          clearLabel="Back to today"
+          jobs={jobs}
+          onClear={() => {
+            setState(stepNavigator(state, 0))
+          }}
+          toolbar={
+            <div aria-label="Filters" className={TOOLBAR_CLASS} role="group">
+              <div className={STEPPER_CLASS}>
+                <button
+                  aria-label={
+                    state.span === 'week' ? 'Previous week' : 'Previous month'
+                  }
+                  className={ARROW_CLASS}
+                  onClick={() => {
+                    setState(stepNavigator(state, -1))
+                  }}
+                  type="button"
+                >
+                  <span aria-hidden="true">‹</span>
+                </button>
+                <span className="px-2 text-sm font-medium text-neutral-50">
+                  {navigatorLabelOf(state)}
+                </span>
+                <button
+                  aria-label={
+                    state.span === 'week' ? 'Next week' : 'Next month'
+                  }
+                  className={ARROW_CLASS}
+                  onClick={() => {
+                    setState(stepNavigator(state, 1))
+                  }}
+                  type="button"
+                >
+                  <span aria-hidden="true">›</span>
+                </button>
+              </div>
+              <RadioRow
+                choices={SPANS}
+                label="Step by"
+                onChange={(span) => {
+                  setState({ ...state, span })
+                }}
+                value={state.span}
+              />
+              <CategorySelect
+                onChange={(category) => {
+                  setState({ ...state, category })
+                }}
+                value={state.category}
+              />
+              <button
+                className={BUTTON_CLASS}
+                onClick={() => {
+                  setState(stepNavigator(state, 0))
+                }}
+                type="button"
+              >
+                Today
+              </button>
+              <button
+                aria-label="Reset the view"
+                className={BUTTON_CLASS}
+                onClick={() => {
+                  setState(STARTING_NAVIGATOR)
+                }}
+                type="button"
+              >
+                <span aria-hidden="true">↺</span>
+                Reset
+              </button>
+            </div>
+          }
+        />
+      </FilterPage>
+    </AppScreen>
+  )
+}

@@ -1,0 +1,13 @@
+{
+  "id": "feed-layout--social-timeline",
+  "entry": "feed-layout",
+  "title": "A social timeline",
+  "origin": "original",
+  "credit": "Made for this site, December 2026, from the idea of a page example in laststance/mui-storybook",
+  "added": "2026-12-06",
+  "keptBecause": "A made-up social app's timeline in one column: a box to write in with its off, typed and over-the-limit states, two feeds to switch between, a new-posts button, like toggles, a loading row and an all-caught-up line.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "feed-layout/social-timeline.html"
+}

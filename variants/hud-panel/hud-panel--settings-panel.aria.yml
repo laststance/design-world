@@ -1,0 +1,89 @@
+- main:
+  - 'heading "HUD panel: a settings panel with a section list" [level=1]'
+  - paragraph: The settings button opens a small panel with its own list of sections. Settings added later become one more section.
+  - heading "Rest" [level=2]
+  - paragraph: "Press the settings button: a small panel opens with a list of sections on the left and the chosen section on the right. A new group of settings is a new row in the list, not a longer card."
+  - group "Cueboard bar, panel open":
+    - text: Running
+    - button "Show transcript"
+    - group:
+      - group "Settings panel":
+        - text: Cueboard settings
+        - group "Settings sections":
+          - text: Settings sections
+          - radio "Transcript" [checked]
+          - text: Transcript
+          - radio "Bar"
+          - text: Bar
+          - radio "Confirm"
+          - text: Confirm
+          - radio "General"
+          - text: General
+        - heading "Transcript" [level=3]
+        - text: Show transcript
+        - switch "Show transcript" [checked]
+        - text: Fold long lines
+        - switch "Fold long lines" [checked]
+        - text: Text size
+        - slider "Text size": "40"
+        - text: Background opacity
+        - slider "Background opacity": "90"
+        - button "Reset position"
+    - button "Stop"
+  - heading "Folded" [level=2]
+  - paragraph: "With the settings folded away the bar holds only what a running session needs: its state, the transcript and one red Stop."
+  - group "Cueboard bar, panel folded":
+    - text: Running
+    - button "Show transcript"
+    - group
+    - button "Stop"
+  - heading "Hover" [level=2]
+  - paragraph: The control under the pointer brightens. The second bar holds the settings button hovered.
+  - group "Cueboard bar, panel hover live":
+    - text: Running
+    - button "Show transcript"
+    - button "Settings"
+    - button "Stop"
+  - group "Cueboard bar, panel hover held":
+    - text: Running
+    - button "Show transcript"
+    - button "Settings"
+    - button "Stop"
+  - heading "Focus" [level=2]
+  - paragraph: Tab to a button for the real ring. The second bar holds it on the settings button.
+  - group "Cueboard bar, panel focus live":
+    - text: Running
+    - button "Show transcript"
+    - button "Settings"
+    - button "Stop"
+  - group "Cueboard bar, panel focus held":
+    - text: Running
+    - button "Show transcript"
+    - button "Settings"
+    - button "Stop"
+  - heading "Press" [level=2]
+  - paragraph: While Stop is held down it darkens. One press stops the session, with no question asked.
+  - group "Cueboard bar, panel press live":
+    - text: Running
+    - button "Show transcript"
+    - button "Settings"
+    - button "Stop"
+  - group "Cueboard bar, panel press held":
+    - text: Running
+    - button "Show transcript"
+    - button "Settings"
+    - button "Stop"
+  - heading "Disabled" [level=2]
+  - paragraph: With nothing running there is nothing to stop, so Stop is switched off and takes no focus.
+  - group "Cueboard bar, panel idle":
+    - text: Idle
+    - button "Show transcript"
+    - button "Settings"
+    - button "Stop" [disabled]
+  - heading "Not in front" [level=2]
+  - paragraph: When its app is not in front the bar dims but stays on top, so the Stop stays one press away.
+  - group "Cueboard bar, panel dim":
+    - text: Running
+    - button "Show transcript"
+    - button "Settings"
+    - button "Stop"

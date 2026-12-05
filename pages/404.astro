@@ -1,12 +1,13 @@
 ---
 /**
- * The page a host gives for an address the site does not have, in the site's own frame: the top bar and the menu, the
- * page tree beside it, and under the words the home page's list of what is live, as a way on. Blume's own not-found
- * page, which this one replaces, shows Blume's header and links only home.
+ * The page a host gives for an address the site does not have, in the site's own frame at the whole width: the top bar
+ * and the menu, no page tree beside it, the opening the decision page shares (the kicker "404", the headline, a lead),
+ * a search field that opens the site's search dialog and one pill for each section that is live ({@link NotFound}).
+ * Blume's own not-found page, which this one replaces, shows Blume's header and links only home.
  *
  * Blume mounts it at `/404` in every build, in place of the page it would generate there (a page under `pages/` wins),
- * and a static build writes it as `404.html`, which hosts answer a missing address with. Its words are the ones
- * Blume's page had.
+ * and a static build writes it as `404.html`, which hosts answer a missing address with. Its title and its description
+ * are the ones Blume's page had, so that the answer, the tab's words and `noindex` stay as they were.
  *
  * @example
  * ```sh
@@ -14,7 +15,7 @@
  * ```
  */
 import SiteLayout from '../components/SiteLayout.astro'
-import LiveContents from '../features/indexes/LiveContents.astro'
+import NotFound from '../features/not-found/NotFound.astro'
 import { blumeData } from '../lib/blume-data.ts'
 
 const { title, description } = blumeData.ui.notFound
@@ -22,10 +23,10 @@ const { title, description } = blumeData.ui.notFound
 
 <SiteLayout
   description={description}
+  frame="whole-width"
   isListed={false}
   route="/404"
   title={title}
 >
-  <h2>Pattern library</h2>
-  <LiveContents />
+  <NotFound title={title} />
 </SiteLayout>

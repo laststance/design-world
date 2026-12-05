@@ -1,0 +1,51 @@
+- main:
+  - heading "Pay with a saved method" [level=1]
+  - paragraph: "A payment step for someone who has paid before: saved methods to choose from, a way to add one, the total beside the button, and the past payments below. Every name and number here is made up."
+  - heading "Choose how to pay" [level=2]
+  - group "Saved methods":
+    - text: Saved methods
+    - radio "Card ending 0001 Expires 04/29 Default" [checked]
+    - text: Card ending 0001 Expires 04/29 Default
+    - radio "Card ending 0002 Expires 11/27"
+    - text: Card ending 0002 Expires 11/27
+    - radio "Bank account ending 0003 Takes 2 days"
+    - text: Bank account ending 0003 Takes 2 days
+  - group: Add a new method
+  - text: Total 48.00
+  - link "Pay 48.00":
+    - /url: "#sp-top"
+  - 'heading "Error: a number that is too short" [level=2]'
+  - text: Card number
+  - textbox "Card number" [invalid]: 0000 0000
+  - paragraph: Enter all 16 digits of the card number.
+  - paragraph: The message sits under the field it belongs to and says what to do. The field keeps what was typed.
+  - heading "Paying and declined" [level=2]
+  - link "Paying" [disabled]:
+    - /url: "#sp-top"
+  - paragraph: While paying, the button says so and cannot be pressed twice.
+  - paragraph: "Declined: the bank did not accept this method. Choose another one above."
+  - heading "Payments so far" [level=2]
+  - table "Past payments":
+    - caption: Past payments
+    - rowgroup:
+      - row "Date For Amount Status":
+        - columnheader "Date"
+        - columnheader "For"
+        - columnheader "Amount"
+        - columnheader "Status"
+    - rowgroup:
+      - row "3 Nov Plus, monthly 12.00 Paid":
+        - cell "3 Nov"
+        - cell "Plus, monthly"
+        - cell "12.00"
+        - cell "Paid"
+      - row "3 Oct Plus, monthly 12.00 Paid":
+        - cell "3 Oct"
+        - cell "Plus, monthly"
+        - cell "12.00"
+        - cell "Paid"
+      - row "3 Sep Plus, monthly 12.00 Refunded":
+        - cell "3 Sep"
+        - cell "Plus, monthly"
+        - cell "12.00"
+        - cell "Refunded"

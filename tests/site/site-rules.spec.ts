@@ -1090,67 +1090,71 @@ test('"you are here" in the sidebar and in the top bar is a white bar on a dark 
   })
 })
 
-test('"selected" on the stage is a white line under the tab\'s name on its raised segment, 3:1 or more, and "pressed" a ring round the tool: never the colour alone', async ({
-  page,
-}) => {
-  // Arrange
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/atlas/components/drawer')
-  await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+test(
+  '"selected" on the stage is a white line under the tab\'s name on its raised segment, 3:1 or more, and "pressed" a ring round the tool: never the colour alone',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/atlas/components/drawer')
+    await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
 
-  // Act
-  await page.getByRole('button', { name: 'Accessibility tree' }).click()
-  // Each variant has a button of its own: those of the variants off the stage are `display: none`
-  const groundUnderThePointer = await page
-    .locator('.stage-tool[aria-pressed="true"]:visible')
-    .evaluate((tool) => getComputedStyle(tool).backgroundColor)
-  await page.mouse.move(0, 0)
-  const marks = await page.evaluate(() => {
-    const selectedTab = document.querySelector(
-      '.stage-tab[aria-selected="true"]',
-    )
-    const otherTab = document.querySelector('.stage-tab[aria-selected="false"]')
-    // The button of the variant on the stage: the others are `display: none`
-    const pressedTool = [
-      ...document.querySelectorAll('.stage-tool[aria-pressed="true"]'),
-    ].find((tool) => tool.checkVisibility())
-    const otherTool = document.querySelector('a.stage-tool')
-    // One of them missing would leave the test with nothing to read
-    if (!selectedTab || !otherTab || !pressedTool || !otherTool) {
-      return null
-    }
-    const tab = getComputedStyle(selectedTab)
-    return {
+    // Act
+    await page.getByRole('button', { name: 'Accessibility tree' }).click()
+    // Each variant has a button of its own: those of the variants off the stage are `display: none`
+    const groundUnderThePointer = await page
+      .locator('.stage-tool[aria-pressed="true"]:visible')
+      .evaluate((tool) => getComputedStyle(tool).backgroundColor)
+    await page.mouse.move(0, 0)
+    const marks = await page.evaluate(() => {
+      const selectedTab = document.querySelector(
+        '.stage-tab[aria-selected="true"]',
+      )
+      const otherTab = document.querySelector(
+        '.stage-tab[aria-selected="false"]',
+      )
+      // The button of the variant on the stage: the others are `display: none`
+      const pressedTool = [
+        ...document.querySelectorAll('.stage-tool[aria-pressed="true"]'),
+      ].find((tool) => tool.checkVisibility())
+      const otherTool = document.querySelector('a.stage-tool')
+      // One of them missing would leave the test with nothing to read
+      if (!selectedTab || !otherTab || !pressedTool || !otherTool) {
+        return null
+      }
+      const tab = getComputedStyle(selectedTab)
+      return {
+        selected: {
+          line: `${tab.textDecorationLine}, ${tab.textDecorationColor}`,
+          ground: getComputedStyle(selectedTab, '::before').backgroundColor,
+          lineOfAnotherTab: getComputedStyle(otherTab).textDecorationLine,
+        },
+        pressed: {
+          ring: getComputedStyle(pressedTool).boxShadow,
+          ground: getComputedStyle(pressedTool).backgroundColor,
+          ringOfAnotherTool: getComputedStyle(otherTool).boxShadow,
+        },
+      }
+    })
+
+    // Assert
+    // White on #2e2e2e is 13.6:1, and the ring's #8c8c8c is 4.0:1 on #2e2e2e and 3.4:1 on the #3a3a3a the tool takes
+    // under the pointer: each over the 3:1 a mark of state needs
+    expect(groundUnderThePointer).toBe('rgb(58, 58, 58)')
+    expect(marks).toEqual({
       selected: {
-        line: `${tab.textDecorationLine}, ${tab.textDecorationColor}`,
-        ground: getComputedStyle(selectedTab, '::before').backgroundColor,
-        lineOfAnotherTab: getComputedStyle(otherTab).textDecorationLine,
+        line: 'underline, rgb(255, 255, 255)',
+        ground: 'rgb(46, 46, 46)',
+        lineOfAnotherTab: 'none',
       },
       pressed: {
-        ring: getComputedStyle(pressedTool).boxShadow,
-        ground: getComputedStyle(pressedTool).backgroundColor,
-        ringOfAnotherTool: getComputedStyle(otherTool).boxShadow,
+        ring: 'rgb(140, 140, 140) 0px 0px 0px 1px inset',
+        ground: 'rgb(46, 46, 46)',
+        ringOfAnotherTool: 'none',
       },
-    }
-  })
-
-  // Assert
-  // White on #2e2e2e is 13.6:1, and the ring's #8c8c8c is 4.0:1 on #2e2e2e and 3.4:1 on the #3a3a3a the tool takes
-  // under the pointer: each over the 3:1 a mark of state needs
-  expect(groundUnderThePointer).toBe('rgb(58, 58, 58)')
-  expect(marks).toEqual({
-    selected: {
-      line: 'underline, rgb(255, 255, 255)',
-      ground: 'rgb(46, 46, 46)',
-      lineOfAnotherTab: 'none',
-    },
-    pressed: {
-      ring: 'rgb(140, 140, 140) 0px 0px 0px 1px inset',
-      ground: 'rgb(46, 46, 46)',
-      ringOfAnotherTool: 'none',
-    },
-  })
-})
+    })
+  },
+)
 
 // One test for each part of the build's pages, so that the parts run side by side
 for (const part of pagesInParts(PAGES)) {

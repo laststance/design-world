@@ -1,0 +1,16 @@
+{
+  "id": "image-well--presets",
+  "entry": "image-well",
+  "title": "Presets",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "keptBecause": "Each card sets the picture, the colours and the opacity together, so a whole look changes in one press, at the cost of tying the picture to the theme.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "image-well/Presets.tsx",
+  "added": "2026-12-06",
+  "position": 6,
+  "chosen": false,
+  "sourceHash": "d8b6024f10d3e497356ca70996b47b355e338b90873377f7e11fd2ccefde6810"
+}

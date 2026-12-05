@@ -1,0 +1,55 @@
+- main:
+  - heading "Collapsible sidebar" [level=1]
+  - paragraph: "A file-manager screen: a sidebar of folders beside a list of files. The sidebar can be wide, narrow, or folded to a rail of marks by a control, and the main list takes whatever width is left."
+  - 'heading "Try it: width, rail and gap" [level=2]'
+  - group "Sidebar width":
+    - text: Sidebar width
+    - radio "Wide 15rem" [checked]
+    - text: Wide 15rem
+    - radio "Narrow 10rem"
+    - text: Narrow 10rem
+  - group "Gap between the columns":
+    - text: Gap between the columns
+    - radio "None"
+    - text: None
+    - radio "Small 12px" [checked]
+    - text: Small 12px
+    - radio "Large 32px"
+    - text: Large 32px
+  - paragraph: "grid-template-columns: 15rem 1fr gap: 12px"
+  - paragraph: "Sidebar now: full names"
+  - navigation "Folders":
+    - heading "Folders" [level=3]
+    - checkbox "Collapse to rail"
+    - text: Collapse to rail
+    - link "Recent 8":
+      - /url: "#sp-top"
+    - link "Projects 24":
+      - /url: "#sp-top"
+    - link "Photos 156":
+      - /url: "#sp-top"
+    - link "Shared 3":
+      - /url: "#sp-top"
+  - heading "Projects" [level=3]
+  - list:
+    - listitem: pier-plan.sketch 1.2 MB
+    - listitem: mooring-list.sheet 84 KB
+    - listitem: tide-table.doc 212 KB
+    - listitem: weather-log.txt 12 KB
+    - listitem: survey-photos 38 files
+  - heading "Wide" [level=2]
+  - paragraph: 15rem sidebar Names and counts beside the list.
+  - heading "Narrow" [level=2]
+  - paragraph: 10rem sidebar Shorter names, more room for the list.
+  - heading "Rail" [level=2]
+  - paragraph: 4rem rail Marks only. A phone starts here.
+  - 'heading "Sidebar rows: normal, hover, focus, current" [level=2]'
+  - link "Normal row":
+    - /url: "#sp-top"
+  - link "Hover row":
+    - /url: "#sp-top"
+  - link "Focus row":
+    - /url: "#sp-top"
+  - link "Current row":
+    - /url: "#sp-top"
+  - paragraph: Point at the first row or Tab to it. The second and third hold hover and focus on.
