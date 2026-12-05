@@ -781,9 +781,10 @@ passed on keeps its copyright notice and the licence.
 Three rules for the words that a reader sees. Each is the form the site already used most, with the reason it was chosen.
 The catalog fails every command on a file that breaks one (`DW3101` to `DW3103`, `ERRORS.md`), naming the file, the key
 and the fix, and `pnpm writing:fix` writes the fix. `lib/writing-rules.ts` holds the rules, `lib/page-words.ts` says which
-text each judges, and `lib/writing-rules.test.ts`, `lib/page-words.test.ts`, `lib/writing-fixes.test.ts` and
-`site-marks.test.ts` fail without them. They were found as a class of fault by the first review of the deployed site
-(findings E1, E2 and E3 of version 1, round 1) and are written here so that the next entry is held to them.
+text each judges, and `lib/writing-rules.test.ts`, `lib/page-words.test.ts`, `lib/writing-fixes.test.ts`,
+`site-marks.test.ts` and `tests/site/curly-marks.spec.ts` fail without them. They were found as a class of fault by the
+first review of the deployed site (findings E1, E2 and E3 of version 1, round 1) and are written here so that the next
+entry is held to them.
 
 - **A title is in sentence case** (`DW3101`): `Bar chart`, `Hide-on-scroll header`, `Focus visible`. The first word starts
   with a capital, and no other word does, unless it is an initialism (`CSS`, `HUD`), holds a digit (`Y2K`), holds a capital
@@ -803,6 +804,21 @@ text each judges, and `lib/writing-rules.test.ts`, `lib/page-words.test.ts`, `li
   patch of Blume's search), so a curly mark would hide a word from a searcher who types it. The phrases a searcher types
   (`describedAs`, `describedAsJa`) and the keywords made from them follow the same rule, for the same reason. Code in a
   fence or between backticks is left as written.
+  The rule is held on the pages a reader opens, not in the sources only: Markdown renders a body through a
+  smart-punctuation step (Sätteri's `smartPunctuation`, Astro's `markdown.smartypants`, on by default) that curls `'` and
+  `"` in a body that is straight in its file, turns `--` into a dash and `...` into an ellipsis, so a page's text must be
+  its source. `blume.config.ts` turns it off for `.md` and `.mdx` alike (Blume has no key of its own, and Astro's shared
+  `markdown.smartypants: false` is the one setting that reaches Blume's `.mdx` processor), and a new Markdown processor
+  or an upgrade of Astro or Blume is tried against `tests/site/curly-marks.spec.ts`. That spec opens every page of the
+  build and reads every Markdown copy, and fails on a curly mark in a page's text, its `<title>`, a `<meta>` description
+  or a `title`, `aria-label`, `alt` or `placeholder` attribute. It leaves out two things only: code (`code`, `pre`,
+  `kbd`, `samp`, and a fence or a span of a copy) and a specimen's own text (the body of a specimen's page,
+  `body.specimen-body`, and the running piece of an exhibition, `[data-piece]`), where a specimen about quotation marks
+  shows the curly ones on purpose; the stage's accessibility tree is a prop of its island and no text. Its proof tests
+  build a page that is wrong in each way, and one that holds a mark in each place it leaves out. Why: the deployed site
+  had 34 curly marks on 9 pages (the About, For agents, Licence, Changelog and Galleries pages, a decision and three
+  exhibitions) while every source and every entry page was straight (finding G1 of the review of #161, `pr161-dr-1` and
+  `pr161-vl-1`): a check of the sources cannot see what a renderer does to them.
 - **A sentence is in British spelling** (`DW3103`): `colour`, `centre`, `grey`, `behaviour`, `labelled`, `neighbour`. The
   site's own sentences are the definition, Used for, the checks, a source's `lookFor`, a variant's title and its reason,
   and a page's body. Why: `CLAUDE.md`, this document, the README, the route `/licence` and the inventory's categories
