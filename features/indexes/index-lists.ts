@@ -1,4 +1,10 @@
-import { areaAddress, liveAreas, shownEntries } from '../../lib/catalog.ts'
+import {
+  A_TO_Z_ADDRESS,
+  areaAddress,
+  isLive,
+  liveAreas,
+  shownEntries,
+} from '../../lib/catalog.ts'
 import type { Catalog } from '../../lib/catalog.ts'
 import { countWords } from '../../lib/count-words.ts'
 import { AREA } from '../../lib/schemas.ts'
@@ -8,6 +14,8 @@ import {
   sharedTitleName,
   sharedTitleStyle,
 } from '../../lib/shared-transitions.ts'
+
+import { BROWSE_ALL_ENTRIES } from './a-to-z.ts'
 
 /** What a list shows when nothing in it is published: the honest empty state of the production site. */
 export const NOTHING_PUBLISHED = 'Nothing is published yet.'
@@ -75,6 +83,32 @@ export function liveAreaLinks(catalog: Catalog): AreaLink[] {
     entryCount: countWords(area.entryCount, 'entry', 'entries'),
     titleStyle: sharedTitleStyle(sharedTitleName('area', area.id)),
   }))
+}
+
+/** The link from the Atlas index to the A to Z index, as a list shows it. */
+interface BrowseLink {
+  readonly label: string
+  readonly address: string
+}
+
+/**
+ * Gives the link that leads from the Atlas index to the A to Z index (the design review's D19: "Browse all entries"),
+ * only while the A to Z index lists an entry, so that the Atlas never links to an empty page.
+ *
+ * {@link AtlasAreas} calls it while it renders, and the Atlas index's Markdown copy while Blume writes it.
+ *
+ * @param catalog - The catalog.
+ * @returns The link while an entry is published; `null` otherwise.
+ *
+ * @example
+ * ```ts
+ * browseAllEntriesLink(catalog) // => { label: 'Browse all entries', address: '/atlas/a-z' }
+ * ```
+ */
+export function browseAllEntriesLink(catalog: Catalog): BrowseLink | null {
+  return isLive(catalog, A_TO_Z_ADDRESS)
+    ? { label: BROWSE_ALL_ENTRIES, address: A_TO_Z_ADDRESS }
+    : null
 }
 
 /**

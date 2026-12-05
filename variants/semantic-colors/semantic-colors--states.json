@@ -4,6 +4,7 @@
   "title": "Four message colors",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "Success, warning, error and info messages in light and dark values, each with an icon and a word.",
   "platform": "web",
   "movesByItself": false,

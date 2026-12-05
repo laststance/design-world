@@ -156,6 +156,31 @@ body > a[href='#blume-content'] {
   }
 }
 
+/* Said when an island of the page could not start, and from the start where scripts are off: its controls look as if
+   they answered, and do not. A page puts the line above the island it speaks of (the entry page's stage, the Variants
+   index's filters); the page's own rules give it its place. */
+:root .island-failed {
+  display: none;
+  padding: var(--space-10) var(--space-14);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-card);
+  background: var(--s2);
+  color: var(--fg);
+  font-size: var(--type-compact);
+  line-height: 1.5;
+}
+
+:root[data-island-failed] .island-failed {
+  display: block;
+}
+
+/* No island starts where scripts are off, and no script could say so */
+@media (scripting: none) {
+  :root .island-failed {
+    display: block;
+  }
+}
+
 /* "Skip to content" shows once the keyboard is on it, a little in from the window's corner, so that its focus mark is
    whole. It lies over the start of the top bar, which is not painted there meanwhile (SiteHeader.astro). */
 body > a[href='#blume-content']:focus {

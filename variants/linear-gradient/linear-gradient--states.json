@@ -4,6 +4,7 @@
   "title": "Angle chooser",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-04",
   "keptBecause": "Three angles shown at once, plus radio buttons that switch a large preview.",
   "platform": "web",
   "movesByItself": false,

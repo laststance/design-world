@@ -4,6 +4,7 @@
   "title": "Eight line charts",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "One series drawn eight ways, with real hover and Tab on the points, a held-on hover, two lines, markers, a smoothed curve, grid lines and an empty state.",
   "platform": "web",
   "movesByItself": false,

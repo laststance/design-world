@@ -59,6 +59,88 @@ test('the Components index has no accessibility violations that axe finds', asyn
   expect(results.violations).toEqual([])
 })
 
+test('the Decisions index has no accessibility violations that axe finds', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/decisions')
+  // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
+  await page.evaluate(async () => {
+    await Promise.allSettled(
+      document.getAnimations().map(async (animation) => animation.finished),
+    )
+  })
+
+  // Act
+  const results = await axeResultsOf(page)
+
+  // Assert
+  expect(results.violations).toEqual([])
+})
+
+test('the Variants index has no accessibility violations that axe finds, plain and with a filter chosen', async ({
+  page,
+}) => {
+  // Arrange
+  const violations: unknown[] = []
+
+  // Act
+  // The plain page, then the page with a filter chosen, which shows the pressed toggle and the "Clear filters" pill
+  for (const address of [
+    '/variants',
+    '/variants?origin=original&area=layout',
+  ]) {
+    await page.goto(address)
+    await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+    await page.evaluate(async () => {
+      await Promise.allSettled(
+        document.getAnimations().map(async (animation) => animation.finished),
+      )
+    })
+    violations.push(...(await axeResultsOf(page)).violations)
+  }
+
+  // Assert
+  expect(violations).toEqual([])
+})
+
+test('the A to Z index has no accessibility violations that axe finds', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/atlas/a-z')
+  // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
+  await page.evaluate(async () => {
+    await Promise.allSettled(
+      document.getAnimations().map(async (animation) => animation.finished),
+    )
+  })
+
+  // Act
+  const results = await axeResultsOf(page)
+
+  // Assert
+  expect(results.violations).toEqual([])
+})
+
+test('the Atlas index with its "Browse all entries" link has no accessibility violations that axe finds', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/atlas')
+  await page.evaluate(async () => {
+    await Promise.allSettled(
+      document.getAnimations().map(async (animation) => animation.finished),
+    )
+  })
+
+  // Act
+  const results = await axeResultsOf(page)
+
+  // Assert
+  expect(results.violations).toEqual([])
+})
+
 test('the Drawer page has no accessibility violations that axe finds', async ({
   page,
 }) => {
