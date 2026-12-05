@@ -46,7 +46,7 @@ export const DETAIL_CLASS = 'flex max-w-3xl flex-col gap-4'
 export const DETAIL_TITLE_CLASS = 'text-xl font-semibold text-neutral-50'
 
 /** The sentence in the detail view. */
-export const DETAIL_NOTE_CLASS = 'max-w-prose text-sm text-neutral-300'
+export const DETAIL_NOTE_CLASS = 'max-w-[572px] text-sm text-neutral-300'
 
 /**
  * A button of the gallery's own: 44 px tall, dashed and dim while a transition runs, with a white ring for the keyboard.

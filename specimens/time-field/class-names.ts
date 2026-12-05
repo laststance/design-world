@@ -76,8 +76,13 @@ export const SWITCH_THUMB_CLASS =
 /** The line that writes the value a form would send. */
 export const VALUE_LINE_CLASS = 'text-sm text-neutral-200'
 
-/** The value itself, in a fixed-width face. */
-export const VALUE_CODE_CLASS = 'font-mono text-neutral-50'
+/**
+ * The value itself, in a fixed-width face: Geist Mono, which the page serves, named first, since `font-mono` would be
+ * the machine's own face, whose height changes the line it stands in by a pixel. Its line height is 0, so that its
+ * face never makes the line taller than the line's own.
+ */
+export const VALUE_CODE_CLASS =
+  '[font-family:Geist_Mono,ui-monospace,monospace] leading-[0] text-neutral-50'
 
 /** The list of keys. */
 export const KEYS_LIST_CLASS =
@@ -85,7 +90,7 @@ export const KEYS_LIST_CLASS =
 
 /** The name of a key in the list. */
 export const KEY_NAME_CLASS =
-  'rounded-sm border border-white/20 bg-neutral-800 px-1.5 py-0.5 font-mono text-xs text-neutral-50'
+  'rounded-sm border border-white/20 bg-neutral-800 px-1.5 py-0.5 [font-family:Geist_Mono,ui-monospace,monospace] text-xs leading-[0] text-neutral-50'
 
 /** A sample of a field on the state key: the frame without its paint, which the state gives. */
 export const SAMPLE_FIELD_CLASS =
