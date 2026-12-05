@@ -1,0 +1,725 @@
+<main class="sp" id="bv-top">
+  <h1>Blame view</h1>
+  <p class="lead">
+    Each line of a file labelled with the change that last touched it. The
+    gutter holds who, a short message, how long ago and an abbreviated hash;
+    lines of one commit share one cell, and the cell is shaded by age. The file,
+    the people and the commits are made up.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">The file with its gutter</h2>
+      <div
+        class="region"
+        id="bv-region"
+        tabindex="0"
+        role="region"
+        aria-label="Blame view of timetable.js: scroll to read every line"
+      >
+        <table class="blame" id="bv-table">
+          <caption>
+            timetable.js
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col" class="h-gutter">Last change</th>
+              <th scope="col" class="h-ln">Line</th>
+              <th scope="col" class="h-code">Code</th>
+            </tr>
+          </thead>
+          <tbody class="grp age-4" id="bv-g1">
+            <tr>
+              <th scope="rowgroup" rowspan="5" class="gutter">
+                <span class="who"
+                  ><span class="av" aria-hidden="true">NH</span
+                  ><span class="nm">Noor Haddad</span></span
+                >
+                <a class="msg" href="#bv-g1">Add timetable reader</a>
+                <span class="meta"
+                  ><time datetime="2023-11-14">3 years ago</time>
+                  <code class="hash">a41f9c2</code></span
+                >
+              </th>
+              <th scope="row" class="ln">1</th>
+              <td class="code">
+                <code
+                  ><span class="c"
+                    >// Reads the winter timetable and answers "what leaves
+                    next?".</span
+                  ></code
+                >
+              </td>
+            </tr>
+            <tr>
+              <th scope="row" class="ln">2</th>
+              <td class="code">
+                <code
+                  ><span class="k">import</span> { readFile }
+                  <span class="k">from</span>
+                  <span class="s">'node:fs/promises'</span></code
+                >
+              </td>
+            </tr>
+            <tr>
+              <th scope="row" class="ln">3</th>
+              <td class="code"><code></code></td>
+            </tr>
+            <tr>
+              <th scope="row" class="ln">4</th>
+              <td class="code">
+                <code
+                  ><span class="k">const</span> FILE =
+                  <span class="k">new</span> URL(<span class="s"
+                    >'./winter.json'</span
+                  >, <span class="k">import</span>.meta.url)</code
+                >
+              </td>
+            </tr>
+            <tr>
+              <th scope="row" class="ln">5</th>
+              <td class="code">
+                <code
+                  ><span class="k">const</span> MINUTES_PER_DAY = 24 * 60</code
+                >
+              </td>
+            </tr>
+          </tbody>
+          <tbody class="grp age-3" id="bv-g2">
+            <tr>
+              <th scope="rowgroup" rowspan="4" class="gutter">
+                <span class="who"
+                  ><span class="av" aria-hidden="true">TR</span
+                  ><span class="nm">Tomas Reyes</span></span
+                >
+                <a class="msg" href="#bv-g2">Add a clock helper</a>
+                <span class="meta"
+                  ><time datetime="2025-10-02">14 months ago</time>
+                  <code class="hash">7be03d1</code></span
+                >
+              </th>
+              <th scope="row" class="ln">6</th>
+              <td class="code">
+                <code
+                  ><span class="k">function</span>
+                  <span class="f">toMinutes</span>(clock) {</code
+                >
+              </td>
+            </tr>
+            <tr>
+              <th scope="row" class="ln">7</th>
+              <td class="code">
+                <code style="--i: 1">
+                  <span class="k">const</span> [hours, minutes] =
+                  clock.split(<span class="s">':'</span>).map(Number)</code
+                >
+              </td>
+            </tr>
+            <tr>
+              <th scope="row" class="ln">8</th>
+              <td class="code">
+                <code style="--i: 1">
+                  <span class="k">return</span> hours * 60 + minutes</code
+                >
+              </td>
+            </tr>
+            <tr>
+              <th scope="row" class="ln">9</th>
+              <td class="code"><code>}</code></td>
+            </tr>
+          </tbody>
+          <tbody class="grp age-2" id="bv-g3">
+            <tr>
+              <th scope="rowgroup" rowspan="2" class="gutter">
+                <span class="who"
+                  ><span class="av" aria-hidden="true">TR</span
+                  ><span class="nm">Tomas Reyes</span></span
+                >
+                <a class="msg" href="#bv-g3"
+                  >Read the file inside the function</a
+                >
+                <span class="meta"
+                  ><time datetime="2026-04-09">8 months ago</time>
+                  <code class="hash">5d77a0b</code></span
+                >
+              </th>
+              <th scope="row" class="ln">10</th>
+              <td class="code">
+                <code
+                  ><span class="k">export async function</span>
+                  <span class="f">nextCrossings</span>(now, count = 3) {</code
+                >
+              </td>
+            </tr>
+            <tr>
+              <th scope="row" class="ln">11</th>
+              <td class="code">
+                <code style="--i: 1">
+                  <span class="k">const</span> table = JSON.parse(<span
+                    class="k"
+                    >await</span
+                  >
+                  readFile(FILE, <span class="s">'utf8'</span>))</code
+                >
+              </td>
+            </tr>
+          </tbody>
+          <tbody class="grp age-1" id="bv-g4">
+            <tr>
+              <th scope="rowgroup" rowspan="2" class="gutter">
+                <span class="who"
+                  ><span class="av" aria-hidden="true">YA</span
+                  ><span class="nm">Yuki Aalto</span></span
+                >
+                <a class="msg" href="#bv-g4">Fix the Friday off-by-one</a>
+                <span class="meta"
+                  ><time datetime="2026-11-13">3 weeks ago</time>
+                  <code class="hash">e5902aa</code></span
+                >
+              </th>
+              <th scope="row" class="ln">12</th>
+              <td class="code">
+                <code style="--i: 1">
+                  <span class="k">const</span> dayIndex = (now.getDay() + 6) % 7
+                  <span class="c">// Monday is 0</span></code
+                >
+              </td>
+            </tr>
+            <tr>
+              <th scope="row" class="ln">13</th>
+              <td class="code">
+                <code style="--i: 1">
+                  <span class="k">const</span> today = table.days[dayIndex] ??
+                  []</code
+                >
+              </td>
+            </tr>
+          </tbody>
+          <tbody class="grp age-0" id="bv-g5">
+            <tr>
+              <th scope="rowgroup" rowspan="6" class="gutter">
+                <span class="who"
+                  ><span class="av" aria-hidden="true">NH</span
+                  ><span class="nm">Noor Haddad</span></span
+                >
+                <a class="msg" href="#bv-g5">Sort by departure time</a>
+                <span class="meta"
+                  ><time datetime="2026-12-03">2 days ago</time>
+                  <code class="hash">c30a8e6</code></span
+                >
+              </th>
+              <th scope="row" class="ln">14</th>
+              <td class="code">
+                <code style="--i: 1">
+                  <span class="k">const</span> nowMinutes = now.getHours() * 60
+                  + now.getMinutes()</code
+                >
+              </td>
+            </tr>
+            <tr>
+              <th scope="row" class="ln">15</th>
+              <td class="code">
+                <code style="--i: 1"> <span class="k">return</span> today</code>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row" class="ln">16</th>
+              <td class="code">
+                <code style="--i: 2">
+                  .filter((trip) =&gt; toMinutes(trip.leaves) &gt;= nowMinutes
+                  &amp;&amp; !trip.notes?.includes(<span class="s"
+                    >'cancelled by the harbour office because of the tide table
+                    revision'</span
+                  >))</code
+                >
+              </td>
+            </tr>
+            <tr>
+              <th scope="row" class="ln">17</th>
+              <td class="code">
+                <code style="--i: 2">
+                  .sort((first, second) =&gt; toMinutes(first.leaves) -
+                  toMinutes(second.leaves))</code
+                >
+              </td>
+            </tr>
+            <tr>
+              <th scope="row" class="ln">18</th>
+              <td class="code">
+                <code style="--i: 2"> .slice(0, count)</code>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row" class="ln">19</th>
+              <td class="code"><code>}</code></td>
+            </tr>
+          </tbody>
+          <tbody class="grp age-4" id="bv-g6">
+            <tr>
+              <th scope="rowgroup" rowspan="2" class="gutter">
+                <span class="who"
+                  ><span class="av" aria-hidden="true">NH</span
+                  ><span class="nm">Noor Haddad</span></span
+                >
+                <a class="msg" href="#bv-g6">Add timetable reader</a>
+                <span class="meta"
+                  ><time datetime="2023-11-14">3 years ago</time>
+                  <code class="hash">a41f9c2</code></span
+                >
+              </th>
+              <th scope="row" class="ln">20</th>
+              <td class="code"><code></code></td>
+            </tr>
+            <tr>
+              <th scope="row" class="ln">21</th>
+              <td class="code">
+                <code><span class="k">export</span> { toMinutes }</code>
+              </td>
+            </tr>
+          </tbody>
+          <tbody class="grp fresh" id="bv-g7">
+            <tr>
+              <th scope="rowgroup" rowspan="2" class="gutter">
+                <span class="nm">Not committed yet</span>
+                <span class="meta">Changes in your working copy</span>
+              </th>
+              <th scope="row" class="ln">22</th>
+              <td class="code">
+                <code
+                  ><span class="c"
+                    >// TODO: skip crossings that are cancelled</span
+                  ></code
+                >
+              </td>
+            </tr>
+            <tr>
+              <th scope="row" class="ln">23</th>
+              <td class="code">
+                <code
+                  ><span class="k">export const</span> CANCELLED =
+                  <span class="k">new</span> Set()</code
+                >
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">
+        Press Tab to reach the file, then scroll it with the arrow keys: down
+        through the lines, and sideways to line 16, which is longer than the
+        window. Hover a group to light all of its lines; the gutter message is a
+        link that selects the group. Lines 1 to 5 and lines 20 and 21 come from
+        one commit but sit in two cells, because other commits come between
+        them.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Heat by age</h2>
+      <ul class="legend">
+        <li><span class="chip age-0">This week</span></li>
+        <li><span class="chip age-1">Under 2 months</span></li>
+        <li><span class="chip age-2">Under a year</span></li>
+        <li><span class="chip age-3">Under 2 years</span></li>
+        <li><span class="chip age-4">Older</span></li>
+        <li><span class="chip fresh">Not committed</span></li>
+      </ul>
+      <p class="note">
+        The shade follows the age, from bright amber for a fresh change to
+        almost nothing for lines nobody has touched in years. The age is also
+        written in words in every cell, so colour is never the only sign.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">States of a group</h2>
+      <div
+        class="region"
+        id="bv-region-states"
+        tabindex="0"
+        role="region"
+        aria-label="States of a group of lines, shown one after another"
+      >
+        <table class="blame" id="bv-table-states">
+          <caption>
+            Four groups of two lines each
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col" class="h-gutter">Last change</th>
+              <th scope="col" class="h-ln">Line</th>
+              <th scope="col" class="h-code">Code</th>
+            </tr>
+          </thead>
+          <tbody class="grp age-3" id="bv-s-rest">
+            <tr>
+              <th scope="rowgroup" rowspan="2" class="gutter">
+                <span class="who"
+                  ><span class="av" aria-hidden="true">TR</span
+                  ><span class="nm">Tomas Reyes</span></span
+                >
+                <a class="msg" href="#bv-s-rest">Resting</a>
+                <span class="meta"
+                  ><time datetime="2025-10-02">14 months ago</time>
+                  <code class="hash">7be03d1</code></span
+                >
+              </th>
+              <th scope="row" class="ln">1</th>
+              <td class="code"><code>const a = 1</code></td>
+            </tr>
+            <tr>
+              <th scope="row" class="ln">2</th>
+              <td class="code"><code>const b = 2</code></td>
+            </tr>
+          </tbody>
+          <tbody class="grp age-3 is-hover" id="bv-s-hover">
+            <tr>
+              <th scope="rowgroup" rowspan="2" class="gutter">
+                <span class="who"
+                  ><span class="av" aria-hidden="true">TR</span
+                  ><span class="nm">Tomas Reyes</span></span
+                >
+                <a class="msg" href="#bv-s-hover">Hover held</a>
+                <span class="meta"
+                  ><time datetime="2025-10-02">14 months ago</time>
+                  <code class="hash">7be03d1</code></span
+                >
+              </th>
+              <th scope="row" class="ln">3</th>
+              <td class="code"><code>const c = 3</code></td>
+            </tr>
+            <tr>
+              <th scope="row" class="ln">4</th>
+              <td class="code"><code>const d = 4</code></td>
+            </tr>
+          </tbody>
+          <tbody class="grp age-3 is-selected" id="bv-s-selected">
+            <tr>
+              <th scope="rowgroup" rowspan="2" class="gutter">
+                <span class="who"
+                  ><span class="av" aria-hidden="true">TR</span
+                  ><span class="nm">Tomas Reyes</span></span
+                >
+                <a class="msg" href="#bv-s-selected">Selected held</a>
+                <span class="meta"
+                  ><time datetime="2025-10-02">14 months ago</time>
+                  <code class="hash">7be03d1</code></span
+                >
+              </th>
+              <th scope="row" class="ln">5</th>
+              <td class="code"><code>const e = 5</code></td>
+            </tr>
+            <tr>
+              <th scope="row" class="ln">6</th>
+              <td class="code"><code>const f = 6</code></td>
+            </tr>
+          </tbody>
+          <tbody class="grp age-3" id="bv-s-focus">
+            <tr>
+              <th scope="rowgroup" rowspan="2" class="gutter">
+                <span class="who"
+                  ><span class="av" aria-hidden="true">TR</span
+                  ><span class="nm">Tomas Reyes</span></span
+                >
+                <a class="msg is-focus" href="#bv-s-focus">Focus held</a>
+                <span class="meta"
+                  ><time datetime="2025-10-02">14 months ago</time>
+                  <code class="hash">7be03d1</code></span
+                >
+              </th>
+              <th scope="row" class="ln">7</th>
+              <td class="code"><code>const g = 7</code></td>
+            </tr>
+            <tr>
+              <th scope="row" class="ln">8</th>
+              <td class="code"><code>const h = 8</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">
+        Resting, hover, selected (a press on the message selects its group) and
+        keyboard focus. The real states are on the groups of the file above.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  /* The heat scale: the age of the last change, from bright amber to almost nothing. */
+  .sp .age-0 {
+    --heat: #6b4a0c;
+    --stripe: #e0a526;
+  }
+  .sp .age-1 {
+    --heat: #4f3809;
+    --stripe: #b3801c;
+  }
+  .sp .age-2 {
+    --heat: #3a2a09;
+    --stripe: #86621a;
+  }
+  .sp .age-3 {
+    --heat: #281e0b;
+    --stripe: #5c4a1c;
+  }
+  .sp .age-4 {
+    --heat: #1a1610;
+    --stripe: #3c3626;
+  }
+  .sp .fresh {
+    --heat: #0c0c0c;
+    --stripe: #7a7a7a;
+  }
+  .sp .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .chip {
+    display: inline-block;
+    padding: 4px 12px;
+    border-left: 4px solid var(--stripe);
+    border-radius: 6px;
+    background: var(--heat);
+    font-size: 0.8125rem;
+    color: #f5f5f5;
+  }
+  .sp .chip.fresh {
+    border: 1px dashed #7a7a7a;
+  }
+
+  /* The region that scrolls: the table is wider than a phone, so the region takes the focus and has a name. */
+  .sp .region {
+    max-height: 28rem;
+    overflow: auto;
+    /* Room under the sticky column headings for a link that takes the focus. */
+    scroll-padding-top: 44px;
+    /* The cell around the table breaks a word anywhere, which would shrink every column to one letter. */
+    overflow-wrap: normal;
+    border: 1px solid #3a3a3a;
+    border-radius: 10px;
+    background: #0c0c0c;
+  }
+  .sp .blame {
+    width: 100%;
+    min-width: 46rem;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+  .sp .blame caption {
+    padding: 8px 12px;
+    text-align: left;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .blame thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #0c0c0c;
+    padding: 6px 10px;
+    border-bottom: 1px solid #3a3a3a;
+    text-align: left;
+    font-weight: 600;
+    color: #b3b3b3;
+  }
+  .sp .h-gutter {
+    width: 17rem;
+  }
+  .sp .h-ln {
+    width: 3.25rem;
+  }
+  .sp .blame tbody > tr > * {
+    vertical-align: top;
+  }
+  .sp .blame tbody:not(:first-of-type) > tr:first-child > * {
+    border-top: 1px solid #2e2e2e;
+  }
+
+  /* The gutter: who, a short message, how long ago and the hash, in one cell for the whole group. */
+  .sp .gutter {
+    position: relative;
+    display: table-cell;
+    width: 17rem;
+    padding: 6px 10px;
+    background: var(--heat);
+    text-align: left;
+    font-weight: 400;
+    color: #d4d4d4;
+  }
+  .sp .gutter .who {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 2px;
+  }
+  .sp .av {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    background: #3a3a3a;
+    font-size: 0.625rem;
+    font-weight: 600;
+    color: #f5f5f5;
+  }
+  .sp .nm {
+    font-weight: 600;
+    color: #f5f5f5;
+  }
+  .sp .msg {
+    display: block;
+    margin: 3px 0 5px;
+    color: #ffffff;
+    text-decoration: none;
+  }
+  .sp .msg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .sp .meta {
+    display: block;
+    font-size: 0.75rem;
+    color: #d4d4d4;
+  }
+  .sp .hash {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.75rem;
+    color: #d4d4d4;
+  }
+  .sp .fresh .gutter {
+    border-left: 1px dashed #7a7a7a;
+    background: #0c0c0c;
+  }
+  .sp .ln {
+    width: 3.25rem;
+    padding: 0 10px;
+    box-shadow: inset 4px 0 0 var(--stripe);
+    text-align: right;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-weight: 400;
+    color: #b3b3b3;
+  }
+  .sp .code {
+    padding: 0 12px 0 8px;
+    white-space: nowrap;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    color: #f5f5f5;
+  }
+  .sp .code code {
+    display: block;
+    padding-left: calc(var(--i, 0) * 2ch);
+    font: inherit;
+    white-space: inherit;
+  }
+  .sp .k {
+    color: #c4a1ff;
+  }
+  .sp .s {
+    color: #8fd9a8;
+  }
+  .sp .f {
+    color: #7cb7ff;
+  }
+  .sp .c {
+    color: #a0a0a0;
+  }
+
+  /* One group answers hover, selection and focus as a whole: every line of the commit lights together. */
+  .sp .grp:hover .ln,
+  .sp .grp:hover .code,
+  .sp .grp.is-hover .ln,
+  .sp .grp.is-hover .code {
+    background: #1b2a3a;
+  }
+  .sp .grp:target .ln,
+  .sp .grp:target .code,
+  .sp .grp.is-selected .ln,
+  .sp .grp.is-selected .code {
+    background: #10243a;
+  }
+  .sp .grp:target .gutter,
+  .sp .grp.is-selected .gutter {
+    box-shadow: inset 0 0 0 2px #7cb7ff;
+  }
+  .sp .grp.is-hover .gutter {
+    filter: brightness(1.35);
+  }
+  .sp .msg:focus-visible,
+  .sp .msg.is-focus {
+    outline: 3px solid #f5f5f5;
+    outline-offset: 2px;
+  }
+</style>

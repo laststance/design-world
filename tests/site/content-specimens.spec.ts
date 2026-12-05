@@ -1,0 +1,476 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
+
+import { measureHitAreas } from './hit-area.ts'
+
+/**
+ * The eight specimens of content and page parts (figure, quote, comment, footer, page layout, description list, blame
+ * view, agenda view). Each is static markup: no script runs on its page, so every behaviour below comes from a native
+ * element (details, radios, links with a target, scroll regions) and a style rule. This file operates those behaviours
+ * and holds each page to the rules of the site: no axe violation, no sideways page scroll and a 44 px target, at the
+ * three windows the site is built for.
+ */
+
+/** The variants this file opens, with the address of each one's specimen page. */
+const VARIANTS = [
+  'figure--captions',
+  'quote--forms',
+  'comment--thread',
+  'footer--site-footers',
+  'page-layout--areas',
+  'description-list--pairs',
+  'blame-view--file',
+  'agenda-view--week',
+] as const
+
+/** The windows a specimen must hold in without a sideways scroll of the page. */
+const WIDTHS = [
+  { width: 390, height: 844 },
+  { width: 768, height: 1024 },
+  { width: 1280, height: 720 },
+] as const
+
+/** How far a box may differ from where a rule puts it, in CSS pixels: the browser rounds a box to the pixel. */
+const ROUNDING_PX = 2
+
+/**
+ * Opens a specimen and waits until its page shows it.
+ *
+ * @param page - The page.
+ * @param variant - The variant's id.
+ */
+async function openSpecimen(page: Page, variant: string): Promise<void> {
+  await page.goto(`/specimens/${variant}`)
+  await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
+}
+
+// Each specimen at each window the site is built for
+for (const variant of VARIANTS) {
+  // One test for each window
+  for (const size of WIDTHS) {
+    test(`${variant} at ${String(size.width)} px has no axe violation, no sideways page scroll and only targets of 44 by 44 px`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.setViewportSize(size)
+      await openSpecimen(page, variant)
+
+      // Act
+      const violations = (
+        await new AxeBuilder({ page })
+          .exclude('[data-base-ui-focus-guard]')
+          .analyze()
+      ).violations.map((violation) => violation.id)
+      const overflow = await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      )
+      const smallTargets = (
+        await measureHitAreas(page.locator('html'), { stopWhenEnough: true })
+      )
+        .filter((area) => !area.isEnough)
+        .map((area) => area.target)
+
+      // Assert
+      expect(violations).toEqual([])
+      expect(overflow).toBeLessThanOrEqual(0)
+      expect(smallTargets).toEqual([])
+    })
+  }
+}
+
+test('figure is named by its caption, and a listing wider than its box scrolls sideways from the keyboard', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await openSpecimen(page, 'figure--captions')
+  const listing = page.locator('#fg-code')
+
+  // Act
+  await listing.focus()
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowRight')
+
+  // Assert
+  // The browser scrolls a key press with a short animation, so the offset is read until it has moved
+  await expect
+    .poll(async () => listing.evaluate((element) => element.scrollLeft))
+    .toBeGreaterThan(0)
+  await expect(
+    page.getByRole('figure', { name: 'Figure 1. Gannet Point lighthouse' }),
+  ).toBeVisible()
+  await expect(
+    page.getByRole('figure', { name: /^Figure 2\. Ferry crossings per day/ }),
+  ).toBeVisible()
+})
+
+test('quote reads the pull quote sentence once, because the large copy is hidden from the accessibility tree', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await openSpecimen(page, 'quote--forms')
+
+  // Act
+  const tree = await page.locator('#qt-top').ariaSnapshot()
+  const times =
+    tree.split('The first thing they need is the next departure').length - 1
+
+  // Assert
+  expect(times).toBe(1)
+  await expect(
+    page
+      .getByText(
+        'The first thing they need is the next departure, not the whole week.',
+      )
+      .last(),
+  ).toBeVisible()
+})
+
+test('comment opens a collapsed thread from the keyboard and the label changes from Show to Hide', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await openSpecimen(page, 'comment--thread')
+  const fold = page.locator('#cm-fold-closed')
+  const summary = fold.locator('summary')
+  await expect(fold).not.toHaveAttribute('open', '')
+  await expect(summary).toHaveAccessibleName('Show 4 replies')
+
+  // Act
+  await summary.focus()
+  await page.keyboard.press('Enter')
+
+  // Assert
+  await expect(fold).toHaveAttribute('open', '')
+  await expect(summary).toHaveAccessibleName('Hide 4 replies')
+  await expect(fold.getByText('Priya Lindqvist')).toBeVisible()
+})
+
+test('comment keeps a reply to a deep thread at the third level of indent', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await openSpecimen(page, 'comment--thread')
+  const thirdLevel = page
+    .getByRole('heading', { name: 'Priya Lindqvist' })
+    .first()
+  // The fifth comment of the thread sits in the list that has reached the indent limit
+  const fourthLevel = page.locator('.replies.limit h3.name')
+
+  // Act
+  const third = await thirdLevel.boundingBox()
+  const fourth = await fourthLevel.boundingBox()
+
+  // Assert
+  expect(third).not.toBeNull()
+  expect(fourth).not.toBeNull()
+  expect(Math.abs((fourth?.x ?? -1) - (third?.x ?? -2))).toBeLessThanOrEqual(
+    ROUNDING_PX,
+  )
+})
+
+test('footer folds its phone columns behind headings that open from the keyboard', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openSpecimen(page, 'footer--site-footers')
+  const travel = page.locator('#ft-phone details', { hasText: 'Timetables' })
+  const help = page.locator('#ft-phone details', { hasText: 'Lost property' })
+  await expect(travel).not.toHaveAttribute('open', '')
+  await expect(help).toHaveAttribute('open', '')
+
+  // Act
+  await travel.locator('summary').focus()
+  await page.keyboard.press('Space')
+
+  // Assert
+  await expect(travel).toHaveAttribute('open', '')
+  await expect(travel.getByRole('link', { name: 'Timetables' })).toBeVisible()
+})
+
+test('footer names each of its navigations, so that a screen reader can tell the groups apart', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await openSpecimen(page, 'footer--site-footers')
+
+  // Act
+  const names = await page
+    .getByRole('navigation')
+    .evaluateAll((elements) =>
+      elements.map((element) => element.getAttribute('aria-label')),
+    )
+
+  // Assert
+  expect(names).toEqual([
+    'Full footer: site links',
+    'Full footer: legal',
+    'Minimal footer: links',
+    'Phone footer: site links',
+  ])
+})
+
+test('page layout moves the pane to the start, hides it, and stacks it above or below the content as the controls say', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await openSpecimen(page, 'page-layout--areas')
+  const frame = page.getByRole('group', { name: 'Layout preview' })
+  const pane = frame.locator('.pane')
+  const content = frame.locator('.content')
+  const boxOf = async (
+    locator: typeof pane,
+  ): Promise<{ x: number; y: number; width: number; height: number }> => {
+    const box = await locator.boundingBox()
+    expect(box).not.toBeNull()
+    return box ?? { x: 0, y: 0, width: 0, height: 0 }
+  }
+
+  // Act and Assert: wide, pane at the end
+  expect((await boxOf(pane)).x).toBeGreaterThan((await boxOf(content)).x)
+
+  // Act and Assert: pane at the start
+  await page.getByLabel('Start', { exact: true }).check()
+  expect((await boxOf(pane)).x).toBeLessThan((await boxOf(content)).x)
+
+  // Act and Assert: pane hidden
+  await page.getByLabel('Hidden', { exact: true }).check()
+  await expect(pane).toBeHidden()
+
+  // Act and Assert: narrow window, pane above the content
+  await page.getByLabel('End', { exact: true }).check()
+  await page.getByLabel('Narrow', { exact: true }).check()
+  expect((await boxOf(pane)).y).toBeLessThan((await boxOf(content)).y)
+
+  // Act and Assert: narrow window, pane below the content
+  await page.getByLabel('Below the content', { exact: true }).check()
+  expect((await boxOf(pane)).y).toBeGreaterThan((await boxOf(content)).y)
+})
+
+test('page layout keeps a sticky pane at the top of its window while the content scrolls', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await openSpecimen(page, 'page-layout--areas')
+  const scroller = page.locator('#pl-scroller')
+  const pane = scroller.locator('.pinned')
+  const canScroll = await scroller.evaluate(
+    (element) => element.scrollHeight > element.clientHeight + 100,
+  )
+
+  // Act
+  await scroller.focus()
+  await page.keyboard.press('PageDown')
+  await expect
+    .poll(async () => scroller.evaluate((element) => element.scrollTop))
+    .toBeGreaterThan(50)
+  const scrollerBox = await scroller.boundingBox()
+  const paneBox = await pane.boundingBox()
+
+  // Assert
+  expect(canScroll).toBe(true)
+  expect(paneBox?.y ?? -100).toBeLessThanOrEqual(
+    (scrollerBox?.y ?? 0) + 2 * ROUNDING_PX + 1,
+  )
+  expect(paneBox?.y ?? -100).toBeGreaterThanOrEqual(scrollerBox?.y ?? 0)
+})
+
+test('description list sets each label beside its value in a wide box and above it in a narrow one', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await openSpecimen(page, 'description-list--pairs')
+  const label = page.locator('#dl-beside dt').first()
+  const value = page.locator('#dl-beside dd').first()
+
+  // Act
+  const wideLabel = await label.boundingBox()
+  const wideValue = await value.boundingBox()
+  await page.setViewportSize({ width: 390, height: 844 })
+  const narrowLabel = await label.boundingBox()
+  const narrowValue = await value.boundingBox()
+
+  // Assert
+  expect(wideValue?.x ?? 0).toBeGreaterThan(
+    (wideLabel?.x ?? 0) + (wideLabel?.width ?? 0) - 1,
+  )
+  expect(narrowValue?.y ?? 0).toBeGreaterThan(
+    (narrowLabel?.y ?? 0) + (narrowLabel?.height ?? 0) - 1,
+  )
+})
+
+test('description list says Not provided for an empty value, to a screen reader, where the page shows a dash', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await openSpecimen(page, 'description-list--pairs')
+
+  // Act
+  const tree = await page.locator('#dl-empty').ariaSnapshot()
+
+  // Assert
+  expect(tree).toContain('Not provided')
+  expect(tree).toContain('No notes')
+  expect(tree).not.toContain('—')
+})
+
+test('blame view scrolls its table sideways inside a region that the keyboard reaches', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openSpecimen(page, 'blame-view--file')
+  const region = page.getByRole('region', {
+    name: /^Blame view of timetable\.js/,
+  })
+
+  // Act
+  await region.focus()
+  await page.keyboard.press('ArrowRight')
+  const pageOverflow = await page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
+  )
+
+  // Assert
+  await expect(region).toBeFocused()
+  // The browser scrolls a key press with a short animation, so the offset is read until it has moved
+  await expect
+    .poll(async () => region.evaluate((element) => element.scrollLeft))
+    .toBeGreaterThan(0)
+  expect(pageOverflow).toBeLessThanOrEqual(0)
+})
+
+test('blame view merges the lines of one commit into one cell and selects the whole group from its message', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await openSpecimen(page, 'blame-view--file')
+  const group = page.locator('#bv-g4')
+
+  // Act
+  const cellsOfGutter = await group.locator('th.gutter').count()
+  const rowsOfGroup = await group.locator('tr').count()
+  await group.getByRole('link', { name: 'Fix the Friday off-by-one' }).click()
+
+  // Assert
+  expect(cellsOfGutter).toBe(1)
+  expect(rowsOfGroup).toBe(2)
+  expect(await group.evaluate((element) => element.matches(':target'))).toBe(
+    true,
+  )
+})
+
+test('blame view writes the age of each commit in words next to the colour', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await openSpecimen(page, 'blame-view--file')
+
+  // Act
+  const ages = await page.locator('#bv-table th.gutter time').allTextContents()
+
+  // Assert
+  expect(ages).toEqual([
+    '3 years ago',
+    '14 months ago',
+    '8 months ago',
+    '3 weeks ago',
+    '2 days ago',
+    '3 years ago',
+  ])
+})
+
+test('agenda view opens a row from the keyboard and from a tap', async ({
+  browser,
+}) => {
+  // Arrange
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  })
+  const page = await context.newPage()
+  await openSpecimen(page, 'agenda-view--week')
+  const standUp = page.locator('#av-day-mon details').first()
+  const lunch = page.locator('#av-day-mon details').nth(3)
+
+  // Act
+  await standUp.locator('summary').focus()
+  await page.keyboard.press('Enter')
+  await lunch.locator('summary').tap()
+
+  // Assert
+  await expect(standUp).toHaveAttribute('open', '')
+  await expect(standUp.getByText('Quay office, second floor.')).toBeVisible()
+  await expect(lunch).toHaveAttribute('open', '')
+  await context.close()
+})
+
+test('agenda view keeps the heading of a day at the top of the list while its events pass', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await openSpecimen(page, 'agenda-view--week')
+  const scroller = page.locator('#av-scroller')
+  const heading = page.locator('#av-day-tue .dayhead')
+
+  // Act
+  await scroller.evaluate((element) => {
+    const tuesday = element.querySelector('#av-day-tue')
+    const tuesdayTop =
+      tuesday === null
+        ? 0
+        : tuesday.getBoundingClientRect().top -
+          element.getBoundingClientRect().top +
+          element.scrollTop
+    // A little way into Tuesday: its heading would have left the list if it did not stick
+    element.scrollTop = tuesdayTop + 60
+  })
+  const scrollerBox = await scroller.boundingBox()
+  const headingBox = await heading.boundingBox()
+
+  // Assert
+  expect(
+    Math.abs((headingBox?.y ?? -100) - ((scrollerBox?.y ?? 0) + 1)),
+  ).toBeLessThanOrEqual(ROUNDING_PX)
+})
+
+test('agenda view marks now between the events that are over and the next one, and says so on a day with nothing', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await openSpecimen(page, 'agenda-view--week')
+
+  // Act
+  const marker = page.locator('#av-day-mon [aria-current="time"]')
+  const markerBox = await marker.boundingBox()
+  const overBox = await page.locator('#av-day-mon .past').last().boundingBox()
+  const nextBox = await page
+    .locator('#av-day-mon .ev:not(.past)')
+    .first()
+    .boundingBox()
+
+  // Assert
+  await expect(marker).toContainText('Now, 10:42')
+  expect(markerBox?.y ?? 0).toBeGreaterThan(overBox?.y ?? 0)
+  expect(markerBox?.y ?? 0).toBeLessThan(nextBox?.y ?? 0)
+  await expect(page.locator('#av-day-wed')).toContainText('Nothing planned')
+})
