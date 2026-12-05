@@ -1,0 +1,507 @@
+<main class="sp" id="sp-top">
+  <h1>Token field</h1>
+  <p class="lead">
+    A text field that turns each finished entry into a small rounded token.
+    Every token can be selected or removed on its own.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Rest</h2>
+      <p class="note">
+        Press the cross on a token to remove only that one. Restore brings them
+        back. The caret waits after the last token.
+      </p>
+      <form class="stack">
+        <div class="tf">
+          <span class="tok rm"
+            ><span class="t">design@example.com</span
+            ><label class="xb"
+              ><input class="vh" type="checkbox" /><span class="vh"
+                >Remove design@example.com</span
+              ><span class="xg" aria-hidden="true"></span></label></span
+          ><span class="tok rm"
+            ><span class="t">billing@example.com</span
+            ><label class="xb"
+              ><input class="vh" type="checkbox" /><span class="vh"
+                >Remove billing@example.com</span
+              ><span class="xg" aria-hidden="true"></span></label></span
+          ><span class="tok rm"
+            ><span class="t">support@example.com</span
+            ><label class="xb"
+              ><input class="vh" type="checkbox" /><span class="vh"
+                >Remove support@example.com</span
+              ><span class="xg" aria-hidden="true"></span></label
+          ></span>
+          <input
+            aria-label="Add a recipient"
+            placeholder="Add a recipient"
+            autocomplete="off"
+          />
+        </div>
+        <button type="reset" class="btn">Restore recipients</button>
+      </form>
+    </section>
+    <section class="cell">
+      <h2 class="state">Typing and completion</h2>
+      <p class="note">
+        A suggestion appears under the typed text. Return or a comma turns the
+        text into a token.
+      </p>
+      <div class="tf on" aria-hidden="true">
+        <span class="tok"
+          ><span class="t">design@example.com</span
+          ><span class="xg" aria-hidden="true"></span></span
+        ><span class="typed">sup</span><span class="car"></span>
+      </div>
+      <ul class="lst" aria-hidden="true">
+        <li class="op act">support@example.com</li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">Selected token</h2>
+      <p class="note">
+        One press selects a whole token. Backspace or Delete then removes it.
+      </p>
+      <div class="tf" aria-hidden="true">
+        <span class="tok"
+          ><span class="t">design@example.com</span
+          ><span class="xg" aria-hidden="true"></span></span
+        ><span class="tok sel"
+          ><span class="t">billing@example.com</span
+          ><span class="xg" aria-hidden="true"></span></span
+        ><span class="tok"
+          ><span class="t">support@example.com</span
+          ><span class="xg" aria-hidden="true"></span
+        ></span>
+      </div>
+      <p class="note">Selected: billing@example.com, filled and bold.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">
+        A token lightens under the pointer. The second field holds it on.
+      </p>
+      <div class="tf" aria-hidden="true">
+        <span class="tok"
+          ><span class="t">design@example.com</span
+          ><span class="xg" aria-hidden="true"></span
+        ></span>
+      </div>
+      <div class="tf" aria-hidden="true">
+        <span class="tok is-hover"
+          ><span class="t">design@example.com</span
+          ><span class="xg" aria-hidden="true"></span
+        ></span>
+      </div>
+      <p class="note">Second field: hover held on.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">
+        Tab to the first field for the real ring. The second field holds it on.
+      </p>
+      <div class="tf">
+        <input
+          aria-label="Recipients, real focus"
+          placeholder="Add a recipient"
+          autocomplete="off"
+        />
+      </div>
+      <div class="tf is-focus">
+        <input
+          aria-label="Recipients, focus held on"
+          placeholder="Add a recipient"
+          autocomplete="off"
+        />
+      </div>
+      <p class="note">Second field: focus held on.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Invalid token</h2>
+      <p class="note">
+        A value that is not an address is marked with an icon and words, not
+        colour alone.
+      </p>
+      <div class="tf" aria-hidden="true">
+        <span class="tok"
+          ><span class="t">design@example.com</span
+          ><span class="xg" aria-hidden="true"></span></span
+        ><span class="tok badt"
+          ><span class="er"></span><span class="t">billing@</span
+          ><span class="xg" aria-hidden="true"></span
+        ></span>
+      </div>
+      <p class="err">
+        <span class="er" aria-hidden="true"></span>billing@ is not an address.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Disabled and read-only</h2>
+      <p class="note">
+        Disabled is dimmed and takes no focus. Read-only keeps focus, with no
+        crosses.
+      </p>
+      <div class="tf off" aria-hidden="true">
+        <span class="tok"
+          ><span class="t">design@example.com</span
+          ><span class="xg" aria-hidden="true"></span
+        ></span>
+      </div>
+      <div class="tf ro">
+        <span class="tok"><span class="t">design@example.com</span></span>
+        <input aria-label="Recipients, read-only" readonly />
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .stack {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+  }
+  .sp .stack .tf {
+    justify-self: stretch;
+  }
+  .sp .tf {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 4px 8px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #0a0a0a;
+  }
+  .sp .tf input {
+    flex: 1 1 8rem;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0 4px;
+    border: 0;
+    background: transparent;
+    color: #f5f5f5;
+    font: inherit;
+  }
+  .sp .tf input::placeholder {
+    color: #b3b3b3;
+    opacity: 1;
+  }
+  .sp .tf input:focus-visible {
+    outline: none;
+  }
+  .sp .tf:has(input:focus-visible),
+  .sp .tf.is-focus {
+    border-color: #7cb7ff;
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .tf.on {
+    border-color: #7cb7ff;
+  }
+  .sp .tok {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 28px;
+    padding: 0 10px;
+    border: 1px solid #5d82b3;
+    border-radius: 14px;
+    background: #1f3350;
+    color: #e3efff;
+    font-size: 0.8125rem;
+    line-height: 1;
+  }
+  .sp .tok .t {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sp .tok.rm {
+    padding-right: 0;
+    gap: 0;
+  }
+  .sp .tok:hover,
+  .sp .tok.is-hover {
+    border-color: #e3efff;
+    background: #35598a;
+  }
+  .sp .tok.sel {
+    border-color: #7cb7ff;
+    background: #7cb7ff;
+    color: #0a0a0a;
+    font-weight: 700;
+  }
+  .sp .tok.badt {
+    border-color: #ff9b9b;
+    background: #3d1414;
+    color: #ffd0d0;
+  }
+  .sp .xb {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: -8px -10px -8px -6px;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  .sp .xb:hover {
+    background: #2c4a73;
+  }
+  .sp .xb input:focus-visible {
+    outline: none;
+  }
+  .sp .xb:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: -3px;
+  }
+  .sp .xg {
+    position: relative;
+    flex: none;
+    width: 12px;
+    height: 12px;
+    margin-left: 2px;
+  }
+  .sp .xb .xg {
+    margin: 0;
+  }
+  .sp .xg::before,
+  .sp .xg::after {
+    content: '';
+    position: absolute;
+    top: 5px;
+    left: 0;
+    width: 12px;
+    height: 2px;
+    border-radius: 1px;
+    background: currentColor;
+    transform: rotate(45deg);
+  }
+  .sp .xg::after {
+    transform: rotate(-45deg);
+  }
+  .sp .tok.rm:has(input:checked) {
+    display: none;
+  }
+  .sp .typed {
+    padding: 0 4px;
+    font-size: 0.9375rem;
+  }
+  .sp .car {
+    width: 2px;
+    height: 20px;
+    margin-left: -6px;
+    background: #7cb7ff;
+  }
+  .sp .lst {
+    overflow: hidden;
+    border: 1px solid #5a5a5a;
+    border-radius: 10px;
+    background: #1c1c1c;
+  }
+  .sp .op {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+  }
+  .sp .op.act {
+    padding-left: 13px;
+    border-left: 3px solid #7cb7ff;
+    background: #1f3350;
+    font-weight: 600;
+  }
+  .sp .er {
+    position: relative;
+    flex: none;
+    width: 14px;
+    height: 14px;
+    border: 2px solid #ff9b9b;
+    border-radius: 50%;
+  }
+  .sp .er::before,
+  .sp .er::after {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 1px;
+    width: 8px;
+    height: 2px;
+    border-radius: 1px;
+    background: #ff9b9b;
+    transform: rotate(45deg);
+  }
+  .sp .er::after {
+    transform: rotate(-45deg);
+  }
+  .sp .err {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #ff9b9b;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .sp .err .er {
+    width: 18px;
+    height: 18px;
+  }
+  .sp .err .er::before,
+  .sp .err .er::after {
+    top: 6px;
+    left: 2px;
+    width: 10px;
+  }
+  .sp .off {
+    border-style: dashed;
+    border-color: #6a6a6a;
+  }
+  .sp .off .tok {
+    border-color: #6a6a6a;
+    background: transparent;
+    color: #999;
+  }
+  .sp .ro {
+    background: #1c1c1c;
+  }
+  .sp .ro .tok {
+    border-color: #5a5a5a;
+    background: #262626;
+    color: #e5e5e5;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .btn:hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .tok,
+    .sp .xb {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+    }
+  }
+</style>

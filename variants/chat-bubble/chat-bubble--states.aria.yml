@@ -1,0 +1,64 @@
+- main:
+  - heading "Chat bubble" [level=1]
+  - paragraph: One rounded box holds one message. Side, fill, tail and a name all say who spoke.
+  - checkbox "Play motion (still when reduced motion is on)"
+  - text: Play motion (still when reduced motion is on)
+  - heading "Rest" [level=2]
+  - paragraph: Received on the start side in a neutral fill, sent on the end side in the accent. Only the last bubble of a run keeps its tail.
+  - log "Conversation with Rae":
+    - text: Rae K.
+    - paragraph: "Rae: Can you send the Q3 invoice today?"
+    - paragraph: "Rae: The client is waiting on it."
+    - paragraph: "You: Sending it now."
+    - paragraph:
+      - time: 14:02
+      - text: You
+  - heading "Delivery status" [level=2]
+  - paragraph: Step through what sits under your latest bubble. The icon and the word change together.
+  - paragraph: "You: Invoice 1041 is on its way."
+  - paragraph:
+    - time: 14:03
+    - text: Read
+  - group "Status":
+    - text: Status
+    - radio "Sending"
+    - text: Sending
+    - radio "Sent"
+    - text: Sent
+    - radio "Delivered"
+    - text: Delivered
+    - radio "Read" [checked]
+    - text: Read
+  - heading "Typing" [level=2]
+  - paragraph: A received-style bubble holds three dots. They hop only while Play is ticked.
+  - status "Rae is typing"
+  - heading "Failed, with Retry" [level=2]
+  - paragraph: A red outline, a cross and the words Not delivered. Retry is a real button; the second and third hold hover and focus on.
+  - paragraph: "You: Here is the signed copy."
+  - paragraph: Not delivered
+  - list:
+    - listitem:
+      - button "Retry"
+      - text: Rest
+    - listitem:
+      - button "Retry"
+      - text: Hover
+    - listitem:
+      - button "Retry"
+      - text: Focus
+  - heading "Long and short text" [level=2]
+  - paragraph: A bubble hugs its text up to three quarters of the column. A long link wraps inside it.
+  - paragraph: "Rae: example.com/invoices/2026/03/inv-1042-final-revised-v3.pdf"
+  - paragraph: "You: OK"
+  - paragraph: "Rae: Great, then I will forward it to the whole finance team and ask them to book it before the end of the week."
+  - heading "Empty" [level=2]
+  - paragraph: "No messages yet: the thread says so and points to the box below it."
+  - paragraph: No messages yet. Write the first one below.
+  - heading "Without color" [level=2]
+  - paragraph: In grayscale the side, the name and the tail still show who spoke.
+  - text: Rae K.
+  - paragraph: "Rae: Did it arrive?"
+  - paragraph: "You: Yes, thank you."
+  - paragraph:
+    - time: 14:09
+    - text: You

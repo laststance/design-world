@@ -1,0 +1,547 @@
+<main class="sp" id="sp-top">
+  <h1>Parallax scrolling</h1>
+  <p class="lead">
+    Layers move at different speeds as the page scrolls, which fakes depth.
+    Nothing here moves by itself: pick a scroll position, or scroll the live
+    frame.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Rest</h2>
+      <p class="note">
+        Three layers in one frame. Pick how far the page has scrolled and which
+        speed rule applies; each layer shows its own factor.
+      </p>
+      <div class="sc">
+        <div class="ly l1">
+          <i class="sun"></i><span class="tg">Far 0.15&times;</span>
+        </div>
+        <div class="ly l2">
+          <i class="hill"></i><span class="tg">Mid 0.45&times;</span>
+        </div>
+        <div class="ly l3">
+          <div class="ft">
+            <p class="cap">Trail guide</p>
+            <span class="tg">Front 1&times;</span>
+          </div>
+        </div>
+      </div>
+      <fieldset>
+        <legend class="cap">Scroll position</legend>
+        <div class="row">
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-p" id="p1" checked />0
+            px</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-p" id="p2" />40 px</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-p" id="p3" />80 px</label
+          >
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend class="cap">Speed rule</legend>
+        <div class="row">
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-u"
+              id="u1"
+              checked
+            />Parallax</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-u" id="u2" />Fixed
+            background</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-u" id="u3" />Same
+            speed</label
+          >
+        </div>
+      </fieldset>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Still frames</h2>
+      <p class="note">
+        One scene at three scroll positions. The front text climbs the most, the
+        hills less, the sun barely moves.
+      </p>
+      <div class="fr">
+        <div>
+          <p class="cap">Scroll 0</p>
+          <div class="sc mini f0">
+            <div class="ly l1"><i class="sun"></i></div>
+            <div class="ly l2"><i class="hill"></i></div>
+            <div class="ly l3">
+              <div class="ft"><p class="cap">Trail guide</p></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <p class="cap">Scroll 30</p>
+          <div class="sc mini f1">
+            <div class="ly l1"><i class="sun"></i></div>
+            <div class="ly l2"><i class="hill"></i></div>
+            <div class="ly l3">
+              <div class="ft"><p class="cap">Trail guide</p></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <p class="cap">Scroll 60</p>
+          <div class="sc mini f2">
+            <div class="ly l1"><i class="sun"></i></div>
+            <div class="ly l2"><i class="hill"></i></div>
+            <div class="ly l3">
+              <div class="ft"><p class="cap">Trail guide</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Fixed background</h2>
+      <p class="note">
+        Scroll 60. The background never moves and the text slides over it. This
+        is not parallax: the layers share no depth.
+      </p>
+      <div class="sc mini f2 fx">
+        <div class="ly l1"><i class="sun"></i></div>
+        <div class="ly l2"><i class="hill"></i></div>
+        <div class="ly l3">
+          <div class="ft"><p class="cap">Trail guide</p></div>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Reduced motion</h2>
+      <p class="note">
+        Scroll 60. Every layer moves at the same speed, so the page scrolls as
+        one flat sheet, with no depth effect.
+      </p>
+      <div class="sc mini f2 rm">
+        <div class="ly l1"><i class="sun"></i></div>
+        <div class="ly l2"><i class="hill"></i></div>
+        <div class="ly l3">
+          <div class="ft"><p class="cap">Trail guide</p></div>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Layer speeds</h2>
+      <p class="note">
+        Distance each layer travels when the page scrolls 80 px.
+      </p>
+      <ul class="sd">
+        <li><span>Far</span><span class="bar b1"></span><span>12 px</span></li>
+        <li><span>Mid</span><span class="bar b2"></span><span>36 px</span></li>
+        <li>
+          <span>Front</span><span class="bar b3"></span><span>80 px</span>
+        </li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">Live scroll</h2>
+      <p class="note">
+        Scroll inside the frame. It needs scroll-driven animation and no
+        reduced-motion setting; otherwise it holds still.
+      </p>
+      <div
+        class="lv"
+        tabindex="0"
+        role="region"
+        aria-label="Live parallax frame"
+      >
+        <div class="lin">
+          <div class="sc live">
+            <div class="ly l1"><i class="sun"></i></div>
+            <div class="ly l2"><i class="hill"></i></div>
+            <div class="ly l3">
+              <div class="ft"><p class="cap">Trail guide</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp fieldset,
+  .sp legend {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    padding: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible,
+  .sp .is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp label:has(> input.vh:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .pick:hover {
+    box-shadow: inset 0 0 0 1px #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #7cb7ff;
+    background: #1d3350;
+    color: #fff;
+  }
+  .sp .pick:has(input:checked)::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #7cb7ff;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  .sp .sc {
+    position: relative;
+    height: 11rem;
+    overflow: hidden;
+    border: 1px solid #3a3a3a;
+    border-radius: 10px;
+    background: linear-gradient(#142033, #2a3550);
+  }
+  .sp .mini {
+    height: 8rem;
+  }
+  .sp .mini .ft {
+    left: 6px;
+    right: 6px;
+    bottom: 6px;
+    padding: 6px 4px;
+    text-align: center;
+  }
+  .sp .mini .cap {
+    font-size: 0.75rem;
+  }
+  .sp .ly {
+    position: absolute;
+    inset: 0;
+  }
+  .sp .l1 {
+    transform: translateY(calc(var(--p, 0) * var(--k1, 0.15) * -1px));
+  }
+  .sp .l2 {
+    transform: translateY(calc(var(--p, 0) * var(--k2, 0.45) * -1px));
+  }
+  .sp .l3 {
+    transform: translateY(calc(var(--p, 0) * var(--k3, 1) * -1px));
+  }
+  .sp .sun {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #cfe3ff;
+  }
+  .sp .hill {
+    position: absolute;
+    left: -5%;
+    right: -5%;
+    bottom: -60px;
+    height: 9rem;
+    background: #1d3350;
+    clip-path: polygon(
+      0 60%,
+      15% 35%,
+      35% 55%,
+      55% 25%,
+      75% 50%,
+      100% 30%,
+      100% 100%,
+      0 100%
+    );
+  }
+  .sp .ft {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    max-width: 12rem;
+    display: grid;
+    gap: 4px;
+    padding: 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #0a0a0a;
+  }
+  .sp .tg {
+    justify-self: start;
+    padding: 2px 8px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #0a0a0a;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .l1 .tg,
+  .sp .l2 .tg {
+    position: absolute;
+    left: 12px;
+  }
+  .sp .l1 .tg {
+    top: 12px;
+  }
+  .sp .l2 .tg {
+    left: auto;
+    right: 12px;
+    top: 100px;
+  }
+  .sp .fr {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .sp .fr .sc {
+    --k1: 0.15;
+    --k2: 0.45;
+    --k3: 1;
+    margin-top: 4px;
+  }
+  .sp .f0 {
+    --p: 0;
+  }
+  .sp .f1 {
+    --p: 30;
+  }
+  .sp .f2 {
+    --p: 60;
+  }
+  .sp .fx {
+    --k1: 0;
+    --k2: 0;
+  }
+  .sp .rm {
+    --k1: 1;
+    --k2: 1;
+  }
+  .sp .sd {
+    display: grid;
+    gap: 8px;
+  }
+  .sp .sd li {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr) 3.5rem;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.875rem;
+  }
+  .sp .bar {
+    height: 12px;
+    border-radius: 6px;
+    background: #7cb7ff;
+  }
+  .sp .b1 {
+    width: 15%;
+  }
+  .sp .b2 {
+    width: 45%;
+  }
+  .sp .b3 {
+    width: 100%;
+  }
+  .sp .lv {
+    height: 11rem;
+    overflow: auto;
+    border-radius: 10px;
+    scroll-timeline: --lv block;
+  }
+  .sp .lin {
+    height: 22rem;
+  }
+  .sp .live {
+    position: sticky;
+    top: 0;
+  }
+  .sp:has(#p2:checked) {
+    --p: 40;
+  }
+  .sp:has(#p3:checked) {
+    --p: 80;
+  }
+  .sp:has(#u2:checked) {
+    --k1: 0;
+    --k2: 0;
+  }
+  .sp:has(#u3:checked) {
+    --k1: 1;
+    --k2: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: --lv) {
+      .sp .live .l1 {
+        transform: none;
+        animation: sp-g1 linear both;
+        animation-timeline: --lv;
+      }
+      .sp .live .l2 {
+        transform: none;
+        animation: sp-g2 linear both;
+        animation-timeline: --lv;
+      }
+      .sp .live .l3 {
+        transform: none;
+        animation: sp-g3 linear both;
+        animation-timeline: --lv;
+      }
+      @keyframes sp-g1 {
+        to {
+          transform: translateY(-26px);
+        }
+      }
+      @keyframes sp-g2 {
+        to {
+          transform: translateY(-79px);
+        }
+      }
+      @keyframes sp-g3 {
+        to {
+          transform: translateY(-176px);
+        }
+      }
+    }
+  }
+</style>
