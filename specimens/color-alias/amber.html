@@ -329,10 +329,11 @@ button.background -> a -> b -> c
   .sp .aliases thead th {
     color: #b3b3b3;
   }
-  /* The swatch and its value stand in a row, centred by their boxes: on a baseline each machine put the swatch a pixel
-     from where another did */
+  /* The swatch and its value stand in a row of their own, centred by their boxes: on a baseline each machine put the
+     swatch a pixel from where another did, and a row that stands in the line of the cell (inline) made the line a pixel
+     taller on one machine than on another */
   .sp .rv {
-    display: inline-flex;
+    display: flex;
     align-items: center;
   }
   .sp .chip {
