@@ -4,6 +4,7 @@
   "title": "Banners over a page",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "Each banner sits above a small page so the reader sees it push content down, with a working dismiss and a real action link.",
   "platform": "web",
   "movesByItself": false,

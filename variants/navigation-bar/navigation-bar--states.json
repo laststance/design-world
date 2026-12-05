@@ -4,6 +4,7 @@
   "title": "Labelled link bars",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "Real nav landmarks with rest, hover, focus, current page, an open dropdown and a collapsed phone menu.",
   "platform": "web",
   "movesByItself": false,

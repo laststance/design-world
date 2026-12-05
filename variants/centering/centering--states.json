@@ -4,6 +4,7 @@
   "title": "Centred box",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "Horizontal, vertical and both-axis centring drawn side by side, plus radios that move a real message box and change its text length.",
   "platform": "web",
   "movesByItself": false,

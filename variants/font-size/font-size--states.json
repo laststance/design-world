@@ -4,6 +4,7 @@
   "title": "Four sizes",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "One line at 12, 16, 24 and 48 px, with a switch that resizes a larger sample.",
   "platform": "web",
   "movesByItself": false,

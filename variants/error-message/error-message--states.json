@@ -4,6 +4,7 @@
   "title": "One field, five errors",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "One email field with a hidden, shown, bordered, fixed and several-error message, plus a field that shows its error when you type a wrong address.",
   "platform": "web",
   "movesByItself": false,

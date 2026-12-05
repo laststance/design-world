@@ -29,7 +29,7 @@ const { view, styles } = Astro.props
 ---
 
 {styles && <style is:inline set:html={styles} />}
-<p class="entry-failed" role="status">
+<p class="island-failed" role="status">
   Part of this page did not load: the stage may not answer. Load the page again.
 </p>
 <EntryStage client:load view={view} />

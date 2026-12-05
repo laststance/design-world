@@ -4,6 +4,7 @@
   "title": "Padding as amber ring",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A real box with padding 0, 8 px and 24 px, whose padding shows as an amber ring, plus radios that change the padding of a live box.",
   "platform": "web",
   "movesByItself": false,

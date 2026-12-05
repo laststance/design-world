@@ -4,6 +4,7 @@
   "title": "Start, mid, end",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "One button shown at start, mid and end values, then a real hover and focus transition on named properties.",
   "platform": "web",
   "movesByItself": false,
