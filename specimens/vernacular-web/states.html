@@ -509,9 +509,6 @@
       filter: brightness(1.12);
     }
   }
-  .sp label.sw:active:not(:has(input:disabled, input[aria-disabled='true'])) {
-    filter: brightness(0.82);
-  }
   @media (prefers-reduced-motion: no-preference) {
     .sp label.sw,
     .sp button.btn {
@@ -522,5 +519,9 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  .sp label.sw:active:not(:has(input:disabled, input[aria-disabled='true'])) {
+    filter: brightness(0.82);
   }
 </style>

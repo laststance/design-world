@@ -531,10 +531,6 @@
       filter: brightness(1.12);
     }
   }
-  .sp button.app.chat:active:not(:disabled, [aria-disabled='true']),
-  .sp button.app.tasks:active:not(:disabled, [aria-disabled='true']) {
-    filter: brightness(0.82);
-  }
   @media (prefers-reduced-motion: no-preference) {
     .sp button.app.tasks {
       transition:
@@ -544,5 +540,10 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  .sp button.app.chat:active:not(:disabled, [aria-disabled='true']),
+  .sp button.app.tasks:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

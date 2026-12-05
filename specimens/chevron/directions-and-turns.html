@@ -445,10 +445,6 @@
       filter: brightness(1.12);
     }
   }
-  .sp details.acc summary:active:not(:disabled, [aria-disabled='true']),
-  .sp ol.crumbs a:active:not(:disabled, [aria-disabled='true']) {
-    filter: brightness(0.82);
-  }
   @media (prefers-reduced-motion: no-preference) {
     .sp details.acc summary,
     .sp ol.crumbs a {
@@ -459,5 +455,10 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  .sp details.acc summary:active:not(:disabled, [aria-disabled='true']),
+  .sp ol.crumbs a:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

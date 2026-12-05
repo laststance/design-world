@@ -670,10 +670,6 @@
       filter: brightness(1.12);
     }
   }
-  .sp a.af-logo:active:not(:disabled, [aria-disabled='true']),
-  .sp a.af-link:active:not(:disabled, [aria-disabled='true']) {
-    filter: brightness(0.82);
-  }
   @media (prefers-reduced-motion: no-preference) {
     .sp a.af-logo,
     .sp a.af-link {
@@ -684,5 +680,10 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  .sp a.af-logo:active:not(:disabled, [aria-disabled='true']),
+  .sp a.af-link:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

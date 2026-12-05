@@ -647,13 +647,6 @@
   }
   .sp
     label.btn.tgl:active:not(:has(input:disabled, input[aria-disabled='true'])),
-  .sp label.hrow:active:not(:has(input:disabled, input[aria-disabled='true'])),
-  .sp
-    label.hrow.sign:active:not(
-      :has(input:disabled, input[aria-disabled='true'])
-    ) {
-    filter: brightness(0.82);
-  }
   @media (prefers-reduced-motion: no-preference) {
     .sp label.btn.tgl,
     .sp label.hrow,
@@ -665,5 +658,13 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  .sp label.hrow:active:not(:has(input:disabled, input[aria-disabled='true'])),
+  .sp
+    label.hrow.sign:active:not(
+      :has(input:disabled, input[aria-disabled='true'])
+    ) {
+    filter: brightness(0.82);
   }
 </style>

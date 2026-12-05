@@ -42,7 +42,7 @@ export const LABELLED_SELECT_CLASS =
 
 /** A button of the toolbar: 44 px tall. */
 export const BUTTON_CLASS =
-  'inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md border border-white/20 bg-neutral-950 px-3 text-sm font-medium text-neutral-50 hover:border-white/50 active:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-popup-open:border-white data-popup-open:hover:bg-white/5 data-popup-open:active:bg-white/15 disabled:cursor-not-allowed disabled:text-neutral-500 motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md border border-white/20 bg-neutral-950 pr-2.5 pl-3 text-sm font-medium text-neutral-50 hover:border-white/50 active:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-popup-open:border-white data-popup-open:hover:bg-white/5 data-popup-open:active:bg-white/15 disabled:cursor-not-allowed disabled:text-neutral-500 motion-safe:transition-colors motion-safe:duration-150'
 
 /** The text button that clears every filter: it stands only while a filter is in force. */
 export const CLEAR_CLASS =

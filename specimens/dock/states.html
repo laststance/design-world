@@ -595,11 +595,6 @@
       filter: brightness(1.12);
     }
   }
-  .sp button.tl.run.front:active:not(:disabled, [aria-disabled='true']),
-  .sp button.tl:active:not(:disabled, [aria-disabled='true']),
-  .sp button.tl.run:active:not(:disabled, [aria-disabled='true']) {
-    filter: brightness(0.82);
-  }
   @media (prefers-reduced-motion: no-preference) {
     .sp button.tl.run.front,
     .sp button.tl,
@@ -611,5 +606,11 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  .sp button.tl.run.front:active:not(:disabled, [aria-disabled='true']),
+  .sp button.tl:active:not(:disabled, [aria-disabled='true']),
+  .sp button.tl.run:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

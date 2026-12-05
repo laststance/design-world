@@ -1119,14 +1119,16 @@ no list of exceptions kept in a test.
   `hover:bg-white/10 active:bg-white/20 motion-safe:transition-colors motion-safe:duration-150`. A picture is no
   control: a held-on copy, a disabled or an inert control and what stands in `aria-hidden` are left out. Fix a shared
   part once (`QUIET_BUTTON_CLASS` in `specimens/shared/class-names.ts`), never a copy of it in each specimen. Test:
-  `tests/site/specimen-feedback.spec.ts` moves a mouse over every control of all 402 pages and compares the pictures
-  of the control at rest, hovered and pressed.
+  `tests/site/specimen-feedback.spec.ts` moves a mouse over every control of every specimen page and compares the pictures
+  of the control at rest, hovered and pressed. A check box that the browser draws itself, with no label round it, answers
+  a mouse in the browser's own way and is left to it.
 - **A movement is drawn by the graphics processor.** A specimen moves `transform` (`translate`, `scale`, `rotate`),
   `opacity`, `filter` and colours, and never a layout property: `top`, `right`, `bottom`, `left`, `inset`, `width`,
   `height`, `min-*` and `max-*`, `margin*`, `padding*`, `gap`, `font-size`, `line-height`, `letter-spacing`, `flex*`,
   `grid-template-*`, a border's width, or `all`. A layout property that the specimen is about (the `margin` of the
-  margin specimen, the width a push drawer pushes by) is named in its markup, `data-layout-motion="margin"` (a
-  JSX attribute in a React specimen), and the test reads the name. A floating label rises by `translate` and `scale`
+  margin specimen, the width a push drawer pushes by, the height an accordion's panel opens by) is named in its
+  markup, `data-layout-motion="margin"` (a JSX attribute, or a key of a constant, in the source of a React specimen),
+  and the test reads the name. A floating label rises by `translate` and `scale`
   from its corner; a switch's knob slides by `translate`; a progress fill grows by `scale` from its left edge. Test:
   `specimen-rules.test.ts` (the `<style>` blocks and `@keyframes` of the static specimens, the Tailwind
   `transition-[…]` of the React sources).

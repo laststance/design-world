@@ -438,9 +438,6 @@ linear-gradient(90deg,
       filter: brightness(1.12);
     }
   }
-  .sp label.opt:active:not(:has(input:disabled, input[aria-disabled='true'])) {
-    filter: brightness(0.82);
-  }
   @media (prefers-reduced-motion: no-preference) {
     .sp label.opt {
       transition:
@@ -450,5 +447,9 @@ linear-gradient(90deg,
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  .sp label.opt:active:not(:has(input:disabled, input[aria-disabled='true'])) {
+    filter: brightness(0.82);
   }
 </style>

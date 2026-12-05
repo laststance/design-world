@@ -1083,10 +1083,6 @@
       filter: brightness(1.12);
     }
   }
-  .sp label.star:active:not(:has(input:disabled, input[aria-disabled='true'])),
-  .sp label.none:active:not(:has(input:disabled, input[aria-disabled='true'])) {
-    filter: brightness(0.82);
-  }
   @media (prefers-reduced-motion: no-preference) {
     .sp label.star,
     .sp label.none {
@@ -1097,5 +1093,10 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  .sp label.star:active:not(:has(input:disabled, input[aria-disabled='true'])),
+  .sp label.none:active:not(:has(input:disabled, input[aria-disabled='true'])) {
+    filter: brightness(0.82);
   }
 </style>

@@ -355,9 +355,6 @@
       filter: brightness(1.12);
     }
   }
-  .sp label.chip:active:not(:has(input:disabled, input[aria-disabled='true'])) {
-    filter: brightness(0.82);
-  }
   @media (prefers-reduced-motion: no-preference) {
     .sp label.chip {
       transition:
@@ -367,5 +364,9 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  .sp label.chip:active:not(:has(input:disabled, input[aria-disabled='true'])) {
+    filter: brightness(0.82);
   }
 </style>

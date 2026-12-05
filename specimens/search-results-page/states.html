@@ -558,13 +558,6 @@
       filter: brightness(1.12);
     }
   }
-  .sp a.rlink:active:not(:disabled, [aria-disabled='true']),
-  .sp a.pg.cur:active:not(:disabled, [aria-disabled='true']),
-  .sp a.pg:active:not(:disabled, [aria-disabled='true']),
-  .sp button.chip:active:not(:disabled, [aria-disabled='true']),
-  .sp details.dt summary:active:not(:disabled, [aria-disabled='true']) {
-    filter: brightness(0.82);
-  }
   @media (prefers-reduced-motion: no-preference) {
     .sp a.rlink,
     .sp a.pg.cur,
@@ -578,5 +571,13 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  .sp a.rlink:active:not(:disabled, [aria-disabled='true']),
+  .sp a.pg.cur:active:not(:disabled, [aria-disabled='true']),
+  .sp a.pg:active:not(:disabled, [aria-disabled='true']),
+  .sp button.chip:active:not(:disabled, [aria-disabled='true']),
+  .sp details.dt summary:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

@@ -530,11 +530,6 @@ A very long post that went past the limit of the box, so the counter turns to a 
       filter: brightness(1.12);
     }
   }
-  .sp a.fresh:active:not(:disabled, [aria-disabled='true']),
-  .sp a.act:active:not(:disabled, [aria-disabled='true']),
-  .sp button.post.on:active:not(:disabled, [aria-disabled='true']) {
-    filter: brightness(0.82);
-  }
   @media (prefers-reduced-motion: no-preference) {
     .sp a.fresh,
     .sp a.act,
@@ -546,5 +541,11 @@ A very long post that went past the limit of the box, so the counter turns to a 
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  .sp a.fresh:active:not(:disabled, [aria-disabled='true']),
+  .sp a.act:active:not(:disabled, [aria-disabled='true']),
+  .sp button.post.on:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

@@ -646,10 +646,6 @@
       filter: brightness(1.12);
     }
   }
-  .sp nav.sb a:active:not(:disabled, [aria-disabled='true']),
-  .sp div.sample a:active:not(:disabled, [aria-disabled='true']) {
-    filter: brightness(0.82);
-  }
   @media (prefers-reduced-motion: no-preference) {
     .sp nav.sb a,
     .sp div.sample a {
@@ -677,5 +673,10 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  .sp nav.sb a:active:not(:disabled, [aria-disabled='true']),
+  .sp div.sample a:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

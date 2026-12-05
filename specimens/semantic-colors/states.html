@@ -363,9 +363,6 @@
       filter: brightness(1.12);
     }
   }
-  .sp section.cell summary:active:not(:disabled, [aria-disabled='true']) {
-    filter: brightness(0.82);
-  }
   @media (prefers-reduced-motion: no-preference) {
     .sp section.cell summary {
       transition:
@@ -375,5 +372,9 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  .sp section.cell summary:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

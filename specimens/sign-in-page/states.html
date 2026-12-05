@@ -429,10 +429,6 @@
       filter: brightness(1.12);
     }
   }
-  .sp a.lnk:active:not(:disabled, [aria-disabled='true']),
-  .sp button.btn.pri:active:not(:disabled, [aria-disabled='true']) {
-    filter: brightness(0.82);
-  }
   @media (prefers-reduced-motion: no-preference) {
     .sp label.opt,
     .sp a.lnk,
@@ -444,5 +440,10 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  .sp a.lnk:active:not(:disabled, [aria-disabled='true']),
+  .sp button.btn.pri:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

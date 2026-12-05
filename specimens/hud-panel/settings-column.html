@@ -1026,9 +1026,6 @@
   }
 
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
-  .sp button.row:active:not(:disabled, [aria-disabled='true']) {
-    filter: brightness(0.82);
-  }
   @media (prefers-reduced-motion: no-preference) {
     .sp label.row,
     .sp button.row,
@@ -1044,6 +1041,10 @@
   }
 
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+
+  .sp button.row:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
+  }
   .sp button.stop:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
   }

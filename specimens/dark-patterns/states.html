@@ -386,13 +386,6 @@
       filter: brightness(1.12);
     }
   }
-  .sp button.btn:active:not(:disabled, [aria-disabled='true']),
-  .sp
-    label.opt.chk:active:not(:has(input:disabled, input[aria-disabled='true'])),
-  .sp button.btn.big:active:not(:disabled, [aria-disabled='true']),
-  .sp button.tiny:active:not(:disabled, [aria-disabled='true']) {
-    filter: brightness(0.82);
-  }
   @media (prefers-reduced-motion: no-preference) {
     .sp button.btn,
     .sp label.opt.chk,
@@ -405,5 +398,13 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  .sp button.btn:active:not(:disabled, [aria-disabled='true']),
+  .sp
+    label.opt.chk:active:not(:has(input:disabled, input[aria-disabled='true'])),
+  .sp button.btn.big:active:not(:disabled, [aria-disabled='true']),
+  .sp button.tiny:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

@@ -404,10 +404,6 @@
       filter: brightness(1.12);
     }
   }
-  .sp summary.tsum:active:not(:disabled, [aria-disabled='true']),
-  .sp button.peek:active:not(:disabled, [aria-disabled='true']) {
-    filter: brightness(0.82);
-  }
   @media (prefers-reduced-motion: no-preference) {
     .sp label.opt,
     .sp summary.tsum,
@@ -419,5 +415,10 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  .sp summary.tsum:active:not(:disabled, [aria-disabled='true']),
+  .sp button.peek:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

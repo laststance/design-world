@@ -571,10 +571,6 @@
       filter: brightness(1.12);
     }
   }
-  .sp button.mtext:active:not(:disabled, [aria-disabled='true']),
-  .sp label.sw:active:not(:has(input:disabled, input[aria-disabled='true'])) {
-    filter: brightness(0.82);
-  }
   @media (prefers-reduced-motion: no-preference) {
     .sp button.mtext,
     .sp label.sw {
@@ -585,5 +581,10 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  .sp button.mtext:active:not(:disabled, [aria-disabled='true']),
+  .sp label.sw:active:not(:has(input:disabled, input[aria-disabled='true'])) {
+    filter: brightness(0.82);
   }
 </style>

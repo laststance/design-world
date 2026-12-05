@@ -226,10 +226,6 @@
       filter: brightness(1.12);
     }
   }
-  .sp button.btn.main:active:not(:disabled, [aria-disabled='true']),
-  .sp button.btn.alt:active:not(:disabled, [aria-disabled='true']) {
-    filter: brightness(0.82);
-  }
   @media (prefers-reduced-motion: no-preference) {
     .sp label.toggle,
     .sp button.btn.main,
@@ -241,5 +237,10 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  .sp button.btn.main:active:not(:disabled, [aria-disabled='true']),
+  .sp button.btn.alt:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

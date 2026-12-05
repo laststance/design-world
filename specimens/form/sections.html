@@ -681,11 +681,6 @@
       filter: brightness(1.12);
     }
   }
-  .sp button.go:active:not(:disabled, [aria-disabled='true']),
-  .sp details.acc summary:active:not(:disabled, [aria-disabled='true']),
-  .sp div.summary a:active:not(:disabled, [aria-disabled='true']) {
-    filter: brightness(0.82);
-  }
   @media (prefers-reduced-motion: no-preference) {
     .sp label.chk,
     .sp details.acc summary,
@@ -697,5 +692,11 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  .sp button.go:active:not(:disabled, [aria-disabled='true']),
+  .sp details.acc summary:active:not(:disabled, [aria-disabled='true']),
+  .sp div.summary a:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

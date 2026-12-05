@@ -569,9 +569,6 @@
       filter: brightness(1.12);
     }
   }
-  .sp details.group summary:active:not(:disabled, [aria-disabled='true']) {
-    filter: brightness(0.82);
-  }
   @media (prefers-reduced-motion: no-preference) {
     .sp details.group summary {
       transition:
@@ -581,5 +578,9 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  .sp details.group summary:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>
