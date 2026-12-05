@@ -62,6 +62,7 @@ export function useCopyButton({
 
   // The clipboard refused: the text is selected, so that Ctrl+C or Command+C copies it by hand
   useEffect(() => {
+    // Only a refusal selects the text, and only when the element is on the page
     if (phase === 'failed' && selectTarget.current !== null) {
       selectText(selectTarget.current)
     }

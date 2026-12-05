@@ -47,6 +47,7 @@ const FAILED_RESET_MS = 6000
  * ```
  */
 export function copyReducer(phase: CopyPhase, action: CopyAction): CopyPhase {
+  // Each action has its own rule
   switch (action.type) {
     // A press starts a copy, unless one is already running; a press on "Copied" or "failed" starts again
     case 'press':
@@ -103,6 +104,7 @@ export function resetDelayOf(phase: CopyPhase): number | null {
  * ```
  */
 export function announcementFor(phase: CopyPhase, subject: string): string {
+  // Only the two answers of the clipboard say anything
   switch (phase) {
     case 'copied':
       return `Copied the ${subject} to the clipboard.`
@@ -129,6 +131,7 @@ export function announcementFor(phase: CopyPhase, subject: string): string {
  * ```
  */
 export function labelFor(phase: CopyPhase, idleLabel: string): string {
+  // Each phase has its own words
   switch (phase) {
     case 'copying':
       return 'Copying…'

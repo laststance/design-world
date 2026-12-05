@@ -143,6 +143,7 @@ for (const address of [
   PROGRESS_PAGE,
   GAUGE_PAGE,
 ]) {
+  // Each of the three windows gets a test of its own
   for (const size of WIDTHS) {
     test(`${address} offers a hit area of 44 by 44 px for every control in a ${String(size.width)} px window`, async ({
       page,

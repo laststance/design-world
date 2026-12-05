@@ -103,6 +103,7 @@ interface PhaseIconProps {
  * ```
  */
 export function PhaseIcon({ phase }: PhaseIconProps): ReactElement {
+  // Each phase has its own glyph, all in one box
   switch (phase) {
     case 'copying':
       return <BusyRing />
