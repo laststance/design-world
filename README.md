@@ -111,6 +111,19 @@ file.
   `specimens/StaticSpecimen.tsx` renders. A page loads the code of its own specimen only. A variant file whose
   `specimen` names no file fails the build (DW1308).
 
+## The inventory
+
+`lib/inventory.json` is the list of the world's interface names, from the most seen to the least (`PRODUCT_GOAL.md`,
+"載せるもの 3"). A row is one thing: its `name`, its other `spellings`, one `category` of the goal's thirteen
+(`techniques`, `components`, `patterns`, `colour`, `device-optimisation`, `interaction-moments`, `layout`, `typography`,
+`css-effects`, `animation`, `page-types`, `ux-laws`, `accessibility`) and the `sources` that hold it. A source of a row is
+a source's id, the page there and, when the source writes the name otherwise, that name: names and addresses only, never
+a definition or a sentence of a source. The rows stand in the order of how many distinct sources hold the name, then by
+name. A row's destination is not stored: the live entries whose title or other name is a name of the row are its
+destination (`destinationsOf` in `lib/inventory.ts`, the one reader of the file). `lib/inventory.test.ts` counts the rows,
+the rows of each category and the rows with a destination, and fails on a row that names no page, on a name two rows
+share, on a NameThatUI name that is no row and on a live entry that no row names.
+
 ## The decision page
 
 A decision's page (`/decisions/<slug>`) is a page of the site's own: the route `pages/decisions/[slug].astro` renders

@@ -119,6 +119,15 @@ A reference site about interface design for developers who build UI with a codin
     names). Those names list the ways the hosts' documentation names today, and a new way needs its name added.
   - `section-llms.ts` writes `<section>/llms-full.txt` for each live section and gives llms.txt the sentence that names
     them.
+  - `inventory.ts` is the one reader of `inventory.json`, the list of the world's interface names in the order of how
+    many sources hold them (`PRODUCT_GOAL.md`, "載せるもの 3"). A row has a name, its other spellings, one of the goal's
+    thirteen categories and the pages of the sources that hold it: names and addresses only, never a definition or a
+    sentence of a source. A row's destination is never stored: `destinationsOf` finds the live entries whose title or
+    other name is a name of the row. `inventory.test.ts` counts the file (rows, rows of each category, rows with a
+    destination) and fails on a row twice, on a name two rows share, on a live entry no row names and on a NameThatUI
+    name that is no row. The file stands among the paths Tailwind leaves out (`sourcesLeftOutOfStyles`): its names
+    (`container`, `table`) would write rules. A new row is a new line of the file made from the sources, never a name
+    thought up.
 - Root: `blume.config.ts` (with the integration that injects the variant files' routes, the specimen route and the two
   head lines, serves the specimen host its registry, and hands Tailwind the paths to leave out), `components.ts`,
   `theme.css`, `astro-components.d.ts`, `vercel.json` (the specimen pages' `frame-ancestors 'self'` beside the header

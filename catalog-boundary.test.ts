@@ -263,6 +263,8 @@ test('the content comes from its files through the catalog alone: of the modules
     'lib/catalog.ts',
     // The host files of a build and of the checkout (vercel.json, _headers, _redirects)
     'lib/host-headers.ts',
+    // The inventory of the world's interface names (lib/inventory.json), which is no content of the site: it checks the file with its schema
+    'lib/inventory.ts',
     // The Markdown twins a build has written, and the full file of each section it writes from them
     'lib/section-llms.ts',
     // The entries' files, whose search keywords it writes anew (pnpm keywords:fix)
