@@ -150,6 +150,127 @@ test('prefers a wide still to a phone’s upright one, which would stand small i
   expect(cover?.variant.id).toBe('drawer--wide')
 })
 
+test('stands the area on the variant marked areaCover, even where another entry has more variants', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [
+      ...INDEX_FILES,
+      entryFile('button', 'Button', 'components'),
+      entryFile('drawer', 'Drawer', 'components'),
+    ],
+    variantFiles: [
+      variantFile('button--only', 'button', { areaCover: true }),
+      variantFile('drawer--first', 'drawer', { position: 1 }),
+      variantFile('drawer--second', 'drawer', { position: 2 }),
+      variantFile('drawer--third', 'drawer', { position: 3 }),
+    ],
+  })
+
+  // Act
+  const cover = coverOf(catalog, shownEntries(catalog, 'components'))
+
+  // Assert
+  expect([cover?.entry.id, cover?.variant.id]).toEqual([
+    'button',
+    'button--only',
+  ])
+})
+
+test('stands the area on the first marked variant by entry title when two entries of the area carry a mark, so that every run gives the same cover', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [
+      ...INDEX_FILES,
+      entryFile('drawer', 'Drawer', 'components'),
+      entryFile('button', 'Button', 'components'),
+    ],
+    variantFiles: [
+      variantFile('drawer--marked', 'drawer', { areaCover: true }),
+      variantFile('button--marked', 'button', { areaCover: true }),
+    ],
+  })
+
+  // Act
+  const cover = coverOf(catalog, shownEntries(catalog, 'components'))
+
+  // Assert
+  expect(cover?.variant.id).toBe('button--marked')
+})
+
+test('stands the area on the marked variant that comes first in its entry when two variants of one entry carry a mark', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, entryFile('drawer', 'Drawer', 'components')],
+    variantFiles: [
+      variantFile('drawer--later', 'drawer', { position: 2, areaCover: true }),
+      variantFile('drawer--earlier', 'drawer', {
+        position: 1,
+        areaCover: true,
+      }),
+    ],
+  })
+
+  // Act
+  const cover = coverOf(catalog, shownEntries(catalog, 'components'))
+
+  // Assert
+  expect(cover?.variant.id).toBe('drawer--earlier')
+})
+
+test('passes over a mark on a variant with no still and on a phone’s variant, and falls back to the entry with the most variants', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [
+      ...INDEX_FILES,
+      entryFile('button', 'Button', 'components'),
+      entryFile('drawer', 'Drawer', 'components'),
+    ],
+    variantFiles: [
+      variantFile('button--no-still', 'button', { areaCover: true }, false),
+      variantFile('drawer--phone', 'drawer', {
+        areaCover: true,
+        platform: 'mobile',
+        position: 1,
+      }),
+      variantFile('drawer--wide', 'drawer', { position: 2 }),
+    ],
+  })
+
+  // Act
+  const cover = coverOf(catalog, shownEntries(catalog, 'components'))
+
+  // Assert
+  expect([cover?.entry.id, cover?.variant.id]).toEqual([
+    'drawer',
+    'drawer--wide',
+  ])
+})
+
+test('draws the tile’s picture from the marked variant of each area', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [
+      ...INDEX_FILES,
+      entryFile('grid', 'Grid', 'layout'),
+      entryFile('drawer', 'Drawer', 'components'),
+    ],
+    variantFiles: [
+      variantFile('grid--plain', 'grid', { position: 1 }),
+      variantFile('grid--marked', 'grid', { position: 2, areaCover: true }),
+      variantFile('drawer--states', 'drawer'),
+    ],
+  })
+
+  // Act
+  const stills = atlasTiles(catalog).map((tile) => [tile.id, tile.cover?.still])
+
+  // Assert
+  expect(stills).toEqual([
+    ['components', '/stills/drawer--states.png'],
+    ['layout', '/stills/grid--marked.png'],
+  ])
+})
+
 test('gives an area whose entries have no still no picture, and still a tile with its name, count and sentence', () => {
   // Arrange
   const catalog = buildCatalog({

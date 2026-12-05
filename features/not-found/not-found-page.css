@@ -20,106 +20,48 @@
   margin-top: var(--space-32);
 }
 
-/* The search field: the pill's shape and size (theme.css), wider, left-aligned, on a darker ground, as the top bar's
-   field is. It is a button that opens the search dialog, so it says what the dialog's field says. */
-[data-not-found-page] .not-found-search {
-  justify-content: flex-start;
-  gap: var(--space-10);
-  width: 100%;
-  max-width: 36rem;
-  background: var(--s3);
-  color: var(--fg-2);
-  font-weight: 400;
-}
-
-/* Under the pointer the ground is a shade lighter, as every pill's is; the key hint rises to the second grey, since the
-   third grey is not read on this ground (DESIGN.md, "Colours"). */
-@media (hover: hover) {
-  [data-not-found-page] .not-found-search:hover {
-    background: var(--s4);
-    color: var(--fg);
-  }
-
-  [data-not-found-page] .not-found-search:hover .not-found-search-key {
-    color: var(--fg-2);
-  }
-}
-
-/* The field opens the dialog by a script (Blume's own), so where no script runs it would look as if it answered and
-   would not: it is not drawn, and the pills below it stay. */
-@media (scripting: none) {
-  [data-not-found-page] .not-found-search {
-    display: none;
-  }
-}
-
-[data-not-found-page] .not-found-search > svg {
-  flex-shrink: 0;
-}
-
-/* The words give way to the key hint on a narrow window; a long word is cut with an ellipsis, never wrapped. */
-[data-not-found-page] .not-found-search-words {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* The key that opens the dialog, at the field's end: ⌘K, or Ctrl K where Blume's script found no Apple device and wrote
-   that chord into its button's tooltip mark (the one place it says which; the top bar's field reads the same mark). It
-   is plain text on the field, as in the top bar (Blume's key cap is reset), and it names a key, so it is gone where the
-   main pointer is a finger. */
-[data-not-found-page] .not-found-search-key {
-  margin-inline-start: auto;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  color: var(--fg-3);
-  font-family: inherit;
-  font-size: var(--type-label);
-  font-weight: 400;
-}
-
-[data-not-found-page] .not-found-search-key-other {
-  display: none;
-}
-
-:root:has([data-blume-search-open][data-blume-tooltip*='Ctrl'])
-  [data-not-found-page]
-  .not-found-search-key-apple {
-  display: none;
-}
-
-:root:has([data-blume-search-open][data-blume-tooltip*='Ctrl'])
-  [data-not-found-page]
-  .not-found-search-key-other {
-  display: inline;
-}
-
-@media (pointer: coarse) {
-  [data-not-found-page] .not-found-search-key {
-    display: none;
-  }
-}
-
-/* The words above the pills, which name the step the pills lead to. They are a sentence, so they are set as the words
-   that lead into a list are elsewhere (the home page's "Choose an area to find a pattern."): at the lead step, never the
-   14px of a label (`tests/site/site-rules.spec.ts`: every sentence is 16px or more). */
+/* The words above the pills, which name the step the pills lead to. */
 [data-not-found-page] .not-found-sections-lead {
   margin-top: var(--space-32);
   color: var(--fg-2);
   font-size: var(--type-lead);
-  line-height: 1.5;
+  line-height: 1.65;
   text-align: center;
 }
 
-/* The pills: a row that wraps, in the middle. */
+/* The pills: two to a row on a phone, each as wide as half the column, so that none stands alone in a row; an odd one
+   out would span the whole row. From 40rem a row that wraps, in the middle. */
 [data-not-found-page] .not-found-sections {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-12);
+  width: 100%;
   margin-top: var(--space-12);
   padding: 0;
   list-style: none;
+}
+
+[data-not-found-page] .not-found-sections > li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+[data-not-found-page] .not-found-sections .pill {
+  width: 100%;
+}
+
+@media (min-width: 40rem) {
+  [data-not-found-page] .not-found-sections {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: auto;
+  }
+
+  [data-not-found-page] .not-found-sections > li:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+
+  [data-not-found-page] .not-found-sections .pill {
+    width: auto;
+  }
 }
