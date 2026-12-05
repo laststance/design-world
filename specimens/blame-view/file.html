@@ -616,6 +616,12 @@
     font-weight: 400;
     color: #d4d4d4;
   }
+  /* A table keeps a cell's width only as far as its content: this empty block gives the gutter the width it needs. */
+  .sp .gutter::before {
+    content: '';
+    display: block;
+    width: 15.5rem;
+  }
   .sp .gutter .who {
     display: flex;
     align-items: center;
