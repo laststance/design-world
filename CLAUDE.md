@@ -237,6 +237,12 @@ A reference site about interface design for developers who build UI with a codin
 - The walker names an element by its tag and its whole class list (`button.stage-tab.pill`), and
   `tests/site/stage.spec.ts` reads the class list of what has the focus: a class added to a control, or taken from
   one, changes the names those tests expect (`tests/walk/rules.spec.ts`, `tests/walk/stillness.spec.ts`).
+- Touch targets: `tests/site/touch.spec.ts` asks the browser where a finger lands (`tests/site/hit-area.ts`, with
+  `document.elementFromPoint` over a lattice) for every link and control of every built page, the specimens' pages too,
+  on a phone (390 px) and on a tablet (768 and 1024 px), and wants 44 by 44 px. A stretched `::after` counts, an element
+  over a target takes its part away, and a target that no finger can press (disabled, inert, `pointer-events: none`,
+  off the screen) is left out. A control under 44px either way gets its hit area made (`min-width`, a stretched
+  `::after`), never an exemption; its proof tests build one page wrong in one way each.
 - Use `test`, never `it`. Name each test by observable behaviour. Arrange, Act, Assert, with those three comments.
   Hard-code expected values. Prefer descriptive, repeated setup over shared helpers. Use `toBeVisible()` for what is
   on screen.
