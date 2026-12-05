@@ -10,7 +10,10 @@
  * time in place of its own header, with the props its own header gets. It keeps what Blume's other parts rely on:
  * the `data-blume-header` mark (the drawer leaves the header usable while open), a `data-blume-nav-toggle` button
  * inside it (the drawer reports `aria-expanded` on it and returns focus to it), and Blume's search with its dialog.
- * The Menu button's behaviour lives in menu-toggle.ts. There is no theme toggle: the site has one dark scheme.
+ * The dialog speaks the site's words ({@link searchDialogStrings}), is drawn in the palette (search-dialog.css), and
+ * gets a close control for a finger ({@link SearchClose}) and a miss state ({@link SearchMissPanel}) through the two
+ * slots that the site's patch of Blume gives it. The Menu button's behaviour lives in menu-toggle.ts. There is no
+ * theme toggle: the site has one dark scheme.
  *
  * @example
  * ```ts
@@ -25,6 +28,10 @@ import { blumeData } from '../lib/blume-data.ts'
 import { loadCatalog } from '../lib/catalog.ts'
 import { REPOSITORY_URL, SITE_NAME } from '../lib/site.ts'
 import { liveSectionLinks } from './header-links.ts'
+import SearchClose from './SearchClose.astro'
+import { searchDialogStrings } from './search-dialog.ts'
+import './search-dialog.css'
+import SearchMissPanel from './SearchMissPanel.astro'
 import SectionLinks from './SectionLinks.astro'
 
 interface Props {
@@ -83,9 +90,12 @@ const sectionLinks = liveSectionLinks(loadCatalog(), route)
         locale={searchLocale}
         navigation={navigation}
         popularPages={blumeData.config.search.popular}
-        strings={searchStrings}
+        strings={searchDialogStrings(searchStrings)}
         version={searchVersion}
-      />
+      >
+        <SearchClose slot="close" />
+        <SearchMissPanel slot="miss" />
+      </Search>
     )}
     <a class="github pill" href={REPOSITORY_URL}>
       GitHub
