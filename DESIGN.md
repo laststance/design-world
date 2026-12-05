@@ -32,10 +32,15 @@ time out instead of taking its token.
   of it animates. A specimen keeps its own motion: it is the thing shown.
 - Text to read is 16px or more, and no label is under 13px.
 - Text contrast is at least 4.5:1; marks of state are at least 3:1 and never colour alone.
-- Controls are at least 44px high on a device with a touch screen (`any-pointer: coarse`, so a laptop with a touch
-  screen counts): the site's own, Blume's rows and links, and the buttons inside a specimen. A specimen keeps that
-  size in its own window; where the stage scales the window (a fine primary pointer, as on such a laptop) its
-  controls are drawn scaled with it, never under 26px, and "Open in a new tab" shows them at full size.
+- Controls are at least 44px high and 44px wide on a device with a touch screen (`any-pointer: coarse`, so a laptop
+  with a touch screen counts): the site's own, Blume's rows and links, and the buttons inside a specimen. A specimen
+  keeps that size in its own window; where the stage scales the window (a fine primary pointer, as on such a laptop)
+  its controls are drawn scaled with it, never under 26px, and "Open in a new tab" shows them at full size.
+- The size is the area where a finger lands on the control (`tests/site/hit-area.ts`), not the control's box. A row
+  link may stretch its `::after` over the whole row, and the row is then its target; a control that another element
+  lies over (a bar, a pill) has only what is left of it; the corners that a round border cuts from a button's box are
+  its press. A word that is shorter than 44px (a breadcrumb, a section of the top bar) reaches 44px with `min-width` or
+  an `::before` that draws nothing. A link inside a sentence is never a target: links stand as rows or controls.
 - The focus mark is a double ring: 2px of black against the element, then 2px of white.
 
 ## The frame

@@ -1,12 +1,61 @@
 import { expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
 
+import { builtAddresses, pagesInParts } from './built-pages.ts'
+import { hitAreaOf, measureHitAreas } from './hit-area.ts'
+
+/** The Blink settings that make a browser's one pointer a touch screen: `(any-pointer: coarse)` and no hover. */
+const TOUCH_SCREEN = {
+  args: [
+    '--blink-settings=primaryPointerType=2,availablePointerTypes=2,primaryHoverType=1,availableHoverTypes=1',
+  ],
+}
+
+// A browser is launched once for the file with a touch screen as its one pointer, as a tablet's is; a phone is a
+// mobile browser on top of that. A describe group cannot launch its own browser.
 test.use({
   viewport: { width: 390, height: 844 },
   hasTouch: true,
   isMobile: true,
+  launchOptions: TOUCH_SCREEN,
 })
 
-test('on a phone the top bar and the entry page offer targets at least 44 px high', async ({
+/** The time a test that opens a part of the build's pages allows for each page: its load, its islands and its scan. */
+const MS_PER_PAGE = 8_000
+
+/** The specimens' pages: bare documents of a fake application, without the site's top bar. */
+const SPECIMEN_PAGE = /^\/specimens\//u
+
+/**
+ * The screens that a finger is the reader's pointer on: a phone, which is a mobile browser, and two widths of a tablet
+ * (an iPad's two portrait widths), whose one pointer is the screen.
+ */
+const SCREENS = [
+  { name: 'a phone', width: 390, height: 844, isPhone: true },
+  { name: 'a tablet 768 px wide', width: 768, height: 1024, isPhone: false },
+  { name: 'a tablet 1024 px wide', width: 1024, height: 1366, isPhone: false },
+]
+
+/**
+ * Opens a page of the build and waits until it is whole: its islands run, and a specimen's page shows its specimen. A
+ * scan made before that would pass on a page that is not there yet.
+ *
+ * @param page - The browser's page.
+ * @param address - The address to open, from the build's own files.
+ */
+async function openWhole(page: Page, address: string): Promise<void> {
+  await page.goto(address)
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+  // A specimen's page says when its specimen runs
+  if (SPECIMEN_PAGE.test(address)) {
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-specimen-ready',
+      '',
+    )
+  }
+}
+
+test('on a phone the top bar and the entry page offer targets that a finger presses over 44 by 44 px', async ({
   page,
 }) => {
   // Arrange
@@ -28,76 +77,83 @@ test('on a phone the top bar and the entry page offer targets at least 44 px hig
   ]
 
   // Act
-  const heights: number[] = []
-  // Each control is measured where the phone lays it out; one that is not there has no box and counts as 0 high
+  const areas = []
+  // Each control is measured where a finger lands on it; one that no finger can press has no area
   for (const control of controls) {
-    const box = await control.boundingBox()
-    heights.push(box?.height ?? 0)
+    areas.push(await hitAreaOf(control))
   }
 
   // Assert
-  expect(heights).toHaveLength(9)
-  expect(heights.filter((height) => height < 44)).toEqual([])
+  expect(areas).toHaveLength(9)
+  expect(areas.filter((area) => area === null || !area.isEnough)).toEqual([])
 })
 
-// Every page of the site, each a test of its own, so that the page that fails names itself
-for (const path of [
-  '/',
-  '/atlas',
-  '/atlas/components',
-  '/atlas/components/drawer',
-  '/atlas/components/modal',
-  '/decisions/drawer-over-or-beside',
-  '/licence',
-]) {
-  test(`on a phone every link and button of ${path} is at least 44 px high, or its row is`, async ({
-    page,
-  }) => {
-    // Arrange
-    await page.emulateMedia({ reducedMotion: 'reduce' })
+// Every page of the build, the specimens' pages too, at each screen that a finger is the pointer of, in parts of ten
+// pages, each a test of its own so that the part that fails names itself. The pages come from the build's own files, so
+// a page is under the rule from the build that first writes it: the index of each area, each entry, the decisions.
+for (const screen of SCREENS) {
+  test.describe(screen.name, () => {
+    test.use({
+      viewport: { width: screen.width, height: screen.height },
+      hasTouch: true,
+      isMobile: screen.isPhone,
+    })
 
-    // Act
-    await page.goto(path)
-    const targets = await page
-      .locator('body')
-      .locator('a, button, summary, [role="tab"]')
-      .evaluateAll((elements) =>
-        elements
-          .filter((element) => element.checkVisibility())
-          .map((element) => ({
-            words: element.textContent.trim(),
-            // A row of an index is a press on its link wherever it is pressed
-            height: (
-              element.closest('.link-rows > li') ?? element
-            ).getBoundingClientRect().height,
-          })),
-      )
+    // Each part of the build's pages
+    for (const part of pagesInParts(builtAddresses('.html'))) {
+      test(`on ${screen.name} every link and control of ${part.name} takes a press of a finger over 44 by 44 px`, async ({
+        page,
+      }) => {
+        // Arrange
+        // The test opens each page of its part once, so the time it has grows with the part
+        test.setTimeout(MS_PER_PAGE * part.addresses.length)
+        await page.emulateMedia({ reducedMotion: 'reduce' })
+        const smallTargets: string[] = []
 
-    // Assert
-    expect(targets.length).toBeGreaterThan(5)
-    expect(targets.filter(({ height }) => height < 44)).toEqual([])
+        // Act
+        // Each page: where a finger lands on every target, the stretched ::after of a row counted and what covers
+        // a target taken away
+        for (const address of part.addresses) {
+          await openWhole(page, address)
+          const areas = await measureHitAreas(page.locator('html'))
+          smallTargets.push(
+            ...areas
+              .filter((area) => !area.isEnough)
+              .map(
+                (area) =>
+                  `${address} ${area.target}: box ${String(area.box.width)}x${String(area.box.height)}, hit ${String(area.hit.width)}x${String(area.hit.height)}`,
+              ),
+          )
+        }
+
+        // Assert
+        expect(smallTargets).toEqual([])
+      })
+    }
   })
 }
 
-test('on a phone the rows of the menu are targets 44 px high', async ({
+test('on a phone the rows of the menu are targets that a finger presses over 44 by 44 px', async ({
   page,
 }) => {
   // Arrange
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/atlas/components/drawer')
   await page.getByRole('button', { name: 'Menu' }).click()
   const menu = page.locator('#blume-nav-drawer')
+  await expect(
+    menu.getByRole('link', { name: 'Drawer', exact: true }),
+  ).toBeVisible()
 
   // Act
-  const drawerRow = await menu
-    .getByRole('link', { name: 'Drawer', exact: true })
-    .boundingBox()
-  const modalRow = await menu
-    .getByRole('link', { name: 'Modal', exact: true })
-    .boundingBox()
+  const areas = await measureHitAreas(menu)
 
   // Assert
-  expect(drawerRow?.height).toBeGreaterThanOrEqual(44)
-  expect(modalRow?.height).toBeGreaterThanOrEqual(44)
+  // The menu lists the page tree, so it holds a row for each entry
+  expect(areas.length).toBeGreaterThan(50)
+  expect(
+    areas.filter((area) => !area.isEnough).map((area) => area.target),
+  ).toEqual([])
 })
 
 test('on a phone a reader who leaves the specimen by its strip keeps their place: focus goes back to "Operate the specimen", though most of that button is below the screen\'s edge, and the page does not scroll', async ({
@@ -139,7 +195,7 @@ test('on a phone a reader who leaves the specimen by its strip keeps their place
   await expect(view).not.toHaveAttribute('data-entered')
 })
 
-test('on a phone the buttons inside a specimen are targets 44 px high', async ({
+test('on a phone the buttons inside a specimen are targets that a finger presses over 44 by 44 px', async ({
   page,
 }) => {
   // Arrange
@@ -147,15 +203,191 @@ test('on a phone the buttons inside a specimen are targets 44 px high', async ({
   await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
 
   // Act
-  const cancel = await page
-    .getByRole('button', { name: 'Cancel' })
-    .boundingBox()
-  const confirm = await page
-    .getByRole('alertdialog')
-    .getByRole('button', { name: 'Delete' })
-    .boundingBox()
+  const cancel = await hitAreaOf(page.getByRole('button', { name: 'Cancel' }))
+  const confirm = await hitAreaOf(
+    page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }),
+  )
 
   // Assert
-  expect(cancel?.height).toBeGreaterThanOrEqual(44)
-  expect(confirm?.height).toBeGreaterThanOrEqual(44)
+  expect([cancel?.isEnough, confirm?.isEnough]).toEqual([true, true])
+})
+
+// The scan that the tests above run on the build must itself fail on a target that is too small, and must not on one
+// that is not: each page below is built to be wrong, or right, in one way.
+
+test('on a phone the scan names a link 30 px high, a target that a finger presses over 200 by 30 px only', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setContent(`
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <body style="margin: 0">
+      <a href="#a" style="display: block; width: 200px; height: 30px">Thirty</a>
+    </body>`)
+
+  // Act
+  const areas = await measureHitAreas(page.locator('html'))
+
+  // Assert
+  expect(
+    areas.map((area) => [area.hit.width, area.hit.height, area.isEnough]),
+  ).toEqual([[200, 30, false]])
+})
+
+test('on a phone the scan names a link 32 px wide and 44 px high: a target is 44 px wide as well as high', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setContent(`
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <body style="margin: 0">
+      <a href="#a" style="display: block; width: 32px; height: 44px">Atlas</a>
+    </body>`)
+
+  // Act
+  const areas = await measureHitAreas(page.locator('html'))
+
+  // Assert
+  expect(
+    areas.map((area) => [area.hit.width, area.hit.height, area.isEnough]),
+  ).toEqual([[32, 44, false]])
+})
+
+test('on a phone the scan names a link inside a sentence: its words are a target as high as a line, whatever the sentence around it', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setContent(`
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <body style="margin: 0; font: 16px/1.25 sans-serif">
+      <p style="margin: 0; padding: 12px 0">Read the <a href="#a">drawer entry</a> before you build one.</p>
+    </body>`)
+
+  // Act
+  const areas = await measureHitAreas(page.locator('html'))
+
+  // Assert
+  expect(areas.map((area) => area.isEnough)).toEqual([false])
+})
+
+test('on a phone the scan names a link of 44 px that a bar fixed over its lower part leaves 30 px of to press', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setContent(`
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <body style="margin: 0">
+      <a href="#a" style="display: block; width: 200px; height: 44px; margin-top: 100px">Covered</a>
+      <div style="position: fixed; top: 130px; left: 0; right: 0; height: 200px; background: #444"></div>
+    </body>`)
+
+  // Act
+  const areas = await measureHitAreas(page.locator('html'))
+
+  // Assert
+  // The link's own box is 44 px high, so a test of the box alone would pass it
+  expect(
+    areas.map((area) => [
+      area.box.height,
+      area.hit.width,
+      area.hit.height,
+      area.isEnough,
+    ]),
+  ).toEqual([[44, 200, 30, false]])
+})
+
+test('on a phone the scan passes a row link whose box is 20 px high when its stretched ::after makes the whole row, 340 by 80 px, the target', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setContent(`
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+      li { position: relative; box-sizing: border-box; width: 340px; height: 80px; padding: 20px 12px; list-style: none; }
+      a { display: block; height: 20px; }
+      a::after { position: absolute; inset: 0; content: ''; }
+    </style>
+    <body style="margin: 0">
+      <ul style="margin: 0; padding: 0"><li><a href="#a">Row</a></li></ul>
+    </body>`)
+
+  // Act
+  const areas = await measureHitAreas(page.locator('html'))
+
+  // Assert
+  expect(
+    areas.map((area) => [
+      area.box.height,
+      area.hit.width,
+      area.hit.height,
+      area.isEnough,
+    ]),
+  ).toEqual([[20, 340, 80, true]])
+})
+
+test('on a phone the scan passes a round button of 44 by 44 px: the corners of its box are its press', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setContent(`
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <body style="margin: 0">
+      <button style="width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%">Go</button>
+    </body>`)
+
+  // Act
+  const areas = await measureHitAreas(page.locator('html'))
+
+  // Assert
+  expect(
+    areas.map((area) => [area.hit.width, area.hit.height, area.isEnough]),
+  ).toEqual([[44, 44, true]])
+})
+
+test('on a phone the scan measures a hidden checkbox by its label: a label 20 px high fails and one 44 px high passes', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setContent(`
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <body style="margin: 0">
+      <label style="display: block; height: 20px">
+        <input type="checkbox" style="position: absolute; width: 1px; height: 1px; opacity: 0">Small
+      </label>
+      <label style="display: block; height: 44px">
+        <input type="checkbox" style="position: absolute; width: 1px; height: 1px; opacity: 0">Big
+      </label>
+    </body>`)
+
+  // Act
+  const areas = await measureHitAreas(page.locator('html'))
+
+  // Assert
+  expect(areas.map((area) => [area.hit.height, area.isEnough])).toEqual([
+    [20, false],
+    [44, true],
+  ])
+})
+
+test('on a phone the scan leaves out what no finger presses: a picture of a small button, a link out of the screen, a link that takes no press and a disabled button', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setContent(`
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <body style="margin: 0">
+      <span aria-hidden="true" style="display: block; width: 20px; height: 20px; background: #444"></span>
+      <a href="#a" style="position: absolute; top: 0; left: -999px; width: 100px; height: 44px">Skip</a>
+      <a href="#a" style="display: block; width: 20px; height: 20px; pointer-events: none">Out of sight</a>
+      <button disabled style="width: 20px; height: 20px">Off</button>
+      <a href="#a" style="display: block; width: 44px; height: 44px">Real</a>
+    </body>`)
+
+  // Act
+  const areas = await measureHitAreas(page.locator('html'))
+
+  // Assert
+  expect(areas.map((area) => [area.hit.width, area.hit.height])).toEqual([
+    [44, 44],
+  ])
 })

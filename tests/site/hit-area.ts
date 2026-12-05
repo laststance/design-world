@@ -1,0 +1,596 @@
+import type { Locator } from '@playwright/test'
+
+/**
+ * The size, in CSS px, that a target needs each way on a touch screen: a finger's pad is about this wide, so a target
+ * smaller than this either way is a press that misses.
+ */
+const MINIMUM_TARGET = 44
+
+/**
+ * What a finger can press: the links and controls of a page, the ARIA widgets that take a press, and the fields.
+ * `a` counts only with an `href`, since a link without one is no link.
+ */
+const TARGET_SELECTOR = [
+  'a[href]',
+  'button',
+  'input:not([type="hidden"])',
+  'select',
+  'textarea',
+  'summary',
+  '[role="button"]',
+  '[role="link"]',
+  '[role="tab"]',
+  '[role="menuitem"]',
+  '[role="switch"]',
+  '[role="checkbox"]',
+  '[role="radio"]',
+  '[role="option"]',
+  '[role="combobox"]',
+].join(', ')
+
+/** A rectangle in CSS px, from the top left of the screen's layout viewport. */
+interface Rectangle {
+  readonly x: number
+  readonly y: number
+  readonly width: number
+  readonly height: number
+}
+
+/** What the page measured of one target. */
+interface HitArea {
+  /** The target as a line to read: its tag, id, first classes and the words it carries. */
+  readonly target: string
+  /** The target's own box, as `getBoundingClientRect()` gives it: the number a test of the box alone would judge. */
+  readonly box: Rectangle
+  /**
+   * The largest rectangle in which a press lands on the target or what is inside it (or on its label): a link's
+   * stretched `::after` counts, and an element that covers the target takes its part away.
+   */
+  readonly hit: Rectangle
+  /** Whether {@link HitArea.hit} is {@link MINIMUM_TARGET} px or more each way. */
+  readonly isEnough: boolean
+}
+
+/** One rounded corner of a box: the ellipse its curve is part of, and which way the corner points from the box. */
+interface Corner {
+  readonly centreX: number
+  readonly centreY: number
+  readonly radiusX: number
+  readonly radiusY: number
+  readonly directionX: number
+  readonly directionY: number
+}
+
+/** A box that a target is drawn in, with its rounded corners. */
+interface Shape {
+  readonly rect: DOMRect
+  readonly corners: Corner[]
+}
+
+/** A block of cells of the lattice, by the first and last row and column in it. */
+interface Block {
+  readonly top: number
+  readonly bottom: number
+  readonly left: number
+  readonly right: number
+}
+
+/** Whether a press at a whole pixel of the screen lands on the target. */
+type IsOn = (x: number, y: number) => boolean
+
+/**
+ * Measures where a finger really lands for each target under a root, in the browser it runs in.
+ *
+ * It exists because a target's box is not the area that takes its press: a row's link may stretch a `::after` over the
+ * whole row (the box says 20 px, the press has 70), and another element may lie over the box (a fixed bar, a pill) and
+ * take the press away. A browser answers that for each point of the screen with `document.elementFromPoint`, so the
+ * function asks it. For each target it scrolls the target to the middle of the screen, probes a lattice of points,
+ * starting from the cells of the target's box and its labels' boxes and spreading through the cells that answer with
+ * the target or something inside it (so a stretched `::after` is found wherever it reaches, with no reading of its
+ * styles), picks the rectangle of those cells that comes nearest to the minimum each way, and moves each of its edges
+ * to the pixel. The corners that a round border cuts from the target's own box count as its press: a round button is
+ * pressed over its whole box.
+ *
+ * A target that no finger can press is left out: a disabled or inert one, one the page does not draw, one that takes
+ * no pointer event, one wholly off the screen (a skip link kept out of it until it takes the focus), and one whose box
+ * is a pixel (an input that a label stands in for: its label is measured in its place).
+ *
+ * Runs inside the page, so it takes no closure: Playwright sends its source. {@link measureHitAreas} calls it for a
+ * page's targets and {@link hitAreaOf} for one element.
+ *
+ * @param root - The element whose targets are measured, or the one target when `selector` is `null`.
+ * @param options - `selector`: which elements under (and including) `root` are targets, or `null` for `root` alone.
+ * `minimum`: the size each way that makes a target enough.
+ * @returns One measurement for each target a finger can press, in document order.
+ *
+ * @example
+ * ```ts
+ * measureInPage(document.body, { selector: 'a[href]', minimum: 44 }) // => [{ target: 'a "Color"', box: {…}, hit: {…}, isEnough: false }]
+ * ```
+ */
+function measureInPage(
+  root: Element,
+  { selector, minimum }: { selector: string | null; minimum: number },
+): HitArea[] {
+  /** The side of a cell of the lattice, in CSS px: even, so that a cell's centre is a whole pixel. */
+  const CELL = 4
+  const screenWidth = document.documentElement.clientWidth
+  const screenHeight = innerHeight
+  const columns = Math.ceil(screenWidth / CELL)
+  const rows = Math.ceil(screenHeight / CELL)
+
+  /** The whole pixel at the centre of a cell, kept on the screen. */
+  const centreOf = (cell: number, screenSize: number): number =>
+    Math.min(cell * CELL + CELL / 2, screenSize - 1)
+
+  /** A rectangle rounded to a tenth of a pixel. */
+  const rounded = (rect: Rectangle): Rectangle => ({
+    x: Math.round(rect.x * 10) / 10,
+    y: Math.round(rect.y * 10) / 10,
+    width: Math.round(rect.width * 10) / 10,
+    height: Math.round(rect.height * 10) / 10,
+  })
+
+  /** A target as a line to read: its tag, id, first classes and words. */
+  const describe = (target: Element): string => {
+    const words = (
+      target.getAttribute('aria-label') ??
+      target.textContent ??
+      ''
+    )
+      .replaceAll(/\s+/gu, ' ')
+      .trim()
+      .slice(0, 40)
+    const classes = [...target.classList]
+      .slice(0, 3)
+      .map((name) => `.${name}`)
+      .join('')
+    const id = target.id === '' ? '' : `#${target.id}`
+    return `${target.localName}${id}${classes} "${words}"`
+  }
+
+  /** The rounded corners of an element's box (a radius of 0 is no corner), with radii scaled down as the browser does. */
+  const cornersOf = (element: Element, rect: DOMRect): Corner[] => {
+    const style = getComputedStyle(element)
+    // A radius is one length for both axes, or two for an ellipse, each in px or in per cent of the side it runs along
+    const radiusOf = (value: string): [number, number] => {
+      const [across = '0', down = across] = value.split(' ')
+      const lengthOf = (word: string, side: number): number =>
+        word.endsWith('%') ? (parseFloat(word) / 100) * side : parseFloat(word)
+      return [lengthOf(across, rect.width), lengthOf(down, rect.height)]
+    }
+    const topLeft = radiusOf(style.borderTopLeftRadius)
+    const topRight = radiusOf(style.borderTopRightRadius)
+    const bottomRight = radiusOf(style.borderBottomRightRadius)
+    const bottomLeft = radiusOf(style.borderBottomLeftRadius)
+    // Radii that would overlap along a side are all scaled down together, until they just fit
+    const scale = Math.min(
+      1,
+      rect.width / (topLeft[0] + topRight[0]),
+      rect.width / (bottomLeft[0] + bottomRight[0]),
+      rect.height / (topLeft[1] + bottomLeft[1]),
+      rect.height / (topRight[1] + bottomRight[1]),
+    )
+    // Each corner: its radii, the point of the box it rounds, and the way it points from the box
+    const placed: [[number, number], number, number, number, number][] = [
+      [topLeft, rect.left, rect.top, -1, -1],
+      [topRight, rect.right, rect.top, 1, -1],
+      [bottomRight, rect.right, rect.bottom, 1, 1],
+      [bottomLeft, rect.left, rect.bottom, -1, 1],
+    ]
+    return placed
+      .map(([radii, x, y, directionX, directionY]) => ({
+        centreX: x - directionX * radii[0] * scale,
+        centreY: y - directionY * radii[1] * scale,
+        radiusX: radii[0] * scale,
+        radiusY: radii[1] * scale,
+        directionX,
+        directionY,
+      }))
+      .filter((corner) => corner.radiusX > 0 && corner.radiusY > 0)
+  }
+
+  /** Whether a point lies in the part of a corner's square that its curve cuts away: inside the box, outside its shape. */
+  const isCutAway = (corner: Corner, x: number, y: number): boolean =>
+    (x - corner.centreX) * corner.directionX > 0 &&
+    (y - corner.centreY) * corner.directionY > 0 &&
+    ((x - corner.centreX) / corner.radiusX) ** 2 +
+      ((y - corner.centreY) / corner.radiusY) ** 2 >
+      1
+
+  /** The labels of a field, which take its press: a press on one acts on the field. */
+  const labelsOf = (target: Element): HTMLElement[] =>
+    'labels' in target && target.labels instanceof NodeList
+      ? [...target.labels].filter((label) => label instanceof HTMLElement)
+      : []
+
+  /** Whether no finger can press the target at all: it is disabled, inert, not drawn, or takes no pointer event. */
+  const isDead = (target: Element): boolean =>
+    target.matches(':disabled') ||
+    target.closest('[inert]') !== null ||
+    !target.checkVisibility() ||
+    getComputedStyle(target).pointerEvents === 'none'
+
+  /** Whether a box lies, wholly or in part, on the screen. */
+  const isOnScreen = (rect: DOMRect): boolean =>
+    rect.right > 0 &&
+    rect.bottom > 0 &&
+    rect.left < screenWidth &&
+    rect.top < screenHeight
+
+  /**
+   * Builds the question "does a press here land on the target?". It lands on the target, on what is inside it, or on
+   * its label. The part of the target's own box that a round border cuts away is the target's press too: a round
+   * button is pressed over its whole 44 by 44 px box, whatever its surface shows in the corners.
+   */
+  const pressOn =
+    (target: Element, labels: Element[], shapes: Shape[]): IsOn =>
+    (x, y) => {
+      const top = document.elementFromPoint(x, y)
+      // Nothing is there: the point is off the screen
+      if (top === null) {
+        return false
+      }
+      // The press lands on the target or its label
+      if (target.contains(top) || labels.some((label) => label.contains(top))) {
+        return true
+      }
+      // The centre of the pixel is the point that a corner's curve is judged at
+      return shapes.some(
+        ({ rect, corners }) =>
+          x + 0.5 >= rect.left &&
+          x + 0.5 < rect.right &&
+          y + 0.5 >= rect.top &&
+          y + 0.5 < rect.bottom &&
+          corners.some((corner) => isCutAway(corner, x + 0.5, y + 0.5)),
+      )
+    }
+
+  /** The cells of a box and one cell beyond it, so that a box thinner than a cell still has a cell to start from. */
+  const cellsAround = (rect: DOMRect): [number, number][] => {
+    const cells: [number, number][] = []
+    // Each row of cells the box reaches, and in it each column
+    for (
+      let row = Math.floor(rect.top / CELL) - 1;
+      row <= Math.ceil(rect.bottom / CELL);
+      row += 1
+    ) {
+      // Each cell of the row
+      for (
+        let column = Math.floor(rect.left / CELL) - 1;
+        column <= Math.ceil(rect.right / CELL);
+        column += 1
+      ) {
+        cells.push([column, row])
+      }
+    }
+    return cells
+  }
+
+  /**
+   * Asks the lattice where a press lands on the target: first the cells of the starting boxes, then, one after the
+   * other, the neighbours of each cell that answered. A cell is a number, `row * columns + column`.
+   *
+   * @returns The state of each cell (0 not asked, 1 a press there goes elsewhere, 2 it lands on the target), and the
+   * cells that answered, in the order they were found.
+   */
+  const spreadFrom = (
+    isOn: IsOn,
+    starts: DOMRect[],
+  ): { cells: Uint8Array; found: number[] } => {
+    const cells = new Uint8Array(columns * rows)
+    const found: number[] = []
+    // A cell is asked once, at its centre, and queued for its neighbours when it answers
+    const ask = (column: number, row: number): void => {
+      // A cell off the screen, or one asked already, is not asked
+      if (
+        column < 0 ||
+        row < 0 ||
+        column >= columns ||
+        row >= rows ||
+        cells[row * columns + column] !== 0
+      ) {
+        return
+      }
+      const isHit = isOn(
+        centreOf(column, screenWidth),
+        centreOf(row, screenHeight),
+      )
+      cells[row * columns + column] = isHit ? 2 : 1
+      // A cell that answers is read later, for its own neighbours
+      if (isHit) {
+        found.push(row * columns + column)
+      }
+    }
+    // Each starting box
+    for (const start of starts) {
+      // Each of its cells
+      for (const [column, row] of cellsAround(start)) {
+        ask(column, row)
+      }
+    }
+    // The list grows as it is read, so the loop ends when no cell has a neighbour left to ask
+    for (let read = 0; read < found.length; read += 1) {
+      const index = found[read] ?? 0
+      const column = index % columns
+      const row = Math.floor(index / columns)
+      ask(column + 1, row)
+      ask(column - 1, row)
+      ask(column, row + 1)
+      ask(column, row - 1)
+    }
+    return { cells, found }
+  }
+
+  /** The block of cells that the cells found span. */
+  const blockSpannedBy = (found: number[]): Block => {
+    let block = { top: rows, bottom: 0, left: columns, right: 0 }
+    // Each cell widens the block to reach it
+    for (const index of found) {
+      const row = Math.floor(index / columns)
+      const column = index % columns
+      block = {
+        top: Math.min(block.top, row),
+        bottom: Math.max(block.bottom, row),
+        left: Math.min(block.left, column),
+        right: Math.max(block.right, column),
+      }
+    }
+    return block
+  }
+
+  /** The longest run of columns inside a block that answer in every row so far (marked 1), as its first column and length. */
+  const longestRun = (
+    answers: Uint8Array,
+    block: Block,
+  ): { start: number; length: number } => {
+    let longest = { start: block.left, length: 0 }
+    let start = -1
+    // One column past the block's last closes a run that reaches it
+    for (let column = block.left; column <= block.right + 1; column += 1) {
+      const isAnswer = column <= block.right && answers[column] === 1
+      // A run starts at the first answering column and ends at the first one that does not
+      if (isAnswer && start === -1) {
+        start = column
+      } else if (!isAnswer && start !== -1) {
+        longest =
+          column - start > longest.length
+            ? { start, length: column - start }
+            : longest
+        start = -1
+      }
+    }
+    return longest
+  }
+
+  /** Keeps in `answers` only the columns of the block whose cell in the row answers too. */
+  const narrowTo = (
+    answers: Uint8Array,
+    cells: Uint8Array,
+    row: number,
+    block: Block,
+  ): void => {
+    // Each column of the block
+    for (let column = block.left; column <= block.right; column += 1) {
+      // A column whose cell in this row goes elsewhere leaves the band
+      if (cells[row * columns + column] !== 2) {
+        answers[column] = 0
+      }
+    }
+  }
+
+  /** How near a rectangle is to the minimum each way (its area with each side cut at the minimum), then its area. */
+  const scoreOf = (width: number, height: number): [number, number] => [
+    Math.min(width, minimum) * Math.min(height, minimum),
+    width * height,
+  ]
+
+  /**
+   * Picks the rectangle of answering cells nearest the minimum each way: the one with the best score, and of those the
+   * larger. A band of rows keeps the columns that answer in every row.
+   */
+  const bestRectangleOf = (cells: Uint8Array, found: number[]): Block => {
+    const spanned = blockSpannedBy(found)
+    let best = { score: [-1, -1], block: spanned }
+    // Each band of rows, from its top row
+    for (let top = spanned.top; top <= spanned.bottom; top += 1) {
+      const answers = new Uint8Array(columns).fill(1)
+      // Each band that starts at the top row, one row taller each time
+      for (let bottom = top; bottom <= spanned.bottom; bottom += 1) {
+        narrowTo(answers, cells, bottom, spanned)
+        const run = longestRun(answers, spanned)
+        const score = scoreOf(run.length * CELL, (bottom - top + 1) * CELL)
+        // A band replaces the best when it scores more, or scores the same on a larger area
+        if (
+          score[0] > (best.score[0] ?? -1) ||
+          (score[0] === best.score[0] && score[1] > (best.score[1] ?? -1))
+        ) {
+          best = {
+            score,
+            block: {
+              top,
+              bottom,
+              left: run.start,
+              right: run.start + run.length - 1,
+            },
+          }
+        }
+      }
+    }
+    return best.block
+  }
+
+  /**
+   * Moves each edge of a block of cells to the pixel. The browser answers a press by whole pixels, so an edge is the
+   * first (or last) pixel whose whole side lands on the target, and it lies between the centre pixel of the cell
+   * outside (which did not answer) and that of the first cell inside (which did). The browser's pixels can stand a
+   * pixel off a box laid out between two (a box from 399.9 to 443.9 is pressed from 400 to 443), so an edge within a
+   * pixel of one of the target's own is that edge.
+   *
+   * @returns The left, right, top and bottom edges, in CSS px.
+   */
+  const edgesOf = (
+    block: Block,
+    isOn: IsOn,
+    ownRects: DOMRect[],
+  ): { left: number; right: number; top: number; bottom: number } => {
+    // Whether the whole side of the block, at a pixel across it, lands on the target
+    const isSideOn = (isVertical: boolean, pixel: number): boolean => {
+      const from = isVertical ? block.top : block.left
+      const to = isVertical ? block.bottom : block.right
+      // Each cell along the side
+      for (let cell = from; cell <= to; cell += 1) {
+        const along = centreOf(cell, isVertical ? screenHeight : screenWidth)
+        // One point of the side goes elsewhere
+        if (!(isVertical ? isOn(pixel, along) : isOn(along, pixel))) {
+          return false
+        }
+      }
+      return true
+    }
+    /** One edge of the block: the probes run from the far end in, and the first side that lands is the edge. */
+    const edge = (
+      isVertical: boolean,
+      isFirst: boolean,
+      cell: number,
+    ): number => {
+      const border = (isFirst ? cell : cell + 1) * CELL
+      const limit = isVertical ? screenWidth : screenHeight
+      // Each pixel between the two centres
+      for (let step = 0; step < CELL; step += 1) {
+        const pixel = isFirst
+          ? border - CELL / 2 + 1 + step
+          : border + CELL / 2 - 1 - step
+        // The first pixel is where the target starts, the last one is where it ends
+        if (pixel >= 0 && pixel < limit && isSideOn(isVertical, pixel)) {
+          return isFirst ? pixel : pixel + 1
+        }
+      }
+      return border
+    }
+    const nearOwn = (found: number, own: number[]): number =>
+      own.find((edgeOfOwn) => Math.abs(edgeOfOwn - found) <= 1) ?? found
+    return {
+      left: nearOwn(
+        edge(true, true, block.left),
+        ownRects.map((rect) => rect.left),
+      ),
+      right: nearOwn(
+        edge(true, false, block.right),
+        ownRects.map((rect) => rect.right),
+      ),
+      top: nearOwn(
+        edge(false, true, block.top),
+        ownRects.map((rect) => rect.top),
+      ),
+      bottom: nearOwn(
+        edge(false, false, block.bottom),
+        ownRects.map((rect) => rect.bottom),
+      ),
+    }
+  }
+
+  /** Measures one target, or answers `null` when no finger can press it. */
+  const measure = (target: Element): HitArea | null => {
+    // A target that no finger can press is no target
+    if (isDead(target)) {
+      return null
+    }
+    target.scrollIntoView({
+      block: 'center',
+      inline: 'center',
+      behavior: 'instant',
+    })
+    const labels = labelsOf(target)
+    // The places the target is drawn in: one for a box, one for each line of a link that breaks, and its labels'
+    const shapes = [target, ...labels].flatMap((element) =>
+      [...element.getClientRects()]
+        .filter((rect) => rect.width > 1 && rect.height > 1)
+        .map((rect) => ({ rect, corners: cornersOf(element, rect) })),
+    )
+    const ownRects = shapes.map(({ rect }) => rect)
+    // A target with no box of more than a pixel, or none on the screen, is pressed by no finger
+    if (!ownRects.some(isOnScreen)) {
+      return null
+    }
+    const isOn = pressOn(target, labels, shapes)
+    const { cells, found } = spreadFrom(isOn, ownRects)
+    const box = rounded(target.getBoundingClientRect())
+    // No press lands on the target: all of it is covered
+    if (found.length === 0) {
+      return {
+        target: describe(target),
+        box,
+        hit: { x: box.x, y: box.y, width: 0, height: 0 },
+        isEnough: false,
+      }
+    }
+    const edges = edgesOf(bestRectangleOf(cells, found), isOn, ownRects)
+    const hit = rounded({
+      x: edges.left,
+      y: edges.top,
+      width: edges.right - edges.left,
+      height: edges.bottom - edges.top,
+    })
+    return {
+      target: describe(target),
+      box,
+      hit,
+      isEnough: hit.width >= minimum && hit.height >= minimum,
+    }
+  }
+
+  const targets =
+    selector === null
+      ? [root]
+      : [
+          ...(root.matches(selector) ? [root] : []),
+          ...root.querySelectorAll(selector),
+        ]
+  // Each target is measured alone, scrolled to the middle of the screen
+  return targets
+    .map((target) => measure(target))
+    .filter((area) => area !== null)
+}
+
+/**
+ * Measures the true hit area of every target of a page, so that a test judges the area a finger presses and not the
+ * box of the element.
+ *
+ * Called by the spec of the touch targets (`touch.spec.ts`) for each page and width it walks.
+ *
+ * @param root - A locator for the element whose targets are measured: the page's `html` or one panel.
+ * @returns One measurement for each target a finger can press, in document order.
+ *
+ * @example
+ * ```ts
+ * const areas = await measureHitAreas(page.locator('html'))
+ * expect(areas.filter(({ isEnough }) => !isEnough)).toEqual([])
+ * ```
+ */
+export async function measureHitAreas(root: Locator): Promise<HitArea[]> {
+  return root.evaluate(measureInPage, {
+    selector: TARGET_SELECTOR,
+    minimum: MINIMUM_TARGET,
+  })
+}
+
+/**
+ * Measures the true hit area of one element, so that a test of a named control reads where a finger lands on it.
+ *
+ * @param target - A locator for the element, whatever its role.
+ * @returns The measurement, or `null` when no finger can press the element (it is not drawn, it is disabled).
+ *
+ * @example
+ * ```ts
+ * const area = await hitAreaOf(page.getByRole('button', { name: 'Menu' }))
+ * expect(area?.isEnough).toBe(true)
+ * ```
+ */
+export async function hitAreaOf(target: Locator): Promise<HitArea | null> {
+  const [area = null] = await target.evaluate(measureInPage, {
+    selector: null,
+    minimum: MINIMUM_TARGET,
+  })
+  return area
+}
