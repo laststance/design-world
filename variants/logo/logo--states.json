@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "The logo in full, mark only, wordmark only, light and dark forms, and as a link home at rest, hover and focus.",
-  "prompt": "Draw the logo as inline SVG with a name, and keep versions: full, mark only, wordmark only, one for light grounds and one for dark. In the site header wrap it in a link to the front page. Its accessible name must contain the visible word and say Home, such as Tallybox home. Make the link at least 44 px tall, with hover and focus styles. Give the mark-only version an aria-label, because it has no visible text.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

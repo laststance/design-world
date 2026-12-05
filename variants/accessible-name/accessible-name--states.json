@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "An icon button with no name against one with an aria-label, plus names from text and from a label, the label-in-name rule and the order of sources.",
-  "prompt": "Give every control an accessible name that says what it does. A button with visible words needs no extra attribute: the words are its name. An icon-only button gets an aria-label, and its icon is hidden from assistive technology. Tie each form field to a visible label with for and id. When a control shows words, its name must contain those exact words, so a voice user can say them. Do not rely on the title attribute for the name.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "One made-up page at 1280, 768 and 390 px with its two breakpoints, and a switch for the width.",
-  "prompt": "Choose breakpoints where the content breaks, not at named devices. Write the base styles for the narrowest screen, then add min-width media queries, for example at 600 px and 1024 px, taking the values from one list in the design tokens. Check the layout at 390 px, 768 px and 1280 px. Between the points, let the layout stretch with fluid widths. No sideways scroll at any width, and each touch target stays at least 44 px.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

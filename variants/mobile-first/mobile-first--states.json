@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "The same page wireframe at 390, 768 and 1280 px with the CSS that adds each layer, plus radios that add the layers one by one.",
-  "prompt": "Write the base CSS for the smallest screen first, with no media query, then add min-width media queries (for example 768px and 1280px) that only add or change what a wider screen needs. Do not write max-width queries to undo desktop styles. Start with one column, a stacked menu and touch targets of 44 px, then add columns and a side menu at the wider breakpoints. Add the viewport meta tag, and test the page at 390, 768 and 1280 px with no sideways scroll.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

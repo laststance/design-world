@@ -17,7 +17,7 @@ describedAsJa:
 notTheSameAs:
   - entry: form-field
     difference: 'the whole field with its label, box, help and message; the label is only its name'
-prompt: 'Give every form control a visible label that is tied to it with a real label element and a for attribute, so a click on the text moves focus to the box and a screen reader reads the name. Put the label above the box by default, and beside it only when there is room. A floating label must shrink above the text and stay visible once the box has a value. Never use a placeholder as the only name. Keep the label text in the click target of a checkbox or radio, and make that target at least 44 px tall.'
+usedFor: 'Registration, checkout and settings forms rely on them to say what each box wants. The text stays on screen while the person types, and it gives a screen reader a name to announce. Because pressing the label also puts the cursor in the box, it widens the area to hit on a small touchscreen, which matters most for a checkbox.'
 checks:
   - 'Each input has a label element whose for value matches the id of the input.'
   - 'Clicking the label text puts focus in the box.'

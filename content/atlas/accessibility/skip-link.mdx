@@ -17,7 +17,7 @@ describedAsJa:
 notTheSameAs:
   - entry: focus-ring
     difference: 'the outline on whatever has focus; a skip link is one thing that shows on focus'
-prompt: 'Add a skip link as the first focusable element of every page. It is a real link whose address is the id of the main content, with plain text such as Skip to main content. Keep it out of sight until it has keyboard focus, then show it on top of the page with a clear focus ring and at least 44 px of height. Give the main content tabindex minus 1 so focus lands there after Enter. Hide it by moving it off screen, not with display none, which would remove it from the Tab order.'
+usedFor: 'A keyboard user would otherwise press Tab dozens of times on every page of a site with a long header and menu before reaching the article. A skip link, the first stop on the page, carries them past the repeated navigation in a single key press. Most people never see it, because it appears only when focus reaches it.'
 checks:
   - 'The first Tab press on the page lands on the skip link.'
   - 'The link is invisible at rest and visible while it has focus.'

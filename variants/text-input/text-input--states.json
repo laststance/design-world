@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "One text input in rest, hover, focus (each tried and held on), filled, disabled, read-only and error, each named.",
-  "prompt": "Build a text input as a native input element with type text and a visible label tied to it with for and id. Give it a minimum height of 44 px, an edge with 3:1 contrast against its ground, a lighter edge on hover, a clear focus ring on :focus-visible, and distinct disabled, read-only and error looks. A read-only input stays focusable; a disabled one does not. For an error, set aria-invalid and link a message in words with aria-describedby. Do not use the placeholder as the label.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

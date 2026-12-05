@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "Four cells show a button, a link and a field with no focus, with focus held, after a mouse click, and with the ring removed.",
-  "prompt": "Give every button, link and form field a clear focus ring that shows when the keyboard is on it. Use the :focus-visible selector, not :focus, so a mouse click on a button draws no ring while Tab does, and a text field still shows one when clicked. Draw the ring as a 3 px outline with a 2 px offset in a colour with at least 3:1 contrast against its surroundings. Never write outline: none without a replacement ring, and do not let a sticky header or a dialog cover the focused control.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

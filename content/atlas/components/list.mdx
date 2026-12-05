@@ -18,7 +18,7 @@ describedAsJa:
   - '番号が付いて順に並ぶ手順'
   - '短い文が縦に連なったもの'
 notTheSameAs: []
-prompt: 'Build lists with real ul and ol elements and li items. Use ol with numbers only when the order matters, ul with bullets for a group of equals, and no marker for short plain rows; if you remove the markers with CSS, add role list so the list is still announced. Nest a list inside an li, never beside it. Keep a gap of 8 px between items, add a thin divider only for long rows, and give each icon a status word next to it so meaning never rests on the icon alone.'
+usedFor: 'Steps in a tutorial, features of a plan, rows in a settings panel and entries of a menu are all lists. Grouping is the job: a handful of related items, one under another, scans faster than the same items packed into a paragraph. A number says that the order matters, while a bullet says it does not. Screen readers also announce how many items there are.'
 checks:
   - 'Every item is an li inside a ul or an ol.'
   - 'A list with numbers is an ol and its order matters.'

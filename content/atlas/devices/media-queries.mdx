@@ -16,7 +16,7 @@ describedAsJa:
 notTheSameAs:
   - entry: responsive-layout
     difference: 'the whole page that adapts; a media query is one rule inside it'
-prompt: 'Write the base styles for the narrowest screen first, then add min-width media queries at the widths where the layout breaks, for example 600 px and 1024 px. Choose each breakpoint from where the content breaks, never from a device name. Query the window width and never the user agent. Test at 390, 768 and 1280 px with no sideways scroll, and use a prefers-reduced-motion query for motion only, never to show or hide text or controls.'
+usedFor: 'A single page has to answer to the screen it lands on, whether a narrow phone, a wide monitor, a rotated tablet or a person who prefers a dark appearance. Media queries are how designers decide when and where the layout changes, so that something made for a big window does not break on a small one. Hiding material a phone user depends on is the classic misuse.'
 checks:
   - 'The base styles work at 390 px with no media query.'
   - 'Each min-width rule changes the layout only at or above its width.'

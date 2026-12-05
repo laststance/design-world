@@ -17,7 +17,7 @@ describedAsJa:
 notTheSameAs:
   - entry: focus-ring
     difference: 'the mark that shows where focus is, not the order of the stops'
-prompt: 'Keep the order of focus the same as the reading order, by writing the elements in that order in the source. Do not use a positive tabindex and do not reorder with CSS order or grid placement where it changes the Tab path. Hidden elements, with display none or the hidden attribute, are not stops. After the last stop, focus leaves to the browser, and one more Tab returns to the first. Check by pressing Tab through the whole page.'
+usedFor: 'Pressing Tab through a page, with a screen reader or just by preference, only makes sense when the stops come in the same order as the reading. A search box reached after the footer links, or dialog buttons visited in a jumbled sequence, cost time and trust. Predictability is what the order protects: the next stop is the one the person expects.'
 checks:
   - 'Tab visits controls in the same order as they read on the screen.'
   - 'No element has a tabindex above 0.'
@@ -34,7 +34,7 @@ read:
     url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/tabindex'
     publisher: 'MDN Web Docs'
     kind: 'Documentation'
-    lookFor: 'the paragraph that begins "The focus navigation order of these elements is defined" and holds the words of the name "Focus Order"'
+    lookFor: 'the heading "tabindex HTML global attribute" and the words "Tab order" in the text under it'
 see: []
 platform: any
 tier: 1

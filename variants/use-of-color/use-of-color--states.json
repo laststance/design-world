@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "The same field, dots, chips and chart with colour alone and with an icon, words or a pattern, plus a greyscale switch.",
-  "prompt": "Never let colour be the only signal. For an error, a status or a chart series, add a second cue that does not depend on hue: an icon, a word or a line pattern. Keep text contrast at 4.5:1 or more. Test the page in greyscale: every state must still be told apart. Link text inside a paragraph needs an underline or a similar mark, not only a different colour.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

@@ -17,7 +17,7 @@ describedAsJa:
 notTheSameAs:
   - entry: dark-mode
     difference: 'the dark look itself, however it is chosen; this entry is the page following the device'
-prompt: 'Make the page follow the device setting with the prefers-color-scheme media feature. Set color-scheme: light dark on the root so built-in controls follow, and put the dark values in one @media (prefers-color-scheme: dark) block of colour tokens, not as copies of every rule. Use a dark grey ground, not pure black, and keep text contrast at 4.5 to 1 or more in both schemes. Check images, shadows and borders in both. Decide the scheme in CSS so the page never flashes the wrong colours on load. If you add a manual switch, the system setting is its first default.'
+usedFor: 'People who set their phone or laptop to dark expect every site to follow, without a switch to hunt for. What it protects is eye comfort and a choice the person already made once in the device settings. Text still needs enough contrast in both looks, and a flash of the wrong colours on load spoils the effect.'
 checks:
   - 'Changing the device setting from light to dark changes the page colours with no reload.'
   - 'Text keeps a contrast ratio of at least 4.5 to 1 in both schemes.'

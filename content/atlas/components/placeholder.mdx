@@ -14,7 +14,7 @@ describedAsJa:
   - '空の欄の中で打つと消える薄い文字'
   - '入力例が最初から入っている灰色の語'
 notTheSameAs: []
-prompt: 'Use placeholder text only for a short example of the value, such as a sample project name, and always add a visible label above the field. Never put the label, the rules or an error in the placeholder. Give the placeholder at least 4.5 to 1 contrast on the field background, a little dimmer than typed text. It vanishes when typing starts. Show errors in a separate message linked with aria-describedby.'
+usedFor: 'Search boxes, sign-up forms and filter fields often show one while empty. It gives a hint about the shape of the answer, such as a sample email address or a date format, which goes away as soon as typing starts. It is no replacement for the label, because once the grey text is gone the person can no longer see what the field asked. Pale grey is also hard to read.'
 checks:
   - 'Every field with a placeholder also has a visible label.'
   - "The placeholder gives an example, not the field's name or the rules."

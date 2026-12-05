@@ -16,7 +16,7 @@ describedAsJa:
 notTheSameAs:
   - entry: site-header
     difference: 'the visible header block of a page, not the title in the tab'
-prompt: 'Give every page its own title element in the head, with the page topic first and the site name last, for example "Invoices - Sample Desk". Keep each title short enough to read in a tab, never leave it empty, never reuse one title on several pages, and never keep a template default. When a single-page app changes view, update document.title as well, so the tab and the history list name the new page.'
+usedFor: 'The title shows in the browser tab and is read out by a screen reader when a page loads. A person with ten tabs open finds the right one by it, and someone listening learns where they have landed. Each page needs its own title that starts with its topic, and a view that changes without a full reload must update it too.'
 checks:
   - 'Every page has exactly one non-empty title element.'
   - 'No two pages share the same title.'

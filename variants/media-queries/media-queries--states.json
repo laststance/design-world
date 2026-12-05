@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "The same page in three frames at 1280, 768 and 390 px, each with the rule that picks it, and a live marker for your window.",
-  "prompt": "Write the base styles for the narrowest screen first, then add min-width media queries at the widths where the layout breaks, for example 600 px and 1024 px. Choose each breakpoint from where the content breaks, never from a device name. Query the window width and never the user agent. Test at 390, 768 and 1280 px with no sideways scroll, and use a prefers-reduced-motion query for motion only, never to show or hide text or controls.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

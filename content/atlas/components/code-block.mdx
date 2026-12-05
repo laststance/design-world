@@ -19,7 +19,7 @@ describedAsJa:
 notTheSameAs:
   - entry: monospaced-font
     difference: 'a typeface whose letters share one width, while the code block is the box that uses one'
-prompt: 'Build a code block as a pre element with a code element inside, in a monospace font, with spaces and line breaks kept. Let long lines scroll sideways inside the box, or wrap them when the content is prose-like, and give a scrolling box tabindex 0 and an accessible name so the keyboard can scroll it. Add optional line numbers, highlighted lines, a file name bar and a Copy button that changes to Copied for a moment. Keep text contrast at 4.5:1 or more and do not let the box widen the page.'
+usedFor: 'Documentation, tutorials and technical articles use it where a reader has to copy something exactly: an install command, a settings file, a short program. Accuracy is the job. Spacing and line breaks survive, colours separate the parts, and a copy control saves retyping mistakes. Set apart from the prose around it, it signals text to paste and run, not just read.'
 checks:
   - 'The code sits in a pre element with a code element inside it.'
   - 'Spaces and line breaks of the source are kept.'

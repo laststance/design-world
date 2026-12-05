@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "The items, summary and checkout action of a cart page as a wireframe at 1280, 768 and 390 px, with radios that mark one region.",
-  "prompt": "Build the cart page with a header, a list of items and a summary. Each item row shows a thumbnail, the name, the price, a quantity and a Remove link. The summary shows the subtotal, shipping and the total, and one main Checkout button. At 1280 px put the items on the left and the summary on the right. At 768 px put the summary under the items, and at 390 px stack it all in one column with a full width Checkout button. Show the item count in the header, and keep every control at least 44 px tall.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

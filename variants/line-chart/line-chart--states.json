@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "One series drawn eight ways, with real hover and Tab on the points, a held-on hover, two lines, markers, a smoothed curve, grid lines and an empty state.",
-  "prompt": "Draw a line chart with one point per time step on a shared x axis and a y axis that starts at a stated value, joined by a straight or smoothed line. Add light grid lines and tick labels, markers when points are few, and a legend with a dash or marker difference when there are several lines, so colour is not the only sign. Make each point reachable by pointer and keyboard, and show its value in a tooltip on hover and focus. Give the chart a text description or a data table, and an empty state in words when there is no data.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

@@ -18,7 +18,7 @@ describedAsJa:
 notTheSameAs:
   - entry: card
     difference: 'a bounded box that groups content; a heading only names the content under it'
-prompt: 'Build the heading with the real h1 to h6 element at the level the page outline needs, and set its size with a class from the type scale, never by choosing the level for looks. Use one h1 per page. If the heading has an anchor link, give the link an aria-label that names the heading, make it 44 px square on touch, and show it on hover and focus. If a heading is truncated, keep the full text in the DOM and give the reader a way to see it whole.'
+usedFor: 'Cutting a long page into parts that can be scanned is what headings do in articles, documentation, settings screens and marketing pages. A reader hunting for one answer jumps from heading to heading, and a screen reader user can open a list of them to move around. Size and weight show rank: a title, then sections, then subsections.'
 checks:
   - 'The heading is a real h1 to h6 element, not a styled div.'
   - 'The page has one h1.'

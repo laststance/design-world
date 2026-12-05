@@ -17,7 +17,7 @@ describedAsJa:
 notTheSameAs:
   - entry: responsive-layout
     difference: 'a layout that adapts to the width, whatever order the CSS was written in'
-prompt: 'Write the base CSS for the smallest screen first, with no media query, then add min-width media queries (for example 768px and 1280px) that only add or change what a wider screen needs. Do not write max-width queries to undo desktop styles. Start with one column, a stacked menu and touch targets of 44 px, then add columns and a side menu at the wider breakpoints. Add the viewport meta tag, and test the page at 390, 768 and 1280 px with no sideways scroll.'
+usedFor: 'Teams reach for it when a product has to work on a phone and still look good on a desktop. Designing the smallest screen first forces a decision about what matters most, and larger screens then gain columns and detail on top of that core. It sets the order of the work and the priorities, and does not mean the desktop gets less.'
 checks:
   - 'The base styles have no media query and give one column.'
   - 'Every media query uses min-width, none uses max-width.'

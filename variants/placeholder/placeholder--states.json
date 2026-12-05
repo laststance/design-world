@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "Empty, focus, filled, disabled and error fields, plus the no-label case to avoid.",
-  "prompt": "Use placeholder text only for a short example of the value, such as a sample project name, and always add a visible label above the field. Never put the label, the rules or an error in the placeholder. Give the placeholder at least 4.5 to 1 contrast on the field background, a little dimmer than typed text. It vanishes when typing starts. Show errors in a separate message linked with aria-describedby.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

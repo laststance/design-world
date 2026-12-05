@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "Labels above, beside and floating, plus a checkbox label and a held focus state.",
-  "prompt": "Give every form control a visible label that is tied to it with a real label element and a for attribute, so a click on the text moves focus to the box and a screen reader reads the name. Put the label above the box by default, and beside it only when there is room. A floating label must shrink above the text and stay visible once the box has a value. Never use a placeholder as the only name. Keep the label text in the click target of a checkbox or radio, and make that target at least 44 px tall.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

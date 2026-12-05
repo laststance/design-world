@@ -18,7 +18,7 @@ describedAsJa:
 notTheSameAs:
   - entry: progress-bar
     difference: 'one value on its way to a goal, not a series of values'
-prompt: 'Draw a line chart with one point per time step on a shared x axis and a y axis that starts at a stated value, joined by a straight or smoothed line. Add light grid lines and tick labels, markers when points are few, and a legend with a dash or marker difference when there are several lines, so colour is not the only sign. Make each point reachable by pointer and keyboard, and show its value in a tooltip on hover and focus. Give the chart a text description or a data table, and an empty state in words when there is no data.'
+usedFor: 'The question is how something changes: traffic by day, price by month, response time by hour, on analytics screens, finance reports and monitoring dashboards. The line shows trend: the reader sees direction, speed and sudden breaks, and can lay several series along one axis. A progress bar shows only how near one value is to a goal, so it cannot do this.'
 checks:
   - 'Each point can be reached by pointer and by Tab.'
   - 'Hover or focus on a point shows its value as text.'
@@ -37,10 +37,10 @@ read:
     kind: 'Documentation'
     lookFor: 'the paragraph that begins "Use line charts to show trends over time, compare" and uses the name "Line Chart"'
   - title: 'Line Chart  |  Charts  |  Google for Developers'
-    url: 'https://developers.google.com/chart/interactive/docs/gallery/linechart'
+    url: 'https://developers.google.com/chart/interactive/docs/gallery/linechart?hl=en'
     publisher: 'developers.google.com'
     kind: 'Documentation'
-    lookFor: 'the heading "Line Chart Stay organized with collections Save and categorize content based on your preferences" and the text under it'
+    lookFor: 'the heading "Line Chart" and the text under it'
   - title: 'Line Chart'
     url: 'https://www.chartjs.org/docs/latest/charts/line.html'
     publisher: 'www.chartjs.org'

@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "Four named page regions drawn as a wireframe one by one, a page with no landmarks, and a radio group that marks the region you jump to.",
-  "prompt": "Build the page from HTML landmark elements: one header for the banner, a nav for the main links, one main for the content that only this page has, and a footer for the contentinfo. Use banner, main and contentinfo once each at the top level of the page. If the page has more than one nav, give each its own aria-label, such as Primary and Account. Do not add a role attribute where the element already has that role. Put a skip link before the header that points at main. Every visible piece of content sits inside some landmark.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

@@ -20,7 +20,7 @@ notTheSameAs:
     difference: 'the whole group of label, input and messages, not just the error text'
   - entry: inline-alert
     difference: 'a message about a part of the page or an action, not about one field'
-prompt: "Show the error message directly below the field it belongs to. Say what is wrong and how to fix it in plain words, for example 'Enter an email like name@example.com', not 'Invalid input'. Start the message with a word or an icon such as 'Error:' so red is not the only cue. Give the field a 2 px red border, aria-invalid and an aria-describedby that points at the message. Remove the message as soon as the value is fixed. When several fields fail, list them at the top with a link to each field."
+usedFor: 'It appears the moment a form rejects what a person typed, such as a bad email address, a password that is too short or a date in the past. It turns a failure into a next step by saying plainly what went wrong and what to enter instead, right where the eye already is. A vague line like invalid input sends the person back to guessing.'
 checks:
   - 'The message sits directly under its field and names both the problem and the fix.'
   - 'The message has a word or an icon as well as a colour.'

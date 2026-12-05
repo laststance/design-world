@@ -17,7 +17,7 @@ describedAsJa:
 notTheSameAs:
   - entry: form-field
     difference: 'the whole field with label, input and message; the name is only one part of it'
-prompt: 'Give every control an accessible name that says what it does. A button with visible words needs no extra attribute: the words are its name. An icon-only button gets an aria-label, and its icon is hidden from assistive technology. Tie each form field to a visible label with for and id. When a control shows words, its name must contain those exact words, so a voice user can say them. Do not rely on the title attribute for the name.'
+usedFor: 'Every time a screen reader lands on a button, link or field, it speaks this name. A toolbar of icon-only controls, such as a trash can or a magnifier, depends on it completely, because a picture says nothing to someone who cannot see it. When the name is missing, the control is read out as just a button and the person must guess what pressing it does.'
 checks:
   - 'An icon-only button has an aria-label that names its action.'
   - 'The icon inside a named button is hidden from assistive technology.'

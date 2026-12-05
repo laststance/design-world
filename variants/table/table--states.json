@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "The same small table as default, striped, bordered, with caption, with a hover row, compact and scrolling.",
-  "prompt": "Use a native table element with a caption when the table needs a name, th cells with scope for each header, and td cells for data. Keep numbers right-aligned and text left-aligned. Add stripes, borders or a hover row only to help the eye follow a line, and keep text contrast at 4.5:1 or more on every row. Let a table that is wider than the screen scroll inside its own focusable region instead of pushing the whole page sideways. Add no sorting or filtering.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

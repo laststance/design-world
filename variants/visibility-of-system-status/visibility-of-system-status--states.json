@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "Idle, working, done and no feedback for an upload, with a switch that shows the status line.",
-  "prompt": "After every press that starts work, answer within a second: lock the control, say what is happening in words, and show progress when the work takes longer. Name the step and the time left when you know them. When it ends, say what happened in a status message, such as saved at a time, announced to screen readers with role status. Never leave the page unchanged after a press. Show motion only as an extra, not as the only signal.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

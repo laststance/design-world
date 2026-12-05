@@ -16,7 +16,7 @@ describedAsJa:
   - '携帯の画面の下にある、主な部分への3~5個のアイコンの列'
   - '親指で押しやすい、アプリのメニュー'
 notTheSameAs: []
-prompt: 'Add a bottom navigation bar for the three to five top-level places of a phone-sized layout. Put it in a nav element with an aria-label, one link per place, an icon and a visible text label for each, and aria-current="page" on the current one. Each item is at least 44 px by 44 px, and the bar keeps clear of the device safe area. Show a count badge or a dot with hidden words for screen readers. Do not use it for more than five places or for actions.'
+usedFor: 'On a phone, the few places people return to all day, such as Home, Search, Messages and Profile, live in a strip along the lower edge. It orients and switches at once: one tap changes the top-level area, and the marked item shows where you are. Because it sits where a thumb rests, it works one-handed, and a small badge can flag something new.'
 checks:
   - 'The bar is a nav element with an aria-label.'
   - 'It holds three to five items, each with an icon and a visible label.'

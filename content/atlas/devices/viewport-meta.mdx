@@ -16,7 +16,7 @@ describedAsJa:
 notTheSameAs:
   - entry: responsive-layout
     difference: 'a layout that changes with the width; the tag only tells the phone to use its real width'
-prompt: 'Put <meta name="viewport" content="width=device-width, initial-scale=1"> in the head of every page. Without it a phone lays the page out about 980 px wide and shrinks it, so the text becomes tiny. Do not add maximum-scale or user-scalable=no, because they stop people from zooming. After you add the tag, check the page at 390 px: there is no sideways scroll and body text looks about 16 px.'
+usedFor: 'Any page opened on a phone depends on it, from a marketing site to a web app. Without this setting, a phone assumes a wide desktop page. It then shrinks everything until the text is too small to read. Blocking pinch zoom through the same setting takes away a tool that low-vision readers rely on.'
 checks:
   - 'The head holds a viewport meta tag with width=device-width.'
   - 'The tag also sets initial-scale=1.'

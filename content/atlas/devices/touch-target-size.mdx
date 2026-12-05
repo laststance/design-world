@@ -16,11 +16,11 @@ describedAsJa:
   - '指先で押せる大きさと間隔のあるボタンやリンク'
   - '間違って押してしまう小さなコントロール'
 notTheSameAs: []
-prompt: 'Make every control that a finger presses at least 44 by 44 px, and use 48 px for the main actions. Never go below 24 by 24 px, and when a target is smaller than 44 px keep a gap so a 24 px circle drawn on it does not touch another target. Grow the hit area with padding or a larger label, not by growing the picture alone. Keep at least 8 px between neighbours, and check the size on a phone width of 390 px, not on a desktop pointer.'
+usedFor: 'A fingertip is far less precise than a mouse pointer, so phone and tablet screens punish small controls. Buttons, links, checkboxes and icons need room enough to hit on the first try, with a gap to the next one. That protects against pressing a neighbour by mistake, and it keeps the product usable for people with limited hand control.'
 checks:
   - 'Every button and link is at least 44 px wide and 44 px tall at 390 px.'
   - 'The main actions are 48 px tall.'
-  - 'No target is smaller than 24 by 24 px.'
+  - 'Every target measures at least 24 by 24 px.'
   - 'Neighbouring targets are 8 px apart or more.'
   - 'The padded area, not only the icon, responds to a press.'
 read:
@@ -33,7 +33,12 @@ read:
     url: 'https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html'
     publisher: 'W3C WAI'
     kind: 'Guidelines'
-    lookFor: 'the paragraph that begins "Touchscreen devices and user agents generally have internal heuristics" and holds the words of the name "Touch target size"'
+    lookFor: 'the heading "Understanding SC 2.5.8 Target Size (Minimum) (Level AA)" and the text under it'
+  - title: 'Touch target size'
+    url: 'https://support.google.com/accessibility/android/answer/7101858'
+    publisher: 'Android Accessibility Help'
+    kind: 'Documentation'
+    lookFor: 'the heading "Touch target size" and the text under it'
 see: []
 platform: mobile
 tier: 1

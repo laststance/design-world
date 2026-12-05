@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "The same dots and form at equal gaps and at grouped gaps, plus radios that set the label-to-field gap.",
-  "prompt": "Group related items by distance. Put a label closer to its own field than to any other element, for example 4 to 8 px between label and field and 24 px or more between one label-and-field pair and the next, and use the same gaps everywhere. Take both gaps from the spacing scale. Do not add borders or boxes just to show a group when spacing already does it. Check that if the gaps were all equal, a reader could no longer tell which label goes with which field.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

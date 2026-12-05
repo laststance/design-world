@@ -15,7 +15,7 @@ describedAsJa:
   - '段落の合間にある長方形の絵'
   - '文の横に添えた角の丸い写真'
 notTheSameAs: []
-prompt: 'Place the picture with a native img element that has width and height or an aspect ratio, so the layout does not jump while it loads. Write alt text that says what the picture shows, or an empty alt when it only decorates. Show a placeholder while it loads and a visible fallback with the alt text when it breaks. Wrap a captioned picture in figure and figcaption, and give rounded corners one radius token.'
+usedFor: 'When words describe something badly, a picture does it better: how a product looks, where a place is, what a finished result looks like. Articles, product pages, profiles and galleries place one in the flow of the page for exactly that, and for a rest from long text. A reserved box, alt text and a caption keep the page steady and meaningful even while the picture loads or fails.'
 checks:
   - 'The img element has alt text, or an empty alt when it is decoration.'
   - 'The box keeps its shape while the picture loads, so the text below does not move.'

@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "A sample page whose skip link stays hidden until Tab, then shows and jumps past the menu.",
-  "prompt": "Add a skip link as the first focusable element of every page. It is a real link whose address is the id of the main content, with plain text such as Skip to main content. Keep it out of sight until it has keyboard focus, then show it on top of the page with a clear focus ring and at least 44 px of height. Give the main content tabindex minus 1 so focus lands there after Enter. Hide it by moving it off screen, not with display none, which would remove it from the Tab order.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

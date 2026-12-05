@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "A sign-in form empty, with hover and focus held on, with an error message and while loading.",
-  "prompt": "Build the sign-in page as one form with a visible Email label, a visible Password label, a Forgot password link and one main Sign in button. Set autocomplete to username and current-password, and let people paste. On a wrong entry keep the typed email, show an error message with an icon and words, set aria-invalid and tie the message to the fields with aria-describedby. While the request runs, lock the fields and the button and say Signing in.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

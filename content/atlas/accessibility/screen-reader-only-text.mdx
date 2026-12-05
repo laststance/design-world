@@ -15,7 +15,7 @@ describedAsJa:
   - '画面では見えないが読み上げられる言葉で、「新しいウィンドウで開く」など'
   - 'アイコンのボタンに付けられた見えない名札'
 notTheSameAs: []
-prompt: 'Add a visually hidden utility class (often named sr-only) for text that screen readers must read but sighted users need not see, such as the name of an icon-only button or the words opens in a new window. Hide it with a clip rectangle, a 1 px size, a negative margin, overflow hidden and absolute position, never with display: none, visibility: hidden or the hidden attribute, because those remove it from the accessibility tree. Keep the class off anything that should also be seen. Check the result in the accessibility tree.'
+usedFor: 'An icon-only button, a link that opens a new window and a bell icon with a count all carry meaning that sighted people read from the picture. Visually hidden text puts that meaning into words for people who listen. The page looks unchanged, yet nobody is left facing a control with no name or a surprise they were never warned about.'
 checks:
   - 'The text takes no visible space and cannot be seen on screen.'
   - 'The text appears in the accessibility tree as the name of its control.'

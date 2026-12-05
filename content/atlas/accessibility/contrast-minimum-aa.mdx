@@ -1,6 +1,6 @@
 ---
 title: 'WCAG AA contrast'
-description: 'WCAG AA contrast requires a contrast ratio of at least 4.5:1 for normal text and 3:1 for large text.'
+description: 'WCAG AA contrast is the least difference in lightness between text and its background: 4.5 to 1 for body text and 3 to 1 for large text.'
 type: term
 mode: wide
 area: accessibility
@@ -17,7 +17,7 @@ describedAsJa:
 notTheSameAs:
   - entry: contrast-ratio
     difference: 'the measured number itself; AA is the pass level (4.5:1, 3:1) set on that number'
-prompt: 'Make every text colour pass WCAG AA contrast against the colour behind it: at least 4.5:1 for normal text and at least 3:1 for large text (24 px, or 18.5 px and bold). Measure each pair with a contrast checker instead of judging by eye, and test text on images, gradients, hover states and disabled states too. Fix a failing pair by darkening the text or lightening the ground, never by shrinking the text. Do not carry meaning by colour alone.'
+usedFor: 'Pale grey body copy on white looks elegant in a mockup and fails in real use. This is the usual test for body text, button labels, form hints and footer links, and it matters most to people with low vision and anyone reading in poor conditions. It is run as a pass or fail check on each text and background pair, with a lower bar for large headings.'
 checks:
   - 'Every normal text and its background measure 4.5:1 or more.'
   - 'Every large text (24 px, or 18.5 px and bold) measures 3:1 or more.'
@@ -38,7 +38,7 @@ read:
     url: 'https://developer.mozilla.org/en-US/docs/Web/Accessibility/Guides/Understanding_WCAG/Perceivable/Color_contrast'
     publisher: 'MDN Web Docs'
     kind: 'Documentation'
-    lookFor: 'the paragraph that begins "Make the color contrast as good as it can" and holds the words of the name "AA contrast"'
+    lookFor: 'the heading "Color contrast" and the text under it'
 see: []
 platform: any
 tier: 1

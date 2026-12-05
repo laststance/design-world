@@ -1,6 +1,6 @@
 ---
 title: 'Keyboard accessibility'
-description: 'Keyboard accessibility means that all functionality is available through a keyboard interface, without requiring specific timing or a pointing device.'
+description: 'Keyboard accessibility means that every function can be reached and used with the keyboard alone, with no need for a mouse or for exact keystroke timing.'
 type: term
 mode: wide
 area: accessibility
@@ -17,7 +17,7 @@ describedAsJa:
 notTheSameAs:
   - entry: focus-ring
     difference: 'the visible mark on the focused control, one part of keyboard use'
-prompt: 'Make every link, button and field usable with the keyboard alone. Use native elements: links and buttons take Enter, buttons and checkboxes take Space, and Tab with Shift+Tab move focus in reading order. Show a visible focus ring on every stop. A panel that opens over the page closes with Esc and returns focus to the control that opened it. Do not use a click handler on a div where a button would do, and never remove the focus outline without a replacement.'
+usedFor: 'Motor impairments, screen reader use or plain preference all lead people away from the mouse. Forms, menus, dialogs and carousels have to work with Tab, Enter, Space, arrows and Escape, with no trap and no dead end. A feature that answers only to a pointer is, for these people, simply not there.'
 checks:
   - 'Tab reaches every control and no control is skipped.'
   - 'Shift+Tab moves focus back along the same path.'

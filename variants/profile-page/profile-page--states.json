@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "One profile page at 390, 768 and 1280 px with its regions named and a Follow toggle in each.",
-  "prompt": "Build a profile page for one account with these regions: a photo, the name, a short bio, a row of counts, a Follow button and the account's posts. On a phone, stack the regions in one centered column with a one-column post list; at 768 px put the photo beside the name and use two columns of posts; at 1280 px keep the identity in a side column and use three columns of posts. Give the photo a text alternative, and make Follow a real button whose label changes to Following.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

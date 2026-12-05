@@ -17,7 +17,7 @@ describedAsJa:
 notTheSameAs:
   - entry: form-field
     difference: 'the label, control and messages around any field, not the multiline control'
-prompt: 'Use a native textarea with a visible label for text of many lines. Give it a min-height of at least 3 rows, let it grow with resize: vertical, and keep its width at 100% of the container. Draw a 3 px focus ring, a dim look for disabled, a dotted edge for read-only (still focusable and copyable), and a 2 px red border with an error message and aria-invalid for error. Show a count only when there is a limit, and keep placeholder text for an example, not for the label.'
+usedFor: 'Anything that does not fit on one line, a comment, a message, a review, a bio, a support request, goes into one. They appear under articles, in contact forms, feedback dialogs and profile settings. A tall box gives room for thought and signals that a longer answer is welcome, while wrapped text means nothing hides off to the side.'
 checks:
   - 'The textarea is a textarea element with a label linked by for and id.'
   - 'Dragging the corner changes the height and never makes it wider than its container.'

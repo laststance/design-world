@@ -17,7 +17,7 @@ describedAsJa:
   - '記事の途中で流れる短い映像'
   - '押すと動き出す動画の枠'
 notTheSameAs: []
-prompt: 'Use a video element with controls, a poster picture and a text name, and never autoplay with sound. Show one main button whose label changes: Play, Pause, Replay, or Retry after an error. Show the time and a progress bar, a mute button that says Mute or Unmute, and the word Loading with a ring while it buffers. On error show a message in words and a Retry button. Every button is at least 44 px and has a visible focus ring. Do not start moving pictures when the page loads.'
+usedFor: 'Landing pages, tutorials, course lessons, product tours and news articles carry one when motion and sound explain something faster than text and pictures. The clip demonstrates while the viewer stays in charge: play, pause, volume, loading and muting are all visible. A clip that starts by itself with sound surprises people, so it should wait for a press.'
 checks:
   - 'The video does not start playing on page load.'
   - 'The main button label matches the state: Play, Pause, Replay or Retry.'

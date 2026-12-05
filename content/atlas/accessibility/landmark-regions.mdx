@@ -17,7 +17,7 @@ describedAsJa:
 notTheSameAs:
   - entry: site-header
     difference: 'the visible top bar of a site; the banner landmark is the region role such a bar can expose'
-prompt: 'Build the page from HTML landmark elements: one header for the banner, a nav for the main links, one main for the content that only this page has, and a footer for the contentinfo. Use banner, main and contentinfo once each at the top level of the page. If the page has more than one nav, give each its own aria-label, such as Primary and Account. Do not add a role attribute where the element already has that role. Put a skip link before the header that points at main. Every visible piece of content sits inside some landmark.'
+usedFor: 'On a busy page a screen reader user cannot read from the top every time. Named areas let them jump straight to the main content, the navigation or the footer and skip the rest. When a page holds two navigation areas, such as a top menu and a footer menu, each needs its own name to be told apart.'
 checks:
   - 'The page has exactly one main element.'
   - 'The page has one banner and one contentinfo region at the top level.'

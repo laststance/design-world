@@ -8,6 +8,7 @@ otherNames:
   - 'Responsive breakpoints'
   - 'Layout breakpoints'
   - 'Media query breakpoints'
+  - 'Breakpoint'
 describedAs:
   - 'the window widths at which a page rearranges itself, such as from one column to three'
   - 'the points where a phone layout turns into a tablet layout'
@@ -15,7 +16,7 @@ describedAsJa:
   - '1列から3列へ、のように、ページが並びを変える窓の幅'
   - '携帯向けの配置がタブレット向けに切り替わる境目'
 notTheSameAs: []
-prompt: 'Choose breakpoints where the content breaks, not at named devices. Write the base styles for the narrowest screen, then add min-width media queries, for example at 600 px and 1024 px, taking the values from one list in the design tokens. Check the layout at 390 px, 768 px and 1280 px. Between the points, let the layout stretch with fluid widths. No sideways scroll at any width, and each touch target stays at least 44 px.'
+usedFor: 'Teams meet them whenever a design has to work on a phone, a tablet and a desktop monitor, as a menu folds away or one column becomes three. One short shared list of widths keeps every screen of a product changing at the same points. They hold up best when chosen where the content starts to look cramped, not at the sizes of popular devices.'
 checks:
   - 'The base styles hold the one column layout, and min-width queries add columns.'
   - 'All breakpoint values come from one list.'
@@ -46,6 +47,7 @@ search:
     - responsive breakpoints
     - layout breakpoints
     - media query breakpoints
+    - breakpoint
     - window
     - widths
     - page

@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "One bell icon filled and outlined, at four sizes, in three colors, alone and with a label in a button, held hover and focus, and disabled.",
-  "prompt": "Add icons as inline SVG that use currentColor, so the icon follows the text colour. Draw all icons on one grid, such as 24 by 24 px with a 2 px line, and pick one style, outline or filled, for the whole set. An icon beside a visible label is hidden from screen readers with aria-hidden. An icon alone inside a button gets an accessible name on the button, for example aria-label. Keep the button at least 44 by 44 px even when the icon is 16 or 24 px. Do not rely on an icon alone for an unusual meaning; add a word.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

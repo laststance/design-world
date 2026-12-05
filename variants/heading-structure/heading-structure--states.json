@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "Heading levels h1, h2 and h3 as an outline, once in order and once with a level skipped.",
-  "prompt": "Give each page exactly one h1 that names the page, then use h2 for its main sections and h3 for the parts of a section. Never skip a level on the way down, for example from h1 to h3. Choose the level for the outline and set the size with CSS. Keep each heading specific, so a reader who lists the headings alone can tell where each section is. Do not use a heading element only to make text bold or large.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

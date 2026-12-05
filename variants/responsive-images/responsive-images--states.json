@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "One drawn picture offered as 320, 640 and 1280 wide files, and a radio choice of slot and density that shows which file the browser picks.",
-  "prompt": "Offer one image in several widths and let the browser choose. Write an img with a srcset that lists each file with its width, such as 320w, 640w and 1280w, and a sizes attribute that says how wide the image is drawn at each screen width. Give it width and height attributes so the page does not jump, add alt text, and use loading='lazy' for images below the fold. Do not pick the file with JavaScript.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

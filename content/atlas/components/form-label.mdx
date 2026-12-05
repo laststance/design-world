@@ -17,7 +17,7 @@ describedAsJa:
 notTheSameAs:
   - entry: form-field
     difference: 'the whole group of label, box, help text and message; the label is one part of it'
-prompt: 'Build the form label as a label element tied to its input with for and id. Show it above the box at 14 px and 600 weight. On hover underline it, and while the box has focus colour it blue and keep the box ring. For a required field write the word required in the label text, not a colour alone. Dim the label and the box when disabled. On error keep the label, give the box a red edge and put a message with an icon and the word Error under it, linked with aria-describedby.'
+usedFor: 'Every field in a sign-up form, a checkout or a settings screen needs one. It tells the person what to enter and stays in view while they type, which a hint inside the box cannot do. A click on it moves the cursor into the box, which makes the target larger, and a screen reader announces it when the field is reached. Words like required or optional inside it prevent failed submits.'
 checks:
   - 'Clicking the label focuses the input.'
   - 'A required field says required in words inside the label.'

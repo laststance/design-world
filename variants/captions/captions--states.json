@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "A video frame with captions off, on, with speaker and sound words, and a native checkbox that switches them.",
-  "prompt": "Add captions to every prerecorded video that has speech or meaningful sound. Ship a caption track with the video element and give the viewer a Captions button that turns it on and off and shows its state in words, not by colour alone. Name the speaker when it is not clear, and write sounds that matter, such as [soft chime]. Keep each caption in time with the speech, short enough to read, and placed so it does not cover the speaker's face or text on screen. Use white text on a solid dark box so it stays readable on any picture.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

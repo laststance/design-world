@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "A made-up results page as a wireframe at 1280, 768 and 390 px, with the filters moving from a column to a row to a folded list.",
-  "prompt": "Keep the typed query in a search box on the page, then show the count of results, the list and a way to refine. Give each result a link title, a short snippet with the match in bold, and a few facts. At 1280 px put the filters in a column on the left, at 768 px move them into a row of buttons above the list, and at 390 px fold them into a details. End the list with page links or a 'Show more' button, and when nothing matches, say so and suggest a change.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

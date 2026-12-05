@@ -1,6 +1,6 @@
 ---
 title: 'Error identification'
-description: 'Error identification requires that an input error is detected, the field is identified and the error is described in text.'
+description: 'Error identification is the requirement that, when a form refuses input, the page points out the field at fault and says in words what went wrong.'
 type: term
 mode: wide
 area: accessibility
@@ -19,7 +19,7 @@ notTheSameAs:
     difference: 'a message block placed in the page flow, not the rule that an input error is named in words'
   - entry: form-field
     difference: 'the label, input, hint and message together, not the error rule itself'
-prompt: 'Make every form error found, named and explained in words. When a field is invalid, set aria-invalid on that input, show a message next to it that names the field and says how to fix it (for example: Contact email needs an @ sign), and link the message to the input with aria-describedby. Add an icon and the word Error so colour is not the only sign. Keep what the user typed. After a failed submit, move focus to the first invalid field. Do not put the message in a placeholder or a title attribute.'
+usedFor: 'A form that rejects a value has one urgent job: tell the person which field is wrong and why, in words. A red outline alone is invisible to someone using a screen reader or unable to tell the colours apart. Naming the field and the problem in text lets every person fix it, on a sign-up page or at checkout, instead of facing a failed submit with no clue.'
 checks:
   - 'The invalid input has aria-invalid set to true.'
   - 'A text message next to the field names it and says what to fix.'

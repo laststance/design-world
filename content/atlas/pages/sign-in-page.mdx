@@ -15,7 +15,7 @@ describedAsJa:
   - 'メール欄、パスワード欄、アカウントに入るためのボタンがあるページ'
   - 'あなたが誰かを尋ねる画面'
 notTheSameAs: []
-prompt: 'Build the sign-in page as one form with a visible Email label, a visible Password label, a Forgot password link and one main Sign in button. Set autocomplete to username and current-password, and let people paste. On a wrong entry keep the typed email, show an error message with an icon and words, set aria-invalid and tie the message to the fields with aria-describedby. While the request runs, lock the fields and the button and say Signing in.'
+usedFor: 'A returning visitor meets this page when opening an account area, pressing Log in, or being sent back after a session ended. It asks who they are, so the site can show them their own data and keep everyone else out. Its job is protection with little friction: two labelled fields, one main button, and words that explain a wrong entry. Options for a forgotten password sit close by.'
 checks:
   - 'Both fields have visible labels tied to them.'
   - 'The fields set autocomplete to username and current-password.'

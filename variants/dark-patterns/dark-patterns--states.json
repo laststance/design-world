@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "One cancel screen written honestly beside one that ticks an extra, makes one answer big and hides the way out, with each trick numbered.",
-  "prompt": "Write every choice screen so the honest option is as easy to find and take as the other. Give Keep and Cancel the same size, weight and contrast, and use plain words that say what happens and when. Leave extras, trials and sharing options unticked until the user ticks them. Show the full price before the last step. Let people cancel in no more steps than signing up took, from the same place. Never word the way out to shame the user. Before release, read each screen and ask whether it still works if the user sees exactly what it does.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

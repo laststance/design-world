@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "Default, image, video background, centered, split and with two buttons on one made-up headline.",
-  "prompt": "Build the hero as the first large block under the site header, with one h1 headline, one line of support and one main button. Put an optional second, quieter button beside it. A background image or loop must not lower text contrast below 4.5 to 1, and text stays real text, not part of the picture. A moving background plays only on request and has a still version. On a narrow screen, stack the split layout and keep each button at least 44 px tall.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

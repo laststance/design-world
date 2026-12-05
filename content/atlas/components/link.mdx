@@ -17,7 +17,7 @@ describedAsJa:
 notTheSameAs:
   - entry: breadcrumbs
     difference: 'a trail of links to parent pages, not a single link'
-prompt: 'Make each link an a element with an href and text that says where it goes. Underline it so colour is not the only cue, and give it five looks: rest, hover (thicker underline, lighter colour), focus (a 3 px :focus-visible outline), active (pressed) and visited (a second colour). Make every standalone link a target of at least 44 px by 44 px. For an unavailable link, leave out the href, set aria-disabled to true and say why in words next to it.'
+usedFor: 'Running text, menus, footers, cards, search results and emails all rely on them. Their job is navigation: they carry a reader to another page, to a spot further down the same page, or to a file, and so join separate pages into one connected site. The wording should say where the link leads, so people can judge before they click. Hover and focus looks confirm that it can be pressed.'
 checks:
   - 'The link is an a element with an href that leads to a real address.'
   - "The link text names its destination and is not 'click here'."

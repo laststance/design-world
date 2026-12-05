@@ -15,7 +15,7 @@ describedAsJa:
   - '題、書き手、日付、画像、最後に関連記事の一覧がある長い文章のページ'
   - '日記形式の読み物の1件'
 notTheSameAs: []
-prompt: 'Lay out one post as a single reading column: the headline as the only h1, then the byline with the author and a dated time element, an optional lead picture, the body with short paragraphs and subheadings, and a list of related posts at the end. Keep the body near 60 to 75 characters per line, scale pictures to the column, and stack the related posts in one column on a phone. Give the page its own title element.'
+usedFor: "Readers arrive from search results, social links, newsletters and a site's own archive, wanting to read one piece. The page delivers it, with the byline and date saying who wrote it and how fresh it is. Lines of moderate length make long reading tolerable, and related posts at the end offer a next step. For the site, it builds trust and brings people back."
 checks:
   - 'The page has one h1 that holds the post headline.'
   - 'The byline names the author and holds a time element with a date.'
@@ -32,6 +32,11 @@ read:
     publisher: 'Nielsen Norman Group'
     kind: 'Article'
     lookFor: 'the heading "Write Articles, Not Blog Postings" and the text under it'
+  - title: 'BlogPosting'
+    url: 'https://schema.org/BlogPosting'
+    publisher: 'Schema.org'
+    kind: 'Reference'
+    lookFor: 'the heading "BlogPosting" and its description "A blog post."'
 see: []
 platform: web
 tier: 1

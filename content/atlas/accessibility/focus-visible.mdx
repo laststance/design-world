@@ -17,7 +17,7 @@ describedAsJa:
 notTheSameAs:
   - entry: focus-ring
     difference: 'the drawn ring itself; focus visible is the rule that it must be seen, and :focus-visible says when it shows'
-prompt: 'Give every button, link and form field a clear focus ring that shows when the keyboard is on it. Use the :focus-visible selector, not :focus, so a mouse click on a button draws no ring while Tab does, and a text field still shows one when clicked. Draw the ring as a 3 px outline with a 2 px offset in a colour with at least 3:1 contrast against its surroundings. Never write outline: none without a replacement ring, and do not let a sticky header or a dialog cover the focused control.'
+usedFor: 'Someone navigating by keyboard has to know at every moment which control will react to the next key press. On forms, menus, toolbars and dialogs the visible mark answers that, and a person who loses track of it has to guess or start over. Mouse users rarely need it after clicking a button, which is why it shows mainly when the keyboard is in use.'
 checks:
   - 'Pressing Tab onto a button draws a ring at least 2 px thick.'
   - 'Clicking a button with the mouse draws no ring.'

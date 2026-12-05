@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "Three heading levels, an anchor link at rest and held on, and a truncated heading with a switch to show it whole.",
-  "prompt": "Build the heading with the real h1 to h6 element at the level the page outline needs, and set its size with a class from the type scale, never by choosing the level for looks. Use one h1 per page. If the heading has an anchor link, give the link an aria-label that names the heading, make it 44 px square on touch, and show it on hover and focus. If a heading is truncated, keep the full text in the DOM and give the reader a way to see it whole.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

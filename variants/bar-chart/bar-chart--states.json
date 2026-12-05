@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "Four months of invoices as default, labelled, horizontal, stacked and grouped bars, with real hover, focus and a radio group for the selected bar.",
-  "prompt": "Draw a bar chart with one rectangle for each category, and let the length of the rectangle show the value. Start the value axis at zero, keep all bars the same width, and put the category name under each bar, or beside it in a horizontal chart. Show the number on the bar, or on hover and keyboard focus. Make each bar reachable with Tab or the arrow keys, and give the chart a text summary or a data table for screen readers. Mark a selected bar with more than colour, such as a check mark. Give stacked and grouped charts a legend with patterns.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

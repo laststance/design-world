@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "One link at rest, hover, focus, active, visited and disabled, each with words that name the change.",
-  "prompt": "Make each link an a element with an href and text that says where it goes. Underline it so colour is not the only cue, and give it five looks: rest, hover (thicker underline, lighter colour), focus (a 3 px :focus-visible outline), active (pressed) and visited (a second colour). Make every standalone link a target of at least 44 px by 44 px. For an unavailable link, leave out the href, set aria-disabled to true and say why in words next to it.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",
