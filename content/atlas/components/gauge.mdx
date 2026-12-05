@@ -1,0 +1,108 @@
+---
+title: 'Gauge'
+description: 'A gauge shows one value on a scale between a lowest and a highest value, as an arc with a needle, a ring or a bar, often with bands that say which part of the range is fine and which is not.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Dial gauge'
+  - 'Speedometer chart'
+  - 'Semi circle progress'
+  - 'Radial gauge'
+describedAs:
+  - 'a half-circle dial with a needle pointing at a number, like a car speedometer'
+  - 'a semicircle that is green on one side and red on the other, with a pointer on it'
+  - 'the round meter on a dashboard that shows how hot or how full something is'
+  - 'a curved bar that is filled partway with the value written in the middle'
+  - 'a thin bar with coloured zones that shows whether a reading is low, fine or too high'
+describedAsJa:
+  - '車の速度計のように、針が数字を指している半円の目盛り'
+  - '片側が緑でもう片側が赤く、針が付いた半円'
+  - '温度や残りの量を示す、ダッシュボードにある丸いメーター'
+  - '途中まで塗られた弧の真ん中に、数値が書かれている表示'
+  - '「低い」「ちょうどよい」「高すぎる」が色分けされた、細長い測定バー'
+notTheSameAs:
+  - entry: progress-ring
+    difference: 'tracks a journey to completion that only goes up; a gauge measures a value that can rise and fall, whose maximum is a limit and not a finish line'
+  - entry: level-indicator
+    difference: 'a capacity strip, a row of stars or ticks in a window; a gauge draws one value on an arc, a ring or a bar with a needle or fill and bands'
+  - entry: donut-chart
+    difference: 'divides a whole into the shares of several values; a gauge shows one value against its scale'
+usedFor: 'Dashboards, device panels and settings pages use a gauge to answer one question: where does this value sit between the lowest and the highest it can be? Temperature, battery, signal strength and load all fit. Bands on the scale add a judgement, so they have to be honest and always come with a written status, since a reading at the top of the dial is often the worst one.'
+checks:
+  - 'The value is written as text, a number with its unit and a status word, as well as pointed at, and the scale names both ends of its range.'
+  - 'The role and range come from a native meter or role="meter" with aria-valuemin, aria-valuemax, aria-valuenow and an aria-valuetext, and a gauge never stands for the progress of a task.'
+  - 'There are three bands at most, and each is also told by a word or a mark, so that red and green are never the only sign.'
+  - 'A value at the minimum, at the maximum, above the range and with no reading each have a defined look: the needle stops at the end, or the gauge says "No reading" instead of drawing a false value.'
+  - 'The arc, the ticks and the text keep 3:1 contrast against the surface, and the gauge holds its shape from 390 to 1280 px with no text over the arc.'
+read:
+  - title: 'Gauge (dial gauge)'
+    url: 'https://vocab.design/gauge'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the arc, needle, ticks and bands, the difference from a progress ring, and the meter element as its HTML sibling'
+  - title: 'Gauges'
+    url: 'https://developer.apple.com/design/human-interface-guidelines/gauges'
+    publisher: 'Apple Human Interface Guidelines'
+    kind: 'Guidelines'
+    lookFor: 'a numerical value within a range, the circular and linear paths, and the labels for the value and both endpoints'
+  - title: 'SemiCircleProgress'
+    url: 'https://mantine.dev/core/semi-circle-progress/'
+    publisher: 'Mantine'
+    kind: 'Documentation'
+    lookFor: 'the same semicircle readout under another name, with its fill direction, size and thickness'
+see: []
+platform: any
+tier: 2
+siteKinds:
+  - product-app
+search:
+  keywords:
+    - dial gauge
+    - speedometer chart
+    - semi circle progress
+    - radial gauge
+    - half-circle
+    - needle
+    - pointing
+    - number
+    - like
+    - car
+    - semicircle
+    - green
+    - one
+    - side
+    - red
+    - other
+    - pointer
+    - round
+    - meter
+    - dashboard
+    - shows
+    - hot
+    - full
+    - something
+    - curved
+    - bar
+    - filled
+    - partway
+    - value
+    - written
+    - middle
+    - thin
+    - coloured
+    - zones
+    - whether
+    - reading
+    - low
+    - fine
+    - too
+    - high
+    - 車の速度計のように、針が数字を指している半円の目盛り
+    - 片側が緑でもう片側が赤く、針が付いた半円
+    - 温度や残りの量を示す、ダッシュボードにある丸いメーター
+    - 途中まで塗られた弧の真ん中に、数値が書かれている表示
+    - 「低い」「ちょうどよい」「高すぎる」が色分けされた、細長い測定バー
+---
+
+<EntryPage />

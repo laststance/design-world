@@ -1,0 +1,819 @@
+<main class="sp" id="cm-top">
+  <h1>Comment</h1>
+  <p class="lead">
+    One message that a person leaves on a task, with who wrote it, when, whether
+    it was edited and what can be done with it. The people and the words are
+    made up. Reply, Edit and Delete are native buttons with 44 px targets; each
+    state of a comment is named in the heading above it.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Resting comment</h2>
+      <article class="cm" id="cm-rest">
+        <span class="av tone-a" aria-hidden="true">NH</span>
+        <div class="main">
+          <div class="head">
+            <h3 class="name">Noor Haddad</h3>
+            <span class="lozenge">Author</span>
+            <time class="when" datetime="2026-12-05T09:12">2 hours ago</time>
+            <span class="edited">Edited</span>
+          </div>
+          <p class="text">
+            I moved the sailing times into one table. Can someone check the
+            Friday column before we publish?
+          </p>
+          <div
+            class="actions"
+            role="group"
+            aria-label="Actions for Noor Haddad"
+          >
+            <button class="btn" type="button">Reply</button>
+            <button class="btn" type="button">Edit</button>
+            <button class="btn danger" type="button">Delete</button>
+          </div>
+        </div>
+      </article>
+      <p class="note">
+        Hover, press or Tab to any action to see its state. The Edited marker
+        shows next to the time when the text changed.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Action states</h2>
+      <p class="note">
+        Each action held in one state. The real states are on the buttons of the
+        resting comment.
+      </p>
+      <div class="row">
+        <div class="held">
+          <button
+            class="btn is-hover"
+            type="button"
+            aria-label="Reply, hover held"
+          >
+            Reply
+          </button>
+          <span class="note">Hover held</span>
+        </div>
+        <div class="held">
+          <button
+            class="btn is-focus"
+            type="button"
+            aria-label="Edit, focus held"
+          >
+            Edit
+          </button>
+          <span class="note">Focus held</span>
+        </div>
+        <div class="held">
+          <button
+            class="btn danger is-active"
+            type="button"
+            aria-label="Delete, press held"
+          >
+            Delete
+          </button>
+          <span class="note">Press held</span>
+        </div>
+        <div class="held">
+          <button
+            class="btn"
+            type="button"
+            disabled
+            aria-label="Edit, disabled"
+          >
+            Edit
+          </button>
+          <span class="note">Disabled</span>
+        </div>
+      </div>
+      <p class="note">
+        Disabled: the comment is locked, so Edit is off. A disabled button takes
+        no focus and no press.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Thread with an indent limit</h2>
+      <ul class="thread">
+        <li>
+          <article class="cm">
+            <span class="av tone-a" aria-hidden="true">NH</span>
+            <div class="main">
+              <div class="head">
+                <h3 class="name">Noor Haddad</h3>
+                <time class="when" datetime="2026-12-05T08:40"
+                  >3 hours ago</time
+                >
+              </div>
+              <p class="text">
+                Is the Friday column final? The ferry moved its last crossing.
+              </p>
+              <div
+                class="actions"
+                role="group"
+                aria-label="Actions for the first comment"
+              >
+                <button class="btn" type="button">Reply</button>
+              </div>
+            </div>
+          </article>
+          <ul class="replies">
+            <li>
+              <article class="cm">
+                <span class="av tone-b" aria-hidden="true">TR</span>
+                <div class="main">
+                  <div class="head">
+                    <h3 class="name">Tomas Reyes</h3>
+                    <time class="when" datetime="2026-12-05T08:55"
+                      >3 hours ago</time
+                    >
+                  </div>
+                  <p class="text">
+                    One row is off after the move. I will fix it.
+                  </p>
+                  <div
+                    class="actions"
+                    role="group"
+                    aria-label="Actions for the reply of Tomas Reyes"
+                  >
+                    <button class="btn" type="button">Reply</button>
+                  </div>
+                </div>
+              </article>
+              <ul class="replies">
+                <li>
+                  <article class="cm">
+                    <span class="av tone-c" aria-hidden="true">YA</span>
+                    <div class="main">
+                      <div class="head">
+                        <h3 class="name">Yuki Aalto</h3>
+                        <time class="when" datetime="2026-12-05T09:30"
+                          >2 hours ago</time
+                        >
+                      </div>
+                      <p class="text">
+                        Fixed. I also moved the note about the old mill stop.
+                      </p>
+                      <div
+                        class="actions"
+                        role="group"
+                        aria-label="Actions for the reply of Yuki Aalto"
+                      >
+                        <button class="btn" type="button">Reply</button>
+                      </div>
+                    </div>
+                  </article>
+                  <ul class="replies">
+                    <li>
+                      <article class="cm">
+                        <span class="av tone-d" aria-hidden="true">PL</span>
+                        <div class="main">
+                          <div class="head">
+                            <h3 class="name">Priya Lindqvist</h3>
+                            <time class="when" datetime="2026-12-05T09:48"
+                              >1 hour ago</time
+                            >
+                          </div>
+                          <p class="text">
+                            Good. Should the mill stop be in bold?
+                          </p>
+                          <div
+                            class="actions"
+                            role="group"
+                            aria-label="Actions for the reply of Priya Lindqvist"
+                          >
+                            <button class="btn" type="button">Reply</button>
+                          </div>
+                        </div>
+                      </article>
+                      <ul class="replies limit">
+                        <li>
+                          <article class="cm">
+                            <span class="av tone-a" aria-hidden="true">NH</span>
+                            <div class="main">
+                              <div class="head">
+                                <h3 class="name">Noor Haddad</h3>
+                                <time class="when" datetime="2026-12-05T10:05"
+                                  >1 hour ago</time
+                                >
+                              </div>
+                              <p class="replying">
+                                Replying to Priya Lindqvist
+                              </p>
+                              <p class="text">
+                                Plain text is fine. Bold is for changes.
+                              </p>
+                            </div>
+                          </article>
+                        </li>
+                      </ul>
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+      </ul>
+      <p class="note">
+        Each reply steps in by one level, up to three. The fifth comment stays
+        at the third level and names who it answers, so a deep thread never
+        squeezes its text on a phone.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Sending</h2>
+      <article class="cm is-pending" aria-busy="true">
+        <span class="av tone-b" aria-hidden="true">TR</span>
+        <div class="main">
+          <div class="head">
+            <h3 class="name">Tomas Reyes</h3>
+          </div>
+          <p class="text">Checked the new table. Friday is right now.</p>
+          <p class="sending">
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            Sending&hellip;
+          </p>
+        </div>
+      </article>
+      <p class="note">
+        The text is already in place. The actions and the time are removed until
+        the comment is saved.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Failed to send</h2>
+      <article class="cm is-failed">
+        <span class="av tone-b" aria-hidden="true">TR</span>
+        <div class="main">
+          <div class="head">
+            <h3 class="name">Tomas Reyes</h3>
+          </div>
+          <p class="text">Checked the new table. Friday is right now.</p>
+          <p class="failure">
+            <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M10 3l8 14H2z" />
+              <path d="M10 8v4M10 14.5v.01" />
+            </svg>
+            Could not send. Check the connection and try again.
+          </p>
+          <div
+            class="actions"
+            role="group"
+            aria-label="What to do with the comment that failed"
+          >
+            <button class="btn" type="button">Retry</button>
+            <button class="btn danger" type="button">Discard</button>
+          </div>
+        </div>
+      </article>
+      <p class="note">
+        The icon, the words and the colour all say that sending failed. Retry
+        and Discard replace the usual actions.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Deleted: a tombstone</h2>
+      <ul class="thread">
+        <li>
+          <div class="tomb">
+            <span class="av tone-gone" aria-hidden="true"></span>
+            <p>
+              This comment was deleted.
+              <time class="when" datetime="2026-12-05T09:50">1 hour ago</time>
+            </p>
+          </div>
+          <ul class="replies">
+            <li>
+              <article class="cm">
+                <span class="av tone-c" aria-hidden="true">YA</span>
+                <div class="main">
+                  <div class="head">
+                    <h3 class="name">Yuki Aalto</h3>
+                    <time class="when" datetime="2026-12-05T09:58"
+                      >1 hour ago</time
+                    >
+                  </div>
+                  <p class="text">The answer above still applies.</p>
+                </div>
+              </article>
+            </li>
+          </ul>
+        </li>
+      </ul>
+      <p class="note">
+        A line stays where the comment was, so the reply under it keeps its
+        place and still makes sense.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Collapsed thread</h2>
+      <article class="cm">
+        <span class="av tone-d" aria-hidden="true">PL</span>
+        <div class="main">
+          <div class="head">
+            <h3 class="name">Priya Lindqvist</h3>
+            <time class="when" datetime="2026-12-04T16:20">Yesterday</time>
+          </div>
+          <p class="text">Which stop does the Saturday boat skip?</p>
+        </div>
+      </article>
+      <details class="fold" id="cm-fold-closed">
+        <summary>
+          <span class="when-closed">Show 4 replies</span>
+          <span class="when-open">Hide 4 replies</span>
+        </summary>
+        <ul class="folded">
+          <li><span class="who">Noor Haddad</span> The old mill stop.</li>
+          <li><span class="who">Tomas Reyes</span> Same on Sundays.</li>
+          <li>
+            <span class="who">Priya Lindqvist</span> And on public holidays?
+          </li>
+          <li><span class="who">Noor Haddad</span> Yes, the same.</li>
+        </ul>
+      </details>
+      <details class="fold" id="cm-fold-open" open>
+        <summary>
+          <span class="when-closed">Show 2 replies</span>
+          <span class="when-open">Hide 2 replies</span>
+        </summary>
+        <ul class="folded">
+          <li><span class="who">Yuki Aalto</span> Thanks, noted.</li>
+          <li><span class="who">Noor Haddad</span> Added to the table.</li>
+        </ul>
+      </details>
+      <p class="note">
+        The summary says how many replies are folded away. Enter or Space opens
+        it and the label changes. The second thread is held open.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Long word</h2>
+      <article class="cm">
+        <span class="av tone-c" aria-hidden="true">YA</span>
+        <div class="main">
+          <div class="head">
+            <h3 class="name">Yuki Aalto</h3>
+            <time class="when" datetime="2026-12-05T07:15">5 hours ago</time>
+          </div>
+          <p class="text">
+            The file is at
+            /shared/harbour/timetables/winter/quarterly-harbour-timetable-revision-final-copy-without-any-spaces.csv
+            and it wraps inside the comment instead of widening the page.
+          </p>
+        </div>
+      </article>
+    </section>
+    <section class="cell">
+      <h2 class="state">Labels: restricted and highlighted</h2>
+      <article class="cm is-highlighted">
+        <span class="av tone-a" aria-hidden="true">NH</span>
+        <div class="main">
+          <div class="head">
+            <h3 class="name">Noor Haddad</h3>
+            <span class="lozenge">Author</span>
+            <time class="when" datetime="2026-12-05T06:30">6 hours ago</time>
+          </div>
+          <p class="restricted">
+            <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+              <rect x="4" y="9" width="12" height="8" rx="2" />
+              <path d="M7 9V6a3 3 0 0 1 6 0v3" />
+            </svg>
+            Restricted to admins
+          </p>
+          <p class="text">
+            This comment is highlighted because the link opened on it. Only
+            admins can see and answer it.
+          </p>
+        </div>
+      </article>
+      <p class="note">
+        Highlighted: a bar and a tint mark the comment that an address points
+        at. Restricted: a lock and the words name who can read it.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Reply box open</h2>
+      <form class="composer" id="cm-composer">
+        <label for="cm-reply-text">Reply to Noor Haddad</label>
+        <textarea id="cm-reply-text" rows="3"></textarea>
+        <div class="actions">
+          <button class="btn primary" type="button">Post reply</button>
+          <button class="btn" type="button">Cancel</button>
+        </div>
+      </form>
+      <p class="note">
+        Reply opens a box under the comment. The label names who is answered,
+        and focus belongs in the box.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .cell.wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .sp .held {
+    display: grid;
+    gap: 4px;
+    justify-items: start;
+  }
+  .sp .ic {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* One comment: the avatar, then the head, the text and the actions. */
+  .sp .cm {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 12px;
+    min-width: 0;
+    padding: 8px;
+    border-left: 4px solid transparent;
+    border-radius: 8px;
+  }
+  .sp .av {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #f5f5f5;
+  }
+  .sp .tone-a {
+    background: #2a4f86;
+  }
+  .sp .tone-b {
+    background: #6b3a8a;
+  }
+  .sp .tone-c {
+    background: #1f6b4d;
+  }
+  .sp .tone-d {
+    background: #8a4a2a;
+  }
+  .sp .tone-gone {
+    border: 2px dashed #5a5a5a;
+    background: transparent;
+  }
+  .sp .main {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+  .sp .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+  }
+  .sp .name {
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    font-weight: 600;
+    color: #f5f5f5;
+  }
+  .sp .when,
+  .sp .edited {
+    font-size: 0.8125rem;
+    color: #b3b3b3;
+  }
+  .sp .lozenge {
+    padding: 0 8px;
+    border-radius: 999px;
+    background: #10243a;
+    color: #7cb7ff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  .sp .text {
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    color: #ececec;
+  }
+  .sp .replying {
+    font-size: 0.8125rem;
+    color: #b3b3b3;
+  }
+  .sp .restricted {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8125rem;
+    color: #f5c04a;
+  }
+  .sp .is-highlighted {
+    border-left-color: #f5c04a;
+    background: #2e2410;
+  }
+  .sp .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+
+  /* The thread: each reply steps in by one level, and the last level a thread has stays where it is. */
+  .sp .thread {
+    display: grid;
+    gap: 4px;
+  }
+  .sp .replies {
+    margin-left: 16px;
+    padding-left: 8px;
+    border-left: 2px solid #2e2e2e;
+  }
+  .sp .replies .cm {
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 8px;
+  }
+  .sp .replies .av {
+    width: 32px;
+    height: 32px;
+    font-size: 0.75rem;
+  }
+  .sp .replies.limit {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  /* Sending, failed and deleted. */
+  .sp .is-pending .text {
+    color: #b3b3b3;
+  }
+  .sp .sending {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8125rem;
+    color: #b3b3b3;
+  }
+  .sp .dots {
+    display: inline-flex;
+    gap: 3px;
+  }
+  .sp .dots i {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: #b3b3b3;
+  }
+  .sp .is-failed {
+    border-left-color: #ff8a80;
+    background: #331715;
+  }
+  .sp .failure {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 0.8125rem;
+    color: #ff8a80;
+  }
+  .sp .failure .ic {
+    margin-top: 2px;
+  }
+  .sp .tomb {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    padding: 8px;
+    color: #b3b3b3;
+    font-style: italic;
+    font-size: 0.9375rem;
+  }
+
+  /* The folded thread. */
+  .sp .fold {
+    border: 1px solid #3a3a3a;
+    border-radius: 10px;
+    background: #1c1c1c;
+  }
+  .sp .fold summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    color: #7cb7ff;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  .sp .fold summary::-webkit-details-marker {
+    display: none;
+  }
+  .sp .fold summary::before {
+    content: '+';
+    content: '+' / '';
+    width: 1em;
+    font-weight: 700;
+  }
+  .sp .fold[open] summary::before {
+    content: '\2212';
+    content: '\2212' / '';
+  }
+  .sp .fold .when-open,
+  .sp .fold[open] .when-closed {
+    display: none;
+  }
+  .sp .fold[open] .when-open {
+    display: inline;
+  }
+  .sp .folded {
+    display: grid;
+    gap: 8px;
+    padding: 4px 16px 12px;
+    font-size: 0.9375rem;
+    color: #ececec;
+  }
+  .sp .who {
+    margin-right: 8px;
+    font-weight: 600;
+    color: #f5f5f5;
+  }
+
+  /* The reply box. */
+  .sp .composer {
+    display: grid;
+    gap: 8px;
+  }
+  .sp .composer label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .composer textarea {
+    width: 100%;
+    min-height: 88px;
+    padding: 10px 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #0a0a0a;
+    color: #f5f5f5;
+    font: inherit;
+    font-size: 0.9375rem;
+    resize: vertical;
+  }
+
+  /* Buttons: native, pill-shaped, 44 px at least each way. */
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #5a5a5a;
+    border-radius: 999px;
+    background: transparent;
+    color: #d4d4d4;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sp .btn.danger {
+    border-color: #6b2e2a;
+    color: #ff8a80;
+  }
+  .sp .btn.primary {
+    border-color: #7cb7ff;
+    background: #7cb7ff;
+    color: #0a0a0a;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #9a9a9a;
+    background: #262626;
+    color: #ffffff;
+  }
+  .sp .btn.primary:hover {
+    background: #a3cdff;
+    color: #0a0a0a;
+  }
+  .sp .btn:active,
+  .sp .btn.is-active {
+    border-color: #9a9a9a;
+    background: #3a3a3a;
+    color: #ffffff;
+  }
+  .sp .btn:focus-visible,
+  .sp .btn.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .btn:disabled {
+    border-color: #2e2e2e;
+    color: #8a8a8a;
+    cursor: not-allowed;
+  }
+  .sp .fold summary:focus-visible {
+    outline-offset: -3px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .btn {
+      transition:
+        background-color 0.15s ease,
+        color 0.15s ease;
+    }
+    @keyframes cm-wait {
+      50% {
+        opacity: 0.3;
+      }
+    }
+    .sp .dots i {
+      animation: cm-wait 1.2s ease-in-out infinite;
+    }
+    .sp .dots i:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+    .sp .dots i:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+  }
+</style>

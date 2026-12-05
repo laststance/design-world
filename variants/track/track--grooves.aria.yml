@@ -1,0 +1,58 @@
+- main:
+  - heading "Track" [level=1]
+  - paragraph: "The groove a thumb, a fill or a knob travels along. It states the whole range at once: filled up to the value, empty beyond it. The paint can be thin, but the part a finger presses is 44 px tall."
+  - heading "Native groove" [level=2]
+  - paragraph: A range input with no styling but its accent colour. The browser draws the filled part, the empty part and the round thumb. The dashed box is the 44 px hit area.
+  - slider "Volume, native groove": "40"
+  - heading "Styled groove" [level=2]
+  - paragraph: "The same input, drawn through its pseudo-elements: a 20 px pill, filled up to a bar-shaped thumb and empty after it. The part before the thumb is the filled half."
+  - slider "Brightness": "60"
+  - heading "Ticks and steps" [level=2]
+  - paragraph: Five stops, 0 to 100 in steps of 25. The ticks and the numbers under the groove line up with the values it can take.
+  - slider "Zoom, in steps of 25": "50"
+  - heading "Hover and focus" [level=2]
+  - paragraph: Hover lightens the empty part and the thumb. Focus draws a ring round the whole hit area. Both are held on.
+  - slider "Contrast, hover held": "35"
+  - paragraph: Hover held
+  - slider "Sharpness, focus held": "75"
+  - paragraph: Focus held
+  - heading "Disabled" [level=2]
+  - paragraph: The groove dims, the fill goes grey, and the control takes no focus. Volume is locked while the sound is muted.
+  - slider "Volume, locked" [disabled]: "55"
+  - heading "Progress groove" [level=2]
+  - paragraph: "A progress element: the bar is the groove and the value is the fill. Nothing moves a thumb here, so there is none."
+  - text: Photos exported, 25%
+  - progressbar "Photos exported, 25%": 25%
+  - text: Backup, 70%
+  - progressbar "Backup, 70%": 70%
+  - heading "Meter groove" [level=2]
+  - paragraph: "A meter element: one groove, and the colour of the fill changes with the zone the value falls in. The words say it too, so colour is never the only sign."
+  - text: Battery 85%, good
+  - meter "Battery 85%, good": 85%
+  - text: Battery 50%, fair
+  - meter "Battery 50%, fair": 50%
+  - text: Battery 15%, low
+  - meter "Battery 15%, low": 15%
+  - heading "Scroll box groove" [level=2]
+  - paragraph: "A scrollbar's track is the lane its thumb slides in. Nothing is filled: the size of the thumb already says how much of the text is in view. Tab to the box and use the arrow keys."
+  - region "Release notes":
+    - paragraph: Version 4.2 adds a dark theme to the editor.
+    - paragraph: Version 4.1 makes the file list faster to open.
+    - paragraph: Version 4.0 moves the settings into one page.
+    - paragraph: Version 3.9 fixes a rare crash when a note is empty.
+    - paragraph: Version 3.8 adds a shortcut to duplicate a note.
+    - paragraph: Version 3.7 lets a note carry a colour.
+    - paragraph: Version 3.6 improves search on very long notes.
+    - paragraph: Version 3.5 keeps the cursor where it was after a save.
+  - heading "Switch groove" [level=2]
+  - paragraph: "A checkbox with the role of a switch. The pill is the groove and the knob is the thumb: empty and grey when off, filled when on. Press one to flip it. The 44 px target is the row, not the pill."
+  - switch "Wi-Fi, off"
+  - text: Wi-Fi, off
+  - switch "Bluetooth, on" [checked]
+  - text: Bluetooth, on
+  - switch "Focus held"
+  - text: Focus held
+  - switch "Airplane mode, off and locked" [disabled]
+  - text: Airplane mode, off and locked
+  - switch "Hotspot, on and locked" [checked] [disabled]
+  - text: Hotspot, on and locked

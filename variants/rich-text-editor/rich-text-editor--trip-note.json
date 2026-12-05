@@ -1,0 +1,14 @@
+{
+  "id": "rich-text-editor--trip-note",
+  "entry": "rich-text-editor",
+  "title": "Trip note",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A toolbar with aria-pressed toggles that follow the caret over an editing region, shortcuts for bold, italic and underline, a paste kept as plain text, read only, an empty placeholder, and the small document the editor keeps.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "rich-text-editor/NoteEditor.tsx",
+  "position": 1,
+  "siteKinds": ["product-app", "editorial"]
+}

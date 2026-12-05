@@ -1,0 +1,437 @@
+<main class="sp" id="sp-top">
+  <h1>Input group</h1>
+  <p class="lead">
+    A field welded to text, an icon, a button or a select at its ends. One
+    outline holds the parts, and the focus ring is drawn round the whole group.
+    Tab through the groups and press Clear. A made-up lending desk, nothing is
+    sent.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Text addons</h2>
+      <p class="note">
+        A prefix or a suffix is part of the answer: it says what the number is.
+      </p>
+      <div class="field">
+        <label for="ig-deposit">Deposit</label>
+        <div class="ig">
+          <span class="add" id="ig-deposit-prefix">$</span
+          ><input
+            id="ig-deposit"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            value="25"
+            aria-describedby="ig-deposit-prefix ig-deposit-suffix"
+          /><span class="add" id="ig-deposit-suffix">.00</span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="ig-site">Club website</label>
+        <div class="ig">
+          <span class="add" id="ig-site-prefix">https://</span
+          ><input
+            id="ig-site"
+            type="text"
+            autocomplete="off"
+            value="harbour-reads"
+            aria-describedby="ig-site-prefix ig-site-suffix"
+          /><span class="add" id="ig-site-suffix">.example</span>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Icon addon</h2>
+      <p class="note">
+        The icon is drawn, not read: the label says what the field is for.
+      </p>
+      <div class="field">
+        <label for="ig-find">Find a book</label>
+        <div class="ig">
+          <span class="add" aria-hidden="true">
+            <svg class="ic" viewBox="0 0 20 20">
+              <circle cx="9" cy="9" r="6" />
+              <path d="m14 14 4 4" /></svg></span
+          ><input
+            id="ig-find"
+            type="search"
+            autocomplete="off"
+            placeholder="Title or author"
+          />
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Button addon</h2>
+      <p class="note">
+        Type a number, then press Clear: the button empties the field it is
+        welded to.
+      </p>
+      <form method="dialog">
+        <div class="field">
+          <label for="ig-card">Library card number</label>
+          <div class="ig">
+            <input
+              id="ig-card"
+              type="text"
+              autocomplete="off"
+              placeholder="HR-20418"
+            /><button type="reset" class="addbtn">Clear</button>
+          </div>
+        </div>
+      </form>
+    </section>
+    <section class="cell">
+      <h2 class="state">Select addon</h2>
+      <p class="note">
+        A calling code chosen from a list, welded to the number it belongs to.
+      </p>
+      <div class="field">
+        <span class="cap" id="ig-phone-name">Phone number</span>
+        <div class="ig" role="group" aria-labelledby="ig-phone-name">
+          <select class="addsel" aria-label="Calling code">
+            <option>+44</option>
+            <option>+81</option>
+            <option>+1</option>
+          </select>
+          <input
+            id="ig-phone"
+            type="tel"
+            autocomplete="off"
+            aria-label="Number without the code"
+            value="20 7946 0000"
+          />
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">
+        Real hover on the first group. The second holds the hover on.
+      </p>
+      <div class="field">
+        <label for="ig-hover-real">Deposit</label>
+        <div class="ig">
+          <span class="add">$</span
+          ><input
+            id="ig-hover-real"
+            type="text"
+            autocomplete="off"
+            value="25"
+          />
+        </div>
+      </div>
+      <div class="field">
+        <label for="ig-hover-held">Deposit, hover held on</label>
+        <div class="ig is-hover">
+          <span class="add">$</span
+          ><input
+            id="ig-hover-held"
+            type="text"
+            autocomplete="off"
+            value="25"
+          />
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">
+        Press Tab for the real ring on the group. The second holds it on.
+      </p>
+      <div class="field">
+        <label for="ig-focus-real">Deposit</label>
+        <div class="ig">
+          <span class="add">$</span
+          ><input
+            id="ig-focus-real"
+            type="text"
+            autocomplete="off"
+            value="25"
+          />
+        </div>
+      </div>
+      <div class="field">
+        <label for="ig-focus-held">Deposit, focus held on</label>
+        <div class="ig is-focus">
+          <span class="add">$</span
+          ><input
+            id="ig-focus-held"
+            type="text"
+            autocomplete="off"
+            value="25"
+          />
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Error</h2>
+      <p class="note">
+        The whole group takes the red edge, and the message names the problem.
+      </p>
+      <div class="field">
+        <label for="ig-error">Deposit</label>
+        <div class="ig is-error">
+          <span class="add">$</span
+          ><input
+            id="ig-error"
+            type="text"
+            autocomplete="off"
+            value="2x"
+            aria-invalid="true"
+            aria-describedby="ig-error-text"
+          />
+        </div>
+        <p class="msg" id="ig-error-text">
+          <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="10" cy="10" r="8" />
+            <path d="M7 7l6 6M13 7l-6 6" /></svg
+          ><span><strong>Error:</strong> Use digits only.</span>
+        </p>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Disabled</h2>
+      <p class="note">
+        Locked while a loan is open: no part of the group takes focus.
+      </p>
+      <div class="field">
+        <label for="ig-off">Library card number</label>
+        <div class="ig">
+          <input
+            id="ig-off"
+            type="text"
+            autocomplete="off"
+            value="HR-20418"
+            disabled
+          /><button type="button" class="addbtn" disabled>Clear</button>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Two sizes</h2>
+      <p class="note">
+        Default is 44 px tall inside its edge and large is 56 px. No size is
+        smaller: a finger needs 44 px.
+      </p>
+      <div class="field">
+        <label for="ig-size-default">Default</label>
+        <div class="ig">
+          <span class="add">$</span
+          ><input
+            id="ig-size-default"
+            type="text"
+            autocomplete="off"
+            value="25"
+          />
+        </div>
+      </div>
+      <div class="field">
+        <label for="ig-size-large">Large</label>
+        <div class="ig is-large">
+          <span class="add">$</span
+          ><input
+            id="ig-size-large"
+            type="text"
+            autocomplete="off"
+            value="25"
+          />
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp form {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .field {
+    display: grid;
+    gap: 6px;
+  }
+  .sp .field label,
+  .sp .cap {
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  .sp .ig {
+    display: flex;
+    align-items: stretch;
+    min-width: 0;
+    min-height: 46px;
+    border: 1px solid #6b6b6b;
+    border-radius: 10px;
+    background: #0f0f0f;
+    overflow: hidden;
+  }
+  .sp .ig.is-large {
+    min-height: 58px;
+    font-size: 1.125rem;
+  }
+  .sp .ig:hover,
+  .sp .ig.is-hover {
+    border-color: #b3b3b3;
+  }
+  .sp .ig:focus-within,
+  .sp .ig.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+    border-color: #7cb7ff;
+  }
+  .sp .ig.is-error {
+    border-color: #ff8a80;
+  }
+  .sp .ig input,
+  .sp .ig select,
+  .sp .ig button {
+    font: inherit;
+    color: inherit;
+    border: 0;
+    border-radius: 0;
+    outline: none;
+  }
+  .sp .ig input {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    padding: 0 12px;
+    background: transparent;
+  }
+  .sp .ig input::placeholder {
+    color: #8f8f8f;
+    opacity: 1;
+  }
+  .sp .add {
+    display: flex;
+    flex: none;
+    align-items: center;
+    padding: 0 12px;
+    background: #1f1f1f;
+    color: #d4d4d4;
+    white-space: nowrap;
+  }
+  .sp .add:first-child {
+    border-right: 1px solid #4a4a4a;
+  }
+  .sp .add:last-child {
+    border-left: 1px solid #4a4a4a;
+  }
+  .sp .addbtn,
+  .sp .addsel {
+    flex: none;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    background: #1f1f1f;
+    cursor: pointer;
+  }
+  .sp .addbtn {
+    border-left: 1px solid #4a4a4a;
+    font-weight: 500;
+  }
+  .sp .addsel {
+    border-right: 1px solid #4a4a4a;
+  }
+  .sp .addbtn:hover {
+    background: #2c2c2c;
+  }
+  .sp .addbtn:active {
+    background: #3a3a3a;
+  }
+  .sp .ig:has(input:disabled) {
+    border-color: #4a4a4a;
+    color: #9a9a9a;
+    cursor: not-allowed;
+  }
+  .sp .ig:has(input:disabled) .addbtn {
+    background: #181818;
+    cursor: not-allowed;
+  }
+  .sp .ic {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sp .msg {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #ffb4ac;
+  }
+  .sp .msg .ic {
+    margin-top: 1px;
+    stroke: #ff8a80;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .ig,
+    .sp .addbtn {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+    }
+  }
+</style>

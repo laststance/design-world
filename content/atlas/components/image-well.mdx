@@ -1,0 +1,101 @@
+---
+title: 'Image well'
+description: 'An image well is a square that shows a picture and is also the place the next one is put, by dropping a file on it, pasting one into it or choosing one with the picker, so that what is shown is the value that will be kept.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Image drop target'
+  - 'Avatar upload'
+describedAs:
+  - 'the square on a settings page where you drop a photo of yourself'
+  - 'a frame that shows your current photo and swaps it when you drag a new image onto it'
+  - 'the spot on a profile page where you click to pick a new face picture'
+  - 'a square placeholder with a little picture icon that lights up when an image is dragged over it'
+  - 'the box where you can paste a screenshot and see it appear in the same place'
+describedAsJa:
+  - '設定ページで、自分の写真をドロップして入れる四角い枠'
+  - '今の写真を見せていて、新しい画像をドラッグして重ねると入れ替わる枠'
+  - 'プロフィール画面で、クリックして新しい顔写真を選ぶ場所'
+  - '小さな画像のアイコンが入っていて、画像を近づけると光る正方形'
+  - 'スクリーンショットを貼り付けると、その場にすぐ表示される画像の箱'
+notTheSameAs:
+  - entry: file-upload
+    difference: 'adds files of any kind and lists them as rows with their progress; an image well shows one picture as its value and has no list'
+  - entry: avatar
+    difference: 'a picture shown as a display, often round, that cannot be changed where it stands; an image well is the editable kind and may be drawn like an avatar'
+  - entry: image-cropper
+    difference: 'chooses which part of a picture is kept once it is in; an image well is how the picture gets in'
+usedFor: 'Account pages, shop listings and project settings use an image well for the one picture that stands for something: a person, a product, a cover. It shows the current picture and takes the next by a drop, a paste or the file picker, so that the picture on the screen is the value that will be saved. It also says when a file is the wrong kind or too heavy, and keeps the old picture.'
+checks:
+  - 'The well shows the current picture at all times, and a file that is dropped, pasted or chosen replaces it, so that what is shown is the value.'
+  - 'A drag of files over the well lights it as a drop target in a way that is not only a colour, and a drag of text or a link does not light it.'
+  - 'Enter or Space on the well opens the file picker, Delete removes the picture, and a press anywhere on the well works for a mouse and for a finger.'
+  - 'A file of the wrong kind or over the size limit is turned away in words that name the file, and the picture that was there stays.'
+  - 'While a file is read the well shows that it is loading, and the page says in words when a picture arrives, replaces another or is removed.'
+read:
+  - title: 'Image well (image drop target)'
+    url: 'https://vocab.design/image-well'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the line between an image well, a file upload, an avatar and a drop zone, and the edit commands a well is expected to answer'
+  - title: 'Image wells'
+    url: 'https://developer.apple.com/design/human-interface-guidelines/image-wells'
+    publisher: 'Apple Human Interface Guidelines'
+    kind: 'Guidelines'
+    lookFor: 'what people expect of an image well: a new image dragged in, copy, paste and delete, and a default image shown again when it is cleared'
+  - title: 'File drag and drop'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/API/HTML_Drag_and_Drop_API/File_drag_and_drop'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'how a page takes the files of a drop, and why the dragover event has to be cancelled for a drop to happen'
+see: []
+platform: any
+tier: 2
+siteKinds:
+  - product-app
+  - shop
+search:
+  keywords:
+    - image drop target
+    - avatar upload
+    - square
+    - settings
+    - page
+    - you
+    - photo
+    - yourself
+    - frame
+    - shows
+    - your
+    - current
+    - swaps
+    - drag
+    - new
+    - spot
+    - profile
+    - click
+    - pick
+    - face
+    - picture
+    - placeholder
+    - little
+    - icon
+    - lights
+    - dragged
+    - box
+    - can
+    - paste
+    - screenshot
+    - see
+    - appear
+    - same
+    - place
+    - 設定ページで、自分の写真をドロップして入れる四角い枠
+    - 今の写真を見せていて、新しい画像をドラッグして重ねると入れ替わる枠
+    - プロフィール画面で、クリックして新しい顔写真を選ぶ場所
+    - 小さな画像のアイコンが入っていて、画像を近づけると光る正方形
+    - スクリーンショットを貼り付けると、その場にすぐ表示される画像の箱
+---
+
+<EntryPage />

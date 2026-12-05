@@ -1,0 +1,14 @@
+{
+  "id": "comment--thread",
+  "entry": "comment",
+  "title": "A comment thread and its states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "One comment with its author, time, Edited marker and 44 px actions, then a thread with an indent limit, a sending comment, a failed one with Retry, a deleted tombstone and a collapsed thread.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "comment/thread.html",
+  "position": 1,
+  "siteKinds": ["product-app", "editorial"]
+}
