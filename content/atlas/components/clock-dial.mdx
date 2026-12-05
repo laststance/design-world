@@ -1,0 +1,97 @@
+---
+title: Clock Dial
+description: A clock dial is a round, clock-face time picker where the hand is dragged to the hour and then to the minute.
+type: term
+mode: wide
+area: components
+otherNames:
+  - Dial time picker
+describedAs:
+  - a round clock face where you drag the hand to choose a time
+  - a time chooser that looks like the wall clock instead of a list of numbers
+  - pick the hour on a circle, and then the circle changes so you pick the minutes
+  - the big circle with numbers around the edge and one knob you slide about
+  - the way a phone asks what time to set an alarm for, with a hand you swing round
+describedAsJa:
+  - ドラッグして時刻を決める、丸い時計の文字盤
+  - 数字の一覧ではなく壁掛け時計のような見た目の時刻入力
+  - まず円の上で時を選び、次に円が切り替わって分を選ぶもの
+  - 縁に数字が並び、つまみを動かして決める大きな円
+  - スマホでアラームの時刻を決めるときの、針をぐるっと回す画面
+notTheSameAs:
+  - entry: slider
+    difference: a slider moves along a straight line, where the hand of a clock dial turns round a centre and wraps from 12 to 1
+usedFor: 'A booking form, an alarm or a reminder uses it where a person sets one time of day on a phone or a tablet. Dragging a hand round a face is quick with a finger, and the two steps make clear what is being set, first the hour and then the minute. Because a drag is slow for a time that is known already, a dial should always come with typed fields that reach the same time.'
+checks:
+  - A press or a drag on the face sets the hour under the pointer, the hand turns to it, and lifting the pointer moves on to the minute.
+  - The hand takes the short way round the top, so going from 11 to 1 turns it 60 degrees and not 300.
+  - The face works by keyboard as a slider (the arrow keys step, Page Up and Page Down step by more, Home and End go to the ends, Enter sets the step), and typed hour and minute fields reach the same time.
+  - An hour the booking is closed in is struck out on the face, refused when it is pressed or typed, and said to be closed in words.
+  - A field that holds text that is no hour or minute is marked and says what it wants in words, and the AM and PM buttons are pressed buttons of 44 by 44 px or more.
+read:
+  - title: Wheel Picker vs. Time Field vs. Clock Dial
+    url: https://namethatui.com/web/time-pickers
+    publisher: NameThatUI
+    kind: Glossary
+    lookFor: how a clock dial differs from a wheel picker and a typed time field, and the two-step gesture
+  - title: Time pickers
+    url: https://m3.material.io/components/time-pickers/overview
+    publisher: Material Design 3
+    kind: Guidelines
+    lookFor: the time picker with a dial and the one with typed input, and the switch between them
+  - title: Time Clock
+    url: https://mui.com/x/react-date-pickers/time-clock/
+    publisher: MUI
+    kind: Documentation
+    lookFor: a clock face that sets the hour and then the minute as a component of its own
+  - title: Time picker
+    url: https://vocab.design/time-picker
+    publisher: vocab.design
+    kind: Reference
+    lookFor: a time of day chosen on a dial that is tapped round, or from hour and minute lists
+see: []
+platform: any
+tier: 3
+search:
+  keywords:
+    - dial time picker
+    - round
+    - clock
+    - face
+    - you
+    - drag
+    - hand
+    - choose
+    - chooser
+    - looks
+    - like
+    - wall
+    - instead
+    - list
+    - numbers
+    - pick
+    - hour
+    - circle
+    - changes
+    - minutes
+    - big
+    - around
+    - edge
+    - one
+    - knob
+    - slide
+    - way
+    - phone
+    - asks
+    - what
+    - set
+    - alarm
+    - swing
+    - ドラッグして時刻を決める、丸い時計の文字盤
+    - 数字の一覧ではなく壁掛け時計のような見た目の時刻入力
+    - まず円の上で時を選び、次に円が切り替わって分を選ぶもの
+    - 縁に数字が並び、つまみを動かして決める大きな円
+    - スマホでアラームの時刻を決めるときの、針をぐるっと回す画面
+---
+
+<EntryPage />

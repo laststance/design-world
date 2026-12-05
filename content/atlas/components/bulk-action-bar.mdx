@@ -1,0 +1,104 @@
+---
+title: Bulk Action Bar
+description: A bulk action bar appears once one or more rows of a list or table are ticked, and shows how many are ticked, the actions that apply to all of them and a button that clears the selection.
+type: term
+mode: wide
+area: components
+otherNames:
+  - Batch action bar
+describedAs:
+  - a strip that pops up once you tick some rows, with buttons for doing the same thing to all of them
+  - the bar at the bottom that says how many items are chosen and offers delete or move
+  - a row of buttons that takes the place of the table's toolbar when you pick several things
+  - the thing that shows "3 selected" and an x to untick everything
+  - a floating panel of actions that disappears again when nothing is ticked
+describedAsJa:
+  - いくつか行にチェックを入れると現れる、まとめて同じ操作をするためのボタンの帯
+  - 何件選んだかを出して、削除や移動を選ばせる、画面下のバー
+  - 複数の項目を選ぶと表の上のツールバーの代わりに出てくるボタンの列
+  - 「3件選択中」と表示され、全部の選択を外す×が付いているもの
+  - 何もチェックされていないときは消える、操作ボタンを載せた浮かぶパネル
+notTheSameAs:
+  - entry: checkbox
+    difference: a check box ticks one row, where the bulk action bar is what the ticked rows bring in, the count and the actions for all of them
+  - entry: table
+    difference: a table lists the rows, where the bulk action bar acts on the ones that are ticked
+usedFor: 'A table of orders, mail, files or tasks uses it so that a person can do one thing to many rows without opening each. It shows only while something is ticked, says how many rows the actions will touch, and offers a way out that unticks them all. Placed away from the rows, it keeps the row actions free of mistakes, which is why they are switched off while it shows.'
+checks:
+  - Ticking one row makes the bar appear with the count of ticked rows, and unticking the last row, pressing Clear or pressing Escape takes the bar away.
+  - The check box of the header is empty, mixed or full for none, some and all of the rows, and a press on it ticks every row or none.
+  - The bar is announced politely in a live region when the count changes, and it never covers the last row, because the end of the page keeps room for it.
+  - While the bar shows, each row's own action is off, an action that cannot apply to the selection says why in words, and Delete asks a second question with the focus on the safe answer.
+  - Every check box and every action has a target of 44 by 44 px on a touch screen, and the focus returns to the header's check box when the bar goes away from under it.
+read:
+  - title: Bubble Menu vs. Bulk Action Bar
+    url: https://namethatui.com/web/selection-toolbar
+    publisher: NameThatUI
+    kind: Glossary
+    lookFor: when the bar appears, where it stands, what it holds and how it differs from a bubble menu
+  - title: Data table usage
+    url: https://carbondesignsystem.com/components/data-table/usage/
+    publisher: Carbon Design System
+    kind: Guidelines
+    lookFor: the batch action bar that appears at the top of the table once an item is selected, and the row actions that are off while it shows
+  - title: Bulk actions
+    url: https://vocab.design/bulk-actions
+    publisher: vocab.design
+    kind: Reference
+    lookFor: selecting several rows and applying one command to all of them through a bar that reports its count
+see: []
+platform: web
+tier: 2
+search:
+  keywords:
+    - batch action bar
+    - strip
+    - pops
+    - once
+    - you
+    - tick
+    - some
+    - rows
+    - buttons
+    - doing
+    - same
+    - thing
+    - all
+    - them
+    - bottom
+    - says
+    - many
+    - items
+    - chosen
+    - offers
+    - delete
+    - move
+    - row
+    - takes
+    - place
+    - table's
+    - toolbar
+    - pick
+    - several
+    - things
+    - shows
+    - '3'
+    - selected
+    - x
+    - untick
+    - everything
+    - floating
+    - panel
+    - actions
+    - disappears
+    - again
+    - nothing
+    - ticked
+    - いくつか行にチェックを入れると現れる、まとめて同じ操作をするためのボタンの帯
+    - 何件選んだかを出して、削除や移動を選ばせる、画面下のバー
+    - 複数の項目を選ぶと表の上のツールバーの代わりに出てくるボタンの列
+    - 「3件選択中」と表示され、全部の選択を外す×が付いているもの
+    - 何もチェックされていないときは消える、操作ボタンを載せた浮かぶパネル
+---
+
+<EntryPage />

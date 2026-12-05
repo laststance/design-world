@@ -1,0 +1,106 @@
+/**
+ * The Tailwind classes of the bulk action bar specimen. Only that specimen loads this file, so a build that shows none
+ * of it holds no rule of these classes (`../shared/class-names.ts` says why).
+ *
+ * A look that follows the pointer or the keyboard (`hover:`, `active:`, `focus-visible:`) is written twice on purpose:
+ * once behind its own selector on a real control, and once pinned as plain classes on the sample of the state key. A
+ * Tailwind class has to appear whole in a source file, so the two cannot be built from one string.
+ */
+
+/** The table of parcels: it takes the width of the page and never more. */
+export const TABLE_CLASS = 'w-full border-collapse text-left text-sm'
+
+/** A cell of the header row. */
+export const HEAD_CELL_CLASS =
+  'border-b border-white/10 px-2 py-2 text-xs font-semibold tracking-wide text-neutral-300 uppercase'
+
+/** A row: 64 px tall at least, so that a finger has a target. A ticked row (`data-selected`) is lighter. */
+export const ROW_CLASS =
+  'h-16 border-b border-white/10 data-selected:bg-white/10 motion-safe:transition-colors motion-safe:duration-150'
+
+/** A cell of a body row. */
+export const CELL_CLASS = 'px-2 py-2 align-middle'
+
+/** The cell of a check box: 56 px wide, so that the check box has room for a 48 px target. */
+export const CHECK_CELL_CLASS = 'w-14 px-2 py-2 text-center align-middle'
+
+/** The words under a parcel's name. */
+export const CONTENT_CLASS = 'block text-neutral-300'
+
+/**
+ * A check box: 20 px, with a stretched `::after` that makes its target 48 px. It is white and holds a mark when it is
+ * ticked or mixed, and a white outline stands off it while the keyboard is on it.
+ */
+export const CHECKBOX_CLASS =
+  'relative inline-flex size-5 shrink-0 scroll-mb-44 cursor-pointer items-center justify-center rounded border border-white/50 bg-neutral-900 text-neutral-950 after:absolute after:-inset-3.5 after:content-[""] hover:border-white data-checked:border-white data-checked:bg-white data-indeterminate:border-white data-indeterminate:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+
+/** The pinned look of a check box in the states of the key. */
+export const PINNED_CHECKBOX_CLASS = {
+  rest: 'border-white/50 bg-neutral-900',
+  hover: 'border-white bg-neutral-900',
+  focus:
+    'border-white/50 bg-neutral-900 outline-2 outline-offset-2 outline-white',
+  checked: 'border-white bg-white',
+} as const
+
+/** The face of a check box in the state key. */
+export const SAMPLE_CHECKBOX_CLASS =
+  'inline-flex size-5 shrink-0 items-center justify-center rounded border text-neutral-950'
+
+/** The mark in a check box: a tick, or a dash for a mixed selection. */
+export const MARK_CLASS = 'text-sm leading-none font-bold'
+
+/** A parcel's status: a word, never a colour alone. */
+export const STATUS_CLASS = 'text-neutral-100'
+
+/** A control of the list that is not a check box: the row's Details, the Reset button. 36 px, 44 on a touch screen. */
+export const QUIET_BUTTON_CLASS =
+  'relative inline-flex h-9 shrink-0 any-pointer-coarse:h-11 items-center justify-center rounded-md border border-white/15 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:border-white/10 disabled:bg-transparent disabled:text-neutral-400 motion-safe:transition-colors motion-safe:duration-150'
+
+/** The face of a row's Details button while it is off, for the state key. */
+export const SAMPLE_QUIET_OFF_CLASS =
+  'inline-flex h-9 shrink-0 items-center justify-center rounded-md border border-white/10 px-3 text-sm font-medium text-neutral-400'
+
+/** The bar: it floats at the bottom centre of the window, over the end of the page, which keeps room for it. */
+export const BAR_CLASS =
+  'fixed inset-x-0 bottom-4 z-10 mx-auto flex w-[min(36rem,calc(100vw-1.5rem))] flex-wrap items-center gap-2 rounded-xl border border-white/20 bg-neutral-800 p-2 pl-4 shadow-[0_16px_48px_rgb(0_0_0/0.6)] motion-safe:transition-[opacity,translate] motion-safe:duration-150 starting:translate-y-2 starting:opacity-0'
+
+/** The count in the bar. */
+export const COUNT_CLASS = 'mr-auto text-sm font-semibold text-neutral-50'
+
+/**
+ * An action of the bar: 40 px tall, 44 on a touch screen. An action that is off (`aria-disabled`) stays where the
+ * keyboard can reach it and says why in words beside it.
+ */
+export const ACTION_CLASS =
+  'inline-flex h-10 any-pointer-coarse:h-11 shrink-0 cursor-pointer items-center justify-center rounded-md border border-white/20 bg-white/5 px-3 text-sm font-medium text-neutral-50 hover:bg-white/15 active:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-disabled:cursor-not-allowed aria-disabled:border-dashed aria-disabled:border-white/20 aria-disabled:bg-transparent aria-disabled:text-neutral-400 aria-disabled:hover:bg-transparent motion-safe:transition-colors motion-safe:duration-150'
+
+/** The pinned look of an action in each state the pointer and the keyboard make, for the samples of the state key. */
+export const PINNED_ACTION_CLASS = {
+  rest: 'border-white/20 bg-white/5',
+  hover: 'border-white/20 bg-white/15',
+  focus: 'border-white/20 bg-white/5 outline-2 outline-offset-2 outline-white',
+  press: 'border-white/20 bg-white/5',
+  off: 'border-dashed border-white/20 bg-transparent text-neutral-400',
+} as const
+
+/** The face of an action in the state key. */
+export const SAMPLE_ACTION_CLASS =
+  'inline-flex h-10 shrink-0 items-center justify-center rounded-md border px-3 text-sm font-medium text-neutral-50'
+
+/** The Delete action, which asks for a second press. */
+export const DANGER_CLASS = 'border-rose-400/60'
+
+/** The sentence in the bar that says why an action is off, or what is asked. */
+export const BAR_NOTE_CLASS = 'basis-full text-xs text-neutral-300'
+
+/** The sentence above the table that says what the last move did. */
+export const MESSAGE_CLASS = 'min-h-5 text-sm text-neutral-300'
+
+/** A sample bar in the state key: the bar's look in flow, not floating. */
+export const SAMPLE_BAR_CLASS =
+  'flex flex-wrap items-center gap-2 rounded-xl border border-white/20 bg-neutral-800 p-2 pl-4'
+
+/** The words that stand where the list is empty. */
+export const EMPTY_CLASS =
+  'grid min-h-24 place-items-center rounded-lg border border-dashed border-white/25 px-3 text-center text-sm text-neutral-300'
