@@ -1,5 +1,5 @@
-import { parseHex, toHex } from '../../lib/colour-vision.ts'
-import type { Srgb } from '../../lib/colour-vision.ts'
+import { parseHex, toHex } from './colour-vision.ts'
+import type { Srgb } from './colour-vision.ts'
 
 /**
  * Cuts a gradient of the dark panel into flat stripes, the picture of a screen that has only a few levels across the

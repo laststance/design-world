@@ -216,6 +216,7 @@ function runsOf(rows: readonly Srgb[]): { colour: Srgb; length: number }[] {
       Math.round(row[1]),
       Math.round(row[2]),
     ]
+    // A row of the colour the last run has extends it; any other colour starts the next run
     if (last !== undefined && last.colour.join() === rounded.join()) {
       last.length += 1
     } else {
@@ -273,6 +274,7 @@ async function compareBackdrops(
       let count = 0
       // Each pixel outside the card
       for (let y = 0; y < one.height; y++) {
+        // Each pixel of the row
         for (let x = 0; x < one.width; x++) {
           // The card is the same in both pictures and is no backdrop
           if (
@@ -327,6 +329,7 @@ async function hoverRulesOutsideHoverMedia(page: Page): Promise<string[]> {
     const walk = (rules: CSSRuleList, isInsideHoverMedia: boolean): void => {
       // Each rule of the list
       for (const rule of Array.from(rules)) {
+        // A media rule holds more rules, which are hover rules only outside a hover query
         if (rule instanceof CSSMediaRule) {
           walk(
             rule.cssRules,
@@ -493,6 +496,7 @@ test.describe(
         await expect(page.getByText('at least 48 degrees apart')).toBeVisible()
       })
 
+      // The two ways of seeing that the page simulates
       for (const vision of ['deuteranopia', 'protanopia'] as const) {
         // protects=the view that shows the palette as a reader with colour vision loss sees it; fails_when=the filter paints a colour the simulation does not, or the six bars stand closer than the table says; no_claim=real vision
         test(`shows the bars under ${vision} as the simulation computes them, and the six stay apart as far as the table says`, async ({
@@ -564,19 +568,29 @@ test.describe(
           Protanopia: 'Protanopia, simulated',
         }
 
-        // Act and Assert
+        // Act
+        const shown: boolean[] = []
         // Each view by the mouse
         for (const [view, note] of Object.entries(notes)) {
           await choose(page, view)
-          await expect(page.getByText(note)).toBeVisible()
+          shown.push(await page.getByText(note).isVisible())
         }
         await page.locator('#v-colour').focus()
-        await page.keyboard.press('ArrowRight')
-        await expect(page.locator('#v-grey')).toBeChecked()
-        await page.keyboard.press('ArrowRight')
-        await expect(page.locator('#v-deut')).toBeChecked()
-        await page.keyboard.press('ArrowRight')
-        await expect(page.locator('#v-prot')).toBeChecked()
+        const checkedAfterEachArrow: string[] = []
+        // Three presses of the right arrow, from the first view
+        for (let press = 0; press < 3; press++) {
+          await page.keyboard.press('ArrowRight')
+          checkedAfterEachArrow.push(
+            await page.evaluate(
+              () =>
+                document.querySelector('input[name="view"]:checked')?.id ?? '',
+            ),
+          )
+        }
+
+        // Assert
+        expect(shown).toEqual([true, true, true, true])
+        expect(checkedAfterEachArrow).toEqual(['v-grey', 'v-deut', 'v-prot'])
         await expect(page.getByText('Protanopia, simulated')).toBeVisible()
       })
 
@@ -607,7 +621,8 @@ test.describe(
         await page.setViewportSize({ width: 1280, height: 800 })
         await openSpecimen(page, VARIANT)
 
-        // Act and Assert
+        // Act
+        const violations: Record<string, unknown[]> = {}
         // Each view the page offers
         for (const view of [
           'Colour',
@@ -616,8 +631,16 @@ test.describe(
           'Protanopia',
         ]) {
           await choose(page, view)
-          expect((await axeResultsOf(page)).violations).toEqual([])
+          violations[view] = (await axeResultsOf(page)).violations
         }
+
+        // Assert
+        expect(violations).toEqual({
+          Colour: [],
+          Greyscale: [],
+          Deuteranopia: [],
+          Protanopia: [],
+        })
       })
     })
 
@@ -627,6 +650,7 @@ test.describe(
     test.describe('Color banding, dark panel', () => {
       const VARIANT = 'color-banding--dark-panel'
 
+      // Each width the panel is drawn at
       for (const { width, height } of WINDOWS) {
         // protects=the demonstration matching its arithmetic at the size drawn, and the grain keeping the level; fails_when=the grain lightens the panel, the stripes are under 8 px or under 3 levels, or the panel is not 176 px; no_claim=how a display with fewer levels draws the smooth panel
         test(`at ${width} px draws the panel 176 px tall with twelve stripes of 8 px or more that step by 3 levels or more, and the grain panel is as light as the smooth one`, async ({
@@ -668,7 +692,9 @@ test.describe(
           runs.forEach((run, at) => {
             expect(run.length).toBeGreaterThanOrEqual(8)
             const before = runs[at - 1]
+            // The first stripe has none before it to differ from
             if (before !== undefined) {
+              // Each of red, green and blue
               for (let channel = 0; channel < 3; channel++) {
                 expect(
                   Math.abs(
@@ -820,7 +846,8 @@ test.describe(
         await page.setViewportSize({ width: 1280, height: 800 })
         await openSpecimen(page, VARIANT)
 
-        // Act and Assert
+        // Act
+        const violations: Record<string, unknown[]> = {}
         // Each drawing the page offers
         for (const drawing of [
           'Smooth',
@@ -828,8 +855,15 @@ test.describe(
           'Twelve levels with grain',
         ]) {
           await choose(page, drawing)
-          expect((await axeResultsOf(page)).violations).toEqual([])
+          violations[drawing] = (await axeResultsOf(page)).violations
         }
+
+        // Assert
+        expect(violations).toEqual({
+          Smooth: [],
+          'Twelve levels, simulated': [],
+          'Twelve levels with grain': [],
+        })
       })
     })
 
@@ -839,7 +873,9 @@ test.describe(
     test.describe('Aurora UI, blobs and card', () => {
       const VARIANT = 'aurora-ui--blobs-and-card'
 
+      // Each width the stage is drawn at
       for (const { width, height } of WINDOWS) {
+        // Each base the backdrop stands on
         for (const base of ['Dark', 'Light']) {
           // protects=that Grainy is seen and does not change the picture's level; fails_when=the backdrops differ by under 3 of 255 or the mean level moves by over 2; no_claim=the drifting state
           test(`at ${width} px on the ${base.toLowerCase()} base, Grainy differs from Smooth by 3 of 255 or more per pixel on the backdrop and moves its mean level by 2 or less`, async ({
@@ -919,12 +955,21 @@ test.describe(
         await page.setViewportSize({ width: 1280, height: 800 })
         await openSpecimen(page, VARIANT)
 
-        // Act and Assert
+        // Act
+        const violations: Record<string, unknown[]> = {}
         // Each state a reader can choose
         for (const state of ['Dark', 'Light', 'Drifting', 'Grainy']) {
           await choose(page, state)
-          expect((await axeResultsOf(page)).violations).toEqual([])
+          violations[state] = (await axeResultsOf(page)).violations
         }
+
+        // Assert
+        expect(violations).toEqual({
+          Dark: [],
+          Light: [],
+          Drifting: [],
+          Grainy: [],
+        })
       })
     })
 
@@ -934,6 +979,7 @@ test.describe(
     test.describe('Color coding, week', () => {
       const VARIANT = 'color-coding--week'
 
+      // Each count of categories the page offers, with the step its note states
       for (const [label, count, printedStep] of [
         ['4 categories', 4, 90],
         ['8 categories', 8, 45],
@@ -978,6 +1024,7 @@ test.describe(
         })
       }
 
+      // Each width the page is judged at, and the stage's own window
       for (const { width, height } of [...WINDOWS, STAGE_WINDOW]) {
         // protects=that the heading and the choice just pressed stay where they are; fails_when=a longer list moves either; no_claim=the position of the lists below
         test(`at ${width} px choosing 4, 8, 14 and 4 categories moves neither the heading nor the choice just pressed, by 0 px`, async ({
@@ -989,7 +1036,8 @@ test.describe(
           const heading = page.getByRole('heading', { name: 'Color coding' })
           const headingAtStart = await pageTop(heading)
 
-          // Act and Assert
+          // Act
+          const moves: { choice: number; heading: number }[] = []
           // Each choice in turn, and the first again
           for (const label of [
             '4 categories',
@@ -1001,9 +1049,19 @@ test.describe(
             const choiceBefore = await pageTop(choice)
             await choice.click()
             await expect(choice.locator('input')).toBeChecked()
-            expect(await pageTop(choice)).toBe(choiceBefore)
-            expect(await pageTop(heading)).toBe(headingAtStart)
+            moves.push({
+              choice: (await pageTop(choice)) - choiceBefore,
+              heading: (await pageTop(heading)) - headingAtStart,
+            })
           }
+
+          // Assert
+          expect(moves).toEqual([
+            { choice: 0, heading: 0 },
+            { choice: 0, heading: 0 },
+            { choice: 0, heading: 0 },
+            { choice: 0, heading: 0 },
+          ])
         })
       }
 
@@ -1050,12 +1108,20 @@ test.describe(
         await page.setViewportSize({ width: 1280, height: 800 })
         await openSpecimen(page, VARIANT)
 
-        // Act and Assert
+        // Act
+        const violations: Record<string, unknown[]> = {}
         // Each count the page offers
         for (const label of ['4 categories', '8 categories', '14 categories']) {
           await choose(page, label)
-          expect((await axeResultsOf(page)).violations).toEqual([])
+          violations[label] = (await axeResultsOf(page)).violations
         }
+
+        // Assert
+        expect(violations).toEqual({
+          '4 categories': [],
+          '8 categories': [],
+          '14 categories': [],
+        })
       })
     })
 
@@ -1064,6 +1130,7 @@ test.describe(
     // ---------------------------------------------------------------------------------------------------------------
     for (const variant of VARIANTS) {
       test.describe(`${variant}, the rules of a specimen`, () => {
+        // Each width the page is judged at, and the stage's own window
         for (const { width, height } of [...WINDOWS, STAGE_WINDOW]) {
           // protects=a page that fits its window with targets and words a reader can use; fails_when=a sideways overflow, a target under 44 px or a word under 12 px; no_claim=the words' contrast
           test(`at ${width} px has no sideways overflow, every target is 44 px or more and no word is under 12 px`, async ({

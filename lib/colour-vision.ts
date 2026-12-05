@@ -349,6 +349,7 @@ export function leastPairwiseDistance(
   let closest: ClosestPair = { distance: Infinity, first: 0, second: 1 }
   // Every pair, once
   for (let first = 0; first < seen.length; first++) {
+    // Every colour after the first, so that no pair is counted twice
     for (let second = first + 1; second < seen.length; second++) {
       const one = seen[first]
       const other = seen[second]
