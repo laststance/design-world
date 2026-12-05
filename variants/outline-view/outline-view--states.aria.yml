@@ -1,0 +1,65 @@
+- main:
+  - heading "Outline view" [level=1]
+  - paragraph: A list that nests. Indentation shows depth, and a triangle beside a row opens or closes the rows beneath it.
+  - heading "Rest" [level=2]
+  - paragraph: The triangle opens or closes a branch. The row itself selects, branch or not. Invoices starts closed; open it to see its children.
+  - radiogroup "Workspace outline":
+    - list:
+      - listitem:
+        - checkbox "Workspace branch" [checked]
+        - text: Workspace branch
+        - radio "Workspace"
+        - text: Workspace
+        - list:
+          - listitem:
+            - checkbox "Projects branch" [checked]
+            - text: Projects branch
+            - radio "Projects"
+            - text: Projects
+            - radio "Website" [checked]
+            - text: Website
+            - radio "Hiring"
+            - text: Hiring
+          - listitem:
+            - checkbox "Invoices branch"
+            - text: Invoices branch
+            - radio "Invoices"
+            - text: Invoices
+  - heading "Hover" [level=2]
+  - paragraph: A row under the pointer gets a fill. The second row is held hovered.
+  - radiogroup "Hover":
+    - radio "Website" [checked]
+    - text: Website
+    - radio "Hiring (held on)"
+    - text: Hiring (held on)
+  - heading "Focus" [level=2]
+  - paragraph: The row and the triangle each take a ring. The second list holds both on.
+  - list:
+    - listitem:
+      - checkbox "Projects branch"
+      - text: Projects branch
+      - radio "Projects" [checked]
+      - text: Projects
+  - list:
+    - listitem:
+      - checkbox "Invoices branch"
+      - text: Invoices branch
+      - radio "Invoices" [checked]
+      - text: Invoices
+  - heading "Selected, open and closed" [level=2]
+  - paragraph: Selection and expansion are separate. Projects is open and unselected. Website is selected. Invoices is closed.
+  - heading "Disabled row" [level=2]
+  - paragraph: A locked branch stays in the outline, dimmed and marked with a word. It takes no focus.
+  - list:
+    - listitem:
+      - checkbox "Payroll branch" [disabled]
+      - text: Payroll branch
+      - radio "Payroll Locked" [disabled]
+      - text: Payroll
+      - emphasis: Locked
+  - heading "Loading children" [level=2]
+  - paragraph: The branch is open but its children have not arrived. A spinner row stands in for them.
+  - heading "Empty branch" [level=2]
+  - paragraph: An open branch with nothing inside says so, so the person knows it is not broken.
+  - heading "Drop target" [level=2]
+  - paragraph: While a row is dragged, the branch it would land in gets a dashed frame and a word.

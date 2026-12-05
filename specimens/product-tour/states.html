@@ -1,0 +1,602 @@
+<main class="sp" id="sp-top">
+  <h1>Product tour</h1>
+  <p class="lead">
+    A dim layer, one lit control and a bubble that explains it, one step at a
+    time. The first cell steps through a four-step tour.
+  </p>
+  <label class="opt"><input type="checkbox" id="sp-play" />Play motion</label>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Rest</h2>
+      <p class="note">
+        Pick a step with the arrow keys, or use Back, Next and Skip in the
+        bubble. Skip and Finish close the tour.
+      </p>
+      <fieldset>
+        <legend class="vh">Tour step</legend>
+        <div class="row">
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-s"
+              id="s1"
+              checked
+            />1</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-s" id="s2" />2</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-s" id="s3" />3</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-s" id="s4" />4</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-s" id="s5" />Closed</label
+          >
+        </div>
+      </fieldset>
+      <div class="stage">
+        <div class="app">
+          <span class="tr">New project</span><span class="tr">Filter</span
+          ><span class="tr">Invite</span><span class="tr">Export</span>
+        </div>
+        <span class="spot"></span><span class="bc"></span>
+        <div class="bb">
+          <span class="cp"
+            ><span class="c c1"
+              ><span class="cap">New project</span
+              ><span class="note">Start a project in one click.</span></span
+            ><span class="c c2"
+              ><span class="cap">Filter</span
+              ><span class="note">Show only the projects you own.</span></span
+            ><span class="c c3"
+              ><span class="cap">Invite</span
+              ><span class="note">Send a link so others can edit.</span></span
+            ><span class="c c4"
+              ><span class="cap">Export</span
+              ><span class="note">Download any view as a CSV file.</span></span
+            ></span
+          >
+          <div class="ft">
+            <span class="cn"
+              ><span class="n n1">1 of 4</span><span class="n n2">2 of 4</span
+              ><span class="n n3">3 of 4</span
+              ><span class="n n4">4 of 4</span></span
+            >
+            <label class="btn sk" for="s5" aria-hidden="true">Skip</label
+            ><button type="button" class="btn bk b1" disabled>Back</button
+            ><label class="btn bk b2" for="s1" aria-hidden="true">Back</label
+            ><label class="btn bk b3" for="s2" aria-hidden="true">Back</label
+            ><label class="btn bk b4" for="s3" aria-hidden="true">Back</label>
+            <label class="btn nx x1" for="s2" aria-hidden="true">Next</label
+            ><label class="btn nx x2" for="s3" aria-hidden="true">Next</label
+            ><label class="btn nx x3" for="s4" aria-hidden="true">Next</label
+            ><label class="btn nx x4" for="s5" aria-hidden="true">Finish</label>
+          </div>
+        </div>
+        <p class="done">Tour closed. It can be restarted from Help.</p>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Beacon</h2>
+      <p class="note">
+        A small dot with a ring marks where to click before the tour starts. The
+        ring pulses only while Play motion is ticked.
+      </p>
+      <div class="demo">
+        <span class="tr">Invite</span><span class="bc fix"></span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">First step</h2>
+      <p class="note">There is nothing before step 1, so Back is disabled.</p>
+      <div class="bb st">
+        <span class="cap">New project</span
+        ><span class="note">Start a project in one click.</span>
+        <div class="ft">
+          <span class="n">1 of 4</span><span class="btn dis">Back</span
+          ><span class="btn">Next</span>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Last step</h2>
+      <p class="note">
+        Next becomes Finish, and the tour closes when it is pressed.
+      </p>
+      <div class="bb st">
+        <span class="cap">Export</span
+        ><span class="note">Download any view as a CSV file.</span>
+        <div class="ft">
+          <span class="n">4 of 4</span><span class="btn">Back</span
+          ><span class="btn">Finish</span>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">
+        Point at the first row of buttons. The second row holds hover on.
+      </p>
+      <div class="row">
+        <button type="button" class="btn">Back</button
+        ><button type="button" class="btn">Next</button>
+      </div>
+      <div class="row">
+        <button type="button" class="btn is-hover">Back</button
+        ><button type="button" class="btn is-hover">Next</button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">
+        Tab to the first row. The second row holds focus on. Focus moves into
+        the bubble when a step opens.
+      </p>
+      <div class="row">
+        <button type="button" class="btn">Back</button
+        ><button type="button" class="btn">Next</button>
+      </div>
+      <div class="row">
+        <button type="button" class="btn is-focus">Back</button
+        ><button type="button" class="btn is-focus">Next</button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Skipped</h2>
+      <p class="note">
+        After Skip, the dim layer and bubble are gone and the app is fully
+        usable. Seen tours do not return on their own.
+      </p>
+      <div class="app" aria-hidden="true">
+        <span class="tr">New project</span><span class="tr">Filter</span
+        ><span class="tr">Invite</span><span class="tr">Export</span>
+      </div>
+      <p class="word">Tour skipped. Restart it from Help.</p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp fieldset,
+  .sp legend {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    padding: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible,
+  .sp .is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp label:has(> input.vh:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .btn:active,
+  .sp .btn.is-pressed {
+    border-color: #7cb7ff;
+    background: #0a0a0a;
+  }
+  .sp .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .pick:hover {
+    box-shadow: inset 0 0 0 1px #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #7cb7ff;
+    background: #1d3350;
+    color: #fff;
+  }
+  .sp .pick:has(input:checked)::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #7cb7ff;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .word {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+
+  .sp .stage {
+    position: relative;
+    overflow: hidden;
+    min-height: 23.5rem;
+    padding: 12px;
+    border: 1px solid #3a3a3a;
+    border-radius: 12px;
+    background: #0f0f0f;
+  }
+  .sp .app {
+    display: grid;
+    gap: 8px;
+  }
+  .sp .tr {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 16px;
+    border: 1px solid #5a5a5a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .sp .spot {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    top: 6px;
+    height: 60px;
+    border: 2px solid #7cb7ff;
+    border-radius: 12px;
+    box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.62);
+  }
+  .sp .bc {
+    position: absolute;
+    right: 10px;
+    top: 6px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #7cb7ff;
+    box-shadow: 0 0 0 4px rgba(124, 183, 255, 0.45);
+  }
+  .sp .bb {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    top: 78px;
+    display: grid;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid #7cb7ff;
+    border-radius: 12px;
+    background: #1b2635;
+  }
+  .sp .bb::before {
+    content: '';
+    position: absolute;
+    top: -7px;
+    left: 28px;
+    width: 12px;
+    height: 12px;
+    border-left: 1px solid #7cb7ff;
+    border-top: 1px solid #7cb7ff;
+    background: #1b2635;
+    transform: rotate(45deg);
+  }
+  .sp .cp {
+    display: grid;
+    gap: 4px;
+  }
+  .sp .c,
+  .sp .n,
+  .sp .bk,
+  .sp .nx {
+    display: none;
+  }
+  .sp .ft {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .cn,
+  .sp .ft > .n {
+    margin-right: auto;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .ft > .n {
+    display: inline;
+  }
+  .sp .bb .btn {
+    min-width: 44px;
+    padding: 0 12px;
+    font-size: 0.875rem;
+    user-select: none;
+  }
+  .sp .btn.dis {
+    opacity: 0.5;
+  }
+  .sp .st {
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp .st::before {
+    display: none;
+  }
+  .sp .st .cap,
+  .sp .st .note {
+    display: block;
+  }
+  .sp .done {
+    display: none;
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .sp .demo {
+    position: relative;
+    display: grid;
+    min-height: 80px;
+    align-content: center;
+    padding: 0 12px;
+    border: 1px solid #3a3a3a;
+    border-radius: 10px;
+    background: #0f0f0f;
+  }
+  .sp .demo .tr {
+    justify-self: start;
+    min-width: 8rem;
+  }
+  .sp .bc.fix {
+    top: calc(50% - 30px);
+    right: auto;
+    left: calc(12px + 8rem - 8px);
+  }
+  .sp:has(#s1:checked) .n1,
+  .sp:has(#s1:checked) .b1,
+  .sp:has(#s1:checked) .x1,
+  .sp:has(#s2:checked) .n2,
+  .sp:has(#s2:checked) .b2,
+  .sp:has(#s2:checked) .x2,
+  .sp:has(#s3:checked) .n3,
+  .sp:has(#s3:checked) .b3,
+  .sp:has(#s3:checked) .x3,
+  .sp:has(#s4:checked) .n4,
+  .sp:has(#s4:checked) .b4,
+  .sp:has(#s4:checked) .x4 {
+    display: inline-flex;
+  }
+  .sp:has(#s1:checked) .c1,
+  .sp:has(#s2:checked) .c2,
+  .sp:has(#s3:checked) .c3,
+  .sp:has(#s4:checked) .c4 {
+    display: grid;
+  }
+  .sp:has(#s2:checked) .spot {
+    top: 62px;
+  }
+  .sp:has(#s2:checked) .bb {
+    top: 134px;
+  }
+  .sp:has(#s2:checked) .stage > .bc {
+    top: 62px;
+  }
+  .sp:has(#s3:checked) .spot {
+    top: 118px;
+  }
+  .sp:has(#s3:checked) .bb {
+    top: 190px;
+  }
+  .sp:has(#s3:checked) .stage > .bc {
+    top: 118px;
+  }
+  .sp:has(#s4:checked) .spot {
+    top: 174px;
+  }
+  .sp:has(#s4:checked) .bb {
+    top: 246px;
+  }
+  .sp:has(#s4:checked) .stage > .bc {
+    top: 174px;
+  }
+  .sp:has(#s5:checked) .spot,
+  .sp:has(#s5:checked) .bb,
+  .sp:has(#s5:checked) .stage > .bc {
+    display: none;
+  }
+  .sp:has(#s5:checked) .done {
+    display: block;
+  }
+  .sp:has(#s4:checked) .sk {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .spot,
+    .sp .bb,
+    .sp .stage > .bc {
+      transition: top 0.3s ease;
+    }
+    .sp:has(#sp-play:checked) .bc {
+      animation: sp-ping 1.4s ease-out infinite;
+    }
+    @keyframes sp-ping {
+      from {
+        box-shadow: 0 0 0 0 rgba(124, 183, 255, 0.6);
+      }
+      to {
+        box-shadow: 0 0 0 14px rgba(124, 183, 255, 0);
+      }
+    }
+  }
+</style>

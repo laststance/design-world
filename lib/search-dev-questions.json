@@ -1,0 +1,722 @@
+[
+  {
+    "id": "en-001",
+    "language": "en",
+    "question": "small red circle with a count on top of a bell",
+    "entry": "badge"
+  },
+  {
+    "id": "en-002",
+    "language": "en",
+    "question": "row of links at the top showing how deep in the site I am",
+    "entry": "breadcrumbs"
+  },
+  {
+    "id": "en-003",
+    "language": "en",
+    "question": "boxed tile with a picture, some text and a button underneath",
+    "entry": "card"
+  },
+  {
+    "id": "en-004",
+    "language": "en",
+    "question": "tiny box I click to say yes to the terms and conditions",
+    "entry": "checkbox"
+  },
+  {
+    "id": "en-005",
+    "language": "en",
+    "question": "click a heading and the text below it unfolds",
+    "entry": "disclosure"
+  },
+  {
+    "id": "en-006",
+    "language": "en",
+    "question": "thin horizontal line between two sections of a menu",
+    "entry": "divider"
+  },
+  {
+    "id": "en-007",
+    "language": "en",
+    "question": "side menu that appears at the left of a phone screen",
+    "entry": "drawer"
+  },
+  {
+    "id": "en-008",
+    "language": "en",
+    "question": "spot to drop a document from my laptop so it gets sent to the site",
+    "entry": "file-upload"
+  },
+  {
+    "id": "en-009",
+    "language": "en",
+    "question": "blue outline that appears when I press tab to move between buttons",
+    "entry": "focus-ring"
+  },
+  {
+    "id": "en-010",
+    "language": "en",
+    "question": "blinking vertical line where I am typing",
+    "entry": "insertion-caret"
+  },
+  {
+    "id": "en-011",
+    "language": "en",
+    "question": "popup in the middle that dims everything behind it",
+    "entry": "modal"
+  },
+  {
+    "id": "en-012",
+    "language": "en",
+    "question": "page numbers under the search results for moving on to the following batch",
+    "entry": "pagination"
+  },
+  {
+    "id": "en-013",
+    "language": "en",
+    "question": "bar that slowly fills while an install runs",
+    "entry": "progress-bar"
+  },
+  {
+    "id": "en-014",
+    "language": "en",
+    "question": "thin handle on the right side that you drag to move up and down the page",
+    "entry": "scrollbar"
+  },
+  {
+    "id": "en-015",
+    "language": "en",
+    "question": "grey placeholder shapes that stand in for text until it has loaded",
+    "entry": "skeleton"
+  },
+  {
+    "id": "en-016",
+    "language": "en",
+    "question": "round handle on a bar that I move sideways to change the volume",
+    "entry": "slider"
+  },
+  {
+    "id": "en-017",
+    "language": "en",
+    "question": "circle that keeps rotating while the page loads",
+    "entry": "spinner"
+  },
+  {
+    "id": "en-018",
+    "language": "en",
+    "question": "toggle that slides left or right to turn wifi on",
+    "entry": "switch"
+  },
+  {
+    "id": "en-019",
+    "language": "en",
+    "question": "red yellow green circles in a macos window's top corner",
+    "entry": "traffic-lights"
+  },
+  {
+    "id": "en-020",
+    "language": "en",
+    "question": "frosted glass look where the background behind a panel is blurry",
+    "entry": "backdrop-blur"
+  },
+  {
+    "id": "en-021",
+    "language": "en",
+    "question": "turn the sharp edges of a button into curves",
+    "entry": "border-radius"
+  },
+  {
+    "id": "en-022",
+    "language": "en",
+    "question": "soft dark glow under a tile so it seems to float above the background",
+    "entry": "box-shadow"
+  },
+  {
+    "id": "en-023",
+    "language": "en",
+    "question": "how do I put a div right in the centre of the screen",
+    "entry": "centering"
+  },
+  {
+    "id": "en-024",
+    "language": "en",
+    "question": "css so a sidebar stays pinned in view after I scroll past it",
+    "entry": "sticky-positioning"
+  },
+  {
+    "id": "en-025",
+    "language": "en",
+    "question": "columns like todo, doing and done where you drag cards across",
+    "entry": "kanban-board"
+  },
+  {
+    "id": "en-026",
+    "language": "en",
+    "question": "what the screen shows when a new account has no data yet",
+    "entry": "empty-state"
+  },
+  {
+    "id": "en-027",
+    "language": "en",
+    "question": "black background theme that is gentle for your eyes at night",
+    "entry": "dark-mode"
+  },
+  {
+    "id": "en-028",
+    "language": "en",
+    "question": "background that fades smoothly from purple to blue",
+    "entry": "linear-gradient"
+  },
+  {
+    "id": "en-029",
+    "language": "en",
+    "question": "button changes colour when the cursor rests on it",
+    "entry": "hover-effect"
+  },
+  {
+    "id": "en-030",
+    "language": "en",
+    "question": "long title that is chopped short and ends in dot dot dot",
+    "entry": "text-truncation"
+  },
+  {
+    "id": "en-031",
+    "language": "en",
+    "question": "gap between lines of a paragraph that makes it cramped or airy",
+    "entry": "line-height"
+  },
+  {
+    "id": "en-032",
+    "language": "en",
+    "question": "css way to line up buttons in a row and push the last one to the end",
+    "entry": "flexbox-layout"
+  },
+  {
+    "id": "en-033",
+    "language": "en",
+    "question": "the handful of colours a brand chooses to use across the whole app",
+    "entry": "color-palette"
+  },
+  {
+    "id": "en-034",
+    "language": "en",
+    "question": "number that says whether grey text is readable on a white background",
+    "entry": "contrast-ratio"
+  },
+  {
+    "id": "en-035",
+    "language": "en",
+    "question": "that hash sign followed by six letters and digits for a colour",
+    "entry": "hex-color-code"
+  },
+  {
+    "id": "en-036",
+    "language": "en",
+    "question": "green for success, red for error, yellow for warning",
+    "entry": "semantic-colors"
+  },
+  {
+    "id": "en-037",
+    "language": "en",
+    "question": "coloured message with a little icon that says my payment failed",
+    "entry": "alert"
+  },
+  {
+    "id": "en-038",
+    "language": "en",
+    "question": "wide strip above everything else saying there is a sale or an outage",
+    "entry": "banner"
+  },
+  {
+    "id": "en-039",
+    "language": "en",
+    "question": "notice inside the page, next to the thing it is about, not a popup",
+    "entry": "inline-alert"
+  },
+  {
+    "id": "en-040",
+    "language": "en",
+    "question": "little arrow that moves with my mouse and becomes a hand on links",
+    "entry": "pointer"
+  },
+  {
+    "id": "en-041",
+    "language": "en",
+    "question": "input with a magnifier symbol where I type what I want to find",
+    "entry": "search-field"
+  },
+  {
+    "id": "en-042",
+    "language": "en",
+    "question": "little pill that says the category of a blog post",
+    "entry": "tag"
+  },
+  {
+    "id": "en-043",
+    "language": "en",
+    "question": "make an image look out of focus",
+    "entry": "gaussian-blur"
+  },
+  {
+    "id": "en-044",
+    "language": "en",
+    "question": "lots of tiles in rows that drop to fewer per row on a narrow screen",
+    "entry": "card-grid"
+  },
+  {
+    "id": "en-045",
+    "language": "en",
+    "question": "why my div ends up bigger than I asked once I add padding and a border",
+    "entry": "css-box-model"
+  },
+  {
+    "id": "en-046",
+    "language": "en",
+    "question": "gap that separates one column from the next in a layout",
+    "entry": "gutter"
+  },
+  {
+    "id": "en-047",
+    "language": "en",
+    "question": "how far a box sits from its neighbours",
+    "entry": "margin"
+  },
+  {
+    "id": "en-048",
+    "language": "en",
+    "question": "website that reshuffles its layout as the browser window gets narrower, down to mobile width",
+    "entry": "responsive-layout"
+  },
+  {
+    "id": "en-049",
+    "language": "en",
+    "question": "bootstrap style grid where a block can cover 4 or 6 slots",
+    "entry": "twelve-column-grid"
+  },
+  {
+    "id": "en-050",
+    "language": "en",
+    "question": "empty breathing space around elements that makes a page look clean",
+    "entry": "whitespace"
+  },
+  {
+    "id": "en-051",
+    "language": "en",
+    "question": "make a button colour change fade smoothly instead of snapping",
+    "entry": "css-transition"
+  },
+  {
+    "id": "en-052",
+    "language": "en",
+    "question": "animation that begins on its own at page load and moves through several stages I defined with @keyframes",
+    "entry": "keyframe-animation"
+  },
+  {
+    "id": "en-053",
+    "language": "en",
+    "question": "style with solid colours and no shadows or gradients",
+    "entry": "flat-design"
+  },
+  {
+    "id": "en-054",
+    "language": "en",
+    "question": "super clean design with almost nothing on the page",
+    "entry": "minimalism"
+  },
+  {
+    "id": "en-055",
+    "language": "en",
+    "question": "make the text thicker, bold or light",
+    "entry": "font-weight"
+  },
+  {
+    "id": "en-056",
+    "language": "en",
+    "question": "slanted text",
+    "entry": "italic"
+  },
+  {
+    "id": "en-057",
+    "language": "en",
+    "question": "typewriter style code font where all letters are equally wide",
+    "entry": "monospaced-font"
+  },
+  {
+    "id": "en-058",
+    "language": "en",
+    "question": "newspaper style font with tiny strokes sticking out from the tips of letters",
+    "entry": "serif-typeface"
+  },
+  {
+    "id": "en-059",
+    "language": "en",
+    "question": "should paragraphs be left aligned, centred or justified",
+    "entry": "text-alignment"
+  },
+  {
+    "id": "en-060",
+    "language": "en",
+    "question": "load a custom typeface from google fonts into my site",
+    "entry": "web-font"
+  },
+  {
+    "id": "ja-001",
+    "language": "ja",
+    "question": "アイコンの角についている赤い丸の数字",
+    "entry": "badge"
+  },
+  {
+    "id": "ja-002",
+    "language": "ja",
+    "question": "今いるページがサイトのどの階層か示す上のリンクの並び",
+    "entry": "breadcrumbs"
+  },
+  {
+    "id": "ja-003",
+    "language": "ja",
+    "question": "写真と見出しとボタンが枠に入った四角いまとまり",
+    "entry": "card"
+  },
+  {
+    "id": "ja-004",
+    "language": "ja",
+    "question": "規約へ同意したと伝えるためにクリックする四角い枠",
+    "entry": "checkbox"
+  },
+  {
+    "id": "ja-005",
+    "language": "ja",
+    "question": "見出しをクリックすると下に文章が開いたり閉じたりするやつ",
+    "entry": "disclosure"
+  },
+  {
+    "id": "ja-006",
+    "language": "ja",
+    "question": "メニューの項目の間に入っている細い線",
+    "entry": "divider"
+  },
+  {
+    "id": "ja-007",
+    "language": "ja",
+    "question": "スマホで画面の端からスッと現れるメニュー",
+    "entry": "drawer"
+  },
+  {
+    "id": "ja-008",
+    "language": "ja",
+    "question": "パソコンの中の書類を引っ張ってきて置くと送れる場所",
+    "entry": "file-upload"
+  },
+  {
+    "id": "ja-009",
+    "language": "ja",
+    "question": "Tab キーで移動したときにボタンを囲む青い線",
+    "entry": "focus-ring"
+  },
+  {
+    "id": "ja-010",
+    "language": "ja",
+    "question": "文字を入力する場所で点滅している縦棒",
+    "entry": "insertion-caret"
+  },
+  {
+    "id": "ja-011",
+    "language": "ja",
+    "question": "画面の中央に現れて、背面が暗くなるポップアップ",
+    "entry": "modal"
+  },
+  {
+    "id": "ja-012",
+    "language": "ja",
+    "question": "一覧の下にある 1 2 3 と次へのボタン",
+    "entry": "pagination"
+  },
+  {
+    "id": "ja-013",
+    "language": "ja",
+    "question": "インストール中に少しずつ伸びていくバー",
+    "entry": "progress-bar"
+  },
+  {
+    "id": "ja-014",
+    "language": "ja",
+    "question": "画面の右側にあって、つかんで上下に動かせる細い棒",
+    "entry": "scrollbar"
+  },
+  {
+    "id": "ja-015",
+    "language": "ja",
+    "question": "読み込み中に出てくる灰色の仮の板",
+    "entry": "skeleton"
+  },
+  {
+    "id": "ja-016",
+    "language": "ja",
+    "question": "つまみを左右にずらして音量を決める部品",
+    "entry": "slider"
+  },
+  {
+    "id": "ja-017",
+    "language": "ja",
+    "question": "ページを読み込んでいる間にぐるぐる回る輪",
+    "entry": "spinner"
+  },
+  {
+    "id": "ja-018",
+    "language": "ja",
+    "question": "左右にずらして ON と OFF を入れ替えるつまみ",
+    "entry": "switch"
+  },
+  {
+    "id": "ja-019",
+    "language": "ja",
+    "question": "Mac のウィンドウの左上にある赤黄緑の丸ボタン",
+    "entry": "traffic-lights"
+  },
+  {
+    "id": "ja-020",
+    "language": "ja",
+    "question": "背景が曇りガラスを通したみたいにぼんやり見える効果",
+    "entry": "backdrop-blur"
+  },
+  {
+    "id": "ja-021",
+    "language": "ja",
+    "question": "ボタンの角を丸くする設定",
+    "entry": "border-radius"
+  },
+  {
+    "id": "ja-022",
+    "language": "ja",
+    "question": "カードの下にふわっと影がついて浮いて見える",
+    "entry": "box-shadow"
+  },
+  {
+    "id": "ja-023",
+    "language": "ja",
+    "question": "要素を画面のちょうど中央に配置したい",
+    "entry": "centering"
+  },
+  {
+    "id": "ja-024",
+    "language": "ja",
+    "question": "下へ読み進めても画面の上に居座るヘッダー",
+    "entry": "sticky-positioning"
+  },
+  {
+    "id": "ja-025",
+    "language": "ja",
+    "question": "未着手・作業中・完了の列があって、付箋を移して進み具合を示す管理画面",
+    "entry": "kanban-board"
+  },
+  {
+    "id": "ja-026",
+    "language": "ja",
+    "question": "まだ何も登録していないときに出る案内の画面",
+    "entry": "empty-state"
+  },
+  {
+    "id": "ja-027",
+    "language": "ja",
+    "question": "夜でも目が疲れにくい黒っぽい配色",
+    "entry": "dark-mode"
+  },
+  {
+    "id": "ja-028",
+    "language": "ja",
+    "question": "背景が紫から青へなめらかに変わっていく",
+    "entry": "linear-gradient"
+  },
+  {
+    "id": "ja-029",
+    "language": "ja",
+    "question": "カーソルを重ねるとボタンの色が変わる",
+    "entry": "hover-effect"
+  },
+  {
+    "id": "ja-030",
+    "language": "ja",
+    "question": "長い題名が途中で切れて三点リーダーになる",
+    "entry": "text-truncation"
+  },
+  {
+    "id": "ja-031",
+    "language": "ja",
+    "question": "文章の行と行の間のあき具合",
+    "entry": "line-height"
+  },
+  {
+    "id": "ja-032",
+    "language": "ja",
+    "question": "横並びの要素を端に寄せたり均等に並べたりする CSS",
+    "entry": "flexbox-layout"
+  },
+  {
+    "id": "ja-033",
+    "language": "ja",
+    "question": "チェックを入れたときの色を自分のブランド色にしたい",
+    "entry": "accent-color"
+  },
+  {
+    "id": "ja-034",
+    "language": "ja",
+    "question": "背景や文字や枠線に使う、色味のない灰色系",
+    "entry": "neutral-colors"
+  },
+  {
+    "id": "ja-035",
+    "language": "ja",
+    "question": "ブランドを代表する一番メインの色",
+    "entry": "primary-color"
+  },
+  {
+    "id": "ja-036",
+    "language": "ja",
+    "question": "赤と緑と青の光の量で色を表す方法",
+    "entry": "rgb-color"
+  },
+  {
+    "id": "ja-037",
+    "language": "ja",
+    "question": "入力欄に見出しと補足と間違ったときのメッセージがセットになったもの",
+    "entry": "form-field"
+  },
+  {
+    "id": "ja-038",
+    "language": "ja",
+    "question": "サイトの主なページへ飛ぶための横並びのリンク",
+    "entry": "navigation-bar"
+  },
+  {
+    "id": "ja-039",
+    "language": "ja",
+    "question": "いくつかの丸から一つだけ選べる選択肢",
+    "entry": "radio-button"
+  },
+  {
+    "id": "ja-040",
+    "language": "ja",
+    "question": "ページのいちばん上にロゴやメニューやログインが並ぶ帯",
+    "entry": "site-header"
+  },
+  {
+    "id": "ja-041",
+    "language": "ja",
+    "question": "タイトルバーがあって、動かしたり大きさを変えたりできるアプリの枠",
+    "entry": "window"
+  },
+  {
+    "id": "ja-042",
+    "language": "ja",
+    "question": "リンクの下線を点線にしたり太さを変えたりする指定",
+    "entry": "underline-style"
+  },
+  {
+    "id": "ja-043",
+    "language": "ja",
+    "question": "ページの中身の幅に上限を決めて中央に寄せる枠",
+    "entry": "container"
+  },
+  {
+    "id": "ja-044",
+    "language": "ja",
+    "question": "縦と横の両方で升目に並べるレイアウト",
+    "entry": "css-grid-layout"
+  },
+  {
+    "id": "ja-045",
+    "language": "ja",
+    "question": "ページの整列の基準になる列と余白のガイド",
+    "entry": "layout-grid"
+  },
+  {
+    "id": "ja-046",
+    "language": "ja",
+    "question": "枠線と中の文字の間のすき間",
+    "entry": "padding"
+  },
+  {
+    "id": "ja-047",
+    "language": "ja",
+    "question": "細い列が横について、本文が広い画面構成",
+    "entry": "sidebar-layout"
+  },
+  {
+    "id": "ja-048",
+    "language": "ja",
+    "question": "大事なものから目に入るように大きさや色で順番をつける考え方",
+    "entry": "visual-hierarchy"
+  },
+  {
+    "id": "ja-049",
+    "language": "ja",
+    "question": "動きが終わるまでの時間の長さ",
+    "entry": "animation-duration"
+  },
+  {
+    "id": "ja-050",
+    "language": "ja",
+    "question": "最初は速くて最後にゆっくり止まる動き",
+    "entry": "ease-out"
+  },
+  {
+    "id": "ja-051",
+    "language": "ja",
+    "question": "動きの速さが途中で変わっていく具合",
+    "entry": "easing"
+  },
+  {
+    "id": "ja-052",
+    "language": "ja",
+    "question": "アニメーションを控えめにしてほしいと端末側で頼む仕組み",
+    "entry": "reduced-motion"
+  },
+  {
+    "id": "ja-053",
+    "language": "ja",
+    "question": "Google が作った影と動きで紙のように見せるデザインの考え方",
+    "entry": "material-design"
+  },
+  {
+    "id": "ja-054",
+    "language": "ja",
+    "question": "記事の本文を読みやすく見せる文字の設定",
+    "entry": "body-text"
+  },
+  {
+    "id": "ja-055",
+    "language": "ja",
+    "question": "文字の大きさを決める指定",
+    "entry": "font-size"
+  },
+  {
+    "id": "ja-056",
+    "language": "ja",
+    "question": "文字と文字の間隔を少し広げたい",
+    "entry": "letter-spacing"
+  },
+  {
+    "id": "ja-057",
+    "language": "ja",
+    "question": "ゴシック体のような、線の端に飾りがない書体",
+    "entry": "sans-serif-typeface"
+  },
+  {
+    "id": "ja-058",
+    "language": "ja",
+    "question": "見出しと本文で大きさや太さを変えて重要度を伝える",
+    "entry": "type-hierarchy"
+  },
+  {
+    "id": "ja-059",
+    "language": "ja",
+    "question": "見出しや本文など使うフォントサイズをあらかじめ段階で決めた表",
+    "entry": "type-scale"
+  },
+  {
+    "id": "ja-060",
+    "language": "ja",
+    "question": "文字のデザインの種類、明朝やゴシックなど",
+    "entry": "typeface"
+  }
+]

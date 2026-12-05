@@ -146,6 +146,46 @@ test('marks the page ready and posts ready with its token to the stage that fram
   ])
 })
 
+test('reports ready while a scroll-driven animation runs: it ends when the reader scrolls, never by itself', async () => {
+  // Arrange
+  document.documentElement.removeAttribute('data-specimen-ready')
+  document.body.innerHTML = '<button type="button">Quarterly plan</button>'
+  const stage = fakeStage()
+  Object.defineProperty(document, 'getAnimations', {
+    configurable: true,
+    // A highlight that a scroll timeline drives: its effect is finite, and it finishes only at the end of the scroll
+    value: (): unknown[] => [
+      {
+        timeline: { source: document.body },
+        effect: { getComputedTiming: () => ({ endTime: 1 }) },
+        finished: new Promise(() => undefined),
+      },
+    ],
+  })
+  onTestFinished(() => {
+    Object.defineProperty(document, 'getAnimations', {
+      configurable: true,
+      value: (): Animation[] => [],
+    })
+  })
+
+  // Act
+  onTestFinished(
+    connectSpecimenFrame({
+      view: window,
+      parentWindow: stage.parentWindow,
+      variantId: 'drawer--push',
+      token: 'a1',
+    }),
+  )
+  await settle()
+
+  // Assert
+  expect(document.documentElement.hasAttribute('data-specimen-ready')).toBe(
+    true,
+  )
+})
+
 test('reports ready while an animation that repeats for ever runs: only animations that end are waited for', async () => {
   // Arrange
   document.documentElement.removeAttribute('data-specimen-ready')

@@ -1,0 +1,12 @@
+{
+  "id": "date-picker--states",
+  "entry": "date-picker",
+  "title": "Date picker states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A native date field and a working month grid shown at rest, selected, today, hovered, focused, unavailable, in a range, loading, in error, disabled and read-only.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "date-picker/states.html"
+}
