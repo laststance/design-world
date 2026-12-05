@@ -424,11 +424,12 @@
     line-height: 1.6;
   }
   .sp .lines {
+    min-width: max-content;
     padding: 4px 0;
   }
   .sp .lines li {
     display: grid;
-    grid-template-columns: 4.25rem minmax(0, 1fr);
+    grid-template-columns: 4.25rem auto;
     align-items: center;
     border-left: 3px solid transparent;
     scroll-margin: 40px;
@@ -450,9 +451,6 @@
   .sp .tx {
     padding: 0 16px 0 8px;
     white-space: nowrap;
-  }
-  .sp .tx.fail {
-    white-space: normal;
   }
   .sp .dim {
     color: #8b95a3;
@@ -520,7 +518,7 @@
       min-width: 44px;
     }
     .sp .lines li {
-      grid-template-columns: 4.75rem minmax(0, 1fr);
+      grid-template-columns: 4.75rem auto;
     }
   }
   @media (prefers-reduced-motion: no-preference) {

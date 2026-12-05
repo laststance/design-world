@@ -184,7 +184,7 @@ test('a tap on a box of the trace chooses it and rings it, and the source pane s
   // Arrange
   const screen = await openOnTouchScreen(baseURL, TRACE_PAGE, WIDTHS[1])
   const { page } = screen
-  const resize = page.getByRole('button', { name: /^3×resize/u })
+  const resize = page.getByRole('button', { name: /^resize/u })
 
   // Act
   await resize.tap()

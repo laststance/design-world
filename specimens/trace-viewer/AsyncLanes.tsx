@@ -148,6 +148,9 @@ export default function AsyncLanes(): ReactElement {
             </Button>
           </div>
         </div>
+        <p className={STATUS_CLASS} role="status">
+          {statusLine(state.selectedId)}
+        </p>
         <RadioGroup
           aria-label="Pane to show"
           className={PANE_PICKER_CLASS}
@@ -175,9 +178,6 @@ export default function AsyncLanes(): ReactElement {
             <h2 className={PANE_TITLE_CLASS} id="chains-title">
               Chains
             </h2>
-            <p className={STATUS_CLASS} role="status">
-              {statusLine(state.selectedId)}
-            </p>
             <ul className="flex flex-col gap-1">
               {CHAINS.map((chain) => {
                 const isOpen = state.openChains.includes(chain.id)

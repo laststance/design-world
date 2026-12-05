@@ -41,8 +41,8 @@ export const CHAINS_PANE_CLASS = 'md:col-span-2 lg:col-span-1'
 export const PANE_TITLE_CLASS =
   'mb-2 text-xs font-semibold tracking-wide text-neutral-300 uppercase'
 
-/** The line that says the choice in words. */
-export const STATUS_CLASS = 'mb-2 text-sm text-neutral-100'
+/** The line that says the choice in words, above the panes so that every pane of a narrow window has it in view. */
+export const STATUS_CLASS = 'text-sm text-neutral-100'
 
 /** A row of the tree: a chain, which opens and closes, 44px high under a finger. */
 export const CHAIN_ROW_CLASS =
@@ -103,7 +103,7 @@ export const SPAN_NAME_ROW_CLASS =
 
 /** The count of runs in front of a box's name. */
 export const SPAN_COUNT_CLASS =
-  'rounded-sm bg-black/50 px-1.5 text-xs font-semibold tabular-nums'
+  'rounded-sm bg-black/50 px-1 text-xs font-semibold tabular-nums'
 
 /** The name of a box's function. */
 export const SPAN_FN_CLASS = 'font-semibold'
@@ -125,7 +125,7 @@ export const SAMPLE_BOX_CLASS =
 
 /** The count in a sample box. */
 export const SAMPLE_COUNT_CLASS =
-  'rounded-sm bg-black/50 px-1.5 text-xs font-semibold tabular-nums'
+  'rounded-sm bg-black/50 px-1 text-xs font-semibold tabular-nums'
 
 /** A pinned source line with its box drawn round the name. */
 export const SAMPLE_BOXED_NAME_CLASS =
