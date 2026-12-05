@@ -1,0 +1,14 @@
+{
+  "id": "busy-state--results",
+  "entry": "busy-state",
+  "title": "A results list that arrives in chunks, with three ways to mark it",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "A made-up results list loaded one row at a time into a real polite live region, a radio that marks it with no flag, with a flag that comes down or with one that never does, a request that succeeds or fails, a strip of what a screen reader reads, a status line outside the region, and a key of four states.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "busy-state/BusyState.tsx",
+  "position": 1
+}

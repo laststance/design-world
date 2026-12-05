@@ -1,0 +1,14 @@
+{
+  "id": "card-flip--flashcard",
+  "entry": "card-flip",
+  "title": "A flashcard that turns over, with the turn held still",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "A two-faced flashcard that turns on a press or a switch, where the face turned away is not drawn and not read, four held poses of the turn from 0 to 180 degrees, and the same 60 degree pose with and without perspective.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "card-flip/flashcard.html",
+  "position": 1
+}
