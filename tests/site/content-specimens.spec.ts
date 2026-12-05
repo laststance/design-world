@@ -317,29 +317,54 @@ test('page layout keeps a sticky pane at the top of its window while the content
   expect(paneBox?.y ?? -100).toBeGreaterThanOrEqual(scrollerBox?.y ?? 0)
 })
 
+/**
+ * Tells where the first value of the side-by-side description list stands against its first label in the window as it
+ * is now: to the right of the label, below it, or neither.
+ *
+ * @param page - The page that holds the description list specimen.
+ * @returns `beside`, `below` or `elsewhere`.
+ */
+async function placeOfFirstValue(
+  page: Page,
+): Promise<'beside' | 'below' | 'elsewhere'> {
+  return page.evaluate(() => {
+    const label = document
+      .querySelector('#dl-beside dt')
+      ?.getBoundingClientRect()
+    const value = document
+      .querySelector('#dl-beside dd')
+      ?.getBoundingClientRect()
+    // A list that is not on the page has no place to tell
+    if (label === undefined || value === undefined) {
+      return 'elsewhere'
+    }
+    // A value that starts at the label's right edge or after it stands beside the label
+    if (value.left >= label.right - 1) {
+      return 'beside'
+    }
+    // A value that starts at the label's bottom edge or after it stands below the label
+    if (value.top >= label.bottom - 1) {
+      return 'below'
+    }
+    return 'elsewhere'
+  })
+}
+
 test('description list sets each label beside its value in a wide box and above it in a narrow one', async ({
   page,
 }) => {
   // Arrange
   await page.setViewportSize({ width: 1280, height: 720 })
   await openSpecimen(page, 'description-list--pairs')
-  const label = page.locator('#dl-beside dt').first()
-  const value = page.locator('#dl-beside dd').first()
 
   // Act
-  const wideLabel = await label.boundingBox()
-  const wideValue = await value.boundingBox()
+  const widePlace = await placeOfFirstValue(page)
   await page.setViewportSize({ width: 390, height: 844 })
-  const narrowLabel = await label.boundingBox()
-  const narrowValue = await value.boundingBox()
+  const narrowPlace = await placeOfFirstValue(page)
 
   // Assert
-  expect(wideValue?.x ?? 0).toBeGreaterThan(
-    (wideLabel?.x ?? 0) + (wideLabel?.width ?? 0) - 1,
-  )
-  expect(narrowValue?.y ?? 0).toBeGreaterThan(
-    (narrowLabel?.y ?? 0) + (narrowLabel?.height ?? 0) - 1,
-  )
+  expect(widePlace).toBe('beside')
+  expect(narrowPlace).toBe('below')
 })
 
 test('description list says Not provided for an empty value, to a screen reader, where the page shows a dash', async ({
