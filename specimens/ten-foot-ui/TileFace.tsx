@@ -20,6 +20,8 @@ interface TileFaceProps extends HTMLAttributes<HTMLDivElement> {
   readonly tile: TvTile
   /** The look to draw it in. */
   readonly look: TileLook
+  /** The classes of the small tag a selected tile wears: the screen's own by default, a sample's smaller one in the key. */
+  readonly tagClass?: string
 }
 
 /**
@@ -27,7 +29,7 @@ interface TileFaceProps extends HTMLAttributes<HTMLDivElement> {
  * dashes that its look gives it. The live screen and the samples of the state key draw this same face, and the live screen
  * places it with `style` and marks it with the grid cell's attributes.
  *
- * @param props - The tile, the look, and the attributes the caller puts on the tile's box.
+ * @param props - The tile, the look, the tag's classes, and the attributes the caller puts on the tile's box.
  * @returns The tile's box.
  *
  * @example
@@ -38,6 +40,7 @@ interface TileFaceProps extends HTMLAttributes<HTMLDivElement> {
 export function TileFace({
   tile,
   look,
+  tagClass = SELECTED_TAG_CLASS,
   className = '',
   style,
   ...rest
@@ -60,7 +63,7 @@ export function TileFace({
       }}
     >
       {/* A selected tile says so in a word, so that the ring's colour is never the only sign */}
-      {isSelected ? <span className={SELECTED_TAG_CLASS}>Selected</span> : null}
+      {isSelected ? <span className={tagClass}>Selected</span> : null}
       {tile.kind === 'poster' ? (
         <span className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
       ) : null}
