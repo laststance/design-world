@@ -1,0 +1,14 @@
+{
+  "id": "applied-filters--catalogue",
+  "entry": "applied-filters",
+  "title": "A catalogue with a rail of filters and a row of removable chips",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "Twelve made-up items with a rail of check boxes, a row of removable chips in a fixed order, a separate Clear all, a count in a polite live region, a focus that moves to a neighbour chip, an empty list that keeps the chips and a key of the four states.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "applied-filters/AppliedFilters.tsx",
+  "position": 1
+}

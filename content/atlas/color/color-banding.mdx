@@ -1,0 +1,108 @@
+---
+title: 'Color banding'
+description: 'Colour banding is the visible stripes across a gradient that appear when a display or a file cannot show enough in-between steps to keep the transition smooth.'
+type: term
+mode: wide
+area: color
+otherNames:
+  - 'Banding'
+  - 'Posterization'
+  - 'Gradient stripes'
+  - 'Contouring'
+describedAs:
+  - 'the visible steps or stripes in what should be a smooth fade, often in a dark sky or a dark background'
+  - 'a gradient that looks like terraces on a hillside instead of a soft slope'
+  - 'why a subtle dark background looks fine on one monitor and striped on another'
+  - 'the look of a photo that has lost its in-between shades, so that smooth areas turn into flat patches'
+  - 'the reason a little fine noise laid over a gradient makes it look smoother'
+describedAsJa:
+  - 'なめらかなはずのぼかしに、暗い空や暗い背景などで見える段々や縞'
+  - 'ゆるやかな坂ではなく、棚田のように見えてしまうグラデーション'
+  - '控えめな暗い背景が、あるモニターでは普通なのに別のモニターでは縞に見える理由'
+  - '中間の色が失われて、なめらかな部分が平らなまだらに変わってしまった写真の見え方'
+  - 'グラデーションに細かいノイズを重ねると、かえってなめらかに見える理由'
+notTheSameAs:
+  - entry: linear-gradient
+    difference: 'the fill that can band, where banding is the fault of having too few steps to show it smoothly'
+  - entry: color-interpolation
+    difference: 'how the colours between two stops are blended, where banding is a limit on how many distinct values exist to show the result'
+usedFor: 'Designers and developers meet banding in dark hero backgrounds, full-page overlays, blurred backdrops, mesh gradients and photographs of skies, wherever a shallow transition covers a lot of room. The fix is dithering, which adds fine noise so that neighbouring pixels fall on both sides of each step, helped by a slight drift of hue. Judge it on more than one display.'
+checks:
+  - 'A shallow gradient over a large area is checked for stripes on more than one display and in a compressed export.'
+  - 'Banding is fixed with grain or dithering and not with a blur, which only smears the same stripes.'
+  - 'A gradient that bands is given more values to spend, for example by a small drift of hue or a wider blending space.'
+  - 'Where perfectly horizontal edges give the stripes away, the gradient is rotated a few degrees off the pixel grid.'
+  - 'A screenshot is not taken as proof either way, because it can add or hide bands that the live page does not have.'
+read:
+  - title: 'Color banding'
+    url: 'https://vocab.design/color-banding'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Color banding" with the other names "banding", "posterization", "gradient stripes" and "contouring", the arithmetic of eight bits for each channel, and the cure of dithering'
+  - title: 'Colour banding'
+    url: 'https://en.wikipedia.org/wiki/Colour_banding'
+    publisher: 'Wikipedia'
+    kind: 'Reference'
+    lookFor: 'the opening that colour banding is a subtle form of posterisation caused by the colour of each pixel being rounded to the nearest of the digital colour levels'
+  - title: 'Dither'
+    url: 'https://en.wikipedia.org/wiki/Dither'
+    publisher: 'Wikipedia'
+    kind: 'Reference'
+    lookFor: 'the opening that dither, or dithering, is an intentionally applied form of noise used to randomize quantization error, preventing large-scale patterns such as colour banding in images'
+see: []
+platform: any
+tier: 3
+search:
+  keywords:
+    - banding
+    - posterization
+    - gradient stripes
+    - contouring
+    - visible
+    - steps
+    - what
+    - should
+    - smooth
+    - fade
+    - often
+    - dark
+    - sky
+    - background
+    - looks
+    - like
+    - terraces
+    - hillside
+    - instead
+    - soft
+    - slope
+    - why
+    - subtle
+    - fine
+    - one
+    - monitor
+    - striped
+    - another
+    - look
+    - photo
+    - has
+    - lost
+    - in-between
+    - shades
+    - areas
+    - turn
+    - flat
+    - patches
+    - reason
+    - little
+    - noise
+    - laid
+    - makes
+    - smoother
+    - なめらかなはずのぼかしに、暗い空や暗い背景などで見える段々や縞
+    - ゆるやかな坂ではなく、棚田のように見えてしまうグラデーション
+    - 控えめな暗い背景が、あるモニターでは普通なのに別のモニターでは縞に見える理由
+    - 中間の色が失われて、なめらかな部分が平らなまだらに変わってしまった写真の見え方
+    - グラデーションに細かいノイズを重ねると、かえってなめらかに見える理由
+---
+
+<EntryPage />

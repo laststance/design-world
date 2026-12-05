@@ -1,0 +1,43 @@
+- main:
+  - heading "Notes window" [level=1]
+  - paragraph: "Open a menu with the mouse, a finger or the keyboard. Nothing is saved or closed: the line under the window says what a choice would have done."
+  - region "Try it":
+    - menubar "Notes":
+      - menuitem "File"
+      - menuitem "Edit"
+      - menuitem "View"
+    - heading "Packing list" [level=2]
+    - paragraph: Tent, two sleeping bags, a small stove and enough water.
+    - paragraph: Check the weather on the morning of the trip.
+    - status: "Last choice: Nothing chosen yet."
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the menu bar, held still and named. Use the bar above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Resting" [level=3]
+        - paragraph: Every menu is closed and only the top-level words show. The bar holds no command itself, it only leads to them.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: The pointer is over one word, and its surface gets lighter. A touch screen has no hover.
+      - listitem:
+        - heading "Keyboard focus" [level=3]
+        - paragraph: Tab puts one ring on the bar. The Left and Right arrows then move between the words, and the Down arrow opens a menu.
+      - listitem:
+        - heading "Menu open" [level=3]
+        - paragraph: The word stays lit while its menu is open, and the first item has the focus.
+      - listitem:
+        - heading "Neighbour hovered" [level=3]
+        - paragraph: While one menu is open, moving the pointer to the next word, or pressing the Right arrow, switches to the menu of that word without another click.
+      - listitem:
+        - heading "Item highlighted" [level=3]
+        - paragraph: The arrow keys, a typed letter or the pointer move the highlight. It lightens the row and draws an outline inside it.
+      - listitem:
+        - heading "Item disabled" [level=3]
+        - paragraph: An item that cannot be used yet is dim and cannot be chosen. The arrow keys still stop on it, so a keyboard reader learns that it exists and is off.
+      - listitem:
+        - heading "Item ticked" [level=3]
+        - paragraph: A checkbox or a radio item shows a mark and keeps the menu open, so that several settings can be changed in one visit.
+      - listitem:
+        - heading "After a choice" [level=3]
+        - paragraph: The menu closes and the focus returns to its word on the bar. The status line says what was chosen.

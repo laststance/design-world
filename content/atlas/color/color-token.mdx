@@ -1,0 +1,116 @@
+---
+title: 'Color token'
+description: 'A colour token is a named colour decision stored once and referenced everywhere, so that changing the look of a product means changing the value behind the name and not editing every place that uses it.'
+type: term
+mode: wide
+area: color
+otherNames:
+  - 'Color variable'
+  - 'CSS custom property'
+  - 'Figma variable'
+describedAs:
+  - 'a colour saved once under a name such as accent, so that changing it updates the whole product'
+  - 'what lets a design team switch the brand colour without hunting for a hex code in every file'
+  - 'a named variable for a colour that designers and developers both point at'
+  - 'the labels such as primary, subtle or danger that stand in for real colour values in a design system'
+  - 'why a button, a link and a focus ring all change together when one setting is edited'
+describedAsJa:
+  - '「アクセント」のような名前で一度だけ保存された色で、変えると製品全体が変わる'
+  - 'ブランドの色を変えたいとき、あらゆるファイルから16進コードを探し回らずに済ませる仕組み'
+  - 'デザイナーと開発者が同じ名前で指し示す、色に付けられた変数'
+  - 'デザインシステムの中で、実際の色の値の代わりに使われる「主」「控えめ」「危険」といった名前'
+  - 'ボタンもリンクもフォーカスの輪も、一つの設定を直すだけでいっせいに変わる理由'
+notTheSameAs:
+  - entry: design-tokens
+    difference: 'the whole practice and file format for named design decisions of every kind, where a colour token is one such decision'
+  - entry: color-alias
+    difference: 'a token whose value is the name of another token, so that one scale can answer to several meanings'
+  - entry: color-role
+    difference: 'the tier of tokens whose names state a job, where a token is any named value in the chain, primitive or semantic'
+  - entry: semantic-colors
+    difference: 'colours that carry a fixed meaning such as success or danger, where a token is any named colour value in the chain'
+usedFor: 'Design systems store colours as tokens so that a rebrand, a dark theme or a tenant theme is a change of values and not an edit of every component. Tokens come in tiers: raw palette values, semantic names such as accent or surface, and names for single components, and components ask for the semantic tier only. Tools export the same set to CSS custom properties, Figma variables and native code.'
+checks:
+  - 'A colour used in more than one place is written as a token and is not repeated as a raw value.'
+  - 'Components ask for semantic tokens and never reach past them to a primitive such as blue.600.'
+  - 'Changing the value behind one token changes every place that asks for it, which is checked on a real component.'
+  - 'Token names say what the colour is for and do not record a migration, such as primary.new.2.'
+  - 'The chain from a component token to a hex value is short enough to read on one screen.'
+read:
+  - title: 'Color token'
+    url: 'https://vocab.design/color-token'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Color token" with the other names "color variable", "CSS custom property" and "Figma variable", the three tiers of primitive, semantic and component, and the list of common failures'
+  - title: 'Design Tokens Format Module'
+    url: 'https://www.designtokens.org/tr/2025.10/format/'
+    publisher: 'Design Tokens Community Group'
+    kind: 'Specification'
+    lookFor: 'section 3.1, which says a design token is information associated with a human readable name, at minimum a name and value pair, and section 3.8 on aliases and references'
+  - title: 'Using CSS custom properties (variables)'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the opening that custom properties, also called CSS variables, are entities defined by CSS authors that represent specific values to be reused throughout a document'
+see: []
+platform: any
+tier: 2
+search:
+  keywords:
+    - color variable
+    - css custom property
+    - figma variable
+    - colour
+    - saved
+    - once
+    - name
+    - such
+    - accent
+    - changing
+    - updates
+    - whole
+    - product
+    - what
+    - lets
+    - design
+    - team
+    - switch
+    - brand
+    - without
+    - hunting
+    - hex
+    - code
+    - every
+    - file
+    - named
+    - designers
+    - developers
+    - both
+    - point
+    - labels
+    - primary
+    - subtle
+    - danger
+    - stand
+    - real
+    - values
+    - system
+    - why
+    - button
+    - link
+    - focus
+    - ring
+    - all
+    - change
+    - together
+    - one
+    - setting
+    - edited
+    - 「アクセント」のような名前で一度だけ保存された色で、変えると製品全体が変わる
+    - ブランドの色を変えたいとき、あらゆるファイルから16進コードを探し回らずに済ませる仕組み
+    - デザイナーと開発者が同じ名前で指し示す、色に付けられた変数
+    - デザインシステムの中で、実際の色の値の代わりに使われる「主」「控えめ」「危険」といった名前
+    - ボタンもリンクもフォーカスの輪も、一つの設定を直すだけでいっせいに変わる理由
+---
+
+<EntryPage />

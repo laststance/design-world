@@ -1,0 +1,13 @@
+{
+  "id": "color-coding--week",
+  "entry": "color-coding",
+  "title": "A week of events coded in 4, 8 and 14 categories",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "A choice of 4, 8 or 14 categories that respaces the hues of a key and an agenda so that the neighbours merge at the top, with a word beside every mark.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "color-coding/week.html"
+}

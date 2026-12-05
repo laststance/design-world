@@ -1,0 +1,105 @@
+---
+title: 'Conic gradient'
+description: 'A conic gradient is a fill whose colours sweep around a centre point like the hand of a clock, so that the colour at any pixel depends on its angle from the centre and not on its distance along a line.'
+type: term
+mode: wide
+area: color
+otherNames:
+  - 'Angular gradient'
+  - 'Sweep gradient'
+  - 'Pie gradient'
+describedAs:
+  - 'a gradient that fans around a point like the hand of a clock instead of running in a straight line'
+  - 'the colour fill behind pie charts and rainbow colour wheels, made without an image file'
+  - 'a round fill where the colour depends on the angle, like slices of a cake'
+  - 'the look of a loading ring or progress circle, made from one coloured arc that wraps around'
+  - 'a gradient with a hard line at the top where the end of the colours meets the start'
+describedAsJa:
+  - '直線ではなく、時計の針のように一点のまわりを回りながら色が変わるグラデーション'
+  - '画像を使わずに、円グラフや虹色の色相環を描くための塗り'
+  - '角度によって色が決まる、ケーキを切り分けたような丸い塗り'
+  - '円のまわりを一周する色の弧でできた、読み込み中の輪や進捗リングの見た目'
+  - '色の終わりと始まりが合わず、真上に線が見えてしまうグラデーション'
+notTheSameAs:
+  - entry: linear-gradient
+    difference: 'colours that run along a line, where a conic gradient sweeps around a centre point'
+  - entry: color-wheel
+    difference: 'the circle of hues itself, which a conic gradient is one way of drawing'
+usedFor: 'Developers use conic gradients for colour wheels, pie slices made with hard stops, progress rings cut out with a mask and spinning gradient borders, all without an image file. Because the result is paint, any numbers or labels also have to be in the markup. The start angle and the centre are set with from and at, and a shallow sweep can show banding toward its outer edge.'
+checks:
+  - 'When the sweep is meant to close, the last stop repeats the first, so that no hard seam shows at the start angle.'
+  - 'A pie or ring made of hard stops has its numbers in text or a table too, and its slices differ by more than hue.'
+  - 'The start angle and the centre are set on purpose, so that any seam falls where it does not matter.'
+  - 'A ring that shows progress carries its value in a label, because the gradient alone says nothing to a screen reader.'
+  - 'Colours that blend through a muddy midpoint are interpolated in a stated colour space.'
+read:
+  - title: 'Conic gradient'
+    url: 'https://vocab.design/conic-gradient'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Conic gradient" with the other names "angular gradient", "sweep gradient" and "pie gradient", the hard-stop pie, and the warning that it is paint and not data'
+  - title: 'conic-gradient()'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/gradient/conic-gradient'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the sentence that conic-gradient() creates an image of colour transitions rotated around a centre point, with pie charts and colour wheels as examples, and the warning that background images are not an accessible way to make pie charts'
+  - title: 'Using CSS gradients'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Images/Using_gradients'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the section "Using conic gradients", which says the colour stops are placed around a gradient arc'
+see: []
+platform: any
+tier: 3
+search:
+  keywords:
+    - angular gradient
+    - sweep gradient
+    - pie gradient
+    - fans
+    - around
+    - point
+    - like
+    - hand
+    - clock
+    - instead
+    - running
+    - straight
+    - line
+    - colour
+    - fill
+    - charts
+    - rainbow
+    - wheels
+    - made
+    - without
+    - image
+    - file
+    - round
+    - depends
+    - angle
+    - slices
+    - cake
+    - look
+    - loading
+    - ring
+    - progress
+    - circle
+    - one
+    - coloured
+    - arc
+    - wraps
+    - hard
+    - top
+    - end
+    - colours
+    - meets
+    - start
+    - 直線ではなく、時計の針のように一点のまわりを回りながら色が変わるグラデーション
+    - 画像を使わずに、円グラフや虹色の色相環を描くための塗り
+    - 角度によって色が決まる、ケーキを切り分けたような丸い塗り
+    - 円のまわりを一周する色の弧でできた、読み込み中の輪や進捗リングの見た目
+    - 色の終わりと始まりが合わず、真上に線が見えてしまうグラデーション
+---
+
+<EntryPage />

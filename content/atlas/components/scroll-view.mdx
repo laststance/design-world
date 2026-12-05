@@ -1,0 +1,122 @@
+---
+title: 'Scroll view'
+description: 'A scroll view is a box that shows only part of content that is larger than the box, and lets the person move the content up and down or sideways, with a bar or without one.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Scrolling view'
+  - 'Scroll container'
+  - 'Scrollport'
+  - 'Scrolling box'
+  - 'Overflow container'
+  - 'NSScrollView'
+describedAs:
+  - 'the area you can scroll inside, while the rest of the page stays where it is'
+  - 'a window onto a long list or a big picture that moves when you drag or flick it'
+  - 'a box with a fixed height whose text keeps going below the edge until you scroll it'
+  - 'a row of cards that slides sideways and stops neatly on one card'
+  - 'the pane of a chat or a settings panel that scrolls by itself while the header stays put'
+describedAsJa:
+  - 'ページの残りは動かず、その中だけが動かせる範囲'
+  - '長い一覧や大きな絵をのぞく窓で、指でなぞったりはじいたりすると中身が動く'
+  - '高さが決まっていて、中の文章は下へ続いていて、スクロールすると見える箱'
+  - '横にすべって、カードの切れ目でぴたっと止まる横長の列'
+  - '見出しは動かさずに、チャットや設定の本体だけが勝手にスクロールする部分'
+notTheSameAs:
+  - entry: scrollbar
+    difference: 'the control at the edge that shows where the view is and can be dragged, where the scroll view is the box that clips and moves the content'
+  - entry: carousel
+    difference: 'a scroll view whose content is a row of slides with controls and a position, where a plain scroll view is any box that overflows'
+usedFor: 'Chat histories, side panels, code blocks, tables, menus and sheets put their long content inside a scroll view so that the rest of the screen stays still. The box has to show that there is more, with a bar, a clipped line or an edge fade, and it should take the arrow keys when it has the focus. Scroll snap and overscroll behaviour decide where it stops and whether the page behind it moves.'
+checks:
+  - 'The box clips its content to a fixed size and moves the content when the person scrolls it.'
+  - 'A box that scrolls can be reached by Tab and scrolled with the arrow keys, Page Up, Page Down, Home and End.'
+  - 'A box whose content fits has no bar and no Tab stop.'
+  - 'A box without a visible bar still shows that there is more, for example a clipped line at its edge.'
+  - 'When the box reaches its end, a setting decides whether the page behind it scrolls on or stops.'
+  - 'A box that snaps stops on the start of an item, never between two items.'
+read:
+  - title: 'Scroll View (Scroller)'
+    url: 'https://namethatui.com/macos/scroll-view'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'the heading "Scroll View (Scroller)" and the parts named scroller, knob and knob slot'
+  - title: 'Scroll container'
+    url: 'https://vocab.design/scroll-container'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Scroll container" and the other names scrollport and scroll view'
+  - title: 'Scroll views'
+    url: 'https://developer.apple.com/design/human-interface-guidelines/scroll-views'
+    publisher: 'Apple Human Interface Guidelines'
+    kind: 'Guidelines'
+    lookFor: 'the heading "Scroll views" and the line that a scroll view lets people view content larger than its boundaries'
+  - title: 'CSS overflow'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_overflow'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading "CSS overflow" and the part about scroll containers'
+  - title: 'overscroll-behavior'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/overscroll-behavior'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading "overscroll-behavior" and the values auto, contain and none'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - scrolling view
+    - scroll container
+    - scrollport
+    - scrolling box
+    - overflow container
+    - nsscrollview
+    - area
+    - you
+    - can
+    - inside
+    - rest
+    - page
+    - stays
+    - window
+    - long
+    - list
+    - big
+    - picture
+    - moves
+    - drag
+    - flick
+    - fixed
+    - height
+    - whose
+    - text
+    - keeps
+    - going
+    - below
+    - edge
+    - row
+    - cards
+    - slides
+    - sideways
+    - stops
+    - neatly
+    - one
+    - card
+    - pane
+    - chat
+    - settings
+    - panel
+    - scrolls
+    - itself
+    - header
+    - put
+    - ページの残りは動かず、その中だけが動かせる範囲
+    - 長い一覧や大きな絵をのぞく窓で、指でなぞったりはじいたりすると中身が動く
+    - 高さが決まっていて、中の文章は下へ続いていて、スクロールすると見える箱
+    - 横にすべって、カードの切れ目でぴたっと止まる横長の列
+    - 見出しは動かさずに、チャットや設定の本体だけが勝手にスクロールする部分
+---
+
+<EntryPage />
