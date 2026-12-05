@@ -5,10 +5,10 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "added": "2026-12-06",
-  "keptBecause": "Three cards cross a stage for one second each: one on a straight diagonal, one on an arc made of two timing curves, one along a single axis, with dots sampled at every eighth of the time and a radio that plays them or puts them at the goal at once.",
+  "keptBecause": "Three cards cross a stage for one second each: one on a straight diagonal, one on an arc made of two timing curves, one along a single axis, with dots worked out from the very curves the cards run at every eighth of the time, a radio that plays them or puts them at the goal at once, a Replay button that plays them again in one press and a choice of four times slower.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",
-  "specimen": "arc-motion/card-paths.html",
+  "specimen": "arc-motion/ArcMotion.tsx",
   "position": 1
 }

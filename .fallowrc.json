@@ -169,7 +169,9 @@
     "specimens/color-picker/AccentPicker.tsx",
     "specimens/image-well/ProfilePictureWell.tsx",
     "specimens/rich-text-editor/NoteEditor.tsx",
-    "specimens/anticipation/Anticipation.tsx"
+    "specimens/anticipation/Anticipation.tsx",
+    "specimens/arc-motion/ArcMotion.tsx",
+    "specimens/bounce/Bounce.tsx"
   ],
   "boundaries": {
     "zones": [
