@@ -97,6 +97,9 @@ delegates are `pstack:poteto-agent` subagents.
   name would say it. Then run `pnpm keywords:fix`.
 - A one-sentence definition, and `usedFor`: 2 to 4 sentences in your own words on where it is commonly used and what it
   does there. Never the word "prompt".
+- The words follow `DESIGN.md`, "The site's words", which the catalog checks: the title in sentence case (`Bar chart`,
+  `DW3101`), the straight marks `'` and `"` and never `’ “ ”` (`DW3102`), and British spelling in your own sentences
+  (`colour`, `centre`, `DW3103`; a name, a CSS name and a quoted term keep their source's). `pnpm writing:fix` writes them.
 - 3 checks, and 2 or more sources that pass the link check.
 - 1 or more specimens that run on the page. A specimen works with mouse, keyboard and touch, shows every state the thing
   has (hover, focus, press, disabled, loading, empty, error, dragging, drop target, after paste) and names each state. It

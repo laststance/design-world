@@ -9,6 +9,7 @@
       "host-headers.test.ts",
       "pr-cycle-document.test.ts",
       "PR_CYCLE.md",
+      "site-marks.test.ts",
       "specimen-files.test.ts",
       "text-words.test.ts",
       "text-words.ts",

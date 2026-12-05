@@ -1034,10 +1034,12 @@
     display: grid;
     gap: 14px;
   }
+  /* The name and the reading stand at the top of their row and are 18px high each: a row aligned on the baseline of
+     two sizes of letters is as tall as the machine's own ascent and descent make it, which differ by a pixel */
   .sp .lv {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    align-items: baseline;
+    align-items: start;
     gap: 6px 12px;
   }
   .sp .lv > meter,
@@ -1047,13 +1049,13 @@
   }
   .sp .nm {
     font-size: 0.875rem;
-    line-height: 1.3;
+    line-height: 18px;
     font-weight: 600;
     color: #e6e6e6;
   }
   .sp .rd {
     font-size: 0.8125rem;
-    line-height: 1.3;
+    line-height: 18px;
     color: #b3b3b3;
     text-align: right;
   }

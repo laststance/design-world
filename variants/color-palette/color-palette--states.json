@@ -1,11 +1,11 @@
 {
   "id": "color-palette--states",
   "entry": "color-palette",
-  "title": "Seven named colors",
+  "title": "Seven named colours",
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "added": "2026-12-05",
-  "keptBecause": "Seven named colors shown as swatches with values, in a light and a dark set, plus a theme switch on a small preview.",
+  "keptBecause": "Seven named colours shown as swatches with values, in a light and a dark set, plus a theme switch on a small preview.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

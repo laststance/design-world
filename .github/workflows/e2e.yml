@@ -12,6 +12,11 @@ on:
     # Every day at 03:00 UTC, when the account's runners are quiet
     - cron: '0 3 * * *'
   workflow_dispatch:
+    inputs:
+      projects:
+        description: 'The projects to run, a comma-separated list of chromium, firefox, webkit, iphone and ipad: a project that is not named has its jobs skipped'
+        type: string
+        default: chromium,firefox,webkit,iphone,ipad
 
 permissions:
   contents: read
@@ -62,6 +67,8 @@ jobs:
   e2e:
     name: ${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.total }}
     needs: build
+    # A push and the schedule run it; a run by hand runs it when `projects` names it
+    if: ${{ github.event_name != 'workflow_dispatch' || contains(inputs.projects, 'chromium') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
@@ -123,13 +130,11 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # The suite in Firefox, Safari, an iPhone and an iPad, in jobs of about ten minutes, all at once, on the schedule and on
-  # demand. A WebKit job is about eight minutes of tests, so a WebKit project has more jobs than Firefox.
-  e2e_others:
+  # The suite in Firefox, on the schedule and on demand, not on a push, and on demand only when `projects` names it.
+  e2e_firefox:
     name: ${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.total }}
     needs: build
-    # The other four projects (Firefox, Safari, an iPhone and an iPad) run on the schedule and on demand, not on a push
-    if: ${{ github.event_name != 'push' }}
+    if: ${{ github.event_name != 'push' && (github.event_name != 'workflow_dispatch' || contains(inputs.projects, 'firefox')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
@@ -148,6 +153,60 @@ jobs:
           - { project: firefox, browser: firefox, shard: 6, total: 8 }
           - { project: firefox, browser: firefox, shard: 7, total: 8 }
           - { project: firefox, browser: firefox, shard: 8, total: 8 }
+    env:
+      E2E_SHARD: ${{ matrix.shard }}/${{ matrix.total }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Prepare environment
+        uses: ./.github/actions/prepare
+
+      # The download of the builds and of the browser (network and apt) do not wait for each other.
+      - parallel:
+          - name: Download the builds
+            uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+            with:
+              name: site-builds
+
+          # Only the browser of the project; --with-deps adds the system libraries it needs on the runner.
+          - name: Install the browser for Playwright
+            run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+
+      # The artifact holds no .blume/node_modules: it is a link to the folder of pnpm's store that holds Blume.
+      - name: Link the build to its modules
+        run: ln -s "$(dirname "$(realpath node_modules/blume)")" .blume/node_modules
+
+      # Serves the build on 127.0.0.1 and runs the job's share of tests/site/ against it. Each job writes a blob
+      # report, which the report job merges.
+      - name: Run end-to-end tests
+        run: pnpm test:e2e:built --project=${{ matrix.project }}
+
+      - name: Keep the blob report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: blob-report-${{ matrix.project }}-${{ matrix.shard }}
+          path: blob-report
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # The suite in Safari (WebKit), on the schedule and on demand, not on a push, and on demand only when `projects` names it.
+  e2e_webkit:
+    name: ${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.total }}
+    needs: build
+    if: ${{ github.event_name != 'push' && (github.event_name != 'workflow_dispatch' || contains(inputs.projects, 'webkit')) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      # Every job reports on its own, also when another fails
+      fail-fast: false
+      matrix:
+        # The browser that runs the project (the iPhone and the iPad are WebKit with a device's window and touch), the
+        # job's number and how many jobs the project has. More entries mean more tests: raise `total` of a project and
+        # add its jobs, and each takes its share of the new total
+        include:
           - { project: webkit, browser: webkit, shard: 1, total: 13 }
           - { project: webkit, browser: webkit, shard: 2, total: 13 }
           - { project: webkit, browser: webkit, shard: 3, total: 13 }
@@ -161,6 +220,60 @@ jobs:
           - { project: webkit, browser: webkit, shard: 11, total: 13 }
           - { project: webkit, browser: webkit, shard: 12, total: 13 }
           - { project: webkit, browser: webkit, shard: 13, total: 13 }
+    env:
+      E2E_SHARD: ${{ matrix.shard }}/${{ matrix.total }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Prepare environment
+        uses: ./.github/actions/prepare
+
+      # The download of the builds and of the browser (network and apt) do not wait for each other.
+      - parallel:
+          - name: Download the builds
+            uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+            with:
+              name: site-builds
+
+          # Only the browser of the project; --with-deps adds the system libraries it needs on the runner.
+          - name: Install the browser for Playwright
+            run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+
+      # The artifact holds no .blume/node_modules: it is a link to the folder of pnpm's store that holds Blume.
+      - name: Link the build to its modules
+        run: ln -s "$(dirname "$(realpath node_modules/blume)")" .blume/node_modules
+
+      # Serves the build on 127.0.0.1 and runs the job's share of tests/site/ against it. Each job writes a blob
+      # report, which the report job merges.
+      - name: Run end-to-end tests
+        run: pnpm test:e2e:built --project=${{ matrix.project }}
+
+      - name: Keep the blob report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: blob-report-${{ matrix.project }}-${{ matrix.shard }}
+          path: blob-report
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # The suite in an iPhone, on the schedule and on demand, not on a push, and on demand only when `projects` names it.
+  e2e_iphone:
+    name: ${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.total }}
+    needs: build
+    if: ${{ github.event_name != 'push' && (github.event_name != 'workflow_dispatch' || contains(inputs.projects, 'iphone')) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      # Every job reports on its own, also when another fails
+      fail-fast: false
+      matrix:
+        # The browser that runs the project (the iPhone and the iPad are WebKit with a device's window and touch), the
+        # job's number and how many jobs the project has. More entries mean more tests: raise `total` of a project and
+        # add its jobs, and each takes its share of the new total
+        include:
           - { project: iphone, browser: webkit, shard: 1, total: 14 }
           - { project: iphone, browser: webkit, shard: 2, total: 14 }
           - { project: iphone, browser: webkit, shard: 3, total: 14 }
@@ -175,6 +288,60 @@ jobs:
           - { project: iphone, browser: webkit, shard: 12, total: 14 }
           - { project: iphone, browser: webkit, shard: 13, total: 14 }
           - { project: iphone, browser: webkit, shard: 14, total: 14 }
+    env:
+      E2E_SHARD: ${{ matrix.shard }}/${{ matrix.total }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Prepare environment
+        uses: ./.github/actions/prepare
+
+      # The download of the builds and of the browser (network and apt) do not wait for each other.
+      - parallel:
+          - name: Download the builds
+            uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+            with:
+              name: site-builds
+
+          # Only the browser of the project; --with-deps adds the system libraries it needs on the runner.
+          - name: Install the browser for Playwright
+            run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+
+      # The artifact holds no .blume/node_modules: it is a link to the folder of pnpm's store that holds Blume.
+      - name: Link the build to its modules
+        run: ln -s "$(dirname "$(realpath node_modules/blume)")" .blume/node_modules
+
+      # Serves the build on 127.0.0.1 and runs the job's share of tests/site/ against it. Each job writes a blob
+      # report, which the report job merges.
+      - name: Run end-to-end tests
+        run: pnpm test:e2e:built --project=${{ matrix.project }}
+
+      - name: Keep the blob report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: blob-report-${{ matrix.project }}-${{ matrix.shard }}
+          path: blob-report
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # The suite in an iPad, on the schedule and on demand, not on a push, and on demand only when `projects` names it.
+  e2e_ipad:
+    name: ${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.total }}
+    needs: build
+    if: ${{ github.event_name != 'push' && (github.event_name != 'workflow_dispatch' || contains(inputs.projects, 'ipad')) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      # Every job reports on its own, also when another fails
+      fail-fast: false
+      matrix:
+        # The browser that runs the project (the iPhone and the iPad are WebKit with a device's window and touch), the
+        # job's number and how many jobs the project has. More entries mean more tests: raise `total` of a project and
+        # add its jobs, and each takes its share of the new total
+        include:
           - { project: ipad, browser: webkit, shard: 1, total: 13 }
           - { project: ipad, browser: webkit, shard: 2, total: 13 }
           - { project: ipad, browser: webkit, shard: 3, total: 13 }
@@ -231,7 +398,7 @@ jobs:
   report:
     name: Report
     if: ${{ always() }}
-    needs: [build, e2e, e2e_others]
+    needs: [build, e2e, e2e_firefox, e2e_webkit, e2e_iphone, e2e_ipad]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -243,7 +410,7 @@ jobs:
         uses: ./.github/actions/prepare
 
       - name: Download the blob reports
-        if: ${{ needs.build.result == 'success' }}
+        if: ${{ needs.build.result == 'success' && (needs.e2e.result != 'skipped' || needs.e2e_firefox.result != 'skipped' || needs.e2e_webkit.result != 'skipped' || needs.e2e_iphone.result != 'skipped' || needs.e2e_ipad.result != 'skipped') }}
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: blob-report-*
@@ -251,11 +418,11 @@ jobs:
           merge-multiple: true
 
       - name: Merge the blob reports into one HTML report
-        if: ${{ needs.build.result == 'success' }}
+        if: ${{ needs.build.result == 'success' && (needs.e2e.result != 'skipped' || needs.e2e_firefox.result != 'skipped' || needs.e2e_webkit.result != 'skipped' || needs.e2e_iphone.result != 'skipped' || needs.e2e_ipad.result != 'skipped') }}
         run: pnpm exec playwright merge-reports --reporter=html ./all-blob-reports
 
       - name: Keep the HTML report
-        if: ${{ needs.build.result == 'success' }}
+        if: ${{ needs.build.result == 'success' && (needs.e2e.result != 'skipped' || needs.e2e_firefox.result != 'skipped' || needs.e2e_webkit.result != 'skipped' || needs.e2e_iphone.result != 'skipped' || needs.e2e_ipad.result != 'skipped') }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-report
@@ -263,7 +430,7 @@ jobs:
           retention-days: 7
 
       - name: Fail when the build or a job failed
-        if: ${{ needs.build.result != 'success' || needs.e2e.result != 'success' || !contains(fromJSON('["success", "skipped"]'), needs.e2e_others.result) }}
+        if: ${{ needs.build.result != 'success' || contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
         run: |
-          echo "build: ${{ needs.build.result }}, Chromium: ${{ needs.e2e.result }}, the other projects: ${{ needs.e2e_others.result }}"
+          echo "build: ${{ needs.build.result }}, Chromium: ${{ needs.e2e.result }}, Firefox: ${{ needs.e2e_firefox.result }}, WebKit: ${{ needs.e2e_webkit.result }}, iPhone: ${{ needs.e2e_iphone.result }}, iPad: ${{ needs.e2e_ipad.result }}"
           exit 1

@@ -21,6 +21,7 @@ pnpm build:hosted     # the same build with a base address, moved to .hosted-bui
 pnpm preview          # serve the build at http://localhost:4321
 pnpm specimens:record # build, then record each variant's still and accessibility tree
 pnpm keywords:fix     # write each entry's derived search keywords
+pnpm writing:fix      # write the sentence-case titles, the straight marks and the British spelling the catalog asks for (DW3101 to DW3103)
 pnpm changelog:draft  # print the next version's section for CHANGELOG.md, from the catalog and git
 pnpm search:dev       # after pnpm build: rank the development questions with the search box's engine, print the top-3 rate
 pnpm live production  # ask the deployed site what it answers (the Live workflow runs it after each deployment)
@@ -274,7 +275,8 @@ switch keeps the address in step. `DESIGN.md` has the rules.
    one of `AREA_IDS`, and the area has its index page (`content/atlas/<area>/index.mdx`).
 2. Write each variant as `variants/<entry-id>/<entry-id>--<slug>.json`, with the keys above.
 3. Write the specimen file of each variant under `specimens/` (below).
-4. Run `pnpm keywords:fix`, which writes `search.keywords` into the entry.
+4. Run `pnpm keywords:fix`, which writes `search.keywords` into the entry, and `pnpm writing:fix`, which writes the
+   title in sentence case, the straight marks and the British spelling (`DESIGN.md`, "The site's words").
 5. Run `pnpm build`. Run `pnpm specimens:record` for the stills and the trees, look at them, and commit them with the
    rest.
 
@@ -389,9 +391,12 @@ The end-to-end tests run in five Playwright projects: `chromium` (Desktop Chrome
 (Desktop Safari), `iphone` (iPhone 15) and `ipad` (iPad Pro 11). To run one after the builds exist: `pnpm
 test:e2e:built --project=firefox`. In CI the E2E workflow makes the builds once, then runs each project as a matrix of
 jobs of about ten minutes (the tests dealt out to it, a blob report for each), and a report job merges the blob reports into
-one HTML report. A push to `main` runs the Chromium project alone (7 jobs); the five projects run every day at 03:00 UTC
+one HTML report. A push to `main` runs the Chromium project alone (12 jobs); the five projects run every day at 03:00 UTC
 and on demand (`gh workflow run e2e.yml --ref <branch>`, or before a version is tagged), and no project runs on a pull
-request: 55 jobs of ten minutes on every merge would hold the runners that the quick checks of every pull request wait for. The Walk workflow runs the walker's three engines in two halves.
+request: 61 jobs of ten minutes on every merge would hold the runners that the quick checks of every pull request wait for.
+A run by hand names the projects it wants (`gh workflow run e2e.yml --ref <branch> -f projects=firefox`, all five by
+default): each project has a job of its own, and the jobs of a project that is not named are skipped, so a run for one
+project costs the jobs of that project only. The Walk workflow runs the walker's three engines in two halves.
 
 On a new machine, `pnpm test:e2e` and `pnpm walk` need the browsers once: `pnpm exec playwright install chromium
 firefox webkit`.
