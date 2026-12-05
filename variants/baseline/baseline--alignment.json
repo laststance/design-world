@@ -1,0 +1,13 @@
+{
+  "id": "baseline--alignment",
+  "entry": "baseline",
+  "title": "Mixed sizes on one line",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "The baseline drawn under large letters, a number and a unit aligned by centres, by tops and by baseline, and an icon on the baseline against one nudged to the capitals' middle.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "baseline/alignment.html"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "bypassing-pattern--same-opening-lines",
+  "entry": "bypassing-pattern",
+  "title": "Lines that all open the same way",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "A list whose lines open alike, the skipped opening marked, a drifting entry point, the one differing line that is missed, then lines that lead with the word that differs and a shared prefix moved into a heading.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "bypassing-pattern/same-opening-lines.html"
+}

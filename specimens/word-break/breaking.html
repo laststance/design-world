@@ -1,0 +1,244 @@
+<main class="sp" id="sp-top">
+  <h1>Word break</h1>
+  <p class="lead">
+    Whether a long unbroken string may split inside a word instead of running
+    past the edge of its box, and where the split may happen. The strings below
+    are invented. The dashed outline is the box.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Nothing may break: the string overflows</h2>
+      <div class="box">
+        Send quarterly_summary_final_export to the front desk.
+      </div>
+      <p class="note">
+        A name with no space or hyphen has no place to break, so the browser
+        lets it run out of the box, over whatever sits beside it.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">overflow-wrap: break-word</h2>
+      <div class="box bw">
+        Send quarterly_summary_final_export to the front desk.
+      </div>
+      <p class="note">
+        A last resort: only the word that cannot fit on a line of its own is
+        split. Every other word stays whole.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">overflow-wrap: anywhere</h2>
+      <div class="box aw">
+        Send quarterly_summary_final_export to the front desk.
+      </div>
+      <p class="note">
+        The same split here. The difference only shows when the box can shrink,
+        as in the next two samples.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">In a flex row, break-word still overflows</h2>
+      <div
+        class="row"
+        role="group"
+        aria-label="A chat row whose message uses break-word"
+      >
+        <span class="av" aria-hidden="true"></span>
+        <p class="msg bw">quarterly_summary_final_export</p>
+      </div>
+      <p class="note">
+        A flex item will not shrink below its longest word, and
+        <code>break-word</code> does not count the split as a way to get
+        smaller. The bubble stays as wide as the string.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">In a flex row, anywhere lets it shrink</h2>
+      <div
+        class="row"
+        role="group"
+        aria-label="A chat row whose message uses anywhere"
+      >
+        <span class="av" aria-hidden="true"></span>
+        <p class="msg aw">quarterly_summary_final_export</p>
+      </div>
+      <p class="note">
+        <code>anywhere</code> also lowers the minimum width, so the bubble
+        shrinks to fit the row and the string breaks inside it.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">word-break: break-all chops every word</h2>
+      <div class="box ba">Send the summary to the front desk before noon.</div>
+      <p class="note">
+        Lines break wherever they run out, so ordinary words are cut as readily
+        as the long one. Keep this for columns of identifiers, and never put it
+        on the whole page.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">word-break: keep-all, for CJK text</h2>
+      <div class="pair">
+        <div>
+          <p class="val">normal</p>
+          <p class="ko" lang="ko">새로운 기능을 지금 사용해 보세요</p>
+        </div>
+        <div>
+          <p class="val">keep-all</p>
+          <p class="ko ka" lang="ko">새로운 기능을 지금 사용해 보세요</p>
+        </div>
+      </div>
+      <p class="note">
+        Korean text may break between syllables, even inside a word.
+        <code>keep-all</code> forbids those breaks, so lines end only at spaces.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .val {
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+    overflow-wrap: anywhere;
+  }
+
+  /* The box the text has to fit; its outline shows where the text should stop. */
+  .sp .box {
+    width: 8.5rem;
+    padding: 8px;
+    border: 1px dashed #5b8def;
+    border-radius: 6px;
+    background: #1c1c1c;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+  .sp .bw {
+    overflow-wrap: break-word;
+  }
+  .sp .aw {
+    overflow-wrap: anywhere;
+  }
+  .sp .ba {
+    width: 8.75rem;
+    word-break: break-all;
+  }
+
+  /* A chat row: an avatar and a message bubble in a flex row of fixed width. */
+  .sp .row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    width: 11.75rem;
+    padding: 8px;
+    border: 1px dashed #5b8def;
+    border-radius: 6px;
+  }
+  .sp .av {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #3a3a3a;
+  }
+  .sp .msg {
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: #2b3a55;
+    color: #e6eeff;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  /* Korean text in boxes of a fixed size, so that nothing depends on the fallback font. */
+  .sp .pair {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: 1fr 1fr;
+  }
+  .sp .pair > div {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+    min-width: 0;
+  }
+  .sp .ko {
+    width: 100%;
+    max-width: 8rem;
+    height: 5.5rem;
+    padding: 6px;
+    overflow: hidden;
+    border: 1px dashed #5b8def;
+    border-radius: 6px;
+    background: #1c1c1c;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+  .sp .ka {
+    word-break: keep-all;
+  }
+</style>

@@ -1,0 +1,633 @@
+<main class="sp" id="sp-top">
+  <h1>Z-index</h1>
+  <p class="lead">
+    Which of two overlapping boxes is drawn on top. A bigger number wins, but
+    only against boxes in the same stacking context, and that is where most of
+    the surprises come from.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Without z-index: the later box wins</h2>
+      <div
+        class="stage"
+        role="group"
+        aria-label="Three overlapping boxes with no z-index: the Header covers the Menu and the Menu covers the Overlay"
+      >
+        <div class="layer ovl a-ovl">
+          <span>Overlay</span><span class="z">z auto</span>
+        </div>
+        <div class="layer menu a-menu">
+          <span>Menu</span><span class="z">z auto</span>
+        </div>
+        <div class="layer hdr a-hdr">
+          <span>Header</span><span class="z">z auto</span>
+        </div>
+      </div>
+      <p class="note">
+        Three positioned boxes overlap, written in the order Overlay, Menu,
+        Header. With no z-index the order of the source decides, so the Header
+        ends up on top and the Menu is half hidden under it.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">With z-index: the number decides</h2>
+      <div
+        class="stage"
+        role="group"
+        aria-label="The same boxes with z-index: the Overlay is on top, then the Menu, then the Header"
+      >
+        <div class="layer ovl a-ovl" style="z-index: 30">
+          <span>Overlay</span><span class="z">z 30</span>
+        </div>
+        <div class="layer menu a-menu" style="z-index: 20">
+          <span>Menu</span><span class="z">z 20</span>
+        </div>
+        <div class="layer hdr a-hdr" style="z-index: 10">
+          <span>Header</span><span class="z">z 10</span>
+        </div>
+      </div>
+      <p class="note">
+        The same markup with Header 10, Menu 20 and Overlay 30. The bigger
+        number is drawn over the smaller one, whatever the order of the source.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">No position, no effect</h2>
+      <div class="pair">
+        <figure class="mini">
+          <div
+            class="stage flow"
+            role="group"
+            aria-label="Box A is static with z-index 99, so Box B covers it"
+          >
+            <div class="layer-flow box-a" style="z-index: 99">
+              <span>Box A</span><span class="z">z 99</span>
+            </div>
+            <div class="layer-flow box-b">
+              <span>Box B</span><span class="z">z auto</span>
+            </div>
+          </div>
+          <figcaption><code>position: static</code></figcaption>
+        </figure>
+        <figure class="mini">
+          <div
+            class="stage flow"
+            role="group"
+            aria-label="Box A is relative with z-index 99, so it covers Box B"
+          >
+            <div
+              class="layer-flow box-a"
+              style="position: relative; z-index: 99"
+            >
+              <span>Box A</span><span class="z">z 99</span>
+            </div>
+            <div class="layer-flow box-b">
+              <span>Box B</span><span class="z">z auto</span>
+            </div>
+          </div>
+          <figcaption><code>position: relative</code></figcaption>
+        </figure>
+      </div>
+      <p class="note">
+        A box needs a position for z-index to count (a flex or grid item needs
+        none). On the left Box A says 99 and is still covered. On the right it
+        is positioned and finally wins.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Negative z-index: behind the parent's content</h2>
+      <div class="pair">
+        <figure class="mini">
+          <div
+            class="stage"
+            role="group"
+            aria-label="A highlight bar with z-index minus 1 sinks behind the card and is not visible"
+          >
+            <div class="card"><span class="mark">Quarterly summary</span></div>
+          </div>
+          <figcaption>no context</figcaption>
+        </figure>
+        <figure class="mini">
+          <div
+            class="stage"
+            role="group"
+            aria-label="With isolation on the text span the highlight bar shows behind the text"
+          >
+            <div class="card">
+              <span class="mark isolated">Quarterly summary</span>
+            </div>
+          </div>
+          <figcaption><code>isolation: isolate</code></figcaption>
+        </figure>
+      </div>
+      <p class="note">
+        A bar at z-index -1 goes behind its parent. With no context of its own
+        it sinks behind the card's background and is lost. A context on the text
+        span keeps it behind the text and above the card.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">The trap: 9999 inside a lower context</h2>
+      <div class="trap-row">
+        <div
+          class="stage trap"
+          role="group"
+          aria-label="Context A has z-index 1 and holds a Tooltip with z-index 9999; Context B has z-index 2 and its Panel with z-index 1 is drawn over the Tooltip"
+        >
+          <div class="ctx ctx-a" style="z-index: 1">
+            <span>Context A</span><span class="z">z 1</span>
+            <div class="layer tip" style="z-index: 9999">
+              <span>Tooltip</span><span class="z">z 9999</span>
+            </div>
+          </div>
+          <div class="ctx ctx-b" style="z-index: 2">
+            <div class="layer panel" style="z-index: 1">
+              <span>Panel</span><span class="z">z 1</span>
+            </div>
+            <span class="ctx-label">Context B</span><span class="z">z 2</span>
+          </div>
+        </div>
+        <ol class="steps">
+          <li>
+            Compare the two contexts first: A is 1 and B is 2, so all of B is
+            drawn over all of A.
+          </li>
+          <li>
+            Only then compare the numbers inside one context: the Tooltip at
+            9999 never meets the Panel at 1.
+          </li>
+        </ol>
+      </div>
+      <p class="note">
+        A number only competes inside its own stacking context. The Tooltip says
+        9999 but lives in Context A, so Context B and everything inside it, even
+        the Panel at 1, is drawn over it.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">A quiet property opens a context too</h2>
+      <div class="pair">
+        <figure class="mini">
+          <div
+            class="stage quiet"
+            role="group"
+            aria-label="Plain parent: the Tooltip with z-index 9 is drawn over the Banner with z-index 1"
+          >
+            <div class="holder">
+              <span>Parent</span>
+              <div class="layer tip2" style="z-index: 9">
+                <span>Tooltip</span><span class="z">z 9</span>
+              </div>
+            </div>
+            <div class="layer banner" style="z-index: 1">
+              <span>Banner</span><span class="z">z 1</span>
+            </div>
+          </div>
+          <figcaption>plain parent</figcaption>
+        </figure>
+        <figure class="mini">
+          <div
+            class="stage quiet"
+            role="group"
+            aria-label="Parent with a transform: the Banner with z-index 1 is drawn over the Tooltip with z-index 9"
+          >
+            <div class="holder moved">
+              <span>Parent</span>
+              <div class="layer tip2" style="z-index: 9">
+                <span>Tooltip</span><span class="z">z 9</span>
+              </div>
+            </div>
+            <div class="layer banner" style="z-index: 1">
+              <span>Banner</span><span class="z">z 1</span>
+            </div>
+          </div>
+          <figcaption><code>transform</code> on the parent</figcaption>
+        </figure>
+      </div>
+      <p class="note">
+        Nothing here is about order, yet a transform on the parent traps the
+        Tooltip, so the Banner at 1 covers it. Opacity below 1 and a filter do
+        the same.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">A scale of named layers</h2>
+      <div
+        class="stage scale"
+        role="group"
+        aria-label="Six layers named Page, Header, Menu, Overlay, Dialog and Toast with z-index 0, 100, 200, 300, 400 and 500, each drawn over the one before"
+      >
+        <div class="layer s5" style="z-index: 500">
+          <span>Toast <span class="z">500</span></span>
+        </div>
+        <div class="layer s4" style="z-index: 400">
+          <span>Dialog <span class="z">400</span></span>
+        </div>
+        <div class="layer s3" style="z-index: 300">
+          <span>Overlay <span class="z">300</span></span>
+        </div>
+        <div class="layer s2" style="z-index: 200">
+          <span>Menu <span class="z">200</span></span>
+        </div>
+        <div class="layer s1" style="z-index: 100">
+          <span>Header <span class="z">100</span></span>
+        </div>
+        <div class="layer s0" style="z-index: 0">
+          <span>Page <span class="z">0</span></span>
+        </div>
+      </div>
+      <p class="note">
+        Names with fixed steps instead of loose numbers. The source order is the
+        opposite of the scale and the page still stacks right. The steps of 100
+        leave room for a new layer between two.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp figure {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .cell.wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+  }
+
+  /* The stage is a stacking context of its own, so nothing in it can reach the cell around it. */
+  .sp .stage {
+    position: relative;
+    isolation: isolate;
+    height: 128px;
+    border: 1px dashed #6b6b6b;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .sp .pair {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  }
+  .sp .mini {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+    min-width: 0;
+  }
+  .sp .mini figcaption {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+  }
+
+  /* A layer: a labelled box. Colours come in pairs that keep AA contrast. */
+  .sp .layer {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 8px;
+    border: 1px solid #8a8a8a;
+    border-radius: 6px;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+    font-weight: 500;
+    overflow: hidden;
+  }
+  .sp .z {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.75rem;
+    font-weight: 400;
+  }
+  .sp .hdr {
+    background: #2b3a55;
+    color: #e6eeff;
+    border-color: #7a8fb8;
+  }
+  .sp .menu {
+    background: #1f4d3a;
+    color: #dff5ea;
+    border-color: #6fb292;
+  }
+  .sp .ovl {
+    background: #6b3f16;
+    color: #ffeccf;
+    border-color: #c99560;
+  }
+
+  /* Cells one and two: three boxes that overlap. */
+  .sp .a-hdr {
+    left: 64px;
+    top: 8px;
+    width: 150px;
+    height: 56px;
+  }
+  .sp .a-menu {
+    left: 16px;
+    top: 32px;
+    width: 120px;
+    height: 72px;
+  }
+  .sp .a-ovl {
+    left: 144px;
+    top: 44px;
+    width: 124px;
+    height: 68px;
+    justify-content: flex-end;
+  }
+
+  /* Cell three: two boxes in the normal flow, the second pulled up over the first. */
+  .sp .stage.flow {
+    padding: 8px;
+  }
+  .sp .layer-flow {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 96px;
+    height: 48px;
+    padding: 6px 8px;
+    border: 1px solid #7a8fb8;
+    border-radius: 6px;
+    background: #2b3a55;
+    color: #e6eeff;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+    font-weight: 500;
+    overflow: hidden;
+  }
+  .sp .box-a {
+    height: 56px;
+  }
+  .sp .box-b {
+    position: relative;
+    left: 32px;
+    top: -12px;
+    justify-content: flex-end;
+    background: #6b3f16;
+    border-color: #c99560;
+    color: #ffeccf;
+  }
+
+  /* Cell four: a highlight bar at z-index -1 under a line of text. */
+  .sp .card {
+    position: relative;
+    margin: 36px 8px;
+    padding: 12px;
+    border-radius: 6px;
+    background: #243044;
+    color: #f5f5f5;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+  .sp .mark {
+    position: relative;
+    display: inline-block;
+    padding: 2px 6px;
+  }
+  .sp .mark::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 4px;
+    background: #7a5c00;
+    z-index: -1;
+  }
+  .sp .mark.isolated {
+    isolation: isolate;
+  }
+
+  /* Cell five: two sibling contexts, and a child with a huge number in the lower one. */
+  .sp .trap-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .sp .stage.trap {
+    flex: none;
+    width: 304px;
+    max-width: 100%;
+    height: 156px;
+  }
+  .sp .steps {
+    flex: 1 1 14rem;
+    min-width: 0;
+    margin: 0;
+    padding-left: 1.25rem;
+    list-style: decimal;
+    display: grid;
+    gap: 8px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+    overflow-wrap: anywhere;
+  }
+  .sp .ctx {
+    position: absolute;
+    padding: 6px 8px;
+    border: 2px dashed #7aa2f7;
+    border-radius: 8px;
+    background: #17202f;
+    color: #e6eeff;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+    font-weight: 500;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .sp .ctx-a {
+    left: 8px;
+    top: 8px;
+    width: 150px;
+    height: 70px;
+  }
+  .sp .ctx-b {
+    left: 164px;
+    top: 56px;
+    width: 128px;
+    height: 92px;
+    justify-content: flex-end;
+    border-color: #6fcf97;
+    background: #172a21;
+    color: #dff5ea;
+  }
+  .sp .tip {
+    left: 82px;
+    top: 42px;
+    width: 124px;
+    height: 52px;
+    background: #6b4a00;
+    color: #fff1c9;
+    border-color: #e0b64a;
+  }
+  .sp .panel {
+    left: 6px;
+    top: 6px;
+    width: 80px;
+    height: 46px;
+    background: #1f4d3a;
+    color: #dff5ea;
+    border-color: #6fb292;
+  }
+  .sp .ctx-label {
+    font-weight: 500;
+  }
+
+  /* Cell six: a tooltip in a parent, and a banner that comes later. */
+  .sp .stage.quiet {
+    height: 120px;
+  }
+  .sp .holder {
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    width: 90px;
+    height: 44px;
+    padding: 4px 8px;
+    border: 1px solid #7a8fb8;
+    border-radius: 6px;
+    background: #202b3d;
+    color: #e6eeff;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+  .sp .holder.moved {
+    transform: translateX(0);
+  }
+  .sp .tip2 {
+    left: 28px;
+    top: 28px;
+    width: 100px;
+    height: 40px;
+    background: #6b4a00;
+    color: #fff1c9;
+    border-color: #e0b64a;
+  }
+  .sp .banner {
+    left: 76px;
+    top: 62px;
+    width: 68px;
+    height: 56px;
+    justify-content: flex-end;
+    background: #4a2d66;
+    color: #f1e4ff;
+    border-color: #b48ad6;
+  }
+
+  /* Cell seven: six named layers in a cascade, written in the opposite order of the scale. */
+  .sp .stage.scale {
+    height: 200px;
+  }
+  .sp .scale .layer {
+    width: 130px;
+    height: 56px;
+    padding: 4px 8px;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 0;
+  }
+  .sp .s0 {
+    left: 12px;
+    top: 8px;
+    background: #2e2e2e;
+    color: #f5f5f5;
+    border-color: #8a8a8a;
+  }
+  .sp .s1 {
+    left: 42px;
+    top: 34px;
+    background: #2b3a55;
+    color: #e6eeff;
+    border-color: #7a8fb8;
+  }
+  .sp .s2 {
+    left: 72px;
+    top: 60px;
+    background: #1f4d3a;
+    color: #dff5ea;
+    border-color: #6fb292;
+  }
+  .sp .s3 {
+    left: 102px;
+    top: 86px;
+    background: #6b3f16;
+    color: #ffeccf;
+    border-color: #c99560;
+  }
+  .sp .s4 {
+    left: 132px;
+    top: 112px;
+    background: #4a2d66;
+    color: #f1e4ff;
+    border-color: #b48ad6;
+  }
+  .sp .s5 {
+    left: 162px;
+    top: 138px;
+    background: #6b2330;
+    color: #ffe3e8;
+    border-color: #d98393;
+  }
+</style>

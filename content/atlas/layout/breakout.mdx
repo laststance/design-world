@@ -1,0 +1,117 @@
+---
+title: 'Breakout'
+description: 'A breakout is a layout track that is wider than the reading column but still narrower than the viewport, which a figure, a table or a block of code can ask for when it needs more room than prose.'
+type: term
+mode: wide
+area: layout
+otherNames:
+  - 'Breakout width'
+  - 'Popout'
+  - 'Wide track'
+  - 'Layout breakouts'
+  - 'Wide alignment'
+  - 'alignwide'
+describedAs:
+  - 'a picture or a table in an article that sticks out a little past the text on both sides but stops before the screen edge'
+  - 'the middle width between the text column and the full width of the window'
+  - 'a figure in a blog post that is allowed more room than the paragraphs around it'
+  - 'a page that declares a second, wider lane beside the reading lane so that wide things can ask for it by name'
+  - 'code blocks and charts that are wider than the paragraphs but do not touch the sides of the browser'
+describedAsJa:
+  - '記事の中で、図や表が本文より少し左右にはみ出しつつ、画面の端までは届かない幅'
+  - '文章の列の幅と、ウィンドウいっぱいの幅とのちょうど中間にあたる幅'
+  - '段落よりも広い場所を与えられた、ブログ記事の中の図'
+  - '読み物用の細い通り道のとなりに、もう一本広い通り道を用意しておき、広いものがその名前で使えるようにした作り'
+  - '段落よりは広いが、ブラウザの両端には触れない、コードブロックやグラフ'
+notTheSameAs:
+  - entry: container
+    difference: 'a wrapper that caps the width of the page content and centres it; a breakout is a second, wider track inside the same page that selected items opt into'
+  - entry: layout-grid
+    difference: 'the set of columns, gutters and margins a whole product aligns to; the breakout is one named track of a small grid that serves one article'
+usedFor: 'Articles, documentation and long reads set their prose at a comfortable measure, and the figures, wide tables and code blocks inside them need more room than that. A breakout gives them a second width, declared once for the page, so every wide item lines up with every other. The reader still sees a margin of page around the item, so it reads as part of the article.'
+checks:
+  - 'Prose stays at its comfortable measure, and only the figures, tables and code that need room use the wider track.'
+  - 'Every wide item on the site uses the same breakout width, declared once for the page.'
+  - 'The breakout stops short of the viewport and keeps a margin of page on each side; only a full-bleed band touches both edges.'
+  - 'Nothing overflows and no horizontal scrollbar appears at any width, and no hidden overflow is used to cover a mistake.'
+  - 'On a narrow screen the breakout clamps to the available width, and the collapsed figure still looks deliberate.'
+read:
+  - title: 'Breakout'
+    url: 'https://vocab.design/breakout'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the named-line grid recipe in one line, the difference between a breakout and a full-bleed band, and why more than two extra tracks is too many'
+  - title: 'Layout Breakouts with CSS Grid'
+    url: 'https://ryanmulligan.dev/blog/layout-breakouts/'
+    publisher: 'Ryan Mulligan'
+    kind: 'Article'
+    lookFor: 'a full working grid of named lines for full, feature, popout and content widths, with sizing that collapses on a small screen'
+  - title: 'Layout using named grid lines'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Grid_layout/Named_grid_lines'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'how grid lines get names with a start and an end, and how an item is placed by the name'
+  - title: 'Theme Support'
+    url: 'https://developer.wordpress.org/block-editor/how-to-guides/themes/theme-support/'
+    publisher: 'WordPress Block Editor Handbook'
+    kind: 'Documentation'
+    lookFor: 'the wide and full alignments of a block editor, the alignwide and alignfull classes, and how a theme opts in'
+see: []
+platform: web
+tier: 3
+search:
+  keywords:
+    - breakout width
+    - popout
+    - wide track
+    - layout breakouts
+    - wide alignment
+    - alignwide
+    - picture
+    - table
+    - article
+    - sticks
+    - little
+    - past
+    - text
+    - both
+    - sides
+    - stops
+    - screen
+    - edge
+    - middle
+    - column
+    - full
+    - window
+    - figure
+    - blog
+    - post
+    - allowed
+    - more
+    - room
+    - paragraphs
+    - around
+    - page
+    - declares
+    - second
+    - wider
+    - lane
+    - reading
+    - things
+    - can
+    - ask
+    - name
+    - code
+    - blocks
+    - charts
+    - do
+    - touch
+    - browser
+    - 記事の中で、図や表が本文より少し左右にはみ出しつつ、画面の端までは届かない幅
+    - 文章の列の幅と、ウィンドウいっぱいの幅とのちょうど中間にあたる幅
+    - 段落よりも広い場所を与えられた、ブログ記事の中の図
+    - 読み物用の細い通り道のとなりに、もう一本広い通り道を用意しておき、広いものがその名前で使えるようにした作り
+    - 段落よりは広いが、ブラウザの両端には触れない、コードブロックやグラフ
+---
+
+<EntryPage />

@@ -1,0 +1,13 @@
+{
+  "id": "elevation--levels",
+  "entry": "elevation",
+  "title": "Six named levels by shadow, by film and by tint",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "Shadows that no scale chose, levels 0 to 5 on a light surface, the same steps on a dark surface with a shadow, a lighter film and a tint, an overlap at one level and a step up on hover.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "elevation/levels.html"
+}

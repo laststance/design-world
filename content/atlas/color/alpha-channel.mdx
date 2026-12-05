@@ -1,0 +1,112 @@
+---
+title: 'Alpha channel'
+description: 'The alpha channel is an extra number stored with a colour that says how much of that colour to lay down, so one paint can be solid, faint or absent without its hue changing.'
+type: term
+mode: wide
+area: color
+otherNames:
+  - 'Alpha'
+  - 'rgba'
+  - 'Alpha scale'
+  - 'Transparency channel'
+describedAs:
+  - 'a fourth number after red, green and blue that decides how solid the colour is'
+  - 'the setting that lets one border look right on a white card and on a tinted one'
+  - 'how a hover tint can sit on any row colour without keeping a second set of colours'
+  - 'a colour written so that part of what is underneath still shows through the paint'
+  - 'a value from nothing at all up to fully solid, riding along inside a colour'
+describedAsJa:
+  - '赤・緑・青のあとに付く四つ目の数字で、色がどれだけ濃く乗るかを決めるもの'
+  - '白いカードの上でも色付きのカードの上でも自然に見える枠線を作れる設定'
+  - 'どの行の色の上にも重ねられる、ホバー時の薄い色づけの仕組み'
+  - '下にあるものがうっすら見えるように書かれた色'
+  - '色の中に入っている、まったくない状態から完全に濃い状態までの数値'
+notTheSameAs:
+  - entry: opacity
+    difference: 'fades a whole element and its children as one flattened picture; an alpha value belongs to a single colour, so text on a see-through fill stays solid'
+  - entry: alpha-compositing
+    difference: 'the arithmetic that combines a layer with what is under it; the alpha channel is the number that arithmetic reads from the colour'
+  - entry: rgb-color
+    difference: 'the three channels that name a colour; alpha is the fourth number written beside them'
+usedFor: 'Hairline borders, shadows, scrims, hover and pressed washes and frosted fills are written with it, so one value follows whatever surface it lands on. Design systems ship sets of alpha colours for light and dark themes for this reason. It suits lines, fills and washes, where blending is the point, and it is a poor choice for body text, whose contrast cannot be stated until the backdrop is known.'
+checks:
+  - 'The same colour value lands on a different result over a light surface than over a dark one.'
+  - 'A border or fill that carries alpha lets the surface behind it show, while the text on top of it stays fully solid.'
+  - 'Alpha 0 draws nothing and alpha 1 draws the colour at full strength, with its other three numbers unchanged.'
+  - 'Contrast of text that carries alpha is measured on the composited colour over the actual backdrop, not on the value as written.'
+  - 'The alpha is written the same way in the modern colour functions, after a slash, and as a fourth pair of digits in hex.'
+read:
+  - title: 'Alpha channel'
+    url: 'https://vocab.design/alpha-channel'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'why alpha belongs to one value while opacity belongs to an element, the hairline and hover-wash uses, and the trap with text'
+  - title: '<color> CSS type'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/color_value'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'the colour data type and the note that a colour may carry an alpha value saying how it composites with its background'
+  - title: 'rgb() CSS function'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/color_value/rgb'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the slash syntax for the alpha component and the note that rgba() is an exact alias'
+see: []
+platform: any
+tier: 2
+search:
+  keywords:
+    - alpha
+    - rgba
+    - alpha scale
+    - transparency channel
+    - fourth
+    - number
+    - red
+    - green
+    - blue
+    - decides
+    - solid
+    - colour
+    - setting
+    - lets
+    - one
+    - border
+    - look
+    - right
+    - white
+    - card
+    - tinted
+    - hover
+    - tint
+    - can
+    - sit
+    - any
+    - row
+    - without
+    - keeping
+    - second
+    - set
+    - colours
+    - written
+    - part
+    - what
+    - underneath
+    - still
+    - shows
+    - paint
+    - value
+    - nothing
+    - all
+    - fully
+    - riding
+    - along
+    - inside
+    - 赤・緑・青のあとに付く四つ目の数字で、色がどれだけ濃く乗るかを決めるもの
+    - 白いカードの上でも色付きのカードの上でも自然に見える枠線を作れる設定
+    - どの行の色の上にも重ねられる、ホバー時の薄い色づけの仕組み
+    - 下にあるものがうっすら見えるように書かれた色
+    - 色の中に入っている、まったくない状態から完全に濃い状態までの数値
+---
+
+<EntryPage />

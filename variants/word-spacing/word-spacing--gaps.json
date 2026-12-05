@@ -1,0 +1,13 @@
+{
+  "id": "word-spacing--gaps",
+  "entry": "word-spacing",
+  "title": "The gaps between words, tinted",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "The word space of the font tinted, word-spacing steps adding to it, a justified narrow column with rivers beside the same words ragged, the 0.16em floor against a clipping box and word spacing against letter spacing.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "word-spacing/gaps.html"
+}

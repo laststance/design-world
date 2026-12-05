@@ -1,0 +1,324 @@
+<main class="sp" id="sp-top">
+  <h1>Abbreviation</h1>
+  <p class="lead">
+    A shortened form of a word or phrase. Written well, it gives the reader the
+    full phrase once and then the short form, and marks the short form up with
+    <code>&lt;abbr&gt;</code> so that software can find it. Every abbreviation
+    here is invented for this page.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Spelled out on first use</h2>
+      <p class="sample">
+        The quarterly progress report (<abbr title="quarterly progress report"
+          >QPR</abbr
+        >) goes out on Friday. Please send your notes before the
+        <abbr title="quarterly progress report">QPR</abbr> is closed.
+      </p>
+      <p class="note">
+        The first use writes the phrase in plain text and puts the short form in
+        brackets. Later uses are the short form alone. This is the one way that
+        reaches every reader: it needs no hover, no focus and no special
+        software.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Expansion in <code>title</code> only</h2>
+      <div
+        class="demo"
+        role="group"
+        aria-label="One sentence shown twice: with a hover tooltip drawn above the abbreviation, and as a touch or keyboard reader gets it, with nothing"
+      >
+        <div class="pane">
+          <span class="mini">Pointer hover</span>
+          <p class="sample small">
+            <span class="tip" aria-hidden="true"
+              >quarterly progress report</span
+            >
+            Send your notes before the
+            <abbr title="quarterly progress report">QPR</abbr>
+            is closed.
+          </p>
+        </div>
+        <div class="pane">
+          <span class="mini">Touch or keyboard</span>
+          <p class="sample small">
+            Send your notes before the
+            <abbr title="quarterly progress report">QPR</abbr>
+            is closed.
+          </p>
+        </div>
+      </div>
+      <p class="note">
+        A <code>title</code> shows as a tooltip on hover (drawn above in the
+        first pane). A touch screen has no hover and the abbreviation is not
+        focusable, so the second pane is what most readers get. Screen readers
+        announce a <code>title</code> unevenly.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Expansions in a visible key</h2>
+      <p class="sample small">
+        The <abbr title="quarterly progress report">QPR</abbr> lists every
+        <abbr title="field status review">FSR</abbr> and each
+        <abbr title="handoff checklist">HOC</abbr>.
+      </p>
+      <dl class="key">
+        <div class="entry">
+          <dt><abbr title="quarterly progress report">QPR</abbr></dt>
+          <dd>quarterly progress report</dd>
+        </div>
+        <div class="entry">
+          <dt><abbr title="field status review">FSR</abbr></dt>
+          <dd>field status review</dd>
+        </div>
+        <div class="entry">
+          <dt><abbr title="handoff checklist">HOC</abbr></dt>
+          <dd>handoff checklist</dd>
+        </div>
+      </dl>
+      <p class="note">
+        When a page uses many short forms, a key on the page itself gives the
+        expansions where everyone can read them, with no pointer needed.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Said as letters or as a word</h2>
+      <div class="say">
+        <div class="entry">
+          <abbr title="quarterly progress report" class="big">QPR</abbr>
+          <span class="mini"
+            >An initialism: read letter by letter, "cue pee are".</span
+          >
+        </div>
+        <div class="entry">
+          <abbr title="shared order log" class="big">SOLA</abbr>
+          <span class="mini">An acronym: read as a word, "so-la".</span>
+        </div>
+      </div>
+      <p class="note">
+        Screen readers guess which way to say a string of capitals, and the
+        guess differs by reader and voice. Spelling the phrase out once in the
+        text is the reliable fix.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">The full stop marks what was cut</h2>
+      <div class="stops">
+        <div class="entry">
+          <span class="big">Prof. &nbsp; Fri. &nbsp; etc.</span>
+          <span class="mini"
+            >Truncation: the end is cut off, so a full stop stands where the
+            word stops.</span
+          >
+        </div>
+        <div class="entry">
+          <span class="big">Dr &nbsp; Mr</span>
+          <span class="mini"
+            >Contraction: the first and last letters stay, and some styles keep
+            no stop.</span
+          >
+        </div>
+      </div>
+      <p class="note">
+        Either convention works. Pick one and keep it: a page that writes
+        <span class="inline">Dr.</span> in one place and
+        <span class="inline">Dr</span> in another says only that two people
+        wrote it.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">What <code>abbr</code> is good for</h2>
+      <p class="sample small">
+        Default: the
+        <abbr title="quarterly progress report" class="plain">QPR</abbr> is
+        marked with a dotted underline.
+      </p>
+      <p class="sample small">
+        Restyled: the
+        <abbr title="quarterly progress report" class="quiet">QPR</abbr> has no
+        underline and opened spacing.
+      </p>
+      <p class="note">
+        The element is a hook for style and meaning rather than an accessibility
+        feature on its own. Style it on purpose: the dotted line promises an
+        expansion, so remove it where none is reachable.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp dl,
+  .sp dd {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .cell.wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+  }
+
+  /* The short form, marked up: a dotted underline says that an expansion exists. */
+  .sp abbr {
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+  }
+  .sp abbr.quiet {
+    text-decoration: none;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+  }
+  .sp .sample {
+    padding: 12px;
+    border-radius: 8px;
+    background: #0a0a0a;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+  .sp .sample.small {
+    font-size: 0.9375rem;
+  }
+  .sp .mini {
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .big {
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  /* Hover and touch panes: the tooltip is a drawing above the first abbreviation. */
+  .sp .demo {
+    display: grid;
+    gap: 12px;
+  }
+  .sp .pane {
+    display: grid;
+    gap: 6px;
+  }
+  .sp .pane:first-child .sample {
+    position: relative;
+    padding-top: 44px;
+  }
+  /* The hovered abbreviation is tinted, and its tooltip is drawn at the top of the pane. */
+  .sp .pane:first-child abbr {
+    background: rgba(143, 180, 255, 0.25);
+  }
+  .sp .tip {
+    position: absolute;
+    left: 12px;
+    top: 10px;
+    max-width: calc(100% - 24px);
+    padding: 4px 8px;
+    border: 1px solid #5a5a5a;
+    border-radius: 6px;
+    background: #2b3a55;
+    color: #e6eeff;
+    font-size: 0.75rem;
+    line-height: 1.3;
+  }
+
+  /* A key: each short form beside its expansion. */
+  .sp .key {
+    display: grid;
+    gap: 6px;
+  }
+  .sp .key .entry {
+    display: grid;
+    grid-template-columns: 4rem 1fr;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #0a0a0a;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .sp .key dt {
+    font-weight: 600;
+  }
+  .sp .key dd {
+    color: #d4d4d4;
+  }
+
+  /* How a string of capitals is said, and how the full stop is used. */
+  .sp .say,
+  .sp .stops {
+    display: grid;
+    gap: 8px;
+  }
+  .sp .say .entry,
+  .sp .stops .entry {
+    display: grid;
+    gap: 4px;
+    padding: 12px;
+    border-radius: 8px;
+    background: #0a0a0a;
+  }
+  .sp .inline {
+    font-weight: 600;
+  }
+</style>

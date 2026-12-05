@@ -1,0 +1,13 @@
+{
+  "id": "bevel-and-emboss--states",
+  "entry": "bevel-and-emboss",
+  "title": "Flat, raised, pressed and embossed, drawn with borders",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "A flat button, a raised one, a pressed one, an embossed label, the four border keywords, and a bevel written with translucent edges on three surfaces.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "bevel-and-emboss/states.html"
+}

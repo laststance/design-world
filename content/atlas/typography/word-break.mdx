@@ -1,0 +1,112 @@
+---
+title: 'Word break'
+description: 'Word break is the permission for a long unbroken string, such as an identifier or a URL, to split inside a word instead of running past the edge of its box, and the rules for where that split may fall.'
+type: term
+mode: wide
+area: typography
+otherNames:
+  - 'overflow-wrap'
+  - 'word-wrap'
+  - 'break-word'
+  - 'Anywhere breaking'
+describedAs:
+  - 'a very long link or code that pokes out of its box instead of folding onto the next line'
+  - 'letting an unbroken string snap in the middle so a chat bubble does not grow wider than the screen'
+  - 'a setting that stops a long file name from pushing the layout sideways'
+  - 'the permission to cut a word wherever the line runs out, with no hyphen drawn'
+  - 'the rule that makes a narrow table cell wrap a long ID across several lines'
+describedAsJa:
+  - '長いURLやコードが、枠からはみ出さずに途中で折り返される設定'
+  - '切れ目のない文字列を途中で割って、チャットの吹き出しが画面より広がらないようにする指定'
+  - '長いファイル名がレイアウトを横に押し広げないようにする決まり'
+  - '行が尽きた所で単語を途中で切ってよいという許可で、ハイフンは付かない'
+  - '狭い表のセルで、長いIDを何行かに分けて収める折り返し'
+notTheSameAs:
+  - entry: text-truncation
+    difference: 'cuts the text off and marks the cut, so characters are hidden; word break keeps every character and splits the string across lines'
+usedFor: 'Chat messages, comments, user-supplied titles and table cells of identifiers hold strings that the author of the page did not write and that may have no space to break at. Giving such containers permission to split inside a word keeps long links, tokens and file names from bursting out of a card or pushing the page sideways. The rule belongs on the container, not on the whole page.'
+checks:
+  - 'A long unbroken string stays inside its container at 390, 768 and 1280 px and causes no sideways scroll.'
+  - 'Ordinary words in the same container are not split in the middle; the rule acts only on a word that cannot fit on a line of its own.'
+  - 'A flex or grid item that holds user text can shrink below the width of its longest word.'
+  - 'The rule is set on the containers of text the author did not write, not on the whole page.'
+  - 'Where the full string is not meant to be read, it is truncated with a way to reach the full value instead of split across many lines.'
+read:
+  - title: 'Word break'
+    url: 'https://vocab.design/word-break'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'why a long string overflows, how break-word, anywhere and break-all differ, and where to put the rule'
+  - title: 'word-break CSS property'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/word-break'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'the normal, break-all and keep-all values and how each treats CJK text'
+  - title: 'overflow-wrap CSS property'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/overflow-wrap'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'break-word and anywhere, and word-wrap as the older name of the property'
+see: []
+platform: web
+tier: 2
+search:
+  keywords:
+    - overflow-wrap
+    - word-wrap
+    - break-word
+    - anywhere breaking
+    - very
+    - long
+    - link
+    - code
+    - pokes
+    - box
+    - instead
+    - folding
+    - next
+    - line
+    - letting
+    - unbroken
+    - string
+    - snap
+    - middle
+    - chat
+    - bubble
+    - does
+    - grow
+    - wider
+    - screen
+    - setting
+    - stops
+    - file
+    - name
+    - pushing
+    - layout
+    - sideways
+    - permission
+    - cut
+    - word
+    - wherever
+    - runs
+    - no
+    - hyphen
+    - drawn
+    - rule
+    - makes
+    - narrow
+    - table
+    - cell
+    - wrap
+    - id
+    - across
+    - several
+    - lines
+    - 長いURLやコードが、枠からはみ出さずに途中で折り返される設定
+    - 切れ目のない文字列を途中で割って、チャットの吹き出しが画面より広がらないようにする指定
+    - 長いファイル名がレイアウトを横に押し広げないようにする決まり
+    - 行が尽きた所で単語を途中で切ってよいという許可で、ハイフンは付かない
+    - 狭い表のセルで、長いIDを何行かに分けて収める折り返し
+---
+
+<EntryPage />
