@@ -1,0 +1,117 @@
+---
+title: 'Navigation rail'
+description: 'A navigation rail is a narrow vertical strip of three to seven top-level destinations at the side of a screen, each an icon with a short label, with an indicator on the current one.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Activity bar'
+  - 'Icon rail'
+  - 'Rail'
+  - 'Icon sidebar'
+  - 'Mini drawer'
+describedAs:
+  - 'a thin column of icons down the left edge of a tablet app with the page I am on highlighted'
+  - 'the skinny side menu with little pictures and names under them that does not take much width'
+  - 'the strip on the left of a code editor with icons for files, search and settings'
+  - 'a vertical bar that can fold out to show full words next to the icons'
+  - 'an icon sidebar for the main sections that has a round button for writing something new at the top'
+describedAsJa:
+  - 'タブレットアプリの左端を縦に走る、いまの場所が強調された絵の細い列'
+  - '幅をあまり取らない、絵とその下に名前が付いた縦長の細いメニュー'
+  - 'コードエディタの左にある、ファイルや検索や設定の絵が並ぶ帯'
+  - '開くと絵の横に文字が出てくる、縦長のバー'
+  - '一番上に新規作成の丸いボタンがあり、主要な項目が絵で並ぶ縦のメニュー'
+notTheSameAs:
+  - entry: bottom-navigation
+    difference: 'the same kind of destinations rotated onto the lower edge of a phone, where thumbs are; the rail runs down the side of a wider screen'
+  - entry: drawer
+    difference: 'slides in over the content and goes away again; the rail is always there, always narrow and never over anything'
+  - entry: sidebar-layout
+    difference: 'is the wide page layout with labels beside icons and room for sections; a rail is designed at its narrow width, with its own labels and indicator, and is not a sidebar with its text cut off'
+usedFor: 'Tablets, foldables and desktop windows have room beside the content, so main destinations go down the side as a rail: an icon with a short label, an indicator on the current one and an optional menu or action button on top. It sits between the bottom bar of a phone and the drawer of a wide window, always there, never over the content. The menu button expands it to show labels beside the icons.'
+checks:
+  - 'The rail holds three to seven top-level destinations only, each an icon with a visible label, in a nav landmark that has a name.'
+  - 'The current destination has aria-current="page" and an indicator that is more than colour: a solid pill behind the icon and a bold label.'
+  - 'Choosing a destination changes the content pane, and an item that is off keeps the pane, takes the focus and says why when it is pressed.'
+  - 'The collapsed rail puts the labels under the icons and the expanded rail beside them, one menu button swaps them and says aria-expanded, and the button keeps one name.'
+  - 'A badge on a destination is also written in hidden words such as 3 new, and every item is a target at least 56 px tall.'
+read:
+  - title: 'Navigation rail (activity bar)'
+    url: 'https://vocab.design/navigation-rail'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the other names activity bar and mini drawer, and how a rail differs from a sidebar, bottom navigation and a drawer'
+  - title: 'Navigation rail'
+    url: 'https://m3.material.io/components/navigation-rail/overview'
+    publisher: 'Material Design 3'
+    kind: 'Guidelines'
+    lookFor: 'the page title, which holds the name Navigation rail, and the parts of a rail (menu, action button, destinations, indicator)'
+  - title: 'Navigation rail'
+    url: 'https://developer.android.com/develop/ui/compose/components/navigation-rail'
+    publisher: 'Android Developers'
+    kind: 'Documentation'
+    lookFor: 'when to use a rail: three to seven top-level destinations that must be reachable anywhere, on tablet or desktop layouts'
+see: []
+platform: any
+tier: 2
+search:
+  keywords:
+    - activity bar
+    - icon rail
+    - rail
+    - icon sidebar
+    - mini drawer
+    - thin
+    - column
+    - icons
+    - down
+    - left
+    - edge
+    - tablet
+    - app
+    - page
+    - i
+    - am
+    - highlighted
+    - skinny
+    - side
+    - menu
+    - little
+    - pictures
+    - names
+    - them
+    - does
+    - take
+    - much
+    - width
+    - strip
+    - code
+    - editor
+    - files
+    - search
+    - settings
+    - vertical
+    - can
+    - fold
+    - show
+    - full
+    - words
+    - next
+    - main
+    - sections
+    - has
+    - round
+    - button
+    - writing
+    - something
+    - new
+    - top
+    - タブレットアプリの左端を縦に走る、いまの場所が強調された絵の細い列
+    - 幅をあまり取らない、絵とその下に名前が付いた縦長の細いメニュー
+    - コードエディタの左にある、ファイルや検索や設定の絵が並ぶ帯
+    - 開くと絵の横に文字が出てくる、縦長のバー
+    - 一番上に新規作成の丸いボタンがあり、主要な項目が絵で並ぶ縦のメニュー
+---
+
+<EntryPage />

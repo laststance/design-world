@@ -1,0 +1,108 @@
+---
+title: 'Virtual keyboard'
+description: 'A virtual keyboard is the on-screen keyboard a device raises for a text field, whose set of keys the field itself chooses by declaring what kind of value it wants.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'On-screen keyboard'
+  - 'Soft keyboard'
+  - 'Software keyboard'
+  - 'Touch keyboard'
+describedAs:
+  - 'the keyboard that pops up from the bottom of my phone when I tap a box to type'
+  - 'letters on the screen that I tap with my thumbs instead of a physical keyboard'
+  - 'the typing pad that shows only numbers when I enter a PIN and has an at sign when I type an email address'
+  - 'the keys with a Go, Next or Search button in the corner that changes depending on the form'
+  - 'a keyboard drawn on the display that covers the lower half of the page when I tap into a form field'
+describedAsJa:
+  - '入力欄を押すと画面の下から出てくる、文字を打つためのキーボード'
+  - '本物のキーボードの代わりに、画面の文字を親指で押して打つもの'
+  - '暗証番号のときは数字だけ、メールのときは@が出る、入力欄に合わせて変わる入力盤'
+  - '右下のキーが「移動」「次へ」「検索」とフォームによって変わるキーボード'
+  - 'フォームを押すとページの下半分を覆ってしまう、画面に描かれたキーボード'
+notTheSameAs:
+  - entry: text-input
+    difference: 'is the field the reader types into; the virtual keyboard is what the device raises for it, and the field only chooses its kind'
+  - entry: one-time-code-input
+    difference: 'is a field made for a short code of digits, which may ask for a number pad; the virtual keyboard is the key set raised for any field'
+usedFor: 'Every form on a phone or tablet raises a virtual keyboard, and the page has one say in it: the kind of value a field asks for. An inputmode of email adds an at sign, url adds a slash and a dot com key, numeric and tel swap the whole keyboard for a pad, and an enterkeyhint words the return key as Go, Next, Done or Search. The keyboard takes half the screen, so the field in use must stay in view.'
+checks:
+  - 'Each field declares the kind of value it wants with inputmode, so that a PIN raises a number pad and an email address raises a keyboard with an at sign and a full stop.'
+  - 'The return key says what it will do through enterkeyhint (Next, Go, Done, Search), and a Go or Search key is off until the field has text.'
+  - 'Pressing a key does not take the focus from the field, and the caret stays where it was after each key.'
+  - 'Shift works as off, once and caps lock, delete removes the selection or the character before the caret, and a numbers layer and a symbols layer sit behind layer keys.'
+  - 'The field being typed in, its error message and its submit button stay inside the part of the screen that the keyboard leaves free.'
+read:
+  - title: 'Virtual keyboard'
+    url: 'https://vocab.design/virtual-keyboard'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the other names such as soft keyboard, the inputmode and enterkeyhint values, and the visual viewport that shrinks while the layout viewport stays'
+  - title: 'Virtual keyboards'
+    url: 'https://developer.apple.com/design/human-interface-guidelines/virtual-keyboards'
+    publisher: 'Apple Developer'
+    kind: 'Guidelines'
+    lookFor: 'choosing a keyboard that matches the content being edited, and customising what the Return key says'
+  - title: 'inputmode'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/inputmode'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'the values of inputmode (text, decimal, numeric, tel, search, email, url) and the keyboard each one asks for'
+see: []
+platform: mobile
+tier: 2
+search:
+  keywords:
+    - on-screen keyboard
+    - soft keyboard
+    - software keyboard
+    - touch keyboard
+    - pops
+    - bottom
+    - my
+    - phone
+    - i
+    - tap
+    - box
+    - type
+    - letters
+    - screen
+    - thumbs
+    - instead
+    - physical
+    - typing
+    - pad
+    - shows
+    - only
+    - numbers
+    - enter
+    - pin
+    - has
+    - sign
+    - email
+    - address
+    - keys
+    - go
+    - next
+    - search
+    - button
+    - corner
+    - changes
+    - depending
+    - form
+    - drawn
+    - display
+    - covers
+    - lower
+    - half
+    - page
+    - field
+    - 入力欄を押すと画面の下から出てくる、文字を打つためのキーボード
+    - 本物のキーボードの代わりに、画面の文字を親指で押して打つもの
+    - 暗証番号のときは数字だけ、メールのときは@が出る、入力欄に合わせて変わる入力盤
+    - 右下のキーが「移動」「次へ」「検索」とフォームによって変わるキーボード
+    - フォームを押すとページの下半分を覆ってしまう、画面に描かれたキーボード
+---
+
+<EntryPage />
