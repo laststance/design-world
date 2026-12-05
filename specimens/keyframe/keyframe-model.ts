@@ -176,6 +176,7 @@ export function timeForKey(
   isShift: boolean,
 ): number | null {
   const step = isShift ? KEY_BIG_STEP_MS : KEY_STEP_MS
+  // Each key moves the time its own way
   switch (key) {
     case 'ArrowRight':
     case 'ArrowUp':
@@ -246,6 +247,7 @@ export function poseAt(
   if (ms <= first.timeMs) {
     return { x: first.x, opacity: first.opacity }
   }
+  // After the last keyframe the pose stays where it ended
   if (ms >= last.timeMs) {
     return { x: last.x, opacity: last.opacity }
   }
@@ -371,9 +373,11 @@ export function phaseOf(state: KeyframeState, isMotionReduced: boolean): Phase {
   if (state.holding === 'keyframe') {
     return 'dragging'
   }
+  // A playhead held by the pointer is being scrubbed
   if (state.holding === 'playhead') {
     return 'scrubbing'
   }
+  // A running play is playing
   if (state.isPlaying) {
     return 'playing'
   }
@@ -482,6 +486,7 @@ export function addKeyframe(
   // The widest gap is where a new keyframe says most
   keyframes.slice(1).forEach((keyframe, index) => {
     const gap = keyframe.timeMs - (keyframes[index]?.timeMs ?? 0)
+    // A wider gap beats the widest so far
     if (gap > widest) {
       widest = gap
       widestIndex = index
@@ -731,6 +736,7 @@ export function keyframeReducer(
   state: KeyframeState,
   action: KeyframeAction,
 ): KeyframeState {
+  // Each action moves the timeline its own way
   switch (action.type) {
     case 'select':
       return selectKeyframe(state, action.id)

@@ -346,6 +346,7 @@ export function positionAt(
   if (newest === undefined) {
     return origin
   }
+  // Each mode finds the box's place its own way
   switch (mode) {
     case 'cut':
       return newest.to
@@ -552,6 +553,7 @@ export function additiveReducer(
   state: AdditiveState,
   action: AdditiveAction,
 ): AdditiveState {
+  // Each action moves the state its own way
   switch (action.type) {
     case 'press': {
       const didCut =

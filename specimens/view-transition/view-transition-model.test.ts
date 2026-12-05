@@ -76,7 +76,8 @@ test('less motion wins over a missing API, so a reader who asked for it is told 
 })
 
 test('the gallery starts on the list with nothing open and no change made', () => {
-  // Arrange / Act
+  // Arrange (nothing to build: the inputs are written in the calls below)
+  // Act
   const state = initialViewTransitionState()
 
   // Assert
@@ -260,7 +261,8 @@ test('each path of a change has its words for the status panel', () => {
 })
 
 test('a postcard is found by its id, and an id the gallery lacks is a mistake that stops', () => {
-  // Arrange / Act
+  // Arrange (nothing to build: the inputs are written in the calls below)
+  // Act
   const found = postcardById('cedar-ridge')
 
   // Assert

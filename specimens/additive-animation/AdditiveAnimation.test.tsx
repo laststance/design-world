@@ -163,6 +163,7 @@ function stateName(): string {
  */
 async function finishMoves(): Promise<void> {
   await act(async () => {
+    // Finish every move that still runs, so that the page settles
     for (const move of moves) {
       move.finish()
     }

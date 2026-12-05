@@ -335,7 +335,12 @@ test('the rating turns the sent form into the first run, with its time, its slip
   expect(revealed.phase === 'revealed' ? revealed.latest : null).toEqual({
     number: 1,
     build: 'plain',
-    task: TASKS[0],
+    task: {
+      day: 'Thursday',
+      dayPart: 'morning',
+      name: 'Ayla Rowe',
+      phone: '555 0142',
+    },
     answers: RIGHT_FOR_TASK_ONE,
     timeMs: 14_230,
     slips: [],

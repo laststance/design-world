@@ -72,6 +72,7 @@ export default function ViewTransition(): ReactElement {
     if (state.changeId === 0) {
       return
     }
+    // Focus goes to Back in the detail view, and to the shared card on the way back
     if (state.view === 'detail') {
       backRef.current?.focus()
     } else if (state.sharedId !== null) {

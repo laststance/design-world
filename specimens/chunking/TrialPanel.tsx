@@ -213,6 +213,7 @@ function MarkedControls({ state, dispatch }: PhaseProps): ReactElement {
  * @returns The phase's controls.
  */
 function PhaseView(props: PhaseProps): ReactElement {
+  // Each phase shows its own controls
   switch (props.state.phase) {
     case 'ready':
     case 'reset':

@@ -157,7 +157,8 @@ function readout(): string {
 }
 
 test('the card starts flat, at rest, with the limit named', async () => {
-  // Arrange / Act
+  // Arrange (nothing to build: the inputs are written in the calls below)
+  // Act
   await drawSpecimen()
 
   // Assert

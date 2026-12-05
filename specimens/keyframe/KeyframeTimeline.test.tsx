@@ -178,7 +178,8 @@ function cssText(): string {
 }
 
 test('the animation starts paused with three keyframes written out as CSS and the playhead at 0 ms', async () => {
-  // Arrange / Act
+  // Arrange (nothing to build: the inputs are written in the calls below)
+  // Act
   await drawSpecimen()
 
   // Assert
@@ -189,7 +190,8 @@ test('the animation starts paused with three keyframes written out as CSS and th
 })
 
 test('eleven in-between frames and three keyframe poses are drawn on the stage', async () => {
-  // Arrange / Act
+  // Arrange (nothing to build: the inputs are written in the calls below)
+  // Act
   await drawSpecimen()
 
   // Assert
@@ -396,7 +398,8 @@ test('the opacity slider changes the opacity of the selected keyframe in steps o
 })
 
 test('with no keyframe selected the sliders are off and a line says how to select one', async () => {
-  // Arrange / Act
+  // Arrange (nothing to build: the inputs are written in the calls below)
+  // Act
   await drawSpecimen()
 
   // Assert

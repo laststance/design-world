@@ -155,6 +155,7 @@ export function Timeline({ state, dispatch }: TimelineProps): ReactElement {
                 }
               },
               onMove: (event) => {
+                // A keyframe pinned at an end of the timeline never moves in time
                 if (!isPinned) {
                   dispatch({
                     type: 'move',

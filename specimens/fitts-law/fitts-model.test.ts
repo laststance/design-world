@@ -120,7 +120,7 @@ test('a round holds every size at every distance once, and the tenth target star
 
   // Assert
   expect(names.size).toBe(9)
-  expect(conditionAt(9)).toEqual(conditionAt(0))
+  expect(conditionAt(9)).toEqual({ size: 'medium', distance: 'middle' })
   expect(conditionAt(10)).toEqual({ size: 'small', distance: 'far' })
 })
 
@@ -152,7 +152,9 @@ test('every target at every direction stays on the board and clears the Start bu
 
   // Act
   const problems: string[] = []
+  // Every condition is placed in every direction
   for (const condition of conditions) {
+    // Each direction has its own place
     for (let angle = 0; angle < ANGLE_COUNT; angle += 1) {
       const place = placeTarget(condition, angle)
       const half = place.width / 2
@@ -170,6 +172,7 @@ test('every target at every direction stays on the board and clears the Start bu
       // The target's box must not overlap the Start button's box
       const overlapsX = Math.abs(place.x - START_CENTRE.x) < half + startHalf
       const overlapsY = Math.abs(place.y - START_CENTRE.y) < half + startHalf
+      // A target that overlaps the Start button is a fault
       if (overlapsX && overlapsY) {
         problems.push(
           `${conditionLabel(condition)} at direction ${angle} covers Start`,

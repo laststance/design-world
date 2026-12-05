@@ -5,7 +5,7 @@
  * Pure TypeScript with no DOM and no clock: a time comes in as an argument, so that every rule is tested with no timer.
  *
  * A run is only appended to the list when the reader has rated it. Until then the state holds the answers and the time
- * of the run that is waiting for its rating, and no `Run` with slips exists, so no part of the page can show a time or a
+ * of the run that is waiting for its rating, and no {@link Run} with slips exists, so no part of the page can show a time or a
  * slip before the rating is given.
  */
 
@@ -248,6 +248,7 @@ function digitsOf(phone: string): string {
  * @returns Whether the field matches.
  */
 function fieldMatches(task: Task, answers: Answers, field: FieldName): boolean {
+  // Each field is judged by its own rule
   switch (field) {
     case 'name':
       return answers.name.trim().toLowerCase() === task.name.toLowerCase()
@@ -320,6 +321,7 @@ export function describeSlip(
   field: FieldName,
 ): string {
   const label = FIELD_LABELS[field]
+  // Each field says what the reader typed in its own words
   switch (field) {
     case 'name':
       return `${label} (${typedWords(answers.name)}, the task said ${task.name})`
@@ -477,6 +479,7 @@ export function initialRunState(): RunState {
  * @returns The answers with that field changed.
  */
 function withAnswer(answers: Answers, change: AnswerChange): Answers {
+  // Each field takes its own new value
   switch (change.field) {
     case 'name':
       return { ...answers, name: change.value }
@@ -524,6 +527,7 @@ function reveal(
  * @returns The working state with an empty form, or the same state while a run is on.
  */
 function begin(state: RunState, startedAt: number): RunState {
+  // A run that is already on cannot begin again
   if (state.phase !== 'ready' && state.phase !== 'reset') {
     return state
   }
@@ -543,6 +547,7 @@ function begin(state: RunState, startedAt: number): RunState {
  * @returns The state with the field changed, or the same state outside the working phase.
  */
 function changeField(state: RunState, change: AnswerChange): RunState {
+  // Typing counts only while a run is on
   if (state.phase !== 'working') {
     return state
   }
@@ -557,6 +562,7 @@ function changeField(state: RunState, change: AnswerChange): RunState {
  * @returns The rating state holding the submission, or the same state outside the working phase.
  */
 function send(state: RunState, sentAt: number): RunState {
+  // Only a run that is on can be sent
   if (state.phase !== 'working') {
     return state
   }
@@ -578,6 +584,7 @@ function send(state: RunState, sentAt: number): RunState {
  * @returns The revealed state, or the same state when no run waits for a rating.
  */
 function rate(state: RunState, rating: RatingValue): RunState {
+  // Only a run that waits for its rating can be rated
   if (state.phase !== 'rating') {
     return state
   }
@@ -591,6 +598,7 @@ function rate(state: RunState, rating: RatingValue): RunState {
  * @returns The ready state, the finished state, or the same state outside the revealed phase.
  */
 function next(state: RunState): RunState {
+  // Only a run that has been revealed can be followed by the next
   if (state.phase !== 'revealed') {
     return state
   }
@@ -616,6 +624,7 @@ function next(state: RunState): RunState {
  * ```
  */
 export function runReducer(state: RunState, action: RunAction): RunState {
+  // Each action moves the run its own way
   switch (action.type) {
     // Reset clears everything, whatever the phase
     case 'reset':
@@ -786,6 +795,7 @@ export function nextButtonLabel(run: Run): string {
  */
 export function statusLine(state: RunState): string {
   const runWords = `Run ${runNumberOf(state)} of ${RUN_COUNT}`
+  // Each phase says what to do next in its own words
   switch (state.phase) {
     case 'ready':
       return `Press Start run. ${runWords} is the ${buildWordOf(state)} build.`
@@ -823,6 +833,7 @@ type FocusTarget =
  * ```
  */
 export function focusTargetOf(state: RunState): FocusTarget | null {
+  // Each phase hands the focus to its own control
   switch (state.phase) {
     // The very first screen leaves the focus where the page put it
     case 'ready':
@@ -952,6 +963,7 @@ const MILLISECONDS_PER_TENTH = 100
  * @returns The reading, or `null` for a build with no run.
  */
 function readingOf(summary: BuildSummary): TenthsReading | null {
+  // A build with no run has nothing to read
   if (summary.meanRating === null || summary.meanTimeMs === null) {
     return null
   }
@@ -1040,6 +1052,7 @@ function gapOf(readings: ComparableReadings): Gap {
  * @returns For example `You rated the polished build 1.5 higher`, or `You rated both builds the same`.
  */
 function ratingClause(gap: Gap): string {
+  // Equal ratings name no side
   if (gap.ratingTenths === 0) {
     return 'You rated both builds the same'
   }
@@ -1054,6 +1067,7 @@ function ratingClause(gap: Gap): string {
  * @returns For example `made 1 slip more in it`.
  */
 function slipClause(gap: Gap, subject: string): string {
+  // Equal slips name no side
   if (gap.slips === 0) {
     return 'made the same number of slips in both builds'
   }
@@ -1068,6 +1082,7 @@ function slipClause(gap: Gap, subject: string): string {
  * @returns For example `took 0.4 s longer per run in it`.
  */
 function timeClause(gap: Gap, subject: string): string {
+  // Equal times name no side
   if (gap.timeTenths === 0) {
     return 'took the same time per run in both builds'
   }
@@ -1082,6 +1097,7 @@ function timeClause(gap: Gap, subject: string): string {
  * @returns One sentence.
  */
 function tiedVerdict(gap: Gap): string {
+  // No gap in slips and none in time is a tie that holds for the whole run
   if (gap.slips === 0 && gap.timeTenths === 0) {
     return 'So there is no gap in this run: you rated the builds the same and they worked the same.'
   }
@@ -1101,9 +1117,11 @@ function differingVerdict(gap: Gap): string {
   if (didWorse && didBetter) {
     return 'Your slips and your time point in opposite directions, so this run does not show whether the higher rating matched what happened.'
   }
+  // The build rated higher went worse for the reader
   if (didWorse) {
     return 'The build you rated higher went worse for you, so in this run how it felt and what happened pulled apart.'
   }
+  // The build rated higher went better for the reader
   if (didBetter) {
     return 'The build you rated higher also went better for you, so in this run how it felt and what happened agree.'
   }
@@ -1127,6 +1145,7 @@ function differingVerdict(gap: Gap): string {
  */
 export function describeGap(summaries: readonly BuildSummary[]): string {
   const readings = comparableReadings(summaries)
+  // Without a run of each build there is nothing to compare
   if (readings === null) {
     return NOT_COMPARABLE
   }

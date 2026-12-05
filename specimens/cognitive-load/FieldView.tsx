@@ -200,6 +200,7 @@ export function FieldView({
   answers,
   onAnswer,
 }: FieldViewProps): ReactElement {
+  // Each kind of field is drawn as its own control
   switch (field.kind) {
     case 'single':
       return (

@@ -29,7 +29,8 @@ function run(actions: readonly TiltAction[]): TiltState {
 }
 
 test('a pointer in the middle of the card gives no tilt', () => {
-  // Arrange / Act
+  // Arrange (nothing to build: the inputs are written in the calls below)
+  // Act
   const tilt = tiltFromPoint(160, 112, 320, 224)
 
   // Assert
@@ -37,7 +38,8 @@ test('a pointer in the middle of the card gives no tilt', () => {
 })
 
 test('a pointer at the right edge sends the right edge away by 12 degrees, and one at the top sends the top edge away', () => {
-  // Arrange / Act
+  // Arrange (nothing to build: the inputs are written in the calls below)
+  // Act
   const right = tiltFromPoint(320, 112, 320, 224)
   const top = tiltFromPoint(160, 0, 320, 224)
 
@@ -47,7 +49,8 @@ test('a pointer at the right edge sends the right edge away by 12 degrees, and o
 })
 
 test('a pointer at the lower left corner gives the limit on both axes, the other way', () => {
-  // Arrange / Act
+  // Arrange (nothing to build: the inputs are written in the calls below)
+  // Act
   const tilt = tiltFromPoint(0, 224, 320, 224)
 
   // Assert
@@ -55,7 +58,8 @@ test('a pointer at the lower left corner gives the limit on both axes, the other
 })
 
 test('a pointer three quarters of the way across gives half the limit', () => {
-  // Arrange / Act
+  // Arrange (nothing to build: the inputs are written in the calls below)
+  // Act
   const tilt = tiltFromPoint(240, 112, 320, 224)
 
   // Assert
@@ -63,17 +67,19 @@ test('a pointer three quarters of the way across gives half the limit', () => {
 })
 
 test('a pointer outside the stage is held at the limit, and a stage with no size gives a flat card', () => {
-  // Arrange / Act
+  // Arrange (nothing to build: the inputs are written in the calls below)
+  // Act
   const outside = tiltFromPoint(900, -500, 320, 224)
   const empty = tiltFromPoint(10, 10, 0, 0)
 
   // Assert
   expect(outside).toEqual({ rotateX: 12, rotateY: 12 })
-  expect(empty).toEqual(FLAT)
+  expect(empty).toEqual({ rotateX: 0, rotateY: 0 })
 })
 
 test('limiting a tilt keeps each angle between minus and plus 12 degrees, in tenths, with no negative zero', () => {
-  // Arrange / Act
+  // Arrange (nothing to build: the inputs are written in the calls below)
+  // Act
   const limited = limitTilt({ rotateX: 30, rotateY: -3.04 })
   const nearZero = limitTilt({ rotateX: -0.04, rotateY: 0 })
 
@@ -127,7 +133,8 @@ test('only the arrow keys and Escape are keys that turn the card', () => {
 })
 
 test('the card is at the limit when either angle reaches 12 degrees, either way', () => {
-  // Arrange / Act
+  // Arrange (nothing to build: the inputs are written in the calls below)
+  // Act
   const answers = [
     isAtMax({ rotateX: 0, rotateY: 12 }),
     isAtMax({ rotateX: -12, rotateY: 3 }),
@@ -231,14 +238,15 @@ test('letting go lays a tracked card flat, and a release with nothing tracked le
   const keyedAfterRelease = tiltReducer(keyed, { type: 'release' })
 
   // Assert
-  expect(released.tilt).toEqual(FLAT)
+  expect(released.tilt).toEqual({ rotateX: 0, rotateY: 0 })
   expect(released.isTracking).toBe(false)
   expect(released.message).toBe('Let go: the card went back to flat.')
   expect(keyedAfterRelease).toBe(keyed)
 })
 
 test('a key turns the card a step, writes the angles in the sentence, and Escape says it is flat', () => {
-  // Arrange / Act
+  // Arrange (nothing to build: the inputs are written in the calls below)
+  // Act
   const turned = run([
     { type: 'key', key: 'ArrowRight' },
     { type: 'key', key: 'ArrowUp' },
@@ -248,7 +256,7 @@ test('a key turns the card a step, writes the angles in the sentence, and Escape
   // Assert
   expect(turned.tilt).toEqual({ rotateX: 4, rotateY: 4 })
   expect(turned.message).toBe('Turned to rotateX 4.0°, rotateY 4.0°.')
-  expect(flat.tilt).toEqual(FLAT)
+  expect(flat.tilt).toEqual({ rotateX: 0, rotateY: 0 })
   expect(flat.message).toBe('The card is flat.')
   expect(flat.source).toBe('none')
 })
@@ -294,6 +302,6 @@ test('Reset lays the card flat and says so', () => {
   const reset = tiltReducer(turned, { type: 'reset' })
 
   // Assert
-  expect(reset.tilt).toEqual(FLAT)
+  expect(reset.tilt).toEqual({ rotateX: 0, rotateY: 0 })
   expect(reset.message).toBe('The card is flat.')
 })

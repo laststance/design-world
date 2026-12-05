@@ -545,6 +545,7 @@ function multipleAnswerText(
  * @returns The answer; `Not chosen`, `None`, `Yes` or `No` where there is nothing to say.
  */
 function answerText(field: Field, answers: Answers): string {
+  // Each kind of field writes its answer its own way
   switch (field.kind) {
     case 'single':
       return singleAnswerText(field.options, answers[field.id])
@@ -637,6 +638,7 @@ function fieldTexts(field: Field): readonly string[] {
  * @returns The strings, in the order they are drawn.
  */
 function itemTexts(item: ScreenItem, answers: Answers): readonly string[] {
+  // Each kind of item lists its own strings
   switch (item.kind) {
     case 'field':
       return fieldTexts(item.field)

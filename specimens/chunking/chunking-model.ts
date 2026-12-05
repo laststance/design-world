@@ -465,6 +465,7 @@ export function chunkingReducer(
   state: ChunkingState,
   action: ChunkingAction,
 ): ChunkingState {
+  // Each action moves the trial its own way
   switch (action.type) {
     case 'begin':
       return startStudy(state)
@@ -713,9 +714,11 @@ export function compareForms(
  * @returns The sentence for the larger one, or for the same, and {@link CAVEAT_SENTENCE}.
  */
 function compareMeans(runMean: string, groupsMean: string): string {
+  // Groups of four came out ahead
   if (Number(groupsMean) > Number(runMean)) {
     return `More digits right in groups of four: ${groupsMean} per try against ${runMean} as one run. ${CAVEAT_SENTENCE}`
   }
+  // One run came out ahead
   if (Number(runMean) > Number(groupsMean)) {
     return `More digits right as one run: ${runMean} per try against ${groupsMean} in groups of four. ${CAVEAT_SENTENCE}`
   }

@@ -52,7 +52,8 @@ test('a time is rounded to the nearest 10 ms and kept on the timeline', () => {
 })
 
 test('the place of a pointer along the track is a time, and a track with no width gives 0', () => {
-  // Arrange / Act
+  // Arrange (nothing to build: the inputs are written in the calls below)
+  // Act
   const middle = timeFromPointer(250, 50, 400)
   const past = timeFromPointer(900, 50, 400)
   const empty = timeFromPointer(250, 50, 0)
@@ -64,7 +65,8 @@ test('the place of a pointer along the track is a time, and a track with no widt
 })
 
 test('the arrow keys move a handle 10 ms, Shift moves it 100 ms, Home and End go to the ends and other keys do nothing', () => {
-  // Arrange / Act
+  // Arrange (nothing to build: the inputs are written in the calls below)
+  // Act
   const answers = [
     timeForKey(400, 'ArrowRight', false),
     timeForKey(400, 'ArrowLeft', false),
@@ -80,7 +82,8 @@ test('the arrow keys move a handle 10 ms, Shift moves it 100 ms, Home and End go
 })
 
 test('the frames between two keyframes are worked out in a straight line', () => {
-  // Arrange / Act
+  // Arrange (nothing to build: the inputs are written in the calls below)
+  // Act
   const atStart = poseAt(THREE, 0)
   const quarterWay = poseAt(THREE, 200)
   const atMiddleKeyframe = poseAt(THREE, 400)
@@ -116,7 +119,8 @@ test('before the first keyframe and after the last the values stay as they were 
 })
 
 test('eleven in-between frames are drawn, one every 100 ms from 0 to 1000', () => {
-  // Arrange / Act
+  // Arrange (nothing to build: the inputs are written in the calls below)
+  // Act
   const times = ghostTimes()
 
   // Assert
@@ -127,7 +131,8 @@ test('eleven in-between frames are drawn, one every 100 ms from 0 to 1000', () =
 })
 
 test('only a keyframe between the ends can move in time', () => {
-  // Arrange / Act
+  // Arrange (nothing to build: the inputs are written in the calls below)
+  // Act
   const answers = [1, 2, 3].map((id) => canMoveInTime(THREE, id))
 
   // Assert
@@ -135,7 +140,8 @@ test('only a keyframe between the ends can move in time', () => {
 })
 
 test('a keyframe dragged past its neighbours stops 20 ms short of them', () => {
-  // Arrange / Act
+  // Arrange (nothing to build: the inputs are written in the calls below)
+  // Act
   const late = moveKeyframe(THREE, 2, 5000)
   const early = moveKeyframe(THREE, 2, 0)
 
@@ -145,7 +151,8 @@ test('a keyframe dragged past its neighbours stops 20 ms short of them', () => {
 })
 
 test('the first and the last keyframe do not move in time', () => {
-  // Arrange / Act
+  // Arrange (nothing to build: the inputs are written in the calls below)
+  // Act
   const moved = moveKeyframe(THREE, 1, 300)
 
   // Assert
@@ -153,7 +160,8 @@ test('the first and the last keyframe do not move in time', () => {
 })
 
 test('a new keyframe goes in the middle of the widest gap with the values the motion already had there', () => {
-  // Arrange / Act
+  // Arrange (nothing to build: the inputs are written in the calls below)
+  // Act
   const added = addKeyframe(THREE, 4)
 
   // Assert
@@ -173,7 +181,8 @@ test('no fifth keyframe is added', () => {
 })
 
 test('the keyframes are written as CSS percentages of the duration', () => {
-  // Arrange / Act
+  // Arrange (nothing to build: the inputs are written in the calls below)
+  // Act
   const css = cssOf(THREE)
 
   // Assert
@@ -190,7 +199,8 @@ test('the keyframes are written as CSS percentages of the duration', () => {
 })
 
 test('a pose is written with the position in whole percent and the opacity in hundredths', () => {
-  // Arrange / Act
+  // Arrange (nothing to build: the inputs are written in the calls below)
+  // Act
   const words = describePose({ x: 70.4, opacity: 0.4 })
 
   // Assert
@@ -200,7 +210,8 @@ test('a pose is written with the position in whole percent and the opacity in hu
 })
 
 test('the animation starts with three keyframes, nothing selected and the playhead at 0', () => {
-  // Arrange / Act
+  // Arrange (nothing to build: the inputs are written in the calls below)
+  // Act
   const state = initialKeyframeState()
 
   // Assert
@@ -211,7 +222,8 @@ test('the animation starts with three keyframes, nothing selected and the playhe
 })
 
 test('selecting a keyframe says which one and what it pins, and makes the state Keyframe selected', () => {
-  // Arrange / Act
+  // Arrange (nothing to build: the inputs are written in the calls below)
+  // Act
   const state = run([{ type: 'select', id: 2 }])
 
   // Assert
@@ -244,7 +256,8 @@ test('scrubbing sets the playhead snapped to 10 ms, stops a running animation, a
 })
 
 test('dragging a keyframe moves it in time, selects it, and the state is Keyframe dragging until it is dropped', () => {
-  // Arrange / Act
+  // Arrange (nothing to build: the inputs are written in the calls below)
+  // Act
   const held = run([
     { type: 'grab', target: 'keyframe' },
     { type: 'move', id: 2, ms: 560 },
@@ -293,7 +306,8 @@ test('a slider moved with no keyframe selected changes nothing', () => {
 })
 
 test('adding a keyframe selects it and says the motion did not change; removing it says the neighbours take over', () => {
-  // Arrange / Act
+  // Arrange (nothing to build: the inputs are written in the calls below)
+  // Act
   const added = run([{ type: 'add' }])
   const removed = keyframeReducer(added, { type: 'remove' })
 

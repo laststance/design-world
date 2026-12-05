@@ -88,6 +88,7 @@ export function startMove(
     return null
   }
   const options = { duration: MOVE_DURATION_MS, easing: 'linear' }
+  // Replace runs the box from where it was to where it goes, and starts over on every press
   if (mode === 'replace') {
     return box.animate(
       [

@@ -566,6 +566,7 @@ test('every sample of the key is hidden from assistive technology and holds noth
 
   // Assert
   expect(samples).toHaveLength(10)
+  // Every sample is a picture, so it must be hidden from a screen reader
   for (const sample of samples) {
     expect(sample.getAttribute('aria-hidden')).toBe('true')
   }

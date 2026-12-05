@@ -121,6 +121,7 @@ test('every code is exactly twelve digits and nothing else, whatever the seed', 
 
   // Assert
   expect(codes).toHaveLength(20)
+  // Every generated code is twelve digits
   for (const code of codes) {
     expect(code).toMatch(/^\d{12}$/)
   }

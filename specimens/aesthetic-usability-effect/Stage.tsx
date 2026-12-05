@@ -72,6 +72,7 @@ function RunBrief({ state }: RunBriefProps): ReactElement {
  * ```
  */
 export function Stage({ state, dispatch }: StageProps): ReactElement {
+  // Each phase shows its own screen
   switch (state.phase) {
     case 'ready':
     case 'reset':

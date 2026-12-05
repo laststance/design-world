@@ -302,6 +302,7 @@ export function cognitiveLoadReducer(
   state: CognitiveLoadState,
   action: CognitiveLoadAction,
 ): CognitiveLoadState {
+  // Each action moves the run its own way
   switch (action.type) {
     case 'begin':
       return begin(state, action.version, action.at)
@@ -436,6 +437,7 @@ function workingLine(run: Run): string {
  * ```
  */
 export function statusLine(state: CognitiveLoadState): string {
+  // Each phase says its own line
   switch (state.phase) {
     case 'choosing':
       return 'Pick a version to try. The task is the same in both.'
@@ -629,6 +631,7 @@ function looksSentence(results: ComparedResults): string {
 /** Says which run missed more requirements, or that the two missed as many. */
 function missesSentence(results: ComparedResults): string {
   const contrast = contrastOf(results, (result) => result.missed.length)
+  // When both runs missed as many, no side is named
   if (contrast === null) {
     const count = results.crowded.missed.length
     return count === 0

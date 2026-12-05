@@ -249,7 +249,8 @@ test('both lanes end at the same place once every move is over', () => {
 })
 
 test('a lane that cuts has the box at the end of the newest move as soon as the move starts', () => {
-  // Arrange / Act
+  // Arrange (nothing to build: the inputs are written in the calls below)
+  // Act
   const atStart = positionAt('cut', CORNER, RIGHT_THEN_DOWN, 0)
   const atFirstMove = positionAt('cut', CORNER, RIGHT_THEN_DOWN, 200)
   const atSecondMove = positionAt('cut', CORNER, RIGHT_THEN_DOWN, 400)
@@ -272,7 +273,8 @@ test('before any press the box is where the series began', () => {
 })
 
 test('only the Replace lane jumps, once, 30 px at 400 ms', () => {
-  // Arrange / Act
+  // Arrange (nothing to build: the inputs are written in the calls below)
+  // Act
   const replace = jumpsOf('replace', CORNER, RIGHT_THEN_DOWN)
   const add = jumpsOf('add', CORNER, RIGHT_THEN_DOWN)
   const cut = jumpsOf('cut', CORNER, RIGHT_THEN_DOWN)
@@ -301,7 +303,8 @@ test('a second press after the first move has ended makes no jump in any lane', 
 })
 
 test('the path of the Add lane never steps more than 2 px between two points, and the Replace path has one step of 31 px: the 30 px jump and one 1 px step of the clock', () => {
-  // Arrange / Act
+  // Arrange (nothing to build: the inputs are written in the calls below)
+  // Act
   const steps = (points: readonly { x: number; y: number }[]): number[] =>
     points
       .slice(1)
@@ -321,7 +324,8 @@ test('the path of the Add lane never steps more than 2 px between two points, an
 })
 
 test('the paths of both lanes end on the same place, and a cut path joins the places the box was put at', () => {
-  // Arrange / Act
+  // Arrange (nothing to build: the inputs are written in the calls below)
+  // Act
   const replacePath = pathOf('replace', CORNER, RIGHT_THEN_DOWN)
   const addPath = pathOf('add', CORNER, RIGHT_THEN_DOWN)
   const cutPath = pathOf('cut', CORNER, RIGHT_THEN_DOWN)

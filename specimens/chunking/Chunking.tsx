@@ -64,6 +64,7 @@ export default function Chunking(): ReactElement {
 
   // The countdown runs only while the code is on screen; any other phase and an unmount clear the interval
   useEffect(() => {
+    // Outside the study phase there is no countdown to run
     if (!isStudying) {
       return undefined
     }

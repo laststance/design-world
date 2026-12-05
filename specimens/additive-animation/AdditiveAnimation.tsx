@@ -54,6 +54,7 @@ export default function AdditiveAnimation(): ReactElement {
   // A demo that is waiting for its second press stops when the page goes
   useEffect(() => {
     return (): void => {
+      // A demo that is waiting for its second press needs its timer cleared
       if (demoTimer.current !== null) {
         window.clearTimeout(demoTimer.current)
       }

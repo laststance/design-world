@@ -55,6 +55,7 @@ interface ItemViewProps {
  * @returns The item.
  */
 function ItemView({ item, answers, onAnswer }: ItemViewProps): ReactElement {
+  // Each kind of item is drawn its own way
   switch (item.kind) {
     case 'field':
       return (
@@ -115,6 +116,7 @@ export function ScreenView({
   const titleRef = useRef<HTMLHeadingElement>(null)
   // The screen was just reached with a button: put the focus on its title
   useEffect(() => {
+    // Hand the focus to the title only when the screen was reached with a button
     if (takeFocus) {
       titleRef.current?.focus()
     }

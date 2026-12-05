@@ -420,6 +420,7 @@ export function fittsReducer(
   if (action.type === 'reset') {
     return { phase: 'reset', presses: [], active: null }
   }
+  // Start puts the first target on show
   if (action.type === 'start') {
     // A target is already on show: Start has nothing to do
     if (isTrialRunning(state.phase)) {
@@ -440,9 +441,11 @@ export function fittsReducer(
   }
   // Presses and misses need a target on show
   const trial = state.active
+  // Without a target on show a press or a miss means nothing
   if (!isTrialRunning(state.phase) || trial === null) {
     return state
   }
+  // A miss is a press that landed off the target
   if (action.type === 'miss') {
     return {
       ...state,
@@ -503,6 +506,7 @@ export function statusLine(state: FittsState): string {
   const condition = currentCondition(state)
   const next = `${conditionLabel(condition)}, ${formatBits(difficultyOf(condition))}`
   const last = state.presses.at(-1)
+  // Each phase says its own line
   switch (state.phase) {
     case 'target-shown':
       return `Press the highlighted target: ${next.toLowerCase()}.`

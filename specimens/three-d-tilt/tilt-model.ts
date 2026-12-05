@@ -221,6 +221,7 @@ export function tiltFromPoint(
  * ```
  */
 export function stepTilt(tilt: Tilt, key: TiltKey): Tilt {
+  // Each arrow key turns the card its own way
   switch (key) {
     case 'ArrowRight':
       return limitTilt({ ...tilt, rotateY: tilt.rotateY + KEY_STEP_DEG })
@@ -349,6 +350,7 @@ export function phaseOf(state: TiltState, isMotionReduced: boolean): Phase {
   if (isAtMax(state.tilt)) {
     return 'max'
   }
+  // A pointer or finger on the card means it is tilting
   if (state.isTracking) {
     return 'tilting'
   }
@@ -373,6 +375,7 @@ export function phaseOf(state: TiltState, isMotionReduced: boolean): Phase {
  * ```
  */
 export function tiltReducer(state: TiltState, action: TiltAction): TiltState {
+  // Each action moves the tilt its own way
   switch (action.type) {
     case 'point':
       return {

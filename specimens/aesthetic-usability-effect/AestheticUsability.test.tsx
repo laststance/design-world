@@ -105,6 +105,7 @@ function controlLabelled(words: string): HTMLInputElement | HTMLSelectElement {
     (candidate) => candidate.textContent === words,
   )
   const control = label ? document.getElementById(label.htmlFor) : null
+  // A label that points at no field is a fault of the test, so stop here
   if (
     !(control instanceof HTMLInputElement) &&
     !(control instanceof HTMLSelectElement)

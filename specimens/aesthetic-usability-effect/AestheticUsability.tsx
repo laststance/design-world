@@ -50,6 +50,7 @@ export default function AestheticUsability(): ReactElement {
 
   // When a phase begins, hand the focus to the control that the phase needs, so that it never falls onto the page
   useEffect(() => {
+    // A phase that needs no control leaves the focus where it is
     if (focusTarget === null) {
       return
     }

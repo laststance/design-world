@@ -209,6 +209,7 @@ export function viewTransitionReducer(
   state: ViewTransitionState,
   action: ViewTransitionAction,
 ): ViewTransitionState {
+  // Each action moves the view its own way
   switch (action.type) {
     case 'share':
       // The tile that is about to open takes the shared name, so that the old picture holds it

@@ -86,6 +86,7 @@ async function drawScreen(
  * @returns The words of the text under it.
  */
 function drawnWords(node: Node): number {
+  // A text node counts its own words
   if (node.nodeType === Node.TEXT_NODE) {
     return (node.textContent ?? '').split(/\s+/).filter(Boolean).length
   }
@@ -338,10 +339,12 @@ test('typing in the promo code and in the note reports the whole text each time'
 
   // Act
   await act(async () => {
+    // Type into the promo field when the screen has one
     if (promo !== null) {
       setPromo?.call(promo, 'SPRING5')
       promo.dispatchEvent(new Event('input', { bubbles: true }))
     }
+    // Type into the note field when the screen has one
     if (note !== null) {
       setNote?.call(note, 'Gate code 0142')
       note.dispatchEvent(new Event('input', { bubbles: true }))
