@@ -43,7 +43,7 @@ interface SignupTextFieldProps {
 }
 
 /**
- * One text field of the signup: a Base UI `Field` with its label, its helper line, its control and its error. The field
+ * One text field of the signup: a Base UI Field with its label, its helper line, its control and its error. The field
  * judges itself with {@link errorOf} when the form is submitted and again on each change after that, and shows the server's
  * refusal, if there is one, in the same place. The error is a line with an icon and the word Error, so colour is not the
  * only sign. Base UI ties the label, the helper line and the error to the control.
@@ -107,7 +107,7 @@ interface RulesFieldProps {
 }
 
 /**
- * The signup's last field: a Base UI checkbox inside a `Field`, so that "I accept the club rules" is required like any
+ * The signup's last field: a Base UI checkbox inside a Field, so that "I accept the club rules" is required like any
  * text field. The label is a row 44 px tall and the box's target is stretched to 44 px as well.
  *
  * The signup specimen draws it after the crew code.
