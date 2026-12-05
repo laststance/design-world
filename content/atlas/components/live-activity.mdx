@@ -13,12 +13,22 @@ describedAs:
   - 'a notification that does not pile up but keeps updating in the same place'
   - 'the progress of a ride or a flight pinned where I can see it without unlocking the phone'
   - 'one live message that rewrites itself as the courier gets closer and goes away when the order arrives'
+  - update an existing status card from the server instead of sending another alert
+  - stale ride status still lingering after the trip ended
+  - small capsule near the top of the display that grows when pressed
+  - gate changes for my flight visible while the phone stays locked
+  - kitchen timer counting down on a screen I never unlocked
 describedAsJa:
   - 'ロック画面にあって、届くまでの時間が自動で変わっていく出前のカード'
   - '他のアプリを使っていても、画面の上のほうの小さな丸い枠にタイマーや試合の得点が出ているもの'
   - '積み重ならずに、同じ場所で中身だけが更新され続ける通知のようなもの'
   - 'ロックを解除しなくても、配車や飛行機の進み具合が見えるように留めてある表示'
   - '配達員が近づくたびに書き換わり、届いたら消える、ひとつだけの生きた知らせ'
+  - 新しい通知を重ねず、すでに出ているカードの中身だけをサーバーから書き換える
+  - 旅が終わったのに、古い配車の状態がいつまでも残ってしまう
+  - 画面上部の小さなカプセルを長押しすると、広がって詳しく見える
+  - 搭乗口や搭乗開始の情報が、ロック中のスマホで追いかけられる
+  - 料理のタイマーが、ロックされたままでも残り時間を減らして見せる
 notTheSameAs:
   - entry: toast
     difference: 'announces one event and fades; a live activity is one state that is rewritten in place until the thing it follows ends'
@@ -101,11 +111,43 @@ search:
     - away
     - order
     - arrives
+    - update
+    - existing
+    - status
+    - server
+    - instead
+    - sending
+    - another
+    - alert
+    - stale
+    - still
+    - lingering
+    - trip
+    - ended
+    - small
+    - capsule
+    - near
+    - display
+    - grows
+    - pressed
+    - gate
+    - visible
+    - stays
+    - locked
+    - kitchen
+    - counting
+    - never
+    - unlocked
     - ロック画面にあって、届くまでの時間が自動で変わっていく出前のカード
     - 他のアプリを使っていても、画面の上のほうの小さな丸い枠にタイマーや試合の得点が出ているもの
     - 積み重ならずに、同じ場所で中身だけが更新され続ける通知のようなもの
     - ロックを解除しなくても、配車や飛行機の進み具合が見えるように留めてある表示
     - 配達員が近づくたびに書き換わり、届いたら消える、ひとつだけの生きた知らせ
+    - 新しい通知を重ねず、すでに出ているカードの中身だけをサーバーから書き換える
+    - 旅が終わったのに、古い配車の状態がいつまでも残ってしまう
+    - 画面上部の小さなカプセルを長押しすると、広がって詳しく見える
+    - 搭乗口や搭乗開始の情報が、ロック中のスマホで追いかけられる
+    - 料理のタイマーが、ロックされたままでも残り時間を減らして見せる
 ---
 
 <EntryPage />

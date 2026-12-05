@@ -1,0 +1,656 @@
+<main class="cp-root" id="cp-top">
+  <div class="cp-window">
+    <svg class="cp-arrow" viewBox="0 0 120 120" aria-hidden="true">
+      <path
+        class="cp-arrow-line"
+        d="M6 112C44 112 98 92 104 22"
+        pathLength="1"
+        fill="none"
+        stroke="#fff"
+        stroke-width="3"
+        stroke-linecap="round"
+      />
+      <path
+        class="cp-arrow-head"
+        d="M91 34l13-15 9 17"
+        fill="none"
+        stroke="#fff"
+        stroke-width="3"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+    <header class="cp-head">
+      <span class="cp-glyph" aria-hidden="true"></span>
+      <h1>Finchley is downloaded</h1>
+      <p class="cp-lead">
+        Open the file, run the installer, and the app starts by itself.
+      </p>
+    </header>
+
+    <ol class="cp-steps">
+      <li class="cp-step">
+        <h2><span class="cp-label">Step 1</span>Open the file</h2>
+        <p class="cp-words">
+          Find Finchley-Setup in your browser's list of downloads, or in your
+          Downloads folder, and open it.
+        </p>
+        <div class="cp-mini cp-browser" aria-hidden="true">
+          <div class="cp-tool">
+            <span class="cp-url"></span>
+            <span class="cp-dl"
+              ><svg viewBox="0 0 20 20">
+                <path
+                  d="M10 3v9M6 9l4 4 4-4M4 16h12"
+                  fill="none"
+                  stroke="#1c1b29"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                /></svg
+            ></span>
+          </div>
+          <div class="cp-pop">
+            <span class="cp-file"></span>
+            <span class="cp-file-words"
+              ><b>Finchley-Setup</b><i>4&nbsp;MB, done</i></span
+            >
+          </div>
+        </div>
+      </li>
+      <li class="cp-step">
+        <h2><span class="cp-label">Step 2</span>Run the installer</h2>
+        <p class="cp-words">
+          A small window opens. Press its Install button and wait a moment.
+        </p>
+        <div class="cp-mini cp-installer" aria-hidden="true">
+          <div class="cp-title-bar"><i></i><i></i><i></i></div>
+          <div class="cp-install-body">
+            <span class="cp-install-note">Ready to install</span>
+            <span class="cp-install-btn">Install</span>
+          </div>
+        </div>
+      </li>
+      <li class="cp-step">
+        <h2><span class="cp-label">Step 3</span>Let it start</h2>
+        <p class="cp-words">
+          When it is done, Finchley opens by itself and stays in your list of
+          apps.
+        </p>
+        <div class="cp-mini cp-launch" aria-hidden="true">
+          <div class="cp-title-bar"><i></i><i></i><i></i></div>
+          <div class="cp-launch-body">
+            <span class="cp-glyph cp-small"></span>
+            <span class="cp-launch-words">
+              <b>Starting Finchley</b>
+              <span class="cp-track"><span class="cp-fill"></span></span>
+            </span>
+          </div>
+        </div>
+      </li>
+    </ol>
+
+    <div class="cp-retry">
+      <p>Nothing downloaded?</p>
+      <a class="cp-again-link" href="#cp-again"
+        ><span>Download Finchley again</span></a
+      >
+      <p class="cp-again" id="cp-again" role="status">
+        In a real page the file starts downloading again here.
+      </p>
+    </div>
+  </div>
+
+  <section class="cp-key" aria-labelledby="cp-key-title">
+    <h2 id="cp-key-title">States</h2>
+    <p class="cp-key-intro">
+      The arrow draws once and the glow and the bar move only for a reader who
+      allows motion: everyone else sees them held at the end. The retry row
+      answers a pointer, the keyboard and a press, and each look is held still
+      here and named.
+    </p>
+    <ul class="cp-states">
+      <li class="cp-state">
+        <div class="cp-sample" aria-hidden="true">
+          <span class="cp-again-link is-hover"
+            ><span>Download Finchley again</span></span
+          >
+        </div>
+        <div class="cp-state-words">
+          <h3>Hover</h3>
+          <p>The row takes a light ground and its words underline.</p>
+        </div>
+      </li>
+      <li class="cp-state">
+        <div class="cp-sample" aria-hidden="true">
+          <span class="cp-again-link is-focus"
+            ><span>Download Finchley again</span></span
+          >
+        </div>
+        <div class="cp-state-words">
+          <h3>Focus</h3>
+          <p>A white ring stands off the whole row for the keyboard.</p>
+        </div>
+      </li>
+      <li class="cp-state">
+        <div class="cp-sample" aria-hidden="true">
+          <span class="cp-again-link is-press"
+            ><span>Download Finchley again</span></span
+          >
+        </div>
+        <div class="cp-state-words">
+          <h3>Press</h3>
+          <p>The row darkens and its words give a little while held.</p>
+        </div>
+      </li>
+      <li class="cp-state">
+        <div class="cp-sample" aria-hidden="true">
+          <span class="cp-again is-shown"
+            >In a real page the file starts downloading again here.</span
+          >
+        </div>
+        <div class="cp-state-words">
+          <h3>After a retry</h3>
+          <p>The file starts again, and a line under the link says so.</p>
+        </div>
+      </li>
+    </ul>
+  </section>
+</main>
+<style>
+  .cp-root,
+  .cp-root *,
+  .cp-root *::before,
+  .cp-root *::after {
+    box-sizing: border-box;
+  }
+  .cp-root {
+    display: grid;
+    gap: 32px;
+    align-self: start;
+    width: 100%;
+    max-width: 64rem;
+    min-width: 0;
+    text-align: left;
+    color: #f5f5f5;
+  }
+  :where(.cp-root) :is(h1, h2, h3, p, ul, ol) {
+    margin: 0;
+    padding: 0;
+  }
+  :where(.cp-root) :is(ul, ol) {
+    list-style: none;
+  }
+
+  /* The page: a deep indigo that settles into teal, with three cards across */
+  .cp-window {
+    position: relative;
+    display: grid;
+    align-content: center;
+    gap: 16px;
+    min-height: calc(100vh - 48px);
+    padding: 16px 20px;
+    border-radius: 14px;
+    background: linear-gradient(150deg, #1b1f4f 0%, #233b7d 55%, #1c6a78 100%);
+    color: #fff;
+    overflow: hidden;
+  }
+  .cp-head {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    text-align: center;
+  }
+  .cp-glyph {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(160deg, #ffb36b, #ff6f91 55%, #8f7bff);
+  }
+  .cp-glyph::after {
+    content: '';
+    position: absolute;
+    left: 10px;
+    top: 13px;
+    width: 20px;
+    height: 10px;
+    border: 3px solid #fff;
+    border-bottom: 0;
+    border-radius: 10px 10px 0 0;
+  }
+  .cp-small {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+  }
+  .cp-small::after {
+    left: 8px;
+    top: 10px;
+    width: 16px;
+    height: 8px;
+    border-width: 2.5px;
+  }
+  .cp-head h1 {
+    font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.5rem);
+    line-height: 1.1;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .cp-lead {
+    max-width: 30rem;
+    font-size: 1.0625rem;
+    line-height: 1.45;
+    color: #dde2f7;
+    text-wrap: balance;
+  }
+  /* The arrow points at the corner where the browser keeps its downloads; a phone has no room for it */
+  .cp-arrow {
+    display: none;
+  }
+  @media (min-width: 64rem) {
+    .cp-arrow {
+      position: absolute;
+      top: 16px;
+      right: 40px;
+      display: block;
+      width: 88px;
+      height: 88px;
+    }
+  }
+
+  .cp-steps {
+    display: grid;
+    gap: 12px;
+    align-items: start;
+    min-width: 0;
+  }
+  @media (min-width: 46rem) {
+    .cp-steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .cp-step {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 20px;
+    background: rgba(12, 14, 40, 0.38);
+  }
+  .cp-step h2 {
+    display: grid;
+    gap: 2px;
+    font-size: 1.25rem;
+    line-height: 1.2;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .cp-label {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #cfd6f5;
+  }
+  .cp-words {
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    color: #e8ebfa;
+    text-wrap: pretty;
+  }
+
+  /* The miniatures: each a small drawing of the window the reader will see, with the next click lit */
+  .cp-mini {
+    position: relative;
+    min-height: 112px;
+    margin-top: 4px;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .cp-browser {
+    background: #eceaf6;
+    color: #1c1b29;
+  }
+  .cp-tool {
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px;
+    background: #d9d6ea;
+  }
+  .cp-url {
+    height: 20px;
+    flex: 1;
+    border-radius: 10px;
+    background: #f5f4fb;
+  }
+  .cp-dl {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #fff;
+  }
+  .cp-dl svg {
+    width: 16px;
+    height: 16px;
+  }
+  /* The glow is a ring round the next click, lit all the time and breathing only where motion is welcome */
+  .cp-dl::after,
+  .cp-install-btn::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border: 2px solid #8f7bff;
+    border-radius: inherit;
+    box-shadow: 0 0 12px 3px rgba(143, 123, 255, 0.65);
+    z-index: -1;
+  }
+  .cp-pop {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 8px;
+    padding: 8px;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 4px 12px rgba(28, 27, 41, 0.18);
+  }
+  .cp-file {
+    flex: none;
+    width: 18px;
+    height: 22px;
+    border-radius: 3px;
+    background: #8f7bff;
+  }
+  .cp-file-words {
+    display: grid;
+    min-width: 0;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+  }
+  .cp-file-words i {
+    font-style: normal;
+    color: #4a4960;
+  }
+  .cp-installer,
+  .cp-launch {
+    background: #14162f;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .cp-title-bar {
+    display: flex;
+    gap: 5px;
+    padding: 7px 10px;
+    background: #23264a;
+  }
+  .cp-title-bar i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #6c7099;
+  }
+  .cp-install-body {
+    isolation: isolate;
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding: 14px 10px 16px;
+  }
+  .cp-install-note {
+    font-size: 0.8125rem;
+    color: #dde2f7;
+  }
+  .cp-install-btn {
+    position: relative;
+    padding: 6px 22px;
+    border-radius: 8px;
+    background: #fff;
+    color: #1c1b29;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .cp-launch-body {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 12px 18px;
+  }
+  .cp-launch-words {
+    display: grid;
+    flex: 1;
+    gap: 8px;
+    min-width: 0;
+    font-size: 0.8125rem;
+  }
+  .cp-launch-words b {
+    font-weight: 600;
+  }
+  .cp-track {
+    display: block;
+    height: 6px;
+    border-radius: 3px;
+    background: #2f3363;
+    overflow: hidden;
+  }
+  .cp-fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #ff8f6b, #ffd36b);
+    transform: scaleX(0.62);
+    transform-origin: left center;
+  }
+
+  .cp-retry {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    text-align: center;
+  }
+  .cp-retry > p:first-child {
+    font-size: 0.9375rem;
+    color: #dde2f7;
+  }
+  /* The retry link stands on a row of its own, 44px high, and never inside the sentence above it */
+  .cp-again-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 12rem;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .cp-again-link span {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+  .cp-again {
+    display: none;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.16);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+  .cp-again:target,
+  .cp-again.is-shown {
+    display: block;
+  }
+
+  /* Hover answers only where a pointer hovers; a tap leaves nothing lit */
+  @media (hover: hover) {
+    .cp-again-link:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .cp-again-link:hover span {
+      text-decoration-thickness: 2px;
+    }
+  }
+  .cp-again-link.is-hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+  .cp-again-link.is-hover span {
+    text-decoration-thickness: 2px;
+  }
+  /* The press is a shade that every reader sees, and it differs from the hover */
+  .cp-again-link:active,
+  .cp-again-link.is-press {
+    filter: brightness(0.82);
+  }
+  .cp-again-link.is-press {
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .cp-again-link:focus-visible,
+  .cp-again-link.is-focus {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px #1b1f4f;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cp-again-link {
+      transition:
+        background-color 0.15s ease,
+        filter 0.15s ease;
+    }
+    .cp-again-link span {
+      transition: scale 0.15s ease;
+    }
+    .cp-again-link:active span,
+    .cp-again-link.is-press span {
+      scale: 0.96;
+    }
+    /* The arrow draws once, then its head appears */
+    .cp-arrow-line {
+      stroke-dasharray: 1;
+      animation: cp-draw 1.1s cubic-bezier(0.4, 0, 0.2, 1) 0.2s backwards;
+    }
+    .cp-arrow-head {
+      animation: cp-appear 0.3s ease-out 1.15s backwards;
+    }
+    /* The next click is lit by a glow that breathes, and the launch bar fills again and again */
+    .cp-dl::after,
+    .cp-install-btn::after {
+      animation: cp-breathe 2s ease-in-out infinite;
+    }
+    .cp-fill {
+      animation: cp-fill 3.4s ease-in-out infinite;
+    }
+  }
+  @keyframes cp-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes cp-appear {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes cp-breathe {
+    0%,
+    100% {
+      opacity: 0.35;
+      scale: 1;
+    }
+    50% {
+      opacity: 1;
+      scale: 1.12;
+    }
+  }
+  @keyframes cp-fill {
+    from {
+      transform: scaleX(0.04);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  /* The key of states: held-still pictures beside their names */
+  .cp-key {
+    display: grid;
+    gap: 12px;
+  }
+  .cp-key h2 {
+    font-size: 1.125rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .cp-key-intro {
+    max-width: 40rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: #b3b3b3;
+    text-wrap: pretty;
+  }
+  .cp-states {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    align-items: start;
+  }
+  .cp-state {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+    padding: 8px;
+    border: 1px solid #2e2e2e;
+    border-radius: 14px;
+    background: #141414;
+  }
+  .cp-sample {
+    display: grid;
+    align-items: center;
+    justify-items: center;
+    min-height: 88px;
+    padding: 16px 8px;
+    border-radius: 6px;
+    background: #1f2a63;
+    color: #fff;
+  }
+  .cp-sample .cp-again-link {
+    text-align: center;
+  }
+  .cp-state-words {
+    display: grid;
+    gap: 2px;
+    padding: 4px 4px 6px;
+  }
+  .cp-state h3 {
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .cp-state-words p {
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: #b3b3b3;
+    text-wrap: pretty;
+  }
+</style>

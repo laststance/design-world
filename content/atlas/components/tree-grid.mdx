@@ -14,12 +14,22 @@ describedAs:
   - 'a folder view that also has columns for size and date, like a file manager in detail mode'
   - 'a budget table where a total row opens to show the lines it adds up'
   - 'rows inside rows in a grid, folded and unfolded with the arrow keys, with the columns kept in line'
+  - work breakdown whose phases expand to show steps, with an owner column
+  - storage explorer with size and modified columns and expandable folders
+  - build log steps that contain smaller steps, with timing in a column
+  - rows opening in place without a side panel, columns still aligned
+  - right arrow opens a folded row and left arrow closes it
 describedAsJa:
   - '小さな矢印を押すと、その下に一段字下げされた行がさらに開く表'
   - 'サブタスクが畳める作業の一覧で、行ごとに担当者や期限の列がある'
   - 'フォルダの一覧にサイズや日付の列も付いた、ファイル管理の詳細表示のようなもの'
   - '合計の行を開くと、その内訳の行が出てくる予算の表'
   - '矢印キーで行を開いたり畳んだりでき、親の行も子の行も同じ列にそろって並ぶ表'
+  - 作業工程が入れ子になっていて、各行に開始日と終了日が並ぶ一覧
+  - ツリー状に開閉できるのに、表のように数字が縦に比べられる画面
+  - 決算の科目を開くと内訳が同じ列の下に続く、集計表
+  - ビルドのログで、ステップの中にさらに小さなステップが入っている表示
+  - 右矢印キーで行の中身を展開し、左矢印キーで畳める、列付きの一覧
 notTheSameAs:
   - entry: outline-view
     difference: 'is a list of nested rows with one name each, where a tree grid gives every row its own columns of data'
@@ -103,11 +113,42 @@ search:
     - keys
     - kept
     - line
+    - work
+    - breakdown
+    - whose
+    - phases
+    - expand
+    - steps
+    - column
+    - storage
+    - explorer
+    - modified
+    - folders
+    - build
+    - log
+    - contain
+    - smaller
+    - timing
+    - opening
+    - place
+    - without
+    - side
+    - panel
+    - still
+    - aligned
+    - right
+    - left
+    - closes
     - 小さな矢印を押すと、その下に一段字下げされた行がさらに開く表
     - サブタスクが畳める作業の一覧で、行ごとに担当者や期限の列がある
     - フォルダの一覧にサイズや日付の列も付いた、ファイル管理の詳細表示のようなもの
     - 合計の行を開くと、その内訳の行が出てくる予算の表
     - 矢印キーで行を開いたり畳んだりでき、親の行も子の行も同じ列にそろって並ぶ表
+    - 作業工程が入れ子になっていて、各行に開始日と終了日が並ぶ一覧
+    - ツリー状に開閉できるのに、表のように数字が縦に比べられる画面
+    - 決算の科目を開くと内訳が同じ列の下に続く、集計表
+    - ビルドのログで、ステップの中にさらに小さなステップが入っている表示
+    - 右矢印キーで行の中身を展開し、左矢印キーで畳める、列付きの一覧
 ---
 
 <EntryPage />

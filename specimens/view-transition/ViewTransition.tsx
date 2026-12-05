@@ -9,6 +9,7 @@ import { useReducedMotion } from '../shared/use-reduced-motion.ts'
 
 import {
   FACTS_CLASS,
+  GALLERY_STATUS_PANEL_CLASS,
   PAGE_CLASS,
   SETTINGS_CLASS,
   VIEW_TRANSITION_STYLES,
@@ -100,11 +101,16 @@ export default function ViewTransition(): ReactElement {
         dispatch({ type: 'share', id })
       })
     }
-    void swapView(document, path, () => {
-      flushSync(() => {
-        dispatch({ type: 'go', to, id, path })
-      })
-    }).then(() => {
+    void swapView(
+      document,
+      path,
+      () => {
+        flushSync(() => {
+          dispatch({ type: 'go', to, id, path })
+        })
+      },
+      to === 'detail' ? 'open' : 'back',
+    ).then(() => {
       // A transition that has ended lets the cards and Back take presses again
       if (path === 'view-transition') {
         dispatch({ type: 'finished', changeId })
@@ -135,6 +141,7 @@ export default function ViewTransition(): ReactElement {
         <EffectStatus
           detail={`Last change: ${describePath(state.lastPath)}`}
           message={state.message}
+          panelClassName={GALLERY_STATUS_PANEL_CLASS}
           phaseName={PHASE_NAMES[phaseOf(state)]}
         />
         <div className={SETTINGS_CLASS}>

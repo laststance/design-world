@@ -5,10 +5,14 @@ import { join } from 'node:path'
 import { expect, onTestFinished, test } from 'vitest'
 
 import {
+  FOUND_DESIGNS_HOME_FOLDER,
+  FOUND_DESIGNS_PROJECT_FOLDER,
   LEFT_OUT_FILES,
   filesOfSession,
   LEFT_OUT_FOLDERS,
   SESSION_ROOTS,
+  foundDesignsFolder,
+  walkFoundDesigns,
   walkSession,
 } from './source-ledger-walk.ts'
 
@@ -189,5 +193,66 @@ test('lists the path of each file of a session, so that the generator of the led
   expect(paths.map((path) => path.slice(home.length)).toSorted()).toEqual([
     '/trials/idea/deep.txt',
     '/trials/top.txt',
+  ])
+})
+
+test('reads the found designs from the copy in the project when it is there, so that the owner’s copy is the one every worker reads', () => {
+  // Arrange
+  const home = homeWithSession()
+  const project = join(home, 'project')
+  mkdirSync(join(project, FOUND_DESIGNS_PROJECT_FOLDER), { recursive: true })
+  mkdirSync(join(home, FOUND_DESIGNS_HOME_FOLDER), { recursive: true })
+
+  // Act
+  const folder = foundDesignsFolder(project, home)
+
+  // Assert
+  expect(folder).toBe(join(project, 'Web UI'))
+})
+
+test('reads the found designs from the home folder when the project holds no copy, as a worktree does', () => {
+  // Arrange
+  const home = homeWithSession()
+  const project = join(home, 'project')
+  mkdirSync(project)
+  mkdirSync(join(home, FOUND_DESIGNS_HOME_FOLDER), { recursive: true })
+
+  // Act
+  const folder = foundDesignsFolder(project, home)
+
+  // Assert
+  expect(folder).toBe(join(home, 'Pictures', 'Web UI'))
+})
+
+test('refuses to walk when the found designs are nowhere on the machine, so that the script cannot say every file has a destination without having looked', () => {
+  // Arrange
+  const home = homeWithSession()
+
+  // Act
+  const walk = () => walkFoundDesigns(join(home, 'project'), home)
+
+  // Assert
+  expect(walk).toThrow(
+    'The found designs are on neither Web UI/ of the project',
+  )
+})
+
+test('hashes every file of the found designs, hidden files and files in a folder named dist included, and leaves out only what the system writes', () => {
+  // Arrange
+  const home = homeWithSession()
+  const project = join(home, 'project')
+  const folder = join(project, FOUND_DESIGNS_PROJECT_FOLDER)
+  mkdirSync(join(folder, 'dist'), { recursive: true })
+  writeFileSync(join(folder, '.notes.tsv'), 'abc')
+  writeFileSync(join(folder, 'dist', 'capture.png'), '')
+  writeFileSync(join(folder, LEFT_OUT_FILES[0] ?? ''), 'system')
+
+  // Act
+  const hashes = walkFoundDesigns(project, home)
+
+  // Assert
+  expect(hashes.toSorted()).toEqual([
+    'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
+    'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
   ])
 })

@@ -61,9 +61,13 @@ jobs:
           retention-days: 1
 
   # The suite in the Chromium project (Chrome), in jobs of under ten minutes, all at once: the only project a push to
-  # main runs. At 570 pages and 7 jobs a job took 10 to 11 minutes; 12 jobs bring it to about 8, with room for the
-  # entries of the batches to come. The other four projects are the job below. The tests are dealt out to a project's jobs one by one (tests/site/shard-reporter.ts), so every job takes
-  # about the same time: Playwright's own ranges put the slow tests, which lie side by side, in a few jobs (issue #45).
+  # main runs. At 570 pages and 7 jobs a job took 10 to 11 minutes; 12 jobs brought it to about 8, until the entries of
+  # batches 8 to 11 came: a run of 6,784 tests in 12 jobs took 11.8 to 16.0 minutes a job (about 3 minutes of set-up and
+  # 1.2 seconds a test). 24 jobs of about 330 tests each take about 9.5 minutes with 8,000 tests, the size that the
+  # entries on their way bring it to; the account runs 20 jobs at a time, so the last four wait for a free runner.
+  # The other four projects are the job below. The tests are dealt out to a project's jobs one by one
+  # (tests/site/shard-reporter.ts), so every job takes about the same time: Playwright's own ranges put the slow tests,
+  # which lie side by side, in a few jobs (issue #45).
   e2e:
     name: ${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.total }}
     needs: build
@@ -79,18 +83,30 @@ jobs:
         # job's number and how many jobs the project has. More entries mean more tests: raise `total` of a project and
         # add its jobs, and each takes its share of the new total
         include:
-          - { project: chromium, browser: chromium, shard: 1, total: 12 }
-          - { project: chromium, browser: chromium, shard: 2, total: 12 }
-          - { project: chromium, browser: chromium, shard: 3, total: 12 }
-          - { project: chromium, browser: chromium, shard: 4, total: 12 }
-          - { project: chromium, browser: chromium, shard: 5, total: 12 }
-          - { project: chromium, browser: chromium, shard: 6, total: 12 }
-          - { project: chromium, browser: chromium, shard: 7, total: 12 }
-          - { project: chromium, browser: chromium, shard: 8, total: 12 }
-          - { project: chromium, browser: chromium, shard: 9, total: 12 }
-          - { project: chromium, browser: chromium, shard: 10, total: 12 }
-          - { project: chromium, browser: chromium, shard: 11, total: 12 }
-          - { project: chromium, browser: chromium, shard: 12, total: 12 }
+          - { project: chromium, browser: chromium, shard: 1, total: 24 }
+          - { project: chromium, browser: chromium, shard: 2, total: 24 }
+          - { project: chromium, browser: chromium, shard: 3, total: 24 }
+          - { project: chromium, browser: chromium, shard: 4, total: 24 }
+          - { project: chromium, browser: chromium, shard: 5, total: 24 }
+          - { project: chromium, browser: chromium, shard: 6, total: 24 }
+          - { project: chromium, browser: chromium, shard: 7, total: 24 }
+          - { project: chromium, browser: chromium, shard: 8, total: 24 }
+          - { project: chromium, browser: chromium, shard: 9, total: 24 }
+          - { project: chromium, browser: chromium, shard: 10, total: 24 }
+          - { project: chromium, browser: chromium, shard: 11, total: 24 }
+          - { project: chromium, browser: chromium, shard: 12, total: 24 }
+          - { project: chromium, browser: chromium, shard: 13, total: 24 }
+          - { project: chromium, browser: chromium, shard: 14, total: 24 }
+          - { project: chromium, browser: chromium, shard: 15, total: 24 }
+          - { project: chromium, browser: chromium, shard: 16, total: 24 }
+          - { project: chromium, browser: chromium, shard: 17, total: 24 }
+          - { project: chromium, browser: chromium, shard: 18, total: 24 }
+          - { project: chromium, browser: chromium, shard: 19, total: 24 }
+          - { project: chromium, browser: chromium, shard: 20, total: 24 }
+          - { project: chromium, browser: chromium, shard: 21, total: 24 }
+          - { project: chromium, browser: chromium, shard: 22, total: 24 }
+          - { project: chromium, browser: chromium, shard: 23, total: 24 }
+          - { project: chromium, browser: chromium, shard: 24, total: 24 }
     env:
       E2E_SHARD: ${{ matrix.shard }}/${{ matrix.total }}
     steps:

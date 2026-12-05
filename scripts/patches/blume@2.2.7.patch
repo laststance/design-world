@@ -1,7 +1,7 @@
 diff --git a/dist/cli/chunk-8qc6p7b7.js b/dist/cli/chunk-8qc6p7b7.js
 --- a/dist/cli/chunk-8qc6p7b7.js
 +++ b/dist/cli/chunk-8qc6p7b7.js
-@@ -2892,7 +2892,7 @@
+@@ -2892,7 +2892,7 @@ var readUserCss = async (file, outputDir) => {
  var detectNeedsReact = async (root) => {
    const matches = await glob(["**/*.{tsx,jsx}"], {
      cwd: root,
@@ -10,7 +10,7 @@ diff --git a/dist/cli/chunk-8qc6p7b7.js b/dist/cli/chunk-8qc6p7b7.js
      onlyFiles: true
    });
    return matches.length > 0;
-@@ -2902,7 +2902,7 @@
+@@ -2902,7 +2902,7 @@ var READ_CONCURRENCY = 16;
  var detectUsesMath = async (root, staged = []) => {
    const files = await glob(["**/*.{md,mdx}"], {
      cwd: root,
@@ -22,7 +22,7 @@ diff --git a/dist/cli/chunk-8qc6p7b7.js b/dist/cli/chunk-8qc6p7b7.js
 diff --git a/dist/cli/chunk-mpx8er7q.js b/dist/cli/chunk-mpx8er7q.js
 --- a/dist/cli/chunk-mpx8er7q.js
 +++ b/dist/cli/chunk-mpx8er7q.js
-@@ -73,6 +73,7 @@
+@@ -73,6 +73,7 @@ var pageFacets = (page, config) => {
  // src/search/documents.ts
  var HTML_OR_JSX = /<\/?[a-zA-Z][^\n<>]*>|<\/?>/gu;
  var WHITESPACE = /\s+/gu;
@@ -30,7 +30,7 @@ diff --git a/dist/cli/chunk-mpx8er7q.js b/dist/cli/chunk-mpx8er7q.js
  var INLINE_PARENTS = new Set([
    "delete",
    "emphasis",
-@@ -170,7 +171,7 @@
+@@ -170,7 +171,7 @@ var collectText = (node, out, walk) => {
        collectText(child, out, walk);
      }
      if (separatesWords(node)) {
@@ -39,7 +39,7 @@ diff --git a/dist/cli/chunk-mpx8er7q.js b/dist/cli/chunk-mpx8er7q.js
      }
    }
  };
-@@ -187,7 +188,7 @@
+@@ -187,7 +188,7 @@ var collectHeading = (node, out, walk) => {
      const literal = stripped === "" && node.children.length === 1;
      inner.push(literal ? trailing.value : stripped);
    }
@@ -48,7 +48,7 @@ diff --git a/dist/cli/chunk-mpx8er7q.js b/dist/cli/chunk-mpx8er7q.js
  };
  var toPlainText = (markdown, format, walk) => {
    const tree = parseMarkdown(markdown, format);
-@@ -196,7 +197,7 @@
+@@ -196,7 +197,7 @@ var toPlainText = (markdown, format, walk) => {
    }
    const out = [];
    collectText(tree, out, walk);
@@ -60,7 +60,7 @@ diff --git a/dist/cli/chunk-mpx8er7q.js b/dist/cli/chunk-mpx8er7q.js
 diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.astro
 --- a/src/components/layout/Search.astro
 +++ b/src/components/layout/Search.astro
-@@ -138,27 +138,15 @@
+@@ -138,27 +138,15 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          type="search"
        />
        <kbd class={`${kbd} text-[0.7rem]`}>Esc</kbd>
@@ -91,7 +91,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
          <div
            aria-label={s.label}
            class="min-h-0 flex-1 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent overflow-y-auto p-2"
-@@ -173,6 +161,23 @@
+@@ -173,6 +161,23 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            hidden
          >
          </p>
@@ -115,7 +115,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
        </div>
        <div
          class="hidden min-h-0 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent overflow-y-auto p-5 md:block"
-@@ -180,6 +185,18 @@
+@@ -180,6 +185,18 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        >
        </div>
      </div>
@@ -134,7 +134,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
      <div
        class="flex items-center justify-between gap-3 border-border border-t px-3 py-2 text-muted-foreground text-xs"
      >
-@@ -211,7 +228,7 @@
+@@ -211,7 +228,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            <span />
          )
        }
@@ -143,7 +143,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
          <span class="flex items-center gap-1">
            <kbd class={`${kbd} text-[0.65rem]`}>↑</kbd>
            <kbd class={`${kbd} text-[0.65rem]`}>↓</kbd>
-@@ -249,7 +266,7 @@
+@@ -249,7 +266,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
      import { track } from "./analytics-client.ts";
      import { createSearchTracker } from "./search/analytics.ts";
      import type { SearchTracker } from "./search/analytics.ts";
@@ -152,7 +152,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
      import type { SearchFn, SearchHit } from "./search/types.ts";
  
      interface Selectable {
-@@ -268,6 +285,10 @@
+@@ -268,6 +285,10 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
      }
  
      const GRID_COLS = "md:grid-cols-[22rem_minmax(0,1fr)]";
@@ -163,7 +163,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
      const ROW_CLASS =
        "flex w-full cursor-pointer items-start gap-2.5 rounded-blume border border-transparent px-2.5 py-2 text-start text-inherit transition-colors hover:no-underline";
      // A transparent border sits on every row so selecting one only recolors it
-@@ -333,6 +354,7 @@
+@@ -333,6 +354,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        results!: HTMLElement;
        message!: HTMLElement;
        preview!: HTMLElement;
@@ -171,7 +171,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
        searchFn: SearchFn | null = null;
        /** Records settled queries and picked results (search/analytics.ts). */
        tracker!: SearchTracker;
-@@ -348,6 +370,10 @@
+@@ -348,6 +370,10 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        /** The section pill for `activeSection` in the current filter row. */
        activePill: HTMLElement | undefined;
        renderGeneration = 0;
@@ -182,7 +182,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
        /** Monotonic id source for option rows (aria-activedescendant). */
        optionSeq = 0;
        previewOn = true;
-@@ -428,6 +454,7 @@
+@@ -428,6 +454,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          this.results = this.querySelector("[data-blume-search-results]")!;
          this.message = this.querySelector("[data-blume-search-message]")!;
          this.preview = this.querySelector("[data-blume-search-preview]")!;
@@ -190,7 +190,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
          this.assistantEnabled = this.hasAttribute("data-ask");
          // `search.analytics.queries: false` keeps query text off providers.
          this.tracker = createSearchTracker(track, {
-@@ -506,11 +533,13 @@
+@@ -506,11 +533,13 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
  
          document.addEventListener("keydown", this.#onDocumentKeydown);
  
@@ -205,7 +205,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
            this.unlockPageScroll();
            this.tracker.closed();
          });
-@@ -548,6 +577,10 @@
+@@ -548,6 +577,10 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          this.input.select();
          if (!this.loaded) {
            this.loading = true;
@@ -216,7 +216,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
            try {
              this.searchFn = await loadSearchClient();
              // Only latch on success — a transient failure (flaky network
-@@ -564,6 +597,12 @@
+@@ -564,6 +597,12 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            } finally {
              this.loading = false;
            }
@@ -229,7 +229,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
          }
          this.render();
        }
-@@ -576,20 +615,56 @@
+@@ -576,20 +615,56 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          document.documentElement.removeAttribute("data-blume-search-dialog-open");
        }
  
@@ -291,7 +291,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
            }
          } else if (
            (event.key === "j" || event.key === "J") &&
-@@ -605,7 +680,42 @@
+@@ -605,7 +680,42 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          this.message.hidden = !text;
        }
  
@@ -335,7 +335,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
          const query = this.input.value.trim();
          this.renderGeneration += 1;
          const generation = this.renderGeneration;
-@@ -613,6 +723,7 @@
+@@ -613,6 +723,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          this.selectedIndex = -1;
          this.results.replaceChildren();
          this.setMessage("");
@@ -343,7 +343,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
  
          if (!query) {
            this.renderFilters([]);
-@@ -694,7 +805,7 @@
+@@ -694,7 +805,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
              this.selectables.push(item);
            }
          } else if (!this.assistantEnabled) {
@@ -352,7 +352,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
          }
  
          this.tracker.settled(query, result.hits.length);
-@@ -953,7 +1064,7 @@
+@@ -953,7 +1064,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          const hit = item.hit;
          const query = this.input.value.trim();
          const body = hit.content
@@ -364,7 +364,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
 diff --git a/src/components/layout/search/types.ts b/src/components/layout/search/types.ts
 --- a/src/components/layout/search/types.ts
 +++ b/src/components/layout/search/types.ts
-@@ -1,6 +1,13 @@
+@@ -1,6 +1,15 @@
  import { escape } from "html-escaper";
  
 -import { accentInsensitive } from "../../../search/fold.ts";
@@ -375,11 +375,13 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
 +  STOP_WORDS,
 +  englishWordsOfJapanese,
 +  foldPlural,
++  foldSpelling,
++  isDroppedLittleWord,
 +} from "../../../search/words.ts";
  
  /** A single result rendered in the search dialog. */
  export interface SearchHit {
-@@ -98,38 +105,134 @@
+@@ -98,38 +107,141 @@ export const SEARCH_LIMIT = 12;
   */
  export const RESULT_POOL = 48;
  
@@ -451,17 +453,18 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
 +  const pieces = foldLatin(query.toLowerCase()).split(LATIN_SEPARATOR);
 +  const words: QueryWord[] = [];
 +  for (const [position, piece] of pieces.entries()) {
-+    if (piece === "" || STOP_WORDS.has(piece)) {
++    // A lone little word still being typed ("an") is a start of a word, as in the index
++    if (piece === "" || isDroppedLittleWord(piece, pieces)) {
 +      continue;
 +    }
 +    words.push({
 +      isTyped: position === pieces.length - 1,
-+      term: foldPlural(piece),
++      term: foldSpelling(foldPlural(piece)),
 +    });
 +  }
 +  // The English words of a Japanese question are whole words, never a start
 +  for (const english of englishWordsOfJapanese(query.normalize("NFC"))) {
-+    const term = foldPlural(foldLatin(english.toLowerCase()));
++    const term = foldSpelling(foldPlural(foldLatin(english.toLowerCase())));
 +    if (!STOP_WORDS.has(english)) {
 +      words.push({ isTyped: false, term });
 +    }
@@ -480,7 +483,13 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
 +  const ranges: [number, number][] = [];
 +  if (words.length > 0) {
 +    for (const match of text.matchAll(TEXT_WORD)) {
-+      const folded = foldPlural(foldLatin(match[0].toLowerCase()));
++      const folded = foldSpelling(
++        foldPlural(foldLatin(match[0].toLowerCase()))
++      );
++      // A little word is no term of the index, so no query word matched it
++      if (STOP_WORDS.has(folded)) {
++        continue;
++      }
 +      // A direction or a joining word of the text is never the reason for a result
 +      const isMatch =
 +        !NEVER_MARKED.has(folded) &&
@@ -534,7 +543,7 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
  };
  
  // Either a tag-shaped run — an opening `<` with a letter or `/` after it,
-@@ -165,37 +268,146 @@
+@@ -165,37 +277,146 @@ export const sanitizeExcerpt = (html: string): string =>
      .join("");
  
  /**
@@ -699,7 +708,7 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
  /** Build the excerpt shown under a result title. */
  export const excerptFor = (
    description: string,
-@@ -239,8 +451,11 @@
+@@ -239,8 +460,11 @@ export const buildResult = (
      : docs;
    const hits = filtered.slice(0, SEARCH_LIMIT).map((doc) => ({
      breadcrumb: doc.breadcrumb ?? [],
@@ -716,7 +725,7 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
 diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 --- a/src/search/orama-index.ts
 +++ b/src/search/orama-index.ts
-@@ -9,6 +9,15 @@
+@@ -9,6 +9,17 @@ import type {
  } from "@orama/orama";
  
  import { foldLatin, foldLatinTerm, stripSoftHyphens } from "./fold.ts";
@@ -727,12 +736,14 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 +  SYNONYM_MARK,
 +  englishWordsOfJapanese,
 +  foldPlural,
++  foldSpelling,
++  isDroppedLittleWord,
 +  synonymGroupsOf,
 +} from "./words.ts";
  
  /**
   * The minimal document shape both the client-side search dialog and the
-@@ -50,7 +59,12 @@
+@@ -50,7 +61,12 @@ const SCHEMA = {
    // serves every project's facet keys, with `containsAll` matching a filter
    // set. Derived from `facets` at insert time.
    facetTerms: "enum[]",
@@ -746,7 +757,7 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
    locale: "enum",
    route: "string",
    title: "string",
-@@ -65,7 +79,17 @@
+@@ -65,7 +81,17 @@ const toFacetTerms = (facets: Record<string, string>): string[] =>
   * Title and description outrank body text, matching the search dialog; a
   * page's keywords count as much as its title, since its author chose them.
   */
@@ -765,7 +776,7 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
  
  /** Databases holding a boosted page, which rank by boosted score. */
  const boostedDatabases = new WeakSet<AnyOrama>();
-@@ -184,23 +208,97 @@
+@@ -184,24 +210,103 @@ const BIGRAM_SCRIPTS =
  const TERM =
    /[\p{L}\p{M}\p{N}]+(?:(?:['’](?=\p{L})|(?<=\p{N})[.,](?=\p{N}))[\p{L}\p{M}\p{N}]+)*/gu;
  
@@ -823,12 +834,17 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 +    const pieces = foldLatin(raw.toLowerCase()).split(LATIN_SEPARATOR);
 +    const tokens = new Set<string>();
 +    for (const [position, piece] of pieces.entries()) {
-+      if (piece === "" || STOP_WORDS.has(piece)) {
++      // A text drops its little words; a query keeps a lone one (see isDroppedLittleWord)
++      const isLittle =
++        property === undefined
++          ? isDroppedLittleWord(piece, pieces)
++          : STOP_WORDS.has(piece);
++      if (piece === "" || isLittle) {
 +        continue;
 +      }
 +      // Only a query (no property) has a word still being typed: its last
 +      const isTyped = property === undefined && position === pieces.length - 1;
-+      addWordTerms(tokens, foldPlural(piece), isTyped);
++      addWordTerms(tokens, foldSpelling(foldPlural(piece)), isTyped);
 +    }
 +    const text = raw.normalize("NFC");
 +    for (const [run] of text.matchAll(CJK_RUN)) {
@@ -842,14 +858,14 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 +      for (const english of englishWordsOfJapanese(text)) {
 +        // A little word of the vocabulary carries no meaning, as in any English question
 +        if (!STOP_WORDS.has(english)) {
-+          addWordTerms(tokens, foldPlural(english), false);
++          addWordTerms(tokens, foldSpelling(foldPlural(english)), false);
 +        }
 +      }
 +    }
 +    return [...tokens];
 +  },
  });
-+
+ 
 +/**
 + * Add the terms of one English word: the word, whole ({@link WORD_END}) unless
 + * it is still being typed, and the name of each group of words that stand for
@@ -867,10 +883,11 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 +    );
 +  }
 +};
- 
++
  /**
   * Emit every overlapping 2-character window of `run`, or the lone character.
-@@ -352,9 +450,80 @@
+  * Windows are cut by code point: an ideograph outside the basic plane is a
+@@ -352,11 +457,82 @@ const dispatchingTokenizer = (
    return {
      language: standard.language,
      normalizationCache: standard.normalizationCache,
@@ -883,8 +900,8 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 +        property
 +      ),
    };
-+};
-+
+ };
+ 
 +/** A keyword written in Han, Hiragana or Katakana. */
 +const CJK_KEYWORD = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
 +
@@ -950,10 +967,12 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 +    pages.set(row.route, terms);
 +  }
 +  return pages;
- };
- 
++};
++
  /**
-@@ -373,9 +542,10 @@
+  * Build an in-memory Orama full-text index from search documents. Shared by the
+  * Orama client loader (browser), the MCP server, and assistant grounding (Node),
+@@ -373,9 +549,10 @@ export const buildOramaIndex = async (
    documents: OramaDoc[],
    locale?: string
  ): Promise<AnyOrama> => {
@@ -967,7 +986,7 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
    const tokenizer = segmentingTokenizer(locale);
    const translations = tokenizer ? undefined : localeTokenizers(documents);
    let db: AnyOrama;
-@@ -399,6 +569,7 @@
+@@ -399,6 +576,7 @@ export const buildOramaIndex = async (
    if (documents.some((doc) => (doc.boost ?? 1) !== 1)) {
      boostedDatabases.add(db);
    }
@@ -975,10 +994,21 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
    return db;
  };
  
-@@ -475,6 +646,77 @@
+@@ -474,6 +652,106 @@ const rankedHits = async (
+ const boostedScore = (hit: Hit): number =>
    hit.score * (hit.document.boost ?? 1);
  
- /**
++/**
++ * The power the share of the query's weight is raised to in
++ * {@link rerankByCoverage}: 1 would multiply a page's relevance by the share,
++ * 2 by the share squared, so that a page that holds most of what a question
++ * says outranks one that holds half of it a great many times. A question typed
++ * by someone who does not know the name is a handful of loose words, and the
++ * page they mean holds more of them than a neighbour does.
++ */
++const COVERAGE_POWER = 2;
++
++/**
 + * How many matches a query pulls to be re-ranked by {@link rerankByCoverage}
 + * before the limit applies.
 + */
@@ -1000,6 +1030,19 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 +  }
 +  return false;
 +};
++
++/**
++ * A title or a question as the words of one name: lowercase, the accents
++ * folded, split at {@link LATIN_SEPARATOR}, each word with its plural and its
++ * American spelling folded, so that "Colour", "colours" and "color" are one
++ * name. Equal names mean the question is the title and nothing else.
++ */
++const nameOf = (text: string): string =>
++  foldLatin(text.toLowerCase())
++    .split(LATIN_SEPARATOR)
++    .filter(Boolean)
++    .map((word) => foldSpelling(foldPlural(word)))
++    .join(" ");
 +
 +/**
 + * Rank the matches again by relevance times the share of the query's weight
@@ -1044,16 +1087,21 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 +      (sum, weight, position) => (holds[position] ? sum + weight : sum),
 +      0
 +    );
-+    return boostedScore(hit) * (heldWeight / totalWeight);
++    return boostedScore(hit) * (heldWeight / totalWeight) ** COVERAGE_POWER;
 +  };
-+  return hits.toSorted((a, b) => valueOf(b) - valueOf(a));
++  const asked = nameOf(term);
++  // A page whose title is the whole question is what the reader named: it comes first, whatever boost its page has
++  const isNamed = (hit: Hit): boolean =>
++    asked !== "" && nameOf(hit.document.title) === asked;
++  return hits.toSorted(
++    (a, b) => Number(isNamed(b)) - Number(isNamed(a)) || valueOf(b) - valueOf(a)
++  );
 +};
 +
-+/**
+ /**
   * Query the index, returning the matching documents (highest-ranked first).
   * `filters` narrows results by exact `where` matches on the enum fields:
-  * `locale` to one language, `contentTypes` to a set of page types, `facets`
-@@ -513,7 +755,8 @@
+@@ -513,7 +791,8 @@ export const queryOramaIndex = async (
    const unfiltered = {
      boost: BOOST,
      limit,
@@ -1063,7 +1111,7 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
      ...(boostedDatabases.has(db) && { sortBy: byBoostedScore }),
      term,
    };
-@@ -522,8 +765,15 @@
+@@ -522,8 +801,15 @@ export const queryOramaIndex = async (
    const translations = translationTokenizers.get(db);
    if (!translations) {
      const bigrammed = isBigramLanguage(db.tokenizer?.language ?? "");
@@ -1085,7 +1133,7 @@ diff --git a/src/search/words.ts b/src/search/words.ts
 new file mode 100644
 --- /dev/null
 +++ b/src/search/words.ts
-@@ -0,0 +1,747 @@
+@@ -0,0 +1,2300 @@
 +/**
 + * What the search index and the search dialog both read in a text: where a
 + * Latin word ends, which little words carry no meaning, where a run of Han,
@@ -1121,6 +1169,25 @@ new file mode 100644
 +  "was", "we", "were", "what", "when", "where", "which", "while", "who",
 +  "whom", "why", "will", "with", "would", "you", "your",
 +]);
++
++/**
++ * Whether a piece of a query is a little word that is dropped: one of
++ * {@link STOP_WORDS}, unless it is the only word of the query. A reader who has
++ * typed "an" or "in" is on the way to "animation" or "inline": the word is
++ * still being typed, and it matches by its first letters like any other last
++ * word. A sentence of little words ("the a of an"), or one little word with a
++ * space after it, has said all it means and matches nothing.
++ *
++ * @param piece - A piece of the query, lowercase and folded.
++ * @param pieces - Every piece of the query, split at {@link LATIN_SEPARATOR}: a query that ends in a separator ends
++ * in an empty piece.
++ */
++export const isDroppedLittleWord = (
++  piece: string,
++  pieces: readonly string[]
++): boolean =>
++  STOP_WORDS.has(piece) &&
++  !(pieces.at(-1) === piece && pieces.filter(Boolean).length === 1);
 +
 +/**
 + * Runs of Han, Hiragana and Katakana (the iteration marks and the prolonged
@@ -1162,6 +1229,107 @@ new file mode 100644
 +  }
 +  return word.endsWith("s") ? word.slice(0, -1) : word;
 +};
++
++/**
++ * Pairs of an American stem and its British stem, each with the endings the two
++ * take: the spellings of `SPELLING_FAMILIES` in `lib/writing-rules.ts`, which
++ * the site's own sentences follow (`DW3103`). A person who searches types
++ * either spelling, and the page holds the British one.
++ */
++const SPELLING_FAMILIES: readonly (readonly [
++  american: string,
++  british: string,
++  endings: readonly string[],
++])[] = [
++  ['color', 'colour', ['', 's', 'ed', 'ing', 'ful', 'less', 'way', 'ways']],
++  ['behavior', 'behaviour', ['', 's', 'al', 'ally']],
++  ['favor', 'favour', ['', 's', 'ed', 'ing', 'ite', 'ites', 'able']],
++  ['honor', 'honour', ['', 's', 'ed', 'ing', 'able']],
++  ['neighbor', 'neighbour', ['', 's', 'ing', 'hood', 'hoods']],
++  ['humor', 'humour', ['', 's']],
++  ['labor', 'labour', ['', 's', 'ed', 'ing']],
++  ['flavor', 'flavour', ['', 's', 'ed', 'ing']],
++  ['odor', 'odour', ['', 's']],
++  ['rumor', 'rumour', ['', 's']],
++  ['vapor', 'vapour', ['', 's']],
++  ['armor', 'armour', ['', 's', 'ed']],
++  ['harbor', 'harbour', ['', 's']],
++  ['center', 'centre', ['', 's', 'piece', 'pieces', 'line', 'most']],
++  ['gray', 'grey', ['', 's', 'ed', 'ing', 'ish', 'scale', 'ness']],
++  ['theater', 'theatre', ['', 's']],
++  ['fiber', 'fibre', ['', 's']],
++  ['caliber', 'calibre', ['', 's']],
++  ['defense', 'defence', ['', 's']],
++  ['offense', 'offence', ['', 's']],
++  ['pretense', 'pretence', ['', 's']],
++  ['catalog', 'catalogue', ['', 's']],
++  ['analyz', 'analys', ['e', 'es', 'ed', 'ing', 'er', 'ers']],
++  ['aluminum', 'aluminium', ['']],
++  ['artifact', 'artefact', ['', 's']],
++  ['plow', 'plough', ['', 's', 'ed', 'ing']],
++  ['skeptic', 'sceptic', ['', 's', 'al', 'ism']],
++  ['airplane', 'aeroplane', ['', 's']],
++  ['cozy', 'cosy', ['']],
++  ['pajamas', 'pyjamas', ['']],
++  ['sulfur', 'sulphur', ['']],
++  ['maneuver', 'manoeuvre', ['', 's']],
++  ['jewelry', 'jewellery', ['']],
++  ['fulfill', 'fulfil', ['', 's']],
++  ['fulfillment', 'fulfilment', ['']],
++  ['skillful', 'skilful', ['']],
++  ['willful', 'wilful', ['']],
++  ['enrollment', 'enrolment', ['']],
++  ['installment', 'instalment', ['', 's']],
++  ['instill', 'instil', ['', 's']],
++];
++
++/** The words whose British spelling changes more than a stem, as `IRREGULAR_SPELLINGS` of `lib/writing-rules.ts`. */
++const IRREGULAR_SPELLINGS: readonly (readonly [string, string])[] = [
++  ['centered', 'centred'],
++  ['labeled', 'labelled'],
++  ['labeling', 'labelling'],
++  ['canceled', 'cancelled'],
++  ['canceling', 'cancelling'],
++  ['cancelation', 'cancellation'],
++  ['traveled', 'travelled'],
++  ['traveling', 'travelling'],
++  ['traveler', 'traveller'],
++  ['travelers', 'travellers'],
++  ['modeled', 'modelled'],
++  ['modeling', 'modelling'],
++  ['signaled', 'signalled'],
++  ['signaling', 'signalling'],
++  ['channeled', 'channelled'],
++  ['channeling', 'channelling'],
++  ['leveled', 'levelled'],
++  ['leveling', 'levelling'],
++  ['fueled', 'fuelled'],
++  ['fueling', 'fuelling'],
++  ['totaled', 'totalled'],
++  ['totaling', 'totalling'],
++  ['counseled', 'counselled'],
++  ['jeweler', 'jeweller'],
++];
++
++/** Each American spelling and the British spelling it folds to. */
++const BRITISH_OF: ReadonlyMap<string, string> = new Map([
++  ...SPELLING_FAMILIES.flatMap(([american, british, endings]) =>
++    endings.map((ending): [string, string] => [
++      `${american}${ending}`,
++      `${british}${ending}`,
++    ])
++  ),
++  ...IRREGULAR_SPELLINGS,
++]);
++
++/**
++ * Fold an American spelling to the British one ("color" to "colour", "center"
++ * to "centre"), so that a question in either spelling finds the page that
++ * holds the other. Run after {@link foldPlural}, on the index and on the query
++ * alike; a word that is no American spelling comes back as it is.
++ */
++export const foldSpelling = (word: string): string =>
++  BRITISH_OF.get(word) ?? word;
 +
 +/**
 + * Groups of English words that people use for one thing when they describe an
@@ -1812,6 +1980,1439 @@ new file mode 100644
 +  ["途中", "middle progress"],
 +  ["始め", "start begin"],
 +  ["終わり", "end finish"],
++  ["ふわり", "soft fade slowly"],
++  ["ふわふわ", "soft float"],
++  ["フワッと", "soft fade slowly"],
++  ["スッと", "smooth quick"],
++  ["すーっと", "smooth slowly"],
++  ["するっと", "smooth slide"],
++  ["ふっと", "fade quick"],
++  ["パッと", "instant quick"],
++  ["ジワッと", "slowly fade"],
++  ["じわじわ", "slowly fade"],
++  ["じんわり", "slowly fade"],
++  ["ゆらゆら", "float slowly"],
++  ["ぐるぐる", "spins rotate loop"],
++  ["クルッと", "spins rotate"],
++  ["ぐりぐり", "drag rotate"],
++  ["ぐいっと", "pull drag"],
++  ["ぬるっと", "smooth slide"],
++  ["さっと", "quick fast"],
++  ["シュッと", "quick slide"],
++  ["ひょこっと", "appear small"],
++  ["ぴょん", "jump bounce"],
++  ["ぽんと", "appear pop-up"],
++  ["ポップ", "pop-up popup"],
++  ["ポップな", "playful bright"],
++  ["ぴったり", "fit exactly"],
++  ["ぴたっと", "sticky fixed stuck"],
++  ["ぎゅうぎゅう", "crowded cramped dense"],
++  ["ごちゃごちゃ", "crowded busy dense"],
++  ["すかすか", "empty space gap"],
++  ["ずらっと", "list row line"],
++  ["びっしり", "dense crowded"],
++  ["ちかちか", "blinking"],
++  ["チカチカ", "blinking blinks"],
++  ["ぴかぴか", "shine glossy glow"],
++  ["ギラギラ", "bright loud saturated"],
++  ["キラキラ", "shine glow"],
++  ["ぼんやり", "faint blur dim"],
++  ["くっきり", "sharp clear contrast"],
++  ["はっきり", "clear clearly visible"],
++  ["うっすら", "faint pale"],
++  ["ほんのり", "faint tint"],
++  ["どっしり", "heavy solid"],
++  ["どんより", "dim dark grey"],
++  ["ざらざら", "texture"],
++  ["つるつる", "smooth glossy"],
++  ["ぷっくり", "raised round soft"],
++  ["ガタガタ", "uneven jumps"],
++  ["カクカク", "jumps sharp"],
++  ["のろのろ", "slow slowly"],
++  ["サクサク", "fast quick smooth"],
++  ["ぐらぐら", "loose moves"],
++  ["ずれる", "shifts offset apart"],
++  ["ズレ", "shifts offset apart"],
++  ["ずらす", "shift moves offset"],
++  ["ぼわっと", "glow blur soft"],
++  ["はみ出", "overflow overflows clipped"],
++  ["あふれ", "overflow overflows"],
++  ["見切れ", "clipped cut cropped"],
++  ["埋もれ", "hidden behind lost"],
++  ["被って", "overlap overlapping covered"],
++  ["かぶさ", "covers overlay covering"],
++  ["覆う", "covers covering"],
++  ["覆い", "covers covering"],
++  ["透け", "see-through transparent translucent"],
++  ["曇りガラス", "frosted glass blur"],
++  ["ボケ", "blur blurred"],
++  ["モザイク", "blur blurred"],
++  ["ブラー", "blur blurs"],
++  ["ギザギザ", "sharp edge edges"],
++  ["ドット", "dot dots"],
++  ["縞模様", "striped pattern"],
++  ["ストライプ", "striped pinstripes"],
++  ["模様", "pattern texture"],
++  ["ふち", "edge border"],
++  ["輪郭", "outline edge"],
++  ["角張", "sharp corner corners"],
++  ["角っこ", "corner corners"],
++  ["四隅", "corners corner"],
++  ["隅に", "corner"],
++  ["片隅", "corner"],
++  ["丸み", "rounded round curve"],
++  ["丸っこい", "round rounded"],
++  ["まん丸", "circle round circular"],
++  ["楕円", "round capsule"],
++  ["カプセル", "capsule pill"],
++  ["縦長", "tall long"],
++  ["横長", "wide long"],
++  ["細長い", "thin long narrow"],
++  ["正方形", "square"],
++  ["長方形", "rectangle rectangular"],
++  ["三角", "triangle"],
++  ["バツ", "cross close"],
++  ["星マーク", "star stars rating"],
++  ["赤丸", "red dot badge"],
++  ["青い丸", "blue dot unread"],
++  ["三本線", "hamburger menu"],
++  ["三点", "dots ellipsis menu"],
++  ["下向き", "down arrow"],
++  ["端っこ", "edge corner"],
++  ["端に", "edge"],
++  ["画面の端", "edge screen"],
++  ["外側", "outside outer"],
++  ["内側", "inside inner"],
++  ["周り", "around"],
++  ["すぐ横", "beside next"],
++  ["真下", "below beneath"],
++  ["真上", "above"],
++  ["隣に", "beside next neighbours"],
++  ["手前", "front above"],
++  ["後ろ", "behind"],
++  ["背面", "behind layer"],
++  ["斜め", "angle angles"],
++  ["傾き", "angle angles"],
++  ["上下", "top bottom"],
++  ["左右", "left right sides"],
++  ["横向き", "orientation horizontal"],
++  ["縦向き", "orientation vertical"],
++  ["縦方向", "vertical"],
++  ["横方向", "horizontal"],
++  ["縦スクロール", "vertical scroll"],
++  ["横スクロール", "horizontal scroll"],
++  ["縦書き", "vertical text"],
++  ["横書き", "horizontal text"],
++  ["縦並び", "vertical stack column"],
++  ["横並び", "row horizontal side-by-side"],
++  ["一番上", "top"],
++  ["一番下", "bottom"],
++  ["先頭", "top first start"],
++  ["末尾", "end last"],
++  ["画面下", "bottom edge"],
++  ["画面の上", "top edge"],
++  ["横幅", "width widths"],
++  ["回す", "rotate turn dial wheel"],
++  ["回る", "spins rotate"],
++  ["ダイヤル", "dial wheel"],
++  ["ルーレット", "drum wheel"],
++  ["裏返", "flip flips"],
++  ["めくる", "flip slide paging"],
++  ["畳む", "fold collapse"],
++  ["広がる", "expands grows"],
++  ["縮まる", "shrinks"],
++  ["膨ら", "grows expands"],
++  ["せり上が", "rises slides raises"],
++  ["下から", "bottom slides"],
++  ["上から", "top slides"],
++  ["横から", "side slides"],
++  ["滑る", "slide slides"],
++  ["スライド", "slide slides"],
++  ["引っ込", "hides collapse"],
++  ["収納", "collapsed hidden"],
++  ["隠し", "hide hidden"],
++  ["見せない", "hide hidden"],
++  ["非表示", "hide hidden"],
++  ["浮き上", "raised rises float"],
++  ["出っ張", "raised edge"],
++  ["飛び出", "pop-up appear jump"],
++  ["沈む", "pressed inset"],
++  ["凹み", "inset pressed"],
++  ["光っ", "glow shine"],
++  ["ネオン", "glow bright"],
++  ["ツヤ", "gloss glossy"],
++  ["テカテカ", "glossy gloss shine"],
++  ["マット", "flat plain"],
++  ["フラット", "flat"],
++  ["段差", "elevation depth raised"],
++  ["浮遊", "float floating"],
++  ["厚み", "thickness depth"],
++  ["重い", "heavy slow"],
++  ["もっさり", "slow"],
++  ["素早", "quick fast"],
++  ["遅く", "slow slowly"],
++  ["ゆったり", "slow calm generous"],
++  ["余裕", "room generous space"],
++  ["窮屈", "cramped tight crowded"],
++  ["詰まっ", "cramped crowded dense"],
++  ["スペース", "space spaces"],
++  ["密度", "density dense"],
++  ["間延び", "loose gaps spaced"],
++  ["ちょうど", "exact exactly fit"],
++  ["均一", "equal even"],
++  ["同じ幅", "same width equal"],
++  ["幅いっぱい", "full-width fills"],
++  ["端から端", "full-width edge"],
++  ["画面いっぱい", "full screen fills"],
++  ["迷子", "lost path breadcrumbs"],
++  ["迷う", "lost guess clear"],
++  ["迷い", "lost guess"],
++  ["見落と", "miss notice attention"],
++  ["見逃", "miss notice attention"],
++  ["気づかない", "notice miss attention"],
++  ["誤操作", "mistake mistakes"],
++  ["誤タップ", "mistaken tap mistake"],
++  ["うっかり", "mistake undone"],
++  ["取り返し", "undone destructive confirm"],
++  ["戻せな", "undone destructive"],
++  ["読みにく", "readable readability legibility"],
++  ["読みづら", "readable readability legibility"],
++  ["読めない", "readable legibility contrast"],
++  ["見づらい", "readability contrast"],
++  ["見にくい", "readability contrast"],
++  ["見えにく", "faint contrast visible"],
++  ["見えない", "invisible hidden contrast"],
++  ["目が見えない", "sight vision reader"],
++  ["小さすぎ", "small tiny target"],
++  ["大きすぎ", "large big"],
++  ["邪魔", "covers blocks dismiss"],
++  ["何度も", "repeats repeated"],
++  ["派手", "loud saturated bright"],
++  ["地味", "plain quiet flat"],
++  ["まぶしい", "glare bright"],
++  ["わかりにくい", "clear understanding"],
++  ["分かりにくい", "clear understanding"],
++  ["ひと目", "glance scan"],
++  ["探す", "find search"],
++  ["見つけ", "find"],
++  ["見つからない", "find missing search"],
++  ["たどり着", "reach find path"],
++  ["行き止まり", "empty back error"],
++  ["行き先", "destination destinations"],
++  ["今いる", "current path trail"],
++  ["最初から", "start first reset"],
++  ["閉じられない", "dismiss close escape trap"],
++  ["抜け出", "escape trap"],
++  ["出られない", "trap escape close"],
++  ["固まっ", "stuck busy wait"],
++  ["反応しない", "disabled feedback"],
++  ["押しても", "nothing disabled feedback"],
++  ["何も起き", "nothing feedback"],
++  ["送れない", "send disabled error"],
++  ["送ったか", "sent confirmation"],
++  ["保存された", "saved success"],
++  ["未保存", "unsaved save"],
++  ["保存し忘れ", "unsaved save"],
++  ["失われ", "lost unsaved"],
++  ["入力ミス", "typing mistake error"],
++  ["打ち間違", "typing mistake"],
++  ["空欄", "empty blank field"],
++  ["未入力", "empty required field"],
++  ["必須", "required"],
++  ["任意", "optional"],
++  ["文字数", "count characters limit"],
++  ["上限", "limit maximum"],
++  ["下限", "minimum limit"],
++  ["桁数", "digits digit"],
++  ["電話番号", "phone number digits"],
++  ["カード番号", "number digits payment"],
++  ["暗証番号", "number digits password"],
++  ["認証コード", "one-time codes"],
++  ["伏せ字", "password hidden dots"],
++  ["自動入力", "autofill autocomplete"],
++  ["サジェスト", "suggestions autocomplete"],
++  ["オートコンプリート", "autocomplete"],
++  ["入力中", "typing"],
++  ["多すぎ", "crowded dense"],
++  ["選択肢", "choices options"],
++  ["オプション", "options option"],
++  ["どちらか", "either choice"],
++  ["決定", "confirm submit"],
++  ["適用", "apply applied"],
++  ["リセット", "reset"],
++  ["チェックを外", "checked ticked"],
++  ["オンオフ", "switch toggle off"],
++  ["使えない", "disabled unavailable"],
++  ["戻りた", "back return history"],
++  ["消す", "delete remove hide"],
++  ["消して", "delete remove hide"],
++  ["二本指", "two finger gesture"],
++  ["ダブルタップ", "double tap"],
++  ["連打", "repeated press"],
++  ["長く押", "long press hold"],
++  ["押し続け", "hold press"],
++  ["ピンチ", "pinch zoom"],
++  ["触る", "touch"],
++  ["指で", "finger touch"],
++  ["親指", "thumb reach"],
++  ["片手", "thumb reach hand"],
++  ["届かない", "reach reachable"],
++  ["手が届", "reach thumb"],
++  ["なぞる", "drag gesture"],
++  ["引きずっ", "drag dragging"],
++  ["持ち上げ", "drag lift lifts"],
++  ["取っ手", "handle handles"],
++  ["ハンドル", "handle"],
++  ["押された", "pressed active"],
++  ["選ばれ", "selected chosen"],
++  ["選ん", "chosen selected"],
++  ["離し", "drop hold"],
++  ["押している間", "while held pressed"],
++  ["押した後", "after pressed"],
++  ["カチッ", "click"],
++  ["ポチ", "click press"],
++  ["びよーん", "stretch bounce"],
++  ["ぷるぷる", "bounce soft"],
++  ["にゅっと", "slides appear"],
++  ["パカッ", "opens open"],
++  ["どーん", "big large prominent"],
++  ["でかい", "big large"],
++  ["ちっちゃ", "small tiny"],
++  ["極小", "tiny smallest"],
++  ["コンパクト", "compact"],
++  ["跳ね返", "bounce"],
++  ["オーバーシュート", "overshoot"],
++  ["イージング", "easing curve"],
++  ["緩急", "easing curve"],
++  ["加速", "easing faster"],
++  ["減速", "easing slows"],
++  ["カーブ", "curve curves"],
++  ["曲線", "curve curves"],
++  ["円弧", "arc curve"],
++  ["罫線", "line divider"],
++  ["横線", "line divider"],
++  ["フリック", "swipes gesture"],
++  ["ロングタップ", "long press hold"],
++  ["マルチタッチ", "touch multiple gesture"],
++  ["ジェスチャー", "gesture gestures"],
++  ["スクロールバー", "scrollbar"],
++  ["手応え", "feedback"],
++  ["フィードバック", "feedback"],
++  ["バイブレーション", "feedback touch"],
++  ["エフェクト", "effect effects"],
++  ["止まる", "stop stops"],
++  ["止める", "stop pause"],
++  ["ループ", "loop loops repeat"],
++  ["終わらない", "continuous loop"],
++  ["一回だけ", "once"],
++  ["リズム", "rhythm"],
++  ["タイミング", "timing"],
++  ["時間差", "delay offset"],
++  ["遅れ", "delay later"],
++  ["だんだん", "slowly"],
++  ["徐々に", "slowly"],
++  ["少しずつ", "slowly step"],
++  ["一瞬", "instant moment quick"],
++  ["一気に", "instant quick"],
++  ["急に", "instant jumps"],
++  ["目立たな", "quiet faint"],
++  ["控えめ", "quiet calm faint"],
++  ["注目", "attention prominent highlight"],
++  ["斜め読み", "scan scanning"],
++  ["俯瞰", "overview"],
++  ["概要", "overview summary"],
++  ["目を引", "attention prominent"],
++  ["スマフォ", "phone mobile"],
++  ["ケータイ", "phone mobile"],
++  ["モバイル", "mobile phone"],
++  ["腕時計", "watch clock"],
++  ["タッチパネル", "touch screen"],
++  ["解像度", "pixels density"],
++  ["画面の幅", "viewport width"],
++  ["狭くなる", "narrows narrow"],
++  ["広くなる", "wider"],
++  ["リサイズ", "resize resizable"],
++  ["スクリーンリーダー", "reader announces assistive"],
++  ["支援技術", "assistive technology"],
++  ["バリアフリー", "accessibility accessible"],
++  ["誰でも", "everyone anyone accessible"],
++  ["弱視", "vision magnifier"],
++  ["拡大鏡", "magnifier zoom"],
++  ["聞こえ", "hears audio sound"],
++  ["ミュート", "sound volume"],
++  ["色盲", "colour vision"],
++  ["モノクロ", "greyscale"],
++  ["酔い", "reduced motion"],
++  ["アニメを止", "stop pause animation"],
++  ["タブキー", "key keyboard focus"],
++  ["エスケープ", "escape key"],
++  ["矢印キー", "arrow keys"],
++  ["キー操作", "keys keyboard"],
++  ["青い枠", "focus ring outline blue"],
++  ["ジャンプ", "jump jumps"],
++  ["上に戻", "top back return"],
++  ["赤い", "red"],
++  ["赤色", "red"],
++  ["赤字", "red error warning"],
++  ["青い", "blue"],
++  ["青色", "blue"],
++  ["緑色", "green"],
++  ["黄色", "yellow amber"],
++  ["オレンジ", "amber warning"],
++  ["白い", "white"],
++  ["黒い", "black"],
++  ["黒地", "black dark background"],
++  ["白地", "white background"],
++  ["真っ白", "white blank empty"],
++  ["グレー", "grey gray"],
++  ["グレーアウト", "disabled dimmed grey"],
++  ["淡い", "pale faint light"],
++  ["パステル", "pale soft tint"],
++  ["鮮やか", "saturated bright"],
++  ["くすみ", "grey pale"],
++  ["蛍光", "bright glow saturated"],
++  ["色合い", "tone tint colour"],
++  ["色付き", "coloured tinted"],
++  ["色分け", "colour category"],
++  ["色の組み合わせ", "palette contrast"],
++  ["濃淡", "tone shade"],
++  ["明暗", "contrast shade"],
++  ["ダークモード", "dark mode theme"],
++  ["ライトモード", "light mode theme"],
++  ["夜間", "night"],
++  ["薄く", "faint pale dim"],
++  ["濃く", "dark deep"],
++  ["明るく", "bright light"],
++  ["明るさ", "bright light"],
++  ["色が変わ", "colour changes"],
++  ["目に優しい", "calm quiet soft"],
++  ["優しい", "soft friendly"],
++  ["柔らかい", "soft"],
++  ["やわらか", "soft"],
++  ["シャープ", "sharp"],
++  ["かわいい", "playful friendly"],
++  ["シンプル", "plain simple minimal"],
++  ["ミニマル", "minimal minimalism"],
++  ["スッキリ", "clean tidy minimal"],
++  ["すっきり", "clean tidy minimal"],
++  ["整った", "tidy aligned"],
++  ["揃っ", "aligned"],
++  ["バラバラ", "uneven apart"],
++  ["ばらつき", "uneven"],
++  ["統一", "consistent same"],
++  ["似た", "similar alike"],
++  ["レトロ", "retro nostalgic"],
++  ["懐かしい", "nostalgic retro"],
++  ["古い", "old dated older"],
++  ["デフォルト", "default"],
++  ["よくある", "common usual"],
++  ["定番", "common standard"],
++  ["直感", "natural easy"],
++  ["安心", "safe trust"],
++  ["遊び心", "playful"],
++  ["並び替", "sort order"],
++  ["ソート", "sort sorted"],
++  ["新しい順", "newest order sort"],
++  ["入れ替", "swap reorder"],
++  ["置き換", "replaces replace"],
++  ["絞っ", "filter narrow"],
++  ["フィルター", "filter filters"],
++  ["結果", "results result"],
++  ["変わる", "changes"],
++  ["変わっ", "changed changes"],
++  ["編集", "edit editing editable"],
++  ["更新", "update reload"],
++  ["再読み込み", "reload loading"],
++  ["再試行", "retry"],
++  ["もう一度", "retry again"],
++  ["接続", "connected online"],
++  ["つながらない", "error retry connected"],
++  ["準備中", "loading ready"],
++  ["処理中", "busy loading progress"],
++  ["実行中", "busy running progress"],
++  ["待ち", "wait waiting"],
++  ["終わった", "done finished complete"],
++  ["追加", "add adding"],
++  ["プラス", "plus"],
++  ["マイナス", "minus negative"],
++  ["料金", "price pricing"],
++  ["価格", "price"],
++  ["無料", "free"],
++  ["セール", "sale sales"],
++  ["注文", "checkout purchase"],
++  ["予約", "booking calendar date"],
++  ["申し込", "sign-up form submit"],
++  ["解約", "cancel account"],
++  ["買う", "purchase shopping"],
++  ["棒グラフ", "bar chart"],
++  ["ドーナツ", "donut chart"],
++  ["表形式", "table rows columns"],
++  ["行と列", "rows columns"],
++  ["比較", "compare comparison"],
++  ["見比べ", "compare"],
++  ["ツールチップ", "tooltip tooltips"],
++  ["ポップオーバー", "popover"],
++  ["ドロワー", "drawer"],
++  ["ボトムシート", "sheet bottom"],
++  ["トースト", "toast"],
++  ["スナックバー", "toast"],
++  ["バナー", "banner"],
++  ["オーバーレイ", "overlay backdrop"],
++  ["暗幕", "backdrop scrim dim"],
++  ["チップ", "chip chips"],
++  ["スピナー", "spinner"],
++  ["ローディング", "loading"],
++  ["メーター", "meter"],
++  ["ステッパー", "stepper"],
++  ["ブレッドクラム", "breadcrumb"],
++  ["ページネーション", "pagination"],
++  ["ハンバーガー", "hamburger menu"],
++  ["フローティング", "floating"],
++  ["スティッキー", "sticky"],
++  ["ピン留め", "pinned pin"],
++  ["ロック", "locked lock"],
++  ["鍵マーク", "locked lock"],
++  ["目のマーク", "visibility show hide"],
++  ["歯車", "settings"],
++  ["虫眼鏡", "search"],
++  ["ゴミ箱", "delete bin remove"],
++  ["ホーム", "home"],
++  ["人型", "profile avatar account"],
++  ["シルエット", "silhouette avatar"],
++  ["クエスチョン", "question help"],
++  ["びっくりマーク", "warning alert"],
++  ["マーク", "mark marker"],
++  ["目印", "marker mark"],
++  ["信号", "traffic signal colours"],
++  ["カウントダウン", "timer count"],
++  ["タイマー", "timer"],
++  ["レイヤー", "layer layers"],
++  ["シャドウ", "shadow shadows"],
++  ["囲む", "outline border box"],
++  ["付箋", "note notes"],
++  ["ハイライト", "highlight highlighted"],
++  ["マーカー", "highlight marker"],
++  ["アンダーライン", "underline underlined"],
++  ["額縁", "frame border"],
++  ["外枠", "frame border outer"],
++  ["ふきだし", "bubble"],
++  ["ウェイト", "weight"],
++  ["ボールド", "bold"],
++  ["イタリック", "italic"],
++  ["セリフ", "serif serifs"],
++  ["サンセリフ", "sans-serif sans"],
++  ["モノスペース", "monospace"],
++  ["トラッキング", "tracking"],
++  ["カーニング", "spacing tracking letters"],
++  ["リーディング", "leading"],
++  ["インデント", "indent indented"],
++  ["ブロッククォート", "blockquote"],
++  ["アスタリスク", "required marker"],
++  ["記号", "symbol"],
++  ["文字サイズ", "font size text"],
++  ["フォントサイズ", "font size"],
++  ["字体", "typeface font"],
++  ["字の形", "letterforms typeface glyph"],
++  ["筆記体", "script italic"],
++  ["桁揃え", "tabular digits aligned"],
++  ["数字の幅", "tabular digits width"],
++  ["アルファベット", "letters latin"],
++  ["大文字小文字", "capitals lowercase"],
++  ["イニシャル", "initials avatar"],
++  ["アバター", "avatar"],
++  ["顔写真", "avatar photo profile"],
++  ["長すぎ", "long truncated overflow"],
++  ["文字が切れ", "truncated clipped ellipsis"],
++  ["行の長さ", "line length measure"],
++  ["一行", "one-line line"],
++  ["二行", "two lines"],
++  ["複数行", "multiple lines textarea"],
++  ["長文", "paragraph long text"],
++  ["太く", "bold thick heavy"],
++  ["細く", "thin"],
++  ["大きく", "large big larger"],
++  ["小さく", "small smaller"],
++  ["大きめ", "larger large"],
++  ["小さめ", "smaller small"],
++  ["ヒーロー", "hero"],
++  ["画像の上", "image over text overlay"],
++  ["タイル", "tiles tile"],
++  ["二列", "columns two-column"],
++  ["一列", "single column"],
++  ["二分割", "split halves"],
++  ["入れ子", "nested"],
++  ["ツリー", "tree"],
++  ["グループ", "group groups"],
++  ["カテゴリ", "category categories"],
++  ["一括", "multiple multi-select"],
++  ["まとめて", "group multiple"],
++  ["ドラム", "drum wheel"],
++  ["トップページ", "homepage home landing"],
++  ["管理画面", "admin dashboard"],
++  ["マイページ", "account profile"],
++  ["画面の外", "outside screen edge"],
++  ["画面外", "outside screen edge"],
++  ["見えなくな", "disappears hidden invisible"],
++  ["一番手前", "front above top"],
++  ["一番奥", "behind depth"],
++  ["一番右", "right edge"],
++  ["一番左", "left edge"],
++  ["上の方", "top upper above"],
++  ["下の方", "bottom lower below"],
++  ["左の方", "left side"],
++  ["右の方", "right side"],
++  ["ついてくる", "follows sticky fixed"],
++  ["付いてく", "follows sticky fixed"],
++  ["追いかけ", "follows sticky scrolls"],
++  ["追従", "follows sticky"],
++  ["スクロールしても", "scrolls stays sticky"],
++  ["スクロールすると", "scrolls hides appears"],
++  ["下までスクロール", "bottom scroll end"],
++  ["上までスクロール", "top scroll back-to-top"],
++  ["スクロール位置", "scroll position"],
++  ["スクロール領域", "scrollable region area"],
++  ["スクロールできる", "scrollable scroll"],
++  ["横にスクロール", "horizontal scroll sideways"],
++  ["縦に長い", "tall long vertical"],
++  ["横に長い", "wide long horizontal"],
++  ["横に並", "row horizontal side-by-side"],
++  ["縦に並", "vertical stack column"],
++  ["二つ並", "two side-by-side pair"],
++  ["隣同士", "neighbours beside next"],
++  ["隣り合", "neighbours beside next"],
++  ["すぐ下", "below beneath"],
++  ["すぐ上", "above"],
++  ["すぐ近く", "near beside next"],
++  ["近くに", "near beside close"],
++  ["遠い", "far distance reach"],
++  ["遠く", "far distance"],
++  ["中心", "centre centered"],
++  ["センター", "centre centered"],
++  ["センタリング", "centre centered align"],
++  ["中寄せ", "centre centered align"],
++  ["上寄り", "top upper"],
++  ["下寄り", "bottom lower"],
++  ["左寄り", "left side"],
++  ["右寄り", "right side"],
++  ["中ほど", "middle centre"],
++  ["中に入", "inside nested"],
++  ["ひとまとめ", "group grouped together"],
++  ["一緒に", "together group"],
++  ["位置", "position place"],
++  ["場所", "place position"],
++  ["位置が変わ", "position shifts moves"],
++  ["開閉", "open close toggle"],
++  ["開きっぱなし", "stays open dismiss"],
++  ["閉じっぱなし", "stays closed"],
++  ["出しっぱなし", "stays visible persistent"],
++  ["出たまま", "stays visible persistent"],
++  ["出っぱなし", "stays visible persistent"],
++  ["広げ", "expands grows wider"],
++  ["狭め", "narrow shrinks"],
++  ["縮め", "shrinks smaller"],
++  ["たたん", "collapsed folded"],
++  ["たたむ", "fold collapse"],
++  ["隠せる", "hide dismiss"],
++  ["引き出し", "drawer panel slides"],
++  ["引き出す", "drawer slides opens"],
++  ["外をクリック", "outside dismiss click"],
++  ["外をタップ", "outside dismiss tap"],
++  ["背景をクリック", "backdrop dismiss click"],
++  ["オープン", "open opens"],
++  ["入力し直", "again edit clear"],
++  ["書き直", "again edit"],
++  ["打ち直", "again typing edit"],
++  ["書き込", "type typed field"],
++  ["打ち込", "type typing"],
++  ["打つ", "type typing keyboard"],
++  ["タイプ", "type typing"],
++  ["記入", "fill field form"],
++  ["記入欄", "field blank form"],
++  ["入力ボックス", "input field box"],
++  ["テキストボックス", "textbox text field"],
++  ["テキストエリア", "textarea multiple lines"],
++  ["テキスト入力", "text input field"],
++  ["フォーム", "form fields submit"],
++  ["フィールド", "field fields"],
++  ["プレースホルダ", "placeholder hint"],
++  ["薄い文字", "placeholder faint text"],
++  ["入力例", "placeholder example hint"],
++  ["書き方", "write syntax"],
++  ["形式", "format"],
++  ["フォーマット", "format"],
++  ["半角", "digits format"],
++  ["ハイフン", "digits format"],
++  ["コピペ", "copy paste"],
++  ["ペースト", "paste pasted"],
++  ["貼れない", "paste pasted"],
++  ["パスワード表示", "password reveal visibility"],
++  ["ユーザー名", "username"],
++  ["サインイン", "sign-in"],
++  ["サインアップ", "sign-up"],
++  ["ワンタイム", "one-time codes"],
++  ["確認コード", "codes one-time digit"],
++  ["コード入力", "codes digit field"],
++  ["数量", "quantity stepper plus minus"],
++  ["個数", "quantity count stepper"],
++  ["増減", "plus minus stepper quantity"],
++  ["増やす", "plus add"],
++  ["減らす", "minus fewer"],
++  ["足す", "plus add"],
++  ["上下ボタン", "stepper plus minus arrow"],
++  ["スピンボタン", "stepper plus minus"],
++  ["矢印ボタン", "arrow button"],
++  ["選び直", "choose again change"],
++  ["選び方", "choose choice options"],
++  ["複数選", "multi-select multiple choose"],
++  ["一つだけ選", "radio single choose"],
++  ["いずれか", "either choice one"],
++  ["どれか", "either choice one"],
++  ["すべて選", "multi-select multiple all"],
++  ["すべて", "all"],
++  ["チェックマーク", "check tick checked"],
++  ["チェックを入れ", "checked tick checkbox"],
++  ["レ点", "check tick checked"],
++  ["有効", "enabled active"],
++  ["使用不可", "unavailable disabled"],
++  ["利用できない", "unavailable disabled"],
++  ["選べない", "disabled unavailable"],
++  ["入力できない", "disabled read-only field"],
++  ["編集できない", "read-only disabled"],
++  ["読み取り専用", "read-only"],
++  ["変更できない", "read-only disabled"],
++  ["触れない", "disabled unavailable"],
++  ["反応が遅", "slow feedback delay"],
++  ["何も出", "nothing empty blank"],
++  ["ゼロ件", "empty none results zero"],
++  ["見つかりません", "missing empty results"],
++  ["該当なし", "empty results none"],
++  ["0件", "empty zero results"],
++  ["検索結果", "search results result"],
++  ["検索ボックス", "search box field"],
++  ["検索バー", "search bar field"],
++  ["検索ワード", "search query keyword"],
++  ["キーワード", "keyword query search"],
++  ["サーチ", "search"],
++  ["絞る", "filter narrow"],
++  ["絞れ", "filter narrow"],
++  ["条件", "filter conditions options"],
++  ["並び順", "order sorted sort"],
++  ["昇順", "sort sorted order"],
++  ["降順", "sort sorted order"],
++  ["古い順", "older order sort"],
++  ["ドラッグで並", "reorder drag order"],
++  ["探せない", "find search missing"],
++  ["探しにく", "find search missing"],
++  ["見当たらない", "missing find hidden"],
++  ["どこにある", "find place"],
++  ["どっち", "either choice"],
++  ["区別がつか", "similar alike"],
++  ["違いが分から", "difference similar alike"],
++  ["違い", "difference differ"],
++  ["同じに見え", "similar alike same"],
++  ["紛らわし", "similar alike mistake"],
++  ["まぎらわし", "similar alike mistake"],
++  ["間違えて押", "mistake mistaken press"],
++  ["押し間違", "mistaken press mistake"],
++  ["誤って", "mistaken mistake"],
++  ["勘違い", "mistaken mistake meaning"],
++  ["意図しない", "surprise mistaken"],
++  ["予想", "expect surprise"],
++  ["びっくり", "surprise"],
++  ["戸惑", "guess lost surprise"],
++  ["わからない", "guess understanding clear"],
++  ["分からない", "guess understanding clear"],
++  ["伝わらない", "clear understanding meaning"],
++  ["伝わりにく", "clear understanding meaning"],
++  ["意味が分か", "meaning understanding label"],
++  ["意味", "meaning"],
++  ["何のボタン", "label icon meaning"],
++  ["何を意味", "meaning icon label"],
++  ["何が起き", "feedback nothing happens"],
++  ["どうなる", "happens feedback"],
++  ["押したか分か", "feedback pressed"],
++  ["押した感", "feedback pressed"],
++  ["反応がな", "nothing feedback"],
++  ["効かない", "nothing disabled feedback"],
++  ["進まない", "stuck progress busy"],
++  ["先に進め", "stuck progress next"],
++  ["次に進", "next step progress"],
++  ["進める", "next progress step"],
++  ["使い方", "help guide instructions"],
++  ["操作方法", "help guide instructions"],
++  ["説明書", "instructions guide help"],
++  ["手引き", "guide help instructions"],
++  ["ガイド", "guide guides"],
++  ["チュートリアル", "tours guide onboarding"],
++  ["オンボーディング", "onboarding tours"],
++  ["初回", "first onboarding"],
++  ["慣れ", "familiar habit"],
++  ["見慣れ", "familiar common usual"],
++  ["疲れ", "effort eye"],
++  ["目が痛", "glare bright eye"],
++  ["目が疲れ", "eye glare contrast bright"],
++  ["気付かない", "notice miss attention"],
++  ["気付き", "notice attention"],
++  ["気づき", "notice attention"],
++  ["気づけ", "notice miss attention"],
++  ["見えづら", "faint contrast visible"],
++  ["読める", "readable legibility"],
++  ["読み取", "readable legibility"],
++  ["判読", "legibility readable"],
++  ["可読性", "readability legibility"],
++  ["視認", "visible legibility contrast"],
++  ["見やすさ", "readable visible readability"],
++  ["見え方", "visible looks appearance"],
++  ["見栄え", "looks appearance"],
++  ["気が散", "attention busy dense"],
++  ["うるさい", "loud busy"],
++  ["騒がしい", "loud busy dense"],
++  ["かぶっ", "overlap covered covers"],
++  ["見せる", "show display reveal"],
++  ["見える", "visible shown"],
++  ["何回も", "repeated repeats again"],
++  ["毎回", "repeated every again"],
++  ["面倒", "effort steps"],
++  ["めんどう", "effort steps"],
++  ["手数", "steps effort"],
++  ["ワンクリック", "click single one"],
++  ["ワンタップ", "tap single one"],
++  ["早く", "fast quick"],
++  ["すぐに", "instant quick"],
++  ["待たされ", "wait waiting slow"],
++  ["待たせ", "wait waiting slow"],
++  ["時間がかか", "slow wait loading"],
++  ["遅延", "delay slow"],
++  ["もたつ", "slow jumps delay"],
++  ["カクつ", "jumps sharp slow"],
++  ["引っかか", "stuck jumps slow"],
++  ["ちらつ", "blinking jumps"],
++  ["飛んで", "jump jumps"],
++  ["ずれて", "shifts offset apart"],
++  ["ずれた", "shifts offset apart"],
++  ["レイアウトが崩", "layout broken overflow"],
++  ["崩れ", "broken overflow layout"],
++  ["壊れ", "broken"],
++  ["おかしい", "wrong broken"],
++  ["バグ", "broken wrong"],
++  ["不具合", "broken wrong problem"],
++  ["問題", "problem"],
++  ["できない", "cannot unavailable disabled"],
++  ["出来ない", "cannot unavailable disabled"],
++  ["どこを押", "target press find"],
++  ["押す場所", "target press hit"],
++  ["押せる場所", "target hit press"],
++  ["押せる", "pressable press target"],
++  ["押せそう", "pressable looks button"],
++  ["タップできる", "tap pressable target"],
++  ["クリックできる", "click pressable"],
++  ["ボタンに見え", "button looks pressable"],
++  ["透明感", "transparency translucent glass"],
++  ["立体感", "depth raised shadow"],
++  ["平ら", "flat plain"],
++  ["平べったい", "flat plain"],
++  ["のっぺり", "flat plain"],
++  ["ベタ塗", "flat solid filled"],
++  ["塗りつぶし", "solid filled"],
++  ["塗り", "filled solid"],
++  ["中抜き", "outline outlined border"],
++  ["アウトライン", "outline outlined"],
++  ["線だけ", "outline outlined line"],
++  ["枠だけ", "outline outlined border"],
++  ["太い線", "thick line border"],
++  ["細い線", "thin line border"],
++  ["一本線", "line divider"],
++  ["二重線", "double line"],
++  ["角が", "corner corners"],
++  ["角を丸", "rounded round corner"],
++  ["尖っ", "sharp corner edge"],
++  ["とがっ", "sharp corner edge"],
++  ["四角い", "square rectangle box"],
++  ["なめらか", "smooth"],
++  ["ふっくら", "raised round soft"],
++  ["ぷくっ", "raised round soft"],
++  ["3D", "depth perspective raised"],
++  ["スキューモーフィズム", "skeuomorphism texture"],
++  ["ネオモーフィズム", "neumorphism soft raised"],
++  ["グラスモーフィズム", "glass blur translucent"],
++  ["ブルータリズム", "brutalism raw"],
++  ["ミニマリズム", "minimalism minimal"],
++  ["モダン", "modern"],
++  ["クラシック", "old retro"],
++  ["清潔感", "clean tidy minimal"],
++  ["カラフル", "colours bright playful"],
++  ["単色", "colour plain"],
++  ["モノトーン", "greyscale grey black white"],
++  ["白黒", "black white greyscale"],
++  ["色の違い", "colour difference"],
++  ["色の違いが分から", "colour vision difference"],
++  ["色の区別", "colour difference"],
++  ["色が薄", "faint pale contrast"],
++  ["色が濃", "dark deep"],
++  ["色が似", "similar alike difference"],
++  ["色が見え", "colour vision"],
++  ["色が分か", "colour vision"],
++  ["色弱", "colour vision"],
++  ["赤と緑", "colour vision red green"],
++  ["文字色", "text colour contrast"],
++  ["背景色", "background colour"],
++  ["カラー", "colour color"],
++  ["パレット", "palette colours"],
++  ["トーン", "tone"],
++  ["アクセント", "accent colour"],
++  ["メインカラー", "primary colour"],
++  ["ブランドカラー", "brand colour"],
++  ["ブランド", "brand"],
++  ["ロゴ", "logo brand"],
++  ["プライマリ", "primary"],
++  ["セカンダリ", "secondary"],
++  ["ブルー", "blue"],
++  ["レッド", "red"],
++  ["グリーン", "green"],
++  ["イエロー", "yellow"],
++  ["ブラック", "black"],
++  ["ホワイト", "white"],
++  ["水色", "blue pale light"],
++  ["ネイビー", "blue dark"],
++  ["暗め", "dark dim"],
++  ["明るめ", "light bright"],
++  ["濃いめ", "dark deep"],
++  ["薄め", "faint pale"],
++  ["真っ黒", "black dark"],
++  ["黒っぽ", "black dark"],
++  ["白っぽ", "white pale light"],
++  ["反転", "swap opposite"],
++  ["逆向き", "opposite direction"],
++  ["向き", "direction orientation"],
++  ["方向", "direction"],
++  ["上向き", "arrow direction"],
++  ["右向き", "arrow right direction"],
++  ["左向き", "arrow left direction"],
++  ["グラデ", "gradient"],
++  ["ぼやっ", "faint blur dim"],
++  ["かすれ", "faint pale blur"],
++  ["かすん", "faint pale blur"],
++  ["にじん", "blur glow soft"],
++  ["ピンボケ", "blur blurred"],
++  ["鮮明", "sharp clear visible"],
++  ["クリア", "clear sharp"],
++  ["ドット絵", "pixel pixels dot"],
++  ["ピクセル", "pixel pixels"],
++  ["両手", "hand thumb reach"],
++  ["持ち方", "hand thumb reach"],
++  ["指先", "finger touch target"],
++  ["触れる", "touch finger"],
++  ["タッチターゲット", "touch target"],
++  ["ターゲット", "target hit"],
++  ["当たり判定", "hit target area"],
++  ["クリック範囲", "hit target area"],
++  ["タップ範囲", "hit target area"],
++  ["領域", "area region"],
++  ["エリア", "area region"],
++  ["横にスワイプ", "swipes sideways"],
++  ["下にスワイプ", "swipes down sheet dismiss"],
++  ["上にスワイプ", "swipes top"],
++  ["下に引っ張", "pull reload update"],
++  ["三本指", "touch multiple gesture"],
++  ["指二本", "two finger gesture"],
++  ["指2本", "two finger gesture"],
++  ["ホールド", "hold press"],
++  ["保持", "hold held"],
++  ["トラックパッド", "pointer touch gesture"],
++  ["マウスオーバー", "hover hovered"],
++  ["マウスを乗せ", "hover hovered over"],
++  ["乗せる", "hover over"],
++  ["カーソルを合わせ", "hover over pointer"],
++  ["近づけ", "hover near"],
++  ["ポインタ", "pointer"],
++  ["手のマーク", "pointer hand link"],
++  ["手の形", "pointer hand link"],
++  ["砂時計", "busy wait loading"],
++  ["待機", "wait waiting idle"],
++  ["エンター", "key enter submit"],
++  ["Enter", "key enter submit"],
++  ["Esc", "escape key close"],
++  ["ホットキー", "shortcut key keys"],
++  ["今どこ", "focus current"],
++  ["選択中", "selected current active"],
++  ["現在", "current now"],
++  ["アクティブ", "active current selected"],
++  ["非アクティブ", "inactive disabled dimmed"],
++  ["画面を読み上げ", "screen reader announces"],
++  ["音声入力", "voice input typing"],
++  ["声で", "voice spoken"],
++  ["読み上げられ", "announces announced spoken"],
++  ["耳が聞こえ", "hears captions audio"],
++  ["音が", "sound audio"],
++  ["効果音", "sound audio feedback"],
++  ["サウンド", "sound audio"],
++  ["目が不自由", "sight vision assistive"],
++  ["視力", "vision sight magnifier"],
++  ["視覚", "vision visual"],
++  ["老眼", "vision magnifier larger"],
++  ["高齢", "vision larger readable"],
++  ["お年寄り", "vision larger readable"],
++  ["障害", "accessibility assistive"],
++  ["障がい", "accessibility assistive"],
++  ["手が不自由", "keyboard hand assistive"],
++  ["手の震え", "finger target large"],
++  ["文字を大き", "larger text size"],
++  ["文字を小さ", "smaller text size"],
++  ["拡大率", "zoom scale magnifier"],
++  ["倍率", "zoom scale ratio"],
++  ["スケール", "scale"],
++  ["サイズ", "size sizes"],
++  ["動きが苦手", "reduced motion"],
++  ["発作", "blinking reduced motion"],
++  ["てんかん", "blinking reduced motion"],
++  ["頭の中", "mind model"],
++  ["思い込み", "expect familiar habit"],
++  ["期待", "expect"],
++  ["習慣", "habit familiar"],
++  ["クセ", "habit"],
++  ["いつもの", "familiar usual common"],
++  ["見慣れた", "familiar common usual"],
++  ["標準", "standard default native"],
++  ["ネイティブ", "native"],
++  ["ブラウザ", "browser"],
++  ["トランジション", "transition animation"],
++  ["ブレークポイント", "breakpoint responsive"],
++  ["ブレイクポイント", "breakpoint responsive"],
++  ["キャッシュ", "reload loading saved"],
++  ["オーバーフロー", "overflow clipped"],
++  ["クリップ", "clipped cut"],
++  ["トリミング", "crop cropped"],
++  ["クロップ", "crop cropping"],
++  ["ゾーン", "zone area region"],
++  ["セクション", "section region"],
++  ["ブロック", "block"],
++  ["コンテナ", "container"],
++  ["ラッパー", "wrapper container"],
++  ["コンテンツ", "content"],
++  ["コンポーネント", "component components"],
++  ["ウィジェット", "widget"],
++  ["パーツ", "parts component"],
++  ["エレメント", "element elements"],
++  ["オブジェクト", "object"],
++  ["インジケータ", "indicator"],
++  ["プログレス", "progress bar"],
++  ["ゲージ", "meter progress"],
++  ["ノブ", "handle slider"],
++  ["トラック", "track rail slider"],
++  ["レール", "rail track"],
++  ["キャプション", "caption"],
++  ["アラート", "alert warning"],
++  ["カウンター", "counter count"],
++  ["カウント", "count counter"],
++  ["ナビバー", "navigation bar"],
++  ["タブバー", "tab bar tabs"],
++  ["ボトムナビ", "navigation bottom bar"],
++  ["ボトムバー", "bottom bar"],
++  ["アクションバー", "toolbar action bar"],
++  ["サイドメニュー", "sidebar menu"],
++  ["スライドメニュー", "drawer menu slides"],
++  ["コンテキストメニュー", "context menu"],
++  ["サブメニュー", "submenu menu"],
++  ["アンカー", "anchor link jump"],
++  ["ページ内リンク", "anchor link jump"],
++  ["スクリーンショット", "screenshot"],
++  ["サンプル", "sample example"],
++  ["ワイヤーフレーム", "wireframe layout"],
++  ["モックアップ", "wireframe sample"],
++  ["デザインシステム", "design-system tokens components"],
++  ["トークン", "token tokens"],
++  ["ガイドライン", "guidelines"],
++  ["ベストプラクティス", "practices best"],
++  ["パターン", "pattern patterns"],
++  ["アンチパターン", "pattern bad poor"],
++  ["ダークパターン", "trick trap pattern"],
++  ["ユーザー", "user users"],
++  ["体験", "experience"],
++  ["利用者", "user users"],
++  ["訪問者", "visitor"],
++  ["アクセシブル", "accessible"],
++  ["ユニバーサル", "everyone accessible"],
++  ["スペーシング", "spacing"],
++  ["パディング", "padding"],
++  ["マージン", "margin"],
++  ["ガター", "gutter"],
++  ["ギャップ", "gap gaps"],
++  ["ボーダー", "border"],
++  ["ラウンド", "rounded round"],
++  ["シャドー", "shadow shadows"],
++  ["エレベーション", "elevation depth raised"],
++  ["オパシティ", "opacity transparent"],
++  ["不透明", "opaque solid"],
++  ["アルファ", "alpha transparency"],
++  ["ブレンド", "blend blends"],
++  ["スタック", "stack stacking"],
++  ["前面", "front above layer"],
++  ["ポジション", "position positioned"],
++  ["フレックス", "flex flexbox"],
++  ["カラム", "column columns"],
++  ["セル", "cell cells"],
++  ["2列", "columns two-column"],
++  ["3列", "columns three"],
++  ["1列", "single column"],
++  ["横棒", "bar bars"],
++  ["縦棒", "bar bars"],
++  ["点々", "dots ellipsis"],
++  ["赤い点", "red dot badge notification"],
++  ["件数", "count number badge"],
++  ["ピル", "pill capsule"],
++  ["出てき", "appears pop-up"],
++  ["降りて", "slides drops top"],
++  ["落ちる", "drops falls"],
++  ["せり出", "rises slides"],
++  ["横にスライド", "slides sideways horizontal"],
++  ["スライドショー", "carousel slider play"],
++  ["自動で切り替", "carousel automatic switches"],
++  ["ページドット", "dots carousel indicator"],
++  ["画像一覧", "gallery grid thumbnails"],
++  ["敷き詰", "grid tiles"],
++  ["カード型", "card cards tiles"],
++  ["交互", "striped rows"],
++  ["ゼブラ", "striped rows"],
++  ["結合", "cells span merge"],
++  ["小窓", "popup window popover"],
++  ["別窓", "window popup"],
++  ["新しいタブ", "tab window opens"],
++  ["ぶら下が", "dropdown menu below"],
++  ["ばつ", "cross close"],
++  ["山形", "chevron arrow"],
++  ["くの字", "chevron arrow"],
++  ["矢じるし", "arrow arrows"],
++  ["やじるし", "arrow arrows"],
++  ["アニメ", "animation animated"],
++  ["モーション", "motion"],
++  ["演出", "effect animation motion"],
++  ["速度", "speed faster"],
++  ["スピード", "speed fast"],
++  ["所要時間", "duration time"],
++  ["ミリ秒", "duration seconds"],
++  ["ディレイ", "delay"],
++  ["タイムライン", "timeline"],
++  ["止まらな", "continuous loop pause"],
++  ["自動再生", "play automatic pause"],
++  ["止めら", "pause stop"],
++  ["動き続け", "continuous loop motion pause"],
++  ["スムーズ", "smooth easing"],
++  ["ぬるぬる", "smooth easing slowly"],
++  ["シームレス", "smooth continuous"],
++  ["落ち着", "calm quiet"],
++  ["静か", "quiet calm"],
++  ["おとなしい", "quiet calm"],
++  ["にぎやか", "busy playful loud"],
++  ["楽しい", "playful"],
++  ["おしゃれ", "modern tidy clean"],
++  ["上品", "quiet calm"],
++  ["カジュアル", "friendly playful"],
++  ["親しみ", "friendly"],
++  ["危険", "danger destructive warning"],
++  ["危ない", "danger warning"],
++  ["アンドゥ", "undone"],
++  ["スカスカ", "empty space gap"],
++  ["ガラガラ", "empty space gap"],
++  ["ぎっしり", "dense crowded cramped"],
++  ["ギュウギュウ", "crowded cramped dense"],
++  ["ゴチャゴチャ", "crowded busy dense"],
++  ["ごっちゃ", "crowded busy dense"],
++  ["雑然", "crowded busy dense"],
++  ["整理", "tidy group order"],
++  ["整然", "tidy aligned"],
++  ["きれい", "tidy clean"],
++  ["綺麗", "tidy clean"],
++  ["ダサい", "dated old plain"],
++  ["古臭", "dated old retro"],
++  ["新しい", "new modern newest"],
++  ["一貫", "consistent"],
++  ["右寄せ", "right align"],
++  ["左寄せ", "left align"],
++  ["両端揃", "justified align"],
++  ["行頭", "start line first"],
++  ["行末", "end line last"],
++  ["文頭", "start first"],
++  ["文末", "end last"],
++  ["切れ", "clipped cut cropped"],
++  ["欠け", "clipped cut missing"],
++  ["入りきら", "overflow clipped fit"],
++  ["収まら", "overflow fit"],
++  ["収まる", "fit fits"],
++  ["幅が狭", "narrow width"],
++  ["小画面", "small narrow mobile"],
++  ["大画面", "large wide desktop"],
++  ["ワイド", "wide"],
++  ["縦幅", "height tall"],
++  ["幅が", "width widths"],
++  ["ぎりぎり", "tight fit"],
++  ["ゆとり", "room generous space"],
++  ["広々", "generous room space"],
++  ["ぎゅっ", "tight compact dense"],
++  ["詰め込", "crowded dense cramped"],
++  ["情報量", "dense crowded information"],
++  ["情報", "information"],
++  ["たくさん", "many crowded dense"],
++  ["多い", "many crowded several"],
++  ["少な", "few fewer"],
++  ["一度に", "once together"],
++  ["かたまり", "group grouped"],
++  ["グルーピング", "grouping grouped"],
++  ["関連", "related group"],
++  ["関係", "related"],
++  ["親子", "parent children nested"],
++  ["深さ", "depth level nested"],
++  ["丸文字", "rounded letters typeface"],
++  ["細字", "thin weight"],
++  ["極太", "bold heavy thick"],
++  ["サブタイトル", "title secondary"],
++  ["キャッチコピー", "headline hero"],
++  ["説明文", "description paragraph"],
++  ["注意書", "note caption small"],
++  ["細かい", "small tiny"],
++  ["桁が", "digits tabular"],
++  ["カンマ", "number digits format"],
++  ["小数点", "decimal digits number"],
++  ["パーセント", "percent percentage"],
++  ["単位", "unit units"],
++  ["右から左", "right-to-left direction"],
++  ["下に線", "underline link"],
++  ["ラベル付き", "labelled label"],
++  ["名前がな", "unnamed label"],
++  ["アイコンだけ", "icon-only label"],
++  ["文字がな", "icon-only label"],
++  ["文字なし", "icon-only label"],
++  ["代替", "alternative alt"],
++  ["文字起こし", "caption text audio"],
++  ["ハイコントラスト", "contrast forced"],
++  ["コントラスト比", "contrast ratio"],
++  ["戻れな", "back trap stuck history"],
++  ["初期", "default reset first"],
++  ["おすすめ", "suggestions default featured"],
++  ["ランキング", "ranking rank"],
++  ["順位", "rank ranking order"],
++  ["ポイント", "points score"],
++  ["スコア", "score scores"],
++  ["レベル", "level levels"],
++  ["達成", "complete done goal"],
++  ["目標", "goal"],
++  ["ゴール", "goal complete"],
++  ["ゲーム", "game games"],
++  ["ルール", "rule rules"],
++  ["制限", "limit limits"],
++  ["最大", "maximum largest"],
++  ["最小", "minimum smallest"],
++  ["以内", "limit within"],
++  ["残り", "left count remain"],
++  ["経過", "time progress"],
++  ["今日", "today date"],
++  ["曜日", "weekday date calendar"],
++  ["日にち", "date days"],
++  ["年月日", "date day month year"],
++  ["期間", "range date"],
++  ["変化", "changes change"],
++  ["変更", "change changes"],
++  ["差し替", "replaces swap"],
++  ["反映", "applied updates"],
++  ["即時", "instant live"],
++  ["リアルタイム", "live updates instant"],
++  ["ライブ", "live updates"],
++  ["処理", "busy progress"],
++  ["読み込めな", "error loading failed"],
++  ["表示されな", "hidden missing empty"],
++  ["出てこな", "missing hidden appears"],
++  ["開けな", "opens disabled error"],
++  ["閉まら", "close dismiss trap"],
++  ["閉まる", "closes close"],
++  ["開かな", "opens disabled error"],
++  ["数秒", "seconds toast timed"],
++  ["入力内容", "field value"],
++  ["ダミー", "sample placeholder made-up"],
++  ["入れ物", "container box"],
++  ["ボックス", "box boxes"],
++  ["囲み", "box border frame"],
++  ["中身", "content inside"],
++  ["内容", "content"],
++  ["デスクトップ", "desktop"],
++  ["画面サイズ", "viewport size width"],
++  ["デバイス", "device devices"],
++  ["端末", "device devices"],
++  ["縦画面", "orientation vertical"],
++  ["横画面", "orientation horizontal"],
++  ["利き手", "hand thumb reach"],
++  ["届く", "reach reachable thumb"],
++  ["届き", "reach reachable thumb"],
++  ["タブで移動", "tab keyboard focus key"],
++  ["キーだけ", "keyboard keys"],
++  ["マウスを使わ", "keyboard keys"],
++  ["移動", "move moves"],
++  ["本文へ", "skip main"],
++  ["メインコンテンツ", "main content skip"],
++  ["ARIA", "aria role label"],
++  ["ロール", "role roles"],
++  ["HTML", "html element"],
++  ["CSS", "css property"],
++  ["属性", "attribute attributes"],
++  ["クラス", "class classes"],
++  ["疑似", "pseudo-class pseudo-element"],
++  ["プロパティ", "property properties"],
++  ["コード", "code"],
++  ["実装", "build code"],
++  ["作り方", "build create"],
++  ["作る", "build create"],
++  ["使う", "use used"],
++  ["使い分", "use different choose"],
++  ["どちらを", "either choose"],
++  ["適し", "suits suit fit"],
++  ["場面", "case context"],
++  ["ケース", "case cases"],
++  ["状況", "context case"],
++  ["文脈", "context"],
++  ["理由", "reason why"],
++  ["なぜ", "why reason"],
++  ["どうして", "why reason"],
++  ["目的", "purpose goal job"],
++  ["用途", "used purpose job"],
++  ["役に立", "useful helps"],
++  ["便利", "useful easy"],
++  ["簡単", "easy simple"],
++  ["複雑", "complex"],
++  ["難しい", "hard complex"],
++  ["理解", "understanding"],
++  ["硬い", "sharp plain"],
++  ["重厚", "heavy dark solid"],
++  ["軽やか", "light quick soft"],
++  ["繊細", "thin fine soft"],
++  ["力強い", "bold heavy strong"],
++  ["洗練", "clean modern tidy"],
++  ["無機質", "plain flat neutral"],
++  ["個性", "identity brand"],
++  ["雰囲気", "mood feel"],
++  ["印象", "feel mood"],
++  ["世界観", "mood brand identity"],
++  ["テイスト", "mood style"],
++  ["手触り", "feel texture"],
++  ["触感", "feel texture"],
++  ["スポットライト", "spotlight highlight"],
++  ["ハロー", "halo glow"],
++  ["輝く", "glow shine"],
++  ["輝き", "glow shine"],
++  ["発光", "glow shine bright"],
++  ["ピカッ", "glow shine"],
++  ["キラッ", "shine glow"],
++  ["反射", "gloss shine glass"],
++  ["液体", "liquid glass"],
++  ["ゼリー", "gel glossy"],
++  ["キャンディ", "candy glossy"],
++  ["縞々", "striped pinstripes"],
++  ["しましま", "striped pinstripes"],
++  ["水玉", "dots pattern dot"],
++  ["壁紙", "wallpaper background"],
++  ["戻した", "back undone"],
++  ["前の画面", "back previous screen"],
++  ["前のページ", "back previous page"],
++  ["次の画面", "next screen"],
++  ["次のページ", "next page"],
++  ["ひとつ前", "previous back"],
++  ["ひとつ後", "next"],
++  ["一つ前", "previous back"],
++  ["一つ戻", "back previous"],
++  ["確認ダイアログ", "confirm dialog confirmation"],
++  ["確認メッセージ", "confirm confirmation message"],
++  ["本当に", "confirm confirmation destructive"],
++  ["よろしいです", "confirm confirmation"],
++  ["閉じるボタン", "close button cross"],
++  ["×ボタン", "close button cross"],
++  ["右上の×", "close cross corner"],
++  ["戻るボタン", "back button"],
++  ["確認画面", "confirmation screen confirm"],
++  ["完了画面", "done complete screen"],
++  ["入力画面", "form screen field"],
++  ["一覧画面", "list screen"],
++  ["詳細画面", "detail screen"],
++  ["一覧から選ぶ", "list choose select"],
++  ["一覧に戻", "list back"],
++  ["初期画面", "home screen default"],
++  ["最初の画面", "home first screen"],
++  ["起動", "start first screen"],
++  ["立ち上が", "start first screen"],
++  ["アクセス", "access reach"],
++  ["アクセスできない", "access unavailable error"],
++  ["権限", "permission allowed"],
++  ["許可を求", "permission asks allow"],
++  ["許可しな", "permission allowed refused"],
++  ["通知を許可", "notification permission allow"],
++  ["位置情報", "permission allow map"],
++  ["カメラ", "permission allow"],
++  ["マイク", "audio permission"],
++  ["ログインしていない", "sign-in account"],
++  ["ログインが必要", "sign-in required"],
++  ["会員限定", "sign-in account required"],
++  ["お知らせバー", "banner notice top"],
++  ["上のバー", "banner bar top"],
++  ["下のバー", "bar bottom"],
++  ["横の帯", "banner band strip"],
++  ["ストリップ", "strip"],
++  ["細長い帯", "strip band"],
++  ["注意の帯", "banner warning band"],
++  ["お知らせ帯", "banner notice band"],
++  ["広告", "advert banner"],
++  ["宣伝", "advert banner marketing"],
++  ["キャンペーン", "campaign banner"],
++  ["セール中", "sale banner"],
++  ["割引", "sale price"],
++  ["値引き", "sale price"],
++  ["合計金額", "total price amount"],
++  ["小計", "total sum"],
++  ["送料", "shipping price total"],
++  ["配送", "shipping delivery"],
++  ["配送先", "shipping address delivery"],
++  ["配送方法", "shipping delivery options"],
++  ["お支払い", "payment checkout"],
++  ["支払い方法", "payment options"],
++  ["クレジット", "payment card"],
++  ["領収書", "invoice payment"],
++  ["請求", "invoice billing"],
++  ["請求書", "invoice billing"],
++  ["プラン", "plan pricing"],
++  ["プラン比較", "plan pricing compare"],
++  ["料金表", "pricing table compare"],
++  ["無料プラン", "free plan pricing"],
++  ["有料", "pricing plan"],
++  ["おすすめプラン", "featured plan pricing"],
++  ["数が多い", "many crowded several"],
++  ["件ある", "many results count"],
++  ["何件", "count results"],
++  ["全体像", "overview whole"],
++  ["全体を見", "overview whole"],
++  ["ざっと", "scan glance overview"],
++  ["ざっくり", "overview glance"],
++  ["さっと見", "glance scan"],
++  ["流し読み", "scan scanning glance"],
++  ["拾い読み", "scan scanning"],
++  ["飛ばし読み", "scan scanning skip"],
++  ["斜め見", "scan glance"],
++  ["目で追", "eye scan follows"],
++  ["目線", "eye glance"],
++  ["目の動き", "eye scan follows"],
++  ["視線誘導", "eye scan guide"],
++  ["誘導", "guide leads"],
++  ["導く", "guide leads"],
++  ["促す", "leads guide nudges"],
++  ["背中を押", "nudges leads"],
++  ["自然に", "natural"],
++  ["自然と", "natural"],
++  ["無意識", "habit natural"],
++  ["直感的", "natural easy"],
++  ["考えなくて", "natural easy effort"],
++  ["考え込", "effort understanding"],
++  ["頭を使", "effort memory"],
++  ["覚えなくて", "memory remember recognition"],
++  ["見れば分か", "recognition understanding clear"],
++  ["見ればわか", "recognition understanding clear"],
++  ["見て分か", "recognition understanding clear"],
++  ["ひと目で", "glance clear"],
++  ["一目で", "glance clear"],
++  ["一目瞭然", "glance clear"],
 +];
 +
 +/**
@@ -1834,7 +3435,6 @@ new file mode 100644
 +  return [...words];
 +};
 diff --git a/src/components/layout/NavTree.astro b/src/components/layout/NavTree.astro
-index 477584d..b65dc92 100644
 --- a/src/components/layout/NavTree.astro
 +++ b/src/components/layout/NavTree.astro
 @@ -399,42 +399,21 @@ const initialId =
@@ -1934,7 +3534,7 @@ index 477584d..b65dc92 100644
 diff --git a/dist/cli/chunk-vnr4fm5s.js b/dist/cli/chunk-vnr4fm5s.js
 --- a/dist/cli/chunk-vnr4fm5s.js
 +++ b/dist/cli/chunk-vnr4fm5s.js
-@@ -14956,7 +14956,7 @@
+@@ -14956,7 +14956,7 @@ var uiStringsObject = z68.object({
      assistantHint: z68.string().default("Get an instant answer from AI"),
      button: z68.string().default("Search"),
      devOnly: z68.string().default("Search is available in the production build."),
@@ -1946,7 +3546,7 @@ diff --git a/dist/cli/chunk-vnr4fm5s.js b/dist/cli/chunk-vnr4fm5s.js
 diff --git a/dist/types/components/layout/search/types.d.ts b/dist/types/components/layout/search/types.d.ts
 --- a/dist/types/components/layout/search/types.d.ts
 +++ b/dist/types/components/layout/search/types.d.ts
-@@ -105,6 +105,16 @@
+@@ -105,6 +105,16 @@ export declare const sanitizeExcerpt: (html: string) => string;
   * Falls back to the head of the text when nothing matches.
   */
  export declare const matchSnippet: (text: string, query: string, radius: number) => string;
@@ -1966,7 +3566,7 @@ diff --git a/dist/types/components/layout/search/types.d.ts b/dist/types/compone
 diff --git a/src/core/i18n-ui.ts b/src/core/i18n-ui.ts
 --- a/src/core/i18n-ui.ts
 +++ b/src/core/i18n-ui.ts
-@@ -487,7 +487,7 @@
+@@ -487,7 +487,7 @@ const uiStringsObject = z.object({
          .string()
          .default("Search is available in the production build."),
        // The section a hit falls under when its page sits in no sidebar group.

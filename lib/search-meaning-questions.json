@@ -1,0 +1,2594 @@
+[
+  {
+    "id": "en-m001",
+    "language": "en",
+    "question": "hold alt and press one letter and focus jumps straight to a field or link on a web page",
+    "entry": "access-key"
+  },
+  {
+    "id": "en-m002",
+    "language": "en",
+    "question": "devs ignore the screen reader labels and focus order because our mockups don't show them",
+    "entry": "accessibility-annotation"
+  },
+  {
+    "id": "en-m003",
+    "language": "en",
+    "question": "product card with title, price and button should be announced as one chunk instead of five stops",
+    "entry": "accessibility-grouping"
+  },
+  {
+    "id": "en-m004",
+    "language": "en",
+    "question": "my custom tappable view is read aloud as plain text, nothing says it's a button or selected",
+    "entry": "accessibility-trait"
+  },
+  {
+    "id": "en-m005",
+    "language": "en",
+    "question": "when I tab onto a field, my screen reader reads the label then a second line with extra hint text",
+    "entry": "accessible-description"
+  },
+  {
+    "id": "en-m006",
+    "language": "en",
+    "question": "popup of commands is hard to scan, rows need icons, short descriptions and keyboard shortcut hints",
+    "entry": "action-list"
+  },
+  {
+    "id": "en-m007",
+    "language": "en",
+    "question": "typing box keeps focus but arrow keys highlight list options, and the screen reader doesn't announce which one",
+    "entry": "active-descendant"
+  },
+  {
+    "id": "en-m008",
+    "language": "en",
+    "question": "three daily goals as bars feel dull, want concentric circles that close up as I move more",
+    "entry": "activity-rings"
+  },
+  {
+    "id": "en-m009",
+    "language": "en",
+    "question": "site rearranges itself into a different arrangement on tablet versus phone, sidebar appears and columns change",
+    "entry": "adaptive-layout"
+  },
+  {
+    "id": "en-m010",
+    "language": "en",
+    "question": "interrupting a moving element mid-motion makes it snap and restart, want the new move to blend with the old",
+    "entry": "additive-animation"
+  },
+  {
+    "id": "en-m011",
+    "language": "en",
+    "question": "I begin typing my street name and want full matching places to pop up, then have every field fill in",
+    "entry": "address-autocomplete"
+  },
+  {
+    "id": "en-m012",
+    "language": "en",
+    "question": "want my app to feel easier to use just by looking beautiful, since people assume pretty things work better",
+    "entry": "aesthetic-usability-effect"
+  },
+  {
+    "id": "en-m013",
+    "language": "en",
+    "question": "I couldn't tell the plain-looking thing was clickable, nothing about how it looked hinted what to do",
+    "entry": "affordance"
+  },
+  {
+    "id": "en-m014",
+    "language": "en",
+    "question": "people delete stuff by accident, want a blocking popup that asks are you sure before continuing",
+    "entry": "alert-dialog"
+  },
+  {
+    "id": "en-m015",
+    "language": "en",
+    "question": "every polished startup site looks the same, how do I make mine deliberately ugly and rule-breaking",
+    "entry": "anti-design"
+  },
+  {
+    "id": "en-m016",
+    "language": "en",
+    "question": "everyone keeps building this same screen in a way that seems fine but ends up hurting usability",
+    "entry": "anti-pattern"
+  },
+  {
+    "id": "en-m017",
+    "language": "en",
+    "question": "button shifts slightly backwards first, then lunges ahead, a brief preparatory motion that makes the push feel energetic",
+    "entry": "anticipation"
+  },
+  {
+    "id": "en-m018",
+    "language": "en",
+    "question": "our logo looks blurry and gets cut off on the phone home screen, what sizes do I need",
+    "entry": "app-icons"
+  },
+  {
+    "id": "en-m019",
+    "language": "en",
+    "question": "long-press my mobile software on the home screen and jump straight to one action without opening it",
+    "entry": "app-shortcut"
+  },
+  {
+    "id": "en-m020",
+    "language": "en",
+    "question": "client keeps asking for that early 2000s Mac look with shiny, wet, candy-like buttons, how do I recreate it",
+    "entry": "aqua"
+  },
+  {
+    "id": "en-m021",
+    "language": "en",
+    "question": "the tall strokes on letters like b, d and h that stick up above the other lowercase letters",
+    "entry": "ascender"
+  },
+  {
+    "id": "en-m022",
+    "language": "en",
+    "question": "I tapped the name box and the browser offered to type my saved address and card in all the boxes",
+    "entry": "autofill"
+  },
+  {
+    "id": "en-m023",
+    "language": "en",
+    "question": "my page is really long and people have to scroll forever to reach the nav again",
+    "entry": "back-to-top"
+  },
+  {
+    "id": "en-m024",
+    "language": "en",
+    "question": "users miss new messages, I want a small red count sitting at the corner of the inbox icon",
+    "entry": "badge"
+  },
+  {
+    "id": "en-m025",
+    "language": "en",
+    "question": "users keep missing our downtime announcement; need something full-width at the page top they can close",
+    "entry": "banner"
+  },
+  {
+    "id": "en-m026",
+    "language": "en",
+    "question": "make a button look raised from the surface with a light top edge and darker bottom edge like old buttons",
+    "entry": "bevel-and-emboss"
+  },
+  {
+    "id": "en-m027",
+    "language": "en",
+    "question": "an Arabic sentence with an English brand name in the middle, and the punctuation ends up in the wrong place",
+    "entry": "bidirectional-text"
+  },
+  {
+    "id": "en-m028",
+    "language": "en",
+    "question": "readers drop off my long written articles midway, how should I lay out the screen showing one article",
+    "entry": "blog-post"
+  },
+  {
+    "id": "en-m029",
+    "language": "en",
+    "question": "choosing size and line spacing for the long paragraphs people read the most on my site",
+    "entry": "body-text"
+  },
+  {
+    "id": "en-m030",
+    "language": "en",
+    "question": "centered popup covers my whole phone screen, want extra options to slide up from the base of the display",
+    "entry": "bottom-sheet"
+  },
+  {
+    "id": "en-m031",
+    "language": "en",
+    "question": "image inside a narrow article column that spills wider than the surrounding body text",
+    "entry": "breakout"
+  },
+  {
+    "id": "en-m032",
+    "language": "en",
+    "question": "layout with pictures and titles overlapping and sitting a bit off the columns, looks intentionally chaotic",
+    "entry": "broken-grid"
+  },
+  {
+    "id": "en-m033",
+    "language": "en",
+    "question": "a floating strip with bold and link options popping up right above the text I highlighted in the editor",
+    "entry": "bubble-menu"
+  },
+  {
+    "id": "en-m034",
+    "language": "en",
+    "question": "users don't realize this text is something they can press, it just looks like a label",
+    "entry": "button"
+  },
+  {
+    "id": "en-m035",
+    "language": "en",
+    "question": "several related actions each have separate controls spaced apart, toolbar looks scattered, want them joined as one strip",
+    "entry": "button-group"
+  },
+  {
+    "id": "en-m036",
+    "language": "en",
+    "question": "readers skip over the opening phrase of every bullet because all the lines begin with identical wording",
+    "entry": "bypassing-pattern"
+  },
+  {
+    "id": "en-m037",
+    "language": "en",
+    "question": "important tip in my docs gets lost among the paragraphs, readers miss it, want it to stand out",
+    "entry": "callout"
+  },
+  {
+    "id": "en-m038",
+    "language": "en",
+    "question": "aligning an icon next to text so its top matches the uppercase letters, not the tall lowercase ones",
+    "entry": "cap-height"
+  },
+  {
+    "id": "en-m039",
+    "language": "en",
+    "question": "each product gets a separate small box holding a picture, name and price, and the entire box is a link",
+    "entry": "card"
+  },
+  {
+    "id": "en-m040",
+    "language": "en",
+    "question": "display many products as same sized tiles in rows, with fewer tiles per row when the screen gets narrow",
+    "entry": "card-grid"
+  },
+  {
+    "id": "en-m041",
+    "language": "en",
+    "question": "strip of featured pictures that slides sideways with arrow buttons and small dots, only one visible per view",
+    "entry": "carousel"
+  },
+  {
+    "id": "en-m042",
+    "language": "en",
+    "question": "let people tick several options from a list, each with a small square they can turn on or off",
+    "entry": "checkbox"
+  },
+  {
+    "id": "en-m043",
+    "language": "en",
+    "question": "shoppers abandon their cart at the final step where they type address and card, how to fix",
+    "entry": "checkout-page"
+  },
+  {
+    "id": "en-m044",
+    "language": "en",
+    "question": "tiny sideways v-shaped arrow at the right end of each row in a settings list",
+    "entry": "chevron"
+  },
+  {
+    "id": "en-m045",
+    "language": "en",
+    "question": "can't tell which filters are currently on, want small removable bubbles with an x for each one",
+    "entry": "chip"
+  },
+  {
+    "id": "en-m046",
+    "language": "en",
+    "question": "users complain the screen makes their brain tired, too many things to think about at once",
+    "entry": "cognitive-load"
+  },
+  {
+    "id": "en-m047",
+    "language": "en",
+    "question": "need a fixed set of shades for my whole app so every button, background and text matches",
+    "entry": "color-palette"
+  },
+  {
+    "id": "en-m048",
+    "language": "en",
+    "question": "let users choose any shade by dragging a dot around a square gradient plus a rainbow slider",
+    "entry": "color-picker"
+  },
+  {
+    "id": "en-m049",
+    "language": "en",
+    "question": "little square in my settings form that shows the chosen shade, click it to change it",
+    "entry": "color-well"
+  },
+  {
+    "id": "en-m050",
+    "language": "en",
+    "question": "a long country dropdown is painful, users scroll forever, want them to type and see matching options narrow down",
+    "entry": "combobox"
+  },
+  {
+    "id": "en-m051",
+    "language": "en",
+    "question": "power users can't find features buried in menus, they want a shortcut then type what they need",
+    "entry": "command-palette"
+  },
+  {
+    "id": "en-m052",
+    "language": "en",
+    "question": "let readers leave short replies under a post, with name, avatar and time, and answer each other in threads",
+    "entry": "comment"
+  },
+  {
+    "id": "en-m053",
+    "language": "en",
+    "question": "hard to show before and after photos clearly, want one image where a draggable divider reveals each side",
+    "entry": "comparison-slider"
+  },
+  {
+    "id": "en-m054",
+    "language": "en",
+    "question": "pricing plans lined up across the top, features down the left, checkmarks filling the grid",
+    "entry": "comparison-table"
+  },
+  {
+    "id": "en-m055",
+    "language": "en",
+    "question": "i want tiny info widgets on the dial of a smartwatch showing steps, weather and next meeting beside the clock",
+    "entry": "complication"
+  },
+  {
+    "id": "en-m056",
+    "language": "en",
+    "question": "popup asking are you sure before deleting something permanent, with cancel and a red delete option",
+    "entry": "confirmation-dialog"
+  },
+  {
+    "id": "en-m057",
+    "language": "en",
+    "question": "on a giant monitor the site's text and images remain in a centered column with blank space on both sides",
+    "entry": "container"
+  },
+  {
+    "id": "en-m058",
+    "language": "en",
+    "question": "pale gray text on white is hard to read, and the accessibility audit flags the luminance ratio as too low",
+    "entry": "contrast-minimum-aa"
+  },
+  {
+    "id": "en-m059",
+    "language": "en",
+    "question": "small icon beside a block of code that grabs its text for pasting elsewhere and flashes a tick briefly",
+    "entry": "copy-button"
+  },
+  {
+    "id": "en-m060",
+    "language": "en",
+    "question": "big statistic in the hero section that rolls from zero to the target amount when scrolled into view",
+    "entry": "count-up"
+  },
+  {
+    "id": "en-m061",
+    "language": "en",
+    "question": "when one photo gets replaced by another it blinks through empty space, want old and new overlapping smoothly",
+    "entry": "crossfade"
+  },
+  {
+    "id": "en-m062",
+    "language": "en",
+    "question": "want to work out how inner spacing, outline and outer spacing add up to a div's total width",
+    "entry": "css-box-model"
+  },
+  {
+    "id": "en-m063",
+    "language": "en",
+    "question": "tiles placed along horizontal and vertical lines where some cover two cells at once, like a magazine page",
+    "entry": "css-grid-layout"
+  },
+  {
+    "id": "en-m064",
+    "language": "en",
+    "question": "button color jumps instantly on hover, how do I make it fade smoothly instead",
+    "entry": "css-transition"
+  },
+  {
+    "id": "en-m065",
+    "language": "en",
+    "question": "landing page feels flat, want a soft glow that follows the mouse and lights up cards",
+    "entry": "cursor-spotlight"
+  },
+  {
+    "id": "en-m066",
+    "language": "en",
+    "question": "app whose entire screen switches to black with pale text, gentler for my eyes after sunset",
+    "entry": "dark-mode"
+  },
+  {
+    "id": "en-m067",
+    "language": "en",
+    "question": "switch my site to a black theme automatically when the visitor's phone is set to night appearance",
+    "entry": "dark-mode-system-setting"
+  },
+  {
+    "id": "en-m068",
+    "language": "en",
+    "question": "my boss wants one screen showing sales, signups and errors at a glance instead of five separate reports",
+    "entry": "dashboard"
+  },
+  {
+    "id": "en-m069",
+    "language": "en",
+    "question": "spreadsheet-like screen in my app where users edit cells inline, sort columns and scroll through thousands of rows",
+    "entry": "data-grid"
+  },
+  {
+    "id": "en-m070",
+    "language": "en",
+    "question": "admin page showing users in rows with sortable column headings, pagination at the bottom and a filter on top",
+    "entry": "data-table"
+  },
+  {
+    "id": "en-m071",
+    "language": "en",
+    "question": "small month view that pops open so users can click a day rather than keying it into a text field",
+    "entry": "date-picker"
+  },
+  {
+    "id": "en-m072",
+    "language": "en",
+    "question": "small arrow beside a directory label in a sidebar that turns downward when you expand the list inside",
+    "entry": "disclosure-triangle"
+  },
+  {
+    "id": "en-m073",
+    "language": "en",
+    "question": "faint thin line to separate groups of items in a menu or settings page",
+    "entry": "divider"
+  },
+  {
+    "id": "en-m074",
+    "language": "en",
+    "question": "building a row of app icons pinned along the bottom that magnify under the pointer",
+    "entry": "dock"
+  },
+  {
+    "id": "en-m075",
+    "language": "en",
+    "question": "users don't notice unread messages when my app is in the background, want a number on its icon",
+    "entry": "dock-badge"
+  },
+  {
+    "id": "en-m076",
+    "language": "en",
+    "question": "tapping an item swaps the whole list for its sub-items, with a back link at the top to return",
+    "entry": "drill-down-menu"
+  },
+  {
+    "id": "en-m077",
+    "language": "en",
+    "question": "three-dots button that opens a small list of actions like edit and delete right below it",
+    "entry": "dropdown-menu"
+  },
+  {
+    "id": "en-m078",
+    "language": "en",
+    "question": "my panel opening animation feels sluggish at the start, want it to jump quickly then settle gently",
+    "entry": "ease-out"
+  },
+  {
+    "id": "en-m079",
+    "language": "en",
+    "question": "my animations move at constant speed and look robotic, how do I make motion feel natural",
+    "entry": "easing"
+  },
+  {
+    "id": "en-m080",
+    "language": "en",
+    "question": "build spacing that stays consistent by only using sizes that are multiples of one small unit",
+    "entry": "eight-point-grid"
+  },
+  {
+    "id": "en-m081",
+    "language": "en",
+    "question": "cards and popups all look flat and same level, how to show which element sits above another",
+    "entry": "elevation"
+  },
+  {
+    "id": "en-m082",
+    "language": "en",
+    "question": "screen with no content yet, just a small illustration and a button to add the first item",
+    "entry": "empty-state"
+  },
+  {
+    "id": "en-m083",
+    "language": "en",
+    "question": "the text box I mistyped gets a red outline and a message under it tells me what to fix",
+    "entry": "error-identification"
+  },
+  {
+    "id": "en-m084",
+    "language": "en",
+    "question": "people hit a dead end because the notice just says it failed and gives no hint how to recover",
+    "entry": "error-message"
+  },
+  {
+    "id": "en-m085",
+    "language": "en",
+    "question": "endless single column of posts looks messy and readers lose their spot, how should I organize it",
+    "entry": "feed-layout"
+  },
+  {
+    "id": "en-m086",
+    "language": "en",
+    "question": "outlined box around a cluster of radio options, the caption sitting inside the upper edge of the outline",
+    "entry": "fieldset"
+  },
+  {
+    "id": "en-m087",
+    "language": "en",
+    "question": "put a short label beneath a picture or graph and keep the pair bound together in the HTML",
+    "entry": "figure"
+  },
+  {
+    "id": "en-m088",
+    "language": "en",
+    "question": "put items in a row that share the space evenly, wrap to the next line and center things vertically",
+    "entry": "flexbox-layout"
+  },
+  {
+    "id": "en-m089",
+    "language": "en",
+    "question": "countdown numbers just swap instantly and feel dull, want each digit to fall like a card turning over",
+    "entry": "flip-clock"
+  },
+  {
+    "id": "en-m090",
+    "language": "en",
+    "question": "round control in the bottom right of a phone screen for the main task like writing a new message",
+    "entry": "floating-action-button"
+  },
+  {
+    "id": "en-m091",
+    "language": "en",
+    "question": "caption inside the text box disappears when typing, users forget what the field was for",
+    "entry": "floating-label"
+  },
+  {
+    "id": "en-m092",
+    "language": "en",
+    "question": "capsule-shaped menu bar detached from the upper border of the page that follows you as you scroll",
+    "entry": "floating-navbar"
+  },
+  {
+    "id": "en-m093",
+    "language": "en",
+    "question": "designers dislike the ring around a button after a mouse press, but Tab users still need to see it",
+    "entry": "focus-visible"
+  },
+  {
+    "id": "en-m094",
+    "language": "en",
+    "question": "want letters with thicker or thinner strokes anywhere from hairline to extra black",
+    "entry": "font-weight"
+  },
+  {
+    "id": "en-m095",
+    "language": "en",
+    "question": "sign-up screen with a few empty inputs plus a single send control beneath them that submits every value at once",
+    "entry": "form"
+  },
+  {
+    "id": "en-m096",
+    "language": "en",
+    "question": "dashboard tile shaped as an arc where a hand points at today's reading from lowest to highest",
+    "entry": "gauge"
+  },
+  {
+    "id": "en-m097",
+    "language": "en",
+    "question": "unrelated items look like one group just because they sit close together, why do eyes do that",
+    "entry": "gestalt-principles"
+  },
+  {
+    "id": "en-m098",
+    "language": "en",
+    "question": "narrow empty strip running between each column of cards, always the same width on every grid",
+    "entry": "gutter"
+  },
+  {
+    "id": "en-m099",
+    "language": "en",
+    "question": "in book typesetting the opening quote mark sits outside the text block so every line starts flush",
+    "entry": "hanging-punctuation"
+  },
+  {
+    "id": "en-m100",
+    "language": "en",
+    "question": "big title text that starts each section and lets screen readers jump between the parts of the page",
+    "entry": "heading"
+  },
+  {
+    "id": "en-m101",
+    "language": "en",
+    "question": "pound sign then six letters and digits next to a swatch in the design tool, what is that value",
+    "entry": "hex-color-code"
+  },
+  {
+    "id": "en-m102",
+    "language": "en",
+    "question": "first screen you land on when typing just the bare domain name, with links to the rest of the site",
+    "entry": "home-page"
+  },
+  {
+    "id": "en-m103",
+    "language": "en",
+    "question": "show a small change when the mouse pointer rests over a button without clicking it",
+    "entry": "hover"
+  },
+  {
+    "id": "en-m104",
+    "language": "en",
+    "question": "tile lifts slightly and gets a shadow when my mouse moves over it",
+    "entry": "hover-effect"
+  },
+  {
+    "id": "en-m105",
+    "language": "en",
+    "question": "photo inside a blog article that shrinks to match my mobile display rather than running past the edges",
+    "entry": "image"
+  },
+  {
+    "id": "en-m106",
+    "language": "en",
+    "question": "small square box in settings where I can drop a picture file onto it and it shows the preview",
+    "entry": "image-well"
+  },
+  {
+    "id": "en-m107",
+    "language": "en",
+    "question": "fixing one typo in a table row means opening a separate form and saving, way too slow",
+    "entry": "inline-edit"
+  },
+  {
+    "id": "en-m108",
+    "language": "en",
+    "question": "side panel in a design tool that shows the selected object's size, position, fill and other settings",
+    "entry": "inspector"
+  },
+  {
+    "id": "en-m109",
+    "language": "en",
+    "question": "slant a few words to the right to stress them, like a novel's name or a loanword in body text",
+    "entry": "italic"
+  },
+  {
+    "id": "en-m110",
+    "language": "en",
+    "question": "every link and control on my site should work with just Tab and Enter, without touching a mouse",
+    "entry": "keyboard-accessibility"
+  },
+  {
+    "id": "en-m111",
+    "language": "en",
+    "question": "a waiting dot hopping vertically by itself, repeating endlessly with no click or tap needed",
+    "entry": "keyframe-animation"
+  },
+  {
+    "id": "en-m112",
+    "language": "en",
+    "question": "tapped an ad and arrived on one long screen pitching a single product, sign-up button at the end",
+    "entry": "landing-page"
+  },
+  {
+    "id": "en-m113",
+    "language": "en",
+    "question": "form labels look like they belong to the wrong fields because spacing is the same everywhere",
+    "entry": "law-of-proximity"
+  },
+  {
+    "id": "en-m114",
+    "language": "en",
+    "question": "widen the gaps between characters in an all-caps label so it feels airy",
+    "entry": "letter-spacing"
+  },
+  {
+    "id": "en-m115",
+    "language": "en",
+    "question": "users can't tell how much battery or storage is left at a glance, need a little filling bar",
+    "entry": "level-indicator"
+  },
+  {
+    "id": "en-m116",
+    "language": "en",
+    "question": "my boss wants to see how revenue moved month by month as one connected curve, not separate bars",
+    "entry": "line-chart"
+  },
+  {
+    "id": "en-m117",
+    "language": "en",
+    "question": "show only the first three rows of a long description in a card, trailing off with dots",
+    "entry": "line-clamp"
+  },
+  {
+    "id": "en-m118",
+    "language": "en",
+    "question": "button fill that blends gradually, violet on its upper half melting into pink on the lower half",
+    "entry": "linear-gradient"
+  },
+  {
+    "id": "en-m119",
+    "language": "en",
+    "question": "underlined blue words inside a paragraph that take you to another page when you click them",
+    "entry": "link"
+  },
+  {
+    "id": "en-m120",
+    "language": "en",
+    "question": "our toolbar feels flat next to Apple's new look, want translucent frosted bars that warp the content scrolling under them",
+    "entry": "liquid-glass"
+  },
+  {
+    "id": "en-m121",
+    "language": "en",
+    "question": "show a vertical stack of rows, each with a small picture, a title and a gray subtitle, like contacts",
+    "entry": "list"
+  },
+  {
+    "id": "en-m122",
+    "language": "en",
+    "question": "scrollable panel showing several choices at once so you click one, instead of a dropdown that hides them",
+    "entry": "listbox"
+  },
+  {
+    "id": "en-m123",
+    "language": "en",
+    "question": "on my iPhone lock screen a small card keeps updating my food delivery progress in real time",
+    "entry": "live-activity"
+  },
+  {
+    "id": "en-m124",
+    "language": "en",
+    "question": "a strip of words crawling horizontally across the page by itself, restarting again and again",
+    "entry": "marquee"
+  },
+  {
+    "id": "en-m125",
+    "language": "en",
+    "question": "page looks fine on my laptop but breaks on phones, how to apply different styles by screen width",
+    "entry": "media-queries"
+  },
+  {
+    "id": "en-m126",
+    "language": "en",
+    "question": "button that opens a small popup of actions like rename, duplicate and delete when clicked",
+    "entry": "menu"
+  },
+  {
+    "id": "en-m127",
+    "language": "en",
+    "question": "mac app that sits as a tiny icon next to wifi and battery at the top of the screen",
+    "entry": "menu-bar-extra"
+  },
+  {
+    "id": "en-m128",
+    "language": "en",
+    "question": "users skip an important warning, so I want a box floating mid-screen that blocks everything behind until they respond",
+    "entry": "modal"
+  },
+  {
+    "id": "en-m129",
+    "language": "en",
+    "question": "long article stretches across a wide screen and tires the eyes, want newspaper-style strips of text side by side",
+    "entry": "multi-column-layout"
+  },
+  {
+    "id": "en-m130",
+    "language": "en",
+    "question": "users need to choose several tags or countries in one field but a dropdown only lets them pick one",
+    "entry": "multi-select"
+  },
+  {
+    "id": "en-m131",
+    "language": "en",
+    "question": "row of four or five icons stuck to the bottom of a phone app for jumping between main sections",
+    "entry": "navigation-bar"
+  },
+  {
+    "id": "en-m132",
+    "language": "en",
+    "question": "tablet screens often have a narrow vertical bar of icons and short captions beside the content for switching main sections",
+    "entry": "navigation-rail"
+  },
+  {
+    "id": "en-m133",
+    "language": "en",
+    "question": "buttons and cards drawn with heavy dark borders, sharp shifted drop shadows and bright poppy flat colors",
+    "entry": "neobrutalism"
+  },
+  {
+    "id": "en-m134",
+    "language": "en",
+    "question": "want a number that rolls digit by digit like a car mileage counter when it changes",
+    "entry": "odometer"
+  },
+  {
+    "id": "en-m135",
+    "language": "en",
+    "question": "new users sign up and then leave right away because they don't know what to do first",
+    "entry": "onboarding"
+  },
+  {
+    "id": "en-m136",
+    "language": "en",
+    "question": "six tiny squares in a row where I enter the digits from the text message, and the cursor advances automatically",
+    "entry": "one-time-code-input"
+  },
+  {
+    "id": "en-m137",
+    "language": "en",
+    "question": "my overlay hides the page behind it completely, how do I make it see-through but still visible",
+    "entry": "opacity"
+  },
+  {
+    "id": "en-m138",
+    "language": "en",
+    "question": "one dangling beginning line separated from its paragraph by a column break",
+    "entry": "orphan"
+  },
+  {
+    "id": "en-m139",
+    "language": "en",
+    "question": "list of rows with little triangles that expand to show nested items underneath, like a file browser sidebar",
+    "entry": "outline-view"
+  },
+  {
+    "id": "en-m140",
+    "language": "en",
+    "question": "space inside a box between the text and its border, my button label feels cramped",
+    "entry": "padding"
+  },
+  {
+    "id": "en-m141",
+    "language": "en",
+    "question": "which text belongs on the tab so screen reader users know where they ended up after clicking a link",
+    "entry": "page-title"
+  },
+  {
+    "id": "en-m142",
+    "language": "en",
+    "question": "video stops the moment I leave the app, should keep playing in a small floating window",
+    "entry": "picture-in-picture"
+  },
+  {
+    "id": "en-m143",
+    "language": "en",
+    "question": "tag with ends rounded all the way, a half circle on each side, instead of sharp corners",
+    "entry": "pill"
+  },
+  {
+    "id": "en-m144",
+    "language": "en",
+    "question": "screen looks empty and jumpy while data loads, want gray blocks shaped like the content meanwhile",
+    "entry": "placeholder"
+  },
+  {
+    "id": "en-m145",
+    "language": "en",
+    "question": "light gray hint text inside a text field that vanishes as soon as you start typing",
+    "entry": "placeholder-text"
+  },
+  {
+    "id": "en-m146",
+    "language": "en",
+    "question": "a modal for one tiny option feels like overkill, I want a little floating bubble anchored beside the trigger",
+    "entry": "popover"
+  },
+  {
+    "id": "en-m147",
+    "language": "en",
+    "question": "every button on my site is a different shade, I need one main brand shade that sets the tone",
+    "entry": "primary-color"
+  },
+  {
+    "id": "en-m148",
+    "language": "en",
+    "question": "step-by-step spotlights pointing at parts of the screen with little notes, one after another, on first visit",
+    "entry": "product-tour"
+  },
+  {
+    "id": "en-m149",
+    "language": "en",
+    "question": "screen showing a person's photo, bio, links and recent activity, like an about-me card for each user",
+    "entry": "profile-page"
+  },
+  {
+    "id": "en-m150",
+    "language": "en",
+    "question": "horizontal strip that slowly fills from the left to show the share of an upload already completed",
+    "entry": "progress-bar"
+  },
+  {
+    "id": "en-m151",
+    "language": "en",
+    "question": "show people something is still working, like a spinning ring or step dots, so they don't tap twice",
+    "entry": "progress-indicator"
+  },
+  {
+    "id": "en-m152",
+    "language": "en",
+    "question": "a round indicator that sweeps clockwise along its outline, getting more complete as a file transfer moves toward finished",
+    "entry": "progress-ring"
+  },
+  {
+    "id": "en-m153",
+    "language": "en",
+    "question": "customers complain they can't narrow a huge table by owner, status and date without opening five separate dropdowns",
+    "entry": "property-filter"
+  },
+  {
+    "id": "en-m154",
+    "language": "en",
+    "question": "form option where only one of three plans can be chosen and picking another clears the first one",
+    "entry": "radio-button"
+  },
+  {
+    "id": "en-m155",
+    "language": "en",
+    "question": "want keyboard tab to follow reordered grid items the way they look on screen, not the HTML source",
+    "entry": "reading-flow"
+  },
+  {
+    "id": "en-m156",
+    "language": "en",
+    "question": "voiceover jumps to the sidebar before the main heading and the page makes no sense when heard",
+    "entry": "reading-order"
+  },
+  {
+    "id": "en-m157",
+    "language": "en",
+    "question": "parallax and sliding animations make some visitors dizzy, need to respect the device setting that turns effects off",
+    "entry": "reduced-motion"
+  },
+  {
+    "id": "en-m158",
+    "language": "en",
+    "question": "let users pull the divider beside a sidebar to widen or shrink it, marked with a small grip",
+    "entry": "resize-handle"
+  },
+  {
+    "id": "en-m159",
+    "language": "en",
+    "question": "phone gets a small photo file while a large monitor gets a sharper bigger one for the same picture",
+    "entry": "responsive-images"
+  },
+  {
+    "id": "en-m160",
+    "language": "en",
+    "question": "specify a screen shade with three whole values in the 0 to 255 range, one per light channel",
+    "entry": "rgb-color"
+  },
+  {
+    "id": "en-m161",
+    "language": "en",
+    "question": "a writing box where users can bold words, add links and bullet lists with a toolbar, not typing code",
+    "entry": "rich-text-editor"
+  },
+  {
+    "id": "en-m162",
+    "language": "en",
+    "question": "faint gray horizontal stroke edge to edge in the column that splits one section from the next",
+    "entry": "rule"
+  },
+  {
+    "id": "en-m163",
+    "language": "en",
+    "question": "screen where admins combine conditions and actions like if status is overdue then email the owner",
+    "entry": "rule-editor"
+  },
+  {
+    "id": "en-m164",
+    "language": "en",
+    "question": "darken everything outside an open popup so attention stays on it and the rest can't be clicked",
+    "entry": "scrim"
+  },
+  {
+    "id": "en-m165",
+    "language": "en",
+    "question": "a swipeable row of cards where the ones at the sides softly vanish instead of getting cut off sharply",
+    "entry": "scroll-edge-fade"
+  },
+  {
+    "id": "en-m166",
+    "language": "en",
+    "question": "have page sections animate into view as visitors move down the page instead of being static",
+    "entry": "scroll-reveal"
+  },
+  {
+    "id": "en-m167",
+    "language": "en",
+    "question": "slim strip on the right edge with a draggable handle showing where I am in a long page",
+    "entry": "scrollbar"
+  },
+  {
+    "id": "en-m168",
+    "language": "en",
+    "question": "typed a keyword in the top box and got a list of matching items with filters down the left",
+    "entry": "search-results-page"
+  },
+  {
+    "id": "en-m169",
+    "language": "en",
+    "question": "same red for the logo and for errors, so people can't tell what actually signals danger",
+    "entry": "semantic-colors"
+  },
+  {
+    "id": "en-m170",
+    "language": "en",
+    "question": "need one place where users can change notifications, language and account details",
+    "entry": "settings"
+  },
+  {
+    "id": "en-m171",
+    "language": "en",
+    "question": "users hate leaving the page just to fill a short form, want a panel sliding in over it",
+    "entry": "sheet"
+  },
+  {
+    "id": "en-m172",
+    "language": "en",
+    "question": "screen where returning users type email and password, with a forgot password link and social account buttons",
+    "entry": "sign-in-page"
+  },
+  {
+    "id": "en-m173",
+    "language": "en",
+    "question": "horizontal strip across each page with the brand mark on the far left and links to sections on the far right",
+    "entry": "site-header"
+  },
+  {
+    "id": "en-m174",
+    "language": "en",
+    "question": "keyboard users have to tab through the whole navigation on every page before they reach the actual content",
+    "entry": "skip-link"
+  },
+  {
+    "id": "en-m175",
+    "language": "en",
+    "question": "a horizontal bar with a round handle you drag left and right to set volume or brightness",
+    "entry": "slider"
+  },
+  {
+    "id": "en-m176",
+    "language": "en",
+    "question": "a short fixed list of gap values, multiples of four, for margins and padding instead of random numbers",
+    "entry": "spacing-scale"
+  },
+  {
+    "id": "en-m177",
+    "language": "en",
+    "question": "user taps pay and nothing seems to happen, they tap again, need a sign that something is in progress",
+    "entry": "spinner"
+  },
+  {
+    "id": "en-m178",
+    "language": "en",
+    "question": "sign-up page cut into two equal columns, a big photo filling the left half and the registration inputs filling the right",
+    "entry": "split-screen-layout"
+  },
+  {
+    "id": "en-m179",
+    "language": "en",
+    "question": "mail app style layout with a list of items on the left and the chosen item's details on the right",
+    "entry": "split-view"
+  },
+  {
+    "id": "en-m180",
+    "language": "en",
+    "question": "editable grid in the browser, type numbers into cells and totals recalc with formulas",
+    "entry": "spreadsheet"
+  },
+  {
+    "id": "en-m181",
+    "language": "en",
+    "question": "put a few elements in one column with equal gaps between them, without margins on each one",
+    "entry": "stack"
+  },
+  {
+    "id": "en-m182",
+    "language": "en",
+    "question": "no place to show quick info like saved state or line count along the bottom edge of the window",
+    "entry": "status-bar"
+  },
+  {
+    "id": "en-m183",
+    "language": "en",
+    "question": "tiny colored circle next to a name showing whether the person is online, away or offline",
+    "entry": "status-dot"
+  },
+  {
+    "id": "en-m184",
+    "language": "en",
+    "question": "as I move down a long page the navigation bar should remain pinned at the top and not disappear",
+    "entry": "sticky-positioning"
+  },
+  {
+    "id": "en-m185",
+    "language": "en",
+    "question": "my navigation has too many links in one long list, want related ones tucked away until you hover",
+    "entry": "submenu"
+  },
+  {
+    "id": "en-m186",
+    "language": "en",
+    "question": "checkbox for notifications confuses people, they don't realize it applies instantly without a save button",
+    "entry": "switch"
+  },
+  {
+    "id": "en-m187",
+    "language": "en",
+    "question": "how should i line up paragraph lines, flush left, centered or flush right, for easy reading",
+    "entry": "text-alignment"
+  },
+  {
+    "id": "en-m188",
+    "language": "en",
+    "question": "heading has extra empty gap above its capital letters, so it won't sit flush with the image beside it",
+    "entry": "text-box-trim"
+  },
+  {
+    "id": "en-m189",
+    "language": "en",
+    "question": "chatbot says it is working but users think it froze, want a glint of light sweeping across the words",
+    "entry": "text-shimmer"
+  },
+  {
+    "id": "en-m190",
+    "language": "en",
+    "question": "long usernames wrap onto three lines and wreck my card, want them cut off with dots",
+    "entry": "text-truncation"
+  },
+  {
+    "id": "en-m191",
+    "language": "en",
+    "question": "need a multi-line field where people write long comments, and it should grow taller as they keep typing",
+    "entry": "textarea"
+  },
+  {
+    "id": "en-m192",
+    "language": "en",
+    "question": "our product cards feel flat, want them to lean toward the cursor like a real object on hover",
+    "entry": "three-d-tilt"
+  },
+  {
+    "id": "en-m193",
+    "language": "en",
+    "question": "after saving, a little message pops up in the corner for a few seconds then fades away",
+    "entry": "toast"
+  },
+  {
+    "id": "en-m194",
+    "language": "en",
+    "question": "instead of a dropdown for view options, a row of joined buttons where the selected one looks pushed in",
+    "entry": "toggle-group"
+  },
+  {
+    "id": "en-m195",
+    "language": "en",
+    "question": "icon-only buttons confuse people, they can't tell what each does, want a small note to appear on hover",
+    "entry": "tooltip"
+  },
+  {
+    "id": "en-m196",
+    "language": "en",
+    "question": "on my tv box home screen, highlighting an app fills the area above the icons with its featured shows",
+    "entry": "top-shelf"
+  },
+  {
+    "id": "en-m197",
+    "language": "en",
+    "question": "how big do phone buttons need to be so fingers don't miss them or hit the wrong one",
+    "entry": "touch-target-size"
+  },
+  {
+    "id": "en-m198",
+    "language": "en",
+    "question": "tiny round colored controls in the window's title bar corner on macOS that shut, minimize or maximize the app",
+    "entry": "traffic-lights"
+  },
+  {
+    "id": "en-m199",
+    "language": "en",
+    "question": "users get lost in my table of parent and child rows, need to expand and collapse sub-rows",
+    "entry": "tree-grid"
+  },
+  {
+    "id": "en-m200",
+    "language": "en",
+    "question": "our pages have mismatched widths and gaps, want an invisible system that splits the width into a dozen equal parts",
+    "entry": "twelve-column-grid"
+  },
+  {
+    "id": "en-m201",
+    "language": "en",
+    "question": "hero heading whose text gets typed out character by character like live typing, ending with a flashing cursor",
+    "entry": "typewriter"
+  },
+  {
+    "id": "en-m202",
+    "language": "en",
+    "question": "links with a fancy line beneath them, thicker and set a bit lower, maybe wavy or dotted",
+    "entry": "underline-style"
+  },
+  {
+    "id": "en-m203",
+    "language": "en",
+    "question": "how to put a moving recording on my page with play, pause and a scrubber bar",
+    "entry": "video"
+  },
+  {
+    "id": "en-m204",
+    "language": "en",
+    "question": "tell mobile browsers to render my site at the actual screen width, not a zoomed-out desktop version",
+    "entry": "viewport-meta"
+  },
+  {
+    "id": "en-m205",
+    "language": "en",
+    "question": "need tappable letter keys that pop up on a touchscreen kiosk that has no physical keys",
+    "entry": "virtual-keyboard"
+  },
+  {
+    "id": "en-m206",
+    "language": "en",
+    "question": "frosted see-through sidebar that blurs the wallpaper behind it, like native Mac apps, how do I build one",
+    "entry": "visual-effect-material"
+  },
+  {
+    "id": "en-m207",
+    "language": "en",
+    "question": "make people's eyes land on the most important thing first, using size, weight and contrast",
+    "entry": "visual-hierarchy"
+  },
+  {
+    "id": "en-m208",
+    "language": "en",
+    "question": "square arrangement of nine tiny dots next to my avatar that unfolds a quick switcher among related services",
+    "entry": "waffle-menu"
+  },
+  {
+    "id": "en-m209",
+    "language": "en",
+    "question": "load a custom typeface from my own server so visitors see it even if it isn't installed",
+    "entry": "web-font"
+  },
+  {
+    "id": "en-m210",
+    "language": "en",
+    "question": "typing hours and minutes by hand is clumsy, want to flick a spinning column of values until one lands",
+    "entry": "wheel-picker"
+  },
+  {
+    "id": "en-m211",
+    "language": "en",
+    "question": "my page feels cramped and cluttered, everything is jammed together and hard to scan, needs more breathing room",
+    "entry": "whitespace"
+  },
+  {
+    "id": "en-m212",
+    "language": "en",
+    "question": "small self-updating card living on a mobile launcher screen, listing the temperature and calendar items",
+    "entry": "widget"
+  },
+  {
+    "id": "en-m213",
+    "language": "en",
+    "question": "stop a single leftover word from sitting alone at the end of each paragraph's final row",
+    "entry": "widow"
+  },
+  {
+    "id": "en-m214",
+    "language": "en",
+    "question": "users can't compare two documents because my app has one fixed fullscreen area, they want movable resizable frames",
+    "entry": "window"
+  },
+  {
+    "id": "en-m215",
+    "language": "en",
+    "question": "flat design looks boring, I miss that glossy see-through glass look with blurred title bars from old Microsoft desktops",
+    "entry": "windows-aero"
+  },
+  {
+    "id": "en-m216",
+    "language": "en",
+    "question": "a dropdown list got cut off and slid under the card below it instead of floating on top",
+    "entry": "z-index"
+  },
+  {
+    "id": "ja-m001",
+    "language": "ja",
+    "question": "マウスを使えない人が一文字のキー操作で特定のボタンへすぐ移動できず困っている",
+    "entry": "access-key"
+  },
+  {
+    "id": "ja-m002",
+    "language": "ja",
+    "question": "モックアップに読み上げの順番やラベルを書き込んで、実装する人に伝えたい",
+    "entry": "accessibility-annotation"
+  },
+  {
+    "id": "ja-m003",
+    "language": "ja",
+    "question": "読み上げだとカードの中身が一個ずつバラバラに読まれ、ひとまとまりに聞こえない",
+    "entry": "accessibility-grouping"
+  },
+  {
+    "id": "ja-m004",
+    "language": "ja",
+    "question": "自作のビューが、ボタンだとか選択中だとかを読み上げに伝えられるようにしたい",
+    "entry": "accessibility-trait"
+  },
+  {
+    "id": "ja-m005",
+    "language": "ja",
+    "question": "入力欄の名前とは別に、入力のルールの注意書きも画面読み上げに伝えたいけど方法が分からない",
+    "entry": "accessible-description"
+  },
+  {
+    "id": "ja-m006",
+    "language": "ja",
+    "question": "それぞれ別の処理を呼び出す項目を縦に並べて、先頭に絵柄、末尾にキー操作の表示を付けたい",
+    "entry": "action-list"
+  },
+  {
+    "id": "ja-m007",
+    "language": "ja",
+    "question": "入力欄にフォーカスを残したまま上下キーで項目を選ぶと、読み上げも選択中の行を伝えた",
+    "entry": "active-descendant"
+  },
+  {
+    "id": "ja-m008",
+    "language": "ja",
+    "question": "腕時計の画面で、赤・緑・青の三重の円が一日の運動に合わせてぐるっと閉じていくのを見た",
+    "entry": "activity-rings"
+  },
+  {
+    "id": "ja-m009",
+    "language": "ja",
+    "question": "スマホ用の画面を拡大しただけのタブレット表示が間延びする。画面の広さごとに構成を変えたい",
+    "entry": "adaptive-layout"
+  },
+  {
+    "id": "ja-m010",
+    "language": "ja",
+    "question": "アニメ再生中にもう一度起動しても、ワープせず今の動きへ新しい動きを上乗せしたい",
+    "entry": "additive-animation"
+  },
+  {
+    "id": "ja-m011",
+    "language": "ja",
+    "question": "配送先の入力で、番地の頭を打つと候補が下に出て、選ぶと郵便番号や市区町村まで一気に埋まった",
+    "entry": "address-autocomplete"
+  },
+  {
+    "id": "ja-m012",
+    "language": "ja",
+    "question": "見た目がきれいなだけで、使いにくいはずのアプリが使いやすいと感じられて不思議だった",
+    "entry": "aesthetic-usability-effect"
+  },
+  {
+    "id": "ja-m013",
+    "language": "ja",
+    "question": "見ただけで押せる、つかめると伝わるように、形や影で操作のヒントを出したい",
+    "entry": "affordance"
+  },
+  {
+    "id": "ja-m014",
+    "language": "ja",
+    "question": "削除を押すと画面が暗くなって、真ん中に『本当に消しますか』と二択の小さな確認が出てきた",
+    "entry": "alert-dialog"
+  },
+  {
+    "id": "ja-m015",
+    "language": "ja",
+    "question": "わざとガタガタで色もうるさいサイトを見た。きれいにまとめる流れに逆らうスタイル",
+    "entry": "anti-design"
+  },
+  {
+    "id": "ja-m016",
+    "language": "ja",
+    "question": "よくやりがちだけど実は逆効果になる作り方を、事前に避けられるよう一覧で知りたい",
+    "entry": "anti-pattern"
+  },
+  {
+    "id": "ja-m017",
+    "language": "ja",
+    "question": "動き出す直前にちょっと逆方向に溜めを作って、キャラクターっぽく見せたい",
+    "entry": "anticipation"
+  },
+  {
+    "id": "ja-m018",
+    "language": "ja",
+    "question": "スマホのホーム画面に並ぶ、自分のサービスのマークを機種ごとの大きさで用意したい",
+    "entry": "app-icons"
+  },
+  {
+    "id": "ja-m019",
+    "language": "ja",
+    "question": "ホーム画面のあの四角い絵を長押ししたら、新規作成みたいな項目が小さなメニューで出てきた",
+    "entry": "app-shortcut"
+  },
+  {
+    "id": "ja-m020",
+    "language": "ja",
+    "question": "昔のMacみたいに、ボタンが水滴のようにツヤツヤで半透明の画面を見た",
+    "entry": "aqua"
+  },
+  {
+    "id": "ja-m021",
+    "language": "ja",
+    "question": "小文字のbやhの上に突き出る部分が長いフォントと短いフォントを使い分けたい",
+    "entry": "ascender"
+  },
+  {
+    "id": "ja-m022",
+    "language": "ja",
+    "question": "登録フォームで、保存済みの住所や名前がワンタップで入力欄に入ってくれるようにしたい",
+    "entry": "autofill"
+  },
+  {
+    "id": "ja-m023",
+    "language": "ja",
+    "question": "ずっと下にスクロールしたら、右下に上向き矢印のボタンが出てきて、押すと最上部に戻った",
+    "entry": "back-to-top"
+  },
+  {
+    "id": "ja-m024",
+    "language": "ja",
+    "question": "ベルのマークの右上に赤い丸で未読の件数が小さく載っていた",
+    "entry": "badge"
+  },
+  {
+    "id": "ja-m025",
+    "language": "ja",
+    "question": "ページの一番上に横幅いっぱいで、お知らせや警告を目立たせて表示したい",
+    "entry": "banner"
+  },
+  {
+    "id": "ja-m026",
+    "language": "ja",
+    "question": "昔のソフトのボタンみたいに、ふちが立体的に浮き出して感じられる文字や枠を見た",
+    "entry": "bevel-and-emboss"
+  },
+  {
+    "id": "ja-m027",
+    "language": "ja",
+    "question": "右から左に書く言語の文章に英語や数字が入ると、並び順や記号の位置がおかしくなる",
+    "entry": "bidirectional-text"
+  },
+  {
+    "id": "ja-m028",
+    "language": "ja",
+    "question": "日付と著者名の下に長い文章と見出しと画像が縦に並ぶ、読み物のページを見かけた",
+    "entry": "blog-post"
+  },
+  {
+    "id": "ja-m029",
+    "language": "ja",
+    "question": "どのサイトにも載っている、見出しでも注釈でもない一番ふつうの長い文章の部分",
+    "entry": "body-text"
+  },
+  {
+    "id": "ja-m030",
+    "language": "ja",
+    "question": "画面の下から指でスッと引き上げられる、途中で止まる白い面に詳細を載せたい",
+    "entry": "bottom-sheet"
+  },
+  {
+    "id": "ja-m031",
+    "language": "ja",
+    "question": "読みやすい細い文章幅に収めると、大きな写真や表まで窮屈に小さくなってしまう",
+    "entry": "breakout"
+  },
+  {
+    "id": "ja-m032",
+    "language": "ja",
+    "question": "写真と文字を整列からわざとずらして重ね、雑誌のようにリズムのある配置にしたい",
+    "entry": "broken-grid"
+  },
+  {
+    "id": "ja-m033",
+    "language": "ja",
+    "question": "文字を選んでも書式ボタンが遠い上の方にあって、マウスを何度も往復させるのが面倒",
+    "entry": "bubble-menu"
+  },
+  {
+    "id": "ja-m034",
+    "language": "ja",
+    "question": "クリックすると送信や保存が始まる、押せる見た目の四角いやつを作りたい",
+    "entry": "button"
+  },
+  {
+    "id": "ja-m035",
+    "language": "ja",
+    "question": "関連する複数の押せる部品を隙間なく横にくっつけて、ひと続きの帯に見せたい",
+    "entry": "button-group"
+  },
+  {
+    "id": "ja-m036",
+    "language": "ja",
+    "question": "視線計測で、毎行同じ出だしの箇条書きだと、その頭の言葉を読み飛ばしていた",
+    "entry": "bypassing-pattern"
+  },
+  {
+    "id": "ja-m037",
+    "language": "ja",
+    "question": "ドキュメント内で、注意や補足を色付きの背景と小さなアイコン付きの囲みで目立たせたい",
+    "entry": "callout"
+  },
+  {
+    "id": "ja-m038",
+    "language": "ja",
+    "question": "同じ文字サイズなのに、書体によって大文字の上端の高さが違って見える",
+    "entry": "cap-height"
+  },
+  {
+    "id": "ja-m039",
+    "language": "ja",
+    "question": "画像と見出しと説明がバラバラに散らばって、どこまでが一つの話題の塊か分からない",
+    "entry": "card"
+  },
+  {
+    "id": "ja-m040",
+    "language": "ja",
+    "question": "商品の一覧を縦に一列でだらだら並べると長すぎて、比較しにくいし画面の横幅も余る",
+    "entry": "card-grid"
+  },
+  {
+    "id": "ja-m041",
+    "language": "ja",
+    "question": "トップページに載せたい写真が十枚あるのに、一度に並べると場所を取りすぎて他が見えなくなる",
+    "entry": "carousel"
+  },
+  {
+    "id": "ja-m042",
+    "language": "ja",
+    "question": "該当する項目をいくつでも選ばせたいのに、選択肢が一つしか選べない作りになってしまっている",
+    "entry": "checkbox"
+  },
+  {
+    "id": "ja-m043",
+    "language": "ja",
+    "question": "オンラインショップで買い物かごのあとに、住所と支払い方法を入れて注文を完了させるページ",
+    "entry": "checkout-page"
+  },
+  {
+    "id": "ja-m044",
+    "language": "ja",
+    "question": "リストの各行の右端に、タップすると次へ進めると分かる小さな「>」形の矢印を付けたい",
+    "entry": "chevron"
+  },
+  {
+    "id": "ja-m045",
+    "language": "ja",
+    "question": "検索で選んだ条件が角の丸い小さなラベルになって並んでいて、×を押すと外せる表示",
+    "entry": "chip"
+  },
+  {
+    "id": "ja-m046",
+    "language": "ja",
+    "question": "画面を見た人が考えることの量で疲れないように、一度に頭を使わせる負担を減らす設計にしたい",
+    "entry": "cognitive-load"
+  },
+  {
+    "id": "ja-m047",
+    "language": "ja",
+    "question": "ブランドの青やグレーが明るさ順に10段階くらい帯状に並んだ見本を見た",
+    "entry": "color-palette"
+  },
+  {
+    "id": "ja-m048",
+    "language": "ja",
+    "question": "なめらかに色が変わる四角い面で丸い印を動かし、横の虹色の帯で好きな色を選ぶ部品を見た",
+    "entry": "color-picker"
+  },
+  {
+    "id": "ja-m049",
+    "language": "ja",
+    "question": "設定画面で今選んでいるのが#3B82F6みたいな文字だけで、見た目が分からないと言われた",
+    "entry": "color-well"
+  },
+  {
+    "id": "ja-m050",
+    "language": "ja",
+    "question": "入力するたびに選択肢が絞られて、一覧から選ぶことも直接書き込むこともできる欄を作りたい",
+    "entry": "combobox"
+  },
+  {
+    "id": "ja-m051",
+    "language": "ja",
+    "question": "Cmd+Kで画面の真ん中に検索ボックスが出て、機能を文字で探してそのまま実行できるやつ",
+    "entry": "command-palette"
+  },
+  {
+    "id": "ja-m052",
+    "language": "ja",
+    "question": "記事を読んだ人が感想や質問を書き込める場所がなくて、読者とのやり取りが全然生まれない",
+    "entry": "comment"
+  },
+  {
+    "id": "ja-m053",
+    "language": "ja",
+    "question": "加工前後の写真が1枚に重なり、中央の仕切りをつまんで横へ動かすと見える範囲が変わる",
+    "entry": "comparison-slider"
+  },
+  {
+    "id": "ja-m054",
+    "language": "ja",
+    "question": "プランごとの機能の有無を○と×で、縦横の格子状に並べて違いが一目で分かるようにしたい",
+    "entry": "comparison-table"
+  },
+  {
+    "id": "ja-m055",
+    "language": "ja",
+    "question": "腕時計型の端末の文字盤に、時刻のほかに天気や歩数を示す小さな枠が並んでいる",
+    "entry": "complication"
+  },
+  {
+    "id": "ja-m056",
+    "language": "ja",
+    "question": "ファイルを消そうとしたら、本当にいいですかと小さな窓が出て、キャンセルか実行を選ばされた",
+    "entry": "confirmation-dialog"
+  },
+  {
+    "id": "ja-m057",
+    "language": "ja",
+    "question": "画面幅が広くても中身が横に伸びすぎないよう、中央に最大幅を決めて収めたい",
+    "entry": "container"
+  },
+  {
+    "id": "ja-m058",
+    "language": "ja",
+    "question": "薄いグレーの文字が背景に溶けて、視力の弱い人が読めないと指摘された。最低限の基準は？",
+    "entry": "contrast-minimum-aa"
+  },
+  {
+    "id": "ja-m059",
+    "language": "ja",
+    "question": "コマンドを手で範囲選択するのが面倒で失敗する。1回押すだけで貼り付け可能な状態にしたい",
+    "entry": "copy-button"
+  },
+  {
+    "id": "ja-m060",
+    "language": "ja",
+    "question": "ページを開くと売上の数字が0からぐんぐん増えて最終値で止まる演出を入れたい",
+    "entry": "count-up"
+  },
+  {
+    "id": "ja-m061",
+    "language": "ja",
+    "question": "スライドで前の画像が薄れつつ次の画像が浮かび上がるように切り替えたい",
+    "entry": "crossfade"
+  },
+  {
+    "id": "ja-m062",
+    "language": "ja",
+    "question": "width: 100%にパディングも足すと、要素が親の枠に収まらず外へ飛び出してしまう",
+    "entry": "css-box-model"
+  },
+  {
+    "id": "ja-m063",
+    "language": "ja",
+    "question": "縦と横の両方向に区切って、要素を好きなマスに置きたい",
+    "entry": "css-grid-layout"
+  },
+  {
+    "id": "ja-m064",
+    "language": "ja",
+    "question": "ボタンにマウスを乗せると、色や大きさがふわっとゆっくり変わる動き",
+    "entry": "css-transition"
+  },
+  {
+    "id": "ja-m065",
+    "language": "ja",
+    "question": "ポインターに合わせて、真っ暗な画面の一部だけを丸く照らす光がついてくる効果",
+    "entry": "cursor-spotlight"
+  },
+  {
+    "id": "ja-m066",
+    "language": "ja",
+    "question": "夜にスマホを見ると画面が白くてまぶしい、目に優しい暗めの配色にしたい",
+    "entry": "dark-mode"
+  },
+  {
+    "id": "ja-m067",
+    "language": "ja",
+    "question": "スマホ側で夜用の見た目にしているのに、うちのサイトだけ真っ白なまま表示される",
+    "entry": "dark-mode-system-setting"
+  },
+  {
+    "id": "ja-m068",
+    "language": "ja",
+    "question": "ログインすると最初に数字のカードやグラフがずらっと並んでいる管理画面",
+    "entry": "dashboard"
+  },
+  {
+    "id": "ja-m069",
+    "language": "ja",
+    "question": "エクセルみたいにセルを直接クリックして編集できて、列の幅も変えられる一覧",
+    "entry": "data-grid"
+  },
+  {
+    "id": "ja-m070",
+    "language": "ja",
+    "question": "名前や金額を行と列で見やすく並べて、ヘッダーを押すと並び替えできる一覧を作りたい",
+    "entry": "data-table"
+  },
+  {
+    "id": "ja-m071",
+    "language": "ja",
+    "question": "予約の入力欄に、みんなバラバラな書き方で年月日を打ってくるので困っている",
+    "entry": "date-picker"
+  },
+  {
+    "id": "ja-m072",
+    "language": "ja",
+    "question": "折りたためる行だと伝わらない。行頭に開閉で向きが変わる小さな矢印を付けたい",
+    "entry": "disclosure-triangle"
+  },
+  {
+    "id": "ja-m073",
+    "language": "ja",
+    "question": "メニューの項目グループの間に、うっすら一本だけ引いてある細い線",
+    "entry": "divider"
+  },
+  {
+    "id": "ja-m074",
+    "language": "ja",
+    "question": "よく使うアプリをいちいち探して開くのが面倒。画面の端にいつでも並べておきたい",
+    "entry": "dock"
+  },
+  {
+    "id": "ja-m075",
+    "language": "ja",
+    "question": "メールのアイコンの角に、赤い丸と未読の数字が重なって出ている",
+    "entry": "dock-badge"
+  },
+  {
+    "id": "ja-m076",
+    "language": "ja",
+    "question": "項目を押すとその場で中身が入れ替わって深い階層に進み、戻るボタンで上に戻れる一覧を作りたい",
+    "entry": "drill-down-menu"
+  },
+  {
+    "id": "ja-m077",
+    "language": "ja",
+    "question": "各行に編集や削除のボタンを並べたらボタンだらけに。押したときだけ選択肢を出したい",
+    "entry": "dropdown-menu"
+  },
+  {
+    "id": "ja-m078",
+    "language": "ja",
+    "question": "動き出しは速くて、最後に向かってだんだん減速してぴたっと止まるアニメーションにしたい",
+    "entry": "ease-out"
+  },
+  {
+    "id": "ja-m079",
+    "language": "ja",
+    "question": "パネルが滑り出す瞬間はおだやかで、中盤は勢いよく、着地はそっと収まる動かし方",
+    "entry": "easing"
+  },
+  {
+    "id": "ja-m080",
+    "language": "ja",
+    "question": "デザインカンプを見ると、余白もボタンのサイズも全部ある小さな数の倍数でそろっている",
+    "entry": "eight-point-grid"
+  },
+  {
+    "id": "ja-m081",
+    "language": "ja",
+    "question": "カードの下にうっすら影が落ちていて、紙が少し浮いているように見える",
+    "entry": "elevation"
+  },
+  {
+    "id": "ja-m082",
+    "language": "ja",
+    "question": "データが何もない新規ユーザーに、真っ白な画面を見せず次の行動を案内する表示を作りたい",
+    "entry": "empty-state"
+  },
+  {
+    "id": "ja-m083",
+    "language": "ja",
+    "question": "入力ミスがあったとき、どの欄が間違っているかを色だけでなく文字でも利用者に伝えたい",
+    "entry": "error-identification"
+  },
+  {
+    "id": "ja-m084",
+    "language": "ja",
+    "question": "失敗したとき、原因と直し方がひと目でわかる文言を画面に出したい。書き方のコツを知りたい",
+    "entry": "error-message"
+  },
+  {
+    "id": "ja-m085",
+    "language": "ja",
+    "question": "SNSみたいに投稿が縦にずらっと並んで、下へスクロールし続けられる画面を作りたい",
+    "entry": "feed-layout"
+  },
+  {
+    "id": "ja-m086",
+    "language": "ja",
+    "question": "フォームの中で関係の深い項目どうしを、囲み線と小見出しで一かたまりに見せたい",
+    "entry": "fieldset"
+  },
+  {
+    "id": "ja-m087",
+    "language": "ja",
+    "question": "画像の説明文が本文に埋もれて、どの写真の説明なのか読者に伝わらない",
+    "entry": "figure"
+  },
+  {
+    "id": "ja-m088",
+    "language": "ja",
+    "question": "要素を横並びにしたいのにfloatだと高さがそろわず、縦中央にも置けなくて困っている",
+    "entry": "flexbox-layout"
+  },
+  {
+    "id": "ja-m089",
+    "language": "ja",
+    "question": "数字の札が上からパタパタ落ちるようにめくれて、時刻が変わる表示を作りたい",
+    "entry": "flip-clock"
+  },
+  {
+    "id": "ja-m090",
+    "language": "ja",
+    "question": "スマホの右下に、画面を動かしても付いてくる丸い印があり、タップで新規作成が始まった",
+    "entry": "floating-action-button"
+  },
+  {
+    "id": "ja-m091",
+    "language": "ja",
+    "question": "入力欄の中に書いてあった小さい項目名が、文字を打ち始めるとふわっと上に移動して縮んだ",
+    "entry": "floating-label"
+  },
+  {
+    "id": "ja-m092",
+    "language": "ja",
+    "question": "ページ上のメニューが端から少し離れて、丸い角のカプセル型で画面についてくる",
+    "entry": "floating-navbar"
+  },
+  {
+    "id": "ja-m093",
+    "language": "ja",
+    "question": "タブ移動で選ばれた要素だけ目立つ囲みを出して、マウス操作では何も付けない設定",
+    "entry": "focus-visible"
+  },
+  {
+    "id": "ja-m094",
+    "language": "ja",
+    "question": "見出しと本文の太さが同じで、どこが大事なのか目に入らず、全部がのっぺり見える",
+    "entry": "font-weight"
+  },
+  {
+    "id": "ja-m095",
+    "language": "ja",
+    "question": "入力欄がバラバラに置かれていて、まとめて送信できず、Enterを押しても何も起きない",
+    "entry": "form"
+  },
+  {
+    "id": "ja-m096",
+    "language": "ja",
+    "question": "管理画面に、半円の中を針や色付きの帯が動いて現在の値を指す、丸いメーターがあった",
+    "entry": "gauge"
+  },
+  {
+    "id": "ja-m097",
+    "language": "ja",
+    "question": "近い物や似た色の物が自然とひとまとまりに見える、人の目の見え方の決まりを使って整理したい",
+    "entry": "gestalt-principles"
+  },
+  {
+    "id": "ja-m098",
+    "language": "ja",
+    "question": "カードが隣とぴったりくっついて窮屈に見える。列のあいだの余白をそろえたい",
+    "entry": "gutter"
+  },
+  {
+    "id": "ja-m099",
+    "language": "ja",
+    "question": "段落の先頭のカギ括弧や引用符だけ左の余白にはみ出させて、文字の頭を縦にそろえたい",
+    "entry": "hanging-punctuation"
+  },
+  {
+    "id": "ja-m100",
+    "language": "ja",
+    "question": "ページが長くて、どこに何が書いてあるのか流し読みできず、目的の段落を探しにくい",
+    "entry": "heading"
+  },
+  {
+    "id": "ja-m101",
+    "language": "ja",
+    "question": "デザインツールで選んだ色を、シャープ記号に続く六桁の英数字としてCSSに貼り付けたい",
+    "entry": "hex-color-code"
+  },
+  {
+    "id": "ja-m102",
+    "language": "ja",
+    "question": "お客さんがロゴを押しても戻る先がなく、サイトの入口がどこか迷子になる",
+    "entry": "home-page"
+  },
+  {
+    "id": "ja-m103",
+    "language": "ja",
+    "question": "ボタンの上にカーソルを乗せても何も変わらず、押せるのかどうか分からないと言われる",
+    "entry": "hover"
+  },
+  {
+    "id": "ja-m104",
+    "language": "ja",
+    "question": "マウスを重ねた時だけ、画像がじわっと拡大して文字が浮かび上がるような動きを付けたい",
+    "entry": "hover-effect"
+  },
+  {
+    "id": "ja-m105",
+    "language": "ja",
+    "question": "ページに写真を貼って、スマホでも画面幅に収まって読み込みが遅れても枠が崩れないようにしたい",
+    "entry": "image"
+  },
+  {
+    "id": "ja-m106",
+    "language": "ja",
+    "question": "写真の設定に、ドラッグで放り込める置き場がなく、ファイル選択しか手がないのが不便",
+    "entry": "image-well"
+  },
+  {
+    "id": "ja-m107",
+    "language": "ja",
+    "question": "表の文字を押すとそのまま書き換えられる状態になって、Enterで保存される画面を見た",
+    "entry": "inline-edit"
+  },
+  {
+    "id": "ja-m108",
+    "language": "ja",
+    "question": "エディタで選んだ要素の大きさ・余白・色などを右側のパネルで変えられるようにしたい",
+    "entry": "inspector"
+  },
+  {
+    "id": "ja-m109",
+    "language": "ja",
+    "question": "書名や外来語を本文と区別したいが、太字だと主張が強すぎて目立ちすぎる",
+    "entry": "italic"
+  },
+  {
+    "id": "ja-m110",
+    "language": "ja",
+    "question": "マウスが使えない人が、Tabキーだけで画面の要素を順に移動して操作しているのを見た",
+    "entry": "keyboard-accessibility"
+  },
+  {
+    "id": "ja-m111",
+    "language": "ja",
+    "question": "行って戻るだけでなく、途中で何段階も形が変わる演出をずっと繰り返したいが方法が分からない",
+    "entry": "keyframe-animation"
+  },
+  {
+    "id": "ja-m112",
+    "language": "ja",
+    "question": "広告から来た人に商品の魅力を一枚で伝えて、最後に申し込みボタンへ誘導する画面を作りたい",
+    "entry": "landing-page"
+  },
+  {
+    "id": "ja-m113",
+    "language": "ja",
+    "question": "関連する項目は近づけて、別のまとまりとは距離を空けて、並べ方だけで関係が伝わるようにしたい",
+    "entry": "law-of-proximity"
+  },
+  {
+    "id": "ja-m114",
+    "language": "ja",
+    "question": "文字同士がくっついて読みにくい、大きい文字のすき間を少し空けたい",
+    "entry": "letter-spacing"
+  },
+  {
+    "id": "ja-m115",
+    "language": "ja",
+    "question": "電池残量や音量のように、今どのくらいかを小さな棒で見せる部品を作りたい",
+    "entry": "level-indicator"
+  },
+  {
+    "id": "ja-m116",
+    "language": "ja",
+    "question": "株価アプリで、日ごとの値段の上がり下がりが、点をつないだギザギザの形で右へ続いていた",
+    "entry": "line-chart"
+  },
+  {
+    "id": "ja-m117",
+    "language": "ja",
+    "question": "商品一覧で、長い説明文が数行で途中までしか出ず、最後が「…」になっていた",
+    "entry": "line-clamp"
+  },
+  {
+    "id": "ja-m118",
+    "language": "ja",
+    "question": "背景がのっぺりして寂しいので、左から右へ色が少しずつ変わっていくようにしたい",
+    "entry": "linear-gradient"
+  },
+  {
+    "id": "ja-m119",
+    "language": "ja",
+    "question": "ユーザーがどの文字を押せば別のページに飛べるのか分からず、迷っている",
+    "entry": "link"
+  },
+  {
+    "id": "ja-m120",
+    "language": "ja",
+    "question": "iPhoneの新しいOSで、ボタンが透けて後ろの景色がとろっと歪んで見えた",
+    "entry": "liquid-glass"
+  },
+  {
+    "id": "ja-m121",
+    "language": "ja",
+    "question": "同じ種類の項目が画面にばらばらに散らばっていて探しにくい。縦にきれいに揃えて並べたい",
+    "entry": "list"
+  },
+  {
+    "id": "ja-m122",
+    "language": "ja",
+    "question": "ドロップダウンだと選択肢が隠れて不便。最初から複数の候補が見えていて一つ選べる欄がほしい",
+    "entry": "listbox"
+  },
+  {
+    "id": "ja-m123",
+    "language": "ja",
+    "question": "ロック画面に、配達やタイマーの進み具合がリアルタイムで更新され続けるカードを出したい",
+    "entry": "live-activity"
+  },
+  {
+    "id": "ja-m124",
+    "language": "ja",
+    "question": "お知らせが右端から現れて左端へ消えるのを繰り返す帯を、ページの上に付けたい",
+    "entry": "marquee"
+  },
+  {
+    "id": "ja-m125",
+    "language": "ja",
+    "question": "画面の幅に応じてCSSの見た目を切り替えて、スマホとパソコンで配置を変えたい",
+    "entry": "media-queries"
+  },
+  {
+    "id": "ja-m126",
+    "language": "ja",
+    "question": "ボタンを並べすぎて画面が散らかっている。操作をひとまとめにして、押した時だけ出したい",
+    "entry": "menu"
+  },
+  {
+    "id": "ja-m127",
+    "language": "ja",
+    "question": "ウィンドウを開かなくても、画面上端の時計やWi-Fiの並びから素早く操作できるようにしたい",
+    "entry": "menu-bar-extra"
+  },
+  {
+    "id": "ja-m128",
+    "language": "ja",
+    "question": "削除ボタンを押したら、画面の真ん中に確認の枠が出て、後ろは暗くなって触れなくなった",
+    "entry": "modal"
+  },
+  {
+    "id": "ja-m129",
+    "language": "ja",
+    "question": "新聞のように、記事の文章が左右に何本かに分かれ、下まで読むと隣の帯の上から続いていた",
+    "entry": "multi-column-layout"
+  },
+  {
+    "id": "ja-m130",
+    "language": "ja",
+    "question": "入力欄で候補を選ぶたびに、小さな札みたいなものが横に増えていく欄を見た",
+    "entry": "multi-select"
+  },
+  {
+    "id": "ja-m131",
+    "language": "ja",
+    "question": "アプリの主要な画面を行き来しにくくてユーザーが迷う。画面の下端に常に出る切り替えがほしい",
+    "entry": "navigation-bar"
+  },
+  {
+    "id": "ja-m132",
+    "language": "ja",
+    "question": "タブレットだと下のタブが横に間延びして押しにくい。左端に細く縦に並べたい",
+    "entry": "navigation-rail"
+  },
+  {
+    "id": "ja-m133",
+    "language": "ja",
+    "question": "ごつい黒枠と、くっきりずれた影を付けた派手な原色のカードが並ぶサイトを見た",
+    "entry": "neobrutalism"
+  },
+  {
+    "id": "ja-m134",
+    "language": "ja",
+    "question": "数字が一瞬で入れ替わるだけで、増えたことが伝わらず味気ない",
+    "entry": "odometer"
+  },
+  {
+    "id": "ja-m135",
+    "language": "ja",
+    "question": "初めて使う人が迷わないよう、最初の数分で使い方を案内する流れを入れたい",
+    "entry": "onboarding"
+  },
+  {
+    "id": "ja-m136",
+    "language": "ja",
+    "question": "SMSで届く6桁の数字を打つ欄が使いづらくて、入力ミスが多いと言われる",
+    "entry": "one-time-code-input"
+  },
+  {
+    "id": "ja-m137",
+    "language": "ja",
+    "question": "無効のボタンが薄くなって、後ろの背景がうっすら透けて見えていた",
+    "entry": "opacity"
+  },
+  {
+    "id": "ja-m138",
+    "language": "ja",
+    "question": "ページの底に段落の書き出し一行だけが置き去りになる組版の乱れを直す方法",
+    "entry": "orphan"
+  },
+  {
+    "id": "ja-m139",
+    "language": "ja",
+    "question": "Finderの一覧で三角マークを押すと、フォルダの中身が下にインデントされて広がった",
+    "entry": "outline-view"
+  },
+  {
+    "id": "ja-m140",
+    "language": "ja",
+    "question": "ボタンの中で文字が端ぎりぎりに寄っていて息苦しい、周りにゆとりを持たせたい",
+    "entry": "padding"
+  },
+  {
+    "id": "ja-m141",
+    "language": "ja",
+    "question": "ブラウザのタブがどれも同じ文言で、読み上げ利用者に今どこにいるか伝わらないと言われた",
+    "entry": "page-title"
+  },
+  {
+    "id": "ja-m142",
+    "language": "ja",
+    "question": "動画を見ながら別のアプリを開いたら、動画が小さな窓になって隅に浮いたままだった",
+    "entry": "picture-in-picture"
+  },
+  {
+    "id": "ja-m143",
+    "language": "ja",
+    "question": "ボタンが四角すぎて硬い印象になる、両端が丸いやわらかい形にしたい",
+    "entry": "pill"
+  },
+  {
+    "id": "ja-m144",
+    "language": "ja",
+    "question": "読み込み中、本文の代わりに灰色の細長い帯が並んでいて、チカチカ光っていた",
+    "entry": "placeholder"
+  },
+  {
+    "id": "ja-m145",
+    "language": "ja",
+    "question": "テキスト欄に薄い灰色で例文を出しておき、書き始めると消える仕組みを作りたい",
+    "entry": "placeholder-text"
+  },
+  {
+    "id": "ja-m146",
+    "language": "ja",
+    "question": "アイコンを押したら脇に小さな吹き出しが開き、離れた所をクリックすると消えた",
+    "entry": "popover"
+  },
+  {
+    "id": "ja-m147",
+    "language": "ja",
+    "question": "どの画面でも操作できる部分が決まった同じ青で揃っていて、統一感があった",
+    "entry": "primary-color"
+  },
+  {
+    "id": "ja-m148",
+    "language": "ja",
+    "question": "新しい機能が全然触られないので、初回に画面上のポイントを一つずつ案内していく流れを入れたい",
+    "entry": "product-tour"
+  },
+  {
+    "id": "ja-m149",
+    "language": "ja",
+    "question": "他のユーザーが誰か分からず信頼できない、顔写真や自己紹介を載せる画面がほしい",
+    "entry": "profile-page"
+  },
+  {
+    "id": "ja-m150",
+    "language": "ja",
+    "question": "ダウンロード中、横長の細い帯が左から少しずつ塗りつぶされて完了に近づいていた",
+    "entry": "progress-bar"
+  },
+  {
+    "id": "ja-m151",
+    "language": "ja",
+    "question": "保存を押したら、くるくる回る輪っかが出てしばらく待たされた後に完了した",
+    "entry": "progress-indicator"
+  },
+  {
+    "id": "ja-m152",
+    "language": "ja",
+    "question": "ダウンロード中のアイコンの周りを、細い円がぐるっと埋めていって、一周したら完了していた",
+    "entry": "progress-ring"
+  },
+  {
+    "id": "ja-m153",
+    "language": "ja",
+    "question": "入力欄にステータスや担当者といった項目名を選んで値を入れ、条件を並べて一覧を絞り込みたい",
+    "entry": "property-filter"
+  },
+  {
+    "id": "ja-m154",
+    "language": "ja",
+    "question": "申し込みフォームで、小さな丸が並んでいて、ひとつ選ぶと中に点が入り、他の選択は外れる",
+    "entry": "radio-button"
+  },
+  {
+    "id": "ja-m155",
+    "language": "ja",
+    "question": "グリッドで見た目の並びを入れ替えたら、Tabキーで進む順番が画面とずれて混乱すると言われた",
+    "entry": "reading-flow"
+  },
+  {
+    "id": "ja-m156",
+    "language": "ja",
+    "question": "スクリーンリーダーで聞くと、先頭の見出しより前に、画面の下の方のリンクが聞こえてくる",
+    "entry": "reading-order"
+  },
+  {
+    "id": "ja-m157",
+    "language": "ja",
+    "question": "スマホでアニメ効果をオフにしたら、サイトのスライドやフェードが消えてぱっと切り替わった",
+    "entry": "reduced-motion"
+  },
+  {
+    "id": "ja-m158",
+    "language": "ja",
+    "question": "ウィンドウの右下の角に斜めの線が並んだ印があって、つかんで引っぱると大きさが変わった",
+    "entry": "resize-handle"
+  },
+  {
+    "id": "ja-m159",
+    "language": "ja",
+    "question": "端末の画面サイズに合わせて、写真のファイルを軽いものと精細なものに切り替え、表示の待ち時間を減らしたい",
+    "entry": "responsive-images"
+  },
+  {
+    "id": "ja-m160",
+    "language": "ja",
+    "question": "カラーピッカーに0〜255の数字が三つ並んでいて、数を変えると色が変わった",
+    "entry": "rgb-color"
+  },
+  {
+    "id": "ja-m161",
+    "language": "ja",
+    "question": "コメントを書く欄の上に太字や斜体を選べる小さなボタンが並び、見たまま装飾して書けた",
+    "entry": "rich-text-editor"
+  },
+  {
+    "id": "ja-m162",
+    "language": "ja",
+    "question": "段落の切れ目に、ページ幅いっぱいの細い横棒を一本入れて話題が変わるのを示したい",
+    "entry": "rule"
+  },
+  {
+    "id": "ja-m163",
+    "language": "ja",
+    "question": "受信メールの自動仕分けで、条件と実行内容を行ごとに足していく設定画面を見た",
+    "entry": "rule-editor"
+  },
+  {
+    "id": "ja-m164",
+    "language": "ja",
+    "question": "ポップアップを出しても背景が明るいままで目立たず、後ろの画面も押せてしまうと苦情が来る",
+    "entry": "scrim"
+  },
+  {
+    "id": "ja-m165",
+    "language": "ja",
+    "question": "横に長いリストの端で文字が急にバッサリ切れて見えて、まだ続きがあると気づいてもらえない",
+    "entry": "scroll-edge-fade"
+  },
+  {
+    "id": "ja-m166",
+    "language": "ja",
+    "question": "下へ進んでもずっと同じ見た目で単調だと言われるので、見えた所から順に現れる演出がほしい",
+    "entry": "scroll-reveal"
+  },
+  {
+    "id": "ja-m167",
+    "language": "ja",
+    "question": "長いページで今どのあたりにいるのか見えず、つまんで一気に動かす部品もなくて困っている",
+    "entry": "scrollbar"
+  },
+  {
+    "id": "ja-m168",
+    "language": "ja",
+    "question": "キーワードに合う商品を一覧で並べて、絞り込みや並べ替えもできる画面を作りたい",
+    "entry": "search-results-page"
+  },
+  {
+    "id": "ja-m169",
+    "language": "ja",
+    "question": "成功は緑、警告は黄、エラーは赤と、状態を伝える役割ごとに名前を付けてテーマに登録したい",
+    "entry": "semantic-colors"
+  },
+  {
+    "id": "ja-m170",
+    "language": "ja",
+    "question": "歯車のアイコンを押すと、通知や言語やテーマを変えられる画面が開いた",
+    "entry": "settings"
+  },
+  {
+    "id": "ja-m171",
+    "language": "ja",
+    "question": "画面の端から滑り出てきて、背景の上に重なる追加情報用のパネルを作りたい",
+    "entry": "sheet"
+  },
+  {
+    "id": "ja-m172",
+    "language": "ja",
+    "question": "アプリを開いたら最初にメールとパスワードを入れる画面が出て、下に新規登録のリンクがあった",
+    "entry": "sign-in-page"
+  },
+  {
+    "id": "ja-m173",
+    "language": "ja",
+    "question": "どのページでも一番上に表示される、ロゴとメニューリンクが並ぶ帯を作りたい",
+    "entry": "site-header"
+  },
+  {
+    "id": "ja-m174",
+    "language": "ja",
+    "question": "Tabキーを最初に押したら、画面の左上に「本文へ移動」という文字が急に現れた",
+    "entry": "skip-link"
+  },
+  {
+    "id": "ja-m175",
+    "language": "ja",
+    "question": "つまみをドラッグして、価格の範囲や音量を連続的に調整できる部品を付けたい",
+    "entry": "slider"
+  },
+  {
+    "id": "ja-m176",
+    "language": "ja",
+    "question": "余白の数値が画面ごとにバラバラで、7pxや13pxが混ざって統一感がない",
+    "entry": "spacing-scale"
+  },
+  {
+    "id": "ja-m177",
+    "language": "ja",
+    "question": "データを待っている間、小さな丸い輪っかがくるくる回り続けていた",
+    "entry": "spinner"
+  },
+  {
+    "id": "ja-m178",
+    "language": "ja",
+    "question": "画面全体が一つの内容だけだと単調。左右半分ずつ違う内容を同時に見せたい",
+    "entry": "split-screen-layout"
+  },
+  {
+    "id": "ja-m179",
+    "language": "ja",
+    "question": "Macのメールのように、一覧と本文が横に二つ並んで、間の仕切りを引っ張って幅を変えられた",
+    "entry": "split-view"
+  },
+  {
+    "id": "ja-m180",
+    "language": "ja",
+    "question": "売上の数字を縦横に並べて自分で書き換え、合計を自動計算させたいのに、そういう画面がない",
+    "entry": "spreadsheet"
+  },
+  {
+    "id": "ja-m181",
+    "language": "ja",
+    "question": "ある画面で、パーツが縦一列に同じ間隔で並んでいて、向きを横にも切り替えられていた",
+    "entry": "stack"
+  },
+  {
+    "id": "ja-m182",
+    "language": "ja",
+    "question": "エディタの下端に、行番号や保存済みかどうかを常に出しておく細い帯を付けたい",
+    "entry": "status-bar"
+  },
+  {
+    "id": "ja-m183",
+    "language": "ja",
+    "question": "メッセージアプリで連絡相手が今ログイン中かどうかを、文字ではなく小さな印だけで見分けられるようにしたい",
+    "entry": "status-dot"
+  },
+  {
+    "id": "ja-m184",
+    "language": "ja",
+    "question": "長いページを下へ読み進めても、見出しの行だけは画面上端に残り続けるようにしたい",
+    "entry": "sticky-positioning"
+  },
+  {
+    "id": "ja-m185",
+    "language": "ja",
+    "question": "項目にマウスを乗せると、その右側に関連する選択肢の小さな一覧が横に開くようにしたい",
+    "entry": "submenu"
+  },
+  {
+    "id": "ja-m186",
+    "language": "ja",
+    "question": "オンとオフをパチッと切り替える、スマホの設定画面にあるような丸い部分が動くボタンを付けたい",
+    "entry": "switch"
+  },
+  {
+    "id": "ja-m187",
+    "language": "ja",
+    "question": "長い説明文を真ん中に寄せたら、行の始まりがバラバラで読みづらいと言われた",
+    "entry": "text-alignment"
+  },
+  {
+    "id": "ja-m188",
+    "language": "ja",
+    "question": "見出しの文字の上下にできる余計な余白を消して、文字の頭と画像の上端をぴったり合わせたい",
+    "entry": "text-box-trim"
+  },
+  {
+    "id": "ja-m189",
+    "language": "ja",
+    "question": "考え中と出る表示の上を、光の帯が左から右へすーっと流れていた",
+    "entry": "text-shimmer"
+  },
+  {
+    "id": "ja-m190",
+    "language": "ja",
+    "question": "説明は二行までにして、あふれた分は最後を三点リーダーにして隠したい",
+    "entry": "text-truncation"
+  },
+  {
+    "id": "ja-m191",
+    "language": "ja",
+    "question": "連絡用の画面で、長文を入れる欄が一行ぶんしか高さがなく、書いた内容が全部見えないとの声がある",
+    "entry": "textarea"
+  },
+  {
+    "id": "ja-m192",
+    "language": "ja",
+    "question": "カードにマウスを近づけると、立体的な板みたいにカーソル側へ角度がついて動いた",
+    "entry": "three-d-tilt"
+  },
+  {
+    "id": "ja-m193",
+    "language": "ja",
+    "question": "保存できたか分からないと言われる。画面を止めず一瞬だけ結果を知らせたい",
+    "entry": "toast"
+  },
+  {
+    "id": "ja-m194",
+    "language": "ja",
+    "question": "表示切り替えで、横にくっついて並んだ小さなボタンのうち選んだ一つだけ色が付いていた",
+    "entry": "toggle-group"
+  },
+  {
+    "id": "ja-m195",
+    "language": "ja",
+    "question": "アイコンだけのボタンにマウスを置いたら、小さな吹き出しで説明が出るようにしたい",
+    "entry": "tooltip"
+  },
+  {
+    "id": "ja-m196",
+    "language": "ja",
+    "question": "リモコンでアプリを選ぶと、画面上部の広い枠にそのおすすめが出る仕組みを作りたい",
+    "entry": "top-shelf"
+  },
+  {
+    "id": "ja-m197",
+    "language": "ja",
+    "question": "スマホでリンクが小さく密集していて、指でタップすると隣が反応してしまう画面があった",
+    "entry": "touch-target-size"
+  },
+  {
+    "id": "ja-m198",
+    "language": "ja",
+    "question": "Macのウィンドウ左上に赤黄緑の小さな丸が並んでいて、閉じたり拡大したりできた",
+    "entry": "traffic-lights"
+  },
+  {
+    "id": "ja-m199",
+    "language": "ja",
+    "question": "列がそろった表の中で、親の行を開閉すると、その下に子の行が入れ子で出るようにしたい",
+    "entry": "tree-grid"
+  },
+  {
+    "id": "ja-m200",
+    "language": "ja",
+    "question": "デザインツールで、画面幅を等分した縦の薄い帯が重なり、部品がそれに沿って置かれていた",
+    "entry": "twelve-column-grid"
+  },
+  {
+    "id": "ja-m201",
+    "language": "ja",
+    "question": "冒頭の紹介文が文字ごとに現れて入力中のように見え、最後に縦線が点滅していた",
+    "entry": "typewriter"
+  },
+  {
+    "id": "ja-m202",
+    "language": "ja",
+    "question": "リンクの文字の下側が、波形や点々、少し離れた太めの線になっていて洒落ていた",
+    "entry": "underline-style"
+  },
+  {
+    "id": "ja-m203",
+    "language": "ja",
+    "question": "ページの中で動く映像が流れていて、再生ボタンと音量のつまみがついてた",
+    "entry": "video"
+  },
+  {
+    "id": "ja-m204",
+    "language": "ja",
+    "question": "スマホで開いたらPC用の画面が縮小されて米粒みたいな文字になってた",
+    "entry": "viewport-meta"
+  },
+  {
+    "id": "ja-m205",
+    "language": "ja",
+    "question": "スマホで文字を打とうとタップしたら、下から現れた入力用の領域が、打っている最中の場所を隠す",
+    "entry": "virtual-keyboard"
+  },
+  {
+    "id": "ja-m206",
+    "language": "ja",
+    "question": "サイドバーが単色で不透明だと、背景から浮いて重たく見えて、ほかのアプリの窓と馴染まない",
+    "entry": "visual-effect-material"
+  },
+  {
+    "id": "ja-m207",
+    "language": "ja",
+    "question": "このサイトは見出しが大きく太くて、先に目に入る順番がはっきりしていて読みやすい",
+    "entry": "visual-hierarchy"
+  },
+  {
+    "id": "ja-m208",
+    "language": "ja",
+    "question": "画面の右上にある点が九つ四角く並んだアイコンを押すと、他のサービスの一覧が出てきた",
+    "entry": "waffle-menu"
+  },
+  {
+    "id": "ja-m209",
+    "language": "ja",
+    "question": "選んだ書体がユーザーの端末に無く、ありふれた別の文字に置き換わって表示されてしまう",
+    "entry": "web-font"
+  },
+  {
+    "id": "ja-m210",
+    "language": "ja",
+    "question": "スマホのアラーム設定で、数字の列を指で上下に回して、中央の枠に合わせると決まる",
+    "entry": "wheel-picker"
+  },
+  {
+    "id": "ja-m211",
+    "language": "ja",
+    "question": "文字のまわりに何も置いてない広い空きがあって、ゆったり上品に見えるサイトだった",
+    "entry": "whitespace"
+  },
+  {
+    "id": "ja-m212",
+    "language": "ja",
+    "question": "待ち受け画面に貼り付けておける、天気とスケジュールを表示し続けるミニ表示枠",
+    "entry": "widget"
+  },
+  {
+    "id": "ja-m213",
+    "language": "ja",
+    "question": "段落の終わりで一単語だけが次の行に落ちてしまい、ぽつんと浮いて見えて格好悪かった",
+    "entry": "widow"
+  },
+  {
+    "id": "ja-m214",
+    "language": "ja",
+    "question": "タイトルバー付きで、ドラッグで動かしたり大きさを変えたり閉じられる四角い領域を作りたい",
+    "entry": "window"
+  },
+  {
+    "id": "ja-m215",
+    "language": "ja",
+    "question": "昔のパソコンで、枠がすりガラスみたいに透けて、後ろがぼやけて見えるのが格好よかった",
+    "entry": "windows-aero"
+  },
+  {
+    "id": "ja-m216",
+    "language": "ja",
+    "question": "ポップアップがほかの要素の裏に隠れてしまう。重なる順番を指定したい",
+    "entry": "z-index"
+  }
+]

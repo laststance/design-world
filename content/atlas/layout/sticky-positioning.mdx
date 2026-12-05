@@ -16,12 +16,22 @@ describedAs:
   - 'the column titles that stay in view while I scroll through hundreds of rows'
   - 'a side menu that follows me down the page instead of scrolling away'
   - 'the bar of buttons that rides along at the top while the rest of the page moves under it'
+  - labels over a data table that keep showing through thousands of rows
+  - letter headings in a contact list that take turns holding the top
+  - heading gets pushed away when the next section's heading arrives
+  - top bar will not hold because an ancestor hides overflow
+  - keep a toolbar at the top edge yet inside normal flow
 describedAsJa:
   - 'ページと一緒に動き、上端に着くとそこで止まる要素'
   - 'スクロールすると上端に張り付く見出し'
   - '何百行もスクロールしても、列の名前だけは見えたまま残るもの'
   - 'ページの下へ進んでも、一緒に付いてきて消えないサイドのメニュー'
   - 'ほかの部分は下を流れていくのに、上でボタンの列だけが乗ったまま動かないもの'
+  - 巨大な表をスクロールしても、上のラベル行だけは見え続けるデータ表
+  - 連絡先リストで、頭文字の見出しが順番に入れ替わりながら上に留まる
+  - 次の見出しが来ると押し出されて消えていく、上に留まっている見出し
+  - 上端で止まる指定をしたのに、祖先要素がはみ出しを隠していて効かない
+  - レイアウトの流れから外さずに、ツールバーを上端に保持しておく書き方
 notTheSameAs: []
 usedFor: 'While a long page scrolls past, a section heading, a table header or a top bar can stay in view. Readers keep their bearings, and the main controls stay within reach with no trip back to the top. Unlike a bar fixed to the window, a sticky element travels with the page until its moment comes, holds, and leaves when its section ends.'
 checks:
@@ -84,11 +94,45 @@ search:
     - along
     - rest
     - moves
+    - labels
+    - data
+    - table
+    - keep
+    - showing
+    - thousands
+    - letter
+    - headings
+    - contact
+    - list
+    - take
+    - turns
+    - holding
+    - gets
+    - pushed
+    - next
+    - section's
+    - arrives
+    - will
+    - hold
+    - because
+    - ancestor
+    - hides
+    - overflow
+    - toolbar
+    - yet
+    - inside
+    - normal
+    - flow
     - ページと一緒に動き、上端に着くとそこで止まる要素
     - スクロールすると上端に張り付く見出し
     - 何百行もスクロールしても、列の名前だけは見えたまま残るもの
     - ページの下へ進んでも、一緒に付いてきて消えないサイドのメニュー
     - ほかの部分は下を流れていくのに、上でボタンの列だけが乗ったまま動かないもの
+    - 巨大な表をスクロールしても、上のラベル行だけは見え続けるデータ表
+    - 連絡先リストで、頭文字の見出しが順番に入れ替わりながら上に留まる
+    - 次の見出しが来ると押し出されて消えていく、上に留まっている見出し
+    - 上端で止まる指定をしたのに、祖先要素がはみ出しを隠していて効かない
+    - レイアウトの流れから外さずに、ツールバーを上端に保持しておく書き方
 ---
 
 <EntryPage />

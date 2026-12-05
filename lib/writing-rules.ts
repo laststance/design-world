@@ -227,8 +227,12 @@ const IRREGULAR_SPELLINGS: ReadonlyArray<readonly [string, string]> = [
   ['jeweler', 'jeweller'],
 ]
 
-/** Each American spelling the site's sentences do not use, in lower case, with the British spelling to write. */
-const BRITISH_OF: ReadonlyMap<string, string> = new Map([
+/**
+ * Each American spelling the site's sentences do not use, in lower case, with the British spelling to write. The
+ * search folds the same pairs (`foldSpelling` in the Blume patch), and `scripts/blume-search-patch.test.ts` holds the two
+ * tables together.
+ */
+export const BRITISH_OF: ReadonlyMap<string, string> = new Map([
   ...SPELLING_FAMILIES.flatMap(([american, british, endings]) =>
     endings.map((ending): [string, string] => [
       `${american}${ending}`,

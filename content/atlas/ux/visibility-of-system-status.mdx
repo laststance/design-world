@@ -13,12 +13,22 @@ describedAs:
   - "an app that says 'Saving…' and then 'All changes saved' so I know my work is safe"
   - "the little 'Sent' and 'Delivered' ticks under a message in a chat"
   - 'a page that does nothing for ten seconds after I press pay and leaves me unsure whether to press again'
+  - spinning indicator after a tap showing the request was accepted
+  - double charges because I tapped again when nothing seemed to happen
+  - cloud sync indicator showing my edits have reached the server
+  - upload percentage counting up while a large file is being sent
+  - button greying out and saying Sending to block a second tap
 describedAsJa:
   - 'アップロード中、保存済み、あと3手順のように、いま何が起きているかを常に知らせる画面'
   - 'いま何をしているのかをアプリが教え続けてくれて、反応があったのか悩まずに済む状態'
   - '「保存しています…」のあと「すべて保存しました」と出て、作業が無事だと分かる表示'
   - 'チャットのメッセージの下に出る「送信済み」「配信済み」の小さなチェック'
   - '支払いを押したあと10秒何も起きず、もう一度押していいのか不安になる画面'
+  - 押した直後にくるくる回る表示が出て、受け付けられたと分かる
+  - 反応がないように見えて何度も押してしまい、二重に請求された
+  - クラウド同期のマークで、編集内容がサーバーへ届いたか確認できる
+  - 大きなファイルを送信中に、パーセントが増えていく表示
+  - 送信中はボタンが灰色になり、二度押しできなくなる仕組み
 notTheSameAs: []
 usedFor: 'After a press on Pay, Upload or Save, the person wants to know whether anything is happening. Spinners, progress bars, step counters and saved messages answer that within a moment. The same answer settles whether to wait, press again or leave. Silence leads to repeated taps, duplicate orders and a lost sense of control.'
 checks:
@@ -92,11 +102,47 @@ search:
     - leaves
     - unsure
     - again
+    - spinning
+    - indicator
+    - tap
+    - showing
+    - request
+    - was
+    - accepted
+    - double
+    - charges
+    - because
+    - tapped
+    - seemed
+    - happen
+    - cloud
+    - sync
+    - edits
+    - have
+    - reached
+    - server
+    - upload
+    - percentage
+    - counting
+    - large
+    - file
+    - being
+    - button
+    - greying
+    - saying
+    - sending
+    - block
+    - second
     - アップロード中、保存済み、あと3手順のように、いま何が起きているかを常に知らせる画面
     - いま何をしているのかをアプリが教え続けてくれて、反応があったのか悩まずに済む状態
     - 「保存しています…」のあと「すべて保存しました」と出て、作業が無事だと分かる表示
     - チャットのメッセージの下に出る「送信済み」「配信済み」の小さなチェック
     - 支払いを押したあと10秒何も起きず、もう一度押していいのか不安になる画面
+    - 押した直後にくるくる回る表示が出て、受け付けられたと分かる
+    - 反応がないように見えて何度も押してしまい、二重に請求された
+    - クラウド同期のマークで、編集内容がサーバーへ届いたか確認できる
+    - 大きなファイルを送信中に、パーセントが増えていく表示
+    - 送信中はボタンが灰色になり、二度押しできなくなる仕組み
 ---
 
 <EntryPage />

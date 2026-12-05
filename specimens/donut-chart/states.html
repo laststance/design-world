@@ -178,7 +178,7 @@
     <section class="cell">
       <h2 class="state">Empty</h2>
       <div class="fig">
-        <div class="ring">
+        <div class="empty-donut">
           <svg
             class="donut"
             viewBox="0 0 42 42"
@@ -187,7 +187,7 @@
           >
             <circle class="s none" cx="21" cy="21" r="15.9155" />
           </svg>
-          <span class="ring-label" aria-hidden="true">No data</span>
+          <span class="empty-donut-label" aria-hidden="true">No data</span>
         </div>
         <p class="legend-empty">
           Nothing to show yet. Visits appear here once a page is live.
@@ -481,13 +481,14 @@
     font-size: 3.6px;
   }
   /* The words in the empty ring are a label over it, not SVG text: the box of SVG text is the machine's own height */
-  .sp .ring {
+  /* Not `ring`: that is a Tailwind class, whose rule drew a white square round the empty ring */
+  .sp .empty-donut {
     position: relative;
     flex: none;
     width: 9rem;
     height: 9rem;
   }
-  .sp .ring-label {
+  .sp .empty-donut-label {
     position: absolute;
     inset: 0;
     display: grid;

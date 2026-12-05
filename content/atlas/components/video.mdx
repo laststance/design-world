@@ -14,12 +14,22 @@ describedAs:
   - 'clip that runs inside the article'
   - 'a film player on a news site with a thin bar underneath to skip ahead and a speaker icon for the volume'
   - 'the tutorial clip that starts playing on its own, muted, in the corner of a page'
+  - course lesson recording that waits for me to press start
+  - product tour footage that stays silent until I choose to play
+  - player that offers a retry when the file fails to load
+  - cover picture shown before the footage begins, with a big start symbol
+  - restart button that appears once the recording reaches its end
 describedAsJa:
   - 'ページの中で再生ボタンを押すと動く映像の四角'
   - '記事の途中で流れる短い映像'
   - '押すと動き出す動画の枠'
   - 'ニュースサイトで、下の細い線で先へ進めたりスピーカーの絵で音量を変えたりできる映像'
   - 'ページの隅で、音が消えたまま勝手に再生が始まる解説の映像'
+  - 講座のレッスン用に埋め込まれた、再生を押すまで始まらない録画
+  - ページを開いた途端に大きな音が出ないよう、止まった状態で待っている映像
+  - 読み込みに失敗すると「再試行」が出る、ページ内の再生機能
+  - 再生前に表紙の画像が出て、真ん中に大きな三角が付いたもの
+  - 最後まで見終わると、もう一度見るボタンに変わる映像の枠
 notTheSameAs: []
 usedFor: 'Landing pages, tutorials, course lessons, product tours and news articles carry one when motion and sound explain something faster than text and pictures. The clip demonstrates while the viewer stays in charge: play, pause, volume, loading and muting are all visible. A clip that starts by itself with sound surprises people, so it should wait for a press.'
 checks:
@@ -84,11 +94,45 @@ search:
     - own
     - muted
     - corner
+    - course
+    - lesson
+    - recording
+    - waits
+    - me
+    - start
+    - product
+    - tour
+    - footage
+    - stays
+    - silent
+    - i
+    - choose
+    - offers
+    - retry
+    - file
+    - fails
+    - load
+    - cover
+    - picture
+    - shown
+    - begins
+    - big
+    - symbol
+    - restart
+    - appears
+    - once
+    - reaches
+    - end
     - ページの中で再生ボタンを押すと動く映像の四角
     - 記事の途中で流れる短い映像
     - 押すと動き出す動画の枠
     - ニュースサイトで、下の細い線で先へ進めたりスピーカーの絵で音量を変えたりできる映像
     - ページの隅で、音が消えたまま勝手に再生が始まる解説の映像
+    - 講座のレッスン用に埋め込まれた、再生を押すまで始まらない録画
+    - ページを開いた途端に大きな音が出ないよう、止まった状態で待っている映像
+    - 読み込みに失敗すると「再試行」が出る、ページ内の再生機能
+    - 再生前に表紙の画像が出て、真ん中に大きな三角が付いたもの
+    - 最後まで見終わると、もう一度見るボタンに変わる映像の枠
 ---
 
 <EntryPage />

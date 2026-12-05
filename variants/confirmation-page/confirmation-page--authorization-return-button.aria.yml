@@ -1,0 +1,22 @@
+- main:
+  - region "Authorisation complete":
+    - heading "Authorisation complete" [level=1]
+    - paragraph: You can close this tab.
+    - link "Return to Tillow":
+      - /url: "#cp-returned"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: "The page serves two readers: the one who closes the tab and the one who wants the app back. The pill answers a pointer, the keyboard and a press, and each look is held still here and named."
+    - list:
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: The pill under the pointer turns a shade greyer.
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: A double ring stands off the pill for the keyboard.
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: The pill darkens and its words give a little while held.
+      - listitem:
+        - heading "After the press" [level=3]
+        - paragraph: The app comes forward. This tab stays open until it is closed.
