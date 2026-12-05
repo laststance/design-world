@@ -1,0 +1,683 @@
+<main class="sp">
+  <div>
+    <h1>How each project decayed</h1>
+    <p class="lead">
+      One row for each project, thirteen weeks from oldest to today. Equal weeks
+      merge into one labelled band, and a band of automation only shows that the
+      last news was a bot. Press a row to read its bands in words.
+    </p>
+  </div>
+  <div class="panel">
+    <div class="axis" aria-hidden="true">
+      <span>13 weeks ago</span><span>today</span>
+    </div>
+    <div
+      role="radiogroup"
+      aria-label="Projects, grouped by how recent their last real change is"
+    >
+      <section aria-labelledby="g-live">
+        <h2 class="gh" id="g-live">
+          <i class="dot d-green" aria-hidden="true"></i>Live
+          <span class="ct">4</span
+          ><span class="hint">real change in the last 7 days</span>
+        </h2>
+        <ul>
+          <li class="row">
+            <label
+              ><input
+                class="vh"
+                type="radio"
+                name="cursor"
+                id="w1"
+                checked
+              /><span class="nm mono">amber-api</span
+              ><span class="why"
+                ><span class="bar" aria-hidden="true"
+                  ><span class="band k-q" style="grid-column: span 10">10w</span
+                  ><span class="band k-a" style="grid-column: span 3"
+                    >3w</span
+                  ></span
+                ><span class="vh"
+                  >13 weeks, oldest first: quiet 10 weeks, then active 3
+                  weeks.</span
+                ></span
+              ><span class="tail"><span class="age mono">1d</span></span
+              ><span class="next"
+                >Quiet 10 weeks, then active 3 weeks.</span
+              ></label
+            >
+          </li>
+          <li class="row">
+            <label
+              ><input class="vh" type="radio" name="cursor" id="w2" /><span
+                class="nm mono"
+                >birch-web</span
+              ><span class="why"
+                ><span class="bar" aria-hidden="true"
+                  ><span class="band k-q" style="grid-column: span 12">12w</span
+                  ><span
+                    class="band k-a"
+                    style="grid-column: span 1"
+                  ></span></span
+                ><span class="vh"
+                  >13 weeks, oldest first: quiet 12 weeks, then active 1
+                  week.</span
+                ></span
+              ><span class="tail"><span class="age mono">2d</span></span
+              ><span class="next"
+                >Quiet 12 weeks, then active 1 week.</span
+              ></label
+            >
+          </li>
+          <li class="row">
+            <label
+              ><input class="vh" type="radio" name="cursor" id="w3" /><span
+                class="nm mono"
+                >cedar-docs</span
+              ><span class="why"
+                ><span class="bar" aria-hidden="true"
+                  ><span class="band k-a" style="grid-column: span 4">4w</span
+                  ><span class="band k-q" style="grid-column: span 3">3w</span
+                  ><span class="band k-a" style="grid-column: span 2">2w</span
+                  ><span class="band k-q" style="grid-column: span 2">2w</span
+                  ><span class="band k-a" style="grid-column: span 2"
+                    >2w</span
+                  ></span
+                ><span class="vh"
+                  >13 weeks, oldest first: active 4 weeks, then quiet 3 weeks,
+                  then active 2 weeks, then quiet 2 weeks, then active 2
+                  weeks.</span
+                ></span
+              ><span class="tail"><span class="age mono">4d</span></span
+              ><span class="next"
+                >Active 4 weeks, then quiet 3 weeks, then active 2 weeks, then
+                quiet 2 weeks, then active 2 weeks.</span
+              ></label
+            >
+          </li>
+          <li class="row">
+            <label
+              ><input class="vh" type="radio" name="cursor" id="w4" /><span
+                class="nm mono"
+                >dune-cli</span
+              ><span class="why"
+                ><span class="bar" aria-hidden="true"
+                  ><span class="band k-a" style="grid-column: span 1"></span
+                  ><span class="band k-q" style="grid-column: span 1"></span
+                  ><span class="band k-a" style="grid-column: span 1"></span
+                  ><span class="band k-q" style="grid-column: span 1"></span
+                  ><span class="band k-a" style="grid-column: span 1"></span
+                  ><span class="band k-q" style="grid-column: span 1"></span
+                  ><span class="band k-a" style="grid-column: span 1"></span
+                  ><span class="band k-q" style="grid-column: span 1"></span
+                  ><span class="band k-a" style="grid-column: span 1"></span
+                  ><span class="band k-q" style="grid-column: span 1"></span
+                  ><span class="band k-a" style="grid-column: span 3"
+                    >3w</span
+                  ></span
+                ><span class="vh"
+                  >13 weeks, oldest first: active 1 week, then quiet 1 week,
+                  then active 1 week, then quiet 1 week, then active 1 week,
+                  then quiet 1 week, then active 1 week, then quiet 1 week, then
+                  active 1 week, then quiet 1 week, then active 3 weeks.</span
+                ></span
+              ><span class="tail"><span class="age mono">6d</span></span
+              ><span class="next"
+                >Active 1 week, then quiet 1 week, then active 1 week, then
+                quiet 1 week, then active 1 week, then quiet 1 week, then active
+                1 week, then quiet 1 week, then active 1 week, then quiet 1
+                week, then active 3 weeks.</span
+              ></label
+            >
+          </li>
+        </ul>
+      </section>
+      <section aria-labelledby="g-slip">
+        <h2 class="gh" id="g-slip">
+          <i class="dot d-amber" aria-hidden="true"></i>Slipping
+          <span class="ct">4</span
+          ><span class="hint">last real change 8 to 30 days ago</span>
+        </h2>
+        <ul>
+          <li class="row">
+            <label
+              ><input class="vh" type="radio" name="cursor" id="w5" /><span
+                class="nm mono"
+                >elm-sdk</span
+              ><span class="why"
+                ><span class="bar" aria-hidden="true"
+                  ><span class="band k-q" style="grid-column: span 2">2w</span
+                  ><span class="band k-a" style="grid-column: span 10">10w</span
+                  ><span
+                    class="band k-b"
+                    style="grid-column: span 1"
+                  ></span></span
+                ><span class="vh"
+                  >13 weeks, oldest first: quiet 2 weeks, then active 10 weeks,
+                  then automation only 1 week.</span
+                ></span
+              ><span class="tail"
+                ><span class="chip mono">automation +7d</span
+                ><span class="age mono">8d</span></span
+              ><span class="next"
+                >Quiet 2 weeks, then active 10 weeks, then automation only 1
+                week.</span
+              ></label
+            >
+          </li>
+          <li class="row">
+            <label
+              ><input class="vh" type="radio" name="cursor" id="w6" /><span
+                class="nm mono"
+                >fern-ui</span
+              ><span class="why"
+                ><span class="bar" aria-hidden="true"
+                  ><span class="band k-q" style="grid-column: span 8">8w</span
+                  ><span class="band k-a" style="grid-column: span 2">2w</span
+                  ><span class="band k-q" style="grid-column: span 3"
+                    >3w</span
+                  ></span
+                ><span class="vh"
+                  >13 weeks, oldest first: quiet 8 weeks, then active 2 weeks,
+                  then quiet 3 weeks.</span
+                ></span
+              ><span class="tail"><span class="age mono">13d</span></span
+              ><span class="next"
+                >Quiet 8 weeks, then active 2 weeks, then quiet 3 weeks.</span
+              ></label
+            >
+          </li>
+          <li class="row">
+            <label
+              ><input class="vh" type="radio" name="cursor" id="w7" /><span
+                class="nm mono"
+                >gale-bot</span
+              ><span class="why"
+                ><span class="bar" aria-hidden="true"
+                  ><span class="band k-a" style="grid-column: span 2">2w</span
+                  ><span class="band k-q" style="grid-column: span 1"></span
+                  ><span class="band k-a" style="grid-column: span 1"></span
+                  ><span class="band k-q" style="grid-column: span 8">8w</span
+                  ><span
+                    class="band k-d"
+                    style="grid-column: span 1"
+                  ></span></span
+                ><span class="vh"
+                  >13 weeks, oldest first: active 2 weeks, then quiet 1 week,
+                  then active 1 week, then quiet 8 weeks, then dormant 1
+                  week.</span
+                ></span
+              ><span class="tail"><span class="age mono">17d</span></span
+              ><span class="next"
+                >Active 2 weeks, then quiet 1 week, then active 1 week, then
+                quiet 8 weeks, then dormant 1 week.</span
+              ></label
+            >
+          </li>
+          <li class="row">
+            <label
+              ><input class="vh" type="radio" name="cursor" id="w8" /><span
+                class="nm mono"
+                >harbor-api</span
+              ><span class="why"
+                ><span class="bar" aria-hidden="true"
+                  ><span class="band k-q" style="grid-column: span 3">3w</span
+                  ><span class="band k-a" style="grid-column: span 2">2w</span
+                  ><span class="band k-q" style="grid-column: span 2">2w</span
+                  ><span class="band k-a" style="grid-column: span 3">3w</span
+                  ><span class="band k-b" style="grid-column: span 3"
+                    >3w</span
+                  ></span
+                ><span class="vh"
+                  >13 weeks, oldest first: quiet 3 weeks, then active 2 weeks,
+                  then quiet 2 weeks, then active 3 weeks, then automation only
+                  3 weeks.</span
+                ></span
+              ><span class="tail"
+                ><span class="chip mono">automation +15d</span
+                ><span class="age mono">18d</span></span
+              ><span class="next"
+                >Quiet 3 weeks, then active 2 weeks, then quiet 2 weeks, then
+                active 3 weeks, then automation only 3 weeks.</span
+              ></label
+            >
+          </li>
+        </ul>
+      </section>
+      <section aria-labelledby="g-cold">
+        <h2 class="gh" id="g-cold">
+          <i class="dot d-blue" aria-hidden="true"></i>Cold
+          <span class="ct">2</span
+          ><span class="hint">last real change 1 to 3 months ago</span>
+        </h2>
+        <ul>
+          <li class="row">
+            <label
+              ><input class="vh" type="radio" name="cursor" id="w9" /><span
+                class="nm mono"
+                >iris-web</span
+              ><span class="why"
+                ><span class="bar" aria-hidden="true"
+                  ><span class="band k-a" style="grid-column: span 5">5w</span
+                  ><span class="band k-q" style="grid-column: span 6">6w</span
+                  ><span class="band k-d" style="grid-column: span 2"
+                    >2w</span
+                  ></span
+                ><span class="vh"
+                  >13 weeks, oldest first: active 5 weeks, then quiet 6 weeks,
+                  then dormant 2 weeks.</span
+                ></span
+              ><span class="tail"><span class="age mono">2mo</span></span
+              ><span class="next"
+                >Active 5 weeks, then quiet 6 weeks, then dormant 2 weeks.</span
+              ></label
+            >
+          </li>
+          <li class="row">
+            <label
+              ><input class="vh" type="radio" name="cursor" id="w10" /><span
+                class="nm mono"
+                >jade-kit</span
+              ><span class="why"
+                ><span class="bar" aria-hidden="true"
+                  ><span class="band k-q" style="grid-column: span 6">6w</span
+                  ><span class="band k-d" style="grid-column: span 7"
+                    >7w</span
+                  ></span
+                ><span class="vh"
+                  >13 weeks, oldest first: quiet 6 weeks, then dormant 7
+                  weeks.</span
+                ></span
+              ><span class="tail"><span class="age mono">3mo</span></span
+              ><span class="next"
+                >Quiet 6 weeks, then dormant 7 weeks.</span
+              ></label
+            >
+          </li>
+        </ul>
+      </section>
+      <section aria-labelledby="g-dorm">
+        <h2 class="gh" id="g-dorm">
+          <i class="dot d-grey" aria-hidden="true"></i>Dormant
+          <span class="ct">3</span
+          ><span class="hint">nothing real for over 3 months</span>
+        </h2>
+        <ul>
+          <li class="row">
+            <label
+              ><input class="vh" type="radio" name="cursor" id="w11" /><span
+                class="nm mono"
+                >kelp-tools</span
+              ><span class="why"
+                ><span class="bar" aria-hidden="true"
+                  ><span class="band k-d" style="grid-column: span 13"
+                    >13w</span
+                  ></span
+                ><span class="vh"
+                  >13 weeks, oldest first: dormant 13 weeks.</span
+                ></span
+              ><span class="tail"><span class="age mono">8mo</span></span
+              ><span class="next">Dormant 13 weeks.</span></label
+            >
+          </li>
+          <li class="row">
+            <label
+              ><input class="vh" type="radio" name="cursor" id="w12" /><span
+                class="nm mono"
+                >linden-api</span
+              ><span class="why"
+                ><span class="bar" aria-hidden="true"
+                  ><span class="band k-d" style="grid-column: span 10">10w</span
+                  ><span class="band k-b" style="grid-column: span 3"
+                    >3w</span
+                  ></span
+                ><span class="vh"
+                  >13 weeks, oldest first: dormant 10 weeks, then automation
+                  only 3 weeks.</span
+                ></span
+              ><span class="tail"
+                ><span class="chip mono">automation +21d</span
+                ><span class="age mono">1y</span></span
+              ><span class="next"
+                >Dormant 10 weeks, then automation only 3 weeks.</span
+              ></label
+            >
+          </li>
+          <li class="row">
+            <label
+              ><input class="vh" type="radio" name="cursor" id="w13" /><span
+                class="nm mono"
+                >maple-ui</span
+              ><span class="why"
+                ><span class="bar" aria-hidden="true"
+                  ><span class="band k-d" style="grid-column: span 13"
+                    >13w</span
+                  ></span
+                ><span class="vh"
+                  >13 weeks, oldest first: dormant 13 weeks.</span
+                ></span
+              ><span class="tail"><span class="age mono">2y</span></span
+              ><span class="next">Dormant 13 weeks.</span></label
+            >
+          </li>
+        </ul>
+      </section>
+    </div>
+    <div class="legend" aria-label="What the bands mean" role="group">
+      <span><i class="k-a"></i>active</span><span><i class="k-q"></i>quiet</span
+      ><span><i class="k-d"></i>dormant</span
+      ><span><i class="k-b"></i>automation only</span>
+    </div>
+  </div>
+  <p class="keys">
+    Arrow keys move the cursor between projects. Tab leaves the list.
+  </p>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 56rem;
+    min-width: 0;
+    display: grid;
+    gap: 16px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1,
+  .sp h2,
+  .sp p,
+  .sp ul {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp h1 {
+    font-size: 1.25rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .sp .lead {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp .mono {
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  }
+  .sp .panel {
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #101010;
+    overflow: hidden;
+  }
+  .sp .gh {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding: 10px 14px;
+    border-bottom: 1px solid #2e2e2e;
+    background: #141414;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .sp .gh .ct {
+    color: #b3b3b3;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+  .sp .gh .hint {
+    margin-left: auto;
+    color: #b3b3b3;
+    font-weight: 400;
+    font-size: 0.8125rem;
+  }
+  .sp .dot {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #7a7a7a;
+  }
+  .sp .d-red {
+    background: #ff6b5e;
+  }
+  .sp .d-violet {
+    background: #b58cff;
+  }
+  .sp .d-blue {
+    background: #5aa9ff;
+  }
+  .sp .d-grey {
+    background: #8a8a8a;
+  }
+  .sp .d-green {
+    background: #3fcf7d;
+  }
+  .sp .d-amber {
+    background: #f2b84b;
+  }
+  .sp .chip {
+    padding: 0 8px;
+    border: 1px solid #3b6fb3;
+    border-radius: 8px;
+    background: #112437;
+    color: #a9d0ff;
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+  .sp .age {
+    color: #b3b3b3;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .sp details > summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px;
+    color: #d4d4d4;
+    font-size: 0.875rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .sp details > summary::-webkit-details-marker {
+    display: none;
+  }
+  .sp details > summary::before {
+    content: '▸';
+    color: #b3b3b3;
+  }
+  .sp details[open] > summary::before {
+    content: '▾';
+  }
+  .sp details > summary:hover {
+    background: #1a1a1a;
+  }
+  .sp details > summary:focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: -3px;
+  }
+  .sp .row {
+    position: relative;
+  }
+  .sp .row label {
+    display: grid;
+    grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2px 14px;
+    min-height: 48px;
+    padding: 6px 14px;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+  }
+  .sp .row .nm {
+    overflow-wrap: anywhere;
+    font-size: 0.9375rem;
+  }
+  .sp .row .why {
+    color: #d4d4d4;
+    font-size: 0.875rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .sp .row .tail {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .sp .row label:hover {
+    background: #181818;
+  }
+  .sp .row:has(input:checked) label {
+    background: #1c2230;
+    border-left-color: #7cb7ff;
+  }
+  .sp .row:has(input:focus-visible) label {
+    outline: 3px solid #7cb7ff;
+    outline-offset: -3px;
+  }
+  .sp .next {
+    display: none;
+    grid-column: 1 / -1;
+    color: #a9d0ff;
+    font-size: 0.8125rem;
+  }
+  .sp .row:has(input:checked) .next {
+    display: block;
+  }
+  .sp .keys {
+    font-size: 0.8125rem;
+    color: #b3b3b3;
+  }
+  @media (max-width: 40rem) {
+    .sp .row label {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .sp .row .why {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+    .sp .gh .hint {
+      margin-left: 0;
+      width: 100%;
+    }
+  }
+
+  .sp section + section {
+    border-top: 1px solid #2e2e2e;
+  }
+  .sp .axis {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 14px 0 14px;
+    color: #b3b3b3;
+    font-size: 0.75rem;
+  }
+  .sp .bar {
+    display: grid;
+    grid-template-columns: repeat(13, 1fr);
+    gap: 2px;
+    height: 22px;
+  }
+  .sp .band {
+    display: grid;
+    place-items: center;
+    border-radius: 4px;
+    color: #0b0b0b;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    overflow: hidden;
+  }
+  .sp .k-a {
+    background: #3fcf7d;
+  }
+  .sp .k-q {
+    background: #2c2c2c;
+    color: #b3b3b3;
+  }
+  .sp .k-d {
+    background: #4a4a4a
+      repeating-linear-gradient(
+        90deg,
+        transparent 0 3px,
+        rgba(0, 0, 0, 0.45) 3px 4px
+      );
+    color: #e0e0e0;
+  }
+  .sp .k-b {
+    background: #5aa9ff
+      repeating-linear-gradient(
+        135deg,
+        transparent 0 4px,
+        rgba(0, 0, 40, 0.35) 4px 6px
+      );
+  }
+  .sp .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding: 10px 14px;
+    border-top: 1px solid #2e2e2e;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+  }
+  .sp .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sp .legend i {
+    width: 22px;
+    height: 12px;
+    border-radius: 3px;
+  }
+  .sp .row label {
+    grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) auto;
+  }
+  @media (max-width: 40rem) {
+    .sp .row label {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .sp .row .why {
+      grid-row: 2;
+    }
+  }
+</style>
