@@ -1,0 +1,16 @@
+{
+  "id": "reading-progress--focus-frame",
+  "entry": "reading-progress",
+  "title": "Focus frame",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A frame sits on the block being read and slides on with each press, so a reader who comes back finds the place at once.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "reading-progress/focus-frame.html",
+  "position": 1,
+  "chosen": true,
+  "sourceHash": "4c2d8ebfcce75d25c1caee35234ba9061f3c1c90caf41057c260071b50216f6e"
+}

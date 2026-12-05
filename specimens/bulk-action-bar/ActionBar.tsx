@@ -1,4 +1,3 @@
-import { useEffect, useRef } from 'react'
 import type { ActionDispatch, ReactElement } from 'react'
 
 import {
@@ -8,6 +7,7 @@ import {
   COUNT_CLASS,
   DANGER_CLASS,
 } from './class-names.ts'
+import { DeleteQuestion, useDeleteQuestionFocus } from './delete-question.tsx'
 import { moveBlockedReason, parcelsIn } from './parcel-model.ts'
 import type { ParcelAction, ParcelState } from './parcel-model.ts'
 
@@ -39,24 +39,8 @@ interface ActionBarProps {
 export function ActionBar({ state, dispatch }: ActionBarProps): ReactElement {
   const count = state.selectedIds.length
   const blockedReason = moveBlockedReason(state)
-  const deleteRef = useRef<HTMLButtonElement>(null)
-  const cancelRef = useRef<HTMLButtonElement>(null)
   const { isConfirmingDelete } = state
-  const hasAsked = useRef(false)
-  // The question takes the focus to its safe answer, and the answer returns it to the Delete that asked
-  useEffect(() => {
-    // The question is on the bar: Cancel has the focus
-    if (isConfirmingDelete) {
-      hasAsked.current = true
-      cancelRef.current?.focus()
-      return
-    }
-    // The question was put away without a delete: the focus goes back to Delete
-    if (hasAsked.current) {
-      hasAsked.current = false
-      deleteRef.current?.focus()
-    }
-  }, [isConfirmingDelete])
+  const { deleteRef, cancelRef } = useDeleteQuestionFocus(isConfirmingDelete)
   return (
     <div
       aria-label="Actions for the ticked parcels"
@@ -64,31 +48,18 @@ export function ActionBar({ state, dispatch }: ActionBarProps): ReactElement {
       role="region"
     >
       {isConfirmingDelete ? (
-        <>
-          <p className={COUNT_CLASS}>Delete {parcelsIn(count)}?</p>
-          <button
-            className={ACTION_CLASS}
-            onClick={() => {
-              dispatch({ type: 'cancelDelete' })
-            }}
-            ref={cancelRef}
-            type="button"
-          >
-            Cancel
-          </button>
-          <button
-            className={`${ACTION_CLASS} ${DANGER_CLASS}`}
-            onClick={() => {
-              dispatch({ type: 'confirmDelete' })
-            }}
-            type="button"
-          >
-            Delete {count}
-          </button>
-          <p className={BAR_NOTE_CLASS}>
-            This takes {parcelsIn(count)} out of the list.
-          </p>
-        </>
+        <DeleteQuestion
+          cancelRef={cancelRef}
+          confirmLabel={`Delete ${String(count)}`}
+          note={`This takes ${parcelsIn(count)} out of the list.`}
+          onCancel={() => {
+            dispatch({ type: 'cancelDelete' })
+          }}
+          onConfirm={() => {
+            dispatch({ type: 'confirmDelete' })
+          }}
+          question={`Delete ${parcelsIn(count)}?`}
+        />
       ) : (
         <>
           <p className={COUNT_CLASS}>{count} selected</p>

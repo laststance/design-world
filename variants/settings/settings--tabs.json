@@ -1,0 +1,16 @@
+{
+  "id": "settings--tabs",
+  "entry": "settings",
+  "title": "Tabs",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A row of tabs under the title, one section open at a time, the row scrolling sideways when it does not fit.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "settings/tabs.html",
+  "position": 3,
+  "chosen": false,
+  "sourceHash": "54d5b39f4f1d98a3ec111e2e0f7b069323092ea2a5087829f29d2599ae4259f6"
+}
