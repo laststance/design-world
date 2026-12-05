@@ -21,6 +21,7 @@ pnpm build:hosted     # the same build with a base address, moved to .hosted-bui
 pnpm preview          # serve the build at http://localhost:4321
 pnpm specimens:record # build, then record each variant's still and accessibility tree
 pnpm keywords:fix     # write each entry's derived search keywords
+pnpm names:check      # open the page of every Japanese name of an entry (`namesJa`) and check that it holds the name
 pnpm writing:fix      # write the sentence-case titles, the straight marks and the British spelling the catalog asks for (DW3101 to DW3103)
 pnpm changelog:draft  # print the next version's section for CHANGELOG.md, from the catalog and git
 pnpm search:dev       # after pnpm build: rank the development questions with the search box's engine, print the top-3 rate
