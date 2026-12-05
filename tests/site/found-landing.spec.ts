@@ -140,6 +140,7 @@ test('the bar opens its Product dropdown on Enter, Tab walks the four destinatio
   page,
 }) => {
   // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
   await openSpecimen(page, `${BAR_PAGE}?state=closed`)
   const product = page.getByRole('button', { name: 'Product' })
   const pages = page.getByRole('list', { name: 'Product pages' })
@@ -171,6 +172,7 @@ test('the dropdown closes when the focus leaves it by Tab, so that the next cont
   page,
 }) => {
   // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
   await openSpecimen(page, `${BAR_PAGE}?state=closed`)
   const product = page.getByRole('button', { name: 'Product' })
   await product.focus()
