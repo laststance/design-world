@@ -134,7 +134,8 @@ async function stopFrames(page: Page): Promise<Frame[]> {
  */
 async function waitForTheMovesToEnd(page: Page): Promise<void> {
   await page.evaluate(async () => {
-    await Promise.all(
+    // A move that the page cancels (a swell cut short by the next state) rejects its promise: it has ended all the same
+    await Promise.allSettled(
       document
         .getAnimations()
         .filter(
