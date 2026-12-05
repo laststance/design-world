@@ -342,6 +342,13 @@
       }
     },
     {
+      "hash": "13f1c48d85c2d697ae033bf007ae023a5311418494f1b98edbdc9c769c7a9001",
+      "to": {
+        "kind": "variant",
+        "variant": "pop-up-button--sort-key-direction"
+      }
+    },
+    {
       "hash": "14be53da4714f8e8cb831c075c5824092340fa4ee62db848591a3c291ac5e0ba",
       "to": {
         "kind": "variant",
@@ -952,6 +959,13 @@
       }
     },
     {
+      "hash": "3f300cf9c151d97b00b3dd470a910b0445ce81ccf4847282d9a839d909d16bb9",
+      "to": {
+        "kind": "variant",
+        "variant": "onboarding--one-sentence-splash"
+      }
+    },
+    {
       "hash": "3f96c947373f1836190a62f6df2e3b0b903f080ed4f90736ea4447a3fe1570dc",
       "to": {
         "kind": "variant",
@@ -1131,6 +1145,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "duplicate"
+      }
+    },
+    {
+      "hash": "4b3a4324806e3550a595323b3299360e52cb4876cbc2f3a63bd81e9db05aa6ec",
+      "to": {
+        "kind": "variant",
+        "variant": "one-thing-per-page--full-screen-question"
       }
     },
     {
@@ -3145,6 +3166,13 @@
       }
     },
     {
+      "hash": "c96e9638338f0628db2d69183dbaac4192f435693a0f3b4843b3b64f0e03a692",
+      "to": {
+        "kind": "variant",
+        "variant": "combo-button--option-with-consequence"
+      }
+    },
+    {
       "hash": "ca9dab0986d7ebef821e51afb0921e618aa17b94c937929e57fce4c516b37b20",
       "to": {
         "kind": "variant",
@@ -3387,6 +3415,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "d9a83e41e5e5f0c8570499fb8a2692a1f94e3e01f1cf8d95b50edbf3f21f67bf",
+      "to": {
+        "kind": "variant",
+        "variant": "product-tour--modal-pager-tour"
       }
     },
     {
@@ -3706,6 +3741,13 @@
       }
     },
     {
+      "hash": "ecaaa8406b89d2e898cd508507a2b4926e611b943501e403f61c4554e91e098f",
+      "to": {
+        "kind": "variant",
+        "variant": "onboarding--stepped-welcome-dialog"
+      }
+    },
+    {
       "hash": "ecfe42617c7b755458980388a66db60c4281f2c153d9e0d93afc4d1305a1e1c7",
       "to": {
         "kind": "variant",
@@ -3815,6 +3857,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "plumbing"
+      }
+    },
+    {
+      "hash": "f36d01b1453175e094da7a7dcf2337ea6f93c6c9f597280894a5f407a2a2be56",
+      "to": {
+        "kind": "variant",
+        "variant": "confirmation-dialog--name-and-phrase"
       }
     },
     {
