@@ -669,6 +669,6 @@ test.describe('for a reader who welcomes motion', () => {
     await page.mouse.up()
 
     // Assert
-    expect(underPress).toEqual({ face: 'brightness(0.82)', content: '0.97' })
+    expect(underPress).toEqual({ face: 'brightness(0.82)', content: '0.96' })
   })
 })

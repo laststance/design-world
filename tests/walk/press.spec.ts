@@ -356,7 +356,7 @@ test.describe('on a device with a touch screen', () => {
       atRest: { face: 'none', label: 'none', focus: 'stage-frame' },
       whilePressed: {
         face: 'brightness(0.82)',
-        label: '0.97',
+        label: '0.96',
         focus: 'stage-frame',
       },
     })

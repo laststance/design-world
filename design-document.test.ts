@@ -122,7 +122,7 @@ test('DESIGN.md lists the radii that theme.css declares', () => {
   expect(documentedRadii).toEqual(themeRadii)
 })
 
-test('DESIGN.md gives the press the values that theme.css declares: a shade of 0.82 and a give of 0.97, and says that the shade shows under reduced motion too', () => {
+test('DESIGN.md gives the press the values that theme.css declares: a shade of 0.82 and a give of 0.96, and says that the shade shows under reduced motion too', () => {
   // Arrange
   const designFile = readFileSync(
     new URL('./DESIGN.md', import.meta.url),
@@ -152,7 +152,7 @@ test('DESIGN.md gives the press the values that theme.css declares: a shade of 0
   // Assert
   expect(themeValues).toEqual([
     '--press-brightness: 0.82',
-    '--press-scale: 0.97',
+    '--press-scale: 0.96',
   ])
   expect(documentedFeedback).toEqual(themeValues)
   expect(designDocument).toContain(

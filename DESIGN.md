@@ -398,7 +398,7 @@ content", a row of the page tree, a row of an index. Its values are tokens of `t
 | Token                | Value  | Use                                                                       |
 | -------------------- | ------ | ------------------------------------------------------------------------- |
 | `--press-brightness` | `0.82` | How far a pressed control darkens: the `brightness()` of its filter       |
-| `--press-scale`      | `0.97` | How much what is on a pressed control gives: its `scale`, as a part of it |
+| `--press-scale`      | `0.96` | How much what is on a pressed control gives: its `scale`, as a part of it |
 
 - **Hover** shows only where a pointer hovers: every `:hover` rule of the site's own style sheets stands under
   `@media (hover: hover)`, so that a tap leaves nothing lit. On a touch screen a browser keeps `:hover` on the control
@@ -409,12 +409,16 @@ content", a row of the page tree, a row of an index. Its values are tokens of `t
   shade is the static cue: it stands outside the motion block and every reader sees it, under reduced motion too, where
   a pressed control must not look like a hovered one. Only the give stands under `prefers-reduced-motion: no-preference`.
   The shade, the give and the fade of a hover run over one short time (`--dur-hint`), so that a release in the middle of
-  a press eases back and never snaps. A link drawn as a pill or a row takes the same press as a button.
+  a press eases back and never snaps. A link drawn as a pill or a row takes the same press as a button. The give is
+  0.96 and never below 0.95, which already feels exaggerated; a transition names the properties it moves (`filter`,
+  `scale`, `background-color`, `opacity`), never `all`, and none of a press, a hover or the arrow of a row runs longer
+  than the 150ms of a hint.
 - **Focus** is the double ring (below), at once, for every reader: the keyboard's answer needs no motion, and no
   `:hover` stands in for it.
 
-`style-tokens.test.ts` holds the three: no `:hover` rule outside `(hover: hover)`, the shade outside and the give inside
-`no-preference` and both from the tokens, and one list of controls for the shade, the ease and the give.
+`feedback-rules.test.ts` holds these: no `:hover` rule outside `(hover: hover)`, the shade outside and the give inside
+`no-preference` and both from the tokens, one list of controls for the shade, the ease and the give, and no
+transition that moves `all` or runs for a press, a hover or a row's arrow longer than `--dur-hint`.
 `tests/site/feedback.spec.ts` presses each kind of control with and without a preference for reduced motion, and taps a
 pill on a touch screen.
 

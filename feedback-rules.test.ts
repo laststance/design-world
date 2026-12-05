@@ -1,5 +1,8 @@
+import { readFileSync } from 'node:fs'
+
 import { expect, test } from 'vitest'
 
+import { readCustomProperty } from './lib/custom-property.ts'
 import { ownStyleRules } from './style-sheets.ts'
 
 test('every :hover rule of the site’s own style sheets stands under @media (hover: hover), so that a tap on a touch screen leaves nothing lit', () => {
@@ -142,4 +145,59 @@ test('text-wrap: pretty covers a paragraph, a definition, a table cell and a cap
     '.prose': ['dd', 'figcaption', 'p', 'td'],
     '[data-entry-page]': ['dd', 'figcaption', 'li', 'p', 'td'],
   })
+})
+
+test('every transition of the site’s own style sheets names the properties it moves, none is all, and the press, the hover and the arrow of a row take the time of a hint, 150ms at most', () => {
+  // Arrange
+  const themeStylesheet = readFileSync(
+    new URL('./theme.css', import.meta.url),
+    'utf8',
+  )
+  const hintMs = Number.parseFloat(
+    readCustomProperty(themeStylesheet, '--dur-hint'),
+  )
+  /** Splits a list at its commas, but not at the ones inside a function's parentheses. */
+  const partsOf = (list: string): string[] =>
+    list.split(/,(?![^(]*\))/u).map((part) => part.trim())
+  const transitions = ownStyleRules().flatMap(
+    ({ file, selector, declarations }) =>
+      declarations
+        .filter(
+          ({ property }) =>
+            property === 'transition' || property === 'transition-property',
+        )
+        .flatMap(({ property, value }) =>
+          partsOf(value).map((part) => ({
+            where: `${file}: ${selector}`,
+            property,
+            part,
+          })),
+        ),
+  )
+  const feedbackFiles = /^(?:features\/indexes\/|features\/variants-index\/)/u
+
+  // Act
+  // A part of the shorthand starts with a property; the property list holds properties
+  const partsThatMoveEverything = transitions
+    .filter(({ property, part }) =>
+      property === 'transition'
+        ? !/^(?!all\b)[a-z][a-z-]*(?: |$)/u.test(part)
+        : /^all$/u.test(part),
+    )
+    .map(({ where, part }) => `${where} { ${part} }`)
+  const feedbackPartsOffTheHint = transitions
+    .filter(
+      ({ where, property }) =>
+        property === 'transition' &&
+        (feedbackFiles.test(where) || where.endsWith('&, > *')),
+    )
+    .filter(({ part }) => !part.includes('var(--dur-hint)'))
+    .map(({ where, part }) => `${where} { ${part} }`)
+
+  // Assert
+  // A scan that read no transition would pass on nothing
+  expect(transitions.length).toBeGreaterThan(15)
+  expect(partsThatMoveEverything).toEqual([])
+  expect(feedbackPartsOffTheHint).toEqual([])
+  expect(hintMs).toBeLessThanOrEqual(150)
 })

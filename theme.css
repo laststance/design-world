@@ -82,7 +82,7 @@
   /* Feedback under the press (DESIGN.md, "Feedback: hover, press and focus"): how far a pressed control darkens, and
      how much what is on it gives. */
   --press-brightness: 0.82;
-  --press-scale: 0.97;
+  --press-scale: 0.96;
 
   /* Blume's one corner radius (cards, code blocks, callouts, inputs) is the card radius. */
   --blume-radius: var(--r-card);

@@ -135,7 +135,7 @@ for (const motion of ['no-preference', 'reduce'] as const) {
   }
 }
 
-test('the give of a press, what is on the control drawn at 0.97 of its size, moves only for a reader who welcomes motion, and the control keeps its size', async ({
+test('the give of a press, what is on the control drawn at 0.96 of its size, moves only for a reader who welcomes motion, and the control keeps its size', async ({
   browser,
 }) => {
   // Arrange
@@ -172,7 +172,7 @@ test('the give of a press, what is on the control drawn at 0.97 of its size, mov
 
   // Assert
   expect(scalesWhilePressed).toEqual({
-    'no-preference': '0.97',
+    'no-preference': '0.96',
     reduce: 'none',
   })
   expect(widthsWhilePressed['no-preference']).toBe(widthsWhilePressed['reduce'])
