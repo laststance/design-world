@@ -7,7 +7,8 @@
  *
  * Rendered by {@link LiveContents}, {@link AtlasAreas} and {@link AreaEntries} while their pages render; they only
  * ever pass live areas and entries the build publishes. {@link LicenceLinks} renders it too, for the licence page's
- * links, which lead out of the site.
+ * links, which lead out of the site, and so do the Galleries page's two lists and a pick's list of parts (`details`
+ * give a gallery's row its two further lines).
  *
  * @example
  * ```astro
@@ -26,6 +27,11 @@ interface Props {
     readonly note: string
     /** The title's inline style: the name it shares with the title of the page it opens. */
     readonly titleStyle: string
+    /** Further lines under the note, each led by its label ("Good for"); none for a row that is a title and a note. */
+    readonly details?: readonly {
+      readonly label: string
+      readonly text: string
+    }[]
   }[]
 }
 
@@ -46,6 +52,11 @@ const { rows } = Astro.props
               </span>
             </a>
             <p>{row.note}</p>
+            {row.details?.map((detail) => (
+              <p class="detail">
+                <span class="detail-label">{detail.label}</span> {detail.text}
+              </p>
+            ))}
           </li>
         ))}
       </ul>
@@ -151,6 +162,16 @@ const { rows } = Astro.props
     color: var(--fg-2);
     font-size: var(--type-lead);
     line-height: 1.65;
+  }
+
+  /* A line under the note keeps the note's size and grey; its label is the text colour, as an entry's "Look for:" is. */
+  p.detail {
+    margin-top: var(--space-8);
+  }
+
+  .detail-label {
+    color: var(--fg);
+    font-weight: 500;
   }
 
   .empty {

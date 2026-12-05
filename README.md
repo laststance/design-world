@@ -89,6 +89,17 @@ file.
   A title that is a question takes a `sidebar.label` that is none, since a row of the page tree is a label at 14px.
   Optional: `date`, the day it was published as `YYYY-MM-DD`; the Decisions index lists the newest first, and a decision
   with no `date` comes before every one that has one, since it was written after the days were written down.
+- **Galleries page**: `content/galleries/index.mdx`, with `type: galleries`, the page at `/galleries`. Its body is
+  `<GalleryRows />` and `<PickRows />`, and its frontmatter lists the `galleries` in the order the page shows them: each
+  an `id` (lowercase words and digits joined by hyphens), a `name`, its `url`, `kind` (what it holds, on one line) and
+  the site's own words `goodFor` and `openWhen`. The site holds a link and its own account of each gallery, never a
+  screenshot, a logo or a sentence of the gallery's.
+- **Pick**: one MDX file per kind of screen, `content/galleries/picks/<slug>.mdx`, with `type: pick`, `mode: center`
+  and a body of `<PickPage />` only. Its keys: `lookFor` (three to six things, each a `title` and a `text`), `findIn`
+  (at least two places, each a `gallery` id, a `title`, a `url` on that gallery's site and what to `lookFor` there)
+  and `parts` (the names of the parts the screen is made of). The page lists the entries of the Atlas that carry
+  those names, found through the catalog (`partsOf`), so no entry is listed by hand and a name no entry carries yet
+  shows nothing.
 - **Variant**: one JSON file per variant, `variants/<entry-id>/<variant-id>.json`. The id is `<entry-id>--<slug>` and is
   the file's name without `.json`. The keys:
   - `id`, `entry`, `title`, `credit` and `keptBecause` (one line).
@@ -138,6 +149,16 @@ Markdown copy, its search record and its line in `llms.txt`. The route outranks 
 From the top it reads: the title, the decision in one sentence, "Copy page" and "Report a problem"; the question, with
 each variant and when to choose it; the stage with the variants it compares, beside the checks; then the article, Read,
 what each entry the variants belong to is used for, with the way to it, and the checks. `?variant=<id>` opens the page on a variant, as on an entry.
+
+## The Galleries page and the pick page
+
+`/galleries` is a content page in Blume's own frame (the page tree beside it): the twelve galleries as rows that lead
+out of the site (its name as the link, what it holds and the site it is on, then what it is good for and when to open
+it), and the ten picks as rows that open a pick page. A pick page (`/galleries/picks/<slug>`) is one column in Blume's
+`center` mode: the page's actions, Look for (the things to see in that kind of screen), Where to look (each gallery
+with the address of its page for that screen, and what to look at there) and In the Atlas (the entries that carry the
+names of its parts). No page of the section shows a picture, and none names a real product as an example. `/galleries`
+is live while its page lists a gallery (`isLive`), which is what puts Galleries in the top bar.
 
 ## The index pages
 

@@ -12,13 +12,13 @@ test('the top bar links the sections that have something published, in the order
     .locator('[data-blume-header]')
     .getByRole('navigation', { name: 'Sections' })
     .getByRole('link')
-  const published = ['Decisions', 'Atlas', 'Variants']
+  const published = ['Decisions', 'Atlas', 'Variants', 'Galleries']
   const labels = (await sectionLinks.allInnerTexts()).filter((label) =>
     published.includes(label),
   )
 
   // Assert
-  expect(labels).toEqual(['Decisions', 'Atlas', 'Variants'])
+  expect(labels).toEqual(['Decisions', 'Atlas', 'Variants', 'Galleries'])
   await expect(sectionLinks.getByText('Decisions')).toHaveAttribute(
     'href',
     '/decisions',
@@ -26,6 +26,10 @@ test('the top bar links the sections that have something published, in the order
   await expect(sectionLinks.getByText('Variants')).toHaveAttribute(
     'href',
     '/variants',
+  )
+  await expect(sectionLinks.getByText('Galleries')).toHaveAttribute(
+    'href',
+    '/galleries',
   )
   await expect(sectionLinks.getByText('Atlas')).toHaveAttribute(
     'href',
@@ -36,6 +40,9 @@ test('the top bar links the sections that have something published, in the order
     'true',
   )
   await expect(sectionLinks.getByText('Decisions')).not.toHaveAttribute(
+    'aria-current',
+  )
+  await expect(sectionLinks.getByText('Galleries')).not.toHaveAttribute(
     'aria-current',
   )
 })

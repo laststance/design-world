@@ -41,6 +41,20 @@ const ATLAS_PAGES_BELOW_THE_INDEX = [...ENTRIES_BY_AREA].flatMap(
   ],
 )
 
+/** The ten picks of the Galleries section, each with a page of its own below the Galleries page. */
+const GALLERIES_PICK_PAGES = [
+  '/galleries/picks/bento-layouts-on-a-phone',
+  '/galleries/picks/command-palettes',
+  '/galleries/picks/dark-themes-that-keep-their-hierarchy',
+  '/galleries/picks/dashboards-with-calm-density',
+  '/galleries/picks/data-tables',
+  '/galleries/picks/empty-states-with-something-to-do',
+  '/galleries/picks/motion-that-explains-where-a-thing-went',
+  '/galleries/picks/onboarding-flows',
+  '/galleries/picks/pricing-pages',
+  '/galleries/picks/settings-screens',
+]
+
 /**
  * The outline of the Atlas below its index as llms.txt writes it: for each area that holds an entry its heading, its
  * index and its entries. llms.txt walks Blume's page tree, which orders the entries of an area by their titles
@@ -108,6 +122,10 @@ test('llms.txt lists the published pages section by section in the order of the 
     ...AREA_OUTLINE,
     '## Decisions',
     '/decisions/drawer-over-or-beside',
+    '## Galleries',
+    '/galleries',
+    '### Picks',
+    ...GALLERIES_PICK_PAGES,
   ])
 })
 
@@ -176,6 +194,10 @@ test('with a base address the build writes a sitemap of the published pages and 
         (address) => `https://design-world.example${address}`,
       ),
       'https://design-world.example/decisions/drawer-over-or-beside',
+      'https://design-world.example/galleries',
+      ...GALLERIES_PICK_PAGES.map(
+        (address) => `https://design-world.example${address}`,
+      ),
       'https://design-world.example/licence',
     ].toSorted(),
   )
@@ -211,8 +233,8 @@ test('each section the sample publishes has every page of its own in one file at
   expect(sectionFile).toContain(
     'A drawer is a panel anchored to an edge of the screen that slides in over or beside the page while the page behind it stays in view.',
   )
-  expect(otherSections).toEqual(['decisions'])
+  expect(otherSections).toEqual(['decisions', 'galleries'])
   expect(index).toContain(
-    'Each section also has every page of its own in one file: Decisions at /decisions/llms-full.txt, Atlas at /atlas/llms-full.txt.',
+    'Each section also has every page of its own in one file: Decisions at /decisions/llms-full.txt, Atlas at /atlas/llms-full.txt, Galleries at /galleries/llms-full.txt.',
   )
 })

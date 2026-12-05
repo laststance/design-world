@@ -10,6 +10,11 @@ import { decisionPageMarkdown } from './features/decision/decision-markdown.ts'
 import { entryPageMarkdown } from './features/entry/entry-markdown.ts'
 import { VARIANT_ADDRESS_LINE } from './features/entry/variant-address-line.ts'
 import {
+  galleryRowsMarkdown,
+  pickPageMarkdown,
+  pickRowsMarkdown,
+} from './features/galleries/gallery-markdown.ts'
+import {
   areaEntriesMarkdown,
   atlasAreasMarkdown,
   entryPageDirectionsMarkdown,
@@ -30,7 +35,12 @@ import {
   assertStaticBuild,
 } from './lib/host-headers.ts'
 import { PAGE_MOVES_LINE } from './lib/page-moves-line.ts'
-import { DECISION_KEYS, TERM_KEYS } from './lib/schemas.ts'
+import {
+  DECISION_KEYS,
+  GALLERIES_KEYS,
+  PICK_KEYS,
+  TERM_KEYS,
+} from './lib/schemas.ts'
 import {
   sectionLlmsDetails,
   sectionsWithPages,
@@ -280,6 +290,12 @@ export default defineConfig({
       // A decision: Blume checks these keys on every page with `type: decision`, and the catalog parses them again
       // with the same schemas.
       decision: { frontmatter: DECISION_KEYS },
+      // The Galleries page: Blume checks these keys on the page with `type: galleries`, and the catalog parses them again
+      // with the same schemas.
+      galleries: { frontmatter: GALLERIES_KEYS },
+      // A pick: Blume checks these keys on every page with `type: pick`, and the catalog parses them again with the same
+      // schemas.
+      pick: { frontmatter: PICK_KEYS },
     },
   },
   // A static build; the base address is configuration (SITE_URL) and stays unset until a domain is chosen.
@@ -317,7 +333,7 @@ export default defineConfig({
       details: sectionLlmsDetails(
         sectionsWithPages(
           SECTIONS,
-          [...catalog.entries, ...catalog.decisions].map(
+          [...catalog.entries, ...catalog.decisions, ...catalog.picks].map(
             (page) => page.address,
           ),
         ),
@@ -333,6 +349,9 @@ export default defineConfig({
       AtlasAreas: atlasAreasMarkdown,
       AreaEntries: areaEntriesMarkdown,
       LicenceLinks: licenceLinksMarkdown,
+      GalleryRows: galleryRowsMarkdown,
+      PickRows: pickRowsMarkdown,
+      PickPage: pickPageMarkdown,
     },
   },
   seo: {
