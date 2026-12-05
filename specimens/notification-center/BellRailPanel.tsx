@@ -1,9 +1,10 @@
 import { Popover } from '@base-ui/react/popover'
-import { useReducer, useRef, useState } from 'react'
+import { useEffect, useReducer, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
 
 import { isEscapeOfPage } from '../escape-key.ts'
 import { AppScreen } from '../shared/AppScreen.tsx'
+import { neighbourOf } from '../shared/list-neighbour.ts'
 import {
   NOTE_LINE_CLASS,
   PAGE_HEADING_CLASS,
@@ -24,6 +25,7 @@ import {
 } from './class-names.ts'
 import {
   bellName,
+  canPanelTakeEscape,
   INITIAL_NOTICE_STATE,
   noticeReducer,
   unreadCount,
@@ -70,7 +72,22 @@ export default function BellRailPanel({
   const [host, setHost] = useState<HTMLDivElement | null>(null)
   const isNarrow = useNarrowWindow()
   const panel = useRef<HTMLDivElement>(null)
+  // The id of the element that takes the focus once the next draw has put it on the page; the panel when none is named
+  const pendingFocusId = useRef<string | null>(null)
   const count = unreadCount(state)
+
+  // A control that left the page hands the focus on once its replacement is there, so that it never falls to the page's
+  // body, which would close the panel
+  useEffect(() => {
+    const target = pendingFocusId.current
+    pendingFocusId.current = null
+    // Only a draw that follows a request moves the focus
+    if (target !== null) {
+      const element = document.getElementById(target) ?? panel.current
+      element?.focus()
+    }
+  })
+
   return (
     <AppScreen>
       <div className={NOTIFICATIONS_PAGE_CLASS}>
@@ -111,12 +128,15 @@ export default function BellRailPanel({
                     initialFocus={panel}
                     onKeyDownCapture={(event) => {
                       // A header control's tooltip takes Escape on its own control even while it is closed, so the panel
-                      // takes it here, unless a tooltip is showing (it goes first) or the settings dialog is over the panel
+                      // asks here whether the key is its own
                       if (
-                        isEscapeOfPage(event.nativeEvent) &&
-                        !isSettingsOpen &&
-                        (host?.querySelector('[role="tooltip"]') ?? null) ===
-                          null
+                        canPanelTakeEscape({
+                          isEscape: isEscapeOfPage(event.nativeEvent),
+                          isSettingsOpen,
+                          isTooltipShowing:
+                            (host?.querySelector('[role="tooltip"]') ??
+                              null) !== null,
+                        })
                       ) {
                         setIsOpen(false)
                       }
@@ -136,9 +156,24 @@ export default function BellRailPanel({
                         setIsSettingsOpen(true)
                       }}
                       onRemoveNotice={(id) => {
+                        // The row is leaving: the focus goes to its neighbour, or to the panel when none is left, before
+                        // the row goes, so that the focus is never on the page's body, which would close the panel
+                        const next = neighbourOf(
+                          visibleNotices(state).map((notice) => notice.id),
+                          id,
+                        )
+                        const target =
+                          next === null
+                            ? panel.current
+                            : document.getElementById(`notice-row-${next}`)
+                        target?.focus()
                         dispatch({ type: 'dismiss', id })
                       }}
                       onRestore={() => {
+                        // The button that was pressed goes with the empty list: the panel holds the focus until the
+                        // first row is there
+                        panel.current?.focus()
+                        pendingFocusId.current = 'notice-row-summary'
                         dispatch({ type: 'restore-samples' })
                       }}
                     />

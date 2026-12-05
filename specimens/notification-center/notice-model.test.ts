@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 
 import {
   bellName,
+  canPanelTakeEscape,
   INITIAL_NOTICE_STATE,
   noticeReducer,
   unreadCount,
@@ -91,4 +92,20 @@ test('restoring the samples brings every notice back and keeps what the reader c
   // Assert
   expect(restored.notices).toHaveLength(8)
   expect(restored.hearsComments).toBe(false)
+})
+
+test('Escape closes the panel only when no tooltip is showing and the settings dialog is not over it', () => {
+  // Arrange
+  const cases = [
+    { isEscape: true, isSettingsOpen: false, isTooltipShowing: false },
+    { isEscape: true, isSettingsOpen: false, isTooltipShowing: true },
+    { isEscape: true, isSettingsOpen: true, isTooltipShowing: false },
+    { isEscape: false, isSettingsOpen: false, isTooltipShowing: false },
+  ]
+
+  // Act
+  const answers = cases.map((press) => canPanelTakeEscape(press))
+
+  // Assert
+  expect(answers).toEqual([true, false, false, false])
 })

@@ -3,6 +3,7 @@ import { useEffect, useReducer, useRef } from 'react'
 import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
+import { neighbourOf } from '../shared/list-neighbour.ts'
 import {
   BUTTON_WORDS_CLASS,
   PAGE_CLASS,
@@ -25,7 +26,6 @@ import {
 import {
   initialUndoState,
   MOVED_DURATION_MS,
-  neighbourOf,
   RESTORED_DURATION_MS,
   trashedWorkspaces,
   undoReducer,

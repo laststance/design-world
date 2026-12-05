@@ -10,10 +10,10 @@ export const SOFT_BACKDROP_CLASS =
 
 /** The card: a frosted ground (solid where the browser cannot blur), soft corners, as wide as 620 px. */
 export const CARD_CLASS =
-  'fixed top-1/2 left-1/2 w-[min(38.75rem,calc(100vw-1rem))] -translate-x-1/2 -translate-y-1/2 rounded-3xl border border-white/25 bg-neutral-800 p-5 pe-14 text-neutral-50 shadow-[0_24px_64px_rgb(0_0_0/0.5)] outline-none supports-[backdrop-filter]:bg-neutral-800/60 supports-[backdrop-filter]:backdrop-blur-2xl data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:transition-opacity motion-safe:duration-200 md:p-6 md:pe-16'
+  'fixed top-1/2 left-1/2 w-[min(38.75rem,calc(100vw-1rem))] -translate-x-1/2 -translate-y-1/2 rounded-3xl border border-white/25 bg-neutral-800 p-5 text-neutral-50 shadow-[0_24px_64px_rgb(0_0_0/0.5)] outline-none supports-[backdrop-filter]:bg-neutral-800/60 supports-[backdrop-filter]:backdrop-blur-2xl data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:transition-opacity motion-safe:duration-200 md:p-6'
 
 /** The question row: the sparkle at the start and the words beside it. */
-export const QUESTION_ROW_CLASS = 'flex items-start gap-3'
+export const QUESTION_ROW_CLASS = 'flex items-start gap-3 pe-10'
 
 /** The question: 20 px at a phone's width and 24 px from 768 px, the one thing the card says. */
 export const QUESTION_CLASS =

@@ -75,7 +75,7 @@ function liveTexts(): string[] {
   )
 }
 
-test('the open state shows the tip of the second term in its live region and marks that term expanded', async () => {
+test('the open state shows the tip of the first term in its live region and marks that term expanded', async () => {
   // Arrange
   await drawSpecimen('open')
 
@@ -83,9 +83,11 @@ test('the open state shows the tip of the second term in its live region and mar
   const texts = liveTexts()
 
   // Assert
-  expect(termButton('collision').getAttribute('aria-expanded')).toBe('true')
-  expect(texts[1]).toContain('A collision is when the box would cross an edge')
-  expect(texts[0]).toBe('')
+  expect(termButton('anchor').getAttribute('aria-expanded')).toBe('true')
+  expect(texts[0]).toContain(
+    'The anchor is the element a small box is attached to.',
+  )
+  expect(texts[1]).toBe('')
 })
 
 test('a press on a closed term opens its tip, and a second press closes it', async () => {
@@ -148,5 +150,5 @@ test('a press anywhere outside the terms and the tip closes the tip', async () =
   })
 
   // Assert
-  expect(termButton('collision').getAttribute('aria-expanded')).toBe('false')
+  expect(termButton('anchor').getAttribute('aria-expanded')).toBe('false')
 })

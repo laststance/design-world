@@ -1,5 +1,5 @@
 import { chromium, expect, test } from '@playwright/test'
-import type { Browser, Page } from '@playwright/test'
+import type { Browser, Locator, Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
@@ -46,6 +46,72 @@ const TOUCH_SCREEN = {
 async function openSpecimen(page: Page, address: string): Promise<void> {
   await page.goto(address)
   await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
+}
+
+/** A box on the screen, in CSS pixels, as Playwright measures it. */
+interface Box {
+  /** The left edge. */
+  readonly x: number
+  /** The top edge. */
+  readonly y: number
+  /** The width. */
+  readonly width: number
+  /** The height. */
+  readonly height: number
+}
+
+/**
+ * Measures an element's box.
+ *
+ * @param locator - The element, which must be on the page and have a box.
+ * @returns Its box.
+ * @throws When the element has no box.
+ */
+async function boxOf(locator: Locator): Promise<Box> {
+  const box = await locator.boundingBox()
+  // An element with no box is a mistake of the test, or a specimen that did not draw it
+  if (box === null) {
+    throw new Error('The element has no box on the screen.')
+  }
+  return box
+}
+
+/**
+ * Tells whether one box lies inside another, give or take a pixel.
+ *
+ * @param inner - The box that should lie inside.
+ * @param outer - The box that holds it.
+ * @returns Whether every edge of `inner` is inside `outer`.
+ */
+function isWithin(inner: Box, outer: Box): boolean {
+  return (
+    inner.x >= outer.x - 1 &&
+    inner.y >= outer.y - 1 &&
+    inner.x + inner.width <= outer.x + outer.width + 1 &&
+    inner.y + inner.height <= outer.y + outer.height + 1
+  )
+}
+
+/**
+ * Tells whether a box keeps the gutter from both sides of a window of a width.
+ *
+ * @param box - The box.
+ * @param windowWidth - The window's width.
+ * @returns Whether its left edge is 8 px from the left and its right edge 8 px from the right, or more.
+ */
+function keepsGutter(box: Box, windowWidth: number): boolean {
+  return box.x >= 7.5 && box.x + box.width <= windowWidth - 7.5
+}
+
+/**
+ * Tells whether a point lies over a box's width, give or take a pixel.
+ *
+ * @param box - The box.
+ * @param x - The point's place from the left.
+ * @returns Whether the point is over the box.
+ */
+function isOverWidthOf(box: Box, x: number): boolean {
+  return x >= box.x - 1 && x <= box.x + box.width + 1
 }
 
 /** A phone as a test uses it: the page, open on the specimen, and the way to close its browser. */
@@ -196,12 +262,12 @@ test.describe('the legal strip, Banner', () => {
     await page.setViewportSize({ width: 1280, height: 720 })
     await openSpecimen(page, ADDRESS)
     const heading = page.getByRole('heading', { name: 'Drafts' })
-    const topBefore = (await heading.boundingBox())?.y ?? -1
+    const topBefore = (await boxOf(heading)).y
     const found: string[] = []
 
     // Act
     await page.getByRole('button', { name: 'Close the notice' }).click()
-    const topAfter = (await heading.boundingBox())?.y ?? -2
+    const topAfter = (await boxOf(heading)).y
     await expect(heading).toBeFocused()
     found.push(...(await violationsIn(page, 'closed')))
     await page.getByRole('button', { name: 'Load the page again' }).click()
@@ -293,11 +359,11 @@ test.describe('the keyboard shortcuts dialog', () => {
     const secondRows = lists.last().getByRole('listitem')
 
     // Act
-    const wideLeft = (await lists.first().boundingBox())?.x ?? 0
-    const wideRight = (await lists.last().boundingBox())?.x ?? 0
+    const wideLeft = (await boxOf(lists.first())).x
+    const wideRight = (await boxOf(lists.last())).x
     await page.setViewportSize({ width: 390, height: 844 })
-    const narrowLeft = (await lists.first().boundingBox())?.x ?? 0
-    const narrowRight = (await lists.last().boundingBox())?.x ?? 1
+    const narrowLeft = (await boxOf(lists.first())).x
+    const narrowRight = (await boxOf(lists.last())).x
 
     // Assert
     await expect(firstRows).toHaveCount(4)
@@ -391,18 +457,14 @@ test.describe('the frosted newsletter dialog, Modal', () => {
     await openSpecimen(page, ADDRESS)
 
     // Act
-    const field = await page
-      .getByRole('textbox', { name: 'Email address' })
-      .boundingBox()
-    const button = await page
-      .getByRole('button', { name: 'Subscribe' })
-      .boundingBox()
+    const field = await boxOf(
+      page.getByRole('textbox', { name: 'Email address' }),
+    )
+    const button = await boxOf(page.getByRole('button', { name: 'Subscribe' }))
 
     // Assert
-    expect(button?.y ?? 0).toBeGreaterThan(
-      (field?.y ?? 0) + (field?.height ?? 0) - 1,
-    )
-    expect(Math.abs((button?.width ?? 0) - (field?.width ?? 1))).toBeLessThan(2)
+    expect(button.y).toBeGreaterThan(field.y + field.height - 1)
+    expect(Math.abs(button.width - field.width)).toBeLessThan(2)
   })
 })
 
@@ -450,12 +512,12 @@ test.describe('the suggestion card, Modal', () => {
     await openSpecimen(page, ADDRESS)
 
     // Act
-    const yes = await page.getByRole('button', { name: 'Yes' }).boundingBox()
-    const no = await page.getByRole('button', { name: 'No' }).boundingBox()
+    const yes = await boxOf(page.getByRole('button', { name: 'Yes' }))
+    const no = await boxOf(page.getByRole('button', { name: 'No' }))
 
     // Assert
-    expect(yes?.width).toBe(no?.width)
-    expect(yes?.height).toBe(no?.height)
+    expect(yes.width).toBe(no.width)
+    expect(yes.height).toBe(no.height)
   })
 })
 
@@ -476,7 +538,7 @@ test.describe('the notification center', () => {
     ).toBeVisible()
     found.push(...(await violationsIn(page, 'panel open')))
     await page.getByRole('button', { name: 'Mark all as read' }).focus()
-    await page.keyboard.press('Tab')
+    await pressTab(page)
     await expect(page.locator('[role="tooltip"][data-open]')).toHaveText(
       'Notification settings',
     )
@@ -502,7 +564,11 @@ test.describe('the notification center', () => {
         .first()
         .click({ force: true })
     }
-    await expect(page.getByText('You are all caught up.')).toBeVisible()
+    await expect(
+      page
+        .getByRole('dialog', { name: 'Notifications' })
+        .getByText('You are all caught up.'),
+    ).toBeVisible()
     found.push(...(await violationsIn(page, 'empty list')))
     expect(found).toEqual([])
   })
@@ -541,20 +607,11 @@ test.describe('the notification center', () => {
     ]) {
       await page.setViewportSize(size)
       await openSpecimen(page, ADDRESS)
-      const panel = await page
-        .getByRole('dialog', { name: 'Notifications' })
-        .boundingBox()
-      const windowBox = await page
-        .locator('nav')
-        .locator('xpath=..')
-        .boundingBox()
-      const isInside =
-        (panel?.x ?? -1) >= (windowBox?.x ?? 0) &&
-        (panel?.y ?? -1) >= (windowBox?.y ?? 0) &&
-        (panel?.x ?? 0) + (panel?.width ?? 0) <=
-          (windowBox?.x ?? 0) + (windowBox?.width ?? 0) + 1 &&
-        (panel?.y ?? 0) + (panel?.height ?? 0) <=
-          (windowBox?.y ?? 0) + (windowBox?.height ?? 0) + 1
+      const panel = await boxOf(
+        page.getByRole('dialog', { name: 'Notifications' }),
+      )
+      const windowBox = await boxOf(page.locator('nav').locator('xpath=..'))
+      const isInside = isWithin(panel, windowBox)
       insets.push(`${String(size.width)}: ${String(isInside)}`)
     }
 
@@ -664,13 +721,13 @@ test.describe('the three toasts', () => {
     const found: string[] = []
 
     // Act
-    const box = await close.boundingBox()
+    const box = await boxOf(close)
     found.push(...(await violationsIn(page, 'card shown')))
     await close.tap()
     found.push(...(await violationsIn(page, 'card dismissed')))
 
     // Assert
-    expect(box?.width).toBeLessThanOrEqual(30)
+    expect(box.width).toBeLessThanOrEqual(30)
     await expect(
       page.getByRole('link', { name: 'Start the free trial' }),
     ).toBeHidden()
@@ -766,18 +823,13 @@ test.describe('the toggletip', () => {
         await term.tap()
         const tip = phone.page.locator('[data-specimen-overlay][data-open]')
         await expect(tip).toHaveCSS('opacity', '1')
-        const box = await tip.boundingBox()
-        const termBox = await term.boundingBox()
-        const arrow = await tip
-          .locator('span[aria-hidden="true"]')
-          .boundingBox()
-        const isInside =
-          (box?.x ?? -1) >= 7.5 &&
-          (box?.x ?? 0) + (box?.width ?? 0) <= width - 7.5
-        const pointsAtTerm =
-          (arrow?.x ?? -1) + (arrow?.width ?? 0) / 2 >= (termBox?.x ?? 0) - 1 &&
-          (arrow?.x ?? 0) + (arrow?.width ?? 0) / 2 <=
-            (termBox?.x ?? 0) + (termBox?.width ?? 0) + 1
+        const tipBox = await boxOf(tip)
+        const arrow = await boxOf(tip.locator('span[aria-hidden="true"]'))
+        const isInside = keepsGutter(tipBox, width)
+        const pointsAtTerm = isOverWidthOf(
+          await boxOf(term),
+          arrow.x + arrow.width / 2,
+        )
         outcomes.push(
           `${String(width)} ${word}: ${String(isInside)} ${String(pointsAtTerm)}`,
         )

@@ -14,6 +14,9 @@ export const LANDING_PAGE_CLASS =
 export const HEADLINE_CLASS =
   'text-4xl font-semibold tracking-tight text-neutral-50 md:text-5xl'
 
+/** The line under the headline: plain words with no term in them, which a tip opened above the first term lies over. */
+export const LEAD_CLASS = 'max-w-2xl text-xl leading-7 text-neutral-200'
+
 /**
  * A paragraph that holds terms: a line is 40 px high with a mouse and 44 px with a finger, so that the terms of two
  * lines never share a target and each is as tall as the finger's pad.

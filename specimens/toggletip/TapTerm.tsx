@@ -7,6 +7,7 @@ import type { SpecimenProps } from '../specimen-state.ts'
 import {
   BLOCK_CLASS,
   HEADLINE_CLASS,
+  LEAD_CLASS,
   LANDING_PAGE_CLASS,
   TERM_PARAGRAPH_CLASS,
 } from './class-names.ts'
@@ -35,7 +36,7 @@ import { TOGGLETIP_PART, ToggleTerm } from './ToggleTerm.tsx'
  */
 export default function TapTerm({ initialState }: SpecimenProps): ReactElement {
   const [openId, setOpenId] = useState<string | null>(
-    initialState === 'open' ? 'collision' : null,
+    initialState === 'open' ? 'anchor' : null,
   )
   const page = useRef<HTMLDivElement>(null)
 
@@ -105,6 +106,9 @@ export default function TapTerm({ initialState }: SpecimenProps): ReactElement {
     <AppScreen>
       <div className={LANDING_PAGE_CLASS} ref={page}>
         <h1 className={HEADLINE_CLASS}>Skerry</h1>
+        <p className={LEAD_CLASS}>
+          A small library for setting one box next to another.
+        </p>
         <p className={TERM_PARAGRAPH_CLASS}>
           A small library that sets a box beside its {termFor('anchor', true)}{' '}
           and keeps it on the screen. When a {termFor('collision')} would hide

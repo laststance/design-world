@@ -38,11 +38,11 @@ export const KEYS_CLASS = 'inline-flex shrink-0 items-center gap-1.5'
 
 /** One key cap: a small outlined box in the page's mono face, 32 px tall, wide enough for a letter. */
 export const KEY_CAP_CLASS =
-  'inline-flex h-8 min-w-8 items-center justify-center rounded-md border border-white/25 bg-neutral-800 px-2 font-mono text-xs font-medium text-neutral-100'
+  'inline-flex h-8 min-w-8 items-center justify-center rounded-md border border-white/25 bg-neutral-800 px-2 [font-family:Geist_Mono,ui-monospace,monospace] leading-4 text-xs font-medium text-neutral-100'
 
 /** The opener's hint: a cap that says which key opens the list, drawn small inside the button. */
 export const OPENER_CAP_CLASS =
-  'ms-2 inline-flex h-6 min-w-6 items-center justify-center rounded border border-white/25 bg-neutral-800 px-1 font-mono text-xs text-neutral-100'
+  'ms-2 inline-flex h-6 min-w-6 items-center justify-center rounded border border-white/25 bg-neutral-800 px-1 [font-family:Geist_Mono,ui-monospace,monospace] leading-4 text-xs text-neutral-100'
 
 /** The search field of the page: a field with a width of its own and a visible ring for the keyboard. */
 export const FIELD_CLASS =
@@ -61,4 +61,4 @@ export const SAMPLE_ROW_CLASS = 'flex items-center justify-between gap-2'
 
 /** A key cap of a sample, smaller than the real one but in the same look. */
 export const SAMPLE_CAP_CLASS =
-  'inline-flex h-6 min-w-6 items-center justify-center rounded border border-white/25 bg-neutral-800 px-1.5 font-mono text-xs text-neutral-100'
+  'inline-flex h-6 min-w-6 items-center justify-center rounded border border-white/25 bg-neutral-800 px-1.5 [font-family:Geist_Mono,ui-monospace,monospace] leading-4 text-xs text-neutral-100'

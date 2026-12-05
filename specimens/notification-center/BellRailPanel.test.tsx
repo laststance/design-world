@@ -182,3 +182,53 @@ test('with every notice removed the list says the reader is all caught up and ca
   expect(wasEmpty).toContain('You are all caught up.')
   expect(rowCount()).toBe(8)
 })
+
+test('Escape pressed on a header control closes the panel even though that control has a tooltip', async () => {
+  // Arrange
+  await drawSpecimen('open')
+  const control = buttonNamed('Mark all as read')
+
+  // Act
+  await act(async () => {
+    control.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        cancelable: true,
+      }),
+    )
+  })
+
+  // Assert
+  expect(document.querySelector('[role="dialog"]')).toBeNull()
+})
+
+test('removing a row puts the focus on the row after it, so that it never falls to the page body and closes the panel', async () => {
+  // Arrange
+  await drawSpecimen('open')
+
+  // Act
+  await press(buttonNamed('Remove: Weekly summary is ready'))
+
+  // Assert
+  expect(document.activeElement?.id).toBe('notice-row-launch')
+  expect(rowCount()).toBe(7)
+})
+
+test('removing the last row left puts the focus on the panel itself', async () => {
+  // Arrange
+  await drawSpecimen('open')
+  // Every row is removed in turn, the first one left each time
+  for (const row of Array.from({ length: 7 })) {
+    void row
+    await press(
+      elementMatching('[role="dialog"] ul > li button[aria-label^="Remove"]'),
+    )
+  }
+
+  // Act
+  await press(buttonNamed('Remove: Mention in Reading list'))
+
+  // Assert
+  expect(document.activeElement).toBe(document.querySelector('[role="dialog"]'))
+})

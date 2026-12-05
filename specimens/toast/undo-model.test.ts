@@ -2,7 +2,6 @@ import { expect, test } from 'vitest'
 
 import {
   initialUndoState,
-  neighbourOf,
   trashedWorkspaces,
   undoReducer,
   undoToastWords,
@@ -85,19 +84,4 @@ test('the open state starts with Quarry in the trash and its toast held on scree
     toast: 'moved',
     isHeld: true,
   })
-})
-
-test('the focus goes to the row after the one that left, else to the row before it, else nowhere', () => {
-  // Arrange
-  const ids = ['a', 'b', 'c']
-
-  // Act
-  const places = [
-    neighbourOf(ids, 'a'),
-    neighbourOf(ids, 'c'),
-    neighbourOf(['a'], 'a'),
-  ]
-
-  // Assert
-  expect(places).toEqual(['b', 'b', null])
 })

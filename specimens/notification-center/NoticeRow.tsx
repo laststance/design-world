@@ -49,7 +49,11 @@ export function NoticeRow({
 }: NoticeRowProps): ReactElement {
   return (
     <li className={ROW_CLASS}>
-      <Button className={ROW_BUTTON_CLASS} onClick={onOpen}>
+      <Button
+        className={ROW_BUTTON_CLASS}
+        id={`notice-row-${notice.id}`}
+        onClick={onOpen}
+      >
         <span aria-hidden="true" className={ROW_MARK_CLASS}>
           <NoticeIcon
             className="size-5"

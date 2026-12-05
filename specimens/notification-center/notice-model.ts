@@ -234,3 +234,30 @@ export function noticeReducer(
       }
   }
 }
+
+/**
+ * Tells whether an Escape closes the panel. A tooltip that is showing takes it first (it hides, and the panel stays), and
+ * so does the settings dialog over the panel (it closes, and the panel stays); any other key is none of its business.
+ *
+ * The panel asks it at every key press that reaches it, before the header controls' tooltips can take the key, since a
+ * tooltip's own control swallows Escape even while its tooltip is closed.
+ *
+ * @param press - Whether the key is an Escape of the page, whether the settings dialog is open and whether a tooltip shows.
+ * @returns Whether the panel closes.
+ *
+ * @example
+ * ```ts
+ * canPanelTakeEscape({ isEscape: true, isSettingsOpen: false, isTooltipShowing: true }) // => false
+ * ```
+ */
+export function canPanelTakeEscape({
+  isEscape,
+  isSettingsOpen,
+  isTooltipShowing,
+}: {
+  readonly isEscape: boolean
+  readonly isSettingsOpen: boolean
+  readonly isTooltipShowing: boolean
+}): boolean {
+  return isEscape && !isSettingsOpen && !isTooltipShowing
+}

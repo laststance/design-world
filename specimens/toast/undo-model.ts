@@ -152,27 +152,6 @@ export function trashedWorkspaces(state: UndoState): Workspace[] {
 }
 
 /**
- * Finds where the focus goes when a workspace leaves the list: the row after it, else the row before it, else nothing.
- *
- * @param visibleIds - The ids that are in the list before the move.
- * @param id - The id that leaves.
- * @returns The id of the neighbour, or `null` when the list is left empty.
- *
- * @example
- * ```ts
- * neighbourOf(['a', 'b', 'c'], 'b') // => 'c'
- * neighbourOf(['a', 'b', 'c'], 'c') // => 'b'
- * ```
- */
-export function neighbourOf(
-  visibleIds: readonly string[],
-  id: string,
-): string | null {
-  const place = visibleIds.indexOf(id)
-  return visibleIds[place + 1] ?? visibleIds[place - 1] ?? null
-}
-
-/**
  * Says what a toast reports.
  *
  * @param toast - The toast on screen.
