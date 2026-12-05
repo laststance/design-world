@@ -1,0 +1,47 @@
+- main:
+  - heading "Chat shell on one glow" [level=1]
+  - checkbox "Solid panels"
+  - text: Solid panels
+  - navigation "Brindle sidebar":
+    - button "New chat"
+    - list:
+      - listitem:
+        - button "Search chats"
+      - listitem:
+        - button "Library"
+    - paragraph: Projects
+    - list:
+      - listitem:
+        - button "Garden plan"
+      - listitem:
+        - button "Moving day"
+      - listitem:
+        - button "Bike repairs"
+    - paragraph: Chats
+    - list:
+      - listitem:
+        - button "Soup for six"
+      - listitem:
+        - button "Trip to the coast"
+    - paragraph: Visitor, free plan
+  - text: Brindle 2
+  - button "Share chat"
+  - region "New chat":
+    - heading "What shall we plan today?" [level=2]
+    - group "Message":
+      - text: Ask Brindle
+      - textbox "Ask Brindle":
+        - /placeholder: Ask anything
+      - button "Send"
+  - list "Fill of each layer":
+    - listitem: Window glow behind everything, fading to near-black at the foot
+    - listitem: Sidebar no fill, one 8% hairline
+    - listitem: Top bar no fill
+    - listitem: Composer white at 8%, hairline at 16%
+  - region "States":
+    - heading "States" [level=2]
+    - list:
+      - listitem: Rest Panels are see-through, so the glow lights the whole window as one surface.
+      - listitem: Row hover A row under a pointer takes a faint white fill.
+      - listitem: Composer focus A double ring stands off the composer for the keyboard.
+      - listitem: Solid panels The glow goes and every panel is opaque, for a reader who asks for less transparency.

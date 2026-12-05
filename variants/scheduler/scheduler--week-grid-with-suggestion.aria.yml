@@ -1,0 +1,117 @@
+- main:
+  - complementary "Calendars":
+    - heading "Calendar" [level=1]
+    - group "My calendars":
+      - text: My calendars
+      - list:
+        - listitem:
+          - checkbox "Studio 7" [checked]
+          - text: Studio 7
+        - listitem:
+          - checkbox "Garden club 4" [checked]
+          - text: Garden club 4
+        - listitem:
+          - checkbox "Home 4" [checked]
+          - text: Home 4
+        - listitem:
+          - checkbox "Choir 2" [checked]
+          - text: Choir 2
+    - status: Press an event to read its details.
+  - region "Calendar grid":
+    - button "Today"
+    - heading "9 to 15 June" [level=2]
+    - text: View
+    - radiogroup "View":
+      - radio "Week" [checked]
+      - radio "Day"
+    - region "Monday 9 June":
+      - heading "Mon 9" [level=3]
+      - list:
+        - listitem:
+          - button "Stand-up 08:30–09:00, Studio calendar"
+        - listitem:
+          - button "Seed swap 12:00–13:30 Garden club calendar"
+    - region "Tuesday 10 June":
+      - heading "Tue 10" [level=3]
+      - list:
+        - listitem:
+          - button "Design review 10:00–11:30 Studio calendar"
+        - listitem:
+          - button "Choir practice 17:00–18:00 Choir calendar"
+    - region "Wednesday 11 June":
+      - heading "Wed 11 Today" [level=3]
+      - list:
+        - listitem:
+          - button "Stand-up 08:30–09:00, Studio calendar"
+        - listitem:
+          - button "Roadmap 09:30–11:00 Studio calendar"
+        - listitem:
+          - button "Lunch walk 12:30–13:30 Home calendar"
+        - listitem:
+          - button "Pruning talk 15:00–16:30 Garden club calendar"
+    - region "Thursday 12 June":
+      - heading "Thu 12" [level=3]
+      - list:
+        - listitem:
+          - button "Dentist 09:00–10:00 Home calendar"
+        - listitem:
+          - button "Client demo 11:00–12:30 Studio calendar"
+        - listitem:
+          - button "Plant sale 14:00–16:00 Garden club calendar"
+    - region "Friday 13 June":
+      - heading "Fri 13" [level=3]
+      - list:
+        - listitem:
+          - button "Stand-up 08:30–09:00, Studio calendar"
+        - listitem:
+          - button "Retro 13:30–14:30 Studio calendar"
+        - listitem:
+          - button "Choir concert 16:30–18:00 Choir calendar"
+    - region "Saturday 14 June":
+      - heading "Sat 14" [level=3]
+      - list:
+        - listitem:
+          - button "Market stall 09:00–12:00 Garden club calendar"
+        - listitem:
+          - button "Family lunch 12:30–14:30 Home calendar"
+    - region "Sunday 15 June":
+      - heading "Sun 15" [level=3]
+      - list:
+        - listitem:
+          - button "Long walk 10:00–12:00 Home calendar"
+  - region "Suggestion":
+    - status: You have two meetings left today. Shall I play the Quiet afternoon playlist?
+    - button "Dismiss suggestion"
+    - button "Yes"
+    - button "No"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every look of the board, the calendar list and the toolbar, held still and named. Press an event, a calendar or an arrow above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Event at rest" [level=3]
+        - paragraph: A block in the colour of its calendar, as tall as the event lasts. Its title shows, and its time too from an hour up.
+      - listitem:
+        - heading "Event, hover" [level=3]
+        - paragraph: "The pointer is over a block: it brightens a little. A touch screen has no hover."
+      - listitem:
+        - heading "Event, focus" [level=3]
+        - paragraph: "The keyboard is on a block: a white outline stands off it. Enter or Space opens it."
+      - listitem:
+        - heading "Event, press" [level=3]
+        - paragraph: "A mouse button or a finger is down on a block: it turns darker while it is held."
+      - listitem:
+        - heading "Event, open" [level=3]
+        - paragraph: The block carries a white ring, and the sentence under the calendars says its title, calendar, day and times.
+      - listitem:
+        - heading "Calendar shown" [level=3]
+        - paragraph: "The box is ticked and the dot is filled: the events of the calendar are on the grid."
+      - listitem:
+        - heading "Calendar hidden" [level=3]
+        - paragraph: "The box is clear and the dot is an empty ring: the events of the calendar have left the grid."
+      - listitem:
+        - heading "Today" [level=3]
+        - paragraph: Today's date is a filled circle, and a screen reader hears the word Today with it.
+      - listitem:
+        - heading "Arrow at the end of the week" [level=3]
+        - paragraph: On the day view the arrow that has nowhere to go is dashed and dim, and it is not a tab stop.

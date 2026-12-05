@@ -1,0 +1,14 @@
+{
+  "id": "status-bar--engine-and-resource-status-bar",
+  "entry": "status-bar",
+  "title": "Engine and resource status bar",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A thin bar under a table keeps the machine's facts in view: an engine dot with words, live memory, processor and disk figures, and the version, while the area above is free and only the engine words are announced.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "status-bar/EngineBar.tsx",
+  "sourceHash": "f7d75d38ef5c530213a7097296af2d7a421f286fd4c4173e1f217dc4c05d9ad0"
+}
