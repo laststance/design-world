@@ -1,0 +1,14 @@
+{
+  "id": "outline-view--tree-with-details",
+  "entry": "outline-view",
+  "title": "Documentation tree with details",
+  "origin": "original",
+  "credit": "Made for this site, December 2026, from the idea of a layout story in laststance/mui-storybook",
+  "added": "2026-12-06",
+  "keptBecause": "A documentation tree with indent and date and size columns, expand all and collapse all, a one-branch-at-a-time mode on native details, a depth limit and an org-chart form.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "position": 2,
+  "specimen": "outline-view/tree-with-details.html"
+}

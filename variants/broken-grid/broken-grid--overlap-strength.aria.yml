@@ -1,0 +1,75 @@
+- main:
+  - heading "Overlap strength" [level=1]
+  - paragraph: A portfolio page whose blocks overlap by a chosen amount, then the same page with the overlap taken out. The words always stay on top of the pictures and the reading order is the source order.
+  - heading "Overlap chosen by radio" [level=2]
+  - paragraph: Pick how far one block slides over the next. Point at or Tab to a work tile and it comes to the front.
+  - group "Overlap":
+    - text: Overlap
+    - radio "Subtle, 8 px"
+    - text: Subtle, 8 px
+    - radio "Medium, 24 px" [checked]
+    - text: Medium, 24 px
+    - radio "Dramatic, 48 px"
+    - text: Dramatic, 48 px
+  - heading "We shape quiet, useful screens" [level=3]
+  - paragraph: A small studio for products that explain themselves.
+  - link "Start a project":
+    - /url: "#sp-top"
+  - figure "Showreel, 1 min 12 s"
+  - list "Selected work":
+    - listitem:
+      - link "Harbour app":
+        - /url: "#sp-top"
+    - listitem:
+      - link "Seed shop":
+        - /url: "#sp-top"
+    - listitem:
+      - link "Night train":
+        - /url: "#sp-top"
+  - paragraph: Worked with
+  - list:
+    - listitem: Plum Hall
+    - listitem: North Fen
+    - listitem: Stonecress
+    - listitem: Dune Row
+  - heading "The same page, overlap removed" [level=2]
+  - paragraph: Every block keeps its own row and its own gap. Nothing covers anything, and the page is longer by the sum of the overlaps.
+  - heading "We shape quiet, useful screens" [level=3]
+  - paragraph: A small studio for products that explain themselves.
+  - link "Start a project":
+    - /url: "#sp-top"
+  - figure "Showreel, 1 min 12 s"
+  - list "Selected work, no overlap":
+    - listitem:
+      - link "Harbour app":
+        - /url: "#sp-top"
+    - listitem:
+      - link "Seed shop":
+        - /url: "#sp-top"
+    - listitem:
+      - link "Night train":
+        - /url: "#sp-top"
+  - paragraph: Worked with
+  - list:
+    - listitem: Plum Hall
+    - listitem: North Fen
+    - listitem: Stonecress
+    - listitem: Dune Row
+  - heading "Hover" [level=2]
+  - paragraph: The tile under the pointer rises above its neighbours. The second holds hover on.
+  - list:
+    - listitem:
+      - link "Harbour app":
+        - /url: "#sp-top"
+    - listitem:
+      - link "Seed shop":
+        - /url: "#sp-top"
+  - heading "Focus" [level=2]
+  - paragraph: Tab to a tile and its ring is never hidden by a neighbour.
+  - list:
+    - listitem:
+      - link "Harbour app":
+        - /url: "#sp-top"
+    - listitem:
+      - link "Night train":
+        - /url: "#sp-top"

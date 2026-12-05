@@ -1,0 +1,40 @@
+- main:
+  - heading "Panels by window width" [level=1]
+  - paragraph: "One page of three panels: Navigation (N), Main (M) and Aside (A). As the window narrows, a panel can move, drop below another or disappear. Below the drawings, a live page follows the real window width, and a layout nested inside Main follows the width of Main itself."
+  - heading "At 1280 px" [level=2]
+  - paragraph: N M A Three columns side by side.
+  - heading "At 768 px" [level=2]
+  - paragraph: N M / A Aside stacks below, full width.
+  - heading "At 390 px" [level=2]
+  - paragraph: M / N One column; Aside is hidden.
+  - 'heading "Live: follows the real window width" [level=2]'
+  - paragraph: "On screen now: desktop (1024 px and up): Navigation, Main and Aside"
+  - heading "Main" [level=3]
+  - paragraph: Today's tides and the notes from the harbour walk.
+  - paragraph: "Nested layout, by the width of Main: two columns"
+  - list:
+    - listitem: High water 06:40
+    - listitem: Low water 12:55
+    - listitem: High water 19:05
+    - listitem: Wind from the west
+    - listitem: Fuel dock open
+    - listitem: Pier 4 closed
+  - navigation "Harbour sections":
+    - heading "Navigation" [level=3]
+    - link "Tides":
+      - /url: "#sp-top"
+    - link "Moorings":
+      - /url: "#sp-top"
+    - link "Weather":
+      - /url: "#sp-top"
+  - heading "Aside" [level=3]
+  - paragraph: Notices for the week. The fuel price board is updated on Friday.
+  - heading "What each panel does" [level=2]
+  - term: Hide
+  - definition: Aside leaves the page under 640 px.
+  - term: Reorder
+  - definition: Main comes first in the source, so on a phone it is read before Navigation and the Tab key meets it first.
+  - term: Stack
+  - definition: Aside drops under Main and Navigation from 640 to 1023 px.
+  - term: Nest
+  - definition: The tiles in Main count their columns from Main, not the window.

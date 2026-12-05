@@ -1,0 +1,107 @@
+---
+title: 'Holy grail layout'
+description: 'The holy grail layout is a page made of a header, a footer and three columns between them: a fixed-width column on each side and a fluid column in the middle that takes all the width that is left.'
+type: term
+mode: wide
+area: layout
+otherNames:
+  - 'Holy grail'
+  - 'Three column layout'
+  - 'Fixed fluid fixed'
+describedAs:
+  - 'a page with a bar on top, a bar at the bottom and three strips side by side in the middle'
+  - 'the classic website shape with links on the left, the article in the middle and extras on the right'
+  - 'two narrow side columns of the same height with a stretchy middle that fills whatever is left'
+  - 'a news or forum page where the story sits in the centre and tools or adverts hug both edges'
+  - 'an old page shape whose middle column is written first in the code even though it shows in the centre'
+describedAsJa:
+  - '上に帯、下に帯があり、その間に三本の縦の列が並んだページ'
+  - '左にリンク、中央に記事、右に補足が並ぶ、昔ながらのサイトの形'
+  - '幅の決まった細い列が両側にあり、真ん中の列が残りの幅いっぱいに伸びる画面'
+  - '中央に記事、両端に広告や道具が置かれたニュースやフォーラムのページ'
+  - 'コードでは本文が先に書かれているのに、画面では左右の列に挟まれて真ん中に出る構成'
+notTheSameAs:
+  - entry: sidebar-layout
+    difference: 'one side column beside one wide column; the holy grail has a side column on both sides of the main text, and a header and a footer around the three'
+  - entry: multi-column-layout
+    difference: 'panes of an application that each narrow what the next one shows; the holy grail is a page whose side columns hold links and extras, and its middle column does not depend on a choice made in them'
+usedFor: 'Documentation sites, news pages, forums and admin screens use it when a page needs a main text with navigation on one side and related material on the other. The main text can come first in the source, so the Tab key and a screen reader reach it before the two side columns. On a narrow screen the side columns stack below the main text or are left out.'
+checks:
+  - 'At 1280 px wide the navigation, the main text and the side column stand beside each other, with the header above them and the footer below them.'
+  - 'The main text comes before the navigation and the side column in the source order, so the Tab key and a screen reader reach it first.'
+  - 'The middle column takes all the width that the two side columns leave, and the three columns end at the same bottom edge.'
+  - 'At 390 px wide the columns stack in source order or the side columns are left out, and nothing scrolls sideways.'
+  - 'The navigation and the side column each have a label that tells a screen reader what they hold.'
+read:
+  - title: 'Holy grail layout'
+    url: 'https://vocab.design/holy-grail-layout'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the three other names for it, and the fixed side columns with a fluid middle column of equal height'
+  - title: 'In Search of the Holy Grail'
+    url: 'https://alistapart.com/article/holygrail/'
+    publisher: 'A List Apart'
+    kind: 'Article'
+    lookFor: 'why the layout was hard to build with floats, and the aim of putting the centre column first in the source'
+  - title: 'Ten modern layouts in one line of CSS'
+    url: 'https://web.dev/articles/one-line-layouts'
+    publisher: 'web.dev'
+    kind: 'Article'
+    lookFor: 'the whole layout written as one grid-template line, with the rows and the columns on either side of a slash'
+see: []
+platform: web
+tier: 2
+search:
+  keywords:
+    - holy grail
+    - three column layout
+    - fixed fluid fixed
+    - page
+    - bar
+    - top
+    - bottom
+    - strips
+    - side
+    - middle
+    - classic
+    - website
+    - shape
+    - links
+    - left
+    - article
+    - extras
+    - right
+    - two
+    - narrow
+    - columns
+    - same
+    - height
+    - stretchy
+    - fills
+    - whatever
+    - news
+    - forum
+    - story
+    - sits
+    - centre
+    - tools
+    - adverts
+    - hug
+    - both
+    - edges
+    - old
+    - whose
+    - written
+    - first
+    - code
+    - even
+    - though
+    - shows
+    - 上に帯、下に帯があり、その間に三本の縦の列が並んだページ
+    - 左にリンク、中央に記事、右に補足が並ぶ、昔ながらのサイトの形
+    - 幅の決まった細い列が両側にあり、真ん中の列が残りの幅いっぱいに伸びる画面
+    - 中央に記事、両端に広告や道具が置かれたニュースやフォーラムのページ
+    - コードでは本文が先に書かれているのに、画面では左右の列に挟まれて真ん中に出る構成
+---
+
+<EntryPage />

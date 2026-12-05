@@ -1,0 +1,100 @@
+- main:
+  - heading "Plans, side by side" [level=1]
+  - paragraph: "One real table that compares three made-up plans: a highlighted plan, rows grouped by theme, and four forms of it. The first column stays in view when the table scrolls inside a narrow window."
+  - heading "The table in four forms" [level=2]
+  - paragraph: Pick a form. Dense packs the rows, Text only says every tick in words, and Pair compares two plans. Hover a row to lift it.
+  - group "Form":
+    - text: Form
+    - radio "Standard" [checked]
+    - text: Standard
+    - radio "Dense"
+    - text: Dense
+    - radio "Text only"
+    - text: Text only
+    - radio "Pair"
+    - text: Pair
+  - region "Plan comparison, scrolls sideways in a narrow window":
+    - table "Three plans compared, feature by feature":
+      - caption: Three plans compared, feature by feature
+      - rowgroup:
+        - row "Feature Starter $0 a month Most chosen Team $12 a month Studio $30 a month":
+          - columnheader "Feature"
+          - columnheader "Starter $0 a month"
+          - columnheader "Most chosen Team $12 a month"
+          - columnheader "Studio $30 a month"
+      - rowgroup:
+        - row "Making":
+          - columnheader "Making"
+        - row "Projects 3 Unlimited Unlimited":
+          - rowheader "Projects"
+          - cell "3"
+          - cell "Unlimited"
+          - cell "Unlimited"
+        - row "Version history Not included Included Included":
+          - rowheader "Version history"
+          - cell "Not included"
+          - cell "Included"
+          - cell "Included"
+        - row "Offline use Not included Not included Included":
+          - rowheader "Offline use"
+          - cell "Not included"
+          - cell "Not included"
+          - cell "Included"
+        - row "Sharing":
+          - columnheader "Sharing"
+        - row "Guests 2 20 200":
+          - rowheader "Guests"
+          - cell "2"
+          - cell "20"
+          - cell "200"
+        - row "Comments Included Included Included":
+          - rowheader "Comments"
+          - cell "Included"
+          - cell "Included"
+          - cell "Included"
+        - row "Export to files Not included Included Included":
+          - rowheader "Export to files"
+          - cell "Not included"
+          - cell "Included"
+          - cell "Included"
+        - row "Help":
+          - columnheader "Help"
+        - row "Reply time 2 days 1 day 1 hour":
+          - rowheader "Reply time"
+          - cell "2 days"
+          - cell "1 day"
+          - cell "1 hour"
+        - row "Set-up call Not included Not included Included":
+          - rowheader "Set-up call"
+          - cell "Not included"
+          - cell "Not included"
+          - cell "Included"
+  - heading "Phone form, in a window 22rem wide" [level=2]
+  - paragraph: In a narrow window the table keeps its columns and scrolls sideways inside its own named region, which the keyboard reaches. The feature column stays in view. The page itself never scrolls sideways. The ring is held on.
+  - region "Plan comparison in a narrow window, scrolls sideways":
+    - table "The same plans in a narrow window":
+      - caption: The same plans in a narrow window
+      - rowgroup:
+        - row "Feature Starter $0 a month Most chosen Team $12 a month Studio $30 a month":
+          - columnheader "Feature"
+          - columnheader "Starter $0 a month"
+          - columnheader "Most chosen Team $12 a month"
+          - columnheader "Studio $30 a month"
+      - rowgroup:
+        - row "Making":
+          - columnheader "Making"
+        - row "Projects 3 Unlimited Unlimited":
+          - rowheader "Projects"
+          - cell "3"
+          - cell "Unlimited"
+          - cell "Unlimited"
+        - row "Version history Not included Included Included":
+          - rowheader "Version history"
+          - cell "Not included"
+          - cell "Included"
+          - cell "Included"
+        - row "Offline use Not included Not included Included":
+          - rowheader "Offline use"
+          - cell "Not included"
+          - cell "Not included"
+          - cell "Included"

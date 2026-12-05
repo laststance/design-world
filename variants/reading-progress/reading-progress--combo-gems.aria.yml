@@ -1,0 +1,70 @@
+- main:
+  - heading "How a returned book finds its shelf" [level=1]
+  - paragraph: Press the gem beside a block when you have read it. Marks within ten seconds of each other build a combo.
+  - text: Combo ×0 ◆ 0 / 5
+  - list:
+    - listitem:
+      - button "Mark “Introduction” as read"
+      - paragraph: A returned book passes four stations before it is back on a shelf. Knowing what each one looks at tells you where to search when a book goes missing.
+    - listitem:
+      - button "Mark “Route diagram” as read"
+      - img "Drop box, then Sorting, then Check, then Cart, then Shelf"
+    - listitem:
+      - button "Mark “The four stations” as read"
+      - list:
+        - listitem: 1. Sorting reads the barcode and picks a bin.
+        - listitem: 2. Check looks at the cover and the pages.
+        - listitem: 3. Cart groups books by floor.
+        - listitem: 4. Shelf puts each book where its call number says.
+    - listitem:
+      - button "Mark “Where a failure shows up” as read"
+      - table:
+        - rowgroup:
+          - row "Station Looks at If it stops":
+            - columnheader "Station"
+            - columnheader "Looks at"
+            - columnheader "If it stops"
+        - rowgroup:
+          - row "Sorting Barcode Unknown book":
+            - rowheader "Sorting"
+            - cell "Barcode"
+            - cell "Unknown book"
+          - row "Check Condition Held for repair":
+            - rowheader "Check"
+            - cell "Condition"
+            - cell "Held for repair"
+          - row "Cart Floor label Wrong floor":
+            - rowheader "Cart"
+            - cell "Floor label"
+            - cell "Wrong floor"
+          - row "Shelf Call number Misplaced":
+            - rowheader "Shelf"
+            - cell "Call number"
+            - cell "Misplaced"
+    - listitem:
+      - button "Mark “Summary” as read"
+      - paragraph: Read the stations in order. A book that stopped early is found by the station before the one that never saw it.
+  - status: Nothing marked yet.
+  - button "Next page"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every look of the gems and the combo, held still and named.
+    - list:
+      - listitem:
+        - heading "Unread" [level=3]
+        - paragraph: "An empty diamond: the block has not been marked."
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over the gem: its edge turns white."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on the gem: a white outline stands off it."
+      - listitem:
+        - heading "Marked" [level=3]
+        - paragraph: A filled diamond, and the count and the combo grow. A burst shows once, only when motion is allowed.
+      - listitem:
+        - heading "Combo running" [level=3]
+        - paragraph: The bar says "Combo ×3" and a line runs down the ten seconds left; the status line says it in words.
+      - listitem:
+        - heading "Combo ended" [level=3]
+        - paragraph: "Ten seconds passed with no mark: the bar goes back to ×0 and the status line says the combo ended."

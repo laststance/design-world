@@ -1,0 +1,16 @@
+{
+  "id": "settings--section-menu",
+  "entry": "settings",
+  "title": "Section menu",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "added": "2026-12-06",
+  "keptBecause": "The title is a menu of sections and only the chosen section's rows show: the idea the product kept.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "settings/section-menu.html",
+  "position": 1,
+  "chosen": true,
+  "sourceHash": "d40da64cb6372264b04eaba504af81c34ed069022ff70369636d787b29b37666"
+}

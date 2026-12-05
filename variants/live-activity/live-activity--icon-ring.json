@@ -1,0 +1,15 @@
+{
+  "id": "live-activity--icon-ring",
+  "entry": "live-activity",
+  "title": "Icon ring",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "added": "2026-12-06",
+  "keptBecause": "The state and the stop are one ring, and its words open for a few seconds after each change and while the pointer or the keyboard is on it.",
+  "platform": "desktop",
+  "movesByItself": true,
+  "stillState": "open",
+  "specimen": "live-activity/IconRing.tsx",
+  "chosen": true,
+  "sourceHash": "5f15721dd17dc44eeaaf63c94158df4a65cbcbaee009b4d98651efad48c76e32"
+}

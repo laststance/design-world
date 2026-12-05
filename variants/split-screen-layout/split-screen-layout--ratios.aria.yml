@@ -1,0 +1,47 @@
+- main:
+  - heading "Split screen layout" [level=1]
+  - paragraph: The window is cut into two halves, and each half carries a message and an action of its own. The cut can be even or lopsided, vertical or horizontal, and on a phone the halves stack in the order of the source.
+  - 'heading "Try it: ratio and direction" [level=2]'
+  - group "Ratio":
+    - text: Ratio
+    - radio "50 / 50" [checked]
+    - text: 50 / 50
+    - radio "40 / 60"
+    - text: 40 / 60
+    - radio "30 / 70"
+    - text: 30 / 70
+  - group "Direction":
+    - text: Direction
+    - radio "Side by side" [checked]
+    - text: Side by side
+    - radio "Top and bottom"
+    - text: Top and bottom
+  - paragraph: "grid-template-columns: 1fr 1fr"
+  - paragraph: "Frame now: two halves side by side"
+  - status: Press an action in either half.
+  - heading "Already a member?" [level=3]
+  - paragraph: Sign in to see your berth and your bills.
+  - link "Sign in":
+    - /url: "#o-in"
+  - heading "New to the club?" [level=3]
+  - paragraph: Join, and a berth is yours within the week.
+  - link "Join":
+    - /url: "#o-join"
+  - heading "Before and after" [level=2]
+  - paragraph: A pair of equal halves. Each half has a text label, so colour is not the only thing that tells them apart.
+  - heading "Before" [level=3]
+  - heading "After" [level=3]
+  - heading "Hover and focus" [level=2]
+  - paragraph: Actions are 44px tall. Point at the first, Tab to it; the second holds hover, the third holds focus.
+  - link "Normal":
+    - /url: "#o-in"
+  - link "Hover":
+    - /url: "#o-in"
+  - link "Focus":
+    - /url: "#o-in"
+  - heading "At 1280 px" [level=2]
+  - paragraph: 1fr 1fr Two full-height halves.
+  - heading "At 768 px" [level=2]
+  - paragraph: 1fr 1fr Still beside each other.
+  - heading "At 390 px" [level=2]
+  - paragraph: 1fr Stacked, the first half on top.

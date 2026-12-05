@@ -250,6 +250,15 @@ no-preference`.
   - `changelog.ts` reads `CHANGELOG.md` (one reader, with its own codes DW2201 to DW2206; `blume.config.ts` reads it
     at load, so a wrong line fails every command), and `changelog-draft.ts` makes the next version's section from the
     catalog.
+  - `source-ledger.ts` is the one reader of `source-ledger.json`, the ledger of destinations of the owner's tried ideas
+    (`PRODUCT_GOAL.md`, "載せるもの 2"): one row for each distinct file hash (into a variant, into a check of an entry,
+    or not brought in with a reason from a fixed list) and one for each session (its hash, its manifest's hash, the
+    entry it became). It holds hashes, ids and numbers only: never a path, a file name or a sentence of the owner's.
+    `pnpm sources:ledger` (`scripts/check-source-ledger.ts`, the walk in `scripts/source-ledger-walk.ts`) runs on the
+    owner's machine and fails on a file or a session with no row; CI runs `lib/source-ledger.test.ts` (every row's
+    variant, entry and check exists, every `sourceHash` of a variant has a row) and `copied-files.test.ts` (no tracked
+    file has a hash the ledger records). A variant of a trial names the file that stands for its idea, or its
+    session, by `sourceHash`, and a new idea's file gets its row before the variant is written.
   - `inventory.ts` is the one reader of `inventory.json`, the list of the world's interface names in the order of how
     many sources hold them (`PRODUCT_GOAL.md`, "載せるもの 3"). A row has a name, its other spellings, one of the goal's
     thirteen categories and the pages of the sources that hold it: names and addresses only, never a definition or a

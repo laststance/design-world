@@ -1,0 +1,804 @@
+<main class="sp" id="sp-top">
+  <h1>Multi column layout</h1>
+  <p class="lead">
+    Three panes side by side, as in a mail window: folders, a list of messages
+    and the open message. Each choice narrows what the next pane shows. A pane
+    can fold to a narrow rail, and a phone shows one pane at a time.
+  </p>
+  <section class="cell wide">
+    <h2 class="state">Try it: choose a folder, a message and a layout</h2>
+    <div class="controls">
+      <fieldset>
+        <legend class="cap">Layout</legend>
+        <div class="row">
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-layout"
+              id="l-three"
+              checked
+            />
+            Three panes</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-layout" id="l-two" /> Two
+            panes (list and message)</label
+          >
+        </div>
+      </fieldset>
+    </div>
+    <div class="frame">
+      <p class="note now">
+        Frame now:
+        <b class="is-wide">three panes, 832px or wider</b
+        ><b class="is-mid">the folder pane starts as a rail</b
+        ><b class="is-narrow">one pane at a time</b>
+      </p>
+      <fieldset class="nb">
+        <legend class="vh">Pane shown</legend>
+        <label class="pick"
+          ><input class="vh" type="radio" name="sp-view" id="v-folders" />
+          Folders</label
+        >
+        <label class="pick"
+          ><input class="vh" type="radio" name="sp-view" id="v-list" checked />
+          Messages</label
+        >
+        <label class="pick"
+          ><input class="vh" type="radio" name="sp-view" id="v-msg" />
+          Message</label
+        >
+      </fieldset>
+      <div class="mpw">
+        <div class="pane fp">
+          <div class="fp-head">
+            <h3>Folders</h3>
+            <label class="fold"
+              ><input class="vh" type="checkbox" id="c-fold" /><span
+                class="glyph"
+                aria-hidden="true"
+                >&lsaquo;</span
+              ><span class="vh">Collapse the folder pane to a rail</span></label
+            >
+          </div>
+          <fieldset class="flist">
+            <legend class="vh">Folder</legend>
+            <label class="frow"
+              ><input
+                class="vh"
+                type="radio"
+                name="sp-folder"
+                id="f-in"
+                checked
+              /><span class="mk" aria-hidden="true">I</span
+              ><span class="nm">Inbox</span><span class="ct">3</span></label
+            >
+            <label class="frow"
+              ><input
+                class="vh"
+                type="radio"
+                name="sp-folder"
+                id="f-sent"
+              /><span class="mk" aria-hidden="true">S</span
+              ><span class="nm">Sent</span><span class="ct">2</span></label
+            >
+            <label class="frow"
+              ><input
+                class="vh"
+                type="radio"
+                name="sp-folder"
+                id="f-arc"
+              /><span class="mk" aria-hidden="true">A</span
+              ><span class="nm">Archive</span><span class="ct">2</span></label
+            >
+          </fieldset>
+        </div>
+        <div class="pane lp">
+          <h3>Messages</h3>
+          <fieldset class="lst l-in">
+            <legend class="vh">Messages in Inbox</legend>
+            <label class="mrow"
+              ><input
+                class="vh"
+                type="radio"
+                name="sp-m-in"
+                id="m-in1"
+                checked
+              /><span class="from">Harbour office</span
+              ><span class="subj">Berth 12 inspection</span></label
+            >
+            <label class="mrow"
+              ><input class="vh" type="radio" name="sp-m-in" id="m-in2" /><span
+                class="from"
+                >Fuel dock</span
+              ><span class="subj">Fuel price board</span></label
+            >
+            <label class="mrow"
+              ><input class="vh" type="radio" name="sp-m-in" id="m-in3" /><span
+                class="from"
+                >Walk group</span
+              ><span class="subj">Saturday walk</span></label
+            >
+          </fieldset>
+          <fieldset class="lst l-sent">
+            <legend class="vh">Messages in Sent</legend>
+            <label class="mrow"
+              ><input
+                class="vh"
+                type="radio"
+                name="sp-m-sent"
+                id="m-s1"
+                checked
+              /><span class="from">To Harbour office</span
+              ><span class="subj">Insurance certificate</span></label
+            >
+            <label class="mrow"
+              ><input class="vh" type="radio" name="sp-m-sent" id="m-s2" /><span
+                class="from"
+                >To Club secretary</span
+              ><span class="subj">Pier 4 question</span></label
+            >
+          </fieldset>
+          <fieldset class="lst l-arc">
+            <legend class="vh">Messages in Archive</legend>
+            <label class="mrow"
+              ><input
+                class="vh"
+                type="radio"
+                name="sp-m-arc"
+                id="m-a1"
+                checked
+              /><span class="from">Harbour office</span
+              ><span class="subj">Last year's tide tables</span></label
+            >
+            <label class="mrow"
+              ><input class="vh" type="radio" name="sp-m-arc" id="m-a2" /><span
+                class="from"
+                >Club secretary</span
+              ><span class="subj">Welcome to the club</span></label
+            >
+          </fieldset>
+        </div>
+        <div class="pane rp">
+          <h3 class="vh">Open message</h3>
+          <article class="msg msg-in1">
+            <h3>Berth 12 inspection</h3>
+            <p class="meta">From Harbour office</p>
+            <p>
+              The yearly check of your berth is on Tuesday. Please leave the
+              ropes where they are and the hatch unlocked.
+            </p>
+          </article>
+          <article class="msg msg-in2">
+            <h3>Fuel price board</h3>
+            <p class="meta">From Fuel dock</p>
+            <p>
+              New prices go up on the board at noon. Pay at the kiosk and keep
+              the slip for the log.
+            </p>
+          </article>
+          <article class="msg msg-in3">
+            <h3>Saturday walk</h3>
+            <p class="meta">From Walk group</p>
+            <p>
+              Seven o'clock by the east pier. Dry shoes, a flask if you like,
+              and nothing else.
+            </p>
+          </article>
+          <article class="msg msg-s1">
+            <h3>Insurance certificate</h3>
+            <p class="meta">To Harbour office</p>
+            <p>
+              The certificate is attached and valid to the end of March. Please
+              confirm that it reached the file.
+            </p>
+          </article>
+          <article class="msg msg-s2">
+            <h3>Pier 4 question</h3>
+            <p class="meta">To Club secretary</p>
+            <p>
+              Is pier 4 open this weekend? A boat of eight metres would like to
+              stay two nights.
+            </p>
+          </article>
+          <article class="msg msg-a1">
+            <h3>Last year's tide tables</h3>
+            <p class="meta">From Harbour office</p>
+            <p>
+              The tables for the whole of last year, kept for reference. Nothing
+              here needs an answer.
+            </p>
+          </article>
+          <article class="msg msg-a2">
+            <h3>Welcome to the club</h3>
+            <p class="meta">From Club secretary</p>
+            <p>
+              Your membership starts today. The first walk is on Saturday, and
+              the berth list is on the board.
+            </p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="trio">
+    <section class="cell">
+      <h2 class="state">Wide: three panes</h2>
+      <div class="sd d" aria-hidden="true">
+        <span class="f"></span><span class="l"></span><span class="m"></span>
+      </div>
+      <p class="note">
+        <span class="val">11rem 15rem 1fr</span><br />All three in sight.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Default collapsed</h2>
+      <div class="sd c" aria-hidden="true">
+        <span class="f"></span><span class="l"></span><span class="m"></span>
+      </div>
+      <p class="note">
+        <span class="val">4rem 14rem 1fr</span><br />The folder pane starts as a
+        rail of marks.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Two panes</h2>
+      <div class="sd w" aria-hidden="true">
+        <span class="l"></span><span class="m"></span>
+      </div>
+      <p class="note">
+        <span class="val">15rem 1fr</span><br />List and message; folders one
+        level up.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Phone: one pane</h2>
+      <div class="sd p" aria-hidden="true"><span class="l"></span></div>
+      <p class="note">
+        <span class="val">1fr</span><br />A control at the top switches the
+        pane.
+      </p>
+    </section>
+  </div>
+  <section class="cell">
+    <h2 class="state">Not CSS text columns</h2>
+    <p class="note">
+      A text column in a magazine layout flows one story across strips. Here
+      each pane is a part of an application with its own scroll and its own
+      content, and a choice in one fills the next.
+    </p>
+  </section>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--sp-max, 46rem);
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp dl,
+  .sp dd,
+  .sp figure,
+  .sp fieldset,
+  .sp legend {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    padding: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .trio {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp code,
+  .sp .val {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
+  .sp .val {
+    color: #f5a524;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible,
+  .sp .is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .pick:hover,
+  .sp .pick.is-hover {
+    box-shadow: inset 0 0 0 1px #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #f5a524;
+    background: #2a2008;
+    color: #fff;
+  }
+  .sp .pick:has(input:checked)::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f5a524;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .bar {
+    display: block;
+    height: 5px;
+    border-radius: 2px;
+    background: #8a8a8a;
+  }
+  .sp {
+    --sp-max: 60rem;
+    --fw: 11rem;
+    --lw: 15rem;
+  }
+  .sp .frame {
+    display: grid;
+    gap: 8px;
+    container-type: inline-size;
+    padding: 12px;
+    border: 1px dashed #8a8a8a;
+    border-radius: 8px;
+    background: #0f0f0f;
+  }
+  .sp .now b {
+    color: #f5a524;
+  }
+  .sp .is-mid,
+  .sp .is-narrow {
+    display: none;
+  }
+  .sp .nb {
+    display: none;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .sp .mpw {
+    display: grid;
+    grid-template-columns: var(--fw) var(--lw) minmax(0, 1fr);
+    gap: 8px;
+    align-items: start;
+  }
+  .sp:has(#l-two:checked) .mpw {
+    grid-template-columns: var(--lw) minmax(0, 1fr);
+  }
+  .sp:has(#l-two:checked) .fp {
+    display: none;
+  }
+  .sp .pane {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+    min-width: 0;
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .sp .pane h3 {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .sp .fp {
+    border: 1px solid #f5a524;
+    background: rgba(245, 165, 36, 0.14);
+  }
+  .sp .lp {
+    border: 1px solid #6b6b6b;
+    background: #1b1b1b;
+  }
+  .sp .rp {
+    min-height: 12rem;
+    border: 1px solid #7cb7ff;
+    background: #1d3350;
+  }
+  .sp .fp-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-height: 44px;
+  }
+  .sp .fold {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: #1f1f1f;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    cursor: pointer;
+  }
+  .sp .fold:hover {
+    background: #2c2c2c;
+    box-shadow: inset 0 0 0 1px #b3b3b3;
+  }
+  .sp .fold:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .glyph {
+    font-size: 1.25rem;
+    line-height: 1;
+  }
+  .sp .flist,
+  .sp .lst {
+    display: grid;
+    gap: 4px;
+  }
+  .sp .lst {
+    display: none;
+  }
+  .sp .frow,
+  .sp .mrow {
+    display: flex;
+    min-height: 44px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .sp .frow {
+    align-items: center;
+    gap: 8px;
+    padding: 0 8px;
+  }
+  .sp .mrow {
+    flex-direction: column;
+    justify-content: center;
+    padding: 6px 10px;
+    border: 1px solid #3a3a3a;
+    background: #232323;
+  }
+  .sp .frow:hover,
+  .sp .mrow:hover {
+    background: #2c2c2c;
+  }
+  .sp .frow:has(input:checked) {
+    background: #f5a524;
+    color: #0a0a0a;
+    font-weight: 600;
+  }
+  .sp .mrow:has(input:checked) {
+    border-color: #f5a524;
+    background: #2a2008;
+  }
+  .sp .frow:has(input:focus-visible),
+  .sp .mrow:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .mk {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: #262626;
+    color: #f5f5f5;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .sp .frow:has(input:checked) .mk {
+    background: #0a0a0a;
+    color: #f5a524;
+  }
+  .sp .nm {
+    flex: 1;
+    min-width: 0;
+  }
+  .sp .ct {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.75rem;
+  }
+  .sp .from {
+    font-size: 0.75rem;
+    color: #b3b3b3;
+  }
+  .sp .subj {
+    font-weight: 600;
+  }
+  .sp .msg {
+    display: none;
+    gap: 6px;
+  }
+  .sp .msg h3 {
+    font-size: 1rem;
+  }
+  .sp .msg .meta {
+    color: #d4d4d4;
+    font-size: 0.8125rem;
+  }
+  .sp .msg p:last-child {
+    color: #f5f5f5;
+    margin-top: 4px;
+  }
+  .sp:has(#f-in:checked):has(#m-in1:checked) .msg-in1 {
+    display: grid;
+  }
+  .sp:has(#f-in:checked):has(#m-in2:checked) .msg-in2 {
+    display: grid;
+  }
+  .sp:has(#f-in:checked):has(#m-in3:checked) .msg-in3 {
+    display: grid;
+  }
+  .sp:has(#f-in:checked) .l-in {
+    display: grid;
+  }
+  .sp:has(#f-sent:checked):has(#m-s1:checked) .msg-s1 {
+    display: grid;
+  }
+  .sp:has(#f-sent:checked):has(#m-s2:checked) .msg-s2 {
+    display: grid;
+  }
+  .sp:has(#f-sent:checked) .l-sent {
+    display: grid;
+  }
+  .sp:has(#f-arc:checked):has(#m-a1:checked) .msg-a1 {
+    display: grid;
+  }
+  .sp:has(#f-arc:checked):has(#m-a2:checked) .msg-a2 {
+    display: grid;
+  }
+  .sp:has(#f-arc:checked) .l-arc {
+    display: grid;
+  }
+  @container (min-width: 52rem) {
+    .sp:has(#c-fold:checked) .mpw {
+      --fw: 4rem;
+    }
+    .sp:has(#c-fold:checked) .fp .nm,
+    .sp:has(#c-fold:checked) .fp .ct,
+    .sp:has(#c-fold:checked) .fp h3 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+    .sp:has(#c-fold:checked) .fp-head {
+      justify-content: center;
+    }
+    .sp:has(#c-fold:checked) .frow {
+      justify-content: center;
+      padding: 0;
+    }
+    .sp:has(#c-fold:checked) .glyph {
+      transform: scaleX(-1);
+    }
+  }
+  @container (min-width: 34rem) and (max-width: 51.99rem) {
+    .sp .mpw {
+      --fw: 4rem;
+      --lw: 14rem;
+    }
+    .sp .fold {
+      display: none;
+    }
+    .sp .fp .nm,
+    .sp .fp .ct,
+    .sp .fp h3 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+    .sp .fp-head {
+      display: none;
+    }
+    .sp .frow {
+      justify-content: center;
+      padding: 0;
+    }
+    .sp .is-wide {
+      display: none;
+    }
+    .sp .is-mid {
+      display: inline;
+    }
+  }
+  @container (max-width: 33.99rem) {
+    .sp .mpw,
+    .sp:has(#l-two:checked) .mpw {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .sp .nb {
+      display: flex;
+    }
+    .sp .fold {
+      display: none;
+    }
+    .sp .fp,
+    .sp .lp,
+    .sp .rp,
+    .sp:has(#l-two:checked) .fp {
+      display: none;
+    }
+    .sp:has(#v-folders:checked) .fp,
+    .sp:has(#v-list:checked) .lp,
+    .sp:has(#v-msg:checked) .rp {
+      display: grid;
+    }
+    .sp .is-wide {
+      display: none;
+    }
+    .sp .is-narrow {
+      display: inline;
+    }
+  }
+  .sp .sd {
+    display: grid;
+    gap: 4px;
+    height: 96px;
+    padding: 6px;
+    border: 2px solid #8a8a8a;
+    border-radius: 6px;
+    background: #0f0f0f;
+    max-width: 200px;
+  }
+  .sp .sd.d {
+    grid-template-columns: 24% 30% 1fr;
+  }
+  .sp .sd.c {
+    grid-template-columns: 8% 32% 1fr;
+  }
+  .sp .sd.w {
+    grid-template-columns: 38% 1fr;
+  }
+  .sp .sd.p {
+    grid-template-columns: 1fr;
+    max-width: 72px;
+  }
+  .sp .sd span {
+    border-radius: 3px;
+  }
+  .sp .sd .f {
+    border: 1px solid #f5a524;
+    background: rgba(245, 165, 36, 0.35);
+  }
+  .sp .sd .l {
+    border: 1px solid #8a8a8a;
+    background: #262626;
+  }
+  .sp .sd .m {
+    border: 1px solid #7cb7ff;
+    background: #1d3350;
+  }
+</style>

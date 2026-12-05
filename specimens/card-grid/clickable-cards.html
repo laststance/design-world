@@ -1,0 +1,443 @@
+<main class="sp" id="sp-top">
+  <h1>Clickable cards</h1>
+  <p class="lead">
+    A whole card is one press target. It holds exactly one link, and the link's
+    own box is stretched over the card with a pseudo-element, so the pointer,
+    the finger and the Enter key all open the card, and nothing interactive sits
+    inside another interactive thing.
+  </p>
+  <section class="cell wide">
+    <h2 class="state">Whole card is the link</h2>
+    <p class="note out-line" role="status">
+      <span class="out-default"
+        >Press a card, or Tab to it and press Enter.</span
+      ><span class="out" id="o-map">Opened: Harbour map.</span
+      ><span class="out" id="o-tide">Opened: Tide table.</span
+      ><span class="out" id="o-walk">Opened: Weekly walk.</span
+      ><span class="out" id="o-min">Opened: a minimal card.</span
+      ><span class="out" id="o-rules">Opened: Mooring rules.</span
+      ><span class="out" id="o-fuel">Opened: Fuel dock.</span>
+    </p>
+    <ul class="cards">
+      <li class="card">
+        <div class="thumb t1" aria-hidden="true"></div>
+        <h3><a class="go" href="#o-map">Harbour map</a></h3>
+        <p>Where each pier and berth is, drawn by the volunteers.</p>
+        <p class="meta">Guide, 4 min</p>
+      </li>
+      <li class="card">
+        <div class="thumb t2" aria-hidden="true"></div>
+        <h3><a class="go" href="#o-tide">Tide table</a></h3>
+        <p>High and low water for the week, one row for each day.</p>
+        <p class="meta">Table, 1 min</p>
+      </li>
+      <li class="card">
+        <div class="thumb t3" aria-hidden="true"></div>
+        <h3><a class="go" href="#o-walk">Weekly walk</a></h3>
+        <p>Seven o'clock at the east pier, with notes afterwards.</p>
+        <p class="meta">Event, Saturday</p>
+      </li>
+    </ul>
+  </section>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Minimal cards</h2>
+      <p class="note">
+        A title and nothing else: the whole tile still presses.
+      </p>
+      <ul class="cards mini">
+        <li class="card"><a class="go" href="#o-min">Notices</a></li>
+        <li class="card"><a class="go" href="#o-min">Contacts</a></li>
+        <li class="card"><a class="go" href="#o-min">Rules</a></li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">Card with a separate action</h2>
+      <p class="note">
+        The link opens the card. The Save control sits above it as a sibling, so
+        pressing it does not open the card.
+      </p>
+      <ul class="cards one">
+        <li class="card">
+          <h3><a class="go" href="#o-rules">Mooring rules</a></h3>
+          <p>How long a boat may stay at each berth.</p>
+          <label class="pick act"
+            ><input class="vh" type="checkbox" /> Save<span class="vh">
+              Mooring rules</span
+            ></label
+          >
+        </li>
+        <li class="card">
+          <h3><a class="go" href="#o-fuel">Fuel dock</a></h3>
+          <p>Opening hours and the price board.</p>
+          <label class="pick act"
+            ><input class="vh" type="checkbox" checked /> Save<span class="vh">
+              Fuel dock</span
+            ></label
+          >
+        </li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">
+        The card lifts its edge and the title is underlined. Point at the first;
+        the second holds hover on.
+      </p>
+      <ul class="cards one">
+        <li class="card">
+          <h3><a class="go" href="#o-map">Harbour map</a></h3>
+          <p>One link, one card.</p>
+        </li>
+        <li class="card is-hover">
+          <h3><a class="go" href="#o-map">Harbour map</a></h3>
+          <p>Hover held on.</p>
+        </li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus and press</h2>
+      <p class="note">
+        Tab shows one ring around the whole card, not just the title. The second
+        card holds focus on, the third holds the press on.
+      </p>
+      <ul class="cards one">
+        <li class="card is-focus">
+          <h3><a class="go" href="#o-map">Harbour map</a></h3>
+          <p>Focus held on.</p>
+        </li>
+        <li class="card is-press">
+          <h3><a class="go" href="#o-map">Harbour map</a></h3>
+          <p>Press held on.</p>
+        </li>
+      </ul>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Not this: a control inside the link</h2>
+      <p class="note">
+        A link that wraps a button gives a screen reader two things to press in
+        one place, and the keyboard cannot tell which one Enter means.
+      </p>
+      <pre class="bad"><code>&lt;a href="/map"&gt;
+  Harbour map
+  &lt;button&gt;Save&lt;/button&gt;   &lt;!-- invalid: interactive inside a link --&gt;
+&lt;/a&gt;</code></pre>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--sp-max, 46rem);
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp dl,
+  .sp dd,
+  .sp figure,
+  .sp fieldset,
+  .sp legend {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    padding: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .trio {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp code,
+  .sp .val {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
+  .sp .val {
+    color: #f5a524;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible,
+  .sp .is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .pick:hover,
+  .sp .pick.is-hover {
+    box-shadow: inset 0 0 0 1px #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #f5a524;
+    background: #2a2008;
+    color: #fff;
+  }
+  .sp .pick:has(input:checked)::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f5a524;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .bar {
+    display: block;
+    height: 5px;
+    border-radius: 2px;
+    background: #8a8a8a;
+  }
+  .sp {
+    --sp-max: 60rem;
+  }
+  .sp .out {
+    display: none;
+  }
+  .sp .out:target {
+    display: inline;
+    color: #f5a524;
+    font-weight: 600;
+  }
+  .sp:has(.out:target) .out-default {
+    display: none;
+  }
+  .sp .cards {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  }
+  .sp .cards.mini {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr));
+    gap: 8px;
+  }
+  .sp .cards.one {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .sp .card {
+    position: relative;
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #4a4a4a;
+    border-radius: 12px;
+    background: #1b1b1b;
+  }
+  .sp .card h3 {
+    font-size: 1rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .sp .card p {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+  }
+  .sp .card .meta {
+    color: #b3b3b3;
+    font-size: 0.8125rem;
+  }
+  .sp .mini .card {
+    min-height: 56px;
+    align-content: center;
+  }
+  .sp .go {
+    color: #f5f5f5;
+    text-decoration: none;
+    outline: 2px solid transparent;
+  }
+  .sp .mini .go {
+    display: block;
+    font-weight: 600;
+  }
+  .sp .go::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .sp .go:focus-visible {
+    outline: 2px solid transparent;
+  }
+  .sp .card:has(.go:focus-visible),
+  .sp .card.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .card:hover,
+  .sp .card.is-hover {
+    border-color: #f5a524;
+    background: #232018;
+  }
+  .sp .card:hover .go,
+  .sp .card.is-hover .go {
+    text-decoration: underline;
+  }
+  .sp .card:active,
+  .sp .card.is-press {
+    border-color: #f5a524;
+    background: #2a2008;
+    transform: translateY(1px);
+  }
+  .sp .thumb {
+    height: 64px;
+    border-radius: 8px;
+  }
+  .sp .t1 {
+    background: linear-gradient(135deg, #1d3350 0 50%, #2a2438 50% 100%);
+  }
+  .sp .t2 {
+    background: linear-gradient(90deg, #2a2008, #1d3350);
+  }
+  .sp .t3 {
+    background: linear-gradient(45deg, #2a2438, #3a2a08);
+  }
+  .sp .act {
+    position: relative;
+    z-index: 1;
+    justify-self: start;
+  }
+  .sp .bad {
+    margin: 0;
+    padding: 12px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    border: 1px dashed #8a8a8a;
+    border-radius: 8px;
+    background: #0f0f0f;
+  }
+  .sp .bad code {
+    color: #d4d4d4;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+</style>
