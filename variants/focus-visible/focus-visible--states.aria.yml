@@ -25,9 +25,4 @@
   - paragraph: "Button: no ring. Field: ring."
   - heading "Ring removed (fails)" [level=2]
   - paragraph: Focus is on each control, but the outline is gone. A keyboard reader cannot tell where they are.
-  - button "Save (focus held)"
-  - link "Open file (focus held)":
-    - /url: "#sp-top"
-  - text: Name (focus held)
-  - textbox "Name (focus held)": Quarter plan
   - paragraph: "Ring: missing"
