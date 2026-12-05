@@ -216,3 +216,61 @@ test('every transition of the site’s own style sheets names the properties it 
   expect(feedbackPartsOffTheHint).toEqual([])
   expect(hintMs).toBeLessThanOrEqual(150)
 })
+
+test('the outline of a still’s picture rises to --image-outline-hover only where a pointer hovers, and fades over the time of a hint only where motion is welcome', () => {
+  // Arrange
+  const rules = ownStyleRules()
+  const standsUnder = (conditions: readonly string[], query: string): boolean =>
+    conditions.some(
+      (condition) =>
+        condition.startsWith('@media ') &&
+        !/\bnot\b/u.test(condition) &&
+        condition.includes(query),
+    )
+
+  // Act
+  const risesOutsideHover = rules
+    .filter(({ declarations }) =>
+      declarations.some(
+        ({ property, value }) =>
+          property === 'outline-color' &&
+          value === 'var(--image-outline-hover)',
+      ),
+    )
+    .filter(({ conditions }) => !standsUnder(conditions, '(hover: hover)'))
+    .map(({ file, selector }) => `${file}: ${selector}`)
+  const risesAnywhere = rules.filter(({ declarations }) =>
+    declarations.some(
+      ({ property, value }) =>
+        property === 'outline-color' && value === 'var(--image-outline-hover)',
+    ),
+  )
+  const fades = rules.filter(({ declarations }) =>
+    declarations.some(
+      ({ property, value }) =>
+        property === 'transition' && value.startsWith('outline-color '),
+    ),
+  )
+
+  // Assert
+  // A scan that found no rise would pass on nothing: the Atlas's tile and the Variants index's raise it
+  expect(risesAnywhere.length).toBe(2)
+  expect(risesOutsideHover).toEqual([])
+  expect(
+    fades.map(({ file, selector, conditions, declarations }) => ({
+      where: `${file}: ${selector}`,
+      isUnderNoPreference: standsUnder(
+        conditions,
+        '(prefers-reduced-motion: no-preference)',
+      ),
+      value: declarations.find(({ property }) => property === 'transition')
+        ?.value,
+    })),
+  ).toEqual([
+    {
+      where: 'theme.css: .still-picture::after',
+      isUnderNoPreference: true,
+      value: 'outline-color var(--dur-hint) ease-out',
+    },
+  ])
+})

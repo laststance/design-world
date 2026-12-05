@@ -171,3 +171,29 @@ test('the theme rounds a corner by its role: 8 px for a picture, 14 px for a car
     '--r-pill: 999px',
   ])
 })
+
+test('the image outline is drawn by one rule: only the still picture’s rule in theme.css sets an outline of --image-outline, and no style sheet gives an image an outline of its own', () => {
+  // Arrange
+  const rules = ownStyleRules()
+
+  // Act
+  const rulesThatDrawTheOutline = rules
+    .filter(({ declarations }) =>
+      declarations.some(
+        ({ property, value }) =>
+          property === 'outline' && value.includes('var(--image-outline'),
+      ),
+    )
+    .map(({ file, selector }) => `${file}: ${selector}`)
+  const outlinesOnImages = rules
+    .filter(
+      ({ selector, declarations }) =>
+        /(?:^|[\s>+~,(])img\b/u.test(selector) &&
+        declarations.some(({ property }) => property.startsWith('outline')),
+    )
+    .map(({ file, selector }) => `${file}: ${selector}`)
+
+  // Assert
+  expect(rulesThatDrawTheOutline).toEqual(['theme.css: .still-picture::after'])
+  expect(outlinesOnImages).toEqual([])
+})

@@ -18,11 +18,21 @@
   --ok: #3ccb7f;
   --no: #ff5d52;
 
+  /* The image outline (DESIGN.md, "Image outline"): the neutral 1px edge of a picture on the dark page, pure white at 10%
+     and at 30% under a hovering pointer. It is never a colour of the palette: a tinted outline picks up the surface
+     behind it and reads as dirt on the picture's edge. */
+  --image-outline: oklch(1 0 0 / 0.1);
+  --image-outline-hover: oklch(1 0 0 / 0.3);
+
   /* Radii: media, cards, panels, and the pill of a control. */
   --r-media: 8px;
   --r-card: 14px;
   --r-panel: 22px;
   --r-pill: 999px;
+
+  /* How much a tile of the Atlas enlarges a still, from its centre, so that the picture shows the part that tells the
+     area and not a whole window at a third (DESIGN.md, "A still in a tile"). */
+  --still-zoom: 1.8;
 
   /* The top bar's height. The bar itself, what sticks under it (Blume's sidebar and its contents column, the menu) and
      where a heading stops when a link scrolls to it all follow this one value. */
@@ -145,6 +155,34 @@
   outline: 2px solid var(--fg);
   outline-offset: 2px;
   box-shadow: 0 0 0 2px var(--bg);
+}
+
+/* The image outline (DESIGN.md, "Image outline"): every still drawn as a picture, a tile's still on the Atlas and on the
+   Variants index, stands in a box of this class. The box clips the still to the media corners, and a 1px outline of pure
+   white at 10% lies over its edge, so that a dark still does not dissolve into the black page. A pseudo-element draws
+   the outline, never the image: the Atlas scales the image inside the box, and an outline on the scaled image would
+   grow with it and be cut off by the box. A tile's own rule raises it under a hovering pointer. */
+.still-picture {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-media);
+}
+
+.still-picture::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  outline: 1px solid var(--image-outline);
+  outline-offset: -1px;
+  content: '';
+  /* The outline lies over the picture and takes no press: the link that holds the picture keeps its whole target */
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .still-picture::after {
+    transition: outline-color var(--dur-hint) ease-out;
+  }
 }
 
 /* The pill: the site's control, dark grey with white words, one line high. Every control of the site takes its shape,
