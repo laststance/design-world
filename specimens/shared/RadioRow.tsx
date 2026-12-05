@@ -5,6 +5,7 @@ import type { ReactElement } from 'react'
 
 import {
   RADIO_CHOICE_CLASS,
+  RADIO_COMPACT_CHOICE_CLASS,
   RADIO_GROUP_CLASS,
   RADIO_LABEL_CLASS,
   RADIO_ROW_CLASS,
@@ -28,6 +29,8 @@ interface RadioRowProps<Value extends string> {
   readonly choices: readonly RadioChoice<Value>[]
   /** What happens when the reader picks another choice. */
   readonly onChange: (value: Value) => void
+  /** Whether the choices take less room on each side, for a setting whose words would not fit one row on a phone. */
+  readonly isCompact?: boolean
 }
 
 /**
@@ -36,7 +39,7 @@ interface RadioRowProps<Value extends string> {
  *
  * The Waffle menu's scenario switch and the Three dots' orientation switch draw it.
  *
- * @param props - The setting's name, the choice that is on, the choices and the change handler.
+ * @param props - The setting's name, the choice that is on, the choices, the change handler and whether the choices are compact.
  * @returns The row.
  *
  * @example
@@ -49,6 +52,7 @@ export function RadioRow<Value extends string>({
   value,
   choices,
   onChange,
+  isCompact = false,
 }: RadioRowProps<Value>): ReactElement {
   const labelId = useId()
   return (
@@ -64,7 +68,9 @@ export function RadioRow<Value extends string>({
       >
         {choices.map((choice) => (
           <Radio.Root
-            className={RADIO_CHOICE_CLASS}
+            className={
+              isCompact ? RADIO_COMPACT_CHOICE_CLASS : RADIO_CHOICE_CLASS
+            }
             key={choice.value}
             value={choice.value}
           >
