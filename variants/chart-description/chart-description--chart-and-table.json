@@ -5,7 +5,7 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "added": "2026-12-06",
-  "keptBecause": "The same real bar chart as a picture a screen reader cannot use, with a name and a one-sentence summary, and with that summary and a data table that opens from a details control.",
+  "keptBecause": "The same real bar chart, its bars as tall as the figures of its table, as a picture a screen reader cannot use, with a name and a one-sentence summary, and with that summary and a data table that opens under the chart from a details control that draws an arrow for open and closed.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

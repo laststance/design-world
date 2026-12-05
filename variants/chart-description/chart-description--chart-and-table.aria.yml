@@ -13,7 +13,7 @@
     - img "Library visits by weekday"
     - text: Library visits by weekday. Thursday is the busiest day.
   - group: Show the figures as a table
-  - paragraph: The exact figures sit in a real table that opens beside the chart, so a reader can move through them cell by cell.
+  - paragraph: The exact figures sit in a real table that opens under the chart, in the same card, so a reader can move through them cell by cell. The arrow points right while the table is closed and down while it is open.
   - heading "Table control, hover (held on)" [level=2]
   - group: Show the figures as a table
   - paragraph: Hover lightens the whole row.
