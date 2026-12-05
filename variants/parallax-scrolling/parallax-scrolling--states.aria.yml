@@ -1,0 +1,48 @@
+- main:
+  - heading "Parallax scrolling" [level=1]
+  - paragraph: "Layers move at different speeds as the page scrolls, which fakes depth. Nothing here moves by itself: pick a scroll position, or scroll the live frame."
+  - heading "Rest" [level=2]
+  - paragraph: Three layers in one frame. Pick how far the page has scrolled and which speed rule applies; each layer shows its own factor.
+  - text: Far 0.15× Mid 0.45×
+  - paragraph: Trail guide
+  - text: Front 1×
+  - group "Scroll position":
+    - text: Scroll position
+    - radio "0 px" [checked]
+    - text: 0 px
+    - radio "40 px"
+    - text: 40 px
+    - radio "80 px"
+    - text: 80 px
+  - group "Speed rule":
+    - text: Speed rule
+    - radio "Parallax" [checked]
+    - text: Parallax
+    - radio "Fixed background"
+    - text: Fixed background
+    - radio "Same speed"
+    - text: Same speed
+  - heading "Still frames" [level=2]
+  - paragraph: One scene at three scroll positions. The front text climbs the most, the hills less, the sun barely moves.
+  - paragraph: Scroll 0
+  - paragraph: Trail guide
+  - paragraph: Scroll 30
+  - paragraph: Trail guide
+  - paragraph: Scroll 60
+  - paragraph: Trail guide
+  - heading "Fixed background" [level=2]
+  - paragraph: "Scroll 60. The background never moves and the text slides over it. This is not parallax: the layers share no depth."
+  - paragraph: Trail guide
+  - heading "Reduced motion" [level=2]
+  - paragraph: Scroll 60. Every layer moves at the same speed, so the page scrolls as one flat sheet, with no depth effect.
+  - paragraph: Trail guide
+  - heading "Layer speeds" [level=2]
+  - paragraph: Distance each layer travels when the page scrolls 80 px.
+  - list:
+    - listitem: Far 12 px
+    - listitem: Mid 36 px
+    - listitem: Front 80 px
+  - heading "Live scroll" [level=2]
+  - paragraph: Scroll inside the frame. It needs scroll-driven animation and no reduced-motion setting; otherwise it holds still.
+  - region "Live parallax frame":
+    - paragraph: Trail guide

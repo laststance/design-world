@@ -1,0 +1,45 @@
+- main:
+  - heading "Glossy sky and grass interface" [level=1]
+  - paragraph: Wet-looking glossy controls and rounded glass panels float on a bright sky with a strip of grass, in friendly sky-dark type.
+  - heading "Rest" [level=2]
+  - paragraph: "One work screen on a sky: a glass card, a glossy button, a green bar."
+  - text: Invoice 1041 Draft Client
+  - textbox "Client": Northwind Studio
+  - switch "Auto-remind On" [checked]
+  - text: Auto-remind On Export 62%
+  - progressbar "Export"
+  - button "Send invoice"
+  - heading "Hover" [level=2]
+  - paragraph: Live first, held on second. A white glow around the gloss and an underlined label.
+  - button "Send invoice"
+  - button "Send invoice"
+  - heading "Focus" [level=2]
+  - paragraph: Tab to the first. The others hold focus on. A dark blue ring is added so it reads on the bright sky.
+  - button "Send invoice"
+  - button "Send invoice"
+  - text: Client
+  - textbox "Client": Northwind Studio
+  - heading "Pressed" [level=2]
+  - paragraph: "Hold the first down. The second is held on. The gloss dims and the button sinks: an inner shadow."
+  - button "Send invoice"
+  - button "Send invoice"
+  - heading "Disabled" [level=2]
+  - paragraph: Real disabled controls take no focus. Milky grey-blue glass with no shine.
+  - button "Send invoice" [disabled]
+  - text: Client
+  - textbox "Client" [disabled]: Northwind Studio
+  - switch "Auto-remind On" [checked] [disabled]
+  - text: Auto-remind On
+  - heading "On and off" [level=2]
+  - paragraph: Click or press Space to flip either. A glass track and a glossy ball. Green and the word say On.
+  - switch "Weekly digest Off"
+  - text: Weekly digest Off
+  - switch "Team alerts On" [checked]
+  - text: Team alerts On
+  - heading "Traits" [level=2]
+  - paragraph: Four traits of the style, in words.
+  - list:
+    - listitem: Sky and grass. Bright blue sky, water and a strip of green sit behind the screen.
+    - listitem: Wet gloss. A light top half, a darker lower half and a bright line inside the top edge.
+    - listitem: Glass panels. Rounded, translucent and white-edged, with a soft glow underneath.
+    - listitem: Dark text on light gloss. Labels are sky-dark blue, checked at both ends of each gradient.

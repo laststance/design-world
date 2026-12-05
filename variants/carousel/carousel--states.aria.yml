@@ -1,0 +1,90 @@
+- main:
+  - heading "Carousel" [level=1]
+  - paragraph: A frame that shows one slide of a longer row. Arrows and dots move the row. The first cell below really works.
+  - checkbox "Play motion"
+  - text: Play motion
+  - heading "Rest" [level=2]
+  - paragraph: Three slides. Use the arrows or the dots, or Left and Right on a dot.
+  - group "Weekly reports":
+    - group "1 of 3":
+      - paragraph: 1 of 3
+      - paragraph: "7"
+      - paragraph: invoices due this week
+    - group "2 of 3":
+      - paragraph: 2 of 3
+      - paragraph: "18"
+      - paragraph: tasks open in this project
+    - group "3 of 3":
+      - paragraph: 3 of 3
+      - paragraph: "4"
+      - paragraph: files waiting for review
+    - group "Choose a slide":
+      - text: Choose a slide
+      - radio "Slide 1" [checked]
+      - radio "Slide 2"
+      - radio "Slide 3"
+    - button "Previous slide" [disabled]
+  - heading "Hover" [level=2]
+  - paragraph: Point at the first row. The second row holds hover on.
+  - button "Previous slide"
+  - button "Slide 2"
+  - button "Next slide"
+  - button "Previous slide"
+  - button "Slide 2"
+  - button "Next slide"
+  - heading "Focus" [level=2]
+  - paragraph: Tab to the first row. The second row holds focus on.
+  - button "Previous slide"
+  - button "Slide 2"
+  - button "Next slide"
+  - button "Previous slide"
+  - button "Slide 2"
+  - button "Next slide"
+  - heading "Pressed" [level=2]
+  - paragraph: Hold the mouse down on the first row. The second row holds the press.
+  - button "Previous slide"
+  - button "Slide 2"
+  - button "Next slide"
+  - button "Previous slide"
+  - button "Slide 2"
+  - button "Next slide"
+  - heading "First and last slide" [level=2]
+  - paragraph: An end of the row has nothing to step to, so its arrow is disabled and leaves the Tab order.
+  - button "Previous slide" [disabled]
+  - text: Slide 1 of 3
+  - button "Next slide"
+  - button "Previous slide"
+  - text: Slide 3 of 3
+  - button "Next slide" [disabled]
+  - heading "Auto-rotating" [level=2]
+  - paragraph: Tick Play motion to start. It stops while the pointer or focus is inside, and while Pause is ticked. With reduced motion it stays on slide 1.
+  - group "Team news":
+    - group "1 of 3":
+      - paragraph: Welcome back, team
+    - group "2 of 3":
+      - paragraph: New file rules
+    - group "3 of 3":
+      - paragraph: Holiday hours
+  - checkbox "Pause rotation"
+  - text: Pause rotation Stopped
+  - heading "Peek of the next slide" [level=2]
+  - paragraph: Part of the next card shows, which says there is more. Swipe, or focus it and use the arrow keys.
+  - region "Recent files":
+    - paragraph: Budget.xlsx
+    - paragraph: Edited today
+    - paragraph: Brief.docx
+    - paragraph: Edited Monday
+    - paragraph: Logo.svg
+    - paragraph: Edited May 2
+    - paragraph: Notes.txt
+    - paragraph: Edited May 1
+  - heading "Loading" [level=2]
+  - paragraph: Slides are on the way, so grey blocks hold their place and the controls are disabled.
+  - paragraph: Loading slides
+  - button "Previous slide" [disabled]
+  - text: Loading…
+  - button "Next slide" [disabled]
+  - heading "One slide only" [level=2]
+  - paragraph: "With a single slide, the arrows and dots are left out: there is nothing to step to."
+  - paragraph: "7"
+  - paragraph: invoices due this week

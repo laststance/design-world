@@ -1,0 +1,45 @@
+- main:
+  - heading "Floating lens-like glass controls" [level=1]
+  - paragraph: "Bars, buttons and knobs are clear glass floating above the screen: a bright rim, a curved shine, blurred and tinted. The content below stays solid."
+  - heading "Rest" [level=2]
+  - paragraph: "One work screen: a glass bar and a glass button float; the card stays solid."
+  - text: Invoice 1041 Draft Client
+  - textbox "Client": Northwind Studio
+  - switch "Auto-remind On" [checked]
+  - text: Auto-remind On Export 62%
+  - progressbar "Export"
+  - button "Send invoice"
+  - heading "Hover" [level=2]
+  - paragraph: Live first, held on second. The glass swells and brightens, and the label is underlined.
+  - button "Send invoice"
+  - button "Send invoice"
+  - heading "Focus" [level=2]
+  - paragraph: Tab to the first. The others hold focus on. A white ring is added; the card uses a dark blue one.
+  - button "Send invoice"
+  - button "Send invoice"
+  - text: Client
+  - textbox "Client": Northwind Studio
+  - heading "Pressed" [level=2]
+  - paragraph: Hold the first down. The second is held on. The glass shrinks and darkens, with a shadow inside.
+  - button "Send invoice"
+  - button "Send invoice"
+  - heading "Disabled" [level=2]
+  - paragraph: "Real disabled controls take no focus. Flat dull glass: no rim, no shine, no shadow."
+  - button "Send invoice" [disabled]
+  - text: Client
+  - textbox "Client" [disabled]: Northwind Studio
+  - switch "Auto-remind On" [checked] [disabled]
+  - text: Auto-remind On
+  - heading "On and off" [level=2]
+  - paragraph: Click or press Space to flip either. A solid track with a glass-white ball. Blue and the word say On.
+  - switch "Weekly digest Off"
+  - text: Weekly digest Off
+  - switch "Team alerts On" [checked]
+  - text: Team alerts On
+  - heading "Traits" [level=2]
+  - paragraph: Four traits of the style, in words.
+  - list:
+    - listitem: Glass is the control layer. Bars, buttons and knobs are glass; the content under them is solid.
+    - listitem: Lens edge. A bright rim and a curved shine make the layer look thick.
+    - listitem: Blur and tint. What is behind is blurred and re-tinted so the label stays readable.
+    - listitem: Capsules. Controls are pills, and nested corners share one centre.

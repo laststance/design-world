@@ -1,0 +1,38 @@
+- main:
+  - heading "Bento grid" [level=1]
+  - paragraph: One grid where some tiles span more cells than others, so the block fills a clean rectangle. Change the gap in the first cell.
+  - heading "Bento, 4 columns" [level=2]
+  - paragraph: Seven tiles on four columns and three rows. The hero spans 2 × 2, two tiles span 2 × 1, and one gap value separates all of them.
+  - text: Revenue $48.2k Users 2.4k Tasks 18 Team activity 14 updates today Files 312 Paid 12 Next deadline Friday
+  - group "Gap":
+    - text: Gap
+    - radio "8 px"
+    - text: 8 px
+    - radio "16 px" [checked]
+    - text: 16 px
+    - radio "24 px"
+    - text: 24 px
+  - heading "Spanning tiles" [level=2]
+  - paragraph: Each size is columns × rows. Only the sizes differ; the edges stay on the same tracks.
+  - text: 2 × 2 1 × 1 1 × 1 2 × 1
+  - heading "Equal cells" [level=2]
+  - paragraph: "Same tiles, no spans: a plain card grid. Seven tiles leave an empty slot, and no tile claims attention."
+  - text: A B C D E F G
+  - 'heading "Bad span: a hole" [level=2]'
+  - paragraph: A 2-wide tile that does not fit the end of a row jumps down and leaves a hatched hole behind.
+  - text: A B C D E F
+  - heading "Narrow screen" [level=2]
+  - paragraph: On a phone the spans drop to one column. The tiles stack in markup order, hero first.
+  - text: A hero B C D
+  - heading "Hover" [level=2]
+  - paragraph: Tiles that open something lift their edge. Point at the first; the second holds hover on.
+  - link "Files 312":
+    - /url: "#sp-top"
+  - link "Files 312":
+    - /url: "#sp-top"
+  - heading "Focus" [level=2]
+  - paragraph: Tab to the first tile. The second holds focus on.
+  - link "Tasks 18":
+    - /url: "#sp-top"
+  - link "Tasks 18":
+    - /url: "#sp-top"
