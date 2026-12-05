@@ -95,6 +95,9 @@ A reference site about interface design for developers who build UI with a codin
   (`specimen-recording.ts`); it never removes a file, and every file it writes can be made again from the code.
   `check-content.ts` (`pnpm check`) runs Blume's check and fails on any diagnostic and any warning.
   `fix-keywords.ts` with `entry-keywords.ts` (`pnpm keywords:fix`) writes the derived search keywords into the entries.
+  `search-dev-set.ts` (`pnpm search:dev`, after `pnpm build`) ranks the development questions of
+  `lib/search-dev-questions.json` with the search box's own engine and prints the top-3 rate and the misses. The set is
+  read while tuning the ranking: never add a question's words to an entry, and never let a rule name one entry.
   `check-live-site.ts` (`pnpm live production` or `pnpm live preview <branch>`; its rules in `live-site.ts`) asks the
   deployed site what it answers. `daily-rebuild.ts` (`pnpm rebuild:daily`) asks Vercel for a new production build.
   `.fallowrc.json` names each script as an entry point, one by one.

@@ -1,0 +1,280 @@
+import { z } from 'zod'
+
+/**
+ * The questions the search box is tuned on, and what a run of them over the search box's ranking reports.
+ *
+ * `PRODUCT_GOAL.md` asks that the right entry stands in the top three results for at least 95 % of the vague questions
+ * a person who does not know the name would type. A change to the ranking (the Blume patch, the derived keywords, the
+ * index's settings) is judged on this set, which is a development set: it is read while tuning. A frozen set that is
+ * never read while tuning judges the result. Never add a question's words to an entry to make it pass, and never let
+ * a rule name one entry: each ranking change must hold without naming any question.
+ *
+ * `scripts/search-dev-set.ts` (`pnpm search:dev`) asks the search box each question and prints the rates and the
+ * misses; `lib/search-dev-set.test.ts` holds the rules of the questions themselves.
+ */
+
+/** The languages a question is written in. */
+const LANGUAGES = ['en', 'ja'] as const
+
+/** One vague question and the entry a reader means by it. */
+const DEV_QUESTION = z.strictObject({
+  /** The question's id: its language and its number. */
+  id: z.string().regex(/^(?:en|ja)-\d{3}$/u),
+  language: z.enum(LANGUAGES),
+  /** The words typed into the search box. */
+  question: z.string().min(1),
+  /** The id of the entry the question is about (its file name). */
+  entry: z.string().min(1),
+})
+
+/** One vague question and the entry a reader means by it. */
+type DevQuestion = z.infer<typeof DEV_QUESTION>
+
+/** How many words in a row of an entry's own text make a question a copy of it. */
+const COPIED_WORDS = 4
+
+/** How many Japanese characters in a row of an entry's own text make a question a copy of it. */
+const COPIED_CHARACTERS = 8
+
+/** A word of English: letters and digits, with an apostrophe inside it. */
+const WORD = /[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu
+
+/** A Japanese character: Han, Hiragana, Katakana, the iteration mark and the prolonged sound mark. */
+const JAPANESE_CHARACTER =
+  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}々ー]/gu
+
+/** Anything that is no letter and no digit. */
+const NOT_LETTER_OR_DIGIT = /[^\p{L}\p{N}]/gu
+
+/**
+ * Reads the question file's JSON and checks its shape.
+ *
+ * `scripts/search-dev-set.ts` and the tests call it, so that a question with a missing key or an unknown one fails
+ * where it is read.
+ *
+ * @param json - The parsed JSON of `lib/search-dev-questions.json`.
+ * @returns The questions, in the file's order.
+ * @throws When the JSON is no list of questions, or an id is used twice.
+ *
+ * @example
+ * ```ts
+ * parseDevQuestions([{ id: 'en-001', language: 'en', question: 'blinking line where I type', entry: 'insertion-caret' }])
+ * // => the one question
+ * ```
+ */
+export function parseDevQuestions(json: unknown): DevQuestion[] {
+  const questions = z.array(DEV_QUESTION).parse(json)
+  const ids = questions.map((question) => question.id)
+  // An id names one question, so that a miss can be talked about
+  if (new Set(ids).size !== ids.length) {
+    throw new Error('A question id is used twice.')
+  }
+  return questions
+}
+
+/**
+ * Finds the longest stretch of an entry's own text that a question repeats, when it is long enough to count as a copy.
+ *
+ * A question typed by someone who does not know the name does not repeat the entry's sentences. For English that means
+ * no run of {@link COPIED_WORDS} words in a row, for Japanese no run of {@link COPIED_CHARACTERS} characters in a row,
+ * counted over the text with its punctuation and spaces taken out. `lib/search-dev-set.test.ts` calls it for each
+ * question against the entry's texts.
+ *
+ * @param question - The question.
+ * @param language - The language the question is written in.
+ * @param texts - Every text of the entry: its name, definition, other names, phrases, use and checks.
+ * @returns The first copied run, as words joined by spaces or as characters; `undefined` when the question copies
+ * nothing.
+ *
+ * @example
+ * ```ts
+ * copiedRun('a bar that fills while it loads', 'en', ['A bar that fills while it loads shows progress.'])
+ * // => 'a bar that fills'
+ * ```
+ */
+export function copiedRun(
+  question: string,
+  language: DevQuestion['language'],
+  texts: readonly string[],
+): string | undefined {
+  // Japanese is compared by characters, since it has no spaces to split words at
+  if (language === 'ja') {
+    const asked = (question.match(JAPANESE_CHARACTER) ?? []).join('')
+    const written = texts.map((text) =>
+      (text.match(JAPANESE_CHARACTER) ?? []).join(''),
+    )
+    for (let start = 0; start + COPIED_CHARACTERS <= asked.length; start++) {
+      const run = asked.slice(start, start + COPIED_CHARACTERS)
+      // Any one text holding the run makes the question a copy
+      if (written.some((text) => text.includes(run))) {
+        return run
+      }
+    }
+    return undefined
+  }
+  const asked = wordsOf(question)
+  const written = texts.map((text) => ` ${wordsOf(text).join(' ')} `)
+  for (let start = 0; start + COPIED_WORDS <= asked.length; start++) {
+    const run = asked.slice(start, start + COPIED_WORDS).join(' ')
+    // The spaces around each text keep a run from matching inside a longer word
+    if (written.some((text) => text.includes(` ${run} `))) {
+      return run
+    }
+  }
+  return undefined
+}
+
+/**
+ * Splits English text into lowercase words.
+ *
+ * @param text - Any text.
+ * @returns Its words in order, lowercase, with no punctuation.
+ */
+function wordsOf(text: string): string[] {
+  return (text.toLowerCase().match(WORD) ?? []).map((word) =>
+    word.replaceAll('’', "'"),
+  )
+}
+
+/**
+ * Tells whether a question is only a name of the entry: its title, its id or one of its other names, whatever the case,
+ * spaces and punctuation.
+ *
+ * A question that is the name is no vague question: it tests that the name is indexed, not that a person without the
+ * name finds the thing. The tests call it for each question.
+ *
+ * @param question - The question.
+ * @param names - The entry's title, its id and its other names.
+ * @returns Whether the question reads as one of the names.
+ *
+ * @example
+ * ```ts
+ * isOnlyAName('Side panel', ['Drawer', 'side-panel']) // => true
+ * ```
+ */
+export function isOnlyAName(
+  question: string,
+  names: readonly string[],
+): boolean {
+  const flat = (text: string): string =>
+    text.toLowerCase().replaceAll(NOT_LETTER_OR_DIGIT, '')
+  return names.some((name) => flat(name) === flat(question))
+}
+
+/** A question with the place the search box put its entry. */
+interface RankedQuestion extends DevQuestion {
+  /** The place of the entry's page in the results, from 1; `undefined` when the results do not hold it. */
+  readonly rank: number | undefined
+  /** The routes of the first three results. */
+  readonly topThree: readonly string[]
+}
+
+/**
+ * Puts each question next to the place its entry took in the search box's results.
+ *
+ * @param questions - The questions.
+ * @param routeOf - The route of an entry's page, from the entry's id.
+ * @param results - For each question, in the same order, the routes the search box ranks, best first.
+ * @returns The questions with their ranks.
+ *
+ * @example
+ * ```ts
+ * rankQuestions([{ id: 'en-001', language: 'en', question: 'x', entry: 'drawer' }], (id) => `/atlas/${id}`, [['/atlas/alert', '/atlas/drawer']])[0]?.rank
+ * // => 2
+ * ```
+ */
+export function rankQuestions(
+  questions: readonly DevQuestion[],
+  routeOf: (entry: string) => string,
+  results: readonly (readonly string[])[],
+): RankedQuestion[] {
+  return questions.map((question, index) => {
+    const routes = results[index] ?? []
+    const place = routes.indexOf(routeOf(question.entry))
+    return {
+      ...question,
+      // `indexOf` counts from 0 and answers -1 for a page the results do not hold
+      rank: place === -1 ? undefined : place + 1,
+      topThree: routes.slice(0, 3),
+    }
+  })
+}
+
+/** How many questions found their entry within a number of places. */
+interface Rate {
+  readonly found: number
+  readonly total: number
+}
+
+/**
+ * Counts the questions whose entry stands within the first places of the results.
+ *
+ * @param ranked - The ranked questions.
+ * @param places - How many places count: 3 for the goal of `PRODUCT_GOAL.md`.
+ * @param language - Only the questions in this language; every question when left out.
+ * @returns How many of them found their entry, and how many there are.
+ *
+ * @example
+ * ```ts
+ * rateWithin(ranked, 3, 'en') // => { found: 41, total: 60 }
+ * ```
+ */
+export function rateWithin(
+  ranked: readonly RankedQuestion[],
+  places: number,
+  language?: DevQuestion['language'],
+): Rate {
+  const asked = ranked.filter(
+    (question) => language === undefined || question.language === language,
+  )
+  return {
+    found: asked.filter(
+      (question) => question.rank !== undefined && question.rank <= places,
+    ).length,
+    total: asked.length,
+  }
+}
+
+/**
+ * Writes a rate as the line a person reads: the counts and the share.
+ *
+ * @param label - What the rate is of, such as `all` or `en`.
+ * @param rate - The rate.
+ * @returns A line like `en    41 of 60  (68.3 %)`.
+ */
+function rateLine(label: string, rate: Rate): string {
+  const share = rate.total === 0 ? 0 : (100 * rate.found) / rate.total
+  return `${label.padEnd(4)} ${`${rate.found} of ${rate.total}`.padEnd(10)} (${share.toFixed(1)} %)`
+}
+
+/**
+ * Writes the report `pnpm search:dev` prints: the top-three rate for all questions and for each language (the number
+ * the goal is about), the top-one and top-twelve rates (what the dialog shows first and in all), and each miss with the
+ * place its entry took and the three routes that stood above it.
+ *
+ * @param ranked - The ranked questions.
+ * @returns The report's text.
+ */
+export function formatReport(ranked: readonly RankedQuestion[]): string {
+  const lines: string[] = []
+  for (const places of [3, 1, 12]) {
+    lines.push(`In the first ${places}:`)
+    lines.push(`  ${rateLine('all', rateWithin(ranked, places))}`)
+    for (const language of LANGUAGES) {
+      lines.push(
+        `  ${rateLine(language, rateWithin(ranked, places, language))}`,
+      )
+    }
+  }
+  const misses = ranked.filter(
+    (question) => question.rank === undefined || question.rank > 3,
+  )
+  lines.push('', `Misses of the first 3 (${misses.length}):`)
+  for (const miss of misses) {
+    lines.push(
+      `  ${miss.id} [${miss.rank === undefined ? 'not found' : `place ${miss.rank}`}] ${miss.question}`,
+      `      wanted ${miss.entry}; first three: ${miss.topThree.join(', ') || 'none'}`,
+    )
+  }
+  return lines.join('\n')
+}
