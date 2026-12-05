@@ -1,0 +1,14 @@
+{
+  "id": "fitts-law--magic-corners",
+  "entry": "fitts-law",
+  "title": "Magic corners",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "The same target in the middle, on an edge and in a corner of a drawn screen, with the pointer's path, where it stops, and the plain-words reason an edge target cannot be overshot (and why a finger does not get that help).",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "fitts-law/magic-corners.html",
+  "position": 2
+}
