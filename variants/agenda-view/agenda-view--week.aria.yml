@@ -1,0 +1,129 @@
+- main:
+  - heading "Agenda view" [level=1]
+  - paragraph: The events of a calendar as a list, grouped by day, with the next thing as the first row. Day headings stick to the top while their events pass. Each row opens for its details. The week, the people and the events are made up; the week is shown as if it were Monday 7 December 2026, 10:42.
+  - heading "A week as an agenda" [level=2]
+  - 'region "Agenda for the week of 7 December 2026: scroll to see every day"':
+    - heading "Monday 7 December Today" [level=3]:
+      - time: Monday 7 December
+      - text: Today
+    - list:
+      - listitem:
+        - group:
+          - time: 9:00
+          - text: to
+          - time: 9:30
+          - text: Morning stand-up
+      - listitem:
+        - group:
+          - time: 10:00
+          - text: to
+          - time: 10:30
+          - text: Colour review with Aino
+      - listitem:
+        - time: Now, 10:42
+      - listitem:
+        - group:
+          - time: 11:00
+          - text: to
+          - time: 12:00
+          - text: Timetable proofreading Next
+      - listitem:
+        - group:
+          - time: 13:00
+          - text: to
+          - time: 14:00
+          - text: Lunch with the print shop
+    - heading "Tuesday 8 December" [level=3]:
+      - time: Tuesday 8 December
+    - list:
+      - listitem:
+        - group:
+          - time: All day
+          - text: Printer maintenance
+      - listitem:
+        - group:
+          - time: 10:00
+          - text: to
+          - time: 11:30
+          - text: Quay walk-through
+      - listitem:
+        - group:
+          - time: 15:00
+          - text: to
+          - time: 16:00
+          - text: Fare table check
+    - heading "Wednesday 9 December" [level=3]:
+      - time: Wednesday 9 December
+    - list:
+      - listitem: Nothing planned
+    - heading "Thursday 10 December" [level=3]:
+      - time: Thursday 10 December
+    - list:
+      - listitem:
+        - group:
+          - time: All day
+          - text: Offsite, day 1 of 2
+      - listitem:
+        - group:
+          - time: 9:30
+          - text: to
+          - time: 10:00
+          - text: Harbour walk Cancelled
+      - listitem:
+        - group:
+          - time: 13:00
+          - text: to
+          - time: 15:30
+          - text: Quarterly review of the winter timetable, the fare table and the accessibility notes for every quay
+    - heading "Friday 11 December" [level=3]:
+      - time: Friday 11 December
+    - list:
+      - listitem:
+        - group:
+          - time: All day
+          - text: Offsite, day 2 of 2 Continues
+      - listitem:
+        - group:
+          - time: 16:00
+          - text: to
+          - time: 17:00
+          - text: Week wrap-up
+  - paragraph: Tab to the list, scroll it with the arrow keys or a finger, and press Enter or Space on a row to open it.
+  - heading "State key" [level=2]
+  - list:
+    - listitem: Sticky day heading Each day heading stays at the top of the list while its events are on screen.
+    - listitem: "All day First in its day, with the words All day in place of a time: Tuesday, Thursday and Friday."
+    - listitem: "Now marker A line between the events that are over and the next one: Monday."
+    - listitem: "Empty day Says Nothing planned instead of leaving the day out: Wednesday."
+    - listitem: "Cancelled Struck out, and labelled in words: Thursday."
+    - listitem: "Long title Wraps inside its row: Thursday."
+    - listitem: "Continued A two-day event shows on both days: Thursday and Friday."
+  - heading "Row states" [level=2]
+  - list:
+    - listitem:
+      - group:
+        - time: 11:00
+        - text: to
+        - time: 12:00
+        - text: Hover held
+    - listitem:
+      - group:
+        - time: 11:00
+        - text: to
+        - time: 12:00
+        - text: Focus held
+    - listitem:
+      - group:
+        - time: 11:00
+        - text: to
+        - time: 12:00
+        - text: Press held
+    - listitem:
+      - group:
+        - time: 11:00
+        - text: to
+        - time: 12:00
+        - text: Open
+        - paragraph: Reading room.
+        - paragraph: The details sit under the row.
+  - paragraph: Real hover, focus and press are on the rows of the week above. These copies hold each state on, and the last row is held open.

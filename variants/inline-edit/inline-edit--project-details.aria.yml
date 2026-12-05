@@ -1,0 +1,44 @@
+- main:
+  - heading "Project details" [level=1]
+  - paragraph: Click a value, or Tab to it and press Enter or F2. Try an empty name, Escape, and leaving the box. Nothing is stored.
+  - region "Try it":
+    - heading "Harbour Cup regatta" [level=2]
+    - paragraph: Project name
+    - button "Project name Harbour Cup regatta": Harbour Cup regatta
+    - paragraph: Click the value, or press Enter or F2, to edit. Enter saves, Escape cancels, and leaving the box saves.
+    - status: Showing the project name.
+    - paragraph: Note
+    - button "Note Add a note": Add a note
+    - paragraph: Click the value, or press Enter or F2, to edit. Enter saves, Escape cancels, and leaving the box saves.
+    - status: Showing the note.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the inline edit, held still and named. Use the rows above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Read" [level=3]
+        - paragraph: The value reads as plain text with a pencil at its end. The pencil is always drawn, because a hover-only signifier is missing for a finger.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over the value: a faint surface and an edge appear, so that text that can be edited does not look like text that cannot."
+      - listitem:
+        - heading "Keyboard focus" [level=3]
+        - paragraph: "Tab onto the value: a white outline stands off it. Enter, Space or F2 opens the input. The read view is a button, 44 px tall, so a finger can open it too."
+      - listitem:
+        - heading "Editing" [level=3]
+        - paragraph: The input takes the value’s place with the text selected and the focus on it. Enter or Save keeps the change, Escape or Cancel throws it away.
+      - listitem:
+        - heading "Saving" [level=3]
+        - paragraph: "A kept change is on its way: the input is read-only but keeps the focus, and a spinner with words says Saving. Save and Cancel are off."
+      - listitem:
+        - heading "Error" [level=3]
+        - paragraph: A project name cannot be empty. The input stays open with a rose edge and an error line with an icon, and nothing is saved until it is fixed.
+      - listitem:
+        - heading "Saved" [level=3]
+        - paragraph: The row is plain text again, with a green edge and a Saved mark for a moment. A status line says the value is saved, and the focus is back on the value.
+      - listitem:
+        - heading "Empty value" [level=3]
+        - paragraph: "A value that may be empty and is says what to do instead: Add a note, in a quiet italic. It is a button like any other value."
+      - listitem:
+        - heading "Cancelled" [level=3]
+        - paragraph: Escape or Cancel throws the draft away, closes the input and says so. The old value is back, untouched, and the focus returns to it.

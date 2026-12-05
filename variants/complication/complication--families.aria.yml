@@ -1,0 +1,87 @@
+- main:
+  - heading "Complication" [level=1]
+  - paragraph: A slot on a watch face that one app fills with a single live figure, read in the second a wrist is raised. The face picks the shape of each slot; the app supplies the figure in every shape. Each slot below is a real link that opens the app.
+  - heading "Full-colour face" [level=2]
+  - paragraph: Two corners, an inline line, a rectangle and three circles, each filled by the same made-up plants app.
+  - 'link "Plants: fern water level 68 percent"':
+    - /url: "#sp-top"
+  - 'link "Plants: next watering in 4 hours"':
+    - /url: "#sp-top"
+  - link "Water fern at 18:00":
+    - /url: "#sp-top"
+  - 'link "Plants Fern: today 18:00 Water level 68 percent"':
+    - /url: "#sp-top"
+  - 'link "Plants: water level 68 percent"':
+    - /url: "#sp-top"
+  - 'link "Plants: next watering 18:00"':
+    - /url: "#sp-top"
+  - 'link "Plants: open the app"':
+    - /url: "#sp-top"
+  - heading "Tinted face" [level=2]
+  - paragraph: "The wearer picks one tint and the face draws every complication in it: the figure and its shape must say everything without colour."
+  - 'link "Plants: fern water level 68 percent"':
+    - /url: "#sp-top"
+  - 'link "Plants: next watering in 4 hours"':
+    - /url: "#sp-top"
+  - link "Water fern at 18:00":
+    - /url: "#sp-top"
+  - 'link "Plants Fern: today 18:00 Water level 68 percent"':
+    - /url: "#sp-top"
+  - 'link "Plants: water level 68 percent"':
+    - /url: "#sp-top"
+  - 'link "Plants: next watering 18:00"':
+    - /url: "#sp-top"
+  - 'link "Plants: open the app"':
+    - /url: "#sp-top"
+  - heading "One figure, four forms" [level=2]
+  - paragraph: "The same water level in every shape the face offers. The smaller the slot, the more falls away: words first, then the label."
+  - 'link "Plants: water level 68 percent"':
+    - /url: "#sp-top"
+  - text: Circular
+  - 'link "Plants: water level 68 percent"':
+    - /url: "#sp-top"
+  - text: Corner
+  - 'link "Plants Fern: water level Water level 68 percent"':
+    - /url: "#sp-top"
+  - text: Rectangular
+  - link "Water level 68%":
+    - /url: "#sp-top"
+  - text: Inline
+  - heading "Circular forms" [level=2]
+  - paragraph: A ring with a glyph, words in the circle, and the app glyph alone for when there is no useful figure.
+  - 'link "Plants: water level 68 percent"':
+    - /url: "#sp-top"
+  - text: Ring
+  - 'link "Plants: next watering 18:00"':
+    - /url: "#sp-top"
+  - text: Words
+  - 'link "Plants: open the app"':
+    - /url: "#sp-top"
+  - text: Glyph only
+  - heading "Inline forms" [level=2]
+  - paragraph: One line, one glyph. A long line stops with an ellipsis at the slot edge, so the line is written to be short.
+  - link "Water fern at 18:00":
+    - /url: "#sp-top"
+  - text: Short
+  - link "Water the large fern in the north window at 18:00":
+    - /url: "#sp-top"
+  - text: "Long: cut with an ellipsis"
+  - heading "Hover, focus and press" [level=2]
+  - paragraph: A pointer or finger on a slot lightens it, Tab draws a ring and a press sinks it. Each state is held on here so that it can be seen.
+  - 'link "Plants: water level 68 percent, hover held"':
+    - /url: "#sp-top"
+  - text: Hover held
+  - 'link "Plants: water level 68 percent, focus held"':
+    - /url: "#sp-top"
+  - text: Focus held
+  - 'link "Plants: water level 68 percent, press held"':
+    - /url: "#sp-top"
+  - text: Press held
+  - heading "No data" [level=2]
+  - paragraph: With no figure to give, the slot says so in words and stays a link into the app. A bare dash would read as a broken slot.
+  - 'link "Plants: no data, open the app"':
+    - /url: "#sp-top"
+  - text: Circular
+  - link "Plants Open the app to set up":
+    - /url: "#sp-top"
+  - text: Rectangular
