@@ -296,7 +296,10 @@ test.describe('with a mouse and a keyboard, on a laptop', () => {
     expect(inBetweenPopupOpacities(entering).length).toBeGreaterThanOrEqual(2)
     expect(inBetweenPopupOpacities(leaving).length).toBeGreaterThanOrEqual(2)
     // The popup is as high on its first frame as on its last: its box does not grow while it fades in
-    const heights = entering.map((frame) => frame.heightPx)
+    // (a frame in which the popup is in the page and not yet laid out has no height, and counts for nothing)
+    const heights = entering
+      .map((frame) => frame.heightPx)
+      .filter((height) => height > 0)
     expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(1)
   })
 

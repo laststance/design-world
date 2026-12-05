@@ -718,18 +718,23 @@ for (const layout of LAYOUTS) {
     if (layout === 'notch-island') {
       await page.getByRole('button', { name: /Open the controls/u }).click()
       await expect(page.locator('#island-panel')).toBeVisible()
-      await page
+      const stepsInIsland = page
         .locator('#island-panel')
         .getByRole('button', { name: 'Steps', exact: true })
-        .click()
+      await stepsInIsland.click()
       found.push(...(await violationsIn(page, 'island open, a panel open')))
+      // A press does not give a button the focus in Safari, so the focus is put there before Escape is pressed
+      await stepsInIsland.focus()
       await page.keyboard.press('Escape')
       await expect(page.locator('#island-panel')).toBeHidden()
     } else if (layout === 'overflow-fold') {
       await page.getByRole('button', { name: /More controls/u }).click()
       await expect(page.locator('#fold-panels')).toBeVisible()
-      await page.getByRole('button', { name: 'Steps panel' }).click()
+      const stepsInFan = page.getByRole('button', { name: 'Steps panel' })
+      await stepsInFan.click()
       found.push(...(await violationsIn(page, 'fan open, a panel open')))
+      // A press does not give a button the focus in Safari, so the focus is put there before Escape is pressed
+      await stepsInFan.focus()
       await page.keyboard.press('Escape')
       await expect(page.locator('#fold-panels')).toBeHidden()
     } else {
