@@ -150,9 +150,11 @@ export function phaseOf(state: TourState): TourPhase {
   if (state.status === 'skipped') {
     return 'skipped'
   }
+  // A welcome that was closed for later is named so
   if (state.status === 'paused') {
     return 'paused'
   }
+  // A welcome that was finished is all set
   if (state.status === 'done') {
     return 'all-set'
   }
@@ -201,8 +203,23 @@ function leavePanel(
 }
 
 /**
- * Tells whether a press does anything where the welcome stands. Back on the first step, Next on the last, Done anywhere
- * else, Restart on an open welcome and every press on a welcome that has been left do nothing.
+ * The rule of each kind of press: when it does something. Back on the first step, Next on the last, Done anywhere else,
+ * Restart on an open welcome and every press on a welcome that has been left do nothing.
+ */
+const PRESS_RULES: Readonly<
+  Record<TourAction['type'], (state: TourState) => boolean>
+> = {
+  next: (state) => state.status === 'open' && state.stepIndex < LAST_INDEX,
+  back: (state) => state.status === 'open' && state.stepIndex > 0,
+  skip: (state) => state.status === 'open',
+  pause: (state) => state.status === 'open',
+  finish: (state) => state.status === 'open' && state.stepIndex === LAST_INDEX,
+  resume: (state) => state.status === 'paused',
+  restart: (state) => state.status !== 'open',
+}
+
+/**
+ * Tells whether a press does anything where the welcome stands, by the rule of its kind in {@link PRESS_RULES}.
  *
  * {@link tourReducer} asks it first, so that the transitions below hold no guard of their own.
  *
@@ -216,22 +233,7 @@ function leavePanel(
  * ```
  */
 function isPressLive(state: TourState, type: TourAction['type']): boolean {
-  const isOpen = state.status === 'open'
-  switch (type) {
-    case 'next':
-      return isOpen && state.stepIndex < LAST_INDEX
-    case 'back':
-      return isOpen && state.stepIndex > 0
-    case 'skip':
-    case 'pause':
-      return isOpen
-    case 'finish':
-      return isOpen && state.stepIndex === LAST_INDEX
-    case 'resume':
-      return state.status === 'paused'
-    case 'restart':
-      return !isOpen
-  }
+  return PRESS_RULES[type](state)
 }
 
 /**
@@ -255,6 +257,7 @@ export function tourReducer(state: TourState, action: TourAction): TourState {
     return state
   }
   const count = stepCountOf(state.stepIndex).toLowerCase()
+  // Each kind of press moves the welcome its own way
   switch (action.type) {
     case 'next':
       return onStep(state, state.stepIndex + 1, 'Moved on to')
@@ -289,6 +292,11 @@ export function tourReducer(state: TourState, action: TourAction): TourState {
  *
  * @param state - The welcome's state.
  * @returns `true` on the first step.
+ *
+ * @example
+ * ```ts
+ * isBackDisabled(initialTourState()) // => true
+ * ```
  */
 export function isBackDisabled(state: TourState): boolean {
   return state.stepIndex === 0

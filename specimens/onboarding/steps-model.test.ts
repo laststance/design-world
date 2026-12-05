@@ -1,7 +1,6 @@
 import { expect, test } from 'vitest'
 
 import {
-  LAST_INDEX,
   TOUR_STEPS,
   initialTourState,
   isBackDisabled,
@@ -84,7 +83,7 @@ test('Next on the last step changes nothing, because Done stands in its place', 
   const next = tourReducer(state, { type: 'next' })
 
   // Assert
-  expect(state.stepIndex).toBe(LAST_INDEX)
+  expect(state.stepIndex).toBe(3)
   expect(phaseOf(state)).toBe('last-step')
   expect(next).toBe(state)
 })

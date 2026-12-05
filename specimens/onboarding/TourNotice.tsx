@@ -43,6 +43,7 @@ interface NoticeWords {
  */
 function wordsOf(state: TourState): NoticeWords | null {
   const step = TOUR_STEPS[state.stepIndex]
+  // A welcome closed for later keeps its step, so the notice says where it is
   if (state.status === 'paused') {
     return {
       title: 'Welcome closed for now',
@@ -52,6 +53,7 @@ function wordsOf(state: TourState): NoticeWords | null {
       otherName: 'Start over',
     }
   }
+  // A skipped welcome loses nothing, and the notice says so
   if (state.status === 'skipped') {
     return {
       title: 'Welcome skipped',
@@ -61,6 +63,7 @@ function wordsOf(state: TourState): NoticeWords | null {
       otherName: null,
     }
   }
+  // A finished welcome says the reader is all set
   if (state.status === 'done') {
     return {
       title: 'You are all set',

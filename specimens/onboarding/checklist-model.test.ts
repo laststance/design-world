@@ -1,10 +1,6 @@
 import { expect, test } from 'vitest'
 
 import {
-  INVITE_ERROR,
-  ITEMS,
-  MAX_NAME_LENGTH,
-  NAME_ERROR,
   checklistReducer,
   countWordsOf,
   doneCountOf,
@@ -71,20 +67,24 @@ test('saving a blank name is refused in words and the item stays to do', () => {
   const refused = checklistReducer(state, { type: 'rename', name: '   ' })
 
   // Assert
-  expect(refused.nameError).toBe(NAME_ERROR)
+  expect(refused.nameError).toBe(
+    'Type a name first, so there is something to save.',
+  )
   expect(isItemDone(refused, 'name')).toBe(false)
-  expect(refused.message).toBe(`The name was not saved. ${NAME_ERROR}`)
+  expect(refused.message).toBe(
+    'The name was not saved. Type a name first, so there is something to save.',
+  )
 })
 
 test('a name longer than the limit is cut to the limit', () => {
   // Arrange
-  const longName = 'a'.repeat(MAX_NAME_LENGTH + 10)
+  const longName = 'a'.repeat(50)
 
   // Act
   const named = done({ type: 'rename', name: longName })
 
   // Assert
-  expect(named.notebookName).toHaveLength(MAX_NAME_LENGTH)
+  expect(named.notebookName).toHaveLength(40)
 })
 
 test('a successful save clears the error a blank save left', () => {
@@ -127,9 +127,11 @@ test('an address with no dot after the at sign is refused and nothing is invited
   })
 
   // Assert
-  expect(refused.inviteError).toBe(INVITE_ERROR)
+  expect(refused.inviteError).toBe('Enter an address like name@example.org.')
   expect(refused.invited).toEqual([])
-  expect(refused.message).toBe(`The invite was not sent. ${INVITE_ERROR}`)
+  expect(refused.message).toBe(
+    'The invite was not sent. Enter an address like name@example.org.',
+  )
 })
 
 test('a good address is invited, and the same address twice stays one invite', () => {
@@ -187,7 +189,7 @@ test('doing all four things puts the checklist in the all-set phase and says so'
   const phase = phaseOf(state)
 
   // Assert
-  expect(doneCountOf(state)).toBe(ITEMS.length)
+  expect(doneCountOf(state)).toBe(4)
   expect(phase).toBe('all-set')
   expect(state.message).toBe(
     'Daily reminder on. All 4 items are done. You are all set.',

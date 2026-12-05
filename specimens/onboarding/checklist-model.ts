@@ -109,7 +109,7 @@ export const PHASE_NAMES: Readonly<Record<ChecklistPhase, string>> = {
 export const INVITE_ERROR = 'Enter an address like name@example.org.'
 
 /** The sentence that says what is wrong with a name that is empty. */
-export const NAME_ERROR = 'Type a name first, so there is something to save.'
+const NAME_ERROR = 'Type a name first, so there is something to save.'
 
 /** What the live region says before the reader has done anything. */
 const READY_MESSAGE =
@@ -153,6 +153,7 @@ export function initialChecklistState(): ChecklistState {
  * ```
  */
 export function isItemDone(state: ChecklistState, id: ItemId): boolean {
+  // Each item is worked out from what the reader did in the application
   switch (id) {
     case 'name':
       return state.notebookName !== DEFAULT_NOTEBOOK_NAME
@@ -207,10 +208,12 @@ export function countWordsOf(state: ChecklistState): string {
  * ```
  */
 export function phaseOf(state: ChecklistState): ChecklistPhase {
+  // A checklist the reader set aside is named so, whatever it holds
   if (state.isDismissed) {
     return 'dismissed'
   }
   const done = doneCountOf(state)
+  // Every item done is the all-set state
   if (done === ITEMS.length) {
     return 'all-set'
   }
@@ -269,6 +272,7 @@ export function checklistReducer(
   state: ChecklistState,
   action: ChecklistAction,
 ): ChecklistState {
+  // Each kind of action has its own rule, and each says what it did in words
   switch (action.type) {
     case 'rename': {
       const name = action.name.trim().slice(0, MAX_NAME_LENGTH)
