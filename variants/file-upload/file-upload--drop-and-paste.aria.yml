@@ -1,0 +1,54 @@
+- main:
+  - heading "Add files to the project" [level=1]
+  - paragraph: "Nothing is sent: each upload is a pretend one that runs in this page."
+  - paragraph:
+    - text: "State:"
+    - strong: Empty
+  - status: Ready. Choose files, drop them on the zone, or paste them with Ctrl+V or Command+V.
+  - group "Drop files here":
+    - paragraph: Drop files here
+    - paragraph: or
+    - button "Choose files"
+    - text: Choose files
+    - paragraph: Images, PDFs and text files, up to 2 MB each, 5 files at most. You can also paste with Ctrl+V or Command+V.
+  - region "Files":
+    - heading "Files" [level=2]
+    - paragraph: 0 of 5 files
+    - paragraph: No files yet. Choose, drop or paste one and it shows here.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the zone and of a file, held still and named. Use the zone above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Rest" [level=3]
+        - paragraph: The Choose files button with nothing on it.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over the button: its border and its surface get lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on the file input: a white outline stands off the button. Space or Enter opens the file picker."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "A mouse button or a finger is down on the button: its surface turns darker and its border brighter."
+      - listitem:
+        - heading "Disabled" [level=3]
+        - paragraph: "The list holds 5 files: the zone is dimmed, the input leaves the tab order and the zone says The list is full."
+      - listitem:
+        - heading "Empty" [level=3]
+        - paragraph: "No file is in the list: a dashed box says how to add one in place of the list."
+      - listitem:
+        - heading "Drag over" [level=3]
+        - paragraph: "Files are over the zone: its border turns solid white, its surface lighter, and it says Release to add the files."
+      - listitem:
+        - heading "Uploading" [level=3]
+        - paragraph: A file that was taken says its percent in words and fills a bar. Remove stops it.
+      - listitem:
+        - heading "Done" [level=3]
+        - paragraph: "The upload finished: the row says Done, its border is green and the bar is full."
+      - listitem:
+        - heading "Error" [level=3]
+        - paragraph: A refused file stays in the list with a dashed red border, the word Error and the reason in words. It takes no place in the list.
+      - listitem:
+        - heading "Just added" [level=3]
+        - paragraph: The rows the last choice, drop or paste added carry a white ring and the word New until the next add or removal.

@@ -359,6 +359,12 @@ body > a[href='#blume-content']:focus {
     align-items: center;
     min-height: 44px;
   }
+
+  /* The path above a title is a link of one short word (Atlas, Color), 32 to 43px wide: a target is 44px wide as well
+     as high, and the words stand at its start, so that the rest of it is the finger's room. */
+  #blume-content > nav:first-child a {
+    min-width: 44px;
+  }
 }
 
 /* The search dialog's key hints, which Blume sets under 11px, at the smallest label size. */
