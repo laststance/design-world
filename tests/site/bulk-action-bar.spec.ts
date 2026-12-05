@@ -99,6 +99,7 @@ async function violationsIn(page: Page, state: string): Promise<string[]> {
 
 // Each of these windows: protects=the sentence "nothing under the row moves" of the toolbar swap and the sticky header;
 // fails_when=the swapped row wraps to a second line that the search row did not have; no_claim=the height of the page
+// A phone's window and the stage's window
 for (const { label, options } of [
   { label: 'on a phone (390 px, touch)', options: PHONE },
   { label: "in the stage's 342 px window (touch)", options: STAGE_PHONE },
