@@ -1,0 +1,14 @@
+{
+  "id": "access-key--menu-bar",
+  "entry": "access-key",
+  "title": "Underlined letters in a menu bar",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "A menu bar whose letters work from the keyboard and the screen: Alt and a letter open a menu, a letter alone reaches an item, a shared letter cycles, and a strip shows the key and the control reached.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "access-key/Mnemonics.tsx",
+  "position": 1
+}
