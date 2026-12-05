@@ -1,0 +1,14 @@
+{
+  "id": "data-table--sortable",
+  "entry": "data-table",
+  "title": "Sortable",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A real table of thirty files that sorts, filters, selects and pages by mouse, finger and keyboard, with every state held still and named under it.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "data-table/Sortable.tsx",
+  "position": 1,
+  "siteKinds": ["product-app"]
+}

@@ -97,7 +97,12 @@ A reference site about interface design for developers who build UI with a codin
     `variant-address-line.ts` holds the inline head line.
   - `decision/`: the decision page (`DecisionPage.astro`, `decision-view.ts`, `decision-markdown.ts`,
     `decision-pages.ts`, `article-sections.ts`).
-  - `indexes/`: the derived lists of the home page and the indexes, and their Markdown copies.
+  - `indexes/`: the derived lists of the home page and the indexes, and their Markdown copies; also the Decisions index
+    (`DecisionsIndex.astro`, `decisions-index.ts`) and the A to Z index (`AToZ.astro`, `a-to-z.ts`), whose opening
+    (`index-page.css`) every index page of the whole width shares.
+  - `variants-index/`: the Variants index. The tiles are the page's own HTML (`VariantsIndex.astro`); the one island is
+    `VariantFilters.tsx`, which keeps the filters in the address (`variants-filters.ts`, `variants-address.ts`) and hides
+    the tiles that do not match (`variants-tiles.ts`). React runs in this folder as in the other islands'.
   - `variant-files/`: the JSON file and the still of each variant (two prerendered routes).
   - `licence/`: the licence page's links. `page-actions/`: "Copy page" and "Report a problem".
   - A link inside a sentence is no 44px target on a touch screen (`tests/site/touch.spec.ts` fails on one), so a page's
@@ -119,8 +124,9 @@ A reference site about interface design for developers who build UI with a codin
 - `specimens/specimen-styles.ts` lists what Tailwind must not read for classes (the tests, the scripts, the test files
   and the documents at the root: `ROOT_DOCUMENTS`) and gives Blume's two generated style sheets an `@source not` for each.
   A new document at the root goes in `ROOT_DOCUMENTS`. Every specimen is part of every build, so no specimen is left out.
-- `pages/`: `404.astro` (the "Page not found" page, in `SiteLayout`), `decisions/[slug].astro` (the decision route, one
-  page for each decision) and `_specimens/[id].astro` (the specimen page of each variant, mounted by the integration in
+- `pages/`: `404.astro` (the "Page not found" page, in `SiteLayout`), `decisions/index.astro` (the Decisions index),
+  `variants/index.astro` (the Variants index), `atlas/a-z.astro` (the A to Z index), `decisions/[slug].astro` (the
+  decision route, one page for each decision) and `_specimens/[id].astro` (the specimen page of each variant, mounted by the integration in
   `blume.config.ts` at `/specimens/<variant-id>`; `SPECIMEN_ROUTE` in `specimens/specimen-styles.ts` is its path). The
   `_` keeps Blume from mounting it on its own. `.fallowrc.json` has `pages/**/*.astro` as an entry point.
 - `scripts/`: `record-specimens.ts` (`pnpm specimens:record`) builds, serves the build on port 8823 with
@@ -152,9 +158,11 @@ A reference site about interface design for developers who build UI with a codin
     the codes of the content problems: a code never changes and never gets a second meaning. A new kind of problem
     gets a new number that neither `CONTENT_PROBLEMS` nor `RETIRED_CONTENT_PROBLEMS` holds, and a heading that is the
     code alone in `ERRORS.md` (`errors-document.test.ts`). A schema rule names its code with `problemOf`.
-  - `site.ts` holds the site name, the repository, `SITE_URL` and the sections. Whether a section or an area is
-    live is one question, `isLive(catalog, address)` of the catalog. Every list asks it, and so does a new navigation
-    list, chip or list of links, never the entries themselves.
+  - `site.ts` holds the site name, the repository, `SITE_URL` and the sections. Whether a section, a page of one or an
+    area is live is one question, `isLive(catalog, address)` of the catalog (`PLACE_HOLDS_SOMETHING` has one line for
+    each section and page that is no area). Every list asks it, and so does a new navigation list, chip or list of
+    links, never the entries themselves. `variantsNewestFirst` and `decisionsNewestFirst` order the two indexes by the
+    `added` day of a variant and the `date` of a decision; one with no day comes first.
   - `blume-data.ts` is the one file that imports `blume:data`. Each internal of Blume the site uses is imported by one
     file, and `blume-internals.test.ts` holds the list. A new import of `blume/…` or `blume:…` goes behind one file and
     into that list.

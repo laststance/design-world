@@ -37,6 +37,7 @@
   ],
   "ignoreDependencies": ["astro:*", "blume:*"],
   "dynamicallyLoaded": [
+    "specimens/data-table/Sortable.tsx",
     "specimens/drawer/Overlay.tsx",
     "specimens/drawer/Push.tsx",
     "specimens/drawer/Inline.tsx",

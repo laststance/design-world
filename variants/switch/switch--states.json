@@ -4,6 +4,7 @@
   "title": "Native switch",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A native checkbox with role switch whose on and off state shows by position and by the words On and Off.",
   "platform": "web",
   "movesByItself": false,

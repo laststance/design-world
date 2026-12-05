@@ -1,0 +1,53 @@
+---
+/**
+ * The Decisions index: a calm dated list of every decision, the newest first. Each row has the day the decision was
+ * published and what there is to compare and check at the left, and at the right the question as the row's heading,
+ * a link to the decision, with the decision in one sentence under it; the whole row is the link's target. While no
+ * decision is published the page says "Nothing is published yet."
+ *
+ * Rendered by `pages/decisions/index.astro` while the page builds, in the frame of the whole width.
+ *
+ * @example
+ * ```astro
+ * <DecisionsIndex />
+ * ```
+ */
+import { loadCatalog } from '../../lib/catalog.ts'
+import './decisions-index.css'
+import {
+  DECISIONS_INDEX_LEAD,
+  DECISIONS_INDEX_TITLE,
+  decisionRows,
+} from './decisions-index.ts'
+import './index-page.css'
+import { NOTHING_PUBLISHED } from './index-lists.ts'
+
+const rows = decisionRows(loadCatalog())
+---
+
+<div class="index-page decisions-page" data-decisions-page data-index-page>
+  <div class="index-opening not-prose">
+    <h1 class="index-title">{DECISIONS_INDEX_TITLE}</h1>
+    <p class="index-lead">{DECISIONS_INDEX_LEAD}</p>
+  </div>
+  {rows.length > 0 ? (
+    <ul class="decisions-rows not-prose">
+      {rows.map((row) => (
+        <li class="decisions-row" data-decision-id={row.id}>
+          <p class="decisions-aside">
+            {row.day !== null && <time datetime={row.day}>{row.dayLabel}</time>}
+            <span class="decisions-facts">{row.facts}</span>
+          </p>
+          <div class="decisions-body">
+            <h2 class="decisions-title">
+              <a href={row.address}>{row.title}</a>
+            </h2>
+            <p class="decisions-description">{row.description}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p class="index-empty not-prose">{NOTHING_PUBLISHED}</p>
+  )}
+</div>
