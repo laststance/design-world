@@ -792,14 +792,25 @@
   }
   .sp .sel {
     min-height: 44px;
-    padding: 0 12px;
+    padding: 0 36px 0 12px;
     border: 1px solid #7a7a7a;
     border-radius: 10px;
-    background: #1f1f1f;
+    background:
+      linear-gradient(45deg, transparent 50%, #d4d4d4 50%) calc(100% - 20px)
+        50% / 6px 6px no-repeat,
+      linear-gradient(-45deg, transparent 50%, #d4d4d4 50%) calc(100% - 14px)
+        50% / 6px 6px no-repeat,
+      #1f1f1f;
     color: #f5f5f5;
     color-scheme: dark;
     font: inherit;
     cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .sp span.sel {
+    display: inline-flex;
+    align-items: center;
   }
   .sp kbd {
     display: inline-block;

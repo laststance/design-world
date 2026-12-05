@@ -827,6 +827,7 @@
     max-height: 21rem;
     overflow: auto;
     scroll-padding: 44px 0;
+    padding: 0 8px 8px;
     border: 1px solid rgba(255, 255, 255, 0.35);
     border-radius: 14px;
     background: rgba(24, 26, 34, 0.97);
@@ -847,6 +848,9 @@
     min-height: 48px;
     padding: 4px 14px;
     cursor: pointer;
+  }
+  .sp .row {
+    border-radius: 8px;
   }
   .sp .row:hover,
   .sp .row.is-hover {
@@ -881,6 +885,11 @@
   .sp .keys {
     color: #b3b3b3;
     font-size: 0.8125rem;
+  }
+  .sp .surface:focus-visible,
+  .sp .col:focus-visible,
+  .sp .panes:focus-visible {
+    outline-offset: -3px;
   }
   .sp .ck {
     flex: none;
@@ -962,6 +971,7 @@
     max-height: 16rem;
     overflow: auto;
     scroll-padding: 44px 0;
+    padding: 0 8px 8px;
     border-top: 1px solid rgba(255, 255, 255, 0.2);
   }
   .sp .mirror:has(.tg input:checked) .col {
