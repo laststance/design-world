@@ -10,6 +10,7 @@
       "pr-cycle-document.test.ts",
       "PR_CYCLE.md",
       "site-marks.test.ts",
+      "specimen-rules.test.ts",
       "specimen-files.test.ts",
       "text-words.test.ts",
       "text-words.ts",
