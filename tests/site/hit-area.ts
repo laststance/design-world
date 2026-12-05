@@ -249,6 +249,7 @@ function measureInPage(
       // pixels (a pill at 406.5) a pixel or two short of its edge, and answers at the corner of a pixel there where it
       // answers with the target at the pixel's centre. The pixel counts if the centre lands too.
       const middle = document.elementFromPoint(x + 0.5, y + 0.5)
+      // The centre of the pixel lands on the target or its label
       if (
         middle !== null &&
         (target.contains(middle) ||
