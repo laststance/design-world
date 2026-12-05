@@ -161,7 +161,12 @@ test('asking for less motion while the demo runs stops it on the last frame', ()
   const stopped = demoReducer(running, { type: 'reduced-motion', isOn: true })
 
   // Assert
-  expect(stopped).toEqual(initialDemoState(true))
+  expect(stopped).toEqual({
+    sceneIndex: 2,
+    step: 1,
+    isPlaying: false,
+    isReducedMotion: true,
+  })
 })
 
 test('a reader who pressed Play under reduced motion is not stopped again by the same setting', () => {

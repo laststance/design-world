@@ -14,9 +14,11 @@
     <section class="cp-hero" aria-labelledby="cp-title">
       <span class="cp-icon" aria-hidden="true"></span>
       <h1 id="cp-title">Thanks for downloading Ostrel</h1>
-      <p class="cp-text">Your download starts by itself.</p>
+      <p class="cp-text">
+        Your download starts by itself. If it does not, use the link below.
+      </p>
       <a class="cp-manual" href="#cp-started"
-        ><span>If it does not, download it by hand</span></a
+        ><span>Download it by hand</span></a
       >
       <p class="cp-started" id="cp-started" role="status">
         In a real page the file starts downloading here.
@@ -65,7 +67,7 @@
       <li class="cp-state">
         <div class="cp-sample" aria-hidden="true">
           <span class="cp-manual is-hover"
-            ><span>If it does not, download it by hand</span></span
+            ><span>Download it by hand</span></span
           >
         </div>
         <div class="cp-state-words">
@@ -76,7 +78,7 @@
       <li class="cp-state">
         <div class="cp-sample" aria-hidden="true">
           <span class="cp-manual is-focus"
-            ><span>If it does not, download it by hand</span></span
+            ><span>Download it by hand</span></span
           >
         </div>
         <div class="cp-state-words">
@@ -87,7 +89,7 @@
       <li class="cp-state">
         <div class="cp-sample" aria-hidden="true">
           <span class="cp-manual is-press"
-            ><span>If it does not, download it by hand</span></span
+            ><span>Download it by hand</span></span
           >
         </div>
         <div class="cp-state-words">
@@ -259,9 +261,11 @@
     text-wrap: balance;
   }
   .cp-text {
+    max-width: 40rem;
     font-size: 1.1875rem;
     line-height: 1.45;
     color: #3d3b44;
+    text-wrap: pretty;
   }
   /* The manual link stands on a line of its own, a row 44px high, never inside the sentence */
   .cp-manual {
