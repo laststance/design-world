@@ -50,6 +50,39 @@ function hoverOutsideHoverMedia(
 }
 
 /**
+ * Names the preludes that swallow an at-rule: a selector list that ends in a comma before an `@media` leaves the
+ * browser to drop the whole block that follows, so the transition, the press or the hover written there never
+ * applies, and nothing else reports it. The reader sees such a block as a prelude that holds an `@` after a selector.
+ *
+ * @param rules - The rules of one specimen's style blocks.
+ * @param file - The specimen's path, which each finding names.
+ * @returns One line for each distinct prelude, of a rule or of the blocks round it, that holds an `@` and does not
+ * start with one.
+ *
+ * @example
+ * ```ts
+ * selectorsThatSwallowAnAtRule(readStaticSpecimen('a.html', '<style>.a:active, @media (hover: hover) { .b { color: red } }</style>').rules, 'a.html')
+ * // => ['a.html: .a:active, @media (hover: hover)']
+ * ```
+ */
+function selectorsThatSwallowAnAtRule(
+  rules: readonly StyleRule[],
+  file: string,
+): Findings {
+  const preludes = rules.flatMap(({ selector, conditions }) => [
+    selector,
+    ...conditions,
+  ])
+  return [
+    ...new Set(
+      preludes.filter(
+        (prelude) => prelude.includes('@') && !prelude.startsWith('@'),
+      ),
+    ),
+  ].map((prelude) => `${file}: ${prelude}`)
+}
+
+/**
  * The one window whose parser reads every specimen's markup: a window of its own for each of the 318 specimens cost
  * more than reading the markup.
  */
@@ -314,6 +347,42 @@ test('the scan of hover rules names a rule outside the media query and passes on
   expect(found).toEqual([
     'specimens/wrong/states.html: .sp .btn:hover, .sp .btn.is-hover',
     'specimens/wrong/states.html: .sp .late:hover',
+  ])
+})
+
+test('no static specimen has a selector that swallows an at-rule, so that a press, a hover or an ease written in a block is never dropped without a word', () => {
+  // Arrange
+  const specimens = staticSpecimens()
+
+  // Act
+  const found = specimens.flatMap(({ file, rules }) =>
+    selectorsThatSwallowAnAtRule(rules, file),
+  )
+
+  // Assert
+  // A scan that read no style block would pass on nothing
+  expect(specimens.length).toBeGreaterThan(300)
+  expect(found).toEqual([])
+})
+
+test('the scan of swallowed at-rules names a selector list that ends in a comma before @media, and passes a media query that follows a closed rule', () => {
+  // Arrange
+  const wrong = readStaticSpecimen(
+    'specimens/wrong/press.html',
+    `<style>
+      .sp .a:active,
+      @media (prefers-reduced-motion: no-preference) { .sp .b { transition: filter 150ms; } }
+      .sp .c:active { filter: brightness(0.82); }
+      @media (hover: hover) { .sp .d:hover { filter: brightness(1.12); } }
+    </style>`,
+  )
+
+  // Act
+  const found = selectorsThatSwallowAnAtRule(wrong.rules, wrong.file)
+
+  // Assert
+  expect(found).toEqual([
+    'specimens/wrong/press.html: .sp .a:active, @media (prefers-reduced-motion: no-preference)',
   ])
 })
 

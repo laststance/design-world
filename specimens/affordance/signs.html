@@ -645,8 +645,6 @@
       filter: brightness(1.12);
     }
   }
-  .sp
-    label.btn.tgl:active:not(:has(input:disabled, input[aria-disabled='true'])),
   @media (prefers-reduced-motion: no-preference) {
     .sp label.btn.tgl,
     .sp label.hrow,
@@ -660,6 +658,8 @@
     }
   }
 
+  .sp
+    label.btn.tgl:active:not(:has(input:disabled, input[aria-disabled='true'])),
   .sp label.hrow:active:not(:has(input:disabled, input[aria-disabled='true'])),
   .sp
     label.hrow.sign:active:not(

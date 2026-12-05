@@ -1169,6 +1169,9 @@ no list of exceptions kept in a test.
   what it is in the specimen (`set`, `flat`, `opaque`), never for a word Tailwind knows; a collision that changes
   nothing (`.grid` beside `.sp .grid { display: grid }`) is no fault. Test: `tests/site/specimen-utilities.spec.ts`
   takes each utility rule off an element that carries its class and fails when the element's computed style changes.
+- **A style sheet of a static specimen reads whole.** No selector holds an `@`: a list that ends in a comma before an
+  `@media` makes the browser drop the block, and the press or the ease written in it never applies
+  (`specimen-rules.test.ts`).
 - **A glyph that decorates is no part of a name.** A shape drawn as a marker beside a choice (the filled and the empty
   circle of a radio, the square of a check box) is drawn by a border and a background, with the alternative text of
   its `content` empty (`content: '' / ''`), never the glyph (`content: '' / '\25CF'`): a browser reads that text into
