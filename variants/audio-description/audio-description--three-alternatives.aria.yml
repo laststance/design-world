@@ -5,12 +5,12 @@
   - paragraph: "On screen: a bar chart that rises to eighty percent. The presenter says only that this is the first result."
   - group "Alternative":
     - text: Alternative
-    - radio "● Captions" [checked]
-    - text: ● Captions
-    - radio "○ Audio description"
-    - text: ○ Audio description
-    - radio "○ Transcript"
-    - text: ○ Transcript
+    - radio "Captions" [checked]
+    - text: Captions
+    - radio "Audio description"
+    - text: Audio description
+    - radio "Transcript"
+    - text: Transcript
   - paragraph: Text on the screen, for a viewer who cannot hear
   - paragraph: "[Presenter] Here is the first result."
   - paragraph: The number on the chart is left out. Nobody said it.

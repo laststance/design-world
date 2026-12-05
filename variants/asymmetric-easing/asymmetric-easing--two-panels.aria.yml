@@ -3,16 +3,16 @@
   - paragraph: A panel that arrives and leaves does two different jobs. Pick Hidden, then Shown, and compare the left panel, which plays both ways on one curve, with the right one, which gives each direction its own.
   - group "Panel":
     - text: Panel
-    - radio "● Shown" [checked]
-    - text: ● Shown
-    - radio "○ Hidden"
-    - text: ○ Hidden
+    - radio "Shown" [checked]
+    - text: Shown
+    - radio "Hidden"
+    - text: Hidden
   - group "Speed":
     - text: Speed
-    - radio "● Normal" [checked]
-    - text: ● Normal
-    - radio "○ Four times slower"
-    - text: ○ Four times slower
+    - radio "Normal" [checked]
+    - text: Normal
+    - radio "Four times slower"
+    - text: Four times slower
   - paragraph: "Your system asks for reduced motion: the panels switch at once in both directions. The curves below still show how each direction would move."
   - 'heading "Symmetric: one curve both ways" [level=2]'
   - paragraph: "in and out: 225 ms, cubic-bezier(0.4, 0, 0.2, 1)"

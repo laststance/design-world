@@ -3,10 +3,10 @@
   - paragraph: A small move the other way, just before the main move, tells the eye what is about to happen. Choose Go to play both icons, then compare.
   - group "Icon":
     - text: Icon
-    - radio "● At rest" [checked]
-    - text: ● At rest
-    - radio "○ Go"
-    - text: ○ Go
+    - radio "At rest" [checked]
+    - text: At rest
+    - radio "Go"
+    - text: Go
   - paragraph: "Your system asks for reduced motion: Go puts the icon at the end at once, with no wind-up and no travel. The three poses below still show the move."
   - heading "With a wind-up" [level=2]
   - paragraph: "back 14 px, then forward, then settle: 900 ms"

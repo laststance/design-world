@@ -3,10 +3,10 @@
   - paragraph: "A card that crosses the screen on a diagonal looks mechanical on a straight path. Choose Move to play all three cards, then read the dots: each one is where the card is after another eighth of its time."
   - group "Cards":
     - text: Cards
-    - radio "● At rest" [checked]
-    - text: ● At rest
-    - radio "○ Move"
-    - text: ○ Move
+    - radio "At rest" [checked]
+    - text: At rest
+    - radio "Move"
+    - text: Move
   - paragraph: "Your system asks for reduced motion: Move puts each card at its goal at once. The dots still show the path it would have taken."
   - 'heading "Straight: one curve on both axes" [level=2]'
   - paragraph: "x and y: cubic-bezier(0.4, 0, 0.2, 1)"

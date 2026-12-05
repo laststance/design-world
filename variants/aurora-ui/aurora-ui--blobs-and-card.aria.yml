@@ -3,22 +3,22 @@
   - paragraph: A backdrop of a few big, soft blobs of colour that overlap and glow. Switch the base, the drift and the grain, and notice that the words always sit on a surface of their own.
   - group "Base":
     - text: Base
-    - radio "● Dark" [checked]
-    - text: ● Dark
-    - radio "○ Light"
-    - text: ○ Light
+    - radio "Dark" [checked]
+    - text: Dark
+    - radio "Light"
+    - text: Light
   - group "Drift":
     - text: Drift
-    - radio "● Still" [checked]
-    - text: ● Still
-    - radio "○ Drifting"
-    - text: ○ Drifting
+    - radio "Still" [checked]
+    - text: Still
+    - radio "Drifting"
+    - text: Drifting
   - group "Grain":
     - text: Grain
-    - radio "● Smooth" [checked]
-    - text: ● Smooth
-    - radio "○ Grainy"
-    - text: ○ Grainy
+    - radio "Smooth" [checked]
+    - text: Smooth
+    - radio "Grainy"
+    - text: Grainy
   - paragraph: "Your system asks for reduced motion: the blobs stay where they are, and Drifting changes nothing."
   - heading "The backdrop with a card on it" [level=2]
   - paragraph: Weekly summary

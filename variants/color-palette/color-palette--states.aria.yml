@@ -24,10 +24,10 @@
   - heading "Use the names" [level=2]
   - group "Theme":
     - text: Theme
-    - radio "● Light" [checked]
-    - text: ● Light
-    - radio "○ Dark"
-    - text: ○ Dark
+    - radio "Light" [checked]
+    - text: Light
+    - radio "Dark"
+    - text: Dark
   - paragraph: Project Harbor
   - paragraph: Three invoices wait for review.
   - button "Review now"

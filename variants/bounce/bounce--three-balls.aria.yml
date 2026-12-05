@@ -3,10 +3,10 @@
   - paragraph: A bounce arrives, rebounds and arrives again with less each time, and never goes through the line it lands on. Choose Drop to compare three arrivals.
   - group "Balls":
     - text: Balls
-    - radio "● Held up" [checked]
-    - text: ● Held up
-    - radio "○ Drop"
-    - text: ○ Drop
+    - radio "Held up" [checked]
+    - text: Held up
+    - radio "Drop"
+    - text: Drop
   - paragraph: "Your system asks for reduced motion: Drop puts each ball on the line at once, with no bounce. A bounce is the first motion to leave."
   - 'heading "Bounce: rebounds that fade" [level=2]'
   - paragraph: "heights 100, 25, 6: 600 ms in all"
