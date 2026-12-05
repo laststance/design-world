@@ -7,8 +7,10 @@
  * index with Blume's own functions (`lib/blume-search.ts`) and ranks each question as a reader's browser does. It
  * changes no file. The questions are in `lib/search-dev-questions.json` (the first set, tuned on),
  * `lib/search-fresh-questions.json` (fresh questions, written from the title and the area of each entry alone, read
- * while tuning) and `lib/search-reviewers-questions.json` (what four reviewers typed into the deployed search box);
- * their rules are in `lib/search-dev-set.ts`.
+ * while tuning), `lib/search-spent-questions.json` (round 3's held half, spent), `lib/search-meaning-questions.json`
+ * (round 4's fresh questions for the half of the entries that a hash of the id sends to reading) and
+ * `lib/search-reviewers-questions.json` (what four reviewers typed into the deployed search box); their rules are in
+ * `lib/search-dev-set.ts`.
  *
  * `pnpm search:dev --held` asks the held-aside questions of `lib/search-held-questions.json` instead and prints counts
  * alone, with no question and no miss: that set is never read while tuning, and is asked once, at the end of a piece
