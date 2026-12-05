@@ -784,8 +784,9 @@ test.describe('the action sheet', () => {
       name: 'More actions for Trip ideas',
     })
     const box = await boxOf(sheet)
-    const rowHeights = await sheet
-      .getByRole('button')
+    // Asked by CSS: Firefox crashes the page when `evaluateAll` follows a role query on this sheet
+    const rowHeights = await page
+      .locator('[role="dialog"] button')
       .evaluateAll((rows) =>
         rows.map((row) => (row instanceof HTMLElement ? row.offsetHeight : 0)),
       )
