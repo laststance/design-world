@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test'
 
 import { builtAddresses, pagesInParts } from './built-pages.ts'
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
-import { test } from './touch-screen.ts'
+import { touchScreenTest as test } from './touch-screen.ts'
 
 // A browser is launched once for the file with a touch screen as its one pointer, as a tablet's is (`touch-screen.ts`); a
 // phone is a mobile browser on top of that. A describe group cannot launch its own browser.

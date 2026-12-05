@@ -21,14 +21,14 @@ const FIREFOX_TOUCH_SCREEN = {
  * its own (`browserType.launch: Target page, context or browser has been closed`), so it gets none. The browser is
  * launched once for the file, which is why the setting is here and not in a describe group.
  *
- * Called by `touch.spec.ts`, in place of the `test` of `@playwright/test`.
+ * Called by `touch.spec.ts`, in place of the test function of `@playwright/test`.
  *
  * @example
  * ```ts
- * import { test } from './touch-screen.ts'
+ * import { touchScreenTest as test } from './touch-screen.ts'
  * ```
  */
-export const test = base.extend<object, object>({
+export const touchScreenTest = base.extend<object, object>({
   launchOptions: [
     async ({ browserName, launchOptions }, use): Promise<void> => {
       // Each browser is given its own setting and no other's
@@ -39,6 +39,7 @@ export const test = base.extend<object, object>({
         })
         return
       }
+      // Firefox reads preferences, which it takes at launch
       if (browserName === 'firefox') {
         await use({
           ...launchOptions,
