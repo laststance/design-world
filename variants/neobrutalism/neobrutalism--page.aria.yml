@@ -1,0 +1,48 @@
+- main:
+  - heading "Neobrutalism" [level=1]
+  - paragraph: Flat, saturated blocks outlined in thick black, with hard offset shadows that never blur. A made-up seed swap club page wears the style, and each control state is named below it.
+  - heading "The page" [level=2]
+  - paragraph: Every element has the same black outline and the same hard shadow. Hover, press and focus all act on that shadow. Try the controls.
+  - link "Seed Swap Club":
+    - /url: "#sp-top"
+  - navigation "Club pages":
+    - link "Swaps":
+      - /url: "#sp-top"
+    - link "Trays":
+      - /url: "#sp-top"
+    - link "Join":
+      - /url: "#sp-top"
+  - heading "Swap seeds. Grow more." [level=3]
+  - paragraph: Bring a packet, take a packet. Every first Saturday, outside the bike shed, rain or shine.
+  - button "Join the next swap"
+  - link "See the calendar":
+    - /url: "#sp-top"
+  - list:
+    - listitem:
+      - link "12 left Basil trays Sweet, lemon and a purple one.":
+        - /url: "#sp-top"
+    - listitem:
+      - link "5 left Bean packs Runner beans, climbing, easy.":
+        - /url: "#sp-top"
+    - listitem:
+      - link "30 left Pea starts Snap peas, ready to plant out.":
+        - /url: "#sp-top"
+  - text: Your email for the reminder
+  - textbox "Your email for the reminder":
+    - /placeholder: you@example.test
+  - button "Remind me"
+  - heading "Rest" [level=2]
+  - paragraph: Black outline, flat fill, shadow four pixels down and right.
+  - heading "Hover (held on)" [level=2]
+  - paragraph: The element moves two pixels toward its shadow, and the shadow shrinks.
+  - heading "Press (held on)" [level=2]
+  - paragraph: The element drops fully into its shadow, which is gone.
+  - heading "Focus (held on)" [level=2]
+  - paragraph: A blue ring set apart from the black outline, so it never reads as decoration. Tab through the page for the real one.
+  - heading "Disabled" [level=2]
+  - paragraph: The colour drains to a flat grey, the outline goes dashed and the shadow disappears. It also leaves the Tab order.
+  - button "Sold out" [disabled]
+  - textbox "Email, closed for the winter" [disabled]:
+    - /placeholder: Winter break
+  - heading "Error" [level=2]
+  - paragraph: A red outline and red shadow, plus a message that says what to fix. Type text with no @ sign in the page's email box and leave it to see the real one.
