@@ -95,8 +95,9 @@ function twinsOf(outputFolder: string, section: Section): PageTwin[] {
 }
 
 /**
- * Writes a full file for each section a build has pages of, at `<section>/llms-full.txt`: the Markdown of every page
- * of the section in one file, beside the site's own `llms-full.txt`.
+ * Writes a full file for each section a build has pages below, at `<section>/llms-full.txt`: the Markdown of the
+ * section's own page and of every page under it in one file, beside the site's own `llms-full.txt`. A section that is
+ * one page of its own (About) gets none.
  *
  * The site's integration calls it once a build is done, when the twins are written.
  *
@@ -115,8 +116,9 @@ export function writeSectionLlmsFiles(
 ): string[] {
   return sections.flatMap((section) => {
     const twins = twinsOf(outputFolder, section)
-    // A section the build has no page of gets no file
-    if (twins.length === 0) {
+    // A section gets a file for the pages below it, as llms.txt names it ({@link sectionsWithPages}): the page at the
+    // section's own address (About is one page) is no page of it, and a file of that page alone would go unnamed
+    if (!twins.some((twin) => twin.address.startsWith(`${section.path}/`))) {
       return []
     }
     const file = `${section.path.slice(1)}/${FULL_FILE}`

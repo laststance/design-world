@@ -1,6 +1,9 @@
 import { expect, test } from 'vitest'
 
 import {
+  ABOUT_PAGES,
+  footerLinks,
+  isRouteInSection,
   liveSections,
   SECTIONS,
   SITE_DESCRIPTION,
@@ -147,4 +150,83 @@ test("takes the address Vercel gives its builds when SITE_URL is unset, the prod
     undefined,
     'https://own.example',
   ])
+})
+
+test('names the three pages of the About section: Principles at the About section’s own address, then For agents and the Changelog', () => {
+  // Arrange
+  const expectedPages = [
+    { label: 'Principles', path: '/about' },
+    { label: 'For agents', path: '/agents' },
+    { label: 'Changelog', path: '/changelog' },
+  ]
+
+  // Act
+  const pages = ABOUT_PAGES
+
+  // Assert
+  expect(pages).toEqual(expectedPages)
+})
+
+test('links at the foot of every page the live pages of About in their order, then the licence', () => {
+  // Arrange
+  const isPageLive = (): boolean => true
+
+  // Act
+  const links = footerLinks(isPageLive)
+
+  // Assert
+  expect(links).toEqual([
+    { label: 'Principles', href: '/about' },
+    { label: 'For agents', href: '/agents' },
+    { label: 'Changelog', href: '/changelog' },
+    { label: 'Licence', href: '/licence' },
+  ])
+})
+
+test('links at the foot no page of About that is not live, and always the licence', () => {
+  // Arrange
+  const isPageLive = (path: string): boolean => path === '/changelog'
+
+  // Act
+  const links = footerLinks(isPageLive)
+
+  // Assert
+  expect(links).toEqual([
+    { label: 'Changelog', href: '/changelog' },
+    { label: 'Licence', href: '/licence' },
+  ])
+})
+
+test('puts a page in a section when it is the section’s own page or below its address, and not when the address only starts the same way', () => {
+  // Arrange
+  const atlas = { label: 'Atlas', path: '/atlas' } as const
+
+  // Act
+  const results = [
+    isRouteInSection('/atlas', atlas),
+    isRouteInSection('/atlas/components/drawer', atlas),
+    isRouteInSection('/atlases', atlas),
+    isRouteInSection('/', atlas),
+  ]
+
+  // Assert
+  expect(results).toEqual([true, true, false, false])
+})
+
+test('puts For agents and the Changelog in the About section though they stand at the root and not below /about, and no other page', () => {
+  // Arrange
+  const about = { label: 'About', path: '/about' } as const
+  const atlas = { label: 'Atlas', path: '/atlas' } as const
+
+  // Act
+  const results = [
+    isRouteInSection('/about', about),
+    isRouteInSection('/agents', about),
+    isRouteInSection('/changelog', about),
+    isRouteInSection('/licence', about),
+    isRouteInSection('/agents', atlas),
+  ]
+
+  // Assert
+  expect(results).toEqual([true, true, true, false, false])
 })

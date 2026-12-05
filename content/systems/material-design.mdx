@@ -1,0 +1,50 @@
+---
+title: Material Design
+description: Google's open-source design system of guidelines, components and tools, now in its third version, with libraries for Android, Compose, Flutter and the web.
+type: system
+maker: Google
+whatItIs: A system of written guidelines, ready-made components and tools for building an interface, in its third version (Material Design 3). Every style decision in it is stored as a token, so the design kit and the code name the same value. Its newest branch, M3 Expressive, adds livelier colour, motion, type and shapes to the same parts.
+servesWhom: Designers and engineers who ship products for Android, the web or Flutter and want one shared vocabulary from the first mock-up to the released code. Its accessibility pages name people with low vision, blindness, hearing, cognitive or motor impairments, and people in a passing situation, such as a broken arm.
+principles:
+  - name: Accessibility by default
+    says: Access for people with a wide range of abilities is treated as a core design value, and the standards are built into the components, so a team starts from an accessible base.
+  - name: Honor individuals
+    says: A single default rarely fits everyone, so the product lets each person adapt it, and keeps room for those needs to change over a day or a life.
+  - name: Learn before, not after
+    says: Learn what people with very different abilities need before choosing a solution, instead of repairing the design after a problem shows up.
+  - name: Requirements as a starting point
+    says: The minimum of the web accessibility guidelines is where thinking begins. Meeting it inventively has often produced features that many people end up using.
+tokens:
+  - name: md.ref.*
+    says: Reference tokens. The whole menu of approved colours, type faces and sizes. Each one usually holds a plain value, such as a hex colour, and none changes with context.
+  - name: md.sys.*
+    says: System tokens. The decisions that give a product its character, such as which reference colour plays which role. Theming happens here, because a system token can point at one reference token in a light theme and another in a dark one.
+  - name: md.comp.*
+    says: Component tokens. The properties of a component's own parts, such as the container or the label text, ideally pointing at a system or reference token rather than at a fixed value.
+  - name: Color roles
+    says: More than 26 roles, each mapped to Material components, with a built-in dark theme and three levels of contrast. A static baseline scheme exists beside the dynamic one, which takes its colours from inputs such as a wallpaper.
+inventorySource: material-3
+read:
+  - title: Material Design 3
+    url: https://m3.material.io/
+    publisher: Google
+    kind: Website
+    lookFor: how the site opens with Get started and Develop, and which libraries it offers (Android, Compose, Flutter and Web)
+  - title: Design tokens
+    url: https://m3.material.io/foundations/design-tokens/overview
+    publisher: Material Design 3
+    kind: Guidelines
+    lookFor: the three classes of tokens and how the parts of a token name run from general to specific
+  - title: Color system
+    url: https://m3.material.io/styles/color/system/overview
+    publisher: Material Design 3
+    kind: Guidelines
+    lookFor: the list of what the colour system includes, and what dynamic colour changes
+  - title: Accessibility principles
+    url: https://m3.material.io/foundations/overview/principles
+    publisher: Material Design 3
+    kind: Guidelines
+    lookFor: the three principles for accessible design
+---
+
+<SystemPage />

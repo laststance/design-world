@@ -1,0 +1,55 @@
+---
+/**
+ * The key art of an exhibition: a soft gradient with a schematic drawing of its subject, made for the site in CSS and
+ * SVG. It carries no text and no outside picture, and it never moves: it is a picture, hidden from assistive technology,
+ * since the title beside it says what the exhibition is.
+ *
+ * Rendered by {@link ExhibitionTileCard} for each tile and by {@link ExhibitionPage} for the band over an exhibition's
+ * opening. The drawing is the exhibition's `art` key.
+ *
+ * @example
+ * ```astro
+ * <ExhibitionArt art="glass" />
+ * ```
+ */
+import type { ExhibitionArtId } from '../../lib/schemas.ts'
+
+interface Props {
+  /** Which drawing to show. */
+  art: ExhibitionArtId
+}
+
+const { art } = Astro.props
+---
+
+<span aria-hidden="true" class={`exhibition-art exhibition-art-${art}`}>
+  {art === 'glass' && (
+    <>
+      <span class="glass-shape glass-circle" />
+      <span class="glass-shape glass-slab" />
+      <span class="glass-shape glass-capsule" />
+    </>
+  )}
+  {art === 'curves' && (
+    <svg viewBox="0 0 320 200">
+      <path
+        class="curves-track"
+        d="M 28 168 C 120 168 150 168 190 100 C 220 48 260 32 296 32"
+      />
+      <circle class="curves-dot" cx="28" cy="168" r="7" />
+      <circle class="curves-dot" cx="86" cy="164" r="9" />
+      <circle class="curves-dot" cx="146" cy="140" r="12" />
+      <circle class="curves-dot" cx="204" cy="82" r="15" />
+      <circle class="curves-dot curves-dot-last" cx="288" cy="34" r="20" />
+    </svg>
+  )}
+  {art === 'waiting' && (
+    <span class="waiting-window">
+      <span class="waiting-row waiting-row-title" />
+      <span class="waiting-row waiting-row-long" />
+      <span class="waiting-row waiting-row-mid" />
+      <span class="waiting-row waiting-row-short" />
+      <span class="waiting-ring" />
+    </span>
+  )}
+</span>

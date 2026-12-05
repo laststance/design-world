@@ -1,0 +1,82 @@
+---
+title: 'Easing drawn: twelve curves you can feel'
+description: 'Twelve easing curves, each drawn as its graph and played on a moving dot, which you can replay, scrub by hand and compare two at a time.'
+type: exhibition
+kind: motion
+published: '2026-12-05'
+art: curves
+pieces:
+  - id: easing-twelve-curves--curves
+    title: Twelve curves
+    specimen: exhibitions/easing/Curves.tsx
+    summary: 'Twelve cards, one for each easing curve: the curve drawn as a graph with its handles, a dot on a track with a trail of where it is at every tenth of the time, the CSS that writes it, and a button that plays it.'
+    tryThis: 'Press Play all, then drag Time slowly from the left to the right and watch which dots reach the end first.'
+  - id: easing-twelve-curves--compare
+    title: Compare two
+    specimen: exhibitions/easing/Compare.tsx
+    summary: 'Two selects pick two of the twelve curves; both are drawn on one graph, run on two tracks together, and a sentence says how far each has got at the moment on the Time range.'
+    tryThis: 'Choose ease-in for the first curve and ease-out for the second, press Play both, then drag Time to 50% and read which one is ahead.'
+entries:
+  - easing
+  - ease-out
+  - css-transition
+  - keyframe-animation
+  - animation-duration
+  - reduced-motion
+read:
+  - title: 'Easing Functions Cheat Sheet'
+    url: 'https://easings.net/'
+    publisher: 'easings.net'
+    kind: 'Reference'
+    lookFor: 'the names of the curves (easeInSine, easeOutQuart, easeOutBack and the rest) and the cubic-bezier numbers each one gives'
+  - title: '<easing-function>'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/easing-function'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'the keywords linear, ease, ease-in, ease-out and ease-in-out and the cubic-bezier() each one equals'
+  - title: 'Easing and duration'
+    url: 'https://m3.material.io/styles/motion/easing-and-duration/tokens-specs'
+    publisher: 'Material Design 3'
+    kind: 'Guidelines'
+    lookFor: 'the emphasized easing set, with its decelerate and accelerate curves, named as tokens'
+  - title: 'prefers-reduced-motion'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'the reduce value, and the note that large scaling and panning can trigger vestibular disorders'
+  - title: 'Understanding Success Criterion 2.3.3: Animation from Interactions'
+    url: 'https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html'
+    publisher: 'W3C Web Accessibility Initiative'
+    kind: 'Guidance'
+    lookFor: 'the requirement that motion animation triggered by interaction can be disabled, and the one exception'
+---
+
+<ExhibitionPage>
+
+Easing is how the speed of a movement changes while it runs. Two dots can travel the same distance in the same time and feel nothing alike, because one starts fast and the other starts slow. A curve is the way to say which: time runs along the bottom, how far the movement has got runs up the side, and the shape of the line is the feel.
+
+## Twelve curves
+
+Each card is a graph. A straight diagonal is constant speed. A line that lies flat and then climbs is slow at first and fast at the end, and a line that shoots up and then lies flat is the reverse. Under each graph a dot runs a track, and the small dots under the track show where the movement is at every tenth of its time: close together where it is slow, far apart where it is fast.
+
+<ExhibitionPiece id="easing-twelve-curves--curves" />
+
+## What they are called
+
+The first five are the keywords CSS gives you: linear, ease, ease-in, ease-out and ease-in-out. MDN writes each one as a cubic-bezier of four numbers, the two handles you can see on every graph. The other seven are named on easings.net, which gives the four numbers of each. Sine, Quad, Quart, Cubic and Expo name how steep the curve is, In and Out say which end it bends at, and Back is the curve that leaves the track: easeInBack pulls the dot backwards before it goes, and easeOutBack carries it past the end and returns.
+
+One of them is this site's own. The motion of the site's frame runs on easeOutExpo, written in its stylesheet as cubic-bezier(0.16, 1, 0.3, 1): nearly all of the distance in the first moments, then a long settle.
+
+## Compare two
+
+A curve is easier to judge against another than alone. Pick two and run them together. The graph draws both, the first as a solid line and the second as a dashed one, and the tracks show the dots side by side.
+
+<ExhibitionPiece id="easing-twelve-curves--compare" />
+
+Material Design names its curves by the job they do: its emphasized set has a decelerate curve and an accelerate curve. A movement that arrives is a good place for the one that slows down, and a movement that leaves for the one that speeds up. Constant speed is for what does not arrive anywhere, a spinner for one.
+
+## When motion is off
+
+Nothing plays on this page for a reader whose system asks for reduced motion, and the Play buttons give way to a sentence that says so. The page keeps what the playing taught. The trail under each track is always drawn, and the Time range moves the dots by hand, so that the curves can still be compared. Motion triggered by what a reader does is the kind WCAG asks to be able to turn off, and a curve you can read without watching it moving is the better test of whether you have understood it.
+
+</ExhibitionPage>

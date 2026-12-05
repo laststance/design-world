@@ -261,6 +261,8 @@ test('the content comes from its files through the catalog alone: of the modules
     'lib/blume-command.ts',
     // The content: every page, source and variant file, and whether a variant has its stills and its tree
     'lib/catalog.ts',
+    // CHANGELOG.md, the versions of the site, which is no content of the pages: it checks the file with its own format
+    'lib/changelog.ts',
     // The host files of a build and of the checkout (vercel.json, _headers, _redirects)
     'lib/host-headers.ts',
     // The inventory of the world's interface names (lib/inventory.json), which is no content of the site: it checks the file with its schema
@@ -308,7 +310,7 @@ test('no module takes the content in past the catalog: none loads Astro’s cont
   expect(waysPastTheCatalog).toEqual({ 'lib/blume-data.ts': ['blume:data'] })
 })
 
-test('a page’s frontmatter as Blume hands it over is taken for one thing: the Markdown copy of an entry and that of a decision take the title from it, by which the catalog finds theirs', () => {
+test('a page’s frontmatter as Blume hands it over is taken for one thing: the Markdown copy of an entry, of a decision, of a pick, of an exhibition and of a system take the title from it, by which the catalog finds theirs', () => {
   // Arrange
   const modules = projectFiles()
     .filter(isModuleOutsideTheTests)
@@ -334,6 +336,16 @@ test('a page’s frontmatter as Blume hands it over is taken for one thing: the 
       'const { title } = context.frontmatter',
     ],
     'features/entry/entry-markdown.ts': [
+      'const { title } = context.frontmatter',
+    ],
+    'features/galleries/gallery-markdown.ts': [
+      'const { title } = context.frontmatter',
+    ],
+    'features/exhibition/exhibition-markdown.ts': [
+      'const { title } = context.frontmatter',
+      'const { title } = context.frontmatter',
+    ],
+    'features/system/system-markdown.ts': [
       'const { title } = context.frontmatter',
     ],
   })

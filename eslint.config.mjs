@@ -20,11 +20,13 @@ export default defineConfig([
       },
     },
     settings: {
-      // Modules without a file. The integration in blume.config.ts serves the specimen host's registry to Vite for
-      // each build, and specimens/specimen-registry.d.ts declares its type; Blume serves its snapshot of the site as
-      // `blume:data`, which lib/blume-data.ts alone imports and blume-modules.d.ts declares.
+      // Modules without a file. The integration in blume.config.ts serves the specimen host's registry and the
+      // exhibition piece host's registry to Vite for each build, and specimens/specimen-registry.d.ts declares their
+      // types; Blume serves its snapshot of the site as `blume:data`, which lib/blume-data.ts alone imports and
+      // blume-modules.d.ts declares.
       'import-x/core-modules': [
         'virtual:design-world/specimen-registry',
+        'virtual:design-world/piece-registry',
         'blume:data',
       ],
     },

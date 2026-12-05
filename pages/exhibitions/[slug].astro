@@ -1,0 +1,51 @@
+---
+/**
+ * The exhibition route: one page per exhibition, at `/exhibitions/<slug>`, in the site's own frame at the whole
+ * width, with no page tree beside it. The page is the exhibition's content file rendered through its own tag
+ * ({@link ExhibitionPage}), which lays out the whole page around the article; each `<ExhibitionPiece />` of the article
+ * renders through {@link PieceWithHost}, which adds the island that runs the piece.
+ *
+ * Blume mounts it in every build. The exhibition's file is a content page too, at the same address, so that Blume
+ * writes its Markdown copy, its search record and its line in `llms.txt`; this route outranks Blume's own page there
+ * (Astro prefers the more specific route and says so in the build's log). Astro builds one page per path that
+ * `getStaticPaths` lists.
+ *
+ * @example
+ * ```text
+ * /exhibitions/five-ways-to-wait
+ * ```
+ */
+import BlumePage from 'blume/components/BlumePage.astro'
+
+import SiteLayout from '../../components/SiteLayout.astro'
+import ExhibitionPage from '../../features/exhibition/ExhibitionPage.astro'
+import { exhibitionPagePaths } from '../../features/exhibition/exhibition-pages.ts'
+import type { ExhibitionPageProps } from '../../features/exhibition/exhibition-pages.ts'
+import { blumeData } from '../../lib/blume-data.ts'
+import { loadCatalog } from '../../lib/catalog.ts'
+import PieceWithHost from './_PieceWithHost.astro'
+
+export function getStaticPaths() {
+  return exhibitionPagePaths(loadCatalog(), blumeData.routes)
+}
+
+interface Props {
+  /** The page's exhibition, as far as the page's frame needs it. */
+  page: ExhibitionPageProps
+}
+
+const { page } = Astro.props
+---
+
+<SiteLayout
+  description={page.description}
+  frame="whole-width"
+  isListed={true}
+  route={page.address}
+  title={page.title}
+>
+  <BlumePage
+    components={{ ExhibitionPage, ExhibitionPiece: PieceWithHost }}
+    id={page.entryId}
+  />
+</SiteLayout>
