@@ -59,6 +59,7 @@ function viewerLine(
   counter: string | null,
   zoom: number,
 ): string {
+  // A closed viewer is named by one word
   if (!isOpen) {
     return 'closed'
   }

@@ -1,7 +1,6 @@
 import { expect, test } from 'vitest'
 
 import {
-  BATCH_SIZE,
   hasMore,
   initialListState,
   listReducer,
@@ -156,7 +155,7 @@ test('Start over returns to the first batch and keeps the two switches', () => {
   const restarted = listReducer(moved, { type: 'restart' })
 
   // Assert
-  expect(restarted.shown).toBe(BATCH_SIZE)
+  expect(restarted.shown).toBe(8)
   expect(restarted.isAutoLoad).toBe(false)
   expect(restarted.failNext).toBe(true)
 })

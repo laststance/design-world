@@ -112,6 +112,11 @@ export function initialViewerState(total: number): ViewerState {
  *
  * @param state - The viewer's state.
  * @returns Whether Previous works.
+ *
+ * @example
+ * ```ts
+ * canGoPrevious(initialViewerState(8)) // => false
+ * ```
  */
 export function canGoPrevious(state: ViewerState): boolean {
   return state.index > 0
@@ -122,6 +127,11 @@ export function canGoPrevious(state: ViewerState): boolean {
  *
  * @param state - The viewer's state.
  * @returns Whether Next works.
+ *
+ * @example
+ * ```ts
+ * canGoNext(initialViewerState(8)) // => true
+ * ```
  */
 export function canGoNext(state: ViewerState): boolean {
   return state.index < state.total - 1
@@ -132,6 +142,11 @@ export function canGoNext(state: ViewerState): boolean {
  *
  * @param state - The viewer's state.
  * @returns Whether Zoom in works.
+ *
+ * @example
+ * ```ts
+ * canZoomIn(initialViewerState(8)) // => true
+ * ```
  */
 export function canZoomIn(state: ViewerState): boolean {
   return state.zoomStep < ZOOM_STEPS.length - 1
@@ -142,6 +157,11 @@ export function canZoomIn(state: ViewerState): boolean {
  *
  * @param state - The viewer's state.
  * @returns Whether Zoom out works.
+ *
+ * @example
+ * ```ts
+ * canZoomOut(initialViewerState(8)) // => false
+ * ```
  */
 export function canZoomOut(state: ViewerState): boolean {
   return state.zoomStep > 0
@@ -172,6 +192,11 @@ export function counterOf(state: ViewerState): string | null {
  *
  * @param state - The viewer's state.
  * @returns The factor, from 1.
+ *
+ * @example
+ * ```ts
+ * zoomOf(initialViewerState(8)) // => 1
+ * ```
  */
 export function zoomOf(state: ViewerState): number {
   return ZOOM_STEPS[state.zoomStep] ?? 1
@@ -183,11 +208,17 @@ export function zoomOf(state: ViewerState): number {
  * @param state - The state before.
  * @param action - What happened.
  * @returns The state after.
+ *
+ * @example
+ * ```ts
+ * viewerReducer(initialViewerState(8), { type: 'open', index: 2 }).index // => 2
+ * ```
  */
 export function viewerReducer(
   state: ViewerState,
   action: ViewerAction,
 ): ViewerState {
+  // Each kind of action changes the viewer in its own way
   switch (action.type) {
     case 'open':
       return { ...state, isOpen: true, index: action.index, zoomStep: 0 }

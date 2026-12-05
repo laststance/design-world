@@ -1,6 +1,8 @@
 import { useEffect, useReducer, useRef } from 'react'
 import type { ReactElement } from 'react'
 
+import { AppScreen } from '../shared/AppScreen.tsx'
+
 import {
   BUTTON_CLASS,
   COLUMN_CLASS,
@@ -86,111 +88,117 @@ export default function LoadMore(): ReactElement {
   )
 
   return (
-    <main className={PAGE_CLASS}>
-      <div className={COLUMN_CLASS}>
-        <h1 className="text-xl font-semibold text-neutral-50">Field notes</h1>
-        <div>
-          <label
-            className="mb-1 block text-sm font-medium text-neutral-200"
-            htmlFor="notes-search"
-          >
-            Search the notes
-          </label>
-          <input
-            autoComplete="off"
-            className={FIELD_CLASS}
-            id="notes-search"
-            onChange={(event) => {
-              dispatch({ type: 'query', query: event.target.value })
-            }}
-            placeholder="Try map, survey or zzz"
-            type="search"
-            value={state.query}
-          />
-        </div>
-        <div className={DEMO_BOX_CLASS}>
-          <label className={SWITCH_LABEL_CLASS}>
+    <AppScreen>
+      <div className={PAGE_CLASS}>
+        <div className={COLUMN_CLASS}>
+          <h1 className="text-xl font-semibold text-neutral-50">Field notes</h1>
+          <div>
+            <label
+              className="mb-1 block text-sm font-medium text-neutral-200"
+              htmlFor="notes-search"
+            >
+              Search the notes
+            </label>
             <input
-              checked={state.isAutoLoad}
-              className={SWITCH_BOX_CLASS}
-              onChange={() => {
-                dispatch({ type: 'toggle-auto' })
+              autoComplete="off"
+              className={FIELD_CLASS}
+              id="notes-search"
+              onChange={(event) => {
+                dispatch({ type: 'query', query: event.target.value })
               }}
-              type="checkbox"
+              placeholder="Try map, survey or zzz"
+              type="search"
+              value={state.query}
             />
-            Load when the end comes into view
-          </label>
-          <label className={SWITCH_LABEL_CLASS}>
-            <input
-              checked={state.failNext}
-              className={SWITCH_BOX_CLASS}
-              onChange={() => {
-                dispatch({ type: 'toggle-failure' })
+          </div>
+          <div className={DEMO_BOX_CLASS}>
+            <label className={SWITCH_LABEL_CLASS}>
+              <input
+                checked={state.isAutoLoad}
+                className={SWITCH_BOX_CLASS}
+                onChange={() => {
+                  dispatch({ type: 'toggle-auto' })
+                }}
+                type="checkbox"
+              />
+              Load when the end comes into view
+            </label>
+            <label className={SWITCH_LABEL_CLASS}>
+              <input
+                checked={state.failNext}
+                className={SWITCH_BOX_CLASS}
+                onChange={() => {
+                  dispatch({ type: 'toggle-failure' })
+                }}
+                type="checkbox"
+              />
+              Make the next load fail
+            </label>
+            <button
+              className={BUTTON_CLASS}
+              onClick={() => {
+                dispatch({ type: 'restart' })
+                scrollerRef.current?.scrollTo({ top: 0 })
               }}
-              type="checkbox"
+              type="button"
+            >
+              Start over
+            </button>
+            <button
+              className={BUTTON_CLASS}
+              onClick={() => {
+                footerRef.current?.focus()
+              }}
+              type="button"
+            >
+              Skip to the footer
+            </button>
+          </div>
+          <div className={STATUS_PANEL_CLASS}>
+            <p className="text-neutral-300">
+              State:{' '}
+              <strong className="text-neutral-50">{stateNameOf(state)}</strong>
+            </p>
+            <p
+              aria-live="polite"
+              className="mt-1 text-neutral-100"
+              role="status"
+            >
+              {state.announcement}
+            </p>
+          </div>
+          <div
+            aria-label="Field notes, loads more as you scroll"
+            className={SCROLLER_CLASS}
+            ref={scrollerRef}
+            role="region"
+            tabIndex={0}
+          >
+            <ListBody
+              onClearSearch={() => {
+                dispatch({ type: 'query', query: '' })
+              }}
+              onLoadByButton={() => {
+                dispatch({ type: 'load', source: 'button' })
+              }}
+              sentinelRef={sentinelRef}
+              state={state}
             />
-            Make the next load fail
-          </label>
-          <button
-            className={BUTTON_CLASS}
-            onClick={() => {
-              dispatch({ type: 'restart' })
-              scrollerRef.current?.scrollTo({ top: 0 })
-            }}
-            type="button"
+          </div>
+          <footer
+            aria-label="Page footer"
+            className={FOOTER_CLASS}
+            ref={footerRef}
+            tabIndex={-1}
           >
-            Start over
-          </button>
-          <button
-            className={BUTTON_CLASS}
-            onClick={() => {
-              footerRef.current?.focus()
-            }}
-            type="button"
-          >
-            Skip to the footer
-          </button>
+            <span>Field notes, a made-up archive.</span>
+            <a className={FOOTER_LINK_CLASS} href="#notes-search">
+              Back to the search
+            </a>
+          </footer>
         </div>
-        <div className={STATUS_PANEL_CLASS}>
-          <p className="text-neutral-300">
-            State:{' '}
-            <strong className="text-neutral-50">{stateNameOf(state)}</strong>
-          </p>
-          <p aria-live="polite" className="mt-1 text-neutral-100" role="status">
-            {state.announcement}
-          </p>
-        </div>
-        <div
-          aria-label="Field notes, loads more as you scroll"
-          className={SCROLLER_CLASS}
-          ref={scrollerRef}
-          role="region"
-          tabIndex={0}
-        >
-          <ListBody
-            onClearSearch={() => {
-              dispatch({ type: 'query', query: '' })
-            }}
-            onLoadByButton={() => {
-              dispatch({ type: 'load', source: 'button' })
-            }}
-            sentinelRef={sentinelRef}
-            state={state}
-          />
-        </div>
-        <footer
-          aria-label="Page footer"
-          className={FOOTER_CLASS}
-          ref={footerRef}
-          tabIndex={-1}
-        >
-          <span>Field notes, a made-up archive.</span>
-          <a className={FOOTER_LINK_CLASS} href="#notes-search">
-            Back to the search
-          </a>
-        </footer>
+        <StateKey />
       </div>
-      <StateKey />
-    </main>
+    </AppScreen>
   )
 }

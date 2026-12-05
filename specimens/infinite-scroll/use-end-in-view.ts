@@ -5,12 +5,12 @@ import type { RefObject } from 'react'
 const END_MARGIN_PX = 64
 
 /**
- * Calls `onEndInView` when the sentinel at the end of a list comes into view inside its scroller. It is how a list loads
+ * Calls the callback when the sentinel at the end of a list comes into view inside its scroller. It is how a list loads
  * its next batch by itself; the visible Load more button stays as the keyboard's way and the fallback where no observer
  * exists.
  *
- * While `isActive` is false (a load is on its way, nothing is left to load, or the reader switched it off) no observer
- * watches. When it turns true a new observer starts and reports at once, so a batch that still leaves the end in view
+ * While the end is not to be watched (a load is on its way, nothing is left to load, or the reader switched it off) no
+ * observer watches. When it is to be watched again a new observer starts and reports at once, so a batch that still leaves the end in view
  * loads the next one. Where `IntersectionObserver` does not exist, the hook does nothing.
  *
  * The infinite list calls it on every draw.

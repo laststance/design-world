@@ -135,12 +135,18 @@ export function initialWheelState(isOpen: boolean): WheelState {
  * @param state - The state before.
  * @param action - What happened.
  * @returns The state after.
+ *
+ * @example
+ * ```ts
+ * wheelReducer(initialWheelState(false), { type: 'toggle' }).isOpen // => true
+ * ```
  */
 export function wheelReducer(
   state: WheelState,
   action: WheelAction,
 ): WheelState {
   const count = ITEM_COUNT[state.arc]
+  // Each kind of action changes the wheel in its own way
   switch (action.type) {
     case 'toggle':
       // Opening starts the keys on the first item
@@ -177,6 +183,7 @@ export function wheelReducer(
  * ```
  */
 export function actionForKey(key: string): WheelAction | null {
+  // Each key the wheel uses maps to one action
   switch (key) {
     case 'ArrowRight':
     case 'ArrowDown':

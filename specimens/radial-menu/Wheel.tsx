@@ -77,6 +77,7 @@ function useItemsOut(isOpen: boolean, isMotionReduced: boolean): boolean {
  * ```
  */
 function wheelLine(isOpen: boolean, arc: WheelArc, count: number): string {
+  // A closed wheel is named by one word
   if (!isOpen) {
     return 'closed'
   }

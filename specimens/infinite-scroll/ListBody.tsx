@@ -102,6 +102,7 @@ function ListTail({
   total,
   onLoadByButton,
 }: ListTailProps): ReactElement {
+  // While a load is on its way, the end shows placeholder rows that keep the room
   if (state.phase === 'loading') {
     return (
       <div data-state="loading">
@@ -113,6 +114,7 @@ function ListTail({
       </div>
     )
   }
+  // A failed load names what failed and offers Try again
   if (state.phase === 'error') {
     return (
       <div className={ERROR_CLASS} data-state="error">
@@ -123,6 +125,7 @@ function ListTail({
       </div>
     )
   }
+  // At rest with more to load, the end is the Load more button
   if (hasMore(state)) {
     return (
       <div className={TAIL_CLASS} data-state="ready">

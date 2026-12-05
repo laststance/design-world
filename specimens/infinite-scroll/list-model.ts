@@ -113,6 +113,11 @@ export function matchesOf(query: string): readonly ListItem[] {
  *
  * @param state - The list's state.
  * @returns The visible notes.
+ *
+ * @example
+ * ```ts
+ * visibleItems(initialListState()).length // => 8
+ * ```
  */
 export function visibleItems(state: ListState): readonly ListItem[] {
   return matchesOf(state.query).slice(0, state.shown)
@@ -123,6 +128,11 @@ export function visibleItems(state: ListState): readonly ListItem[] {
  *
  * @param state - The list's state.
  * @returns Whether the matches outnumber what is shown.
+ *
+ * @example
+ * ```ts
+ * hasMore(initialListState()) // => true
+ * ```
  */
 export function hasMore(state: ListState): boolean {
   return state.shown < matchesOf(state.query).length
@@ -146,9 +156,11 @@ export function stateNameOf(
   if (matchesOf(state.query).length === 0) {
     return 'Empty'
   }
+  // A load on its way is the Loading state
   if (state.phase === 'loading') {
     return 'Loading'
   }
+  // A load that failed is the Error state
   if (state.phase === 'error') {
     return 'Error'
   }
@@ -229,8 +241,14 @@ function settled(state: ListState): ListState {
  * @param state - The state before.
  * @param action - What happened.
  * @returns The state after.
+ *
+ * @example
+ * ```ts
+ * listReducer(initialListState(), { type: 'toggle-failure' }).failNext // => true
+ * ```
  */
 export function listReducer(state: ListState, action: ListAction): ListState {
+  // Each kind of action changes the list in its own way
   switch (action.type) {
     case 'query': {
       const total = matchesOf(action.query).length

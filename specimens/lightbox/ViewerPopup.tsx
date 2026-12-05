@@ -110,12 +110,15 @@ export function ViewerPopup({
     const isInFrame =
       event.target instanceof HTMLElement &&
       event.target.hasAttribute('data-picture-frame')
+    // In the frame the key is not ours
     if (isInFrame) {
       return
     }
+    // Left goes to the picture before
     if (event.key === 'ArrowLeft') {
       dispatch({ type: 'previous' })
     }
+    // Right goes to the picture after
     if (event.key === 'ArrowRight') {
       dispatch({ type: 'next' })
     }
