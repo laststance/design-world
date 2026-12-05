@@ -354,6 +354,13 @@ A local run takes every core and no shard (`workers` in `playwright.config.ts`).
 its own, so CI runs the suite in shards. One test that opened every page alone set the time of the whole run,
 whatever the workers: a rule of every page is one test for each ten pages (`pagesInParts` in `tests/site/built-pages.ts`).
 
+The jobs of CI take about the same time because the tests are dealt out to them one by one (`tests/site/shard-reporter.ts`,
+`lib/e2e-shard.ts`), not cut into ranges: Playwright's own sharding gives each job a range of the tests in file order,
+and the slow tests (the touch sweep, the keyboard sweep, the rule tests of every page) lie side by side, so on 209
+entries one range took 3087 s of tests and another 2 s. Each test is in exactly one job (`E2E_SHARD=3/12` and
+`playwright test --list` list a job's tests), and a job takes its total from the matrix (`strategy.job-total`): when
+the entries grow, add a number to the matrix in `.github/workflows/e2e.yml`.
+
 The fallow checks fail on any finding at fallow's default thresholds. There are no baseline files and no suppression
 comments. The zones of `.fallowrc.json` let only the specimen route import `specimens/`, and only through its public
 files (`SpecimenHost.tsx`, `SpecimenDocument.astro`, `specimen-pages.ts`). The registry module and
