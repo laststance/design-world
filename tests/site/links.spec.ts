@@ -78,9 +78,9 @@ const REQUESTS_AT_ONCE = 16
 /**
  * Asks the server once for each path that the links lead to: whether it answers, and whether what it sends is a page.
  *
- * The paths are asked in groups, a group's requests side by side: a page of hundreds of links (the Variants index has a
- * link for each entry) would otherwise take longer than the five seconds that one page is given, one request after the
- * other.
+ * A path is asked with HEAD, which carries the status and the type of what a GET sends and none of its body: an entry's
+ * page is 288 kB, and the Variants index leads to 467 of them, so a GET of each took 2.9s here and over five seconds on
+ * the runner, the whole time that one page is given. The paths are asked in groups, a group's requests side by side.
  *
  * @param page - The browser's page, whose requests carry the site's address.
  * @param links - The links of a part of the build's pages.
@@ -97,7 +97,7 @@ async function answersTo(
   for (let first = 0; first < paths.length; first += REQUESTS_AT_ONCE) {
     const group = paths.slice(first, first + REQUESTS_AT_ONCE)
     const responses = await Promise.all(
-      group.map(async (path) => page.request.get(path)),
+      group.map(async (path) => page.request.head(path)),
     )
     // Each answer is kept under the path that was asked
     for (const [index, response] of responses.entries()) {
