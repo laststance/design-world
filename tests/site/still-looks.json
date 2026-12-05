@@ -59,6 +59,8 @@
   "variants/easing/easing--states.narrow.png": "81eb7d9cf37ce93e",
   "variants/empty-state/empty-state--states.png": "958efab61bb90199",
   "variants/empty-state/empty-state--states.narrow.png": "3833ffeac53845db",
+  "variants/file-upload/file-upload--drop-and-paste.png": "b6f28b72918daed8",
+  "variants/file-upload/file-upload--drop-and-paste.narrow.png": "e80b4d30b5162428",
   "variants/flat-design/flat-design--states.png": "e64eb8bf3337c7e4",
   "variants/flat-design/flat-design--states.narrow.png": "13dc877cf5bdd851",
   "variants/flexbox-layout/flexbox-layout--states.png": "78c08949e80a247c",
