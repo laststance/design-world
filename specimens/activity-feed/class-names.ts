@@ -17,7 +17,7 @@ const FOCUS_RING_CLASS =
  * A button of the demo controls and of the feed's own actions: 44 px tall, dashed and dim while it has nothing to do
  * (`aria-disabled`, kept in the tab order), and answered by hover, press and the keyboard's ring.
  */
-export const BUTTON_CLASS = `inline-flex h-11 min-w-11 items-center justify-center rounded-md border border-white/20 bg-white/5 px-4 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:border-white/70 active:bg-white/5 aria-disabled:border-dashed aria-disabled:border-white/15 aria-disabled:text-neutral-400 aria-pressed:border-white aria-pressed:bg-white/15 ${FOCUS_RING_CLASS} motion-safe:transition-colors motion-safe:duration-150`
+export const BUTTON_CLASS = `inline-flex h-11 min-w-11 items-center justify-center rounded-md border border-white/20 bg-white/5 px-4 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:border-white/70 active:bg-white/5 aria-disabled:border-dashed aria-disabled:border-white/15 aria-disabled:text-neutral-400 aria-pressed:border-white aria-pressed:bg-white/15 aria-pressed:hover:bg-white/20 aria-pressed:active:bg-white/25 ${FOCUS_RING_CLASS} motion-safe:transition-colors motion-safe:duration-150`
 
 /** The shape of a sample of a button: its shape without its paint, which a pinned state gives whole. */
 export const SAMPLE_BUTTON_BASE_CLASS =
@@ -31,7 +31,7 @@ export const PINNED_BUTTON_CLASS = {
 } as const
 
 /** A filter chip: a pill 44 px tall that is solid white while it is on (`aria-pressed`), and outlined while it is off. */
-export const CHIP_CLASS = `inline-flex h-11 min-w-11 items-center justify-center rounded-full border border-white/25 px-4 text-sm font-medium text-neutral-100 hover:border-white/50 hover:bg-white/10 active:bg-white/5 aria-pressed:border-white aria-pressed:bg-white aria-pressed:text-neutral-950 ${FOCUS_RING_CLASS} motion-safe:transition-colors motion-safe:duration-150`
+export const CHIP_CLASS = `inline-flex h-11 min-w-11 items-center justify-center rounded-full border border-white/25 px-4 text-sm font-medium text-neutral-100 hover:border-white/50 hover:bg-white/10 active:bg-white/20 aria-pressed:border-white aria-pressed:bg-white aria-pressed:text-neutral-950 aria-pressed:hover:bg-neutral-100 aria-pressed:active:bg-neutral-300 ${FOCUS_RING_CLASS} motion-safe:transition-colors motion-safe:duration-150`
 
 /** The row of chips. */
 export const CHIP_ROW_CLASS = 'flex flex-wrap gap-2'

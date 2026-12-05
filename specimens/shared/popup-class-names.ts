@@ -19,10 +19,10 @@ export const MENU_POPUP_CLASS =
  * (`data-disabled`) dims and cannot be chosen, though the keys still stop on it.
  */
 const ITEM_BASE_CLASS =
-  'flex min-h-9 any-pointer-coarse:min-h-11 cursor-default select-none items-center gap-2 rounded-lg px-3 py-1.5 outline-0 data-disabled:pointer-events-none data-disabled:text-neutral-500 data-highlighted:bg-white/10 data-highlighted:outline-2 data-highlighted:-outline-offset-2 data-highlighted:outline-white/70'
+  'flex min-h-9 any-pointer-coarse:min-h-11 cursor-default select-none items-center gap-2 rounded-lg px-3 py-1.5 outline-0 data-disabled:pointer-events-none data-disabled:text-neutral-500 data-highlighted:bg-white/10 data-highlighted:outline-2 data-highlighted:-outline-offset-2 data-highlighted:outline-white/70 motion-safe:transition-colors motion-safe:duration-150'
 
 /** A menu item that does something: neutral text. */
-export const MENU_ITEM_CLASS = `${ITEM_BASE_CLASS} text-neutral-100 data-highlighted:text-white`
+export const MENU_ITEM_CLASS = `${ITEM_BASE_CLASS} text-neutral-100 data-highlighted:text-white data-highlighted:active:bg-white/20`
 
 /** A menu item that cannot be undone: rose text and a rose highlight, set apart by a separator above it. */
 export const MENU_DESTRUCTIVE_ITEM_CLASS = `${ITEM_BASE_CLASS} text-rose-300 data-highlighted:bg-rose-500/20 data-highlighted:text-rose-200`

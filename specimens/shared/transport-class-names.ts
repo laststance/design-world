@@ -51,7 +51,7 @@ export const CONTROL_ICON_LAST_CLASS = 'pr-3.5'
  * (`data-pressed`) is white.
  */
 export const CONTROL_CLASS =
-  'border-white/20 bg-white/5 text-neutral-100 hover:border-white/50 hover:bg-white/15 active:border-white/70 active:bg-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-disabled:cursor-not-allowed data-disabled:border-dashed data-disabled:border-white/15 data-disabled:bg-transparent data-disabled:text-neutral-400 data-disabled:hover:border-white/15 data-disabled:hover:bg-transparent data-disabled:active:border-white/15 data-disabled:active:bg-transparent data-pressed:border-white data-pressed:bg-white data-pressed:text-neutral-950 data-pressed:hover:bg-neutral-200 motion-safe:transition-colors motion-safe:duration-150'
+  'border-white/20 bg-white/5 text-neutral-100 hover:border-white/50 hover:bg-white/15 active:border-white/70 active:bg-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-disabled:cursor-not-allowed data-disabled:border-dashed data-disabled:border-white/15 data-disabled:bg-transparent data-disabled:text-neutral-400 data-disabled:hover:border-white/15 data-disabled:hover:bg-transparent data-disabled:active:border-white/15 data-disabled:active:bg-transparent data-pressed:border-white data-pressed:bg-white data-pressed:text-neutral-950 data-pressed:hover:bg-neutral-200 data-pressed:active:border-white data-pressed:active:bg-neutral-400 motion-safe:transition-colors motion-safe:duration-150'
 
 /** The pinned look of each state of a control, for the samples of the state key. */
 export const PINNED_CONTROL_CLASS = {

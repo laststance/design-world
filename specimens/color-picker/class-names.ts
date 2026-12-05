@@ -61,7 +61,7 @@ export const HEX_ERROR_CLASS = 'flex items-start gap-2 text-sm text-rose-200'
 
 /** The swatch: 44 px square, a check mark when it is the colour that is on. */
 export const SWATCH_CLASS =
-  'relative inline-flex size-11 items-center justify-center rounded-md border border-white/30 outline-offset-2 hover:border-white focus-visible:outline-2 focus-visible:outline-white aria-pressed:outline-2 aria-pressed:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'relative inline-flex size-11 items-center justify-center rounded-md border border-white/30 outline-offset-2 hover:border-white active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-white aria-pressed:outline-2 aria-pressed:outline-white motion-safe:transition-[border-color,filter] motion-safe:duration-150'
 
 /** The pinned look of a swatch in each state, for the samples of the state key. */
 export const PINNED_SWATCH_CLASS = {

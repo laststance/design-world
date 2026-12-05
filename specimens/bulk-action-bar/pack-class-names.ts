@@ -54,7 +54,7 @@ export const PACK_STICKY_TOOLBAR_CLASS =
 
 /** The sort button of a header: the word "Name" and an arrow. */
 export const PACK_SORT_CLASS =
-  'inline-flex h-10 any-pointer-coarse:h-11 items-center gap-1 rounded-md px-2 text-xs font-semibold tracking-wide text-neutral-200 uppercase hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+  'inline-flex h-10 any-pointer-coarse:h-11 items-center gap-1 rounded-md px-2 text-xs font-semibold tracking-wide text-neutral-200 uppercase hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The count of a header, at its right edge. */
 export const PACK_COUNT_RIGHT_CLASS = 'ml-auto text-xs text-neutral-300'
@@ -75,11 +75,11 @@ export const PACK_KEY_HINT_CLASS =
   'inline-block pl-2 text-xs font-normal text-neutral-300'
 
 /** A text button of a banner or a status line: 44 px on a touch screen, with an underline so that it reads as a button. */
-export const PACK_TEXT_BUTTON_CLASS = `${PACK_UNDERLINED_CLASS} inline-flex h-10 any-pointer-coarse:h-11 items-center rounded-md px-2 text-sm font-medium text-neutral-50 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white`
+export const PACK_TEXT_BUTTON_CLASS = `${PACK_UNDERLINED_CLASS} inline-flex h-10 any-pointer-coarse:h-11 items-center rounded-md px-2 text-sm font-medium text-neutral-50 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150`
 
 /** The inspector's row: a pack the pointer or the keyboard can select, with no check box. */
 export const PACK_OPTION_CLASS =
-  'flex min-h-14 cursor-default select-none items-center gap-3 border-b border-l-2 border-white/10 border-l-transparent px-3 outline-0 last:border-b-0 hover:bg-white/5 aria-selected:border-l-white aria-selected:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'flex min-h-14 cursor-default select-none items-center gap-3 border-b border-l-2 border-white/10 border-l-transparent px-3 outline-0 last:border-b-0 hover:bg-white/5 active:bg-white/15 aria-selected:border-l-white aria-selected:bg-white/10 aria-selected:hover:bg-white/15 aria-selected:active:bg-white/20 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The inspector: the panel beside the list that says what the selection is and what can be done to it. */
 export const PACK_INSPECTOR_CLASS =
@@ -91,7 +91,7 @@ export const PACK_STATUS_LINE_CLASS =
 
 /** The small remove button of an inspector's member row: a cross with a 44 px target. */
 export const PACK_REMOVE_CLASS =
-  'relative inline-flex size-6 shrink-0 items-center justify-center rounded text-neutral-200 after:absolute after:-inset-2.5 after:content-[""] hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+  'relative inline-flex size-6 shrink-0 items-center justify-center rounded text-neutral-200 after:absolute after:-inset-2.5 after:content-[""] hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The layout of the inspector's page: the list and the inspector side by side from 768 px up, one over the other below. */
 export const PACK_SPLIT_CLASS =
