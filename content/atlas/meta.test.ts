@@ -59,8 +59,10 @@ test('every folder of content/atlas that holds an entry is named by the folderâ€
     .map((folder) => folder.name)
 
   // Act
+  // The folder's meta reads the whole catalog, so it is asked for once
+  const { pages } = atlasFolderMeta()
   const foldersOutsideTheOrder = foldersWithAnEntry.filter(
-    (folder) => !atlasFolderMeta().pages.includes(folder),
+    (folder) => !pages.includes(folder),
   )
 
   // Assert
