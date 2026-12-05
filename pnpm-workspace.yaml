@@ -12,6 +12,12 @@ publicHoistPattern:
 # On every build Blume looks through the project's folder for Markdown (does it hold math?) and for components (does it
 # use React?), and no setting of its own leaves a folder out. The patch leaves out reference/, which no command may walk;
 # tests/production/published.spec.ts fails on a Blume without it.
+# Blume's search (src/search/orama-index.ts) indexes a site with no i18n as Latin letters and digits alone, so every
+# Japanese phrase in the keywords vanished and a Japanese question matched nothing; and it matched a query word by prefix
+# whatever the word, so "a" and "the" in a question ranked pages by their first letters. The patch drops the little words
+# of English (STOP_WORDS), indexes each run of Han, Hiragana and Katakana as pairs of characters and each Han character
+# alone, and keeps the Japanese keywords in a field of their own (keywordsCjk), so that they do not lengthen the field of
+# the Latin ones. lib/blume-search.test.ts fails on a Blume without it, and so does the search proof.
 # Astro's router runs the update of a navigation that a newer one called off before its page came (a second link
 # pressed, or Back, while the first page was on its way): it put that page in place and gave it a history entry of its
 # own, so that the address and the page on screen parted. The patch has such a navigation change nothing, and the one
