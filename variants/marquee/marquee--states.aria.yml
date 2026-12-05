@@ -1,0 +1,42 @@
+- main:
+  - heading "Marquee" [level=1]
+  - paragraph: Logos or words that glide past a fixed window in a loop. Nothing moves until you tick Play motion.
+  - checkbox "Play motion"
+  - text: Play motion
+  - heading "Rest" [level=2]
+  - paragraph: "The strip as it loads: still, with the soft fade at both ends. Customers are named by made-up sample names."
+  - text: Pinecrest Alder & Co Harborline Quillon Tidewell
+  - heading "Running" [level=2]
+  - paragraph: Tick Play motion. The track is two identical groups and slides left by half its width, then repeats. Pick a speed.
+  - text: Pinecrest Alder & Co Harborline Quillon Tidewell
+  - group "Speed":
+    - text: Speed
+    - radio "Slow"
+    - text: Slow
+    - radio "Normal" [checked]
+    - text: Normal
+    - radio "Fast"
+    - text: Fast
+  - heading "Paused" [level=2]
+  - paragraph: "Point at the first strip, Tab to its two links, or tick Pause: it stops and says so. The second strip holds hover on."
+  - link "Pinecrest":
+    - /url: "#sp-top"
+  - link "Alder & Co":
+    - /url: "#sp-top"
+  - text: Harborline Quillon Tidewell Paused Pinecrest Alder & Co Harborline Quillon
+  - checkbox "Pause"
+  - text: Pause Stopped
+  - heading "Edge fade" [level=2]
+  - paragraph: A mask on the window, not painted colour. Without it the items are cut hard at the edges.
+  - paragraph: No fade
+  - text: Pinecrest Alder & Co Harborline
+  - paragraph: With fade
+  - text: Pinecrest Alder & Co Harborline
+  - heading "The seam" [level=2]
+  - paragraph: The loop is invisible only if the copy lands where the group began. The gap after the last item belongs to the group.
+  - heading "Text ticker" [level=2]
+  - paragraph: "Headlines instead of logos. It is decoration: nothing here is only found in the strip."
+  - text: Invoice 1041 paid Stand-up moved to 10:30 3 files shared with you
+  - heading "Reduced motion" [level=2]
+  - paragraph: When the system asks for less motion, the strip holds still and its items wrap, so every one is readable.
+  - text: Pinecrest Alder & Co Harborline Quillon Tidewell

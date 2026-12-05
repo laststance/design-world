@@ -1,0 +1,52 @@
+- main:
+  - heading "One-time code input" [level=1]
+  - paragraph: Six boxes are drawn; one real input behind them takes the typing, the paste and the phone's suggestion.
+  - checkbox "Play motion (still when reduced motion is on)"
+  - text: Play motion (still when reduced motion is on)
+  - heading "Rest" [level=2]
+  - paragraph: Empty and waiting. Type six digits, or paste 428193 to fill every box at once.
+  - text: Verification code
+  - textbox "Verification code":
+    - /placeholder: " "
+  - heading "Active box" [level=2]
+  - paragraph: The box that takes the next digit has a ring and a bar. In a real build the ring follows the typing; here it stays on box 4.
+  - img "Digits 4, 2 and 8 typed, the fourth box is active"
+  - heading "Hover" [level=2]
+  - paragraph: The boxes lighten under the pointer. The second field holds it on.
+  - text: Real hover
+  - textbox "Verification code, real hover":
+    - /placeholder: " "
+  - text: Held on
+  - textbox "Verification code, hover held on":
+    - /placeholder: " "
+  - heading "Focus" [level=2]
+  - paragraph: A ring surrounds the whole row, and the first box lights up while empty. Tab to the first field; the second holds it on.
+  - text: Real focus
+  - textbox "Verification code, real focus":
+    - /placeholder: " "
+  - text: Held on
+  - textbox "Verification code, focus held on":
+    - /placeholder: " "
+  - heading "Complete" [level=2]
+  - paragraph: All six boxes are filled. A check and a word say so.
+  - textbox "Verification code, complete":
+    - /placeholder: " "
+    - text: "428193"
+  - paragraph: Code complete
+  - heading "Checking" [level=2]
+  - paragraph: Locked while the code is verified. The spinner turns only while Play is ticked.
+  - textbox "Verification code, checking":
+    - /placeholder: " "
+    - text: "428193"
+  - paragraph: Checking code…
+  - heading "Wrong code" [level=2]
+  - paragraph: Red boxes plus a sentence and a cross, never color alone.
+  - textbox "Verification code, wrong" [invalid]:
+    - /placeholder: " "
+    - text: "428193"
+  - paragraph: That code is wrong. Try again or ask for a new one.
+  - heading "Disabled" [level=2]
+  - paragraph: Dimmed and out of the Tab order, with the reason in words.
+  - textbox "Verification code, locked" [disabled]:
+    - /placeholder: " "
+  - paragraph: Locked for 10 minutes after too many tries.

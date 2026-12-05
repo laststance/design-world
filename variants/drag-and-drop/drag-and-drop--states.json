@@ -1,0 +1,12 @@
+{
+  "id": "drag-and-drop--states",
+  "entry": "drag-and-drop",
+  "title": "Drag and drop states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A reorderable list drawn at every moment of a drag, from rest and grip hover to dropped and disabled, with a keyboard reorder that works without dragging.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "drag-and-drop/states.html"
+}

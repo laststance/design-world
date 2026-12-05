@@ -13,10 +13,14 @@ describedAs:
   - 'lines of items one under another with a dot in front of each'
   - 'numbered steps one per line'
   - 'plain column of short text rows'
+  - 'items to bring on a trip written one per line with a dot or a number in front'
+  - 'the steps in a recipe, one under another, numbered 1, 2, 3'
 describedAsJa:
   - '先頭に点が付いて縦に並ぶ項目'
   - '番号が付いて順に並ぶ手順'
   - '短い文が縦に連なったもの'
+  - '旅行の持ち物が1行ずつ、点や数字を先頭に付けて書かれたもの'
+  - 'レシピの手順が、1、2、3と番号を付けて縦に並んでいるもの'
 notTheSameAs: []
 usedFor: 'Steps in a tutorial, features of a plan, rows in a settings panel and entries of a menu are all lists. Grouping is the job: a handful of related items, one under another, scans faster than the same items packed into a paragraph. A number says that the order matters, while a bullet says it does not. Screen readers also announce how many items there are.'
 checks:
@@ -70,9 +74,19 @@ search:
     - short
     - text
     - rows
+    - bring
+    - trip
+    - written
+    - number
+    - recipe
+    - '1'
+    - '2'
+    - '3'
     - 先頭に点が付いて縦に並ぶ項目
     - 番号が付いて順に並ぶ手順
     - 短い文が縦に連なったもの
+    - 旅行の持ち物が1行ずつ、点や数字を先頭に付けて書かれたもの
+    - レシピの手順が、1、2、3と番号を付けて縦に並んでいるもの
 ---
 
 <EntryPage />

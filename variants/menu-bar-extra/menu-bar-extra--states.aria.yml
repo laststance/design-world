@@ -1,0 +1,47 @@
+- main:
+  - heading "Menu bar extra" [level=1]
+  - paragraph: A small icon an app keeps in the strip at the top right of the desktop. Click it to open a compact panel.
+  - heading "Rest" [level=2]
+  - paragraph: The icon sits among the system icons, next to the clock. Press it to open its panel.
+  - checkbox "Time tracker"
+  - text: Time tracker Tue 9:41
+  - heading "Open" [level=2]
+  - paragraph: While the panel is up, the icon keeps a pale rounded background. Press the icon again to close it.
+  - checkbox "Time tracker" [checked]
+  - text: Time tracker Tue 9:41
+  - paragraph: Time tracker
+  - paragraph: Tracking Invoice work
+  - paragraph: 00:42:10
+  - button "Pause"
+  - button "Open app"
+  - heading "Hover" [level=2]
+  - paragraph: A faint pill shows on hover. The second one holds it on.
+  - checkbox "Time tracker"
+  - text: Time tracker Real hover
+  - checkbox "Time tracker"
+  - text: Time tracker Hover, held on
+  - heading "Focus" [level=2]
+  - paragraph: Tab to the first for the real ring. The second holds the focus on.
+  - checkbox "Time tracker"
+  - text: Time tracker Real focus
+  - checkbox "Time tracker"
+  - text: Time tracker Focus, held on
+  - heading "Empty panel" [level=2]
+  - paragraph: Nothing is running yet, so the panel offers the one action that starts something.
+  - text: Tue 9:41
+  - paragraph: Time tracker
+  - paragraph: No timer running
+  - button "Start timer"
+  - heading "Error panel" [level=2]
+  - paragraph: When the app cannot reach its server, the panel says so in words and offers a retry.
+  - text: Tue 9:41
+  - paragraph: Time tracker
+  - paragraph: "Error: cannot reach the server"
+  - button "Try again"
+  - heading "Icon states" [level=2]
+  - paragraph: The icon is the status. Each state has its own shape, so colour is never the only sign.
+  - list:
+    - listitem: Idle
+    - listitem: Tracking
+    - listitem: Paused
+    - listitem: Error

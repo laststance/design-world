@@ -1,0 +1,116 @@
+- main:
+  - heading "Wheel picker" [level=1]
+  - paragraph: Columns of values spin under a fixed band. The value that stops inside the band is the chosen one.
+  - heading "Rest" [level=2]
+  - paragraph: An alarm set to 7:30 AM. Press a row, or Tab in and use the arrow keys. A column stops at its first and last value; it does not wrap.
+  - text: Hour
+  - radiogroup "Hour":
+    - radio "1"
+    - text: "1"
+    - radio "2"
+    - text: "2"
+    - radio "3"
+    - text: "3"
+    - radio "4"
+    - text: "4"
+    - radio "5"
+    - text: "5"
+    - radio "6"
+    - text: "6"
+    - radio "7" [checked]
+    - text: "7"
+    - radio "8"
+    - text: "8"
+    - radio "9"
+    - text: "9"
+    - radio "10"
+    - text: "10"
+    - radio "11"
+    - text: "11"
+    - radio "12"
+    - text: "12"
+  - text: Minute
+  - radiogroup "Minute":
+    - radio "00"
+    - text: "00"
+    - radio "15"
+    - text: "15"
+    - radio "30" [checked]
+    - text: "30"
+    - radio "45"
+    - text: "45"
+  - text: Period
+  - radiogroup "Period":
+    - radio "AM" [checked]
+    - text: AM
+    - radio "PM"
+    - text: PM
+  - heading "Hover" [level=2]
+  - paragraph: A row lights up under the pointer. The right wheel holds it on.
+  - text: Real hover
+  - radiogroup "Reminder, real hover":
+    - radio "5 min"
+    - text: 5 min
+    - radio "10 min" [checked]
+    - text: 10 min
+    - radio "15 min"
+    - text: 15 min
+  - text: Held on
+  - radiogroup "Reminder, hover held on":
+    - radio "5 min"
+    - text: 5 min
+    - radio "10 min" [checked]
+    - text: 10 min
+    - radio "15 min"
+    - text: 15 min
+  - heading "Focus" [level=2]
+  - paragraph: The chosen row gets a ring. Tab to the left wheel; the right one holds it on.
+  - text: Real focus
+  - radiogroup "Reminder, real focus":
+    - radio "5 min"
+    - text: 5 min
+    - radio "10 min" [checked]
+    - text: 10 min
+    - radio "15 min"
+    - text: 15 min
+  - text: Held on
+  - radiogroup "Reminder, focus held on":
+    - radio "5 min"
+    - text: 5 min
+    - radio "10 min" [checked]
+    - text: 10 min
+    - radio "15 min"
+    - text: 15 min
+  - heading "Pressed and dragging" [level=2]
+  - paragraph: A pressed row darkens. Mid-drag the list sits between rows; on release it snaps to the nearest one.
+  - text: Pressed
+  - radiogroup "Reminder, pressed":
+    - radio "5 min"
+    - text: 5 min
+    - radio "10 min" [checked]
+    - text: 10 min
+    - radio "15 min"
+    - text: 15 min
+  - text: Mid-drag
+  - heading "Unavailable values" [level=2]
+  - paragraph: Booked slots are dimmed, struck through and skipped by the arrow keys.
+  - radiogroup "Start time":
+    - radio "9:00 full" [disabled]
+    - text: 9:00 full
+    - radio "9:30 full" [disabled]
+    - text: 9:30 full
+    - radio "10:00" [checked]
+    - text: 10:00
+    - radio "10:30"
+    - text: 10:30
+    - radio "11:00"
+    - text: 11:00
+  - heading "Disabled" [level=2]
+  - paragraph: The whole wheel is dimmed. It takes no focus and no flick.
+  - radiogroup "Reminder, disabled":
+    - radio "5 min" [disabled]
+    - text: 5 min
+    - radio "10 min" [checked] [disabled]
+    - text: 10 min
+    - radio "15 min" [disabled]
+    - text: 15 min
