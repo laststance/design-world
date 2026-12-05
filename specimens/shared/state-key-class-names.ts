@@ -4,9 +4,22 @@
  * why).
  */
 
-/** The key of the named states: a list of samples, each beside its name and a sentence. */
-export const STATE_LIST_CLASS = 'grid gap-3 md:grid-cols-2 lg:grid-cols-3'
+/**
+ * The key of the named states: a list of states in as many columns as the room the list has holds, each at least 19rem
+ * wide. The columns count the list's own width and not the window's, so that a key that stands beside a panel (the push
+ * and inline drawers) is no narrower than a key that has the page to itself.
+ */
+export const STATE_LIST_CLASS =
+  'grid grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))] gap-x-4 gap-y-6'
 
-/** One state of the key: its sample above its words on a phone, beside them from 640 px up. */
+/**
+ * One state of the key: its sample over its words, in the width of its column, under a hairline. It is no card: the
+ * samples keep the radius of the thing they show (4 to 16px), and no outer radius would be concentric with all of them
+ * (`DESIGN.md`, "Specimens: feedback, motion and states"). A state is as tall as its own words, so a short one leaves
+ * no empty room under it.
+ */
 export const STATE_ITEM_CLASS =
-  'grid gap-2 rounded-lg border border-white/10 bg-neutral-900/50 p-3 sm:grid-cols-[9.5rem_1fr] sm:items-start'
+  'grid content-start gap-3 border-t border-white/10 pt-3 [&>div:first-child]:min-w-0'
+
+/** The words of a state: a name and a sentence, at the measure a sentence of the key reads at. */
+export const STATE_WORDS_CLASS = 'max-w-[60ch]'

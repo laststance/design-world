@@ -37,6 +37,8 @@ const FIT_LIMITS = {
   emptyRoomPx: 80,
   /** The radius, in px, from which a track is a capsule. */
   capsulePx: 500,
+  /** The narrowest the words of a state of a key may be, in px: a short line of 14px words. */
+  shortestWordsPx: 220,
   /** The window width, in px, from which the grid has two columns, and the card's stretch shows. */
   wideFromPx: 700,
 } as const
@@ -331,6 +333,50 @@ function sourceIndentsPrinted(): string[] {
 }
 
 /**
+ * Lists the states of a "States" key whose sample or words do not have the room they need: the sample over its words
+ * is as wide as its column, so it holds in it, and the words are at least as wide as a short line.
+ *
+ * It runs in the page.
+ *
+ * @param limits - {@link FIT_LIMITS}, which the page cannot read from the test.
+ * @returns One line for each state that is squeezed: its name and what is short.
+ *
+ * @example
+ * ```ts
+ * await page.evaluate(squeezedStates, FIT_LIMITS) // => ['"Hover" sample 152px holds 190px of content']
+ * ```
+ */
+function squeezedStates(limits: typeof FIT_LIMITS): string[] {
+  const found: string[] = []
+  // Each state of the key: a list item with a sample and its words
+  for (const item of document.querySelectorAll('#states-heading ~ ul > li')) {
+    const [sample, words] = [...item.children]
+    // An item that is not a sample and words is no state of the key
+    if (
+      sample === undefined ||
+      words === undefined ||
+      !item.checkVisibility()
+    ) {
+      continue
+    }
+    const name = (words.querySelector('h3')?.textContent ?? '').trim()
+    // A sample whose content is wider than its box wraps or spills
+    if (sample.scrollWidth > sample.clientWidth + limits.roundingPx) {
+      found.push(
+        `"${name}" sample ${String(sample.clientWidth)}px holds ${String(sample.scrollWidth)}px of content`,
+      )
+    }
+    // Words squeezed to a few words a line run to many lines
+    if (words.getBoundingClientRect().width < limits.shortestWordsPx) {
+      found.push(
+        `"${name}" words are ${String(Math.round(words.getBoundingClientRect().width))}px wide`,
+      )
+    }
+  }
+  return found
+}
+
+/**
  * Lists the parts of a static specimen's head that are drawn: its title and the paragraph under it. A page drawn as
  * the stage frames it has none; the page opened on its own has both.
  *
@@ -401,6 +447,7 @@ for (const part of pagesInParts(SPECIMEN_PAGES)) {
           const lines = [
             ...(await page.evaluate(spillingElements, FIT_LIMITS)),
             ...(await page.evaluate(wrappedCapsules, FIT_LIMITS)),
+            ...(await page.evaluate(squeezedStates, FIT_LIMITS)),
             ...(width >= FIT_LIMITS.wideFromPx
               ? await page.evaluate(stretchedCells, FIT_LIMITS)
               : []),

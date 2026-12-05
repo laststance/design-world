@@ -31,22 +31,6 @@ export const PINNED_ROW_CLASS = {
  */
 export const DRAWER_EASE_CLASS = 'motion-safe:ease-[cubic-bezier(0.16,1,0.3,1)]'
 
-/**
- * The list of the drawers' key: as many columns of at least 18rem as the room holds, and one where it holds less. With
- * nothing beside the list that is two columns from a 768px window and three from 1024px, as the shared list has them.
- * The room is the scrolling area beside the drawer's panel, which is narrower than the window while Push or Inline is
- * open, so the shared list's breakpoints, which count the window, would squeeze a column.
- */
-export const DRAWER_KEY_LIST_CLASS =
-  'grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-3'
-
-/**
- * One state of the drawers' key: the sample, 9.5rem wide, and its words beside it, which go under it where the words
- * would have less than 10rem.
- */
-export const DRAWER_KEY_ITEM_CLASS =
-  'flex flex-wrap items-start gap-x-3 gap-y-2 rounded-lg border border-white/10 bg-neutral-900/50 p-3 [&>div:first-child]:w-[9.5rem] [&>div:first-child]:shrink-0 [&>div:last-child]:min-w-[10rem] [&>div:last-child]:flex-1'
-
 /** The picture of a screen in the key: a window with a list in it, which a drawer's state is drawn on. */
 export const MINI_SCREEN_CLASS =
   'relative flex h-24 w-full overflow-hidden rounded-md border border-white/10 bg-neutral-950'

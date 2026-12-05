@@ -1,6 +1,10 @@
 import type { ReactElement } from 'react'
 
-import { STATE_ITEM_CLASS, STATE_LIST_CLASS } from './state-key-class-names.ts'
+import {
+  STATE_ITEM_CLASS,
+  STATE_LIST_CLASS,
+  STATE_WORDS_CLASS,
+} from './state-key-class-names.ts'
 
 /** One named state: its name, one sentence about it and a pinned sample of it. */
 export interface NamedState {
@@ -20,13 +24,6 @@ interface StateKeyListProps {
   readonly intro: string
   /** The states, in the order the page names them. */
   readonly states: readonly NamedState[]
-  /**
-   * The classes of the list; {@link STATE_LIST_CLASS} by default, which counts its columns by the window's width. A key
-   * that shares the window with another column (the drawers') lays itself out by the room it has.
-   */
-  readonly listClass?: string
-  /** The classes of one state; {@link STATE_ITEM_CLASS} by default. */
-  readonly itemClass?: string
 }
 
 /**
@@ -35,8 +32,7 @@ interface StateKeyListProps {
  *
  * The Kanban board's key, the file upload's key and the drawers' keys draw it from their own states.
  *
- * @param props - The sentence under the heading, the states, and the classes of the list and of a state where the
- *   defaults do not fit.
+ * @param props - The sentence under the heading and the states.
  * @returns The key's section.
  *
  * @example
@@ -47,8 +43,6 @@ interface StateKeyListProps {
 export function StateKeyList({
   intro,
   states,
-  listClass = STATE_LIST_CLASS,
-  itemClass = STATE_ITEM_CLASS,
 }: StateKeyListProps): ReactElement {
   return (
     <section aria-labelledby="states-heading">
@@ -59,11 +53,11 @@ export function StateKeyList({
         States
       </h2>
       <p className="mt-1 mb-3 text-sm text-neutral-300">{intro}</p>
-      <ul className={listClass}>
+      <ul className={STATE_LIST_CLASS}>
         {states.map((state) => (
-          <li className={itemClass} key={state.id}>
+          <li className={STATE_ITEM_CLASS} key={state.id}>
             <div aria-hidden="true">{state.sample}</div>
-            <div>
+            <div className={STATE_WORDS_CLASS}>
               <h3 className="text-sm font-semibold text-neutral-50">
                 {state.name}
               </h3>
