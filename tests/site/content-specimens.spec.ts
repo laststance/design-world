@@ -218,42 +218,74 @@ test('footer names each of its navigations, so that a screen reader can tell the
   ])
 })
 
-test('page layout moves the pane to the start, hides it, and stacks it above or below the content as the controls say', async ({
+test('page layout puts the pane after the content in a wide window by default', async ({
   page,
 }) => {
   // Arrange
   await page.setViewportSize({ width: 1280, height: 900 })
   await openSpecimen(page, 'page-layout--areas')
   const frame = page.getByRole('group', { name: 'Layout preview' })
-  const pane = frame.locator('.pane')
-  const content = frame.locator('.content')
-  const boxOf = async (
-    locator: typeof pane,
-  ): Promise<{ x: number; y: number; width: number; height: number }> => {
-    const box = await locator.boundingBox()
-    expect(box).not.toBeNull()
-    return box ?? { x: 0, y: 0, width: 0, height: 0 }
-  }
 
-  // Act and Assert: wide, pane at the end
-  expect((await boxOf(pane)).x).toBeGreaterThan((await boxOf(content)).x)
+  // Act
+  const pane = await frame.locator('.pane').boundingBox()
+  const content = await frame.locator('.content').boundingBox()
 
-  // Act and Assert: pane at the start
+  // Assert
+  expect(pane?.x ?? 0).toBeGreaterThan(content?.x ?? 1)
+})
+
+test('page layout puts the pane before the content when the pane is set to the start', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await openSpecimen(page, 'page-layout--areas')
+  const frame = page.getByRole('group', { name: 'Layout preview' })
+
+  // Act
   await page.getByLabel('Start', { exact: true }).check()
-  expect((await boxOf(pane)).x).toBeLessThan((await boxOf(content)).x)
+  const pane = await frame.locator('.pane').boundingBox()
+  const content = await frame.locator('.content').boundingBox()
 
-  // Act and Assert: pane hidden
+  // Assert
+  expect(pane?.x ?? 1).toBeLessThan(content?.x ?? 0)
+})
+
+test('page layout takes the pane out of the page when it is hidden', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await openSpecimen(page, 'page-layout--areas')
+  const frame = page.getByRole('group', { name: 'Layout preview' })
+
+  // Act
   await page.getByLabel('Hidden', { exact: true }).check()
-  await expect(pane).toBeHidden()
 
-  // Act and Assert: narrow window, pane above the content
-  await page.getByLabel('End', { exact: true }).check()
+  // Assert
+  await expect(frame.locator('.pane')).toBeHidden()
+  await expect(frame.locator('.content')).toBeVisible()
+})
+
+test('page layout stacks the pane above the content in a narrow window, and below it when asked', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await openSpecimen(page, 'page-layout--areas')
+  const frame = page.getByRole('group', { name: 'Layout preview' })
+
+  // Act
   await page.getByLabel('Narrow', { exact: true }).check()
-  expect((await boxOf(pane)).y).toBeLessThan((await boxOf(content)).y)
-
-  // Act and Assert: narrow window, pane below the content
+  const aboveY = (await frame.locator('.pane').boundingBox())?.y ?? 0
+  const contentAboveY = (await frame.locator('.content').boundingBox())?.y ?? 0
   await page.getByLabel('Below the content', { exact: true }).check()
-  expect((await boxOf(pane)).y).toBeGreaterThan((await boxOf(content)).y)
+  const belowY = (await frame.locator('.pane').boundingBox())?.y ?? 0
+  const contentBelowY = (await frame.locator('.content').boundingBox())?.y ?? 0
+
+  // Assert
+  expect(aboveY).toBeLessThan(contentAboveY)
+  expect(belowY).toBeGreaterThan(contentBelowY)
 })
 
 test('page layout keeps a sticky pane at the top of its window while the content scrolls', async ({
