@@ -37,6 +37,7 @@ dist/
 # The result files of the production QA (`pnpm qa:production`), one per run or share.
 .qa-production/
 coverage/
+.vitest/
 test-results/
 playwright-report/
 
