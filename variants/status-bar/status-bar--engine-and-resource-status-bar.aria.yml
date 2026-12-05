@@ -1,0 +1,69 @@
+- main:
+  - heading "Services" [level=1]
+  - button "Stop engine"
+  - switch "Only show running"
+  - text: Only show running
+  - table "Services of the engine":
+    - caption: Services of the engine
+    - rowgroup:
+      - row "Name Status Port CPU Action":
+        - columnheader "Name"
+        - columnheader "Status"
+        - columnheader "Port"
+        - columnheader "CPU"
+        - columnheader "Action"
+    - rowgroup:
+      - row "web-front Running 8080 0.5% Stop web-front":
+        - rowheader "web-front"
+        - cell "Running"
+        - cell "8080"
+        - cell "0.5%"
+        - cell "Stop web-front":
+          - button "Stop web-front": Stop
+      - row "queue-worker Stopped 8081 -- Start queue-worker":
+        - rowheader "queue-worker"
+        - cell "Stopped"
+        - cell "8081"
+        - cell "--"
+        - cell "Start queue-worker":
+          - button "Start queue-worker": Start
+      - row "cache Running 6380 0.2% Stop cache":
+        - rowheader "cache"
+        - cell "Running"
+        - cell "6380"
+        - cell "0.2%"
+        - cell "Stop cache":
+          - button "Stop cache": Stop
+      - row "indexer Stopped 9210 -- Start indexer":
+        - rowheader "indexer"
+        - cell "Stopped"
+        - cell "9210"
+        - cell "--"
+        - cell "Start indexer":
+          - button "Start indexer": Start
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Each look the bar takes, held still. The live bar at the foot of the window is the real thing.
+    - list:
+      - listitem:
+        - heading "Engine running" [level=3]
+        - paragraph: A filled dot and the words. The memory and processor figures move as services start and stop.
+      - listitem:
+        - heading "Engine starting" [level=3]
+        - paragraph: A ring with a light centre and the words. The figures read two dashes until the engine is up.
+      - listitem:
+        - heading "Engine stopped" [level=3]
+        - paragraph: A plain ring and the words, so that the state is never colour alone. The disk keeps its figure.
+      - listitem:
+        - heading "Memory high" [level=3]
+        - paragraph: From 85 percent of the limit the memory figure gains a mark and the word High, so that colour is not the only sign.
+      - listitem:
+        - heading "Row under the pointer" [level=3]
+        - paragraph: The row lights, and its Start or Stop button answers the press. The bar only reports and has no control.
+  - group "Engine status":
+    - status: Engine running
+    - list "Resource use":
+      - listitem: Memory 970 MB of 4.0 GB
+      - listitem: CPU 1.0%
+      - listitem: Disk 3.4 GB of 40 GB
+    - paragraph: v2.8.1

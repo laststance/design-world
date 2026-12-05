@@ -1,0 +1,15 @@
+{
+  "id": "cookie-consent-banner--preference-dialog",
+  "entry": "cookie-consent-banner",
+  "title": "Preference dialog with switches",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "The per-purpose layer on its own: Reject all and Accept all at the top, Save at the foot, a fixed always-on section, and the cookies of each purpose behind a disclosure.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "cookie-consent-banner/PreferenceLayer.tsx",
+  "position": 6,
+  "sourceHash": "0687562e75f933f91f0a23ff3ab26d04e51ccf7efff1352c6c0658f66cf018db"
+}

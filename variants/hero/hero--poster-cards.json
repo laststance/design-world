@@ -1,0 +1,14 @@
+{
+  "id": "hero--poster-cards",
+  "entry": "hero",
+  "title": "Hero with poster cards",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "The hero hands over to proof at once: a row of cards whose picture carries the item's own name as large overlay text, while the plain name repeats under it for readers and screen readers.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "hero/poster-cards.html",
+  "sourceHash": "81775347a80063d2097e6ae4f8d2d317a4a8b63223c06c255600b7c438240d94"
+}

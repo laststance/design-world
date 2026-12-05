@@ -1,0 +1,14 @@
+{
+  "id": "logo--construction-guide",
+  "entry": "logo",
+  "title": "Logo construction guide",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A mark taught as a few measured decisions (one stroke width, one angle, two radii) drawn over its own grid, with a switch for the guide layer and a copy at small size.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "logo/construction-guide.html",
+  "sourceHash": "7d913fd81ae367c5a457d4d85b8c25ea8a8b93e78734f7ca11af6f6ef3a10f42"
+}

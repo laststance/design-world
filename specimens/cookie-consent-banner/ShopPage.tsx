@@ -1,0 +1,170 @@
+import type { ReactElement } from 'react'
+
+import {
+  FOOTER_ACTIONS_CLASS,
+  FOOTER_CLASS,
+  FRONT_CLASS,
+  POLICY_LIST_CLASS,
+  POLICY_SECTION_CLASS,
+  POLICY_TITLE_CLASS,
+  SAMPLE_ANSWER_CLASS,
+  SAMPLE_BAR_CLASS,
+  SHOP_BAR_CLASS,
+  SHOP_HEADLINE_CLASS,
+  SHOP_LEAD_CLASS,
+  SHOP_NAME_CLASS,
+  SHOP_PICTURE_CLASS,
+  SHOP_TILE_CLASS,
+  SHOP_TILES_CLASS,
+} from './class-names.ts'
+import { describeSelection, PURPOSES } from './consent-model.ts'
+import type { Selection } from './consent-model.ts'
+import { ConsentButton } from './ConsentButton.tsx'
+import { POLICY_TARGET } from './PolicyRow.tsx'
+
+/** The made-up products of the shop's front: a name and a price each. */
+const PRODUCTS = [
+  { name: 'Rye loaf', price: '4.20' },
+  { name: 'Cardamom bun', price: '2.80' },
+  { name: 'Seed crackers', price: '3.50' },
+] as const
+
+/** What {@link SampleBar} says. */
+interface SampleBarProps {
+  /** What the reader answered; `null` before any answer. */
+  readonly answer: Selection | null
+  /** What an answer costs in presses, in the variant's words. */
+  readonly cost: string
+}
+
+/**
+ * The bar above the sample shop. It belongs to the specimen and not to the shop: it says in words what the notice has
+ * kept (so that the answer is visible, and the tab that holds it is named) and what an answer costs in presses. The
+ * first line is a live region, so that a screen reader says the answer when it is given.
+ *
+ * Every cookie specimen draws it above the shop.
+ *
+ * @param props - The answer and the cost line.
+ * @returns The bar.
+ *
+ * @example
+ * ```tsx
+ * <SampleBar answer={null} cost="Accept takes 1 press. Refuse takes 1: Reject." />
+ * ```
+ */
+export function SampleBar({ answer, cost }: SampleBarProps): ReactElement {
+  return (
+    <div className={SAMPLE_BAR_CLASS}>
+      <p role="status">
+        Cookie answer:{' '}
+        <strong className={SAMPLE_ANSWER_CLASS}>
+          {describeSelection(answer)}
+        </strong>
+        {answer === null
+          ? '. Only necessary storage runs.'
+          : '. Kept in this tab, as a real shop keeps it for months.'}
+      </p>
+      <p>{cost}</p>
+    </div>
+  )
+}
+
+/**
+ * The front of a made-up bakery's web shop, which the notice covers: a name, a headline, one sentence and three
+ * products. It is a picture of a page behind a notice, so it holds nothing that takes focus; it is at least a screen
+ * tall, so that a notice docked to the foot of the window has the page to cover.
+ *
+ * Every cookie specimen draws it, so that the nine variants differ in the notice and in nothing else.
+ *
+ * @returns The shop's front.
+ *
+ * @example
+ * ```tsx
+ * <ShopFront />
+ * ```
+ */
+export function ShopFront(): ReactElement {
+  return (
+    <div className={FRONT_CLASS}>
+      <div aria-hidden="true" className={SHOP_BAR_CLASS}>
+        <span className={SHOP_NAME_CLASS}>Pellwick Bakery</span>
+        <span className="text-sm text-neutral-400">Bread · Buns · Boxes</span>
+      </div>
+      <h1 className={SHOP_HEADLINE_CLASS}>
+        Bread baked at six, at your door by eight
+      </h1>
+      <p className={SHOP_LEAD_CLASS}>
+        Order before midnight and the loaves come out of the oven the next
+        morning.
+      </p>
+      <ul className={SHOP_TILES_CLASS}>
+        {PRODUCTS.map((product) => (
+          <li className={SHOP_TILE_CLASS} key={product.name}>
+            <span aria-hidden="true" className={SHOP_PICTURE_CLASS} />
+            <span className="font-medium text-neutral-50">{product.name}</span>
+            <span>{product.price}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+/** What {@link ShopFooter} does. */
+interface ShopFooterProps {
+  /** What a press on "Cookie settings" does: it brings the variant's notice back. */
+  readonly onOpenSettings: () => void
+}
+
+/**
+ * The foot of the sample shop: the sample cookie policy that every notice's link row leads to, and the "Cookie
+ * settings" control that brings the notice back after an answer, because consent that cannot be taken back is no
+ * consent. The policy lists each purpose with the made-up cookies it stores and how long each stays.
+ *
+ * Every cookie specimen draws it under the notice.
+ *
+ * @param props - What a press on "Cookie settings" does.
+ * @returns The footer.
+ *
+ * @example
+ * ```tsx
+ * <ShopFooter onOpenSettings={() => dispatch({ type: 'reopen' })} />
+ * ```
+ */
+export function ShopFooter({ onOpenSettings }: ShopFooterProps): ReactElement {
+  return (
+    <footer className={FOOTER_CLASS}>
+      <section
+        aria-labelledby="cookie-policy-title"
+        className={POLICY_SECTION_CLASS}
+        id={POLICY_TARGET}
+      >
+        <h2 className={POLICY_TITLE_CLASS} id="cookie-policy-title">
+          Cookie policy (sample)
+        </h2>
+        <ul className={POLICY_LIST_CLASS}>
+          {PURPOSES.map((purpose) => (
+            <li key={purpose.id}>
+              <h3 className="font-medium text-neutral-100">{purpose.name}</h3>
+              <p>
+                {purpose.providers
+                  .map((provider) => `${provider.name}, ${provider.lasts}`)
+                  .join('; ')}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <div className={FOOTER_ACTIONS_CLASS}>
+        <ConsentButton
+          className="min-w-40"
+          onClick={onOpenSettings}
+          tone="line"
+        >
+          Cookie settings
+        </ConsentButton>
+        <p>A made-up shop for this sample.</p>
+      </div>
+    </footer>
+  )
+}

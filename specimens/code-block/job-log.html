@@ -1,0 +1,541 @@
+<svg
+  width="0"
+  height="0"
+  style="position: absolute"
+  aria-hidden="true"
+  focusable="false"
+>
+  <symbol id="jl-fail" viewBox="0 0 20 20">
+    <circle cx="10" cy="10" r="9" fill="#ff8f87" />
+    <path
+      d="M6.5 6.5l7 7M13.5 6.5l-7 7"
+      stroke="#2a0b09"
+      stroke-width="2"
+      stroke-linecap="round"
+      fill="none"
+    />
+  </symbol>
+  <symbol id="jl-pass" viewBox="0 0 20 20">
+    <circle cx="10" cy="10" r="9" fill="#7ee2a8" />
+    <path
+      d="M6 10.5l2.8 2.8L14 7.6"
+      stroke="#0b2415"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      fill="none"
+    />
+  </symbol>
+  <symbol id="jl-skip" viewBox="0 0 20 20">
+    <circle
+      cx="10"
+      cy="10"
+      r="8"
+      fill="none"
+      stroke="#9aa4b2"
+      stroke-width="2"
+    />
+    <path
+      d="M6.5 10h7"
+      stroke="#9aa4b2"
+      stroke-width="2"
+      stroke-linecap="round"
+    />
+  </symbol>
+</svg>
+<main class="sp" id="sp-top">
+  <h1>Nightly run 482</h1>
+  <section class="steps" aria-label="Steps of the run">
+    <details class="step">
+      <summary class="head">
+        <span class="chev" aria-hidden="true"></span
+        ><span class="in"
+          ><svg class="ico" viewBox="0 0 20 20" aria-hidden="true">
+            <use href="#jl-pass" /></svg
+          ><span class="nm">Set up the job</span
+          ><span class="st">Passed · 2s</span></span
+        >
+      </summary>
+      <p class="folded">
+        Nothing to read here: the step passed, so it stays folded.
+      </p>
+    </details>
+    <details class="step" open>
+      <summary class="head">
+        <span class="chev" aria-hidden="true"></span
+        ><span class="in"
+          ><svg class="ico" viewBox="0 0 20 20" aria-hidden="true">
+            <use href="#jl-fail" /></svg
+          ><span class="nm">Run the checks</span
+          ><span class="st bad">Failed · 3m 12s</span></span
+        >
+      </summary>
+      <div
+        class="log"
+        role="region"
+        aria-label="Output of the step Run the checks, lines 3166 to 3182"
+        tabindex="0"
+      >
+        <ol class="lines">
+          <li id="L3166">
+            <a class="ln" href="#L3166" aria-label="Line 3166">3166</a
+            ><span class="tx dim"
+              >Slow check: checks/cancel.spec.ts (14.2s)</span
+            >
+          </li>
+          <li id="L3167">
+            <a class="ln" href="#L3167" aria-label="Line 3167">3167</a
+            ><span class="tx dim">Retry 2 of 2: checks/slots.spec.ts:22:3</span>
+          </li>
+          <li id="L3168">
+            <a class="ln" href="#L3168" aria-label="Line 3168">3168</a
+            ><span class="tx dim"
+              >Error context: reports/slots-morning/context.md</span
+            >
+          </li>
+          <li id="L3169">
+            <a class="ln" href="#L3169" aria-label="Line 3169">3169</a
+            ><span class="tx dim">&nbsp;</span>
+          </li>
+          <li class="mark" id="L3170">
+            <a class="ln" href="#L3170" aria-label="Line 3170">3170</a
+            ><span class="tx label">Digest of the run</span>
+          </li>
+          <li id="L3171">
+            <a class="ln" href="#L3171" aria-label="Line 3171">3171</a
+            ><span class="tx bad bold">4 failed</span>
+          </li>
+          <li id="L3172">
+            <a class="ln" href="#L3172" aria-label="Line 3172">3172</a
+            ><span class="tx fail"
+              >[wide] &gt; checks/slots.spec.ts:22:3 &gt; Slot picker &gt;
+              Morning &gt; holds a slot</span
+            >
+          </li>
+          <li id="L3173">
+            <a class="ln" href="#L3173" aria-label="Line 3173">3173</a
+            ><span class="tx fail"
+              >[wide] &gt; checks/slots.spec.ts:41:3 &gt; Slot picker &gt;
+              Evening &gt; shows the last slot</span
+            >
+          </li>
+          <li id="L3174">
+            <a class="ln" href="#L3174" aria-label="Line 3174">3174</a
+            ><span class="tx fail"
+              >[narrow] &gt; checks/slots.spec.ts:22:3 &gt; Slot picker &gt;
+              Morning &gt; holds a slot</span
+            >
+          </li>
+          <li id="L3175">
+            <a class="ln" href="#L3175" aria-label="Line 3175">3175</a
+            ><span class="tx fail"
+              >[narrow] &gt; checks/cancel.spec.ts:9:3 &gt; Cancel &gt; Refund
+              &gt; says when it arrives</span
+            >
+          </li>
+          <li id="L3176">
+            <a class="ln" href="#L3176" aria-label="Line 3176">3176</a
+            ><span class="tx warn">2 did not run</span>
+          </li>
+          <li id="L3177">
+            <a class="ln" href="#L3177" aria-label="Line 3177">3177</a
+            ><span class="tx good">57 passed (3.1m)</span>
+          </li>
+          <li id="L3178">
+            <a class="ln" href="#L3178" aria-label="Line 3178">3178</a
+            ><span class="tx bad"
+              >1 error was not a part of any check, see above for details</span
+            >
+          </li>
+          <li id="L3179">
+            <a class="ln" href="#L3179" aria-label="Line 3179">3179</a
+            ><span class="tx bad bold">Process finished with exit code 1.</span>
+          </li>
+        </ol>
+      </div>
+    </details>
+    <details class="step">
+      <summary class="head">
+        <span class="chev" aria-hidden="true"></span
+        ><span class="in"
+          ><svg class="ico" viewBox="0 0 20 20" aria-hidden="true">
+            <use href="#jl-skip" /></svg
+          ><span class="nm">Upload the report</span
+          ><span class="st">Skipped</span></span
+        >
+      </summary>
+      <p class="folded">Skipped, because the step before it failed.</p>
+    </details>
+  </section>
+  <div class="cells">
+    <section class="cell">
+      <h2 class="state">Step header</h2>
+      <p class="note">
+        Press the header, or Enter or Space on it, to fold or open its step. The
+        icon and the word both say how it ended.
+      </p>
+      <div class="pic" aria-hidden="true">
+        <div class="head sample">
+          <span class="chev"></span
+          ><span class="in"
+            ><svg class="ico" viewBox="0 0 20 20"><use href="#jl-fail" /></svg
+            ><span class="nm">Run the checks</span
+            ><span class="st bad">Failed · 3m 12s</span></span
+          >
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">The header under the pointer lights. Held on here.</p>
+      <div class="pic" aria-hidden="true">
+        <div class="head sample is-hover">
+          <span class="chev"></span
+          ><span class="in"
+            ><svg class="ico" viewBox="0 0 20 20"><use href="#jl-pass" /></svg
+            ><span class="nm">Set up the job</span
+            ><span class="st">Passed · 2s</span></span
+          >
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">
+        Tab to a header for the real ring. The picture holds it on.
+      </p>
+      <div class="pic" aria-hidden="true">
+        <div class="head sample is-focus">
+          <span class="chev"></span
+          ><span class="in"
+            ><svg class="ico" viewBox="0 0 20 20"><use href="#jl-skip" /></svg
+            ><span class="nm">Upload the report</span
+            ><span class="st">Skipped</span></span
+          >
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Pressed</h2>
+      <p class="note">
+        The header darkens and its words give a little while it is held down.
+      </p>
+      <div class="pic" aria-hidden="true">
+        <div class="head sample is-pressed">
+          <span class="chev"></span
+          ><span class="in"
+            ><svg class="ico" viewBox="0 0 20 20"><use href="#jl-pass" /></svg
+            ><span class="nm">Set up the job</span
+            ><span class="st">Passed · 2s</span></span
+          >
+        </div>
+      </div>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Line selected</h2>
+      <p class="note">
+        A line number is a link to its own line. Choose one in the log: the line
+        is tinted, marked with a bar and its address names it, so that it can be
+        cited. The picture holds line 3172 selected.
+      </p>
+      <div class="pic log mini" aria-hidden="true">
+        <ol class="lines">
+          <li>
+            <span class="ln">3171</span
+            ><span class="tx bad bold">4 failed</span>
+          </li>
+          <li class="is-target">
+            <span class="ln">3172</span
+            ><span class="tx fail"
+              >[wide] &gt; checks/slots.spec.ts:22:3 &gt; Slot picker</span
+            >
+          </li>
+          <li>
+            <span class="ln">3173</span
+            ><span class="tx fail"
+              >[wide] &gt; checks/slots.spec.ts:41:3 &gt; Slot picker</span
+            >
+          </li>
+        </ol>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 20px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.25rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ol {
+    margin: 0;
+  }
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .cells {
+    display: grid;
+    gap: 16px;
+    align-items: start;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 16px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp :focus-visible,
+  .sp .is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: -3px;
+  }
+  .sp .steps {
+    display: grid;
+    gap: 8px;
+  }
+  .sp .step {
+    min-width: 0;
+    border: 1px solid #2e2e2e;
+    border-radius: 16px;
+    background: #141414;
+    padding: 4px;
+  }
+  .sp .head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 12px;
+    background: #1b1b1b;
+    cursor: pointer;
+    list-style: none;
+    color: #f5f5f5;
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+  .sp summary.head::-webkit-details-marker {
+    display: none;
+  }
+  .sp .head .in {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 8px;
+    min-width: 0;
+  }
+  .sp .nm {
+    flex: 1 1 8rem;
+    min-width: 0;
+  }
+  .sp .st {
+    flex: none;
+    color: #b3b3b3;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+  .sp .st.bad {
+    color: #ff8f87;
+  }
+  .sp .ico {
+    flex: none;
+    width: 20px;
+    height: 20px;
+  }
+  .sp .chev {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin: 0 4px 0 2px;
+    border-right: 2px solid #b3b3b3;
+    border-bottom: 2px solid #b3b3b3;
+    transform: rotate(-45deg);
+  }
+  .sp details[open] > summary .chev {
+    transform: rotate(45deg);
+  }
+  .sp .head:active,
+  .sp .head.is-pressed {
+    filter: brightness(0.82);
+  }
+  .sp .head.is-hover {
+    background: #262d38;
+  }
+  .sp .folded {
+    padding: 12px;
+    color: #b3b3b3;
+    font-size: 0.875rem;
+  }
+  .sp .log {
+    max-height: 28rem;
+    margin-top: 4px;
+    overflow: auto;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #0b0f14;
+    color: #d7dde5;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+  }
+  .sp .lines {
+    min-width: max-content;
+    padding: 4px 0;
+  }
+  .sp .lines li {
+    display: grid;
+    grid-template-columns: 4.25rem auto;
+    align-items: center;
+    border-left: 3px solid transparent;
+    scroll-margin: 40px;
+  }
+  .sp .ln {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-height: 26px;
+    padding: 0 12px 0 8px;
+    background: #0b0f14;
+    color: #8b95a3;
+    text-decoration: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .sp .tx {
+    padding: 0 16px 0 8px;
+    white-space: nowrap;
+  }
+  .sp .dim {
+    color: #8b95a3;
+  }
+  .sp .bad {
+    color: #ff8f87;
+  }
+  .sp .good {
+    color: #7ee2a8;
+  }
+  .sp .warn {
+    color: #f2c66d;
+  }
+  .sp .bold {
+    font-weight: 500;
+  }
+  .sp .fail {
+    color: #d7dde5;
+  }
+  .sp .mark .tx {
+    color: #9aa4b2;
+    font-family: 'Albert Sans', ui-sans-serif, system-ui, sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .sp .mark {
+    border-top: 1px solid #2e2e2e;
+    margin-top: 4px;
+  }
+  .sp .lines li:target,
+  .sp .lines li.is-target {
+    border-left-color: #7cb7ff;
+    background: #16263a;
+  }
+  .sp .lines li:target .ln,
+  .sp .lines li.is-target .ln {
+    background: #16263a;
+    color: #fff;
+    font-weight: 600;
+  }
+  .sp .pic {
+    min-width: 0;
+  }
+  .sp .head.sample {
+    cursor: default;
+  }
+  .sp .pic.log.mini {
+    max-height: none;
+    overflow: hidden;
+  }
+  @media (hover: hover) {
+    .sp .head:hover {
+      background: #262d38;
+    }
+    .sp .ln:hover {
+      color: #fff;
+      text-decoration: underline;
+    }
+  }
+  @media (any-pointer: coarse) {
+    .sp .ln {
+      min-height: 44px;
+      min-width: 44px;
+    }
+    .sp .lines li {
+      grid-template-columns: 4.75rem auto;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .head {
+      transition:
+        background-color 0.15s ease,
+        filter 0.15s ease;
+    }
+    .sp .chev {
+      transition: transform 0.15s ease;
+    }
+    .sp .head:active .in,
+    .sp .head.is-pressed .in {
+      scale: 0.96;
+    }
+    .sp .head .in {
+      transition: scale 0.15s ease;
+    }
+  }
+</style>

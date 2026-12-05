@@ -1,0 +1,455 @@
+<svg
+  width="0"
+  height="0"
+  style="position: absolute"
+  aria-hidden="true"
+  focusable="false"
+>
+  <symbol id="lt-spark" viewBox="0 0 32 32">
+    <path
+      d="M16 3v8M16 21v8M3 16h8M21 16h8"
+      stroke="#f5f5f5"
+      stroke-width="3.5"
+      stroke-linecap="round"
+      fill="none"
+    />
+  </symbol>
+</svg>
+<main class="sp" id="sp-top">
+  <h1>Hollow Lane Seeds</h1>
+  <section class="cell wide">
+    <h2 class="state">In the corner of a page</h2>
+    <p class="note">
+      The tile names the helper in words, so it reads as a feature and not as a
+      bare chat icon. Press it, or Enter or Space on it: a small panel opens
+      above it and the label turns to Close. The page's own Save button stays
+      clear of it.
+    </p>
+    <div class="page">
+      <div class="skel" aria-hidden="true">
+        <span class="bar b1"></span><span class="bar b2"></span
+        ><span class="bar b3"></span>
+      </div>
+      <button class="save" type="button">Save my list</button>
+      <details class="launcher">
+        <summary class="tile">
+          <span class="in"
+            ><svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+              <use href="#lt-spark" /></svg
+            ><span class="lb"
+              ><span class="t-closed">Ask Alder</span
+              ><span class="t-open">Close</span></span
+            ></span
+          ><span class="dot t-closed"
+            ><span aria-hidden="true">2</span
+            ><span class="vh">, 2 unread replies</span></span
+          >
+        </summary>
+        <div class="panel" role="group" aria-label="Ask Alder">
+          <h3 class="ph">Ask Alder</h3>
+          <p class="pt">Pick a question, or ask your own in a minute.</p>
+          <div class="qs">
+            <label class="q"
+              ><input class="vh" type="radio" name="lt-q" value="a" />Where is
+              my order?</label
+            >
+            <label class="q"
+              ><input class="vh" type="radio" name="lt-q" value="b" />How do I
+              send seeds back?</label
+            >
+          </div>
+          <p class="reply a">Orders leave the shed within two days.</p>
+          <p class="reply b">Returns are free within thirty days.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section class="cell wide">
+    <h2 class="state">The tile's states</h2>
+    <p class="note">
+      Each is held on by a picture, which takes no focus. The live tile above
+      answers to the real pointer and keyboard.
+    </p>
+    <ul class="samples" aria-hidden="true">
+      <li>
+        <span class="tile sample"
+          ><span class="in"
+            ><svg class="mark" viewBox="0 0 32 32"><use href="#lt-spark" /></svg
+            ><span class="lb">Ask Alder</span></span
+          ></span
+        ><span class="cn">Default</span>
+      </li>
+      <li>
+        <span class="tile sample is-hover"
+          ><span class="in"
+            ><svg class="mark" viewBox="0 0 32 32"><use href="#lt-spark" /></svg
+            ><span class="lb">Ask Alder</span></span
+          ></span
+        ><span class="cn">Hover</span>
+      </li>
+      <li>
+        <span class="tile sample is-focus"
+          ><span class="in"
+            ><svg class="mark" viewBox="0 0 32 32"><use href="#lt-spark" /></svg
+            ><span class="lb">Ask Alder</span></span
+          ></span
+        ><span class="cn">Focus</span>
+      </li>
+      <li>
+        <span class="tile sample is-pressed"
+          ><span class="in"
+            ><svg class="mark" viewBox="0 0 32 32"><use href="#lt-spark" /></svg
+            ><span class="lb">Ask Alder</span></span
+          ></span
+        ><span class="cn">Pressed</span>
+      </li>
+      <li>
+        <span class="tile sample"
+          ><span class="in"
+            ><svg class="mark" viewBox="0 0 32 32"><use href="#lt-spark" /></svg
+            ><span class="lb">Ask Alder</span></span
+          ><span class="dot"><span>2</span></span></span
+        ><span class="cn">Unread replies</span>
+      </li>
+    </ul>
+  </section>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 20px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.25rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 16px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cn {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible,
+  .sp .is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 3px;
+  }
+  .sp input.vh:focus-visible {
+    outline: none;
+  }
+  .sp .page {
+    position: relative;
+    container-type: inline-size;
+    min-height: 21rem;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 4px;
+    background: #0f141a;
+  }
+  .sp .page:has(details[open]) {
+    min-height: 31rem;
+  }
+  .sp .skel {
+    display: grid;
+    gap: 10px;
+    max-width: 22rem;
+  }
+  .sp .bar {
+    display: block;
+    height: 12px;
+    border-radius: 4px;
+    background: #26303b;
+  }
+  .sp .b1 {
+    width: 70%;
+  }
+  .sp .b2 {
+    width: 92%;
+  }
+  .sp .b3 {
+    width: 55%;
+  }
+  .sp .save {
+    position: absolute;
+    left: 16px;
+    bottom: 16px;
+    min-width: 7rem;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .save:active {
+    filter: brightness(0.82);
+  }
+  .sp .launcher {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+  }
+  .sp .tile {
+    position: relative;
+    display: block;
+    width: 6.5rem;
+    min-width: 88px;
+    min-height: 88px;
+    aspect-ratio: 1;
+    border: 3px solid #6fe3d4;
+    border-radius: 22px;
+    background: #1d2630;
+    color: #6fe3d4;
+    cursor: pointer;
+    list-style: none;
+  }
+  .sp .tile::-webkit-details-marker {
+    display: none;
+  }
+  .sp .tile .in {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 4px;
+  }
+  .sp .tile .mark {
+    width: 28px;
+    height: 28px;
+  }
+  .sp .tile .lb {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .sp .tile:active,
+  .sp .tile.is-pressed {
+    filter: brightness(0.82);
+  }
+  .sp .tile.is-hover {
+    border-color: #9ff3e8;
+    background: #28343f;
+  }
+  .sp .sample {
+    cursor: default;
+  }
+  .sp .t-open {
+    display: none;
+  }
+  .sp details[open] .t-open {
+    display: inline;
+  }
+  .sp details[open] .t-closed {
+    display: none;
+  }
+  .sp .dot {
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    display: grid;
+    place-items: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 6px;
+    border-radius: 12px;
+    background: #ffb4ae;
+    color: #2a0b09;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .sp .panel {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 12px);
+    display: grid;
+    gap: 8px;
+    width: min(17rem, calc(100cqw - 32px));
+    padding: 12px;
+    border: 1px solid #4a4a4a;
+    border-radius: 16px;
+    background: #1b1b1b;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+  }
+  .sp .ph {
+    font-size: 1rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .sp .pt {
+    color: #b3b3b3;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .sp .qs {
+    display: grid;
+    gap: 8px;
+  }
+  .sp .q {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 4px;
+    background: #1f1f1f;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .q:has(input:checked) {
+    border-color: #6fe3d4;
+    background: #16302d;
+    box-shadow: inset 4px 0 0 #6fe3d4;
+  }
+  .sp .q:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .q:active {
+    filter: brightness(0.82);
+  }
+  .sp .reply {
+    display: none;
+    padding: 10px 12px;
+    border-radius: 4px;
+    background: #262626;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .sp .panel:has(input[value='a']:checked) .a,
+  .sp .panel:has(input[value='b']:checked) .b {
+    display: block;
+  }
+  .sp .samples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 20px;
+    padding-top: 12px;
+  }
+  .sp .samples li {
+    display: grid;
+    justify-items: start;
+    gap: 8px;
+  }
+  @media (hover: hover) {
+    .sp summary.tile:hover {
+      border-color: #9ff3e8;
+      background: #28343f;
+    }
+    .sp .save:hover,
+    .sp .q:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
+  }
+  @media (any-pointer: coarse) {
+    .sp .q {
+      min-height: 44px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .tile,
+    .sp .save,
+    .sp .q {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        filter 0.15s ease;
+    }
+    .sp .tile .in {
+      transition: scale 0.15s ease;
+    }
+    .sp .tile:active .in,
+    .sp .tile.is-pressed .in {
+      scale: 0.96;
+    }
+    @keyframes lt-rise {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+    }
+    .sp details[open] .panel {
+      animation: lt-rise 0.18s ease-out;
+    }
+  }
+</style>
