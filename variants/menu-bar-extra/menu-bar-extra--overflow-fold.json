@@ -1,0 +1,15 @@
+{
+  "id": "menu-bar-extra--overflow-fold",
+  "entry": "menu-bar-extra",
+  "title": "Overflow fold",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "added": "2026-12-06",
+  "keptBecause": "In a macro player's menu bar: three panel buttons fold into one that fans them out on demand, with a dot for each open panel and the state pill left in view.",
+  "platform": "desktop",
+  "movesByItself": true,
+  "stillState": "open",
+  "specimen": "menu-bar-extra/OverflowFold.tsx",
+  "chosen": false,
+  "sourceHash": "0aea865d777f3fac67eef8aeb23744ff98f08279c4abc355d69aecb8b6769d08"
+}
