@@ -105,8 +105,14 @@ test('a press shows for every reader: the shade of a pressed control stands outs
       isUnderNoPreference: false,
     },
   ])
-  // The give: what is on a pressed control, and only where motion is welcome
+  // The give: what is on a pressed control (the list's `> *`), and the thumb of a drawn range, which no `> *` reaches; only
+  // where motion is welcome
   expect(gives).toEqual([
+    {
+      file: 'theme.css',
+      value: 'var(--press-scale)',
+      isUnderNoPreference: true,
+    },
     {
       file: 'theme.css',
       value: 'var(--press-scale)',
@@ -132,11 +138,62 @@ test('one list of controls answers the press: the shade, the ease and the give o
   // Assert
   // The list stands once, with the shade, the ease (of the controls and of what is on them) and the give inside it
   const list =
-    "button, [role='button'], [role='tab'], summary, .pill:not(button *), [data-blume-search-open], body > a[href='#blume-content'], [data-blume-nav-tree] a, .entry-report, [data-blume-search-dialog] [role='option'], [data-blume-search-miss] a"
+    "button, [role='button'], [role='tab'], summary, .pill:not(button *), select.drawn-select, input.drawn-range, [data-blume-search-open], body > a[href='#blume-content'], [data-blume-nav-tree] a, .entry-report, [data-blume-search-dialog] [role='option'], [data-blume-search-miss] a"
   expect(listsAndRules).toEqual([
     `${list} => &:active`,
     `${list} => &, > *`,
     `${list} => &:active > *`,
+  ])
+})
+
+test('the drawn select and the drawn range answer a hovering pointer under (hover: hover) with a lighter ground and a lighter thumb, and give under a press only where motion is welcome, all from the palette and the tokens', () => {
+  // Arrange
+  const drawnRules = ownStyleRules().filter(
+    ({ file, selector }) => file === 'theme.css' && selector.includes('drawn-'),
+  )
+  const withCondition = (condition: string, state: string) =>
+    drawnRules
+      .filter(
+        ({ conditions, selector }) =>
+          conditions.includes(condition) && selector.includes(state),
+      )
+      .map(({ selector, declarations }) => ({
+        selector,
+        declarations: declarations.map(
+          ({ property, value }) => `${property}: ${value}`,
+        ),
+      }))
+
+  // Act
+  const hovers = withCondition('@media (hover: hover)', ':hover')
+  const gives = withCondition(
+    '@media (prefers-reduced-motion: no-preference)',
+    ':active',
+  )
+
+  // Assert
+  // The select's ground (the colour alone, which leaves the chevron) and the thumb of the range, in each engine's pseudo-element
+  expect(hovers).toEqual([
+    {
+      selector: 'select.drawn-select:hover',
+      declarations: ['background-color: var(--s4)'],
+    },
+    {
+      selector: '.drawn-range:hover::-webkit-slider-thumb',
+      declarations: ['background: var(--fg)'],
+    },
+    {
+      selector: '.drawn-range:hover::-moz-range-thumb',
+      declarations: ['background: var(--fg)'],
+    },
+  ])
+  // The give is the token's, on the thumb, which the list's own give (`> *`) cannot reach
+  expect(gives).toEqual([
+    {
+      selector:
+        '.drawn-range:active::-webkit-slider-thumb, .drawn-range:active::-moz-range-thumb',
+      declarations: ['scale: var(--press-scale)'],
+    },
   ])
 })
 
