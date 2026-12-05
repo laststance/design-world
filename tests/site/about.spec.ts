@@ -53,12 +53,15 @@ test('the top bar links About, and About is the current section on each of its p
   }
 })
 
-test('the footer of every page leads to Principles, For agents, the Changelog and the licence, in that order, and a link of it opens its page', async ({
+test('the About column of the footer of every page leads to Principles, For agents, the Changelog and the licence, in that order, and a link of it opens its page', async ({
   page,
 }) => {
   // Arrange
   await page.goto('/')
-  const footerLinks = page.locator('footer').getByRole('link')
+  const footerLinks = page
+    .locator('footer .footer-column')
+    .filter({ has: page.getByRole('heading', { name: 'About', exact: true }) })
+    .getByRole('link')
 
   // Act
   const names = await footerLinks.allInnerTexts()
