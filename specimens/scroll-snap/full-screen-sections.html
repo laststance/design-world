@@ -130,7 +130,9 @@
       </p>
       <div class="dots pin">
         <a href="#sp-s1"><span class="vh">Section 1</span></a>
-        <a class="is-focus" href="#sp-s2"><span class="vh">Section 2</span></a>
+        <a inert class="is-focus" href="#sp-s2"
+          ><span class="vh">Section 2</span></a
+        >
       </div>
     </section>
   </div>
@@ -268,9 +270,11 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .pick:hover {
-    box-shadow: inset 0 0 0 1px #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .pick:hover {
+      box-shadow: inset 0 0 0 1px #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .pick:has(input:checked) {
     box-shadow: inset 0 0 0 1px #f5a524;
@@ -430,10 +434,15 @@
     border-radius: 50%;
     background: transparent;
   }
-  .sp .dots a:hover::before,
   .sp .dots a.is-hover::before {
     border-color: #fff;
     background: #4a4a4a;
+  }
+  @media (hover: hover) {
+    .sp .dots a:hover::before {
+      border-color: #fff;
+      background: #4a4a4a;
+    }
   }
   .sp:not(:has(.snapper section:target)) .stagebox .dots a:first-child::before,
   .sp:has(#sp-s1:target) .stagebox .dots a[href='#sp-s1']::before,
@@ -524,9 +533,8 @@
     }
     .sp .dots a::before {
       transition:
-        width 0.15s ease,
-        height 0.15s ease,
-        background-color 0.15s ease;
+        background-color 0.15s ease,
+        border-color 0.15s ease;
     }
   }
 </style>

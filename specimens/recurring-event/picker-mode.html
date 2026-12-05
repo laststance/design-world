@@ -285,8 +285,10 @@
     outline: 3px solid #7cb7ff;
     outline-offset: 3px;
   }
-  .sp .sw:hover .track {
-    border-color: #b8bdc9;
+  @media (hover: hover) {
+    .sp .sw:hover .track {
+      border-color: #b8bdc9;
+    }
   }
   .sp .chk {
     position: relative;
@@ -321,8 +323,10 @@
   .sp .chk:has(input:checked) .box::after {
     content: '✓';
   }
-  .sp .chk:hover .box {
-    border-color: #d4d7de;
+  @media (hover: hover) {
+    .sp .chk:hover .box {
+      border-color: #d4d7de;
+    }
   }
   .sp .on,
   .sp .sel-only {
@@ -376,8 +380,10 @@
   .sp .primary::-webkit-details-marker {
     display: none;
   }
-  .sp .primary:hover {
-    background: #1b6b3a;
+  @media (hover: hover) {
+    .sp .primary:hover {
+      background: #1b6b3a;
+    }
   }
   .sp .primary:focus-visible {
     outline: 3px solid #7cb7ff;

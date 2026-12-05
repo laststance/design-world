@@ -432,10 +432,15 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .pick:hover,
   .sp .pick.is-hover {
     box-shadow: inset 0 0 0 1px #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .pick:hover {
+      box-shadow: inset 0 0 0 1px #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .pick:has(input:checked) {
     box-shadow: inset 0 0 0 1px #f5a524;
@@ -544,9 +549,11 @@
     box-shadow: inset 0 0 0 1px #7a7a7a;
     cursor: pointer;
   }
-  .sp .fold:hover {
-    background: #2c2c2c;
-    box-shadow: inset 0 0 0 1px #b3b3b3;
+  @media (hover: hover) {
+    .sp .fold:hover {
+      background: #2c2c2c;
+      box-shadow: inset 0 0 0 1px #b3b3b3;
+    }
   }
   .sp .fold:has(input:focus-visible) {
     outline: 3px solid #7cb7ff;
@@ -583,9 +590,11 @@
     border: 1px solid #3a3a3a;
     background: #232323;
   }
-  .sp .frow:hover,
-  .sp .mrow:hover {
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .frow:hover,
+    .sp .mrow:hover {
+      background: #2c2c2c;
+    }
   }
   .sp .frow:has(input:checked) {
     background: #f5a524;

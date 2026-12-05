@@ -189,8 +189,8 @@ export default function ComboGems(): ReactElement {
             className="h-1.5 overflow-hidden rounded-full bg-white/10"
           >
             <div
-              className="h-full bg-fuchsia-400 motion-safe:transition-[width] motion-safe:duration-300"
-              style={{ width: `${percentLeft}%` }}
+              className="h-full w-full bg-fuchsia-400 motion-safe:transition-[translate] motion-safe:duration-300"
+              style={{ translate: `${String(percentLeft - 100)}% 0` }}
             />
           </div>
         </div>

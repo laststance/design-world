@@ -221,7 +221,12 @@
           ><span class="txt"
             ><b>Check spelling</b
             ><small>Underline words that look wrong.</small></span
-          ><input class="swt is-focus" type="checkbox" role="switch" checked
+          ><input
+            inert
+            class="swt is-focus"
+            type="checkbox"
+            role="switch"
+            checked
         /></label>
       </div>
     </section>
@@ -448,10 +453,15 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover:not(:disabled),
   .sp .btn.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover:not(:disabled) {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active:not(:disabled),
   .sp .btn.is-press {
@@ -484,10 +494,15 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .seg:hover,
   .sp .seg.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .seg:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .seg:has(input:checked) {
     border-color: #7cb7ff;
@@ -567,9 +582,13 @@
   .sp .swt:checked.is-press::before {
     transform: translateX(14px);
   }
-  .sp .row:hover .swt:not(:disabled),
   .sp .row.is-hover .swt:not(:disabled) {
     box-shadow: 0 0 0 4px rgba(124, 183, 255, 0.4);
+  }
+  @media (hover: hover) {
+    .sp .row:hover .swt:not(:disabled) {
+      box-shadow: 0 0 0 4px rgba(124, 183, 255, 0.4);
+    }
   }
   .sp span.swt {
     display: block;
@@ -630,9 +649,13 @@
   .sp label.row {
     cursor: pointer;
   }
-  .sp label.row:hover,
   .sp .row.is-hover {
     background: #242424;
+  }
+  @media (hover: hover) {
+    .sp label.row:hover {
+      background: #242424;
+    }
   }
   .sp .txt {
     display: grid;

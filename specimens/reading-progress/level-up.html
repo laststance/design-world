@@ -249,8 +249,10 @@
     font-weight: 700;
     line-height: 1;
   }
-  .sp .mark:hover .face {
-    border-color: #d4d4d4;
+  @media (hover: hover) {
+    .sp .mark:hover .face {
+      border-color: #d4d4d4;
+    }
   }
   .sp .mark:has(input:focus-visible) .face {
     outline: 3px solid #7cb7ff;
@@ -323,9 +325,11 @@
   .sp summary::-webkit-details-marker {
     display: none;
   }
-  .sp summary:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp summary:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp summary:focus-visible {
     outline: 3px solid #7cb7ff;

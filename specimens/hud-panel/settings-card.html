@@ -278,7 +278,12 @@
               <path d="M5 6h14v9h-9l-5 3z" />
               <path d="M9 10h6" />
             </svg></button
-          ><button class="ib is-focus" type="button" aria-label="Settings">
+          ><button
+            inert
+            class="ib is-focus"
+            type="button"
+            aria-label="Settings"
+          >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 7h9M19 7h1M4 17h2M12 17h8" />
               <circle cx="16" cy="7" r="2.5" />
@@ -535,10 +540,15 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover:not(:disabled),
   .sp .btn.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover:not(:disabled) {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active:not(:disabled),
   .sp .btn.is-press {
@@ -571,10 +581,15 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .seg:hover,
   .sp .seg.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .seg:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .seg:has(input:checked) {
     border-color: #7cb7ff;
@@ -654,9 +669,13 @@
   .sp .swt:checked.is-press::before {
     transform: translateX(14px);
   }
-  .sp .row:hover .swt:not(:disabled),
   .sp .row.is-hover .swt:not(:disabled) {
     box-shadow: 0 0 0 4px rgba(124, 183, 255, 0.4);
+  }
+  @media (hover: hover) {
+    .sp .row:hover .swt:not(:disabled) {
+      box-shadow: 0 0 0 4px rgba(124, 183, 255, 0.4);
+    }
   }
   .sp span.swt {
     display: block;
@@ -764,10 +783,15 @@
   .sp .ib::-webkit-details-marker {
     display: none;
   }
-  .sp .ib:hover,
   .sp .ib.is-hover {
     border-color: rgba(255, 255, 255, 0.7);
     background: rgba(255, 255, 255, 0.24);
+  }
+  @media (hover: hover) {
+    .sp .ib:hover {
+      border-color: rgba(255, 255, 255, 0.7);
+      background: rgba(255, 255, 255, 0.24);
+    }
   }
   .sp .ib:active,
   .sp .ib.is-press {
@@ -799,9 +823,13 @@
     font-weight: 700;
     cursor: pointer;
   }
-  .sp .stop:hover:not(:disabled),
   .sp .stop.is-hover {
     background: #de4a44;
+  }
+  @media (hover: hover) {
+    .sp .stop:hover:not(:disabled) {
+      background: #de4a44;
+    }
   }
   .sp .stop:active:not(:disabled),
   .sp .stop.is-press {
@@ -853,9 +881,13 @@
   .sp .row {
     border-radius: 8px;
   }
-  .sp .row:hover,
   .sp .row.is-hover {
     background: rgba(255, 255, 255, 0.1);
+  }
+  @media (hover: hover) {
+    .sp .row:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
   }
   .sp .row > span:first-child {
     flex: 1;
@@ -880,8 +912,10 @@
     font: inherit;
     text-align: left;
   }
-  .sp button.row:hover {
-    background: rgba(255, 255, 255, 0.1);
+  @media (hover: hover) {
+    .sp button.row:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
   }
   .sp .keys {
     color: #b3b3b3;

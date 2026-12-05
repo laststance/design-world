@@ -106,7 +106,7 @@
       <div class="row">
         <a class="btn" href="#o-in">Normal</a>
         <a class="btn is-hover" href="#o-in">Hover</a>
-        <a class="btn is-focus" href="#o-in">Focus</a>
+        <a inert class="btn is-focus" href="#o-in">Focus</a>
       </div>
     </section>
   </div>
@@ -302,10 +302,15 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .pick:hover,
   .sp .pick.is-hover {
     box-shadow: inset 0 0 0 1px #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .pick:hover {
+      box-shadow: inset 0 0 0 1px #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .pick:has(input:checked) {
     box-shadow: inset 0 0 0 1px #f5a524;
@@ -437,10 +442,15 @@
     font-weight: 600;
     text-decoration: none;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     background: #2a2008;
     text-decoration: underline;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      background: #2a2008;
+      text-decoration: underline;
+    }
   }
   @container (max-width: 34rem) {
     .sp:has(#d-side:checked) .split {

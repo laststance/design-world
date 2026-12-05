@@ -70,7 +70,7 @@
       <div class="lifts">
         <a class="lift" href="#sp-top">Open card</a>
         <a class="lift is-hover" href="#sp-top">Hover held on</a>
-        <a class="lift is-focus" href="#sp-top">Focus held on</a>
+        <a inert class="lift is-focus" href="#sp-top">Focus held on</a>
       </div>
     </section>
     <section class="cell">
@@ -223,9 +223,11 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .pick:hover {
-    box-shadow: inset 0 0 0 1px #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .pick:hover {
+      box-shadow: inset 0 0 0 1px #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .pick:has(input:checked) {
     box-shadow: inset 0 0 0 1px #7cb7ff;
@@ -332,9 +334,13 @@
     text-decoration: none;
     box-shadow: 0 1px 2px rgb(16 24 40 / 0.2);
   }
-  .sp .lift:hover,
   .sp .lift.is-hover {
     box-shadow: 0 4px 8px rgb(16 24 40 / 0.22);
+  }
+  @media (hover: hover) {
+    .sp .lift:hover {
+      box-shadow: 0 4px 8px rgb(16 24 40 / 0.22);
+    }
   }
   .sp .lift:focus-visible,
   .sp .lift.is-focus {
