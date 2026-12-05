@@ -315,7 +315,8 @@ input[type='range'].drawn-range {
    problem. Its face darkens. The shade is the static cue and stands for every reader, under reduced motion too; only
    what moves stands under `no-preference`: what is on the control gives a little, and the shade, the give and the fade
    of a hover run over one short time, so that a release in the middle of a press eases back and never snaps. The
-   control itself keeps its size, because one that shrank would slip away from a press near its edge. A button that
+   control itself keeps its size, because one that shrank would slip away from a press near its edge. The quarter turn of
+   the page tree's chevron (a child of the summary, which Blume turns with `rotate`) runs over the same time. A button that
    takes no focus ("Leave the specimen") is one by its role. A row of the search dialog (a result, an area of its miss
    state) is one by its place. A row of an index or a tile takes the same shade (their own style sheets). The list of
    controls stands here once, and the three rules nest in it. */
@@ -344,6 +345,7 @@ input[type='range'].drawn-range {
         border-color var(--dur-hint) ease-out,
         color var(--dur-hint) ease-out,
         filter var(--dur-hint) ease-out,
+        rotate var(--dur-hint) var(--ease-out),
         scale var(--dur-hint) var(--ease-out);
     }
 
@@ -466,15 +468,33 @@ body {
   padding-inline: calc(var(--page-side) - var(--space-10));
 }
 
+/* From 64rem the sidebar scrolls the tree itself, and the names of the groups that stay in view stick to its top edge
+   (components/page-tree.css): no padding above them, or rows would show in it as they scroll. The room above the first
+   row is the tree's own, and scrolls away. */
+@media (min-width: 64rem) {
+  [data-blume-nav-drawer] {
+    padding-block-start: 0;
+  }
+
+  [data-blume-nav-tree] {
+    padding-block-start: var(--space-16);
+  }
+}
+
 /* The menu ("Menu" in the top bar, below 64rem): Blume's navigation drawer, laid out as a full screen under the bar
-   instead of a panel at its side. It holds the sections, then the page tree. Closed, it is out of sight and out of
-   reach where it stands; it opens with a fade and a short rise, for a reader who has not asked for less motion. */
+   instead of a panel at its side. It holds the sections, which stand still at its top, then the page tree, which is the
+   one part that scrolls: it opens with the page's row in view, below the names of its group and area, and the sections
+   stay one press away from any row (DESIGN.md, "The page tree"). Closed, it is out of sight and out of reach where it
+   stands; it opens with a fade and a short rise, for a reader who has not asked for less motion. */
 @media (width < 64rem) {
   [data-blume-nav-drawer] {
     inset-inline: 0;
+    display: flex;
+    flex-direction: column;
     width: auto;
     max-width: none;
-    padding-block: var(--space-24) var(--space-48);
+    padding-block: var(--space-24) 0;
+    overflow: hidden;
     border: 0;
     visibility: hidden;
     opacity: 0;
@@ -487,10 +507,41 @@ body {
     translate: none;
   }
 
+  /* The two boxes Blume puts between the drawer and the menu's parts pass its height on, so that the tree's box takes
+     what the sections leave and scrolls inside it. */
+  [data-blume-nav-tree],
+  [data-blume-nav-tree] > div:first-child {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  [data-menu-tree] {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding-block-end: var(--space-48);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
   /* The menu covers the whole page under the bar, so the cover Blume lays over the page to take a press outside its
      drawer has nothing left to cover: "Close" in the bar and Escape close the menu. */
   [data-blume-nav-toggle]:not([data-blume-header] *) {
     display: none;
+  }
+}
+
+/* A window too short for the sections and a stretch of tree both (a phone on its side): the whole menu scrolls
+   instead, the sections with it. */
+@media (width < 64rem) and (height < 30rem) {
+  [data-blume-nav-drawer] {
+    overflow-y: auto;
+  }
+
+  [data-menu-tree] {
+    flex: none;
+    overflow-y: visible;
   }
 }
 

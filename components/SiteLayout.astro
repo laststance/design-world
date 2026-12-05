@@ -30,6 +30,7 @@ import { socialCardOf } from './social-card.ts'
 import type { SiteFrame } from './site-frame.ts'
 import SiteFooter from './SiteFooter.astro'
 import SiteHeader from './SiteHeader.astro'
+import SiteNavTree from './SiteNavTree.astro'
 
 interface Props {
   /** The page's title: its first heading, and the tab's words before the site's name. */
@@ -80,7 +81,12 @@ const socialCard = socialCardOf(route, config.site, hasSocialCard)
   headings={[]}
   imageZoom={config.imageZoom}
   indexable={isListed}
-  layout={{ Footer: SiteFooter, Header: SiteHeader, MobileNav }}
+  layout={{
+    Footer: SiteFooter,
+    Header: SiteHeader,
+    MobileNav,
+    Sidebar: SiteNavTree,
+  }}
   logo={config.logo}
   navFragmentBase={navFragmentBase}
   navigation={navigation}
