@@ -54,10 +54,7 @@ function periodOf(value: unknown): PeriodId | undefined {
  * <PeriodChoices onChange={setPeriod} value="month" />
  * ```
  */
-function PeriodChoices({
-  value,
-  onChange,
-}: PeriodChoicesProps): ReactElement {
+function PeriodChoices({ value, onChange }: PeriodChoicesProps): ReactElement {
   const headingId = useId()
   return (
     <div className="flex flex-col gap-2">

@@ -17,7 +17,7 @@ export const WELL_STATES_INTRO =
 
 /** The frame of a well in a sample: the same box as the real one, with its state held on by plain classes. */
 const SAMPLE_WELL_CLASS =
-  'relative flex h-20 w-44 items-end overflow-hidden rounded-lg border bg-neutral-900 text-sm text-neutral-100'
+  'relative flex h-20 w-full items-end overflow-hidden rounded-lg border bg-neutral-900 text-sm text-neutral-100'
 
 /** The dunes picture, as a sample's backdrop. */
 const SAMPLE_DUNES = SAMPLE_IMAGES[0]?.css ?? ''
@@ -277,7 +277,7 @@ export const QUICK_CHANGE_STATES: readonly NamedState[] = [
     description:
       'The menu lists the library with a check on the picture in use, then Upload image… and Remove image; Escape closes it and gives the keyboard back to the button.',
     sample: (
-      <div className="flex w-48 flex-col rounded-xl border border-white/10 bg-neutral-900 p-1 text-sm text-neutral-100">
+      <div className="flex w-full flex-col rounded-xl border border-white/10 bg-neutral-900 p-1 text-sm text-neutral-100">
         <span className="px-3 py-1.5">✓ Dunes</span>
         <span className="px-3 py-1.5">Harbour</span>
         <span className="px-3 py-1.5">Upload image…</span>
@@ -295,7 +295,7 @@ export const PRESETS_STATES: readonly NamedState[] = [
     description:
       'A card with a thumbnail, a name and what it sets: the colours and the opacity. A preset is a radio choice.',
     sample: (
-      <div className="flex w-52 items-center gap-3 rounded-lg border border-white/15 bg-neutral-950 p-2 text-sm text-neutral-100">
+      <div className="flex w-full items-center gap-3 rounded-lg border border-white/15 bg-neutral-950 p-2 text-sm text-neutral-100">
         <span
           className="block h-12 w-16 rounded"
           style={{ backgroundImage: SAMPLE_DUNES, backgroundSize: 'cover' }}
@@ -314,7 +314,7 @@ export const PRESETS_STATES: readonly NamedState[] = [
     description:
       'The preset whose picture, colours and opacity all match the settings has a white border and a lighter fill.',
     sample: (
-      <div className="flex w-52 items-center gap-3 rounded-lg border border-white bg-white/10 p-2 text-sm text-neutral-100">
+      <div className="flex w-full items-center gap-3 rounded-lg border border-white bg-white/10 p-2 text-sm text-neutral-100">
         <span
           className="block h-12 w-16 rounded"
           style={{ backgroundImage: SAMPLE_DUNES, backgroundSize: 'cover' }}

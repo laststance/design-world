@@ -48,7 +48,7 @@ interface FieldSampleProps {
  */
 function FieldSample({ look, children }: FieldSampleProps): ReactElement {
   return (
-    <div className={`${CATEGORY_FIELD_CLASS} w-48 justify-between ${look}`}>
+    <div className={`${CATEGORY_FIELD_CLASS} w-full justify-between ${look}`}>
       <span className="flex items-center gap-2">
         <Dot color="orange" />
         {children}
@@ -65,7 +65,7 @@ function SampleList({
   readonly children: ReactNode
 }): ReactElement {
   return (
-    <div className="flex w-52 flex-col rounded-xl border border-white/10 bg-neutral-900 p-1">
+    <div className="flex w-full flex-col rounded-xl border border-white/10 bg-neutral-900 p-1">
       {children}
     </div>
   )
@@ -237,7 +237,7 @@ export const PICKER_FOOTER_STATES: readonly NamedState[] = [
     description:
       'A modal dialog with a field and Add, and a row for each category with its entry count, Rename and Delete; Escape closes it and the focus returns to the picker.',
     sample: (
-      <div className="flex w-56 flex-col gap-2 rounded-xl border border-white/10 bg-neutral-900 p-3 text-sm">
+      <div className="flex w-full flex-col gap-2 rounded-xl border border-white/10 bg-neutral-900 p-3 text-sm">
         <strong>Manage categories</strong>
         <div className="flex items-center gap-2">
           <Dot color="blue" />
@@ -289,7 +289,7 @@ export const PICKER_FOOTER_STATES: readonly NamedState[] = [
     description:
       'Delete turns the row into a question that leads with what survives: the category is removed and its entries move to General. The focus is on Cancel.',
     sample: (
-      <p className="w-56 text-sm">
+      <p className="w-full text-sm">
         <strong>Studio</strong> will be removed. Your entries stay: they move to{' '}
         <strong>General</strong>.
       </p>

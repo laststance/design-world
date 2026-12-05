@@ -11,6 +11,7 @@ import {
   MANAGER_BACKDROP_CLASS,
   MANAGER_CLASS,
   MANAGER_COUNT_CLASS,
+  MANAGER_EDIT_FIELD_CLASS,
   MANAGER_FIELD_CLASS,
   MANAGER_ROW_CLASS,
 } from './category-class-names.ts'
@@ -130,7 +131,7 @@ function EditRow({
       <input
         aria-label={`New name for ${category.name}`}
         autoFocus
-        className={MANAGER_FIELD_CLASS}
+        className={MANAGER_EDIT_FIELD_CLASS}
         maxLength={CATEGORY_NAME_MAX}
         onChange={(event) => {
           setName(event.target.value)
@@ -149,7 +150,7 @@ function EditRow({
         }}
         value={name}
       />
-      <div aria-label="Colour" className="flex items-center gap-3" role="group">
+      <div aria-label="Colour" className="flex items-center gap-6" role="group">
         {CATEGORY_COLORS.map((choice) => (
           <button
             aria-label={choice}

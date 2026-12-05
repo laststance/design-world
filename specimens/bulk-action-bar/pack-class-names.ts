@@ -35,7 +35,7 @@ export const PACK_TAG_CLASS =
 
 /** The search field and the shelf filter of the toolbar: 40 px tall, 44 on a touch screen. */
 export const PACK_FIELD_CLASS =
-  'h-10 any-pointer-coarse:h-11 min-w-0 rounded-md border border-white/20 bg-neutral-900 px-3 text-sm text-neutral-50 placeholder:text-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+  'h-10 any-pointer-coarse:h-11 rounded-md border border-white/20 bg-neutral-900 px-3 text-sm text-neutral-50 placeholder:text-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
 /** The toolbar: the search, the shelf filter and, in some variants, the master check box, on one line. */
 export const PACK_TOOLBAR_CLASS = 'flex min-h-14 items-center gap-2'
@@ -69,6 +69,10 @@ export const PACK_BANNER_CLASS =
 
 /** The underline that makes a text button read as one. */
 export const PACK_UNDERLINED_CLASS = 'underline underline-offset-4'
+
+/** The name of the key beside a button's words, such as Esc: an inline block, so that the button's underline stops short of it. */
+export const PACK_KEY_HINT_CLASS =
+  'inline-block pl-2 text-xs font-normal text-neutral-300'
 
 /** A text button of a banner or a status line: 44 px on a touch screen, with an underline so that it reads as a button. */
 export const PACK_TEXT_BUTTON_CLASS = `${PACK_UNDERLINED_CLASS} inline-flex h-10 any-pointer-coarse:h-11 items-center rounded-md px-2 text-sm font-medium text-neutral-50 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white`

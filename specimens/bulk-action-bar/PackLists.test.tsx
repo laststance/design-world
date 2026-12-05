@@ -378,11 +378,11 @@ test('smart select: the scope menu selects the packs of one state with a count b
 test('inspector: a click selects one pack and the panel names it, a Ctrl-click adds one, a Shift-click extends a range', async () => {
   // Arrange
   await mount(<Inspector />)
-  const nothing = find('aside').textContent
+  const nothing = find('section[aria-label="Selection"]').textContent
 
   // Act
   await click(find('[data-pack="pack-2"]'))
-  const single = find('aside').textContent
+  const single = find('section[aria-label="Selection"]').textContent
   await click(find('[data-pack="pack-6"]'), { ctrlKey: true })
   await click(find('[data-pack="pack-9"]'), { shiftKey: true })
 
@@ -395,7 +395,9 @@ test('inspector: a click selects one pack and the panel names it, a Ctrl-click a
   expect(find('[data-pack="pack-8"]').getAttribute('aria-selected')).toBe(
     'true',
   )
-  expect(find('aside').textContent).toContain('5 packs selected')
+  expect(find('section[aria-label="Selection"]').textContent).toContain(
+    '5 packs selected',
+  )
 })
 
 test('inspector: the arrows move the focus, Shift with an arrow extends, Space adds a row and a cross takes a member out', async () => {
@@ -407,7 +409,7 @@ test('inspector: the arrows move the focus, Shift with an arrow extends, Space a
   await press(list, ' ')
   await press(find('[data-pack="pack-1"]'), 'ArrowDown', { shiftKey: true })
   await press(find('[data-pack="pack-2"]'), 'ArrowDown', { shiftKey: true })
-  const extended = find('aside').textContent
+  const extended = find('section[aria-label="Selection"]').textContent
   await press(find('[data-pack="pack-3"]'), 'ArrowUp')
   await press(find('[data-pack="pack-2"]'), ' ')
   await click(
@@ -416,7 +418,9 @@ test('inspector: the arrows move the focus, Shift with an arrow extends, Space a
 
   // Assert
   expect(extended).toContain('3 packs selected')
-  expect(find('aside').textContent).toContain('1 pack')
+  expect(find('section[aria-label="Selection"]').textContent).toContain(
+    '1 pack',
+  )
 })
 
 test('inspector: the Tap adds switch makes a plain tap add one pack instead of replacing the selection', async () => {
@@ -432,7 +436,9 @@ test('inspector: the Tap adds switch makes a plain tap add one pack instead of r
   expect(button('Tap adds to selection').getAttribute('aria-pressed')).toBe(
     'true',
   )
-  expect(find('aside').textContent).toContain('2 packs selected')
+  expect(find('section[aria-label="Selection"]').textContent).toContain(
+    '2 packs selected',
+  )
 })
 
 test('inspector: Delete in the panel asks a second question and the context menu holds the same actions', async () => {
@@ -443,7 +449,7 @@ test('inspector: Delete in the panel asks a second question and the context menu
 
   // Act
   await click(button('Delete 2 packs'))
-  const question = find('aside').textContent
+  const question = find('section[aria-label="Selection"]').textContent
   await click(button('Cancel'))
   await act(async () => {
     find('[data-pack="pack-5"]').dispatchEvent(
@@ -456,5 +462,7 @@ test('inspector: Delete in the panel asks a second question and the context menu
   expect(find('[data-pack="pack-5"]').getAttribute('aria-selected')).toBe(
     'true',
   )
-  expect(find('aside').textContent).toContain('Ember stamps')
+  expect(find('section[aria-label="Selection"]').textContent).toContain(
+    'Ember stamps',
+  )
 })

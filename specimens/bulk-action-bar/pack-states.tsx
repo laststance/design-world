@@ -315,7 +315,7 @@ export const INSPECTOR_STATES: readonly NamedState[] = [
     description:
       'A right-click, a long press or Shift+F10 on a row opens the actions at that row; a row that was not selected is selected first.',
     sample: (
-      <div className="flex w-44 flex-col rounded-xl border border-white/10 bg-neutral-900 p-1 text-sm text-neutral-100">
+      <div className="flex w-full flex-col rounded-xl border border-white/10 bg-neutral-900 p-1 text-sm text-neutral-100">
         <span className="px-3 py-1.5">Copy 4 to…</span>
         <span className="px-3 py-1.5 text-rose-300">Delete 4 packs</span>
       </div>
@@ -345,7 +345,7 @@ export const SMART_SELECT_STATES: readonly NamedState[] = [
     description:
       'The arrow beside the master box opens a menu that selects all shown packs, none, or the packs of one state or one shelf, with a count beside each.',
     sample: (
-      <div className="flex w-52 flex-col rounded-xl border border-white/10 bg-neutral-900 p-1 text-sm text-neutral-100">
+      <div className="flex w-full flex-col rounded-xl border border-white/10 bg-neutral-900 p-1 text-sm text-neutral-100">
         <span className="px-3 py-1.5">
           All visible <span className="float-right text-neutral-300">24</span>
         </span>

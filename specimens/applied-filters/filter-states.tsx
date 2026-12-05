@@ -5,19 +5,28 @@ import type { NamedState } from '../shared/StateKeyList.tsx'
 import {
   BADGE_CLASS,
   CATEGORY_DOT_CLASS,
-  CHIP_CLASS,
   CHOICE_CLASS,
   CLEAR_CLASS,
   COUNT_CLASS,
   DOT_SHAPE_CLASS,
   EMPTY_CLASS,
-  LABELLED_CLASS,
-  STEPPER_CLASS,
 } from './filter-class-names.ts'
 
 /** The sentence under the States heading of the five applied-filters variants. */
 export const FILTER_STATES_INTRO =
   'Every state of the filters, held still and named. Use the filters above to see each one as it happens.'
+
+/** A labelled control in a sample: it may wrap inside the narrow column the key gives it. */
+const SAMPLE_LABELLED_CLASS =
+  'inline-flex min-h-11 max-w-full flex-wrap items-center gap-2 rounded-md border border-white/20 bg-neutral-950 px-3 py-1 text-sm text-neutral-300'
+
+/** A chip in a sample: it may wrap inside the narrow column the key gives it. */
+const SAMPLE_CHIP_CLASS =
+  'inline-flex min-h-9 max-w-full flex-wrap items-center gap-1 rounded-md border border-white/25 bg-neutral-800 py-1 pl-3 text-sm text-neutral-50'
+
+/** The stepper in a sample: it may wrap inside the narrow column the key gives it. */
+const SAMPLE_STEPPER_CLASS =
+  'inline-flex min-h-11 max-w-full flex-wrap items-center rounded-md border border-white/20 bg-neutral-950'
 
 /** What {@link Pill} draws. */
 interface PillProps {
@@ -36,7 +45,7 @@ interface PillProps {
 function Pill({ look, children }: PillProps): ReactElement {
   return (
     <span
-      className={`inline-flex h-11 items-center rounded-md border px-3 text-sm font-medium text-neutral-50 ${look}`}
+      className={`inline-flex min-h-11 max-w-full flex-wrap items-center rounded-md border px-3 py-1 text-sm font-medium text-neutral-50 ${look}`}
     >
       {children}
     </span>
@@ -147,7 +156,7 @@ export const DUAL_SELECTS_STATES: readonly NamedState[] = [
     description:
       'Each control writes its own name, Period or Category, in the control, and keeps its value in sight.',
     sample: (
-      <span className={`${LABELLED_CLASS} pr-3`}>
+      <span className={SAMPLE_LABELLED_CLASS}>
         Period <strong className="text-neutral-50">This month</strong> ▾
       </span>
     ),
@@ -158,7 +167,7 @@ export const DUAL_SELECTS_STATES: readonly NamedState[] = [
     description:
       'The category is named in words, and the rows of the list carry its dot beside the name.',
     sample: (
-      <span className={`${LABELLED_CLASS} gap-2 pr-3`}>
+      <span className={SAMPLE_LABELLED_CLASS}>
         Category <Dot category="garden" />
         <strong className="text-neutral-50">Garden</strong> ▾
       </span>
@@ -197,7 +206,7 @@ export const FILTER_CHIPS_STATES: readonly NamedState[] = [
     description:
       'A filter in force stays in sight as a chip with a cross; the cross is named by what it removes, such as Remove filter: Garden, and has a 44 px target.',
     sample: (
-      <span className={CHIP_CLASS}>
+      <span className={SAMPLE_CHIP_CLASS}>
         <Dot category="garden" />
         Garden
         <span className="px-3">✕</span>
@@ -210,7 +219,7 @@ export const FILTER_CHIPS_STATES: readonly NamedState[] = [
     description:
       'The period reads as a sentence, Completed: This month. A period of All has no chip, since a chip stands only for something the reader chose.',
     sample: (
-      <span className={CHIP_CLASS}>
+      <span className={SAMPLE_CHIP_CLASS}>
         Completed: This month
         <span className="px-3">✕</span>
       </span>
@@ -258,7 +267,7 @@ export const PERIOD_NAVIGATOR_STATES: readonly NamedState[] = [
     description:
       'Two arrows step to the week or month before or after the one named between them; their names say Previous month or Previous week.',
     sample: (
-      <span className={STEPPER_CLASS}>
+      <span className={SAMPLE_STEPPER_CLASS}>
         <span className="px-3">‹</span>
         <span className="text-sm font-medium text-neutral-50">
           December 2026

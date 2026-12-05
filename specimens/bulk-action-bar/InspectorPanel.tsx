@@ -61,17 +61,17 @@ export function InspectorPanel({
   // Nothing selected: the panel says how to select
   if (only === undefined) {
     return (
-      <aside aria-label="Selection" className={PACK_INSPECTOR_CLASS}>
+      <section aria-label="Selection" className={PACK_INSPECTOR_CLASS}>
         <h2 className={PACK_NAME_CLASS}>Nothing selected</h2>
         <p className={PACK_META_CLASS}>
           Select a pack to see what it is. Hold Ctrl or Command, or Shift, to
           select more.
         </p>
-      </aside>
+      </section>
     )
   }
   return (
-    <aside aria-label="Selection" className={PACK_INSPECTOR_CLASS}>
+    <section aria-label="Selection" className={PACK_INSPECTOR_CLASS}>
       <h2 className={COUNT_CLASS}>
         {chosen.length === 1 ? only.name : `${packsIn(chosen.length)} selected`}
       </h2>
@@ -112,6 +112,6 @@ export function InspectorPanel({
         <SelectionActions dispatch={dispatch} state={state} />
       </div>
       <ClearButton dispatch={dispatch} />
-    </aside>
+    </section>
   )
 }

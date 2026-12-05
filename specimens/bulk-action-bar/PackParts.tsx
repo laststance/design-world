@@ -13,7 +13,6 @@ import type { NamedState } from '../shared/StateKeyList.tsx'
 
 import {
   ACTION_CLASS,
-  BAR_NOTE_CLASS,
   CHECKBOX_CLASS,
   COUNT_CLASS,
   DANGER_CLASS,
@@ -28,6 +27,7 @@ import {
   PACK_CHECK_SHOWN_CLASS,
   PACK_CONTEXT_CHIP_CLASS,
   PACK_FIELD_CLASS,
+  PACK_KEY_HINT_CLASS,
   PACK_LIST_CLASS,
   PACK_META_CLASS,
   PACK_NAME_CLASS,
@@ -227,7 +227,7 @@ export function PackSearchFields({
     <>
       <input
         aria-label="Search packs"
-        className={`${PACK_FIELD_CLASS} flex-1`}
+        className={`${PACK_FIELD_CLASS} min-w-36 flex-1`}
         onChange={(event) => {
           dispatch({ type: 'query', query: event.target.value })
         }}
@@ -363,16 +363,14 @@ export function ClearButton({
   return (
     <button
       aria-label={isIcon ? 'Clear selection' : undefined}
-      className={isIcon ? ACTION_CLASS : PACK_TEXT_BUTTON_CLASS}
+      className={isIcon ? `${ACTION_CLASS} min-w-11` : PACK_TEXT_BUTTON_CLASS}
       onClick={() => {
         dispatch({ type: 'clear' })
       }}
       type="button"
     >
       {isIcon ? '✕' : 'Clear'}
-      {isIcon ? null : (
-        <span className={`${BAR_NOTE_CLASS} basis-auto pl-2`}>Esc</span>
-      )}
+      {isIcon ? null : <span className={PACK_KEY_HINT_CLASS}>Esc</span>}
     </button>
   )
 }

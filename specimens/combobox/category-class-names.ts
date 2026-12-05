@@ -78,6 +78,10 @@ export const MANAGER_ROW_CLASS =
 export const MANAGER_FIELD_CLASS =
   'h-11 min-w-0 flex-1 rounded-md border border-white/20 bg-neutral-950 px-3 text-sm text-neutral-50 placeholder:text-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
+/** The text field of a row being renamed: it takes the whole first line of the row, with the colours and the buttons under it. */
+export const MANAGER_EDIT_FIELD_CLASS =
+  'h-11 w-full min-w-0 rounded-md border border-white/20 bg-neutral-950 px-3 text-sm text-neutral-50 placeholder:text-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+
 /** A colour button of the rename row: a dot with a ring where it is the one chosen, and a name for assistive technology. */
 export const COLOR_BUTTON_CLASS =
   'relative inline-flex size-6 shrink-0 items-center justify-center rounded-full border border-white/30 after:absolute after:-inset-2.5 after:content-[""] aria-pressed:outline-2 aria-pressed:outline-offset-2 aria-pressed:outline-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
