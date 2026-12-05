@@ -1,0 +1,16 @@
+{
+  "id": "recurring-event--picker-mode",
+  "entry": "recurring-event",
+  "title": "Task picker in a routine mode",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "added": "2026-12-06",
+  "keptBecause": "The same list of tasks is retitled and relabelled as a routine, so several tasks are set at once without being taken for today’s choice.",
+  "platform": "mobile",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "recurring-event/picker-mode.html",
+  "position": 2,
+  "chosen": false,
+  "sourceHash": "62c8f1eddc7c012e2624682a2f3237a10278e577af5c41113a7ca941cfbf3a20"
+}

@@ -213,7 +213,7 @@ test('no two rows share a name or a spelling, whatever the letter case, the spac
   )
 
   // Assert
-  expect(foldedNames).toHaveLength(6360)
+  expect(foldedNames).toHaveLength(6361)
   expect(repeated).toEqual([])
 })
 
@@ -301,7 +301,7 @@ test('every live entry of the Atlas is named by a row: its title or one of its o
   expect(entriesNoRowNames.map((entry) => entry.id)).toEqual([])
 })
 
-test('the inventory holds 2342 rows, from the 2842 pages of 12 sources', () => {
+test('the inventory holds 2343 rows, from the 2844 pages of 12 sources', () => {
   // Arrange
   const inventory = readInventory()
 
@@ -309,8 +309,8 @@ test('the inventory holds 2342 rows, from the 2842 pages of 12 sources', () => {
   const pages = inventory.rows.flatMap((row) => row.sources)
 
   // Assert
-  expect(inventory.rows).toHaveLength(2342)
-  expect(pages).toHaveLength(2842)
+  expect(inventory.rows).toHaveLength(2343)
+  expect(pages).toHaveLength(2844)
   expect(inventory.sources).toHaveLength(12)
 })
 
@@ -352,13 +352,13 @@ test('the inventory holds this many rows of each of the goal’s thirteen kinds 
     typography: 210,
     'css-effects': 95,
     animation: 153,
-    'page-types': 10,
+    'page-types': 11,
     'ux-laws': 33,
     accessibility: 179,
   })
 })
 
-test('the inventory holds 427 rows that have a destination in the Atlas, 15 of them with more than one entry', () => {
+test('the inventory holds 431 rows that have a destination in the Atlas, 15 of them with more than one entry', () => {
   // Arrange
   const catalog = loadCatalog()
   const inventory = readInventory()
@@ -367,7 +367,7 @@ test('the inventory holds 427 rows that have a destination in the Atlas, 15 of t
   const destinations = inventory.rows.map((row) => destinationsOf(catalog, row))
 
   // Assert
-  expect(destinations.filter((entries) => entries.length > 0)).toHaveLength(427)
+  expect(destinations.filter((entries) => entries.length > 0)).toHaveLength(431)
   expect(destinations.filter((entries) => entries.length > 1)).toHaveLength(15)
 })
 
@@ -385,7 +385,7 @@ test('this many rows are held by one source, by two, and so on up to nine', () =
 
   // Assert
   expect(rowsBySourceCount).toEqual({
-    1: 2093,
+    1: 2094,
     2: 160,
     3: 42,
     4: 16,
@@ -424,7 +424,7 @@ test('each source holds this many rows of the inventory: a source with two pages
     'wai-aria-apg': 29,
     'laws-of-ux': 30,
     mdn: 992,
-    'entries-cited': 26,
+    'entries-cited': 27,
   })
 })
 

@@ -1,0 +1,16 @@
+{
+  "id": "reading-progress--milestone-toast",
+  "entry": "reading-progress",
+  "title": "Milestone toasts",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Marks stay quiet and a toast opens only at the first, the halfway and the last block, with a shelf that keeps them in words.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "reading-progress/milestone-toast.html",
+  "position": 3,
+  "chosen": true,
+  "sourceHash": "a8c33b8f9bc00b2bb7100c9f5f183f20213632b1d2c50a31097e755e6b6e3447"
+}

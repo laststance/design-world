@@ -1,0 +1,16 @@
+{
+  "id": "live-activity--leading-chip",
+  "entry": "live-activity",
+  "title": "State chip at the start of the status line",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Whose turn it is moves to a chip where the eye starts reading, and the right end keeps only the panel buttons and a reserved stop.",
+  "platform": "desktop",
+  "movesByItself": true,
+  "stillState": "open",
+  "specimen": "live-activity/LeadingChip.tsx",
+  "position": 5,
+  "chosen": false,
+  "sourceHash": "225e2bebb319780a7785540e68ec777bf69147cda50cb8c3ed0011a773fa711d"
+}

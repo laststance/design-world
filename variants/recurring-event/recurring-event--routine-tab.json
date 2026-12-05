@@ -1,0 +1,16 @@
+{
+  "id": "recurring-event--routine-tab",
+  "entry": "recurring-event",
+  "title": "Tab of its own for routines",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A bottom tab lists every routine with a switch, which suits many routines and costs a tab that is rarely opened.",
+  "platform": "mobile",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "recurring-event/routine-tab.html",
+  "position": 4,
+  "chosen": false,
+  "sourceHash": "62c8f1eddc7c012e2624682a2f3237a10278e577af5c41113a7ca941cfbf3a20"
+}

@@ -1,0 +1,570 @@
+<main class="sp">
+  <div class="phone">
+    <div class="top"><span>Routines by weekday</span></div>
+    <div class="body tight">
+      <p class="sub" style="padding: 0 10px">
+        Choose the days each task is added. Today is Wednesday.
+      </p>
+      <div class="card grid">
+        <fieldset class="g">
+          <legend>Reading</legend>
+          <div class="days">
+            <label class="day mon"
+              ><input class="vh" type="checkbox" id="rd-Mon" checked /><span
+                aria-hidden="true"
+                >Mo</span
+              ><span class="vh">Reading on Mon</span></label
+            ><label class="day tue"
+              ><input class="vh" type="checkbox" id="rd-Tue" checked /><span
+                aria-hidden="true"
+                >Tu</span
+              ><span class="vh">Reading on Tue</span></label
+            ><label class="day wed"
+              ><input class="vh" type="checkbox" id="rd-Wed" checked /><span
+                aria-hidden="true"
+                >We</span
+              ><span class="vh">Reading on Wed</span></label
+            ><label class="day thu"
+              ><input class="vh" type="checkbox" id="rd-Thu" checked /><span
+                aria-hidden="true"
+                >Th</span
+              ><span class="vh">Reading on Thu</span></label
+            ><label class="day fri"
+              ><input class="vh" type="checkbox" id="rd-Fri" checked /><span
+                aria-hidden="true"
+                >Fr</span
+              ><span class="vh">Reading on Fri</span></label
+            ><label class="day sat"
+              ><input class="vh" type="checkbox" id="rd-Sat" checked /><span
+                aria-hidden="true"
+                >Sa</span
+              ><span class="vh">Reading on Sat</span></label
+            ><label class="day sun"
+              ><input class="vh" type="checkbox" id="rd-Sun" checked /><span
+                aria-hidden="true"
+                >Su</span
+              ><span class="vh">Reading on Sun</span></label
+            >
+          </div>
+          <p class="nx">
+            <span class="y">Tomorrow (Thu): Reading is added.</span
+            ><span class="n">Tomorrow (Thu): Reading is not added.</span>
+          </p>
+        </fieldset>
+        <fieldset class="g">
+          <legend>Work</legend>
+          <div class="days">
+            <label class="day mon"
+              ><input class="vh" type="checkbox" id="wk-Mon" checked /><span
+                aria-hidden="true"
+                >Mo</span
+              ><span class="vh">Work on Mon</span></label
+            ><label class="day tue"
+              ><input class="vh" type="checkbox" id="wk-Tue" checked /><span
+                aria-hidden="true"
+                >Tu</span
+              ><span class="vh">Work on Tue</span></label
+            ><label class="day wed"
+              ><input class="vh" type="checkbox" id="wk-Wed" checked /><span
+                aria-hidden="true"
+                >We</span
+              ><span class="vh">Work on Wed</span></label
+            ><label class="day thu"
+              ><input class="vh" type="checkbox" id="wk-Thu" checked /><span
+                aria-hidden="true"
+                >Th</span
+              ><span class="vh">Work on Thu</span></label
+            ><label class="day fri"
+              ><input class="vh" type="checkbox" id="wk-Fri" checked /><span
+                aria-hidden="true"
+                >Fr</span
+              ><span class="vh">Work on Fri</span></label
+            ><label class="day sat"
+              ><input class="vh" type="checkbox" id="wk-Sat" /><span
+                aria-hidden="true"
+                >Sa</span
+              ><span class="vh">Work on Sat</span></label
+            ><label class="day sun"
+              ><input class="vh" type="checkbox" id="wk-Sun" /><span
+                aria-hidden="true"
+                >Su</span
+              ><span class="vh">Work on Sun</span></label
+            >
+          </div>
+          <p class="nx">
+            <span class="y">Tomorrow (Thu): Work is added.</span
+            ><span class="n">Tomorrow (Thu): Work is not added.</span>
+          </p>
+        </fieldset>
+        <fieldset class="g">
+          <legend>Exercise</legend>
+          <div class="days">
+            <label class="day mon"
+              ><input class="vh" type="checkbox" id="ex-Mon" checked /><span
+                aria-hidden="true"
+                >Mo</span
+              ><span class="vh">Exercise on Mon</span></label
+            ><label class="day tue"
+              ><input class="vh" type="checkbox" id="ex-Tue" /><span
+                aria-hidden="true"
+                >Tu</span
+              ><span class="vh">Exercise on Tue</span></label
+            ><label class="day wed"
+              ><input class="vh" type="checkbox" id="ex-Wed" checked /><span
+                aria-hidden="true"
+                >We</span
+              ><span class="vh">Exercise on Wed</span></label
+            ><label class="day thu"
+              ><input class="vh" type="checkbox" id="ex-Thu" /><span
+                aria-hidden="true"
+                >Th</span
+              ><span class="vh">Exercise on Thu</span></label
+            ><label class="day fri"
+              ><input class="vh" type="checkbox" id="ex-Fri" checked /><span
+                aria-hidden="true"
+                >Fr</span
+              ><span class="vh">Exercise on Fri</span></label
+            ><label class="day sat"
+              ><input class="vh" type="checkbox" id="ex-Sat" /><span
+                aria-hidden="true"
+                >Sa</span
+              ><span class="vh">Exercise on Sat</span></label
+            ><label class="day sun"
+              ><input class="vh" type="checkbox" id="ex-Sun" /><span
+                aria-hidden="true"
+                >Su</span
+              ><span class="vh">Exercise on Sun</span></label
+            >
+          </div>
+          <p class="nx">
+            <span class="y">Tomorrow (Thu): Exercise is added.</span
+            ><span class="n">Tomorrow (Thu): Exercise is not added.</span>
+          </p>
+        </fieldset>
+      </div>
+    </div>
+  </div>
+  <section class="states" aria-labelledby="st-h">
+    <h2 id="st-h">States</h2>
+    <p class="intro">
+      The screen on the left is live. Each state the idea has is named here.
+    </p>
+    <dl>
+      <div class="s">
+        <dt>Day on</dt>
+        <dd>
+          A green square with a bold abbreviation: the task is added on that
+          day.
+        </dd>
+      </div>
+      <div class="s">
+        <dt>Day off</dt>
+        <dd>A grey outlined square: the task is skipped that day.</dd>
+      </div>
+      <div class="s">
+        <dt>Next added</dt>
+        <dd>
+          Under each task a line says in words whether it is added tomorrow, so
+          the grid is never the only answer.
+        </dd>
+      </div>
+      <div class="s">
+        <dt>Small screens</dt>
+        <dd>
+          Each task keeps its own row of seven 44 px squares, so the grid never
+          needs a column of names that squeezes the days.
+        </dd>
+      </div>
+      <div class="s">
+        <dt>Hover and focus</dt>
+        <dd>
+          A square brightens its edge under the pointer; a blue ring stands off
+          it while the keyboard is on it.
+        </dd>
+      </div>
+    </dl>
+  </section>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 52rem;
+    min-width: 0;
+    display: grid;
+    gap: 20px;
+    align-items: start;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  @media (min-width: 52rem) {
+    .sp {
+      grid-template-columns: 22rem minmax(0, 1fr);
+    }
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1,
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul,
+  .sp dl,
+  .sp dd,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp .phone {
+    width: 100%;
+    max-width: 22rem;
+    min-width: 0;
+    margin: 0 auto;
+    border: 2px solid #3a3f4b;
+    border-radius: 28px;
+    background: #0f1115;
+    overflow: hidden;
+  }
+  .sp .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 52px;
+    padding: 0 18px;
+    border-bottom: 1px solid #23262e;
+    font-weight: 600;
+  }
+  .sp .body {
+    display: grid;
+    gap: 14px;
+    padding: 16px 14px 20px;
+  }
+  .sp .card {
+    border: 1px solid #262a33;
+    border-radius: 14px;
+    background: #171a21;
+  }
+  .sp .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 52px;
+    padding: 0 14px;
+  }
+  .sp .row + .row {
+    border-top: 1px solid #262a33;
+  }
+  .sp .lbl {
+    color: #b8bdc9;
+    font-size: 0.875rem;
+  }
+  .sp .help {
+    padding: 0 14px 12px;
+    color: #b8bdc9;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+  .sp .field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 52px;
+    padding: 0 14px;
+  }
+  .sp .field input[type='text'],
+  .sp .field select {
+    min-width: 0;
+    width: 55%;
+    min-height: 44px;
+    padding: 0 10px;
+    border: 1px solid #3a3f4b;
+    border-radius: 10px;
+    background: #0f1115;
+    color: #f5f5f5;
+    font: inherit;
+  }
+  .sp .field input:focus-visible,
+  .sp .field select:focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .field + .field,
+  .sp .field + .sw {
+    border-top: 1px solid #262a33;
+  }
+  .sp .sw {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 56px;
+    padding: 6px 14px;
+    cursor: pointer;
+  }
+  .sp .sw + .sw {
+    border-top: 1px solid #262a33;
+  }
+  .sp .track {
+    position: relative;
+    flex: none;
+    width: 52px;
+    height: 32px;
+    border: 2px solid #7a7f8c;
+    border-radius: 16px;
+    background: #0f1115;
+  }
+  .sp .track::after {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #d4d7de;
+  }
+  .sp .sw:has(input:checked) .track {
+    border-color: #6ee7b7;
+    background: #14532d;
+  }
+  .sp .sw:has(input:checked) .track::after {
+    left: 24px;
+    background: #6ee7b7;
+  }
+  .sp .sw:has(input:focus-visible) .track,
+  .sp .chk:has(input:focus-visible) .box {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 3px;
+  }
+  .sp .sw:hover .track {
+    border-color: #b8bdc9;
+  }
+  .sp .chk {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 0 14px;
+    cursor: pointer;
+  }
+  .sp .chk + .chk {
+    border-top: 1px solid #262a33;
+  }
+  .sp .box {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 2px solid #7a7f8c;
+    border-radius: 8px;
+    color: #0b2218;
+    font-weight: 700;
+    font-size: 0.875rem;
+    line-height: 1;
+  }
+  .sp .chk:has(input:checked) .box {
+    border-color: #6ee7b7;
+    background: #6ee7b7;
+  }
+  .sp .chk:has(input:checked) .box::after {
+    content: '✓';
+  }
+  .sp .chk:hover .box {
+    border-color: #d4d7de;
+  }
+  .sp .on,
+  .sp .sel-only {
+    display: none;
+  }
+  .sp .states {
+    display: grid;
+    gap: 10px;
+  }
+  .sp .states h2 {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .sp .states .intro {
+    color: #b8bdc9;
+    font-size: 0.875rem;
+  }
+  .sp .states dl {
+    display: grid;
+    gap: 8px;
+  }
+  .sp .states .s {
+    padding: 10px 12px;
+    border: 1px solid #262a33;
+    border-radius: 10px;
+    background: #14171d;
+  }
+  .sp .states dt {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .sp .states dd {
+    margin-top: 2px;
+    color: #b8bdc9;
+    font-size: 0.875rem;
+  }
+  .sp .primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 20px;
+    border-radius: 24px;
+    border: 1px solid #6ee7b7;
+    background: #14532d;
+    color: #eafff5;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  .sp .primary::-webkit-details-marker {
+    display: none;
+  }
+  .sp .primary:hover {
+    background: #1b6b3a;
+  }
+  .sp .primary:focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 3px;
+  }
+  .sp .tag {
+    display: inline-block;
+    padding: 0 8px;
+    border: 1px solid #3b6fb3;
+    border-radius: 8px;
+    background: #112437;
+    color: #a9d0ff;
+    font-size: 0.75rem;
+  }
+  .sp .sub {
+    font-size: 0.8125rem;
+    color: #b8bdc9;
+  }
+
+  .sp .grid {
+    display: grid;
+    gap: 0;
+  }
+  .sp .body.tight {
+    padding: 12px 4px 16px;
+  }
+  .sp .card.grid {
+    border: 0;
+    background: transparent;
+  }
+  .sp fieldset.g {
+    min-width: 0;
+    padding: 8px 0 12px;
+    border: 0;
+    border-top: 1px solid #262a33;
+  }
+  .sp fieldset.g:first-child {
+    border-top: 0;
+  }
+  .sp fieldset.g legend {
+    float: left;
+    width: 100%;
+    padding: 0 4px 6px;
+    font-weight: 600;
+  }
+  .sp .days {
+    clear: both;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+  }
+  .sp .day {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    min-height: 44px;
+    border: 1px solid #3a3f4b;
+    border-radius: 10px;
+    background: #12151b;
+    color: #b8bdc9;
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+  .sp .day:hover {
+    border-color: #d4d7de;
+  }
+  .sp .day:has(input:checked) {
+    border-color: #6ee7b7;
+    background: #14532d;
+    color: #eafff5;
+    font-weight: 700;
+  }
+  .sp .day:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .nx {
+    padding: 8px 4px 0;
+    color: #b8bdc9;
+    font-size: 0.8125rem;
+  }
+  .sp .nx .y,
+  .sp .nx .n {
+    display: none;
+  }
+  .sp fieldset.g:has(.thu input:checked) .nx .y {
+    display: inline;
+  }
+  .sp fieldset.g:not(:has(.thu input:checked)) .nx .n {
+    display: inline;
+  }
+  .sp .head7 {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 3px;
+    padding: 10px 10px 0;
+    color: #b8bdc9;
+    font-size: 0.6875rem;
+    text-align: center;
+  }
+</style>

@@ -1,0 +1,16 @@
+{
+  "id": "recurring-event--routine-list",
+  "entry": "recurring-event",
+  "title": "List of routines in settings",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A list in settings shows everything that runs by itself, and each row opens the same switch the task’s edit screen has.",
+  "platform": "mobile",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "recurring-event/routine-list.html",
+  "position": 3,
+  "chosen": false,
+  "sourceHash": "62c8f1eddc7c012e2624682a2f3237a10278e577af5c41113a7ca941cfbf3a20"
+}

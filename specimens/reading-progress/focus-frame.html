@@ -1,0 +1,588 @@
+<main class="sp">
+  <div class="head">
+    <h1 class="ttl">How a returned book finds its shelf</h1>
+    <p class="sub">
+      The frame sits on the block you are reading. Press Read to slide it to the
+      next one, or press any block to move the frame without marking.
+    </p>
+  </div>
+  <div role="radiogroup" aria-label="Where you are reading" class="grp">
+    <ol class="doc">
+      <li class="b b1 w10 p">
+        <label class="mark"
+          ><input class="vh" type="radio" name="reading-place" id="fr1" /><span
+            class="face"
+            aria-hidden="true"
+          ></span
+          ><span class="vh">Introduction</span></label
+        >
+        <div class="body">
+          <p>
+            A returned book passes four stations before it is back on a shelf.
+            Knowing what each one looks at tells you where to search when a book
+            goes missing.
+          </p>
+          <label class="advance" aria-hidden="true" for="fr2">Read ▼</label>
+        </div>
+      </li>
+      <li class="b b2 w10 fig">
+        <label class="mark"
+          ><input class="vh" type="radio" name="reading-place" id="fr2" /><span
+            class="face"
+            aria-hidden="true"
+          ></span
+          ><span class="vh">Route diagram</span></label
+        >
+        <div class="body">
+          <div
+            class="route"
+            role="img"
+            aria-label="Drop box, then sorting, then check, then cart, then shelf"
+          >
+            <span>Drop box</span><i aria-hidden="true">→</i><span>Sorting</span
+            ><i aria-hidden="true">→</i><span>Check</span
+            ><i aria-hidden="true">→</i><span>Cart</span
+            ><i aria-hidden="true">→</i><span>Shelf</span>
+          </div>
+          <label class="advance" aria-hidden="true" for="fr3">Read ▼</label>
+        </div>
+      </li>
+      <li class="b b3 w15 list">
+        <label class="mark"
+          ><input class="vh" type="radio" name="reading-place" id="fr3" /><span
+            class="face"
+            aria-hidden="true"
+          ></span
+          ><span class="vh">The four stations</span></label
+        >
+        <div class="body">
+          <ol class="steps">
+            <li><strong>Sorting</strong> reads the barcode and picks a bin.</li>
+            <li><strong>Check</strong> looks at the cover and the pages.</li>
+            <li><strong>Cart</strong> groups books by floor.</li>
+            <li>
+              <strong>Shelf</strong> puts each book where its call number says.
+            </li>
+          </ol>
+          <label class="advance" aria-hidden="true" for="fr4">Read ▼</label>
+        </div>
+      </li>
+      <li class="b b4 w15 tbl">
+        <label class="mark"
+          ><input
+            class="vh"
+            type="radio"
+            name="reading-place"
+            id="fr4"
+            checked
+          /><span class="face" aria-hidden="true"></span
+          ><span class="vh">Where a failure shows up</span></label
+        >
+        <div class="body">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Station</th>
+                <th scope="col">Looks at</th>
+                <th scope="col">If it stops</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Sorting</th>
+                <td>Barcode</td>
+                <td>Unknown book</td>
+              </tr>
+              <tr>
+                <th scope="row">Check</th>
+                <td>Condition</td>
+                <td>Held for repair</td>
+              </tr>
+              <tr>
+                <th scope="row">Cart</th>
+                <td>Floor label</td>
+                <td>Wrong floor</td>
+              </tr>
+              <tr>
+                <th scope="row">Shelf</th>
+                <td>Call number</td>
+                <td>Misplaced</td>
+              </tr>
+            </tbody>
+          </table>
+          <label class="advance" aria-hidden="true" for="fr5">Read ▼</label>
+        </div>
+      </li>
+      <li class="b b5 w10 p">
+        <label class="mark"
+          ><input class="vh" type="radio" name="reading-place" id="fr5" /><span
+            class="face"
+            aria-hidden="true"
+          ></span
+          ><span class="vh">Summary</span></label
+        >
+        <div class="body">
+          <p>
+            Read the stations in order. A book that stopped early is found by
+            the station before the one that never saw it.
+          </p>
+          <label class="advance" aria-hidden="true" for="fr6">Finish ▼</label>
+        </div>
+      </li>
+    </ol>
+    <div class="finish">
+      <label class="pick"
+        ><input class="vh" type="radio" name="reading-place" id="fr6" /><span
+          >Finished reading</span
+        ></label
+      >
+    </div>
+  </div>
+  <div class="status">
+    <span class="cnt"></span
+    ><label class="sw"
+      ><input class="vh" type="checkbox" id="dim" checked /><span
+        class="track"
+        aria-hidden="true"
+      ></span
+      ><span>Dim what is ahead</span></label
+    >
+  </div>
+  <div class="card" role="status">
+    <span class="ringmark" aria-hidden="true">✓</span
+    ><strong>You finished page 2</strong><span class="n"></span>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+    counter-reset: read xp 0;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1,
+  .sp h2,
+  .sp p,
+  .sp ol,
+  .sp ul,
+  .sp table {
+    margin: 0;
+  }
+  .sp ol,
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp .ttl {
+    font-size: 1.125rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .sp .sub {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .doc {
+    display: grid;
+    gap: 0;
+    order: 0;
+  }
+  .sp .b {
+    position: relative;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    column-gap: 8px;
+    padding: 8px 0 12px;
+    min-width: 0;
+  }
+  .sp .body {
+    min-width: 0;
+    padding-top: 8px;
+    overflow-wrap: anywhere;
+  }
+  .sp .mark {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
+  }
+  .sp .face {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: 2px solid #7a7a7a;
+    border-radius: 50%;
+    background: #141414;
+    color: #0e1116;
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .sp .mark:hover .face {
+    border-color: #d4d4d4;
+  }
+  .sp .mark:has(input:focus-visible) .face {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 3px;
+  }
+  .sp .route {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    font-size: 0.875rem;
+  }
+  .sp .route span {
+    padding: 4px 10px;
+    border: 1px solid #4a4a4a;
+    border-radius: 10px;
+  }
+  .sp .route i {
+    font-style: normal;
+    color: #b3b3b3;
+  }
+  .sp .steps {
+    display: grid;
+    gap: 4px;
+    counter-reset: step;
+  }
+  .sp .steps li {
+    counter-increment: step;
+  }
+  .sp .steps li::before {
+    content: counter(step) '. ';
+    color: #b3b3b3;
+  }
+  .sp table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+  .sp th,
+  .sp td {
+    padding: 8px 8px;
+    border: 1px solid #2e2e2e;
+    text-align: left;
+  }
+  .sp thead th {
+    background: #1a1a1a;
+    font-weight: 600;
+  }
+  .sp tbody th {
+    font-weight: 500;
+  }
+  .sp summary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 20px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  .sp summary::-webkit-details-marker {
+    display: none;
+  }
+  .sp summary:hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp summary:focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .pager {
+    order: 2;
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+  }
+  .sp .hint {
+    font-size: 0.875rem;
+    color: #b3b3b3;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sp * {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+
+  .sp .head {
+    order: -2;
+    display: grid;
+    gap: 4px;
+  }
+  .sp .status {
+    order: -1;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 6px 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .cnt {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .sp .cnt::after {
+    content: counter(read) ' / 5 read';
+  }
+  .sp .sw {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 4px;
+    cursor: pointer;
+  }
+  .sp .sw .track {
+    position: relative;
+    width: 44px;
+    height: 26px;
+    border: 2px solid #7a7a7a;
+    border-radius: 13px;
+    background: #141414;
+  }
+  .sp .sw .track::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #d4d4d4;
+  }
+  .sp .sw:has(input:checked) .track {
+    border-color: #5bd0ff;
+    background: #0e3a4a;
+  }
+  .sp .sw:has(input:checked) .track::after {
+    left: 21px;
+    background: #5bd0ff;
+  }
+  .sp .sw:has(input:focus-visible) .track {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 3px;
+  }
+  .sp .doc .mark {
+    position: static;
+  }
+  .sp .doc .mark::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    cursor: pointer;
+  }
+  .sp .b {
+    border: 2px solid transparent;
+    border-radius: 12px;
+    padding-right: 8px;
+    padding-bottom: 20px;
+  }
+  .sp .doc .b input.vh {
+    pointer-events: none;
+  }
+  .sp .b:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .face {
+    border-radius: 50%;
+  }
+  .sp .face::after {
+    content: '';
+  }
+  .sp .b:has(~ .b input:checked) .face,
+  .sp:has(#fr6:checked) .face {
+    border-color: #5bd0ff;
+    background: #5bd0ff;
+  }
+  .sp .b:has(~ .b input:checked) .face::after,
+  .sp:has(#fr6:checked) .face::after {
+    content: '✓';
+  }
+  .sp .b:has(~ .b input:checked),
+  .sp:has(#fr6:checked) .b {
+    counter-increment: read;
+  }
+  .sp .b:has(input:checked) {
+    border-color: #5bd0ff;
+    background: rgba(91, 208, 255, 0.06);
+    box-shadow: 0 0 18px rgba(91, 208, 255, 0.25);
+  }
+  .sp .b:has(input:checked) .face {
+    border-color: #5bd0ff;
+  }
+  .sp .b:has(input:checked) .face::after {
+    content: '●';
+    color: #5bd0ff;
+    font-size: 0.625rem;
+  }
+  .sp:has(#dim:checked) .b:has(input:checked) ~ .b {
+    opacity: 0.45;
+  }
+  .sp .advance {
+    position: absolute;
+    right: 8px;
+    bottom: -22px;
+    z-index: 1;
+    display: none;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #5bd0ff;
+    border-radius: 22px;
+    background: #0e3a4a;
+    color: #e6f8ff;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sp .advance:hover {
+    background: #14566e;
+  }
+  .sp .b:has(input:checked) .advance {
+    display: inline-flex;
+  }
+  .sp .b:has(input:checked) {
+    margin-bottom: 20px;
+  }
+  .sp .finish {
+    order: 2;
+  }
+  .sp .finish .pick {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 20px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sp .finish .pick:hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .finish .pick:has(input:checked) {
+    border-color: #5bd0ff;
+    background: #0e3a4a;
+  }
+  .sp .finish .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .card {
+    order: 3;
+    display: none;
+    justify-items: center;
+    gap: 8px;
+    padding: 20px;
+    border: 1px solid #5bd0ff;
+    border-radius: 12px;
+    background: #0b2530;
+    text-align: center;
+  }
+  .sp:has(#fr6:checked) .card {
+    display: grid;
+  }
+  .sp .ringmark {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border: 3px solid #5bd0ff;
+    border-radius: 50%;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #5bd0ff;
+  }
+  .sp .card .n::after {
+    content: 'You marked ' counter(read) ' of 5 blocks as read.';
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .b {
+      transition:
+        background-color 200ms ease-out,
+        box-shadow 200ms ease-out,
+        border-color 200ms ease-out,
+        opacity 200ms ease-out;
+    }
+    .sp:has(#fr6:checked) .ringmark {
+      animation: pop 450ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+    }
+  }
+  @keyframes pop {
+    from {
+      transform: scale(0.4);
+      opacity: 0;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+</style>

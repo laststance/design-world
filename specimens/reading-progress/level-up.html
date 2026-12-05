@@ -1,0 +1,505 @@
+<main class="sp">
+  <div class="head">
+    <h1 class="ttl">How a returned book finds its shelf</h1>
+    <p class="sub">
+      Marking a block gives experience: code and tables count 15, the rest 10.
+      The arrow points at the block to read next.
+    </p>
+  </div>
+  <ol class="doc">
+    <li class="b b1 w10 p">
+      <span class="cur" aria-hidden="true">▶</span
+      ><label class="mark"
+        ><input class="vh" type="checkbox" /><span
+          class="face"
+          aria-hidden="true"
+        ></span
+        ><span class="vh">Mark “Introduction” as read</span></label
+      ><span class="gain" aria-hidden="true">+10 EXP</span>
+      <div class="body">
+        <p>
+          A returned book passes four stations before it is back on a shelf.
+          Knowing what each one looks at tells you where to search when a book
+          goes missing.
+        </p>
+      </div>
+    </li>
+    <li class="b b2 w10 fig">
+      <span class="cur" aria-hidden="true">▶</span
+      ><label class="mark"
+        ><input class="vh" type="checkbox" /><span
+          class="face"
+          aria-hidden="true"
+        ></span
+        ><span class="vh">Mark “Route diagram” as read</span></label
+      ><span class="gain" aria-hidden="true">+10 EXP</span>
+      <div class="body">
+        <div
+          class="route"
+          role="img"
+          aria-label="Drop box, then sorting, then check, then cart, then shelf"
+        >
+          <span>Drop box</span><i aria-hidden="true">→</i><span>Sorting</span
+          ><i aria-hidden="true">→</i><span>Check</span
+          ><i aria-hidden="true">→</i><span>Cart</span
+          ><i aria-hidden="true">→</i><span>Shelf</span>
+        </div>
+      </div>
+    </li>
+    <li class="b b3 w15 list">
+      <span class="cur" aria-hidden="true">▶</span
+      ><label class="mark"
+        ><input class="vh" type="checkbox" /><span
+          class="face"
+          aria-hidden="true"
+        ></span
+        ><span class="vh">Mark “The four stations” as read</span></label
+      ><span class="gain" aria-hidden="true">+15 EXP</span>
+      <div class="body">
+        <ol class="steps">
+          <li><strong>Sorting</strong> reads the barcode and picks a bin.</li>
+          <li><strong>Check</strong> looks at the cover and the pages.</li>
+          <li><strong>Cart</strong> groups books by floor.</li>
+          <li>
+            <strong>Shelf</strong> puts each book where its call number says.
+          </li>
+        </ol>
+      </div>
+    </li>
+    <li class="b b4 w15 tbl">
+      <span class="cur" aria-hidden="true">▶</span
+      ><label class="mark"
+        ><input class="vh" type="checkbox" /><span
+          class="face"
+          aria-hidden="true"
+        ></span
+        ><span class="vh">Mark “Where a failure shows up” as read</span></label
+      ><span class="gain" aria-hidden="true">+15 EXP</span>
+      <div class="body">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Station</th>
+              <th scope="col">Looks at</th>
+              <th scope="col">If it stops</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Sorting</th>
+              <td>Barcode</td>
+              <td>Unknown book</td>
+            </tr>
+            <tr>
+              <th scope="row">Check</th>
+              <td>Condition</td>
+              <td>Held for repair</td>
+            </tr>
+            <tr>
+              <th scope="row">Cart</th>
+              <td>Floor label</td>
+              <td>Wrong floor</td>
+            </tr>
+            <tr>
+              <th scope="row">Shelf</th>
+              <td>Call number</td>
+              <td>Misplaced</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </li>
+    <li class="b b5 w10 p">
+      <span class="cur" aria-hidden="true">▶</span
+      ><label class="mark"
+        ><input class="vh" type="checkbox" /><span
+          class="face"
+          aria-hidden="true"
+        ></span
+        ><span class="vh">Mark “Summary” as read</span></label
+      ><span class="gain" aria-hidden="true">+10 EXP</span>
+      <div class="body">
+        <p>
+          Read the stations in order. A book that stopped early is found by the
+          station before the one that never saw it.
+        </p>
+      </div>
+    </li>
+  </ol>
+  <div class="status">
+    <div class="row"><span class="lv">Lv 3</span><span class="xp"></span></div>
+    <div class="segs" aria-hidden="true">
+      <i class="s s1"></i><i class="s s2"></i><i class="s s3 w15"></i
+      ><i class="s s4 w15"></i><i class="s s5"></i>
+    </div>
+  </div>
+  <details class="fin">
+    <summary>Next page</summary>
+    <div class="win" role="status">
+      <strong>LEVEL UP</strong><span>Lv 3 ▶ Lv 4</span><span class="a"></span
+      ><span class="e"></span>
+    </div>
+  </details>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+    counter-reset: read xp 0;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1,
+  .sp h2,
+  .sp p,
+  .sp ol,
+  .sp ul,
+  .sp table {
+    margin: 0;
+  }
+  .sp ol,
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp .ttl {
+    font-size: 1.125rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .sp .sub {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .doc {
+    display: grid;
+    gap: 0;
+    order: 0;
+  }
+  .sp .b {
+    position: relative;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    column-gap: 8px;
+    padding: 8px 0 12px;
+    min-width: 0;
+  }
+  .sp .body {
+    min-width: 0;
+    padding-top: 8px;
+    overflow-wrap: anywhere;
+  }
+  .sp .mark {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
+  }
+  .sp .face {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: 2px solid #7a7a7a;
+    border-radius: 50%;
+    background: #141414;
+    color: #0e1116;
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .sp .mark:hover .face {
+    border-color: #d4d4d4;
+  }
+  .sp .mark:has(input:focus-visible) .face {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 3px;
+  }
+  .sp .route {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    font-size: 0.875rem;
+  }
+  .sp .route span {
+    padding: 4px 10px;
+    border: 1px solid #4a4a4a;
+    border-radius: 10px;
+  }
+  .sp .route i {
+    font-style: normal;
+    color: #b3b3b3;
+  }
+  .sp .steps {
+    display: grid;
+    gap: 4px;
+    counter-reset: step;
+  }
+  .sp .steps li {
+    counter-increment: step;
+  }
+  .sp .steps li::before {
+    content: counter(step) '. ';
+    color: #b3b3b3;
+  }
+  .sp table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+  .sp th,
+  .sp td {
+    padding: 8px 8px;
+    border: 1px solid #2e2e2e;
+    text-align: left;
+  }
+  .sp thead th {
+    background: #1a1a1a;
+    font-weight: 600;
+  }
+  .sp tbody th {
+    font-weight: 500;
+  }
+  .sp summary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 20px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  .sp summary::-webkit-details-marker {
+    display: none;
+  }
+  .sp summary:hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp summary:focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .pager {
+    order: 2;
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+  }
+  .sp .hint {
+    font-size: 0.875rem;
+    color: #b3b3b3;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sp * {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+
+  .sp .head {
+    order: -2;
+    display: grid;
+    gap: 4px;
+  }
+  .sp .status {
+    order: -1;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: grid;
+    gap: 8px;
+    padding: 10px 12px;
+    border: 2px solid #8fa8ff;
+    border-radius: 6px;
+    background: #121a3a;
+  }
+  .sp .status .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .sp .lv {
+    font-weight: 700;
+    color: #ffd966;
+  }
+  .sp .xp::after {
+    content: counter(xp) ' / 60 EXP';
+  }
+  .sp .segs {
+    display: flex;
+    gap: 3px;
+  }
+  .sp .s {
+    flex: 10 1 0;
+    height: 10px;
+    background: #2b3566;
+  }
+  .sp .s.w15 {
+    flex-grow: 15;
+  }
+  .sp:has(.b1 input:checked) .s1,
+  .sp:has(.b2 input:checked) .s2,
+  .sp:has(.b3 input:checked) .s3,
+  .sp:has(.b4 input:checked) .s4,
+  .sp:has(.b5 input:checked) .s5 {
+    background: #6fd0ff;
+  }
+  .sp .b.w10:has(input:checked) {
+    counter-increment: read 1 xp 10;
+  }
+  .sp .b.w15:has(input:checked) {
+    counter-increment: read 1 xp 15;
+  }
+  .sp .face {
+    border-radius: 4px;
+    border-color: #8fa8ff;
+    background: #121a3a;
+  }
+  .sp .b:has(input:checked) .face {
+    background: #ffd966;
+    border-color: #ffd966;
+  }
+  .sp .b:has(input:checked) .face::after {
+    content: '✓';
+  }
+  .sp .cur {
+    position: absolute;
+    left: -2px;
+    top: 18px;
+    display: none;
+    color: #ffd966;
+    font-size: 0.875rem;
+  }
+  .sp .b:has(input:checked) + .b:not(:has(input:checked)) .cur,
+  .sp .b1:not(:has(input:checked)) .cur {
+    display: block;
+  }
+  .sp .gain {
+    position: absolute;
+    left: 52px;
+    top: 0;
+    padding: 0 6px;
+    border-radius: 4px;
+    background: #ffd966;
+    color: #1d1608;
+    font-size: 0.75rem;
+    font-weight: 700;
+    visibility: hidden;
+  }
+  .sp .fin {
+    order: 2;
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+  }
+  .sp .win {
+    display: grid;
+    gap: 4px;
+    width: 100%;
+    padding: 16px;
+    border: 3px double #e8ecff;
+    border-radius: 6px;
+    background: #121a3a;
+  }
+  .sp .win strong {
+    font-size: 1.25rem;
+    letter-spacing: 0.2em;
+    color: #ffd966;
+  }
+  .sp .win .a::after {
+    content: 'Blocks read +' counter(read);
+  }
+  .sp .win .e::after {
+    content: 'EXP +' counter(xp);
+  }
+  .sp summary {
+    border-radius: 6px;
+    border-color: #8fa8ff;
+    background: #121a3a;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .b:has(input:checked) .gain {
+      visibility: visible;
+      animation: rise 900ms ease-out both;
+    }
+    .sp .s {
+      transition: background-color 250ms ease-out;
+    }
+    .sp details[open] .win {
+      animation: flash 600ms ease-out both;
+    }
+  }
+  @keyframes rise {
+    0% {
+      opacity: 1;
+      transform: translateY(10px);
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-14px);
+    }
+  }
+  @keyframes flash {
+    0% {
+      background: #e8ecff;
+    }
+    100% {
+      background: #121a3a;
+    }
+  }
+</style>

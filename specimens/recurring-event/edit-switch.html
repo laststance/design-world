@@ -1,0 +1,443 @@
+<main class="sp">
+  <div class="phone">
+    <div class="top">
+      <span>Edit task</span><span class="sub">Reading</span>
+    </div>
+    <div class="body">
+      <div class="card">
+        <label class="field"
+          ><span class="lbl">Name</span
+          ><input type="text" value="Reading" aria-label="Name" /></label
+        ><label class="field"
+          ><span class="lbl">Category</span
+          ><select aria-label="Category">
+            <option>Life</option>
+            <option>Work</option>
+            <option>Study</option>
+          </select></label
+        >
+      </div>
+      <div class="card">
+        <label class="sw"
+          ><input
+            class="vh"
+            type="checkbox"
+            role="switch"
+            id="auto"
+            checked /><span>Add every day, automatically</span
+          ><span class="track" aria-hidden="true"></span
+        ></label>
+        <p class="help off-only">This task is not added to a day by itself.</p>
+        <p class="help on-only">
+          From tomorrow the task is added to each day as not done. Turn it off
+          to stop; what is already done stays.
+        </p>
+        <div class="skip-row">
+          <label class="chk"
+            ><input class="vh" type="checkbox" id="skip" /><span
+              class="box"
+              aria-hidden="true"
+            ></span
+            ><span>Leave it out of today only</span></label
+          >
+        </div>
+      </div>
+      <div class="card today">
+        <div class="item">
+          <span class="name">Reading</span
+          ><span class="gone">Left out of today</span>
+        </div>
+        <p class="today-note">
+          <span class="on-only"
+            >Next added: tomorrow. Today’s choice is not undone by reopening the
+            app.</span
+          ><span class="off-only">Not added on any day.</span>
+        </p>
+      </div>
+    </div>
+  </div>
+  <section class="states" aria-labelledby="st-h">
+    <h2 id="st-h">States</h2>
+    <p class="intro">
+      The screen on the left is live. Each state the idea has is named here.
+    </p>
+    <dl>
+      <div class="s">
+        <dt>Off</dt>
+        <dd>
+          The switch is empty and the note says the task is not added to a day
+          by itself.
+        </dd>
+      </div>
+      <div class="s">
+        <dt>On</dt>
+        <dd>
+          The switch is green and the note says what will happen from tomorrow:
+          added as not done, never as done.
+        </dd>
+      </div>
+      <div class="s">
+        <dt>Left out of today only</dt>
+        <dd>
+          A second check box, shown while the switch is on, takes today’s copy
+          off the list. The task stays on the routine and comes back tomorrow.
+        </dd>
+      </div>
+      <div class="s">
+        <dt>Hover and focus</dt>
+        <dd>
+          The switch’s edge brightens under the pointer, and a blue ring stands
+          off it while the keyboard is on it.
+        </dd>
+      </div>
+      <div class="s">
+        <dt>Press</dt>
+        <dd>
+          Space or a tap flips the switch at once; there is no Save to forget.
+        </dd>
+      </div>
+    </dl>
+  </section>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 52rem;
+    min-width: 0;
+    display: grid;
+    gap: 20px;
+    align-items: start;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  @media (min-width: 52rem) {
+    .sp {
+      grid-template-columns: 22rem minmax(0, 1fr);
+    }
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1,
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul,
+  .sp dl,
+  .sp dd,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp .phone {
+    width: 100%;
+    max-width: 22rem;
+    min-width: 0;
+    margin: 0 auto;
+    border: 2px solid #3a3f4b;
+    border-radius: 28px;
+    background: #0f1115;
+    overflow: hidden;
+  }
+  .sp .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 52px;
+    padding: 0 18px;
+    border-bottom: 1px solid #23262e;
+    font-weight: 600;
+  }
+  .sp .body {
+    display: grid;
+    gap: 14px;
+    padding: 16px 14px 20px;
+  }
+  .sp .card {
+    border: 1px solid #262a33;
+    border-radius: 14px;
+    background: #171a21;
+  }
+  .sp .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 52px;
+    padding: 0 14px;
+  }
+  .sp .row + .row {
+    border-top: 1px solid #262a33;
+  }
+  .sp .lbl {
+    color: #b8bdc9;
+    font-size: 0.875rem;
+  }
+  .sp .help {
+    padding: 0 14px 12px;
+    color: #b8bdc9;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+  .sp .field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 52px;
+    padding: 0 14px;
+  }
+  .sp .field input[type='text'],
+  .sp .field select {
+    min-width: 0;
+    width: 55%;
+    min-height: 44px;
+    padding: 0 10px;
+    border: 1px solid #3a3f4b;
+    border-radius: 10px;
+    background: #0f1115;
+    color: #f5f5f5;
+    font: inherit;
+  }
+  .sp .field input:focus-visible,
+  .sp .field select:focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .field + .field,
+  .sp .field + .sw {
+    border-top: 1px solid #262a33;
+  }
+  .sp .sw {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 56px;
+    padding: 6px 14px;
+    cursor: pointer;
+  }
+  .sp .sw + .sw {
+    border-top: 1px solid #262a33;
+  }
+  .sp .track {
+    position: relative;
+    flex: none;
+    width: 52px;
+    height: 32px;
+    border: 2px solid #7a7f8c;
+    border-radius: 16px;
+    background: #0f1115;
+  }
+  .sp .track::after {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #d4d7de;
+  }
+  .sp .sw:has(input:checked) .track {
+    border-color: #6ee7b7;
+    background: #14532d;
+  }
+  .sp .sw:has(input:checked) .track::after {
+    left: 24px;
+    background: #6ee7b7;
+  }
+  .sp .sw:has(input:focus-visible) .track,
+  .sp .chk:has(input:focus-visible) .box {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 3px;
+  }
+  .sp .sw:hover .track {
+    border-color: #b8bdc9;
+  }
+  .sp .chk {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 0 14px;
+    cursor: pointer;
+  }
+  .sp .chk + .chk {
+    border-top: 1px solid #262a33;
+  }
+  .sp .box {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 2px solid #7a7f8c;
+    border-radius: 8px;
+    color: #0b2218;
+    font-weight: 700;
+    font-size: 0.875rem;
+    line-height: 1;
+  }
+  .sp .chk:has(input:checked) .box {
+    border-color: #6ee7b7;
+    background: #6ee7b7;
+  }
+  .sp .chk:has(input:checked) .box::after {
+    content: '✓';
+  }
+  .sp .chk:hover .box {
+    border-color: #d4d7de;
+  }
+  .sp .on,
+  .sp .sel-only {
+    display: none;
+  }
+  .sp .states {
+    display: grid;
+    gap: 10px;
+  }
+  .sp .states h2 {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .sp .states .intro {
+    color: #b8bdc9;
+    font-size: 0.875rem;
+  }
+  .sp .states dl {
+    display: grid;
+    gap: 8px;
+  }
+  .sp .states .s {
+    padding: 10px 12px;
+    border: 1px solid #262a33;
+    border-radius: 10px;
+    background: #14171d;
+  }
+  .sp .states dt {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .sp .states dd {
+    margin-top: 2px;
+    color: #b8bdc9;
+    font-size: 0.875rem;
+  }
+  .sp .primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 20px;
+    border-radius: 24px;
+    border: 1px solid #6ee7b7;
+    background: #14532d;
+    color: #eafff5;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  .sp .primary::-webkit-details-marker {
+    display: none;
+  }
+  .sp .primary:hover {
+    background: #1b6b3a;
+  }
+  .sp .primary:focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 3px;
+  }
+  .sp .tag {
+    display: inline-block;
+    padding: 0 8px;
+    border: 1px solid #3b6fb3;
+    border-radius: 8px;
+    background: #112437;
+    color: #a9d0ff;
+    font-size: 0.75rem;
+  }
+  .sp .sub {
+    font-size: 0.8125rem;
+    color: #b8bdc9;
+  }
+
+  .sp:has(#auto:checked) .on-only {
+    display: block;
+  }
+  .sp .on-only {
+    display: none;
+  }
+  .sp:has(#auto:checked) .off-only {
+    display: none;
+  }
+  .sp .skip-row {
+    display: none;
+  }
+  .sp:has(#auto:checked) .skip-row {
+    display: block;
+    border-top: 1px solid #262a33;
+  }
+  .sp .today .item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 52px;
+    padding: 0 14px;
+  }
+  .sp:has(#skip:checked) .today .name {
+    text-decoration: line-through;
+    color: #8b909c;
+  }
+  .sp .today .gone {
+    display: none;
+    color: #f5b8b8;
+    font-size: 0.8125rem;
+  }
+  .sp:has(#skip:checked) .today .gone {
+    display: inline;
+  }
+  .sp .today-note {
+    padding: 0 14px 12px;
+    color: #b8bdc9;
+    font-size: 0.8125rem;
+  }
+</style>

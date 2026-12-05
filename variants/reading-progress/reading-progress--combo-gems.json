@@ -1,0 +1,16 @@
+{
+  "id": "reading-progress--combo-gems",
+  "entry": "reading-progress",
+  "title": "Gems and a combo",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Marks made soon after each other build a combo that runs out when the reader waits too long, and the finish gives stars.",
+  "platform": "desktop",
+  "movesByItself": true,
+  "stillState": "closed",
+  "specimen": "reading-progress/ComboGems.tsx",
+  "position": 4,
+  "chosen": false,
+  "sourceHash": "abdafe4a33818ae018e77fa8df8682d300599b95a0cf9fbb148390ce3dc7647f"
+}
