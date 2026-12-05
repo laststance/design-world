@@ -87,7 +87,7 @@ export default function WalletFirstModal({
             </h1>
             <p className="text-sm text-neutral-300">7 supporters</p>
           </header>
-          <p className="max-w-[60ch] text-base text-neutral-200">
+          <p className="max-w-[30rem] text-base text-neutral-200">
             A small maker of garden tools. Your support pays for the next batch
             of seed trays.
           </p>

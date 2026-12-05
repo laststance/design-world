@@ -94,7 +94,7 @@ export function RootPaint({ theme }: RootPaintProps): ReactElement {
         >
           Paint the root
         </h2>
-        <p className="max-w-[34ch] text-sm text-neutral-300">
+        <p className="max-w-[17rem] text-sm text-neutral-300">
           A pull past the top edge shows the root element, so it takes the
           theme's page colour too.
         </p>
