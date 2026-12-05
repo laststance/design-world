@@ -34,7 +34,25 @@ function buttonAt(box: {
   return { button, scrolls }
 }
 
-test('brings a focused button that reaches past the right edge of a 390 px window wholly into view', () => {
+/**
+ * Presses the Tab key down on the document, as a browser does before it moves the focus.
+ *
+ * @returns Nothing; the key stays down until {@link releaseKey} is called.
+ */
+function pressTabKey(): void {
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }))
+}
+
+/**
+ * Lets go of the key that is down.
+ *
+ * @returns Nothing.
+ */
+function releaseKey(): void {
+  document.dispatchEvent(new KeyboardEvent('keyup', { key: 'Tab' }))
+}
+
+test('brings a button that Tab reaches, and that reaches past the right edge of a 390 px window, wholly into view', () => {
   // Arrange
   const disconnect = revealFocusedElements(window)
   onTestFinished(disconnect)
@@ -48,14 +66,16 @@ test('brings a focused button that reaches past the right edge of a 390 px windo
   })
 
   // Act
+  pressTabKey()
   button.focus()
+  releaseKey()
 
   // Assert
   expect(scrolls).toHaveBeenCalledTimes(1)
   expect(scrolls).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest' })
 })
 
-test('leaves a focused button that lies wholly inside the window where the browser put it', () => {
+test('leaves a button that Tab reaches and that lies wholly inside the window where the browser put it', () => {
   // Arrange
   const disconnect = revealFocusedElements(window)
   onTestFinished(disconnect)
@@ -69,13 +89,15 @@ test('leaves a focused button that lies wholly inside the window where the brows
   })
 
   // Act
+  pressTabKey()
   button.focus()
+  releaseKey()
 
   // Assert
   expect(scrolls).not.toHaveBeenCalled()
 })
 
-test('brings in a focused button that hangs below the bottom of a 720 px window', () => {
+test('brings in a button that Tab reaches and that hangs below the bottom of a 720 px window', () => {
   // Arrange
   const disconnect = revealFocusedElements(window)
   onTestFinished(disconnect)
@@ -89,10 +111,54 @@ test('brings in a focused button that hangs below the bottom of a 720 px window'
   })
 
   // Act
+  pressTabKey()
   button.focus()
+  releaseKey()
 
   // Assert
   expect(scrolls).toHaveBeenCalledTimes(1)
+})
+
+test('leaves a button where it stands when the focus moves with no Tab key, as a specimen does at its start and a menu does when it opens', () => {
+  // Arrange
+  const disconnect = revealFocusedElements(window)
+  onTestFinished(disconnect)
+  window.innerWidth = 390
+  window.innerHeight = 844
+  const { button, scrolls } = buttonAt({
+    left: 272,
+    top: 900,
+    right: 408,
+    bottom: 944,
+  })
+
+  // Act
+  button.focus()
+
+  // Assert
+  expect(scrolls).not.toHaveBeenCalled()
+})
+
+test('stops bringing buttons into view once the Tab key is let go', () => {
+  // Arrange
+  const disconnect = revealFocusedElements(window)
+  onTestFinished(disconnect)
+  window.innerWidth = 390
+  window.innerHeight = 844
+  const { button, scrolls } = buttonAt({
+    left: 272,
+    top: 256,
+    right: 408,
+    bottom: 300,
+  })
+
+  // Act
+  pressTabKey()
+  releaseKey()
+  button.focus()
+
+  // Assert
+  expect(scrolls).not.toHaveBeenCalled()
 })
 
 test('stops bringing buttons into view once it is disconnected', () => {
@@ -109,7 +175,9 @@ test('stops bringing buttons into view once it is disconnected', () => {
 
   // Act
   disconnect()
+  pressTabKey()
   button.focus()
+  releaseKey()
 
   // Assert
   expect(scrolls).not.toHaveBeenCalled()
