@@ -1,9 +1,12 @@
 /**
- * The page tree: the panel that lists every entry beside a page of the site (Blume's drawer, the sidebar from 64rem
- * up). It is one list of links, the same on every page of the site (`site-rules.spec.ts` holds each page to that), so
- * a rule that goes through every control of every page goes through the tree on the first page of each part of the
- * build's pages, and through the rest of each page on every page: the tree's own links would otherwise be read again
- * on each page, and the cost of such a rule would grow with the square of the entries.
+ * The page tree: the panel that lists the pages beside a page of the site (Blume's drawer, the sidebar from 64rem
+ * up). It is one list of links, the same on every page of the site but for the entries of the group the page is in: each
+ * group is a disclosure that shows its entries only where it holds the page on screen, and its own page, "Overview of
+ * ...", in every page (`site-rules.spec.ts` holds each page to that). So a rule that goes through every control of every
+ * page goes through the tree on the first page of each part of the build's pages, and through the rest of each page on
+ * every page: the tree's own links would otherwise be read again on each page, and the cost of such a rule would grow
+ * with the square of the entries. The entries of the group of a part's first page are read with it, so that the groups
+ * of the parts' first pages are the ones whose entries a rule has walked.
  *
  * Read by the rules that walk the controls of the pages (`site-rules.spec.ts`).
  */

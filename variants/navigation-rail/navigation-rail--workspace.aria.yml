@@ -3,7 +3,7 @@
   - paragraph: Press a destination to change the pane, and Menu to move the labels from under the icons to beside them. Reports is off on this plan and says so when it is pressed. Nothing is saved.
   - region "Try it":
     - navigation "Main":
-      - button "Menu" [expanded]
+      - button "Menu"
       - button "Compose"
       - list:
         - listitem:

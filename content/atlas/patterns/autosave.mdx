@@ -1,0 +1,107 @@
+---
+title: 'Autosave'
+description: "Autosave keeps a reader's work continuously without a save action, usually with a quiet status line that reports whether the work is saving, saved or could not be saved."
+type: term
+mode: wide
+area: patterns
+otherNames:
+  - 'Auto-save'
+  - 'Saving indicator'
+  - 'All changes saved'
+  - 'Draft saving'
+describedAs:
+  - 'a document that keeps itself without you ever pressing save, with a small line saying it is saved'
+  - 'the little note near the top of an editor that says saving and then all changes saved'
+  - 'your draft coming back after a crash because the app was saving it all along'
+  - 'a form that remembers what you typed a moment ago without a button'
+  - 'a status that warns you when the last edits did not get stored'
+describedAsJa:
+  - '保存ボタンを押さなくても、自分で保存してくれる書類'
+  - 'エディタの上のほうに出る「保存中」から「すべての変更を保存しました」に変わる小さな表示'
+  - 'アプリが裏で保存していたので、落ちたあとにも下書きが残っていること'
+  - 'ボタンがなくても、少し前に入力した内容を覚えてくれるフォーム'
+  - '直前の編集が保存できなかったときに知らせてくれる表示'
+notTheSameAs:
+  - entry: autofill
+    difference: 'autofill puts values the browser remembered into empty fields; autosave keeps what the reader has typed so far'
+  - entry: form-field
+    difference: 'a form field is the control a person types into; autosave is what keeps its content without a press on a save button'
+usedFor: 'Documents, drafts, notes, settings and forms a person can freely revise use it, so that nobody has to decide when to save. The work is committed on a short pause after typing stops, and the only trace of the old Save button is a status line. That line must be honest about saving, saved and failed, because a green mark that stays up after a dropped connection turns an interruption into lost work.'
+checks:
+  - 'The status line names all three outcomes in words: saving, saved, and could not save, and no state is told by a colour alone.'
+  - "A failed save is shown at once, keeps the reader's words in the box, offers Retry, and tries again by itself when the connection is back."
+  - 'Every key starts the short wait again, so that typing in bursts makes one save and does not save half-typed words on every key.'
+  - 'The box stays editable while a save is in flight, and words typed meanwhile are saved next.'
+  - 'An action that is expensive or irreversible, such as publishing or paying, keeps an explicit button and is not autosaved.'
+read:
+  - title: 'Autosave'
+    url: 'https://vocab.design/autosave'
+    publisher: 'vocab.design'
+    kind: 'Reference'
+    lookFor: 'the heading "Autosave", the status line with its three honest states, why a stale green mark is worse than none, and when autosave suits badly'
+  - title: 'Autosave'
+    url: 'https://ui-patterns.com/patterns/autosave'
+    publisher: 'UI Patterns'
+    kind: 'Pattern'
+    lookFor: 'the solution of saving user input at fixed intervals or at events of interest, and the advice to keep the Save button so that users feel safe'
+  - title: 'Autosave'
+    url: 'https://en.wikipedia.org/wiki/Autosave'
+    publisher: 'Wikipedia'
+    kind: 'Reference'
+    lookFor: 'the definition of autosave as a function that automatically saves the current changes to prevent data loss'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - auto-save
+    - saving indicator
+    - all changes saved
+    - draft saving
+    - document
+    - keeps
+    - itself
+    - without
+    - you
+    - ever
+    - pressing
+    - save
+    - small
+    - line
+    - saying
+    - little
+    - note
+    - near
+    - top
+    - editor
+    - says
+    - your
+    - coming
+    - back
+    - crash
+    - because
+    - app
+    - was
+    - along
+    - form
+    - remembers
+    - what
+    - typed
+    - moment
+    - ago
+    - button
+    - status
+    - warns
+    - last
+    - edits
+    - did
+    - get
+    - stored
+    - 保存ボタンを押さなくても、自分で保存してくれる書類
+    - エディタの上のほうに出る「保存中」から「すべての変更を保存しました」に変わる小さな表示
+    - アプリが裏で保存していたので、落ちたあとにも下書きが残っていること
+    - ボタンがなくても、少し前に入力した内容を覚えてくれるフォーム
+    - 直前の編集が保存できなかったときに知らせてくれる表示
+---
+
+<EntryPage />

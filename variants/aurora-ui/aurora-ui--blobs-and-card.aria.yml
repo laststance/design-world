@@ -1,0 +1,39 @@
+- main:
+  - heading "Aurora UI" [level=1]
+  - paragraph: A backdrop of a few big, soft blobs of colour that overlap and glow. Switch the base, the drift and the grain, and notice that the words always sit on a surface of their own.
+  - group "Base":
+    - text: Base
+    - radio "● Dark" [checked]
+    - text: ● Dark
+    - radio "○ Light"
+    - text: ○ Light
+  - group "Drift":
+    - text: Drift
+    - radio "● Still" [checked]
+    - text: ● Still
+    - radio "○ Drifting"
+    - text: ○ Drifting
+  - group "Grain":
+    - text: Grain
+    - radio "● Smooth" [checked]
+    - text: ● Smooth
+    - radio "○ Grainy"
+    - text: ○ Grainy
+  - paragraph: "Your system asks for reduced motion: the blobs stay where they are, and Drifting changes nothing."
+  - heading "The backdrop with a card on it" [level=2]
+  - paragraph: Weekly summary
+  - paragraph: Four new notes and two reminders for Friday.
+  - paragraph: four circles, blur 56 px, overlapping on a flat base
+  - paragraph: Where two blobs overlap they make a colour the palette never named, which is why the backdrop reads as light and not as a fill.
+  - heading "White text on three places of the backdrop" [level=2]
+  - list:
+    - listitem:
+      - strong: "10.4 : 1"
+      - text: deep blue. Passes.
+    - listitem:
+      - strong: "5.7 : 1"
+      - text: violet. Passes.
+    - listitem:
+      - strong: "1.8 : 1"
+      - text: bright cyan. Fails.
+  - paragraph: The contrast changes across the backdrop, so a line of text laid straight on it passes in one place and fails in the next. Give the words a surface or a scrim of their own.

@@ -1,0 +1,104 @@
+---
+title: 'Asymmetric easing'
+description: 'Asymmetric easing gives a state change and its reverse different curves or durations, usually a slower entrance that slows into place and a quicker exit that speeds away, so that the two directions do not feel identical.'
+type: term
+mode: wide
+area: motion
+otherNames:
+  - 'Asymmetric duration'
+  - 'Directional easing'
+  - 'In and out curves'
+describedAs:
+  - 'a panel that glides in gently but snaps away fast when you close it'
+  - 'opening and closing that do not feel like the same animation played backwards'
+  - 'a menu that takes its time to arrive and leaves in a quick flick'
+  - 'a popup whose exit is shorter and sharper than its entrance'
+  - 'motion with a soft landing on the way in and a brisk departure on the way out'
+describedAsJa:
+  - 'ゆっくり滑り込んできて、閉じるときはさっと消えるパネル'
+  - '開くときと閉じるときで、同じアニメーションの逆再生には感じない動き'
+  - '出てくるときは余裕があり、引っ込むときは素早いメニュー'
+  - '出現より消えるほうが短くて鋭いポップアップ'
+  - '入るときはふんわり着地して、出るときはきびきびと去っていく動き'
+notTheSameAs:
+  - entry: easing
+    difference: 'easing is the speed curve of one move; asymmetric easing is the choice to give the move and its reverse different curves or times'
+  - entry: ease-out
+    difference: 'ease-out is one curve that starts fast and ends slow, and it is the usual entrance half of an asymmetric pair'
+  - entry: animation-duration
+    difference: 'duration is how long a move takes; asymmetric easing also changes the curve, and makes the two directions differ'
+usedFor: 'Menus, popovers, toasts, sheets and dialogs use it. Something arriving is new, so it gets a moment and a landing that slows; something leaving has been dealt with, so it goes quickly. A common pair is about 250 ms easing out for the entrance and about 200 ms easing in for the exit, written once as motion tokens. A drawer that follows a finger stays symmetric.'
+checks:
+  - 'An entrance and its exit use different curves, or different durations, or both.'
+  - 'The entrance decelerates into place and the exit accelerates away, and the exit is not longer than the entrance.'
+  - 'A move that is scrubbed by a finger or a pointer, such as a drawer dragged open, uses the same curve in both directions.'
+  - 'The pair is written once, as a named pair of curves, and every component of the same kind uses it.'
+  - 'With less motion asked for, the panel appears and disappears at once in both directions.'
+read:
+  - title: 'Asymmetric easing'
+    url: 'https://vocab.design/asymmetric-easing'
+    publisher: 'vocab.design'
+    kind: 'Reference'
+    lookFor: 'the heading "Asymmetric easing", why arrival and departure carry different amounts of information, and the two cases where symmetry is right'
+  - title: 'Material Design 1: Duration and easing'
+    url: 'https://m1.material.io/motion/duration-easing.html'
+    publisher: 'Material Design'
+    kind: 'Guidelines'
+    lookFor: 'the line that motion appears more natural when acceleration and deceleration occur asymmetrically, and the deceleration, acceleration and standard curves'
+  - title: 'Animation Vocabulary'
+    url: 'https://animations.dev/vocabulary'
+    publisher: 'animations.dev'
+    kind: 'Glossary'
+    lookFor: 'the entry "Asymmetric easing" in the list of easing terms, a curve that accelerates and decelerates at different rates'
+see: []
+platform: web
+tier: 3
+search:
+  keywords:
+    - asymmetric duration
+    - directional easing
+    - in and out curves
+    - panel
+    - glides
+    - gently
+    - snaps
+    - away
+    - fast
+    - you
+    - close
+    - opening
+    - closing
+    - do
+    - feel
+    - like
+    - same
+    - animation
+    - played
+    - backwards
+    - menu
+    - takes
+    - time
+    - arrive
+    - leaves
+    - quick
+    - flick
+    - popup
+    - whose
+    - exit
+    - shorter
+    - sharper
+    - entrance
+    - motion
+    - soft
+    - landing
+    - way
+    - brisk
+    - departure
+    - ゆっくり滑り込んできて、閉じるときはさっと消えるパネル
+    - 開くときと閉じるときで、同じアニメーションの逆再生には感じない動き
+    - 出てくるときは余裕があり、引っ込むときは素早いメニュー
+    - 出現より消えるほうが短くて鋭いポップアップ
+    - 入るときはふんわり着地して、出るときはきびきびと去っていく動き
+---
+
+<EntryPage />

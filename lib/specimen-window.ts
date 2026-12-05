@@ -9,8 +9,20 @@ export interface SpecimenWindow {
 /** The window of a web or desktop variant: a 16:9 window of a laptop's size. */
 const WIDE_WINDOW: SpecimenWindow = { widthPx: 1024, heightPx: 576 }
 
+/** The width of the stage on a 390px screen: what a phone gives every window, since it scales none. */
+const PHONE_STAGE_WIDTH_PX = 342
+
 /** The window a phone's stage gives a wide variant: the stage's own width on a 390px screen, the window's height. */
-const NARROW_WINDOW: SpecimenWindow = { widthPx: 342, heightPx: 576 }
+const NARROW_WINDOW: SpecimenWindow = {
+  widthPx: PHONE_STAGE_WIDTH_PX,
+  heightPx: 576,
+}
+
+/** The window a phone's stage gives a mobile variant: the stage's own width, the height of a phone held upright. */
+const NARROW_PHONE_WINDOW: SpecimenWindow = {
+  widthPx: PHONE_STAGE_WIDTH_PX,
+  heightPx: 844,
+}
 
 /** The window of a mobile variant: a phone held upright. */
 const PHONE_WINDOW: SpecimenWindow = { widthPx: 390, heightPx: 844 }
@@ -39,23 +51,24 @@ export function specimenWindowOf(
 }
 
 /**
- * Gives the window a variant's narrow still is taken at: what the stage shows of a wide variant on a phone, where it
- * lays the specimen out at its own width instead of scaling the window down. A mobile variant has no narrow still:
- * its own window is a phone's already.
+ * Gives the window a variant's narrow still is taken at: what the stage shows of a variant on a phone, where it lays the
+ * specimen out at the stage's own width instead of scaling the window down. A mobile variant has one too: its window is
+ * 390 wide, the stage on a 390px screen is 342, and a still taken at 390 would be drawn smaller than the specimen that
+ * replaces it, which then grows and moves.
  *
- * The still script calls it for the size of each narrow still, the catalog's guard for the variants that need one.
+ * The still script calls it for the size of each narrow still, and the test of the stills for each variant's.
  *
  * @param platform - What the variant runs on.
- * @returns The window's width and height, or `null` for a mobile variant.
+ * @returns The window's width and height.
  *
  * @example
  * ```ts
  * narrowWindowOf('web') // => { widthPx: 342, heightPx: 576 }
- * narrowWindowOf('mobile') // => null
+ * narrowWindowOf('mobile') // => { widthPx: 342, heightPx: 844 }
  * ```
  */
 export function narrowWindowOf(
   platform: VariantData['platform'],
-): SpecimenWindow | null {
-  return platform === 'mobile' ? null : NARROW_WINDOW
+): SpecimenWindow {
+  return platform === 'mobile' ? NARROW_PHONE_WINDOW : NARROW_WINDOW
 }

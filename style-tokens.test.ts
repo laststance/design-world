@@ -151,6 +151,26 @@ test('the pill is drawn by one rule: only the pill’s rule in theme.css gives a
   ])
 })
 
+test('the pill is as high as a mouse’s target: its rule takes its height from --hit-mouse, so that the control is its own 40px target', () => {
+  // Arrange
+  const rules = ownStyleRules()
+
+  // Act
+  const heightsOfThePill = rules
+    .filter(
+      ({ file, selector }) =>
+        file === 'theme.css' && selector.startsWith('.pill, '),
+    )
+    .flatMap(({ declarations }) =>
+      declarations
+        .filter(({ property }) => property === 'height')
+        .map(({ value }) => value),
+    )
+
+  // Assert
+  expect(heightsOfThePill).toEqual(['var(--hit-mouse)'])
+})
+
 test('the theme rounds a corner by its role: 8 px for a picture, 14 px for a card, 22 px for a panel, and a control is a pill', () => {
   // Arrange
   const themeStylesheet = readFileSync(
@@ -169,5 +189,34 @@ test('the theme rounds a corner by its role: 8 px for a picture, 14 px for a car
     '--r-card: 14px',
     '--r-panel: 22px',
     '--r-pill: 999px',
+  ])
+})
+
+test('the stage’s tabs fade and keep room for a focus mark as wide as the margin that a tab brought into view keeps: 32 px, the --space-32 step', () => {
+  // Arrange
+  const themeStylesheet = readFileSync(
+    new URL('./theme.css', import.meta.url),
+    'utf8',
+  )
+  const tabRules = ownStyleRules().filter(({ selector }) =>
+    selector.startsWith('[data-entry-page] .stage-tabs'),
+  )
+
+  // Act
+  const step = readCustomProperty(themeStylesheet, '--space-32')
+  const scrollPadding = tabRules
+    .flatMap(({ declarations }) => declarations)
+    .find(({ property }) => property === 'scroll-padding-inline')?.value
+  const fades = tabRules
+    .flatMap(({ declarations }) => declarations)
+    .filter(({ property }) => property === 'mask-image')
+    .map(({ value }) => value.includes('var(--space-32)'))
+
+  // Assert
+  // The sign (`TAB_REVEAL_MARGIN_PX` in `features/entry/stage/tab-scroll.ts`) is 32 px, which the three rules read as a step
+  expect([step, scrollPadding, fades]).toEqual([
+    '32px',
+    'var(--space-32)',
+    [true, true, true],
   ])
 })

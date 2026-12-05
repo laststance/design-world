@@ -1,0 +1,28 @@
+- main:
+  - heading "Complementary colors" [level=1]
+  - paragraph:
+    - text: Two hues half a turn apart on the colour wheel. Nothing separates two hues further, so the pair is loud on purpose. Which pairs count depends on the wheel; this page uses
+    - code: oklch
+    - text: hue angles. Pick a lead hue.
+  - group "Lead hue":
+    - text: Lead hue
+    - radio "● Blue, 250" [checked]
+    - text: ● Blue, 250
+    - radio "○ Red, 25"
+    - text: ○ Red, 25
+    - radio "○ Green, 145"
+    - text: ○ Green, 145
+    - radio "○ Purple, 300"
+    - text: ○ Purple, 300
+  - heading "The lead and what sits opposite it" [level=2]
+  - img "A colour wheel with the lead hue marked and the hue directly opposite it marked"
+  - paragraph: Blue at hue 250 and orange at hue 70, 180 degrees apart.
+  - heading "Equal measure against a small accent" [level=2]
+  - paragraph: "Half and half at one lightness: the shared edge shimmers and each colour makes the other look stronger"
+  - paragraph: "A field of the lead with the opposite hue as one small mark: the mark is the first thing the eye finds"
+  - heading "Opposite hues are no difference in lightness" [level=2]
+  - paragraph: "The pair, then the same pair with the hue taken away: the two greys are nearly one grey"
+  - paragraph: Sale ends today
+  - paragraph: Sale ends today
+  - paragraph: "Near-black text on each: 7.16 to 1 and 6.99 to 1. The two fills against each other: 1.02 to 1."
+  - paragraph: A complement never gives text contrast on its own, and the pair that most readers with a colour vision deficiency flatten is red and green. Lightness has to carry the separation.

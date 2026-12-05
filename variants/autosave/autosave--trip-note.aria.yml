@@ -1,0 +1,32 @@
+- main:
+  - heading "Autosave" [level=1]
+  - paragraph: Edit the note. It saves itself a moment after you stop typing, and the line under the box says what it believes.
+  - text: Trip note
+  - textbox "Trip note": Pack the tent, two stoves and the long rope. Leave at six.
+  - status: All changes saved. Version 1.
+  - text: Connection
+  - radiogroup "Connection":
+    - radio "Online" [checked]
+    - radio "Offline"
+  - term: State
+  - definition: Saved
+  - term: Version kept
+  - definition: "1"
+  - term: Last saved words
+  - definition: Pack the tent, two stoves and the long rope. Leave at six.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the note, held still and named. Type in the box, then switch the connection off and type again to see the last one.
+    - list:
+      - listitem:
+        - heading "Saved" [level=3]
+        - paragraph: The note is as the last save left it, and the line says which version that was.
+      - listitem:
+        - heading "Unsaved" [level=3]
+        - paragraph: Typing began and the short wait before the save has not run out yet. Every key starts the wait again.
+      - listitem:
+        - heading "Saving" [level=3]
+        - paragraph: The words were sent and the answer has not come back. The box stays editable.
+      - listitem:
+        - heading "Not saved" [level=3]
+        - paragraph: The save did not go through. The line says so in words, the work stays in the box, and Retry is offered.
