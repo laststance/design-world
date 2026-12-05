@@ -114,6 +114,13 @@ export const PRIMARY_BUTTON_CLASS =
 export const DISABLED_BUTTON_CLASS =
   'data-disabled:cursor-not-allowed data-disabled:opacity-40 disabled:cursor-not-allowed disabled:opacity-40'
 
+/**
+ * The room a button gives up on its icon's side when the icon comes first (Rotate left, Rotate right): 2px less than the
+ * words' side, because an icon is a mark and not text (`pl-2.5` is 10px against the quiet button's `px-3`, 12px). It
+ * follows {@link QUIET_BUTTON_CLASS} of `../shared/class-names.ts` in a button's classes.
+ */
+export const ICON_FIRST_BUTTON_CLASS = 'pl-2.5'
+
 /** A slider's row: its name and value above, the track below. */
 export const SLIDER_CLASS = 'flex flex-col gap-1'
 

@@ -5,6 +5,7 @@ import {
   MENU_ITEM_CLASS,
   MENU_MARK_CLASS,
   MENU_SEPARATOR_CLASS,
+  MENU_TRIGGER_ICON_LAST_CLASS,
   MENU_TRIGGER_SHAPE_CLASS,
   PINNED_MENU_POPUP_CLASS,
   PINNED_MENU_TRIGGER_CLASS,
@@ -28,7 +29,7 @@ interface TriggerSampleProps {
 function TriggerSample({ pinned }: TriggerSampleProps): ReactElement {
   return (
     <span
-      className={`${MENU_TRIGGER_SHAPE_CLASS} ${PINNED_MENU_TRIGGER_CLASS[pinned]}`}
+      className={`${MENU_TRIGGER_SHAPE_CLASS} ${MENU_TRIGGER_ICON_LAST_CLASS} ${PINNED_MENU_TRIGGER_CLASS[pinned]}`}
     >
       Options
       <ChevronDownIcon />

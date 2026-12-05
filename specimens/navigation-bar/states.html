@@ -291,6 +291,11 @@
   .sp summary {
     list-style: none;
   }
+  /* The chevron comes last and stands at the end of a summary as wide as its panel: its side has 2px less room than the words' side */
+  .sp .bar summary {
+    justify-content: space-between;
+    padding: 0 12px 0 14px;
+  }
   .sp summary::-webkit-details-marker {
     display: none;
   }
