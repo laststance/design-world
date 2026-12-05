@@ -498,9 +498,11 @@ decision page (Read, Used for and Check): `features/entry/EntrySection.astro`, `
 
 ### State key
 
-Used by: the specimens that show states a reader can only reach by acting: the Kanban board, the file upload and the
-property filter (`specimens/<entry>/StateKey.tsx`). All three draw their key with `specimens/shared/StateKeyList.tsx`
-and its classes (`state-key-class-names.ts`).
+Used by: the specimens that show states a reader can only reach by acting: the Kanban board, the file upload, the
+property filter and the three drawers (`specimens/<entry>/StateKey.tsx`). All of them draw their key with
+`specimens/shared/StateKeyList.tsx` and its classes (`state-key-class-names.ts`); a key that stands beside a panel
+(the push and inline drawers) sizes its columns by the room it has, not by the window's width, through the list's
+`listClass` and `itemClass`.
 
 - A section headed "States", a sentence under it that says what the key is of and where the live thing is, then a list
   with one item for each state of the thing: a pinned sample beside its name (an `h3`) and one sentence about how the
