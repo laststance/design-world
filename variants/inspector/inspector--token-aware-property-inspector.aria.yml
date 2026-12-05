@@ -1,0 +1,78 @@
+- main:
+  - heading "Slides, three frames" [level=1]
+  - region "Layers":
+    - heading "Layers" [level=2]
+    - list:
+      - listitem:
+        - button "Cover frame"
+        - list:
+          - listitem:
+            - button "Title block shape"
+      - listitem:
+        - button "Features frame"
+        - list:
+          - listitem:
+            - button "Card A shape" [pressed]
+          - listitem:
+            - button "Card B shape"
+      - listitem:
+        - button "Closing frame"
+        - list:
+          - listitem:
+            - button "Badge shape"
+  - region "Canvas":
+    - heading "Canvas" [level=2]
+    - status: "Selected: Card A, 232 × 180."
+  - region "Properties":
+    - heading "Properties" [level=2]
+    - paragraph: Card A, shape
+    - region "Position":
+      - heading "Position" [level=3]:
+        - button "Position" [expanded]
+      - text: X
+      - textbox "X": "24"
+      - text: "Y"
+      - textbox "Y": "24"
+    - region "Size":
+      - heading "Size" [level=3]:
+        - button "Size" [expanded]
+      - text: Width
+      - textbox "Width": "232"
+      - text: Height
+      - textbox "Height": "180"
+    - region "Appearance":
+      - heading "Appearance" [level=3]:
+        - button "Appearance" [expanded]
+      - text: Opacity
+      - textbox "Opacity": "100"
+      - text: Radius
+      - textbox "Radius": "12"
+    - region "Fill":
+      - heading "Fill" [level=3]:
+        - button "Fill" [expanded]
+      - text: accent
+      - button "Detach"
+      - paragraph: "Token value #2f6f5a, shade 1 of 3. 2 layers use it."
+      - button "Try another shade"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Each look the inspector takes, held still. The live workspace above is the real thing.
+    - list:
+      - listitem:
+        - heading "Nothing selected" [level=3]
+        - paragraph: The panel says so and says where to start, instead of showing fields that belong to no layer.
+      - listitem:
+        - heading "Frame selected" [level=3]
+        - paragraph: "A frame has five sections: position, layout, size, appearance and fill. The row in the list is ringed."
+      - listitem:
+        - heading "Shape selected" [level=3]
+        - paragraph: A shape inside a frame has no layout section, and the panel is rebuilt for it at once.
+      - listitem:
+        - heading "Fill bound to a token" [level=3]
+        - paragraph: The fill shows the token name, the meaning, beside a swatch of the colour it gives now. Detach turns it into a plain colour.
+      - listitem:
+        - heading "Section folded" [level=3]
+        - paragraph: A folded section keeps only its header and an arrow that points right; it stays folded for the next layer.
+      - listitem:
+        - heading "Field with the keyboard" [level=3]
+        - paragraph: A white ring round the field the keyboard is on. A colour that is not six digits also gets a red border and a sentence.

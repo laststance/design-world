@@ -1,0 +1,14 @@
+{
+  "id": "visual-effect-material--translucent-rail",
+  "entry": "visual-effect-material",
+  "title": "Translucent rail over opaque pane",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Rail and list share one translucent material that takes its tint from the picture behind the window while the content pane stays opaque, and the selected row is an outline, so it reads on any tint.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "visual-effect-material/translucent-rail.html",
+  "sourceHash": "e16abd0d405119c4c9f28ee9baa07dcb2c01f0d8755ebe4ebf974d918bc2b2a9"
+}

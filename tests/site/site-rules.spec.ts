@@ -755,8 +755,10 @@ for (const part of pagesInParts(SITE_PAGES)) {
     for (const address of part.addresses) {
       await openWhole(page, address)
       const reading = await page.evaluate(() => {
-        // A sentence ends in a full stop, a question mark or an exclamation mark; a label or a meta line does not
-        const sentenceEnd = /[.!?…]["'”’)\]]*(?:\s|$)/u
+        // A sentence ends in a full stop, a question mark or an exclamation mark, and where more follows, the next
+        // sentence begins with a capital letter. A label or a meta line does not end so, and neither does a name that
+        // holds an abbreviation ("Rec. 2020"), whose full stop is followed by a number or a lower-case word
+        const sentenceEnd = /[.!?…]["'”’)\]]*(?:\s+\p{Lu}|\s*$)/u
         const blockOf = (element: Element): Element => {
           let block = element
           // Code, a link or emphasis inside a sentence flows in the lines of the block around it

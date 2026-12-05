@@ -1,0 +1,15 @@
+{
+  "id": "cookie-consent-banner--illustrated-three-choice",
+  "entry": "cookie-consent-banner",
+  "title": "Illustrated card with three choices",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Names each answer for what it keeps, in two tiers: two buttons of one fill, Accept all cookies and Necessary cookies only, and a quieter Customise settings under them.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "cookie-consent-banner/IllustratedThreeChoice.tsx",
+  "position": 3,
+  "sourceHash": "f5ab0431090a5948eb798dd8ab925bccab1447c4737f6a78a9a2964e5d0e94a0"
+}

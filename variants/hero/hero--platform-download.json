@@ -1,0 +1,14 @@
+{
+  "id": "hero--platform-download",
+  "entry": "hero",
+  "title": "Hero with platform download",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "The main button names the platform it downloads for, the other platform's waitlist stands beside it, and one mono line gives version, minimum system and install command, over a gradient drawn in CSS.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "hero/platform-download.html",
+  "sourceHash": "c67fe82cda2ae8c495408a89ecd2e2d5120a294068b364f8d94c70bcf7d386ca"
+}
