@@ -61,7 +61,7 @@ export function recordingAtOwnWindow(variant: VariantData): CommittedRecording {
 }
 
 /**
- * Lists the recordings a variant's stills were taken at: its own window and, for a wide one, a phone's stage.
+ * Lists the recordings a variant's stills were taken at: its own window and a phone's stage.
  *
  * @param variant - The variant.
  * @returns The recordings, each with the still's path without `.png`.
@@ -73,8 +73,12 @@ export function recordingAtOwnWindow(variant: VariantData): CommittedRecording {
  */
 export function stillRecordings(variant: VariantData): CommittedRecording[] {
   const own = recordingAtOwnWindow(variant)
-  const narrowWindow = narrowWindowOf(variant.platform)
-  return narrowWindow === null
-    ? [own]
-    : [own, { ...own, path: `${own.path}.narrow`, window: narrowWindow }]
+  return [
+    own,
+    {
+      ...own,
+      path: `${own.path}.narrow`,
+      window: narrowWindowOf(variant.platform),
+    },
+  ]
 }

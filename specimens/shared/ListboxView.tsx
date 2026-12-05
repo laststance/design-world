@@ -148,6 +148,8 @@ export function ListboxView<Option extends ListboxOption>({
       className={listClassName}
       onKeyDown={handleKeyDown}
       role="listbox"
+      // The list may scroll: Firefox would make it a Tab stop before its options, so it is taken out of the Tab order
+      tabIndex={-1}
     >
       {groupsOf(options).map((group, groupIndex) => {
         const optionBoxes = group.options.map((option) => {

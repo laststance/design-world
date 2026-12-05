@@ -3,7 +3,7 @@ import type { Browser, Locator, Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
-import { pressTab } from './tab-key.ts'
+import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The seven specimens this file operates: three that run with script and four that are markup and style. */
 const FORM_PAGE = '/specimens/form--club-signup'
@@ -442,7 +442,7 @@ test.describe('the inline edit, Project details', () => {
     // Arrange
     await openSpecimen(page, INLINE_PAGE)
     const row = rowOf(page, 'project name')
-    await pressTab(page)
+    await pressTabToControl(page)
     await expect(
       row.getByRole('button', { name: /Harbour Cup regatta/ }),
     ).toBeFocused()

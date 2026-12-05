@@ -97,7 +97,7 @@
     - radiogroup "A press chooses":
       - radio "One day" [checked]
       - radio "Range"
-    - region "Events of the focused day":
+    - region "Events of the day":
       - heading "Wednesday 9 December 2026" [level=3]
       - list "Events":
         - listitem: Team lunch
