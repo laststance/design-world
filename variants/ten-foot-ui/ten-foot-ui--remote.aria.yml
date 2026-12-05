@@ -46,7 +46,7 @@
     - strong: Focus moved
   - paragraph: "Focus: Quiet Harbour, Continue watching, 6 of 7"
   - status: "Right: Quiet Harbour, Continue watching, 6 of 7."
-  - paragraph: "The frame is drawn at the width of this page, so on a phone the screen is small: read this panel for what the ring is on."
+  - paragraph: "On a narrow window the screen is drawn at a size you can read, so it is wider than the window: it follows the ring, and a swipe moves it. This panel says what the ring is on."
   - region "States":
     - heading "States" [level=2]
     - paragraph: The seven states of the screen, held still and named at the same scale as the screen. The screen above is the live one.
