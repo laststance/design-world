@@ -1,0 +1,59 @@
+- main:
+  - heading "Path bar" [level=1]
+  - paragraph: The strip at the bottom of a file window that shows where the selected item lives, one folder icon after another. Pick a file and watch it.
+  - heading "Live bar in a file window" [level=2]
+  - paragraph: Choose a file in the list and the bar shows its folders from the disk down, with the file as the current item. With nothing chosen it shows the folder of the window. Each folder is a link; the bar sits under the list, outside the title bar.
+  - text: Drafts
+  - button "Clear selection"
+  - group "Files in Drafts":
+    - text: Files in Drafts
+    - radio "plan.txt Text 2 KB"
+    - text: plan.txt Text 2 KB
+    - radio "seed-list.csv Spreadsheet 8 KB"
+    - text: seed-list.csv Spreadsheet 8 KB
+    - radio "table-map.pdf PDF 214 KB"
+    - text: table-map.pdf PDF 214 KB
+    - radio "volunteers Folder 4 items"
+    - text: volunteers Folder 4 items
+  - navigation "Path of the selected item":
+    - list:
+      - listitem:
+        - link "Disk":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Users":
+          - /url: "#sp-top"
+      - listitem:
+        - link "river":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Seeds":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Drafts":
+          - /url: "#sp-top"
+  - heading "Rest" [level=2]
+  - paragraph: Icon and name for each folder, a small chevron between them, the selected item last. Nothing is lit until you point at it.
+  - heading "Hover (held on)" [level=2]
+  - paragraph: The segment under the pointer gets a lighter rounded fill. Point at a folder in the live bar for the real thing.
+  - heading "Focus (held on)" [level=2]
+  - paragraph: A 3 px blue ring around the segment that holds the keyboard focus. Tab into the live bar for the real ring.
+  - heading "Pressed (held on)" [level=2]
+  - paragraph: The fill goes darker while the press is down.
+  - heading "Current (last) segment" [level=2]
+  - paragraph:
+    - text: The last segment is the selected item. It is tinted, set heavier, and carries
+    - code: aria-current="location"
+    - text: .
+  - heading "Nothing selected" [level=2]
+  - paragraph: With no item chosen the bar shows the folder of the window, and that folder is the current item.
+  - heading "Long path, shortened in the middle" [level=2]
+  - paragraph: "As the window narrows, the names between the first and the last item hide and only their icons stay. Narrower still, the middle folders fold into one button that opens them as a list. The first and the last item always keep their names. Shown here: a 36 rem window, then a 17 rem one. On a phone both fold."
+  - paragraph: "Window 36 rem wide: icons only between the ends."
+  - paragraph: "Window 17 rem wide: folded into one button, here with the focus on it."
+  - heading "Pop-up style" [level=2]
+  - paragraph: "The second style of a path control: one item that shows the selected name, and a menu of the disk and every folder above it. Press it."
+  - group: plan.txt
+  - heading "Disabled (unreachable volume)" [level=2]
+  - paragraph: When the disk behind the path is not connected, every segment dims, is skipped by Tab and takes no press.
+  - paragraph: "Backup disk: not connected."

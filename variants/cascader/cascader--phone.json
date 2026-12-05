@@ -1,0 +1,13 @@
+{
+  "id": "cascader--phone",
+  "entry": "cascader",
+  "title": "One list at a time",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "On a narrow screen the same field shows one level at a time, with a Back button, instead of columns that do not fit.",
+  "platform": "mobile",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "cascader/Phone.tsx",
+  "position": 2
+}

@@ -1,0 +1,76 @@
+- main:
+  - heading "Studio supplies" [level=1]
+  - paragraph: Press an item with an arrow to slide its list in. Arrow keys move, Right opens, Left, Backspace and Escape go back.
+  - paragraph: Studio supplies
+  - menu "Studio supplies":
+    - menuitem "Brushes"
+    - menuitem "Paper"
+    - menuitem "Inks"
+    - menuitem "Easels"
+    - menuitem "Gift cards Unavailable" [disabled]
+  - paragraph: Brushes
+  - button "Back to Studio supplies"
+  - menu "Brushes":
+    - menuitem "Round brushes"
+    - menuitem "Flat brushes"
+  - paragraph: Round brushes
+  - button "Back to Brushes"
+  - menu "Round brushes":
+    - menuitem "Size 2"
+    - menuitem "Size 6"
+    - menuitem "Size 10"
+  - paragraph: Flat brushes
+  - button "Back to Brushes"
+  - menu "Flat brushes":
+    - menuitem "Wide flat"
+    - menuitem "Narrow flat"
+    - menuitem "Angled flat Unavailable" [disabled]
+  - paragraph: Paper
+  - button "Back to Studio supplies"
+  - menu "Paper":
+    - menuitem "Watercolour pads"
+    - menuitem "Sketchbooks"
+  - paragraph: Watercolour pads
+  - button "Back to Paper"
+  - menu "Watercolour pads":
+    - menuitem "A5 pad"
+    - menuitem "A4 pad"
+  - paragraph: Sketchbooks
+  - button "Back to Paper"
+  - menu "Sketchbooks":
+    - menuitem "Pocket book"
+    - menuitem "Large book"
+  - paragraph: Easels
+  - button "Back to Studio supplies"
+  - menu "Easels":
+    - menuitem "Table easel"
+    - menuitem "Floor easel"
+  - status
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the menu, held still and named. Use the menu above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Item at rest" [level=3]
+        - paragraph: An item nobody is touching. An arrow at its end says a next level lies behind it.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over the item: its row turns lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on the item: a white outline runs along the inside of its row."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "A mouse button or a finger is down on the item: its row turns a little darker."
+      - listitem:
+        - heading "Disabled item" [level=3]
+        - paragraph: An item that cannot be chosen says Unavailable in words, and the keyboard can still land on it.
+      - listitem:
+        - heading "Chosen leaf" [level=3]
+        - paragraph: "An item that has no next level acts when it is chosen: it stays bold and says Chosen."
+      - listitem:
+        - heading "Level title" [level=3]
+        - paragraph: Each level names itself in small capitals above its items, so the reader knows where the slide led.
+      - listitem:
+        - heading "Back button" [level=3]
+        - paragraph: From the second level on, a Back button names the level it returns to. Left, Backspace and Escape do the same.

@@ -1,0 +1,14 @@
+{
+  "id": "count-up--statistics",
+  "entry": "count-up",
+  "title": "Statistics",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Four made-up figures count once to their totals while a screen reader finds only the totals, with Replay, reduced motion, long numbers and decimals named under them.",
+  "platform": "web",
+  "movesByItself": true,
+  "stillState": "closed",
+  "specimen": "count-up/Statistics.tsx",
+  "position": 1,
+  "siteKinds": ["marketing-site"]
+}

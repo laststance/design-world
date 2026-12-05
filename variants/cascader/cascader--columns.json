@@ -1,0 +1,13 @@
+{
+  "id": "cascader--columns",
+  "entry": "cascader",
+  "title": "Columns",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Each pick adds a column beside the last, and the field ends up holding the whole path.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "cascader/Columns.tsx",
+  "position": 1
+}

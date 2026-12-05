@@ -1,0 +1,74 @@
+- main:
+  - 'heading "Status bar: a window''s bottom strip" [level=1]'
+  - paragraph: "A thin strip under the file list that only reports: how many items, how many are selected, how much room is left. The path bar above it is the part that moves you."
+  - heading "Nothing selected" [level=2]
+  - paragraph: Projects
+  - list:
+    - listitem: Drafts
+    - listitem: Budget notes
+    - listitem: Site map
+  - paragraph: 12 items, 40 GB available
+  - paragraph: With no selection the bar gives the total.
+  - heading "Selection" [level=2]
+  - paragraph: Projects
+  - list:
+    - listitem: Drafts (selected)
+    - listitem: Budget notes (selected)
+    - listitem: Site map
+  - paragraph: 2 of 12 selected, 40 GB available
+  - paragraph: The count and the selection never disagree.
+  - heading "Path bar above, status bar below" [level=2]
+  - paragraph: "Path bar: it moves you"
+  - navigation "Path to this folder":
+    - link "Disk":
+      - /url: "#sp-top"
+    - link "Work":
+      - /url: "#sp-top"
+    - link "Projects":
+      - /url: "#sp-top"
+  - paragraph: "Status bar: it tells you"
+  - paragraph: 12 items, 40 GB available
+  - paragraph: Each step of the path is a link that opens that folder. The strip under it holds no link that goes anywhere.
+  - heading "Narrow window" [level=2]
+  - paragraph: Projects
+  - list:
+    - listitem: Drafts (selected)
+  - paragraph: 1 of 12 selected
+  - paragraph: Room runs out, so the free-space figure goes first and the count stays.
+  - heading "Counting" [level=2]
+  - paragraph: Archive
+  - list:
+    - listitem: Reading the folder...
+  - paragraph: Counting items...
+  - paragraph: A figure that is not ready is said in words.
+  - heading "Empty folder" [level=2]
+  - paragraph: Scratch
+  - list:
+    - listitem: This folder is empty.
+  - paragraph: 0 items, 40 GB available
+  - paragraph: An empty folder still gets its line.
+  - heading "Fact unavailable" [level=2]
+  - paragraph: Shared
+  - list:
+    - listitem: Handbook
+  - paragraph: Free space unavailable
+  - paragraph: A warning icon plus words. An error that needs an answer goes to an alert, not here.
+  - heading "Secondary control" [level=2]
+  - paragraph: Photos
+  - list:
+    - listitem: Trip
+  - paragraph: 48 items
+  - group "Icon size":
+    - button "Smaller icons"
+    - button "Larger icons"
+  - button "Smaller icons, hover held"
+  - text: Hover held
+  - button "Larger icons, focus held"
+  - text: Focus held
+  - paragraph: A small, secondary control may sit at the end of the strip. The rest of the strip stays text.
+  - heading "Hidden" [level=2]
+  - paragraph: Projects
+  - list:
+    - listitem: Drafts
+    - listitem: Budget notes
+  - paragraph: The strip is optional and the window works without it. The View menu turns it back on.

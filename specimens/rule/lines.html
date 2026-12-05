@@ -1,0 +1,252 @@
+<main class="sp" id="sp-top">
+  <h1>Rule</h1>
+  <p class="lead">
+    A horizontal line that marks a change of topic. In HTML it is the hr
+    element, a thematic break. A line drawn only for looks is a border and says
+    nothing to a screen reader.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Plain rule</h2>
+      <div class="page">
+        <p>The first scene ends when the lights go out in the hall.</p>
+        <hr />
+        <p>Morning comes, and the house is quiet again.</p>
+      </div>
+      <p class="note">One hr, one line, one change of topic.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Spaced as a break</h2>
+      <div class="page">
+        <p>The invoice was paid on the third of the month.</p>
+        <hr class="roomy" />
+        <p>Notes for the next quarter start here.</p>
+      </div>
+      <p class="note">
+        The room above equals the room below, and both are larger than the gap
+        between paragraphs.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Cramped (wrong)</h2>
+      <div class="page" aria-hidden="true">
+        <p>The invoice was paid on the third of the month.</p>
+        <div class="line tight"></div>
+        <p>Notes for the next quarter start here.</p>
+      </div>
+      <p class="note">
+        A picture of the mistake: with no room the line reads as an underline.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hairline and thick</h2>
+      <div class="page">
+        <p>Hairline: a quiet break.</p>
+        <hr class="roomy" />
+        <p>Thick: a strong break, such as the end of a part.</p>
+        <hr class="roomy thick" />
+        <p>Next part.</p>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Ornament</h2>
+      <div class="page">
+        <p>The last page of the chapter closes on a sigh.</p>
+        <div class="orn" role="separator">
+          <svg class="dots" viewBox="0 0 48 8" aria-hidden="true">
+            <circle cx="8" cy="4" r="2.5" />
+            <circle cx="24" cy="4" r="2.5" />
+            <circle cx="40" cy="4" r="2.5" />
+          </svg>
+        </div>
+        <p>The next chapter opens in the garden.</p>
+      </div>
+      <p class="note">
+        A row of dots in the place of a line. Its role still says a break.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">With a word</h2>
+      <div class="page">
+        <p class="alt">Continue with a code</p>
+        <div class="lab" role="separator" aria-label="or">
+          <span aria-hidden="true">or</span>
+        </div>
+        <p class="alt">Continue with a password</p>
+      </div>
+      <p class="note">
+        The word is text on the page and the lines are drawn on both sides of
+        it.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">A border, not a rule</h2>
+      <div class="pair">
+        <div class="page">
+          <h3 class="t">Rule</h3>
+          <p>Meaning: the subject changes here.</p>
+          <hr class="roomy" />
+          <p>A screen reader can say a break.</p>
+        </div>
+        <div class="page">
+          <h3 class="t">Border</h3>
+          <p class="underlined">Meaning: none. It only frames the heading.</p>
+          <p>A screen reader says nothing for the line.</p>
+        </div>
+      </div>
+      <p class="note">
+        Use a rule where the break means something. Use a border where the line
+        is only for looks.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .cell.wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+
+  /* A page of text with a rule in it. The rule is a border of the hr, so it stays drawn in a forced-colours mode. */
+  .sp .page {
+    display: grid;
+    gap: 0;
+    min-width: 0;
+    padding: 16px;
+    border-radius: 8px;
+    background: #0f0f0f;
+    color: #e5e5e5;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .sp .page p {
+    overflow-wrap: anywhere;
+  }
+  .sp .page hr {
+    width: 100%;
+    height: 0;
+    margin: 12px 0;
+    border: 0;
+    border-top: 1px solid #6b6b6b;
+    background: none;
+    color: #6b6b6b;
+  }
+  .sp .page hr.roomy {
+    margin: 24px 0;
+  }
+  .sp .page hr.thick {
+    border-top-width: 4px;
+  }
+  .sp .page .line.tight {
+    height: 0;
+    margin: 2px 0;
+    border-top: 1px solid #6b6b6b;
+  }
+  .sp .page .t {
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    font-weight: 600;
+    color: #f5f5f5;
+    margin-bottom: 4px;
+  }
+  .sp .page .underlined {
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #6b6b6b;
+  }
+  .sp .orn {
+    display: flex;
+    justify-content: center;
+    margin: 24px 0;
+    color: #8a8a8a;
+  }
+  .sp .orn .dots {
+    width: 48px;
+    height: 8px;
+    fill: currentColor;
+  }
+  .sp .lab {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 16px 0;
+    color: #b3b3b3;
+    font-size: 0.875rem;
+  }
+  .sp .lab::before,
+  .sp .lab::after {
+    content: '';
+    flex: 1;
+    border-top: 1px solid #6b6b6b;
+  }
+  .sp .alt {
+    padding: 10px 12px;
+    border: 1px solid #4a4a4a;
+    border-radius: 8px;
+    text-align: center;
+  }
+  .sp .pair {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  }
+</style>

@@ -1,0 +1,1369 @@
+<main class="sp" id="sp-top">
+  <h1>Path bar</h1>
+  <p class="lead">
+    The strip at the bottom of a file window that shows where the selected item
+    lives, one folder icon after another. Pick a file and watch it.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Live bar in a file window</h2>
+      <p class="note">
+        Choose a file in the list and the bar shows its folders from the disk
+        down, with the file as the current item. With nothing chosen it shows
+        the folder of the window. Each folder is a link; the bar sits under the
+        list, outside the title bar.
+      </p>
+      <div class="win">
+        <form class="top">
+          <div class="tbar">
+            <span class="tt"
+              ><i class="ic folder" aria-hidden="true"></i>Drafts</span
+            >
+            <button type="reset" class="btn clear">Clear selection</button>
+          </div>
+          <fieldset class="list">
+            <legend class="vh">Files in Drafts</legend>
+            <label class="file"
+              ><input
+                class="vh"
+                type="radio"
+                name="pb-file"
+                id="pb-f1"
+                value="f1"
+              /><i class="ic doc" aria-hidden="true"></i
+              ><span class="fn">plan.txt</span><span class="fk">Text</span
+              ><span class="fs">2 KB</span></label
+            >
+            <label class="file"
+              ><input
+                class="vh"
+                type="radio"
+                name="pb-file"
+                id="pb-f2"
+                value="f2"
+              /><i class="ic doc" aria-hidden="true"></i
+              ><span class="fn">seed-list.csv</span
+              ><span class="fk">Spreadsheet</span
+              ><span class="fs">8 KB</span></label
+            >
+            <label class="file"
+              ><input
+                class="vh"
+                type="radio"
+                name="pb-file"
+                id="pb-f3"
+                value="f3"
+              /><i class="ic doc" aria-hidden="true"></i
+              ><span class="fn">table-map.pdf</span><span class="fk">PDF</span
+              ><span class="fs">214 KB</span></label
+            >
+            <label class="file"
+              ><input
+                class="vh"
+                type="radio"
+                name="pb-file"
+                id="pb-f4"
+                value="f4"
+              /><i class="ic folder" aria-hidden="true"></i
+              ><span class="fn">volunteers</span><span class="fk">Folder</span
+              ><span class="fs">4 items</span></label
+            >
+          </fieldset>
+        </form>
+        <div class="bars">
+          <div class="p-none">
+            <div class="pbar">
+              <nav class="crumbs" aria-label="Path of the selected item">
+                <ol>
+                  <li class="first">
+                    <a class="seg" href="#sp-top"
+                      ><i class="ic disk" aria-hidden="true"></i
+                      ><span class="nm">Disk</span></a
+                    >
+                  </li>
+                  <li class="mid">
+                    <a class="seg" href="#sp-top"
+                      ><i class="ic folder" aria-hidden="true"></i
+                      ><span class="nm">Users</span></a
+                    >
+                  </li>
+                  <li class="mid">
+                    <a class="seg" href="#sp-top"
+                      ><i class="ic folder" aria-hidden="true"></i
+                      ><span class="nm">river</span></a
+                    >
+                  </li>
+                  <li class="mid">
+                    <a class="seg" href="#sp-top"
+                      ><i class="ic folder" aria-hidden="true"></i
+                      ><span class="nm">Seeds</span></a
+                    >
+                  </li>
+                  <li class="more">
+                    <details>
+                      <summary class="seg">
+                        <span class="vh">Show hidden folders</span
+                        ><span class="dots" aria-hidden="true">&hellip;</span>
+                      </summary>
+                      <ul class="pop">
+                        <li>
+                          <a class="seg" href="#sp-top"
+                            ><i class="ic folder" aria-hidden="true"></i
+                            ><span class="nm">Users</span></a
+                          >
+                        </li>
+                        <li>
+                          <a class="seg" href="#sp-top"
+                            ><i class="ic folder" aria-hidden="true"></i
+                            ><span class="nm">river</span></a
+                          >
+                        </li>
+                        <li>
+                          <a class="seg" href="#sp-top"
+                            ><i class="ic folder" aria-hidden="true"></i
+                            ><span class="nm">Seeds</span></a
+                          >
+                        </li>
+                      </ul>
+                    </details>
+                  </li>
+                  <li class="last">
+                    <a class="seg cur" href="#sp-top" aria-current="location"
+                      ><i class="ic folder" aria-hidden="true"></i
+                      ><span class="nm">Drafts</span></a
+                    >
+                  </li>
+                </ol>
+              </nav>
+            </div>
+          </div>
+          <div class="p-f1">
+            <div class="pbar">
+              <nav class="crumbs" aria-label="Path of the selected item">
+                <ol>
+                  <li class="first">
+                    <a class="seg" href="#sp-top"
+                      ><i class="ic disk" aria-hidden="true"></i
+                      ><span class="nm">Disk</span></a
+                    >
+                  </li>
+                  <li class="mid">
+                    <a class="seg" href="#sp-top"
+                      ><i class="ic folder" aria-hidden="true"></i
+                      ><span class="nm">Users</span></a
+                    >
+                  </li>
+                  <li class="mid">
+                    <a class="seg" href="#sp-top"
+                      ><i class="ic folder" aria-hidden="true"></i
+                      ><span class="nm">river</span></a
+                    >
+                  </li>
+                  <li class="mid">
+                    <a class="seg" href="#sp-top"
+                      ><i class="ic folder" aria-hidden="true"></i
+                      ><span class="nm">Seeds</span></a
+                    >
+                  </li>
+                  <li class="mid">
+                    <a class="seg" href="#sp-top"
+                      ><i class="ic folder" aria-hidden="true"></i
+                      ><span class="nm">Drafts</span></a
+                    >
+                  </li>
+                  <li class="more">
+                    <details>
+                      <summary class="seg">
+                        <span class="vh">Show hidden folders</span
+                        ><span class="dots" aria-hidden="true">&hellip;</span>
+                      </summary>
+                      <ul class="pop">
+                        <li>
+                          <a class="seg" href="#sp-top"
+                            ><i class="ic folder" aria-hidden="true"></i
+                            ><span class="nm">Users</span></a
+                          >
+                        </li>
+                        <li>
+                          <a class="seg" href="#sp-top"
+                            ><i class="ic folder" aria-hidden="true"></i
+                            ><span class="nm">river</span></a
+                          >
+                        </li>
+                        <li>
+                          <a class="seg" href="#sp-top"
+                            ><i class="ic folder" aria-hidden="true"></i
+                            ><span class="nm">Seeds</span></a
+                          >
+                        </li>
+                        <li>
+                          <a class="seg" href="#sp-top"
+                            ><i class="ic folder" aria-hidden="true"></i
+                            ><span class="nm">Drafts</span></a
+                          >
+                        </li>
+                      </ul>
+                    </details>
+                  </li>
+                  <li class="last">
+                    <a class="seg cur" href="#sp-top" aria-current="location"
+                      ><i class="ic doc" aria-hidden="true"></i
+                      ><span class="nm">plan.txt</span></a
+                    >
+                  </li>
+                </ol>
+              </nav>
+            </div>
+          </div>
+          <div class="p-f2">
+            <div class="pbar">
+              <nav class="crumbs" aria-label="Path of the selected item">
+                <ol>
+                  <li class="first">
+                    <a class="seg" href="#sp-top"
+                      ><i class="ic disk" aria-hidden="true"></i
+                      ><span class="nm">Disk</span></a
+                    >
+                  </li>
+                  <li class="mid">
+                    <a class="seg" href="#sp-top"
+                      ><i class="ic folder" aria-hidden="true"></i
+                      ><span class="nm">Users</span></a
+                    >
+                  </li>
+                  <li class="mid">
+                    <a class="seg" href="#sp-top"
+                      ><i class="ic folder" aria-hidden="true"></i
+                      ><span class="nm">river</span></a
+                    >
+                  </li>
+                  <li class="mid">
+                    <a class="seg" href="#sp-top"
+                      ><i class="ic folder" aria-hidden="true"></i
+                      ><span class="nm">Seeds</span></a
+                    >
+                  </li>
+                  <li class="mid">
+                    <a class="seg" href="#sp-top"
+                      ><i class="ic folder" aria-hidden="true"></i
+                      ><span class="nm">Drafts</span></a
+                    >
+                  </li>
+                  <li class="more">
+                    <details>
+                      <summary class="seg">
+                        <span class="vh">Show hidden folders</span
+                        ><span class="dots" aria-hidden="true">&hellip;</span>
+                      </summary>
+                      <ul class="pop">
+                        <li>
+                          <a class="seg" href="#sp-top"
+                            ><i class="ic folder" aria-hidden="true"></i
+                            ><span class="nm">Users</span></a
+                          >
+                        </li>
+                        <li>
+                          <a class="seg" href="#sp-top"
+                            ><i class="ic folder" aria-hidden="true"></i
+                            ><span class="nm">river</span></a
+                          >
+                        </li>
+                        <li>
+                          <a class="seg" href="#sp-top"
+                            ><i class="ic folder" aria-hidden="true"></i
+                            ><span class="nm">Seeds</span></a
+                          >
+                        </li>
+                        <li>
+                          <a class="seg" href="#sp-top"
+                            ><i class="ic folder" aria-hidden="true"></i
+                            ><span class="nm">Drafts</span></a
+                          >
+                        </li>
+                      </ul>
+                    </details>
+                  </li>
+                  <li class="last">
+                    <a class="seg cur" href="#sp-top" aria-current="location"
+                      ><i class="ic doc" aria-hidden="true"></i
+                      ><span class="nm">seed-list.csv</span></a
+                    >
+                  </li>
+                </ol>
+              </nav>
+            </div>
+          </div>
+          <div class="p-f3">
+            <div class="pbar">
+              <nav class="crumbs" aria-label="Path of the selected item">
+                <ol>
+                  <li class="first">
+                    <a class="seg" href="#sp-top"
+                      ><i class="ic disk" aria-hidden="true"></i
+                      ><span class="nm">Disk</span></a
+                    >
+                  </li>
+                  <li class="mid">
+                    <a class="seg" href="#sp-top"
+                      ><i class="ic folder" aria-hidden="true"></i
+                      ><span class="nm">Users</span></a
+                    >
+                  </li>
+                  <li class="mid">
+                    <a class="seg" href="#sp-top"
+                      ><i class="ic folder" aria-hidden="true"></i
+                      ><span class="nm">river</span></a
+                    >
+                  </li>
+                  <li class="mid">
+                    <a class="seg" href="#sp-top"
+                      ><i class="ic folder" aria-hidden="true"></i
+                      ><span class="nm">Seeds</span></a
+                    >
+                  </li>
+                  <li class="mid">
+                    <a class="seg" href="#sp-top"
+                      ><i class="ic folder" aria-hidden="true"></i
+                      ><span class="nm">Drafts</span></a
+                    >
+                  </li>
+                  <li class="more">
+                    <details>
+                      <summary class="seg">
+                        <span class="vh">Show hidden folders</span
+                        ><span class="dots" aria-hidden="true">&hellip;</span>
+                      </summary>
+                      <ul class="pop">
+                        <li>
+                          <a class="seg" href="#sp-top"
+                            ><i class="ic folder" aria-hidden="true"></i
+                            ><span class="nm">Users</span></a
+                          >
+                        </li>
+                        <li>
+                          <a class="seg" href="#sp-top"
+                            ><i class="ic folder" aria-hidden="true"></i
+                            ><span class="nm">river</span></a
+                          >
+                        </li>
+                        <li>
+                          <a class="seg" href="#sp-top"
+                            ><i class="ic folder" aria-hidden="true"></i
+                            ><span class="nm">Seeds</span></a
+                          >
+                        </li>
+                        <li>
+                          <a class="seg" href="#sp-top"
+                            ><i class="ic folder" aria-hidden="true"></i
+                            ><span class="nm">Drafts</span></a
+                          >
+                        </li>
+                      </ul>
+                    </details>
+                  </li>
+                  <li class="last">
+                    <a class="seg cur" href="#sp-top" aria-current="location"
+                      ><i class="ic doc" aria-hidden="true"></i
+                      ><span class="nm">table-map.pdf</span></a
+                    >
+                  </li>
+                </ol>
+              </nav>
+            </div>
+          </div>
+          <div class="p-f4">
+            <div class="pbar">
+              <nav class="crumbs" aria-label="Path of the selected item">
+                <ol>
+                  <li class="first">
+                    <a class="seg" href="#sp-top"
+                      ><i class="ic disk" aria-hidden="true"></i
+                      ><span class="nm">Disk</span></a
+                    >
+                  </li>
+                  <li class="mid">
+                    <a class="seg" href="#sp-top"
+                      ><i class="ic folder" aria-hidden="true"></i
+                      ><span class="nm">Users</span></a
+                    >
+                  </li>
+                  <li class="mid">
+                    <a class="seg" href="#sp-top"
+                      ><i class="ic folder" aria-hidden="true"></i
+                      ><span class="nm">river</span></a
+                    >
+                  </li>
+                  <li class="mid">
+                    <a class="seg" href="#sp-top"
+                      ><i class="ic folder" aria-hidden="true"></i
+                      ><span class="nm">Seeds</span></a
+                    >
+                  </li>
+                  <li class="mid">
+                    <a class="seg" href="#sp-top"
+                      ><i class="ic folder" aria-hidden="true"></i
+                      ><span class="nm">Drafts</span></a
+                    >
+                  </li>
+                  <li class="more">
+                    <details>
+                      <summary class="seg">
+                        <span class="vh">Show hidden folders</span
+                        ><span class="dots" aria-hidden="true">&hellip;</span>
+                      </summary>
+                      <ul class="pop">
+                        <li>
+                          <a class="seg" href="#sp-top"
+                            ><i class="ic folder" aria-hidden="true"></i
+                            ><span class="nm">Users</span></a
+                          >
+                        </li>
+                        <li>
+                          <a class="seg" href="#sp-top"
+                            ><i class="ic folder" aria-hidden="true"></i
+                            ><span class="nm">river</span></a
+                          >
+                        </li>
+                        <li>
+                          <a class="seg" href="#sp-top"
+                            ><i class="ic folder" aria-hidden="true"></i
+                            ><span class="nm">Seeds</span></a
+                          >
+                        </li>
+                        <li>
+                          <a class="seg" href="#sp-top"
+                            ><i class="ic folder" aria-hidden="true"></i
+                            ><span class="nm">Drafts</span></a
+                          >
+                        </li>
+                      </ul>
+                    </details>
+                  </li>
+                  <li class="last">
+                    <a class="seg cur" href="#sp-top" aria-current="location"
+                      ><i class="ic folder" aria-hidden="true"></i
+                      ><span class="nm">volunteers</span></a
+                    >
+                  </li>
+                </ol>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Rest</h2>
+      <p class="note">
+        Icon and name for each folder, a small chevron between them, the
+        selected item last. Nothing is lit until you point at it.
+      </p>
+      <div class="pbar" aria-hidden="true">
+        <div class="crumbs short">
+          <ol>
+            <li class="first">
+              <span class="seg"
+                ><i class="ic disk" aria-hidden="true"></i
+                ><span class="nm">Disk</span></span
+              >
+            </li>
+            <li class="mid">
+              <span class="seg"
+                ><i class="ic folder" aria-hidden="true"></i
+                ><span class="nm">Drafts</span></span
+              >
+            </li>
+            <li class="last">
+              <span class="seg cur"
+                ><i class="ic doc" aria-hidden="true"></i
+                ><span class="nm">plan.txt</span></span
+              >
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover (held on)</h2>
+      <p class="note">
+        The segment under the pointer gets a lighter rounded fill. Point at a
+        folder in the live bar for the real thing.
+      </p>
+      <div class="pbar" aria-hidden="true">
+        <div class="crumbs short">
+          <ol>
+            <li class="first">
+              <span class="seg is-hover"
+                ><i class="ic disk" aria-hidden="true"></i
+                ><span class="nm">Disk</span></span
+              >
+            </li>
+            <li class="mid">
+              <span class="seg"
+                ><i class="ic folder" aria-hidden="true"></i
+                ><span class="nm">Drafts</span></span
+              >
+            </li>
+            <li class="last">
+              <span class="seg cur"
+                ><i class="ic doc" aria-hidden="true"></i
+                ><span class="nm">plan.txt</span></span
+              >
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus (held on)</h2>
+      <p class="note">
+        A 3 px blue ring around the segment that holds the keyboard focus. Tab
+        into the live bar for the real ring.
+      </p>
+      <div class="pbar" aria-hidden="true">
+        <div class="crumbs short">
+          <ol>
+            <li class="first">
+              <span class="seg"
+                ><i class="ic disk" aria-hidden="true"></i
+                ><span class="nm">Disk</span></span
+              >
+            </li>
+            <li class="mid">
+              <span class="seg"
+                ><i class="ic folder" aria-hidden="true"></i
+                ><span class="nm">Drafts</span></span
+              >
+            </li>
+            <li class="last">
+              <span class="seg cur is-focus"
+                ><i class="ic doc" aria-hidden="true"></i
+                ><span class="nm">plan.txt</span></span
+              >
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Pressed (held on)</h2>
+      <p class="note">The fill goes darker while the press is down.</p>
+      <div class="pbar" aria-hidden="true">
+        <div class="crumbs short">
+          <ol>
+            <li class="first">
+              <span class="seg is-pressed"
+                ><i class="ic disk" aria-hidden="true"></i
+                ><span class="nm">Disk</span></span
+              >
+            </li>
+            <li class="mid">
+              <span class="seg"
+                ><i class="ic folder" aria-hidden="true"></i
+                ><span class="nm">Drafts</span></span
+              >
+            </li>
+            <li class="last">
+              <span class="seg cur"
+                ><i class="ic doc" aria-hidden="true"></i
+                ><span class="nm">plan.txt</span></span
+              >
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Current (last) segment</h2>
+      <p class="note">
+        The last segment is the selected item. It is tinted, set heavier, and
+        carries <code>aria-current="location"</code>.
+      </p>
+      <div class="pbar" aria-hidden="true">
+        <div class="duo">
+          <div class="it">
+            <span class="seg"
+              ><i class="ic folder" aria-hidden="true"></i
+              ><span class="nm">Drafts</span></span
+            >
+            <p class="cn">Not current: plain.</p>
+          </div>
+          <div class="it">
+            <span class="seg cur"
+              ><i class="ic doc" aria-hidden="true"></i
+              ><span class="nm">plan.txt</span></span
+            >
+            <p class="cn">Current: tinted, heavier.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Nothing selected</h2>
+      <p class="note">
+        With no item chosen the bar shows the folder of the window, and that
+        folder is the current item.
+      </p>
+      <div class="pbar" aria-hidden="true">
+        <div class="crumbs short">
+          <ol>
+            <li class="first">
+              <span class="seg"
+                ><i class="ic disk" aria-hidden="true"></i
+                ><span class="nm">Disk</span></span
+              >
+            </li>
+            <li class="mid">
+              <span class="seg"
+                ><i class="ic folder" aria-hidden="true"></i
+                ><span class="nm">Seeds</span></span
+              >
+            </li>
+            <li class="last">
+              <span class="seg cur"
+                ><i class="ic folder" aria-hidden="true"></i
+                ><span class="nm">Drafts</span></span
+              >
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Long path, shortened in the middle</h2>
+      <p class="note">
+        As the window narrows, the names between the first and the last item
+        hide and only their icons stay. Narrower still, the middle folders fold
+        into one button that opens them as a list. The first and the last item
+        always keep their names. Shown here: a 36 rem window, then a 17 rem one.
+        On a phone both fold.
+      </p>
+      <div class="it">
+        <div class="pbar w36" aria-hidden="true">
+          <div class="crumbs">
+            <ol>
+              <li class="first">
+                <span class="seg"
+                  ><i class="ic disk" aria-hidden="true"></i
+                  ><span class="nm">Disk</span></span
+                >
+              </li>
+              <li class="mid">
+                <span class="seg"
+                  ><i class="ic folder" aria-hidden="true"></i
+                  ><span class="nm">Users</span></span
+                >
+              </li>
+              <li class="mid">
+                <span class="seg"
+                  ><i class="ic folder" aria-hidden="true"></i
+                  ><span class="nm">river</span></span
+                >
+              </li>
+              <li class="mid">
+                <span class="seg"
+                  ><i class="ic folder" aria-hidden="true"></i
+                  ><span class="nm">Seeds</span></span
+                >
+              </li>
+              <li class="mid">
+                <span class="seg"
+                  ><i class="ic folder" aria-hidden="true"></i
+                  ><span class="nm">Drafts</span></span
+                >
+              </li>
+              <li class="more">
+                <span class="seg"><span class="dots">&hellip;</span></span>
+              </li>
+              <li class="last">
+                <span class="seg cur"
+                  ><i class="ic doc" aria-hidden="true"></i
+                  ><span class="nm">plan.txt</span></span
+                >
+              </li>
+            </ol>
+          </div>
+        </div>
+        <p class="cn">Window 36 rem wide: icons only between the ends.</p>
+      </div>
+      <div class="it">
+        <div class="pbar w17" aria-hidden="true">
+          <div class="crumbs">
+            <ol>
+              <li class="first">
+                <span class="seg"
+                  ><i class="ic disk" aria-hidden="true"></i
+                  ><span class="nm">Disk</span></span
+                >
+              </li>
+              <li class="mid">
+                <span class="seg"
+                  ><i class="ic folder" aria-hidden="true"></i
+                  ><span class="nm">Users</span></span
+                >
+              </li>
+              <li class="mid">
+                <span class="seg"
+                  ><i class="ic folder" aria-hidden="true"></i
+                  ><span class="nm">river</span></span
+                >
+              </li>
+              <li class="mid">
+                <span class="seg"
+                  ><i class="ic folder" aria-hidden="true"></i
+                  ><span class="nm">Seeds</span></span
+                >
+              </li>
+              <li class="mid">
+                <span class="seg"
+                  ><i class="ic folder" aria-hidden="true"></i
+                  ><span class="nm">Drafts</span></span
+                >
+              </li>
+              <li class="more">
+                <span class="seg is-focus"
+                  ><span class="dots">&hellip;</span></span
+                >
+              </li>
+              <li class="last">
+                <span class="seg cur"
+                  ><i class="ic doc" aria-hidden="true"></i
+                  ><span class="nm">plan.txt</span></span
+                >
+              </li>
+            </ol>
+          </div>
+        </div>
+        <p class="cn">
+          Window 17 rem wide: folded into one button, here with the focus on it.
+        </p>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Pop-up style</h2>
+      <p class="note">
+        The second style of a path control: one item that shows the selected
+        name, and a menu of the disk and every folder above it. Press it.
+      </p>
+      <div class="popbox">
+        <details class="popstyle">
+          <summary class="seg">
+            <span class="nm"
+              ><i class="ic doc" aria-hidden="true"></i>plan.txt</span
+            ><i class="caret" aria-hidden="true"></i>
+          </summary>
+          <ul class="pop">
+            <li>
+              <a class="seg" href="#sp-top"
+                ><i class="ic disk" aria-hidden="true"></i
+                ><span class="nm">Disk</span></a
+              >
+            </li>
+            <li>
+              <a class="seg" href="#sp-top"
+                ><i class="ic folder" aria-hidden="true"></i
+                ><span class="nm">Users</span></a
+              >
+            </li>
+            <li>
+              <a class="seg" href="#sp-top"
+                ><i class="ic folder" aria-hidden="true"></i
+                ><span class="nm">river</span></a
+              >
+            </li>
+            <li>
+              <a class="seg" href="#sp-top"
+                ><i class="ic folder" aria-hidden="true"></i
+                ><span class="nm">Seeds</span></a
+              >
+            </li>
+            <li>
+              <a class="seg" href="#sp-top"
+                ><i class="ic folder" aria-hidden="true"></i
+                ><span class="nm">Drafts</span></a
+              >
+            </li>
+            <li>
+              <a class="seg cur" href="#sp-top" aria-current="location"
+                ><i class="ic doc" aria-hidden="true"></i
+                ><span class="nm">plan.txt</span></a
+              >
+            </li>
+          </ul>
+        </details>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Disabled (unreachable volume)</h2>
+      <p class="note">
+        When the disk behind the path is not connected, every segment dims, is
+        skipped by Tab and takes no press.
+      </p>
+      <div class="pbar is-off" aria-hidden="true">
+        <div class="crumbs short">
+          <ol>
+            <li class="first">
+              <span class="seg"
+                ><i class="ic disk" aria-hidden="true"></i
+                ><span class="nm">Disk</span></span
+              >
+            </li>
+            <li class="mid">
+              <span class="seg"
+                ><i class="ic folder" aria-hidden="true"></i
+                ><span class="nm">Drafts</span></span
+              >
+            </li>
+            <li class="last">
+              <span class="seg cur"
+                ><i class="ic doc" aria-hidden="true"></i
+                ><span class="nm">plan.txt</span></span
+              >
+            </li>
+          </ol>
+        </div>
+      </div>
+      <p class="cn">Backup disk: not connected.</p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp table,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cn {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+  }
+  .sp .it {
+    display: grid;
+    gap: 4px;
+    justify-items: start;
+    min-width: 0;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible,
+  .sp .is-focus,
+  .sp :has(> input.vh:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp input.vh:focus-visible {
+    outline: none;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .btn:hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .btn:active {
+    background: #3a3a3a;
+  }
+
+  /* Icons of the made-up folders and files, drawn with boxes */
+  .sp .ic {
+    position: relative;
+    display: inline-block;
+    flex: none;
+    width: 18px;
+    height: 14px;
+    margin-top: 3px;
+    border-radius: 3px;
+    background: linear-gradient(#6db6ff, #3f8fe0);
+  }
+  .sp .ic.folder::before {
+    content: '';
+    position: absolute;
+    top: -3px;
+    left: 0;
+    width: 8px;
+    height: 4px;
+    border-radius: 2px 2px 0 0;
+    background: #4a98e0;
+  }
+  .sp .ic.disk {
+    height: 12px;
+    margin-top: 0;
+    background: linear-gradient(#dfe2e8, #9298a1);
+  }
+  .sp .ic.disk::after {
+    content: '';
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #3ecf72;
+  }
+  .sp .ic.doc {
+    width: 13px;
+    height: 17px;
+    margin-top: 0;
+    border-radius: 2px;
+    background: linear-gradient(225deg, transparent 4px, #f1f1f1 4px), #f1f1f1;
+  }
+  .sp .ic.doc::after {
+    content: '';
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+    left: 3px;
+    height: 7px;
+    background: repeating-linear-gradient(
+      180deg,
+      #a9acb3 0 1px,
+      transparent 1px 3px
+    );
+  }
+
+  /* The file window */
+  .sp .win {
+    container: win / inline-size;
+    overflow: hidden;
+    border: 1px solid #3a3a3c;
+    border-radius: 14px;
+    background: #1c1c1e;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+  }
+  .sp .tbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 56px;
+    padding: 6px 10px 6px 16px;
+    border-bottom: 1px solid #3a3a3c;
+    background: #2a2a2c;
+  }
+  .sp .tt {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .sp .clear {
+    padding: 0 12px;
+    font-size: 0.8125rem;
+  }
+  .sp .list {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    margin: 0;
+    padding: 8px;
+    border: 0;
+  }
+  .sp .file {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) 7rem 5rem;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    cursor: default;
+  }
+  .sp .file .ic {
+    margin-top: 0;
+  }
+  .sp .fk,
+  .sp .fs {
+    font-size: 0.8125rem;
+    color: #a3a3a3;
+  }
+  .sp .file:hover {
+    background: rgba(255, 255, 255, 0.07);
+  }
+  .sp .file:active {
+    background: rgba(255, 255, 255, 0.14);
+  }
+  .sp .file:has(input:checked) {
+    background: #2b5fb4;
+    color: #ffffff;
+  }
+  .sp .file:has(input:checked) .fk,
+  .sp .file:has(input:checked) .fs {
+    color: #dbe7ff;
+  }
+  @container win (max-width: 32rem) {
+    .sp .file {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+    .sp .file .fk {
+      display: none;
+    }
+  }
+  .sp .bars > div {
+    display: none;
+  }
+  .sp .win:not(:has(input:checked)) .p-none,
+  .sp .win:has(#pb-f1:checked) .p-f1,
+  .sp .win:has(#pb-f2:checked) .p-f2,
+  .sp .win:has(#pb-f3:checked) .p-f3,
+  .sp .win:has(#pb-f4:checked) .p-f4 {
+    display: block;
+  }
+
+  /* The bar: a strip of segments, with a chevron between two of them */
+  .sp .pbar {
+    container: pb / inline-size;
+    padding: 4px 8px;
+    border: 1px solid #3a3a3c;
+    border-radius: 12px;
+    background: #242426;
+  }
+  .sp .win .pbar {
+    border: 0;
+    border-top: 1px solid #3a3a3c;
+    border-radius: 0;
+  }
+  .sp .pbar[aria-hidden='true'] {
+    pointer-events: none;
+  }
+  .sp .pbar.w36,
+  .sp .pbar.w17 {
+    width: 100%;
+  }
+  .sp .pbar.w36 {
+    max-width: 36rem;
+  }
+  .sp .pbar.w17 {
+    max-width: 17rem;
+  }
+  .sp .duo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    padding: 4px 0 8px;
+  }
+  .sp .crumbs ol {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+  .sp .crumbs li {
+    display: flex;
+    flex: none;
+    align-items: center;
+  }
+  .sp .crumbs li.last {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .sp .crumbs > ol > li + li::before {
+    content: '';
+    flex: none;
+    width: 6px;
+    height: 6px;
+    margin: 0 6px 0 2px;
+    border-top: 1.5px solid #8a8a8a;
+    border-right: 1.5px solid #8a8a8a;
+    transform: rotate(45deg);
+  }
+  .sp .seg {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 8px;
+    border-radius: 8px;
+    color: #e6e6e6;
+    font-size: 0.875rem;
+    list-style: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .sp .seg::-webkit-details-marker {
+    display: none;
+  }
+  .sp .last .seg {
+    max-width: 100%;
+    min-width: 0;
+  }
+  .sp .seg .nm {
+    min-width: 0;
+    overflow: hidden;
+    font-size: inherit;
+    font-weight: inherit;
+    color: inherit;
+    text-overflow: ellipsis;
+  }
+  .sp .seg:hover,
+  .sp .seg.is-hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+  }
+  .sp .seg:active,
+  .sp .seg.is-pressed {
+    background: rgba(255, 255, 255, 0.24);
+    color: #ffffff;
+  }
+  .sp .seg.cur,
+  .sp .seg[aria-current] {
+    background: rgba(124, 183, 255, 0.2);
+    color: #d6e9ff;
+    font-weight: 600;
+  }
+  .sp .dots {
+    padding: 0 4px;
+    font-weight: 600;
+    letter-spacing: 1px;
+  }
+  .sp .pbar.is-off .seg {
+    border: 1px dashed #5a5a5c;
+    color: #9a9a9a;
+    cursor: not-allowed;
+  }
+  .sp .pbar.is-off .seg.cur {
+    background: none;
+  }
+  .sp .pbar.is-off .ic {
+    opacity: 0.45;
+  }
+  .sp .crumbs .more {
+    display: none;
+  }
+  .sp .more details {
+    position: relative;
+  }
+  .sp .pop {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 0;
+    z-index: 5;
+    display: grid;
+    min-width: 11rem;
+    padding: 6px;
+    border: 1px solid #4a4a4c;
+    border-radius: 12px;
+    background: #2c2c2e;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+  }
+  .sp .pop li {
+    display: block;
+  }
+  .sp .pop .seg {
+    display: flex;
+    width: 100%;
+  }
+
+  /* Names between the first and last item hide below 41rem; below 30rem the middle folds into one button */
+  @container pb (max-width: 41rem) {
+    .sp .crumbs:not(.short) .mid .nm {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+  }
+  @container pb (max-width: 30rem) {
+    .sp .crumbs:not(.short) .mid {
+      display: none;
+    }
+    .sp .crumbs:not(.short) .more {
+      display: flex;
+    }
+  }
+
+  /* The pop-up style: one item, and a menu of the path above it */
+  .sp .popbox {
+    min-height: 44px;
+  }
+  .sp .popstyle {
+    position: relative;
+    width: 100%;
+    max-width: 16rem;
+  }
+  .sp .popstyle summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    padding: 0 12px;
+    border: 1px solid #5a5a5c;
+    border-radius: 10px;
+    background: #2a2a2c;
+  }
+  .sp .popstyle summary .nm {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .caret {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    margin-top: -3px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg);
+  }
+  .sp .popstyle[open] .caret {
+    margin-top: 3px;
+    transform: rotate(225deg);
+  }
+  .sp .popstyle .pop {
+    top: calc(100% + 6px);
+    right: 0;
+    bottom: auto;
+    left: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .seg,
+    .sp .file {
+      transition:
+        background-color 0.12s ease,
+        color 0.12s ease;
+    }
+    .sp .popstyle[open] .pop,
+    .sp .more details[open] .pop {
+      animation: pb-pop-in 0.14s ease-out;
+    }
+    @keyframes pb-pop-in {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+    }
+  }
+</style>

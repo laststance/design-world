@@ -1,0 +1,579 @@
+<main class="sp" id="sp-top">
+  <h1>Donut chart: visits by source</h1>
+  <p class="lead">
+    One ring, four slices, thin gaps between them. The total sits in the hole,
+    and every slice is named and valued in text, so colour never carries the
+    meaning alone.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Four slices, total in the hole</h2>
+      <div class="fig">
+        <svg
+          class="donut"
+          viewBox="0 0 42 42"
+          role="img"
+          aria-label="Visits by source, 1,240 in total: Search 42 percent, Direct 28 percent, Referral 18 percent, Social 12 percent."
+        >
+          <circle
+            class="s a"
+            cx="21"
+            cy="21"
+            r="15.9155"
+            pathLength="100"
+            stroke-dasharray="40.74 59.26"
+            stroke-dashoffset="25"
+          />
+          <circle
+            class="s b"
+            cx="21"
+            cy="21"
+            r="15.9155"
+            pathLength="100"
+            stroke-dasharray="26.78 73.22"
+            stroke-dashoffset="-16.94"
+          />
+          <circle
+            class="s c"
+            cx="21"
+            cy="21"
+            r="15.9155"
+            pathLength="100"
+            stroke-dasharray="16.78 83.22"
+            stroke-dashoffset="-44.92"
+          />
+          <circle
+            class="s d"
+            cx="21"
+            cy="21"
+            r="15.9155"
+            pathLength="100"
+            stroke-dasharray="10.9 89.1"
+            stroke-dashoffset="-62.9"
+          />
+          <text class="big" x="21" y="21.6" text-anchor="middle">1,240</text>
+          <text class="small" x="21" y="26.4" text-anchor="middle">visits</text>
+        </svg>
+        <ul class="legend">
+          <li><span class="sw a" aria-hidden="true"></span>Search<b>42%</b></li>
+          <li><span class="sw b" aria-hidden="true"></span>Direct<b>28%</b></li>
+          <li>
+            <span class="sw c" aria-hidden="true"></span>Referral<b>18%</b>
+          </li>
+          <li><span class="sw d" aria-hidden="true"></span>Social<b>12%</b></li>
+        </ul>
+      </div>
+      <p class="note">
+        The legend lists the slices in the order they are drawn.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">One slice in focus</h2>
+      <div class="fig">
+        <svg
+          class="donut"
+          viewBox="0 0 42 42"
+          role="img"
+          aria-label="Search in focus: 42 percent of 1,240 visits."
+        >
+          <circle
+            class="s a"
+            cx="21"
+            cy="21"
+            r="15.9155"
+            pathLength="100"
+            stroke-dasharray="40.74 59.26"
+            stroke-dashoffset="25"
+          />
+          <circle
+            class="s b dim"
+            cx="21"
+            cy="21"
+            r="15.9155"
+            pathLength="100"
+            stroke-dasharray="26.78 73.22"
+            stroke-dashoffset="-16.94"
+          />
+          <circle
+            class="s c dim"
+            cx="21"
+            cy="21"
+            r="15.9155"
+            pathLength="100"
+            stroke-dasharray="16.78 83.22"
+            stroke-dashoffset="-44.92"
+          />
+          <circle
+            class="s d dim"
+            cx="21"
+            cy="21"
+            r="15.9155"
+            pathLength="100"
+            stroke-dasharray="10.9 89.1"
+            stroke-dashoffset="-62.9"
+          />
+          <text class="big" x="21" y="21.6" text-anchor="middle">42%</text>
+          <text class="small" x="21" y="26.4" text-anchor="middle">Search</text>
+        </svg>
+        <ul class="legend">
+          <li class="on">
+            <span class="sw a" aria-hidden="true"></span>Search<b>42%</b>
+          </li>
+          <li class="off">
+            <span class="sw b" aria-hidden="true"></span>Direct<b>28%</b>
+          </li>
+          <li class="off">
+            <span class="sw c" aria-hidden="true"></span>Referral<b>18%</b>
+          </li>
+          <li class="off">
+            <span class="sw d" aria-hidden="true"></span>Social<b>12%</b>
+          </li>
+        </ul>
+      </div>
+      <p class="note">
+        Under a pointer or a focus the others dim, and the hole names the slice
+        and its value.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">The same data as a table</h2>
+      <table class="tbl">
+        <caption>
+          Visits by source
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Source</th>
+            <th scope="col" class="num">Visits</th>
+            <th scope="col" class="num">Share</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Search</th>
+            <td class="num">520</td>
+            <td class="num">42%</td>
+          </tr>
+          <tr>
+            <th scope="row">Direct</th>
+            <td class="num">347</td>
+            <td class="num">28%</td>
+          </tr>
+          <tr>
+            <th scope="row">Referral</th>
+            <td class="num">223</td>
+            <td class="num">18%</td>
+          </tr>
+          <tr>
+            <th scope="row">Social</th>
+            <td class="num">150</td>
+            <td class="num">12%</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="note">
+        A table is the accessible twin of the ring: the same numbers, in words.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Empty</h2>
+      <div class="fig">
+        <svg
+          class="donut"
+          viewBox="0 0 42 42"
+          role="img"
+          aria-label="Visits by source: no data yet."
+        >
+          <circle class="s none" cx="21" cy="21" r="15.9155" />
+          <text class="mid" x="21" y="22.6" text-anchor="middle">No data</text>
+        </svg>
+        <p class="legend-empty">
+          Nothing to show yet. Visits appear here once a page is live.
+        </p>
+      </div>
+      <p class="note">An empty ring in words, never a full one.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Pie, for comparison</h2>
+      <div class="fig">
+        <svg class="donut" viewBox="0 0 42 42" aria-hidden="true">
+          <circle
+            class="p a"
+            cx="21"
+            cy="21"
+            r="7.9577"
+            pathLength="100"
+            stroke-dasharray="40.74 59.26"
+            stroke-dashoffset="25"
+          />
+          <circle
+            class="p b"
+            cx="21"
+            cy="21"
+            r="7.9577"
+            pathLength="100"
+            stroke-dasharray="26.78 73.22"
+            stroke-dashoffset="-16.94"
+          />
+          <circle
+            class="p c"
+            cx="21"
+            cy="21"
+            r="7.9577"
+            pathLength="100"
+            stroke-dasharray="16.78 83.22"
+            stroke-dashoffset="-44.92"
+          />
+          <circle
+            class="p d"
+            cx="21"
+            cy="21"
+            r="7.9577"
+            pathLength="100"
+            stroke-dasharray="10.9 89.1"
+            stroke-dashoffset="-62.9"
+          />
+        </svg>
+        <p class="legend-empty">
+          A pie fills its middle. A donut cuts the hole, and the hole is where
+          the total goes.
+        </p>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Too many slices (wrong)</h2>
+      <div class="fig" aria-hidden="true">
+        <svg class="donut" viewBox="0 0 42 42">
+          <circle
+            class="s n1"
+            cx="21"
+            cy="21"
+            r="15.9155"
+            pathLength="100"
+            stroke-dasharray="17.52 82.48"
+            stroke-dashoffset="25"
+          />
+          <circle
+            class="s n2"
+            cx="21"
+            cy="21"
+            r="15.9155"
+            pathLength="100"
+            stroke-dasharray="15.67 84.33"
+            stroke-dashoffset="6.48"
+          />
+          <circle
+            class="s n3"
+            cx="21"
+            cy="21"
+            r="15.9155"
+            pathLength="100"
+            stroke-dasharray="13.81 86.19"
+            stroke-dashoffset="-10.19"
+          />
+          <circle
+            class="s n4"
+            cx="21"
+            cy="21"
+            r="15.9155"
+            pathLength="100"
+            stroke-dasharray="11.96 88.04"
+            stroke-dashoffset="-25"
+          />
+          <circle
+            class="s n5"
+            cx="21"
+            cy="21"
+            r="15.9155"
+            pathLength="100"
+            stroke-dasharray="10.11 89.89"
+            stroke-dashoffset="-37.96"
+          />
+          <circle
+            class="s n6"
+            cx="21"
+            cy="21"
+            r="15.9155"
+            pathLength="100"
+            stroke-dasharray="8.26 91.74"
+            stroke-dashoffset="-49.07"
+          />
+          <circle
+            class="s n7"
+            cx="21"
+            cy="21"
+            r="15.9155"
+            pathLength="100"
+            stroke-dasharray="6.41 93.59"
+            stroke-dashoffset="-58.33"
+          />
+          <circle
+            class="s n8"
+            cx="21"
+            cy="21"
+            r="15.9155"
+            pathLength="100"
+            stroke-dasharray="4.56 95.44"
+            stroke-dashoffset="-65.74"
+          />
+          <circle
+            class="s n9"
+            cx="21"
+            cy="21"
+            r="15.9155"
+            pathLength="100"
+            stroke-dasharray="2.7 97.3"
+            stroke-dashoffset="-71.3"
+          />
+        </svg>
+        <div class="bars">
+          <i style="--w: 100%"></i><i style="--w: 90%"></i
+          ><i style="--w: 80%"></i><i style="--w: 70%"></i
+          ><i style="--w: 60%"></i><i style="--w: 50%"></i
+          ><i style="--w: 40%"></i><i style="--w: 30%"></i
+          ><i style="--w: 20%"></i>
+        </div>
+      </div>
+      <p class="note">
+        A picture of the mistake, with the bars that read better. Past five or
+        six slices the colours run out and the sizes cannot be compared.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+
+  /* The ring: a circle stroked in dashes, one dash for each slice, with a gap of 1.2 between neighbours. */
+  .sp .fig {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+  }
+  .sp .donut {
+    flex: none;
+    width: 9rem;
+    height: 9rem;
+  }
+  .sp .donut .s {
+    fill: none;
+    stroke-width: 6;
+  }
+  .sp .donut .p {
+    fill: none;
+    stroke-width: 15.9155;
+  }
+  .sp .donut .a {
+    stroke: #7cb7ff;
+  }
+  .sp .donut .b {
+    stroke: #5fd08a;
+  }
+  .sp .donut .c {
+    stroke: #f5c04a;
+  }
+  .sp .donut .d {
+    stroke: #ff8a80;
+  }
+  .sp .donut .dim {
+    stroke-opacity: 0.25;
+  }
+  .sp .donut .none {
+    stroke: #2a2a2a;
+  }
+  .sp .donut .n1 {
+    stroke: #7cb7ff;
+  }
+  .sp .donut .n2 {
+    stroke: #5fd08a;
+  }
+  .sp .donut .n3 {
+    stroke: #f5c04a;
+  }
+  .sp .donut .n4 {
+    stroke: #ff8a80;
+  }
+  .sp .donut .n5 {
+    stroke: #c4a1ff;
+  }
+  .sp .donut .n6 {
+    stroke: #7fe0d6;
+  }
+  .sp .donut .n7 {
+    stroke: #ffb066;
+  }
+  .sp .donut .n8 {
+    stroke: #b0c4de;
+  }
+  .sp .donut .n9 {
+    stroke: #e0e0e0;
+  }
+  .sp .donut .big {
+    fill: #f5f5f5;
+    font-size: 6px;
+    font-weight: 700;
+  }
+  .sp .donut .small {
+    fill: #b3b3b3;
+    font-size: 3.6px;
+  }
+  .sp .donut .mid {
+    fill: #d4d4d4;
+    font-size: 4.2px;
+    font-weight: 600;
+  }
+
+  /* The legend: a swatch, the name and the value, in the order of the slices. */
+  .sp .legend {
+    display: grid;
+    gap: 6px;
+    flex: 1;
+    min-width: 8rem;
+    padding: 0;
+    list-style: none;
+  }
+  .sp .legend li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.875rem;
+    color: #f5f5f5;
+  }
+  .sp .legend li.off {
+    color: #b3b3b3;
+  }
+  .sp .legend b {
+    margin-left: auto;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .sp .legend .sw {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+  }
+  .sp .legend .sw.a {
+    background: #7cb7ff;
+  }
+  .sp .legend .sw.b {
+    background: #5fd08a;
+  }
+  .sp .legend .sw.c {
+    background: #f5c04a;
+  }
+  .sp .legend .sw.d {
+    background: #ff8a80;
+  }
+  .sp .legend-empty {
+    flex: 1;
+    min-width: 8rem;
+    font-size: 0.875rem;
+    color: #d4d4d4;
+  }
+
+  /* The table twin of the ring. */
+  .sp .tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+  .sp .tbl caption {
+    padding-bottom: 8px;
+    text-align: left;
+    font-weight: 600;
+    color: #f5f5f5;
+  }
+  .sp .tbl th,
+  .sp .tbl td {
+    padding: 8px 4px;
+    border-bottom: 1px solid #2e2e2e;
+    text-align: left;
+    font-weight: 400;
+    color: #f5f5f5;
+  }
+  .sp .tbl thead th {
+    color: #d4d4d4;
+    font-weight: 600;
+  }
+  .sp .tbl .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The bars that read better than nine slices. */
+  .sp .bars {
+    display: grid;
+    flex: 1;
+    gap: 5px;
+    min-width: 8rem;
+  }
+  .sp .bars i {
+    display: block;
+    width: var(--w);
+    height: 8px;
+    border-radius: 4px;
+    background: #7cb7ff;
+  }
+</style>

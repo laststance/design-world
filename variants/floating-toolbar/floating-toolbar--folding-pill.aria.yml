@@ -1,0 +1,44 @@
+- main:
+  - heading "Floating toolbar" [level=1]
+  - paragraph: A pill of icon actions that floats near the bottom of a document and folds into one round button. Try the buttons, fold it, and Tab through it.
+  - heading "Live toolbar over a note" [level=2]
+  - paragraph: "Bold, Italic and List change the sample text. Link is a plain action, Undo is disabled until there is something to undo, and the last button folds the pill away and brings it back. Scroll the note: the pill stays near the bottom."
+  - region "Sample note, scrollable":
+    - article:
+      - paragraph: Seed swap, first Saturday
+      - paragraph: Notes for the table volunteers
+      - list:
+        - listitem: Bring jars, labels and a pencil.
+        - listitem: Sort seeds by what they grow into, not by name.
+        - listitem: Leave the last tray of beans for the school garden.
+      - paragraph: The hall opens at nine and the first hour is for people who bring seeds. After ten the tables are open to everyone, and anything left over goes into the paper envelopes by the door.
+      - paragraph: Please write the year on every envelope. Seeds older than three years go on the small table at the back, marked with a green dot.
+      - paragraph: Tea and cups are on the window ledge. The kettle is the one with the blue handle; the other one is for the plant sale.
+      - paragraph: When the tables are cleared, wipe them down and stack the chairs by the stage. Whoever locks up keeps the key until the next swap.
+    - toolbar "Text formatting":
+      - checkbox "Bold"
+      - text: Bold
+      - checkbox "Italic"
+      - text: Italic
+      - checkbox "Bulleted list"
+      - text: Bulleted list
+      - button "Link"
+      - button "Undo" [disabled]
+      - checkbox "Show formatting tools" [checked]
+      - text: Show formatting tools
+  - heading "Expanded" [level=2]
+  - paragraph: "The whole pill: formatting tools, a divider, Undo, and the fold button at the end. Surface and edge stand clear of the text under it."
+  - heading "Collapsed" [level=2]
+  - paragraph: Folded to one round button with a pen on it. The tools are out of the Tab order until it is opened again.
+  - heading "Hover (held on)" [level=2]
+  - paragraph: A lighter round fill and a small label that names the icon. Point at a tool in the live pill for the real thing.
+  - heading "Focus (held on)" [level=2]
+  - paragraph: A 3 px blue ring inside the round button, with the same label. Tab into the live pill for the real ring.
+  - heading "Collapsed, focus (held on)" [level=2]
+  - paragraph: The round button is the one Tab stop of a folded pill. It keeps the same blue ring, and Space or Enter unfolds the pill.
+  - heading "Pressed (held on)" [level=2]
+  - paragraph: The fill goes brighter and the button sinks while the press is down.
+  - heading "Disabled action" [level=2]
+  - paragraph: Undo is dimmed and takes no press and no focus, because nothing has changed yet.
+  - heading "Selected (toggle on)" [level=2]
+  - paragraph: A tool that is switched on keeps a blue tint and a ring of the same blue. In the live pill, Bold, Italic and List behave like this.
