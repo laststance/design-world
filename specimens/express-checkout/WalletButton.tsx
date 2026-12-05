@@ -22,6 +22,34 @@ interface WalletButtonProps {
 }
 
 /**
+ * The masked number of the saved card: four drawn dots and its last four digits. The dots are drawn, not typed as a
+ * character, because a character that the page's face lacks is drawn in the machine's own face, whose width differs from
+ * one machine to the next.
+ *
+ * {@link WalletButton} draws it on the first wallet's button, and the key's sample of that button draws it too.
+ *
+ * @returns The masked number.
+ *
+ * @example
+ * ```tsx
+ * <SavedCardDigits />
+ * ```
+ */
+export function SavedCardDigits(): ReactElement {
+  return (
+    <span className="flex items-center gap-2 font-mono text-sm">
+      <span aria-hidden="true" className="flex gap-0.5">
+        <span className="size-1 rounded-full bg-current" />
+        <span className="size-1 rounded-full bg-current" />
+        <span className="size-1 rounded-full bg-current" />
+        <span className="size-1 rounded-full bg-current" />
+      </span>
+      {SAVED_CARD_LAST_FOUR}
+    </span>
+  )
+}
+
+/**
  * A made-up wallet's mark: a smooth stone, drawn, so that no real logo comes in.
  *
  * {@link WalletButton} draws it before the wallet's name.
@@ -92,7 +120,7 @@ export function WalletButton({
           <span className="rounded bg-white/15 px-1.5 text-xs font-semibold">
             Card
           </span>
-          <span className="font-mono text-sm">•••• {SAVED_CARD_LAST_FOUR}</span>
+          <SavedCardDigits />
         </>
       ) : null}
       {/* The name is the words on the button, then what pressing it does: a name that holds the visible text */}

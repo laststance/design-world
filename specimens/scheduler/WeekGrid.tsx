@@ -2,6 +2,7 @@ import { useReducer, useRef } from 'react'
 import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
+import { NextLevelIcon, PreviousLevelIcon } from '../shared/popup-icons.tsx'
 import { RadioRow } from '../shared/RadioRow.tsx'
 import type { SpecimenProps } from '../specimen-state.ts'
 
@@ -142,7 +143,7 @@ export default function WeekGrid({
                     }}
                     type="button"
                   >
-                    <span aria-hidden="true">‹</span>
+                    <PreviousLevelIcon className="size-5" />
                   </button>
                   <button
                     aria-label="Next day"
@@ -153,7 +154,7 @@ export default function WeekGrid({
                     }}
                     type="button"
                   >
-                    <span aria-hidden="true">›</span>
+                    <NextLevelIcon className="size-5" />
                   </button>
                 </>
               ) : null}

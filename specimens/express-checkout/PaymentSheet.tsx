@@ -5,6 +5,8 @@ import { RadioGroup } from '@base-ui/react/radio-group'
 import { useEffect, useId, useRef } from 'react'
 import type { Dispatch, ReactElement } from 'react'
 
+import { CheckIcon } from '../shared/popup-icons.tsx'
+
 import {
   AMOUNT_TEXT,
   FIRST_WALLET,
@@ -115,7 +117,7 @@ export function PaymentSheet({
     return (
       <div className="flex flex-col items-center gap-3 pb-2 text-center">
         <span aria-hidden="true" className={CHECKOUT_DONE_MARK_CLASS}>
-          ✓
+          <CheckIcon className="size-8" />
         </span>
         <Dialog.Title className="text-xl font-semibold">Thank you</Dialog.Title>
         <Dialog.Description className="text-base text-neutral-800">

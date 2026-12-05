@@ -1,6 +1,7 @@
 import { memo } from 'react'
 import type { ReactElement } from 'react'
 
+import { CheckIcon, ChevronDownIcon } from '../shared/popup-icons.tsx'
 import { StateKeyList } from '../shared/StateKeyList.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
@@ -9,7 +10,6 @@ import {
   FIRST_WALLET,
   METHODS,
   OTHER_WALLETS,
-  SAVED_CARD_LAST_FOUR,
 } from './checkout-model.ts'
 import {
   CHECKOUT_DONE_MARK_CLASS,
@@ -20,7 +20,7 @@ import {
   CHECKOUT_PINNED_WALLET_PRESS_CLASS,
   CHECKOUT_SAMPLE_CARD_CLASS,
 } from './class-names.ts'
-import { WalletMark } from './WalletButton.tsx'
+import { SavedCardDigits, WalletMark } from './WalletButton.tsx'
 
 /** The look every sample of the wallet button shares: the real button's shape, without its pointer and keyboard answers. */
 const SAMPLE_WALLET_CLASS =
@@ -49,7 +49,7 @@ function SampleWallet({ pinned }: SampleWalletProps): ReactElement {
     <span className={`${SAMPLE_WALLET_CLASS} ${pinned}`}>
       <WalletMark />
       <span>{FIRST_WALLET.name}</span>
-      <span className="font-mono text-sm">•••• {SAVED_CARD_LAST_FOUR}</span>
+      <SavedCardDigits />
     </span>
   )
 }
@@ -107,8 +107,9 @@ const NAMED_STATES: readonly NamedState[] = [
       'The chevron turns up and the other wallets that work on this device stand under the button.',
     sample: (
       <span className={CHECKOUT_SAMPLE_CARD_CLASS}>
-        <span className="text-center text-sm font-medium text-blue-700">
-          See more ⌃
+        <span className="flex items-center justify-center gap-1 text-sm font-medium text-blue-700">
+          See more
+          <ChevronDownIcon className="size-4 rotate-180" />
         </span>
         <span className="flex min-h-12 items-center justify-center gap-3 rounded-lg border border-neutral-400 text-base font-medium">
           <WalletMark />
@@ -178,7 +179,9 @@ const NAMED_STATES: readonly NamedState[] = [
     description: `The sheet turns into a thank-you: a mark, the receipt (${AMOUNT_TEXT} paid with the way chosen) and a Done button.`,
     sample: (
       <span className={`${CHECKOUT_SAMPLE_CARD_CLASS} items-center`}>
-        <span className={CHECKOUT_DONE_MARK_CLASS}>✓</span>
+        <span className={CHECKOUT_DONE_MARK_CLASS}>
+          <CheckIcon className="size-8" />
+        </span>
         <span className="text-base font-semibold">Thank you</span>
       </span>
     ),

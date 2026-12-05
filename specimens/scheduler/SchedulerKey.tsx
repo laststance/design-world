@@ -1,6 +1,7 @@
 import { memo } from 'react'
 import type { ReactElement } from 'react'
 
+import { CheckIcon, PreviousLevelIcon } from '../shared/popup-icons.tsx'
 import { StateKeyList } from '../shared/StateKeyList.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
@@ -81,7 +82,7 @@ function SampleCalendar({ isHidden }: SampleCalendarProps): ReactElement {
         className="flex size-5 items-center justify-center rounded-sm border border-white/70 text-xs leading-none font-bold text-neutral-950"
         style={{ backgroundColor: isHidden ? 'transparent' : '#ffffff' }}
       >
-        {isHidden ? '' : '✓'}
+        {isHidden ? null : <CheckIcon className="size-3.5" />}
       </span>
       <span
         className={SCHEDULER_DOT_CLASS}
@@ -165,7 +166,11 @@ const NAMED_STATES: readonly NamedState[] = [
     name: 'Arrow at the end of the week',
     description:
       'On the day view the arrow that has nowhere to go is dashed and dim, and it is not a tab stop.',
-    sample: <span className={SCHEDULER_PINNED_DISABLED_CLASS}>‹</span>,
+    sample: (
+      <span className={SCHEDULER_PINNED_DISABLED_CLASS}>
+        <PreviousLevelIcon className="size-5" />
+      </span>
+    ),
   },
 ]
 

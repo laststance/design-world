@@ -136,7 +136,7 @@ test('the wallet button is the first control after the close button, above the e
   // Assert
   expect(names).toEqual([
     'Close',
-    'Tidepool WalletCard•••• 0000, pay £5.00',
+    'Tidepool WalletCard0000, pay £5.00',
     'See more',
     'INPUT',
   ])

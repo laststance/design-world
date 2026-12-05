@@ -15,7 +15,7 @@ const PRESS_GIVE_CLASS =
 export const CHECKOUT_PAGE_CLASS = 'flex flex-col gap-5 px-4 py-5 md:px-6'
 
 /** The button that opens the sheet, in the page's one white. */
-export const CHECKOUT_OPEN_CLASS = `inline-flex h-11 w-fit cursor-pointer items-center justify-center rounded-lg bg-neutral-100 px-4 text-sm font-semibold text-neutral-950 hover:bg-white active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,filter] motion-safe:duration-150 ${PRESS_GIVE_CLASS}`
+export const CHECKOUT_OPEN_CLASS = `inline-flex h-11 w-fit min-w-32 cursor-pointer items-center justify-center rounded-lg bg-neutral-100 px-4 text-sm font-semibold text-neutral-950 hover:bg-white active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,filter] motion-safe:duration-150 ${PRESS_GIVE_CLASS}`
 
 /** The dimmed layer behind the sheet, fading in and out where motion is welcome. */
 export const CHECKOUT_BACKDROP_CLASS =
@@ -46,7 +46,7 @@ export const CHECKOUT_WALLET_CLASS = `flex min-h-14 w-full cursor-pointer flex-w
 export const CHECKOUT_OTHER_WALLET_CLASS = `flex min-h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-lg border border-neutral-400 bg-white px-4 text-base font-medium text-neutral-900 hover:bg-neutral-100 active:brightness-[0.82] aria-busy:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 motion-safe:transition-[background-color,filter] motion-safe:duration-150 ${PRESS_GIVE_CLASS}`
 
 /** The "See more" control: words and a chevron, in a blue that reads on white. */
-export const CHECKOUT_MORE_CLASS = `mx-auto flex min-h-11 cursor-pointer items-center gap-1 rounded-lg px-3 text-sm font-medium text-blue-700 hover:underline active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 ${PRESS_GIVE_CLASS}`
+export const CHECKOUT_MORE_CLASS = `mx-auto flex min-h-11 min-w-28 cursor-pointer items-center justify-center gap-1 rounded-lg px-3 text-sm font-medium text-blue-700 hover:underline active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 ${PRESS_GIVE_CLASS}`
 
 /** The divider with its words: a line, "Pay with", a line. */
 export const CHECKOUT_DIVIDER_CLASS =

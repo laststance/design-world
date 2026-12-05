@@ -380,11 +380,15 @@
         translate 150ms ease-out,
         scale 150ms ease-out;
     }
-    .sp .cl-corner:hover .cl-paw {
-      translate: 2px -2px;
-    }
     .sp .cl-corner:active .cl-paw {
       scale: 0.96;
+    }
+  }
+
+  /* A pointer that hovers leans the mark out, where motion is welcome; a tap leaves nothing lit */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .sp .cl-corner:hover .cl-paw {
+      translate: 2px -2px;
     }
   }
 

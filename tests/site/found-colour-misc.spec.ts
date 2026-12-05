@@ -437,7 +437,7 @@ test('the payment sheet starts open with the wallet button first, and Escape clo
 
   // Assert
   expect(firstName).toBe('Close')
-  expect(secondWords).toBe('Tidepool WalletCard•••• 0000, pay £5.00')
+  expect(secondWords).toBe('Tidepool WalletCard0000, pay £5.00')
   await expect(sheet).toHaveCount(0)
   await expect(
     page.getByRole('button', { name: 'Support £5.00' }),
