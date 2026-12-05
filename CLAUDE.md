@@ -240,7 +240,7 @@ A reference site about interface design for developers who build UI with a codin
   `firefox` (Desktop Firefox), `webkit` (Desktop Safari), `iphone` (iPhone 15) and `ipad` (iPad Pro 11)
   (`playwright.config.ts`, specs in `tests/site/`). One project: `pnpm test:e2e:built --project=firefox` (after the
   builds). CI (`.github/workflows/e2e.yml`) makes the builds once in a `build` job, then runs each project as a matrix
-  of eight jobs (`fail-fast: false`, one blob report for each): six lanes, and two blocks of the tests that carry no lane.
+  of fourteen jobs (`fail-fast: false`, one blob report for each): twelve lanes, and two blocks of the tests that carry no lane.
   Every test that takes one part of a rule of every page (`pagesInParts`) is tagged with its lane (`part.lane`, from
   `lib/e2e-lanes.ts`), so a new such test carries `{ tag: part.lane }` (`ci-workflows.test.ts` fails without it); a
   slower build asks for more lanes (`E2E_LANES` and a slice in the matrix), never for a longer limit of 30 minutes. A

@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
 import { builtAddresses, pagesInParts } from './built-pages.ts'
+import { PAGE_TREE_SELECTOR, walksPageTree } from './page-tree.ts'
 import { waitForScrollToSettle } from './scroll-settled.ts'
 import { pressTab } from './tab-key.ts'
 
@@ -797,6 +798,43 @@ for (const part of pagesInParts(SITE_PAGES)) {
 // One test for each part of the build's pages, so that the parts run side by side
 for (const part of pagesInParts(SITE_PAGES)) {
   test(
+    `every page of the site lists the same page tree as the home page: the same links in the same order, which is what lets the rules that walk the tree's controls walk it on one page of each part (${part.name})`,
+    { tag: part.lane },
+    async ({ page }) => {
+      // Arrange
+      // The test opens the home page for the list to hold each page to, and then each page of its part
+      test.setTimeout(MS_PER_PAGE * (part.addresses.length + 1))
+      await openWhole(page, '/')
+      const treeLinksOf = async (): Promise<string[]> =>
+        page
+          .locator(`${PAGE_TREE_SELECTOR} a[href]`)
+          .evaluateAll((links) =>
+            links.map((link) => link.getAttribute('href') ?? ''),
+          )
+      const homeTree = await treeLinksOf()
+      const pagesWithAnotherTree: string[] = []
+
+      // Act
+      for (const address of part.addresses) {
+        await openWhole(page, address)
+        const tree = await treeLinksOf()
+        // The links of a page's tree, in order, are the home page's
+        if (tree.join(' ') !== homeTree.join(' ')) {
+          pagesWithAnotherTree.push(address)
+        }
+      }
+
+      // Assert
+      expect(homeTree).toContain('/atlas/components/drawer')
+      expect(homeTree).toContain('/licence')
+      expect(pagesWithAnotherTree).toEqual([])
+    },
+  )
+}
+
+// One test for each part of the build's pages, so that the parts run side by side
+for (const part of pagesInParts(SITE_PAGES)) {
+  test(
     `the focus mark is the double ring at every Tab stop of every page of the site, 2 px of black against the control and then 2 px of white, and nothing clips it (${part.name})`,
     { tag: part.lane },
     async ({ page }) => {
@@ -820,7 +858,7 @@ for (const part of pagesInParts(SITE_PAGES)) {
         for (;;) {
           await pressTab(page)
           const lookAtTheStop = async () =>
-            page.evaluate(() => {
+            page.evaluate((treeSelector) => {
               const control = document.activeElement
               // The focus has left the page
               if (control === null || control === document.body) {
@@ -896,6 +934,7 @@ for (const part of pagesInParts(SITE_PAGES)) {
               }
               return {
                 name: `<${control.localName}> ${control.textContent.trim() || control.getAttribute('aria-label')}`,
+                isInPageTree: control.closest(treeSelector) !== null,
                 problems: [
                   ...ringProblems(),
                   ...frames
@@ -906,7 +945,7 @@ for (const part of pagesInParts(SITE_PAGES)) {
                     ),
                 ],
               }
-            })
+            }, PAGE_TREE_SELECTOR)
           const firstLook = await lookAtTheStop()
           const isProblemSeen =
             firstLook !== null && firstLook.problems.length > 0
@@ -927,6 +966,32 @@ for (const part of pagesInParts(SITE_PAGES)) {
               (problem) => `${address}, ${stop.name}: ${problem}`,
             ),
           )
+          // The page tree is the same list of links on every page (the rule of the same page tree holds each page to
+          // that), so only the first page of the part is walked through it: on any other page the focus goes from the
+          // tree's first stop to its last, and the next Tab is the first stop after the tree
+          if (stop.isInPageTree && !walksPageTree(part.addresses, address)) {
+            stops += await page.evaluate((treeSelector) => {
+              const tree = document.querySelector(treeSelector)
+              const treeStops = [
+                ...(tree?.querySelectorAll(
+                  'a[href], button, input, select, textarea, summary, [tabindex]',
+                ) ?? []),
+              ].filter(
+                (element): element is HTMLElement =>
+                  element instanceof HTMLElement &&
+                  element.tabIndex >= 0 &&
+                  element.checkVisibility(),
+              )
+              // The stops that lie after the one the focus is on
+              const stopsAfter = treeStops.slice(
+                treeStops.findIndex(
+                  (element) => element === document.activeElement,
+                ) + 1,
+              )
+              stopsAfter.at(-1)?.focus()
+              return stopsAfter.length
+            }, PAGE_TREE_SELECTOR)
+          }
         }
         stopsOfPages.push(stops)
       }

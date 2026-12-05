@@ -15,16 +15,16 @@ test('puts the first part of a rule in the first lane, and the next part in the 
 
 test('starts again at the first lane after the last one, so that every lane holds a share of a long rule', () => {
   // Arrange
-  const partIndexes = [5, 6, 11, 12]
+  const partIndexes = [11, 12, 23, 24]
 
   // Act
   const tags = partIndexes.map(laneTagOf)
 
   // Assert
-  expect(tags).toEqual(['@lane-6', '@lane-1', '@lane-6', '@lane-1'])
+  expect(tags).toEqual(['@lane-12', '@lane-1', '@lane-12', '@lane-1'])
 })
 
-test('has six lanes, each a tag that the lane jobs of the end-to-end matrix select by its start', () => {
+test('has twelve lanes, each a tag that the lane jobs of the end-to-end matrix select by its start', () => {
   // Arrange
   const lastPartIndex = E2E_LANES - 1
 
@@ -32,7 +32,7 @@ test('has six lanes, each a tag that the lane jobs of the end-to-end matrix sele
   const lastTag = laneTagOf(lastPartIndex)
 
   // Assert
-  expect(E2E_LANES).toBe(6)
+  expect(E2E_LANES).toBe(12)
   expect(LANE_TAG_START).toBe('@lane-')
-  expect(lastTag).toBe('@lane-6')
+  expect(lastTag).toBe('@lane-12')
 })

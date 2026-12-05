@@ -63,7 +63,7 @@ const SITE_URL = `http://127.0.0.1:${SITE_PORT}`
 // End-to-end tests in five projects against the one build, which `pnpm test:e2e` makes first: Chrome (`chromium`),
 // Firefox (`firefox`), Safari (`webkit`), an iPhone (`iphone`) and an iPad (`ipad`). What is written is published, so the
 // build the tests read is the site as it is deployed. Playwright starts the server and stops it itself. The files of a
-// project's run are `pnpm exec playwright test --project=<name>`; CI runs each project in eight jobs, six lanes and two blocks of the rest (`.github/workflows/e2e.yml`).
+// project's run are `pnpm exec playwright test --project=<name>`; CI runs each project in fourteen jobs, twelve lanes and two blocks of the rest (`.github/workflows/e2e.yml`).
 export default defineConfig({
   testDir: './tests/site',
   outputDir: './test-results',

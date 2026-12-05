@@ -1,6 +1,6 @@
 /**
  * How many lanes the end-to-end tests of a rule of every page are dealt into, each lane a job of CI's matrix
- * (`.github/workflows/e2e.yml`, a slice `lane-1` to `lane-6` of each project).
+ * (`.github/workflows/e2e.yml`, a slice `lane-1` to `lane-12` of each project).
  *
  * A rule of every page is one test for each ten pages, and the cost of the rule grows with the pages, and with the stops
  * of each page (the page tree lists every entry). Playwright cuts the test list into equal blocks by the number of
@@ -11,7 +11,7 @@
  * Read by `tests/site/built-pages.ts` (the tag of each part's test) and by the guard test of the workflow
  * (`ci-workflows.test.ts`), which fails when the matrix has no job for a lane.
  */
-export const E2E_LANES = 6
+export const E2E_LANES = 12
 
 /** The start of the tag of every lane: a job of the matrix that runs the rest of the suite leaves these tests out. */
 export const LANE_TAG_START = '@lane-'

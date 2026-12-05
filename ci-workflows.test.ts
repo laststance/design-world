@@ -501,7 +501,7 @@ test('tags the test of every part of a rule of every page with its lane, so that
   // Assert
   expect(filesWithPartTests).toEqual([
     ['shell.spec.ts', 3, 3],
-    ['site-rules.spec.ts', 12, 12],
+    ['site-rules.spec.ts', 13, 13],
     ['specimen-keyboard.spec.ts', 1, 1],
     ['touch.spec.ts', 1, 1],
   ])

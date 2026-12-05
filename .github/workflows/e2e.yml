@@ -48,10 +48,10 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  # The suite in five projects (Chrome, Firefox, Safari, an iPhone and an iPad), each project in eight jobs, all at once.
+  # The suite in five projects (Chrome, Firefox, Safari, an iPhone and an iPad), each project in fourteen jobs, all at once.
   # Playwright 1.65 cuts the ordered test list into equal blocks by the number of tests, not by time, and the parts of
   # one rule of every page (up to 125 s each for the focus mark, which grows with the pages and with the stops of each
-  # page) stand together, so a shard of such blocks took 23 minutes (issue #45). The parts are dealt into six lanes
+  # page) stand together, so a shard of such blocks took 23 minutes (issue #45). The parts are dealt into twelve lanes
   # instead, one after the other, as a tag on each test (`lib/e2e-lanes.ts`): a lane job runs one tag, so each holds an
   # equal share of every rule whatever the build holds. The tests with no lane (everything else, each under 10 s) run
   # in two blocks of equal count (README, "How the run is split").
@@ -65,7 +65,23 @@ jobs:
       fail-fast: false
       matrix:
         project: [chromium, firefox, webkit, iphone, ipad]
-        slice: [lane-1, lane-2, lane-3, lane-4, lane-5, lane-6, rest-1, rest-2]
+        slice:
+          [
+            lane-1,
+            lane-2,
+            lane-3,
+            lane-4,
+            lane-5,
+            lane-6,
+            lane-7,
+            lane-8,
+            lane-9,
+            lane-10,
+            lane-11,
+            lane-12,
+            rest-1,
+            rest-2,
+          ]
         include:
           # The browser that runs the project; the iPhone and the iPad are WebKit with a device's window and touch
           - { project: chromium, browser: chromium }
@@ -80,6 +96,12 @@ jobs:
           - { slice: lane-4, selection: '--grep "@lane-4\b"' }
           - { slice: lane-5, selection: '--grep "@lane-5\b"' }
           - { slice: lane-6, selection: '--grep "@lane-6\b"' }
+          - { slice: lane-7, selection: '--grep "@lane-7\b"' }
+          - { slice: lane-8, selection: '--grep "@lane-8\b"' }
+          - { slice: lane-9, selection: '--grep "@lane-9\b"' }
+          - { slice: lane-10, selection: '--grep "@lane-10\b"' }
+          - { slice: lane-11, selection: '--grep "@lane-11\b"' }
+          - { slice: lane-12, selection: '--grep "@lane-12\b"' }
           - { slice: rest-1, selection: '--grep-invert @lane- --shard=1/2' }
           - { slice: rest-2, selection: '--grep-invert @lane- --shard=2/2' }
     steps:
