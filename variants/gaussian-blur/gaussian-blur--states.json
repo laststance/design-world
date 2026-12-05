@@ -4,6 +4,7 @@
   "title": "Blur radii",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A drawn picture at 0, 4 and 16 px, edge halo against enlarged edges, and a blur switch with sharp text.",
   "platform": "web",
   "movesByItself": false,
