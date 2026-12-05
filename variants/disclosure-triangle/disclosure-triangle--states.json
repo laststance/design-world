@@ -4,7 +4,7 @@
   "title": "Disclosure triangle states",
   "origin": "original",
   "credit": "Made for this site, December 2026",
-  "keptBecause": "Working native triangles that open and close, plus hover, focus, pressed, locked, leaf-row and nested-outline forms.",
+  "keptBecause": "It shows working triangles that open and close with a click, and it also shows the hover, focus, pressed, locked, leaf-row and nested-outline forms of them.",
   "platform": "desktop",
   "movesByItself": false,
   "stillState": "closed",
