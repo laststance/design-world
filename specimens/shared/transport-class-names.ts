@@ -36,6 +36,16 @@ export const CONTROL_BASE_CLASS =
   'inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border px-4 text-sm font-medium select-none'
 
 /**
+ * The room a control gives up on its icon's side when the icon comes first: 2px less than the words' side
+ * (`px-4` is 16px, `pl-3.5` 14px), because an icon is a mark and not text, so equal insets push it too far in. It
+ * follows {@link CONTROL_BASE_CLASS} in a control's classes and takes the control's width down by the same 2px.
+ */
+export const CONTROL_ICON_FIRST_CLASS = 'pl-3.5'
+
+/** The same room taken from the right when the icon comes after the words (`pr-3.5` against `px-4`). */
+export const CONTROL_ICON_LAST_CLASS = 'pr-3.5'
+
+/**
  * A control (Previous word, Pause, Decode, Skip to end, a switch): hover and press answer the pointer, a white outline
  * stands off it while the keyboard is on it, a disabled one (`data-disabled`) is dashed and dim, and a switch that is on
  * (`data-pressed`) is white.

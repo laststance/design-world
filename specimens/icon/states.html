@@ -107,7 +107,12 @@
     </section>
     <section class="cell">
       <h2 class="state">Focus (held on)</h2>
-      <button inert type="button" class="btn sq is-focus" aria-label="Notifications">
+      <button
+        inert
+        type="button"
+        class="btn sq is-focus"
+        aria-label="Notifications"
+      >
         <svg class="ic out" aria-hidden="true"><use href="#ic-bell" /></svg>
       </button>
     </section>
@@ -224,7 +229,8 @@
     gap: 8px;
     min-width: 44px;
     min-height: 44px;
-    padding: 0 16px;
+    /* The icon comes first: its side has 2px less room than the words' side */
+    padding: 0 16px 0 14px;
     border: 1px solid #767676;
     border-radius: 10px;
     background: #1f1f1f;

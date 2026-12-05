@@ -76,3 +76,10 @@ export const PINNED_MENU_TRIGGER_CLASS = {
 /** A menu's popup as the state key holds it still: the surface without a position, as wide as its sample's column. */
 export const PINNED_MENU_POPUP_CLASS =
   'w-full rounded-xl border border-white/10 bg-neutral-900 p-1 text-sm text-neutral-100 shadow-[0_16px_48px_rgb(0_0_0/0.55)]'
+
+/**
+ * The room a menu's button gives up on its icon's side when the chevron comes after the words (Options, Edit): 2px
+ * less than the words' side, because an icon is a mark and not text (`pr-2.5` is 10px against
+ * {@link MENU_TRIGGER_SHAPE_CLASS}'s `px-3`, 12px). It goes beside the shape on the real button and on its samples.
+ */
+export const MENU_TRIGGER_ICON_LAST_CLASS = 'pr-2.5'

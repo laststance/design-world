@@ -11,6 +11,7 @@ import {
   BUTTON_ROW_CLASS,
   DISABLED_BUTTON_CLASS,
   GROUP_LABEL_CLASS,
+  ICON_FIRST_BUTTON_CLASS,
   PANEL_CLASS,
   PRIMARY_BUTTON_CLASS,
   RATIO_CLASS,
@@ -222,7 +223,7 @@ export function CropControls({
         <p className={GROUP_LABEL_CLASS}>Rotate</p>
         <div className={BUTTON_ROW_CLASS}>
           <Button
-            className={`${QUIET_BUTTON_CLASS} ${DISABLED_BUTTON_CLASS}`}
+            className={`${QUIET_BUTTON_CLASS} ${DISABLED_BUTTON_CLASS} ${ICON_FIRST_BUTTON_CLASS}`}
             disabled={isDisabled}
             onClick={() => {
               dispatch({ type: 'rotate', direction: -1 })
@@ -232,7 +233,7 @@ export function CropControls({
             Rotate left
           </Button>
           <Button
-            className={`${QUIET_BUTTON_CLASS} ${DISABLED_BUTTON_CLASS}`}
+            className={`${QUIET_BUTTON_CLASS} ${DISABLED_BUTTON_CLASS} ${ICON_FIRST_BUTTON_CLASS}`}
             disabled={isDisabled}
             onClick={() => {
               dispatch({ type: 'rotate', direction: 1 })

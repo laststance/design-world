@@ -191,7 +191,8 @@
           ><span class="cap">Hover held</span>
         </li>
         <li>
-          <button inert
+          <button
+            inert
             type="button"
             class="ib fill is-focus"
             aria-label="Edit note, focus held"
@@ -630,7 +631,8 @@
     align-items: center;
     gap: 8px;
     min-height: 44px;
-    padding: 0 16px;
+    /* The icon comes first: its side has 2px less room than the words' side */
+    padding: 0 16px 0 14px;
     border: 1px solid #7a7a7a;
     border-radius: 12px;
     background: transparent;

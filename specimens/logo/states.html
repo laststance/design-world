@@ -250,7 +250,8 @@
           /></svg
         ><span class="wm">Tallybox</span></a
       >
-      <a inert
+      <a
+        inert
         class="lock home is-focus"
         href="#sp-top"
         aria-label="Tallybox home, focus held on"
@@ -492,7 +493,8 @@
   .sp .home {
     justify-self: start;
     min-height: 44px;
-    padding: 0 12px;
+    /* The mark comes first: its side has 2px less room than the words' side */
+    padding: 0 12px 0 10px;
     border-radius: 10px;
     color: #f5f5f5;
     text-decoration: none;

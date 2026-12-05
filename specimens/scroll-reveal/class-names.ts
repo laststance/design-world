@@ -27,9 +27,9 @@ export const SWITCH_TRACK_CLASS =
 export const SWITCH_THUMB_CLASS =
   'block size-5 rounded-full bg-neutral-200 data-checked:translate-x-5 data-checked:bg-neutral-950 motion-safe:transition-transform motion-safe:duration-150'
 
-/** The Replay button: 44 px tall, with its icon before its name. */
+/** The Replay button: 44 px tall, with its icon before its name, so the icon's side (`pl-3.5`) has 2px less room than the words' side (`pr-4`). */
 export const REPLAY_BUTTON_CLASS =
-  'inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-md border border-white/20 bg-white/5 px-4 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:border-white/70 active:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-md border border-white/20 bg-white/5 pl-3.5 pr-4 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:border-white/70 active:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The scroll container: the made-up page the blocks stand in. It scrolls on its own and takes the keyboard. */
 export const SCROLLER_CLASS =
