@@ -1,0 +1,12 @@
+{
+  "id": "stepper--states",
+  "entry": "stepper",
+  "title": "Stepper states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A working quantity stepper with a visible minimum and maximum, shown at rest, hovered, focused, held down, disabled and out of range, with the stacked-arrow style.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "stepper/states.html"
+}

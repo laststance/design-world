@@ -1,0 +1,74 @@
+- main:
+  - heading "Toolbar" [level=1]
+  - paragraph: One strip of controls that act on the content below it. Related controls sit together, and thin rules separate the groups.
+  - heading "Rest" [level=2]
+  - paragraph: Undo and redo, three text toggles and an alignment group. A real toolbar is one Tab stop with the arrow keys between items; here every item takes Tab so each ring can be seen.
+  - toolbar "Invoice notes":
+    - button "Undo"
+    - button "Redo"
+    - checkbox "Bold"
+    - text: Bold
+    - checkbox "Italic"
+    - text: Italic
+    - checkbox "Underline"
+    - text: Underline
+    - radiogroup "Alignment":
+      - radio "Align left" [checked]
+      - text: Align left
+      - radio "Align centre"
+      - text: Align centre
+      - radio "Align right"
+      - text: Align right
+  - paragraph: Invoice 1041 Design review, three rounds. Payment due 14 Dec.
+  - heading "Hover" [level=2]
+  - paragraph: A fill and a lighter edge. The second strip holds Redo hovered.
+  - toolbar "Hover, live":
+    - button "Undo"
+    - button "Redo"
+    - button "Share"
+  - toolbar "Hover, held on":
+    - button "Undo"
+    - button "Redo"
+    - button "Share"
+  - heading "Focus" [level=2]
+  - paragraph: A blue ring around the item. The second strip holds the ring on Share.
+  - toolbar "Focus, live":
+    - button "Undo"
+    - button "Redo"
+    - button "Share"
+  - toolbar "Focus, held on":
+    - button "Undo"
+    - button "Redo"
+    - button "Share"
+  - heading "Pressed (toggled on)" [level=2]
+  - paragraph: "Bold and Italic are on: a filled item with a bar under it. Underline is off. Space flips each."
+  - toolbar "Text style":
+    - checkbox "Bold" [checked]
+    - text: Bold
+    - checkbox "Italic" [checked]
+    - text: Italic
+    - checkbox "Underline"
+    - text: Underline
+  - heading "Disabled" [level=2]
+  - paragraph: Undo and Redo have nothing to act on. They stay in place, dimmed, and leave the Tab order.
+  - toolbar "History":
+    - button "Undo" [disabled]
+    - button "Redo" [disabled]
+    - button "Share"
+  - heading "Overflow" [level=2]
+  - paragraph: When items do not fit, the last ones move behind one trigger. Press More actions to open the list.
+  - toolbar "Narrow strip":
+    - button "Undo"
+    - checkbox "More actions"
+    - text: More actions
+  - heading "Loading" [level=2]
+  - paragraph: One action is running. Its item is locked and says what is happening.
+  - toolbar "Export":
+    - button "Exporting…" [disabled]
+    - button "Share"
+  - heading "Icons with labels" [level=2]
+  - paragraph: Each icon carries its word under it, so nothing depends on guessing a symbol.
+  - toolbar "Labelled actions":
+    - button "Undo"
+    - button "Redo"
+    - button "Share"

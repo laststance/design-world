@@ -1,0 +1,463 @@
+<main class="sp" id="sp-top">
+  <h1>Hover card</h1>
+  <p class="lead">
+    A small card that opens when the pointer rests on a link, or keyboard focus
+    reaches it, and leaves with it.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Closed</h2>
+      <p class="note">
+        Only the link shows. Rest the pointer on it, or Tab to it, and the card
+        opens below after a moment.
+      </p>
+      <div class="st">
+        <a class="lk" href="#sp-top">Design team</a>
+        <div class="hc">
+          <div class="in">
+            <span class="av" aria-hidden="true">DT</span>
+            <div>
+              <p class="hn">Design team</p>
+              <p class="cn">12 members</p>
+            </div>
+            <p class="hd">Owns the brand site and the invoice templates.</p>
+            <p class="cn">4 open tasks, updated today</p>
+            <a class="btn" href="#sp-top">View team</a>
+          </div>
+        </div>
+        <span class="hint" aria-hidden="true">The card opens here</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Open by hover</h2>
+      <p class="note">
+        The pointer rests on the link, so the card opens. It stays while the
+        pointer moves onto it.
+      </p>
+      <a class="lk is-hover" href="#sp-top">Design team</a>
+      <div class="hc s">
+        <div class="in">
+          <span class="av" aria-hidden="true">DT</span>
+          <div>
+            <p class="hn">Design team</p>
+            <p class="cn">12 members</p>
+          </div>
+          <p class="hd">Owns the brand site and the invoice templates.</p>
+          <p class="cn">4 open tasks, updated today</p>
+          <a class="btn" href="#sp-top">View team</a>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Open by focus</h2>
+      <p class="note">
+        Keyboard focus reaches the link and opens the same card, with no pointer
+        needed.
+      </p>
+      <a class="lk is-focus" href="#sp-top">Design team</a>
+      <div class="hc s">
+        <div class="in">
+          <span class="av" aria-hidden="true">DT</span>
+          <div>
+            <p class="hn">Design team</p>
+            <p class="cn">12 members</p>
+          </div>
+          <p class="hd">Owns the brand site and the invoice templates.</p>
+          <p class="cn">4 open tasks, updated today</p>
+          <a class="btn" href="#sp-top">View team</a>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Loading</h2>
+      <p class="note">
+        The card keeps its shape while the facts load. Bars stand in for the
+        text.
+      </p>
+      <a class="lk" href="#sp-top">Design team</a>
+      <div class="hc s">
+        <div class="in">
+          <span class="av" aria-hidden="true"></span>
+          <div class="ln2">
+            <span class="sk"></span><span class="sk s"></span>
+          </div>
+          <span class="sk w2"></span><span class="sk w2 s"></span
+          ><span class="sk b"></span>
+          <p class="cn">Loading team…</p>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Failed</h2>
+      <p class="note">
+        If the facts cannot load, the card says so in words and offers a retry.
+      </p>
+      <a class="lk" href="#sp-top">Design team</a>
+      <div class="hc s">
+        <div class="in f">
+          <p class="hd w2">Could not load this team.</p>
+          <button type="button" class="btn">Try again</button>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Touch screen</h2>
+      <p class="note">
+        There is no hover on touch. A tap follows the link, and the page it
+        opens, shown below, holds the same facts.
+      </p>
+      <a class="lk" href="#sp-top">Design team</a>
+      <div class="pgm">
+        <p class="hn">Design team</p>
+        <p class="hd">Owns the brand site and the invoice templates.</p>
+        <p class="cn">12 members, 4 open tasks, updated today</p>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cn {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+  }
+  .sp .it {
+    display: grid;
+    gap: 4px;
+    justify-items: start;
+    min-width: 0;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px 16px;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible,
+  .sp .is-focus,
+  .sp :has(> input.vh:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp input.vh:focus-visible {
+    outline: none;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    list-style: none;
+    justify-self: start;
+  }
+  .sp .btn::-webkit-details-marker {
+    display: none;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .btn:active,
+  .sp .btn.is-pressed {
+    background: #3a3a3a;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
+  }
+  .sp .btn:disabled {
+    border-color: #4a4a4a;
+    background: #181818;
+    color: #8a8a8a;
+    cursor: not-allowed;
+  }
+  .sp .dn,
+  .sp .rt,
+  .sp .lf {
+    display: inline-block;
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    margin: -3px 2px 0;
+  }
+  .sp .rt {
+    transform: rotate(-45deg);
+    margin: 0 2px 0 auto;
+  }
+  .sp .lf {
+    transform: rotate(135deg);
+    margin: 0 2px 0 0;
+  }
+  .sp [aria-expanded='true'] .dn,
+  .sp details[open] > summary .dn {
+    transform: rotate(225deg);
+    margin-top: 3px;
+  }
+  .sp .ring {
+    display: inline-block;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #4a4a4a;
+    border-top-color: #7cb7ff;
+    border-radius: 50%;
+  }
+  .sp .sk {
+    display: block;
+    height: 12px;
+    border-radius: 6px;
+    background: #333;
+  }
+  .sp .sk.s {
+    width: 60%;
+  }
+  .sp .gh {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    max-width: 18rem;
+    padding: 12px;
+    border: 1px dashed #5a5a5a;
+    border-radius: 12px;
+    color: #b3b3b3;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    text-align: center;
+  }
+  .sp details[open] ~ .gh {
+    display: none;
+  }
+
+  .sp .lk {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-height: 44px;
+    padding: 0 8px;
+    border-radius: 8px;
+    color: #9cc4ff;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .sp .lk:hover,
+  .sp .lk.is-hover {
+    background: #1f2a3d;
+    text-decoration-thickness: 2px;
+  }
+  .sp .hc {
+    width: min(100%, 18rem);
+  }
+  .sp .hc.s {
+    margin-top: -2px;
+  }
+  .sp .in {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 8px 12px;
+    padding: 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 12px;
+    background: #1f1f1f;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  }
+  .sp .in > :nth-child(n + 3) {
+    grid-column: 1/-1;
+  }
+  .sp .in .btn {
+    justify-self: start;
+  }
+  .sp .in.f {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp .av {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid #3a5a8a;
+    border-radius: 50%;
+    background: #1f2a3d;
+    color: #9cc4ff;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .sp .hn {
+    font-weight: 600;
+  }
+  .sp .ln2 {
+    display: grid;
+    gap: 8px;
+  }
+  .sp .sk.w2.s {
+    width: 70%;
+  }
+  .sp .sk.b {
+    width: 6rem;
+    height: 44px;
+    border-radius: 10px;
+  }
+  .sp .pgm {
+    display: grid;
+    gap: 4px;
+    padding: 16px;
+    border: 1px solid #3a3a3a;
+    border-radius: 12px;
+    background: #1b1b1b;
+  }
+  .sp .st {
+    position: relative;
+    display: grid;
+    align-content: start;
+  }
+  .sp .st .hc {
+    position: absolute;
+    z-index: 1;
+    top: 44px;
+    left: 0;
+    padding-top: 8px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp .st .lk:hover ~ .hc,
+  .sp .st .lk:focus-visible ~ .hc,
+  .sp .st .hc:hover,
+  .sp .st .hc:focus-within {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .sp .st .lk:hover ~ .hint,
+  .sp .st .lk:focus-visible ~ .hint,
+  .sp .st .hc:hover ~ .hint,
+  .sp .st .hc:focus-within ~ .hint {
+    visibility: hidden;
+  }
+  .sp .hint {
+    width: min(100%, 18rem);
+    height: 12.5rem;
+    margin-top: 8px;
+    padding: 12px;
+    border: 1px dashed #5a5a5a;
+    border-radius: 12px;
+    color: #b3b3b3;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    display: grid;
+    place-items: center;
+    text-align: center;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .btn,
+    .sp .mi {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+    }
+    .sp .dn {
+      transition: transform 0.15s ease;
+    }
+  }
+</style>

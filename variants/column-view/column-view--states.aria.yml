@@ -1,0 +1,61 @@
+- main:
+  - heading "Column view" [level=1]
+  - paragraph: A hierarchy laid out sideways. Choosing a row opens its children in the next column, so every level of the path stays on screen.
+  - heading "Rest" [level=2]
+  - paragraph: Pick a row in the first column, then in the second. The chosen row stays marked in each column, and the last column previews what you reached.
+  - radiogroup "Folders":
+    - radio "Projects" [checked]
+    - text: Projects
+    - radio "Invoices"
+    - text: Invoices
+  - radiogroup "Projects":
+    - radio "Website" [checked]
+    - text: Website
+    - radio "Hiring"
+    - text: Hiring
+  - text: Website 12 tasks, 3 overdue
+  - heading "Hover" [level=2]
+  - paragraph: The row under the pointer gets a fill. The second column holds Hiring hovered.
+  - radiogroup "Hover, live":
+    - radio "Website" [checked]
+    - text: Website
+    - radio "Hiring"
+    - text: Hiring
+  - radiogroup "Hover, held on":
+    - radio "Website" [checked]
+    - text: Website
+    - radio "Hiring"
+    - text: Hiring
+  - heading "Focus" [level=2]
+  - paragraph: Tab to a column, then use the arrow keys. The marked row takes the ring. The second column holds it on.
+  - radiogroup "Focus, live":
+    - radio "Website" [checked]
+    - text: Website
+    - radio "Hiring"
+    - text: Hiring
+  - radiogroup "Focus, held on":
+    - radio "Website" [checked]
+    - text: Website
+    - radio "Hiring"
+    - text: Hiring
+  - heading "Disabled row" [level=2]
+  - paragraph: A locked folder stays in the column, dimmed and marked with a word. It takes no focus.
+  - radiogroup "Locked rows":
+    - radio "Website" [checked]
+    - text: Website
+    - radio "Payroll Locked" [disabled]
+    - text: Payroll
+    - emphasis: Locked
+  - heading "Long names" [level=2]
+  - paragraph: Columns keep one width, so a long name ends in an ellipsis whatever the window size.
+  - radiogroup "Long names":
+    - radio "Quarterly planning workshop notes for the whole team" [checked]
+    - text: Quarterly planning workshop notes for the whole team
+    - radio "Hiring"
+    - text: Hiring
+  - heading "Empty folder" [level=2]
+  - paragraph: A folder with nothing inside opens a column that says so.
+  - heading "Loading" [level=2]
+  - paragraph: The children are on their way. The next column shows a spinner and the word Loading.
+  - heading "Deep path" [level=2]
+  - paragraph: A long path pushes the earliest column out of view on the left. Its row stays marked.

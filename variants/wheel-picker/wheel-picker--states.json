@@ -1,0 +1,12 @@
+{
+  "id": "wheel-picker--states",
+  "entry": "wheel-picker",
+  "title": "Wheel picker states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A working time wheel with its band, plus a hovered, focused, pressed, dragged, partly unavailable and disabled wheel, each with its name.",
+  "platform": "mobile",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "wheel-picker/states.html"
+}

@@ -1,0 +1,499 @@
+<main class="sp" id="sp-top">
+  <h1>Stepper</h1>
+  <p class="lead">
+    Buttons that nudge a number by one fixed step. The ends are honest: at the
+    limit the button is unavailable.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Rest and changed</h2>
+      <p class="note">
+        Press minus or plus, or Tab in and use the arrow keys. It runs from 1 to
+        4 guests.
+      </p>
+      <fieldset class="qs">
+        <legend class="lab">Guests</legend>
+        <div class="st">
+          <input
+            class="vh"
+            type="radio"
+            name="q"
+            id="q1"
+            aria-label="1 guest"
+          /><label class="v" for="q1">1</label>
+          <input
+            class="vh"
+            type="radio"
+            name="q"
+            id="q2"
+            aria-label="2 guests"
+            checked
+          /><label class="v" for="q2">2</label>
+          <input
+            class="vh"
+            type="radio"
+            name="q"
+            id="q3"
+            aria-label="3 guests"
+          /><label class="v" for="q3">3</label>
+          <input
+            class="vh"
+            type="radio"
+            name="q"
+            id="q4"
+            aria-label="4 guests"
+          /><label class="v" for="q4">4</label>
+          <span class="b m dm" aria-hidden="true"></span>
+          <label class="b m m2" for="q1" aria-hidden="true"></label>
+          <label class="b m m3" for="q2" aria-hidden="true"></label>
+          <label class="b m m4" for="q3" aria-hidden="true"></label>
+          <label class="b p p1" for="q2" aria-hidden="true"></label>
+          <label class="b p p2" for="q3" aria-hidden="true"></label>
+          <label class="b p p3" for="q4" aria-hidden="true"></label>
+          <span class="b p dp" aria-hidden="true"></span>
+        </div>
+      </fieldset>
+    </section>
+    <section class="cell">
+      <h2 class="state">At the limits</h2>
+      <p class="note">
+        At 1 the minus is dashed and dimmed. At 4 the plus is. Neither is
+        silently inert.
+      </p>
+      <div class="st pic" aria-hidden="true">
+        <span class="b m dis"></span><span class="v">1</span
+        ><span class="b p"></span>
+      </div>
+      <div class="st pic" aria-hidden="true">
+        <span class="b m"></span><span class="v">4</span
+        ><span class="b p dis"></span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">
+        The button under the pointer lightens. The second stepper holds it on.
+      </p>
+      <div class="st pic" aria-hidden="true">
+        <span class="b m"></span><span class="v">2</span
+        ><span class="b p"></span>
+      </div>
+      <div class="st pic" aria-hidden="true">
+        <span class="b m"></span><span class="v">2</span
+        ><span class="b p is-hover"></span>
+      </div>
+      <p class="note">Second stepper: hover held on, plus.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Pressed</h2>
+      <p class="note">
+        The button sinks while the press is down. Holding it repeats the step.
+      </p>
+      <div class="st pic" aria-hidden="true">
+        <span class="b m"></span><span class="v">2</span
+        ><span class="b p is-pressed"></span>
+      </div>
+      <p class="note">Pressed, held on, plus.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">
+        A number field that Up and Down step. Tab to the first for the real
+        ring. The second holds it on.
+      </p>
+      <div class="ns">
+        <input
+          type="number"
+          min="1"
+          max="4"
+          step="1"
+          value="2"
+          aria-label="Guests, real focus"
+        />
+      </div>
+      <div class="ns is-focus">
+        <input
+          type="number"
+          min="1"
+          max="4"
+          step="1"
+          value="2"
+          aria-label="Guests, focus held on"
+        />
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Stacked arrows</h2>
+      <p class="note">
+        The other style: a value with a pair of small arrows stacked beside it.
+      </p>
+      <div class="ns pic" aria-hidden="true">
+        <span class="nv">3</span
+        ><span class="ar"><i class="up"></i><i class="dn"></i></span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Out of range</h2>
+      <p class="note">
+        A typed value above the maximum is flagged with a message, not changed
+        silently.
+      </p>
+      <div class="ns bad">
+        <input
+          type="number"
+          min="1"
+          max="4"
+          step="1"
+          value="7"
+          aria-label="Guests"
+          aria-invalid="true"
+          aria-describedby="st-err"
+        />
+      </div>
+      <p class="err" id="st-err">
+        <span class="er" aria-hidden="true"></span>The most is 4 guests.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Disabled</h2>
+      <p class="note">
+        Dimmed and dashed. It takes no focus and no key changes it.
+      </p>
+      <div class="ns off">
+        <input
+          type="number"
+          min="1"
+          max="4"
+          step="1"
+          value="2"
+          aria-label="Guests, disabled"
+          disabled
+        />
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .lab {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .st {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    border: 1px solid #7a7a7a;
+    border-radius: 12px;
+    background: #0a0a0a;
+  }
+  .sp .st:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .v {
+    display: none;
+    order: 2;
+    align-items: center;
+    justify-content: center;
+    min-width: 56px;
+    min-height: 44px;
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+  .sp input:checked + .v,
+  .sp .pic .v {
+    display: flex;
+  }
+  .sp .b {
+    display: none;
+    position: relative;
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
+  }
+  .sp .b.m {
+    order: 1;
+    border-radius: 11px 0 0 11px;
+  }
+  .sp .b.p {
+    order: 3;
+    border-radius: 0 11px 11px 0;
+  }
+  .sp .b::before,
+  .sp .b::after {
+    content: '';
+    position: absolute;
+    top: 21px;
+    left: 14px;
+    width: 16px;
+    height: 2px;
+    border-radius: 1px;
+    background: #f5f5f5;
+  }
+  .sp .b.m::after {
+    display: none;
+  }
+  .sp .b.p::after {
+    transform: rotate(90deg);
+  }
+  .sp #q1:checked ~ .dm,
+  .sp #q4:checked ~ .dp,
+  .sp #q1:checked ~ .p1,
+  .sp #q2:checked ~ .p2,
+  .sp #q3:checked ~ .p3,
+  .sp #q2:checked ~ .m2,
+  .sp #q3:checked ~ .m3,
+  .sp #q4:checked ~ .m4,
+  .sp .pic .b {
+    display: block;
+  }
+  .sp .b:hover,
+  .sp .b.is-hover {
+    background: #333;
+  }
+  .sp .b:active,
+  .sp .b.is-pressed {
+    background: #5c5c5c;
+    box-shadow: inset 0 4px 0 rgba(0, 0, 0, 0.6);
+  }
+  .sp .b.dis {
+    background: transparent;
+    outline: 2px dashed #5a5a5a;
+    outline-offset: -4px;
+    cursor: not-allowed;
+  }
+  .sp .b.dis::before,
+  .sp .b.dis::after {
+    background: #777;
+  }
+  .sp .b.dis:hover {
+    background: transparent;
+  }
+  .sp .m {
+    border-right: 1px solid #5a5a5a;
+  }
+  .sp .p {
+    border-left: 1px solid #5a5a5a;
+  }
+  .sp .ns {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 4px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #0a0a0a;
+  }
+  .sp .ns input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #f5f5f5;
+    color-scheme: dark;
+    font: inherit;
+  }
+  .sp .ns input:focus-visible {
+    outline: none;
+  }
+  .sp .ns:hover {
+    border-color: #e5e5e5;
+  }
+  .sp .ns:has(input:focus-visible),
+  .sp .ns.is-focus {
+    border-color: #7cb7ff;
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .ns.bad {
+    border-color: #ff9b9b;
+  }
+  .sp .ns.off {
+    border-style: dashed;
+    border-color: #6a6a6a;
+    color: #999;
+  }
+  .sp .ns.off input {
+    color: #999;
+    opacity: 0.7;
+  }
+  .sp .ns.pic {
+    max-width: 9rem;
+  }
+  .sp .nv {
+    flex: 1;
+    font-weight: 600;
+  }
+  .sp .ar {
+    display: grid;
+    gap: 4px;
+    width: 28px;
+    padding: 4px 0;
+  }
+  .sp .ar i {
+    position: relative;
+    display: block;
+    height: 18px;
+    border-radius: 6px;
+    background: #2c2c2c;
+  }
+  .sp .ar i::after {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: 9px;
+    width: 5px;
+    height: 5px;
+    border: solid #f5f5f5;
+    border-width: 2px 0 0 2px;
+    transform: rotate(45deg);
+  }
+  .sp .ar i.dn::after {
+    top: 3px;
+    transform: rotate(225deg);
+  }
+  .sp .err {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #ff9b9b;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .sp .er {
+    position: relative;
+    flex: none;
+    width: 18px;
+    height: 18px;
+    border: 2px solid #ff9b9b;
+    border-radius: 50%;
+  }
+  .sp .er::before,
+  .sp .er::after {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: 2px;
+    width: 10px;
+    height: 2px;
+    border-radius: 1px;
+    background: #ff9b9b;
+    transform: rotate(45deg);
+  }
+  .sp .er::after {
+    transform: rotate(-45deg);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .b,
+    .sp .ns {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+    }
+  }
+</style>

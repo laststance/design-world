@@ -1,0 +1,12 @@
+{
+  "id": "sheet--states",
+  "entry": "sheet",
+  "title": "Sheet states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A sheet closed, open on its window, hovered, focused, with a disabled action, saving, and beside a window it does not block.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "sheet/states.html"
+}

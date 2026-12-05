@@ -1,0 +1,63 @@
+- main:
+  - heading "Soft extruded surface" [level=1]
+  - paragraph: Every control is pushed up out of one matte surface or pressed into it. Only a pair of soft shadows shows the shape.
+  - heading "Rest" [level=2]
+  - paragraph: "One work screen: card, field, switch, progress bar, button, all one colour."
+  - text: Invoice 1041 Draft Client
+  - textbox "Client": Northwind Studio
+  - switch "Auto-remind On" [checked]
+  - text: Auto-remind On Export 62%
+  - progressbar "Export"
+  - button "Send invoice"
+  - heading "Hover" [level=2]
+  - paragraph: Live first, held on second. Shadows grow; the label turns indigo and underlined.
+  - button "Send invoice"
+  - button "Send invoice"
+  - heading "Focus" [level=2]
+  - paragraph: "Tab to the first. The others hold focus on. A real ring is added: shadows alone are too faint."
+  - button "Send invoice"
+  - button "Send invoice"
+  - text: Client
+  - textbox "Client": Northwind Studio
+  - heading "Pressed" [level=2]
+  - paragraph: "Hold the first down. The second is held on. Both shadows move inside: pushed into the surface."
+  - button "Send invoice"
+  - button "Send invoice"
+  - heading "Disabled" [level=2]
+  - paragraph: "Real disabled controls take no focus. Shadows are gone: flat and level with the page."
+  - button "Send invoice" [disabled]
+  - text: Client
+  - textbox "Client" [disabled]: Northwind Studio
+  - switch "Auto-remind On" [checked] [disabled]
+  - text: Auto-remind On
+  - heading "Field" [level=2]
+  - paragraph: Empty, error, read-only. Always sunken; read-only is sunken less.
+  - text: Client
+  - textbox "Client":
+    - /placeholder: Client name
+  - text: Client
+  - textbox "Client" [invalid]: "N"
+  - paragraph: Enter at least 2 letters.
+  - text: Invoice number
+  - textbox "Invoice number": INV-1041
+  - heading "On and off" [level=2]
+  - paragraph: Click or press Space to flip either. Sunken track, raised knob; the word and the indigo knob say On.
+  - switch "Weekly digest Off"
+  - text: Weekly digest Off
+  - switch "Team alerts On" [checked]
+  - text: Team alerts On
+  - heading "Progress" [level=2]
+  - paragraph: Empty, working, done. Sunken track, indigo fill, and the number.
+  - text: Queued 0%
+  - progressbar "Queued"
+  - text: Exporting 62%
+  - progressbar "Exporting"
+  - text: Done 100%
+  - progressbar "Done"
+  - heading "Traits" [level=2]
+  - paragraph: Four traits of the style, in words.
+  - list:
+    - listitem: One surface. Controls and the page share one matte colour.
+    - listitem: Two soft shadows. A light one up-left and a dark one down-right make a control look raised.
+    - listitem: Pressed means inset. The same shadows turn inward on a pressed button and on every field.
+    - listitem: Weak edges. With no border, each state also needs a ring, a word or an icon.

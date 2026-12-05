@@ -1,0 +1,45 @@
+- main:
+  - heading "Glossy gel interface" [level=1]
+  - paragraph: Controls look like drops of glossy water-blue candy set on fine pinstripes, with three round coloured buttons in the window frame.
+  - heading "Rest" [level=2]
+  - paragraph: "One work window: pinstripes, three round window buttons, a gel button and a striped bar."
+  - text: Invoice 1041 Draft Client
+  - textbox "Client": Northwind Studio
+  - switch "Auto-remind On" [checked]
+  - text: Auto-remind On Export 62%
+  - progressbar "Export"
+  - button "Send invoice"
+  - heading "Hover" [level=2]
+  - paragraph: Live first, held on second. A blue glow around the gel and an underlined label.
+  - button "Send invoice"
+  - button "Send invoice"
+  - heading "Focus" [level=2]
+  - paragraph: Tab to the first. The others hold focus on. A thick blue ring is added around the control.
+  - button "Send invoice"
+  - button "Send invoice"
+  - text: Client
+  - textbox "Client": Northwind Studio
+  - heading "Pressed" [level=2]
+  - paragraph: "Hold the first down. The second is held on. The gel darkens and sinks: an inner shadow, a dimmer shine."
+  - button "Send invoice"
+  - button "Send invoice"
+  - heading "Disabled" [level=2]
+  - paragraph: Real disabled controls take no focus. A grey gel with no shine and no colour.
+  - button "Send invoice" [disabled]
+  - text: Client
+  - textbox "Client" [disabled]: Northwind Studio
+  - switch "Auto-remind On" [checked] [disabled]
+  - text: Auto-remind On
+  - heading "On and off" [level=2]
+  - paragraph: Click or press Space to flip either. A trough with a silver ball. Blue gel and the word say On.
+  - switch "Weekly digest Off"
+  - text: Weekly digest Off
+  - switch "Team alerts On" [checked]
+  - text: Team alerts On
+  - heading "Traits" [level=2]
+  - paragraph: Four traits of the style, in words.
+  - list:
+    - listitem: Gel buttons. A bright shine across the top half over saturated water-blue.
+    - listitem: Pinstripes. Window surfaces carry fine alternating light lines.
+    - listitem: Round window buttons. Close, minimise and zoom are glossy red, yellow and green drops.
+    - listitem: One blue action. The default button is the only blue one among grey ones.
