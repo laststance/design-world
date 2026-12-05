@@ -77,7 +77,7 @@ async function keyDown(target: HTMLElement, key: string): Promise<void> {
   })
 }
 
-test('says that nothing is chosen at first, with no box ringed and no line of the source boxed', () => {
+test('opens with the box resize chosen, ringed, its name boxed on line 6 of the source and its chain open in the tree', () => {
   // Arrange
   const ringed = container.querySelectorAll('[data-zoom] [aria-pressed="true"]')
   const boxedNames = container.querySelectorAll('[data-boxed]')
@@ -86,24 +86,27 @@ test('says that nothing is chosen at first, with no box ringed and no line of th
   const line = status()
 
   // Assert
-  expect(line).toBe('Nothing is chosen. Choose a box in the lanes.')
-  expect(ringed).toHaveLength(0)
-  expect(boxedNames).toHaveLength(0)
+  expect(line).toBe('Chosen: resize, line 6, ran 3 times, lane 2.')
+  expect(ringed).toHaveLength(1)
+  expect(boxedNames).toHaveLength(1)
+  expect(boxedNames[0]?.textContent).toBe('resize')
 })
 
-test('pressing a box rings it, boxes its name in the source on line 6 and says the choice in words', async () => {
+test('pressing another box moves the ring to it, boxes its name on line 8 of the source and says the choice in words', async () => {
   // Arrange
+  const getNotes = box('1×getNotes')
   const resize = box('3×resize')
 
   // Act
-  await press(resize)
+  await press(getNotes)
 
   // Assert
-  expect(resize.getAttribute('aria-pressed')).toBe('true')
-  expect(status()).toBe('Chosen: resize, line 6, ran 3 times, lane 2.')
+  expect(getNotes.getAttribute('aria-pressed')).toBe('true')
+  expect(resize.getAttribute('aria-pressed')).toBe('false')
+  expect(status()).toBe('Chosen: getNotes, line 8, ran 1 time, lane 3.')
   const boxed = container.querySelectorAll('[data-boxed]')
   expect(boxed).toHaveLength(1)
-  expect(boxed[0]?.textContent).toBe('resize')
+  expect(boxed[0]?.textContent).toBe('getNotes')
   expect(container.querySelectorAll('[data-chosen]')).toHaveLength(1)
 })
 
@@ -122,7 +125,13 @@ test('pressing a box opens its chain in the tree with the box listed and marked 
   const listed = Array.from(container.querySelectorAll('ul ul button')).map(
     (candidate) => candidate.textContent,
   )
-  expect(listed).toEqual(['getNotes · app.js:8', 'trim · app.js:8'])
+  expect(listed).toEqual([
+    'getCovers · app.js:5',
+    'resize · app.js:6',
+    'cache · app.js:7',
+    'getNotes · app.js:8',
+    'trim · app.js:8',
+  ])
 })
 
 test('the arrow keys move the choice down a lane and across to the next lane, and Home goes to the top of the lane', async () => {
@@ -157,29 +166,28 @@ test('the diagram is one Tab stop: only the chosen box, or the first one while n
 
   // Assert
   expect(stopsBefore).toHaveLength(1)
-  expect(stopsBefore[0]?.textContent).toContain('load')
+  expect(stopsBefore[0]?.textContent).toContain('resize')
   expect(stopsAfter).toHaveLength(1)
   expect(stopsAfter[0]?.textContent).toContain('getNotes')
 })
 
-test('Clear choice is off until a box is chosen and puts the choice away after it', async () => {
+test('Clear choice puts the choice away, says that nothing is chosen and is off afterwards', async () => {
   // Arrange
   const clear = Array.from(container.querySelectorAll('button')).find(
     (candidate) => candidate.textContent === 'Clear choice',
   )
-  const wasOff = clear?.hasAttribute('data-disabled')
+  const wasOn = clear?.hasAttribute('data-disabled') === false
 
   // Act
-  await press(box('1×publish'))
-  const isOnNow = clear?.hasAttribute('data-disabled')
   await act(async () => {
     clear?.click()
   })
 
   // Assert
-  expect(wasOff).toBe(true)
-  expect(isOnNow).toBe(false)
+  expect(wasOn).toBe(true)
+  expect(clear?.hasAttribute('data-disabled')).toBe(true)
   expect(status()).toBe('Nothing is chosen. Choose a box in the lanes.')
+  expect(container.querySelectorAll('[data-boxed]')).toHaveLength(0)
 })
 
 test('zooming out shortens the rows and keeps the toggle pressed so that the state is told without colour', async () => {

@@ -95,8 +95,8 @@ export const BAR_VERSION_CLASS = 'ml-auto font-mono text-neutral-300'
 
 /** A sample of the key: a bar held in a state, in its own box. */
 export const SAMPLE_BAR_CLASS =
-  'flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-white/15 bg-neutral-900 px-2 py-2 text-xs text-neutral-100'
+  'flex flex-wrap items-center gap-x-3 gap-y-1 rounded-sm border border-white/15 bg-neutral-900 px-2 py-2 text-xs text-neutral-100'
 
 /** A sample row of the table, lit as under the pointer. */
 export const SAMPLE_ROW_CLASS =
-  'flex items-center justify-between gap-2 rounded-md bg-white/5 px-2 py-2 text-sm text-neutral-50'
+  'flex items-center justify-between gap-2 rounded-sm bg-white/5 px-2 py-2 text-sm text-neutral-50'

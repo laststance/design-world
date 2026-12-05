@@ -76,7 +76,7 @@ const ZOOM_TOGGLE_CLASS = `${TOOL_BUTTON_CLASS} data-pressed:border-white data-p
 /**
  * Async lanes beside the code: a made-up run of a shelf loader drawn as three panes. A tree lists the chains of calls,
  * the source stands in the middle, and lanes of named boxes stand at the right, each with a count of runs and a line
- * reference. Choosing a box, by click, tap or Enter, rings it, boxes its name in the source and says the choice in
+ * reference. The box resize is chosen at first. Choosing a box, by click, tap or Enter, rings it, boxes its name in the source and says the choice in
  * words in the status line; the arrow keys, Home and End move between the boxes, and the diagram is one Tab stop. A
  * tool zooms the rows out, and another puts the choice away. Below 768px one pane shows at a time behind three
  * labelled choices.

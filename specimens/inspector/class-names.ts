@@ -40,7 +40,7 @@ export const KIND_WORD_CLASS = 'ml-auto text-xs font-normal text-neutral-300'
 
 /** The canvas: twice as wide as it is high, and a container, so that sizes in `cqw` follow its width. */
 export const CANVAS_CLASS =
-  'relative aspect-[2/1] w-full min-w-0 overflow-hidden rounded-md border border-white/10 bg-neutral-800 [container-type:inline-size]'
+  'relative aspect-[2/1] w-full min-w-0 overflow-hidden rounded-sm border border-white/10 bg-neutral-800 [container-type:inline-size]'
 
 /** A frame or a shape drawn on the canvas: a picture the pointer can also choose. */
 export const DRAWN_CLASS =
@@ -81,7 +81,7 @@ export const ERROR_CLASS = 'col-span-2 text-xs text-red-300'
 
 /** A button of the inspector: 40px with a mouse, 44px under a finger, pressed darker. */
 export const BUTTON_CLASS =
-  'inline-flex h-10 any-pointer-coarse:h-11 min-w-11 items-center justify-center rounded-md border border-white/20 bg-neutral-800 px-3 text-sm font-medium text-neutral-50 hover:bg-neutral-700 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
+  'inline-flex h-10 any-pointer-coarse:h-11 min-w-20 items-center justify-center rounded-md border border-white/20 bg-neutral-800 px-3 text-sm font-medium text-neutral-50 hover:bg-neutral-700 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
 
 /** The choices of the layout: a group of radio buttons that stand side by side. */
 export const SEGMENT_GROUP_CLASS = 'col-span-2 grid grid-cols-3 gap-1'
@@ -108,12 +108,12 @@ export const TOKEN_CHOICES_CLASS = 'col-span-2 flex flex-wrap gap-2'
 
 /** A sample of the key: a small panel in the inspector's own look. */
 export const SAMPLE_CLASS =
-  'rounded-md border border-white/10 bg-neutral-950 p-2 text-sm text-neutral-100'
+  'rounded-sm border border-white/10 bg-neutral-950 p-2 text-sm text-neutral-100'
 
 /** A sample row of the list, pinned as chosen. */
 export const SAMPLE_CHOSEN_ROW_CLASS =
-  'flex min-h-10 items-center gap-2 rounded-md bg-sky-400/20 px-2 text-sm font-medium text-neutral-50 ring-2 ring-sky-300'
+  'flex min-h-10 items-center gap-2 rounded-sm bg-sky-400/20 px-2 text-sm font-medium text-neutral-50 ring-2 ring-sky-300'
 
 /** A sample input, pinned as the keyboard's focus. */
 export const SAMPLE_FOCUSED_INPUT_CLASS =
-  'flex h-10 items-center rounded-md border border-white/20 bg-neutral-950 px-2 font-mono text-sm text-neutral-50 outline-2 outline-offset-1 outline-white'
+  'flex h-10 items-center rounded-sm border border-white/20 bg-neutral-950 px-2 font-mono text-sm text-neutral-50 outline-2 outline-offset-1 outline-white'

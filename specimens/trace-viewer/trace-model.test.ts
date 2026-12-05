@@ -146,8 +146,8 @@ test('clearing the choice leaves the tree as it was, and a chain that is toggled
 
   // Assert
   expect(cleared.selectedId).toBeNull()
-  expect(cleared.openChains).toEqual(['to-line-10'])
-  expect(closed.openChains).toEqual([])
+  expect(cleared.openChains).toEqual(['from-line-5', 'to-line-10'])
+  expect(closed.openChains).toEqual(['from-line-5'])
 })
 
 test('the zoom and the pane change alone and leave the choice as it was', () => {
@@ -178,4 +178,17 @@ test('a span belongs to the one chain that lists it, and a span no chain lists b
   // Assert
   expect(chain).toBe('from-line-8')
   expect(none).toBeUndefined()
+})
+
+test('the run opens on the box resize chosen with its chain open, so that the first screen shows a ring and a boxed line', () => {
+  // Arrange
+  const state = initialTraceState()
+
+  // Act
+  const words = statusLine(state.selectedId)
+
+  // Assert
+  expect(state.openChains).toEqual(['from-line-5'])
+  expect(state.zoom).toBe('in')
+  expect(words).toBe('Chosen: resize, line 6, ran 3 times, lane 2.')
 })

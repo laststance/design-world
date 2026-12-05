@@ -17,7 +17,7 @@ export const TITLE_CLASS = 'text-base font-semibold text-neutral-50'
 
 /** A control of the tool row and of the narrow window's pane picker: 40px with a mouse, 44px under a finger. */
 export const TOOL_BUTTON_CLASS =
-  'inline-flex h-10 any-pointer-coarse:h-11 min-w-11 items-center justify-center rounded-md border border-white/20 bg-neutral-800 px-3 text-sm font-medium text-neutral-50 hover:bg-neutral-700 active:brightness-[0.82] data-disabled:cursor-not-allowed data-disabled:text-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
+  'inline-flex h-10 any-pointer-coarse:h-11 min-w-28 items-center justify-center rounded-md border border-white/20 bg-neutral-800 px-3 text-sm font-medium text-neutral-50 hover:bg-neutral-700 active:brightness-[0.82] data-disabled:cursor-not-allowed data-disabled:text-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
 
 /** The pane picker of a narrow window, which a wide one does not show. */
 export const PANE_PICKER_CLASS = 'flex gap-2 md:hidden'
@@ -54,7 +54,7 @@ export const SPAN_ROW_CLASS =
 
 /** The box that scrolls the source: it takes focus, so that its lines can be reached with the arrow keys. */
 export const CODE_SCROLLER_CLASS =
-  'max-h-80 overflow-auto rounded-md border border-white/10 bg-neutral-950 py-1 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white'
+  'max-h-80 overflow-auto rounded-sm border border-white/10 bg-neutral-950 py-1 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white'
 
 /** A line of the source: its number and its code, with a bar at the left while its box is the choice. */
 export const CODE_LINE_CLASS =
@@ -113,15 +113,15 @@ export const SPAN_REF_CLASS = 'text-neutral-100 group-data-[zoom=out]:hidden'
 
 /** A sample of the state key: a small panel in the pane's own look. */
 export const SAMPLE_CLASS =
-  'rounded-md border border-white/10 bg-neutral-950 p-2 font-mono text-xs text-neutral-100'
+  'rounded-sm border border-white/10 bg-neutral-950 p-2 font-mono text-xs text-neutral-100'
 
 /** A sample box, pinned as the choice. */
 export const SAMPLE_CHOSEN_BOX_CLASS =
-  'flex items-center gap-1.5 rounded-md border border-emerald-300/70 bg-emerald-800 px-2 py-1.5 font-mono text-xs text-white ring-4 ring-yellow-300'
+  'flex items-center gap-1.5 rounded-sm border border-emerald-300/70 bg-emerald-800 px-2 py-1.5 font-mono text-xs text-white ring-4 ring-yellow-300'
 
 /** A sample box that is not the choice. */
 export const SAMPLE_BOX_CLASS =
-  'flex items-center gap-1.5 rounded-md border border-indigo-300/70 bg-indigo-800 px-2 py-1.5 font-mono text-xs text-white'
+  'flex items-center gap-1.5 rounded-sm border border-indigo-300/70 bg-indigo-800 px-2 py-1.5 font-mono text-xs text-white'
 
 /** The count in a sample box. */
 export const SAMPLE_COUNT_CLASS =

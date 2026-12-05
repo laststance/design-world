@@ -169,25 +169,25 @@ test('the lanes of the trace are one Tab stop, and the arrow keys move the choic
   )
 
   // Assert
-  expect(firstStop).toContain('load')
-  expect(afterDown).toBe('Chosen: getShelf, line 2, ran 1 time, lane 1.')
-  expect(afterRight).toBe('Chosen: getCovers, line 5, ran 1 time, lane 2.')
+  expect(firstStop).toContain('resize')
+  expect(afterDown).toBe('Chosen: cache, line 7, ran 3 times, lane 2.')
+  expect(afterRight).toBe('Chosen: trim, line 8, ran 2 times, lane 3.')
   expect(isStillInLanes).toBe(false)
   await expect(page.locator('[data-chosen]')).toHaveCount(1)
-  await expect(page.locator('[data-boxed]')).toHaveText('getCovers')
+  await expect(page.locator('[data-boxed]')).toHaveText('trim')
   await expect(lanes.locator('[aria-pressed="true"]')).toHaveCount(1)
 })
 
-test('a tap on a box of the trace chooses it and rings it, and the source pane shows its boxed line on a phone', async ({
+test('a tap on a box of the trace moves the choice to it, and the source pane shows its boxed line on a phone', async ({
   baseURL,
 }) => {
   // Arrange
   const screen = await openOnTouchScreen(baseURL, TRACE_PAGE, WIDTHS[1])
   const { page } = screen
-  const resize = page.getByRole('button', { name: /^resize/u })
+  const getNotes = page.getByRole('button', { name: /^getNotes/u })
 
   // Act
-  await resize.tap()
+  await getNotes.tap()
   const status = await page.getByRole('status').first().textContent()
   await page.getByRole('radio', { name: 'Source' }).tap()
   const isLineShown = await page.locator('[data-chosen]').isVisible()
@@ -195,9 +195,9 @@ test('a tap on a box of the trace chooses it and rings it, and the source pane s
   await screen.close()
 
   // Assert
-  expect(status).toBe('Chosen: resize, line 6, ran 3 times, lane 2.')
+  expect(status).toBe('Chosen: getNotes, line 8, ran 1 time, lane 3.')
   expect(isLineShown).toBe(true)
-  expect(boxed).toBe('resize')
+  expect(boxed).toBe('getNotes')
 })
 
 test('stopping the engine by mouse says so in the bar and empties the figures, and starting it again passes through starting to running', async ({

@@ -140,8 +140,8 @@ type TraceAction =
   | { readonly type: 'pane'; readonly pane: Pane }
 
 /**
- * Gives the state the specimen starts in: nothing chosen, every chain closed, the rows large, the diagram showing on a
- * narrow window.
+ * Gives the state the specimen starts in: the box resize chosen, so that the first screen shows a ring, a boxed line of the
+ * source and an open chain, the rows large, and the diagram showing on a narrow window. Clear choice puts the choice away.
  *
  * Called by the specimen's reducer hook as its initial state.
  *
@@ -149,11 +149,16 @@ type TraceAction =
  *
  * @example
  * ```ts
- * initialTraceState().selectedId // => null
+ * initialTraceState().selectedId // => 'resize'
  * ```
  */
 export function initialTraceState(): TraceState {
-  return { selectedId: null, openChains: [], zoom: 'in', pane: 'lanes' }
+  return {
+    selectedId: 'resize',
+    openChains: ['from-line-5'],
+    zoom: 'in',
+    pane: 'lanes',
+  }
 }
 
 /**
