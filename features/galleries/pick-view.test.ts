@@ -205,6 +205,6 @@ test('refuses a page that is no pick’s, which the tag must not be put on', () 
 
   // Assert
   expect(view).toThrow(
-    '<PickPage /> is on /galleries/picks/nothing, which is no pick’s page. It belongs in the files under content/galleries/picks/ with type: pick.',
+    "<PickPage /> is on /galleries/picks/nothing, which is no pick's page. It belongs in the files under content/galleries/picks/ with type: pick.",
   )
 })

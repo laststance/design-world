@@ -68,6 +68,9 @@ export const CONTENT_PROBLEMS = {
   DW1701: 'A system is not at content/systems/<slug>.mdx',
   DW1702: "A page in the systems' folder is no system",
   DW1703: 'Two systems have one title',
+  DW3101: 'A title is not in sentence case',
+  DW3102: 'A text holds a curly quotation mark',
+  DW3103: "A sentence of the site's own has an American spelling",
 } as const
 
 /**

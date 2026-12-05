@@ -659,8 +659,11 @@
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
+  /* A field's own width comes from the machine (twenty of its letters, which each machine measures its own way), and a
+     page that is as wide as its content widened with it: the field is set to a width */
   .sp .y2-in {
     flex: 1 1 10rem;
+    width: 10rem;
     display: flex;
     align-items: center;
     min-width: 0;

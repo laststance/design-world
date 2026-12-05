@@ -369,6 +369,6 @@ test('the decision’s tag refuses a page that is no decision’s, naming the pa
 
   // Assert
   expect(render).toThrow(
-    '<DecisionPage> is on /atlas/components/drawer, which is no decision’s page. It belongs in the files under content/decisions/ with type: decision.',
+    "<DecisionPage> is on /atlas/components/drawer, which is no decision's page. It belongs in the files under content/decisions/ with type: decision.",
   )
 })

@@ -1,6 +1,8 @@
 import { Menu } from '@base-ui/react/menu'
 import type { ReactElement, RefObject } from 'react'
 
+import { CheckIcon, ChevronDownIcon } from '../shared/popup-icons.tsx'
+
 import { SECTION_NAMES, sectionFrom } from './articles.ts'
 import type { SectionName } from './articles.ts'
 import {
@@ -88,7 +90,8 @@ export function PageHeader({
       />
       <Menu.Root onOpenChange={onMenuOpenChange}>
         <Menu.Trigger className={MENU_BUTTON_CLASS}>
-          Sections<span aria-hidden="true">▾</span>
+          Sections
+          <ChevronDownIcon />
         </Menu.Trigger>
         <Menu.Portal container={menuHost}>
           <Menu.Positioner
@@ -112,7 +115,9 @@ export function PageHeader({
                     value={name}
                   >
                     <span aria-hidden="true" className={MENU_CHECK_CLASS}>
-                      <Menu.RadioItemIndicator>✓</Menu.RadioItemIndicator>
+                      <Menu.RadioItemIndicator>
+                        <CheckIcon />
+                      </Menu.RadioItemIndicator>
                     </span>
                     {name}
                   </Menu.RadioItem>

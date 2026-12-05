@@ -460,3 +460,41 @@ at most once in a list. Correct the id, or merge the two lines.
 The entries by area must add up to `Entries`, `Areas` counts the areas that have an entry, and the names added in an
 area cannot be more than the area's entries, nor stand twice. Count again from the catalog: `pnpm changelog:draft`
 does.
+
+## The site's words
+
+The words of the site follow three rules (`DESIGN.md`, "The site's words"): a title is in sentence case, a text holds the
+straight marks of quotation, and a sentence of the site's own is in British spelling. `pnpm writing:fix` writes the fix
+of all three into the files; it names every text it could not write, and the author writes those by hand.
+
+### DW3101
+
+**A title is not in sentence case.**
+
+The title of an entry, a decision, a pick and an exhibition starts with a capital and has no other capital in it, unless
+a word is an initialism (`CSS`, `HUD`), holds a digit (`Y2K`), holds a capital after its first letter (`iOS`) or is part
+of a proper name. The message gives the title to write: `Bar chart` for `Bar Chart`, `Hide-on-scroll header` for
+`Hide-on-Scroll Header`. A colon starts no sentence, so `Easing drawn: twelve curves` is right. A proper name (a person,
+a product, a design language) that a source writes with capitals goes into `PROPER_NAMES` in `lib/writing-rules.ts`, with
+the reason it is one. A common noun never does: the case of a common noun is no part of the name a source holds.
+
+### DW3102
+
+**A text holds a curly quotation mark.**
+
+Every text of a page and of a variant file, the phrases a searcher types and the body of a page included, holds the
+straight marks: `'` for `’` and `‘`, `"` for `“` and `”`. The search keeps `person's` as one word and splits `person’s`
+at the mark, and a keyboard gives only the straight one. The message names the key (the body's line for a body) and the
+first mark found. Code, in a fence or between backticks in a body, is left as written.
+
+### DW3103
+
+**A sentence of the site's own has an American spelling.**
+
+The site's own sentences (the definition, Used for, the checks, what to look for in a source, a variant's reason and the
+body of a page) are in British spelling: `colour`, `centre`, `grey`, `behaviour`, `labelled`. The message names the word
+to write. What keeps the spelling of its source is left alone: a title, an other name, a source's title and its
+publisher, a CSS name with hyphens (`accent-color`, `prefers-color-scheme`, `color-mix()`), a term between double
+quotes, code, an address, and the page's own title and other names where a sentence repeats them. The verbs ending in
+`-ize` are British too, and are not flagged. A word the list in `lib/writing-rules.ts` lacks is added there, with its
+British form.

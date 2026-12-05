@@ -198,7 +198,7 @@ function developmentSet() {
   )
 }
 
-test('the development set has 60 English and 60 Japanese questions, each about an entry that exists', () => {
+test('the development set has 243 English and 243 Japanese questions, each about an entry that exists', () => {
   // Arrange
   const catalog = loadCatalog()
 
@@ -213,7 +213,7 @@ test('the development set has 60 English and 60 Japanese questions, each about a
     english: questions.filter((question) => question.language === 'en').length,
     japanese: questions.filter((question) => question.language === 'ja').length,
     withoutEntry: withoutEntry.map((question) => question.id),
-  }).toEqual({ english: 60, japanese: 60, withoutEntry: [] })
+  }).toEqual({ english: 243, japanese: 243, withoutEntry: [] })
 })
 
 test('no question of the development set repeats four words or eight Japanese characters of its entry text or is only a name of it', () => {

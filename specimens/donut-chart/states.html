@@ -178,15 +178,17 @@
     <section class="cell">
       <h2 class="state">Empty</h2>
       <div class="fig">
-        <svg
-          class="donut"
-          viewBox="0 0 42 42"
-          role="img"
-          aria-label="Visits by source: no data yet."
-        >
-          <circle class="s none" cx="21" cy="21" r="15.9155" />
-          <text class="mid" x="21" y="22.6" text-anchor="middle">No data</text>
-        </svg>
+        <div class="ring">
+          <svg
+            class="donut"
+            viewBox="0 0 42 42"
+            role="img"
+            aria-label="Visits by source: no data yet."
+          >
+            <circle class="s none" cx="21" cy="21" r="15.9155" />
+          </svg>
+          <span class="ring-label" aria-hidden="true">No data</span>
+        </div>
         <p class="legend-empty">
           Nothing to show yet. Visits appear here once a page is live.
         </p>
@@ -478,10 +480,23 @@
     fill: #b3b3b3;
     font-size: 3.6px;
   }
-  .sp .donut .mid {
-    fill: #d4d4d4;
-    font-size: 4.2px;
+  /* The words in the empty ring are a label over it, not SVG text: the box of SVG text is the machine's own height */
+  .sp .ring {
+    position: relative;
+    flex: none;
+    width: 9rem;
+    height: 9rem;
+  }
+  .sp .ring-label {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: #d4d4d4;
+    font-size: 0.9rem;
     font-weight: 600;
+    line-height: 1.25rem;
+    pointer-events: none;
   }
 
   /* The legend: a swatch, the name and the value, in the order of the slices. */
