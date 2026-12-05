@@ -3,10 +3,10 @@
  * gamuts on the same scale, as numbers and as SVG path data.
  *
  * Why it exists: the colour gamut specimen draws the outline of visible colours (the spectral locus) and the sRGB,
- * Display P3 and Rec. 2020 triangles. A hand-written outline of twenty-two points had corners where the page called
- * the shape rounded, so the outline is now computed here: the CIE 1931 table at 5 nm steps, joined by a Catmull-Rom
- * spline written as cubic Bezier segments, which has no corner at any joint. The static specimen holds the output as
- * literal path data, and a unit test proves that the literal is this module's output.
+ * Display P3 and Rec. 2020 triangles. A hand-written outline of twenty-three points had corners where the page called
+ * the shape rounded, so the outline is now computed here: the CIE 1931 table at 5 nm steps from 400 to 700 nm, joined
+ * by a centripetal Catmull-Rom spline written as cubic Bezier segments, which has no corner at any joint. The static
+ * specimen holds the output as literal path data, and a unit test proves that the literal is this module's output.
  *
  * Who calls it: the unit tests beside it, `specimens/color-gamut/triangles.test.ts` and
  * `tests/site/chroma-gamut-specimens.spec.ts` (which measures the drawn path in the browser).
@@ -27,15 +27,12 @@ interface BezierSegment {
 }
 
 /**
- * The spectral locus: the chromaticities of single wavelengths from 380 to 700 nm at 5 nm steps, from the CIE 1931
- * 2-degree standard observer (x = X / (X + Y + Z), y = Y / (X + Y + Z), to five places). The page's earlier outline
- * took 22 of these rows.
+ * The spectral locus: the chromaticities of single wavelengths from 400 to 700 nm at 5 nm steps, from the CIE 1931
+ * 2-degree standard observer (x = X / (X + Y + Z), y = Y / (X + Y + Z), to five places). Below 400 nm the table's
+ * points stand a hundredth of a diagram unit apart, so that its rounding noise is the shape of the curve there: the
+ * outline starts at 400 nm, where the visible range is usually said to begin.
  */
 export const SPECTRAL_LOCUS: readonly SpectralRow[] = [
-  [380, 0.17411, 0.00496],
-  [385, 0.17401, 0.00498],
-  [390, 0.1738, 0.00492],
-  [395, 0.17356, 0.00492],
   [400, 0.17334, 0.0048],
   [405, 0.17302, 0.00478],
   [410, 0.17258, 0.0048],
@@ -174,11 +171,11 @@ export function trianglePoints(primaries: Primaries): string {
 /**
  * Lists the points of the spectral locus on the diagram.
  *
- * @returns One point for each row of {@link SPECTRAL_LOCUS}, from 380 nm to 700 nm.
+ * @returns One point for each row of {@link SPECTRAL_LOCUS}, from 400 nm to 700 nm.
  *
  * @example
  * ```ts
- * spectralLocusPoints().length // 65
+ * spectralLocusPoints().length // 61
  * ```
  */
 export function spectralLocusPoints(): readonly DiagramPoint[] {
@@ -291,7 +288,7 @@ export function pathData(segments: readonly BezierSegment[]): string {
 }
 
 /**
- * Writes the outline of every visible colour: the spectral locus as one smooth open path through all 65 points of the
+ * Writes the outline of every visible colour: the spectral locus as one smooth open path through all 61 points of the
  * table. The straight edge between its two ends, the line of purples, is not part of it.
  *
  * @returns The `d` attribute of the locus path.

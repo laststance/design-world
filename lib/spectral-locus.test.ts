@@ -28,7 +28,7 @@ function sampledLocus(pointsPerSegment: number): DiagramPoint[] {
   )
 }
 
-test('holds the CIE 1931 spectral locus at 5 nm steps from 380 to 700 nm, 65 rows, with the known ends and the green apex', () => {
+test('holds the CIE 1931 spectral locus at 5 nm steps from 400 to 700 nm, 61 rows, with the known ends and the green apex', () => {
   // Arrange
   const rows = SPECTRAL_LOCUS
 
@@ -38,8 +38,8 @@ test('holds the CIE 1931 spectral locus at 5 nm steps from 380 to 700 nm, 65 row
   const last = rows[rows.length - 1]
 
   // Assert
-  expect(rows).toHaveLength(65)
-  expect(first).toEqual([380, 0.17411, 0.00496])
+  expect(rows).toHaveLength(61)
+  expect(first).toEqual([400, 0.17334, 0.0048])
   expect(apex).toEqual([520, 0.0743, 0.8338])
   expect(last).toEqual([700, 0.73469, 0.26531])
 })
@@ -71,7 +71,7 @@ test('writes the sRGB, Display P3 and Rec. 2020 triangles on one scale, the poin
   ])
 })
 
-test('draws the locus as 64 Bezier segments through all 65 points of the table', () => {
+test('draws the locus as 60 Bezier segments through all 61 points of the table', () => {
   // Arrange
   const points = spectralLocusPoints()
 
@@ -80,11 +80,11 @@ test('draws the locus as 64 Bezier segments through all 65 points of the table',
   const path = spectralLocusPathData()
 
   // Assert
-  expect(segments).toHaveLength(64)
+  expect(segments).toHaveLength(60)
   expect(segments[0]?.start).toEqual(points[0])
-  expect(segments[63]?.end).toEqual(points[64])
-  expect(path.startsWith('M34.822 179.008C')).toBe(true)
-  expect(path.match(/C/gu)).toHaveLength(64)
+  expect(segments[59]?.end).toEqual(points[60])
+  expect(path.startsWith('M34.668 179.04C')).toBe(true)
+  expect(path.match(/C/gu)).toHaveLength(60)
   expect(path.includes('Z')).toBe(false)
 })
 
@@ -119,12 +119,12 @@ test('joins the segments so that the curve leaves every joint in the direction i
   }
 
   // Assert
-  expect(segments).toHaveLength(64)
+  expect(segments).toHaveLength(60)
   expect(worstSine).toBeLessThan(1e-6)
   expect(leastCosine).toBeGreaterThan(0.999999)
 })
 
-test('turns by under 5 degrees between two of 1,024 steps along the locus, where the earlier 23-point polyline turned by 73 degrees', () => {
+test('turns by under 5 degrees between two of 960 steps along the locus, where the earlier 23-point polyline turned by 73 degrees', () => {
   // Arrange
   const smooth = sampledLocus(16)
   const earlierPolyline: DiagramPoint[] = [
@@ -158,7 +158,7 @@ test('turns by under 5 degrees between two of 1,024 steps along the locus, where
   const earlierTurn = maxTurnDegrees(earlierPolyline)
 
   // Assert
-  expect(smooth).toHaveLength(1024)
+  expect(smooth).toHaveLength(960)
   expect(smoothTurn).toBeLessThan(5)
   expect(earlierTurn).toBeGreaterThan(70)
 })
