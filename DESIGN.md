@@ -785,7 +785,17 @@ characters (`DW1112`).
   is no security boundary (a specimen is the site's own code; nothing else may ever be put in the frame). It shows neutral sample content only: no real person, no e-mail address, phone number or street address,
   no real product's copy, no brand name, no outside picture.
 - Sibling variants share one fake application (`specimens/shared/`) and its sample data, so they differ only in the
-  pattern itself.
+  pattern itself. One exception: a set of ideas tried in a product (variants of `origin: trial`) that joins an entry
+  which already has a variant of another origin runs on its own made-up application, shared inside the set. A tab
+  change there changes the subject as well as the idea, so each such variant's `keptBecause` opens with where it runs
+  (`In a list of finished jobs: …`), which the entry's Variants row shows before the reader switches
+  (`lib/trial-variants.test.ts`). Its name stays two or three words that say the idea, never the product, so that the
+  stage's tab row stays short.
+- A variant that moves to another entry (a wrong home found after it was published) changes its id, since an id holds
+  its entry's id. Each address the old id had (its specimen page, its JSON file, its two stills) stays a permanent
+  redirect to the new id's in `vercel.json`, and `lib/trial-variants.test.ts` lists the move. A `?variant=` link on the
+  old entry's page names an id that is gone, and an unknown id shows the entry's first variant: the reader lands on the
+  page they asked for, at its first variant.
 - A specimen's overlay animates under `motion-safe` only, as the pattern would in a product.
 - **A Tab stop lies whole inside the window.** The specimen's document keeps a band of 240px above and below the middle
   of its window (`SpecimenDocument.astro`: `scroll-padding-block: min(240px, 35vh)`), so that a control at an edge is
@@ -854,6 +864,33 @@ characters (`DW1112`).
     drawing inside the container, which computes to pixels and inherits; the rest of the drawing takes shares of it
     (`calc(var(--u) * 3)`). Forty-nine `cqw` in eight containers took a third of a second to lay out on one machine and
     a second on another, and the page was not ready for two (`specimens/top-shelf/home-screen-band.html`).
+
+### Motion and place in a specimen
+
+The rules a specimen keeps in how it moves and where its controls stand. Each is held by the specs of the specimens that
+state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.spec.ts`, `applied-filters.spec.ts`).
+
+- **Every state change moves, and only under `prefers-reduced-motion: no-preference`:** a switch's knob and track, a tab,
+  a tile, a row, a check mark, a swapped word or glyph, and the entrance and the exit of a popup, card, tray or column.
+  Under `reduce` each shows at once. A transition names its properties (`transform`, `opacity`, a colour, a grid track),
+  never `all`, never `width`, `height` or `margin`, and takes 150 to 300ms so that a press can interrupt it.
+- **A popup leaves as it enters.** A popup that fades in from 95% over 150ms fades out the same way and is out of reach of
+  a press from its first leaving frame. A popup that is not Base UI's stays in the page, marked closed (`data-closed`),
+  and goes `invisible` through a transition on `visibility`, never through `display`. A list that fades out keeps the
+  rows it showed.
+- **A state glyph that is swapped cross-fades.** Every drawing a state can take stays in the page in one cell, and the
+  state's own is at full opacity; the box that carries it is one element in every state, so that its colour fades too.
+- **A control that is pressed again and again keeps its place.** A name that changes with each press (a month, a phase)
+  has one fixed width for every name it takes, centred, with tabular figures; a control that appears with a phase takes
+  free room at the end of a right-aligned row. A surface that opens above or beside a control is always laid out and
+  hidden with `visibility`, `opacity` and `pointer-events: none` while closed, so that opening it moves neither the
+  control nor the page.
+- **Hover stands under `@media (hover: hover)`, and a press state differs from hover.**
+- **A static specimen that must answer a press with no script** uses a `<button popovertarget>` that opens a hidden
+  `popover="manual"` element and reads `:popover-open` through `:has()`: it answers a mouse, a finger, Enter and Space
+  (a hidden check box answers no Enter).
+- **A bar keeps what it says on a phone.** Under 640px a bar's controls stand together on one row, and the status line
+  takes the row above and ends in an ellipsis: it is never hidden (`menu-bar-extra.spec.ts`).
 
 ## Patterns
 
