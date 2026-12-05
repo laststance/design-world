@@ -85,7 +85,7 @@ export const BACK_ID = 'back'
 const ROW_REM = 2.75
 
 /**
- * The width of the frame's border on one side, in px (`border` in `FRAME_CLASS`). The frame's height counts its border
+ * The width of the frame's border on one side, in px (the 1px `border` of the frame's classes). The frame's height counts its border
  * box, so the rows of its levels, which fill the padding box, are this much short at each end unless the height adds it.
  */
 const FRAME_BORDER_PX = 1

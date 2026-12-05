@@ -232,6 +232,7 @@ test.describe('on a touch screen, where nothing hovers', () => {
       nodeId: root.nodeId,
       selector: '[data-held-hover]',
     })
+    // Each tapped pill is held in its hovered state
     for (const nodeId of nodeIds) {
       await session.send('CSS.forcePseudoState', {
         nodeId,
