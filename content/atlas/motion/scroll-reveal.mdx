@@ -14,12 +14,22 @@ describedAs:
   - 'something slides in from below every time I reach a new part of the page'
   - 'text and pictures that are not there until I scroll close to them'
   - 'the landing page where each row of features shows up one after another as I go down'
+  - content invisible when JavaScript fails, leaving a blank page
+  - intersection observer adds a class when an element enters the viewport
+  - button to watch the entrance of the sections again from the top
+  - layout shifts because a block appears and pushes everything below it
+  - product tour that paces itself as the visitor reaches each chapter
 describedAsJa:
   - 'スクロールしていくと、ブロックがふわっと現れる動き'
   - '画面に入ってくると、少し下から浮かび上がって定位置につくセクション'
   - '新しい場所まで下りるたびに、下から何かが滑り込んでくる表示'
   - 'そこまでスクロールするまで見えなくて、近づくと出てくる文章や画像'
   - '紹介ページで、特徴の行が下へ進むたびに順番に現れていくもの'
+  - JavaScriptが動かないと中身が見えず、白紙のページになってしまう
+  - IntersectionObserverで、要素が画面に入ったらクラスを付ける実装
+  - もう一度上から登場の演出を見たいので、やり直しボタンで元に戻したい
+  - ブロックが現れた拍子に下の内容がずれて、ページが跳ねてしまう
+  - 製品ツアーで、章に差しかかるたびに内容が一つずつ姿を見せていく
 notTheSameAs:
   - entry: keyframe-animation
     difference: a keyframe animation starts when the page loads or when a class is added; a scroll reveal starts when the block comes into view
@@ -86,11 +96,48 @@ search:
     - one
     - another
     - go
+    - content
+    - invisible
+    - javascript
+    - fails
+    - leaving
+    - blank
+    - intersection
+    - observer
+    - adds
+    - class
+    - element
+    - enters
+    - viewport
+    - button
+    - watch
+    - entrance
+    - again
+    - top
+    - layout
+    - shifts
+    - because
+    - block
+    - appears
+    - pushes
+    - everything
+    - product
+    - tour
+    - paces
+    - itself
+    - visitor
+    - reaches
+    - chapter
     - スクロールしていくと、ブロックがふわっと現れる動き
     - 画面に入ってくると、少し下から浮かび上がって定位置につくセクション
     - 新しい場所まで下りるたびに、下から何かが滑り込んでくる表示
     - そこまでスクロールするまで見えなくて、近づくと出てくる文章や画像
     - 紹介ページで、特徴の行が下へ進むたびに順番に現れていくもの
+    - JavaScriptが動かないと中身が見えず、白紙のページになってしまう
+    - IntersectionObserverで、要素が画面に入ったらクラスを付ける実装
+    - もう一度上から登場の演出を見たいので、やり直しボタンで元に戻したい
+    - ブロックが現れた拍子に下の内容がずれて、ページが跳ねてしまう
+    - 製品ツアーで、章に差しかかるたびに内容が一つずつ姿を見せていく
 ---
 
 <EntryPage />

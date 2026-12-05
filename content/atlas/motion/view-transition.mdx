@@ -15,12 +15,22 @@ describedAs:
   - 'a page change where one item seems to travel to its new place'
   - 'a smooth swap between two screens that the browser draws for you'
   - 'the thing in a gallery that zooms from its small box to the big one'
+  - page navigation with no hard flash, where a photo carries over
+  - browser API capturing before and after screens to animate between them
+  - page changes feel like a jarring jump, I want visual continuity
+  - grid card expanding into a full detail screen with no abrupt cut
+  - matching CSS names on two screens so the browser tweens between them
 describedAsJa:
   - 'サムネイルをタップすると、そのまま大きくなって詳細ページになる動き'
   - '一覧から詳細へ、写真だけがすべるように移っていく画面の切り替え'
   - '画面が変わるとき、同じ部品が新しい場所へ移動していくように見える変化'
   - 'ブラウザが二つの画面のあいだを滑らかにつないでくれる切り替え'
   - 'ギャラリーで、小さな枠から大きな枠へ広がっていく画像'
+  - ページ遷移のときに、クリックした写真が次のページの大きな写真につながって見える
+  - 画面を切り替える瞬間のガクッとした飛びをなくして、連続して見せたい
+  - ブラウザ標準の機能で、前後の画面の位置や大きさの差を自動でアニメにする
+  - 一覧のカードを押すと、そのカードがそのまま詳細画面の枠に変形していく
+  - 同じ名前を付けた二つの要素の間を、ブラウザが補間して動かすCSSの仕組み
 notTheSameAs:
   - entry: crossfade
     difference: 'a crossfade only blends old into new in place; a view transition can also move and resize a shared element between the two states'
@@ -93,11 +103,44 @@ search:
     - small
     - box
     - big
+    - navigation
+    - no
+    - hard
+    - flash
+    - photo
+    - carries
+    - api
+    - capturing
+    - animate
+    - them
+    - changes
+    - feel
+    - like
+    - jarring
+    - jump
+    - i
+    - want
+    - visual
+    - continuity
+    - grid
+    - card
+    - expanding
+    - abrupt
+    - cut
+    - matching
+    - css
+    - names
+    - tweens
     - サムネイルをタップすると、そのまま大きくなって詳細ページになる動き
     - 一覧から詳細へ、写真だけがすべるように移っていく画面の切り替え
     - 画面が変わるとき、同じ部品が新しい場所へ移動していくように見える変化
     - ブラウザが二つの画面のあいだを滑らかにつないでくれる切り替え
     - ギャラリーで、小さな枠から大きな枠へ広がっていく画像
+    - ページ遷移のときに、クリックした写真が次のページの大きな写真につながって見える
+    - 画面を切り替える瞬間のガクッとした飛びをなくして、連続して見せたい
+    - ブラウザ標準の機能で、前後の画面の位置や大きさの差を自動でアニメにする
+    - 一覧のカードを押すと、そのカードがそのまま詳細画面の枠に変形していく
+    - 同じ名前を付けた二つの要素の間を、ブラウザが補間して動かすCSSの仕組み
 ---
 
 <EntryPage />

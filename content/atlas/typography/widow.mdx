@@ -13,12 +13,22 @@ describedAs:
   - 'a short last line that makes a gap below a heading look unfinished'
   - 'a stray word dangling on its own line after the rest of the sentence'
   - 'the end of a paragraph that is all by itself at the top of a new page'
+  - headline whose second row is just a short word
+  - joining the final pair of words with a non-breaking space
+  - CSS text-wrap balance to even out the rows of a short title
+  - translated or user-written paragraphs that end with a runt row after reflowing
+  - newspaper column that starts with a tiny leftover from the previous paragraph
 describedAsJa:
   - '段落の最後の行に、単語がぽつんと1つだけ残っているもの'
   - '段落のしっぽだけが次の段の先頭に送られてしまった状態'
   - '最終行がごく短くて、文章がまとまっていないように見える行'
   - '文の終わりで、言葉が1つだけ行からはみ出して残ったもの'
   - '新しいページの一番上に、前のページの段落の終わりが1行だけある状態'
+  - 見出しの二行目が短い単語一つだけになってバランスが悪い
+  - 最後の二語を改行しない空白でつないで、一語だけ孤立しないようにする
+  - 'text-wrap: balanceで、短いタイトルの行の長さをならす指定'
+  - 翻訳やユーザー投稿の文章が、折り返しで短すぎる最終行を作ってしまう
+  - 新聞の段の先頭に、前の段落の名残が少しだけ出ている
 notTheSameAs:
   - entry: orphan
     difference: 'the first line of a paragraph left alone at the bottom of a column; a widow is the last line left alone at the top of the next one'
@@ -86,11 +96,43 @@ search:
     - itself
     - new
     - page
+    - headline
+    - whose
+    - second
+    - row
+    - just
+    - joining
+    - final
+    - pair
+    - words
+    - non-breaking
+    - space
+    - css
+    - text-wrap
+    - balance
+    - even
+    - rows
+    - title
+    - translated
+    - user-written
+    - paragraphs
+    - runt
+    - reflowing
+    - newspaper
+    - starts
+    - tiny
+    - leftover
+    - previous
     - 段落の最後の行に、単語がぽつんと1つだけ残っているもの
     - 段落のしっぽだけが次の段の先頭に送られてしまった状態
     - 最終行がごく短くて、文章がまとまっていないように見える行
     - 文の終わりで、言葉が1つだけ行からはみ出して残ったもの
     - 新しいページの一番上に、前のページの段落の終わりが1行だけある状態
+    - 見出しの二行目が短い単語一つだけになってバランスが悪い
+    - 最後の二語を改行しない空白でつないで、一語だけ孤立しないようにする
+    - 'text-wrap: balanceで、短いタイトルの行の長さをならす指定'
+    - 翻訳やユーザー投稿の文章が、折り返しで短すぎる最終行を作ってしまう
+    - 新聞の段の先頭に、前の段落の名残が少しだけ出ている
 ---
 
 <EntryPage />

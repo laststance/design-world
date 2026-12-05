@@ -13,12 +13,22 @@ describedAs:
   - 'a floating box stuck to a button where you can tick options or fill in a field'
   - 'the small window under a filter or due-date button on a list page, with a few settings inside'
   - 'a small popup that is not a menu, because it holds free-form content like a date field'
+  - small bubble tied to a gear icon holding a few options
+  - dismisses on Escape and returns focus to the button that opened it
+  - pick recipients for alerts without leaving where I am
+  - box that flips above its button when there is no room below
+  - tethered floating panel that avoids colliding with the viewport edge
 describedAsJa:
   - 'ボタンのすぐ横に開く、矢印つきの小さな箱。中にボタンや入力欄が入っている'
   - '押すとボタンのそばにふわっと出て、外側をタップすると消える小さな窓'
   - 'ボタンにくっついて浮かぶ小さな枠で、チェックを入れたり書き込んだりできる'
   - '一覧画面の「絞り込み」や「期限」のボタンを押すと、すぐ下に出てくる設定用の小窓'
   - 'メニューとは違い、日付の入力欄のような自由な中身が入っている小さなポップアップ'
+  - 歯車アイコンの横に出て、いくつか設定を変えられる小さな吹き出し
+  - ページを移動せずに、担当者や通知先をその場で選べる小さな枠
+  - 画面の下端に近いと、ボタンの上側に向きを変えて出る箱
+  - Escapeキーで閉じて、フォーカスが元のボタンに戻る浮かぶ枠
+  - ボタンにひもづいて位置が決まる、浮かぶ小さなパネルを実装したい
 notTheSameAs:
   - entry: modal
     difference: 'blocks the page until it is answered, where a popover leaves the page usable'
@@ -95,11 +105,45 @@ search:
     - content
     - like
     - date
+    - bubble
+    - tied
+    - gear
+    - icon
+    - holding
+    - dismisses
+    - escape
+    - returns
+    - focus
+    - opened
+    - pick
+    - recipients
+    - alerts
+    - without
+    - leaving
+    - i
+    - am
+    - flips
+    - above
+    - there
+    - no
+    - room
+    - below
+    - tethered
+    - panel
+    - avoids
+    - colliding
+    - viewport
+    - edge
     - ボタンのすぐ横に開く、矢印つきの小さな箱。中にボタンや入力欄が入っている
     - 押すとボタンのそばにふわっと出て、外側をタップすると消える小さな窓
     - ボタンにくっついて浮かぶ小さな枠で、チェックを入れたり書き込んだりできる
     - 一覧画面の「絞り込み」や「期限」のボタンを押すと、すぐ下に出てくる設定用の小窓
     - メニューとは違い、日付の入力欄のような自由な中身が入っている小さなポップアップ
+    - 歯車アイコンの横に出て、いくつか設定を変えられる小さな吹き出し
+    - ページを移動せずに、担当者や通知先をその場で選べる小さな枠
+    - 画面の下端に近いと、ボタンの上側に向きを変えて出る箱
+    - Escapeキーで閉じて、フォーカスが元のボタンに戻る浮かぶ枠
+    - ボタンにひもづいて位置が決まる、浮かぶ小さなパネルを実装したい
 ---
 
 <EntryPage />

@@ -14,12 +14,22 @@ describedAs:
   - 'digits that slide up or down inside a little window, one by one, when the figure changes'
   - 'a number on a dashboard that does not just change but spins like a slot machine'
   - 'the price or score that ticks over, with small wheels inside a box'
+  - visitor figure where each place value scrolls up to the new one
+  - only the changed digits should move, not the whole number at once
+  - direction of the turn shows whether the figure went up or down
+  - carry-over from 199 to 200 spins all three wheels
+  - sports scoreboard or price board whose numbers visibly change
 describedAsJa:
   - '車の走行距離計みたいに、桁ごとにくるっと回って数字が変わる表示'
   - '合計が増えるたびに、数字がころころ転がっていくところ'
   - '数字が変わるとき、桁ごとに縦へスクロールして入れ替わる表示'
   - 'ダッシュボードの数値が、いきなり変わらずスロットマシンのように回る動き'
   - '小さな窓の中で車輪が回って、値段や点数が切り替わっていくもの'
+  - 来場者数の表示で、桁ごとに縦へ流れて新しい数字に切り替わる
+  - 数字が丸ごと切り替わると唐突なので、変わった桁だけを動かしたい
+  - 回る向きを見れば、値が上がったのか下がったのかが分かる表示
+  - 199から200になるとき、三つの桁が一斉に回る様子
+  - スポーツの得点表や値札ボードで、数字の変化を目立たせる表示
 notTheSameAs: []
 usedFor: 'Dashboards, scoreboards, price boards and sign-up counters use it to show that a figure has just changed, and which way. Each digit rolls up when the value rises and down when it falls, so the change catches the eye even when the reader is looking elsewhere. It suits a value that really moved, set in digits that are all the same width so the number never jitters.'
 checks:
@@ -85,11 +95,42 @@ search:
     - small
     - wheels
     - box
+    - visitor
+    - place
+    - value
+    - scrolls
+    - new
+    - only
+    - changed
+    - should
+    - move
+    - whole
+    - once
+    - direction
+    - turn
+    - shows
+    - whether
+    - went
+    - carry-over
+    - '199'
+    - '200'
+    - all
+    - three
+    - sports
+    - scoreboard
+    - board
+    - whose
+    - visibly
     - 車の走行距離計みたいに、桁ごとにくるっと回って数字が変わる表示
     - 合計が増えるたびに、数字がころころ転がっていくところ
     - 数字が変わるとき、桁ごとに縦へスクロールして入れ替わる表示
     - ダッシュボードの数値が、いきなり変わらずスロットマシンのように回る動き
     - 小さな窓の中で車輪が回って、値段や点数が切り替わっていくもの
+    - 来場者数の表示で、桁ごとに縦へ流れて新しい数字に切り替わる
+    - 数字が丸ごと切り替わると唐突なので、変わった桁だけを動かしたい
+    - 回る向きを見れば、値が上がったのか下がったのかが分かる表示
+    - 199から200になるとき、三つの桁が一斉に回る様子
+    - スポーツの得点表や値札ボードで、数字の変化を目立たせる表示
 ---
 
 <EntryPage />

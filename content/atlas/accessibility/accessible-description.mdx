@@ -14,12 +14,22 @@ describedAs:
   - 'a tip I can see under the box that a blind visitor never hears'
   - 'help text wired to an input so that speech software says it too'
   - 'a note on the format of a field that shows only in a hover bubble'
+  - date format reminder a listener hears right after the field's name
+  - caution about permanent deletion read out when the button is reached
+  - tying password rules to the input so they are spoken on arrival
+  - placeholder-only instructions that vanish and are never announced
+  - attribute pointing at another element's text as extra information for a control
 describedAsJa:
   - '入力欄の下にある小さなヒントを、ラベルのあとに読み上げさせる仕組み'
   - 'ボタンに結びつけた補足の説明で、名前のあとに読まれるもの'
   - '目で見えるヒントなのに、読み上げソフトの利用者には聞こえない文'
   - '入力形式の注意書きを、読み上げソフトにも伝えるための紐付け'
   - 'マウスを重ねたときだけ出る吹き出しの説明が、音声では伝わらない問題'
+  - 日付の書き方の例を、入力欄の名前のすぐ後に音声でも聞かせる仕組み
+  - 取り消せない操作への注意を、ボタンに触れた時点で読み上げさせたい
+  - パスワードの条件を画面に書いたのに、視覚に頼らない人には届いていない
+  - プレースホルダーに書いた説明は、入力を始めると消えて読み上げもされない
+  - 別の場所にある文章のidを指定して、部品の補足として扱わせる属性
 notTheSameAs:
   - entry: accessible-name
     difference: 'the words that say what the control is; the description adds how to use it and is spoken after the name'
@@ -102,11 +112,41 @@ search:
     - only
     - hover
     - bubble
+    - date
+    - reminder
+    - listener
+    - right
+    - field's
+    - caution
+    - permanent
+    - deletion
+    - read
+    - reached
+    - tying
+    - password
+    - rules
+    - they
+    - arrival
+    - placeholder-only
+    - instructions
+    - vanish
+    - announced
+    - attribute
+    - pointing
+    - another
+    - element's
+    - information
+    - control
     - 入力欄の下にある小さなヒントを、ラベルのあとに読み上げさせる仕組み
     - ボタンに結びつけた補足の説明で、名前のあとに読まれるもの
     - 目で見えるヒントなのに、読み上げソフトの利用者には聞こえない文
     - 入力形式の注意書きを、読み上げソフトにも伝えるための紐付け
     - マウスを重ねたときだけ出る吹き出しの説明が、音声では伝わらない問題
+    - 日付の書き方の例を、入力欄の名前のすぐ後に音声でも聞かせる仕組み
+    - 取り消せない操作への注意を、ボタンに触れた時点で読み上げさせたい
+    - パスワードの条件を画面に書いたのに、視覚に頼らない人には届いていない
+    - プレースホルダーに書いた説明は、入力を始めると消えて読み上げもされない
+    - 別の場所にある文章のidを指定して、部品の補足として扱わせる属性
 ---
 
 <EntryPage />
