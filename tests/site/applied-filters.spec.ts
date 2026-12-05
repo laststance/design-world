@@ -361,6 +361,7 @@ test.describe('with a mouse, on a laptop', () => {
     expect(new Set(widths)).toEqual(new Set([176]))
   })
 
+  // Each of the two variants that open a filter popover
   for (const [variant, opener] of [
     ['filter-chips', /^Filter/u],
     ['view-menu', /^View/u],
@@ -427,6 +428,7 @@ test.describe('with a finger, on a phone', () => {
     isMobile: true,
   })
 
+  // Each of the two variants that open a filter popover
   for (const [variant, opener] of [
     ['filter-chips', /^Filter/u],
     ['view-menu', /^View/u],
