@@ -60,10 +60,15 @@ const NEEDS_CHROMIUM_OR_A_DESKTOP = /@chromium|@desktop/u
 /** Where the suite's own server answers. */
 const SITE_URL = `http://127.0.0.1:${SITE_PORT}`
 
+/** The part of the suite a run takes, as CI's matrix names it (`E2E_SHARD=2/4`); a run without it takes the whole. */
+const [SHARD_CURRENT = 0, SHARD_TOTAL = 0] = (process.env.E2E_SHARD ?? '')
+  .split('/')
+  .map(Number)
+
 // End-to-end tests in five projects against the one build, which `pnpm test:e2e` makes first: Chrome (`chromium`),
 // Firefox (`firefox`), Safari (`webkit`), an iPhone (`iphone`) and an iPad (`ipad`). What is written is published, so the
 // build the tests read is the site as it is deployed. Playwright starts the server and stops it itself. The files of a
-// project's run are `pnpm exec playwright test --project=<name>`; CI runs each project in jobs of about ten minutes, each the tests of one or two lanes or the rest (`.github/workflows/e2e.yml`).
+// project's run are `pnpm exec playwright test --project=<name>`; CI runs each project in jobs of about ten minutes, each the tests it is dealt (`.github/workflows/e2e.yml`).
 export default defineConfig({
   testDir: './tests/site',
   outputDir: './test-results',
@@ -75,10 +80,18 @@ export default defineConfig({
   // and 134 s with all of them. Two or four `--shard` processes side by side took 211 to 383 s and failed tests, so a
   // slice of the run is for CI alone, where each one has a machine of its own (README, "How the run is split").
   workers: process.env.CI === undefined ? '100%' : '50%',
-  // CI passes `--reporter=blob` for each job and merges the blobs into one HTML report (`.github/workflows/e2e.yml`)
+  // One job of CI's matrix runs one part of the suite. The shard reporter deals the tests out to the jobs one by one;
+  // Playwright's own ranges would put 3087 s of tests in one job and 2 s in another (README, "How the run is split")
+  shard:
+    SHARD_CURRENT > 0 && SHARD_TOTAL > 0
+      ? { current: SHARD_CURRENT, total: SHARD_TOTAL }
+      : null,
+  // CI writes a blob report for each job and merges the blobs into one HTML report (`.github/workflows/e2e.yml`)
   reporter: [
     ['list'],
     ['html', { open: 'never', outputFolder: 'playwright-report' }],
+    ['./tests/site/shard-reporter.ts'],
+    ...(process.env.CI === undefined ? [] : [['blob'] satisfies [string]]),
   ],
   use: {
     baseURL: SITE_URL,

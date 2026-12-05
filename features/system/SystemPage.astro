@@ -1,0 +1,151 @@
+---
+/**
+ * The page of a design system, in the frame of the whole width: an opening set in the middle (what kind of page this
+ * is and who makes the system, its name as the page's one headline, what it is in one sentence, how much the page
+ * holds, the first official pages as pills and the page's actions), the floating navigation of the page's sections,
+ * then Overview (what the system is and whom it serves, and what the page could not source, when it says so),
+ * Principles, Tokens, the Atlas entries the system has a name
+ * for (left out when there is none) and Read.
+ *
+ * A system's file holds all of this in its frontmatter and has this tag as its body, with nothing between. The system
+ * route (`pages/systems/[slug].astro`) renders the file's body with it; it finds its system by the page's own address.
+ * The page's Markdown copy comes from the tag's serializer, {@link systemPageMarkdown}. The page's actions, its
+ * section headings and its source rows are the entry page's (`entry-page.css`): each stands in a block that carries
+ * the entry page's root, `data-entry-page`, which their styles hang from.
+ *
+ * @example
+ * ```mdx
+ * ---
+ * title: Primer
+ * type: system
+ * ---
+ *
+ * <SystemPage />
+ * ```
+ */
+import { blumeData } from '../../lib/blume-data.ts'
+import { loadCatalog } from '../../lib/catalog.ts'
+import { readInventory } from '../../lib/inventory.ts'
+import '../entry/entry-page.css'
+import EntrySection from '../entry/EntrySection.astro'
+import EntrySources from '../entry/EntrySources.astro'
+import PageActionsRow from '../page-actions/PageActionsRow.astro'
+import '../page-opening/page-opening.css'
+import './system-page.css'
+import { systemPageView } from './system-view.ts'
+
+const view = systemPageView(
+  loadCatalog(),
+  readInventory().rows,
+  Astro.url.pathname,
+  blumeData.config.site,
+)
+const { system } = view
+---
+
+<div class="system-page not-prose" data-system-page>
+  <div class="system-opening page-opening" data-page-opening>
+    <p class="page-kicker">{view.kicker}</p>
+    <h1 class="page-title">{system.title}</h1>
+    <p class="page-lead">{system.description}</p>
+    <ul class="page-facts">
+      {view.facts.map((fact) => (
+        <li>{fact}</li>
+      ))}
+    </ul>
+    <ul class="system-opening-links">
+      {view.openingLinks.map((link) => (
+        <li>
+          <a class="pill" href={link.url}>
+            {link.label}
+            <span aria-hidden="true"> ↗</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div class="entry-page" data-entry-page>
+      <PageActionsRow
+        reportProblemAddress={view.reportProblemAddress}
+        route={system.address}
+      />
+    </div>
+  </div>
+
+  <nav aria-label="Sections of this page" class="system-nav">
+    <ul>
+      {view.sectionLinks.map((link) => (
+        <li>
+          <a class="pill" href={link.href}>
+            {link.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+
+  <div class="entry-page system-body" data-entry-page>
+    <section aria-labelledby="overview" class="entry-section">
+      <div class="entry-section-head">
+        <h2 id="overview">Overview</h2>
+      </div>
+      <div class="system-overview">
+        <div>
+          <h3>What it is</h3>
+          <p>{system.whatItIs}</p>
+        </div>
+        <div>
+          <h3>Whom it serves</h3>
+          <p>{system.servesWhom}</p>
+        </div>
+      </div>
+      {system.limits !== undefined && (
+        <p class="system-limits">{system.limits}</p>
+      )}
+    </section>
+
+    <EntrySection
+      count={view.principleCount}
+      heading="Principles"
+      id="principles"
+    >
+      <ul class="system-cards">
+        {view.principles.map((principle) => (
+          <li>
+            <h3>{principle.name}</h3>
+            <p>{principle.says}</p>
+          </li>
+        ))}
+      </ul>
+    </EntrySection>
+
+    <EntrySection count={view.tokenCount} heading="Tokens" id="tokens">
+      <ul class="system-cards system-tokens">
+        {view.tokens.map((token) => (
+          <li>
+            <h3>
+              <code>{token.name}</code>
+            </h3>
+            <p>{token.says}</p>
+          </li>
+        ))}
+      </ul>
+    </EntrySection>
+
+    {view.atlasNames.length > 0 && (
+      <EntrySection count={view.atlasCount} heading="Atlas" id="atlas">
+        <ul class="system-atlas">
+          {view.atlasNames.map((name) => (
+            <li>
+              <a href={name.address}>{name.entryTitle}</a>
+              <p>
+                {system.title} calls it “{name.calledBy}”.
+              </p>
+            </li>
+          ))}
+        </ul>
+      </EntrySection>
+    )}
+
+    <EntrySources section={view.sourceSection} />
+  </div>
+</div>

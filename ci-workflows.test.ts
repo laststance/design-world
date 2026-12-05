@@ -15,7 +15,6 @@ import { expect, test } from 'vitest'
 import { parse } from 'yaml'
 
 import { runFallow } from './fallow-run.ts'
-import { E2E_LANES, LANE_TAG_START } from './lib/e2e-lanes.ts'
 import { assertStaticBuild } from './lib/host-headers.ts'
 import playwrightConfig, { CHROMIUM_ONLY_SPECS } from './playwright.config.ts'
 import vitestConfig from './vitest.config.ts'
@@ -29,6 +28,8 @@ interface Step {
   readonly with?: Readonly<Record<string, unknown>>
   readonly 'continue-on-error'?: boolean
   readonly if?: string
+  /** A group of steps that run at the same time; the job goes on when all have ended. */
+  readonly parallel?: readonly Step[]
 }
 
 /** One job of a workflow file. */
@@ -71,13 +72,26 @@ function readWorkflow(file: string): Workflow {
 }
 
 /**
- * Lists the commands a job runs, in order: the `run` of each step, which is a shell script of one line or more.
+ * Lists the steps a job runs, in order, with the steps of each `parallel` group in the place of the group.
+ *
+ * @param steps - The steps of a job, or of one `parallel` group.
+ * @returns The steps that run something or use an action, one by one.
+ */
+function flattenSteps(steps: readonly Step[]): Step[] {
+  return steps.flatMap((step) =>
+    step.parallel === undefined ? [step] : flattenSteps(step.parallel),
+  )
+}
+
+/**
+ * Lists the commands a job runs, in order: the `run` of each step, which is a shell script of one line or more. The
+ * steps of a `parallel` group count in the place of the group.
  *
  * @param job - A job of a workflow; none when the workflow has no such job.
  * @returns The scripts, one for each step that runs one.
  */
 function runCommandsOf(job: Job | undefined): string[] {
-  return (job?.steps ?? []).flatMap((step) =>
+  return flattenSteps(job?.steps ?? []).flatMap((step) =>
     step.run === undefined ? [] : [step.run],
   )
 }
@@ -347,10 +361,14 @@ test('runs lint, type check, unit tests with V8 coverage and the Playwright test
   expect(commandsByWorkflow.lint).toEqual(['pnpm lint'])
   expect(commandsByWorkflow.typecheck).toEqual(['pnpm typecheck'])
   expect(commandsByWorkflow.unit).toEqual(['pnpm test:unit'])
+  // CI runs what pnpm test:e2e runs in the jobs of the matrix: the builds once in a job of their own, then in each job the
+  // browser's install beside the download of the builds, and the Playwright run
   expect(commandsByWorkflow.build).toEqual(['pnpm build:e2e'])
-  expect(commandsByWorkflow.e2e).toContain(
-    'pnpm test:e2e:built --project=${{ matrix.project }} ${{ matrix.selection }} --reporter=blob',
-  )
+  expect(commandsByWorkflow.e2e).toEqual([
+    'pnpm exec playwright install --with-deps ${{ matrix.browser }}',
+    'ln -s "$(dirname "$(realpath node_modules/blume)")" .blume/node_modules',
+    'pnpm test:e2e:built --project=${{ matrix.project }}',
+  ])
   expect(scripts['build:e2e']).toBe(
     'pnpm build:hosted && SITE_URL= VERCEL= pnpm build',
   )
@@ -432,124 +450,46 @@ test('runs the end-to-end matrix over the five projects of the config, each in t
   })
 })
 
-test('gives every lane that the parts of a rule are dealt into to one job of each project, in jobs of about ten minutes, and the tests that carry no lane to the rest of the project', () => {
+test('deals the end-to-end tests of each project out to its jobs one by one: the jobs of a project are numbered 1 to its total with no gap, a WebKit job is about eight minutes of tests so WebKit has more jobs than Chromium and Firefox, the shard reporter is a reporter of the suite, and the limit of a job is 20 minutes', () => {
   // Arrange
-  const include = readWorkflow('e2e.yml').jobs.e2e?.strategy?.matrix?.include
+  const job = readWorkflow('e2e.yml').jobs.e2e
+  const matrixJobs = job?.strategy?.matrix?.include
+  const include: { project: string; shard: number; total: number }[] =
+    Array.isArray(matrixJobs) ? matrixJobs : []
+  const reporters = playwrightConfig.reporter
 
   // Act
-  // How many lanes one job of a project runs: a WebKit lane is about eight minutes of tests, a Chromium or Firefox lane
-  // about four
-  const lanesPerJob = {
-    chromium: 2,
-    firefox: 2,
-    webkit: 1,
-    iphone: 1,
-    ipad: 1,
+  const jobsOf = (project: string): { shard: number; total: number }[] =>
+    include.filter((entry) => entry.project === project)
+  const reporterFiles = Array.isArray(reporters)
+    ? reporters.map((reporter) => String(reporter[0]))
+    : []
+
+  // Assert
+  expect(job?.env?.E2E_SHARD).toBe('${{ matrix.shard }}/${{ matrix.total }}')
+  // Each project's jobs are 1 to the total, and the total is the number of its jobs
+  for (const project of ['chromium', 'firefox', 'webkit', 'iphone', 'ipad']) {
+    expect(jobsOf(project).map(({ shard }) => shard)).toEqual(
+      Array.from({ length: jobsOf(project).length }, (_, index) => index + 1),
+    )
+    expect(new Set(jobsOf(project).map(({ total }) => total))).toEqual(
+      new Set([jobsOf(project).length]),
+    )
   }
-  const browsers = {
-    chromium: 'chromium',
-    firefox: 'firefox',
-    webkit: 'webkit',
-    iphone: 'webkit',
-    ipad: 'webkit',
-  }
-  const expectedJobs = Object.entries(lanesPerJob).flatMap(
-    ([project, perJob]) => {
-      const allLanes = Array.from({ length: E2E_LANES }, (_, lane) => lane)
-      const laneJobs = Array.from(
-        { length: Math.ceil(E2E_LANES / perJob) },
-        (_, job) => allLanes.slice(job * perJob, (job + 1) * perJob),
-      ).map((lanes) => ({
-        project,
-        browser: browsers[project as keyof typeof browsers],
-        slice:
-          lanes.length === 1
-            ? `lane-${String((lanes[0] ?? 0) + 1)}`
-            : `lanes-${String((lanes[0] ?? 0) + 1)}-${String((lanes.at(-1) ?? 0) + 1)}`,
-        selection: `--grep "@lane-${lanes.length === 1 ? String((lanes[0] ?? 0) + 1) : `(${lanes.map((lane) => String(lane + 1)).join('|')})`}\\b"`,
-      }))
-      // Chromium also runs the stills and the lens: its rest is two blocks of equal count
-      const restJobs =
-        project === 'chromium'
-          ? [1, 2].map((block) => ({
-              project,
-              browser: browsers.chromium,
-              slice: `rest-${String(block)}`,
-              selection: `--grep-invert ${LANE_TAG_START} --shard=${String(block)}/2`,
-            }))
-          : [
-              {
-                project,
-                browser: browsers[project as keyof typeof browsers],
-                slice: 'rest',
-                selection: `--grep-invert ${LANE_TAG_START}`,
-              },
-            ]
-      return [...laneJobs, ...restJobs]
-    },
+  expect(jobsOf('webkit').length).toBeGreaterThan(jobsOf('chromium').length)
+  expect(jobsOf('iphone').length).toBeGreaterThanOrEqual(
+    jobsOf('webkit').length,
   )
-
-  // Assert
-  // A job for every lane (`lib/e2e-lanes.ts`) of every project, or the tests of a lane would never run
-  expect(include).toEqual(expectedJobs)
-})
-
-test('limits an end-to-end job to thirty minutes: a build that nears it is split into more lanes, never given more time', () => {
-  // Arrange
-  const e2e = readWorkflow('e2e.yml').jobs.e2e
-
-  // Act
-  const limit = e2e?.['timeout-minutes']
-
-  // Assert
-  expect(limit).toBe(30)
-})
-
-test('tags the test of every part of a rule of every page with its lane, so that the lane jobs between them run each of those tests once', () => {
-  // Arrange
-  const specFolder = new URL('./tests/site/', import.meta.url)
-  const specs = readdirSync(specFolder).filter((file) =>
-    file.endsWith('.spec.ts'),
-  )
-
-  // Act
-  const partTestsOf = Object.fromEntries(
-    specs.map((file): [string, { named: number; tagged: number }] => {
-      const source = readFileSync(new URL(file, specFolder), 'utf8')
-      return [
-        file,
-        {
-          // A test whose title holds the name of a part
-          named: [...source.matchAll(/test\(\s*`[^`]*\$\{part\.name\}/gu)]
-            .length,
-          // A test whose title holds it and whose second argument is the lane
-          tagged: [
-            ...source.matchAll(
-              /test\(\s*`[^`]*\$\{part\.name\}[^`]*`,\s*\{ tag: part\.lane \}/gu,
-            ),
-          ].length,
-        },
-      ]
-    }),
-  )
-  const filesWithPartTests = Object.entries(partTestsOf)
-    .filter(([, { named }]) => named > 0)
-    .map(([file, { named, tagged }]) => [file, named, tagged])
-
-  // Assert
-  expect(filesWithPartTests).toEqual([
-    ['shell.spec.ts', 3, 3],
-    ['site-rules.spec.ts', 13, 13],
-    ['specimen-keyboard.spec.ts', 1, 1],
-    ['touch.spec.ts', 1, 1],
-  ])
+  expect(job?.['timeout-minutes']).toBe(20)
+  expect(reporterFiles).toContain('./tests/site/shard-reporter.ts')
+  expect(existsSync('tests/site/shard-reporter.ts')).toBe(true)
 })
 
 test('makes the builds once in a job of their own, hands them to every job of the matrix, and keeps a blob report of every job also when it failed', () => {
   // Arrange
   const workflow = readWorkflow('e2e.yml')
   const e2e = workflow.jobs.e2e
-  const steps = e2e?.steps ?? []
+  const steps = flattenSteps(e2e?.steps ?? [])
 
   // Act
   const download = steps.find((step) =>
@@ -575,11 +515,11 @@ test('makes the builds once in a job of their own, hands them to every job of th
   expect(buildUpload?.with?.['include-hidden-files']).toBe(true)
   expect(download?.with?.name).toBe('site-builds')
   expect(runCommandsOf(e2e)).toEqual([
-    'ln -s "$(dirname "$(realpath node_modules/blume)")" .blume/node_modules',
     'pnpm exec playwright install --with-deps ${{ matrix.browser }}',
-    'pnpm test:e2e:built --project=${{ matrix.project }} ${{ matrix.selection }} --reporter=blob',
+    'ln -s "$(dirname "$(realpath node_modules/blume)")" .blume/node_modules',
+    'pnpm test:e2e:built --project=${{ matrix.project }}',
   ])
-  // What a job runs is its slice's selection alone: no weight cuts the test list by a count that goes out of date
+  // The job's share of the tests comes from E2E_SHARD, which the job sets for the shard reporter
   expect(testStep?.env).toBeUndefined()
   expect(blobUpload?.if).toBe('${{ always() }}')
 })
@@ -601,23 +541,6 @@ test('merges the blob reports of every job into one HTML report in a job that al
   expect(failStep?.if).toBe(
     "${{ needs.build.result != 'success' || needs.e2e.result != 'success' }}",
   )
-})
-
-test('walks the three engines of the walker as a matrix of one job each that never stops at the first failure', () => {
-  // Arrange
-  const walk = readWorkflow('walk.yml').jobs.walk
-  const walkProjects = walk?.strategy?.matrix?.project
-
-  // Act
-  const commands = runCommandsOf(walk)
-
-  // Assert
-  expect(walk?.strategy?.['fail-fast']).toBe(false)
-  expect(walkProjects).toEqual(['chromium', 'firefox', 'webkit'])
-  expect(commands).toEqual([
-    'pnpm exec playwright install --with-deps ${{ matrix.project }}',
-    'pnpm walk --project=${{ matrix.project }}',
-  ])
 })
 
 test('pins every action of every workflow to a full commit with its version in a comment, gives the end-to-end and walk workflows read-only permissions and a concurrency group, and never lets a checkout keep the token', () => {
@@ -748,8 +671,11 @@ test('has every pull request run the quick gates: lint, types, unit tests with c
 test('runs the slow suites, the Playwright tests (the lens and the keyboard among them) and the walker, on every push to main and on demand, and on no pull request', () => {
   // Arrange
   const slowSuites = [
-    { file: 'e2e.yml', command: 'pnpm test:e2e' },
-    { file: 'walk.yml', command: 'pnpm walk' },
+    { file: 'e2e.yml', command: 'pnpm test:e2e:built' },
+    {
+      file: 'walk.yml',
+      command: 'playwright test --config playwright.walk.config.ts',
+    },
   ]
 
   // Act
@@ -782,9 +708,97 @@ test('runs the slow suites, the Playwright tests (the lens and the keyboard amon
       onPullRequests: false,
     },
   ])
-  // The lens and keyboard tests are specs of the suite, which pnpm test:e2e runs
+  // The lens and keyboard tests are specs of the suite, which the E2E workflow runs
   expect(existsSync('tests/site/lens.spec.ts')).toBe(true)
   expect(existsSync('tests/site/stage-keyboard.spec.ts')).toBe(true)
+})
+
+test('installs the browsers beside the builds in the E2E and Walk jobs: one parallel group of the install and the build (in the E2E job the download of the builds that its build job made), then the step that runs the tests, so that the download does not wait for the build or the build for the download', () => {
+  // Arrange
+  const scripts = packageScripts()
+  const jobs = [
+    { file: 'e2e.yml', job: 'e2e', build: null },
+    { file: 'walk.yml', job: 'walk', build: 'pnpm build:walk' },
+  ]
+
+  // Act
+  const groups = jobs.map(({ file, job, build }) => {
+    const steps = readWorkflow(file).jobs[job]?.steps ?? []
+    const index = steps.findIndex((step) => step.parallel !== undefined)
+    const group = steps[index]?.parallel ?? []
+    return {
+      file,
+      installsBrowsers: group.some((step) =>
+        step.run?.startsWith('pnpm exec playwright install --with-deps'),
+      ),
+      // The E2E job gets its builds from the job that made them once, and downloads them
+      builds: group.some(
+        (step) =>
+          step.run === build ||
+          (build === null &&
+            step.uses?.startsWith('actions/download-artifact@') === true),
+      ),
+      runsTestsAfterTheGroup: steps
+        .slice(index + 1)
+        .some(
+          (step) =>
+            (step.run ?? '').includes('playwright test') ||
+            (step.run ?? '').includes('pnpm test:e2e:built'),
+        ),
+    }
+  })
+
+  // Assert
+  expect(groups).toEqual([
+    {
+      file: 'e2e.yml',
+      installsBrowsers: true,
+      builds: true,
+      runsTestsAfterTheGroup: true,
+    },
+    {
+      file: 'walk.yml',
+      installsBrowsers: true,
+      builds: true,
+      runsTestsAfterTheGroup: true,
+    },
+  ])
+  // A local run makes the same builds, then runs the same tests
+  expect(scripts['build:e2e']).toBe(
+    'pnpm build:hosted && SITE_URL= VERCEL= pnpm build',
+  )
+  expect(scripts['build:walk']).toBe('SITE_URL= VERCEL= pnpm build')
+  expect(scripts.walk).toBe(
+    'pnpm build:walk && WALK_URL= playwright test --config playwright.walk.config.ts',
+  )
+})
+
+test('keeps the similar-code vectors of fallow between runs of the report-only job, in the folder that fallow is told to keep them in, so that a run embeds only the functions that changed', () => {
+  // Arrange
+  const steps = readWorkflow('fallow.yml').jobs.analyses?.steps ?? []
+
+  // Act
+  const cache = steps.find((step) => step.uses?.startsWith('actions/cache@'))
+  const similarCode = steps.find((step) =>
+    step.run?.includes('fallow similar-code setup'),
+  )
+  const cacheIndex = cache === undefined ? -1 : steps.indexOf(cache)
+  const similarCodeIndex =
+    similarCode === undefined ? -1 : steps.indexOf(similarCode)
+
+  // Assert
+  expect(similarCode?.env?.FALLOW_SIMILAR_CODE_CACHE_DIR).toBe(
+    '${{ runner.temp }}/fallow-similar-code',
+  )
+  expect(cache?.with?.path).toBe(
+    '${{ runner.temp }}/fallow-similar-code/vectors',
+  )
+  expect(String(cache?.with?.key)).toContain('${{ github.sha }}')
+  expect(String(cache?.with?.['restore-keys'])).toContain(
+    'fallow-similar-code-${{ runner.os }}-',
+  )
+  expect(cacheIndex).toBeGreaterThan(-1)
+  expect(cacheIndex).toBeLessThan(similarCodeIndex)
 })
 
 test('runs format, lint and type checks as jobs of their own, each the only job of a workflow that runs on every push to main and every pull request', () => {

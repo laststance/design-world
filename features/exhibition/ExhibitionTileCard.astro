@@ -1,0 +1,37 @@
+---
+/**
+ * One exhibition as a tile: its key art, its title and one line of meta (its kind, its day and its number of pieces).
+ * The whole tile is one link to the exhibition's page, so that a finger or a pointer lands anywhere on it.
+ *
+ * Rendered by {@link ExhibitionsIndex} for the lead tile, the tiles beside it and the grid, and by
+ * {@link ExhibitionPage} for "Keep looking".
+ *
+ * @example
+ * ```astro
+ * <ExhibitionTileCard isLead={true} tile={tile} />
+ * ```
+ */
+import ExhibitionArt from './ExhibitionArt.astro'
+import './exhibition-page.css'
+import type { ExhibitionTile } from './exhibition-view.ts'
+
+interface Props {
+  /** The tile's words and drawing. */
+  tile: ExhibitionTile
+  /** Whether it is the lead tile: a large picture and a large title. */
+  isLead?: boolean
+}
+
+const { tile, isLead = false } = Astro.props
+---
+
+<a
+  class:list={['exhibition-tile', { 'exhibition-tile-lead': isLead }]}
+  href={tile.address}
+>
+  <ExhibitionArt art={tile.art} />
+  <span class="exhibition-tile-title">{tile.title}</span>
+  <span class="exhibition-tile-meta">
+    {tile.kindLabel} · {tile.publishedLabel} · {tile.pieceCount}
+  </span>
+</a>

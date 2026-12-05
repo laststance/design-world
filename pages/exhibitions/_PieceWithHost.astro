@@ -1,0 +1,37 @@
+---
+/**
+ * An `<ExhibitionPiece />` of an exhibition's article as the exhibition route renders it: the piece's figure
+ * ({@link ExhibitionPiece}) with the island that runs the piece in its stage, which the figure alone, registered for
+ * the content page, does not have. The island is only here, in `pages/`, because only `pages/` may import the
+ * specimens' public files.
+ *
+ * The `_` of its file name keeps Astro and Blume from mounting it as a route. `pages/exhibitions/[slug].astro` hands it
+ * to the page's body as the component for the tag. The island has no server rendering (`client:only`): a reader
+ * without scripts keeps the piece's summary, which the island's fallback holds.
+ *
+ * @example
+ * ```astro
+ * <PieceWithHost id="five-ways-to-wait--five" />
+ * ```
+ */
+import ExhibitionPiece from '../../features/exhibition/ExhibitionPiece.astro'
+import { exhibitionPieceView } from '../../features/exhibition/exhibition-view.ts'
+import { loadCatalog } from '../../lib/catalog.ts'
+import ExhibitionPieceHost from '../../specimens/ExhibitionPieceHost.tsx'
+
+interface Props {
+  /** The id the article's tag names. */
+  id: string
+}
+
+const { id } = Astro.props
+const { piece } = exhibitionPieceView(loadCatalog(), Astro.url.pathname, id)
+---
+
+<ExhibitionPiece id={id}>
+  <ExhibitionPieceHost client:only="react" pieceId={id}>
+    <p class="exhibition-piece-words" slot="fallback">
+      {piece.summary}
+    </p>
+  </ExhibitionPieceHost>
+</ExhibitionPiece>

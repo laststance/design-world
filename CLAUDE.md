@@ -55,7 +55,10 @@ A reference site about interface design for developers who build UI with a codin
 
 ## Layout
 
-- `content/`: Blume's content root. `index.mdx` is the home page and `licence.mdx` the licence page. `atlas/index.mdx`
+- `content/`: Blume's content root. `index.mdx` is the home page and `licence.mdx` the licence page. `about.mdx`
+  (Principles, `/about`), `agents.mdx` (For agents, `/agents`) and `changelog.mdx` (`/changelog`) are the pages of the
+  About section, written by hand and live in every build (`ABOUT_PAGES` in `lib/site.ts`). `CHANGELOG.md` at the root
+  holds the versions of the site (format in its opening lines, codes DW2201 to DW2206). `atlas/index.mdx`
   is the Atlas index. `atlas/<area>/index.mdx` is the index of one of the 14 areas (`AREA_IDS` in `lib/schemas.ts`):
   body `<AreaEntries area="<area>" />`. `atlas/<area>/<entry-id>.mdx` is an entry (`type: term`, body
   `<EntryPage />`). `decisions/<slug>.mdx` is a decision (`type: decision`, body the article inside `<DecisionPage>`).
@@ -63,9 +66,14 @@ A reference site about interface design for developers who build UI with a codin
 - `variants/<entry-id>/<variant-id>.json`: one file per variant. Beside it stand its still (`<variant-id>.png`), the
   still for a phone's stage (`<variant-id>.narrow.png`) and its accessibility tree (`<variant-id>.aria.yml`), all
   written by `pnpm specimens:record`. The `specimen` key of the file names the variant's specimen under `specimens/`.
+- `content/galleries/`: the Galleries page and the picks. `index.mdx` (`type: galleries`) holds the twelve galleries in its
+  frontmatter, with the body `<GalleryRows />` and `<PickRows />`. `picks/<slug>.mdx` is a pick (`type: pick`,
+  `mode: center`, body `<PickPage />`). The site holds a link and its own words for each gallery, never another site's
+  picture, logo or sentence. A pick names the parts of its screen, and the page lists the entries that carry the names,
+  found through the catalog (`partsOf`).
 - `components.ts`: Blume's component registry. `layout` replaces Blume's `Header` and `MobileNav`. `mdx` adds the tags
   the content uses (`EntryPage`, `DecisionPage`, `EntryPageDirections`, `LiveContents`, `AtlasAreas`, `AreaEntries`,
-  `LicenceLinks`). A file under `specimens/` never goes in it (`component-registry.test.ts` fails if one does).
+  `LicenceLinks`, `GalleryRows`, `PickRows`, `PickPage`). A file under `specimens/` never goes in it (`component-registry.test.ts` fails if one does).
 - `components/`: the site's chrome. `SiteHeader.astro` is the top bar. `MobileNav.astro` is the full-screen menu below
   64rem, the width at which Blume's drawer becomes the sidebar: use that width, never 1024px, for what goes with it.
   `SiteLayout.astro` is the shell of a page under `pages/`: Blume's `RootLayout` with the site's `Header` and
@@ -75,6 +83,13 @@ A reference site about interface design for developers who build UI with a codin
 - `features/<feature>/`: a feature's own components, logic and tests.
   - `entry/`: the entry page. `stage/` holds the first screen's island (`EntryStage.tsx`) and its logic.
     `variant-address-line.ts` holds the inline head line.
+  - `exhibition/`: the exhibitions' index and pages (`ExhibitionsIndex.astro`, `ExhibitionPage.astro`,
+    `ExhibitionPiece.astro`, `exhibition-view.ts`, `exhibition-pages.ts`, `exhibition-markdown.ts`,
+    `exhibition-contents.ts`, `exhibition-page.css`). `content/exhibitions/<slug>.mdx` (`type: exhibition`) is an
+    exhibition: its `pieces` are live demonstrations that run in the article, `entries` the Atlas entries it touches
+    (linked through the catalog) and `read` its sources. `pages/exhibitions/` holds the two routes and
+    `_PieceWithHost.astro`, which puts the island of a piece in its figure (only `pages/` may import the specimens' public
+    files). The Exhibitions section is live while the catalog holds an exhibition (`isLive`).
   - `decision/`: the decision page (`DecisionPage.astro`, `decision-view.ts`, `decision-markdown.ts`,
     `decision-pages.ts`, `article-sections.ts`).
   - `indexes/`: the derived lists of the home page and the indexes, and their Markdown copies; also the Decisions index
@@ -84,7 +99,11 @@ A reference site about interface design for developers who build UI with a codin
     `VariantFilters.tsx`, which keeps the filters in the address (`variants-filters.ts`, `variants-address.ts`) and hides
     the tiles that do not match (`variants-tiles.ts`). React runs in this folder as in the other islands'.
   - `variant-files/`: the JSON file and the still of each variant (two prerendered routes).
+  - `galleries/`: the Galleries page's two lists and the pick page (`gallery-lists.ts`, `pick-view.ts`,
+    `gallery-markdown.ts`, `GalleryRows.astro`, `PickRows.astro`, `PickPage.astro`).
   - `licence/`: the licence page's links. `page-actions/`: "Copy page" and "Report a problem".
+  - `agents/`: the list of addresses of "For agents" (`agent-addresses.ts`, written from the catalog). `changelog/`:
+    the changelog page's rows and filter (`changelog-view.ts`, `changelog-filter.ts`, `changelog-markdown.ts`).
   - A link inside a sentence is no 44px target on a touch screen (`tests/site/touch.spec.ts` fails on one), so a page's
     links stand as rows or controls.
 - `specimens/`: the running variants (React, Base UI, Tailwind). `specimens/<entry-id>/` holds an entry's specimens,
@@ -97,6 +116,13 @@ A reference site about interface design for developers who build UI with a codin
   protocol (same origin, no security boundary: only a specimen goes in the frame). `escape-key.ts` says what an Escape is.
   A drawer that stands in the layout (Push, Inline) is a plain panel (`drawer/PanelParts.tsx`, `row-panel.ts`): Base
   UI's portal would keep Tab going round it.
+- `specimens/exhibitions/<slug>/` holds the pieces of an exhibition, which run in the article itself and not through
+  `SpecimenHost.tsx`: a variant is framed in a document of its own on its entry's stage, and a piece shares the page's
+  scrolling and Tab order. `ExhibitionPieceHost.tsx` (a public file of the zone) runs one by its id from the registry
+  `virtual:design-world/piece-registry`, which `registry-module.ts` builds from the exhibitions' files, each piece a
+  chunk of its own. A piece's `.tsx` file is named in `dynamicallyLoaded` like a specimen. A piece takes the site's own
+  tokens (the `pill`, the focus mark, 16px sentences, 44px targets) and moves only under `prefers-reduced-motion:
+no-preference`.
 - `specimens/` and fallow: only `pages/` imports from `specimens/`, and only its public files (`SpecimenHost.tsx`,
   `SpecimenDocument.astro`, `specimen-pages.ts`). `registry-module.ts` and `specimen-styles.ts` are a zone of their own,
   which `blume.config.ts` reads too. Nothing imports a React specimen but the generated module, so `.fallowrc.json`
@@ -114,6 +140,8 @@ A reference site about interface design for developers who build UI with a codin
   (`specimen-recording.ts`); it never removes a file, and every file it writes can be made again from the code.
   `check-content.ts` (`pnpm check`) runs Blume's check and fails on any diagnostic and any warning.
   `fix-keywords.ts` with `entry-keywords.ts` (`pnpm keywords:fix`) writes the derived search keywords into the entries.
+  `changelog-draft.ts` (`pnpm changelog:draft`, git through `changelog-git.ts`) prints the next version's section of
+  `CHANGELOG.md`: the counts of the catalog and the names added since the last tag.
   `search-dev-set.ts` (`pnpm search:dev`, after `pnpm build`) ranks the development questions of
   `lib/search-dev-questions.json` with the search box's own engine and prints the top-3 rate and the misses. The set is
   read while tuning the ranking: never add a question's words to an entry, and never let a rule name one entry.
@@ -146,6 +174,9 @@ A reference site about interface design for developers who build UI with a codin
     names). Those names list the ways the hosts' documentation names today, and a new way needs its name added.
   - `section-llms.ts` writes `<section>/llms-full.txt` for each live section and gives llms.txt the sentence that names
     them.
+  - `changelog.ts` reads `CHANGELOG.md` (one reader, with its own codes DW2201 to DW2206; `blume.config.ts` reads it
+    at load, so a wrong line fails every command), and `changelog-draft.ts` makes the next version's section from the
+    catalog.
   - `inventory.ts` is the one reader of `inventory.json`, the list of the world's interface names in the order of how
     many sources hold them (`PRODUCT_GOAL.md`, "載せるもの 3"). A row has a name, its other spellings, one of the goal's
     thirteen categories and the pages of the sources that hold it: names and addresses only, never a definition or a
@@ -247,13 +278,11 @@ A reference site about interface design for developers who build UI with a codin
   (`pnpm test:e2e:built`) in five projects, all of them in parallel (`fullyParallel`): `chromium` (Desktop Chrome),
   `firefox` (Desktop Firefox), `webkit` (Desktop Safari), `iphone` (iPhone 15) and `ipad` (iPad Pro 11)
   (`playwright.config.ts`, specs in `tests/site/`). One project: `pnpm test:e2e:built --project=firefox` (after the
-  builds). CI (`.github/workflows/e2e.yml`) makes the builds once in a `build` job, then runs each project as a matrix
-  of jobs of about ten minutes (`fail-fast: false`, one blob report for each): the tests of one lane (WebKit) or two (Chromium,
-  Firefox) of twelve, and the tests that carry no lane.
-  Every test that takes one part of a rule of every page (`pagesInParts`) is tagged with its lane (`part.lane`, from
-  `lib/e2e-lanes.ts`), so a new such test carries `{ tag: part.lane }` (`ci-workflows.test.ts` fails without it); a
-  slower build asks for more lanes (`E2E_LANES` and a slice in the matrix), never for a longer limit of 30 minutes. A
-  `report` job merges the blobs into one HTML report and fails the run when a job failed. The scripts clear `SITE_URL` and `VERCEL` for every build the tests
+  builds). CI (`.github/workflows/e2e.yml`, on every push to `main` and on demand) makes the builds once in a `build`
+  job, then runs each project as a matrix of jobs of about ten minutes (`fail-fast: false`, one blob report for each):
+  the shard reporter (`tests/site/shard-reporter.ts`) deals the project's tests out to its jobs one by one
+  (`E2E_SHARD=3/13`), and a slower build asks for more jobs of a project (raise its `total`, add its jobs), never for
+  a longer limit. A `report` job merges the blobs into one HTML report and fails the run when a job failed. The scripts clear `SITE_URL` and `VERCEL` for every build the tests
   read, which would otherwise give the files a host's addresses (`package-scripts.test.ts`). The build is served by
   `blume preview` on 127.0.0.1:8821: the suite adds `--host 127.0.0.1 --port 8821` to `pnpm preview`; run by hand, it
   serves at http://localhost:4321, which answers on `localhost` and not on `127.0.0.1`. Nothing else may hold the port
@@ -261,7 +290,7 @@ A reference site about interface design for developers who build UI with a codin
   acting on an island, wait for it to hydrate (the stage's `data-phase`, or an `astro-island` without `ssr`).
 - The walker: `pnpm walk` (`playwright.walk.config.ts`, specs in `tests/walk/`) follows a seeded sample of what a reader
   can do (thirteen actions: tabs, skip links, Back, Forward, links, entering and leaving a specimen) in
-  Chromium, Firefox and WebKit, without motion and with it (CI walks each engine in a job of its own: `--project=`). After every action it compares the page with a model, once
+  Chromium, Firefox and WebKit, without motion and with it. After every action it compares the page with a model, once
   nothing has moved for `SETTLED_MS`. `pnpm walk:all` takes every sequence of three (`WALK_ALL=1`; over an hour).
   `WALK_URL` walks another commit's server; the two scripts clear it.
   - A new action or a new promise of the stage belongs in its model, and whatever the walker waits for is also a rule it

@@ -33,7 +33,10 @@ test('builds the site the tests and the walker read with addresses of no host, a
   const scripts = packageScripts()
 
   // Act
-  const builds = ['build:e2e', 'walk', 'walk:all'].flatMap((name) =>
+  const builds = ['build:e2e', 'build:walk'].flatMap((name) =>
+    buildsIn(scripts[name] ?? ''),
+  )
+  const buildsOfTheSuites = ['test:e2e', 'walk', 'walk:all'].flatMap((name) =>
     buildsIn(scripts[name] ?? ''),
   )
 
@@ -42,7 +45,12 @@ test('builds the site the tests and the walker read with addresses of no host, a
     'pnpm build:hosted',
     'SITE_URL= VERCEL= pnpm build',
     'SITE_URL= VERCEL= pnpm build',
-    'SITE_URL= VERCEL= pnpm build',
+  ])
+  // The end-to-end suite and the walker make the builds above, each by the script that CI runs beside the browser install
+  expect(buildsOfTheSuites).toEqual([
+    'pnpm build:e2e',
+    'pnpm build:walk',
+    'pnpm build:walk',
   ])
 })
 

@@ -1,0 +1,50 @@
+---
+title: Bento layouts on a phone
+description: Grids of tiles of different sizes, and what they turn into when the window is one column wide.
+type: pick
+mode: center
+lookFor:
+  - title: The order in one column
+    text: 'Tiles settle into one reading order. The first tile should be the one that matters most, not the one that was at the top left.'
+  - title: Which tiles keep their size
+    text: 'Large tiles stay large and small tiles stay small, or the page loses the rhythm that made it a bento.'
+  - title: Tiles stay whole
+    text: 'Text, charts and pictures inside a tile are not cut off when the tile narrows.'
+  - title: Targets inside tiles
+    text: 'A control inside a tile is big enough for a finger, and the whole tile takes the press where it acts as a link.'
+  - title: Gaps stay even
+    text: 'The space between tiles is the same in both layouts, and the page edge matches it.'
+findIn:
+  - gallery: 21st-dev
+    title: Grids and bento components
+    url: https://21st.dev/community/components/s/grid
+    lookFor: 'Working grids: narrow the window and see where each tile goes.'
+  - gallery: v0-templates
+    title: Layout templates
+    url: https://v0.app/templates/layouts
+    lookFor: 'Open a layout and resize it, looking for tiles that change their order.'
+  - gallery: dribbble
+    title: Bento shots
+    url: https://dribbble.com/tags/bento
+    lookFor: 'Concepts for the rhythm of tiles. Most show a wide frame, so ask what each one would do on a phone.'
+  - gallery: layers
+    title: Explore, with the Bento Grid tag
+    url: https://layers.to/explore
+    lookFor: 'Filter by the Bento Grid tag and look for projects that also show a phone layout.'
+  - gallery: mui-storybook
+    title: The layout stories
+    url: https://github.com/laststance/mui-storybook/tree/main/src/components/LayoutComplete/layouts
+    lookFor: 'A masonry layout and a card-based layout that you can run at any width.'
+parts:
+  - Card grid
+  - CSS Grid layout
+  - Responsive layout
+  - Breakpoints
+  - Mobile-first design
+  - Card
+  - Touch target size
+  - Gutter
+  - Bento grid
+---
+
+<PickPage />

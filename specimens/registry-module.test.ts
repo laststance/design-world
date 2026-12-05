@@ -1,6 +1,9 @@
 import { expect, test } from 'vitest'
 
-import { specimenRegistrySource } from './registry-module.ts'
+import {
+  pieceRegistrySource,
+  specimenRegistrySource,
+} from './registry-module.ts'
 
 test('a React specimen is registered by the file its variant names, so no other specimen is bundled', () => {
   // Arrange
@@ -78,4 +81,39 @@ test('a static specimen (.html) is loaded as text and wrapped, and the wrapper i
       '',
     ].join('\n'),
   )
+})
+
+test('an exhibition piece is registered by the file it names, so that an exhibition loads its own pieces and no other', () => {
+  // Arrange
+  const pieces = [
+    { id: 'easing--curves', specimen: 'exhibitions/easing/Curves.tsx' },
+    { id: 'easing--compare', specimen: 'exhibitions/easing/Compare.tsx' },
+  ]
+
+  // Act
+  const source = pieceRegistrySource(pieces, '/project')
+
+  // Assert
+  expect(source).toBe(
+    [
+      'import { lazy } from "react"',
+      '',
+      'export const PIECES = {',
+      '  "easing--curves": lazy(() => import("/project/specimens/exhibitions/easing/Curves.tsx")),',
+      '  "easing--compare": lazy(() => import("/project/specimens/exhibitions/easing/Compare.tsx")),',
+      '}',
+      '',
+    ].join('\n'),
+  )
+})
+
+test('a build with no exhibition registers no piece and imports nothing', () => {
+  // Arrange
+  const pieces: { id: string; specimen: string }[] = []
+
+  // Act
+  const source = pieceRegistrySource(pieces, '/project')
+
+  // Assert
+  expect(source).toBe('export const PIECES = {}\n')
 })

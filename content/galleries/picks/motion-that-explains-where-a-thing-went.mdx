@@ -1,0 +1,47 @@
+---
+title: Motion that explains where a thing went
+description: Movement that connects one state to the next, so the eye can follow an element to the place it ends up.
+type: pick
+mode: center
+lookFor:
+  - title: A start and an end that match
+    text: 'The element leaves from where it was and arrives where the next state shows it, with no jump in between.'
+  - title: Speed that fits the distance
+    text: 'A short move is quick and a long one takes a little longer. Nothing should last longer than the reason for it.'
+  - title: One easing for the family
+    text: 'Elements that move in the same way share one curve, so the page feels like one thing and not many.'
+  - title: Motion that can be turned off
+    text: 'With reduced motion asked for, the new state appears at once and its place is still clear.'
+  - title: Nothing moves only for show
+    text: 'Ask of each movement what the eye would lose without it. If the answer is nothing, it is decoration.'
+findIn:
+  - gallery: web-motion-catalog
+    title: The catalog of small effects
+    url: https://web-motion-catalog.com/
+    lookFor: 'Filter by what sets the motion off and by the element that moves, then open a sample and watch where the element starts and where it ends.'
+  - gallery: v0-templates
+    title: Animation templates
+    url: https://v0.app/templates/animations
+    lookFor: 'Templates built around movement: run one and trace what travels from where to where.'
+  - gallery: layers
+    title: Explore, with the Micro-interaction tag
+    url: https://layers.to/explore
+    lookFor: 'Projects tagged as micro-interactions: look at the small changes that tell the person what their action did.'
+  - gallery: dribbble
+    title: Micro interaction shots
+    url: https://dribbble.com/tags/micro_interaction
+    lookFor: 'Single concepts for small movements. Read each as an idea about where the eye should go, then check it in a working example.'
+  - gallery: mui-storybook
+    title: The Transitions stories
+    url: https://github.com/laststance/mui-storybook/tree/main/src/components/Transitions
+    lookFor: 'Fade, grow, slide, collapse and zoom with controls for duration and easing: change one and watch how the arrival changes.'
+parts:
+  - Ease-out
+  - Easing
+  - CSS transition
+  - Animation duration
+  - Keyframe animation
+  - Reduced motion
+---
+
+<PickPage />

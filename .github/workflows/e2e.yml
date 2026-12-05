@@ -51,350 +51,80 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  # The suite in five projects (Chrome, Firefox, Safari, an iPhone and an iPad), in jobs of about ten minutes, all at once.
-  # Playwright 1.65 cuts the ordered test list into equal blocks by the number of tests, not by time, and the parts of
-  # one rule of every page stand together, so a shard of such blocks took 23 minutes (issue #45). The parts are dealt into
-  # twelve lanes instead, one after the other, as a tag on each test (`lib/e2e-lanes.ts`): a job runs the tests of the
-  # lanes it names, so each holds an equal share of every rule whatever the build holds. A WebKit lane takes about
-  # eight minutes of tests, so each of its jobs runs one; a Chromium and a Firefox lane about half that, so each of
-  # theirs runs two. The tests with no lane (everything else, each under 10 s) run in one job, or in two blocks of equal
-  # count in Chromium, which also runs the stills and the lens (README, "How the run is split").
+  # The suite in five projects (Chrome, Firefox, Safari, an iPhone and an iPad), each in jobs of about ten minutes, all
+  # at once. The tests are dealt out to a project's jobs one by one (tests/site/shard-reporter.ts), so every job takes
+  # about the same time: Playwright's own ranges put the slow tests, which lie side by side, in a few jobs (issue #45).
+  # A WebKit job is about eight minutes of tests, so a WebKit project has more jobs than Chromium and Firefox.
   e2e:
-    name: ${{ matrix.project }} ${{ matrix.slice }}
+    name: ${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.total }}
     needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 20
     strategy:
       # Every job reports on its own, also when another fails
       fail-fast: false
       matrix:
-        # The browser that runs the project (the iPhone and the iPad are WebKit with a device's window and touch), and
-        # the selection of tests that the job runs
+        # The browser that runs the project (the iPhone and the iPad are WebKit with a device's window and touch), the
+        # job's number and how many jobs the project has. More entries mean more tests: raise `total` of a project and
+        # add its jobs, and each takes its share of the new total
         include:
-          - {
-              project: chromium,
-              browser: chromium,
-              slice: lanes-1-2,
-              selection: '--grep "@lane-(1|2)\b"',
-            }
-          - {
-              project: chromium,
-              browser: chromium,
-              slice: lanes-3-4,
-              selection: '--grep "@lane-(3|4)\b"',
-            }
-          - {
-              project: chromium,
-              browser: chromium,
-              slice: lanes-5-6,
-              selection: '--grep "@lane-(5|6)\b"',
-            }
-          - {
-              project: chromium,
-              browser: chromium,
-              slice: lanes-7-8,
-              selection: '--grep "@lane-(7|8)\b"',
-            }
-          - {
-              project: chromium,
-              browser: chromium,
-              slice: lanes-9-10,
-              selection: '--grep "@lane-(9|10)\b"',
-            }
-          - {
-              project: chromium,
-              browser: chromium,
-              slice: lanes-11-12,
-              selection: '--grep "@lane-(11|12)\b"',
-            }
-          - {
-              project: chromium,
-              browser: chromium,
-              slice: rest-1,
-              selection: '--grep-invert @lane- --shard=1/2',
-            }
-          - {
-              project: chromium,
-              browser: chromium,
-              slice: rest-2,
-              selection: '--grep-invert @lane- --shard=2/2',
-            }
-          - {
-              project: firefox,
-              browser: firefox,
-              slice: lanes-1-2,
-              selection: '--grep "@lane-(1|2)\b"',
-            }
-          - {
-              project: firefox,
-              browser: firefox,
-              slice: lanes-3-4,
-              selection: '--grep "@lane-(3|4)\b"',
-            }
-          - {
-              project: firefox,
-              browser: firefox,
-              slice: lanes-5-6,
-              selection: '--grep "@lane-(5|6)\b"',
-            }
-          - {
-              project: firefox,
-              browser: firefox,
-              slice: lanes-7-8,
-              selection: '--grep "@lane-(7|8)\b"',
-            }
-          - {
-              project: firefox,
-              browser: firefox,
-              slice: lanes-9-10,
-              selection: '--grep "@lane-(9|10)\b"',
-            }
-          - {
-              project: firefox,
-              browser: firefox,
-              slice: lanes-11-12,
-              selection: '--grep "@lane-(11|12)\b"',
-            }
-          - {
-              project: firefox,
-              browser: firefox,
-              slice: rest,
-              selection: '--grep-invert @lane-',
-            }
-          - {
-              project: webkit,
-              browser: webkit,
-              slice: lane-1,
-              selection: '--grep "@lane-1\b"',
-            }
-          - {
-              project: webkit,
-              browser: webkit,
-              slice: lane-2,
-              selection: '--grep "@lane-2\b"',
-            }
-          - {
-              project: webkit,
-              browser: webkit,
-              slice: lane-3,
-              selection: '--grep "@lane-3\b"',
-            }
-          - {
-              project: webkit,
-              browser: webkit,
-              slice: lane-4,
-              selection: '--grep "@lane-4\b"',
-            }
-          - {
-              project: webkit,
-              browser: webkit,
-              slice: lane-5,
-              selection: '--grep "@lane-5\b"',
-            }
-          - {
-              project: webkit,
-              browser: webkit,
-              slice: lane-6,
-              selection: '--grep "@lane-6\b"',
-            }
-          - {
-              project: webkit,
-              browser: webkit,
-              slice: lane-7,
-              selection: '--grep "@lane-7\b"',
-            }
-          - {
-              project: webkit,
-              browser: webkit,
-              slice: lane-8,
-              selection: '--grep "@lane-8\b"',
-            }
-          - {
-              project: webkit,
-              browser: webkit,
-              slice: lane-9,
-              selection: '--grep "@lane-9\b"',
-            }
-          - {
-              project: webkit,
-              browser: webkit,
-              slice: lane-10,
-              selection: '--grep "@lane-10\b"',
-            }
-          - {
-              project: webkit,
-              browser: webkit,
-              slice: lane-11,
-              selection: '--grep "@lane-11\b"',
-            }
-          - {
-              project: webkit,
-              browser: webkit,
-              slice: lane-12,
-              selection: '--grep "@lane-12\b"',
-            }
-          - {
-              project: webkit,
-              browser: webkit,
-              slice: rest,
-              selection: '--grep-invert @lane-',
-            }
-          - {
-              project: iphone,
-              browser: webkit,
-              slice: lane-1,
-              selection: '--grep "@lane-1\b"',
-            }
-          - {
-              project: iphone,
-              browser: webkit,
-              slice: lane-2,
-              selection: '--grep "@lane-2\b"',
-            }
-          - {
-              project: iphone,
-              browser: webkit,
-              slice: lane-3,
-              selection: '--grep "@lane-3\b"',
-            }
-          - {
-              project: iphone,
-              browser: webkit,
-              slice: lane-4,
-              selection: '--grep "@lane-4\b"',
-            }
-          - {
-              project: iphone,
-              browser: webkit,
-              slice: lane-5,
-              selection: '--grep "@lane-5\b"',
-            }
-          - {
-              project: iphone,
-              browser: webkit,
-              slice: lane-6,
-              selection: '--grep "@lane-6\b"',
-            }
-          - {
-              project: iphone,
-              browser: webkit,
-              slice: lane-7,
-              selection: '--grep "@lane-7\b"',
-            }
-          - {
-              project: iphone,
-              browser: webkit,
-              slice: lane-8,
-              selection: '--grep "@lane-8\b"',
-            }
-          - {
-              project: iphone,
-              browser: webkit,
-              slice: lane-9,
-              selection: '--grep "@lane-9\b"',
-            }
-          - {
-              project: iphone,
-              browser: webkit,
-              slice: lane-10,
-              selection: '--grep "@lane-10\b"',
-            }
-          - {
-              project: iphone,
-              browser: webkit,
-              slice: lane-11,
-              selection: '--grep "@lane-11\b"',
-            }
-          - {
-              project: iphone,
-              browser: webkit,
-              slice: lane-12,
-              selection: '--grep "@lane-12\b"',
-            }
-          - {
-              project: iphone,
-              browser: webkit,
-              slice: rest,
-              selection: '--grep-invert @lane-',
-            }
-          - {
-              project: ipad,
-              browser: webkit,
-              slice: lane-1,
-              selection: '--grep "@lane-1\b"',
-            }
-          - {
-              project: ipad,
-              browser: webkit,
-              slice: lane-2,
-              selection: '--grep "@lane-2\b"',
-            }
-          - {
-              project: ipad,
-              browser: webkit,
-              slice: lane-3,
-              selection: '--grep "@lane-3\b"',
-            }
-          - {
-              project: ipad,
-              browser: webkit,
-              slice: lane-4,
-              selection: '--grep "@lane-4\b"',
-            }
-          - {
-              project: ipad,
-              browser: webkit,
-              slice: lane-5,
-              selection: '--grep "@lane-5\b"',
-            }
-          - {
-              project: ipad,
-              browser: webkit,
-              slice: lane-6,
-              selection: '--grep "@lane-6\b"',
-            }
-          - {
-              project: ipad,
-              browser: webkit,
-              slice: lane-7,
-              selection: '--grep "@lane-7\b"',
-            }
-          - {
-              project: ipad,
-              browser: webkit,
-              slice: lane-8,
-              selection: '--grep "@lane-8\b"',
-            }
-          - {
-              project: ipad,
-              browser: webkit,
-              slice: lane-9,
-              selection: '--grep "@lane-9\b"',
-            }
-          - {
-              project: ipad,
-              browser: webkit,
-              slice: lane-10,
-              selection: '--grep "@lane-10\b"',
-            }
-          - {
-              project: ipad,
-              browser: webkit,
-              slice: lane-11,
-              selection: '--grep "@lane-11\b"',
-            }
-          - {
-              project: ipad,
-              browser: webkit,
-              slice: lane-12,
-              selection: '--grep "@lane-12\b"',
-            }
-          - {
-              project: ipad,
-              browser: webkit,
-              slice: rest,
-              selection: '--grep-invert @lane-',
-            }
+          - { project: chromium, browser: chromium, shard: 1, total: 7 }
+          - { project: chromium, browser: chromium, shard: 2, total: 7 }
+          - { project: chromium, browser: chromium, shard: 3, total: 7 }
+          - { project: chromium, browser: chromium, shard: 4, total: 7 }
+          - { project: chromium, browser: chromium, shard: 5, total: 7 }
+          - { project: chromium, browser: chromium, shard: 6, total: 7 }
+          - { project: chromium, browser: chromium, shard: 7, total: 7 }
+          - { project: firefox, browser: firefox, shard: 1, total: 8 }
+          - { project: firefox, browser: firefox, shard: 2, total: 8 }
+          - { project: firefox, browser: firefox, shard: 3, total: 8 }
+          - { project: firefox, browser: firefox, shard: 4, total: 8 }
+          - { project: firefox, browser: firefox, shard: 5, total: 8 }
+          - { project: firefox, browser: firefox, shard: 6, total: 8 }
+          - { project: firefox, browser: firefox, shard: 7, total: 8 }
+          - { project: firefox, browser: firefox, shard: 8, total: 8 }
+          - { project: webkit, browser: webkit, shard: 1, total: 13 }
+          - { project: webkit, browser: webkit, shard: 2, total: 13 }
+          - { project: webkit, browser: webkit, shard: 3, total: 13 }
+          - { project: webkit, browser: webkit, shard: 4, total: 13 }
+          - { project: webkit, browser: webkit, shard: 5, total: 13 }
+          - { project: webkit, browser: webkit, shard: 6, total: 13 }
+          - { project: webkit, browser: webkit, shard: 7, total: 13 }
+          - { project: webkit, browser: webkit, shard: 8, total: 13 }
+          - { project: webkit, browser: webkit, shard: 9, total: 13 }
+          - { project: webkit, browser: webkit, shard: 10, total: 13 }
+          - { project: webkit, browser: webkit, shard: 11, total: 13 }
+          - { project: webkit, browser: webkit, shard: 12, total: 13 }
+          - { project: webkit, browser: webkit, shard: 13, total: 13 }
+          - { project: iphone, browser: webkit, shard: 1, total: 14 }
+          - { project: iphone, browser: webkit, shard: 2, total: 14 }
+          - { project: iphone, browser: webkit, shard: 3, total: 14 }
+          - { project: iphone, browser: webkit, shard: 4, total: 14 }
+          - { project: iphone, browser: webkit, shard: 5, total: 14 }
+          - { project: iphone, browser: webkit, shard: 6, total: 14 }
+          - { project: iphone, browser: webkit, shard: 7, total: 14 }
+          - { project: iphone, browser: webkit, shard: 8, total: 14 }
+          - { project: iphone, browser: webkit, shard: 9, total: 14 }
+          - { project: iphone, browser: webkit, shard: 10, total: 14 }
+          - { project: iphone, browser: webkit, shard: 11, total: 14 }
+          - { project: iphone, browser: webkit, shard: 12, total: 14 }
+          - { project: iphone, browser: webkit, shard: 13, total: 14 }
+          - { project: iphone, browser: webkit, shard: 14, total: 14 }
+          - { project: ipad, browser: webkit, shard: 1, total: 13 }
+          - { project: ipad, browser: webkit, shard: 2, total: 13 }
+          - { project: ipad, browser: webkit, shard: 3, total: 13 }
+          - { project: ipad, browser: webkit, shard: 4, total: 13 }
+          - { project: ipad, browser: webkit, shard: 5, total: 13 }
+          - { project: ipad, browser: webkit, shard: 6, total: 13 }
+          - { project: ipad, browser: webkit, shard: 7, total: 13 }
+          - { project: ipad, browser: webkit, shard: 8, total: 13 }
+          - { project: ipad, browser: webkit, shard: 9, total: 13 }
+          - { project: ipad, browser: webkit, shard: 10, total: 13 }
+          - { project: ipad, browser: webkit, shard: 11, total: 13 }
+          - { project: ipad, browser: webkit, shard: 12, total: 13 }
+          - { project: ipad, browser: webkit, shard: 13, total: 13 }
+    env:
+      E2E_SHARD: ${{ matrix.shard }}/${{ matrix.total }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -403,34 +133,36 @@ jobs:
       - name: Prepare environment
         uses: ./.github/actions/prepare
 
-      - name: Download the builds
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: site-builds
+      # The download of the builds and of the browser (network and apt) do not wait for each other.
+      - parallel:
+          - name: Download the builds
+            uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+            with:
+              name: site-builds
+
+          # Only the browser of the project; --with-deps adds the system libraries it needs on the runner.
+          - name: Install the browser for Playwright
+            run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
 
       # The artifact holds no .blume/node_modules: it is a link to the folder of pnpm's store that holds Blume.
       - name: Link the build to its modules
         run: ln -s "$(dirname "$(realpath node_modules/blume)")" .blume/node_modules
 
-      # Only the browser of the project; --with-deps adds the system libraries it needs on the runner.
-      - name: Install the browser for Playwright
-        run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
-
-      # Serves the build on 127.0.0.1 and runs the slice's share of tests/site/ against it. Each job writes a blob
+      # Serves the build on 127.0.0.1 and runs the job's share of tests/site/ against it. Each job writes a blob
       # report, which the report job merges.
       - name: Run end-to-end tests
-        run: pnpm test:e2e:built --project=${{ matrix.project }} ${{ matrix.selection }} --reporter=blob
+        run: pnpm test:e2e:built --project=${{ matrix.project }}
 
       - name: Keep the blob report
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: blob-report-${{ matrix.project }}-${{ matrix.slice }}
+          name: blob-report-${{ matrix.project }}-${{ matrix.shard }}
           path: blob-report
           if-no-files-found: ignore
           retention-days: 7
 
-  # One report of every project and slice; the run fails here when a job (or the build) did.
+  # One report of every project and job; the run fails here when a job (or the build) did.
   report:
     name: Report
     if: ${{ always() }}

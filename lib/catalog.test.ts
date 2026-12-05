@@ -301,7 +301,7 @@ test('counts an area live with its entries', () => {
   ])
 })
 
-test('says every area and the Atlas live once each of the fourteen areas has an entry, and no other section', () => {
+test('says every area and the Atlas live once each of the fourteen areas has an entry, and the three pages of the About section live in every build, and no other section', () => {
   // Arrange
   const areaIds = [
     'components',
@@ -350,6 +350,8 @@ test('says every area and the Atlas live once each of the fourteen areas has an 
     '/galleries',
     '/exhibitions',
     '/about',
+    '/agents',
+    '/changelog',
     '/atlas/components',
     '/atlas/patterns',
     '/atlas/interactions',
@@ -374,6 +376,9 @@ test('says every area and the Atlas live once each of the fourteen areas has an 
   // Assert
   expect(liveAddresses).toEqual([
     '/atlas',
+    '/about',
+    '/agents',
+    '/changelog',
     '/atlas/components',
     '/atlas/patterns',
     '/atlas/interactions',
@@ -444,6 +449,8 @@ test('leaves out the Atlas index and every area index while the site has no entr
     'atlas/accessibility/index.{md,mdx}',
     'atlas/devices/index.{md,mdx}',
     'atlas/systems/index.{md,mdx}',
+    'exhibitions/index.{md,mdx}',
+    'systems/index.{md,mdx}',
   ])
 })
 
@@ -472,6 +479,8 @@ test('keeps the Atlas index and the index of every live area', () => {
     'atlas/accessibility/index.{md,mdx}',
     'atlas/devices/index.{md,mdx}',
     'atlas/systems/index.{md,mdx}',
+    'exhibitions/index.{md,mdx}',
+    'systems/index.{md,mdx}',
   ])
 })
 
@@ -1152,7 +1161,11 @@ test('reads no files from a folder without content or variants, rather than fail
   const files = readCatalogFiles(folderWithoutContent)
 
   // Assert
-  expect(files).toEqual({ contentFiles: [], variantFiles: [] })
+  expect(files).toEqual({
+    contentFiles: [],
+    variantFiles: [],
+    exhibitionSpecimens: [],
+  })
 })
 
 /** The JSON of the variant of Drawer that pushes the list. */

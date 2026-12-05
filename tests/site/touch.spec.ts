@@ -94,36 +94,37 @@ for (const screen of SCREENS) {
 
     // Each part of the build's pages
     for (const part of pagesInParts(builtAddresses('.html'))) {
-      test(
-        `on ${screen.name} every link and control of ${part.name} takes a press of a finger over 44 by 44 px`,
-        { tag: part.lane },
-        async ({ page }) => {
-          // Arrange
-          // The test opens each page of its part once, so the time it has grows with the part
-          test.setTimeout(MS_PER_PAGE * part.addresses.length)
-          await page.emulateMedia({ reducedMotion: 'reduce' })
-          const smallTargets: string[] = []
+      test(`on ${screen.name} every link and control of ${part.name} takes a press of a finger over 44 by 44 px`, async ({
+        page,
+      }) => {
+        // Arrange
+        // The test opens each page of its part once, so the time it has grows with the part
+        test.setTimeout(MS_PER_PAGE * part.addresses.length)
+        await page.emulateMedia({ reducedMotion: 'reduce' })
+        const smallTargets: string[] = []
 
-          // Act
-          // Each page: where a finger lands on every target, the stretched ::after of a row counted and what covers
-          // a target taken away
-          for (const address of part.addresses) {
-            await openWhole(page, address)
-            const areas = await measureHitAreas(page.locator('html'))
-            smallTargets.push(
-              ...areas
-                .filter((area) => !area.isEnough)
-                .map(
-                  (area) =>
-                    `${address} ${area.target}: box ${String(area.box.width)}x${String(area.box.height)}, hit ${String(area.hit.width)}x${String(area.hit.height)}`,
-                ),
-            )
-          }
+        // Act
+        // Each page: where a finger lands on every target, the stretched ::after of a row counted and what covers
+        // a target taken away
+        for (const address of part.addresses) {
+          await openWhole(page, address)
+          // The sweep asks only whether each target is enough, so a stretched row is not asked about cell by cell
+          const areas = await measureHitAreas(page.locator('html'), {
+            stopWhenEnough: true,
+          })
+          smallTargets.push(
+            ...areas
+              .filter((area) => !area.isEnough)
+              .map(
+                (area) =>
+                  `${address} ${area.target}: box ${String(area.box.width)}x${String(area.box.height)}, hit ${String(area.hit.width)}x${String(area.hit.height)}`,
+              ),
+          )
+        }
 
-          // Assert
-          expect(smallTargets).toEqual([])
-        },
-      )
+        // Assert
+        expect(smallTargets).toEqual([])
+      })
     }
   })
 }
@@ -318,6 +319,77 @@ test('on a phone the scan passes a row link whose box is 20 px high when its str
       area.isEnough,
     ]),
   ).toEqual([[20, 340, 80, true]])
+})
+
+test('on a phone the sweep that asks each target about one window first gives the verdicts of the whole spreading, with fewer questions to the browser: links 30 px high and covered over their lower part are not enough, a 44 px link, a 48 px button and a stretched row are', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setContent(`
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+      body { margin: 0; }
+      .gap { margin-top: 20px; }
+      li { position: relative; box-sizing: border-box; width: 340px; height: 80px; padding: 20px 12px; list-style: none; }
+      li a { display: block; height: 20px; }
+      li a::after { position: absolute; inset: 0; content: ''; }
+      .covered { position: relative; width: 200px; height: 44px; }
+      .covered a { display: block; height: 44px; }
+      .cover { position: absolute; right: 0; bottom: 0; left: 0; height: 14px; background: #444; }
+    </style>
+    <body>
+      <a class="gap" href="#a" style="display: block; width: 200px; height: 30px">Thirty</a>
+      <a class="gap" href="#b" style="display: block; width: 32px; height: 44px">Atlas</a>
+      <a class="gap" href="#c" style="display: block; width: 200px; height: 44px">Enough</a>
+      <button class="gap" style="width: 48px; height: 48px">Go</button>
+      <ul class="gap" style="margin-bottom: 0; padding: 0"><li><a href="#d">Row</a></li></ul>
+      <div class="gap covered"><a href="#e">Covered</a><div class="cover"></div></div>
+    </body>`)
+  await page.evaluate(() => {
+    let calls = 0
+    const original = document.elementFromPoint.bind(document)
+    document.elementFromPoint = (x, y) => {
+      calls += 1
+      return original(x, y)
+    }
+    Reflect.set(window, 'takeCalls', () => {
+      const taken = calls
+      calls = 0
+      return taken
+    })
+  })
+  const takeCalls = async (): Promise<number> =>
+    page.evaluate(() => {
+      const take: unknown = Reflect.get(window, 'takeCalls')
+      return typeof take === 'function' ? Number(take()) : -1
+    })
+
+  // Act
+  const spreadThrough = await measureHitAreas(page.locator('html'))
+  const callsOfSpreading = await takeCalls()
+  const asked = await measureHitAreas(page.locator('html'), {
+    stopWhenEnough: true,
+  })
+  const callsOfWindows = await takeCalls()
+
+  // Assert
+  expect(spreadThrough.map((area) => area.isEnough)).toEqual([
+    false,
+    false,
+    true,
+    true,
+    true,
+    false,
+  ])
+  expect(asked.map((area) => area.isEnough)).toEqual([
+    false,
+    false,
+    true,
+    true,
+    true,
+    false,
+  ])
+  expect(callsOfWindows).toBeLessThan(callsOfSpreading)
 })
 
 test('on a phone the scan passes a round button of 44 by 44 px: the corners of its box are its press', async ({

@@ -1,0 +1,101 @@
+---
+title: Liquid Glass, taken apart layer by layer
+description: 'The glass look of Liquid Glass built from five layers of our own CSS, which you can turn off one at a time, pull apart in a stack, and put under a page to see where glass belongs.'
+type: exhibition
+kind: materials
+published: '2026-12-05'
+art: glass
+pieces:
+  - id: liquid-glass-layer-by-layer--layers
+    title: Turn each layer on and off
+    specimen: exhibitions/liquid-glass/Layers.tsx
+    summary: 'A glass bar over a picture, with five switches for its layers (blur, tint, highlight, edge and shadow), the CSS the layers that are on add, and a choice of three backdrops.'
+    tryThis: 'Turn the blur off, then the edge, then press All off, and see which layer you miss first; then press Plain under Backdrop and see what the blur has left to do.'
+  - id: liquid-glass-layer-by-layer--pull-apart
+    title: Pull the layers apart
+    specimen: exhibitions/liquid-glass/PullApart.tsx
+    summary: 'A stack of six panes, the backdrop and the five layers of the glass, that lies flat at no pull and tilts open as a range is pulled, each pane numbered and described in the list beside it.'
+    tryThis: 'Drag Pull apart from 0 to 100, then back to 0, and watch the six panes become one piece of glass again.'
+  - id: liquid-glass-layer-by-layer--belongs
+    title: Where glass belongs
+    specimen: exhibitions/liquid-glass/Belongs.tsx
+    summary: 'A made-up page that scrolls under a tab bar of glass, with a choice that makes the cards glass too and a switch that reduces transparency.'
+    tryThis: 'Scroll the sample page, then press Controls and content and scroll again, and see how much harder it is to tell the cards from the bar.'
+entries:
+  - backdrop-blur
+  - gaussian-blur
+  - box-shadow
+  - bottom-navigation
+  - contrast-ratio
+read:
+  - title: 'Materials'
+    url: 'https://developer.apple.com/design/human-interface-guidelines/materials'
+    publisher: 'Apple Human Interface Guidelines'
+    kind: 'Guidelines'
+    lookFor: 'the rules for Liquid Glass: the layer of controls and navigation, the content layer, the regular and clear variants, and the setting that reduces transparency'
+  - title: 'Apple introduces a delightful and elegant new software design'
+    url: 'https://www.apple.com/newsroom/2025/06/apple-introduces-a-delightful-and-elegant-new-software-design/'
+    publisher: 'Apple Newsroom'
+    kind: 'Announcement'
+    lookFor: 'how Liquid Glass is described: a translucent material that reflects and refracts its surroundings, with specular highlights'
+  - title: 'Liquid Glass'
+    url: 'https://developer.apple.com/documentation/TechnologyOverviews/liquid-glass'
+    publisher: 'Apple Developer Documentation'
+    kind: 'Overview'
+    lookFor: 'the introduction: a dynamic material that combines the optical properties of glass with a sense of fluidity'
+  - title: 'backdrop-filter'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/backdrop-filter'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'blur() and saturate(), and why the element or its background has to be partly transparent'
+  - title: 'box-shadow'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/box-shadow'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'the inset keyword, and how several shadows in one list are painted'
+  - title: 'prefers-reduced-transparency'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-transparency'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'the reduce value, and the note that the feature is experimental'
+---
+
+<ExhibitionPage>
+
+Liquid Glass is the name Apple gives its translucent material. On this page it is not a picture. It is CSS written for this site, and the glass you see is five layers of it, each of which you can turn off alone. Nothing here is Apple's code or Apple's artwork, and a browser cannot do everything the material does: it can blur, wash, light, outline and shade, and it cannot bend light.
+
+## The glass
+
+Apple's guidelines say what the glass is for before they say what it looks like. Liquid Glass is a layer for controls and navigation, such as tab bars and sidebars, that floats above the content and lets the content show through. Apple's announcement describes the material as translucent, reflecting and refracting what is around it, with highlights that move as things move.
+
+On the web the effect has to be built from parts, and the parts have names that CSS gives them. Blur, tint, highlight, edge and shadow are not Apple's words for the layers. They are the five jobs that five lines of CSS do.
+
+## Layers
+
+Start with all five on. Turn off the blur, and the picture behind the bar turns sharp, so that the words on the bar sit on stripes. Turn off the edge, and the bar has no outline to say where it ends. Turn off the shadow, and it stops floating. Press All off, and what remains is a box that paints nothing.
+
+<ExhibitionPiece id="liquid-glass-layer-by-layer--layers" />
+
+The backdrop matters as much as the layers. Over the plain picture the blur has little to smear, so the bar looks flat. Over the vivid picture the same five lines make a bar you can see from across the room.
+
+## Pulled apart
+
+The same five layers can be drawn as a stack. The backdrop is at the bottom and stays sharp. Above it the shadow, then a blurred cut of the backdrop, then a wash of tint, then the highlight, and the edge on top. The order is the order they are painted in, and at no pull the stack lies flat and is the glass.
+
+<ExhibitionPiece id="liquid-glass-layer-by-layer--pull-apart" />
+
+Seen apart, no layer is clever. The blur is the backdrop with its detail removed, the tint is a flat wash, the highlight is a gradient and a line, the edge is a line, and the shadow is a shadow. The glass is the sum.
+
+## Where glass belongs
+
+Apple's guidelines draw a line this site keeps: do not use Liquid Glass in the content layer. Controls and navigation float above the content, and the content stays solid, so that a reader can tell what they read from what they press. The guidelines add that custom glass should be used sparingly, for the most important functional elements, and that its look changes with the system's settings, including those that reduce transparency.
+
+<ExhibitionPiece id="liquid-glass-layer-by-layer--belongs" />
+
+When the cards turn to glass, the bar stops standing out. Both are blurred picture, both are washed, both are outlined, and nothing says which one is content. A switch for less transparency makes every surface solid and the bar keeps its place and its edge, which is the reason the layers are separate: the edge and the shadow still do their work when the blur and the tint are taken away.
+
+## What carries over
+
+A browser's glass is flat, and Apple's is not. The rule travels all the same. Put the glass on what the reader presses, keep what the reader reads solid, and give the glass an edge and a shadow that outlive its blur, for the reader whose system asks for less.
+
+</ExhibitionPage>

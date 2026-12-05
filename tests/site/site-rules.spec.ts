@@ -172,34 +172,32 @@ async function controlNamesOn(page: Page, controls: string): Promise<string[]> {
 
 // One test for each part of the build's pages, so that the parts run side by side
 for (const part of pagesInParts(PAGES)) {
-  test(
-    `no page bears the label or the heading "Say" (${part.name})`,
-    { tag: part.lane },
-    async ({ page }) => {
-      // Arrange
-      // The test opens each page of its part once, so the time it has grows with the part
-      test.setTimeout(MS_PER_PAGE * part.addresses.length)
-      const found: string[] = []
+  test(`no page bears the label or the heading "Say" (${part.name})`, async ({
+    page,
+  }) => {
+    // Arrange
+    // The test opens each page of its part once, so the time it has grows with the part
+    test.setTimeout(MS_PER_PAGE * part.addresses.length)
+    const found: string[] = []
 
-      // Act
-      // Each page: an element that is the word alone
-      for (const address of part.addresses) {
-        await openWhole(page, address)
-        const labels = await labelsOn(page, 'say')
-        found.push(...labels.map((label) => `${address}: ${label}`))
-      }
+    // Act
+    // Each page: an element that is the word alone
+    for (const address of part.addresses) {
+      await openWhole(page, address)
+      const labels = await labelsOn(page, 'say')
+      found.push(...labels.map((label) => `${address}: ${label}`))
+    }
 
-      // Assert
-      expect(PAGES).toEqual(
-        expect.arrayContaining([
-          '/',
-          '/atlas/components/drawer',
-          '/specimens/drawer--overlay',
-        ]),
-      )
-      expect(found).toEqual([])
-    },
-  )
+    // Assert
+    expect(PAGES).toEqual(
+      expect.arrayContaining([
+        '/',
+        '/atlas/components/drawer',
+        '/specimens/drawer--overlay',
+      ]),
+    )
+    expect(found).toEqual([])
+  })
 }
 
 test('no Markdown copy bears the label or the heading "Say", and no variant file has a key of that name', async ({
@@ -242,40 +240,38 @@ test('no Markdown copy bears the label or the heading "Say", and no variant file
 
 // One test for each part of the build's pages, so that the parts run side by side
 for (const part of pagesInParts(PAGES)) {
-  test(
-    `no page bears the label or the heading "Prompt": the site says what a thing is used for (${part.name})`,
-    { tag: part.lane },
-    async ({ page }) => {
-      // Arrange
-      // The test opens each page of its part once, so the time it has grows with the part
-      test.setTimeout(MS_PER_PAGE * part.addresses.length)
-      const found: string[] = []
+  test(`no page bears the label or the heading "Prompt": the site says what a thing is used for (${part.name})`, async ({
+    page,
+  }) => {
+    // Arrange
+    // The test opens each page of its part once, so the time it has grows with the part
+    test.setTimeout(MS_PER_PAGE * part.addresses.length)
+    const found: string[] = []
 
-      // Act
-      // Each page: an element that is the word alone, or a control named after it ("Copy prompt")
-      for (const address of part.addresses) {
-        await openWhole(page, address)
-        const labels = await labelsOn(page, 'prompts?')
-        found.push(...labels.map((label) => `${address}: ${label}`))
-        const controls = await controlNamesOn(page, 'a, button, summary')
-        found.push(
-          ...controls
-            .filter((name) => /prompt/iu.test(name))
-            .map((name) => `${address}: a control named "${name}"`),
-        )
-      }
-
-      // Assert
-      expect(PAGES).toEqual(
-        expect.arrayContaining([
-          '/',
-          '/atlas/components/drawer',
-          '/specimens/drawer--overlay',
-        ]),
+    // Act
+    // Each page: an element that is the word alone, or a control named after it ("Copy prompt")
+    for (const address of part.addresses) {
+      await openWhole(page, address)
+      const labels = await labelsOn(page, 'prompts?')
+      found.push(...labels.map((label) => `${address}: ${label}`))
+      const controls = await controlNamesOn(page, 'a, button, summary')
+      found.push(
+        ...controls
+          .filter((name) => /prompt/iu.test(name))
+          .map((name) => `${address}: a control named "${name}"`),
       )
-      expect(found).toEqual([])
-    },
-  )
+    }
+
+    // Assert
+    expect(PAGES).toEqual(
+      expect.arrayContaining([
+        '/',
+        '/atlas/components/drawer',
+        '/specimens/drawer--overlay',
+      ]),
+    )
+    expect(found).toEqual([])
+  })
 }
 
 test('no Markdown copy bears the label or the heading "Prompt", and no variant file has a key of that name', async ({
@@ -318,30 +314,28 @@ test('no Markdown copy bears the label or the heading "Prompt", and no variant f
 
 // One test for each part of the build's pages, so that the parts run side by side
 for (const part of pagesInParts(PAGES)) {
-  test(
-    `no page uses "For your agent" as a label (${part.name})`,
-    { tag: part.lane },
-    async ({ page }) => {
-      // Arrange
-      // The test opens each page of its part once, so the time it has grows with the part
-      test.setTimeout(MS_PER_PAGE * part.addresses.length)
-      const found: string[] = []
+  test(`no page uses "For your agent" as a label (${part.name})`, async ({
+    page,
+  }) => {
+    // Arrange
+    // The test opens each page of its part once, so the time it has grows with the part
+    test.setTimeout(MS_PER_PAGE * part.addresses.length)
+    const found: string[] = []
 
-      // Act
-      // Each page: an element that is those words alone
-      for (const address of part.addresses) {
-        await openWhole(page, address)
-        const labels = await labelsOn(page, 'for your agents?')
-        found.push(...labels.map((label) => `${address}: ${label}`))
-      }
+    // Act
+    // Each page: an element that is those words alone
+    for (const address of part.addresses) {
+      await openWhole(page, address)
+      const labels = await labelsOn(page, 'for your agents?')
+      found.push(...labels.map((label) => `${address}: ${label}`))
+    }
 
-      // Assert
-      expect(PAGES).toEqual(
-        expect.arrayContaining(['/', '/atlas/components/drawer']),
-      )
-      expect(found).toEqual([])
-    },
-  )
+    // Assert
+    expect(PAGES).toEqual(
+      expect.arrayContaining(['/', '/atlas/components/drawer']),
+    )
+    expect(found).toEqual([])
+  })
 }
 
 test('no Markdown copy uses "For your agent" as a label', async ({
@@ -370,284 +364,271 @@ test('no Markdown copy uses "For your agent" as a label', async ({
 
 // One test for each part of the build's pages, so that the parts run side by side
 for (const part of pagesInParts(PAGES)) {
-  test(
-    `no page has an "Ask the atlas" control: the search field of the top bar is the one place to ask (${part.name})`,
-    { tag: part.lane },
-    async ({ page }) => {
-      // Arrange
-      // The test opens each page of its part once, so the time it has grows with the part
-      test.setTimeout(MS_PER_PAGE * part.addresses.length)
-      const found: string[] = []
-      const pagesWithoutSearch: string[] = []
+  test(`no page has an "Ask the atlas" control: the search field of the top bar is the one place to ask (${part.name})`, async ({
+    page,
+  }) => {
+    // Arrange
+    // The test opens each page of its part once, so the time it has grows with the part
+    test.setTimeout(MS_PER_PAGE * part.addresses.length)
+    const found: string[] = []
+    const pagesWithoutSearch: string[] = []
 
-      // Act
-      for (const address of part.addresses) {
-        await openWhole(page, address)
-        const names = await controlNamesOn(
-          page,
-          'a, button, input, textarea, select, summary, form, [role]',
-        )
-        found.push(
-          ...names
-            .filter((name) => /ask the atlas/iu.test(name))
-            .map((name) => `${address}: ${name}`),
-        )
-        // A page of the site's own has the search field in its top bar
-        const searchFields = await page
-          .locator('[data-blume-header]')
-          .getByRole('button', { name: 'Search' })
-          .count()
-        // A specimen's page has no top bar, so only the site's own pages are held to exactly one search field
-        if (!SPECIMEN_PAGE.test(address) && searchFields !== 1) {
-          pagesWithoutSearch.push(address)
-        }
-      }
-
-      // Assert
-      expect(PAGES).toEqual(
-        expect.arrayContaining(['/', '/404', '/atlas/components/drawer']),
+    // Act
+    for (const address of part.addresses) {
+      await openWhole(page, address)
+      const names = await controlNamesOn(
+        page,
+        'a, button, input, textarea, select, summary, form, [role]',
       )
-      expect(found).toEqual([])
-      expect(pagesWithoutSearch).toEqual([])
-    },
-  )
+      found.push(
+        ...names
+          .filter((name) => /ask the atlas/iu.test(name))
+          .map((name) => `${address}: ${name}`),
+      )
+      // A page of the site's own has the search field in its top bar
+      const searchFields = await page
+        .locator('[data-blume-header]')
+        .getByRole('button', { name: 'Search' })
+        .count()
+      // A specimen's page has no top bar, so only the site's own pages are held to exactly one search field
+      if (!SPECIMEN_PAGE.test(address) && searchFields !== 1) {
+        pagesWithoutSearch.push(address)
+      }
+    }
+
+    // Assert
+    expect(PAGES).toEqual(
+      expect.arrayContaining(['/', '/404', '/atlas/components/drawer']),
+    )
+    expect(found).toEqual([])
+    expect(pagesWithoutSearch).toEqual([])
+  })
 }
 
 // One test for each part of the build's pages, so that the parts run side by side
 for (const part of pagesInParts(SITE_PAGES)) {
-  test(
-    `no page of the site has an announcement banner: nothing stands above the top bar, and no other bar lies across the window (${part.name})`,
-    { tag: part.lane },
-    async ({ page }) => {
-      // Arrange
-      const found: string[] = []
+  test(`no page of the site has an announcement banner: nothing stands above the top bar, and no other bar lies across the window (${part.name})`, async ({
+    page,
+  }) => {
+    // Arrange
+    const found: string[] = []
 
-      // Act
-      for (const address of part.addresses) {
-        await openWhole(page, address)
-        const bars = await page.evaluate(() => {
-          const topBar = document.querySelector('[data-blume-header]')
-          // The top bar begins at the window's top edge: nothing is above it
-          const topBarTop = topBar?.getBoundingClientRect().top
-          const isKeptInWindow = (element: Element): boolean =>
-            ['fixed', 'sticky'].includes(getComputedStyle(element).position)
-          const isStripAcrossWindow = (element: Element): boolean => {
-            const box = element.getBoundingClientRect()
-            return (
-              box.width >= window.innerWidth &&
-              box.height > 0 &&
-              box.height < window.innerHeight / 2
-            )
-          }
-          const isShownOutsideTopBar = (element: Element): boolean =>
-            element.checkVisibility() && topBar?.contains(element) !== true
-          // Whatever else stays in the window from edge to edge while the page scrolls: a strip across the window that
-          // shows and is no part of the top bar is a bar of its own
-          const ownStrips = [...document.body.querySelectorAll('*')]
-            .filter(isKeptInWindow)
-            .filter(isStripAcrossWindow)
-            .filter(isShownOutsideTopBar)
-            .map(
-              (element) =>
-                `<${element.localName} class="${element.className}">`,
-            )
-          return [
-            // Blume's own banner, which its configuration can turn on
-            ...(document.querySelector('[data-blume-banner]') === null
-              ? []
-              : ["Blume's banner"]),
-            // A page with no top bar, or one that begins below the edge, has room for something above it
-            ...(topBarTop === 0 ? [] : [`the top bar begins at ${topBarTop}`]),
-            ...ownStrips,
-          ]
-        })
-        found.push(...bars.map((bar) => `${address}: ${bar}`))
-      }
+    // Act
+    for (const address of part.addresses) {
+      await openWhole(page, address)
+      const bars = await page.evaluate(() => {
+        const topBar = document.querySelector('[data-blume-header]')
+        // The top bar begins at the window's top edge: nothing is above it
+        const topBarTop = topBar?.getBoundingClientRect().top
+        const isKeptInWindow = (element: Element): boolean =>
+          ['fixed', 'sticky'].includes(getComputedStyle(element).position)
+        const isStripAcrossWindow = (element: Element): boolean => {
+          const box = element.getBoundingClientRect()
+          return (
+            box.width >= window.innerWidth &&
+            box.height > 0 &&
+            box.height < window.innerHeight / 2
+          )
+        }
+        const isShownOutsideTopBar = (element: Element): boolean =>
+          element.checkVisibility() && topBar?.contains(element) !== true
+        // Whatever else stays in the window from edge to edge while the page scrolls: a strip across the window that
+        // shows and is no part of the top bar is a bar of its own
+        const ownStrips = [...document.body.querySelectorAll('*')]
+          .filter(isKeptInWindow)
+          .filter(isStripAcrossWindow)
+          .filter(isShownOutsideTopBar)
+          .map(
+            (element) => `<${element.localName} class="${element.className}">`,
+          )
+        return [
+          // Blume's own banner, which its configuration can turn on
+          ...(document.querySelector('[data-blume-banner]') === null
+            ? []
+            : ["Blume's banner"]),
+          // A page with no top bar, or one that begins below the edge, has room for something above it
+          ...(topBarTop === 0 ? [] : [`the top bar begins at ${topBarTop}`]),
+          ...ownStrips,
+        ]
+      })
+      found.push(...bars.map((bar) => `${address}: ${bar}`))
+    }
 
-      // Assert
-      expect(SITE_PAGES).toEqual(
-        expect.arrayContaining(['/', '/404', '/atlas/components/drawer']),
-      )
-      expect(found).toEqual([])
-    },
-  )
+    // Assert
+    expect(SITE_PAGES).toEqual(
+      expect.arrayContaining(['/', '/404', '/atlas/components/drawer']),
+    )
+    expect(found).toEqual([])
+  })
 }
 
 // One test for each part of the build's pages, so that the parts run side by side
 for (const part of pagesInParts(PAGES)) {
-  test(
-    `no page offers "Suggest a source": an entry page offers "Report a problem", which a suggestion goes through (${part.name})`,
-    { tag: part.lane },
-    async ({ page }) => {
-      // Arrange
-      // The test opens each page of its part once, so the time it has grows with the part
-      test.setTimeout(MS_PER_PAGE * part.addresses.length)
-      const found: string[] = []
-      const entryPages: string[] = []
-      const entryPagesWithoutReport: string[] = []
+  test(`no page offers "Suggest a source": an entry page offers "Report a problem", which a suggestion goes through (${part.name})`, async ({
+    page,
+  }) => {
+    // Arrange
+    // The test opens each page of its part once, so the time it has grows with the part
+    test.setTimeout(MS_PER_PAGE * part.addresses.length)
+    const found: string[] = []
+    const entryPages: string[] = []
+    const entryPagesWithoutReport: string[] = []
 
-      // Act
-      for (const address of part.addresses) {
-        await openWhole(page, address)
-        const names = await controlNamesOn(
-          page,
-          'a, button, input, textarea, select, summary, form, [role]',
-        )
-        found.push(
-          ...names
-            .filter((name) => /suggest(?:ing)? a source/iu.test(name))
-            .map((name) => `${address}: ${name}`),
-        )
-        // An entry page has the one way a reader says something about it
-        if ((await page.locator('[data-entry-page]').count()) > 0) {
-          entryPages.push(address)
-          const reportLinks = await page
-            .getByRole('link', { name: 'Report a problem' })
-            .count()
-          // An entry page with no link to report a problem, or with more than one, does not give the one way
-          if (reportLinks !== 1) {
-            entryPagesWithoutReport.push(address)
-          }
+    // Act
+    for (const address of part.addresses) {
+      await openWhole(page, address)
+      const names = await controlNamesOn(
+        page,
+        'a, button, input, textarea, select, summary, form, [role]',
+      )
+      found.push(
+        ...names
+          .filter((name) => /suggest(?:ing)? a source/iu.test(name))
+          .map((name) => `${address}: ${name}`),
+      )
+      // An entry page has the one way a reader says something about it
+      if ((await page.locator('[data-entry-page]').count()) > 0) {
+        entryPages.push(address)
+        const reportLinks = await page
+          .getByRole('link', { name: 'Report a problem' })
+          .count()
+        // An entry page with no link to report a problem, or with more than one, does not give the one way
+        if (reportLinks !== 1) {
+          entryPagesWithoutReport.push(address)
         }
       }
+    }
 
-      // Assert
-      expect(PAGES).toEqual(
-        expect.arrayContaining([
-          '/atlas/components/drawer',
-          '/atlas/components/modal',
-        ]),
-      )
-      // The drawer's and the modal's pages are told as entry pages, in the part that opens them
-      expect(entryPages).toEqual(
-        expect.arrayContaining(
-          ['/atlas/components/drawer', '/atlas/components/modal'].filter(
-            (address) => part.addresses.includes(address),
-          ),
+    // Assert
+    expect(PAGES).toEqual(
+      expect.arrayContaining([
+        '/atlas/components/drawer',
+        '/atlas/components/modal',
+      ]),
+    )
+    // The drawer's and the modal's pages are told as entry pages, in the part that opens them
+    expect(entryPages).toEqual(
+      expect.arrayContaining(
+        ['/atlas/components/drawer', '/atlas/components/modal'].filter(
+          (address) => part.addresses.includes(address),
         ),
-      )
-      expect(found).toEqual([])
-      expect(entryPagesWithoutReport).toEqual([])
-    },
-  )
+      ),
+    )
+    expect(found).toEqual([])
+    expect(entryPagesWithoutReport).toEqual([])
+  })
 }
 
 // One test for each part of the build's pages, so that the parts run side by side
 for (const part of pagesInParts(PAGES)) {
-  test(
-    `every page keeps its dark scheme for a reader whose system asks for a light one, and no page of the site has a control that changes the theme (${part.name})`,
-    { tag: part.lane },
-    async ({ page }) => {
-      // Arrange
-      // The test opens each page of its part twice, so the time it has grows with the part
-      test.setTimeout(MS_PER_PAGE * part.addresses.length)
-      const changed: string[] = []
-      const toggles: string[] = []
-      const look = async (): Promise<string> =>
-        page.evaluate(() => {
-          const root = getComputedStyle(document.documentElement)
-          const body = getComputedStyle(document.body)
-          return `${root.colorScheme}, ${body.color} on ${body.backgroundColor}`
-        })
+  test(`every page keeps its dark scheme for a reader whose system asks for a light one, and no page of the site has a control that changes the theme (${part.name})`, async ({
+    page,
+  }) => {
+    // Arrange
+    // The test opens each page of its part twice, so the time it has grows with the part
+    test.setTimeout(MS_PER_PAGE * part.addresses.length)
+    const changed: string[] = []
+    const toggles: string[] = []
+    const look = async (): Promise<string> =>
+      page.evaluate(() => {
+        const root = getComputedStyle(document.documentElement)
+        const body = getComputedStyle(document.body)
+        return `${root.colorScheme}, ${body.color} on ${body.backgroundColor}`
+      })
 
-      // Act
-      for (const address of part.addresses) {
-        await page.emulateMedia({ colorScheme: 'dark' })
-        await openWhole(page, address)
-        const underDark = await look()
-        await page.emulateMedia({ colorScheme: 'light' })
-        await openWhole(page, address)
-        const underLight = await look()
-        // The page says it is dark, and a light system changes neither its ground nor its text
-        if (!underDark.startsWith('dark, ') || underLight !== underDark) {
-          changed.push(
-            `${address}: ${underDark} for a dark system, ${underLight} for a light one`,
-          )
-        }
-        // A page of the site's own has no switch of its look (a specimen may show one as its subject)
-        if (!SPECIMEN_PAGE.test(address)) {
-          const names = await controlNamesOn(
-            page,
-            'button, select, input, [role="switch"], [role="radio"], [role="menuitemradio"]',
-          )
-          toggles.push(
-            ...names
-              .filter((name) =>
-                /theme|appearance|colou?r scheme|(?:light|dark) mode/iu.test(
-                  name,
-                ),
-              )
-              .map((name) => `${address}: ${name}`),
-          )
-        }
-      }
+    // Act
+    for (const address of part.addresses) {
+      await page.emulateMedia({ colorScheme: 'dark' })
+      await openWhole(page, address)
+      const underDark = await look()
       await page.emulateMedia({ colorScheme: 'light' })
-      await page.goto('/')
-      const homeUnderLight = await look()
-
-      // Assert
-      expect(PAGES).toEqual(
-        expect.arrayContaining([
-          '/',
-          '/404',
-          '/atlas/components/drawer',
-          '/specimens/drawer--overlay',
-        ]),
-      )
-      expect(homeUnderLight).toBe('dark, rgb(255, 255, 255) on rgb(0, 0, 0)')
-      expect(changed).toEqual([])
-      expect(toggles).toEqual([])
-    },
-  )
-}
-
-// One test for each part of the build's pages, so that the parts run side by side
-for (const part of pagesInParts(SITE_PAGES)) {
-  test(
-    `no page of the site asks for an account, a key or a sign-in (${part.name})`,
-    { tag: part.lane },
-    async ({ page }) => {
-      // Arrange
-      const asked: string[] = []
-
-      // Act
-      for (const address of part.addresses) {
-        await openWhole(page, address)
-        // A field for a password or a key
-        const secretFields = await page
-          .locator(
-            'input[type="password"], input[autocomplete*="password"], input[autocomplete="username"], input[name*="key" i], input[name*="token" i]',
-          )
-          .count()
-        // A page with such a field asks the reader for a password or a key, which the site never does
-        if (secretFields > 0) {
-          asked.push(
-            `${address}: ${secretFields} fields for a password or a key`,
-          )
-        }
-        // A control that leads to an account
+      await openWhole(page, address)
+      const underLight = await look()
+      // The page says it is dark, and a light system changes neither its ground nor its text
+      if (!underDark.startsWith('dark, ') || underLight !== underDark) {
+        changed.push(
+          `${address}: ${underDark} for a dark system, ${underLight} for a light one`,
+        )
+      }
+      // A page of the site's own has no switch of its look (a specimen may show one as its subject)
+      if (!SPECIMEN_PAGE.test(address)) {
         const names = await controlNamesOn(
           page,
-          'a, button, input, summary, form, [role="button"], [role="link"]',
+          'button, select, input, [role="switch"], [role="radio"], [role="menuitemradio"]',
         )
-        asked.push(
+        toggles.push(
           ...names
             .filter((name) =>
-              /^(?:sign ?in|sign ?up|sign ?out|log ?in|log ?out|register|(?:create|my|your) account|account|get (?:an? )?api key|api keys?)$/iu.test(
+              /theme|appearance|colou?r scheme|(?:light|dark) mode/iu.test(
                 name,
               ),
             )
             .map((name) => `${address}: ${name}`),
         )
       }
+    }
+    await page.emulateMedia({ colorScheme: 'light' })
+    await page.goto('/')
+    const homeUnderLight = await look()
 
-      // Assert
-      expect(SITE_PAGES).toEqual(
-        expect.arrayContaining(['/', '/404', '/atlas/components/drawer']),
+    // Assert
+    expect(PAGES).toEqual(
+      expect.arrayContaining([
+        '/',
+        '/404',
+        '/atlas/components/drawer',
+        '/specimens/drawer--overlay',
+      ]),
+    )
+    expect(homeUnderLight).toBe('dark, rgb(255, 255, 255) on rgb(0, 0, 0)')
+    expect(changed).toEqual([])
+    expect(toggles).toEqual([])
+  })
+}
+
+// One test for each part of the build's pages, so that the parts run side by side
+for (const part of pagesInParts(SITE_PAGES)) {
+  test(`no page of the site asks for an account, a key or a sign-in (${part.name})`, async ({
+    page,
+  }) => {
+    // Arrange
+    const asked: string[] = []
+
+    // Act
+    for (const address of part.addresses) {
+      await openWhole(page, address)
+      // A field for a password or a key
+      const secretFields = await page
+        .locator(
+          'input[type="password"], input[autocomplete*="password"], input[autocomplete="username"], input[name*="key" i], input[name*="token" i]',
+        )
+        .count()
+      // A page with such a field asks the reader for a password or a key, which the site never does
+      if (secretFields > 0) {
+        asked.push(`${address}: ${secretFields} fields for a password or a key`)
+      }
+      // A control that leads to an account
+      const names = await controlNamesOn(
+        page,
+        'a, button, input, summary, form, [role="button"], [role="link"]',
       )
-      expect(asked).toEqual([])
-    },
-  )
+      asked.push(
+        ...names
+          .filter((name) =>
+            /^(?:sign ?in|sign ?up|sign ?out|log ?in|log ?out|register|(?:create|my|your) account|account|get (?:an? )?api key|api keys?)$/iu.test(
+              name,
+            ),
+          )
+          .map((name) => `${address}: ${name}`),
+      )
+    }
+
+    // Assert
+    expect(SITE_PAGES).toEqual(
+      expect.arrayContaining(['/', '/404', '/atlas/components/drawer']),
+    )
+    expect(asked).toEqual([])
+  })
 }
 
 test('the files for agents answer a request that carries no account and no key', async ({
@@ -685,355 +666,341 @@ test('the files for agents answer a request that carries no account and no key',
 
 // One test for each part of the build's pages, so that the parts run side by side
 for (const part of pagesInParts(SITE_PAGES)) {
-  test(
-    `no text on any page of the site is set smaller than the smallest label, 13 px (${part.name})`,
-    { tag: part.lane },
-    async ({ page }) => {
-      // Arrange
-      const found: string[] = []
+  test(`no text on any page of the site is set smaller than the smallest label, 13 px (${part.name})`, async ({
+    page,
+  }) => {
+    // Arrange
+    const found: string[] = []
 
-      // Act
-      for (const address of part.addresses) {
-        await openWhole(page, address)
-        const smallTexts = await page.evaluate(() => {
-          const small: string[] = []
+    // Act
+    for (const address of part.addresses) {
+      await openWhole(page, address)
+      const smallTexts = await page.evaluate(() => {
+        const small: string[] = []
+        const walker = document.createTreeWalker(
+          document.body,
+          NodeFilter.SHOW_TEXT,
+        )
+        // Every visible run of text, with the size it is set at
+        while (walker.nextNode()) {
+          const element = walker.currentNode.parentElement
+          const text = walker.currentNode.textContent?.trim() ?? ''
+          // Only text a reader can see has a size to judge: the walker also meets empty runs and hidden ones
+          if (element && text !== '' && element.checkVisibility()) {
+            const fontSizePx = Number.parseFloat(
+              getComputedStyle(element).fontSize,
+            )
+            // A text under 13 px, the smallest label, is set smaller than the site allows
+            if (fontSizePx < 13) {
+              small.push(`${fontSizePx}px: ${text}`)
+            }
+          }
+        }
+        return small
+      })
+      found.push(...smallTexts.map((text) => `${address}: ${text}`))
+    }
+
+    // Assert
+    expect(SITE_PAGES).toEqual(
+      expect.arrayContaining([
+        '/',
+        '/404',
+        '/atlas',
+        '/atlas/components',
+        '/atlas/components/drawer',
+        '/licence',
+      ]),
+    )
+    expect(found).toEqual([])
+  })
+}
+
+// One test for each part of the build's pages, so that the parts run side by side
+for (const part of pagesInParts(SITE_PAGES)) {
+  test(`every sentence on a page of the site is set at 16 px or more, the code and the links inside it too (${part.name})`, async ({
+    page,
+  }) => {
+    // Arrange
+    const found: string[] = []
+    const sentencesRead: number[] = []
+
+    // Act
+    for (const address of part.addresses) {
+      await openWhole(page, address)
+      const reading = await page.evaluate(() => {
+        // A sentence ends in a full stop, a question mark or an exclamation mark; a label or a meta line does not
+        const sentenceEnd = /[.!?…]["'”’)\]]*(?:\s|$)/u
+        const blockOf = (element: Element): Element => {
+          let block = element
+          // Code, a link or emphasis inside a sentence flows in the lines of the block around it
+          while (
+            block.parentElement &&
+            ['inline', 'contents'].includes(getComputedStyle(block).display)
+          ) {
+            block = block.parentElement
+          }
+          return block
+        }
+        const visibleRuns = (): { element: Element; text: string }[] => {
+          const runs: { element: Element; text: string }[] = []
           const walker = document.createTreeWalker(
             document.body,
             NodeFilter.SHOW_TEXT,
           )
-          // Every visible run of text, with the size it is set at
+          // Every run of text of the page is looked at
           while (walker.nextNode()) {
             const element = walker.currentNode.parentElement
             const text = walker.currentNode.textContent?.trim() ?? ''
-            // Only text a reader can see has a size to judge: the walker also meets empty runs and hidden ones
+            // Empty and hidden runs are left out: a reader never reads them as part of a sentence
             if (element && text !== '' && element.checkVisibility()) {
-              const fontSizePx = Number.parseFloat(
-                getComputedStyle(element).fontSize,
-              )
-              // A text under 13 px, the smallest label, is set smaller than the site allows
-              if (fontSizePx < 13) {
-                small.push(`${fontSizePx}px: ${text}`)
-              }
+              runs.push({ element, text })
             }
           }
-          return small
-        })
-        found.push(...smallTexts.map((text) => `${address}: ${text}`))
-      }
-
-      // Assert
-      expect(SITE_PAGES).toEqual(
-        expect.arrayContaining([
-          '/',
-          '/404',
-          '/atlas',
-          '/atlas/components',
-          '/atlas/components/drawer',
-          '/licence',
-        ]),
-      )
-      expect(found).toEqual([])
-    },
-  )
-}
-
-// One test for each part of the build's pages, so that the parts run side by side
-for (const part of pagesInParts(SITE_PAGES)) {
-  test(
-    `every sentence on a page of the site is set at 16 px or more, the code and the links inside it too (${part.name})`,
-    { tag: part.lane },
-    async ({ page }) => {
-      // Arrange
-      const found: string[] = []
-      const sentencesRead: number[] = []
-
-      // Act
-      for (const address of part.addresses) {
-        await openWhole(page, address)
-        const reading = await page.evaluate(() => {
-          // A sentence ends in a full stop, a question mark or an exclamation mark; a label or a meta line does not
-          const sentenceEnd = /[.!?…]["'”’)\]]*(?:\s|$)/u
-          const blockOf = (element: Element): Element => {
-            let block = element
-            // Code, a link or emphasis inside a sentence flows in the lines of the block around it
-            while (
-              block.parentElement &&
-              ['inline', 'contents'].includes(getComputedStyle(block).display)
-            ) {
-              block = block.parentElement
-            }
-            return block
-          }
-          const visibleRuns = (): { element: Element; text: string }[] => {
-            const runs: { element: Element; text: string }[] = []
-            const walker = document.createTreeWalker(
-              document.body,
-              NodeFilter.SHOW_TEXT,
-            )
-            // Every run of text of the page is looked at
-            while (walker.nextNode()) {
-              const element = walker.currentNode.parentElement
-              const text = walker.currentNode.textContent?.trim() ?? ''
-              // Empty and hidden runs are left out: a reader never reads them as part of a sentence
-              if (element && text !== '' && element.checkVisibility()) {
-                runs.push({ element, text })
-              }
-            }
-            return runs
-          }
-          const lines = new Map<
-            Element,
-            { text: string; fontSizePx: number }[]
-          >()
-          // Every visible run of text is gathered under the block whose lines it flows in
-          for (const { element, text } of visibleRuns()) {
-            const block = blockOf(element)
-            const fontSizePx = Number.parseFloat(
-              getComputedStyle(element).fontSize,
-            )
-            lines.set(block, [
-              ...(lines.get(block) ?? []),
-              { text, fontSizePx },
-            ])
-          }
-          // Each block is judged as a whole, since code, a link or emphasis cuts a sentence into several runs
-          const blocks = [...lines.values()].map((runs) => ({
-            runs,
-            whole: runs.map(({ text }) => text).join(' '),
-          }))
-          // Text to read: three words or more that end as a sentence does
-          const sentences = blocks.filter(
-            ({ whole }) =>
-              sentenceEnd.test(whole) && whole.split(/\s+/u).length >= 3,
-          )
-          const small = sentences.flatMap(({ runs, whole }) =>
-            runs
-              .filter(({ fontSizePx }) => fontSizePx < 16)
-              .map(
-                ({ text, fontSizePx }) =>
-                  `${fontSizePx}px: "${text}" in "${whole}"`,
-              ),
-          )
-          return { small, sentences: sentences.length }
-        })
-        sentencesRead.push(reading.sentences)
-        found.push(...reading.small.map((text) => `${address}: ${text}`))
-      }
-
-      // Assert
-      expect(SITE_PAGES).toEqual(
-        expect.arrayContaining([
-          '/',
-          '/404',
-          '/atlas',
-          '/atlas/components',
-          '/atlas/components/drawer',
-          '/licence',
-        ]),
-      )
-      expect(sentencesRead.filter((sentences) => sentences === 0)).toEqual([])
-      expect(found).toEqual([])
-    },
-  )
-}
-
-// One test for each part of the build's pages, so that the parts run side by side
-for (const part of pagesInParts(SITE_PAGES)) {
-  test(
-    `every page of the site lists the same page tree as the home page: the same links in the same order, which is what lets the rules that walk the tree's controls walk it on one page of each part (${part.name})`,
-    { tag: part.lane },
-    async ({ page }) => {
-      // Arrange
-      // The test opens the home page for the list to hold each page to, and then each page of its part
-      test.setTimeout(MS_PER_PAGE * (part.addresses.length + 1))
-      await openWhole(page, '/')
-      const treeLinksOf = async (): Promise<string[]> =>
-        page
-          .locator(`${PAGE_TREE_SELECTOR} a[href]`)
-          .evaluateAll((links) =>
-            links.map((link) => link.getAttribute('href') ?? ''),
-          )
-      const homeTree = await treeLinksOf()
-      const pagesWithAnotherTree: string[] = []
-
-      // Act
-      for (const address of part.addresses) {
-        await openWhole(page, address)
-        const tree = await treeLinksOf()
-        // The links of a page's tree, in order, are the home page's
-        if (tree.join(' ') !== homeTree.join(' ')) {
-          pagesWithAnotherTree.push(address)
+          return runs
         }
-      }
-
-      // Assert
-      expect(homeTree).toContain('/atlas/components/drawer')
-      expect(homeTree).toContain('/licence')
-      expect(pagesWithAnotherTree).toEqual([])
-    },
-  )
-}
-
-// One test for each part of the build's pages, so that the parts run side by side
-for (const part of pagesInParts(SITE_PAGES)) {
-  test(
-    `the focus mark is the double ring at every Tab stop of every page of the site, 2 px of black against the control and then 2 px of white, and nothing clips it (${part.name})`,
-    { tag: part.lane },
-    async ({ page }) => {
-      // Arrange
-      // The test opens each page of its part and presses Tab at each of its stops, so the time it has grows with the part
-      // and with the stops of a page (the page tree lists every entry)
-      test.setTimeout(
-        part.addresses.length *
-          (MS_PER_PAGE + TAB_STOPS_PER_PAGE * MS_PER_TAB_STOP),
-      )
-      // The ring is read as it stands: for this reader no colour eases in over a moment
-      await page.emulateMedia({ reducedMotion: 'reduce' })
-      const found: string[] = []
-      const stopsOfPages: number[] = []
-
-      // Act
-      for (const address of part.addresses) {
-        await openWhole(page, address)
-        let stops = 0
-        // Tab by Tab through the page, until the focus leaves it
-        for (;;) {
-          await pressTab(page)
-          const lookAtTheStop = async () =>
-            page.evaluate((treeSelector) => {
-              const control = document.activeElement
-              // The focus has left the page
-              if (control === null || control === document.body) {
-                return null
-              }
-              const style = getComputedStyle(control)
-              // Round the control, or inside it where the control fills its frame (the stage's own button)
-              const isInside = style.outlineOffset === '-4px'
-              const box = control.getBoundingClientRect()
-              // A frame on the way up that cuts what reaches out of it must hold the whole ring
-              const reachPx = isInside ? 0 : 4
-              const ringProblems = (): string[] => {
-                const whiteRing = `${style.outlineWidth} ${style.outlineStyle} ${style.outlineColor}`
-                const blackRing = isInside
-                  ? 'rgb(0, 0, 0) 0px 0px 0px 2px inset'
-                  : 'rgb(0, 0, 0) 0px 0px 0px 2px'
-                const firstShadow =
-                  style.boxShadow.split(/,(?![^(]*\))/u)[0] ?? ''
-                return [
-                  // The outer ring is the outline: 2 px of solid white
-                  ...(whiteRing === '2px solid rgb(255, 255, 255)'
-                    ? []
-                    : [`the outer ring is ${whiteRing}`]),
-                  // The outer ring stands 2 px off the control, except inside a control that fills its frame
-                  ...(isInside || style.outlineOffset === '2px'
-                    ? []
-                    : [`the outer ring stands ${style.outlineOffset} off`]),
-                  // The inner ring is the first box shadow: 2 px of black against the control, inset where the ring is inside
-                  ...(firstShadow.includes(blackRing)
-                    ? []
-                    : [`the inner ring is ${style.boxShadow}`]),
-                ]
-              }
-              // A frame cuts the ring along one axis when it cuts what overflows it there and the ring reaches past an edge
-              const cutsAlong = (
-                overflow: string,
-                ringStart: number,
-                ringEnd: number,
-                frameStart: number,
-                frameEnd: number,
-              ): boolean =>
-                overflow !== 'visible' &&
-                (ringStart - reachPx < frameStart - 0.5 ||
-                  ringEnd + reachPx > frameEnd + 0.5)
-              const clipsRing = (frame: Element): boolean => {
-                const frameStyle = getComputedStyle(frame)
-                const frameBox = frame.getBoundingClientRect()
-                return (
-                  cutsAlong(
-                    frameStyle.overflowX,
-                    box.left,
-                    box.right,
-                    frameBox.left,
-                    frameBox.right,
-                  ) ||
-                  cutsAlong(
-                    frameStyle.overflowY,
-                    box.top,
-                    box.bottom,
-                    frameBox.top,
-                    frameBox.bottom,
-                  )
-                )
-              }
-              const frames: Element[] = []
-              // Each ancestor is a frame that may cut the ring where it reaches past the control
-              for (
-                let frame = control.parentElement;
-                frame !== null;
-                frame = frame.parentElement
-              ) {
-                frames.push(frame)
-              }
-              return {
-                name: `<${control.localName}> ${control.textContent.trim() || control.getAttribute('aria-label')}`,
-                isInPageTree: control.closest(treeSelector) !== null,
-                problems: [
-                  ...ringProblems(),
-                  ...frames
-                    .filter(clipsRing)
-                    .map(
-                      (frame) =>
-                        `<${frame.localName} class="${frame.className}"> clips the ring`,
-                    ),
-                ],
-              }
-            }, PAGE_TREE_SELECTOR)
-          const firstLook = await lookAtTheStop()
-          const isProblemSeen =
-            firstLook !== null && firstLook.problems.length > 0
-          // WebKit on Linux eases the scroll to a focused control, which a loaded machine shows in the middle, with the
-          // control against the edge of a scrolling area: a problem is judged again once the scroll has come to rest, and
-          // only one that stays is a problem of the page
-          if (isProblemSeen) {
-            await waitForScrollToSettle(page)
-          }
-          const stop = isProblemSeen ? await lookAtTheStop() : firstLook
-          // Focus that has left the page for the browser ends the walk through the page's Tab stops
-          if (stop === null) {
-            break
-          }
-          stops += 1
-          found.push(
-            ...stop.problems.map(
-              (problem) => `${address}, ${stop.name}: ${problem}`,
+        const lines = new Map<Element, { text: string; fontSizePx: number }[]>()
+        // Every visible run of text is gathered under the block whose lines it flows in
+        for (const { element, text } of visibleRuns()) {
+          const block = blockOf(element)
+          const fontSizePx = Number.parseFloat(
+            getComputedStyle(element).fontSize,
+          )
+          lines.set(block, [...(lines.get(block) ?? []), { text, fontSizePx }])
+        }
+        // Each block is judged as a whole, since code, a link or emphasis cuts a sentence into several runs
+        const blocks = [...lines.values()].map((runs) => ({
+          runs,
+          whole: runs.map(({ text }) => text).join(' '),
+        }))
+        // Text to read: three words or more that end as a sentence does
+        const sentences = blocks.filter(
+          ({ whole }) =>
+            sentenceEnd.test(whole) && whole.split(/\s+/u).length >= 3,
+        )
+        const small = sentences.flatMap(({ runs, whole }) =>
+          runs
+            .filter(({ fontSizePx }) => fontSizePx < 16)
+            .map(
+              ({ text, fontSizePx }) =>
+                `${fontSizePx}px: "${text}" in "${whole}"`,
             ),
-          )
-          // The page tree is the same list of links on every page (the rule of the same page tree holds each page to
-          // that), so only the first page of the part is walked through it
-          stops += await skipPageTree(
-            page,
-            stop.isInPageTree,
-            walksPageTree(part.addresses, address),
-          )
-        }
-        stopsOfPages.push(stops)
-      }
+        )
+        return { small, sentences: sentences.length }
+      })
+      sentencesRead.push(reading.sentences)
+      found.push(...reading.small.map((text) => `${address}: ${text}`))
+    }
 
-      // Assert
-      expect(SITE_PAGES).toEqual(
-        expect.arrayContaining([
-          '/',
-          '/404',
-          '/atlas',
-          '/atlas/components',
-          '/atlas/components/drawer',
-          '/licence',
-        ]),
-      )
-      expect(stopsOfPages.filter((stops) => stops < 5)).toEqual([])
-      expect(found).toEqual([])
-    },
-  )
+    // Assert
+    expect(SITE_PAGES).toEqual(
+      expect.arrayContaining([
+        '/',
+        '/404',
+        '/atlas',
+        '/atlas/components',
+        '/atlas/components/drawer',
+        '/licence',
+      ]),
+    )
+    expect(sentencesRead.filter((sentences) => sentences === 0)).toEqual([])
+    expect(found).toEqual([])
+  })
+}
+
+// One test for each part of the build's pages, so that the parts run side by side
+for (const part of pagesInParts(SITE_PAGES)) {
+  test(`every page of the site lists the same page tree as the home page: the same links in the same order, which is what lets the rules that walk the tree's controls walk it on one page of each part (${part.name})`, async ({
+    page,
+  }) => {
+    // Arrange
+    // The test opens the home page for the list to hold each page to, and then each page of its part
+    test.setTimeout(MS_PER_PAGE * (part.addresses.length + 1))
+    await openWhole(page, '/')
+    const treeLinksOf = async (): Promise<string[]> =>
+      page
+        .locator(`${PAGE_TREE_SELECTOR} a[href]`)
+        .evaluateAll((links) =>
+          links.map((link) => link.getAttribute('href') ?? ''),
+        )
+    const homeTree = await treeLinksOf()
+    const pagesWithAnotherTree: string[] = []
+
+    // Act
+    for (const address of part.addresses) {
+      await openWhole(page, address)
+      const tree = await treeLinksOf()
+      // The links of a page's tree, in order, are the home page's
+      if (tree.join(' ') !== homeTree.join(' ')) {
+        pagesWithAnotherTree.push(address)
+      }
+    }
+
+    // Assert
+    expect(homeTree).toContain('/atlas/components/drawer')
+    expect(homeTree).toContain('/licence')
+    expect(pagesWithAnotherTree).toEqual([])
+  })
+}
+
+// One test for each part of the build's pages, so that the parts run side by side
+for (const part of pagesInParts(SITE_PAGES)) {
+  test(`the focus mark is the double ring at every Tab stop of every page of the site, 2 px of black against the control and then 2 px of white, and nothing clips it (${part.name})`, async ({
+    page,
+  }) => {
+    // Arrange
+    // The test opens each page of its part and presses Tab at each of its stops, so the time it has grows with the part
+    // and with the stops of a page (the page tree lists every entry)
+    test.setTimeout(
+      part.addresses.length *
+        (MS_PER_PAGE + TAB_STOPS_PER_PAGE * MS_PER_TAB_STOP),
+    )
+    // The ring is read as it stands: for this reader no colour eases in over a moment
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const found: string[] = []
+    const stopsOfPages: number[] = []
+
+    // Act
+    for (const address of part.addresses) {
+      await openWhole(page, address)
+      let stops = 0
+      // Tab by Tab through the page, until the focus leaves it
+      for (;;) {
+        await pressTab(page)
+        const lookAtTheStop = async () =>
+          page.evaluate((treeSelector) => {
+            const control = document.activeElement
+            // The focus has left the page
+            if (control === null || control === document.body) {
+              return null
+            }
+            const style = getComputedStyle(control)
+            // Round the control, or inside it where the control fills its frame (the stage's own button)
+            const isInside = style.outlineOffset === '-4px'
+            const box = control.getBoundingClientRect()
+            // A frame on the way up that cuts what reaches out of it must hold the whole ring
+            const reachPx = isInside ? 0 : 4
+            const ringProblems = (): string[] => {
+              const whiteRing = `${style.outlineWidth} ${style.outlineStyle} ${style.outlineColor}`
+              const blackRing = isInside
+                ? 'rgb(0, 0, 0) 0px 0px 0px 2px inset'
+                : 'rgb(0, 0, 0) 0px 0px 0px 2px'
+              const firstShadow =
+                style.boxShadow.split(/,(?![^(]*\))/u)[0] ?? ''
+              return [
+                // The outer ring is the outline: 2 px of solid white
+                ...(whiteRing === '2px solid rgb(255, 255, 255)'
+                  ? []
+                  : [`the outer ring is ${whiteRing}`]),
+                // The outer ring stands 2 px off the control, except inside a control that fills its frame
+                ...(isInside || style.outlineOffset === '2px'
+                  ? []
+                  : [`the outer ring stands ${style.outlineOffset} off`]),
+                // The inner ring is the first box shadow: 2 px of black against the control, inset where the ring is inside
+                ...(firstShadow.includes(blackRing)
+                  ? []
+                  : [`the inner ring is ${style.boxShadow}`]),
+              ]
+            }
+            // A frame cuts the ring along one axis when it cuts what overflows it there and the ring reaches past an edge
+            const cutsAlong = (
+              overflow: string,
+              ringStart: number,
+              ringEnd: number,
+              frameStart: number,
+              frameEnd: number,
+            ): boolean =>
+              overflow !== 'visible' &&
+              (ringStart - reachPx < frameStart - 0.5 ||
+                ringEnd + reachPx > frameEnd + 0.5)
+            const clipsRing = (frame: Element): boolean => {
+              const frameStyle = getComputedStyle(frame)
+              const frameBox = frame.getBoundingClientRect()
+              return (
+                cutsAlong(
+                  frameStyle.overflowX,
+                  box.left,
+                  box.right,
+                  frameBox.left,
+                  frameBox.right,
+                ) ||
+                cutsAlong(
+                  frameStyle.overflowY,
+                  box.top,
+                  box.bottom,
+                  frameBox.top,
+                  frameBox.bottom,
+                )
+              )
+            }
+            const frames: Element[] = []
+            // Each ancestor is a frame that may cut the ring where it reaches past the control
+            for (
+              let frame = control.parentElement;
+              frame !== null;
+              frame = frame.parentElement
+            ) {
+              frames.push(frame)
+            }
+            return {
+              name: `<${control.localName}> ${control.textContent.trim() || control.getAttribute('aria-label')}`,
+              isInPageTree: control.closest(treeSelector) !== null,
+              problems: [
+                ...ringProblems(),
+                ...frames
+                  .filter(clipsRing)
+                  .map(
+                    (frame) =>
+                      `<${frame.localName} class="${frame.className}"> clips the ring`,
+                  ),
+              ],
+            }
+          }, PAGE_TREE_SELECTOR)
+        const firstLook = await lookAtTheStop()
+        const isProblemSeen =
+          firstLook !== null && firstLook.problems.length > 0
+        // WebKit on Linux eases the scroll to a focused control, which a loaded machine shows in the middle, with the
+        // control against the edge of a scrolling area: a problem is judged again once the scroll has come to rest, and
+        // only one that stays is a problem of the page
+        if (isProblemSeen) {
+          await waitForScrollToSettle(page)
+        }
+        const stop = isProblemSeen ? await lookAtTheStop() : firstLook
+        // Focus that has left the page for the browser ends the walk through the page's Tab stops
+        if (stop === null) {
+          break
+        }
+        stops += 1
+        found.push(
+          ...stop.problems.map(
+            (problem) => `${address}, ${stop.name}: ${problem}`,
+          ),
+        )
+        // The page tree is the same list of links on every page (the rule of the same page tree holds each page to
+        // that), so only the first page of the part is walked through it
+        stops += await skipPageTree(
+          page,
+          stop.isInPageTree,
+          walksPageTree(part.addresses, address),
+        )
+      }
+      stopsOfPages.push(stops)
+    }
+
+    // Assert
+    expect(SITE_PAGES).toEqual(
+      expect.arrayContaining([
+        '/',
+        '/404',
+        '/atlas',
+        '/atlas/components',
+        '/atlas/components/drawer',
+        '/licence',
+      ]),
+    )
+    expect(stopsOfPages.filter((stops) => stops < 5)).toEqual([])
+    expect(found).toEqual([])
+  })
 }
 
 test('"you are here" in the sidebar and in the top bar is a white bar on a dark ground, 3:1 or more, with heavier type: never the colour alone', async ({
@@ -1161,59 +1128,61 @@ test('"selected" on the stage is a white line under the tab\'s name on its raise
 
 // One test for each part of the build's pages, so that the parts run side by side
 for (const part of pagesInParts(PAGES)) {
-  test(
-    `every page of the review build has no accessibility violations that axe finds (${part.name})`,
-    { tag: part.lane },
-    async ({ page }) => {
-      // Arrange
-      // The test opens each page of its part and runs axe on it, so the time it has grows with the part
-      test.setTimeout(MS_PER_PAGE * part.addresses.length)
-      const found: string[] = []
+  test(`every page of the review build has no accessibility violations that axe finds (${part.name})`, async ({
+    page,
+  }) => {
+    // Arrange
+    // The test opens each page of its part and runs axe on it, so the time it has grows with the part
+    test.setTimeout(MS_PER_PAGE * part.addresses.length)
+    const found: string[] = []
 
-      // Act
-      for (const address of part.addresses) {
-        await openWhole(page, address)
-        // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
-        await page.evaluate(async () => {
-          await Promise.allSettled(
-            document
-              .getAnimations()
-              // Only what is drawn is waited for: on an iPhone, WebKit never settles `finished` of a
-              // transition on an element that is not shown, and the test ran out of time
-              // A scroll-driven animation (a specimen's highlight that follows the scroll) finishes when the reader
-              // scrolls to the end, so waiting for it would never end
-              .filter(
-                (animation) =>
-                  animation.effect instanceof KeyframeEffect &&
-                  animation.effect.target?.checkVisibility() === true &&
-                  !(animation.timeline && 'source' in animation.timeline),
-              )
-              .map(async (animation) => animation.finished),
-          )
-        })
-        const results = await axeResultsOf(page)
-        found.push(
-          ...results.violations.map(
-            (violation) =>
-              `${address}: ${violation.id} (${violation.nodes.length} elements)`,
-          ),
+    // Act
+    for (const address of part.addresses) {
+      await openWhole(page, address)
+      // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
+      await page.evaluate(async () => {
+        await Promise.allSettled(
+          document
+            .getAnimations()
+            // Only what is drawn is waited for: on an iPhone, WebKit never settles `finished` of a
+            // transition on an element that is not shown, and the test ran out of time
+            // A scroll-driven animation (a specimen's highlight that follows the scroll) finishes when the reader
+            // scrolls to the end, so waiting for it would never end
+            // nor does one that repeats for ever (the pulse of a loading state), which the page shows at every moment of its cycle
+            .filter(
+              (animation) =>
+                animation.effect instanceof KeyframeEffect &&
+                animation.effect.target?.checkVisibility() === true &&
+                Number.isFinite(
+                  animation.effect.getComputedTiming().iterations,
+                ) &&
+                !(animation.timeline && 'source' in animation.timeline),
+            )
+            .map(async (animation) => animation.finished),
         )
-      }
-
-      // Assert
-      expect(PAGES).toEqual(
-        expect.arrayContaining([
-          '/',
-          '/404',
-          '/atlas',
-          '/atlas/components',
-          '/atlas/components/drawer',
-          '/atlas/components/modal',
-          '/licence',
-          '/specimens/drawer--overlay',
-        ]),
+      })
+      const results = await axeResultsOf(page)
+      found.push(
+        ...results.violations.map(
+          (violation) =>
+            `${address}: ${violation.id} (${violation.nodes.length} elements)`,
+        ),
       )
-      expect(found).toEqual([])
-    },
-  )
+    }
+
+    // Assert
+    expect(PAGES).toEqual(
+      expect.arrayContaining([
+        '/',
+        '/404',
+        '/atlas',
+        '/atlas/components',
+        '/atlas/components/drawer',
+        '/atlas/components/modal',
+        '/licence',
+        '/specimens/drawer--overlay',
+      ]),
+    )
+    expect(found).toEqual([])
+  })
 }

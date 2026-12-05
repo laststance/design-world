@@ -2,13 +2,23 @@ import { defineComponents } from 'blume'
 
 import MobileNav from './components/MobileNav.astro'
 import SiteHeader from './components/SiteHeader.astro'
+import AgentAddresses from './features/agents/AgentAddresses.astro'
+import Changelog from './features/changelog/Changelog.astro'
 import DecisionPage from './features/decision/DecisionPage.astro'
 import EntryPage from './features/entry/EntryPage.astro'
+import ExhibitionPage from './features/exhibition/ExhibitionPage.astro'
+import ExhibitionPiece from './features/exhibition/ExhibitionPiece.astro'
+import ExhibitionsIndex from './features/exhibition/ExhibitionsIndex.astro'
+import GalleryRows from './features/galleries/GalleryRows.astro'
+import PickPage from './features/galleries/PickPage.astro'
+import PickRows from './features/galleries/PickRows.astro'
 import AreaEntries from './features/indexes/AreaEntries.astro'
 import AtlasAreas from './features/indexes/AtlasAreas.astro'
 import EntryPageDirections from './features/indexes/EntryPageDirections.astro'
 import LiveContents from './features/indexes/LiveContents.astro'
 import LicenceLinks from './features/licence/LicenceLinks.astro'
+import SystemPage from './features/system/SystemPage.astro'
+import SystemsIndex from './features/system/SystemsIndex.astro'
 
 // Blume's component registry, which Blume reads without running it. `layout` replaces parts of Blume's chrome;
 // `mdx` adds the tags content pages use. Each tag's Markdown form is its serializer in blume.config.ts. A specimen
@@ -26,5 +36,15 @@ export default defineComponents({
     AtlasAreas,
     AreaEntries,
     LicenceLinks,
+    GalleryRows,
+    PickRows,
+    PickPage,
+    AgentAddresses,
+    Changelog,
+    ExhibitionPage,
+    ExhibitionPiece,
+    ExhibitionsIndex,
+    SystemPage,
+    SystemsIndex,
   },
 })

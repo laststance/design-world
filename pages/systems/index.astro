@@ -1,0 +1,32 @@
+---
+/**
+ * The systems' index route, at `/systems`, in the site's own frame at the whole width: a card for each system
+ * ({@link SystemsIndex}).
+ *
+ * Blume mounts it in every build. The index's file (`content/systems/index.mdx`) is a content page at the same
+ * address, so that Blume writes its Markdown copy, its search record and its line in `llms.txt`; it is left out of the
+ * build while no system is written ({@link unpublishedIndexPages}), and this route outranks Blume's own page where
+ * both exist (Astro prefers the more specific route).
+ *
+ * @example
+ * ```text
+ * /systems
+ * ```
+ */
+import SiteLayout from '../../components/SiteLayout.astro'
+import SystemsIndex from '../../features/system/SystemsIndex.astro'
+import {
+  SYSTEMS_LABEL,
+  SYSTEMS_LEAD,
+} from '../../features/system/systems-index.ts'
+---
+
+<SiteLayout
+  description={SYSTEMS_LEAD}
+  frame="whole-width"
+  isListed={true}
+  route="/systems"
+  title={SYSTEMS_LABEL}
+>
+  <SystemsIndex />
+</SiteLayout>
