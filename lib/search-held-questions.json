@@ -260,7 +260,7 @@
   {
     "id": "en-h044",
     "language": "en",
-    "question": "small circle fixed to the lower right of my website that starts a help conversation",
+    "question": "round button pinned in a screen corner that lets visitors talk to customer support",
     "entry": "chat-launcher"
   },
   {
@@ -758,7 +758,7 @@
   {
     "id": "en-h127",
     "language": "en",
-    "question": "no feedback when the pointer rests over a row so users cannot tell it is clickable",
+    "question": "table rows look the same under the mouse cursor so nobody knows they can be pressed",
     "entry": "hover"
   },
   {
@@ -944,7 +944,7 @@
   {
     "id": "en-h158",
     "language": "en",
-    "question": "flat product cards feel lifeless, i want them to lean toward the pointer like a physical object",
+    "question": "make flat shop cards swivel toward the mouse as if they had real depth",
     "entry": "three-d-tilt"
   },
   {
@@ -1094,7 +1094,7 @@
   {
     "id": "en-h183",
     "language": "en",
-    "question": "align different sized text in a row so letters rest on the same invisible line",
+    "question": "how to line up the bottoms of big and small words placed side by side",
     "entry": "baseline"
   },
   {
@@ -1244,7 +1244,7 @@
   {
     "id": "ja-h002",
     "language": "ja",
-    "question": "サイトの隅に人型アイコンがあって、押すと文字サイズや配色を切り替えるパネルが出た",
+    "question": "画面の端に人の形の小さなボタンがあり、タップすると見え方を整える設定が開いた",
     "entry": "accessibility-overlay"
   },
   {
@@ -1292,7 +1292,7 @@
   {
     "id": "ja-h010",
     "language": "ja",
-    "question": "新着記事が次々に追加されていくリストで、読み上げ利用者が今どこを読んでいるか迷子になる",
+    "question": "スクリーンリーダーで聞くと、記事が増え続ける一覧の中で今の位置が分からなくなる",
     "entry": "feed"
   },
   {
@@ -1616,7 +1616,7 @@
   {
     "id": "ja-h064",
     "language": "ja",
-    "question": "入力を始めると、何を書く欄だったのか薄い案内文が消えて忘れてしまうという声がある",
+    "question": "欄に文字を打ち始めると、灰色の説明が消えて、何の項目か思い出せなくなる",
     "entry": "floating-label"
   },
   {
@@ -1628,7 +1628,7 @@
   {
     "id": "ja-h066",
     "language": "ja",
-    "question": "キーボードだけで操作すると今どこを選んでいるのか全然わからなくて迷う",
+    "question": "Tabキーで移動しても、今どのボタンが選ばれているのか見た目で分からない",
     "entry": "focus-ring"
   },
   {
@@ -1802,7 +1802,7 @@
   {
     "id": "ja-h095",
     "language": "ja",
-    "question": "書き出すファイルの名前と置き場所を選ばせたいのに、勝手に決まった場所に入ってしまう",
+    "question": "エクスポートの際に、保存先とファイル名を本人が選べる画面がなくて、自動で保存される",
     "entry": "save-panel"
   },
   {
@@ -2180,7 +2180,7 @@
   {
     "id": "ja-h158",
     "language": "ja",
-    "question": "マウスの位置に合わせてカードが奥行きがあるように斜めを向いて、宙に浮いた板みたい",
+    "question": "カーソルを動かすと、その方向にカードが傾いて立体的に見える動きを作りたい",
     "entry": "three-d-tilt"
   },
   {
@@ -2192,7 +2192,7 @@
   {
     "id": "ja-h160",
     "language": "ja",
-    "question": "カートに入れた商品の合計を確認して、住所とカード情報を入れて購入を確定する画面を作りたい",
+    "question": "通販サイトで、かごの中身を見せて、届け先と支払い方法を選ばせ、注文を完了させたい",
     "entry": "checkout-page"
   },
   {
@@ -2414,7 +2414,7 @@
   {
     "id": "ja-h197",
     "language": "ja",
-    "question": "ページの文字がどれも同じ見た目で、どこから読めばいいかユーザーがわからないと言う",
+    "question": "見出しも本文も同じ大きさと太さで、最初に何を見るべきか利用者が迷っている",
     "entry": "type-hierarchy"
   },
   {
@@ -2444,7 +2444,7 @@
   {
     "id": "ja-h202",
     "language": "ja",
-    "question": "画面に情報や選択肢が多すぎて、ユーザーが頭がいっぱいになって途中でやめてしまう",
+    "question": "表示される項目や選べる数が多くて、考えるのに疲れた人が最後まで進まず離れていく",
     "entry": "cognitive-load"
   },
   {

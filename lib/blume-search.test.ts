@@ -94,6 +94,96 @@ test('matches nothing for a sentence made only of little words, which would othe
   expect(routes).toEqual([])
 })
 
+test('finds pages by the first letters of a little word that is the whole of the query, which a reader types on the way to a longer word', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/animation', 'Animation', ['moving picture']),
+    pageOf('/things/anchor', 'Anchor', ['mooring']),
+    pageOf('/things/lantern', 'Lantern', ['glowing lamp']),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['an'])
+
+  // Assert
+  expect(routes?.toSorted()).toEqual(['/things/anchor', '/things/animation'])
+})
+
+test('matches nothing for a little word that has a space after it, since the reader has finished the word', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/animation', 'Animation', ['moving picture']),
+    pageOf('/things/lantern', 'Lantern', ['glowing lamp']),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['an '])
+
+  // Assert
+  expect(routes).toEqual([])
+})
+
+test('finds the pages that begin with a little word typed whole, such as for, which a reader types on the way to form', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/form', 'Form', ['questionnaire']),
+    pageOf('/things/lantern', 'Lantern', ['glowing lamp']),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['for'])
+
+  // Assert
+  expect(routes).toEqual(['/things/form'])
+})
+
+test('finds the page that spells a word the British way for a question that spells it the American way', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/pencil', 'Pencil', ['grey lead', 'centre mark']),
+    pageOf('/things/lantern', 'Lantern', ['glowing lamp']),
+  ]
+
+  // Act
+  const [grayRoutes] = await searchRoutes(documents, ['gray lead'])
+  const [centerRoutes] = await searchRoutes(documents, ['mark at the center'])
+
+  // Assert
+  expect({ grayRoutes, centerRoutes }).toEqual({
+    grayRoutes: ['/things/pencil'],
+    centerRoutes: ['/things/pencil'],
+  })
+})
+
+test('finds the page that spells a word the American way for a question that spells it the British way', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/pencil', 'Pencil', ['gray lead', 'center mark']),
+    pageOf('/things/lantern', 'Lantern', ['glowing lamp']),
+  ]
+
+  // Act
+  const [greyRoutes] = await searchRoutes(documents, ['grey lead'])
+  const [centreRoutes] = await searchRoutes(documents, ['mark at the centre'])
+
+  // Assert
+  expect({ greyRoutes, centreRoutes }).toEqual({
+    greyRoutes: ['/things/pencil'],
+    centreRoutes: ['/things/pencil'],
+  })
+})
+
+test('marks a word of a result that the question spells the other way', () => {
+  // Arrange
+  const text = 'The grey colour of the centre.'
+
+  // Act
+  const marked = markedWords(text, 'gray color center')
+
+  // Assert
+  expect(marked).toEqual(['grey', 'colour', 'centre'])
+})
+
 test('ranks by the meaningful words of a sentence, whatever little words stand between them', async () => {
   // Arrange
   const documents = [
@@ -249,6 +339,40 @@ test('puts the page that holds two of the three words of the question above a pa
   expect(routes).toEqual(['/things/lamp', '/things/zeppelin'])
 })
 
+test('puts the page that holds all four words of the question once above the page that holds two of them in its keywords and again in its text, because the share of the question a page holds counts squared', async () => {
+  // Arrange
+  const holdsTwoOften = {
+    route: '/things/burner',
+    title: 'Burner',
+    description: 'Burner.',
+    content:
+      'A zeppelin has a wick. Zeppelin wick. Zeppelin wick. Zeppelin wick.',
+    keywords: ['zeppelin', 'wick'],
+  }
+  const holdsAllFour = pageOf(
+    '/things/lamp',
+    'Lamp',
+    ['lantern'],
+    'A lamp holds a zeppelin and a wick and a chimney of glass.',
+  )
+  const filler = [
+    pageOf('/things/rope', 'Rope', ['cord']),
+    pageOf('/things/mast', 'Mast', ['pole']),
+    pageOf('/things/sail', 'Sail', ['canvas']),
+    pageOf('/things/hull', 'Hull', ['keel']),
+    pageOf('/things/deck', 'Deck', ['planks']),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(
+    [holdsTwoOften, holdsAllFour, ...filler],
+    ['zeppelin wick chimney glass'],
+  )
+
+  // Assert
+  expect(routes?.slice(0, 2)).toEqual(['/things/lamp', '/things/burner'])
+})
+
 test('puts the page that holds the one rare word of the question above pages that hold only the words most pages hold', async () => {
   // Arrange
   const documents = [
@@ -332,6 +456,17 @@ test('marks nothing for a question made only of little words', () => {
 
   // Assert
   expect(marked).toEqual([])
+})
+
+test('marks the words that begin with a little word that is the whole of the question, and none of the little words themselves', () => {
+  // Arrange
+  const text = 'An anchor and an animation.'
+
+  // Act
+  const marked = markedWords(text, 'an')
+
+  // Assert
+  expect(marked).toEqual(['anchor', 'animation'])
 })
 
 test('marks a finished word of the question whole and never as the letters that begin a longer word', () => {
@@ -503,6 +638,40 @@ test('finds a page by the English text of its content for a question typed in Ja
   expect(routes?.[0]).toBe('/things/switch')
 })
 
+test('finds a page by the English words of a Japanese word people say instead of the technical name, such as 回る and ぐいっと', async () => {
+  // Arrange
+  const documents = [
+    pageOf(
+      '/things/turntable',
+      'Turntable',
+      ['record player'],
+      'A turntable rotates a record under a needle.',
+    ),
+    pageOf(
+      '/things/lantern',
+      'Lantern',
+      ['glowing lamp'],
+      'A lantern is a lamp with a handle that you carry in the dark.',
+    ),
+  ]
+
+  // Act
+  const [rotating] = await searchRoutes(documents, ['回るもの'])
+  const [dragging] = await searchRoutes(
+    [
+      ...documents,
+      pageOf('/things/rope', 'Rope', ['cord'], 'You drag a rope to pull it.'),
+    ],
+    ['ぐいっとするもの'],
+  )
+
+  // Assert
+  expect({ rotating: rotating?.[0], dragging: dragging?.[0] }).toEqual({
+    rotating: '/things/turntable',
+    dragging: '/things/rope',
+  })
+})
+
 test('finds a page by the English word of a Japanese word of the question and the words that stand for it', async () => {
   // Arrange
   const documents = [
@@ -536,4 +705,47 @@ test('marks only the words of the question, not the words that stand for them', 
 
   // Assert
   expect(marked).toEqual(['large', 'photo'])
+})
+
+test('puts the page whose title is the whole question first, even when it is a list page that ranks at half the relevance', async () => {
+  // Arrange
+  const list = {
+    ...pageOf('/things', 'Things', ['collection']),
+    boost: 0.5,
+  }
+  const documents = [
+    pageOf(
+      '/things/thing-box',
+      'Thing box',
+      ['things', 'thing', 'things in a box'],
+      'A thing box holds things. Things go in, things come out.',
+    ),
+    list,
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['things'])
+
+  // Assert
+  expect(routes).toEqual(['/things', '/things/thing-box'])
+})
+
+test('puts the page whose title is the whole question first when the question spells it the other way', async () => {
+  // Arrange
+  const list = { ...pageOf('/colour', 'Colour', ['hues']), boost: 0.5 }
+  const documents = [
+    pageOf(
+      '/colour/colour-wheel',
+      'Colour wheel',
+      ['colour', 'colour', 'colour'],
+      'A colour wheel orders every colour by hue.',
+    ),
+    list,
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['color'])
+
+  // Assert
+  expect(routes).toEqual(['/colour', '/colour/colour-wheel'])
 })

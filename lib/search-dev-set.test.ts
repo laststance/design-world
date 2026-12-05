@@ -279,6 +279,7 @@ const QUESTION_FILES = {
   first: 'search-dev-questions.json',
   fresh: 'search-fresh-questions.json',
   held: 'search-held-questions.json',
+  reviewers: 'search-reviewers-questions.json',
 } as const
 
 /** The questions of one file of the development set, as the file holds them. */
@@ -290,7 +291,7 @@ function questionsOf(
   )
 }
 
-test('the first set has 243 English and 243 Japanese questions, the fresh set 183 and 183, the held-aside set 206 and 206, each about an entry that exists', () => {
+test('the first set has 243 English and 243 Japanese questions, the fresh set 183 and 183, the held-aside set 206 and 206, the reviewers group 39 and 38, each about an entry that exists', () => {
   // Arrange
   const catalog = loadCatalog()
 
@@ -314,6 +315,7 @@ test('the first set has 243 English and 243 Japanese questions, the fresh set 18
     { name: 'first', english: 243, japanese: 243, withoutEntry: [] },
     { name: 'fresh', english: 183, japanese: 183, withoutEntry: [] },
     { name: 'held', english: 206, japanese: 206, withoutEntry: [] },
+    { name: 'reviewers', english: 39, japanese: 38, withoutEntry: [] },
   ])
 })
 

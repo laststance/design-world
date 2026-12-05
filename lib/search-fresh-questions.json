@@ -374,7 +374,7 @@
   {
     "id": "en-f063",
     "language": "en",
-    "question": "a text box with a little pound sign badge on its left side and a unit label on the right",
+    "question": "entry field with a hash prefix on one end and a measurement suffix on the other",
     "entry": "input-group"
   },
   {
@@ -482,7 +482,7 @@
   {
     "id": "en-f081",
     "language": "en",
-    "question": "customers want a quick one to five score for a product without typing a review",
+    "question": "let buyers mark how good an item is with tapped stars instead of writing text",
     "entry": "rating"
   },
   {
@@ -722,7 +722,7 @@
   {
     "id": "en-f121",
     "language": "en",
-    "question": "sign-in box placed at the midpoint of the viewport with equal space on every side",
+    "question": "login form placed exactly in the centre of the window, equal space on every side",
     "entry": "centering"
   },
   {
@@ -1046,7 +1046,7 @@
   {
     "id": "en-f175",
     "language": "en",
-    "question": "distinctive hand-drawn style lettering on a poster, I want to know which alphabet design it is",
+    "question": "what is the name of this quirky handwritten-looking lettering design I spotted on a flyer",
     "entry": "typeface"
   },
   {
@@ -1130,7 +1130,7 @@
   {
     "id": "ja-f006",
     "language": "ja",
-    "question": "入力欄のプレースホルダーだけで項目名がなく、入力し始めると何を書く欄か忘れてしまう",
+    "question": "薄いお手本の文字しか無く、打ち込むと何の項目か分からなくなる入力フォーム",
     "entry": "form-labels"
   },
   {
@@ -1154,7 +1154,7 @@
   {
     "id": "ja-f010",
     "language": "ja",
-    "question": "ヘッダーのメニューが長くて、タブキーだと毎ページ何十回も押さないと本文に届かない",
+    "question": "キーボードで進むと、毎回メニューの項目を全部飛ばさないと本文まで行けない",
     "entry": "skip-link"
   },
   {
@@ -1256,7 +1256,7 @@
   {
     "id": "ja-f027",
     "language": "ja",
-    "question": "ソースコードの各行の横に、最後に書き換えた人と日時を並べて表示させたい",
+    "question": "コードを一行ずつ、誰がいつ手を入れたのかが分かるようにずらっと見たい",
     "entry": "blame-view"
   },
   {
@@ -1412,7 +1412,7 @@
   {
     "id": "ja-f053",
     "language": "ja",
-    "question": "上端から少し隙間を空けた丸い帯が、スクロールしても追いかけてきてリンクが並んでいた",
+    "question": "端から離れて浮いた角丸のバーが、ページを読み進めても付いてきて項目が並ぶ見た目",
     "entry": "floating-navbar"
   },
   {
@@ -1442,7 +1442,7 @@
   {
     "id": "ja-f058",
     "language": "ja",
-    "question": "画面が狭いので、文字の代わりに意味が伝わる小さな絵柄で表現したい",
+    "question": "狭いスマホの画面で、文字なしでも何の機能か分かる小さな絵にしたい",
     "entry": "icon"
   },
   {
@@ -1466,7 +1466,7 @@
   {
     "id": "ja-f062",
     "language": "ja",
-    "question": "別の画面に移らずに、表のセルをダブルクリックしたらその場で書き換えられるようにしたい",
+    "question": "表の中の値を二回クリックすると、画面を移動せずにそのまま直せる機能が欲しい",
     "entry": "inline-edit"
   },
   {
@@ -2090,7 +2090,7 @@
   {
     "id": "ja-f166",
     "language": "ja",
-    "question": "画面が味気ない。タイトルバーが半透明にぼけて縁がつやつやした、2007年ごろのPC風にしたい",
+    "question": "枠がすりガラスのように透けてぴかぴか光る、2000年代後半のパソコンのような見た目",
     "entry": "windows-aero"
   },
   {

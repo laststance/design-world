@@ -1,7 +1,7 @@
 diff --git a/dist/cli/chunk-8qc6p7b7.js b/dist/cli/chunk-8qc6p7b7.js
 --- a/dist/cli/chunk-8qc6p7b7.js
 +++ b/dist/cli/chunk-8qc6p7b7.js
-@@ -2892,7 +2892,7 @@
+@@ -2892,7 +2892,7 @@ var readUserCss = async (file, outputDir) => {
  var detectNeedsReact = async (root) => {
    const matches = await glob(["**/*.{tsx,jsx}"], {
      cwd: root,
@@ -10,7 +10,7 @@ diff --git a/dist/cli/chunk-8qc6p7b7.js b/dist/cli/chunk-8qc6p7b7.js
      onlyFiles: true
    });
    return matches.length > 0;
-@@ -2902,7 +2902,7 @@
+@@ -2902,7 +2902,7 @@ var READ_CONCURRENCY = 16;
  var detectUsesMath = async (root, staged = []) => {
    const files = await glob(["**/*.{md,mdx}"], {
      cwd: root,
@@ -22,7 +22,7 @@ diff --git a/dist/cli/chunk-8qc6p7b7.js b/dist/cli/chunk-8qc6p7b7.js
 diff --git a/dist/cli/chunk-mpx8er7q.js b/dist/cli/chunk-mpx8er7q.js
 --- a/dist/cli/chunk-mpx8er7q.js
 +++ b/dist/cli/chunk-mpx8er7q.js
-@@ -73,6 +73,7 @@
+@@ -73,6 +73,7 @@ var pageFacets = (page, config) => {
  // src/search/documents.ts
  var HTML_OR_JSX = /<\/?[a-zA-Z][^\n<>]*>|<\/?>/gu;
  var WHITESPACE = /\s+/gu;
@@ -30,7 +30,7 @@ diff --git a/dist/cli/chunk-mpx8er7q.js b/dist/cli/chunk-mpx8er7q.js
  var INLINE_PARENTS = new Set([
    "delete",
    "emphasis",
-@@ -170,7 +171,7 @@
+@@ -170,7 +171,7 @@ var collectText = (node, out, walk) => {
        collectText(child, out, walk);
      }
      if (separatesWords(node)) {
@@ -39,7 +39,7 @@ diff --git a/dist/cli/chunk-mpx8er7q.js b/dist/cli/chunk-mpx8er7q.js
      }
    }
  };
-@@ -187,7 +188,7 @@
+@@ -187,7 +188,7 @@ var collectHeading = (node, out, walk) => {
      const literal = stripped === "" && node.children.length === 1;
      inner.push(literal ? trailing.value : stripped);
    }
@@ -48,7 +48,7 @@ diff --git a/dist/cli/chunk-mpx8er7q.js b/dist/cli/chunk-mpx8er7q.js
  };
  var toPlainText = (markdown, format, walk) => {
    const tree = parseMarkdown(markdown, format);
-@@ -196,7 +197,7 @@
+@@ -196,7 +197,7 @@ var toPlainText = (markdown, format, walk) => {
    }
    const out = [];
    collectText(tree, out, walk);
@@ -60,7 +60,7 @@ diff --git a/dist/cli/chunk-mpx8er7q.js b/dist/cli/chunk-mpx8er7q.js
 diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.astro
 --- a/src/components/layout/Search.astro
 +++ b/src/components/layout/Search.astro
-@@ -138,6 +138,9 @@
+@@ -138,6 +138,9 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          type="search"
        />
        <kbd class={`${kbd} text-[0.7rem]`}>Esc</kbd>
@@ -70,7 +70,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
      </div>
      <div
        class="grid min-h-0 flex-1 md:grid-cols-[22rem_minmax(0,1fr)]"
-@@ -180,6 +183,18 @@
+@@ -180,6 +183,18 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        >
        </div>
      </div>
@@ -89,7 +89,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
      <div
        class="flex items-center justify-between gap-3 border-border border-t px-3 py-2 text-muted-foreground text-xs"
      >
-@@ -211,7 +226,7 @@
+@@ -211,7 +226,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            <span />
          )
        }
@@ -98,7 +98,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
          <span class="flex items-center gap-1">
            <kbd class={`${kbd} text-[0.65rem]`}>↑</kbd>
            <kbd class={`${kbd} text-[0.65rem]`}>↓</kbd>
-@@ -333,6 +348,7 @@
+@@ -333,6 +348,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        results!: HTMLElement;
        message!: HTMLElement;
        preview!: HTMLElement;
@@ -106,7 +106,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
        searchFn: SearchFn | null = null;
        /** Records settled queries and picked results (search/analytics.ts). */
        tracker!: SearchTracker;
-@@ -428,6 +444,7 @@
+@@ -428,6 +444,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          this.results = this.querySelector("[data-blume-search-results]")!;
          this.message = this.querySelector("[data-blume-search-message]")!;
          this.preview = this.querySelector("[data-blume-search-preview]")!;
@@ -114,7 +114,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
          this.assistantEnabled = this.hasAttribute("data-ask");
          // `search.analytics.queries: false` keeps query text off providers.
          this.tracker = createSearchTracker(track, {
-@@ -605,6 +622,28 @@
+@@ -605,6 +622,28 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          this.message.hidden = !text;
        }
  
@@ -143,7 +143,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
        async render() {
          const query = this.input.value.trim();
          this.renderGeneration += 1;
-@@ -613,6 +652,7 @@
+@@ -613,6 +652,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          this.selectedIndex = -1;
          this.results.replaceChildren();
          this.setMessage("");
@@ -151,7 +151,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
  
          if (!query) {
            this.renderFilters([]);
-@@ -694,7 +734,7 @@
+@@ -694,7 +734,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
              this.selectables.push(item);
            }
          } else if (!this.assistantEnabled) {
@@ -163,7 +163,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
 diff --git a/src/components/layout/search/types.ts b/src/components/layout/search/types.ts
 --- a/src/components/layout/search/types.ts
 +++ b/src/components/layout/search/types.ts
-@@ -1,6 +1,12 @@
+@@ -1,6 +1,14 @@
  import { escape } from "html-escaper";
  
 -import { accentInsensitive } from "../../../search/fold.ts";
@@ -173,27 +173,17 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
 +  LATIN_SEPARATOR,
 +  STOP_WORDS,
 +  foldPlural,
++  foldSpelling,
++  isDroppedLittleWord,
 +} from "../../../search/words.ts";
  
  /** A single result rendered in the search dialog. */
  export interface SearchHit {
-@@ -98,38 +104,92 @@
+@@ -98,38 +106,99 @@ export const SEARCH_LIMIT = 12;
   */
  export const RESULT_POOL = 48;
  
 -const WORD_BREAK = /\s+/u;
--
--/**
-- * Split a query into non-empty search tokens, each a regex source that
-- * matches it whatever accents the text carries: the index folds Prüfung to
-- * prufung, so a page found by `prufung` is marked and excerpted there too.
-- */
--const queryTokens = (query: string): string[] =>
--  query
--    .trim()
--    .split(WORD_BREAK)
--    .filter(Boolean)
--    .map((token) => accentInsensitive(token));
 +/**
 + * A word of a Latin text as the index reads it: the letters, digits, `_`, `'`
 + * and `-` of a word (see `LATIN_SEPARATOR`), with the accents and soft hyphens
@@ -220,29 +210,45 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
 +  const pieces = foldLatin(query.toLowerCase()).split(LATIN_SEPARATOR);
 +  const words: QueryWord[] = [];
 +  for (const [position, piece] of pieces.entries()) {
-+    if (piece === "" || STOP_WORDS.has(piece)) {
++    // A lone little word still being typed ("an") is a start of a word, as in the index
++    if (piece === "" || isDroppedLittleWord(piece, pieces)) {
 +      continue;
 +    }
 +    words.push({
 +      isTyped: position === pieces.length - 1,
-+      term: foldPlural(piece),
++      term: foldSpelling(foldPlural(piece)),
 +    });
 +  }
 +  return words;
 +};
-+
-+/**
+ 
+ /**
+- * Split a query into non-empty search tokens, each a regex source that
+- * matches it whatever accents the text carries: the index folds Prüfung to
+- * prufung, so a page found by `prufung` is marked and excerpted there too.
 + * Where the query matches in a text, as `[start, end)` pairs by start: each
 + * word of the text that one of the query's words matches ({@link queryWords}),
 + * whole, and each place where a run of Han, Hiragana or Katakana of the query
 + * stands in the text as it is written.
-+ */
+  */
+-const queryTokens = (query: string): string[] =>
+-  query
+-    .trim()
+-    .split(WORD_BREAK)
+-    .filter(Boolean)
+-    .map((token) => accentInsensitive(token));
 +const matchRanges = (text: string, query: string): [number, number][] => {
 +  const words = queryWords(query);
 +  const ranges: [number, number][] = [];
 +  if (words.length > 0) {
 +    for (const match of text.matchAll(TEXT_WORD)) {
-+      const folded = foldPlural(foldLatin(match[0].toLowerCase()));
++      const folded = foldSpelling(
++        foldPlural(foldLatin(match[0].toLowerCase()))
++      );
++      // A little word is no term of the index, so no query word matched it
++      if (STOP_WORDS.has(folded)) {
++        continue;
++      }
 +      const isMatch = words.some(({ isTyped, term }) =>
 +        isTyped ? folded.startsWith(term) : folded === term
 +      );
@@ -271,14 +277,6 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
 -  const tokens = queryTokens(query);
 -  if (tokens.length === 0) {
 -    return escape(text);
--  }
--  const pattern = new RegExp(`(${tokens.join("|")})`, "giu");
--  return text
--    .split(pattern)
--    .map((segment, index) =>
--      index % 2 === 1 ? `<mark>${escape(segment)}</mark>` : escape(segment)
--    )
--    .join("");
 +  let marked = "";
 +  let cursor = 0;
 +  for (const [start, end] of matchRanges(text, query)) {
@@ -289,18 +287,27 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
 +    const from = Math.max(start, cursor);
 +    marked += `${escape(text.slice(cursor, from))}<mark>${escape(text.slice(from, end))}</mark>`;
 +    cursor = end;
-+  }
+   }
+-  const pattern = new RegExp(`(${tokens.join("|")})`, "giu");
+-  return text
+-    .split(pattern)
+-    .map((segment, index) =>
+-      index % 2 === 1 ? `<mark>${escape(segment)}</mark>` : escape(segment)
+-    )
+-    .join("");
 +  return marked + escape(text.slice(cursor));
  };
  
  // Either a tag-shaped run — an opening `<` with a letter or `/` after it,
-@@ -165,33 +225,40 @@
+@@ -165,33 +234,40 @@ export const sanitizeExcerpt = (html: string): string =>
      .join("");
  
  /**
 - * First index in `text` where any query token matches, ignoring case and
 - * accents.
-- */
++ * First index in `text` where the query matches ({@link matchRanges}), ignoring
++ * case and accents; -1 when nothing matches.
+  */
 -const matchIndex = (text: string, query: string): number => {
 -  const tokens = queryTokens(query);
 -  if (tokens.length === 0) {
@@ -308,13 +315,6 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
 -  }
 -  return text.search(new RegExp(tokens.join("|"), "iu"));
 -};
--
--/**
-- * A plain-text window around the first query match, fenced with ellipses.
-- * Falls back to the head of the text when nothing matches.
-+ * First index in `text` where the query matches ({@link matchRanges}), ignoring
-+ * case and accents; -1 when nothing matches.
-+ */
 +const matchIndex = (text: string, query: string): number =>
 +  matchRanges(text, query)[0]?.[0] ?? -1;
 +
@@ -324,8 +324,10 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
 +/** Whether a cut of `text` just before `at` falls inside a Latin word. */
 +const cutsAWord = (text: string, at: number): boolean =>
 +  WORD_CHARACTER.test(text[at - 1] ?? "") && WORD_CHARACTER.test(text[at] ?? "");
-+
-+/**
+ 
+ /**
+- * A plain-text window around the first query match, fenced with ellipses.
+- * Falls back to the head of the text when nothing matches.
 + * A plain-text window around the first query match, fenced with ellipses and
 + * cut between words, so that no fragment of a word ("on" of "Pagination")
 + * shows, or is marked, as a word. Falls back to the head of the text when
@@ -340,9 +342,6 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
 -  if (index < 0) {
 -    const head = text.slice(0, radius).trim();
 -    return head.length < text.length ? `${head}…` : head;
--  }
--  const start = Math.max(0, index - Math.floor(radius / 3));
--  const end = Math.min(text.length, start + radius);
 +  // Where the match begins, which the window keeps; the head of the text when nothing matches
 +  const keep = Math.max(0, matchIndex(text, query));
 +  let start = Math.max(0, keep - Math.floor(radius / 3));
@@ -352,14 +351,16 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
 +  }
 +  while (end > keep && cutsAWord(text, end)) {
 +    end -= 1;
-+  }
+   }
+-  const start = Math.max(0, index - Math.floor(radius / 3));
+-  const end = Math.min(text.length, start + radius);
    const slice = text.slice(start, end).trim();
    return `${start > 0 ? "…" : ""}${slice}${end < text.length ? "…" : ""}`;
  };
 diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 --- a/src/search/orama-index.ts
 +++ b/src/search/orama-index.ts
-@@ -9,6 +9,15 @@
+@@ -9,6 +9,17 @@ import type {
  } from "@orama/orama";
  
  import { foldLatin, foldLatinTerm, stripSoftHyphens } from "./fold.ts";
@@ -370,12 +371,14 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 +  SYNONYM_MARK,
 +  englishWordsOfJapanese,
 +  foldPlural,
++  foldSpelling,
++  isDroppedLittleWord,
 +  synonymGroupsOf,
 +} from "./words.ts";
  
  /**
   * The minimal document shape both the client-side search dialog and the
-@@ -50,7 +59,12 @@
+@@ -50,7 +61,12 @@ const SCHEMA = {
    // serves every project's facet keys, with `containsAll` matching a filter
    // set. Derived from `facets` at insert time.
    facetTerms: "enum[]",
@@ -389,7 +392,7 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
    locale: "enum",
    route: "string",
    title: "string",
-@@ -65,7 +79,17 @@
+@@ -65,7 +81,17 @@ const toFacetTerms = (facets: Record<string, string>): string[] =>
   * Title and description outrank body text, matching the search dialog; a
   * page's keywords count as much as its title, since its author chose them.
   */
@@ -408,7 +411,7 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
  
  /** Databases holding a boosted page, which rank by boosted score. */
  const boostedDatabases = new WeakSet<AnyOrama>();
-@@ -184,23 +208,97 @@
+@@ -184,24 +210,103 @@ const BIGRAM_SCRIPTS =
  const TERM =
    /[\p{L}\p{M}\p{N}]+(?:(?:['’](?=\p{L})|(?<=\p{N})[.,](?=\p{N}))[\p{L}\p{M}\p{N}]+)*/gu;
  
@@ -466,12 +469,17 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 +    const pieces = foldLatin(raw.toLowerCase()).split(LATIN_SEPARATOR);
 +    const tokens = new Set<string>();
 +    for (const [position, piece] of pieces.entries()) {
-+      if (piece === "" || STOP_WORDS.has(piece)) {
++      // A text drops its little words; a query keeps a lone one (see isDroppedLittleWord)
++      const isLittle =
++        property === undefined
++          ? isDroppedLittleWord(piece, pieces)
++          : STOP_WORDS.has(piece);
++      if (piece === "" || isLittle) {
 +        continue;
 +      }
 +      // Only a query (no property) has a word still being typed: its last
 +      const isTyped = property === undefined && position === pieces.length - 1;
-+      addWordTerms(tokens, foldPlural(piece), isTyped);
++      addWordTerms(tokens, foldSpelling(foldPlural(piece)), isTyped);
 +    }
 +    const text = raw.normalize("NFC");
 +    for (const [run] of text.matchAll(CJK_RUN)) {
@@ -485,14 +493,14 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 +      for (const english of englishWordsOfJapanese(text)) {
 +        // A little word of the vocabulary carries no meaning, as in any English question
 +        if (!STOP_WORDS.has(english)) {
-+          addWordTerms(tokens, foldPlural(english), false);
++          addWordTerms(tokens, foldSpelling(foldPlural(english)), false);
 +        }
 +      }
 +    }
 +    return [...tokens];
 +  },
  });
-+
+ 
 +/**
 + * Add the terms of one English word: the word, whole ({@link WORD_END}) unless
 + * it is still being typed, and the name of each group of words that stand for
@@ -510,10 +518,11 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 +    );
 +  }
 +};
- 
++
  /**
   * Emit every overlapping 2-character window of `run`, or the lone character.
-@@ -352,9 +450,80 @@
+  * Windows are cut by code point: an ideograph outside the basic plane is a
+@@ -352,11 +457,82 @@ const dispatchingTokenizer = (
    return {
      language: standard.language,
      normalizationCache: standard.normalizationCache,
@@ -526,8 +535,8 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 +        property
 +      ),
    };
-+};
-+
+ };
+ 
 +/** A keyword written in Han, Hiragana or Katakana. */
 +const CJK_KEYWORD = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
 +
@@ -593,10 +602,12 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 +    pages.set(row.route, terms);
 +  }
 +  return pages;
- };
- 
++};
++
  /**
-@@ -373,9 +542,10 @@
+  * Build an in-memory Orama full-text index from search documents. Shared by the
+  * Orama client loader (browser), the MCP server, and assistant grounding (Node),
+@@ -373,9 +549,10 @@ export const buildOramaIndex = async (
    documents: OramaDoc[],
    locale?: string
  ): Promise<AnyOrama> => {
@@ -610,7 +621,7 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
    const tokenizer = segmentingTokenizer(locale);
    const translations = tokenizer ? undefined : localeTokenizers(documents);
    let db: AnyOrama;
-@@ -399,6 +569,7 @@
+@@ -399,6 +576,7 @@ export const buildOramaIndex = async (
    if (documents.some((doc) => (doc.boost ?? 1) !== 1)) {
      boostedDatabases.add(db);
    }
@@ -618,10 +629,21 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
    return db;
  };
  
-@@ -475,6 +646,77 @@
+@@ -474,6 +652,106 @@ const rankedHits = async (
+ const boostedScore = (hit: Hit): number =>
    hit.score * (hit.document.boost ?? 1);
  
- /**
++/**
++ * The power the share of the query's weight is raised to in
++ * {@link rerankByCoverage}: 1 would multiply a page's relevance by the share,
++ * 2 by the share squared, so that a page that holds most of what a question
++ * says outranks one that holds half of it a great many times. A question typed
++ * by someone who does not know the name is a handful of loose words, and the
++ * page they mean holds more of them than a neighbour does.
++ */
++const COVERAGE_POWER = 2;
++
++/**
 + * How many matches a query pulls to be re-ranked by {@link rerankByCoverage}
 + * before the limit applies.
 + */
@@ -643,6 +665,19 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 +  }
 +  return false;
 +};
++
++/**
++ * A title or a question as the words of one name: lowercase, the accents
++ * folded, split at {@link LATIN_SEPARATOR}, each word with its plural and its
++ * American spelling folded, so that "Colour", "colours" and "color" are one
++ * name. Equal names mean the question is the title and nothing else.
++ */
++const nameOf = (text: string): string =>
++  foldLatin(text.toLowerCase())
++    .split(LATIN_SEPARATOR)
++    .filter(Boolean)
++    .map((word) => foldSpelling(foldPlural(word)))
++    .join(" ");
 +
 +/**
 + * Rank the matches again by relevance times the share of the query's weight
@@ -687,16 +722,21 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 +      (sum, weight, position) => (holds[position] ? sum + weight : sum),
 +      0
 +    );
-+    return boostedScore(hit) * (heldWeight / totalWeight);
++    return boostedScore(hit) * (heldWeight / totalWeight) ** COVERAGE_POWER;
 +  };
-+  return hits.toSorted((a, b) => valueOf(b) - valueOf(a));
++  const asked = nameOf(term);
++  // A page whose title is the whole question is what the reader named: it comes first, whatever boost its page has
++  const isNamed = (hit: Hit): boolean =>
++    asked !== "" && nameOf(hit.document.title) === asked;
++  return hits.toSorted(
++    (a, b) => Number(isNamed(b)) - Number(isNamed(a)) || valueOf(b) - valueOf(a)
++  );
 +};
 +
-+/**
+ /**
   * Query the index, returning the matching documents (highest-ranked first).
   * `filters` narrows results by exact `where` matches on the enum fields:
-  * `locale` to one language, `contentTypes` to a set of page types, `facets`
-@@ -513,7 +755,8 @@
+@@ -513,7 +791,8 @@ export const queryOramaIndex = async (
    const unfiltered = {
      boost: BOOST,
      limit,
@@ -706,7 +746,7 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
      ...(boostedDatabases.has(db) && { sortBy: byBoostedScore }),
      term,
    };
-@@ -522,8 +765,15 @@
+@@ -522,8 +801,15 @@ export const queryOramaIndex = async (
    const translations = translationTokenizers.get(db);
    if (!translations) {
      const bigrammed = isBigramLanguage(db.tokenizer?.language ?? "");
@@ -728,7 +768,7 @@ diff --git a/src/search/words.ts b/src/search/words.ts
 new file mode 100644
 --- /dev/null
 +++ b/src/search/words.ts
-@@ -0,0 +1,747 @@
+@@ -0,0 +1,1437 @@
 +/**
 + * What the search index and the search dialog both read in a text: where a
 + * Latin word ends, which little words carry no meaning, where a run of Han,
@@ -764,6 +804,25 @@ new file mode 100644
 +  "was", "we", "were", "what", "when", "where", "which", "while", "who",
 +  "whom", "why", "will", "with", "would", "you", "your",
 +]);
++
++/**
++ * Whether a piece of a query is a little word that is dropped: one of
++ * {@link STOP_WORDS}, unless it is the only word of the query. A reader who has
++ * typed "an" or "in" is on the way to "animation" or "inline": the word is
++ * still being typed, and it matches by its first letters like any other last
++ * word. A sentence of little words ("the a of an"), or one little word with a
++ * space after it, has said all it means and matches nothing.
++ *
++ * @param piece - A piece of the query, lowercase and folded.
++ * @param pieces - Every piece of the query, split at {@link LATIN_SEPARATOR}: a query that ends in a separator ends
++ * in an empty piece.
++ */
++export const isDroppedLittleWord = (
++  piece: string,
++  pieces: readonly string[]
++): boolean =>
++  STOP_WORDS.has(piece) &&
++  !(pieces.at(-1) === piece && pieces.filter(Boolean).length === 1);
 +
 +/**
 + * Runs of Han, Hiragana and Katakana (the iteration marks and the prolonged
@@ -805,6 +864,107 @@ new file mode 100644
 +  }
 +  return word.endsWith("s") ? word.slice(0, -1) : word;
 +};
++
++/**
++ * Pairs of an American stem and its British stem, each with the endings the two
++ * take: the spellings of `SPELLING_FAMILIES` in `lib/writing-rules.ts`, which
++ * the site's own sentences follow (`DW3103`). A person who searches types
++ * either spelling, and the page holds the British one.
++ */
++const SPELLING_FAMILIES: readonly (readonly [
++  american: string,
++  british: string,
++  endings: readonly string[],
++])[] = [
++  ['color', 'colour', ['', 's', 'ed', 'ing', 'ful', 'less', 'way', 'ways']],
++  ['behavior', 'behaviour', ['', 's', 'al', 'ally']],
++  ['favor', 'favour', ['', 's', 'ed', 'ing', 'ite', 'ites', 'able']],
++  ['honor', 'honour', ['', 's', 'ed', 'ing', 'able']],
++  ['neighbor', 'neighbour', ['', 's', 'ing', 'hood', 'hoods']],
++  ['humor', 'humour', ['', 's']],
++  ['labor', 'labour', ['', 's', 'ed', 'ing']],
++  ['flavor', 'flavour', ['', 's', 'ed', 'ing']],
++  ['odor', 'odour', ['', 's']],
++  ['rumor', 'rumour', ['', 's']],
++  ['vapor', 'vapour', ['', 's']],
++  ['armor', 'armour', ['', 's', 'ed']],
++  ['harbor', 'harbour', ['', 's']],
++  ['center', 'centre', ['', 's', 'piece', 'pieces', 'line', 'most']],
++  ['gray', 'grey', ['', 's', 'ed', 'ing', 'ish', 'scale', 'ness']],
++  ['theater', 'theatre', ['', 's']],
++  ['fiber', 'fibre', ['', 's']],
++  ['caliber', 'calibre', ['', 's']],
++  ['defense', 'defence', ['', 's']],
++  ['offense', 'offence', ['', 's']],
++  ['pretense', 'pretence', ['', 's']],
++  ['catalog', 'catalogue', ['', 's']],
++  ['analyz', 'analys', ['e', 'es', 'ed', 'ing', 'er', 'ers']],
++  ['aluminum', 'aluminium', ['']],
++  ['artifact', 'artefact', ['', 's']],
++  ['plow', 'plough', ['', 's', 'ed', 'ing']],
++  ['skeptic', 'sceptic', ['', 's', 'al', 'ism']],
++  ['airplane', 'aeroplane', ['', 's']],
++  ['cozy', 'cosy', ['']],
++  ['pajamas', 'pyjamas', ['']],
++  ['sulfur', 'sulphur', ['']],
++  ['maneuver', 'manoeuvre', ['', 's']],
++  ['jewelry', 'jewellery', ['']],
++  ['fulfill', 'fulfil', ['', 's']],
++  ['fulfillment', 'fulfilment', ['']],
++  ['skillful', 'skilful', ['']],
++  ['willful', 'wilful', ['']],
++  ['enrollment', 'enrolment', ['']],
++  ['installment', 'instalment', ['', 's']],
++  ['instill', 'instil', ['', 's']],
++];
++
++/** The words whose British spelling changes more than a stem, as `IRREGULAR_SPELLINGS` of `lib/writing-rules.ts`. */
++const IRREGULAR_SPELLINGS: readonly (readonly [string, string])[] = [
++  ['centered', 'centred'],
++  ['labeled', 'labelled'],
++  ['labeling', 'labelling'],
++  ['canceled', 'cancelled'],
++  ['canceling', 'cancelling'],
++  ['cancelation', 'cancellation'],
++  ['traveled', 'travelled'],
++  ['traveling', 'travelling'],
++  ['traveler', 'traveller'],
++  ['travelers', 'travellers'],
++  ['modeled', 'modelled'],
++  ['modeling', 'modelling'],
++  ['signaled', 'signalled'],
++  ['signaling', 'signalling'],
++  ['channeled', 'channelled'],
++  ['channeling', 'channelling'],
++  ['leveled', 'levelled'],
++  ['leveling', 'levelling'],
++  ['fueled', 'fuelled'],
++  ['fueling', 'fuelling'],
++  ['totaled', 'totalled'],
++  ['totaling', 'totalling'],
++  ['counseled', 'counselled'],
++  ['jeweler', 'jeweller'],
++];
++
++/** Each American spelling and the British spelling it folds to. */
++const BRITISH_OF: ReadonlyMap<string, string> = new Map([
++  ...SPELLING_FAMILIES.flatMap(([american, british, endings]) =>
++    endings.map((ending): [string, string] => [
++      `${american}${ending}`,
++      `${british}${ending}`,
++    ])
++  ),
++  ...IRREGULAR_SPELLINGS,
++]);
++
++/**
++ * Fold an American spelling to the British one ("color" to "colour", "center"
++ * to "centre"), so that a question in either spelling finds the page that
++ * holds the other. Run after {@link foldPlural}, on the index and on the query
++ * alike; a word that is no American spelling comes back as it is.
++ */
++export const foldSpelling = (word: string): string =>
++  BRITISH_OF.get(word) ?? word;
 +
 +/**
 + * Groups of English words that people use for one thing when they describe an
@@ -1455,6 +1615,576 @@ new file mode 100644
 +  ["途中", "middle progress"],
 +  ["始め", "start begin"],
 +  ["終わり", "end finish"],
++  ["ふわり", "soft fade slowly"],
++  ["ふわふわ", "soft float"],
++  ["フワッと", "soft fade slowly"],
++  ["スッと", "smooth quick"],
++  ["すーっと", "smooth slowly"],
++  ["するっと", "smooth slide"],
++  ["ふっと", "fade quick"],
++  ["パッと", "instant quick"],
++  ["ジワッと", "slowly fade"],
++  ["じわじわ", "slowly fade"],
++  ["じんわり", "slowly fade"],
++  ["ゆらゆら", "float slowly"],
++  ["ぐるぐる", "spins rotate loop"],
++  ["クルッと", "spins rotate"],
++  ["ぐりぐり", "drag rotate"],
++  ["ぐいっと", "pull drag"],
++  ["ぬるっと", "smooth slide"],
++  ["さっと", "quick fast"],
++  ["シュッと", "quick slide"],
++  ["ひょこっと", "appear small"],
++  ["ぴょん", "jump bounce"],
++  ["ぽんと", "appear pop-up"],
++  ["ポップ", "pop-up popup"],
++  ["ポップな", "playful bright"],
++  ["ぴったり", "fit exactly"],
++  ["ぴたっと", "sticky fixed stuck"],
++  ["ぎゅうぎゅう", "crowded cramped dense"],
++  ["ごちゃごちゃ", "crowded busy dense"],
++  ["すかすか", "empty space gap"],
++  ["ずらっと", "list row line"],
++  ["びっしり", "dense crowded"],
++  ["ちかちか", "blinking"],
++  ["チカチカ", "blinking blinks"],
++  ["ぴかぴか", "shine glossy glow"],
++  ["ギラギラ", "bright loud saturated"],
++  ["キラキラ", "shine glow"],
++  ["ぼんやり", "faint blur dim"],
++  ["くっきり", "sharp clear contrast"],
++  ["はっきり", "clear clearly visible"],
++  ["うっすら", "faint pale"],
++  ["ほんのり", "faint tint"],
++  ["どっしり", "heavy solid"],
++  ["どんより", "dim dark grey"],
++  ["ざらざら", "texture"],
++  ["つるつる", "smooth glossy"],
++  ["ぷっくり", "raised round soft"],
++  ["ガタガタ", "uneven jumps"],
++  ["カクカク", "jumps sharp"],
++  ["のろのろ", "slow slowly"],
++  ["サクサク", "fast quick smooth"],
++  ["ぐらぐら", "loose moves"],
++  ["ずれる", "shifts offset apart"],
++  ["ズレ", "shifts offset apart"],
++  ["ずらす", "shift moves offset"],
++  ["ぼわっと", "glow blur soft"],
++  ["はみ出", "overflow overflows clipped"],
++  ["あふれ", "overflow overflows"],
++  ["見切れ", "clipped cut cropped"],
++  ["埋もれ", "hidden behind lost"],
++  ["被って", "overlap overlapping covered"],
++  ["かぶさ", "covers overlay covering"],
++  ["覆う", "covers covering"],
++  ["覆い", "covers covering"],
++  ["透け", "see-through transparent translucent"],
++  ["曇りガラス", "frosted glass blur"],
++  ["ボケ", "blur blurred"],
++  ["モザイク", "blur blurred"],
++  ["ブラー", "blur blurs"],
++  ["ギザギザ", "sharp edge edges"],
++  ["ドット", "dot dots"],
++  ["縞模様", "striped pattern"],
++  ["ストライプ", "striped pinstripes"],
++  ["模様", "pattern texture"],
++  ["ふち", "edge border"],
++  ["輪郭", "outline edge"],
++  ["角張", "sharp corner corners"],
++  ["角っこ", "corner corners"],
++  ["四隅", "corners corner"],
++  ["隅に", "corner"],
++  ["片隅", "corner"],
++  ["丸み", "rounded round curve"],
++  ["丸っこい", "round rounded"],
++  ["まん丸", "circle round circular"],
++  ["楕円", "round capsule"],
++  ["カプセル", "capsule pill"],
++  ["縦長", "tall long"],
++  ["横長", "wide long"],
++  ["細長い", "thin long narrow"],
++  ["正方形", "square"],
++  ["長方形", "rectangle rectangular"],
++  ["三角", "triangle"],
++  ["バツ", "cross close"],
++  ["星マーク", "star stars rating"],
++  ["赤丸", "red dot badge"],
++  ["青い丸", "blue dot unread"],
++  ["三本線", "hamburger menu"],
++  ["三点", "dots ellipsis menu"],
++  ["下向き", "down arrow"],
++  ["端っこ", "edge corner"],
++  ["端に", "edge"],
++  ["画面の端", "edge screen"],
++  ["外側", "outside outer"],
++  ["内側", "inside inner"],
++  ["周り", "around"],
++  ["すぐ横", "beside next"],
++  ["真下", "below beneath"],
++  ["真上", "above"],
++  ["隣に", "beside next neighbours"],
++  ["手前", "front above"],
++  ["後ろ", "behind"],
++  ["背面", "behind layer"],
++  ["斜め", "angle angles"],
++  ["傾き", "angle angles"],
++  ["上下", "top bottom"],
++  ["左右", "left right sides"],
++  ["横向き", "orientation horizontal"],
++  ["縦向き", "orientation vertical"],
++  ["縦方向", "vertical"],
++  ["横方向", "horizontal"],
++  ["縦スクロール", "vertical scroll"],
++  ["横スクロール", "horizontal scroll"],
++  ["縦書き", "vertical text"],
++  ["横書き", "horizontal text"],
++  ["縦並び", "vertical stack column"],
++  ["横並び", "row horizontal side-by-side"],
++  ["一番上", "top"],
++  ["一番下", "bottom"],
++  ["先頭", "top first start"],
++  ["末尾", "end last"],
++  ["画面下", "bottom edge"],
++  ["画面の上", "top edge"],
++  ["横幅", "width widths"],
++  ["回す", "rotate turn dial wheel"],
++  ["回る", "spins rotate"],
++  ["ダイヤル", "dial wheel"],
++  ["ルーレット", "drum wheel"],
++  ["裏返", "flip flips"],
++  ["めくる", "flip slide paging"],
++  ["畳む", "fold collapse"],
++  ["広がる", "expands grows"],
++  ["縮まる", "shrinks"],
++  ["膨ら", "grows expands"],
++  ["せり上が", "rises slides raises"],
++  ["下から", "bottom slides"],
++  ["上から", "top slides"],
++  ["横から", "side slides"],
++  ["滑る", "slide slides"],
++  ["スライド", "slide slides"],
++  ["引っ込", "hides collapse"],
++  ["収納", "collapsed hidden"],
++  ["隠し", "hide hidden"],
++  ["見せない", "hide hidden"],
++  ["非表示", "hide hidden"],
++  ["浮き上", "raised rises float"],
++  ["出っ張", "raised edge"],
++  ["飛び出", "pop-up appear jump"],
++  ["沈む", "pressed inset"],
++  ["凹み", "inset pressed"],
++  ["光っ", "glow shine"],
++  ["ネオン", "glow bright"],
++  ["ツヤ", "gloss glossy"],
++  ["テカテカ", "glossy gloss shine"],
++  ["マット", "flat plain"],
++  ["フラット", "flat"],
++  ["段差", "elevation depth raised"],
++  ["浮遊", "float floating"],
++  ["厚み", "thickness depth"],
++  ["重い", "heavy slow"],
++  ["もっさり", "slow"],
++  ["素早", "quick fast"],
++  ["遅く", "slow slowly"],
++  ["ゆったり", "slow calm generous"],
++  ["余裕", "room generous space"],
++  ["窮屈", "cramped tight crowded"],
++  ["詰まっ", "cramped crowded dense"],
++  ["スペース", "space spaces"],
++  ["密度", "density dense"],
++  ["間延び", "loose gaps spaced"],
++  ["ちょうど", "exact exactly fit"],
++  ["均一", "equal even"],
++  ["同じ幅", "same width equal"],
++  ["幅いっぱい", "full-width fills"],
++  ["端から端", "full-width edge"],
++  ["画面いっぱい", "full screen fills"],
++  ["迷子", "lost path breadcrumbs"],
++  ["迷う", "lost guess clear"],
++  ["迷い", "lost guess"],
++  ["見落と", "miss notice attention"],
++  ["見逃", "miss notice attention"],
++  ["気づかない", "notice miss attention"],
++  ["誤操作", "mistake mistakes"],
++  ["誤タップ", "mistaken tap mistake"],
++  ["うっかり", "mistake undone"],
++  ["取り返し", "undone destructive confirm"],
++  ["戻せな", "undone destructive"],
++  ["読みにく", "readable readability legibility"],
++  ["読みづら", "readable readability legibility"],
++  ["読めない", "readable legibility contrast"],
++  ["見づらい", "readability contrast"],
++  ["見にくい", "readability contrast"],
++  ["見えにく", "faint contrast visible"],
++  ["見えない", "invisible hidden contrast"],
++  ["目が見えない", "sight vision reader"],
++  ["小さすぎ", "small tiny target"],
++  ["大きすぎ", "large big"],
++  ["邪魔", "covers blocks dismiss"],
++  ["何度も", "repeats repeated"],
++  ["派手", "loud saturated bright"],
++  ["地味", "plain quiet flat"],
++  ["まぶしい", "glare bright"],
++  ["わかりにくい", "clear understanding"],
++  ["分かりにくい", "clear understanding"],
++  ["ひと目", "glance scan"],
++  ["探す", "find search"],
++  ["見つけ", "find"],
++  ["見つからない", "find missing search"],
++  ["たどり着", "reach find path"],
++  ["行き止まり", "empty back error"],
++  ["行き先", "destination destinations"],
++  ["今いる", "current path trail"],
++  ["最初から", "start first reset"],
++  ["閉じられない", "dismiss close escape trap"],
++  ["抜け出", "escape trap"],
++  ["出られない", "trap escape close"],
++  ["固まっ", "stuck busy wait"],
++  ["反応しない", "disabled feedback"],
++  ["押しても", "nothing disabled feedback"],
++  ["何も起き", "nothing feedback"],
++  ["送れない", "send disabled error"],
++  ["送ったか", "sent confirmation"],
++  ["保存された", "saved success"],
++  ["未保存", "unsaved save"],
++  ["保存し忘れ", "unsaved save"],
++  ["失われ", "lost unsaved"],
++  ["入力ミス", "typing mistake error"],
++  ["打ち間違", "typing mistake"],
++  ["空欄", "empty blank field"],
++  ["未入力", "empty required field"],
++  ["必須", "required"],
++  ["任意", "optional"],
++  ["文字数", "count characters limit"],
++  ["上限", "limit maximum"],
++  ["下限", "minimum limit"],
++  ["桁数", "digits digit"],
++  ["電話番号", "phone number digits"],
++  ["カード番号", "number digits payment"],
++  ["暗証番号", "number digits password"],
++  ["認証コード", "one-time codes"],
++  ["伏せ字", "password hidden dots"],
++  ["自動入力", "autofill autocomplete"],
++  ["サジェスト", "suggestions autocomplete"],
++  ["オートコンプリート", "autocomplete"],
++  ["入力中", "typing"],
++  ["多すぎ", "crowded dense"],
++  ["選択肢", "choices options"],
++  ["オプション", "options option"],
++  ["どちらか", "either choice"],
++  ["決定", "confirm submit"],
++  ["適用", "apply applied"],
++  ["リセット", "reset"],
++  ["チェックを外", "checked ticked"],
++  ["オンオフ", "switch toggle off"],
++  ["使えない", "disabled unavailable"],
++  ["戻りた", "back return history"],
++  ["消す", "delete remove hide"],
++  ["消して", "delete remove hide"],
++  ["二本指", "two finger gesture"],
++  ["ダブルタップ", "double tap"],
++  ["連打", "repeated press"],
++  ["長く押", "long press hold"],
++  ["押し続け", "hold press"],
++  ["ピンチ", "pinch zoom"],
++  ["触る", "touch"],
++  ["指で", "finger touch"],
++  ["親指", "thumb reach"],
++  ["片手", "thumb reach hand"],
++  ["届かない", "reach reachable"],
++  ["手が届", "reach thumb"],
++  ["なぞる", "drag gesture"],
++  ["引きずっ", "drag dragging"],
++  ["持ち上げ", "drag lift lifts"],
++  ["取っ手", "handle handles"],
++  ["ハンドル", "handle"],
++  ["押された", "pressed active"],
++  ["選ばれ", "selected chosen"],
++  ["選ん", "chosen selected"],
++  ["離し", "drop hold"],
++  ["押している間", "while held pressed"],
++  ["押した後", "after pressed"],
++  ["カチッ", "click"],
++  ["ポチ", "click press"],
++  ["びよーん", "stretch bounce"],
++  ["ぷるぷる", "bounce soft"],
++  ["にゅっと", "slides appear"],
++  ["パカッ", "opens open"],
++  ["どーん", "big large prominent"],
++  ["でかい", "big large"],
++  ["ちっちゃ", "small tiny"],
++  ["極小", "tiny smallest"],
++  ["コンパクト", "compact"],
++  ["跳ね返", "bounce"],
++  ["オーバーシュート", "overshoot"],
++  ["イージング", "easing curve"],
++  ["緩急", "easing curve"],
++  ["加速", "easing faster"],
++  ["減速", "easing slows"],
++  ["カーブ", "curve curves"],
++  ["曲線", "curve curves"],
++  ["円弧", "arc curve"],
++  ["罫線", "line divider"],
++  ["横線", "line divider"],
++  ["フリック", "swipes gesture"],
++  ["ロングタップ", "long press hold"],
++  ["マルチタッチ", "touch multiple gesture"],
++  ["ジェスチャー", "gesture gestures"],
++  ["スクロールバー", "scrollbar"],
++  ["手応え", "feedback"],
++  ["フィードバック", "feedback"],
++  ["バイブレーション", "feedback touch"],
++  ["エフェクト", "effect effects"],
++  ["止まる", "stop stops"],
++  ["止める", "stop pause"],
++  ["ループ", "loop loops repeat"],
++  ["終わらない", "continuous loop"],
++  ["一回だけ", "once"],
++  ["リズム", "rhythm"],
++  ["タイミング", "timing"],
++  ["時間差", "delay offset"],
++  ["遅れ", "delay later"],
++  ["だんだん", "slowly"],
++  ["徐々に", "slowly"],
++  ["少しずつ", "slowly step"],
++  ["一瞬", "instant moment quick"],
++  ["一気に", "instant quick"],
++  ["急に", "instant jumps"],
++  ["目立たな", "quiet faint"],
++  ["控えめ", "quiet calm faint"],
++  ["注目", "attention prominent highlight"],
++  ["斜め読み", "scan scanning"],
++  ["俯瞰", "overview"],
++  ["概要", "overview summary"],
++  ["目を引", "attention prominent"],
++  ["スマフォ", "phone mobile"],
++  ["ケータイ", "phone mobile"],
++  ["モバイル", "mobile phone"],
++  ["腕時計", "watch clock"],
++  ["タッチパネル", "touch screen"],
++  ["解像度", "pixels density"],
++  ["画面の幅", "viewport width"],
++  ["狭くなる", "narrows narrow"],
++  ["広くなる", "wider"],
++  ["リサイズ", "resize resizable"],
++  ["スクリーンリーダー", "reader announces assistive"],
++  ["支援技術", "assistive technology"],
++  ["バリアフリー", "accessibility accessible"],
++  ["誰でも", "everyone anyone accessible"],
++  ["弱視", "vision magnifier"],
++  ["拡大鏡", "magnifier zoom"],
++  ["聞こえ", "hears audio sound"],
++  ["ミュート", "sound volume"],
++  ["色盲", "colour vision"],
++  ["モノクロ", "greyscale"],
++  ["酔い", "reduced motion"],
++  ["アニメを止", "stop pause animation"],
++  ["タブキー", "key keyboard focus"],
++  ["エスケープ", "escape key"],
++  ["矢印キー", "arrow keys"],
++  ["キー操作", "keys keyboard"],
++  ["青い枠", "focus ring outline blue"],
++  ["ジャンプ", "jump jumps"],
++  ["上に戻", "top back return"],
++  ["赤い", "red"],
++  ["赤色", "red"],
++  ["赤字", "red error warning"],
++  ["青い", "blue"],
++  ["青色", "blue"],
++  ["緑色", "green"],
++  ["黄色", "yellow amber"],
++  ["オレンジ", "amber warning"],
++  ["白い", "white"],
++  ["黒い", "black"],
++  ["黒地", "black dark background"],
++  ["白地", "white background"],
++  ["真っ白", "white blank empty"],
++  ["グレー", "grey gray"],
++  ["グレーアウト", "disabled dimmed grey"],
++  ["淡い", "pale faint light"],
++  ["パステル", "pale soft tint"],
++  ["鮮やか", "saturated bright"],
++  ["くすみ", "grey pale"],
++  ["蛍光", "bright glow saturated"],
++  ["色合い", "tone tint colour"],
++  ["色付き", "coloured tinted"],
++  ["色分け", "colour category"],
++  ["色の組み合わせ", "palette contrast"],
++  ["濃淡", "tone shade"],
++  ["明暗", "contrast shade"],
++  ["ダークモード", "dark mode theme"],
++  ["ライトモード", "light mode theme"],
++  ["夜間", "night"],
++  ["薄く", "faint pale dim"],
++  ["濃く", "dark deep"],
++  ["明るく", "bright light"],
++  ["明るさ", "bright light"],
++  ["色が変わ", "colour changes"],
++  ["目に優しい", "calm quiet soft"],
++  ["優しい", "soft friendly"],
++  ["柔らかい", "soft"],
++  ["やわらか", "soft"],
++  ["シャープ", "sharp"],
++  ["かわいい", "playful friendly"],
++  ["シンプル", "plain simple minimal"],
++  ["ミニマル", "minimal minimalism"],
++  ["スッキリ", "clean tidy minimal"],
++  ["すっきり", "clean tidy minimal"],
++  ["整った", "tidy aligned"],
++  ["揃っ", "aligned"],
++  ["バラバラ", "uneven apart"],
++  ["ばらつき", "uneven"],
++  ["統一", "consistent same"],
++  ["似た", "similar alike"],
++  ["レトロ", "retro nostalgic"],
++  ["懐かしい", "nostalgic retro"],
++  ["古い", "old dated older"],
++  ["デフォルト", "default"],
++  ["よくある", "common usual"],
++  ["定番", "common standard"],
++  ["直感", "natural easy"],
++  ["安心", "safe trust"],
++  ["遊び心", "playful"],
++  ["並び替", "sort order"],
++  ["ソート", "sort sorted"],
++  ["新しい順", "newest order sort"],
++  ["入れ替", "swap reorder"],
++  ["置き換", "replaces replace"],
++  ["絞っ", "filter narrow"],
++  ["フィルター", "filter filters"],
++  ["結果", "results result"],
++  ["変わる", "changes"],
++  ["変わっ", "changed changes"],
++  ["編集", "edit editing editable"],
++  ["更新", "update reload"],
++  ["再読み込み", "reload loading"],
++  ["再試行", "retry"],
++  ["もう一度", "retry again"],
++  ["接続", "connected online"],
++  ["つながらない", "error retry connected"],
++  ["準備中", "loading ready"],
++  ["処理中", "busy loading progress"],
++  ["実行中", "busy running progress"],
++  ["待ち", "wait waiting"],
++  ["終わった", "done finished complete"],
++  ["追加", "add adding"],
++  ["プラス", "plus"],
++  ["マイナス", "minus negative"],
++  ["料金", "price pricing"],
++  ["価格", "price"],
++  ["無料", "free"],
++  ["セール", "sale sales"],
++  ["注文", "checkout purchase"],
++  ["予約", "booking calendar date"],
++  ["申し込", "sign-up form submit"],
++  ["解約", "cancel account"],
++  ["買う", "purchase shopping"],
++  ["棒グラフ", "bar chart"],
++  ["ドーナツ", "donut chart"],
++  ["表形式", "table rows columns"],
++  ["行と列", "rows columns"],
++  ["比較", "compare comparison"],
++  ["見比べ", "compare"],
++  ["ツールチップ", "tooltip tooltips"],
++  ["ポップオーバー", "popover"],
++  ["ドロワー", "drawer"],
++  ["ボトムシート", "sheet bottom"],
++  ["トースト", "toast"],
++  ["スナックバー", "toast"],
++  ["バナー", "banner"],
++  ["オーバーレイ", "overlay backdrop"],
++  ["暗幕", "backdrop scrim dim"],
++  ["チップ", "chip chips"],
++  ["スピナー", "spinner"],
++  ["ローディング", "loading"],
++  ["メーター", "meter"],
++  ["ステッパー", "stepper"],
++  ["ブレッドクラム", "breadcrumb"],
++  ["ページネーション", "pagination"],
++  ["ハンバーガー", "hamburger menu"],
++  ["フローティング", "floating"],
++  ["スティッキー", "sticky"],
++  ["ピン留め", "pinned pin"],
++  ["ロック", "locked lock"],
++  ["鍵マーク", "locked lock"],
++  ["目のマーク", "visibility show hide"],
++  ["歯車", "settings"],
++  ["虫眼鏡", "search"],
++  ["ゴミ箱", "delete bin remove"],
++  ["ホーム", "home"],
++  ["人型", "profile avatar account"],
++  ["シルエット", "silhouette avatar"],
++  ["クエスチョン", "question help"],
++  ["びっくりマーク", "warning alert"],
++  ["マーク", "mark marker"],
++  ["目印", "marker mark"],
++  ["信号", "traffic signal colours"],
++  ["カウントダウン", "timer count"],
++  ["タイマー", "timer"],
++  ["レイヤー", "layer layers"],
++  ["シャドウ", "shadow shadows"],
++  ["囲む", "outline border box"],
++  ["付箋", "note notes"],
++  ["ハイライト", "highlight highlighted"],
++  ["マーカー", "highlight marker"],
++  ["アンダーライン", "underline underlined"],
++  ["額縁", "frame border"],
++  ["外枠", "frame border outer"],
++  ["ふきだし", "bubble"],
++  ["ウェイト", "weight"],
++  ["ボールド", "bold"],
++  ["イタリック", "italic"],
++  ["セリフ", "serif serifs"],
++  ["サンセリフ", "sans-serif sans"],
++  ["モノスペース", "monospace"],
++  ["トラッキング", "tracking"],
++  ["カーニング", "spacing tracking letters"],
++  ["リーディング", "leading"],
++  ["インデント", "indent indented"],
++  ["ブロッククォート", "blockquote"],
++  ["アスタリスク", "required marker"],
++  ["記号", "symbol"],
++  ["文字サイズ", "font size text"],
++  ["フォントサイズ", "font size"],
++  ["字体", "typeface font"],
++  ["字の形", "letterforms typeface glyph"],
++  ["筆記体", "script italic"],
++  ["桁揃え", "tabular digits aligned"],
++  ["数字の幅", "tabular digits width"],
++  ["アルファベット", "letters latin"],
++  ["大文字小文字", "capitals lowercase"],
++  ["イニシャル", "initials avatar"],
++  ["アバター", "avatar"],
++  ["顔写真", "avatar photo profile"],
++  ["長すぎ", "long truncated overflow"],
++  ["文字が切れ", "truncated clipped ellipsis"],
++  ["行の長さ", "line length measure"],
++  ["一行", "one-line line"],
++  ["二行", "two lines"],
++  ["複数行", "multiple lines textarea"],
++  ["長文", "paragraph long text"],
++  ["太く", "bold thick heavy"],
++  ["細く", "thin"],
++  ["大きく", "large big larger"],
++  ["小さく", "small smaller"],
++  ["大きめ", "larger large"],
++  ["小さめ", "smaller small"],
++  ["ヒーロー", "hero"],
++  ["画像の上", "image over text overlay"],
++  ["タイル", "tiles tile"],
++  ["二列", "columns two-column"],
++  ["一列", "single column"],
++  ["二分割", "split halves"],
++  ["入れ子", "nested"],
++  ["ツリー", "tree"],
++  ["グループ", "group groups"],
++  ["カテゴリ", "category categories"],
++  ["一括", "multiple multi-select"],
++  ["まとめて", "group multiple"],
++  ["ドラム", "drum wheel"],
++  ["トップページ", "homepage home landing"],
++  ["管理画面", "admin dashboard"],
++  ["マイページ", "account profile"],
 +];
 +
 +/**

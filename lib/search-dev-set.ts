@@ -23,9 +23,9 @@ const DEV_QUESTION = z.strictObject({
   /**
    * The question's id: its language, then its number. An `f` before the number marks a fresh question (written from
    * the title and the area of its entry alone, and read while tuning); an `h` marks a held-aside one (measured once,
-   * never read while tuning).
+   * never read while tuning); an `r` marks a description a reviewer typed into the deployed search box.
    */
-  id: z.string().regex(/^(?:en|ja)-[fh]?\d{3}$/u),
+  id: z.string().regex(/^(?:en|ja)-[fhr]?\d{3}$/u),
   language: z.enum(LANGUAGES),
   /** The words typed into the search box. */
   question: z.string().min(1),

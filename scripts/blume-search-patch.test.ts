@@ -94,6 +94,16 @@ test("Blume's search ranks the matches again by the share of the question's weig
       'Math.log(1 + (pages.size - count + 0.5) / (count + 0.5))',
     ),
     dividesByTheWholeWeight: code.includes('heldWeight / totalWeight'),
+    raisesTheShareToAPower: code.includes(
+      '(heldWeight / totalWeight) ** COVERAGE_POWER',
+    ),
+    squaresTheShare: code.includes('const COVERAGE_POWER = 2;'),
+    putsTheNamedPageFirst:
+      code.includes('nameOf(hit.document.title) === asked') &&
+      code.includes('Number(isNamed(b)) - Number(isNamed(a))'),
+    foldsNamesLikeWords: code.includes(
+      '.map((word) => foldSpelling(foldPlural(word)))',
+    ),
   }
 
   // Assert
@@ -103,6 +113,10 @@ test("Blume's search ranks the matches again by the share of the question's weig
     pullsAWidePool: true,
     weighsATermByItsRarity: true,
     dividesByTheWholeWeight: true,
+    raisesTheShareToAPower: true,
+    squaresTheShare: true,
+    putsTheNamedPageFirst: true,
+    foldsNamesLikeWords: true,
   })
 })
 
@@ -150,7 +164,18 @@ test("Blume's search dialog marks a word the way the index matches it: the index
     marksReadThemFromThere: marks.includes(
       '} from "../../../search/words.ts";',
     ),
-    marksDropTheLittleWords: marks.includes('STOP_WORDS.has(piece)'),
+    marksDropTheLittleWords: marks.includes(
+      'isDroppedLittleWord(piece, pieces)',
+    ),
+    marksKeepALoneLittleWordAsAStart: words.includes(
+      'pieces.at(-1) === piece && pieces.filter(Boolean).length === 1',
+    ),
+    marksLeaveLittleWordsOfATextUnmarked: marks.includes(
+      'STOP_WORDS.has(folded)',
+    ),
+    indexKeepsALoneLittleWordOfAQuery: index.includes(
+      'property === undefined\n          ? isDroppedLittleWord(piece, pieces)',
+    ),
     marksLeaveTheTypedWordOpen: marks.includes(
       'isTyped: position === pieces.length - 1',
     ),
@@ -170,6 +195,9 @@ test("Blume's search dialog marks a word the way the index matches it: the index
     indexReadsThemFromThere: true,
     marksReadThemFromThere: true,
     marksDropTheLittleWords: true,
+    marksKeepALoneLittleWordAsAStart: true,
+    marksLeaveLittleWordsOfATextUnmarked: true,
+    indexKeepsALoneLittleWordOfAQuery: true,
     marksLeaveTheTypedWordOpen: true,
     marksFoldPlurals: true,
     marksNoLongerSplitOnSpaces: true,
@@ -327,5 +355,27 @@ test("Blume's search keeps each word of a synonym group in the form the index fo
     groupsWithOneWord: [],
     oneCharacterKeywords: [...'丸枠影絵縁'].toSorted(),
     repeatedKeywords: [],
+  })
+})
+
+test("Blume's search folds every American spelling that the site's writing rule turns into British to that British spelling, so that a question in either spelling finds the page that holds the other", async () => {
+  // Arrange
+  const { BRITISH_OF } = await import('../lib/writing-rules.ts')
+  const words: { foldSpelling: (word: string) => string } = await import(
+    BLUME_SEARCH_WORDS.href
+  )
+
+  // Act
+  const notFolded = [...BRITISH_OF].filter(
+    ([american, british]) => words.foldSpelling(american) !== british,
+  )
+  const changesABritishWord = [...BRITISH_OF.values()].filter(
+    (british) => words.foldSpelling(british) !== british,
+  )
+
+  // Assert
+  expect({ notFolded, changesABritishWord }).toEqual({
+    notFolded: [],
+    changesABritishWord: [],
   })
 })
