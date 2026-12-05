@@ -1,0 +1,471 @@
+<main class="sp" id="sp-top">
+  <svg class="lg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <symbol id="lg-mark" viewBox="0 0 350 160">
+      <rect x="0" y="0" width="40" height="160" />
+      <polygon points="25.86,81.86 101.86,5.86 130.14,34.14 54.14,110.14" />
+      <polygon points="25.86,110.14 54.14,81.86 132.28,160 75.72,160" />
+      <path
+        fill-rule="evenodd"
+        d="M190 0H290A60 60 0 0 1 350 60V160H210A20 20 0 0 1 190 140ZM230 40H310V120H230Z"
+      />
+    </symbol>
+  </svg>
+
+  <div class="lg-bar">
+    <h1 class="lg-title">Mark construction sheet</h1>
+    <div class="lg-switches">
+      <label class="lg-switch">
+        <input class="vh" id="lg-guides" type="checkbox" checked />
+        <span class="lg-track" aria-hidden="true"
+          ><span class="lg-knob"></span
+        ></span>
+        <span class="lg-switch-text">Guides</span>
+      </label>
+      <label class="lg-switch">
+        <input class="vh" id="lg-radii" type="checkbox" checked />
+        <span class="lg-track" aria-hidden="true"
+          ><span class="lg-knob"></span
+        ></span>
+        <span class="lg-switch-text">Radii</span>
+      </label>
+    </div>
+  </div>
+
+  <figure class="lg-sheet">
+    <svg
+      class="lg-draw"
+      viewBox="0 0 480 240"
+      role="img"
+      aria-labelledby="lg-t lg-d"
+    >
+      <title id="lg-t">A two-part mark and the measures it is built from</title>
+      <desc id="lg-d">
+        A tall stem with a rising arm and a falling leg, beside a square ring
+        with one rounded corner at its top right and a smaller one at its
+        bottom left. Every bar is 40 units wide, the arm and the leg lie at 45
+        degrees, and the two corners have radii of 60 and 20.
+      </desc>
+      <g class="lg-guides" aria-hidden="true">
+        <g class="lg-line">
+          <line x1="40" y1="0" x2="40" y2="240" />
+          <line x1="80" y1="0" x2="80" y2="240" />
+          <line x1="230" y1="0" x2="230" y2="240" />
+          <line x1="270" y1="0" x2="270" y2="240" />
+          <line x1="350" y1="0" x2="350" y2="240" />
+          <line x1="390" y1="0" x2="390" y2="240" />
+          <line x1="0" y1="40" x2="480" y2="40" />
+          <line x1="0" y1="80" x2="480" y2="80" />
+          <line x1="0" y1="160" x2="480" y2="160" />
+          <line x1="0" y1="200" x2="480" y2="200" />
+          <line x1="-20" y1="236" x2="260" y2="-44" class="lg-diag" />
+          <line x1="-20" y1="244" x2="236" y2="-12" class="lg-diag" />
+        </g>
+        <text class="lg-label" x="120" y="230">45°</text>
+        <text class="lg-label" x="46" y="26">40</text>
+      </g>
+      <g transform="translate(40 40)" class="lg-markfill">
+        <use href="#lg-mark" width="350" height="160" />
+      </g>
+      <g class="lg-radii" aria-hidden="true">
+        <circle class="lg-disc" cx="250" cy="180" r="20" />
+        <circle class="lg-disc" cx="330" cy="100" r="60" />
+        <text class="lg-label lg-on-disc" x="250" y="185" text-anchor="middle">
+          20
+        </text>
+        <text class="lg-label lg-on-disc" x="330" y="105" text-anchor="middle">
+          60
+        </text>
+      </g>
+    </svg>
+    <figcaption class="lg-cap">
+      One stroke width of 40, one angle of 45° and two radii, 20 and 60.
+    </figcaption>
+  </figure>
+
+  <ul class="lg-measures" aria-label="Measures of the mark">
+    <li><span class="lg-m-name">Stroke</span> 40 units, on every bar</li>
+    <li><span class="lg-m-name">Angle</span> 45°, for the arm and the leg</li>
+    <li><span class="lg-m-name">Radius A</span> 20 units, bottom left of the ring</li>
+    <li><span class="lg-m-name">Radius B</span> 60 units, top right of the ring</li>
+  </ul>
+
+  <section class="lg-size" aria-labelledby="lg-sizehead">
+    <h2 class="lg-keyhead" id="lg-sizehead">At the sizes it is used</h2>
+    <div class="lg-sizes" role="img" aria-label="The mark at 48, 32 and 20 pixels high">
+      <svg class="lg-s48" viewBox="0 0 350 160"><use href="#lg-mark" /></svg>
+      <svg class="lg-s32" viewBox="0 0 350 160"><use href="#lg-mark" /></svg>
+      <svg class="lg-s20" viewBox="0 0 350 160"><use href="#lg-mark" /></svg>
+    </div>
+  </section>
+
+  <section class="lg-key" aria-labelledby="lg-keyhead">
+    <h2 class="lg-keyhead" id="lg-keyhead">States</h2>
+    <ul class="lg-states">
+      <li>
+        <span class="lg-mini" aria-hidden="true"
+          ><svg viewBox="0 0 350 160"><use href="#lg-mark" /></svg
+        ></span>
+        <span class="lg-state-name">Mark only</span>
+        <span class="lg-state-note">Both switches off: the finished mark.</span>
+      </li>
+      <li>
+        <span class="lg-mini lg-mini-guides" aria-hidden="true"
+          ><svg viewBox="0 0 350 160"><use href="#lg-mark" /></svg
+        ></span>
+        <span class="lg-state-name">Guides on</span>
+        <span class="lg-state-note">Pink lines show the bands and the angle.</span>
+      </li>
+      <li>
+        <span class="lg-mini lg-mini-radii" aria-hidden="true"
+          ><svg viewBox="0 0 350 160"><use href="#lg-mark" /></svg
+        ></span>
+        <span class="lg-state-name">Radii on</span>
+        <span class="lg-state-note">Two discs show the corner radii.</span>
+      </li>
+      <li>
+        <span class="lg-mini lg-mini-dark" aria-hidden="true"
+          ><span class="lg-pick"
+            ><span class="lg-pick-track"><span class="lg-pick-knob"></span></span
+            ><span class="lg-pick-word">Guides</span></span
+          ></span
+        >
+        <span class="lg-state-name">Switch focus</span>
+        <span class="lg-state-note">A double ring stands off the switch.</span>
+      </li>
+    </ul>
+  </section>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 16px;
+    text-align: left;
+    color: #f5f5f5;
+    font-family: 'Albert Sans', ui-sans-serif, system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1,
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp figure {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lg-defs {
+    position: absolute;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  /* The real checkbox fills its switch, so that a finger lands on it and a browser scrolls to the switch itself */
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp .lg-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+  }
+  .sp .lg-title {
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .lg-switches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+  }
+  .sp .lg-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 4px;
+    cursor: pointer;
+  }
+  .sp .lg-switch:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+  .sp .lg-track {
+    position: relative;
+    flex: none;
+    width: 44px;
+    height: 26px;
+    border: 1px solid #7a7a7a;
+    border-radius: 13px;
+    background: #1f1f1f;
+  }
+  .sp .lg-knob {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #d4d4d4;
+  }
+  .sp .lg-switch:has(input:checked) .lg-track {
+    border-color: #7cb7ff;
+    background: #1d3558;
+  }
+  .sp .lg-switch:has(input:checked) .lg-knob {
+    translate: 18px 0;
+    background: #fff;
+  }
+  .sp .lg-switch-text {
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  /* The sheet is a light drawing board, as a printed guide is: a dark mark, pink guide lines, dark red numbers */
+  .sp .lg-sheet {
+    display: grid;
+    gap: 8px;
+    padding: 12px;
+    border-radius: 14px;
+    background: #f6f5f2;
+    color: #1d1d1f;
+  }
+  .sp .lg-draw {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
+  }
+  .sp .lg-markfill {
+    fill: #141414;
+  }
+  .sp .lg-line line {
+    stroke: #ff8da0;
+    stroke-width: 1.5;
+  }
+  .sp .lg-line .lg-diag {
+    stroke-dasharray: 6 5;
+  }
+  .sp .lg-label {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 20px;
+    fill: #9d1230;
+  }
+  .sp .lg-disc {
+    fill: rgba(190, 30, 60, 0.4);
+    stroke: #be1e3c;
+    stroke-width: 1.5;
+  }
+  .sp .lg-on-disc {
+    fill: #fff;
+    font-weight: 500;
+  }
+  .sp .lg-cap {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #4a4a4f;
+  }
+  /* The two switches hide a layer of the drawing */
+  .sp:not(:has(#lg-guides:checked)) .lg-guides {
+    display: none;
+  }
+  .sp:not(:has(#lg-radii:checked)) .lg-radii {
+    display: none;
+  }
+
+  .sp .lg-measures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 6px 16px;
+    font-size: 0.875rem;
+    color: #d4d4d4;
+  }
+  .sp .lg-m-name {
+    display: block;
+    font-weight: 600;
+    color: #fff;
+  }
+  .sp .lg-keyhead {
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .lg-sizes {
+    display: flex;
+    align-items: end;
+    gap: 24px;
+    padding: 16px;
+    border-radius: 12px;
+    background: #181818;
+  }
+  .sp .lg-sizes svg {
+    display: block;
+    flex: none;
+    fill: #f5f5f5;
+  }
+  .sp .lg-s48 {
+    width: 105px;
+    height: 48px;
+  }
+  .sp .lg-s32 {
+    width: 70px;
+    height: 32px;
+  }
+  .sp .lg-s20 {
+    width: 44px;
+    height: 20px;
+  }
+
+  /* The key: each state held still as a picture that takes no focus */
+  .sp .lg-states {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: 12px;
+    align-items: start;
+  }
+  .sp .lg-states li {
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    min-width: 0;
+  }
+  .sp .lg-mini {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 72px;
+    padding: 10px;
+    border-radius: 10px;
+    background: #f6f5f2;
+  }
+  .sp .lg-mini svg {
+    width: 100%;
+    max-width: 120px;
+    height: 100%;
+    fill: #141414;
+  }
+  .sp .lg-mini-guides {
+    background:
+      linear-gradient(90deg, transparent 29%, #ff8da0 29% 30%, transparent 30% 70%, #ff8da0 70% 71%, transparent 71%),
+      linear-gradient(0deg, transparent 19%, #ff8da0 19% 20%, transparent 20% 80%, #ff8da0 80% 81%, transparent 81%),
+      #f6f5f2;
+  }
+  .sp .lg-mini-radii::after {
+    content: '';
+    position: absolute;
+    right: 28%;
+    top: 22%;
+    width: 22px;
+    height: 22px;
+    border: 1.5px solid #be1e3c;
+    border-radius: 50%;
+    background: rgba(190, 30, 60, 0.4);
+  }
+  .sp .lg-mini-dark {
+    background: #181818;
+  }
+  .sp .lg-pick {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px;
+    border-radius: 8px;
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #fff;
+  }
+  .sp .lg-pick-track {
+    position: relative;
+    width: 36px;
+    height: 20px;
+    border: 1px solid #7cb7ff;
+    border-radius: 10px;
+    background: #1d3558;
+  }
+  .sp .lg-pick-knob {
+    position: absolute;
+    top: 2px;
+    left: 18px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+  }
+  .sp .lg-state-name {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #fff;
+  }
+  .sp .lg-state-note {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+
+  /* A press darkens the switch for every reader; the give of its word is motion */
+  .sp .lg-switch:active {
+    filter: brightness(0.82);
+  }
+  @media (hover: hover) {
+    .sp .lg-switch:hover .lg-track {
+      border-color: #b3b3b3;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .lg-switch {
+      transition: filter 150ms ease-out;
+    }
+    .sp .lg-track {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out;
+    }
+    .sp .lg-knob {
+      transition: translate 150ms ease-out;
+    }
+    .sp .lg-switch-text {
+      transition: scale 150ms ease-out;
+      transform-origin: left center;
+    }
+    .sp .lg-switch:active .lg-switch-text {
+      scale: 0.96;
+    }
+  }
+</style>

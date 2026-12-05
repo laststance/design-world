@@ -1,0 +1,377 @@
+<main class="sp" id="sp-top">
+  <svg class="cl-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <symbol id="cl-paw" viewBox="0 0 24 24">
+      <circle cx="6" cy="10" r="2.2" />
+      <circle cx="10" cy="6.2" r="2.4" />
+      <circle cx="14.4" cy="6.2" r="2.4" />
+      <circle cx="18.4" cy="10" r="2.2" />
+      <path
+        d="M12 12.2c-3 0-6 3.6-6 6 0 1.6 1.4 2.6 3 2.4 1-.1 1.7-.5 3-.5s2 .4 3 .5c1.6.2 3-.8 3-2.4 0-2.4-3-6-6-6z"
+      />
+    </symbol>
+  </svg>
+
+  <a
+    class="cl-corner cl-link"
+    href="#sp-top"
+    aria-label="View the source on the code host"
+    data-specimen-start=""
+  >
+    <span class="cl-fill"></span>
+    <svg class="cl-paw" viewBox="0 0 24 24" aria-hidden="true">
+      <use href="#cl-paw" />
+    </svg>
+  </a>
+
+  <header class="cl-head">
+    <span class="cl-brand">Alder docs</span>
+    <button class="cl-menu" type="button" aria-label="Open menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 7h16M4 12h16M4 17h16" />
+      </svg>
+    </button>
+  </header>
+
+  <h1 class="cl-title">A page with a corner link</h1>
+  <p class="cl-text">
+    The mark in the top right corner is a link to the source. It is fixed to
+    the window: scroll this page and it stays where it is, while the header
+    keeps its own controls clear of it.
+  </p>
+  <ul class="cl-rules">
+    <li>
+      <span class="cl-rule-name">No room</span>
+      It is out of the flow, so nothing on the page moves to make space.
+    </li>
+    <li>
+      <span class="cl-rule-name">Clear</span>
+      The menu button stands left of the corner's footprint, never under it.
+    </li>
+    <li>
+      <span class="cl-rule-name">Whole triangle</span>
+      The link area is the triangle, at least 44 by 44 px inside it.
+    </li>
+  </ul>
+  <p class="cl-text">
+    Scroll on. The corner stays in the same place on screen, whatever is
+    under it.
+  </p>
+  <div class="cl-filler" aria-hidden="true"></div>
+
+  <section class="cl-key" aria-labelledby="cl-keyhead">
+    <h2 class="cl-keyhead" id="cl-keyhead">States and treatments</h2>
+    <ul class="cl-states">
+      <li>
+        <span class="cl-pagepic cl-page-dark" aria-hidden="true"
+          ><span class="cl-pic"
+            ><span class="cl-fill"></span
+            ><svg class="cl-paw" viewBox="0 0 24 24"><use href="#cl-paw" /></svg></span
+        ></span>
+        <span class="cl-state-name">Dark mark on bright triangle</span>
+        <span class="cl-state-note">Loud: for a quiet dark page.</span>
+      </li>
+      <li>
+        <span class="cl-pagepic cl-page-busy" aria-hidden="true"
+          ><span class="cl-pic cl-pic-dark"
+            ><span class="cl-fill"></span
+            ><svg class="cl-paw" viewBox="0 0 24 24"><use href="#cl-paw" /></svg></span
+        ></span>
+        <span class="cl-state-name">Light mark on dark triangle</span>
+        <span class="cl-state-note">Stays legible over a busy picture.</span>
+      </li>
+      <li>
+        <span class="cl-pagepic cl-page-dark" aria-hidden="true"
+          ><span class="cl-pic cl-pic-hover"
+            ><span class="cl-fill"></span
+            ><svg class="cl-paw" viewBox="0 0 24 24"><use href="#cl-paw" /></svg></span
+        ></span>
+        <span class="cl-state-name">Hover</span>
+        <span class="cl-state-note">The fill brightens and the mark leans out.</span>
+      </li>
+      <li>
+        <span class="cl-pagepic cl-page-dark" aria-hidden="true"
+          ><span class="cl-pic cl-pic-focus"
+            ><span class="cl-fill"></span
+            ><svg class="cl-paw" viewBox="0 0 24 24"><use href="#cl-paw" /></svg></span
+        ></span>
+        <span class="cl-state-name">Focus</span>
+        <span class="cl-state-note">A blue ring runs inside the cut edge.</span>
+      </li>
+      <li>
+        <span class="cl-pagepic cl-page-dark" aria-hidden="true"
+          ><span class="cl-pic cl-pic-press"
+            ><span class="cl-fill"></span
+            ><svg class="cl-paw" viewBox="0 0 24 24"><use href="#cl-paw" /></svg></span
+        ></span>
+        <span class="cl-state-name">Press</span>
+        <span class="cl-state-note">The fill darkens and the mark gives a little.</span>
+      </li>
+    </ul>
+  </section>
+</main>
+<style>
+  .sp {
+    --cl-size: 112px;
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 16px;
+    text-align: left;
+    color: #f5f5f5;
+    font-family: 'Albert Sans', ui-sans-serif, system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1,
+  .sp h2,
+  .sp p,
+  .sp ul {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .cl-defs {
+    position: absolute;
+  }
+
+  /* The link: a square fixed to the window's top right corner, and only its triangle is the link */
+  .sp .cl-corner {
+    position: fixed;
+    top: 0;
+    right: 0;
+    z-index: 5;
+    display: block;
+    width: var(--cl-size);
+    height: var(--cl-size);
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+    background: #3fd0b8;
+    color: #101418;
+    text-decoration: none;
+  }
+  .sp .cl-fill {
+    position: absolute;
+    inset: 0;
+    background: #3fd0b8;
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+  }
+  .sp .cl-paw {
+    position: absolute;
+    top: calc(var(--cl-size) * 0.18);
+    right: calc(var(--cl-size) * 0.18);
+    width: calc(var(--cl-size) * 0.32);
+    height: calc(var(--cl-size) * 0.32);
+    fill: #101418;
+    rotate: 45deg;
+  }
+  /* The focus ring runs inside the cut edge, since a clip would cut an outline off the link */
+  .sp .cl-corner:focus-visible {
+    outline: none;
+    background: #7cb7ff;
+  }
+  .sp .cl-corner:focus-visible .cl-fill {
+    clip-path: polygon(11px 0, 100% 0, 100% calc(100% - 11px));
+  }
+
+  /* The mock page: its header keeps its controls out of the corner's footprint */
+  .sp .cl-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 56px;
+    padding-right: calc(var(--cl-size) - 40px);
+    border-bottom: 1px solid #2e2e2e;
+  }
+  .sp .cl-brand {
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+  .sp .cl-menu {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    cursor: pointer;
+  }
+  .sp .cl-menu svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .sp .cl-title {
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp .cl-text {
+    max-width: 38rem;
+    color: #d4d4d4;
+  }
+  .sp .cl-rules {
+    display: grid;
+    gap: 8px;
+    max-width: 38rem;
+    color: #d4d4d4;
+  }
+  .sp .cl-rule-name {
+    display: inline-block;
+    min-width: 7.5rem;
+    margin-right: 4px;
+    font-weight: 600;
+    color: #fff;
+  }
+  .sp .cl-filler {
+    height: 160px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #1f1f1f, #141414);
+  }
+
+  /* The key: each state held still, as a small page with its own corner, that takes no focus */
+  .sp .cl-keyhead {
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .cl-states {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+    gap: 12px;
+    align-items: start;
+  }
+  .sp .cl-states li {
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    min-width: 0;
+  }
+  .sp .cl-pagepic {
+    position: relative;
+    display: block;
+    height: 88px;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .sp .cl-page-dark {
+    background: #141418;
+    border: 1px solid #2e2e2e;
+  }
+  .sp .cl-page-busy {
+    background:
+      radial-gradient(circle at 18% 95%, transparent 26px, #101010 26px 31px, transparent 31px),
+      radial-gradient(circle at 72% 8%, transparent 20px, #101010 20px 25px, transparent 25px),
+      linear-gradient(115deg, #7fe3c8 0 42%, #9a7cf5 42% 100%);
+  }
+  .sp .cl-pic {
+    --cl-size: 56px;
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: var(--cl-size);
+    height: var(--cl-size);
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+    background: #3fd0b8;
+  }
+  .sp .cl-pic-dark {
+    background: #1c1a2e;
+  }
+  .sp .cl-pic-dark .cl-fill {
+    background: #1c1a2e;
+  }
+  .sp .cl-pic-dark .cl-paw {
+    fill: #f5f5f5;
+  }
+  .sp .cl-pic-hover .cl-fill {
+    background: #6be6d1;
+  }
+  .sp .cl-pic-hover .cl-paw {
+    translate: 2px -2px;
+  }
+  .sp .cl-pic-focus {
+    background: #7cb7ff;
+  }
+  .sp .cl-pic-focus .cl-fill {
+    clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px));
+  }
+  .sp .cl-pic-press {
+    filter: brightness(0.82);
+  }
+  .sp .cl-pic-press .cl-paw {
+    scale: 0.96;
+  }
+  .sp .cl-state-name {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #fff;
+  }
+  .sp .cl-state-note {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+
+  /* A pointer that hovers brightens the fill and leans the mark out; a tap leaves nothing lit */
+  @media (hover: hover) {
+    .sp .cl-corner:hover .cl-fill {
+      background: #6be6d1;
+    }
+    .sp .cl-menu:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
+  }
+  /* A press darkens the corner and the button for every reader, motion or not; the give of the mark is motion */
+  .sp .cl-corner:active,
+  .sp .cl-menu:active {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .cl-fill,
+    .sp .cl-menu {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        filter 150ms ease-out;
+    }
+    .sp .cl-corner {
+      transition: filter 150ms ease-out;
+    }
+    .sp .cl-paw {
+      transition:
+        translate 150ms ease-out,
+        scale 150ms ease-out;
+    }
+    .sp .cl-corner:hover .cl-paw {
+      translate: 2px -2px;
+    }
+    .sp .cl-corner:active .cl-paw {
+      scale: 0.96;
+    }
+  }
+
+  /* A narrow window shrinks the corner to 88 px, which still holds a 44 px square, and clears the menu button */
+  @media (max-width: 40rem) {
+    .sp {
+      --cl-size: 88px;
+    }
+  }
+  /* A touch screen has no hover: the corner keeps its size and the press is the answer */
+</style>

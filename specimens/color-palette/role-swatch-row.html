@@ -1,0 +1,434 @@
+<main class="sp" id="sp-top">
+  <h1 class="rs-title">Palette of the Alder app</h1>
+  <fieldset class="rs-set">
+    <legend class="vh">
+      Choose a swatch to read its code and the contrast of its label
+    </legend>
+    <div class="rs-row">
+      <label class="rs-sw rs-s1">
+        <input class="vh" id="rs-p1" type="radio" name="rs-pick" checked />
+        <span class="rs-role">Primary</span>
+        <span class="rs-foot">
+          <span class="rs-num" aria-hidden="true">1</span>
+          <span class="rs-code">#4a2fd6</span>
+        </span>
+        <span class="rs-ratio">White label <span class="rs-nb">7.9 to 1</span></span>
+        <span class="rs-on">Selected</span>
+      </label>
+      <label class="rs-sw rs-s2">
+        <input class="vh" id="rs-p2" type="radio" name="rs-pick" />
+        <span class="rs-role">Primary dark</span>
+        <span class="rs-foot">
+          <span class="rs-num" aria-hidden="true">2</span>
+          <span class="rs-code">#2a1a8a</span>
+        </span>
+        <span class="rs-ratio">White label <span class="rs-nb">13.0 to 1</span></span>
+        <span class="rs-on">Selected</span>
+      </label>
+      <label class="rs-sw rs-s3">
+        <input class="vh" id="rs-p3" type="radio" name="rs-pick" />
+        <span class="rs-role">Accent</span>
+        <span class="rs-foot">
+          <span class="rs-num" aria-hidden="true">3</span>
+          <span class="rs-code">#3fd0b8</span>
+        </span>
+        <span class="rs-ratio">Dark label <span class="rs-nb">9.6 to 1</span></span>
+        <span class="rs-on">Selected</span>
+      </label>
+      <label class="rs-sw rs-s4">
+        <input class="vh" id="rs-p4" type="radio" name="rs-pick" />
+        <span class="rs-role">Accent dark</span>
+        <span class="rs-foot">
+          <span class="rs-num" aria-hidden="true">4</span>
+          <span class="rs-code">#0f6e66</span>
+        </span>
+        <span class="rs-ratio">White label <span class="rs-nb">6.1 to 1</span></span>
+        <span class="rs-on">Selected</span>
+      </label>
+    </div>
+  </fieldset>
+  <p class="rs-detail rs-d1">
+    <strong>1 Primary</strong> carries the main button and the links. Its label
+    is white, because white on #4a2fd6 reads at 7.9 to 1.
+  </p>
+  <p class="rs-detail rs-d2">
+    <strong>2 Primary dark</strong> is for the pressed state and the app bar.
+    Its label is white, at 13.0 to 1.
+  </p>
+  <p class="rs-detail rs-d3">
+    <strong>3 Accent</strong> marks what is new or on. Its label flips to the
+    dark ink, because white on #3fd0b8 would read at only 1.9 to 1.
+  </p>
+  <p class="rs-detail rs-d4">
+    <strong>4 Accent dark</strong> is the accent for text on a light page. Its
+    label is white, at 6.1 to 1.
+  </p>
+
+  <section class="rs-key" aria-labelledby="rs-keyhead">
+    <h2 class="rs-keyhead" id="rs-keyhead">States of a swatch</h2>
+    <ul class="rs-states">
+      <li>
+        <span class="rs-mini rs-m-rest" aria-hidden="true"
+          ><span class="rs-mini-role">Primary</span
+          ><span class="rs-mini-code">#4a2fd6</span></span
+        >
+        <span class="rs-state-name">Rest</span>
+        <span class="rs-state-note"
+          >Role, number and code stand on the swatch.</span
+        >
+      </li>
+      <li>
+        <span class="rs-mini rs-m-hover" aria-hidden="true"
+          ><span class="rs-mini-role">Primary</span
+          ><span class="rs-mini-code">#4a2fd6</span></span
+        >
+        <span class="rs-state-name">Hover</span>
+        <span class="rs-state-note"
+          >It lifts a little where a pointer hovers.</span
+        >
+      </li>
+      <li>
+        <span class="rs-mini rs-m-focus" aria-hidden="true"
+          ><span class="rs-mini-role">Primary</span
+          ><span class="rs-mini-code">#4a2fd6</span></span
+        >
+        <span class="rs-state-name">Focus</span>
+        <span class="rs-state-note"
+          >A double ring stands off it for the keyboard.</span
+        >
+      </li>
+      <li>
+        <span class="rs-mini rs-m-press" aria-hidden="true"
+          ><span class="rs-mini-role">Primary</span
+          ><span class="rs-mini-code">#4a2fd6</span></span
+        >
+        <span class="rs-state-name">Press</span>
+        <span class="rs-state-note"
+          >The swatch darkens while it is held.</span
+        >
+      </li>
+      <li>
+        <span class="rs-mini rs-m-chosen" aria-hidden="true"
+          ><span class="rs-mini-role">Primary</span
+          ><span class="rs-mini-code">#4a2fd6</span
+          ><span class="rs-mini-tag">Selected</span></span
+        >
+        <span class="rs-state-name">Selected</span>
+        <span class="rs-state-note"
+          >A rule and the word Selected, never colour alone.</span
+        >
+      </li>
+    </ul>
+  </section>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 16px;
+    text-align: left;
+    color: #f5f5f5;
+    font-family: 'Albert Sans', ui-sans-serif, system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1,
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp fieldset,
+  .sp legend {
+    margin: 0;
+  }
+  .sp ul,
+  .sp fieldset {
+    padding: 0;
+    border: 0;
+    list-style: none;
+    min-width: 0;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  /* The real radio fills its swatch, so that a finger lands on it and a browser scrolls to the swatch itself */
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp .rs-title {
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+
+  /* The four swatches: four across, two by two on a narrow window */
+  .sp .rs-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .sp .rs-sw {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr auto auto;
+    gap: 4px;
+    min-height: 168px;
+    padding: 16px;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+  }
+  .sp .rs-s1 {
+    background: #4a2fd6;
+    color: #fff;
+  }
+  .sp .rs-s2 {
+    background: #2a1a8a;
+    color: #fff;
+  }
+  .sp .rs-s3 {
+    background: #3fd0b8;
+    color: #101418;
+  }
+  .sp .rs-s4 {
+    background: #0f6e66;
+    color: #fff;
+  }
+  .sp .rs-role {
+    font-size: 1rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .sp .rs-foot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    grid-row: 3;
+  }
+  /* The number badge takes the label's colour, with the swatch's colour as its ink */
+  .sp .rs-num {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+  .sp .rs-s1 .rs-num {
+    background: #fff;
+    color: #4a2fd6;
+  }
+  .sp .rs-s2 .rs-num {
+    background: #fff;
+    color: #2a1a8a;
+  }
+  .sp .rs-s3 .rs-num {
+    background: #101418;
+    color: #3fd0b8;
+  }
+  .sp .rs-s4 .rs-num {
+    background: #fff;
+    color: #0f6e66;
+  }
+  .sp .rs-code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+  .sp .rs-ratio {
+    grid-row: 4;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+  .sp .rs-nb {
+    white-space: nowrap;
+  }
+  .sp .rs-on {
+    display: none;
+    grid-row: 2;
+    align-self: start;
+    justify-self: start;
+    margin-top: 4px;
+    padding: 0 8px;
+    border: 1px solid currentcolor;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    font-weight: 600;
+  }
+  .sp .rs-sw:has(input:checked) {
+    box-shadow: inset 0 -6px 0 currentcolor;
+  }
+  .sp .rs-sw:has(input:checked) .rs-on {
+    display: block;
+  }
+  .sp .rs-sw:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: -6px;
+    z-index: 1;
+  }
+
+  /* The sentence under the row follows the chosen swatch: one is shown at a time */
+  .sp .rs-detail {
+    display: none;
+    max-width: 38rem;
+    color: #d4d4d4;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .sp .rs-detail strong {
+    color: #fff;
+    font-weight: 600;
+  }
+  .sp:has(#rs-p1:checked) .rs-d1,
+  .sp:has(#rs-p2:checked) .rs-d2,
+  .sp:has(#rs-p3:checked) .rs-d3,
+  .sp:has(#rs-p4:checked) .rs-d4 {
+    display: block;
+  }
+
+  /* The key: each state of a swatch held still, as a picture that takes no focus */
+  .sp .rs-keyhead {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+    margin-bottom: 8px;
+  }
+  .sp .rs-states {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    gap: 12px;
+    align-items: start;
+  }
+  .sp .rs-states li {
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    min-width: 0;
+  }
+  .sp .rs-mini {
+    position: relative;
+    display: grid;
+    align-content: space-between;
+    min-height: 72px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #4a2fd6;
+    color: #fff;
+  }
+  .sp .rs-mini-role {
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .sp .rs-mini-code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.75rem;
+  }
+  .sp .rs-mini-tag {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: 0 6px;
+    border: 1px solid #fff;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .sp .rs-m-hover {
+    background: #5a40e0;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+  }
+  .sp .rs-m-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .rs-m-press {
+    filter: brightness(0.82);
+  }
+  .sp .rs-m-press .rs-mini-role,
+  .sp .rs-m-press .rs-mini-code {
+    scale: 0.96;
+    transform-origin: left center;
+  }
+  .sp .rs-m-chosen {
+    box-shadow: inset 0 -5px 0 #fff;
+  }
+  .sp .rs-state-name {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #fff;
+  }
+  .sp .rs-state-note {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+
+  /* A pointer that hovers lifts the swatch; a tap leaves nothing lit */
+  @media (hover: hover) {
+    .sp .rs-sw:hover {
+      filter: brightness(1.12);
+    }
+  }
+  /* A press darkens the swatch for every reader, motion or not; the give of its words is motion */
+  .sp .rs-sw:active {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .rs-sw {
+      transition: filter 150ms ease-out;
+    }
+    .sp .rs-role,
+    .sp .rs-foot,
+    .sp .rs-ratio {
+      transition: scale 150ms ease-out;
+      transform-origin: left center;
+    }
+    .sp .rs-sw:active .rs-role,
+    .sp .rs-sw:active .rs-foot,
+    .sp .rs-sw:active .rs-ratio {
+      scale: 0.96;
+    }
+  }
+
+  /* On a touch screen a swatch is a 44 px target at the least, which its height already gives */
+  @media (max-width: 40rem) {
+    .sp .rs-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .sp .rs-sw {
+      min-height: 132px;
+    }
+  }
+</style>

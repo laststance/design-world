@@ -158,7 +158,11 @@
     "specimens/calendar/BookingCalendar.tsx",
     "specimens/color-picker/AccentPicker.tsx",
     "specimens/image-well/ProfilePictureWell.tsx",
-    "specimens/rich-text-editor/NoteEditor.tsx"
+    "specimens/rich-text-editor/NoteEditor.tsx",
+    "specimens/dark-mode/AutoLightDark.tsx",
+    "specimens/express-checkout/WalletFirstModal.tsx",
+    "specimens/scheduler/WeekGrid.tsx",
+    "specimens/three-d-tilt/KeepsakeCard.tsx"
   ],
   "boundaries": {
     "zones": [
