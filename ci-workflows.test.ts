@@ -992,6 +992,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     ipad: '/@chromium|@desktop/u',
   })
   expect(taggedIn).toEqual({
+    'advanced-search.spec.ts': ['@desktop', '@desktop'],
     'first-screen.spec.ts': ['@desktop', '@desktop'],
     'file-upload.spec.ts': ['@desktop'],
     'header.spec.ts': ['@chromium'],

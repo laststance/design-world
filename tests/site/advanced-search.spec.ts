@@ -1,8 +1,9 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
+import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The page of the advanced search specimen, which the tests open on its own. */
 const SEARCH_PAGE = '/specimens/property-filter--form-and-query-line'
@@ -688,7 +689,11 @@ test('after a change the results area shows the wait and stays busy, the live re
 }) => {
   // Arrange
   await page.setViewportSize({ width: 1280, height: 800 })
+  await page.clock.install()
   await openSearch(page)
+  // The page's timers stand still from here, so that the wait of the search does not end while a slower browser, or a
+  // loaded machine, fills the two fields: the wait is then judged where it stands, and ended by the test
+  await page.clock.pauseAt(Date.now() + 1_000)
 
   // Act
   await fieldOf(page, 'From this account').fill('@ana ')
@@ -702,6 +707,11 @@ test('after a change the results area shows the wait and stays busy, the live re
     'aria-busy',
     'true',
   )
+
+  // Act
+  await page.clock.runFor(1_000)
+
+  // Assert
   await expect(page.locator('[data-search-phase]')).toHaveText('Results')
   await expect(page.getByRole('status')).toHaveText('3 results.')
   await expect(page.getByRole('region', { name: 'Results' })).toHaveAttribute(
@@ -742,13 +752,13 @@ test('a keyboard alone reaches the query line, clears the form, builds a search 
   await openSearch(page)
 
   // Act
-  await page.keyboard.press('Tab')
+  await pressTabToControl(page)
   const firstStop = await page.evaluate(
     () => document.activeElement?.textContent,
   )
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   await expect(lineOf(page)).toBeFocused()
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   await expect(page.getByRole('button', { name: 'Clear all' })).toBeFocused()
   await page.keyboard.press('Enter')
 
@@ -761,8 +771,8 @@ test('a keyboard alone reaches the query line, clears the form, builds a search 
   await page.keyboard.type('lang:es')
   await page.keyboard.press('Enter')
   await expect(page.getByRole('status')).toHaveText('5 results.')
-  await page.keyboard.press('Tab')
-  await page.keyboard.press('Tab')
+  await pressTab(page)
+  await pressTab(page)
   await expect(
     page.getByRole('button', { name: 'Remove in Spanish' }),
   ).toBeFocused()
@@ -773,20 +783,20 @@ test('a keyboard alone reaches the query line, clears the form, builds a search 
   await expect(lineOf(page)).toBeFocused()
 
   // Act
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   await expect(fieldOf(page, 'All of these words')).toBeFocused()
   await page.keyboard.type('design system')
-  await page.keyboard.press('Tab')
-  await page.keyboard.press('Tab')
-  await page.keyboard.press('Tab')
-  await page.keyboard.press('Tab')
-  await page.keyboard.press('Tab')
+  await pressTab(page)
+  await pressTab(page)
+  await pressTab(page)
+  await pressTab(page)
+  await pressTab(page)
   await expect(fieldOf(page, 'Language')).toBeFocused()
   await page.keyboard.press('E')
-  await page.keyboard.press('Tab')
-  await page.keyboard.press('Tab')
-  await page.keyboard.press('Tab')
-  await page.keyboard.press('Tab')
+  await pressTab(page)
+  await pressTab(page)
+  await pressTab(page)
+  await pressTab(page)
   await expect(fieldOf(page, 'Minimum replies')).toBeFocused()
   await page.keyboard.type('4')
 
@@ -817,7 +827,7 @@ test('a keyboard alone reaches the date field after the counts, and a negative c
   await page.keyboard.type('-2')
   // Tab goes from the last count into the From date. The order of a date field's parts is the browser's own, and follows
   // the language of the computer, so the day is entered whole
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   await expect(fieldOf(page, 'From date')).toBeFocused()
   await fieldOf(page, 'From date').fill('2026-01-02')
 
@@ -856,11 +866,11 @@ test('the focused field shows a white outline, and the pinned sample of focus sh
   const field = fieldOf(page, 'All of these words')
 
   // Act
-  await page.keyboard.press('Tab')
-  await page.keyboard.press('Tab')
+  await pressTab(page)
+  await pressTab(page)
   await field.focus()
-  await page.keyboard.press('Shift+Tab')
-  await page.keyboard.press('Tab')
+  await pressTab(page, 'back')
+  await pressTab(page)
   await expect(field).toBeFocused()
   const focused = await paintOf(field)
 
@@ -879,13 +889,12 @@ test('the page names all ten states under the results, each as a heading', async
   await openSearch(page)
 
   // Act
-  const names = await page
+  const names = page
     .getByRole('region', { name: 'States' })
     .getByRole('heading', { level: 3 })
-    .allTextContents()
 
   // Assert
-  expect(names).toEqual([
+  await expect(names).toHaveText([
     'Rest',
     'Hover',
     'Focus',
@@ -902,7 +911,26 @@ test('the page names all ten states under the results, each as a heading', async
   ).toBeVisible()
 })
 
-test('the pinned samples of rest, hover, filled and invalid look like the real field in the same state', async ({
+test(
+  'the pinned sample of hover looks like the real field under the mouse pointer',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await openEmptySearch(page, 'reduced')
+    const field = fieldOf(page, 'All of these words')
+
+    // Act
+    await page.mouse.move(0, 0)
+    await field.hover()
+    const hover = await paintOf(field)
+
+    // Assert
+    expect(await paintOf(page.locator('[data-sample="hover"]'))).toEqual(hover)
+  },
+)
+
+test('the pinned samples of rest, filled and invalid look like the real field in the same state, and the five samples of the field look different from each other', async ({
   page,
 }) => {
   // Arrange
@@ -914,9 +942,6 @@ test('the pinned samples of rest, hover, filled and invalid look like the real f
   // Act
   await page.mouse.move(0, 0)
   const rest = await paintOf(field)
-  await field.hover()
-  const hover = await paintOf(field)
-  await page.mouse.move(0, 0)
   await field.fill('design system')
   // A field that is filled is read without the keyboard in it, as the state key shows it
   await field.blur()
@@ -929,7 +954,6 @@ test('the pinned samples of rest, hover, filled and invalid look like the real f
 
   // Assert
   expect(await paintOf(sample('rest'))).toEqual(rest)
-  expect(await paintOf(sample('hover'))).toEqual(hover)
   expect(await paintOf(sample('filled'))).toEqual(filled)
   expect(await paintOf(sample('invalid'))).toEqual(invalid)
   const looks = await Promise.all(
@@ -940,6 +964,27 @@ test('the pinned samples of rest, hover, filled and invalid look like the real f
   expect(new Set(looks).size).toBe(5)
 })
 
+test(
+  'Clear all looks different under the mouse pointer than at rest',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await openSearch(page)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const clear = page.getByRole('button', { name: 'Clear all' })
+
+    // Act
+    await page.mouse.move(0, 0)
+    const rest = await paintOf(clear)
+    await clear.hover()
+    const hover = await paintOf(clear)
+
+    // Assert
+    expect(rest.background).not.toBe(hover.background)
+  },
+)
+
 test('the pinned samples of press and disabled look like the real Clear all button in the same state', async ({
   page,
 }) => {
@@ -949,12 +994,13 @@ test('the pinned samples of press and disabled look like the real Clear all butt
   await page.emulateMedia({ reducedMotion: 'reduce' })
   const clear = page.getByRole('button', { name: 'Clear all' })
   const sample = (id: string): Locator => page.locator(`[data-sample="${id}"]`)
+  const box = await clear.boundingBox()
 
   // Act
-  await page.mouse.move(0, 0)
-  const rest = await paintOf(clear)
-  await clear.hover()
-  const hover = await paintOf(clear)
+  await page.mouse.move(
+    (box?.x ?? 0) + (box?.width ?? 0) / 2,
+    (box?.y ?? 0) + (box?.height ?? 0) / 2,
+  )
   await page.mouse.down()
   const press = await paintOf(clear)
   // The button is let go away from Clear all, so that no click follows and nothing is cleared
@@ -966,7 +1012,6 @@ test('the pinned samples of press and disabled look like the real Clear all butt
   const disabled = await paintOf(clear)
 
   // Assert
-  expect(rest.background).not.toBe(hover.background)
   expect(await paintOf(sample('press'))).toEqual(press)
   expect(await paintOf(sample('disabled'))).toEqual(disabled)
   expect(press.borderColor).toBe('rgb(255, 255, 255)')
@@ -1004,7 +1049,11 @@ test('the form, the chips, the disclosure arrow and the loading bars change with
 }) => {
   // Arrange
   await page.setViewportSize({ width: 1280, height: 800 })
+  await page.clock.install()
   await openSearch(page)
+  // The page's timers stand still from here, so that the wait of the search, and with it the loading bars, lasts until
+  // the test has read them in both settings, however slowly the browser answers
+  await page.clock.pauseAt(Date.now() + 1_000)
   const read = async (locator: Locator, property: string): Promise<string> =>
     locator.evaluate(
       (element, name) => getComputedStyle(element).getPropertyValue(name),
@@ -1262,9 +1311,9 @@ test.describe('on a phone', () => {
     await fieldOf(page, 'To date').fill('2025-01-01')
 
     // Act
-    const refused = await new AxeBuilder({ page }).analyze()
+    const refused = await axeResultsOf(page)
     await lineOf(page).fill('design "focus')
-    const unreadable = await new AxeBuilder({ page }).analyze()
+    const unreadable = await axeResultsOf(page)
 
     // Assert
     expect(refused.violations).toEqual([])
@@ -1280,16 +1329,16 @@ test('the page has no accessibility violations that axe finds on its example, em
   await openSearch(page)
 
   // Act
-  const example = await new AxeBuilder({ page }).analyze()
+  const example = await axeResultsOf(page)
   await fieldOf(page, 'Minimum likes').fill('-4')
   await fieldOf(page, 'To date').fill('2025-01-01')
-  const refused = await new AxeBuilder({ page }).analyze()
+  const refused = await axeResultsOf(page)
   await fieldOf(page, 'All of these words').fill('unicorn')
   await expect(page.locator('[data-search-phase]')).toHaveText('No results')
-  const none = await new AxeBuilder({ page }).analyze()
+  const none = await axeResultsOf(page)
   await page.getByRole('button', { name: 'Clear all' }).click()
   await expect(page.locator('[data-search-phase]')).toHaveText('Rest')
-  const empty = await new AxeBuilder({ page }).analyze()
+  const empty = await axeResultsOf(page)
 
   // Assert
   expect(example.violations).toEqual([])
@@ -1332,7 +1381,7 @@ test('the page has no accessibility violations that axe finds while a search is 
   await expect(page.locator('[data-search-phase]')).toHaveText('Loading')
 
   // Act
-  const loading = await new AxeBuilder({ page }).analyze()
+  const loading = await axeResultsOf(page)
 
   // Assert
   expect(loading.violations).toEqual([])
