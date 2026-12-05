@@ -38,12 +38,7 @@ const LOGICAL_OPERATORS = new Set<ts.SyntaxKind>([
 ])
 
 /** The test tools the project has: the unit-test runner, its coverage and the browser tests with their checker. */
-const TEST_TOOLS = [
-  '@axe-core/playwright',
-  '@playwright/test',
-  '@vitest/coverage-v8',
-  'vitest',
-]
+const TEST_TOOLS = ['@playwright/test', '@vitest/coverage-v8', 'vitest']
 
 /** A package that is a test framework or a tool of one. */
 const TEST_PACKAGE =

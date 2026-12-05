@@ -1,7 +1,7 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
+import { axeResultsOf } from './axe-results.ts'
 import { builtAddresses, pagesInParts } from './built-pages.ts'
 import { pressTab } from './tab-key.ts'
 
@@ -981,7 +981,7 @@ for (const part of pagesInParts(PAGES)) {
             .map(async (animation) => animation.finished),
         )
       })
-      const results = await new AxeBuilder({ page }).analyze()
+      const results = await axeResultsOf(page)
       found.push(
         ...results.violations.map(
           (violation) =>

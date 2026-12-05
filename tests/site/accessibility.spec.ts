@@ -1,6 +1,6 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
+import { axeResultsOf } from './axe-results.ts'
 import { recordedVariants } from './recorded-variants.ts'
 
 test('the home page has no accessibility violations that axe finds', async ({
@@ -25,7 +25,7 @@ test('the home page has no accessibility violations that axe finds', async ({
   })
 
   // Act
-  const results = await new AxeBuilder({ page }).analyze()
+  const results = await axeResultsOf(page)
 
   // Assert
   expect(results.violations).toEqual([])
@@ -53,7 +53,7 @@ test('the Components index has no accessibility violations that axe finds', asyn
   })
 
   // Act
-  const results = await new AxeBuilder({ page }).analyze()
+  const results = await axeResultsOf(page)
 
   // Assert
   expect(results.violations).toEqual([])
@@ -85,7 +85,7 @@ test('the Drawer page has no accessibility violations that axe finds', async ({
   })
 
   // Act
-  const results = await new AxeBuilder({ page }).analyze()
+  const results = await axeResultsOf(page)
 
   // Assert
   expect(results.violations).toEqual([])
@@ -115,7 +115,7 @@ test('the Drawer page with the menu open has no accessibility violations that ax
   })
 
   // Act
-  const results = await new AxeBuilder({ page }).analyze()
+  const results = await axeResultsOf(page)
 
   // Assert
   expect(results.violations).toEqual([])
@@ -151,7 +151,7 @@ test('the Drawer page with the accessibility tree on the stage has no accessibil
   })
 
   // Act
-  const results = await new AxeBuilder({ page }).analyze()
+  const results = await axeResultsOf(page)
 
   // Assert
   expect(results.violations).toEqual([])
@@ -170,7 +170,7 @@ for (const { id: specimenId } of recordedVariants()) {
     )
 
     // Act
-    const results = await new AxeBuilder({ page }).analyze()
+    const results = await axeResultsOf(page)
 
     // Assert
     expect(results.violations).toEqual([])

@@ -225,6 +225,7 @@ test('the contents of the decision page list the article’s sections and then R
   const read = await contents.evaluate(async (nav) => {
     // Wait for the sticky contents to settle at their place, as long as a poll of five seconds would
     const deadline = Date.now() + 5000
+    // One frame at a time, until the contents stand at their place or the time is out
     while (
       Math.round(nav.getBoundingClientRect().top) !== 88 &&
       Date.now() < deadline

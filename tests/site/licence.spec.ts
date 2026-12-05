@@ -1,5 +1,6 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+
+import { axeResultsOf } from './axe-results.ts'
 
 /** The window height for the width checks; any height shows the same sideways overflow. */
 const WINDOW_HEIGHT_PX = 900
@@ -145,7 +146,7 @@ test('the production licence page has no accessibility violations that axe finds
   })
 
   // Act
-  const results = await new AxeBuilder({ page }).analyze()
+  const results = await axeResultsOf(page)
 
   // Assert
   expect(results.violations).toEqual([])

@@ -230,6 +230,14 @@ A reference site about interface design for developers who build UI with a codin
 - The walker names an element by its tag and its whole class list (`button.copy-button.pill`), and
   `tests/site/stage.spec.ts` reads the class list of what has the focus: a class added to a control, or taken from
   one, changes the names those tests expect (`tests/walk/rules.spec.ts`, `tests/walk/stillness.spec.ts`).
+- Every axe run in `tests/site/` goes through `axeResultsOf` (`tests/site/axe-results.ts`), in every browser alike: never
+  `AxeBuilder`. Playwright 1.65's Firefox build (Firefox 159) crashes the page ("Page crashed") when one element's
+  reflected ARIA property (`ariaLabelledByElements`) is read from two JS worlds: Mozilla bug 2090055, fixed in Firefox
+  163 and in Playwright's Firefox from r1575 (Playwright 1.66). axe reads it in the page's world, and Playwright reads it
+  in its own once a test has resolved a locator. The helper makes these properties read as `null` in the page's world,
+  so axe takes the references from the attributes (the site never reads or sets such a property: a test scans the build
+  for them). `tests/site/axe-results.spec.ts` holds what the helper must find, frames included. Drop the hiding when
+  Playwright is on a Firefox with the fix.
 - Use `test`, never `it`. Name each test by observable behaviour. Arrange, Act, Assert, with those three comments.
   Hard-code expected values. Prefer descriptive, repeated setup over shared helpers. Use `toBeVisible()` for what is
   on screen.

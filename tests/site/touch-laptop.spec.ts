@@ -1,5 +1,6 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+
+import { axeResultsOf } from './axe-results.ts'
 
 // A laptop with a touch screen: its primary pointer is fine (a trackpad) and a coarse one is there beside it (the
 // screen). Chromium takes both from the Blink settings it is launched with, so that the page matches
@@ -293,7 +294,7 @@ test('the Drawer page on a laptop with a touch screen, with the reader inside th
   })
 
   // Act
-  const results = await new AxeBuilder({ page }).analyze()
+  const results = await axeResultsOf(page)
 
   // Assert
   expect(results.violations).toEqual([])
