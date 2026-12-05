@@ -186,6 +186,9 @@ test('with a base address the build writes a sitemap of the published pages and 
       'https://design-world.example/about',
       'https://design-world.example/agents',
       'https://design-world.example/changelog',
+      'https://design-world.example/atlas/a-z',
+      'https://design-world.example/decisions',
+      'https://design-world.example/variants',
     ].toSorted(),
   )
   expect(cards).toEqual([
