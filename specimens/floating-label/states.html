@@ -244,6 +244,14 @@
     min-height: 112px;
     resize: vertical;
   }
+  /* Safari gives a native select its own height unless the look is the page's: the arrow is drawn as a background */
+  .sp .fl select {
+    padding-right: 36px;
+    background: #0f0f0f
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23f5f5f5' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      no-repeat right 14px center / 12px 8px;
+    appearance: none;
+  }
   .sp .fl input::placeholder,
   .sp .fl textarea::placeholder {
     color: transparent;

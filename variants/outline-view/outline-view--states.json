@@ -8,5 +8,6 @@
   "platform": "desktop",
   "movesByItself": false,
   "stillState": "closed",
+  "position": 1,
   "specimen": "outline-view/states.html"
 }

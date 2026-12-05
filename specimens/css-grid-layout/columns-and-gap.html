@@ -1,0 +1,510 @@
+<main class="sp" id="sp-top">
+  <h1>Columns and gap</h1>
+  <p class="lead">
+    One grid, two settings: how many columns and how much gap. The same eighteen
+    tiles are poured into the grid in source order, row after row. Below it a
+    filter row and a page row choose which tiles are shown.
+  </p>
+  <section class="cell wide">
+    <h2 class="state">Try it: columns, gap, filter and page</h2>
+    <div class="controls">
+      <fieldset>
+        <legend class="cap">Columns</legend>
+        <div class="row">
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-cols" id="c-1" /> 1</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-cols" id="c-2" /> 2</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-cols" id="c-3" checked />
+            3</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-cols" id="c-4" /> 4</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-cols" id="c-6" /> 6</label
+          >
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend class="cap">Gap</legend>
+        <div class="row">
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-gap" id="g-compact" />
+            Compact 8px</label
+          >
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-gap"
+              id="g-normal"
+              checked
+            />
+            Normal 16px</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-gap" id="g-spacious" />
+            Spacious 32px</label
+          >
+        </div>
+      </fieldset>
+    </div>
+    <p class="note">
+      <span class="val k-1">grid-template-columns: repeat(1, 1fr)</span
+      ><span class="val k-2">grid-template-columns: repeat(2, 1fr)</span
+      ><span class="val k-3">grid-template-columns: repeat(3, 1fr)</span
+      ><span class="val k-4">grid-template-columns: repeat(4, 1fr)</span
+      ><span class="val k-6">grid-template-columns: repeat(6, 1fr)</span>
+      <br /><span class="val s-8">gap: 8px</span
+      ><span class="val s-16">gap: 16px</span
+      ><span class="val s-32">gap: 32px</span>
+    </p>
+    <div class="frame">
+      <p class="note now">
+        Frame now:
+        <b class="is-wide">the chosen number of columns and gap</b
+        ><b class="is-narrow">at most 3 columns, and a gap of 16px or less</b>
+      </p>
+      <ul class="gr" aria-label="Tiles">
+        <li class="t boat p1"><b>1</b><span>B</span></li>
+        <li class="t pier p1"><b>2</b><span>P</span></li>
+        <li class="t ntc p1"><b>3</b><span>N</span></li>
+        <li class="t boat p1"><b>4</b><span>B</span></li>
+        <li class="t pier p1"><b>5</b><span>P</span></li>
+        <li class="t ntc p1"><b>6</b><span>N</span></li>
+        <li class="t boat p2"><b>7</b><span>B</span></li>
+        <li class="t pier p2"><b>8</b><span>P</span></li>
+        <li class="t ntc p2"><b>9</b><span>N</span></li>
+        <li class="t boat p2"><b>10</b><span>B</span></li>
+        <li class="t pier p2"><b>11</b><span>P</span></li>
+        <li class="t ntc p2"><b>12</b><span>N</span></li>
+        <li class="t boat p3"><b>13</b><span>B</span></li>
+        <li class="t pier p3"><b>14</b><span>P</span></li>
+        <li class="t ntc p3"><b>15</b><span>N</span></li>
+        <li class="t boat p3"><b>16</b><span>B</span></li>
+        <li class="t pier p3"><b>17</b><span>P</span></li>
+        <li class="t ntc p3"><b>18</b><span>N</span></li>
+      </ul>
+    </div>
+    <div class="controls">
+      <fieldset>
+        <legend class="cap">Filter</legend>
+        <div class="row">
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-filter"
+              id="f-all"
+              checked
+            />
+            All</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-filter" id="f-boat" />
+            Boats (B)</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-filter" id="f-pier" />
+            Piers (P)</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-filter" id="f-note" />
+            Notices (N)</label
+          >
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend class="cap">Page, 6 tiles each</legend>
+        <div class="row">
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-page" id="p-1" checked />
+            Page 1</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-page" id="p-2" /> Page
+            2</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-page" id="p-3" /> Page
+            3</label
+          >
+        </div>
+      </fieldset>
+    </div>
+    <p class="note">
+      Each page holds two tiles of every kind, so no filter leaves a page empty.
+      The filter hides tiles and the grid closes the gaps they leave.
+    </p>
+  </section>
+  <div class="trio">
+    <section class="cell">
+      <h2 class="state">One column</h2>
+      <div class="sd c1" aria-hidden="true"><i></i><i></i><i></i></div>
+      <p class="note">
+        <span class="val">repeat(1, 1fr)</span><br />A list; the phone form.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Three columns</h2>
+      <div class="sd c3" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <p class="note">
+        <span class="val">repeat(3, 1fr)</span><br />Rows of three; each row as
+        tall as its tallest tile.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Six columns</h2>
+      <div class="sd c6" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
+        ><i></i><i></i>
+      </div>
+      <p class="note">
+        <span class="val">repeat(6, 1fr)</span><br />Many small tiles; needs a
+        wide frame.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--sp-max, 46rem);
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp dl,
+  .sp dd,
+  .sp figure,
+  .sp fieldset,
+  .sp legend {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    padding: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .trio {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp code,
+  .sp .val {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
+  .sp .val {
+    color: #f5a524;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible,
+  .sp .is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .pick:hover,
+  .sp .pick.is-hover {
+    box-shadow: inset 0 0 0 1px #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #f5a524;
+    background: #2a2008;
+    color: #fff;
+  }
+  .sp .pick:has(input:checked)::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f5a524;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .bar {
+    display: block;
+    height: 5px;
+    border-radius: 2px;
+    background: #8a8a8a;
+  }
+  .sp {
+    --sp-max: 60rem;
+    --cols: 3;
+    --gap: 16px;
+  }
+  .sp:has(#c-1:checked) {
+    --cols: 1;
+  }
+  .sp:has(#c-2:checked) {
+    --cols: 2;
+  }
+  .sp:has(#c-4:checked) {
+    --cols: 4;
+  }
+  .sp:has(#c-6:checked) {
+    --cols: 6;
+  }
+  .sp:has(#g-compact:checked) {
+    --gap: 8px;
+  }
+  .sp:has(#g-spacious:checked) {
+    --gap: 32px;
+  }
+  .sp .k-1,
+  .sp .k-2,
+  .sp .k-4,
+  .sp .k-6,
+  .sp .s-8,
+  .sp .s-32,
+  .sp .is-narrow {
+    display: none;
+  }
+  .sp:has(#c-1:checked) .k-1,
+  .sp:has(#c-2:checked) .k-2,
+  .sp:has(#c-4:checked) .k-4,
+  .sp:has(#c-6:checked) .k-6,
+  .sp:has(#g-compact:checked) .s-8,
+  .sp:has(#g-spacious:checked) .s-32 {
+    display: inline;
+  }
+  .sp:has(#c-1:checked) .k-3,
+  .sp:has(#c-2:checked) .k-3,
+  .sp:has(#c-4:checked) .k-3,
+  .sp:has(#c-6:checked) .k-3,
+  .sp:has(#g-compact:checked) .s-16,
+  .sp:has(#g-spacious:checked) .s-16 {
+    display: none;
+  }
+  .sp .frame {
+    display: grid;
+    gap: 12px;
+    container-type: inline-size;
+    padding: 12px;
+    border: 1px dashed #8a8a8a;
+    border-radius: 8px;
+    background: #0f0f0f;
+  }
+  .sp .now b {
+    color: #f5a524;
+  }
+  .sp .gr {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: var(--gap);
+  }
+  .sp .t {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    min-width: 0;
+    min-height: 3.5rem;
+    padding: 8px 10px;
+    border: 1px solid #4a4a4a;
+    border-radius: 8px;
+    background: #1b1b1b;
+  }
+  .sp .t b {
+    font-size: 1.125rem;
+  }
+  .sp .t span {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.75rem;
+    color: #0a0a0a;
+    background: #f5a524;
+    border-radius: 4px;
+    padding: 0 6px;
+    line-height: 20px;
+  }
+  .sp .t.pier span {
+    background: #7cb7ff;
+  }
+  .sp .t.ntc span {
+    background: #c8b6ff;
+  }
+  .sp:has(#p-1:checked) .t:not(.p1),
+  .sp:has(#p-2:checked) .t:not(.p2),
+  .sp:has(#p-3:checked) .t:not(.p3),
+  .sp:has(#f-boat:checked) .t:not(.boat),
+  .sp:has(#f-pier:checked) .t:not(.pier),
+  .sp:has(#f-note:checked) .t:not(.ntc) {
+    display: none;
+  }
+  @container (max-width: 30rem) {
+    .sp .gr {
+      grid-template-columns: repeat(min(var(--cols), 3), minmax(0, 1fr));
+    }
+    .sp:has(#g-spacious:checked) .gr {
+      gap: 16px;
+    }
+    .sp .t {
+      padding: 6px;
+    }
+    .sp .is-wide {
+      display: none;
+    }
+    .sp .is-narrow {
+      display: inline;
+    }
+  }
+  .sp .sd {
+    display: grid;
+    gap: 4px;
+    padding: 6px;
+    border: 2px solid #8a8a8a;
+    border-radius: 6px;
+    background: #0f0f0f;
+    max-width: 200px;
+  }
+  .sp .sd.c1 {
+    grid-template-columns: 1fr;
+    max-width: 80px;
+  }
+  .sp .sd.c3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .sp .sd.c6 {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .sp .sd i {
+    display: block;
+    height: 14px;
+    border: 1px solid #f5a524;
+    border-radius: 3px;
+    background: rgba(245, 165, 36, 0.35);
+  }
+</style>

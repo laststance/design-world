@@ -1,0 +1,14 @@
+{
+  "id": "breakpoints--named-widths",
+  "entry": "breakpoints",
+  "title": "A list of named widths",
+  "origin": "original",
+  "credit": "Made for this site, December 2026, from the idea of a token story in laststance/mui-storybook",
+  "added": "2026-12-06",
+  "keptBecause": "Four named ranges with their minimums on one ruler, a window width to pick, the minimum, below and only queries that apply to it, a page drawn at a quarter, and a live name for the real window.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "breakpoints/named-widths.html",
+  "position": 2
+}

@@ -780,6 +780,8 @@
   .sp .grid {
     display: grid;
     gap: 16px;
+    /* A card keeps the height of its own content: a short one is not stretched to its neighbour */
+    align-items: start;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   }
   .sp .cell {
@@ -976,7 +978,6 @@
   .sp .rl:active .rg,
   .sp .rl.is-active .rg {
     background: #2c2c2e;
-    transform: scale(0.94);
   }
   .sp .rl.is-focus {
     outline: 3px solid #7cb7ff;
@@ -995,6 +996,11 @@
         background-color 0.15s ease,
         border-color 0.15s ease,
         transform 0.1s ease;
+    }
+    /* The press sinks a little for a reader who allows motion, and stays put for one who does not */
+    .sp .rl:active .rg,
+    .sp .rl.is-active .rg {
+      transform: scale(0.96);
     }
   }
 </style>

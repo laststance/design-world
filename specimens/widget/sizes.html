@@ -670,7 +670,6 @@
   .sp a.wd.is-active {
     border-color: #4aa0b4;
     background: #122830;
-    transform: scale(0.97);
   }
   .sp a.wd.is-focus {
     outline: 3px solid #7cb7ff;
@@ -776,6 +775,11 @@
         background-color 0.15s ease,
         border-color 0.15s ease,
         transform 0.1s ease;
+    }
+    /* The press sinks a little for a reader who allows motion, and stays put for one who does not */
+    .sp a.wd:active,
+    .sp a.wd.is-active {
+      transform: scale(0.96);
     }
   }
 </style>

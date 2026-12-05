@@ -1,0 +1,51 @@
+- main:
+  - heading "A social timeline" [level=1]
+  - paragraph: "One column of posts in one order, with a box to write in, two feeds to switch between, and the states a feed has: new posts waiting, loading more, all caught up. The app and every post are made up."
+  - heading "The timeline" [level=2]
+  - group "Feed":
+    - text: Feed
+    - radio "For you" [checked]
+    - text: For you
+    - radio "Following"
+    - text: Following
+  - text: Write a post
+  - textbox "Write a post":
+    - /placeholder: What is on your mind?
+  - text: 0 of 280
+  - button "Post" [disabled]
+  - link "3 new posts":
+    - /url: "#sp-top"
+  - feed "For you":
+    - article "Lantern Keeper @lanternkeeper · 2 h":
+      - paragraph: Lantern Keeper @lanternkeeper · 2 h
+      - paragraph: Finally repotted the fern. It has opinions about its new window.
+      - link "Reply 3":
+        - /url: "#sp-top"
+      - checkbox "Like 12"
+      - text: Like 12
+    - article "Tidal Notes @tidalnotes · 3 h":
+      - paragraph: Tidal Notes @tidalnotes · 3 h
+      - paragraph: Two hours of fog, then the whole harbour lit up at once.
+      - link "Reply 1":
+        - /url: "#sp-top"
+      - checkbox "Like 40"
+      - text: Like 40
+    - article "Stitch and Salt @stitchandsalt · 5 h":
+      - paragraph: Stitch and Salt @stitchandsalt · 5 h
+      - paragraph: "Tip: label the leftover soup with the date. Future you will say thanks."
+      - link "Reply 0":
+        - /url: "#sp-top"
+      - checkbox "Like 7"
+      - text: Like 7
+  - paragraph: Loading more
+  - paragraph: You are all caught up. Check back later.
+  - heading "Composer states" [level=2]
+  - text: "Typed: Post is on"
+  - 'textbox "Typed: Post is on"': Plant swap tomorrow at ten, bring a spare pot.
+  - text: 47 of 280
+  - button "Post"
+  - text: "Over the limit: Post is off"
+  - 'textbox "Over the limit: Post is off"': A very long post that went past the limit of the box, so the counter turns to a warning and the button waits.
+  - text: Over by 12
+  - button "Post" [disabled]
+  - paragraph: "Every item has one structure: who, when, the text, then the actions. A new post joins the top only when the reader presses \"new posts\", so the page never jumps under their thumb."

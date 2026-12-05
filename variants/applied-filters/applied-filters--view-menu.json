@@ -1,0 +1,16 @@
+{
+  "id": "applied-filters--view-menu",
+  "entry": "applied-filters",
+  "title": "Single view menu",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "keptBecause": "A single button says in words what is in force and opens one menu with the periods, the categories and the match count, the quietest header, with the common choice hidden behind a press.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "applied-filters/ViewMenu.tsx",
+  "added": "2026-12-06",
+  "position": 4,
+  "chosen": false,
+  "sourceHash": "b8c1904a287a958b78bf936d59e3e9349955899690b59f1779f1d5c6a5393533"
+}

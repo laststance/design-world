@@ -845,6 +845,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    /* A row that wraps keeps a gap, so that two targets never touch on a device that rounds a box to its pixels */
+    row-gap: 2px;
   }
   .sp .star,
   .sp .none {
@@ -980,6 +982,10 @@
   }
   .sp .rate:disabled .none {
     color: #9a9a9a;
+  }
+  /* A closed rating draws its stars dimmer than an open one, so that the stars say it, and not only the words */
+  .sp .rate:disabled .gl {
+    opacity: 0.4;
   }
   .sp .rate:disabled .star input,
   .sp .rate:disabled .none input {

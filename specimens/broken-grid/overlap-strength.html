@@ -1,0 +1,568 @@
+<main class="sp" id="sp-top">
+  <h1>Overlap strength</h1>
+  <p class="lead">
+    A portfolio page whose blocks overlap by a chosen amount, then the same page
+    with the overlap taken out. The words always stay on top of the pictures and
+    the reading order is the source order.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Overlap chosen by radio</h2>
+      <p class="note">
+        Pick how far one block slides over the next. Point at or Tab to a work
+        tile and it comes to the front.
+      </p>
+      <fieldset>
+        <legend class="cap">Overlap</legend>
+        <div class="row">
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-ov" id="ov-s" />Subtle, 8
+            px</label
+          >
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-ov"
+              id="ov-m"
+              checked
+            />Medium, 24 px</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-ov" id="ov-d" />Dramatic,
+            48 px</label
+          >
+        </div>
+      </fieldset>
+      <div class="pgbox live">
+        <div class="pg">
+          <div class="hero">
+            <div class="hero-pic" aria-hidden="true"></div>
+            <div class="hero-text">
+              <h3>We shape quiet, useful screens</h3>
+              <p>A small studio for products that explain themselves.</p>
+              <a class="cta" href="#sp-top">Start a project</a>
+            </div>
+          </div>
+          <figure class="reel">
+            <div class="reel-pic" aria-hidden="true">
+              <span class="play"></span>
+            </div>
+            <figcaption>Showreel, 1 min 12 s</figcaption>
+          </figure>
+          <ul class="work" aria-label="Selected work">
+            <li>
+              <a class="tile t1" href="#sp-top"><span>Harbour app</span></a>
+            </li>
+            <li>
+              <a class="tile t2" href="#sp-top"><span>Seed shop</span></a>
+            </li>
+            <li>
+              <a class="tile t3" href="#sp-top"><span>Night train</span></a>
+            </li>
+          </ul>
+          <div class="clients">
+            <p class="cl-h">Worked with</p>
+            <ul>
+              <li>Plum Hall</li>
+              <li>North Fen</li>
+              <li>Stonecress</li>
+              <li>Dune Row</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cell wide">
+      <h2 class="state">The same page, overlap removed</h2>
+      <p class="note">
+        Every block keeps its own row and its own gap. Nothing covers anything,
+        and the page is longer by the sum of the overlaps.
+      </p>
+      <div class="pgbox flat">
+        <div class="pg">
+          <div class="hero">
+            <div class="hero-pic" aria-hidden="true"></div>
+            <div class="hero-text">
+              <h3>We shape quiet, useful screens</h3>
+              <p>A small studio for products that explain themselves.</p>
+              <a class="cta" href="#sp-top">Start a project</a>
+            </div>
+          </div>
+          <figure class="reel">
+            <div class="reel-pic" aria-hidden="true">
+              <span class="play"></span>
+            </div>
+            <figcaption>Showreel, 1 min 12 s</figcaption>
+          </figure>
+          <ul class="work" aria-label="Selected work, no overlap">
+            <li>
+              <a class="tile t1" href="#sp-top"><span>Harbour app</span></a>
+            </li>
+            <li>
+              <a class="tile t2" href="#sp-top"><span>Seed shop</span></a>
+            </li>
+            <li>
+              <a class="tile t3" href="#sp-top"><span>Night train</span></a>
+            </li>
+          </ul>
+          <div class="clients">
+            <p class="cl-h">Worked with</p>
+            <ul>
+              <li>Plum Hall</li>
+              <li>North Fen</li>
+              <li>Stonecress</li>
+              <li>Dune Row</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">
+        The tile under the pointer rises above its neighbours. The second holds
+        hover on.
+      </p>
+      <ul class="pair">
+        <li>
+          <a class="tile t1" href="#sp-top"><span>Harbour app</span></a>
+        </li>
+        <li>
+          <a class="tile t2 is-hover" href="#sp-top"><span>Seed shop</span></a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">
+        Tab to a tile and its ring is never hidden by a neighbour.
+      </p>
+      <ul class="pair">
+        <li>
+          <a class="tile t1" href="#sp-top"><span>Harbour app</span></a>
+        </li>
+        <li>
+          <a class="tile t3 is-focus" href="#sp-top"
+            ><span>Night train</span></a
+          >
+        </li>
+      </ul>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul,
+  .sp fieldset,
+  .sp legend,
+  .sp figure {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    padding: 0;
+    margin-bottom: 8px;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible,
+  .sp .is-focus {
+    outline: 3px solid #f5a524;
+    outline-offset: 2px;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .pick:hover {
+    box-shadow: inset 0 0 0 1px #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #f5a524;
+    background: #2a2008;
+    color: #fff;
+  }
+  .sp .pick:has(input:checked)::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f5a524;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #f5a524;
+    outline-offset: 2px;
+  }
+
+  /* The page: each block slides over the one before it by --o, less the 12px gap between rows */
+  .sp .pgbox {
+    --o: 36px;
+    --g: 12px;
+    container-type: inline-size;
+    padding: 12px;
+    border-radius: 10px;
+    background: #0d0d0d;
+  }
+  .sp:has(#ov-s:checked) .live {
+    --o: 20px;
+  }
+  .sp:has(#ov-d:checked) .live {
+    --o: 60px;
+  }
+  .sp .flat {
+    --o: 0px;
+  }
+  .sp .pg {
+    display: grid;
+    gap: 0;
+    isolation: isolate;
+  }
+  .sp .hero {
+    position: relative;
+    display: grid;
+  }
+  .sp .hero-pic {
+    min-height: 9rem;
+    border-radius: 10px;
+    background-image: linear-gradient(
+      120deg,
+      #f5a524 0 30%,
+      #7a3d0c 30% 62%,
+      #1d3350 62%
+    );
+  }
+  .sp .hero-text {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    gap: 6px;
+    justify-items: start;
+    width: min(calc(100% - var(--o) * 0.6), 17rem);
+    margin: calc(var(--g) - var(--o)) 0 0 calc(var(--o) * 0.6);
+    padding: 14px;
+    border: 1px solid #5a5a5a;
+    border-radius: 10px;
+    background: #1b1b1b;
+  }
+  .sp .hero-text h3 {
+    font-size: 1.0625rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp .hero-text p {
+    font-size: 0.875rem;
+    color: #c4c4c4;
+  }
+  .sp .cta {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 10px;
+    background: #f5a524;
+    color: #1a1204;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .sp .cta:hover {
+    background: #ffc15a;
+  }
+  .sp .reel {
+    position: relative;
+    z-index: 1;
+    margin: calc(var(--g) - var(--o)) 0 0 auto;
+    width: min(100%, 20rem);
+  }
+  .sp .reel-pic {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16/9;
+    border: 1px solid #5a5a5a;
+    border-radius: 10px;
+    background-image: radial-gradient(circle at 70% 30%, #2f5d8c, #11202e 70%);
+  }
+  .sp .play {
+    width: 0;
+    height: 0;
+    border-block: 12px solid transparent;
+    border-left: 20px solid #f5f5f5;
+    margin-left: 5px;
+  }
+  .sp .reel figcaption {
+    padding-top: 6px;
+    font-size: 0.8125rem;
+    color: #c4c4c4;
+  }
+  .sp .work {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: var(--g);
+  }
+  .sp .work li {
+    position: relative;
+    min-width: 0;
+  }
+  .sp .work li + li {
+    margin-left: calc(var(--g) - var(--o));
+  }
+  .sp .work li:nth-child(2) {
+    margin-top: calc(var(--o) * 0.5);
+  }
+  .sp .tile {
+    position: relative;
+    display: block;
+    min-height: 7rem;
+    border: 1px solid #5a5a5a;
+    border-radius: 10px;
+    color: #fff;
+    text-decoration: none;
+  }
+  .sp .tile span {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    max-width: calc(100% - 16px);
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.72);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .sp .t1 {
+    background-image: repeating-linear-gradient(
+      150deg,
+      #1d3350 0 12px,
+      #26446b 12px 24px
+    );
+  }
+  .sp .t2 {
+    background-image: radial-gradient(
+      circle at 30% 80%,
+      #f5a524 0 26%,
+      #3b2a0c 27%
+    );
+  }
+  .sp .t3 {
+    background-image: linear-gradient(200deg, #2d6a4f 0 45%, #14261e 45%);
+  }
+  .sp .work li:nth-child(2) .tile {
+    min-height: 8rem;
+  }
+  .sp .work li:hover,
+  .sp .work li:focus-within {
+    z-index: 3;
+  }
+  .sp .clients {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    gap: 6px;
+    margin: calc(var(--g) - var(--o) * 0.5) 0 0 calc(var(--o) * 0.4);
+    padding: 12px 14px;
+    border: 1px solid #4a4a4a;
+    border-radius: 10px;
+    background: #1b1b1b;
+  }
+  .sp .cl-h {
+    font-size: 0.8125rem;
+    color: #b3b3b3;
+  }
+  .sp .clients ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  /* Narrow window: the three tiles stand in a column and slide vertically instead */
+  @container (max-width: 30rem) {
+    .sp .work {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .sp .work li + li {
+      margin-left: 0;
+      margin-top: calc(var(--g) - var(--o));
+    }
+    .sp .work li:nth-child(2) {
+      margin-top: calc(var(--g) - var(--o));
+      margin-left: calc(var(--o) * 0.4);
+    }
+    .sp .work li:nth-child(3) {
+      margin-left: calc(var(--o) * 0.8);
+    }
+    .sp .tile,
+    .sp .work li:nth-child(2) .tile {
+      min-height: 5.5rem;
+    }
+  }
+
+  /* The pair of tiles in the hover and focus cells */
+  .sp .pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sp .pair li {
+    position: relative;
+    min-width: 0;
+  }
+  .sp .pair li + li {
+    margin-left: -16px;
+    margin-top: 16px;
+  }
+  .sp .pair li:has(.is-hover),
+  .sp .pair li:has(.is-focus),
+  .sp .pair li:hover,
+  .sp .pair li:focus-within {
+    z-index: 3;
+  }
+  .sp .tile:hover,
+  .sp .tile.is-hover {
+    border-color: #fff;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .tile {
+      transition:
+        transform 0.18s ease,
+        border-color 0.15s ease;
+    }
+    .sp .tile:hover,
+    .sp .tile.is-hover,
+    .sp .tile:focus-visible {
+      transform: translateY(-4px);
+    }
+    .sp .hero-text,
+    .sp .clients,
+    .sp .reel,
+    .sp .work li {
+      transition:
+        margin 0.25s ease,
+        transform 0.25s ease;
+    }
+  }
+</style>

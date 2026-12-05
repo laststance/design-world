@@ -1,0 +1,63 @@
+- main:
+  - heading "Projects that need a hand" [level=1]
+  - paragraph: 14 of 24 need attention, 10 are quiet. Each project stands once, in its worst lane, and every row says why in words.
+  - radiogroup "Projects that need attention":
+    - region "Build red 4":
+      - heading "Build red 4" [level=2]
+      - list:
+        - listitem:
+          - 'radio "amber-api 2 of 14 checks failing: build, lint 4d Next step: Open the failing build" [checked]'
+          - text: "amber-api 2 of 14 checks failing: build, lint 4d Next step: Open the failing build"
+        - listitem:
+          - 'radio "birch-web 1 of 9 checks failing: end-to-end 11d"'
+          - text: "birch-web 1 of 9 checks failing: end-to-end 11d"
+        - listitem:
+          - 'radio "cedar-docs 1 of 5 checks failing: preview deploy 13d"'
+          - text: "cedar-docs 1 of 5 checks failing: preview deploy 13d"
+        - listitem:
+          - 'radio "dune-cli 1 of 2 checks failing: package check —"'
+          - text: "dune-cli 1 of 2 checks failing: package check —"
+    - region "Someone is waiting 2":
+      - heading "Someone is waiting 2" [level=2]
+      - list:
+        - listitem:
+          - radio "elm-sdk one outside change request open —"
+          - text: elm-sdk one outside change request open —
+        - listitem:
+          - radio "fern-ui a question has waited for an answer for 19 days 19d"
+          - text: fern-ui a question has waited for an answer for 19 days 19d
+    - region "Updates broken 2":
+      - heading "Updates broken 2" [level=2]
+      - list:
+        - listitem:
+          - radio "gale-bot Scheduled updates failing for 7 days automation +81d 3mo"
+          - text: gale-bot Scheduled updates failing for 7 days automation +81d 3mo
+        - listitem:
+          - radio "harbor-api Scheduled updates failing for 92 days —"
+          - text: harbor-api Scheduled updates failing for 92 days —
+    - region "No checks 3 nothing says whether these work":
+      - heading "No checks 3 nothing says whether these work" [level=2]
+      - list:
+        - listitem:
+          - radio "iris-web no checks configured —"
+          - text: iris-web no checks configured —
+        - listitem:
+          - radio "jade-kit no checks configured —"
+          - text: jade-kit no checks configured —
+        - listitem:
+          - radio "kelp-tools no checks configured —"
+          - text: kelp-tools no checks configured —
+    - region "Looks active, isn’t 3 touched lately, no real work behind it":
+      - heading "Looks active, isn’t 3 touched lately, no real work behind it" [level=2]
+      - list:
+        - listitem:
+          - radio "linden-api touched 14d ago · last real change 3mo automation +61d 3mo"
+          - text: linden-api touched 14d ago · last real change 3mo automation +61d 3mo
+        - listitem:
+          - radio "maple-ui touched 14d ago · last real change 28d automation +14d 28d"
+          - text: maple-ui touched 14d ago · last real change 28d automation +14d 28d
+        - listitem:
+          - radio "nettle-docs touched 14d ago · last real change 22d automation +8d 22d"
+          - text: nettle-docs touched 14d ago · last real change 22d automation +8d 22d
+  - group: ▸ 10 quiet — nothing to triage
+  - paragraph: Arrow keys move the cursor between projects. Tab leaves the list.

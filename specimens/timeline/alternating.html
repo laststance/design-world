@@ -1,0 +1,544 @@
+<main class="sp" id="sp-top">
+  <h1>Alternating timeline</h1>
+  <p class="lead">
+    Events in time order along a vertical line. In the alternating form they
+    take turns on the left and the right of a centre line; in the left-aligned
+    form they all stand on one side. A narrow window always uses the second.
+  </p>
+  <section class="cell wide">
+    <h2 class="state">Try it: alignment and cards</h2>
+    <div class="controls">
+      <fieldset>
+        <legend class="cap">Events stand</legend>
+        <div class="row">
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-side" id="a-alt" checked />
+            Alternating</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-side" id="a-left" /> Left
+            aligned</label
+          >
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend class="cap">Cards</legend>
+        <div class="row">
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-card"
+              id="e-flat"
+              checked
+            />
+            Flat</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-card" id="e-lift" />
+            Elevated</label
+          >
+        </div>
+      </fieldset>
+    </div>
+    <div class="frame">
+      <p class="note now">
+        Frame now:
+        <b class="is-wide">events as chosen above</b
+        ><b class="is-narrow">left aligned, because the frame is narrow</b>
+      </p>
+      <ol class="tl" aria-label="Pier 4 rebuild">
+        <li class="ev">
+          <span class="dot done" aria-hidden="true"></span>
+          <div class="card">
+            <p class="when">March</p>
+            <h3>Survey of the old pier</h3>
+            <p>Every pile was measured and the worst three were marked.</p>
+            <span class="st done">Done</span>
+          </div>
+        </li>
+        <li class="ev">
+          <span class="dot done" aria-hidden="true"></span>
+          <div class="card">
+            <p class="when">April</p>
+            <h3>Permit granted</h3>
+            <p>The harbour office approved the plan without changes.</p>
+            <span class="st done">Done</span>
+          </div>
+        </li>
+        <li class="ev">
+          <span class="dot going" aria-hidden="true"></span>
+          <div class="card">
+            <p class="when">June</p>
+            <h3>New piles driven</h3>
+            <p>Four piles, one a day when the water is low.</p>
+            <ul class="check">
+              <li>Pile 1, driven</li>
+              <li>Pile 2, driven</li>
+              <li>Pile 3, driven</li>
+              <li>Pile 4, tomorrow</li>
+            </ul>
+            <div class="chips">
+              <span>East side</span><span>Needs low water</span>
+            </div>
+            <span class="st going">In progress</span>
+          </div>
+        </li>
+        <li class="ev">
+          <span class="dot plan" aria-hidden="true"></span>
+          <div class="card">
+            <p class="when">August</p>
+            <h3>Deck laid</h3>
+            <p>Timber boards on the new frame, with a rail on both sides.</p>
+            <span class="st plan">Planned</span>
+          </div>
+        </li>
+        <li class="ev">
+          <span class="dot plan" aria-hidden="true"></span>
+          <div class="card">
+            <p class="when">September</p>
+            <h3>Reopening day</h3>
+            <p>A ribbon, a short walk and the first boat alongside.</p>
+            <span class="st plan">Planned</span>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Status colours carry a label</h2>
+      <p class="note">
+        The colour of a dot is never the only sign: every card also says its
+        status in words.
+      </p>
+      <div class="row">
+        <span class="st done">Done</span
+        ><span class="st going">In progress</span
+        ><span class="st plan">Planned</span>
+      </div>
+    </section>
+  </div>
+  <div class="trio">
+    <section class="cell">
+      <h2 class="state">At 1280 px</h2>
+      <div class="sd a" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p class="note">
+        <span class="val">Alternating</span><br />Cards on both sides, wide
+        measure.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">At 768 px</h2>
+      <div class="sd a" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p class="note">
+        <span class="val">Alternating</span><br />Cards on both sides, narrower
+        cards.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">At 390 px</h2>
+      <div class="sd l" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p class="note">
+        <span class="val">Left aligned</span><br />One side only; the line sits
+        on the left.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--sp-max, 46rem);
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp dl,
+  .sp dd,
+  .sp figure,
+  .sp fieldset,
+  .sp legend {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    padding: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .trio {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp code,
+  .sp .val {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
+  .sp .val {
+    color: #f5a524;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible,
+  .sp .is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .pick:hover,
+  .sp .pick.is-hover {
+    box-shadow: inset 0 0 0 1px #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #f5a524;
+    background: #2a2008;
+    color: #fff;
+  }
+  .sp .pick:has(input:checked)::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f5a524;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .bar {
+    display: block;
+    height: 5px;
+    border-radius: 2px;
+    background: #8a8a8a;
+  }
+  .sp {
+    --sp-max: 60rem;
+  }
+  .sp .frame {
+    display: grid;
+    gap: 12px;
+    container-type: inline-size;
+    padding: 12px;
+    border: 1px dashed #8a8a8a;
+    border-radius: 8px;
+    background: #0f0f0f;
+  }
+  .sp .now b {
+    color: #f5a524;
+  }
+  .sp .is-narrow {
+    display: none;
+  }
+  .sp .tl {
+    position: relative;
+    display: grid;
+    gap: 16px;
+  }
+  .sp .tl::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 1rem;
+    width: 2px;
+    background: #4a4a4a;
+    transform: translateX(-1px);
+  }
+  .sp .ev {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    align-items: start;
+  }
+  .sp .dot {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: center;
+    z-index: 1;
+    width: 16px;
+    height: 16px;
+    margin-top: 16px;
+    border: 3px solid #0f0f0f;
+    border-radius: 50%;
+  }
+  .sp .dot.done {
+    background: #4ade80;
+  }
+  .sp .dot.going {
+    background: #f5a524;
+  }
+  .sp .dot.plan {
+    background: #8aa4c8;
+  }
+  .sp .card {
+    grid-column: 2;
+    grid-row: 1;
+    display: grid;
+    gap: 6px;
+    justify-items: start;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid #4a4a4a;
+    border-radius: 10px;
+    background: #181818;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .sp .card h3 {
+    font-size: 1rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .sp .card p {
+    color: #d4d4d4;
+  }
+  .sp .card .when {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.75rem;
+    color: #b3b3b3;
+  }
+  .sp:has(#e-lift:checked) .card {
+    border-color: transparent;
+    background: #202020;
+    box-shadow:
+      0 10px 24px rgba(0, 0, 0, 0.55),
+      0 1px 0 rgba(255, 255, 255, 0.06) inset;
+  }
+  .sp .st {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .sp .st.done {
+    background: #123524;
+    color: #86efac;
+    box-shadow: inset 0 0 0 1px #4ade80;
+  }
+  .sp .st.going {
+    background: #3a2a08;
+    color: #fcd34d;
+    box-shadow: inset 0 0 0 1px #f5a524;
+  }
+  .sp .st.plan {
+    background: #1d2a40;
+    color: #bcd0f0;
+    box-shadow: inset 0 0 0 1px #8aa4c8;
+  }
+  .sp .check {
+    display: grid;
+    gap: 2px;
+    color: #d4d4d4;
+  }
+  .sp .check li::before {
+    content: '- ';
+    color: #b3b3b3;
+  }
+  .sp .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .sp .chips span {
+    padding: 2px 8px;
+    border: 1px solid #6b6b6b;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    color: #d4d4d4;
+  }
+  @container (min-width: 34rem) {
+    .sp:has(#a-alt:checked) .tl::before {
+      left: 50%;
+    }
+    .sp:has(#a-alt:checked) .ev {
+      grid-template-columns: minmax(0, 1fr) 2rem minmax(0, 1fr);
+    }
+    .sp:has(#a-alt:checked) .dot {
+      grid-column: 2;
+    }
+    .sp:has(#a-alt:checked) .card {
+      grid-column: 3;
+    }
+    .sp:has(#a-alt:checked) .ev:nth-child(odd) .card {
+      grid-column: 1;
+      justify-items: end;
+      text-align: right;
+    }
+    .sp:has(#a-alt:checked) .ev:nth-child(odd) .chips {
+      justify-content: flex-end;
+    }
+  }
+  @container (max-width: 33.99rem) {
+    .sp .is-wide {
+      display: none;
+    }
+    .sp .is-narrow {
+      display: inline;
+    }
+  }
+  .sp .sd {
+    position: relative;
+    display: grid;
+    gap: 6px;
+    height: 96px;
+    padding: 8px;
+    border: 2px solid #8a8a8a;
+    border-radius: 6px;
+    background: #0f0f0f;
+    max-width: 150px;
+  }
+  .sp .sd::before {
+    content: '';
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    width: 2px;
+    background: #6b6b6b;
+  }
+  .sp .sd.a::before {
+    left: 50%;
+  }
+  .sp .sd.l::before {
+    left: 14px;
+  }
+  .sp .sd i {
+    display: block;
+    border: 1px solid #f5a524;
+    border-radius: 3px;
+    background: rgba(245, 165, 36, 0.35);
+    width: 40%;
+  }
+  .sp .sd.a i:nth-child(even) {
+    justify-self: end;
+  }
+  .sp .sd.l i {
+    justify-self: end;
+    width: 78%;
+  }
+</style>
