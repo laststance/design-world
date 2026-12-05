@@ -25,8 +25,11 @@ export const REPOSITORY_URL = 'https://github.com/laststance/design-world'
  */
 export const LICENCE_LINE = 'Design World · content CC BY 4.0 · code MIT'
 
-/** The page that says which licence covers what, as the footer of every page links it. */
-const LICENCE_PAGE = { label: 'Licence', path: '/licence' } as const
+/**
+ * The page that says which licence covers what, as the footer of every page links it and as the page tree files it
+ * with the pages of the About section.
+ */
+export const LICENCE_PAGE = { label: 'Licence', path: '/licence' } as const
 
 /** One top-level section of the site, as a navigation list shows it. */
 export interface Section {
