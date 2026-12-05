@@ -626,3 +626,112 @@ export const PICK_PAGE = z.looseObject({
   description: TEXT,
   ...PICK_KEYS,
 })
+
+/** The fewest sources an exhibition names (the rules it keeps and the names it uses each come from one). */
+const EXHIBITION_SOURCES_MIN = 3
+
+/** The kinds an exhibition is of, in the order a list of them reads. */
+const EXHIBITION_KIND_IDS = [
+  'materials',
+  'motion',
+  'type',
+  'layout',
+  'colour',
+  'accessibility',
+  'components',
+] as const
+
+/** The id of one kind of exhibition. */
+export type ExhibitionKindId = (typeof EXHIBITION_KIND_IDS)[number]
+
+/** The name of each kind of exhibition, as a tile's meta line reads it. */
+export const EXHIBITION_KIND_LABELS: Readonly<
+  Record<ExhibitionKindId, string>
+> = {
+  materials: 'Materials',
+  motion: 'Motion',
+  type: 'Type',
+  layout: 'Layout',
+  colour: 'Colour',
+  accessibility: 'Accessibility',
+  components: 'Components',
+}
+
+/** The drawings a tile's key art can be: each is a schematic of its exhibition's subject, made for the site. */
+const EXHIBITION_ART_IDS = ['glass', 'curves', 'waiting'] as const
+
+/** The id of one key art drawing. */
+export type ExhibitionArtId = (typeof EXHIBITION_ART_IDS)[number]
+
+/**
+ * A piece's id: its exhibition's slug, two hyphens and a slug of its own (`five-ways-to-wait--five`). The page
+ * addresses a piece by it, and the exhibition's body places it with `<ExhibitionPiece id="…" />`.
+ */
+const PIECE_ID = z
+  .string()
+  .regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*--[a-z0-9]+(?:-[a-z0-9]+)*$/u, {
+    error:
+      'A piece id is the exhibition slug, two hyphens and a slug of lowercase words joined by single hyphens.',
+  })
+
+/**
+ * A piece's specimen: the path of its React file under `specimens/`, in the `exhibitions/` folder, in a folder of the
+ * exhibition's own and named in capitals (`exhibitions/easing/Curves.tsx`).
+ */
+const PIECE_SPECIMEN_PATH = z
+  .string()
+  .regex(/^exhibitions\/[a-z0-9][a-z0-9-]*\/[A-Z][A-Za-z0-9]*\.tsx$/u, {
+    error:
+      'Write the path of the piece\'s React file under specimens/, such as "exhibitions/easing/Curves.tsx": the exhibitions folder, a folder of the exhibition\'s own, then a .tsx file named in capitals.',
+  })
+
+/**
+ * One piece of an exhibition: a live demonstration that stands in the article, run by a specimen of its own. The
+ * body of the exhibition places it with `<ExhibitionPiece id="…" />`.
+ */
+const EXHIBITION_PIECE = z.strictObject({
+  id: PIECE_ID,
+  title: TEXT,
+  /** The React file under `specimens/` that runs the piece on the page. */
+  specimen: PIECE_SPECIMEN_PATH,
+  /** What the piece shows, in a sentence: the words for a reader without scripts and for the Markdown copy. */
+  summary: TEXT,
+  /** What to do with the piece, in a sentence that begins with a verb. */
+  tryThis: TEXT,
+})
+
+/** One piece as an exhibition writes it and as the catalog hands it out. */
+export type ExhibitionPieceData = z.infer<typeof EXHIBITION_PIECE>
+
+/**
+ * The keys of an exhibition's frontmatter beyond Blume's own (`content/exhibitions/<slug>.mdx`,
+ * `type: exhibition`): its kind, the day it was published, the drawing for its tile, the pieces that run in its
+ * article, the entries of the Atlas it touches and the sources of its rules and names.
+ *
+ * `blume.config.ts` gives them to Blume for the page type `exhibition`, which checks them on every such page; the
+ * catalog parses them again through {@link EXHIBITION_PAGE}.
+ */
+export const EXHIBITION_KEYS = {
+  /** What the exhibition is about, as a tile's meta line names it. */
+  kind: z.enum(EXHIBITION_KIND_IDS),
+  /** The day it was published, as `YYYY-MM-DD` in quotes (an unquoted date is read as a date, not as text). */
+  published: z.iso.date(),
+  /** The drawing of its tile on the exhibitions' index. */
+  art: z.enum(EXHIBITION_ART_IDS),
+  /** The live demonstrations in the article, in the order the article places them. */
+  pieces: z.array(EXHIBITION_PIECE).min(1),
+  /** The entries of the Atlas the exhibition touches, by id; the page links each through the catalog. */
+  entries: z.array(ENTRY_ID).min(1),
+  /** Sources of the rules and the names the exhibition uses, each written whole. */
+  read: z.array(SOURCE).min(EXHIBITION_SOURCES_MIN),
+}
+
+/**
+ * An exhibition's whole frontmatter as the catalog reads it: {@link EXHIBITION_KEYS} plus the Blume keys the catalog
+ * uses. The title and the description (the exhibition in one sentence) are Blume's, and both are required.
+ */
+export const EXHIBITION_PAGE = z.looseObject({
+  title: TEXT,
+  description: TEXT,
+  ...EXHIBITION_KEYS,
+})

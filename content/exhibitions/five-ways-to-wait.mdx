@@ -1,0 +1,93 @@
+---
+title: Five ways to wait
+description: 'Five kinds of waiting state you can start, each with a line on when it fits: a spinner, a progress bar, a skeleton screen, an optimistic update and revealing nested content.'
+type: exhibition
+kind: motion
+published: '2026-12-05'
+art: waiting
+pieces:
+  - id: five-ways-to-wait--five
+    title: Five ways to wait, one button each
+    specimen: exhibitions/waiting/Five.tsx
+    summary: 'Five cards, each with its own Start button: a spinner, a progress bar, a skeleton screen, an optimistic update and revealing nested content, run on a wait of a length you set.'
+    tryThis: 'Set the wait to eight seconds, start the spinner and the progress bar together, and see which of the two tells you how much is left.'
+  - id: five-ways-to-wait--which
+    title: Which one fits this wait?
+    specimen: exhibitions/waiting/Which.tsx
+    summary: 'Two questions, what the reader is waiting for and for how long, and under them the way to wait that fits, with the reason.'
+    tryThis: 'Press "A whole page or panel whose layout is known", then change the length from "1 to 9 seconds" to "10 seconds or more" and read how the answer changes.'
+entries:
+  - spinner
+  - progress-bar
+  - skeleton
+  - visibility-of-system-status
+  - animation-duration
+  - reduced-motion
+read:
+  - title: 'Skeleton Screens 101'
+    url: 'https://www.nngroup.com/articles/skeleton-screens/'
+    publisher: 'Nielsen Norman Group'
+    kind: 'Article'
+    lookFor: 'when a skeleton screen suits a wait, the ten-second limit, and when a spinner or a progress bar suits better'
+  - title: 'Progress Indicators Make a Slow System Less Insufferable'
+    url: 'https://www.nngroup.com/articles/progress-indicators/'
+    publisher: 'Nielsen Norman Group'
+    kind: 'Article'
+    lookFor: 'the looped animation and the percent-done animation, and the one-second and ten-second cut-offs'
+  - title: 'Response Times: The 3 Important Limits'
+    url: 'https://www.nngroup.com/articles/response-times-3-important-limits/'
+    publisher: 'Nielsen Norman Group'
+    kind: 'Article'
+    lookFor: 'the three limits of 0.1, 1 and 10 seconds and what feedback each asks for'
+  - title: 'useOptimistic'
+    url: 'https://react.dev/reference/react/useOptimistic'
+    publisher: 'React'
+    kind: 'Reference'
+    lookFor: 'the optimistic state, and what the page shows when the action fails'
+  - title: 'Suspense'
+    url: 'https://react.dev/reference/react/Suspense'
+    publisher: 'React'
+    kind: 'Reference'
+    lookFor: 'the section "Revealing nested content as it loads"'
+  - title: 'Progress indicators'
+    url: 'https://m3.material.io/components/progress-indicators/overview'
+    publisher: 'Material Design 3'
+    kind: 'Guidelines'
+    lookFor: 'the two variants, linear and circular, and what a progress indicator is said to show'
+---
+
+<ExhibitionPage>
+
+Every product makes its reader wait: for a page, for a save, for an upload. The wait is not the design problem. What the screen does while it lasts is. Nielsen Norman Group draws three limits that decide how much the screen has to do: about a tenth of a second feels instant, about a second keeps the reader's train of thought unbroken, and about ten seconds is as long as attention stays on the task.
+
+## Five ways
+
+Below a second, show the result and nothing else. Past it, the screen owes the reader a sign. These five are the signs this site comes back to, each with a card of its own and a Start button. One range sets how long every wait lasts, so you can run the same wait five ways.
+
+<ExhibitionPiece id="five-ways-to-wait--five" />
+
+## What each one promises
+
+A way to wait is a promise, and the reader holds the screen to it.
+
+- The spinner promises that work is going on, and nothing about how long.
+- The progress bar promises how much is left, so it has to be true.
+- The skeleton screen promises the shape of what is coming, in the place it will come.
+- The optimistic update promises that it has already worked, and has to take it back when it did not.
+- Revealing nested content promises that what is ready is here now, and the rest follows.
+
+A promise that cannot be kept is worse than none. A bar that sits at ninety-nine percent teaches the reader to stop trusting bars, and a spinner that turns for a minute teaches them that the page is broken.
+
+## Choosing
+
+The limits above settle most of the choice. Under a second, nothing. A few seconds in one module, a spinner. A whole page of known layout, a skeleton screen. Ten seconds or more, or any job that can report how far along it is, a bar. An action that nearly always works, an optimistic update. A page whose parts arrive at different times, reveal them as they come.
+
+<ExhibitionPiece id="five-ways-to-wait--which" />
+
+The answers are a starting point, not a law. A skeleton screen on a page that loads in half a second only flashes, and a progress bar for an estimate that is a guess is a spinner dressed as a promise.
+
+## Less motion
+
+Three of the five move: the spinner turns, the placeholders pulse, the bar fills. For a reader whose system asks for less motion, the ring and the placeholders stand still on this page, and the card still says in words where the wait is. A wait that is told in words works for everyone, and a wait that is told only by a turning ring does not.
+
+</ExhibitionPage>

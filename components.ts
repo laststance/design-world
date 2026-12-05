@@ -6,6 +6,9 @@ import AgentAddresses from './features/agents/AgentAddresses.astro'
 import Changelog from './features/changelog/Changelog.astro'
 import DecisionPage from './features/decision/DecisionPage.astro'
 import EntryPage from './features/entry/EntryPage.astro'
+import ExhibitionPage from './features/exhibition/ExhibitionPage.astro'
+import ExhibitionPiece from './features/exhibition/ExhibitionPiece.astro'
+import ExhibitionsIndex from './features/exhibition/ExhibitionsIndex.astro'
 import GalleryRows from './features/galleries/GalleryRows.astro'
 import PickPage from './features/galleries/PickPage.astro'
 import PickRows from './features/galleries/PickRows.astro'
@@ -36,5 +39,8 @@ export default defineComponents({
     PickPage,
     AgentAddresses,
     Changelog,
+    ExhibitionPage,
+    ExhibitionPiece,
+    ExhibitionsIndex,
   },
 })

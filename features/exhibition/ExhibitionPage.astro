@@ -1,0 +1,120 @@
+---
+/**
+ * The page of an exhibition, around its article: a drawing over the opening (what kind of page it is, the title, the
+ * exhibition in one sentence, how much there is to see and read, and the page's actions); a row of pills that lead
+ * to the article's sections and stay under the top bar while the page scrolls; the article as its file writes it, one
+ * column with the live pieces placed in it ({@link ExhibitionPiece}); the entries of the Atlas the exhibition
+ * touches, each linked through the catalog; Read; and the other exhibitions.
+ *
+ * An exhibition's file wraps its article in this tag, and nothing else about the exhibition is typed in the page
+ * itself. The exhibition route (`pages/exhibitions/[slug].astro`) renders the file's body with it, in the frame of
+ * the whole width; it finds its exhibition by the page's own address. The pills list the article's sections as they
+ * were rendered ({@link exhibitionContents}). The page's Markdown copy comes from the tag's serializer,
+ * {@link exhibitionPageMarkdown}. The parts the page shares with an entry page (the page's actions, the sections, the
+ * source rows) stand in a block that carries the entry page's root, `data-entry-page`, which their styles hang from.
+ *
+ * @example
+ * ```mdx
+ * ---
+ * title: Five ways to wait
+ * type: exhibition
+ * ---
+ *
+ * <ExhibitionPage>
+ *
+ * Waiting is part of every product.
+ *
+ * </ExhibitionPage>
+ * ```
+ */
+import { blumeData } from '../../lib/blume-data.ts'
+import { loadCatalog } from '../../lib/catalog.ts'
+import '../entry/entry-page.css'
+import EntrySection from '../entry/EntrySection.astro'
+import EntrySources from '../entry/EntrySources.astro'
+import PageActionsRow from '../page-actions/PageActionsRow.astro'
+import { exhibitionContents } from './exhibition-contents.ts'
+import ExhibitionArt from './ExhibitionArt.astro'
+import './exhibition-page.css'
+import ExhibitionTileCard from './ExhibitionTileCard.astro'
+import { exhibitionPageView } from './exhibition-view.ts'
+
+const view = exhibitionPageView(
+  loadCatalog(),
+  Astro.url.pathname,
+  blumeData.config.site,
+)
+const { exhibition } = view
+const articleHtml = await Astro.slots.render('default')
+const contents = exhibitionContents(articleHtml)
+---
+
+<div class="exhibition-page" data-exhibition-page>
+  <div class="exhibition-band">
+    <ExhibitionArt art={exhibition.art} />
+  </div>
+
+  <div class="exhibition-opening not-prose">
+    <p class="exhibition-kicker">Exhibition · {view.kindLabel}</p>
+    <h1 class="exhibition-title">{exhibition.title}</h1>
+    <p class="exhibition-lead">{exhibition.description}</p>
+    <p class="exhibition-facts">{view.factsLine}</p>
+    <div class="entry-page not-prose" data-entry-page>
+      <PageActionsRow
+        reportProblemAddress={view.reportProblemAddress}
+        route={exhibition.address}
+      />
+    </div>
+  </div>
+
+  <nav
+    aria-label="Sections of this exhibition"
+    class="exhibition-pills not-prose"
+  >
+    <ol>
+      {contents.map((section) => (
+        <li>
+          <a
+            class="pill"
+            href={`#${section.id}`}
+            set:html={section.titleHtml}
+          />
+        </li>
+      ))}
+    </ol>
+  </nav>
+
+  <div class="exhibition-article" set:html={articleHtml} />
+
+  <div class="entry-page not-prose" data-entry-page>
+    <EntrySection
+      count={view.touchedCount}
+      heading="In the Atlas"
+      id="in-the-atlas"
+    >
+      <ul class="entry-variant-rows">
+        {view.touchedEntries.map((entry) => (
+          <li class="entry-variant">
+            <h3>
+              <a href={entry.address}>{entry.title}</a>
+            </h3>
+            <p class="entry-used-for">{entry.definition}</p>
+          </li>
+        ))}
+      </ul>
+    </EntrySection>
+
+    <EntrySources section={view.sourceSection} />
+  </div>
+
+  {view.keepLooking.length > 0 && (
+    <section aria-labelledby="keep-looking" class="exhibition-more not-prose">
+      <h2 id="keep-looking">Keep looking</h2>
+      <div class="exhibitions-grid">
+        {view.keepLooking.map((tile) => (
+          <ExhibitionTileCard tile={tile} />
+        ))}
+      </div>
+    </section>
+  )}
+</div>

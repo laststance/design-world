@@ -132,6 +132,11 @@ test('llms.txt lists the published pages section by section in the order of the 
     '/galleries',
     '### Picks',
     ...GALLERIES_PICK_PAGES,
+    '## Exhibitions',
+    '/exhibitions',
+    '/exhibitions/easing-twelve-curves',
+    '/exhibitions/five-ways-to-wait',
+    '/exhibitions/liquid-glass-layer-by-layer',
   ])
 })
 
@@ -204,6 +209,10 @@ test('with a base address the build writes a sitemap of the published pages and 
       ...GALLERIES_PICK_PAGES.map(
         (address) => `https://design-world.example${address}`,
       ),
+      'https://design-world.example/exhibitions',
+      'https://design-world.example/exhibitions/easing-twelve-curves',
+      'https://design-world.example/exhibitions/five-ways-to-wait',
+      'https://design-world.example/exhibitions/liquid-glass-layer-by-layer',
       'https://design-world.example/licence',
       'https://design-world.example/about',
       'https://design-world.example/agents',
@@ -247,6 +256,6 @@ test('each section the sample publishes has every page of its own in one file at
   )
   expect(otherSections).toEqual(['decisions', 'galleries'])
   expect(index).toContain(
-    'Each section also has every page of its own in one file: Decisions at /decisions/llms-full.txt, Atlas at /atlas/llms-full.txt, Galleries at /galleries/llms-full.txt.',
+    'Each section also has every page of its own in one file: Decisions at /decisions/llms-full.txt, Atlas at /atlas/llms-full.txt, Galleries at /galleries/llms-full.txt, Exhibitions at /exhibitions/llms-full.txt.',
   )
 })

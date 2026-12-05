@@ -12,6 +12,11 @@ import { decisionPageMarkdown } from './features/decision/decision-markdown.ts'
 import { entryPageMarkdown } from './features/entry/entry-markdown.ts'
 import { VARIANT_ADDRESS_LINE } from './features/entry/variant-address-line.ts'
 import {
+  exhibitionPageMarkdown,
+  exhibitionPieceMarkdown,
+  exhibitionsIndexMarkdown,
+} from './features/exhibition/exhibition-markdown.ts'
+import {
   galleryRowsMarkdown,
   pickPageMarkdown,
   pickRowsMarkdown,
@@ -41,6 +46,7 @@ import {
 import { PAGE_MOVES_LINE } from './lib/page-moves-line.ts'
 import {
   DECISION_KEYS,
+  EXHIBITION_KEYS,
   GALLERIES_KEYS,
   PICK_KEYS,
   TERM_KEYS,
@@ -59,6 +65,8 @@ import {
   siteUrlFrom,
 } from './lib/site.ts'
 import {
+  PIECE_REGISTRY_MODULE,
+  pieceRegistrySource,
   SPECIMEN_REGISTRY_MODULE,
   specimenRegistrySource,
 } from './specimens/registry-module.ts'
@@ -174,12 +182,21 @@ const projectFile = (path: string): string =>
 /** The id Vite knows the specimen registry by once it is resolved; the NUL keeps other plugins from reading a file. */
 const RESOLVED_SPECIMEN_REGISTRY = `\0${SPECIMEN_REGISTRY_MODULE}`
 
+/** The id Vite knows the exhibition piece registry by once it is resolved. */
+const RESOLVED_PIECE_REGISTRY = `\0${PIECE_REGISTRY_MODULE}`
+
 // Every variant: each has a specimen page, and the specimen host loads each one's specimen as a chunk of its own.
 const variants = shownVariants(catalog).map(({ variant }) => variant)
 
 // The text of the specimen host's registry: a lazy import of each variant's specimen, from the file the variant names.
 const specimenRegistry = specimenRegistrySource(
   variants,
+  PROJECT_ROOT.replace(/\/$/u, ''),
+)
+
+// The text of the exhibition piece host's registry: a lazy import of each piece, from the file the piece names.
+const pieceRegistry = pieceRegistrySource(
+  catalog.exhibitions.flatMap((exhibition) => exhibition.pieces),
   PROJECT_ROOT.replace(/\/$/u, ''),
 )
 
@@ -255,14 +272,24 @@ const buildSteps: AstroIntegration = {
           plugins: [
             {
               name: 'design-world-specimen-registry',
-              resolveId: (id) =>
-                id === SPECIMEN_REGISTRY_MODULE
-                  ? RESOLVED_SPECIMEN_REGISTRY
-                  : undefined,
-              load: (id) =>
-                id === RESOLVED_SPECIMEN_REGISTRY
-                  ? specimenRegistry
-                  : undefined,
+              resolveId: (id) => {
+                // The specimen host's registry
+                if (id === SPECIMEN_REGISTRY_MODULE) {
+                  return RESOLVED_SPECIMEN_REGISTRY
+                }
+                return id === PIECE_REGISTRY_MODULE
+                  ? RESOLVED_PIECE_REGISTRY
+                  : undefined
+              },
+              load: (id) => {
+                // The specimen host's registry, once Vite has resolved it
+                if (id === RESOLVED_SPECIMEN_REGISTRY) {
+                  return specimenRegistry
+                }
+                return id === RESOLVED_PIECE_REGISTRY
+                  ? pieceRegistry
+                  : undefined
+              },
             },
             {
               name: 'design-world-specimen-styles',
@@ -303,6 +330,9 @@ export default defineConfig({
       // A pick: Blume checks these keys on every page with `type: pick`, and the catalog parses them again with the same
       // schemas.
       pick: { frontmatter: PICK_KEYS },
+      // An exhibition: Blume checks these keys on every page with `type: exhibition`, and the catalog parses them
+      // again with the same schemas.
+      exhibition: { frontmatter: EXHIBITION_KEYS },
     },
   },
   // A static build; the base address is configuration (SITE_URL) and stays unset until a domain is chosen.
@@ -341,9 +371,12 @@ export default defineConfig({
       details: sectionLlmsDetails(
         sectionsWithPages(
           SECTIONS,
-          [...catalog.entries, ...catalog.decisions, ...catalog.picks].map(
-            (page) => page.address,
-          ),
+          [
+            ...catalog.entries,
+            ...catalog.decisions,
+            ...catalog.picks,
+            ...catalog.exhibitions,
+          ].map((page) => page.address),
         ),
       ),
     },
@@ -362,6 +395,9 @@ export default defineConfig({
       PickPage: pickPageMarkdown,
       AgentAddresses: agentAddressesTag,
       Changelog: changelogMarkdown,
+      ExhibitionPage: exhibitionPageMarkdown,
+      ExhibitionPiece: exhibitionPieceMarkdown,
+      ExhibitionsIndex: exhibitionsIndexMarkdown,
     },
   },
   seo: {

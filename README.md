@@ -101,6 +101,15 @@ file.
   and `parts` (the names of the parts the screen is made of). The page lists the entries of the Atlas that carry
   those names, found through the catalog (`partsOf`), so no entry is listed by hand and a name no entry carries yet
   shows nothing.
+- **Exhibition**: one MDX file per exhibition, `content/exhibitions/<slug>.mdx`, with `type: exhibition`: a long article
+  with live pieces in it. Its keys: `kind` (`materials`, `motion`, `type`, `layout`, `colour`, `accessibility` or
+  `components`), `published` (a quoted `YYYY-MM-DD`), `art` (the drawing of its tile: `glass`, `curves` or `waiting`),
+  `pieces` (each an `id` that starts with the slug and two hyphens, a `title`, a `specimen` file under
+  `specimens/exhibitions/<slug>/`, a `summary` and a `tryThis` sentence), `entries` (the ids of the Atlas entries it
+  touches, which the page links through the catalog) and at least three `read` sources. The body is the article inside
+  `<ExhibitionPage>`, one column of words, with `<ExhibitionPiece id="…" />` where a piece runs, each after a
+  second-level heading. `content/exhibitions/index.mdx` is the index (`/exhibitions`), with the body
+  `<ExhibitionsIndex />`: it is live while the site holds an exhibition, and its tiles stand with the newest as the lead.
 - **Variant**: one JSON file per variant, `variants/<entry-id>/<variant-id>.json`. The id is `<entry-id>--<slug>` and is
   the file's name without `.json`. The keys:
   - `id`, `entry`, `title`, `credit` and `keptBecause` (one line).
@@ -166,6 +175,28 @@ name. A row's destination is not stored: the live entries whose title or other n
 destination (`destinationsOf` in `lib/inventory.ts`, the one reader of the file). `lib/inventory.test.ts` counts the rows,
 the rows of each category and the rows with a destination, and fails on a row that names no page, on a name two rows
 share, on a NameThatUI name that is no row and on a live entry that no row names.
+
+## The exhibitions
+
+An exhibition (`/exhibitions/<slug>`) is a page of the site's own, in the frame of the whole width: a drawing, an
+opening (the kind, the title, the sentence, how much there is to see and read, "Copy page" and "Report a problem"), a row
+of pills that leads to the article's sections and floats under the top bar from 40rem, the article as one column with its
+pieces as wide as the body, the Atlas entries it touches, Read, and the other exhibitions. The index (`/exhibitions`)
+shows the newest exhibition as a lead tile, the next two beside it, and the rest in a grid.
+
+A piece is a React file under `specimens/exhibitions/<slug>/` whose default export runs on the page itself. It does not go
+through the specimen host: a variant is one pattern's alternative, framed in a document of its own on its entry's stage,
+and a piece is part of an article that shares the page's scrolling and its Tab order. It keeps the host's two promises
+all the same: the registry is built from the exhibitions' files (`virtual:design-world/piece-registry`, from
+`pieceRegistrySource` in `specimens/registry-module.ts`: no list is kept by hand), and every piece is a chunk of its own,
+so a page loads the code of its own pieces and no other's. `pages/exhibitions/_PieceWithHost.astro` puts the island
+(`specimens/ExhibitionPieceHost.tsx`, `client:only`) in the figure of each `<ExhibitionPiece />`; a reader without
+scripts keeps the piece's `summary`. A piece works by mouse, keyboard and touch, and keeps still for a reader who asked for
+reduced motion while it still shows what it teaches.
+
+Adding an exhibition: write `content/exhibitions/<slug>.mdx` (copy one), write each piece's file under
+`specimens/exhibitions/<slug>/` and name it in `.fallowrc.json`'s `dynamicallyLoaded`, then run `pnpm build`. The
+`DW19xx` codes of `ERRORS.md` say what is wrong with a file; `tests/site/exhibitions.spec.ts` operates every piece.
 
 ## The decision page
 

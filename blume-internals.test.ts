@@ -124,7 +124,10 @@ test('each internal of Blume the site uses is imported by one file of the site, 
 
   // Assert
   expect(importersOf).toEqual({
-    'blume/components/BlumePage.astro': ['pages/decisions/[slug].astro'],
+    'blume/components/BlumePage.astro': [
+      'pages/decisions/[slug].astro',
+      'pages/exhibitions/[slug].astro',
+    ],
     'blume/components/layout/NavTree.astro': ['components/MobileNav.astro'],
     'blume/components/layout/PageActions.astro': [
       'features/page-actions/PageActionsRow.astro',
