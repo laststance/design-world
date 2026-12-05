@@ -42,9 +42,9 @@ export const BOX_CLASS =
 export const SWITCH_ROW_CLASS =
   'flex min-h-11 cursor-pointer items-center justify-between gap-4 text-sm font-semibold text-neutral-50'
 
-/** The switch's track: it turns light when test mode is on. */
+/** The switch's track: it turns light when test mode is on, and a stretched `::after` makes its hit area 66 by 46 px. */
 export const SWITCH_CLASS =
-  'relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border border-white/25 bg-neutral-800 p-0.5 data-checked:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full after:absolute after:-inset-2.5 border border-white/25 bg-neutral-800 p-0.5 data-checked:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The switch's thumb: it slides, which moves a transform and not a margin. */
 export const THUMB_CLASS =

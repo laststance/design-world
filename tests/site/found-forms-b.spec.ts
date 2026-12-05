@@ -202,7 +202,11 @@ for (const address of PAGES) {
     }
 
     // Assert
-    expect(marks.length).toBeGreaterThan(0)
+    const controlCount = await page
+      .locator('a[href], button, input, [role="switch"]')
+      .count()
+    // A page with controls has stops to judge, and the page of the code (nothing to press) has none
+    expect(marks.length > 0 || controlCount === 0).toBe(true)
     expect(marks.every(Boolean)).toBe(true)
   })
 }
@@ -489,25 +493,17 @@ test.describe('the providers above the email form', () => {
     await openSpecimen(page, ADDRESS)
     const dialog = page.getByRole('dialog', { name: 'Welcome back' })
     await expect(dialog).toBeVisible()
-    const stayed: boolean[] = []
 
     // Act
-    // Twelve stops go round the dialog's controls more than once
+    // Twelve stops go round the dialog's controls more than once; the wrap past the last control lands on a guard that
+    // hands the focus back a moment later, so each stop waits for the focus to be inside the dialog
     for (let stop = 0; stop < 12; stop += 1) {
       await pressTab(page)
-      stayed.push(
-        await page.evaluate(
-          () =>
-            document
-              .querySelector('[role="dialog"]')
-              ?.contains(document.activeElement) ?? false,
-        ),
-      )
+      await expect(dialog.locator(':focus')).toHaveCount(1)
     }
     const violations = await violationsOf(page)
 
     // Assert
-    expect(stayed.every(Boolean)).toBe(true)
     expect(violations).toEqual([])
   })
 
@@ -627,7 +623,7 @@ test.describe('the floating save bar', () => {
   }) => {
     // Arrange
     await openSpecimen(page, CLOSED)
-    const bar = page.getByRole('region', { name: 'Unsaved changes' })
+    const bar = page.getByRole('region', { name: 'Page changes' })
 
     // Act
     const before = await bar.isVisible()
@@ -646,7 +642,7 @@ test.describe('the floating save bar', () => {
     // Arrange
     await openSpecimen(page, CLOSED)
     const name = page.getByRole('textbox', { name: 'Application name' })
-    const bar = page.getByRole('region', { name: 'Unsaved changes' })
+    const bar = page.getByRole('region', { name: 'Page changes' })
     await name.fill('Fieldnote Beta')
     await expect(bar).toBeVisible()
 
@@ -662,7 +658,7 @@ test.describe('the floating save bar', () => {
   }) => {
     // Arrange
     await openSpecimen(page, ADDRESS)
-    const bar = page.getByRole('region', { name: 'Unsaved changes' })
+    const bar = page.getByRole('region', { name: 'Page changes' })
 
     // Act
     const violations = await violationsOf(page)
@@ -685,7 +681,7 @@ test.describe('the floating save bar', () => {
     // Assert
     await expect(name).toHaveValue('Fieldnote')
     await expect(
-      page.getByRole('region', { name: 'Unsaved changes' }),
+      page.getByRole('region', { name: 'Page changes' }),
     ).toBeHidden()
     await expect(name).toBeFocused()
   })
@@ -701,9 +697,11 @@ test.describe('the floating save bar', () => {
     // Act
     await page.keyboard.press('Enter')
     await expect(save).toHaveAttribute('aria-disabled', 'true')
-    await expect(page.getByText('Changes saved')).toBeVisible({
-      timeout: 10_000,
-    })
+    await expect(
+      page
+        .getByRole('region', { name: 'Page changes' })
+        .getByText('Changes saved'),
+    ).toBeVisible({ timeout: 10_000 })
     const violations = await violationsOf(page)
 
     // Assert
@@ -711,11 +709,11 @@ test.describe('the floating save bar', () => {
       'Fieldnote Beta',
     )
     expect(violations).toEqual([])
-    await expect(
-      page.getByRole('region', { name: 'Unsaved changes' }),
-    ).toBeHidden({
-      timeout: 15_000,
-    })
+    await expect(page.getByRole('region', { name: 'Page changes' })).toBeHidden(
+      {
+        timeout: 15_000,
+      },
+    )
   })
 
   test('an empty name keeps the bar up with Save off and an error under the box, and axe finds nothing in that state', async ({
@@ -744,7 +742,7 @@ test.describe('the floating save bar', () => {
   }) => {
     // Arrange
     const phone = await openOnPhone(baseURL, CLOSED)
-    const bar = phone.page.getByRole('region', { name: 'Unsaved changes' })
+    const bar = phone.page.getByRole('region', { name: 'Page changes' })
 
     // Act
     await phone.page.getByRole('switch', { name: 'Test mode' }).tap()

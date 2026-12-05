@@ -62,7 +62,7 @@ export function SaveBarPill({
       />
       <div className={BAR_ROOM_CLASS}>
         <div
-          aria-label="Unsaved changes"
+          aria-label="Page changes"
           className={BAR_CLASS}
           data-hidden={isUp ? undefined : ''}
           role="region"
