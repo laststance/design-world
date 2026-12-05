@@ -35,6 +35,7 @@ dist/
 *.recording
 .fallow/
 coverage/
+.vitest/
 test-results/
 playwright-report/
 

@@ -334,6 +334,11 @@ the site names.
 | Health               | `pnpm health`       | `fallow health`, scored from the coverage of `pnpm test:unit` (run that first)                         |
 | Everything           | `pnpm verify`       | Every check above, in that order                                                                       |
 
+In CI the unit tests run in shards (`.github/workflows/test.yml`): each shard runs a share of the test files with
+coverage and keeps its blob, and one job merges the blobs into the one `coverage/coverage-final.json` and runs
+`pnpm health` from it. A shard takes its total from the matrix (`strategy.job-total`): when the test files grow, add a
+number to the matrix. Locally `pnpm test:unit` and `pnpm verify` run the suite whole.
+
 **How the run is split.** Measured on a machine of 16 cores in Chromium, each row once or twice:
 
 | Set-up                                                                | Tests | Time         | Failed  |
