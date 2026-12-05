@@ -242,9 +242,18 @@
     white-space: nowrap;
     border: 0;
   }
+  /* The input fills its container, so that a browser that scrolls the focused input into view shows the whole of the
+     container that holds the control it stands for, not the pixel at its corner. It is invisible and takes no pointer:
+     a label draws the control and takes the press. */
   .sp input.vh {
     top: 0;
     left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
   }
   .sp :has(> input.vh) {
     position: relative;
