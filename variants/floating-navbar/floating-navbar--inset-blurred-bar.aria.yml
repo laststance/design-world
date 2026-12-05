@@ -1,0 +1,64 @@
+- main:
+  - navigation "Main":
+    - link "Cindermoth":
+      - /url: "#article"
+    - list:
+      - listitem:
+        - button "Product" [expanded]
+        - list "Product pages":
+          - listitem:
+            - link "Build Compile a project in the background and keep the output tidy.":
+              - /url: "#article"
+          - listitem:
+            - link "Watch Rebuild on every save and show only what changed.":
+              - /url: "#article"
+          - listitem:
+            - link "Cache Reuse the work of earlier builds across your machines.":
+              - /url: "#article"
+          - listitem:
+            - link "Report Collect the timings into one page the whole team can read.":
+              - /url: "#article"
+      - listitem:
+        - link "Learn":
+          - /url: "#article"
+      - listitem:
+        - link "Pricing":
+          - /url: "#article"
+      - listitem:
+        - link "Careers":
+          - /url: "#article"
+    - link "Contact us":
+      - /url: "#article"
+    - link "Get Cindermoth":
+      - /url: "#article"
+  - article:
+    - text: Company
+    - heading "Cindermoth 3 builds twice as fast, and tells you why" [level=1]
+    - paragraph:
+      - text: The Cindermoth team,
+      - time: 3 March 2026
+    - paragraph: "A build used to be something you started and waited for. With Cindermoth 3 it is something that keeps up with you: it compiles while you type, remembers what it has already done, and tells you which step cost the most time."
+    - paragraph: We rebuilt the cache from the ground up. Two machines that build the same project now share the work, so a fresh checkout on a laptop starts from the output of the office server instead of from nothing.
+    - paragraph: The report page is new too. It lists every step of the last build with its time beside it, and a step that got slower since yesterday is marked, so that the reason for a long build is never a guess.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: The bar and the page above are the real thing. Scroll the page under the bar, point at Product or press it. Each look below is held still beside its name.
+    - list:
+      - listitem:
+        - heading "Bar at the top of the page" [level=3]
+        - paragraph: "See-through and light: the page shows faintly through it and the edge is a quiet line."
+      - listitem:
+        - heading "Content under the bar" [level=3]
+        - paragraph: Once the page has scrolled the ground is denser and its edge brighter, so that words over a bright picture stay readable.
+      - listitem:
+        - heading "Item, hover" [level=3]
+        - paragraph: A mouse over an item lightens it. A touch screen has no hover.
+      - listitem:
+        - heading "Item, focus" [level=3]
+        - paragraph: "The keyboard is on the item: a white ring stands 2px off it."
+      - listitem:
+        - heading "Item, press" [level=3]
+        - paragraph: A pressed item darkens and its words give a little, so a press differs from a hover.
+      - listitem:
+        - heading "Dropdown open" [level=3]
+        - paragraph: The trigger keeps its lighter ground while its panel is open, and its chevron points up. The panel is the same material, one step denser.

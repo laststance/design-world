@@ -1,0 +1,15 @@
+{
+  "id": "cookie-consent-banner--three-column-bar",
+  "entry": "cookie-consent-banner",
+  "title": "Wide bar in three columns",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Shows what a first layer with no refusal costs on a wide window: a long message cut into three columns keeps the bar low, but refusing takes More options and then Reject all.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "cookie-consent-banner/ThreeColumnBar.tsx",
+  "position": 7,
+  "sourceHash": "d66710f503f1f2090d8ebe831937617f3c675a17acf34521eb86672e017bc3d7"
+}

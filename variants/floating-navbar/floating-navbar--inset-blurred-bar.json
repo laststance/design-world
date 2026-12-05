@@ -1,0 +1,14 @@
+{
+  "id": "floating-navbar--inset-blurred-bar",
+  "entry": "floating-navbar",
+  "title": "Inset blurred bar with dropdown",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A bar floats a few pixels inside the page edge on a blurred, see-through ground while the article scrolls under it, and its dropdown opens on hover, focus and press and stays open while the pointer moves into it.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "floating-navbar/InsetBar.tsx",
+  "sourceHash": "54cb6f21c6195836672a9a692ab0e1852176c38207da2d722f20cbd66867b3b7"
+}

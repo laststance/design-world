@@ -23,7 +23,7 @@ vi.mock('./lib/catalog.ts', async (importOriginal) => {
   }
 })
 
-test('Blume checks an entry’s frontmatter with the schemas the catalog parses it with: the configuration gives the page type "term" the 12 keys of an entry, each the very schema the catalog’s own holds', async () => {
+test('Blume checks an entry’s frontmatter with the schemas the catalog parses it with: the configuration gives the page type "term" the 13 keys of an entry, each the very schema the catalog’s own holds', async () => {
   // Arrange
   const commandLine = process.argv
   process.argv = ['node', '/project/node_modules/blume/bin/blume.mjs', 'build']
@@ -47,6 +47,7 @@ test('Blume checks an entry’s frontmatter with the schemas the catalog parses 
   expect(keysBlumeChecks.map(([key]) => key)).toEqual([
     'area',
     'otherNames',
+    'namesJa',
     'describedAs',
     'describedAsJa',
     'notTheSameAs',

@@ -97,6 +97,15 @@
   </div>
 </main>
 <style>
+  /* A tall stop. The document keeps a band of 240px above and below the middle of its window, which a stop up to 224px
+     high comes into whole. This one is the phone's screen (544px high, and scrolled
+     inside the phone), so a browser could only put its top at the band's edge,
+     and its foot stood below a laptop's window. Here the document's padding is the 64px that every element has, which
+     lets the whole stop lie between the window's edges (`tests/site/specimen-keyboard.spec.ts` holds it). */
+  html {
+    scroll-padding-block: 64px;
+  }
+
   .sp {
     position: relative;
     box-sizing: border-box;

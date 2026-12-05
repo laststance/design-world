@@ -1,0 +1,14 @@
+{
+  "id": "card--platform-downloads",
+  "entry": "card",
+  "title": "Platform download cards",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "One card for each platform with a drawn picture of its device and buttons that name their target, and a product not yet out keeps its slot with a waitlist button; the buttons share a bottom edge.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "card/platform-downloads.html",
+  "sourceHash": "dfa5c9e2970fb42a18f3f632afe271a618a54b723bf58832dfeee0d64ea0a3fe"
+}

@@ -1,0 +1,30 @@
+- dialog "Manage cookies":
+  - heading "Manage cookies" [level=2]
+  - button "Close without changing the answer"
+  - paragraph: Cookies are small files that a site stores in your browser. Some are needed to run the shop. The others are optional, and you choose whether we use them.
+  - link "Read the cookie policy":
+    - /url: "#cookie-policy"
+  - button "Reject all"
+  - button "Accept all"
+  - list:
+    - listitem:
+      - heading "Necessary cookies" [level=3]
+      - switch "Necessary cookies" [checked]
+      - paragraph: Keep the basket working and remember this answer. They cannot be switched off.
+      - button "Show cookies , Necessary cookies"
+    - listitem:
+      - heading "Preference cookies" [level=3]
+      - switch "Preference cookies"
+      - paragraph: Remember the language and the size of text you chose.
+      - button "Show cookies , Preference cookies"
+    - listitem:
+      - heading "Analytics cookies" [level=3]
+      - switch "Analytics cookies"
+      - paragraph: Count visits and show which pages are slow, so that we can fix them.
+      - button "Show cookies , Analytics cookies"
+    - listitem:
+      - heading "Marketing cookies" [level=3]
+      - switch "Marketing cookies"
+      - paragraph: Show our offers on other sites you visit.
+      - button "Show cookies , Marketing cookies"
+  - button "Save choices"
