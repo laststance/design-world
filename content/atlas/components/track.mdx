@@ -1,0 +1,100 @@
+---
+title: 'Track'
+description: 'A track is the groove that a slider thumb, a switch knob or a scroll box travels along; it states the whole range at once and is usually filled up to the thumb and empty beyond it.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Groove'
+  - 'Slider track'
+  - 'Trough'
+describedAs:
+  - 'the thin line that a slider knob slides along'
+  - 'the bar behind the handle that is coloured on one side and grey on the other'
+  - 'the channel that a volume knob or a loading bar sits in'
+  - 'the pill-shaped background of an on-off switch that the round dot moves inside'
+  - 'the long lane beside a page that the scroll handle moves along'
+describedAsJa:
+  - 'スライダーのつまみが動いていく細い線'
+  - 'つまみの片側だけ色が付いて、反対側は灰色になっている棒'
+  - '音量のつまみや読み込みバーがはまっている溝'
+  - 'スイッチの丸い玉が中を動く、角の丸い背景'
+  - 'スクロールの取っ手が上下に動く、ページの横の細長い通り道'
+notTheSameAs:
+  - entry: slider
+    difference: 'the whole control that a person drags; the track is only the groove its thumb moves along'
+  - entry: progress-bar
+    difference: 'a complete component that reports how far a task has got; the track is the groove its fill rides on'
+  - entry: scrollbar
+    difference: 'the whole scroll control with its thumb; the track is the lane that thumb sits in'
+  - entry: switch
+    difference: 'the whole on-off control with its knob; the track is the pill behind that knob'
+usedFor: 'Sliders, scrubbers, progress bars, switches and scrollbars all draw a track, and it is what makes their movement readable: it states the whole range and shows where in it the value sits. The part before the thumb is filled and the part after is empty, so the control reads as a quantity. The painted line can be thin, but the pointer target must be much taller than the paint.'
+checks:
+  - 'The filled part ends exactly at the thumb and the empty part runs on to the end, while a scrollbar track has no fill because the size of its thumb already says how much is in view.'
+  - 'The groove, its two halves and the thumb each differ from the surface by at least 3:1, so that the amount is read without relying on a colour name.'
+  - 'However thin the painted track is, the control around it is at least 44 px tall, so that a finger lands on it.'
+  - 'The track belongs to a native control that keeps its role and value (an input of type range, a progress, a meter, a checkbox with role switch) and is styled through its own pseudo-elements.'
+  - 'Ticks and labels, where there are any, line up with the values under them, and the focus ring is drawn on the control with the track.'
+read:
+  - title: 'Track (groove)'
+    url: 'https://vocab.design/track'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the filled and empty halves, the old names trough and groove, and why the target must be taller than the paint'
+  - title: '::-moz-range-track'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/::-moz-range-track'
+    publisher: 'MDN'
+    kind: 'Reference'
+    lookFor: 'the pseudo-element for the track (the groove) of an input of type range in Firefox'
+  - title: '::-webkit-slider-runnable-track'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/::-webkit-slider-runnable-track'
+    publisher: 'MDN'
+    kind: 'Reference'
+    lookFor: 'the pseudo-element for the track of a range input in Chrome and Safari, beside the thumb pseudo-element'
+see: []
+platform: any
+tier: 2
+siteKinds:
+  - product-app
+search:
+  keywords:
+    - groove
+    - slider track
+    - trough
+    - thin
+    - line
+    - knob
+    - slides
+    - along
+    - bar
+    - handle
+    - coloured
+    - one
+    - side
+    - grey
+    - other
+    - channel
+    - volume
+    - loading
+    - sits
+    - pill-shaped
+    - background
+    - on-off
+    - switch
+    - round
+    - dot
+    - moves
+    - inside
+    - long
+    - lane
+    - page
+    - scroll
+    - スライダーのつまみが動いていく細い線
+    - つまみの片側だけ色が付いて、反対側は灰色になっている棒
+    - 音量のつまみや読み込みバーがはまっている溝
+    - スイッチの丸い玉が中を動く、角の丸い背景
+    - スクロールの取っ手が上下に動く、ページの横の細長い通り道
+---
+
+<EntryPage />

@@ -1,0 +1,67 @@
+- main:
+  - heading "Gauge" [level=1]
+  - paragraph: One value on a scale, between the lowest it can be and the highest. The value is also written in words, and the bands are told by a word, not only by a colour.
+  - heading "Semicircle with a needle" [level=2]
+  - paragraph: "Server room temperature on a scale of 10 to 40 °C, with three bands: cool, comfortable and hot."
+  - figure:
+    - meter "Server room temperature"
+    - paragraph: 24 °C
+    - paragraph: Comfortable
+  - list:
+    - listitem: Cool, 10 to 18 °C
+    - listitem: Comfortable, 18 to 27 °C
+    - listitem: Hot, 27 to 40 °C
+  - heading "Ring" [level=2]
+  - paragraph: Three quarters of a circle, with the value in the middle. The fill takes the colour of its zone, and the word beside it says the same.
+  - figure:
+    - meter "Battery, phone"
+    - paragraph: 72%
+    - paragraph: Good
+  - figure:
+    - meter "Battery, tablet"
+    - paragraph: 12%
+    - paragraph: Low
+  - heading "Bar, a native meter" [level=2]
+  - paragraph: A meter element with low, high and optimum set. For disks, a low number is the good end, so the fill is green, amber or red by the zone it falls in.
+  - text: "Disk A, 40% used: fine"
+  - 'meter "Disk A, 40% used: fine"': 40%
+  - text: "Disk B, 83% used: filling"
+  - 'meter "Disk B, 83% used: filling"': 83%
+  - text: "Disk C, 95% used: almost full"
+  - 'meter "Disk C, 95% used: almost full"': 95%
+  - heading "Edge values" [level=2]
+  - paragraph: A reading can sit at the end of the scale, past it, or not exist. Each case has its own look and its own words, and none draws a false value.
+  - figure:
+    - meter "At the minimum"
+    - paragraph: 10 °C
+    - paragraph: At the minimum. The needle rests on the left end.
+  - figure:
+    - meter "At the maximum"
+    - paragraph: 40 °C
+    - paragraph: At the maximum. The needle rests on the right end.
+  - figure:
+    - meter "Above the range"
+    - paragraph: 46 °C
+    - paragraph: Above the range. The needle stops at the end and wears an arrow.
+  - figure:
+    - img "No reading"
+    - paragraph: —
+    - paragraph: No reading. The arc is grey and has no needle.
+  - heading "As a link tile" [level=2]
+  - paragraph: "A gauge is a readout, so it has no hover, focus or press of its own. When it opens details, the tile around it carries them: the real one, then hover held and focus held. The link text says what the gauge says."
+  - list:
+    - listitem:
+      - link "Server room 24 °C, comfortable":
+        - /url: "#sp-top"
+        - strong: Server room
+        - text: 24 °C, comfortable
+    - listitem:
+      - link "Hover held 24 °C, comfortable":
+        - /url: "#sp-top"
+        - strong: Hover held
+        - text: 24 °C, comfortable
+    - listitem:
+      - link "Focus held 24 °C, comfortable":
+        - /url: "#sp-top"
+        - strong: Focus held
+        - text: 24 °C, comfortable

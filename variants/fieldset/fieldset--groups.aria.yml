@@ -1,0 +1,81 @@
+- main:
+  - heading "Fieldset and legend" [level=1]
+  - paragraph: A native fieldset groups controls that answer one question, and its legend names the group. Tab enters a radio group once and the arrow keys move the choice. Space ticks a checkbox. A made-up lending desk, nothing is sent.
+  - heading "Radio group" [level=2]
+  - paragraph: One question, one answer. The legend is read before each option.
+  - group "Collect the book":
+    - text: Collect the book
+    - radio "At the front desk" [checked]
+    - text: At the front desk
+    - radio "From a locker"
+    - text: From a locker
+    - radio "Posted to me"
+    - text: Posted to me
+  - heading "Checkbox group with a hint" [level=2]
+  - paragraph: Many answers to one question. The hint is tied to the whole group.
+  - group "Remind me by":
+    - text: Remind me by
+    - paragraph: Choose as many as you like.
+    - checkbox "Email" [checked]
+    - text: Email
+    - checkbox "Text message"
+    - text: Text message
+    - checkbox "Printed slip"
+    - text: Printed slip
+  - heading "Hover" [level=2]
+  - paragraph: Real hover works on every option. The middle option holds it on.
+  - group "Loan length":
+    - text: Loan length
+    - radio "1 week"
+    - text: 1 week
+    - radio "2 weeks, hover held" [checked]
+    - text: 2 weeks, hover held
+    - radio "4 weeks"
+    - text: 4 weeks
+  - heading "Focus" [level=2]
+  - paragraph: Press Tab for the real ring. The first option holds the focus ring on.
+  - group "Loan length":
+    - text: Loan length
+    - radio "1 week, focus held" [checked]
+    - text: 1 week, focus held
+    - radio "2 weeks"
+    - text: 2 weeks
+    - radio "4 weeks"
+    - text: 4 weeks
+  - heading "Error" [level=2]
+  - paragraph: The message is tied to the group and starts with the word Error, so colour is not the only sign.
+  - group "Collect the book":
+    - text: Collect the book
+    - radio "At the front desk"
+    - text: At the front desk
+    - radio "From a locker"
+    - text: From a locker
+    - radio "Posted to me"
+    - text: Posted to me
+  - paragraph:
+    - strong: "Error:"
+    - text: Choose where to collect the book.
+  - heading "Disabled group" [level=2]
+  - paragraph: One attribute on the fieldset turns off every control inside it, and none of them takes focus.
+  - group "Collect the book":
+    - text: Collect the book
+    - radio "At the front desk" [checked] [disabled]
+    - text: At the front desk
+    - radio "From a locker" [disabled]
+    - text: From a locker
+    - checkbox "Wrap as a gift" [disabled]
+    - text: Wrap as a gift
+  - heading "Two groups in one form" [level=2]
+  - paragraph: Both groups hold a field called Street. The legend is what tells them apart when a screen reader reaches each one.
+  - group "Delivery address":
+    - text: Delivery address Street
+    - textbox "Street": 12 Mill Lane
+    - text: Town
+    - textbox "Town": Ashby Reach
+  - group "Billing address":
+    - text: Billing address Street
+    - textbox "Street":
+      - /placeholder: Same as delivery
+    - text: Town
+    - textbox "Town":
+      - /placeholder: Same as delivery

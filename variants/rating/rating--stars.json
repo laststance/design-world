@@ -1,0 +1,14 @@
+{
+  "id": "rating--stars",
+  "entry": "rating",
+  "title": "Star rating and rating display",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Five native radios drawn as stars with a No rating option and a hover preview, in every state, and a read-only display with a text label that shows fractions.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "rating/stars.html",
+  "position": 1,
+  "siteKinds": ["product-app", "shop"]
+}

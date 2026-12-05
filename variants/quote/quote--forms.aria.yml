@@ -1,0 +1,50 @@
+- main:
+  - heading "Quote" [level=1]
+  - paragraph: "A passage set apart from the running text, with a name for who said it. Four forms follow: a block quotation of someone else, a pull quote that repeats a line of the page, a testimonial card and a short quote inside a sentence. The speaker is always written text, never only an attribute."
+  - heading "Block quotation" [level=2]
+  - figure "Mina Okafor, Notes on Quiet Interfaces":
+    - blockquote:
+      - paragraph: A good label tells you what will happen before you press, and a good error tells you what to do afterwards.
+    - text: Mina Okafor, Notes on Quiet Interfaces
+  - link "Read the chapter":
+    - /url: "#qt-top"
+  - paragraph: The source is the line under the quote, in text. The cite attribute carries the address of the chapter for software, not for the reader.
+  - link "Read the chapter, hover held":
+    - /url: "#qt-top"
+    - text: Read the chapter
+  - text: Hover held
+  - link "Read the chapter, focus held":
+    - /url: "#qt-top"
+    - text: Read the chapter
+  - text: Focus held
+  - link "Read the chapter, press held":
+    - /url: "#qt-top"
+    - text: Read the chapter
+  - text: Press held
+  - heading "Testimonial card" [level=2]
+  - figure "Tomas Brandt Head of Support, Harbour Co-op (made up)":
+    - blockquote:
+      - paragraph: The new timetable page cut our calls about missed ferries in half within a month.
+    - text: Tomas Brandt Head of Support, Harbour Co-op (made up)
+  - link "Read the story":
+    - /url: "#qt-top"
+  - paragraph: A person, a role and the words. The role says why the speaker can be trusted on the subject.
+  - heading "Pull quote inside an article" [level=2]
+  - paragraph: Timetables fail at the moment someone is standing on a quay with a bag. The first thing they need is the next departure, not the whole week.
+  - paragraph: So the page opens on the next three crossings and keeps the week one press away, where the planners who need it can find it.
+  - paragraph: The line is in the paragraph once and set large once. The large copy carries aria-hidden, so a screen reader reads the sentence a single time. Remove the pull quote and the article loses nothing.
+  - heading "Short quote inside a sentence" [level=2]
+  - paragraph: The guide tells readers to press Save before you leave and nothing else.
+  - paragraph: The q element draws the marks itself. The outer pair is double and the inner pair is single.
+  - heading "Marks by language" [level=2]
+  - list:
+    - listitem: English Take the next boat.
+    - listitem: French Prenez le prochain bateau.
+    - listitem: German Nehmen Sie das nächste Boot.
+  - paragraph: Each element names its language, so the marks and the voice of a screen reader both follow it.
+  - heading "Long quote and a long word" [level=2]
+  - figure "Aiko Lindqvist, Winter Notes":
+    - blockquote:
+      - paragraph: "When a timetable has to be rewritten for the winter, nobody should have to search for the files: the one named quarterly-harbour-timetable-revision-final-copy-without-any-spaces-2026.pdf holds every crossing, and the page that links it should say so in the first line, before the reader has scrolled, before the cookie notice has gone, and before anyone has had to ask a colleague where the latest version lives."
+    - text: Aiko Lindqvist, Winter Notes
+  - paragraph: A long quote keeps a readable line length, and a word with no spaces wraps inside the column instead of widening it.

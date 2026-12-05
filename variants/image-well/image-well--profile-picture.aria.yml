@@ -1,0 +1,59 @@
+- main:
+  - heading "Profile picture" [level=1]
+  - paragraph: "Give the account a picture: drop an image on the well, paste one, or press Enter on the well to choose a file. Nothing is uploaded."
+  - region "Try it":
+    - group:
+      - button "Profile picture, sample-1.svg"
+    - paragraph: "Drew: sample-1.svg, 320 by 320 px"
+    - button "Choose a file"
+    - button "Draw a sample picture"
+    - button "Remove picture"
+    - heading "Three ways to give the well a picture" [level=2]
+    - list:
+      - listitem: Drag an image from your files onto the well.
+      - listitem: Press Ctrl or Cmd with V to paste an image you copied.
+      - listitem: Press Enter or Space on the well to choose a file; Delete removes the picture.
+    - status: "Last action: A sample picture is in the well."
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the well, held still and named. Use the well above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Empty" [level=3]
+        - paragraph: "A dashed edge, a picture icon and the three ways in: drop, paste, or press Enter. A well that needs a picture shows a default again when it is emptied."
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over the well: its edge gets lighter. A press anywhere on it opens the file picker."
+      - listitem:
+        - heading "Keyboard focus" [level=3]
+        - paragraph: "Tab onto the well: a white outline stands off its edge. Enter or Space opens the picker, Delete takes the picture away."
+      - listitem:
+        - heading "Drop target" [level=3]
+        - paragraph: "A drag of files is over the well: the edge turns solid white, and a sheet says Drop to use this picture. A drag of text or a link does not light it."
+      - listitem:
+        - heading "Loading" [level=3]
+        - paragraph: The file is read on this device, with a sheet that says so. The spinner turns only for a reader who allows motion, and nothing is uploaded.
+      - listitem:
+        - heading "Dropped" [level=3]
+        - paragraph: The picture fills the well, cropped to the square and never stretched. The line under it says how it arrived, its name, its size and its weight.
+      - listitem:
+        - heading "Pasted" [level=3]
+        - paragraph: Ctrl or Cmd with V puts an image from the clipboard in the well, wherever the focus is on the page. A paste of text is left alone.
+      - listitem:
+        - heading "Replaced" [level=3]
+        - paragraph: A new picture takes the place of the old one, and the live region says that it replaced one, so that a screen reader hears the change.
+      - listitem:
+        - heading "Wrong kind of file" [level=3]
+        - paragraph: A file that is no PNG, JPEG, WebP or GIF is turned away in words, with its name. The edge turns rose and the picture that was there stays.
+      - listitem:
+        - heading "Too large" [level=3]
+        - paragraph: A picture over two megabytes is turned away with its size and the limit, so that the reader knows how much to cut.
+      - listitem:
+        - heading "Removed" [level=3]
+        - paragraph: Delete on the well, or the Remove button, takes the picture away and says so; the well goes back to empty and the focus stays on it.
+      - listitem:
+        - heading "Remove is off" [level=3]
+        - paragraph: With no picture there is nothing to remove, so the Remove button is dimmed with a dashed edge and takes no focus.
+      - listitem:
+        - heading "Touch" [level=3]
+        - paragraph: On a touch screen a tap on the well opens the picker, and every button is at least 44 px tall. A touch screen has no hover and no drag from a file manager, so the picker and the sample button are the ways in.

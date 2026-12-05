@@ -1,0 +1,9 @@
+- dialog "Trip ideas has unsaved changes":
+  - heading "Trip ideas has unsaved changes" [level=2]
+  - paragraph: Choose what happens to your edits.
+  - list:
+    - listitem:
+      - button "Delete draft"
+    - listitem:
+      - button "Save draft"
+  - button "Cancel"

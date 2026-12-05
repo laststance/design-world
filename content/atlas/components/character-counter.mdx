@@ -1,0 +1,99 @@
+---
+title: 'Character counter'
+description: 'A character counter is the number next to a text box that tracks, as the reader types, how much of the character limit is used up and how much is still free.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Character count'
+  - 'Char limit counter'
+  - 'Remaining characters'
+describedAs:
+  - 'a small 34/120 under a message box that goes up as I type'
+  - 'the number that tells me how many letters I have left for my bio'
+  - 'a count in the corner of a text area that turns orange and then red near the end'
+  - 'a note that says I am 12 characters over and have to shorten it'
+  - 'the little tally that lets me paste a long text but warns me that it is too long'
+describedAsJa:
+  - '打つほど増えていく「34/120」のような小さな数字'
+  - '自己紹介にあと何文字書けるかを教えてくれる数'
+  - '終わりに近づくとオレンジ、さらに赤に変わる、入力欄の隅の数字'
+  - '「12文字オーバーです」と知らせて、短くするよう求める一言'
+  - '長い文章を貼り付けてもよいが、長すぎると教えてくれる小さな数え'
+notTheSameAs:
+  - entry: textarea
+    difference: 'the box that takes the text; the counter is the number beside it that measures what is in the box'
+  - entry: progress-bar
+    difference: 'a bar for how far a task has got; the counter is text that measures a length against a limit'
+usedFor: 'Bios, reviews and short messages carry a limit that the system cannot absorb quietly, so the box shows how much of it is used. The count sits beside the box and earns its place only when the limit is tight enough to be reached. Near the limit it says how many are left and past it how many are over, in words as well as colour, with one polite announcement at each threshold.'
+checks:
+  - 'The count reads in words as well as colour: how many are left near the limit, limit reached on it, and how many are over past it.'
+  - 'The count is tied to the box, for example through aria-describedby, and is not a live region that speaks on every key.'
+  - 'A polite status line speaks once where a threshold is crossed (near, at, over, and back within) and says nothing for a key that stays inside one band.'
+  - 'A paste past the limit goes in whole and marks the box invalid with an error line, so that the reader can cut it down instead of losing its end.'
+  - 'The number counts what the reader sees as one character: a letter with its accent or an emoji counts once.'
+read:
+  - title: 'Character counter'
+    url: 'https://vocab.design/character-counter'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the two idioms, 34/40 and 6 characters remaining, and the trap of a live region that speaks on every key'
+  - title: 'Character count'
+    url: 'https://design-system.service.gov.uk/components/character-count/'
+    publisher: 'GOV.UK Design System'
+    kind: 'Documentation'
+    lookFor: 'the count message, the threshold option and why the box lets the reader type past the limit and edit it down'
+see: []
+platform: any
+tier: 2
+siteKinds:
+  - product-app
+search:
+  keywords:
+    - character count
+    - char limit counter
+    - remaining characters
+    - small
+    - 34/120
+    - message
+    - box
+    - goes
+    - i
+    - type
+    - number
+    - tells
+    - me
+    - many
+    - letters
+    - have
+    - left
+    - my
+    - bio
+    - corner
+    - text
+    - area
+    - turns
+    - orange
+    - red
+    - near
+    - end
+    - note
+    - says
+    - am
+    - '12'
+    - shorten
+    - little
+    - tally
+    - lets
+    - paste
+    - long
+    - warns
+    - too
+    - 打つほど増えていく「34/120」のような小さな数字
+    - 自己紹介にあと何文字書けるかを教えてくれる数
+    - 終わりに近づくとオレンジ、さらに赤に変わる、入力欄の隅の数字
+    - 「12文字オーバーです」と知らせて、短くするよう求める一言
+    - 長い文章を貼り付けてもよいが、長すぎると教えてくれる小さな数え
+---
+
+<EntryPage />

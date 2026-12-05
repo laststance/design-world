@@ -1,0 +1,69 @@
+- main:
+  - heading "Notebook accent colour" [level=1]
+  - paragraph: Choose the accent colour of a notebook. Drag in the square and along the strip, or Tab to a thumb and use the arrows; type a hex value, press a swatch or copy the result. Nothing is saved.
+  - region "Try it":
+    - heading "Saturation, brightness and hue" [level=2]
+    - slider "Saturation and brightness"
+    - slider "Hue"
+    - heading "Colour" [level=2]
+    - 'img "Chosen colour #2f7ed8"'
+    - textbox "Hex value": "#2f7ed8"
+    - 'button "Copy #2f7ed8"': Copy
+    - heading "Swatches" [level=2]
+    - group "Swatches":
+      - 'button "Amber, #e69f00"'
+      - 'button "Sky, #56b4e9"'
+      - 'button "Teal, #009e73"'
+      - 'button "Sun, #f0e442"'
+      - 'button "Blue, #0072b2"'
+      - 'button "Rust, #d55e00"'
+      - 'button "Orchid, #cc79a7"'
+      - 'button "Slate, #475569"'
+    - heading "Text on this colour" [level=2]
+    - list "Contrast of text on this colour":
+      - listitem: "White text: 4.1 to 1. Large text only."
+      - listitem: "Black text: 5.1 to 1. Passes AA."
+    - status: "Last action: Nothing changed yet."
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the picker, held still and named. Use the picker above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Rest" [level=3]
+        - paragraph: The thumb is a ring in the colour it holds, on the point of the field that the colour is.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over the thumb: it grows a little. A touch screen has no hover."
+      - listitem:
+        - heading "Keyboard focus" [level=3]
+        - paragraph: "Tab onto the thumb: a white outline stands off its edge. The field and the strip each have one tab stop."
+      - listitem:
+        - heading "Dragging" [level=3]
+        - paragraph: A press anywhere on the field or the strip puts the thumb under the pointer, and it follows until the press ends, even outside the box. It grows while it is held.
+      - listitem:
+        - heading "Hue strip" [level=3]
+        - paragraph: The strip sets the hue only. Its thumb says its value in degrees and in the name of the hue, such as 212 degrees, blue.
+      - listitem:
+        - heading "Keyboard step" [level=3]
+        - paragraph: An arrow moves the thumb by one, Shift with an arrow by ten. Page Up and Page Down move the brightness by ten, Home and End go to the ends.
+      - listitem:
+        - heading "Hex value" [level=3]
+        - paragraph: The box follows the colour. Type three or six hex digits, with or without the hash, and press Enter or leave the box.
+      - listitem:
+        - heading "Invalid hex" [level=3]
+        - paragraph: A text that is no colour gets a rose edge, an exclamation mark and a sentence that says what is wrong. The colour stays as it was, and Escape puts the box back.
+      - listitem:
+        - heading "Copied" [level=3]
+        - paragraph: The Copy button writes the hex to the clipboard, and the line at the bottom says so in words. Where copying is not allowed it says that instead.
+      - listitem:
+        - heading "Swatch on" [level=3]
+        - paragraph: The swatch that holds the colour shows a check mark and an outline, and says aria-pressed. Each swatch is named after its colour and its hex.
+      - listitem:
+        - heading "Contrast note" [level=3]
+        - paragraph: White and black text are measured on the colour. Each line has the ratio and one of three grades, in words, so that the grade is never only a colour.
+      - listitem:
+        - heading "Disabled" [level=3]
+        - paragraph: A picker that cannot be used now is dimmed, and its thumbs take no focus and no press.
+      - listitem:
+        - heading "Touch" [level=3]
+        - paragraph: On a touch screen the strip is 44 px tall, each thumb has a 44 px target, and so has every swatch and button. A finger on the field moves the thumb, not the page.

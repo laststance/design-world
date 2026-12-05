@@ -1,0 +1,142 @@
+- main:
+  - heading "Booking calendar" [level=1]
+  - paragraph: Choose a day or a range for a visit. Tab into the month, then use the arrows, Home, End and Page Up or Down; Shift with Page Up or Down moves a year. Nothing is saved.
+  - region "Try it":
+    - region "Month":
+      - button "Previous month, November 2026"
+      - heading "December 2026" [level=2]
+      - button "Next month, January 2027"
+      - button "Today"
+      - grid "December 2026":
+        - rowgroup:
+          - row "Sunday Monday Tuesday Wednesday Thursday Friday Saturday":
+            - columnheader "Sunday": Sun
+            - columnheader "Monday": Mon
+            - columnheader "Tuesday": Tue
+            - columnheader "Wednesday": Wed
+            - columnheader "Thursday": Thu
+            - columnheader "Friday": Fri
+            - columnheader "Saturday": Sat
+        - rowgroup:
+          - row "Tuesday 1 December 2026 Wednesday 2 December 2026, 1 event Thursday 3 December 2026, unavailable Friday 4 December 2026 Saturday 5 December 2026":
+            - gridcell
+            - gridcell
+            - gridcell "Tuesday 1 December 2026":
+              - button "Tuesday 1 December 2026": "1"
+            - gridcell "Wednesday 2 December 2026, 1 event":
+              - button "Wednesday 2 December 2026, 1 event": "2"
+            - gridcell "Thursday 3 December 2026, unavailable":
+              - button "Thursday 3 December 2026, unavailable" [disabled]: "3"
+            - gridcell "Friday 4 December 2026":
+              - button "Friday 4 December 2026": "4"
+            - gridcell "Saturday 5 December 2026":
+              - button "Saturday 5 December 2026": "5"
+          - row "Sunday 6 December 2026 Monday 7 December 2026 Tuesday 8 December 2026 Wednesday 9 December 2026, today, 2 events Thursday 10 December 2026 Friday 11 December 2026, 1 event Saturday 12 December 2026":
+            - gridcell "Sunday 6 December 2026":
+              - button "Sunday 6 December 2026": "6"
+            - gridcell "Monday 7 December 2026":
+              - button "Monday 7 December 2026": "7"
+            - gridcell "Tuesday 8 December 2026":
+              - button "Tuesday 8 December 2026": "8"
+            - gridcell "Wednesday 9 December 2026, today, 2 events":
+              - button "Wednesday 9 December 2026, today, 2 events": "9"
+            - gridcell "Thursday 10 December 2026":
+              - button "Thursday 10 December 2026": "10"
+            - gridcell "Friday 11 December 2026, 1 event":
+              - button "Friday 11 December 2026, 1 event": "11"
+            - gridcell "Saturday 12 December 2026":
+              - button "Saturday 12 December 2026": "12"
+          - row "Sunday 13 December 2026 Monday 14 December 2026, unavailable Tuesday 15 December 2026, unavailable Wednesday 16 December 2026 Thursday 17 December 2026 Friday 18 December 2026, 3 events Saturday 19 December 2026":
+            - gridcell "Sunday 13 December 2026":
+              - button "Sunday 13 December 2026": "13"
+            - gridcell "Monday 14 December 2026, unavailable":
+              - button "Monday 14 December 2026, unavailable" [disabled]: "14"
+            - gridcell "Tuesday 15 December 2026, unavailable":
+              - button "Tuesday 15 December 2026, unavailable" [disabled]: "15"
+            - gridcell "Wednesday 16 December 2026":
+              - button "Wednesday 16 December 2026": "16"
+            - gridcell "Thursday 17 December 2026":
+              - button "Thursday 17 December 2026": "17"
+            - gridcell "Friday 18 December 2026, 3 events":
+              - button "Friday 18 December 2026, 3 events": "18"
+            - gridcell "Saturday 19 December 2026":
+              - button "Saturday 19 December 2026": "19"
+          - row "Sunday 20 December 2026 Monday 21 December 2026 Tuesday 22 December 2026, 1 event Wednesday 23 December 2026 Thursday 24 December 2026, unavailable Friday 25 December 2026, unavailable Saturday 26 December 2026, unavailable":
+            - gridcell "Sunday 20 December 2026":
+              - button "Sunday 20 December 2026": "20"
+            - gridcell "Monday 21 December 2026":
+              - button "Monday 21 December 2026": "21"
+            - gridcell "Tuesday 22 December 2026, 1 event":
+              - button "Tuesday 22 December 2026, 1 event": "22"
+            - gridcell "Wednesday 23 December 2026":
+              - button "Wednesday 23 December 2026": "23"
+            - gridcell "Thursday 24 December 2026, unavailable":
+              - button "Thursday 24 December 2026, unavailable" [disabled]: "24"
+            - gridcell "Friday 25 December 2026, unavailable":
+              - button "Friday 25 December 2026, unavailable" [disabled]: "25"
+            - gridcell "Saturday 26 December 2026, unavailable":
+              - button "Saturday 26 December 2026, unavailable" [disabled]: "26"
+          - row "Sunday 27 December 2026 Monday 28 December 2026 Tuesday 29 December 2026 Wednesday 30 December 2026 Thursday 31 December 2026":
+            - gridcell "Sunday 27 December 2026":
+              - button "Sunday 27 December 2026": "27"
+            - gridcell "Monday 28 December 2026":
+              - button "Monday 28 December 2026": "28"
+            - gridcell "Tuesday 29 December 2026":
+              - button "Tuesday 29 December 2026": "29"
+            - gridcell "Wednesday 30 December 2026":
+              - button "Wednesday 30 December 2026": "30"
+            - gridcell "Thursday 31 December 2026":
+              - button "Thursday 31 December 2026": "31"
+            - gridcell
+            - gridcell
+    - text: Week starts on
+    - radiogroup "Week starts on":
+      - radio "Sunday" [checked]
+      - radio "Monday"
+    - text: A press chooses
+    - radiogroup "A press chooses":
+      - radio "One day" [checked]
+      - radio "Range"
+    - region "Events of the focused day":
+      - heading "Wednesday 9 December 2026" [level=3]
+      - list "Events":
+        - listitem: Team lunch
+        - listitem: Book club
+    - status: "Last action: Nothing chosen yet."
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of a day, held still and named. Use the calendar above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Rest" [level=3]
+        - paragraph: "A plain number on a day that is open: no fill and no edge, so that a month of them reads as a grid."
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over a day: its surface gets lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Keyboard focus" [level=3]
+        - paragraph: The day that holds the keyboard has a white outline inside its edge. The arrows, Home, End and Page Up or Down move it.
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "A mouse button or a finger is down on the day: its surface is at its lightest until it is let go."
+      - listitem:
+        - heading "Today" [level=3]
+        - paragraph: "Today has a ring and a heavier number, and its button says aria-current=\"date\". Here it is made-up: 9 December 2026."
+      - listitem:
+        - heading "Chosen" [level=3]
+        - paragraph: The chosen day fills with a light surface and a dark number, and its cell says aria-selected, so that the choice is never only a colour.
+      - listitem:
+        - heading "Range" [level=3]
+        - paragraph: In range mode the first and last day fill and the days between are tinted. A range never holds a day that is unavailable.
+      - listitem:
+        - heading "Unavailable" [level=3]
+        - paragraph: A booked or closed day is dim and struck through. It still takes the keyboard, so that the arrows never skip it, and a press only says it is unavailable.
+      - listitem:
+        - heading "Outside the month" [level=3]
+        - paragraph: The last days of the month before and the first days of the next keep every week whole. They are faint numbers, not buttons.
+      - listitem:
+        - heading "Has events" [level=3]
+        - paragraph: "A dot under the number marks a day with events. The dot is only a picture: the day’s name says how many, and the list beside the grid names them."
+      - listitem:
+        - heading "Touch" [level=3]
+        - paragraph: On a touch screen every day is at least 44 px tall, and so is each button above the grid.

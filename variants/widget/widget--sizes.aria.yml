@@ -1,0 +1,74 @@
+- main:
+  - heading "Widget" [level=1]
+  - paragraph: A small view of one app, placed on a surface the app does not own, in a size the system offers. The whole widget is one target that opens the app. Every widget below is a drawing with a real, working link.
+  - heading "Small" [level=2]
+  - paragraph: "One figure: the next high tide. The whole square is one link."
+  - link "Marlow Quay 14:20 High tide in 1 h 15 min":
+    - /url: "#sp-top"
+  - heading "Medium" [level=2]
+  - paragraph: The same figure, and room for the three tides after it.
+  - link "Marlow Quay 14:20 High tide, in 1 h 15 min Low 20:30 0.6 m High 02:50 4.0 m Low 09:00 0.7 m":
+    - /url: "#sp-top"
+    - text: Marlow Quay 14:20 High tide, in 1 h 15 min
+    - list:
+      - listitem: Low 20:30 0.6 m
+      - listitem: High 02:50 4.0 m
+      - listitem: Low 09:00 0.7 m
+  - heading "Large" [level=2]
+  - paragraph: "The figure recomposed for more room: the day as a curve, and every tide of the day."
+  - link "Marlow Quay Updated 13:05 High 02:05 4.1 m Low 08:10 0.6 m High 14:20 4.1 m Low 20:30 0.6 m":
+    - /url: "#sp-top"
+    - text: Marlow Quay Updated 13:05
+    - list:
+      - listitem: High 02:05 4.1 m
+      - listitem: Low 08:10 0.6 m
+      - listitem: High 14:20 4.1 m
+      - listitem: Low 20:30 0.6 m
+  - heading "Fixed sizes" [level=2]
+  - paragraph: The system offers a few slots and the reader picks one. A widget is drawn again for each, not stretched.
+  - list:
+    - listitem: "Small: 2 by 2 slots"
+    - listitem: "Medium: 4 by 2 slots"
+    - listitem: "Large: 4 by 4 slots"
+  - heading "Tap target" [level=2]
+  - paragraph: "No small button inside: a press anywhere on the widget opens the app. The dashed line marks the target, 160 by 160 px."
+  - link "Marlow Quay 14:20 High tide in 1 h 15 min":
+    - /url: "#sp-top"
+  - heading "Hover" [level=2]
+  - paragraph: "The pointer is over the widget: its surface lightens and its edge brightens. The second one holds it on."
+  - link "Marlow Quay 14:20 High tide in 1 h 15 min":
+    - /url: "#sp-top"
+  - link "Marlow Quay 14:20 High tide in 1 h 15 min":
+    - /url: "#sp-top"
+  - text: Hover held
+  - heading "Focus" [level=2]
+  - paragraph: "Tab onto the widget: a blue ring stands off its edge. Enter opens the app. The second one holds the ring on."
+  - link "Marlow Quay 14:20 High tide in 1 h 15 min":
+    - /url: "#sp-top"
+  - text: Focus held
+  - heading "Press" [level=2]
+  - paragraph: "A finger or a button is down on the widget: it sinks a little and darkens until it is let go."
+  - link "Marlow Quay 14:20 High tide in 1 h 15 min":
+    - /url: "#sp-top"
+  - text: Press held
+  - heading "Placeholder" [level=2]
+  - paragraph: "Shown in the gallery and while the system has no data yet: bars stand where the words will be. It has no link."
+  - 'img "Placeholder widget: grey bars stand where the place, the time and the caption will be"'
+  - heading "Empty" [level=2]
+  - paragraph: The app has nothing to show yet, so the widget says what to do. A press still opens the app.
+  - link "Tide table No harbour saved Open the app to pick one Tap to start":
+    - /url: "#sp-top"
+  - heading "Out of date" [level=2]
+  - paragraph: The refresh did not come. The old figure stays, dimmed, with the words Out of date, so that old data never passes for live data.
+  - link "Out of date 14:20 High tide, last known Updated 09:05":
+    - /url: "#sp-top"
+  - heading "Refresh time" [level=2]
+  - paragraph: The system decides when a widget is drawn again, so the app asks and the widget says when its data was written.
+  - list:
+    - listitem: 13:05 Data written. The widget says Updated 13:05.
+    - listitem: about 14:00 The next refresh the app asked for. The system may move it.
+    - listitem: 14:20 The figure on show comes true. The widget changes only at a refresh.
+  - heading "Long text" [level=2]
+  - paragraph: A long place name stops at the edge of the widget with an ellipsis. The figure never moves to make room for it.
+  - link "Saint Aldhelm's Bay and Harbour Entrance 14:20 High tide in 1 h 15 min":
+    - /url: "#sp-top"

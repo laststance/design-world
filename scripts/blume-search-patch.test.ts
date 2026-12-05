@@ -21,7 +21,9 @@ test("Blume's search tokenizer for a site with no locale drops the little words 
   const marks = {
     dropsLittleWords: body.includes('STOP_WORDS.has(piece)'),
     foldsPlurals: body.includes('foldPlural(piece)'),
-    marksWholeWords: body.includes('`${word}${WORD_END}`'),
+    marksWholeWords: code.includes(
+      'tokens.add(isTyped ? word : `${word}${WORD_END}`);',
+    ),
     leavesTheTypedWordOpen: body.includes(
       'property === undefined && position === pieces.length - 1',
     ),
@@ -244,5 +246,86 @@ test("Blume's plain text of a page, which the search index and its preview pane 
     endsAnyBlock: true,
     endsAHeading: true,
     keepsTheBreakOfABlock: true,
+  })
+})
+
+test("Blume's search indexes a word also as the name of each group of words that stand for it, and asks a question typed in Japanese in English as well, from the lists of the file that imports nothing", () => {
+  // Arrange
+  const index = readFileSync(BLUME_SEARCH_INDEX, 'utf8')
+  const words = readFileSync(BLUME_SEARCH_WORDS, 'utf8')
+
+  // Act
+  const reading = {
+    wordsExportTheGroups: words.includes('export const SYNONYM_GROUPS'),
+    wordsExportTheLookup: words.includes('export const synonymGroupsOf'),
+    wordsExportTheVocabulary: words.includes(
+      'export const JAPANESE_VOCABULARY',
+    ),
+    wordsExportTheTranslation: words.includes(
+      'export const englishWordsOfJapanese',
+    ),
+    indexAddsTheGroupNames:
+      index.includes('for (const group of synonymGroupsOf(word))') &&
+      index.includes('`${SYNONYM_MARK}${group}${WORD_END}`'),
+    indexKeepsTheWordItself: index.includes(
+      'tokens.add(isTyped ? word : `${word}${WORD_END}`);',
+    ),
+    indexTranslatesOnlyAQuery:
+      index.includes('if (property === undefined) {') &&
+      index.includes('englishWordsOfJapanese(text)'),
+  }
+
+  // Assert
+  expect(reading).toEqual({
+    wordsExportTheGroups: true,
+    wordsExportTheLookup: true,
+    wordsExportTheVocabulary: true,
+    wordsExportTheTranslation: true,
+    indexAddsTheGroupNames: true,
+    indexKeepsTheWordItself: true,
+    indexTranslatesOnlyAQuery: true,
+  })
+})
+
+test("Blume's search keeps each word of a synonym group in the form the index folds it to and no little word, so that a group never misses the word it names, and keeps the Japanese vocabulary free of one-character keywords except a few that stand for one thing", async () => {
+  // Arrange
+  const words: {
+    SYNONYM_GROUPS: readonly (readonly string[])[]
+    STOP_WORDS: ReadonlySet<string>
+    foldPlural: (word: string) => string
+    JAPANESE_VOCABULARY: readonly (readonly [string, string])[]
+  } = await import(BLUME_SEARCH_WORDS.href)
+
+  // Act
+  const wordsThatFoldAway = words.SYNONYM_GROUPS.flat().filter(
+    (word) => words.foldPlural(word) !== word,
+  )
+  const littleWords = words.SYNONYM_GROUPS.flat().filter((word) =>
+    words.STOP_WORDS.has(word),
+  )
+  const groupsWithOneWord = words.SYNONYM_GROUPS.filter(
+    (group) => group.length < 2,
+  )
+  const keywords = words.JAPANESE_VOCABULARY.map(([keyword]) => keyword)
+  const oneCharacterKeywords = keywords
+    .filter((keyword) => [...keyword].length === 1)
+    .toSorted()
+  const repeatedKeywords = keywords.filter(
+    (keyword, position) => keywords.indexOf(keyword) !== position,
+  )
+
+  // Assert
+  expect({
+    wordsThatFoldAway,
+    littleWords,
+    groupsWithOneWord,
+    oneCharacterKeywords,
+    repeatedKeywords,
+  }).toEqual({
+    wordsThatFoldAway: [],
+    littleWords: [],
+    groupsWithOneWord: [],
+    oneCharacterKeywords: [...'丸枠影絵縁'].toSorted(),
+    repeatedKeywords: [],
   })
 })

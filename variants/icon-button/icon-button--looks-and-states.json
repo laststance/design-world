@@ -1,0 +1,13 @@
+{
+  "id": "icon-button--looks-and-states",
+  "entry": "icon-button",
+  "title": "Looks and states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Standard, filled, tonal and outlined icon buttons with a 44 px target around the glyph, a tooltip, a toggle, disabled and loading forms, and the hover, focus and press states held on.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "icon-button/looks-and-states.html",
+  "position": 1
+}

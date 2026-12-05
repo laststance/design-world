@@ -1,0 +1,126 @@
+- main:
+  - heading "Comment" [level=1]
+  - paragraph: One message that a person leaves on a task, with who wrote it, when, whether it was edited and what can be done with it. The people and the words are made up. Reply, Edit and Delete are native buttons with 44 px targets; each state of a comment is named in the heading above it.
+  - heading "Resting comment" [level=2]
+  - article:
+    - heading "Noor Haddad" [level=3]
+    - text: Author
+    - time: 2 hours ago
+    - text: Edited
+    - paragraph: I moved the sailing times into one table. Can someone check the Friday column before we publish?
+    - group "Actions for Noor Haddad":
+      - button "Reply"
+      - button "Edit"
+      - button "Delete"
+  - paragraph: Hover, press or Tab to any action to see its state. The Edited marker shows next to the time when the text changed.
+  - heading "Action states" [level=2]
+  - paragraph: Each action held in one state. The real states are on the buttons of the resting comment.
+  - button "Reply, hover held": Reply
+  - text: Hover held
+  - button "Edit, focus held": Edit
+  - text: Focus held
+  - button "Delete, press held": Delete
+  - text: Press held
+  - button "Edit, disabled" [disabled]: Edit
+  - text: Disabled
+  - paragraph: "Disabled: the comment is locked, so Edit is off. A disabled button takes no focus and no press."
+  - heading "Thread with an indent limit" [level=2]
+  - list:
+    - listitem:
+      - article:
+        - heading "Noor Haddad" [level=3]
+        - time: 3 hours ago
+        - paragraph: Is the Friday column final? The ferry moved its last crossing.
+        - group "Actions for the first comment":
+          - button "Reply"
+      - list:
+        - listitem:
+          - article:
+            - heading "Tomas Reyes" [level=3]
+            - time: 3 hours ago
+            - paragraph: One row is off after the move. I will fix it.
+            - group "Actions for the reply of Tomas Reyes":
+              - button "Reply"
+          - list:
+            - listitem:
+              - article:
+                - heading "Yuki Aalto" [level=3]
+                - time: 2 hours ago
+                - paragraph: Fixed. I also moved the note about the old mill stop.
+                - group "Actions for the reply of Yuki Aalto":
+                  - button "Reply"
+              - list:
+                - listitem:
+                  - article:
+                    - heading "Priya Lindqvist" [level=3]
+                    - time: 1 hour ago
+                    - paragraph: Good. Should the mill stop be in bold?
+                    - group "Actions for the reply of Priya Lindqvist":
+                      - button "Reply"
+                  - list:
+                    - listitem:
+                      - article:
+                        - heading "Noor Haddad" [level=3]
+                        - time: 1 hour ago
+                        - paragraph: Replying to Priya Lindqvist
+                        - paragraph: Plain text is fine. Bold is for changes.
+  - paragraph: Each reply steps in by one level, up to three. The fifth comment stays at the third level and names who it answers, so a deep thread never squeezes its text on a phone.
+  - heading "Sending" [level=2]
+  - article:
+    - heading "Tomas Reyes" [level=3]
+    - paragraph: Checked the new table. Friday is right now.
+    - paragraph: Sending…
+  - paragraph: The text is already in place. The actions and the time are removed until the comment is saved.
+  - heading "Failed to send" [level=2]
+  - article:
+    - heading "Tomas Reyes" [level=3]
+    - paragraph: Checked the new table. Friday is right now.
+    - paragraph: Could not send. Check the connection and try again.
+    - group "What to do with the comment that failed":
+      - button "Retry"
+      - button "Discard"
+  - paragraph: The icon, the words and the colour all say that sending failed. Retry and Discard replace the usual actions.
+  - 'heading "Deleted: a tombstone" [level=2]'
+  - list:
+    - listitem:
+      - paragraph:
+        - text: This comment was deleted.
+        - time: 1 hour ago
+      - list:
+        - listitem:
+          - article:
+            - heading "Yuki Aalto" [level=3]
+            - time: 1 hour ago
+            - paragraph: The answer above still applies.
+  - paragraph: A line stays where the comment was, so the reply under it keeps its place and still makes sense.
+  - heading "Collapsed thread" [level=2]
+  - article:
+    - heading "Priya Lindqvist" [level=3]
+    - time: Yesterday
+    - paragraph: Which stop does the Saturday boat skip?
+  - group: Show 4 replies
+  - group:
+    - text: Hide 2 replies
+    - list:
+      - listitem: Yuki Aalto Thanks, noted.
+      - listitem: Noor Haddad Added to the table.
+  - paragraph: The summary says how many replies are folded away. Enter or Space opens it and the label changes. The second thread is held open.
+  - heading "Long word" [level=2]
+  - article:
+    - heading "Yuki Aalto" [level=3]
+    - time: 5 hours ago
+    - paragraph: The file is at /shared/harbour/timetables/winter/quarterly-harbour-timetable-revision-final-copy-without-any-spaces.csv and it wraps inside the comment instead of widening the page.
+  - 'heading "Labels: restricted and highlighted" [level=2]'
+  - article:
+    - heading "Noor Haddad" [level=3]
+    - text: Author
+    - time: 6 hours ago
+    - paragraph: Restricted to admins
+    - paragraph: This comment is highlighted because the link opened on it. Only admins can see and answer it.
+  - paragraph: "Highlighted: a bar and a tint mark the comment that an address points at. Restricted: a lock and the words name who can read it."
+  - heading "Reply box open" [level=2]
+  - text: Reply to Noor Haddad
+  - textbox "Reply to Noor Haddad"
+  - button "Post reply"
+  - button "Cancel"
+  - paragraph: Reply opens a box under the comment. The label names who is answered, and focus belongs in the box.
