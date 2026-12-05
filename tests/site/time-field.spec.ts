@@ -1,6 +1,8 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
+
+import { axeResultsOf } from './axe-results.ts'
+import { pressTab } from './tab-key.ts'
 
 /** The page of the Time field specimen, which the tests open on their own. */
 const FIELD_PAGE = '/specimens/time-field--segments'
@@ -128,12 +130,12 @@ test('Tab and Shift+Tab move between the three segments, and ArrowLeft and Arrow
   await segment(page, 'hour').focus()
 
   // Act
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   const afterTab = await segment(page, 'minute').evaluate(
     (element) => element === document.activeElement,
   )
-  await page.keyboard.press('Tab')
-  await page.keyboard.press('Shift+Tab')
+  await pressTab(page)
+  await pressTab(page, 'back')
   await page.keyboard.press('ArrowLeft')
   const afterLeft = await segment(page, 'hour').evaluate(
     (element) => element === document.activeElement,
@@ -518,15 +520,15 @@ test('the page has no accessibility violations that axe finds at rest, with a se
   await openField(page)
 
   // Act
-  const atRest = await new AxeBuilder({ page }).analyze()
+  const atRest = await axeResultsOf(page)
   await segment(page, 'minute').focus()
-  const withFocus = await new AxeBuilder({ page }).analyze()
+  const withFocus = await axeResultsOf(page)
   await page.getByRole('button', { name: 'Too early', exact: true }).click()
-  const withInvalid = await new AxeBuilder({ page }).analyze()
+  const withInvalid = await axeResultsOf(page)
   await page.getByRole('button', { name: 'Clear', exact: true }).click()
-  const withEmpty = await new AxeBuilder({ page }).analyze()
+  const withEmpty = await axeResultsOf(page)
   await page.getByRole('switch', { name: '24-hour clock' }).click()
-  const withTwentyFour = await new AxeBuilder({ page }).analyze()
+  const withTwentyFour = await axeResultsOf(page)
 
   // Assert
   expect(atRest.violations).toEqual([])

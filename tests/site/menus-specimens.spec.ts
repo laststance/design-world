@@ -1,7 +1,7 @@
-import AxeBuilder from '@axe-core/playwright'
 import { chromium, expect, test } from '@playwright/test'
 import type { Browser, Locator, Page } from '@playwright/test'
 
+import { axeResultsOf } from './axe-results.ts'
 import { pressTab } from './tab-key.ts'
 
 /** The five specimens this file operates: the tooltip, the dropdown menu, the pull-down button, the account menu and the chip. */
@@ -130,7 +130,7 @@ for (const address of [
           (scroller?.scrollWidth ?? 0) - (scroller?.clientWidth ?? 0),
         )
       })
-      const results = await new AxeBuilder({ page }).analyze()
+      const results = await axeResultsOf(page)
 
       // Assert
       expect(overflowPx).toBeLessThanOrEqual(0)
@@ -224,25 +224,27 @@ test('the tooltip of a button at the top edge of the box opens below it, and the
   expect(trashTooltip.y + trashTooltip.height).toBeLessThanOrEqual(trashBox.y)
 })
 
-test('a tap on a toolbar button does its job, shows no tooltip, and the status line says what it did', async ({
-  baseURL,
-}) => {
-  // Arrange
-  const phone = await openOnPhone(baseURL, TOOLTIP_PAGE)
-  const { page } = phone
+test(
+  'a tap on a toolbar button does its job, shows no tooltip, and the status line says what it did',
+  { tag: '@chromium' },
+  async ({ baseURL }) => {
+    // Arrange
+    const phone = await openOnPhone(baseURL, TOOLTIP_PAGE)
+    const { page } = phone
 
-  // Act
-  await page.getByRole('button', { name: 'Bold' }).tap()
+    // Act
+    await page.getByRole('button', { name: 'Bold' }).tap()
 
-  // Assert
-  await expect(page.getByRole('button', { name: 'Bold' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  )
-  await expect(page.getByRole('tooltip')).toHaveCount(0)
-  await expect(statusLine(page)).toContainText('Bold is on.')
-  await phone.close()
-})
+    // Assert
+    await expect(page.getByRole('button', { name: 'Bold' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await expect(page.getByRole('tooltip')).toHaveCount(0)
+    await expect(statusLine(page)).toContainText('Bold is on.')
+    await phone.close()
+  },
+)
 
 test('Options opens by mouse, a letter jumps to the item that starts with it, and choosing an item closes the menu', async ({
   page,
@@ -329,31 +331,33 @@ test('a checkbox item and a radio item change the list and keep the menu open', 
   ])
 })
 
-test('a tap on Options opens the menu, every item is at least 44 px tall, and choosing Delete closes it', async ({
-  baseURL,
-}) => {
-  // Arrange
-  const phone = await openOnPhone(baseURL, DROPDOWN_PAGE)
-  const { page } = phone
+test(
+  'a tap on Options opens the menu, every item is at least 44 px tall, and choosing Delete closes it',
+  { tag: '@chromium' },
+  async ({ baseURL }) => {
+    // Arrange
+    const phone = await openOnPhone(baseURL, DROPDOWN_PAGE)
+    const { page } = phone
 
-  // Act
-  await page.getByRole('button', { name: 'Options' }).tap()
-  const heights = await page
-    .getByRole('menuitem')
-    .evaluateAll((items) =>
-      items.map((item) =>
-        item instanceof HTMLElement ? item.offsetHeight : 0,
-      ),
-    )
-  await page.getByRole('menuitem', { name: 'Delete' }).tap()
+    // Act
+    await page.getByRole('button', { name: 'Options' }).tap()
+    const heights = await page
+      .getByRole('menuitem')
+      .evaluateAll((items) =>
+        items.map((item) =>
+          item instanceof HTMLElement ? item.offsetHeight : 0,
+        ),
+      )
+    await page.getByRole('menuitem', { name: 'Delete' }).tap()
 
-  // Assert
-  expect(heights.length).toBeGreaterThan(0)
-  expect(Math.min(...heights)).toBeGreaterThanOrEqual(FINGER_PX)
-  await expect(page.getByRole('menu')).toHaveCount(0)
-  await expect(statusLine(page)).toContainText('Chose Delete.')
-  await phone.close()
-})
+    // Assert
+    expect(heights.length).toBeGreaterThan(0)
+    expect(Math.min(...heights)).toBeGreaterThanOrEqual(FINGER_PX)
+    await expect(page.getByRole('menu')).toHaveCount(0)
+    await expect(statusLine(page)).toContainText('Chose Delete.')
+    await phone.close()
+  },
+)
 
 test('running New Folder from the pull-down button makes the folder and the button still says New', async ({
   page,
@@ -426,23 +430,27 @@ test('locking the folder turns the New button off, and unlocking turns it on', a
   await expect(button).toBeEnabled()
 })
 
-test('a tap on the pull-down button opens the menu and a tap on New File makes a file', async ({
-  baseURL,
-}) => {
-  // Arrange
-  const phone = await openOnPhone(baseURL, PULL_DOWN_PAGE)
-  const { page } = phone
+test(
+  'a tap on the pull-down button opens the menu and a tap on New File makes a file',
+  { tag: '@chromium' },
+  async ({ baseURL }) => {
+    // Arrange
+    const phone = await openOnPhone(baseURL, PULL_DOWN_PAGE)
+    const { page } = phone
 
-  // Act
-  await page.getByRole('button', { name: 'New', exact: true }).tap()
-  await page.getByRole('menuitem', { name: /^New File/u }).tap()
+    // Act
+    await page.getByRole('button', { name: 'New', exact: true }).tap()
+    await page.getByRole('menuitem', { name: /^New File/u }).tap()
 
-  // Assert
-  await expect(
-    page.getByRole('list', { name: 'Items in Projects' }).getByRole('listitem'),
-  ).toHaveText(['Untitled file 1'])
-  await phone.close()
-})
+    // Assert
+    await expect(
+      page
+        .getByRole('list', { name: 'Items in Projects' })
+        .getByRole('listitem'),
+    ).toHaveText(['Untitled file 1'])
+    await phone.close()
+  },
+)
 
 test('hovering the avatar opens nothing, and a click opens a panel with the name, three places and Sign out last', async ({
   page,
@@ -517,28 +525,30 @@ test('Sign out replaces the avatar with Sign in, and Sign in brings the avatar b
   ).toBeVisible()
 })
 
-test('a tap on the avatar opens the panel, its avatar target is 44 px, and a tap on Settings closes it', async ({
-  baseURL,
-}) => {
-  // Arrange
-  const phone = await openOnPhone(baseURL, ACCOUNT_PAGE)
-  const { page } = phone
-  const avatar = page.getByRole('button', {
-    name: 'Riley Example, account menu',
-  })
+test(
+  'a tap on the avatar opens the panel, its avatar target is 44 px, and a tap on Settings closes it',
+  { tag: '@chromium' },
+  async ({ baseURL }) => {
+    // Arrange
+    const phone = await openOnPhone(baseURL, ACCOUNT_PAGE)
+    const { page } = phone
+    const avatar = page.getByRole('button', {
+      name: 'Riley Example, account menu',
+    })
 
-  // Act
-  const box = await avatar.boundingBox()
-  await avatar.tap()
-  await page.getByRole('menuitem', { name: 'Settings' }).tap()
+    // Act
+    const box = await avatar.boundingBox()
+    await avatar.tap()
+    await page.getByRole('menuitem', { name: 'Settings' }).tap()
 
-  // Assert
-  expect(box?.width).toBeGreaterThanOrEqual(FINGER_PX)
-  expect(box?.height).toBeGreaterThanOrEqual(FINGER_PX)
-  await expect(page.getByRole('menu')).toHaveCount(0)
-  await expect(statusLine(page)).toContainText('Settings would open here.')
-  await phone.close()
-})
+    // Assert
+    expect(box?.width).toBeGreaterThanOrEqual(FINGER_PX)
+    expect(box?.height).toBeGreaterThanOrEqual(FINGER_PX)
+    await expect(page.getByRole('menu')).toHaveCount(0)
+    await expect(statusLine(page)).toContainText('Settings would open here.')
+    await phone.close()
+  },
+)
 
 test('pressing a filter chip turns it on with a check mark and narrows the dishes, and Clear filters brings them all back', async ({
   page,
@@ -623,40 +633,42 @@ test('Tab walks the filter chips, Space presses one, and the suggestion chip Add
   ).toHaveText(['Garlic', 'Lemon', 'Basil'])
 })
 
-test('on a touch screen every chip is 44 px tall and a remove button has a 44 px target', async ({
-  baseURL,
-}) => {
-  // Arrange
-  const phone = await openOnPhone(baseURL, CHIP_PAGE)
-  const { page } = phone
+test(
+  'on a touch screen every chip is 44 px tall and a remove button has a 44 px target',
+  { tag: '@chromium' },
+  async ({ baseURL }) => {
+    // Arrange
+    const phone = await openOnPhone(baseURL, CHIP_PAGE)
+    const { page } = phone
 
-  // Act
-  const chipHeights = await page
-    .getByRole('group')
-    .first()
-    .getByRole('button')
-    .evaluateAll((buttons) =>
-      buttons.map((button) =>
-        button instanceof HTMLElement ? button.offsetHeight : 0,
-      ),
-    )
-  const target = await page
-    .getByRole('button', { name: 'Remove Garlic' })
-    .evaluate((button) => {
-      const after = getComputedStyle(button, '::after')
-      return {
-        width: Number.parseFloat(after.width),
-        height: Number.parseFloat(after.height),
-      }
-    })
-  await page.getByRole('button', { name: 'Remove Garlic' }).tap()
+    // Act
+    const chipHeights = await page
+      .getByRole('group')
+      .first()
+      .getByRole('button')
+      .evaluateAll((buttons) =>
+        buttons.map((button) =>
+          button instanceof HTMLElement ? button.offsetHeight : 0,
+        ),
+      )
+    const target = await page
+      .getByRole('button', { name: 'Remove Garlic' })
+      .evaluate((button) => {
+        const after = getComputedStyle(button, '::after')
+        return {
+          width: Number.parseFloat(after.width),
+          height: Number.parseFloat(after.height),
+        }
+      })
+    await page.getByRole('button', { name: 'Remove Garlic' }).tap()
 
-  // Assert
-  expect(Math.min(...chipHeights)).toBeGreaterThanOrEqual(FINGER_PX)
-  expect(target.width).toBeGreaterThanOrEqual(FINGER_PX)
-  expect(target.height).toBeGreaterThanOrEqual(FINGER_PX)
-  await expect(
-    page.getByRole('list', { name: 'Ingredients' }).getByRole('listitem'),
-  ).toHaveText(['Lemon'])
-  await phone.close()
-})
+    // Assert
+    expect(Math.min(...chipHeights)).toBeGreaterThanOrEqual(FINGER_PX)
+    expect(target.width).toBeGreaterThanOrEqual(FINGER_PX)
+    expect(target.height).toBeGreaterThanOrEqual(FINGER_PX)
+    await expect(
+      page.getByRole('list', { name: 'Ingredients' }).getByRole('listitem'),
+    ).toHaveText(['Lemon'])
+    await phone.close()
+  },
+)

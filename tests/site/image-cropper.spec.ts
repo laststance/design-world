@@ -1,8 +1,9 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import type { CDPSession, Locator, Page } from '@playwright/test'
 
+import { axeResultsOf } from './axe-results.ts'
 import { hitAreaOf } from './hit-area.ts'
+import { pressTab } from './tab-key.ts'
 
 /** The page of the image cropper specimen, which the tests open on its own. */
 const CROPPER_PAGE = '/specimens/image-cropper--crop-box'
@@ -208,7 +209,7 @@ async function pressAndMove(
 async function tabToBox(page: Page): Promise<void> {
   // One press at a time, until the box has the focus
   for (let press = 0; press < 3; press += 1) {
-    await page.keyboard.press('Tab')
+    await pressTab(page)
     const isOnBox = await grab(page, 'move').evaluate(
       (element) => element === document.activeElement,
     )
@@ -744,7 +745,7 @@ test('Tab visits the eight handles clockwise from the top left corner, each name
   const outlines: string[] = []
   // One Tab for each handle
   for (const handle of HANDLES) {
-    await page.keyboard.press('Tab')
+    await pressTab(page)
     visited.push(
       await page.evaluate(
         () => document.activeElement?.getAttribute('aria-label') ?? '',
@@ -932,8 +933,8 @@ test('the pinned samples of idle, hover and focus look like the real handle in t
   await page.mouse.up()
   await page.mouse.move(0, 0)
   // The press focused the handle; Tab and Shift+Tab bring the keyboard back to it
-  await page.keyboard.press('Tab')
-  await page.keyboard.press('Shift+Tab')
+  await pressTab(page)
+  await pressTab(page, 'back')
   await expect(grab(page, 'nw')).toBeFocused()
   const focus = await paintOf(mark)
 
@@ -1072,14 +1073,14 @@ test('the page has no accessibility violations that axe finds, at rest, while a 
   await openCropper(page)
 
   // Act
-  const idle = await new AxeBuilder({ page }).analyze()
+  const idle = await axeResultsOf(page)
   await pressAndMove(page, grab(page, 'se'), 20, 20)
-  const resizing = await new AxeBuilder({ page }).analyze()
+  const resizing = await axeResultsOf(page)
   await page.mouse.up()
   await dragBy(page, grab(page, 'move'), -400, 0)
-  const atEdge = await new AxeBuilder({ page }).analyze()
+  const atEdge = await axeResultsOf(page)
   await dragBy(page, grab(page, 'e'), -800, 0)
-  const atMinimum = await new AxeBuilder({ page }).analyze()
+  const atMinimum = await axeResultsOf(page)
 
   // Assert
   expect(idle.violations).toEqual([])
@@ -1097,12 +1098,12 @@ test('the page has no accessibility violations that axe finds when it is applied
 
   // Act
   await page.getByRole('button', { name: 'Apply' }).click()
-  const applied = await new AxeBuilder({ page }).analyze()
+  const applied = await axeResultsOf(page)
   await page.getByRole('switch', { name: 'Make the next load fail' }).click()
   await page.getByRole('button', { name: 'Reload image' }).click()
-  const loading = await new AxeBuilder({ page }).analyze()
+  const loading = await axeResultsOf(page)
   await expect(phaseOf(page)).toHaveText('Error')
-  const failed = await new AxeBuilder({ page }).analyze()
+  const failed = await axeResultsOf(page)
 
   // Assert
   expect(applied.violations).toEqual([])
@@ -1154,146 +1155,160 @@ test.describe('with a finger on a phone', () => {
     viewport: { width: 390, height: 844 },
   })
 
-  test('a finger dragging the box moves it, and the crop numbers follow', async ({
-    page,
-  }) => {
-    // Arrange
-    await openCropper(page)
-    const client = await touchSession(page)
-    const scale = await pixelsPerUnit(page)
-    const start = await centreOf(grab(page, 'move'))
+  test(
+    'a finger dragging the box moves it, and the crop numbers follow',
+    { tag: '@chromium' },
+    async ({ page }) => {
+      // Arrange
+      await openCropper(page)
+      const client = await touchSession(page)
+      const scale = await pixelsPerUnit(page)
+      const start = await centreOf(grab(page, 'move'))
 
-    // Act
-    await swipe(client, start, {
-      x: start.x + 100 * scale,
-      y: start.y + 50 * scale,
-    })
+      // Act
+      await swipe(client, start, {
+        x: start.x + 100 * scale,
+        y: start.y + 50 * scale,
+      })
 
-    // Assert
-    await expect(numbersOf(page)).toHaveText(
-      'x 250 · y 150 · 900 × 600 px · 3:2',
-    )
-    await expect(messageOf(page)).toHaveText(
-      'Moved the crop box. Crop: x 250, y 150, width 900, height 600 px of the source, ratio 3:2.',
-    )
-  })
-
-  test('a finger dragging a corner handle resizes the box from that corner', async ({
-    page,
-  }) => {
-    // Arrange
-    await openCropper(page)
-    const client = await touchSession(page)
-    const scale = await pixelsPerUnit(page)
-    const start = await centreOf(grab(page, 'se'))
-
-    // Act
-    await swipe(client, start, {
-      x: start.x - 100 * scale,
-      y: start.y - 100 * scale,
-    })
-
-    // Assert
-    await expect(numbersOf(page)).toHaveText(
-      'x 150 · y 100 · 800 × 500 px · 8:5',
-    )
-    await expect(messageOf(page)).toHaveText(
-      'Resized from the bottom right corner. Crop: x 150, y 100, width 800, height 500 px of the source, ratio 8:5.',
-    )
-  })
-
-  test('the handles on the picture’s edge keep a press area of 44 by 44 px when the box is pushed into the top left corner', async ({
-    page,
-  }) => {
-    // Arrange
-    await openCropper(page)
-    const client = await touchSession(page)
-    const scale = await pixelsPerUnit(page)
-    const start = await centreOf(grab(page, 'move'))
-
-    // Act
-    await swipe(client, start, {
-      x: start.x - 300 * scale,
-      y: start.y - 300 * scale,
-    })
-    await expect(numbersOf(page)).toHaveText('x 0 · y 0 · 900 × 600 px · 3:2')
-    const areas = await Promise.all(
-      ['nw', 'n', 'ne', 'w', 'sw'].map(async (id) => hitAreaOf(grab(page, id))),
-    )
-
-    // Assert
-    expect(
-      areas.map((area) => [
-        (area?.hit.width ?? 0) >= 44,
-        (area?.hit.height ?? 0) >= 44,
-      ]),
-    ).toEqual([
-      [true, true],
-      [true, true],
-      [true, true],
-      [true, true],
-      [true, true],
-    ])
-  })
-
-  test('a finger dragging an edge handle stops the box at the smallest size and says so', async ({
-    page,
-  }) => {
-    // Arrange
-    await openCropper(page)
-    const client = await touchSession(page)
-    const scale = await pixelsPerUnit(page)
-    const start = await centreOf(grab(page, 'w'))
-
-    // Act
-    await swipe(client, start, { x: start.x + 800 * scale, y: start.y })
-
-    // Assert
-    await expect(numbersOf(page)).toHaveText(
-      'x 750 · y 100 · 300 × 600 px · 1:2',
-    )
-    await expect(phaseOf(page)).toHaveText('Smallest size')
-  })
-
-  test('two fingers moving apart on the stage zoom the picture in, and the zoom is said when a finger lifts', async ({
-    page,
-  }) => {
-    // Arrange
-    await openCropper(page)
-    const client = await touchSession(page)
-    const middle = await centreOf(page.locator('[data-crop-stage]'))
-
-    // Act
-    await pinchApart(client, middle)
-
-    // Assert
-    await expect(sliderOf(page, 'Zoom')).toHaveAttribute(
-      'aria-valuetext',
-      '400%',
-    )
-    await expect(messageOf(page)).toContainText('Zoom: 400%.')
-  })
-
-  test('a finger that moves on the picture outside the box scrolls the page and leaves the crop alone', async ({
-    page,
-  }) => {
-    // Arrange
-    await openCropper(page)
-    const client = await touchSession(page)
-    const stage = await boxOf(page.locator('[data-crop-stage]'))
-    // A finger near a handle takes the handle, so this one starts 5 px inside the stage's edge, 38 px from the nearest handle
-    const outside = { x: stage.x + 5, y: stage.y + stage.height / 2 }
-
-    // Act
-    await swipe(client, outside, { x: outside.x, y: outside.y - 200 })
-
-    // Assert
-    // The specimen's own area scrolls, not the document: the application fills the window
-    await expect
-      .poll(async () =>
-        page.evaluate(() => document.querySelector('main')?.scrollTop ?? 0),
+      // Assert
+      await expect(numbersOf(page)).toHaveText(
+        'x 250 · y 150 · 900 × 600 px · 3:2',
       )
-      .toBeGreaterThan(50)
-    await expect(numbersOf(page)).toHaveText(STARTING_NUMBERS)
-  })
+      await expect(messageOf(page)).toHaveText(
+        'Moved the crop box. Crop: x 250, y 150, width 900, height 600 px of the source, ratio 3:2.',
+      )
+    },
+  )
+
+  test(
+    'a finger dragging a corner handle resizes the box from that corner',
+    { tag: '@chromium' },
+    async ({ page }) => {
+      // Arrange
+      await openCropper(page)
+      const client = await touchSession(page)
+      const scale = await pixelsPerUnit(page)
+      const start = await centreOf(grab(page, 'se'))
+
+      // Act
+      await swipe(client, start, {
+        x: start.x - 100 * scale,
+        y: start.y - 100 * scale,
+      })
+
+      // Assert
+      await expect(numbersOf(page)).toHaveText(
+        'x 150 · y 100 · 800 × 500 px · 8:5',
+      )
+      await expect(messageOf(page)).toHaveText(
+        'Resized from the bottom right corner. Crop: x 150, y 100, width 800, height 500 px of the source, ratio 8:5.',
+      )
+    },
+  )
+
+  test(
+    'the handles on the picture’s edge keep a press area of 44 by 44 px when the box is pushed into the top left corner',
+    { tag: '@chromium' },
+    async ({ page }) => {
+      // Arrange
+      await openCropper(page)
+      const client = await touchSession(page)
+      const scale = await pixelsPerUnit(page)
+      const start = await centreOf(grab(page, 'move'))
+
+      // Act
+      await swipe(client, start, {
+        x: start.x - 300 * scale,
+        y: start.y - 300 * scale,
+      })
+      await expect(numbersOf(page)).toHaveText('x 0 · y 0 · 900 × 600 px · 3:2')
+      const areas = await Promise.all(
+        ['nw', 'n', 'ne', 'w', 'sw'].map(async (id) =>
+          hitAreaOf(grab(page, id)),
+        ),
+      )
+
+      // Assert
+      expect(
+        areas.map((area) => [
+          (area?.hit.width ?? 0) >= 44,
+          (area?.hit.height ?? 0) >= 44,
+        ]),
+      ).toEqual([
+        [true, true],
+        [true, true],
+        [true, true],
+        [true, true],
+        [true, true],
+      ])
+    },
+  )
+
+  test(
+    'a finger dragging an edge handle stops the box at the smallest size and says so',
+    { tag: '@chromium' },
+    async ({ page }) => {
+      // Arrange
+      await openCropper(page)
+      const client = await touchSession(page)
+      const scale = await pixelsPerUnit(page)
+      const start = await centreOf(grab(page, 'w'))
+
+      // Act
+      await swipe(client, start, { x: start.x + 800 * scale, y: start.y })
+
+      // Assert
+      await expect(numbersOf(page)).toHaveText(
+        'x 750 · y 100 · 300 × 600 px · 1:2',
+      )
+      await expect(phaseOf(page)).toHaveText('Smallest size')
+    },
+  )
+
+  test(
+    'two fingers moving apart on the stage zoom the picture in, and the zoom is said when a finger lifts',
+    { tag: '@chromium' },
+    async ({ page }) => {
+      // Arrange
+      await openCropper(page)
+      const client = await touchSession(page)
+      const middle = await centreOf(page.locator('[data-crop-stage]'))
+
+      // Act
+      await pinchApart(client, middle)
+
+      // Assert
+      await expect(sliderOf(page, 'Zoom')).toHaveAttribute(
+        'aria-valuetext',
+        '400%',
+      )
+      await expect(messageOf(page)).toContainText('Zoom: 400%.')
+    },
+  )
+
+  test(
+    'a finger that moves on the picture outside the box scrolls the page and leaves the crop alone',
+    { tag: '@chromium' },
+    async ({ page }) => {
+      // Arrange
+      await openCropper(page)
+      const client = await touchSession(page)
+      const stage = await boxOf(page.locator('[data-crop-stage]'))
+      // A finger near a handle takes the handle, so this one starts 5 px inside the stage's edge, 38 px from the nearest handle
+      const outside = { x: stage.x + 5, y: stage.y + stage.height / 2 }
+
+      // Act
+      await swipe(client, outside, { x: outside.x, y: outside.y - 200 })
+
+      // Assert
+      // The specimen's own area scrolls, not the document: the application fills the window
+      await expect
+        .poll(async () =>
+          page.evaluate(() => document.querySelector('main')?.scrollTop ?? 0),
+        )
+        .toBeGreaterThan(50)
+      await expect(numbersOf(page)).toHaveText(STARTING_NUMBERS)
+    },
+  )
 })

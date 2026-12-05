@@ -133,6 +133,14 @@ export function GraphNodeView({
           onClick={() => {
             handlers.onNodeClick(node)
           }}
+          // A node that Tab reaches is brought wholly into the sideways scroller: a browser leaves it where it is when
+          // most of it shows, so on a phone the focus ring of a node at the edge would be cut off
+          onFocus={(event) => {
+            event.currentTarget.scrollIntoView({
+              block: 'nearest',
+              inline: 'nearest',
+            })
+          }}
           onKeyDown={(event) => {
             handlers.onNodeKeyDown(event, node)
           }}

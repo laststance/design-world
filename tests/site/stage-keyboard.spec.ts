@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { pressTab } from './tab-key.ts'
+
 test('from the page, Tab passes the stage in one stop: "Operate the specimen", then the first link of the facts under the first screen', async ({
   page,
 }) => {
@@ -16,11 +18,11 @@ test('from the page, Tab passes the stage in one stop: "Operate the specimen", t
     .focus()
 
   // Act
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   await expect(
     page.getByRole('button', { name: 'Operate the specimen' }),
   ).toBeFocused()
-  await page.keyboard.press('Tab')
+  await pressTab(page)
 
   // Assert
   await expect(
@@ -41,7 +43,7 @@ test('"Skip the specimen" precedes the stage and moves on to Used for and the ch
     .focus()
 
   // Act
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   const skip = page.getByRole('link', { name: 'Skip the specimen' })
   await expect(skip).toBeFocused()
   await page.keyboard.press('Enter')
@@ -238,30 +240,36 @@ test('the arrow keys move the variant switch and the stage follows', async ({
   ).toBeVisible()
 })
 
-test('after a press on a tab the down arrow still scrolls the page, and the variant stays', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 720 })
-  await page.goto('/atlas/components/drawer')
-  await expect(page.locator('.stage-view')).toHaveAttribute(
-    'data-phase',
-    'ready',
-  )
-  await page.getByRole('tab', { name: 'Push' }).click()
-  await expect(page).toHaveURL('/atlas/components/drawer?variant=drawer--push')
+test(
+  'after a press on a tab the down arrow still scrolls the page, and the variant stays',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto('/atlas/components/drawer')
+    await expect(page.locator('.stage-view')).toHaveAttribute(
+      'data-phase',
+      'ready',
+    )
+    await page.getByRole('tab', { name: 'Push' }).click()
+    await expect(page).toHaveURL(
+      '/atlas/components/drawer?variant=drawer--push',
+    )
 
-  // Act
-  await page.keyboard.press('ArrowDown')
-  await page.keyboard.press('ArrowDown')
+    // Act
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('ArrowDown')
 
-  // Assert
-  await expect
-    .poll(async () => page.evaluate(() => window.scrollY))
-    .toBeGreaterThan(0)
-  await expect(page.getByRole('tab', { name: 'Push' })).toBeFocused()
-  await expect(page).toHaveURL('/atlas/components/drawer?variant=drawer--push')
-})
+    // Assert
+    await expect
+      .poll(async () => page.evaluate(() => window.scrollY))
+      .toBeGreaterThan(0)
+    await expect(page.getByRole('tab', { name: 'Push' })).toBeFocused()
+    await expect(page).toHaveURL(
+      '/atlas/components/drawer?variant=drawer--push',
+    )
+  },
+)
 
 test('an entry whose specimen opens with a drawer keeps focus on the page: the first Tab reaches "Skip to content"', async ({
   page,
@@ -275,7 +283,7 @@ test('an entry whose specimen opens with a drawer keeps focus on the page: the f
   )
 
   // Act
-  await page.keyboard.press('Tab')
+  await pressTab(page)
 
   // Assert
   await expect(
@@ -295,7 +303,7 @@ test('an entry whose specimen opens with a dialog that traps focus keeps focus o
   )
 
   // Act
-  await page.keyboard.press('Tab')
+  await pressTab(page)
 
   // Assert
   await expect(

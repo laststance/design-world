@@ -94,7 +94,7 @@ async function recordSpecimens(): Promise<void> {
   const jobs = recordingJobs(loadCatalog({ projectRoot }))
   const server = await ownBuildServer({ projectRoot, port: PORT })
   try {
-    // Letters without LCD edges, the same on every machine
+    // Letters drawn in grey, without the coloured edges an LCD setting adds, so the still does not depend on the screen settings
     const browser = await chromium.launch({
       args: [...STILL_BROWSER_ARGS],
     })

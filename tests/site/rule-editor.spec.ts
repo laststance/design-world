@@ -1,6 +1,8 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
+
+import { axeResultsOf } from './axe-results.ts'
+import { pressTab } from './tab-key.ts'
 
 /** The page of the Rule editor specimen, which the tests open on their own. */
 const EDITOR_PAGE = '/specimens/rule-editor--smart-folder'
@@ -367,7 +369,7 @@ test('the pinned samples of the key look like a real pop-up button in the same s
   await page.mouse.move(5, 5)
   // Tab is a keyboard press, so that the pop-up button that it reaches shows its focus ring
   await popUp(page, 'Criterion of rule 1').focus()
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   const focus = await paintOf(popUpButton)
 
   // Assert
@@ -448,18 +450,18 @@ test('the editor page has no accessibility violations that axe finds at rest, wi
   await openEditor(page)
 
   // Act
-  const atRest = await new AxeBuilder({ page }).analyze()
+  const atRest = await axeResultsOf(page)
   await popUp(page, 'Operator of rule 1').click()
-  const withListOpen = await new AxeBuilder({ page }).analyze()
+  const withListOpen = await axeResultsOf(page)
   await page.keyboard.press('Escape')
   // The list is gone from the page, not still fading out, before the next analysis
   await expect(page.getByRole('listbox')).toHaveCount(0)
   await page
     .getByRole('button', { name: 'Value that fails', exact: true })
     .click()
-  const withInvalidValue = await new AxeBuilder({ page }).analyze()
+  const withInvalidValue = await axeResultsOf(page)
   await page.getByRole('button', { name: 'Locked rule', exact: true }).click()
-  const withLockedRow = await new AxeBuilder({ page }).analyze()
+  const withLockedRow = await axeResultsOf(page)
 
   // Assert
   expect(atRest.violations).toEqual([])
