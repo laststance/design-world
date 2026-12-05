@@ -303,6 +303,48 @@ test('marks the page a move has reached when a title travels to it, one that the
   ]).toEqual(['travels', 'stays', 'stays'])
 })
 
+test('marks the page a move has reached when the page tree is new to the window, so that it can fade in after the page that leaves: from a page without the tree, not from one that has it', () => {
+  // Arrange
+  markPageMoves(document, window)
+  onTestFinished(() => {
+    document.documentElement.removeAttribute('data-tree-opens')
+    document.body.replaceChildren()
+  })
+  const wholeWidthPage =
+    '<aside data-blume-nav-drawer class="lg:hidden"></aside>'
+  const pageWithTree = '<aside data-blume-nav-drawer class="lg:sticky"></aside>'
+  const marksAfterMove = (from: string, to: string): string => {
+    document.body.innerHTML = from
+    const nextDocument = document.implementation.createHTMLDocument('')
+    nextDocument.body.innerHTML = to
+    document.dispatchEvent(
+      Object.assign(new Event('astro:before-swap'), {
+        to: new URL('/atlas/components/drawer', window.location.href),
+        signal: new AbortController().signal,
+        newDocument: nextDocument,
+      }),
+    )
+    document.dispatchEvent(new Event('astro:after-swap'))
+    return document.documentElement.hasAttribute('data-tree-opens')
+      ? 'opens'
+      : 'stays'
+  }
+
+  // Act
+  const fromAFrontDoor = marksAfterMove(wholeWidthPage, pageWithTree)
+  const betweenTwoPagesWithTheTree = marksAfterMove(pageWithTree, pageWithTree)
+  const toAFrontDoor = marksAfterMove(pageWithTree, wholeWidthPage)
+  const betweenTwoFrontDoors = marksAfterMove(wholeWidthPage, wholeWidthPage)
+
+  // Assert
+  expect([
+    fromAFrontDoor,
+    betweenTwoPagesWithTheTree,
+    toAFrontDoor,
+    betweenTwoFrontDoors,
+  ]).toEqual(['opens', 'stays', 'stays', 'stays'])
+})
+
 test('marks a page whose island could not start, so that its styles can say so', () => {
   // Arrange
   markPageMoves(document, window)

@@ -873,6 +873,11 @@ the movement is; the stage's switch, which a script runs, keeps its own time (24
   later (`--delay-title`, within the same 380ms at the latest): the title lands over the first moments of the move, and
   a block that rose into view under it would put its words on the title's. A page that no title travels to (opened
   from the page tree, or by Back) does not wait. `lib/page-moves-line.ts` marks the page (`data-title-travels`).
+  A page that stands beside the page tree after one that had none (a move from a front door, which stands at the whole
+  width, to an entry or an index with the tree) has the tree fade in once the page that leaves has gone (180ms, from
+  `--dur-leave`): the tree is no picture, so it would lie at full strength over the words of the leaving page for the
+  first frames (`lib/page-moves-line.ts` marks the page `data-tree-opens`; `lib/page-moves-line.test.ts` holds when).
+  A move between two pages that have the tree leaves it as it stands.
 - The arrival is kept as it is, since it holds no wait with nothing to read. Measured on videos of the built site
   (Chromium, 1280 by 720, 25 frames a second, review round 1): the first screen's words are a quarter drawn 240ms after
   the press on a link of the page tree and 280ms after a cold open, and nine tenths drawn by 400 and 480ms; a move

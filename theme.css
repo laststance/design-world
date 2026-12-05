@@ -574,6 +574,15 @@ a[class*='max-w-[48%]'] span.font-medium {
       site-content-in;
   }
 
+  /* The page tree of a page the reader reaches from one that has none (a front door, which stands at the whole width) is
+     new to the window, and it is not a picture: it would lie over the words of the page that leaves, as the first frames
+     of that page are still drawn. It fades in once that page has left (page-moves-line.ts marks the move). A move
+     between two pages that both have the tree keeps it as it stands. */
+  :root[data-tree-opens][data-page-move='arrived'] [data-blume-nav-drawer] {
+    animation: var(--dur-answer) ease-out var(--dur-leave) backwards
+      site-content-in;
+  }
+
   /* A page a shared title travels to (page-moves-line.ts marks it) waits for the title to pass: the title lands over
      the first moments of the move, and a block of the page that rose into view under it would put its words on the
      title's. Only that page waits: a page that no title travels to, opened from the page tree or by Back, does not. */
