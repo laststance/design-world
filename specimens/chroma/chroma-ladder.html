@@ -1,0 +1,348 @@
+<main class="sp" id="sp-top">
+  <h1>Chroma</h1>
+  <p class="lead">
+    Chroma is how much colour a colour has, counted from grey. Pick a hue and
+    watch the same lightness go from grey to vivid as chroma rises. Then compare
+    a row with a fixed chroma against a row with a fixed HSL saturation.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Chroma rising at one lightness</h2>
+      <fieldset class="chips">
+        <legend class="vh">Hue</legend>
+        <label class="chip"
+          ><input type="radio" name="hue" id="h-blue" checked /><span
+            >Blue</span
+          ></label
+        >
+        <label class="chip"
+          ><input type="radio" name="hue" id="h-green" /><span
+            >Green</span
+          ></label
+        >
+        <label class="chip"
+          ><input type="radio" name="hue" id="h-magenta" /><span
+            >Magenta</span
+          ></label
+        >
+        <label class="chip"
+          ><input type="radio" name="hue" id="h-orange" /><span
+            >Orange</span
+          ></label
+        >
+      </fieldset>
+      <ul class="ladder">
+        <li>
+          <span class="swatch c0"></span><span class="tag">0</span
+          ><span class="what">Neutral grey</span>
+        </li>
+        <li>
+          <span class="swatch c04"></span><span class="tag">0.04</span
+          ><span class="what">Muted</span>
+        </li>
+        <li>
+          <span class="swatch c08"></span><span class="tag">0.08</span
+          ><span class="what">Soft</span>
+        </li>
+        <li>
+          <span class="swatch c12"></span><span class="tag">0.12</span
+          ><span class="what">Clear</span>
+        </li>
+        <li>
+          <span class="swatch c16"></span><span class="tag">0.16</span
+          ><span class="what">Vivid</span>
+        </li>
+        <li>
+          <span class="swatch c37"></span><span class="tag">0.37</span
+          ><span class="what">Beyond sRGB: clipped</span>
+        </li>
+      </ul>
+      <p class="note">
+        Every swatch has the same lightness (0.7) and hue. Only chroma changes.
+        The last one asks for more colour than an sRGB screen can show, so the
+        screen clips it to the nearest colour it can.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Fixed chroma</h2>
+      <ul class="row">
+        <li>
+          <span class="swatch oklch-a"></span><span class="tag">L 0.30</span>
+        </li>
+        <li>
+          <span class="swatch oklch-b"></span><span class="tag">L 0.45</span>
+        </li>
+        <li>
+          <span class="swatch oklch-c"></span><span class="tag">L 0.60</span>
+        </li>
+        <li>
+          <span class="swatch oklch-d"></span><span class="tag">L 0.75</span>
+        </li>
+        <li>
+          <span class="swatch oklch-e"></span><span class="tag">L 0.90</span>
+        </li>
+      </ul>
+      <p class="note">Chroma holds at 0.12 as lightness changes.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Fixed HSL saturation</h2>
+      <ul class="row">
+        <li>
+          <span class="swatch hsl-a"></span><span class="tag">C 0.14</span>
+        </li>
+        <li>
+          <span class="swatch hsl-b"></span><span class="tag">C 0.21</span>
+        </li>
+        <li>
+          <span class="swatch hsl-c"></span><span class="tag">C 0.23</span>
+        </li>
+        <li>
+          <span class="swatch hsl-d"></span><span class="tag">C 0.16</span>
+        </li>
+        <li>
+          <span class="swatch hsl-e"></span><span class="tag">C 0.08</span>
+        </li>
+      </ul>
+      <p class="note">
+        Saturation stays at 70%, yet the chroma underneath swings from 0.08 to
+        0.23.
+      </p>
+    </section>
+  </div>
+  <p class="note">
+    Real hover and keyboard focus work on the hue buttons: press Tab, then the
+    arrow keys.
+  </p>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+    --h: 250;
+  }
+  .sp:has(#h-green:checked) {
+    --h: 150;
+  }
+  .sp:has(#h-magenta:checked) {
+    --h: 340;
+  }
+  .sp:has(#h-orange:checked) {
+    --h: 55;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2 {
+    margin: 0;
+  }
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .chip {
+    position: relative;
+    display: block;
+  }
+  .sp .chip input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .sp .chip span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #4a4a4a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  .sp .chip:hover span {
+    border-color: #8a8a8a;
+    background: #2c2c2c;
+  }
+  .sp .chip input:checked + span {
+    border-color: #7cb7ff;
+    background: #1b2b40;
+  }
+  .sp .chip input:focus-visible + span {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp ul {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sp .ladder {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  }
+  .sp .ladder li,
+  .sp .row li {
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    min-width: 0;
+  }
+  .sp .row {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .sp .swatch {
+    display: block;
+    height: 3.5rem;
+    border: 1px solid #3a3a3a;
+    border-radius: 8px;
+  }
+  .sp .tag {
+    color: #d4d4d4;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.75rem;
+  }
+  .sp .what {
+    color: #b3b3b3;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+  }
+  .sp .c0 {
+    background: #9e9e9e;
+    background: oklch(0.7 0 var(--h));
+  }
+  .sp .c04 {
+    background: #8ca1b7;
+    background: oklch(0.7 0.04 var(--h));
+  }
+  .sp .c08 {
+    background: #78a3cf;
+    background: oklch(0.7 0.08 var(--h));
+  }
+  .sp .c12 {
+    background: #61a3e6;
+    background: oklch(0.7 0.12 var(--h));
+  }
+  .sp .c16 {
+    background: #42a3fd;
+    background: oklch(0.7 0.16 var(--h));
+  }
+  .sp .c37 {
+    background: #008dff;
+    background: oklch(0.7 0.37 var(--h));
+  }
+  .sp .oklch-a {
+    background: #0e5794;
+    background: oklch(0.3 0.12 250);
+  }
+  .sp .oklch-b {
+    background: #0e5794;
+    background: oklch(0.45 0.12 250);
+  }
+  .sp .oklch-c {
+    background: #3275b4;
+    background: oklch(0.6 0.12 250);
+  }
+  .sp .oklch-d {
+    background: #70b3f7;
+    background: oklch(0.75 0.12 250);
+  }
+  .sp .oklch-e {
+    background: #cfe5ff;
+    background: oklch(0.9 0.12 250);
+  }
+  .sp .hsl-a {
+    background: hsl(250 70% 25%);
+  }
+  .sp .hsl-b {
+    background: hsl(250 70% 40%);
+  }
+  .sp .hsl-c {
+    background: hsl(250 70% 55%);
+  }
+  .sp .hsl-d {
+    background: hsl(250 70% 70%);
+  }
+  .sp .hsl-e {
+    background: hsl(250 70% 85%);
+  }
+</style>
