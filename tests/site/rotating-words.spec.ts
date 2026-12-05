@@ -391,6 +391,11 @@ test('the page has no accessibility violations that axe finds, playing, paused, 
   // Arrange
   await page.setViewportSize({ width: 1280, height: 800 })
   await openHeadline(page)
+  // The words keep rotating, but each change is made at once, so that axe reads the colours of the word on show and never
+  // those of two words half way through their change (a scan on a slow machine fell in one: 1.13 to 1)
+  await page.addStyleTag({
+    content: '*, *::before, *::after { transition: none !important; }',
+  })
 
   // Act
   const playing = await new AxeBuilder({ page }).analyze()

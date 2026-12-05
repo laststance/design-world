@@ -9,7 +9,7 @@ import {
   NODE_TITLE_CLASS,
   NODE_WORD_CLASS,
 } from './class-names.ts'
-import { NODE_HINT_ID } from './graph-dom.ts'
+import { NODE_HINT_ID, revealWhole } from './graph-dom.ts'
 import type { GraphHandlers } from './graph-handlers.ts'
 import { NODE_STATUS_WORDS, nodeStatusOf } from './graph-model.ts'
 import type { GraphState, NodeStatus } from './graph-model.ts'
@@ -132,6 +132,9 @@ export function GraphNodeView({
           data-specimen-start={isStart ? '' : undefined}
           onClick={() => {
             handlers.onNodeClick(node)
+          }}
+          onFocus={(event) => {
+            revealWhole(event.currentTarget)
           }}
           onKeyDown={(event) => {
             handlers.onNodeKeyDown(event, node)

@@ -328,8 +328,12 @@ for (const [name, address] of [
       // Arrange
       await page.setViewportSize({ width, height: 900 })
       await page.goto(address)
-      // Every piece of an exhibition runs once its island has hydrated, and axe has to read the running pieces
+      // Every piece of an exhibition runs once its island has hydrated and the piece's script has loaded, and axe has to
+      // read the running pieces
       await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+      await expect(
+        page.locator('[data-exhibition-piece]:not(:has([data-piece]))'),
+      ).toHaveCount(0)
       // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
       await page.evaluate(async () => {
         await Promise.allSettled(

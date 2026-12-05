@@ -26,8 +26,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # More entries mean more tests: add a number here, and each job takes its share of the new total
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+        # More entries mean more tests: add a number here, and each job takes its share of the new total. At 570 pages the
+        # tests of 12 jobs took 450 to 670 s each, 520 to 760 s with the install and the build; 18 jobs bring a job to
+        # about 8 minutes, under the 10 that a run is meant to take
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
     env:
       E2E_SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
     steps:

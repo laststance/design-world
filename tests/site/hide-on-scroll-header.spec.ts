@@ -2,6 +2,8 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+import { swipe } from './swipe.ts'
+
 /** The page of the hide-on-scroll header specimen, which the tests open on its own. */
 const HEADER_PAGE = '/specimens/hide-on-scroll-header--almanac'
 
@@ -449,20 +451,17 @@ test.describe('with a touch screen', () => {
    * @param page - The page.
    * @param distance - How far the content moves in px: negative scrolls down the page, positive up it.
    */
-  async function swipe(page: Page, distance: number): Promise<void> {
-    const session = await page.context().newCDPSession(page)
+  async function swipeOverPage(page: Page, distance: number): Promise<void> {
     const box = await almanac(page).boundingBox()
     // A page that is not on the screen has nothing to swipe
     if (box === null) {
       throw new Error('The almanac page has no box on the screen.')
     }
-    await session.send('Input.synthesizeScrollGesture', {
-      x: box.x + box.width / 2,
-      y: box.y + box.height / 2,
-      yDistance: distance,
-      gestureSourceType: 'touch',
-      speed: 1200,
-    })
+    await swipe(
+      page,
+      { x: box.x + box.width / 2, y: box.y + box.height / 2 },
+      { x: 0, y: distance },
+    )
   }
 
   test('a finger that sweeps up the page sends the header away, and a short sweep back down brings it back', async ({
@@ -473,9 +472,9 @@ test.describe('with a touch screen', () => {
     await recordPhases(page)
 
     // Act
-    await swipe(page, -300)
+    await swipeOverPage(page, -300)
     await expect(page.locator('[data-header-phase]')).toHaveText('Hidden')
-    await swipe(page, 80)
+    await swipeOverPage(page, 80)
     await expect(page.locator('[data-header-phase]')).toHaveText('Shown')
 
     // Assert

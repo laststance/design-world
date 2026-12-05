@@ -72,3 +72,28 @@ export function focusTarget(
       : `[${ADD_BUTTON_ATTRIBUTE}]`
   root.querySelector<HTMLElement>(selector)?.focus()
 }
+
+/**
+ * Scrolls a node's title button whole into view when the keyboard has put the focus on it. A node is 136 px wide, and a
+ * browser counts a control as in view once 32 px of it lie inside the scroller, so Tab onto a node at the edge of the
+ * canvas on a phone left most of its button, and its focus mark, out of the window.
+ *
+ * A press focuses the button too, and the page must not move under the finger that presses it: only a focus that
+ * draws the focus mark (`:focus-visible`) scrolls.
+ *
+ * The node's title button calls it when it takes the focus.
+ *
+ * @param button - The button that took the focus.
+ *
+ * @example
+ * ```ts
+ * revealWhole(titleButton) // the canvas's scroller moves until the whole button shows
+ * ```
+ */
+export function revealWhole(button: HTMLElement): void {
+  // A press, not a key, put the focus here: the page stays where it is
+  if (!button.matches(':focus-visible')) {
+    return
+  }
+  button.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+}

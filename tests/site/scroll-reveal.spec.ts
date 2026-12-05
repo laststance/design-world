@@ -2,6 +2,8 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+import { swipe } from './swipe.ts'
+
 /** The page of the scroll reveal specimen, which the tests open on its own. */
 const REVEAL_PAGE = '/specimens/scroll-reveal--trail-guide'
 
@@ -500,7 +502,6 @@ test.describe('with a touch screen', () => {
   }) => {
     // Arrange
     await openSpecimen(page)
-    const session = await page.context().newCDPSession(page)
     const box = await trailGuide(page).boundingBox()
     // A page that is not on the screen has nothing to swipe
     if (box === null) {
@@ -508,13 +509,11 @@ test.describe('with a touch screen', () => {
     }
 
     // Act
-    await session.send('Input.synthesizeScrollGesture', {
-      x: box.x + box.width / 2,
-      y: box.y + box.height / 2,
-      yDistance: -400,
-      gestureSourceType: 'touch',
-      speed: 1200,
-    })
+    await swipe(
+      page,
+      { x: box.x + box.width / 2, y: box.y + box.height / 2 },
+      { x: 0, y: -400 },
+    )
 
     // Assert
     await expect(blockOf(page, 'bridge')).toHaveAttribute(

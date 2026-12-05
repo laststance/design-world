@@ -282,6 +282,9 @@
   }
   .sp .wb li a {
     display: inline-block;
+    box-sizing: border-box;
+    /* The padding above and below and one line of letters come to 43.8 px: this makes the link a finger's 44 px */
+    min-height: 44px;
     padding: 10px 0;
   }
   .sp .wb-h1 {

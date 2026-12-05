@@ -66,7 +66,9 @@ async function measureDigits(page: Page): Promise<{
         // The same text in the same size in both rows of digits, so that only the face and the place differ
         for (const digit of ['1', '0']) {
           const span = document.createElement('span')
-          span.style.cssText = `font-size:100px;font-weight:${face.weight};font-style:${face.style}`
+          // The face's own advances: text-rendering: geometricPrecision, since a browser that hints the letters (Linux)
+          // rounds each advance to a whole pixel, and the test measures the face's digits, not a rounding
+          span.style.cssText = `font-size:100px;font-weight:${face.weight};font-style:${face.style};text-rendering:geometricPrecision`
           span.textContent = digit.repeat(5)
           spans.set(`${face.name}|${place}|${digit}`, span)
           cell.append(span, ' ')

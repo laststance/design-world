@@ -42,6 +42,10 @@ const MS_PER_FILE = 1_000
 async function openWhole(page: Page, address: string): Promise<void> {
   await page.goto(address)
   await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+  // An exhibition's pieces load once their islands have hydrated: a piece that is not there yet is no piece to scan
+  await expect(
+    page.locator('[data-exhibition-piece]:not(:has([data-piece]))'),
+  ).toHaveCount(0)
   // A specimen's page says when its specimen runs
   if (SPECIMEN_PAGE.test(address)) {
     await expect(page.locator('html')).toHaveAttribute(
@@ -87,7 +91,9 @@ async function labelsOn(page: Page, words: string): Promise<string[]> {
 
 /**
  * Lists the lines of a Markdown copy that are a label of the words asked for: a line that is those words alone, as
- * a heading, in bold or in a list too, or that begins with them and a colon.
+ * a heading, in bold or in a list too, or that begins with them and a colon. A list item of the copy's front matter is
+ * left out: the entry's other names and search keywords are listed there, and a keyword is a word of a description
+ * (a description may say "say"), no label.
  *
  * @param markdown - The copy's text.
  * @param words - The label's words, as a regular expression's source, matched whatever the case of their letters.
@@ -98,7 +104,17 @@ function labelLinesOf(markdown: string, words: string): string[] {
     String.raw`^\s*(?:(?:[-*+]|\d+\.|>)\s+)*(?:#{1,6}\s+)?(?:\*\*|__)?(?:${words})(?:\*\*|__)?\s*(?::|$)`,
     'iu',
   )
-  return markdown.split('\n').filter((line) => label.test(line))
+  const lines = markdown.split('\n')
+  // The front matter ends at its second rule; a copy that has none starts with its body
+  const frontMatterEnd =
+    lines[0] === '---' ? lines.indexOf('---', 1) : -1
+  return lines.filter((line, index) => {
+    // A list item of the front matter is a name or a search keyword (a word of a description), never a label
+    if (index <= frontMatterEnd && /^\s*-\s/u.test(line)) {
+      return false
+    }
+    return label.test(line)
+  })
 }
 
 /**

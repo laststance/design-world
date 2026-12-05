@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { measureHitAreas } from './hit-area.ts'
+import { swipe } from './swipe.ts'
 
 /** The Blink settings that make a browser's one pointer a touch screen: `(any-pointer: coarse)` and no hover. */
 const TOUCH_SCREEN = {
@@ -224,17 +225,10 @@ test('a swipe along the grid scrolls it sideways and selects nothing', async ({
 }) => {
   // Arrange
   await openSheet(page)
-  const session = await page.context().newCDPSession(page)
   const start = await centerOf(cellOf(page, 'B5'))
 
   // Act
-  await session.send('Input.synthesizeScrollGesture', {
-    x: start.x,
-    y: start.y,
-    xDistance: -160,
-    yDistance: 0,
-    gestureSourceType: 'touch',
-  })
+  await swipe(page, start, { x: -160, y: 0 })
 
   // Assert
   await expect

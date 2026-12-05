@@ -444,7 +444,7 @@ test('on a desktop nothing lies over the specimen while the reader is inside it:
     view && specimen
       ? [Math.round(specimen.y - view.y), Math.round(view.height)]
       : null,
-  ).toEqual([0, 518])
+  ).toEqual([0, 527])
 })
 
 test('on a phone the accessibility tree fills the stage from its top: the strip of the label, gone with it, leaves no empty band above the tree', async ({

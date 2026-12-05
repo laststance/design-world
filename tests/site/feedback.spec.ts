@@ -214,7 +214,30 @@ test.describe('on a touch screen, where nothing hovers', () => {
     await accessibilityTree.tap()
     await accessibilityTree.tap()
     await copyPage.tap()
-    // The browser keeps :hover on what was tapped last, which a hover rule would paint
+    // A touch browser keeps :hover on what was tapped last, which a hover rule would paint. Whether it still does by the
+    // time a test reads is the browser's own business (on a slow machine it did not), so :hover is held on both pills,
+    // as the browser holds it, and the page is asked what it paints
+    await Promise.all(
+      [copyPage, accessibilityTree].map(async (pill) =>
+        pill.evaluate((element) => {
+          element.setAttribute('data-held-hover', '')
+        }),
+      ),
+    )
+    const session = await page.context().newCDPSession(page)
+    await session.send('DOM.enable')
+    await session.send('CSS.enable')
+    const { root } = await session.send('DOM.getDocument', { depth: 0 })
+    const { nodeIds } = await session.send('DOM.querySelectorAll', {
+      nodeId: root.nodeId,
+      selector: '[data-held-hover]',
+    })
+    for (const nodeId of nodeIds) {
+      await session.send('CSS.forcePseudoState', {
+        nodeId,
+        forcedPseudoClasses: ['hover'],
+      })
+    }
     const isTappedPillHovered = await copyPage.evaluate((element) =>
       element.matches(':hover'),
     )
@@ -222,6 +245,7 @@ test.describe('on a touch screen, where nothing hovers', () => {
     // Assert
     expect(doesPointerHover).toBe(false)
     expect(backgroundAtRest).toBe('rgb(46, 46, 46)')
+    expect(nodeIds).toHaveLength(2)
     expect(isTappedPillHovered).toBe(true)
     expect(await backgroundOf(copyPage)).toBe('rgb(46, 46, 46)')
     expect(await backgroundOf(accessibilityTree)).toBe('rgb(46, 46, 46)')
