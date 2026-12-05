@@ -217,9 +217,18 @@ test('a reader who asked for less motion gets a chosen phrase at once, with no c
   // Act
   await page.getByRole('radio', { name: 'Vault' }).click()
   const justAfter = await drawnLine(page)
-  // WebKit gives no focus to a radio that a press chooses, so the keyboard starts from the chosen one
-  await page.getByRole('radio', { name: 'Vault' }).focus()
-  await pressTab(page, 'back')
+  // Tab on from the chosen radio until the focus comes round to Decode: WebKit starts the keyboard from the press and
+  // gives no way back from it, and the stops at the edges of the page differ between browsers
+  for (let press = 0; press < 5; press += 1) {
+    await pressTab(page)
+    const isOnDecode = await decodeControl(page).evaluate(
+      (element) => element === document.activeElement,
+    )
+    // The focus has come round to Decode
+    if (isOnDecode) {
+      break
+    }
+  }
 
   // Assert
   expect(justAfter).toBe('Vault unlocked')

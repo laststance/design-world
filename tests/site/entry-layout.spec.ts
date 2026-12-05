@@ -113,6 +113,12 @@ test(
   async ({ page }) => {
     // Arrange
     await page.goto('/atlas/components/drawer')
+    // The window's width is what is under test: a scrollbar that takes room from the page (WebKit's on Linux does, where
+    // Chromium's and Firefox's headless windows draw none) is taken away, so that each window is its own width
+    await page.addStyleTag({
+      content:
+        'html { scrollbar-width: none } html::-webkit-scrollbar { display: none }',
+    })
     const scaleOfFrame = async (): Promise<number> =>
       page.evaluate(() => {
         const frame = document.querySelector('iframe.stage-frame')
@@ -126,15 +132,19 @@ test(
 
     // Act
     // A test for each width, so that the width that fails names itself
-    for (const { width, scale } of [
-      { width: 1024, scale: 1 },
-      { width: 1280, scale: 0.914 },
-      { width: 1440, scale: 1 },
-      { width: 1920, scale: 1 },
+    for (const { width, scale, layout } of [
+      { width: 1024, scale: 1, layout: 'unscaled' },
+      { width: 1280, scale: 0.914, layout: 'scaled' },
+      { width: 1440, scale: 1, layout: 'scaled' },
+      { width: 1920, scale: 1, layout: 'scaled' },
     ]) {
       await page.setViewportSize({ width, height: 900 })
-      // The island measures the stage again after a resize
+      // The island measures the stage again after a resize, and names the layout it has chosen when it is done
       await expect.poll(scaleOfFrame).toBe(scale)
+      await expect(page.locator('.stage-view')).toHaveAttribute(
+        'data-layout',
+        layout,
+      )
       found.push(
         `${String(width)}: ${await page.locator('.stage-view').getAttribute('data-layout')} ${String(await scaleOfFrame())}`,
       )

@@ -121,7 +121,7 @@ test('scrolling down with the wheel slides the header out, through Hiding to Hid
 
   // Assert
   expect(await phasesSeen(page)).toEqual(['At the top', 'Hiding', 'Hidden'])
-  expect(await isHeaderOnScreen(page)).toBe(false)
+  await expect.poll(async () => isHeaderOnScreen(page)).toBe(false)
   await expect(page.locator('[data-header]')).toHaveAttribute(
     'data-visible',
     'false',
@@ -144,7 +144,7 @@ test('the first scroll up of more than a few pixels brings the header back from 
 
   // Assert
   expect(await phasesSeen(page)).toEqual(['Hidden', 'Returning', 'Shown'])
-  expect(await isHeaderOnScreen(page)).toBe(true)
+  await expect.poll(async () => isHeaderOnScreen(page)).toBe(true)
   expect(await offsetOf(page)).toBeGreaterThan(300)
 })
 
@@ -171,7 +171,7 @@ test('a nudge of a few pixels at the top, or a bounce of a few pixels up far dow
   // Assert
   expect(nameAfterNudge).toBe('At the top')
   await expect(page.locator('[data-header-phase]')).toHaveText('Hidden')
-  expect(await isHeaderOnScreen(page)).toBe(false)
+  await expect.poll(async () => isHeaderOnScreen(page)).toBe(false)
 })
 
 test('focus on the search field keeps the header on screen while the page scrolls down, and focus leaving lets it go', async ({
@@ -195,7 +195,7 @@ test('focus on the search field keeps the header on screen while the page scroll
   expect(nameWhileFocused).toBe('Pinned by focus')
   expect(isOnScreenWhileFocused).toBe(true)
   await expect(page.locator('[data-header-phase]')).toHaveText('Hidden')
-  expect(await isHeaderOnScreen(page)).toBe(false)
+  await expect.poll(async () => isHeaderOnScreen(page)).toBe(false)
 })
 
 test('Tab from the page into a hidden header brings the header back and pins it by focus', async ({
