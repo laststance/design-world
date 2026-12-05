@@ -1,0 +1,21 @@
+---
+/**
+ * The page "For agents" list of addresses, as rows: each file or route the site answers for an agent, with a line of
+ * what it returns. Rows and not links inside the sentences, so that each is a 44px target on a touch screen.
+ *
+ * Registered as an MDX component in components.ts and used in content/agents.mdx; Blume renders it at build time.
+ * The page's Markdown copy comes from its serializer, {@link agentAddressesMarkdown}.
+ *
+ * @example
+ * ```mdx
+ * <AgentAddresses />
+ * ```
+ */
+import { loadCatalog } from '../../lib/catalog.ts'
+import LinkRows from '../indexes/LinkRows.astro'
+import { agentAddressRows } from './agent-addresses.ts'
+
+const rows = agentAddressRows(loadCatalog())
+---
+
+<LinkRows rows={rows} />

@@ -6,6 +6,8 @@ import { defineConfig } from 'blume'
 import type { BlumeConfig } from 'blume'
 import type { LocalFontConfig } from 'blume/theme/fonts.ts'
 
+import { agentAddressesTag } from './features/agents/agent-addresses.ts'
+import { changelogMarkdown } from './features/changelog/changelog-markdown.ts'
 import { decisionPageMarkdown } from './features/decision/decision-markdown.ts'
 import { entryPageMarkdown } from './features/entry/entry-markdown.ts'
 import { VARIANT_ADDRESS_LINE } from './features/entry/variant-address-line.ts'
@@ -18,10 +20,12 @@ import {
 import { licenceLinksMarkdown } from './features/licence/licence-links.ts'
 import {
   CONTENT_FOLDER,
+  isLive,
   loadCatalog,
   shownVariants,
   unpublishedIndexPages,
 } from './lib/catalog.ts'
+import { readChangelog } from './lib/changelog.ts'
 import { readCustomProperty } from './lib/custom-property.ts'
 import {
   addSpecimenFrameRule,
@@ -37,8 +41,8 @@ import {
   writeSectionLlmsFiles,
 } from './lib/section-llms.ts'
 import {
+  footerLinks,
   LICENCE_LINE,
-  LICENCE_PAGE,
   SECTIONS,
   SITE_DESCRIPTION,
   SITE_NAME,
@@ -62,6 +66,9 @@ const PROJECT_ROOT = fileURLToPath(new URL('.', import.meta.url))
 // entry, a near entry or a variant's entry that does not exist, keywords out of step, a specimen file that is not
 // there) fails every command at once, naming the file and the key. What is written is published: no page is a draft.
 const catalog = loadCatalog({ projectRoot: PROJECT_ROOT })
+
+// CHANGELOG.md is read the same way: a wrong line fails every command at once, with its line and its code.
+readChangelog(PROJECT_ROOT)
 
 /** Astro's root, Blume's runtime folder for this build; known once Astro sets up. */
 let runtimeFolder: string | undefined
@@ -306,10 +313,11 @@ export default defineConfig({
   // No "Open in chat": it hands the page's public address to other products, and a page copies one way only: its
   // own "Copy page".
   ai: { openInChat: false },
-  // The foot of every page: which licence covers what, in one line, and the page that says it in full.
+  // The foot of every page: which licence covers what, in one line, and the pages of About and the licence as links,
+  // each only while it is live.
   footer: {
     copyright: LICENCE_LINE,
-    links: [{ label: LICENCE_PAGE.label, href: LICENCE_PAGE.path }],
+    links: footerLinks((path) => isLive(catalog, path)),
   },
   agents: {
     // llms.txt names the full file of each section that has a page (`<section>/llms-full.txt`)
@@ -333,6 +341,8 @@ export default defineConfig({
       AtlasAreas: atlasAreasMarkdown,
       AreaEntries: areaEntriesMarkdown,
       LicenceLinks: licenceLinksMarkdown,
+      AgentAddresses: agentAddressesTag,
+      Changelog: changelogMarkdown,
     },
   },
   seo: {

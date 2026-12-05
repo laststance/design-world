@@ -20,6 +20,7 @@
       "enablers": ["jiti"],
       "entryPoints": [
         "scripts/build-published-sample.ts",
+        "scripts/changelog-draft.ts",
         "scripts/check-content.ts",
         "scripts/check-live-site.ts",
         "scripts/daily-rebuild.ts",

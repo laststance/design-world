@@ -261,6 +261,8 @@ test('the content comes from its files through the catalog alone: of the modules
     'lib/blume-command.ts',
     // The content: every page, source and variant file, and whether a variant has its stills and its tree
     'lib/catalog.ts',
+    // CHANGELOG.md, the versions of the site, which is no content of the pages: it checks the file with its own format
+    'lib/changelog.ts',
     // The host files of a build and of the checkout (vercel.json, _headers, _redirects)
     'lib/host-headers.ts',
     // The inventory of the world's interface names (lib/inventory.json), which is no content of the site: it checks the file with its schema

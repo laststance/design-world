@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-test('the top bar links only the live sections: Atlas, marked as the section of an entry page', async ({
+test('the top bar links only the live sections: Atlas, marked as the section of an entry page, and About, whose pages are written by hand', async ({
   page,
 }) => {
   // Arrange
@@ -14,9 +14,11 @@ test('the top bar links only the live sections: Atlas, marked as the section of 
     .getByRole('link')
 
   // Assert
-  await expect(sectionLinks).toHaveText(['Atlas'])
-  await expect(sectionLinks).toHaveAttribute('href', '/atlas')
-  await expect(sectionLinks).toHaveAttribute('aria-current', 'true')
+  await expect(sectionLinks).toHaveText(['Atlas', 'About'])
+  await expect(sectionLinks.first()).toHaveAttribute('href', '/atlas')
+  await expect(sectionLinks.first()).toHaveAttribute('aria-current', 'true')
+  await expect(sectionLinks.last()).toHaveAttribute('href', '/about')
+  await expect(sectionLinks.last()).not.toHaveAttribute('aria-current')
 })
 
 test('the top bar has the site name, the search field and a GitHub link, and no theme toggle', async ({

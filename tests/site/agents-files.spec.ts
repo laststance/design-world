@@ -72,6 +72,9 @@ test('every page the sample publishes has its Markdown twin at its address with 
     'atlas/components.md',
     'atlas/components/drawer.md',
     'licence.md',
+    'about.md',
+    'agents.md',
+    'changelog.md',
     'llms.txt',
     'llms-full.txt',
   ]
@@ -83,7 +86,7 @@ test('every page the sample publishes has its Markdown twin at its address with 
   expect(missing).toEqual([])
 })
 
-test('llms.txt lists the published pages section by section in the order of the site’s page tree: the home page and the licence, then the Atlas, its area and the entry', () => {
+test('llms.txt lists the published pages section by section in the order of the site’s page tree: the home page, the changelog, For agents, the licence and Principles, then the Atlas, its area and the entry', () => {
   // Arrange
   const text = readFileSync(`${SAMPLE_OUTPUT}llms.txt`, 'utf8')
   const pagesPart = text.slice(0, text.indexOf('## Agent resources'))
@@ -102,7 +105,10 @@ test('llms.txt lists the published pages section by section in the order of the 
   expect(outline).toEqual([
     '## Docs',
     '/',
+    '/changelog',
+    '/agents',
     '/licence',
+    '/about',
     '## Atlas',
     '/atlas',
     ...AREA_OUTLINE,
@@ -177,6 +183,9 @@ test('with a base address the build writes a sitemap of the published pages and 
       ),
       'https://design-world.example/decisions/drawer-over-or-beside',
       'https://design-world.example/licence',
+      'https://design-world.example/about',
+      'https://design-world.example/agents',
+      'https://design-world.example/changelog',
     ].toSorted(),
   )
   expect(cards).toEqual([

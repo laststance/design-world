@@ -273,3 +273,56 @@ Every page in `content/decisions/` but its index is a decision. Without `type: d
 **Two decisions have one title.**
 
 The Markdown copy of a decision's page finds its decision by the title. Give one of the two another title.
+
+## The changelog
+
+`CHANGELOG.md` at the project's root is read the same way, by the same commands, and a mistake in it fails them with
+a line of its own: the file, the line (`line 14`) and the code. Its format is in the file's own opening lines, and
+`pnpm changelog:draft` prints a section of the next version that follows it.
+
+### DW2201
+
+**A line of CHANGELOG.md is not in the format of a version.**
+
+After the opening lines, the file holds versions, each under a heading `## v1 (2026-12-06)` (the first, oldest version
+is `## Baseline (2026-12-03)`) with the fields and lists of the format. The message names the line and what the
+format wants there: a heading, a field, a list line such as `- components: 12`, or a blank line. Correct the line, or
+take it out.
+
+### DW2202
+
+**A version of CHANGELOG.md lacks a field or a section, or has one twice.**
+
+A version has the fields Commit, Entries, Variants, Areas and Findings (with the four reviews under it), then the
+sections `### Entries by area` and `### Names added`, each once. Write the one the message names, once, or remove the
+second.
+
+### DW2203
+
+**A number or a date of CHANGELOG.md is not valid.**
+
+A date is a day of the calendar in the form `2026-12-06`. A commit is 7 to 40 characters of 0-9 and a-f. Entries,
+variants and findings are whole numbers (a review that has not run says `not run` where it would give a number), and
+`Areas` is two numbers with `of` between them, the first not above the second.
+
+### DW2204
+
+**The versions of CHANGELOG.md are repeated or out of order.**
+
+The versions stand newest first: `v2` above `v1`, `v1` above `Baseline`, and no version twice. A later version has
+the same day or a later one, never an earlier one. The Baseline is the oldest, so it is the last.
+
+### DW2205
+
+**A version of CHANGELOG.md names an area that does not exist, or one twice.**
+
+A list line starts with an area's id: one of the fourteen the Atlas has (`AREA_IDS`, `components` and the rest), each
+at most once in a list. Correct the id, or merge the two lines.
+
+### DW2206
+
+**The numbers of a version of CHANGELOG.md do not add up.**
+
+The entries by area must add up to `Entries`, `Areas` counts the areas that have an entry, and the names added in an
+area cannot be more than the area's entries, nor stand twice. Count again from the catalog: `pnpm changelog:draft`
+does.

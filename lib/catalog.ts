@@ -18,6 +18,7 @@ import {
 } from './schemas.ts'
 import type { AreaId, SiteKindId, Source, VariantData } from './schemas.ts'
 import { deriveSearchKeywords } from './search-keywords.ts'
+import { ABOUT_PAGES } from './site.ts'
 
 /** The folder Blume reads pages from (`content.root` in blume.config.ts). */
 export const CONTENT_FOLDER = 'content'
@@ -1198,7 +1199,8 @@ export function shownVariants(
 /**
  * Says whether a section or an area of the site is live: whether a reader who opens it finds anything there. It is
  * the one judge of that, so that no navigation list, chip or list of links leads to an empty place: an area is live
- * while it holds an entry, and the Atlas while one of its areas does. No other section has a landing page yet, so
+ * while it holds an entry, and the Atlas while one of its areas does. The pages of the About section are written by
+ * hand and stand in every build ({@link ABOUT_PAGES}), so they are live. No other section has a landing page yet, so
  * none of them is live.
  *
  * {@link liveAreas} and {@link unpublishedIndexPages} ask it for the areas, and the top bar and the menu for the
@@ -1208,18 +1210,23 @@ export function shownVariants(
  * @param address - The root-relative address of a section's landing page or of an area's index, with no slash at
  *   its end.
  * @returns
- * - `true` for an area with an entry, and for the Atlas while one of its areas has one
+ * - `true` for an area with an entry, for the Atlas while one of its areas has one, and for a page of the About section
  * - `false` for any other section, for an area without an entry, and for an address that is neither's
  *
  * @example
  * ```ts
  * isLive(catalog, '/atlas/components') // => true
  * isLive(catalog, '/atlas') // => true
+ * isLive(catalog, '/about') // => true
  * isLive(catalog, '/decisions') // => false
  * isLive(catalogWithoutEntries, '/atlas') // => false
  * ```
  */
 export function isLive(catalog: Catalog, address: string): boolean {
+  // The About section's pages are written by hand, so they stand in every build
+  if (ABOUT_PAGES.some((page) => page.path === address)) {
+    return true
+  }
   // The Atlas is live while one of its areas is
   if (address === ATLAS_ADDRESS) {
     return AREA_IDS.some((area) => isLive(catalog, areaAddress(area)))

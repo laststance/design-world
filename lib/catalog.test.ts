@@ -296,7 +296,7 @@ test('counts an area live with its entries', () => {
   ])
 })
 
-test('says every area and the Atlas live once each of the fourteen areas has an entry, and no other section', () => {
+test('says every area and the Atlas live once each of the fourteen areas has an entry, and the three pages of the About section live in every build, and no other section', () => {
   // Arrange
   const areaIds = [
     'components',
@@ -345,6 +345,8 @@ test('says every area and the Atlas live once each of the fourteen areas has an 
     '/galleries',
     '/exhibitions',
     '/about',
+    '/agents',
+    '/changelog',
     '/atlas/components',
     '/atlas/patterns',
     '/atlas/interactions',
@@ -369,6 +371,9 @@ test('says every area and the Atlas live once each of the fourteen areas has an 
   // Assert
   expect(liveAddresses).toEqual([
     '/atlas',
+    '/about',
+    '/agents',
+    '/changelog',
     '/atlas/components',
     '/atlas/patterns',
     '/atlas/interactions',

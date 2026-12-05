@@ -169,10 +169,13 @@ test('links the Atlas in the top bar and the menu once an entry is published, ma
   const links = liveSectionLinks(catalog, '/atlas/components/modal')
 
   // Assert
-  expect(links).toEqual([{ label: 'Atlas', href: '/atlas', isCurrent: true }])
+  expect(links).toEqual([
+    { label: 'Atlas', href: '/atlas', isCurrent: true },
+    { label: 'About', href: '/about', isCurrent: false },
+  ])
 })
 
-test('links no section in the top bar and the menu while the build shows no entry', () => {
+test('links the About section alone in the top bar and the menu while the build shows no entry: its page is written by hand and stands in every build', () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [],
@@ -183,5 +186,27 @@ test('links no section in the top bar and the menu while the build shows no entr
   const links = liveSectionLinks(catalog, '/')
 
   // Assert
-  expect(links).toEqual([])
+  expect(links).toEqual([{ label: 'About', href: '/about', isCurrent: false }])
+})
+
+test('marks About as current on the pages of its section: Principles, For agents and the Changelog', () => {
+  // Arrange
+  const sections = [
+    { label: 'Atlas', path: '/atlas' },
+    { label: 'About', path: '/about' },
+  ] as const
+
+  // Act
+  const onAgents = headerSectionLinks(sections, '/agents')
+  const onChangelog = headerSectionLinks(sections, '/changelog')
+
+  // Assert
+  expect(onAgents).toEqual([
+    { label: 'Atlas', href: '/atlas', isCurrent: false },
+    { label: 'About', href: '/about', isCurrent: true },
+  ])
+  expect(onChangelog).toEqual([
+    { label: 'Atlas', href: '/atlas', isCurrent: false },
+    { label: 'About', href: '/about', isCurrent: true },
+  ])
 })
