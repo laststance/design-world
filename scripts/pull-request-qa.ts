@@ -234,6 +234,28 @@ export function groupedFailures(
 const GROUPS_LISTED = 30
 
 /**
+ * Writes the rows of a table of failing pages, as many as the comment lists.
+ *
+ * @param groups - The failures, grouped by page and problem ({@link groupedFailures}).
+ * @returns One Markdown row for each of the first groups.
+ *
+ * @example
+ * ```ts
+ * tableRows(groupedFailures(failures))[0] // => '| `/licence` | chromium 390 | The page is 13px wider than the window. |'
+ * ```
+ */
+function tableRows(
+  groups: readonly { address: string; problem: string; where: string }[],
+): string[] {
+  return groups
+    .slice(0, GROUPS_LISTED)
+    .map(
+      (group) =>
+        `| \`${group.address}\` | ${group.where} | ${group.problem.replaceAll('|', '\\|')} |`,
+    )
+}
+
+/**
  * Writes the comment that tells a merged pull request what the mechanical production QA found: the fixed heading, a
  * verdict, the size of the run, each problem, and what the merge asks for next when it changed a page.
  *
@@ -253,12 +275,8 @@ export function mechanicalComment(
   const problems = resultProblems(result)
   const groups = groupedFailures(result.failures)
   const runProblems = resultProblems({ ...result, failures: [] })
-  const rows = groups
-    .slice(0, GROUPS_LISTED)
-    .map(
-      (group) =>
-        `| \`${group.address}\` | ${group.where} | ${group.problem.replaceAll('|', '\\|')} |`,
-    )
+  const rows = tableRows(groups)
+  const flakyRows = tableRows(groupedFailures(result.flaky))
   const rest =
     groups.length > GROUPS_LISTED
       ? [`And ${groups.length - GROUPS_LISTED} more.`, '']
@@ -278,6 +296,16 @@ export function mechanicalComment(
       ? ['| Page | Where | Problem |', '| --- | --- | --- |', ...rows, '']
       : []),
     ...rest,
+    ...(flakyRows.length > 0
+      ? [
+          'Failed at a first look and passed at a second (a moment of the host; not counted as failures):',
+          '',
+          '| Page | Where | Problem |',
+          '| --- | --- | --- |',
+          ...flakyRows,
+          '',
+        ]
+      : []),
     ...(needsVisualReview
       ? [
           `This merge changed what a page shows, so the pull request now carries the label \`${VISUAL_PENDING_LABEL}\`. Record its visual review (\`PR_CYCLE.md\`, steps 5 and 6).`,

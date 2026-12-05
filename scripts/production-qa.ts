@@ -54,6 +54,7 @@ const QA_RESULT = z.strictObject({
   seconds: z.number().min(0),
   problems: z.array(z.string()),
   failures: z.array(QA_FAILURE),
+  flaky: z.array(QA_FAILURE).default([]),
 })
 
 /** One page that failed, in one engine at one width. */
@@ -446,13 +447,44 @@ export function runVerdict(result: QaResult): {
   text: string
 } {
   const problems = resultProblems(result)
+  const flaky =
+    result.flaky.length === 0
+      ? ''
+      : ` ${result.flaky.length} page loads failed once and passed on a second look (listed as flaky in the result).`
   return {
     isSound: problems.length === 0,
     text:
       problems.length === 0
-        ? `Every page is sound: ${result.checked} page loads in ${Math.round(result.seconds)} s.`
-        : problems.join('\n'),
+        ? `Every page is sound: ${result.checked} page loads in ${Math.round(result.seconds)} s.${flaky}`
+        : `${problems.join('\n')}${flaky === '' ? '' : `\n${flaky.trim()}`}`,
   }
+}
+
+/**
+ * Decides what a second look at a page that failed once says: a fault that is there again is a fault, and one that is
+ * gone was a moment of the host (a deployment that swapped the page's files while it loaded, a network that dropped a
+ * file), which the run lists as flaky and does not fail on.
+ *
+ * The runner calls it for each page that had a problem at its first look.
+ *
+ * @param first - The problems of the first look; at least one.
+ * @param second - The problems of the second look.
+ * @returns The problems that stay, and the problems of the first look that did not come back.
+ *
+ * @example
+ * ```ts
+ * judgeSecondLook(['The page answered 404, not 200.'], []) // => { problems: [], flaky: ['The page answered 404, not 200.'] }
+ * ```
+ */
+export function judgeSecondLook(
+  first: readonly string[],
+  second: readonly string[],
+): { problems: string[]; flaky: string[] } {
+  // A fault that is there at the second look is the page's own, and the second look's words are the ones to show
+  if (second.length > 0) {
+    return { problems: [...second], flaky: [] }
+  }
+  return { problems: [], flaky: [...first] }
 }
 
 /**
@@ -563,6 +595,7 @@ export function mergeQaResults(
       seconds: 0,
       problems: ['No page job reported a result.'],
       failures: [],
+      flaky: [],
     }
   }
   const shardCount = first.shard.count
@@ -598,6 +631,7 @@ export function mergeQaResults(
       ...new Set([...results.flatMap((result) => result.problems), ...missing]),
     ],
     failures: results.flatMap((result) => result.failures),
+    flaky: results.flatMap((result) => result.flaky),
   }
 }
 

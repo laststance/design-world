@@ -5,6 +5,7 @@ import {
   errorSentence,
   expectedLoads,
   inParallel,
+  judgeSecondLook,
   mergeQaResults,
   observationProblems,
   pagesMissingFromDeploy,
@@ -35,6 +36,7 @@ const CLEAN_CHROMIUM_SHARD: QaResult = {
   seconds: 40,
   problems: [],
   failures: [],
+  flaky: [],
 }
 
 /**
@@ -321,6 +323,35 @@ test('puts the shards of all three engines together into one run that adds up th
   ])
 })
 
+test('puts the pages that failed once and passed together from every shard, beside the failures', () => {
+  // Arrange
+  const flakyOne = {
+    engine: 'webkit' as const,
+    width: 390,
+    address: '/atlas/ux',
+    problems: ['The page answered 404, not 200.'],
+  }
+  const results = [
+    cleanShard('chromium', 1),
+    cleanShard('chromium', 2),
+    cleanShard('firefox', 1),
+    cleanShard('firefox', 2),
+    { ...cleanShard('webkit', 1), flaky: [flakyOne] },
+    cleanShard('webkit', 2),
+  ]
+
+  // Act
+  const merged = mergeQaResults(results, {
+    origin: 'https://example.org',
+    commit: null,
+  })
+
+  // Assert
+  expect(merged.flaky).toEqual([flakyOne])
+  expect(merged.failures).toEqual([])
+  expect(resultProblems(merged)).toEqual([])
+})
+
 test('names each shard of each engine that never reported, so that a job that died cannot pass for a clean run', () => {
   // Arrange
   const results = [
@@ -558,6 +589,81 @@ test('says a sound run in one line and names every problem of any other', () => 
     isSound: false,
     text: 'webkit 768 /atlas: The page answered 500, not 200.',
   })
+})
+
+test('keeps a fault that is there again at the second look as a fault, with the words of the second look', () => {
+  // Arrange
+  const first = ['The page answered 404, not 200.']
+  const second = ['axe: aria-command-name (serious) on 2 nodes, first span']
+
+  // Act
+  const judged = judgeSecondLook(first, second)
+
+  // Assert
+  expect(judged).toEqual({
+    problems: ['axe: aria-command-name (serious) on 2 nodes, first span'],
+    flaky: [],
+  })
+})
+
+test('lists a fault that is gone at the second look as flaky, and fails nothing on it', () => {
+  // Arrange
+  const first = [
+    'Error in the page: Failed to load resource: the server responded with a status of 404 ()',
+  ]
+
+  // Act
+  const judged = judgeSecondLook(first, [])
+
+  // Assert
+  expect(judged).toEqual({
+    problems: [],
+    flaky: [
+      'Error in the page: Failed to load resource: the server responded with a status of 404 ()',
+    ],
+  })
+})
+
+test('says in a line of its own how many page loads failed once and passed, beside a sound run or the problems of an unsound one', () => {
+  // Arrange
+  const flaky = [
+    {
+      engine: 'chromium' as const,
+      width: 768,
+      address: '/atlas/ux',
+      problems: ['The page answered 404, not 200.'],
+    },
+  ]
+  const failing: QaResult = {
+    ...CLEAN_CHROMIUM_SHARD,
+    problems: ['firefox shard 2/4 did not report.'],
+    flaky,
+  }
+
+  // Act
+  const sound = runVerdict({ ...CLEAN_CHROMIUM_SHARD, flaky })
+  const unsound = runVerdict(failing)
+
+  // Assert
+  expect(sound).toEqual({
+    isSound: true,
+    text: 'Every page is sound: 6 page loads in 40 s. 1 page loads failed once and passed on a second look (listed as flaky in the result).',
+  })
+  expect(unsound.isSound).toBe(false)
+  expect(unsound.text).toBe(
+    'firefox shard 2/4 did not report.\n1 page loads failed once and passed on a second look (listed as flaky in the result).',
+  )
+})
+
+test('reads a result file that has no flaky list, which a file of an earlier run lacks, as one with none', () => {
+  // Arrange
+  const text = JSON.stringify({ ...CLEAN_CHROMIUM_SHARD, flaky: undefined })
+
+  // Act
+  const result = parseQaResult(text)
+
+  // Assert
+  expect(result.flaky).toEqual([])
 })
 
 test('reads the command line of the QA with its defaults, and with every option given', () => {

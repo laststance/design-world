@@ -72,6 +72,7 @@ const CLEAN_RUN: QaResult = {
   seconds: 61.4,
   problems: [],
   failures: [],
+  flaky: [],
 }
 
 /** A merged result of a run in which the licence page was wider than a phone's window in two engines. */
@@ -296,6 +297,33 @@ test('writes a failing comment with a row for each failing page, and asks for th
   )
   expect(comment).toContain(
     'the pull request now carries the label `qa: visual pending`. Record its visual review (`PR_CYCLE.md`, steps 5 and 6).',
+  )
+})
+
+test('lists the pages that failed once and passed under a table of their own, apart from the failures', () => {
+  // Arrange
+  const result: QaResult = {
+    ...CLEAN_RUN,
+    flaky: [
+      {
+        engine: 'firefox',
+        width: 390,
+        address: '/atlas/components/lightbox',
+        problems: ['Error in the page: a module was blocked'],
+      },
+    ],
+  }
+
+  // Act
+  const comment = mechanicalComment(result, false)
+
+  // Assert
+  expect(comment).toContain('**Pass.**')
+  expect(comment).toContain(
+    'Failed at a first look and passed at a second (a moment of the host; not counted as failures):',
+  )
+  expect(comment).toContain(
+    '| `/atlas/components/lightbox` | firefox 390 | Error in the page: a module was blocked |',
   )
 })
 

@@ -180,6 +180,9 @@ Chromium, Firefox and WebKit at 390, 768 and 1280 px. It fails on any of:
 - horizontal overflow of the page;
 - a console error or a page error.
 
+A page with a problem is opened a second time. A fault that is there again fails the run. One that is gone (a
+deployment swapped the page's files while it loaded) is listed as flaky, and fails nothing.
+
 It also fails when it opened fewer pages than there are, and when the deployed site lacks a page of the commit (a
 deployment older than the commit). It writes its result as JSON (`.qa-production/result.json`). Options: `--engine`,
 `--shard n/m`, `--origin`, `--out`, `--concurrency` (2 pages at once for each engine; the workflow takes 4 on a runner of its own), `--wait-minutes`, `--commit`.

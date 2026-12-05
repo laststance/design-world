@@ -25,6 +25,7 @@ import {
 import {
   axeSentences,
   inParallel,
+  judgeSecondLook,
   observationProblems,
   parseQaOptions,
   qaAddresses,
@@ -232,25 +233,33 @@ async function observeOnce(
 }
 
 /**
- * Opens a page, and once more when it could not be read at all (a network that dropped it, a timeout).
+ * Opens a page and says what is wrong with it. A page that has a problem is opened a second time: a fault that is
+ * there again is the page's own, and one that is gone was a moment of the host (a deployment that swapped the page's
+ * files while it loaded, a network that dropped one), which the run lists as flaky and does not fail on.
  *
  * @param context - The window of the engine and width.
  * @param target - The page's path, and whether it is a specimen page.
  * @param origin - The site.
  * @param axeSource - The script of axe-core.
- * @returns What was read.
+ * @returns The problems that stay, and those of a first look that did not come back.
  */
 async function observe(
   context: BrowserContext,
   target: QaTarget,
   origin: string,
   axeSource: string,
-): Promise<PageObservation> {
-  const first = await observeOnce(context, target, origin, axeSource)
-  // A page that never answered gets a second try before it counts as a fault
-  return first.status === null
-    ? observeOnce(context, target, origin, axeSource)
-    : first
+): Promise<{ problems: string[]; flaky: string[] }> {
+  const first = observationProblems(
+    await observeOnce(context, target, origin, axeSource),
+  )
+  // A page with nothing wrong is not looked at twice
+  if (first.length === 0) {
+    return { problems: [], flaky: [] }
+  }
+  return judgeSecondLook(
+    first,
+    observationProblems(await observeOnce(context, target, origin, axeSource)),
+  )
 }
 
 /**
@@ -260,16 +269,17 @@ async function observe(
  * @param targets - The pages to open.
  * @param options - What the run was asked.
  * @param axeSource - The script of axe-core.
- * @returns The failing pages, and how many pages were opened.
+ * @returns The failing pages, the pages that failed once only, and how many pages were opened.
  */
 async function runEngine(
   engine: QaEngine,
   targets: readonly QaTarget[],
   options: QaOptions,
   axeSource: string,
-): Promise<{ failures: QaFailure[]; checked: number }> {
+): Promise<{ failures: QaFailure[]; flaky: QaFailure[]; checked: number }> {
   const browser = await BROWSERS[engine].launch()
   const failures: QaFailure[] = []
+  const flaky: QaFailure[] = []
   let checked = 0
   try {
     // One window for each width, whose pages are opened a few at a time
@@ -278,18 +288,16 @@ async function runEngine(
         viewport: { width, height: QA_WINDOW_HEIGHT_PX },
       })
       await inParallel(targets, options.concurrency, async (target) => {
-        const problems = observationProblems(
-          await observe(context, target, options.origin, axeSource),
-        )
+        const seen = await observe(context, target, options.origin, axeSource)
+        const { address } = target
         checked += 1
-        // A page with a fault is kept with its engine and width
-        if (problems.length > 0) {
-          failures.push({
-            engine,
-            width,
-            address: target.address,
-            problems,
-          })
+        // A page with a fault, and a page that had one once, are kept with their engine and width
+        if (seen.problems.length > 0) {
+          failures.push({ engine, width, address, problems: seen.problems })
+        }
+        // A page that failed at its first look only is listed, and fails nothing
+        if (seen.flaky.length > 0) {
+          flaky.push({ engine, width, address, problems: seen.flaky })
         }
       })
       await context.close()
@@ -298,7 +306,7 @@ async function runEngine(
   } finally {
     await browser.close()
   }
-  return { failures, checked }
+  return { failures, flaky, checked }
 }
 
 /**
@@ -384,6 +392,7 @@ async function main(): Promise<void> {
     seconds: (Date.now() - started) / 1000,
     problems: sitemap.problems,
     failures: parts.flatMap((part) => part.failures),
+    flaky: parts.flatMap((part) => part.flaky),
   }
   mkdirSync(dirname(options.out), { recursive: true })
   writeFileSync(options.out, `${JSON.stringify(result, null, 2)}\n`)
