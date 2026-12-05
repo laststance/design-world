@@ -344,4 +344,31 @@
     background: #ffffff;
     border-top: 1px solid #d8dde6;
   }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp details.menu summary:hover:not(:disabled, [aria-disabled='true']),
+    .sp a.btn.ghost:hover:not(:disabled, [aria-disabled='true']),
+    .sp details.faq summary:hover:not(:disabled, [aria-disabled='true']) {
+      filter: brightness(1.12);
+    }
+  }
+  .sp details.menu summary:active:not(:disabled, [aria-disabled='true']),
+  .sp a.btn.ghost:active:not(:disabled, [aria-disabled='true']),
+  .sp details.faq summary:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp details.menu summary,
+    .sp a.btn.primary,
+    .sp a.btn.ghost,
+    .sp details.faq summary {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
 </style>

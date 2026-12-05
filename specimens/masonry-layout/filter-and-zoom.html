@@ -819,4 +819,19 @@
       animation: sp-open 0.2s ease-out;
     }
   }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  .sp button.c.shapes.r1.g1:active:not(:disabled, [aria-disabled='true']),
+  .sp button.c.waves.r3.g2:active:not(:disabled, [aria-disabled='true']),
+  .sp button.c.dots.r2.g3:active:not(:disabled, [aria-disabled='true']),
+  .sp button.c.shapes.r2.g4:active:not(:disabled, [aria-disabled='true']),
+  .sp button.c.waves.r1.g5:active:not(:disabled, [aria-disabled='true']),
+  .sp button.c.dots.r3.g6:active:not(:disabled, [aria-disabled='true']),
+  .sp button.c.shapes.r3.g7:active:not(:disabled, [aria-disabled='true']),
+  .sp button.c.waves.r2.g8:active:not(:disabled, [aria-disabled='true']),
+  .sp button.c.dots.r1.g9:active:not(:disabled, [aria-disabled='true']),
+  .sp button.c.r2.g4:active:not(:disabled, [aria-disabled='true']),
+  .sp button.c.r2.g8:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
+  }
 </style>
