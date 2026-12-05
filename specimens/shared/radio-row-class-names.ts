@@ -17,3 +17,10 @@ export const RADIO_GROUP_CLASS =
 /** One choice: a pill 44 px tall, filled when it is the one chosen, with a ring for the keyboard. */
 export const RADIO_CHOICE_CLASS =
   'inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full px-4 text-sm font-medium text-neutral-300 select-none hover:bg-white/10 hover:text-neutral-50 active:bg-white/20 data-checked:bg-neutral-100 data-checked:text-neutral-950 data-checked:hover:bg-neutral-100 data-checked:active:bg-neutral-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,color] motion-safe:duration-150'
+
+/**
+ * One choice of a row that is short of room: the same pill with 4 px less on each side, so that three choices of a
+ * setting such as "Use the list for" stand in one row on a 390 px phone and the group never wraps inside its round edge.
+ */
+export const RADIO_COMPACT_CHOICE_CLASS =
+  'inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full px-3 text-sm font-medium text-neutral-300 select-none hover:bg-white/10 hover:text-neutral-50 active:bg-white/20 data-checked:bg-neutral-100 data-checked:text-neutral-950 data-checked:hover:bg-neutral-100 data-checked:active:bg-neutral-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,color] motion-safe:duration-150'

@@ -7,8 +7,12 @@
  * behind its own selector on the real row and once pinned as plain classes on the sample of the state key.
  */
 
-/** The columns every row shares: the task takes what is left, the owner and the due date a fixed width each. */
-const COLUMNS_CLASS = 'grid grid-cols-[minmax(0,1fr)_4.5rem_4.5rem]'
+/**
+ * The columns every row shares: the task takes what is left, the owner and the due date a fixed width each, a little
+ * narrower on a phone so that a task name has room.
+ */
+const COLUMNS_CLASS =
+  'grid grid-cols-[minmax(0,1fr)_4rem_4rem] sm:grid-cols-[minmax(0,1fr)_4.5rem_4.5rem]'
 
 /** The box of the grid: a bordered table that holds the three columns at every width, with no sideways scroll. */
 export const GRID_CLASS =
@@ -58,9 +62,12 @@ export const CHEVRON_CLOSED_CLASS = '-rotate-90'
 /** The chevron of a row that is open: it points down. */
 export const CHEVRON_OPEN_CLASS = 'rotate-0'
 
-/** The words "Archived" beside a task that is archived, so that colour is not the only sign. */
+/**
+ * The words "Archived" with a task that is archived, so that colour is not the only sign: under the name on a phone, where
+ * the name has little room, and beside it from 640 px.
+ */
 export const BADGE_CLASS =
-  'ms-2 shrink-0 rounded-full border border-white/20 px-2 py-0.5 text-xs text-neutral-400'
+  'ms-0 sm:ms-2 shrink-0 rounded-full border border-white/20 px-2 py-0.5 text-xs text-neutral-400'
 
 /** The shape of a row as the state key holds it still: the task and one short column, since the key's sample is narrow. */
 export const PINNED_ROW_SHAPE_CLASS =
@@ -81,4 +88,4 @@ export const PINNED_CELL_FOCUS_CLASS =
 
 /** The cell of a sample row, which holds one short word. */
 export const PINNED_CELL_CLASS =
-  'flex min-h-11 items-center px-1 text-xs text-neutral-400'
+  'flex min-h-11 items-center px-2 text-xs text-neutral-400'

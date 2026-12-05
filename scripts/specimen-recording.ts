@@ -49,7 +49,6 @@ export interface RecordingJob {
  */
 export function recordingJobs(catalog: Catalog): RecordingJob[] {
   return shownVariants(catalog).flatMap(({ variant }) => {
-    const narrowWindow = narrowWindowOf(variant.platform)
     const job = {
       variantId: variant.id,
       address: `${specimenAddress(variant.id)}?${new URLSearchParams({ state: variant.stillState }).toString()}`,
@@ -57,17 +56,16 @@ export function recordingJobs(catalog: Catalog): RecordingJob[] {
       stillPath: stillFile(variant),
       treePath: accessibilityTreeFile(variant),
     }
-    return narrowWindow === null
-      ? [job]
-      : [
-          job,
-          {
-            ...job,
-            window: narrowWindow,
-            stillPath: stillFile(variant, 'narrow'),
-            treePath: null,
-          },
-        ]
+    // Every variant has its own window's still and the still of a phone's stage
+    return [
+      job,
+      {
+        ...job,
+        window: narrowWindowOf(variant.platform),
+        stillPath: stillFile(variant, 'narrow'),
+        treePath: null,
+      },
+    ]
   })
 }
 

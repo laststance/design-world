@@ -7,7 +7,7 @@
   "keptBecause": "A modal sheet that rests at half or full height behind a dimmed page, dragged by its 96 by 44 px handle with a mouse or a finger, and moved or closed by the Expand button, Close or Escape.",
   "platform": "mobile",
   "movesByItself": false,
-  "stillState": "open",
+  "stillState": "closed",
   "specimen": "bottom-sheet/Modal.tsx",
   "position": 1,
   "siteKinds": ["product-app"]

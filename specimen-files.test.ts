@@ -9,6 +9,7 @@ import {
   loadCatalog,
   specimenFile,
   specimenFileOfPiece,
+  stillFile,
 } from './lib/catalog.ts'
 
 /** A recording that stands beside a variant's file: its still, its still for a phone's stage, its accessibility tree. */
@@ -26,6 +27,20 @@ test('has the file every variant names as its specimen under specimens/, so that
   // Assert
   expect(catalog.variants.length).toBeGreaterThan(0)
   expect(variantsWithoutSpecimenFile).toEqual([])
+})
+
+test("has the still of a phone's stage beside every variant file, a mobile variant's too, so that the stage never draws a still of another width than the specimen that replaces it", () => {
+  // Arrange
+  const catalog = loadCatalog()
+
+  // Act
+  const variantsWithoutNarrowStill = catalog.variants
+    .filter((variant) => !existsSync(stillFile(variant, 'narrow')))
+    .map((variant) => variant.id)
+
+  // Assert
+  expect(catalog.variants.length).toBeGreaterThan(0)
+  expect(variantsWithoutNarrowStill).toEqual([])
 })
 
 test('has a variant file for every committed still and accessibility tree, so that no recording outlives its variant', () => {

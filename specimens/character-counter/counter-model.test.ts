@@ -89,6 +89,25 @@ test('says something only where a threshold is crossed: near, at, over and back 
   ])
 })
 
+test('says "1 character", not "1 characters", where the count is one', () => {
+  // Arrange
+  // One character past the limit, one character short of the limit, and one character short coming back from over
+
+  // Act
+  const spoken = [
+    announcementFor('at', 'over', 121),
+    announcementFor('under', 'near', 119),
+    announcementFor('over', 'near', 119),
+  ]
+
+  // Assert
+  expect(spoken).toEqual([
+    '1 character over the limit. Shorten the note to send it.',
+    '1 character left.',
+    'Back within the limit. 1 character left.',
+  ])
+})
+
 test('keeps the sentence of the status line while typing stays inside one status, so that a key says nothing', () => {
   // Arrange
   const nearTheLimit = counterReducer(initialCounterState(), {
