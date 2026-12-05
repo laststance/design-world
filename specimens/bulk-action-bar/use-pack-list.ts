@@ -3,6 +3,7 @@ import type { ActionDispatch, KeyboardEvent, RefObject } from 'react'
 
 import { initialPackState, keyIntentOf, packReducer } from './pack-model.ts'
 import type { PackAction, PackState } from './pack-model.ts'
+import { isFocusLost } from './use-bar-exit.ts'
 
 /** What a bulk-selection variant gets from {@link usePackList}. */
 interface PackList<Target extends HTMLElement = HTMLElement> {
@@ -42,12 +43,8 @@ export function usePackList<
   const count = state.selectedIds.length
   // A bar that goes away with the focus on one of its buttons leaves the focus on nothing: it goes to the page's check box
   useEffect(() => {
-    // The selection was emptied and the page's focus fell to the document
-    if (
-      previousCount.current > 0 &&
-      count === 0 &&
-      document.activeElement === document.body
-    ) {
+    // The selection was emptied and the page's focus fell to the document, or sits in a bar that is leaving
+    if (previousCount.current > 0 && count === 0 && isFocusLost()) {
       returnFocusRef.current?.focus()
     }
     previousCount.current = count

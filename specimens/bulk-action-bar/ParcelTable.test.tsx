@@ -2,7 +2,7 @@
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
-import { afterEach, beforeEach, expect, test } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import ParcelTable from './ParcelTable.tsx'
 
@@ -12,7 +12,25 @@ Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true)
 let root: Root
 let container: HTMLElement
 
+/**
+ * Makes the page answer that its reader asked for reduced motion, so that a bar that is no longer wanted goes at once, as
+ * the tests of the lists' own behaviour expect; the tests of the bar's exit say what it does otherwise.
+ */
+function askForReducedMotion(): void {
+  vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
+    matches: true,
+    media: query,
+    onchange: null,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+  }))
+}
+
 beforeEach(async () => {
+  askForReducedMotion()
   container = document.body.appendChild(document.createElement('div'))
   root = createRoot(container)
   await act(async () => {
@@ -25,6 +43,7 @@ afterEach(() => {
     root.unmount()
   })
   document.body.replaceChildren()
+  vi.restoreAllMocks()
 })
 
 /**

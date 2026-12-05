@@ -16,16 +16,14 @@ import {
 } from './pack-model.ts'
 import { SMART_SELECT_STATES } from './pack-states.tsx'
 import {
-  ClearButton,
-  FilterContext,
   MasterCheckbox,
   PackListMessage,
   PackPage,
   PackRows,
   PackSearchFields,
   PackSection,
-  SelectedCount,
-  SelectionActions,
+  SwapRowActions,
+  SwapRowText,
 } from './PackParts.tsx'
 import { ScopeMenu } from './ScopeMenu.tsx'
 import { usePackList } from './use-pack-list.ts'
@@ -78,13 +76,15 @@ export default function SmartSelect(): ReactElement {
               />
               <ScopeMenu dispatch={dispatch} host={popupHost} state={state} />
               {count === 0 ? (
-                <PackSearchFields dispatch={dispatch} state={state} />
+                <PackSearchFields
+                  dispatch={dispatch}
+                  isShelfBelow
+                  state={state}
+                />
               ) : (
                 <>
-                  <SelectedCount state={state} />
-                  {hasBanner ? null : <FilterContext state={state} />}
-                  <SelectionActions dispatch={dispatch} state={state} />
-                  <ClearButton dispatch={dispatch} isIcon />
+                  <SwapRowText isContextShown={!hasBanner} state={state} />
+                  <SwapRowActions dispatch={dispatch} state={state} />
                 </>
               )}
             </div>

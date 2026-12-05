@@ -1,0 +1,930 @@
+import { expect, test } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
+
+import { axeResultsOf } from './axe-results.ts'
+import { pressTab } from './tab-key.ts'
+
+/** A phone's window, with a touch screen: a coarse pointer and no hover, as the production QA opens its 390 px width. */
+const PHONE = {
+  viewport: { width: 390, height: 844 },
+  hasTouch: true,
+  isMobile: true,
+} as const
+
+/** The window of the stage on a phone: the frame a specimen runs in is 342 px wide. */
+const STAGE_PHONE = {
+  viewport: { width: 342, height: 800 },
+  hasTouch: true,
+  isMobile: true,
+} as const
+
+/** The six variants of the entry, by their id after `bulk-action-bar--`. */
+const VARIANTS = [
+  'floating-bar',
+  'inspector',
+  'parcel-list',
+  'smart-select',
+  'sticky-header',
+  'toolbar-swap',
+] as const
+
+/**
+ * Opens one variant on its own page and waits until its island has run.
+ *
+ * @param page - The page.
+ * @param variant - The variant's id after `bulk-action-bar--`.
+ */
+async function openSpecimen(page: Page, variant: string): Promise<void> {
+  await page.goto(`/specimens/bulk-action-bar--${variant}`)
+  await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
+}
+
+/**
+ * Reads where the first pack's row stands on the page: its top in the document, whatever the scroller has scrolled.
+ *
+ * @param page - The page.
+ * @returns The row's top, in pixels from the top of the specimen's scroller.
+ */
+async function firstRowTop(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const row = document.querySelector('li[data-pack]')
+    const scroller = document.querySelector('main')
+    return (row?.getBoundingClientRect().top ?? -1) + (scroller?.scrollTop ?? 0)
+  })
+}
+
+/**
+ * Reads how tall the swapping row, or the sticky header, is.
+ *
+ * @param page - The page.
+ * @returns The height of the first element with the role `group`, in pixels.
+ */
+async function groupHeight(page: Page): Promise<number> {
+  return page.evaluate(
+    () =>
+      document.querySelector('[role="group"]')?.getBoundingClientRect()
+        .height ?? -1,
+  )
+}
+
+/**
+ * Presses an element the way the window's reader does: a tap on a touch screen, a click otherwise.
+ *
+ * @param target - The element.
+ * @param isTouch - Whether the window has a touch screen.
+ */
+async function press(target: Locator, isTouch: boolean): Promise<void> {
+  // A touch screen taps, and a mouse clicks
+  if (isTouch) {
+    await target.tap()
+  } else {
+    await target.click()
+  }
+}
+
+/**
+ * Runs axe on the page as it stands and says what it finds, one line for each violated rule.
+ *
+ * @param page - The page, in the state to check.
+ * @param state - The name of the state, which every line starts with.
+ * @returns `<state>: <rule id>, <how many elements>` for each violation; none when axe finds nothing.
+ */
+async function violationsIn(page: Page, state: string): Promise<string[]> {
+  const results = await axeResultsOf(page)
+  return results.violations.map(
+    (violation) =>
+      `${state}: ${violation.id} (${String(violation.nodes.length)} elements)`,
+  )
+}
+
+// Each of these windows: protects=the sentence "nothing under the row moves" of the toolbar swap and the sticky header;
+// fails_when=the swapped row wraps to a second line that the search row did not have; no_claim=the height of the page
+for (const { label, options } of [
+  { label: 'on a phone (390 px, touch)', options: PHONE },
+  { label: "in the stage's 342 px window (touch)", options: STAGE_PHONE },
+] as const) {
+  test.describe(`the swapped row ${label}`, { tag: '@chromium' }, () => {
+    test.use(options)
+
+    // One test for each variant
+    for (const variant of ['toolbar-swap', 'sticky-header'] as const) {
+      test(`${variant}: the first pack's row stays within 1 px when the first pack is ticked, when more are ticked and when they are cleared`, async ({
+        page,
+      }) => {
+        // Arrange
+        await openSpecimen(page, variant)
+        const restTop = await firstRowTop(page)
+
+        // Act
+        await page.getByRole('checkbox', { name: 'Select Aster ledger' }).tap()
+        const oneTop = await firstRowTop(page)
+        await page.getByRole('checkbox', { name: 'Select Birch notes' }).tap()
+        await page.getByRole('checkbox', { name: 'Select Cedar planner' }).tap()
+        const moreTop = await firstRowTop(page)
+        await page.getByRole('button', { name: /^Clear/u }).tap()
+        const clearedTop = await firstRowTop(page)
+
+        // Assert
+        expect(Math.abs(oneTop - restTop)).toBeLessThanOrEqual(1)
+        expect(Math.abs(moreTop - restTop)).toBeLessThanOrEqual(1)
+        expect(Math.abs(clearedTop - restTop)).toBeLessThanOrEqual(1)
+      })
+    }
+  })
+}
+
+// One window for each width
+for (const width of [768, 1280] as const) {
+  test.describe(
+    `the swapped row at ${String(width)} px with a mouse`,
+    { tag: '@desktop' },
+    () => {
+      test.use({ viewport: { width, height: 900 } })
+
+      // One test for each variant
+      for (const variant of ['toolbar-swap', 'sticky-header'] as const) {
+        test(`${variant}: the first pack's row stays within 1 px when the first pack is ticked, when more are ticked and when they are cleared`, async ({
+          page,
+        }) => {
+          // Arrange
+          await openSpecimen(page, variant)
+          const restTop = await firstRowTop(page)
+
+          // Act
+          await page
+            .getByRole('checkbox', { name: 'Select Aster ledger' })
+            .click()
+          const oneTop = await firstRowTop(page)
+          await page
+            .getByRole('checkbox', { name: 'Select Birch notes' })
+            .click()
+          const moreTop = await firstRowTop(page)
+          await page.getByRole('button', { name: /^Clear/u }).click()
+          const clearedTop = await firstRowTop(page)
+
+          // Assert
+          expect(Math.abs(oneTop - restTop)).toBeLessThanOrEqual(1)
+          expect(Math.abs(moreTop - restTop)).toBeLessThanOrEqual(1)
+          expect(Math.abs(clearedTop - restTop)).toBeLessThanOrEqual(1)
+        })
+      }
+    },
+  )
+}
+
+test.describe('the swapped row with the keyboard', { tag: '@desktop' }, () => {
+  test.use({ viewport: { width: 1280, height: 900 } })
+
+  // protects=the swap by keyboard keeps the list where it is; fails_when=Space or Escape moves a row; no_claim=focus order
+  test('toolbar swap: ticking with Space, then Escape, leaves the first pack in the same place and the focus on the box of the pack', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, 'toolbar-swap')
+    const restTop = await firstRowTop(page)
+
+    // Act
+    await page.getByRole('checkbox', { name: 'Select Aster ledger' }).focus()
+    await page.keyboard.press('Space')
+    const ticked = await firstRowTop(page)
+    await page.keyboard.press('Escape')
+    const cleared = await firstRowTop(page)
+
+    // Assert
+    expect(Math.abs(ticked - restTop)).toBeLessThanOrEqual(1)
+    expect(Math.abs(cleared - restTop)).toBeLessThanOrEqual(1)
+    await expect(
+      page.getByRole('checkbox', { name: 'Select Aster ledger' }),
+    ).toBeFocused()
+  })
+
+  test('sticky header: ticking with Space, then Escape, leaves the first pack in the same place', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, 'sticky-header')
+    const restTop = await firstRowTop(page)
+
+    // Act
+    await page.getByRole('checkbox', { name: 'Select Aster ledger' }).focus()
+    await page.keyboard.press('Space')
+    const ticked = await firstRowTop(page)
+    await page.keyboard.press('Escape')
+    const cleared = await firstRowTop(page)
+
+    // Assert
+    expect(Math.abs(ticked - restTop)).toBeLessThanOrEqual(1)
+    expect(Math.abs(cleared - restTop)).toBeLessThanOrEqual(1)
+  })
+})
+
+for (const { label, options } of [
+  { label: 'on a phone (390 px, touch)', options: PHONE },
+  { label: "in the stage's 342 px window (touch)", options: STAGE_PHONE },
+] as const) {
+  test.describe(
+    `the question that Delete asks ${label}`,
+    { tag: '@chromium' },
+    () => {
+      test.use(options)
+
+      // One test for each variant whose swapped row holds the question
+      for (const variant of ['toolbar-swap', 'smart-select'] as const) {
+        // protects=nothing moves while Delete asks either; fails_when=the question wraps, or the status line drops its button
+        test(`${variant}: the first pack's row stays within 1 px while Delete asks its question and after Cancel`, async ({
+          page,
+        }) => {
+          // Arrange
+          await openSpecimen(page, variant)
+          await page
+            .getByRole('checkbox', { name: 'Select Aster ledger' })
+            .tap()
+          const tickedTop = await firstRowTop(page)
+
+          // Act
+          await page.getByRole('button', { name: 'Delete 1 pack' }).tap()
+          const askingTop = await firstRowTop(page)
+          await page.getByRole('button', { name: 'Cancel' }).tap()
+          const cancelledTop = await firstRowTop(page)
+
+          // Assert
+          expect(Math.abs(askingTop - tickedTop)).toBeLessThanOrEqual(1)
+          expect(Math.abs(cancelledTop - tickedTop)).toBeLessThanOrEqual(1)
+        })
+      }
+    },
+  )
+}
+
+test.describe(
+  'the toolbar swap on a phone, row height',
+  { tag: '@chromium' },
+  () => {
+    test.use(PHONE)
+
+    // protects=a swapped row as tall as the search row in every state it has; fails_when=a state wraps to a third line
+    test('is 106 px at rest, with one pack ticked, with a search chip and while Delete asks its question', async ({
+      page,
+    }) => {
+      // Arrange
+      await openSpecimen(page, 'toolbar-swap')
+      await page.getByRole('searchbox', { name: 'Search packs' }).fill('aster')
+
+      // Act
+      const rest = await groupHeight(page)
+      await page.getByRole('checkbox', { name: 'Select Aster ledger' }).tap()
+      const ticked = await groupHeight(page)
+      await page.getByRole('button', { name: 'Delete 1 pack' }).tap()
+      const asking = await groupHeight(page)
+
+      // Assert
+      expect([rest, ticked, asking]).toEqual([106, 106, 106])
+      await expect(
+        page.getByText('Delete 1 pack?', { exact: true }),
+      ).toBeVisible()
+      await expect(
+        page.getByText('This takes 1 pack out of the list.'),
+      ).toBeVisible()
+    })
+
+    test('keeps the chip that names the search on one line, cut with an ellipsis when it is longer than the room', async ({
+      page,
+    }) => {
+      // Arrange
+      await openSpecimen(page, 'toolbar-swap')
+      await page.getByRole('searchbox', { name: 'Search packs' }).fill('a')
+      await page.getByRole('checkbox', { name: 'Select all packs' }).tap()
+
+      // Act
+      const chip = page.getByText(/^In “a”/u)
+      const box = await chip.boundingBox()
+
+      // Assert
+      await expect(chip).toBeVisible()
+      expect(box?.height).toBeLessThanOrEqual(20)
+      expect(await groupHeight(page)).toBe(106)
+    })
+  },
+)
+
+test.describe('the sticky header on a phone', { tag: '@chromium' }, () => {
+  test.use(STAGE_PHONE)
+
+  // protects=the header's one line in the stage's window; fails_when=the actions wrap to a second line
+  test('has the same 56 px height at rest and with packs ticked, with the actions as icons that keep their names', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, 'sticky-header')
+    const rest = await groupHeight(page)
+
+    // Act
+    await page.getByRole('checkbox', { name: 'Select Aster ledger' }).tap()
+    const ticked = await groupHeight(page)
+
+    // Assert
+    expect([rest, ticked]).toEqual([56, 56])
+    // Each button in turn
+    for (const name of ['Copy to…', 'Delete 1 pack', 'Clear']) {
+      const button = page.getByRole('button', { name, exact: true })
+      await expect(button).toBeVisible()
+      const box = await button.boundingBox()
+      expect(box?.width).toBeGreaterThanOrEqual(44)
+      expect(box?.height).toBeGreaterThanOrEqual(44)
+    }
+  })
+})
+
+test.describe(
+  'the swapped row with a mouse at 1280 px',
+  { tag: '@desktop' },
+  () => {
+    test.use({ viewport: { width: 1280, height: 900 } })
+
+    test('toolbar swap: the count, the actions and the cross stand in one line of 56 px, and the words of the actions show', async ({
+      page,
+    }) => {
+      // Arrange
+      await openSpecimen(page, 'toolbar-swap')
+
+      // Act
+      await page.getByRole('checkbox', { name: 'Select Aster ledger' }).click()
+      const height = await groupHeight(page)
+
+      // Assert
+      expect(height).toBe(56)
+      await expect(page.getByText('1 selected')).toBeVisible()
+      await expect(
+        page.getByRole('button', { name: 'Copy to…' }),
+      ).toContainText('Copy to…')
+      await expect(
+        page.getByRole('button', { name: 'Delete 1 pack' }),
+      ).toContainText('Delete 1 pack')
+    })
+
+    test('sticky header: Clear shows its word and its key, and Copy to… and Delete show their words', async ({
+      page,
+    }) => {
+      // Arrange
+      await openSpecimen(page, 'sticky-header')
+
+      // Act
+      await page.getByRole('checkbox', { name: 'Select Aster ledger' }).click()
+
+      // Assert
+      await expect(page.getByRole('button', { name: 'Clear' })).toContainText(
+        'Clear',
+      )
+      await expect(page.getByRole('button', { name: 'Clear' })).toContainText(
+        'Esc',
+      )
+      await expect(
+        page.getByRole('button', { name: 'Copy to…' }),
+      ).toContainText('Copy to…')
+      await expect(
+        page.getByRole('button', { name: 'Delete 1 pack' }),
+      ).toContainText('Delete 1 pack')
+    })
+  },
+)
+
+test.describe('the inspector on a phone', { tag: '@chromium' }, () => {
+  test.use(PHONE)
+
+  // protects=the result of a tap is where the finger is; fails_when=the panel is thousands of pixels down the screen
+  test('shows the panel with Copy to… and Delete inside the window after a tap on a pack', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, 'inspector')
+
+    // Act
+    await page.getByRole('option', { name: /Aster ledger/u }).tap()
+
+    // Assert
+    await expect(page.getByRole('button', { name: 'Copy to…' })).toBeInViewport(
+      { ratio: 1 },
+    )
+    await expect(
+      page.getByRole('button', { name: 'Delete 1 pack' }),
+    ).toBeInViewport({ ratio: 1 })
+    await expect(page.getByRole('region', { name: 'Selection' })).toContainText(
+      'Aster ledger',
+    )
+  })
+
+  test('keeps the panel in the window and at most half as high as it with four packs selected, and scrolls inside itself', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, 'inspector')
+    await page.getByRole('button', { name: 'Tap adds to selection' }).tap()
+
+    // Act
+    for (const name of [
+      'Aster ledger',
+      'Birch notes',
+      'Cedar planner',
+      'Dune sketches',
+    ]) {
+      await page.getByRole('option', { name: new RegExp(name, 'u') }).tap()
+    }
+    const sheet = page.getByRole('region', { name: 'Selection' })
+    const box = await sheet.boundingBox()
+
+    // Assert
+    await expect(sheet).toContainText('4 packs selected')
+    expect(box?.height).toBeLessThanOrEqual(422)
+    expect(box?.y).toBeGreaterThanOrEqual(0)
+    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(844)
+    await expect(
+      page.getByRole('button', { name: 'Delete 4 packs' }),
+    ).toBeInViewport()
+  })
+
+  test('says Nothing selected in the sheet after Clear, and the sheet is still at the foot of the window', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, 'inspector')
+    await page.getByRole('option', { name: /Aster ledger/u }).tap()
+
+    // Act
+    await page.getByRole('button', { name: /^Clear/u }).tap()
+
+    // Assert
+    const sheet = page.getByRole('region', { name: 'Selection' })
+    await expect(sheet).toContainText('Nothing selected')
+    await expect(sheet).toBeInViewport({ ratio: 1 })
+  })
+})
+
+// One window for each width
+for (const width of [768, 1280] as const) {
+  test.describe(
+    `the inspector at ${String(width)} px with a mouse`,
+    { tag: '@desktop' },
+    () => {
+      test.use({ viewport: { width, height: 900 } })
+
+      test('keeps the panel beside the list, in the flow of the page, from 768 px', async ({
+        page,
+      }) => {
+        // Arrange
+        await openSpecimen(page, 'inspector')
+
+        // Act
+        await page.getByRole('option', { name: /Aster ledger/u }).click()
+        const list = await page
+          .getByRole('listbox', { name: 'Packs' })
+          .boundingBox()
+        const sheet = page.getByRole('region', { name: 'Selection' })
+        const panel = await sheet.boundingBox()
+        const position = await sheet.evaluate(
+          (element) => getComputedStyle(element).position,
+        )
+
+        // Assert
+        expect(position).toBe('static')
+        expect(panel?.x).toBeGreaterThanOrEqual(
+          (list?.x ?? 0) + (list?.width ?? 0),
+        )
+        await expect(sheet).toContainText('Aster ledger')
+      })
+    },
+  )
+}
+
+test.describe('the inspector with the keyboard', { tag: '@desktop' }, () => {
+  test.use({ viewport: { width: 1280, height: 900 } })
+
+  test('selects with the arrows and Space, shows the panel for two packs, and Escape puts the selection away', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, 'inspector')
+    await page.getByRole('option', { name: /Aster ledger/u }).focus()
+
+    // Act
+    await page.keyboard.press('Space')
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('Space')
+    const sheet = page.getByRole('region', { name: 'Selection' })
+    const two = await sheet.textContent()
+    await page.keyboard.press('Escape')
+
+    // Assert
+    expect(two).toContain('2 packs selected')
+    await expect(sheet).toContainText('Nothing selected')
+  })
+
+  // protects=the key names only what the page has; fails_when=it names a check box again
+  test('names no check box state in its key, has no check box, and names the 16 states the page has', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, 'inspector')
+
+    // Act
+    const names = await page
+      .locator('section[aria-labelledby="states-heading"] h3')
+      .allTextContents()
+
+    // Assert
+    await expect(page.getByRole('checkbox')).toHaveCount(0)
+    expect(names).toEqual([
+      'Row under the pointer',
+      'Row focus',
+      'Selected row',
+      'Click with a modifier',
+      'Tap adds to the selection',
+      'Panel with nothing selected',
+      'Panel with one pack',
+      'Panel with several',
+      'Panel as a sheet on a phone',
+      'Context menu',
+      'Action hover',
+      'Action focus',
+      'Action press',
+      'Delete asks again',
+      'Locked pack skipped',
+      'Empty list',
+    ])
+  })
+})
+
+// One test for each variant
+for (const variant of VARIANTS) {
+  test.describe(`the intro of ${variant}`, { tag: '@desktop' }, () => {
+    test.use({ viewport: { width: 1280, height: 900 } })
+
+    // protects=a sentence of at most 70 characters a line, 16 px, with room under the title; fails_when=it runs the width
+    test('is at most 38 rem wide, in 16 px type and at least 8 px under the title', async ({
+      page,
+    }) => {
+      // Arrange
+      await openSpecimen(page, variant)
+
+      // Act
+      const measure = await page.evaluate(() => {
+        const title = document.querySelector('h1')
+        const lead = title?.nextElementSibling
+        const leadBox = lead?.getBoundingClientRect()
+        const titleBox = title?.getBoundingClientRect()
+        return {
+          width: Math.round(leadBox?.width ?? -1),
+          gap: Math.round((leadBox?.top ?? 0) - (titleBox?.bottom ?? 0)),
+          font: lead ? getComputedStyle(lead).fontSize : '',
+        }
+      })
+
+      // Assert
+      expect(measure).toEqual({ width: 608, gap: 8, font: '16px' })
+    })
+  })
+}
+
+// The bar of the floating bar: it leaves with the transition it enters with
+for (const { label, reducedMotion } of [
+  { label: 'with motion allowed', reducedMotion: 'no-preference' },
+  { label: 'with reduced motion', reducedMotion: 'reduce' },
+] as const) {
+  test.describe(`the floating bar's exit ${label}`, { tag: '@desktop' }, () => {
+    test.use({ viewport: { width: 1280, height: 900 }, reducedMotion })
+
+    /** Ticks the first pack and waits until the bar is on the page and has stopped entering. */
+    async function openWithBar(page: Page): Promise<Locator> {
+      await openSpecimen(page, 'floating-bar')
+      await page.getByRole('checkbox', { name: 'Select Aster ledger' }).click()
+      const bar = page.getByRole('region', {
+        name: 'Actions for the ticked packs',
+      })
+      await expect(bar).toBeVisible()
+      await expect(bar).toHaveCSS('opacity', '1')
+      return bar
+    }
+
+    /** Asks the bar for what it is one frame after the cross is pressed: its node, its opacity and whether it leaves. */
+    async function oneFrameAfterClear(
+      page: Page,
+    ): Promise<{ present: boolean; opacity: string; isLeaving: boolean }> {
+      return page.evaluate(async () => {
+        const cross = document.querySelector<HTMLElement>(
+          'button[aria-label="Clear selection"]',
+        )
+        cross?.click()
+        await new Promise((resolve) => requestAnimationFrame(resolve))
+        await new Promise((resolve) => requestAnimationFrame(resolve))
+        const bar = document.querySelector<HTMLElement>(
+          '[aria-label="Actions for the ticked packs"][role="region"]',
+        )
+        return {
+          present: bar !== null,
+          opacity: bar === null ? '' : getComputedStyle(bar).opacity,
+          isLeaving: bar?.hasAttribute('data-leaving') ?? false,
+        }
+      })
+    }
+
+    // The exit has its own tests with motion allowed, and the instant removal has its own with motion reduced
+    if (reducedMotion === 'no-preference') {
+      // protects=a popup leaves as it enters; fails_when=the bar is taken off the page in one frame
+      test('keeps the bar on the page, leaving, one frame after the cross is pressed, and takes it off once its 150 ms have run', async ({
+        page,
+      }) => {
+        // Arrange
+        const bar = await openWithBar(page)
+        await expect(bar).toHaveCSS('transition-duration', '0.15s')
+
+        // Act
+        const afterOneFrame = await oneFrameAfterClear(page)
+
+        // Assert
+        expect(afterOneFrame.present).toBe(true)
+        expect(afterOneFrame.isLeaving).toBe(true)
+        expect(Number(afterOneFrame.opacity)).toBeLessThan(1)
+        await expect(bar).toHaveCount(0)
+      })
+
+      test('leaves with Escape, too, and cannot be pressed while it leaves', async ({
+        page,
+      }) => {
+        // Arrange
+        const bar = await openWithBar(page)
+
+        // Act
+        await page.keyboard.press('Escape')
+
+        // Assert
+        await expect(bar).toHaveAttribute('data-leaving', '')
+        await expect(bar).toHaveAttribute('inert', '')
+        await expect(bar).toHaveCount(0)
+      })
+
+      test('brings the same bar back, no longer leaving, when a pack is ticked again while it leaves', async ({
+        page,
+      }) => {
+        // Arrange
+        const bar = await openWithBar(page)
+
+        // Act
+        await page.evaluate(() => {
+          document
+            .querySelector<HTMLElement>('button[aria-label="Clear selection"]')
+            ?.click()
+          document
+            .querySelector<HTMLElement>(
+              '[role="checkbox"][aria-label="Select Birch notes"]',
+            )
+            ?.click()
+        })
+
+        // Assert
+        await expect(bar).not.toHaveAttribute('data-leaving')
+        await expect(bar).toHaveCount(1)
+        await expect(bar).toContainText('1 selected')
+      })
+    } else {
+      // protects=reduced motion moves nothing; fails_when=the bar still stands one frame after the cross
+      test('takes the bar off the page at once when the cross is pressed', async ({
+        page,
+      }) => {
+        // Arrange
+        const bar = await openWithBar(page)
+        await expect(bar).toHaveCSS('transition-duration', '0s')
+
+        // Act
+        const afterOneFrame = await oneFrameAfterClear(page)
+
+        // Assert
+        expect(afterOneFrame.present).toBe(false)
+        await expect(bar).toHaveCount(0)
+      })
+    }
+  })
+}
+
+test.describe(
+  'the floating bar on a touch screen',
+  { tag: '@chromium' },
+  () => {
+    test.use(PHONE)
+
+    test('leaves with a fade when the cross is tapped, and is gone afterwards', async ({
+      page,
+    }) => {
+      // Arrange
+      await openSpecimen(page, 'floating-bar')
+      await page.getByRole('checkbox', { name: 'Select Aster ledger' }).tap()
+      const bar = page.getByRole('region', {
+        name: 'Actions for the ticked packs',
+      })
+      await expect(bar).toBeVisible()
+
+      // Act
+      await page.getByRole('button', { name: 'Clear selection' }).tap()
+
+      // Assert
+      await expect(bar).toHaveCount(0)
+      await expect(page.getByText('Selection cleared.')).toBeVisible()
+    })
+  },
+)
+
+test.describe('the parcel list bar', { tag: '@desktop' }, () => {
+  test.use({ viewport: { width: 1280, height: 900 } })
+
+  test('leaves with a fade, and the focus goes to the header check box once Clear is pressed with the keyboard', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, 'parcel-list')
+    await page
+      .getByRole('checkbox', { name: /^Select (?!all)/u })
+      .first()
+      .click()
+    const bar = page.getByRole('region', {
+      name: 'Actions for the ticked parcels',
+    })
+    await expect(bar).toBeVisible()
+    await page.getByRole('button', { name: /^Clear/u }).focus()
+
+    // Act
+    await page.keyboard.press('Enter')
+
+    // Assert
+    await expect(bar).toHaveCount(0)
+    await expect(
+      page.getByRole('checkbox', { name: 'Select all parcels' }),
+    ).toBeFocused()
+  })
+})
+
+test.describe(
+  'axe, in every state of the variants that changed',
+  { tag: '@chromium' },
+  () => {
+    test.use({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    })
+
+    // One test for each variant
+    for (const variant of [
+      'toolbar-swap',
+      'sticky-header',
+      'smart-select',
+    ] as const) {
+      test(`${variant} has no axe violation arrived, with one pack ticked, with several ticked and while Delete asks`, async ({
+        page,
+      }) => {
+        // Arrange
+        await openSpecimen(page, variant)
+        const found: string[] = []
+
+        // Act
+        found.push(...(await violationsIn(page, 'arrived')))
+        await page.getByRole('checkbox', { name: 'Select Aster ledger' }).tap()
+        found.push(...(await violationsIn(page, 'one ticked')))
+        await page.getByRole('checkbox', { name: 'Select Birch notes' }).tap()
+        found.push(...(await violationsIn(page, 'two ticked')))
+        await page.getByRole('button', { name: /^Delete 2 packs/u }).tap()
+        await expect(page.getByText('Delete 2 packs?').first()).toBeVisible()
+        found.push(...(await violationsIn(page, 'delete asks')))
+        await page.getByRole('button', { name: 'Cancel' }).tap()
+        await page.getByRole('button', { name: /^Clear/u }).tap()
+        found.push(...(await violationsIn(page, 'cleared')))
+
+        // Assert
+        expect(found).toEqual([])
+      })
+    }
+
+    test('inspector has no axe violation arrived, with one pack selected, with four selected and with its menu open', async ({
+      page,
+    }) => {
+      // Arrange
+      await openSpecimen(page, 'inspector')
+      const found: string[] = []
+
+      // Act
+      found.push(...(await violationsIn(page, 'arrived')))
+      await page.getByRole('option', { name: /Aster ledger/u }).tap()
+      found.push(...(await violationsIn(page, 'one selected')))
+      await page.getByRole('button', { name: 'Tap adds to selection' }).tap()
+      // Each button in turn
+      for (const name of ['Birch notes', 'Cedar planner', 'Dune sketches']) {
+        await page.getByRole('option', { name: new RegExp(name, 'u') }).tap()
+      }
+      found.push(...(await violationsIn(page, 'four selected')))
+
+      // Assert
+      expect(found).toEqual([])
+    })
+
+    test('floating bar has no axe violation arrived, with the bar showing and after it has left', async ({
+      page,
+    }) => {
+      // Arrange
+      await openSpecimen(page, 'floating-bar')
+      const found: string[] = []
+
+      // Act
+      found.push(...(await violationsIn(page, 'arrived')))
+      await page.getByRole('checkbox', { name: 'Select Aster ledger' }).tap()
+      await expect(
+        page.getByRole('region', { name: 'Actions for the ticked packs' }),
+      ).toBeVisible()
+      found.push(...(await violationsIn(page, 'bar showing')))
+      await page.getByRole('button', { name: 'Clear selection' }).tap()
+      await expect(
+        page.getByRole('region', { name: 'Actions for the ticked packs' }),
+      ).toHaveCount(0)
+      found.push(...(await violationsIn(page, 'bar left')))
+
+      // Assert
+      expect(found).toEqual([])
+    })
+  },
+)
+
+test.describe('no sideways scroll', { tag: '@desktop' }, () => {
+  // One window for each width
+  for (const { width, height } of [
+    { width: 342, height: 800 },
+    { width: 390, height: 844 },
+    { width: 768, height: 1024 },
+    { width: 1280, height: 900 },
+  ] as const) {
+    test.describe(
+      `at ${String(width)} px`,
+      { tag: width <= 390 ? '@chromium' : '@desktop' },
+      () => {
+        test.use({
+          viewport: { width, height },
+          hasTouch: width <= 390,
+          isMobile: width <= 390,
+        })
+
+        // One test for each variant
+        for (const variant of [
+          'toolbar-swap',
+          'sticky-header',
+          'smart-select',
+          'inspector',
+        ] as const) {
+          test(`${variant} with a pack selected is not wider than its window`, async ({
+            page,
+          }) => {
+            // Arrange
+            await openSpecimen(page, variant)
+
+            // Act
+            const isInspector = variant === 'inspector'
+            const target = isInspector
+              ? page.getByRole('option', { name: /Aster ledger/u })
+              : page.getByRole('checkbox', { name: 'Select Aster ledger' })
+            await press(target, width <= 390)
+            const overflow = await page.evaluate(
+              () => document.documentElement.scrollWidth - window.innerWidth,
+            )
+
+            // Assert
+            expect(overflow).toBeLessThanOrEqual(0)
+          })
+        }
+      },
+    )
+  }
+})
+
+test(
+  'Tab reaches the swapped row in the order count, Copy to…, Delete, cross',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await openSpecimen(page, 'toolbar-swap')
+    await page.getByRole('checkbox', { name: 'Select Aster ledger' }).click()
+    await page.getByRole('checkbox', { name: 'Select all packs' }).focus()
+
+    // Act
+    const order: string[] = []
+    // Each Tab stop from the master box
+    for (let stop = 0; stop < 3; stop++) {
+      await pressTab(page)
+      order.push(
+        await page.evaluate(
+          () =>
+            document.activeElement?.getAttribute('aria-label') ??
+            document.activeElement?.textContent ??
+            '',
+        ),
+      )
+    }
+
+    // Assert
+    expect(order).toEqual(['Copy to…', 'Delete 1 pack', 'Clear selection'])
+  },
+)
