@@ -906,6 +906,29 @@ for (const size of [
   })
 }
 
+test('at rest nothing on the page animates, since the samples of the key are held still and only the loading table pulses', async ({
+  page,
+}) => {
+  // Arrange
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await openTable(page)
+
+  // Act
+  const running = await page.evaluate(() =>
+    document
+      .getAnimations()
+      .filter(
+        (animation) =>
+          animation.effect instanceof KeyframeEffect &&
+          animation.effect.target?.checkVisibility() === true,
+      )
+      .map((animation) => animation.playState),
+  )
+
+  // Assert
+  expect(running).toEqual([])
+})
+
 test('the table moves with a transition for a reader who allows motion, and at once for one who asked for less, and its skeleton stands still', async ({
   page,
 }) => {

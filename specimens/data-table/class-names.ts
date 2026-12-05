@@ -155,6 +155,9 @@ export const MESSAGE_TEXT_CLASS = 'text-sm text-neutral-300'
 export const SKELETON_BAR_CLASS =
   'block h-3 rounded-full bg-white/15 motion-safe:animate-pulse'
 
+/** A bar of the skeleton as the state key holds it: still, since every sample of the key is held still. */
+export const SKELETON_STILL_BAR_CLASS = 'block h-3 rounded-full bg-white/15'
+
 /** The bar of a skeleton row that stands where a checkbox will be: a small square, not a pill. */
 export const SKELETON_BOX_CLASS =
   'block size-5 rounded bg-white/15 motion-safe:animate-pulse'

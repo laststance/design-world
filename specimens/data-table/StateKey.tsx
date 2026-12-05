@@ -17,7 +17,7 @@ import {
   SAMPLE_MESSAGE_CLASS,
   SAMPLE_ROW_CLASS,
   SAMPLE_SORT_CLASS,
-  SKELETON_BAR_CLASS,
+  SKELETON_STILL_BAR_CLASS,
 } from './class-names.ts'
 import { SortArrow } from './SortHeader.tsx'
 import type { AriaSort } from './table-model.ts'
@@ -176,12 +176,12 @@ const NAMED_STATES: readonly NamedState[] = [
     id: 'loading',
     name: 'Loading',
     description:
-      'While the files load, grey bars stand where the words will be. They stand still for a reader who asked for less motion.',
+      'While the files load, grey bars stand where the words will be. On the table they pulse slowly, and stand still for a reader who asked for less motion.',
     sample: (
       <div className="flex w-full flex-col gap-2 px-3" data-sample="loading">
-        <span className={`${SKELETON_BAR_CLASS} w-3/4`} />
-        <span className={`${SKELETON_BAR_CLASS} w-1/2`} />
-        <span className={`${SKELETON_BAR_CLASS} w-2/3`} />
+        <span className={`${SKELETON_STILL_BAR_CLASS} w-3/4`} />
+        <span className={`${SKELETON_STILL_BAR_CLASS} w-1/2`} />
+        <span className={`${SKELETON_STILL_BAR_CLASS} w-2/3`} />
       </div>
     ),
   },

@@ -171,7 +171,7 @@
         - paragraph: A locked row says Locked in words. Its box is dashed and cannot be ticked.
       - listitem:
         - heading "Loading" [level=3]
-        - paragraph: While the files load, grey bars stand where the words will be. They stand still for a reader who asked for less motion.
+        - paragraph: While the files load, grey bars stand where the words will be. On the table they pulse slowly, and stand still for a reader who asked for less motion.
       - listitem:
         - heading "Empty" [level=3]
         - paragraph: When no file matches the filters, the table says so and offers Clear filters.
