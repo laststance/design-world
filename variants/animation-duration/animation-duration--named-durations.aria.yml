@@ -1,0 +1,17 @@
+- main:
+  - heading "Durations named by their job" [level=1]
+  - paragraph: A duration scale gives each time a name, so a screen asks for "enter", not for 225. Bars below are drawn in proportion to their time. The names and numbers are this page's own.
+  - heading "The tokens" [level=2]
+  - list:
+    - listitem: instant 100 ms press feedback, a toggle
+    - listitem: quick 150 ms a hover tint, a small icon change
+    - listitem: leave 195 ms something going away
+    - listitem: enter 225 ms something arriving
+    - listitem: large 375 ms a big panel or a full-width move
+  - paragraph: "Leaving is shorter than arriving: a thing that is going should not keep the reader waiting."
+  - heading "Enter and leave on one panel" [level=2]
+  - checkbox "Show the panel"
+  - text: Show the panel
+  - paragraph: Panel hidden. Show it and it takes enter, 225 ms.
+  - heading "Reduced motion" [level=2]
+  - paragraph: If your system asks for reduced motion, the panel appears and goes at once. The two end states are the same; only the travel is gone, so the durations above apply to nobody who asked for less.

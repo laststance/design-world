@@ -1,0 +1,67 @@
+- main:
+  - heading "A tree of tokens" [level=1]
+  - paragraph:
+    - text: "Tokens live in groups that follow their names:"
+    - code: color.action.primary
+    - text: sits in colour, in action. Open a group to read its tokens, and follow an arrow from a token to the one it points at. The names and values are made up for this page.
+  - heading "Show" [level=2]
+  - group "Group":
+    - text: Group
+    - radio "All" [checked]
+    - text: All
+    - radio "Colour"
+    - text: Colour
+    - radio "Space"
+    - text: Space
+    - radio "Type"
+    - text: Type
+    - radio "Motion"
+    - text: Motion
+  - heading "Token tree" [level=2]
+  - list:
+    - listitem:
+      - group:
+        - text: color
+        - list:
+          - listitem:
+            - group:
+              - text: action
+              - list:
+                - listitem:
+                  - code: color.blue.600
+                  - text: "reference #1d5fbf"
+                - listitem:
+                  - code: color.blue.100
+                  - text: "reference #d6e4fb"
+                - listitem:
+                  - code: color.action.primary
+                  - text: "system → color.blue.600 → #1d5fbf"
+                - listitem:
+                  - code: color.action.subtle
+                  - text: "system → color.blue.100 → #d6e4fb"
+                - listitem:
+                  - code: button.fill
+                  - text: "component → color.action.primary → #1d5fbf"
+          - listitem:
+            - group: text
+    - listitem:
+      - group:
+        - text: space
+        - list:
+          - listitem:
+            - code: space.2
+            - text: reference 8px
+          - listitem:
+            - code: space.4
+            - text: reference 16px
+          - listitem:
+            - code: space.inset.card
+            - text: system → space.4 → 16px
+          - listitem:
+            - code: card.padding
+            - text: component → space.inset.card → 16px
+    - listitem:
+      - group: type
+    - listitem:
+      - group: motion
+  - paragraph: Nothing matches? A group that is filtered out is hidden whole; choose All to see every group again. Press Enter or Space on a group name to open or close it.
