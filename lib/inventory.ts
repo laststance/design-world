@@ -147,7 +147,7 @@ export function parseInventory(text: string): Inventory {
  *
  * @example
  * ```ts
- * readInventory().rows.length // => 1827
+ * readInventory().rows.length // => 2322
  * ```
  */
 export function readInventory(projectRoot: string = process.cwd()): Inventory {
