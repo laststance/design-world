@@ -1,0 +1,327 @@
+<main class="ecc-root" id="ecc-top">
+  <section class="ecc-client" aria-labelledby="ecc-subject">
+    <header class="ecc-head">
+      <h1 id="ecc-subject">Your Tarnbook sign-in code</h1>
+      <p class="ecc-from">
+        <span class="ecc-sender">Tarnbook</span>
+        <span class="ecc-to">to me</span>
+      </p>
+    </header>
+    <div class="ecc-card">
+      <p class="ecc-logo">
+        <svg class="ecc-mark" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="6" fill="#2d3340" />
+          <path
+            d="M7.5 8h9M12 8v9"
+            fill="none"
+            stroke="#f1f3f7"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <span class="ecc-brand">Tarnbook</span>
+      </p>
+      <p class="ecc-line">
+        Welcome to Tarnbook, the notebook for slow thinking.
+      </p>
+      <p class="ecc-line">
+        Copy this code and paste it into your Tarnbook sign-in screen:
+      </p>
+      <p class="ecc-code-row">
+        <code class="ecc-code" id="ecc-code">WZRHMNK</code>
+      </p>
+      <p class="ecc-help">
+        Having trouble? Reply to this email and a person will help you.
+      </p>
+    </div>
+  </section>
+
+  <section class="ecc-key" aria-labelledby="ecc-key-title">
+    <h2 id="ecc-key-title">States</h2>
+    <p class="ecc-key-intro">
+      A click on the code above selects all seven letters at once. The mail
+      looks different when a mail app blocks pictures or when the code is
+      selected, and each look is held still here and named.
+    </p>
+    <ul class="ecc-states">
+      <li class="ecc-state">
+        <div class="ecc-sample" aria-hidden="true">
+          <p class="ecc-logo">
+            <svg class="ecc-mark" viewBox="0 0 24 24">
+              <rect x="2" y="2" width="20" height="20" rx="6" fill="#2d3340" />
+              <path
+                d="M7.5 8h9M12 8v9"
+                fill="none"
+                stroke="#f1f3f7"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span class="ecc-brand">Tarnbook</span>
+          </p>
+          <p class="ecc-code-row"><span class="ecc-code">WZRHMNK</span></p>
+        </div>
+        <div class="ecc-state-words">
+          <h3>Default</h3>
+          <p>
+            The logo is a picture. The code is real text in a white chip of
+            monospace letters.
+          </p>
+        </div>
+      </li>
+      <li class="ecc-state">
+        <div class="ecc-sample" aria-hidden="true">
+          <p class="ecc-logo">
+            <span class="ecc-broken">
+              <svg class="ecc-broken-icon" viewBox="0 0 16 16">
+                <rect
+                  x="1.5"
+                  y="2.5"
+                  width="13"
+                  height="11"
+                  rx="1.5"
+                  fill="none"
+                  stroke="#6b7280"
+                  stroke-width="1.4"
+                />
+                <path
+                  d="M3 11.5l3.2-3.4 2.3 2.2 1.6-1.6L13 11.5"
+                  fill="none"
+                  stroke="#6b7280"
+                  stroke-width="1.4"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span class="ecc-alt">Tarnbook</span>
+            </span>
+          </p>
+          <p class="ecc-code-row"><span class="ecc-code">WZRHMNK</span></p>
+        </div>
+        <div class="ecc-state-words">
+          <h3>Pictures blocked</h3>
+          <p>
+            The logo gives way to its alt text. The code is text, so the mail
+            still works.
+          </p>
+        </div>
+      </li>
+      <li class="ecc-state">
+        <div class="ecc-sample" aria-hidden="true">
+          <p class="ecc-code-row">
+            <span class="ecc-code is-selected">WZRHMNK</span>
+          </p>
+        </div>
+        <div class="ecc-state-words">
+          <h3>Code selected</h3>
+          <p>
+            One click highlights the whole code, ready to copy. No letter is
+            picked up by hand.
+          </p>
+        </div>
+      </li>
+    </ul>
+  </section>
+</main>
+<style>
+  .ecc-root,
+  .ecc-root *,
+  .ecc-root *::before,
+  .ecc-root *::after {
+    box-sizing: border-box;
+  }
+  .ecc-root {
+    display: grid;
+    gap: 32px;
+    align-self: start;
+    width: 100%;
+    max-width: 48rem;
+    min-width: 0;
+    text-align: left;
+    color: #f5f5f5;
+  }
+  :where(.ecc-root) :is(h1, h2, h3, p, ul) {
+    margin: 0;
+    padding: 0;
+  }
+  :where(.ecc-root) ul {
+    list-style: none;
+  }
+
+  /* The mail client: a subject and a sender line over the message, as a reader opens it */
+  .ecc-client {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+    padding: 20px;
+    border-radius: 14px;
+    background: #17181b;
+    border: 1px solid #2c2e33;
+  }
+  .ecc-head {
+    display: grid;
+    gap: 6px;
+  }
+  .ecc-head h1 {
+    font-size: 1.25rem;
+    line-height: 1.3;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .ecc-from {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .ecc-sender {
+    font-weight: 600;
+    color: #e5e5e5;
+  }
+
+  /* The message: a grey card with a small amount of text, as the mail is sent */
+  .ecc-card {
+    display: grid;
+    gap: 14px;
+    justify-items: start;
+    min-width: 0;
+    padding: 28px 24px;
+    border-radius: 14px;
+    background: #e2e1df;
+    color: #14161a;
+    overflow-wrap: anywhere;
+  }
+  .ecc-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 24px;
+  }
+  .ecc-mark {
+    flex: none;
+    width: 24px;
+    height: 24px;
+  }
+  .ecc-brand {
+    font-size: 0.9375rem;
+    line-height: 1.2;
+    font-weight: 600;
+    color: #14161a;
+  }
+  .ecc-line {
+    font-size: 1.0625rem;
+    line-height: 1.45;
+    color: #14161a;
+    text-wrap: pretty;
+  }
+  .ecc-code-row {
+    display: block;
+  }
+  /* The code: monospace letters in a white chip, which one click selects whole */
+  .ecc-code {
+    display: inline-block;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: #fff;
+    color: #14161a;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 1.375rem;
+    line-height: 1.3;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    user-select: all;
+    cursor: text;
+  }
+  .ecc-code.is-selected {
+    background: #b9d3ff;
+  }
+  .ecc-help {
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: #4d525c;
+  }
+
+  /* Pictures blocked: the alt text stands in the logo's place with a small broken-picture mark */
+  .ecc-broken {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 24px;
+  }
+  .ecc-broken-icon {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+  .ecc-alt {
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    color: #14161a;
+  }
+
+  /* The key of states: held-still pictures beside their names */
+  .ecc-key {
+    display: grid;
+    gap: 12px;
+  }
+  .ecc-key h2 {
+    font-size: 1.125rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .ecc-key-intro {
+    max-width: 40rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: #b3b3b3;
+    text-wrap: pretty;
+  }
+  .ecc-states {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    align-items: start;
+  }
+  .ecc-state {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .ecc-sample {
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+    min-width: 0;
+    padding: 14px;
+    border-radius: 8px;
+    background: #e2e1df;
+    overflow-wrap: anywhere;
+  }
+  .ecc-sample .ecc-code {
+    font-size: 1.125rem;
+  }
+  .ecc-state-words {
+    display: grid;
+    gap: 4px;
+  }
+  .ecc-state-words h3 {
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #e5e5e5;
+  }
+  .ecc-state-words p {
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: #b3b3b3;
+    text-wrap: pretty;
+  }
+</style>

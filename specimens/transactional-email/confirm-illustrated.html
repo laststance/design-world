@@ -1,0 +1,359 @@
+<main class="ecf-root" id="ecf-top">
+  <section class="ecf-card" aria-labelledby="ecf-title">
+    <svg class="ecf-art" viewBox="0 0 240 120" aria-hidden="true">
+      <rect
+        x="30"
+        y="30"
+        width="22"
+        height="22"
+        rx="6"
+        transform="rotate(20 41 41)"
+        fill="#dcd6ff"
+      />
+      <circle cx="26" cy="86" r="7" fill="#ffd3dc" />
+      <circle cx="206" cy="30" r="9" fill="#d3e2ff" />
+      <circle
+        cx="196"
+        cy="86"
+        r="14"
+        fill="none"
+        stroke="#cfe3ff"
+        stroke-width="6"
+      />
+      <circle cx="58" cy="104" r="4" fill="#d5eaf7" />
+      <rect
+        x="64"
+        y="22"
+        width="112"
+        height="76"
+        rx="10"
+        fill="#f5f8ff"
+        stroke="#c7d6f2"
+        stroke-width="2"
+      />
+      <path
+        d="M68 28l52 38 52-38"
+        fill="none"
+        stroke="#c7d6f2"
+        stroke-width="3"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+      />
+      <path
+        d="M68 94l36-30M172 94l-36-30"
+        fill="none"
+        stroke="#dfe8f8"
+        stroke-width="3"
+        stroke-linecap="round"
+      />
+      <circle cx="156" cy="82" r="22" fill="#1f8f6b" />
+      <circle
+        cx="156"
+        cy="82"
+        r="22"
+        fill="none"
+        stroke="#f5f8ff"
+        stroke-width="4"
+      />
+      <path
+        d="M146 82.5l7.5 7.5 13.5-15"
+        fill="none"
+        stroke="#fff"
+        stroke-width="4.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+    <h1 id="ecf-title">Confirm your email address</h1>
+    <p class="ecf-text">Hi there,</p>
+    <p class="ecf-text">
+      You just made a Pebblefield account with this address. One step is left:
+      press the button so that we know the address is yours.
+    </p>
+    <a class="ecf-button" href="#ecf-result"
+      ><span class="ecf-button-in">Confirm email</span></a
+    >
+    <p class="ecf-result" id="ecf-result" role="status">
+      A real page confirms the address here.
+    </p>
+    <p class="ecf-sign">The Pebblefield team</p>
+  </section>
+
+  <section class="ecf-key" aria-labelledby="ecf-key-title">
+    <h2 id="ecf-key-title">States</h2>
+    <p class="ecf-key-intro">
+      The button answers a pointer, the keyboard and a press, and a mail app
+      that shows no pictures leaves the drawing out. Each look is held still
+      here and named.
+    </p>
+    <ul class="ecf-states">
+      <li class="ecf-state">
+        <div class="ecf-sample" aria-hidden="true">
+          <span class="ecf-button is-hover"
+            ><span class="ecf-button-in">Confirm email</span></span
+          >
+        </div>
+        <div class="ecf-state-words">
+          <h3>Hover</h3>
+          <p>Under a pointer the button turns a shade lighter.</p>
+        </div>
+      </li>
+      <li class="ecf-state">
+        <div class="ecf-sample" aria-hidden="true">
+          <span class="ecf-button is-focus"
+            ><span class="ecf-button-in">Confirm email</span></span
+          >
+        </div>
+        <div class="ecf-state-words">
+          <h3>Focus</h3>
+          <p>A double ring stands off the button for the keyboard.</p>
+        </div>
+      </li>
+      <li class="ecf-state">
+        <div class="ecf-sample" aria-hidden="true">
+          <span class="ecf-button is-press"
+            ><span class="ecf-button-in">Confirm email</span></span
+          >
+        </div>
+        <div class="ecf-state-words">
+          <h3>Press</h3>
+          <p>The button darkens and its words give a little while held.</p>
+        </div>
+      </li>
+      <li class="ecf-state">
+        <div class="ecf-sample" aria-hidden="true">
+          <p class="ecf-sample-title">Confirm your email address</p>
+          <span class="ecf-button"
+            ><span class="ecf-button-in">Confirm email</span></span
+          >
+        </div>
+        <div class="ecf-state-words">
+          <h3>Pictures blocked</h3>
+          <p>
+            The drawing is a flourish, not the message. Heading, reason and
+            button are all text.
+          </p>
+        </div>
+      </li>
+      <li class="ecf-state">
+        <div class="ecf-sample" aria-hidden="true">
+          <p class="ecf-result is-shown">
+            A real page confirms the address here.
+          </p>
+        </div>
+        <div class="ecf-state-words">
+          <h3>After the press</h3>
+          <p>
+            The browser opens a page that says the address is confirmed. The
+            mail has done its job.
+          </p>
+        </div>
+      </li>
+    </ul>
+  </section>
+</main>
+<style>
+  .ecf-root,
+  .ecf-root *,
+  .ecf-root *::before,
+  .ecf-root *::after {
+    box-sizing: border-box;
+  }
+  .ecf-root {
+    display: grid;
+    gap: 32px;
+    align-self: start;
+    width: 100%;
+    max-width: 48rem;
+    min-width: 0;
+    text-align: left;
+    color: #f5f5f5;
+  }
+  :where(.ecf-root) :is(h1, h2, h3, p, ul) {
+    margin: 0;
+    padding: 0;
+  }
+  :where(.ecf-root) ul {
+    list-style: none;
+  }
+
+  /* The message: a pale card, a drawing, a heading, two short lines, one button and a sign-off */
+  .ecf-card {
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    width: 100%;
+    max-width: 35rem;
+    min-width: 0;
+    margin-inline: auto;
+    padding: 28px 24px 32px;
+    border-radius: 18px;
+    background: #f1f5fd;
+    color: #14161a;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .ecf-art {
+    display: block;
+    width: 100%;
+    max-width: 15rem;
+    height: auto;
+    aspect-ratio: 2 / 1;
+  }
+  .ecf-card h1 {
+    font-size: 1.75rem;
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .ecf-text {
+    max-width: 28rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: #2e333d;
+    text-wrap: pretty;
+  }
+  .ecf-sign {
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    color: #2e333d;
+  }
+
+  /* The one button: a link drawn as a button, wide and 44px high, as a mail's button is */
+  .ecf-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 14rem;
+    min-height: 44px;
+    padding: 0 20px;
+    border-radius: 10px;
+    background: #2a5bd7;
+    color: #fff;
+    font-size: 1.0625rem;
+    line-height: 1.2;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .ecf-button-in {
+    display: inline-block;
+  }
+  /* Hover answers only where a pointer hovers; a tap leaves nothing lit */
+  @media (hover: hover) {
+    .ecf-button:hover {
+      background: #4472e6;
+    }
+  }
+  .ecf-button.is-hover {
+    background: #4472e6;
+  }
+  /* The press is a shade that every reader sees, and it differs from the hover */
+  .ecf-button:active,
+  .ecf-button.is-press {
+    filter: brightness(0.82);
+  }
+  /* The double ring: dark against the button, then white */
+  .ecf-button:focus-visible,
+  .ecf-button.is-focus {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px #14161a;
+  }
+  /* What the link says when it is followed: a fake link does nothing, so a line answers instead */
+  .ecf-result {
+    display: none;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    color: #2e333d;
+    text-wrap: balance;
+  }
+  .ecf-result:target,
+  .ecf-result.is-shown {
+    display: block;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ecf-button {
+      transition:
+        background-color 0.15s ease,
+        filter 0.15s ease;
+    }
+    .ecf-button-in {
+      transition: scale 0.15s ease;
+    }
+    .ecf-button:active .ecf-button-in,
+    .ecf-button.is-press .ecf-button-in {
+      scale: 0.96;
+    }
+  }
+
+  /* The key of states: held-still pictures beside their names */
+  .ecf-key {
+    display: grid;
+    gap: 12px;
+  }
+  .ecf-key h2 {
+    font-size: 1.125rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .ecf-key-intro {
+    max-width: 40rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: #b3b3b3;
+    text-wrap: pretty;
+  }
+  .ecf-states {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    align-items: start;
+  }
+  .ecf-state {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .ecf-sample {
+    display: grid;
+    gap: 10px;
+    justify-items: center;
+    min-width: 0;
+    padding: 18px 14px;
+    border-radius: 8px;
+    background: #f1f5fd;
+    color: #14161a;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .ecf-sample-title {
+    font-size: 1.125rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .ecf-state-words {
+    display: grid;
+    gap: 4px;
+  }
+  .ecf-state-words h3 {
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #e5e5e5;
+  }
+  .ecf-state-words p {
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: #b3b3b3;
+    text-wrap: pretty;
+  }
+</style>
