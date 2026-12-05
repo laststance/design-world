@@ -1,6 +1,10 @@
 import type { ReactElement } from 'react'
 
-import { STATE_ITEM_CLASS, STATE_LIST_CLASS } from './state-key-class-names.ts'
+import {
+  STATE_ITEM_ABOVE_CLASS,
+  STATE_ITEM_CLASS,
+  STATE_LIST_CLASS,
+} from './state-key-class-names.ts'
 
 /** One named state: its name, one sentence about it and a pinned sample of it. */
 export interface NamedState {
@@ -20,6 +24,8 @@ interface StateKeyListProps {
   readonly intro: string
   /** The states, in the order the page names them. */
   readonly states: readonly NamedState[]
+  /** Whether each sample stands above its words, at the item's whole width, for samples too wide to stand beside them; not by default. */
+  readonly samplesAbove?: boolean
 }
 
 /**
@@ -28,7 +34,7 @@ interface StateKeyListProps {
  *
  * The Kanban board's key and the file upload's key both draw it from their own states.
  *
- * @param props - The sentence under the heading and the states.
+ * @param props - The sentence under the heading, the states, and whether each sample stands above its words.
  * @returns The key's section.
  *
  * @example
@@ -39,6 +45,7 @@ interface StateKeyListProps {
 export function StateKeyList({
   intro,
   states,
+  samplesAbove = false,
 }: StateKeyListProps): ReactElement {
   return (
     <section aria-labelledby="states-heading">
@@ -51,7 +58,10 @@ export function StateKeyList({
       <p className="mt-1 mb-3 text-sm text-neutral-300">{intro}</p>
       <ul className={STATE_LIST_CLASS}>
         {states.map((state) => (
-          <li className={STATE_ITEM_CLASS} key={state.id}>
+          <li
+            className={samplesAbove ? STATE_ITEM_ABOVE_CLASS : STATE_ITEM_CLASS}
+            key={state.id}
+          >
             <div aria-hidden="true">{state.sample}</div>
             <div>
               <h3 className="text-sm font-semibold text-neutral-50">

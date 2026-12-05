@@ -82,6 +82,13 @@
       }
     },
     {
+      "hash": "01cca894679c7a5d706e58f1c29a11c714110cef6bd398362e732726c24b3074",
+      "to": {
+        "kind": "variant",
+        "variant": "form-field--password-and-repeat-pair"
+      }
+    },
+    {
       "hash": "02e91e428250a649611888b6a2512df9e5bd7c9fa31830b9b3a9fcc4420d58aa",
       "to": {
         "kind": "not-brought-in",
@@ -609,6 +616,13 @@
       }
     },
     {
+      "hash": "232f672bf4deba61a0906de8aca8049bd57a8a76b9cc5bb5f5851ebb0de201c5",
+      "to": {
+        "kind": "variant",
+        "variant": "required-field-indicator--optional-word-after-label"
+      }
+    },
+    {
       "hash": "23383f34fa4a414cb18725a587385e42127c3eeea4be280a6d20644caf6da63a",
       "to": {
         "kind": "variant",
@@ -777,6 +791,13 @@
       }
     },
     {
+      "hash": "312c2237b8170ba74e8b79ad077081222352f90fc942e008e6999f2b7149c6fe",
+      "to": {
+        "kind": "variant",
+        "variant": "form--personal-details-step"
+      }
+    },
+    {
       "hash": "32057904a28a5766e54dc4d64dca316d89870cdafa51236ed2400d5a86c5a200",
       "to": {
         "kind": "not-brought-in",
@@ -865,6 +886,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "plumbing"
+      }
+    },
+    {
+      "hash": "39189d76517a8000e92c2833eba644092b12b1343dcee5f974310d63d77ab4b4",
+      "to": {
+        "kind": "variant",
+        "variant": "required-field-indicator--required-word-after-label"
       }
     },
     {
@@ -1794,6 +1822,14 @@
       }
     },
     {
+      "hash": "73dae5823f316b6cc0bc2867664466d43d7e0a98ce4369151a85dfe46554cd71",
+      "to": {
+        "kind": "check",
+        "entry": "error-message",
+        "check": 6
+      }
+    },
+    {
       "hash": "74a09f9716c9712c5f75c7a77df2f3ee5605700e3b1886e0049773aa7a7590eb",
       "to": {
         "kind": "variant",
@@ -1913,6 +1949,13 @@
       }
     },
     {
+      "hash": "7e9824daf4e1329d90a5e13eedefe9415642daa2422f023a071d152d91f8e872",
+      "to": {
+        "kind": "variant",
+        "variant": "inline-validation--password-rule-checklist"
+      }
+    },
+    {
       "hash": "7f76b53a2e48816d03460269fdeaa9df413fecd61238d6110d0b6c88caf447b9",
       "to": {
         "kind": "variant",
@@ -1987,6 +2030,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "log"
+      }
+    },
+    {
+      "hash": "86aec1f95623580e5aac6894165c581fadb65736cef72d89cd7fab9028cbf602",
+      "to": {
+        "kind": "variant",
+        "variant": "character-counter--per-field-limits"
       }
     },
     {
@@ -2584,6 +2634,13 @@
       }
     },
     {
+      "hash": "a97cf5d15e07c4ee4fbfede118b1c6a2a6f3ab9ec278469271da4f2b1481170b",
+      "to": {
+        "kind": "variant",
+        "variant": "error-message--table-form-all-errors"
+      }
+    },
+    {
       "hash": "aa35cbeaefda4749451e842b12a6f4367eef7de2edaee632b039065048f77ea2",
       "to": {
         "kind": "variant",
@@ -2967,6 +3024,13 @@
       "to": {
         "kind": "variant",
         "variant": "live-activity--icon-ring"
+      }
+    },
+    {
+      "hash": "be1d566b38eb8127db780e6b801745286a449e0426711cb98d3428d8ab06490b",
+      "to": {
+        "kind": "variant",
+        "variant": "required-field-indicator--badge-in-label-cell"
       }
     },
     {
@@ -3689,6 +3753,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "test-output"
+      }
+    },
+    {
+      "hash": "ec4155bee5f4dd4ca01c31d4d16133813ed9913baa48703583aacf585abfcaf7",
+      "to": {
+        "kind": "variant",
+        "variant": "error-message--browser-validation-bubble"
       }
     },
     {
