@@ -1,0 +1,88 @@
+---
+title: 'Masonry Layout'
+description: 'A masonry layout is a wall of cards of uneven heights in columns of equal width, where each card goes into the shortest column, so there are no row lines and the bottom edge is ragged.'
+type: term
+mode: wide
+area: layout
+otherNames:
+  - 'Waterfall layout'
+  - 'Brick layout'
+  - 'Grid lanes'
+describedAs:
+  - 'a wall of cards of different heights stacked in columns with no gaps under them'
+  - 'the photo board where every picture keeps its own height and the bottom edge is uneven'
+  - 'columns of cards that fit together like bricks instead of lining up in rows'
+describedAsJa:
+  - '高さの違うカードが列ごとに隙間なく積み上がった壁'
+  - 'どの写真も自分の高さのままで、下の端がでこぼこになっている写真ボード'
+  - '横の行ではなく縦の列に、レンガのようにカードが組み合わさったもの'
+notTheSameAs:
+  - entry: card-grid
+    difference: 'a card grid keeps equal rows, where masonry lets each card keep its own height'
+  - entry: bento-grid
+    difference: 'a bento grid tiles to a clean rectangle, where masonry leaves the bottom edge ragged'
+  - entry: css-grid-layout
+    difference: 'a normal grid aligns cards in rows, where masonry packs them by column'
+usedFor: 'Image boards, photo galleries and idea feeds use a masonry layout, because pictures arrive in many shapes and cropping them all to one size would lose content. The columns keep the wall dense without wasted space under short cards. Reading order runs down each column, so it suits browsing more than a ranked list.'
+checks:
+  - 'Cards keep their own heights, and no empty gap sits under a short card.'
+  - 'All columns have the same width and the same gap between them.'
+  - 'A card is never split across two columns.'
+  - 'Image space is reserved before the picture loads, so the wall does not reshuffle.'
+  - 'The reading order is stated: down each column, or across by the shortest column.'
+read:
+  - title: 'Masonry Layout (Pinterest Grid)'
+    url: 'https://namethatui.com/web/masonry'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'the heading "Masonry Layout" with "also called waterfall layout" and "brick layout"'
+  - title: 'Grid lanes layout'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Masonry_layout'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading "Grid lanes layout" and the line "is often referred to as masonry layout"'
+  - title: 'Approaches for a CSS Masonry Layout'
+    url: 'https://css-tricks.com/piecing-together-approaches-for-a-css-masonry-layout/'
+    publisher: 'CSS-Tricks'
+    kind: 'Article'
+    lookFor: 'the heading "Approaches for a CSS Masonry Layout" and the line "Masonry layout, on the web, is when items of an uneven size are laid out"'
+see: []
+platform: web
+tier: 2
+search:
+  keywords:
+    - waterfall layout
+    - brick layout
+    - grid lanes
+    - wall
+    - cards
+    - different
+    - heights
+    - stacked
+    - columns
+    - no
+    - gaps
+    - them
+    - photo
+    - board
+    - every
+    - picture
+    - keeps
+    - own
+    - height
+    - bottom
+    - edge
+    - uneven
+    - fit
+    - together
+    - like
+    - bricks
+    - instead
+    - lining
+    - rows
+    - 高さの違うカードが列ごとに隙間なく積み上がった壁
+    - どの写真も自分の高さのままで、下の端がでこぼこになっている写真ボード
+    - 横の行ではなく縦の列に、レンガのようにカードが組み合わさったもの
+---
+
+<EntryPage />

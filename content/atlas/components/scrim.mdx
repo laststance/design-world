@@ -1,0 +1,80 @@
+---
+title: 'Scrim'
+description: 'A scrim is a translucent layer laid over part of the interface or over a picture that darkens what lies beneath, so the layer above it, a dialog or a caption, stays readable.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Backdrop'
+  - 'Modal overlay'
+  - 'Dim layer'
+  - 'Image overlay'
+describedAs:
+  - 'a dim glass-like layer between the popup and the page'
+  - 'the grey wash that covers the page while a dialog is open'
+  - 'the soft dark fade at the bottom of a photo that makes the caption readable'
+describedAsJa:
+  - 'ポップアップの後ろに広がる、暗い半透明の膜'
+  - 'ダイアログが開いている間ページを覆う、灰色のもや'
+  - '写真の下側に敷かれた、文字を読みやすくする暗いグラデーション'
+notTheSameAs:
+  - entry: modal
+    difference: 'is the dialog on top, where the scrim is the layer behind it'
+  - entry: backdrop-blur
+    difference: 'softens what is behind, where a scrim darkens it'
+  - entry: lightbox
+    difference: 'is a whole image viewer, where the scrim is only its dark layer'
+usedFor: 'A scrim sits behind dialogs and drawers to mark the page as out of reach, and it is usually the target that closes the surface when pressed. The same idea sits under captions on photos, as a gradient that darkens only where the words are. Either way it should be one stated value, such as black at a set opacity, reused across the product.'
+checks:
+  - 'The layer covers the whole area behind the dialog and stops the pointer from reaching it.'
+  - 'Pressing the dark area closes the dialog, or the dialog says clearly that it cannot be closed that way.'
+  - 'Tab cannot reach controls behind the dialog while it is open.'
+  - 'Text over a picture meets the contrast minimum against the pixels under the letters, on every crop.'
+  - 'The dim value is the same everywhere in the product.'
+read:
+  - title: 'Scrim (Backdrop / Overlay)'
+    url: 'https://namethatui.com/web/scrim'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'the heading "Scrim (Backdrop / Overlay)" and the line "also called backdrop, overlay, modal overlay"'
+  - title: 'Scrim (overlay)'
+    url: 'https://vocab.design/scrim'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Scrim" and the line "also called overlay (community), backdrop (community), image overlay (community), gradient overlay (community), dim layer (community)"'
+  - title: '::backdrop'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/::backdrop'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the title "::backdrop CSS pseudo-element" and the line about elements shown with showModal()'
+see: []
+platform: any
+tier: 2
+search:
+  keywords:
+    - backdrop
+    - modal overlay
+    - dim layer
+    - image overlay
+    - glass-like
+    - popup
+    - page
+    - grey
+    - wash
+    - covers
+    - dialog
+    - open
+    - soft
+    - dark
+    - fade
+    - bottom
+    - photo
+    - makes
+    - caption
+    - readable
+    - ポップアップの後ろに広がる、暗い半透明の膜
+    - ダイアログが開いている間ページを覆う、灰色のもや
+    - 写真の下側に敷かれた、文字を読みやすくする暗いグラデーション
+---
+
+<EntryPage />

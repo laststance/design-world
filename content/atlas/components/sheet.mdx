@@ -1,0 +1,85 @@
+---
+title: 'Sheet'
+description: "A sheet is a panel that hangs from the title bar of one window, takes over that window with a focused task such as a confirmation or a short form, and leaves the app's other windows usable."
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Window-modal dialog'
+  - 'Attached sheet'
+describedAs:
+  - 'a panel that slides down from the top of a window and blocks just that window until you answer'
+  - "a box attached to the window's title bar asking you to confirm or fill something in"
+  - 'the dialog that hangs off a window instead of floating in the middle of the screen'
+describedAsJa:
+  - 'ウィンドウの上端からすっと降りてきて、答えるまでそのウィンドウだけ操作できなくなるパネル'
+  - 'タイトルバーにくっついて現れる、確認や入力のための小さな画面'
+  - '画面の真ん中ではなく、ウィンドウに張りついて出てくるダイアログ'
+notTheSameAs:
+  - entry: modal
+    difference: 'blocks the whole app from the middle of the screen, where a sheet blocks only the window it hangs from'
+  - entry: drawer
+    difference: 'slides in from a side edge and often leaves the page usable, where a sheet hangs from the top and is modal'
+usedFor: "Desktop document apps use a sheet for a focused question about the document in front of the person: confirm a delete, choose where to save, fill in a short form. Because the sheet belongs to one window, the person can still use the app's other windows. Pick a sheet when the answer affects only that window, and a dialog when the whole app must wait."
+checks:
+  - 'The sheet is attached to the top edge of its parent window, not floating in the middle of the screen.'
+  - "The parent window is dimmed and cannot be used, while the app's other windows still work."
+  - 'Focus moves into the sheet and returns to the control that opened it when the sheet closes.'
+  - 'The default button is clearly marked, and Escape cancels.'
+  - 'The buttons are named for what they do, such as Archive and Cancel, not OK.'
+read:
+  - title: 'Sheet'
+    url: 'https://namethatui.com/macos/sheet'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'the heading "Sheet" and the line "also called window-modal dialog, document-modal dialog, attached sheet"'
+  - title: 'Sheets'
+    url: 'https://developer.apple.com/design/human-interface-guidelines/sheets'
+    publisher: 'Apple Human Interface Guidelines'
+    kind: 'Guidelines'
+    lookFor: 'the heading "Sheets" and the sentence "A sheet helps people perform a scoped task"'
+  - title: 'Modal Dialog vs. Drawer vs. Sheet'
+    url: 'https://namethatui.com/web/dialog-drawer-sheet'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'the heading "Modal Dialog vs. Drawer vs. Sheet"'
+  - title: 'Modal window'
+    url: 'https://en.wikipedia.org/wiki/Modal_window'
+    publisher: 'Wikipedia'
+    kind: 'Reference'
+    lookFor: 'the heading "Modal sheets in Mac OS X"'
+see: []
+platform: desktop
+tier: 3
+search:
+  keywords:
+    - window-modal dialog
+    - attached sheet
+    - panel
+    - slides
+    - down
+    - top
+    - window
+    - blocks
+    - just
+    - you
+    - answer
+    - box
+    - window's
+    - title
+    - bar
+    - asking
+    - confirm
+    - fill
+    - something
+    - hangs
+    - instead
+    - floating
+    - middle
+    - screen
+    - ウィンドウの上端からすっと降りてきて、答えるまでそのウィンドウだけ操作できなくなるパネル
+    - タイトルバーにくっついて現れる、確認や入力のための小さな画面
+    - 画面の真ん中ではなく、ウィンドウに張りついて出てくるダイアログ
+---
+
+<EntryPage />

@@ -1,0 +1,12 @@
+{
+  "id": "avatar-group--states",
+  "entry": "avatar-group",
+  "title": "Avatar group states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "An overlapping row of faces with a working +N chip, plus its hover, focus, open, initials, size and empty forms.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "avatar-group/states.html"
+}

@@ -1,0 +1,640 @@
+<main class="sp" id="sp-top">
+  <h1>Pop-up button</h1>
+  <p class="lead">
+    A button that shows the current choice. Press it to open the list of values.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Closed</h2>
+      <p class="note">
+        The button shows the current value. The two small arrows say it opens a
+        list. Press it to open.
+      </p>
+      <details class="pu">
+        <summary class="pb">
+          <span class="v v0">Choose status</span
+          ><span class="v v1">Not started</span
+          ><span class="v v2">In progress</span><span class="v v3">Blocked</span
+          ><span class="v v4">Done</span
+          ><span class="ud" aria-hidden="true"><i></i><i></i></span>
+        </summary>
+        <ul class="mn lst">
+          <li>
+            <label class="mi"
+              ><input class="vh" type="radio" name="st-a" value="1" /><span
+                class="ck"
+              ></span
+              >Not started</label
+            >
+          </li>
+          <li>
+            <label class="mi"
+              ><input
+                class="vh"
+                type="radio"
+                name="st-a"
+                value="2"
+                checked
+              /><span class="ck"></span>In progress</label
+            >
+          </li>
+          <li>
+            <label class="mi"
+              ><input class="vh" type="radio" name="st-a" value="3" /><span
+                class="ck"
+              ></span
+              >Blocked</label
+            >
+          </li>
+          <li>
+            <label class="mi"
+              ><input class="vh" type="radio" name="st-a" value="4" /><span
+                class="ck"
+              ></span
+              >Done</label
+            >
+          </li>
+        </ul>
+      </details>
+      <span class="gh" aria-hidden="true">The list opens here</span>
+    </section>
+    <section class="cell">
+      <h2 class="state">Open</h2>
+      <p class="note">
+        The checked row is the current value. Pick another one and the button
+        label follows. Press the button again to close.
+      </p>
+      <details class="pu" open>
+        <summary class="pb">
+          <span class="v v0">Choose status</span
+          ><span class="v v1">Not started</span
+          ><span class="v v2">In progress</span><span class="v v3">Blocked</span
+          ><span class="v v4">Done</span
+          ><span class="ud" aria-hidden="true"><i></i><i></i></span>
+        </summary>
+        <ul class="mn lst">
+          <li>
+            <label class="mi"
+              ><input class="vh" type="radio" name="st-b" value="1" /><span
+                class="ck"
+              ></span
+              >Not started</label
+            >
+          </li>
+          <li>
+            <label class="mi"
+              ><input
+                class="vh"
+                type="radio"
+                name="st-b"
+                value="2"
+                checked
+              /><span class="ck"></span>In progress</label
+            >
+          </li>
+          <li>
+            <label class="mi"
+              ><input class="vh" type="radio" name="st-b" value="3" /><span
+                class="ck"
+              ></span
+              >Blocked</label
+            >
+          </li>
+          <li>
+            <label class="mi"
+              ><input class="vh" type="radio" name="st-b" value="4" /><span
+                class="ck"
+              ></span
+              >Done</label
+            >
+          </li>
+        </ul>
+      </details>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">A lighter fill on hover. The second one holds it on.</p>
+      <div class="it">
+        <button type="button" class="pb">
+          In progress<span class="ud" aria-hidden="true"
+            ><i></i><i></i
+          ></span></button
+        ><span class="cn">Real hover</span>
+      </div>
+      <div class="it">
+        <button type="button" class="pb is-hover">
+          In progress<span class="ud" aria-hidden="true"
+            ><i></i><i></i
+          ></span></button
+        ><span class="cn">Hover, held on</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">
+        Tab to the first for the real ring. The second holds the focus on.
+      </p>
+      <div class="it">
+        <button type="button" class="pb">
+          In progress<span class="ud" aria-hidden="true"
+            ><i></i><i></i
+          ></span></button
+        ><span class="cn">Real focus</span>
+      </div>
+      <div class="it">
+        <button type="button" class="pb is-focus">
+          In progress<span class="ud" aria-hidden="true"
+            ><i></i><i></i
+          ></span></button
+        ><span class="cn">Focus, held on</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Pressed</h2>
+      <p class="note">Darker fill while the button is held down.</p>
+      <div class="it">
+        <button type="button" class="pb">
+          In progress<span class="ud" aria-hidden="true"
+            ><i></i><i></i
+          ></span></button
+        ><span class="cn">Real press</span>
+      </div>
+      <div class="it">
+        <button type="button" class="pb is-pressed">
+          In progress<span class="ud" aria-hidden="true"
+            ><i></i><i></i
+          ></span></button
+        ><span class="cn">Pressed, held on</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">No value chosen</h2>
+      <p class="note">
+        Before anything is picked the button shows a prompt in place of a value,
+        and no row is checked.
+      </p>
+      <details class="pu">
+        <summary class="pb">
+          <span class="v v0">Choose status</span
+          ><span class="v v1">Not started</span
+          ><span class="v v2">In progress</span><span class="v v3">Blocked</span
+          ><span class="v v4">Done</span
+          ><span class="ud" aria-hidden="true"><i></i><i></i></span>
+        </summary>
+        <ul class="mn lst">
+          <li>
+            <label class="mi"
+              ><input class="vh" type="radio" name="st-c" value="1" /><span
+                class="ck"
+              ></span
+              >Not started</label
+            >
+          </li>
+          <li>
+            <label class="mi"
+              ><input class="vh" type="radio" name="st-c" value="2" /><span
+                class="ck"
+              ></span
+              >In progress</label
+            >
+          </li>
+          <li>
+            <label class="mi"
+              ><input class="vh" type="radio" name="st-c" value="3" /><span
+                class="ck"
+              ></span
+              >Blocked</label
+            >
+          </li>
+          <li>
+            <label class="mi"
+              ><input class="vh" type="radio" name="st-c" value="4" /><span
+                class="ck"
+              ></span
+              >Done</label
+            >
+          </li>
+        </ul>
+      </details>
+    </section>
+    <section class="cell">
+      <h2 class="state">Disabled</h2>
+      <p class="note">
+        Dimmed, with its value still readable. It takes no focus.
+      </p>
+      <div class="it">
+        <button type="button" class="pb" disabled>
+          In progress<span class="ud" aria-hidden="true"
+            ><i></i><i></i
+          ></span></button
+        ><span class="cn">Locked while the project is archived</span>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cn {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+  }
+  .sp .it {
+    display: grid;
+    gap: 4px;
+    justify-items: start;
+    min-width: 0;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px 16px;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible,
+  .sp .is-focus,
+  .sp :has(> input.vh:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp input.vh:focus-visible {
+    outline: none;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    list-style: none;
+    justify-self: start;
+  }
+  .sp .btn::-webkit-details-marker {
+    display: none;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .btn:active,
+  .sp .btn.is-pressed {
+    background: #3a3a3a;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
+  }
+  .sp .btn:disabled {
+    border-color: #4a4a4a;
+    background: #181818;
+    color: #8a8a8a;
+    cursor: not-allowed;
+  }
+  .sp .dn,
+  .sp .rt,
+  .sp .lf {
+    display: inline-block;
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    margin: -3px 2px 0;
+  }
+  .sp .rt {
+    transform: rotate(-45deg);
+    margin: 0 2px 0 auto;
+  }
+  .sp .lf {
+    transform: rotate(135deg);
+    margin: 0 2px 0 0;
+  }
+  .sp [aria-expanded='true'] .dn,
+  .sp details[open] > summary .dn {
+    transform: rotate(225deg);
+    margin-top: 3px;
+  }
+  .sp .ring {
+    display: inline-block;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #4a4a4a;
+    border-top-color: #7cb7ff;
+    border-radius: 50%;
+  }
+  .sp .sk {
+    display: block;
+    height: 12px;
+    border-radius: 6px;
+    background: #333;
+  }
+  .sp .sk.s {
+    width: 60%;
+  }
+  .sp .gh {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    max-width: 18rem;
+    padding: 12px;
+    border: 1px dashed #5a5a5a;
+    border-radius: 12px;
+    color: #b3b3b3;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    text-align: center;
+  }
+  .sp details[open] ~ .gh {
+    display: none;
+  }
+
+  .sp .mn {
+    display: grid;
+    gap: 2px;
+    width: 100%;
+    max-width: 14rem;
+    padding: 8px;
+    border: 1px solid #7a7a7a;
+    border-radius: 12px;
+    background: #1f1f1f;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  }
+  .sp .mi {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: #f5f5f5;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .sp .mi:hover,
+  .sp .mi.is-hover {
+    background: #7cb7ff;
+    color: #0a0a0a;
+  }
+  .sp .mi:focus-visible,
+  .sp .mi.is-focus,
+  .sp .mi:has(> input.vh:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: -3px;
+    background: #2f2f2f;
+    color: #f5f5f5;
+  }
+  .sp .mi.bad {
+    color: #ff9b9b;
+  }
+  .sp .mi.bad:hover {
+    color: #0a0a0a;
+  }
+  .sp .mi:disabled,
+  .sp .mi:disabled:hover {
+    background: none;
+    color: #8a8a8a;
+    cursor: not-allowed;
+  }
+  .sp .mi.two {
+    flex-wrap: wrap;
+    gap: 0 12px;
+    padding: 6px 12px;
+  }
+  .sp .why {
+    flex-basis: 100%;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+  }
+  .sp .mi kbd {
+    margin-left: auto;
+    font:
+      500 0.8125rem/1.3 'Geist Mono',
+      ui-monospace,
+      monospace;
+    color: #b3b3b3;
+  }
+  .sp .mi:hover kbd,
+  .sp .mi.is-hover kbd {
+    color: #0a0a0a;
+  }
+  .sp .sep {
+    height: 1px;
+    margin: 4px 8px;
+    background: #3a3a3a;
+  }
+  .sp .mi input {
+    margin: 0;
+  }
+  .sp .ck {
+    display: inline-block;
+    flex: none;
+    width: 12px;
+    height: 7px;
+    border-left: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg);
+    margin: -3px 0 0;
+    visibility: hidden;
+  }
+  .sp .mi input:checked ~ .ck {
+    visibility: visible;
+  }
+
+  .sp .pu > summary {
+    list-style: none;
+  }
+  .sp .pb {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    max-width: 14rem;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+  }
+  .sp .pb::-webkit-details-marker {
+    display: none;
+  }
+  .sp .pb:hover,
+  .sp .pb.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .pb:active,
+  .sp .pb.is-pressed,
+  .sp .pu[open] > .pb {
+    background: #3a3a3a;
+  }
+  .sp .pb:active,
+  .sp .pb.is-pressed {
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
+  }
+  .sp .pb:disabled {
+    border-color: #4a4a4a;
+    background: #181818;
+    color: #8a8a8a;
+    cursor: not-allowed;
+  }
+  .sp .ud {
+    display: grid;
+    gap: 3px;
+    flex: none;
+    margin-right: 2px;
+  }
+  .sp .ud i {
+    display: block;
+    width: 6px;
+    height: 6px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+  }
+  .sp .ud i:first-child {
+    transform: rotate(225deg);
+  }
+  .sp .v {
+    display: none;
+  }
+  .sp .pu:not(:has(input:checked)) .v0,
+  .sp .pu:has(input[value='1']:checked) .v1,
+  .sp .pu:has(input[value='2']:checked) .v2,
+  .sp .pu:has(input[value='3']:checked) .v3,
+  .sp .pu:has(input[value='4']:checked) .v4 {
+    display: inline;
+  }
+  .sp .v0 {
+    color: #b3b3b3;
+    font-weight: 400;
+  }
+  .sp .lst {
+    max-width: 14rem;
+    margin-top: 4px;
+  }
+  .sp .gh {
+    max-width: 14rem;
+    height: 12rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .btn,
+    .sp .mi {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+    }
+    .sp .dn {
+      transition: transform 0.15s ease;
+    }
+  }
+</style>

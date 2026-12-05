@@ -1,0 +1,12 @@
+{
+  "id": "masonry-layout--states",
+  "entry": "masonry-layout",
+  "title": "Masonry packing",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "The same cards packed by CSS columns with a column-count switch, in a plain grid for contrast and by shortest column first, plus hover, focus and reserved-space loading.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "masonry-layout/states.html"
+}

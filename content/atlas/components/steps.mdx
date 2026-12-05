@@ -1,0 +1,91 @@
+---
+title: 'Steps'
+description: 'Steps is a row or column of named, numbered stages that shows which stage of a fixed sequence the person is on, which are finished and which still lie ahead.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Step indicator'
+  - 'Wizard steps'
+  - 'Progress steps'
+  - 'Step bar'
+  - 'Multi-step progress'
+describedAs:
+  - 'numbered circles in a row showing which step of the checkout you are on'
+  - 'a line of stages with the finished ones ticked and the next ones greyed out'
+  - 'the 1, 2, 3 trail at the top of a long form'
+describedAsJa:
+  - '購入手続きの何番目にいるかを示す、番号付きの丸が並んだ表示'
+  - '終わった段階にチェックが付き、先の段階は灰色になっている横並びの道のり'
+  - '長いフォームの上に出る「1・2・3」の進み具合'
+notTheSameAs:
+  - entry: stepper
+    difference: 'changes one number with plus and minus buttons, a different control with a similar name'
+  - entry: progress-bar
+    difference: 'shows a percentage with no named stages'
+  - entry: pagination
+    difference: 'moves between equal pages of one collection, not through stages of a task'
+usedFor: 'Checkout, onboarding, account setup and multi-page forms use it to show the length of the flow before it starts and the position inside it while it runs. Finished stages are ticked and may link back, the current one is highlighted, and later ones stay muted. It needs a fixed, ordered set of stages; a flow that branches or has no known end should not promise a count.'
+checks:
+  - 'Exactly one stage is marked as current, and it carries aria-current set to step.'
+  - 'Finished, current and upcoming stages differ by icon or text as well as color, so a black-and-white print still tells them apart.'
+  - 'Stages are marked up as an ordered list, each with a visible label.'
+  - 'Stages ahead do not respond to clicks, while finished ones may link back.'
+  - 'On a narrow screen the row collapses to a short line such as Step 2 of 4 instead of shrinking its labels.'
+read:
+  - title: 'Steps'
+    url: 'https://namethatui.com/web/steps'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'the heading "Steps" and the line "also called stepper, wizard progress indicator, step indicator"'
+  - title: 'Step indicator'
+    url: 'https://vocab.design/step-indicator'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Step indicator" and the line "also called steps (ant-design), progress steps (community), wizard steps (community)"'
+  - title: 'Steps'
+    url: 'https://ant.design/components/steps'
+    publisher: 'Ant Design'
+    kind: 'Documentation'
+    lookFor: 'the heading "Steps" and the line "The whole of the step bar."'
+  - title: 'Progress indicator'
+    url: 'https://component.gallery/components/progress-indicator/'
+    publisher: 'The Component Gallery'
+    kind: 'Reference'
+    lookFor: 'the heading "Progress indicator" and the line "Also known as: Progress tracker, Stepper, Steps, Timeline, Meter"'
+see: []
+platform: any
+tier: 2
+search:
+  keywords:
+    - step indicator
+    - wizard steps
+    - progress steps
+    - step bar
+    - multi-step progress
+    - numbered
+    - circles
+    - row
+    - showing
+    - checkout
+    - you
+    - line
+    - stages
+    - finished
+    - ones
+    - ticked
+    - next
+    - greyed
+    - '1'
+    - '2'
+    - '3'
+    - trail
+    - top
+    - long
+    - form
+    - 購入手続きの何番目にいるかを示す、番号付きの丸が並んだ表示
+    - 終わった段階にチェックが付き、先の段階は灰色になっている横並びの道のり
+    - 長いフォームの上に出る「1・2・3」の進み具合
+---
+
+<EntryPage />

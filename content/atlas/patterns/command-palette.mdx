@@ -1,0 +1,90 @@
+---
+title: 'Command Palette'
+description: 'A command palette is a search box in an overlay, opened by a keyboard shortcut, that finds and runs any action or destination of an application by its name.'
+type: term
+mode: wide
+area: patterns
+otherNames:
+  - 'Command menu'
+  - 'Omnibar'
+  - 'Launcher'
+describedAs:
+  - 'press a key combination and a search box opens in the middle of the screen'
+  - 'one box where you type what you want to do and pick it from a short list'
+  - 'the pop-up you type into to jump to any page or run any action'
+describedAsJa:
+  - 'キーの組み合わせを押すと画面の真ん中に出てくる検索ボックス'
+  - 'やりたいことを打ち込んで、短い一覧から選ぶ一つの入力欄'
+  - 'どのページにも操作にも移れる、文字を打ち込むポップアップ'
+notTheSameAs:
+  - entry: combobox
+    difference: 'a combobox sets a value in a form field, where a palette runs an action somewhere else'
+  - entry: search-field
+    difference: 'a search field looks up content, where a palette also finds and runs commands'
+  - entry: modal
+    difference: 'a modal holds a task, where a palette closes itself as soon as one command runs'
+usedFor: 'Code editors, design tools and admin apps use a command palette once they have more actions than menus can hold. A person opens it with a shortcut, types a few letters of what they want, and runs it without hunting through menus. It rewards frequent users most, so every command in it should also exist elsewhere in the interface.'
+checks:
+  - 'A documented shortcut opens the palette, and focus lands in its input at once.'
+  - 'Typing narrows the list as the person types, and the highlighted row is clearly marked.'
+  - 'Arrow keys move the highlight and Enter runs the highlighted command.'
+  - 'Escape closes the palette and focus returns to where it was before opening.'
+  - 'When nothing matches, the palette says so in words instead of showing an empty box.'
+read:
+  - title: 'Command Palette'
+    url: 'https://namethatui.com/web/command-palette'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'the heading "Command Palette" with "also called command menu, quick actions, launcher, command bar"'
+  - title: 'Command palette'
+    url: 'https://vocab.design/command-palette'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Command palette" with "also called command menu (shadcn), omnibar (blueprint), spotlight (mantine), quick open (vscode), launcher"'
+  - title: 'User interface'
+    url: 'https://code.visualstudio.com/docs/getstarted/userinterface'
+    publisher: 'Visual Studio Code'
+    kind: 'Documentation'
+    lookFor: 'the heading "Command Palette" and the line "The Command Palette provides access to many commands"'
+  - title: 'Command'
+    url: 'https://ui.shadcn.com/docs/components/command'
+    publisher: 'shadcn/ui'
+    kind: 'Documentation'
+    lookFor: 'the line "Command menu for search and quick actions"'
+see: []
+platform: any
+tier: 2
+search:
+  keywords:
+    - command menu
+    - omnibar
+    - launcher
+    - press
+    - key
+    - combination
+    - search
+    - box
+    - opens
+    - middle
+    - screen
+    - one
+    - you
+    - type
+    - what
+    - want
+    - do
+    - pick
+    - short
+    - list
+    - pop-up
+    - jump
+    - any
+    - page
+    - run
+    - action
+    - キーの組み合わせを押すと画面の真ん中に出てくる検索ボックス
+    - やりたいことを打ち込んで、短い一覧から選ぶ一つの入力欄
+    - どのページにも操作にも移れる、文字を打ち込むポップアップ
+---
+
+<EntryPage />

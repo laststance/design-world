@@ -1,0 +1,12 @@
+{
+  "id": "marquee--states",
+  "entry": "marquee",
+  "title": "Marquee states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A marquee strip at rest, running at three speeds, paused by hover, focus or a button, with and without its edge fade, its seam, a text ticker and the reduced-motion row.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "marquee/states.html"
+}

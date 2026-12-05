@@ -1,0 +1,594 @@
+<main class="sp" id="sp-top">
+  <h1>Inspector</h1>
+  <p class="lead">
+    A pane beside the work that shows the properties of whatever is selected.
+    Select another object and the whole pane changes.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Rest</h2>
+      <p class="note">
+        Choose Card or Button on the canvas and the inspector follows. Clear
+        selection empties it. The two groups open and close.
+      </p>
+      <div class="ins live">
+        <div
+          class="canvas"
+          role="radiogroup"
+          aria-label="Objects on the canvas"
+        >
+          <label class="ob o1"
+            ><input
+              class="vh"
+              id="in-a"
+              type="radio"
+              name="in-o"
+              checked
+            /><span>Card</span></label
+          >
+          <label class="ob o2"
+            ><input class="vh" id="in-b" type="radio" name="in-o" /><span
+              >Button</span
+            ></label
+          >
+          <label class="ob o3"
+            ><input class="vh" id="in-n" type="radio" name="in-o" /><span
+              >Clear selection</span
+            ></label
+          >
+        </div>
+        <div class="pane">
+          <p class="hint pn">
+            Nothing selected. Click an object to see its properties.
+          </p>
+          <div class="pa pa1">
+            <b>Card</b>
+            <details open>
+              <summary>Position</summary>
+              <label class="fld"
+                ><span>X</span
+                ><input type="text" inputmode="numeric" value="24" /></label
+              ><label class="fld"
+                ><span>Y</span
+                ><input type="text" inputmode="numeric" value="48"
+              /></label>
+            </details>
+            <details>
+              <summary>Fill</summary>
+              <p class="fill"><i class="sw s1"></i>#1D3558</p>
+            </details>
+          </div>
+          <div class="pa pa2">
+            <b>Button</b>
+            <details open>
+              <summary>Position</summary>
+              <label class="fld"
+                ><span>X</span
+                ><input type="text" inputmode="numeric" value="24" /></label
+              ><label class="fld"
+                ><span>Y</span
+                ><input type="text" inputmode="numeric" value="200"
+              /></label>
+            </details>
+            <details>
+              <summary>Fill</summary>
+              <p class="fill"><i class="sw s2"></i>#7CB7FF</p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Nothing selected</h2>
+      <p class="note">
+        The pane stays, empty, and names the action that fills it. A blank rail
+        would look broken.
+      </p>
+      <div class="pane lone" aria-hidden="true">
+        <p class="hint">
+          Nothing selected. Click an object to see its properties.
+        </p>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">
+        A group header lights up under the pointer. The second one is held on.
+      </p>
+      <div class="pane lone">
+        <details>
+          <summary>Position</summary>
+          <p class="hint">X 24, Y 48</p>
+        </details>
+        <details>
+          <summary class="is-hover">Fill (held on)</summary>
+          <p class="hint">#1D3558</p>
+        </details>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">
+        A blue ring on the header. The second one holds it on. Enter or Space
+        opens the group.
+      </p>
+      <div class="pane lone">
+        <details>
+          <summary>Position</summary>
+          <p class="hint">X 24, Y 48</p>
+        </details>
+        <details>
+          <summary class="is-focus">Fill (held on)</summary>
+          <p class="hint">#1D3558</p>
+        </details>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Mixed values</h2>
+      <p class="note">
+        With two objects selected, a value they share shows as is. A value that
+        differs says Mixed, not blank.
+      </p>
+      <div class="pane lone">
+        <b>2 objects</b>
+        <label class="fld"
+          ><span>X</span><input type="text" inputmode="numeric" value="24"
+        /></label>
+        <label class="fld"
+          ><span>Y</span
+          ><input type="text" inputmode="numeric" placeholder="Mixed"
+        /></label>
+        <p class="fill"><i class="sw mx"></i>Mixed fill</p>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Read-only and disabled</h2>
+      <p class="note">
+        On a locked object, X can be read and selected but not changed. Fill is
+        switched off.
+      </p>
+      <div class="pane lone">
+        <b>Card (locked)</b>
+        <label class="fld"
+          ><span>X</span><input type="text" value="24" readonly
+        /></label>
+        <label class="fld"
+          ><span>Fill</span><input type="text" value="#1D3558" disabled
+        /></label>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Error</h2>
+      <p class="note">
+        A value that cannot apply is marked with an icon, a red edge and a
+        sentence under it.
+      </p>
+      <div class="pane lone">
+        <b>Card</b>
+        <label class="fld bad"
+          ><span>Width</span
+          ><input
+            type="text"
+            inputmode="numeric"
+            value="0"
+            aria-invalid="true"
+            aria-describedby="in-err"
+        /></label>
+        <p class="err" id="in-err">
+          <span aria-hidden="true">!</span>Width must be 1 or more.
+        </p>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Loading</h2>
+      <p class="note">
+        The properties are on their way. Grey bars hold the places and a word
+        says what is happening.
+      </p>
+      <div class="pane lone" aria-hidden="true">
+        <p class="hint"><span class="arc"></span>Loading properties…</p>
+        <i class="bar"></i><i class="bar"></i>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .btn:hover:not(:disabled),
+  .sp .btn.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .sp .opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .arc {
+    display: inline-block;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #4a4a4a;
+    border-top-color: #7cb7ff;
+    border-radius: 50%;
+  }
+  .sp svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sp .segs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .seg {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .seg:hover,
+  .sp .seg.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .seg:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #1d3558;
+    box-shadow: inset 0 -3px 0 #7cb7ff;
+  }
+  .sp .seg:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .ins {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 8px;
+  }
+  .sp .canvas {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    padding: 12px;
+    border: 1px solid #6a6a6a;
+    border-radius: 10px;
+    background: radial-gradient(#2e2e2e 1px, transparent 1px) 0 0/16px 16px
+      #101010;
+  }
+  .sp .ob {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #8a8a8a;
+    border-radius: 8px;
+    background: #1f1f1f;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .o1 {
+    min-height: 72px;
+  }
+  .sp .o2 {
+    border-radius: 22px;
+  }
+  .sp .o3 {
+    border-style: dashed;
+    background: transparent;
+    color: #b3b3b3;
+  }
+  .sp .ob:hover {
+    border-color: #d4d4d4;
+  }
+  .sp .ob:has(input:checked) {
+    border-color: #7cb7ff;
+    box-shadow: 0 0 0 2px #7cb7ff;
+  }
+  .sp .ob:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 4px;
+  }
+  .sp .pane {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #6a6a6a;
+    border-radius: 10px;
+    background: #101010;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .sp .pane b {
+    font-size: 0.9375rem;
+  }
+  .sp .hint {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #b3b3b3;
+  }
+  .sp .live .pa,
+  .sp .live .pn {
+    display: none;
+  }
+  .sp .cell:has(#in-a:checked) .pa1,
+  .sp .cell:has(#in-b:checked) .pa2,
+  .sp .cell:has(#in-n:checked) .pn {
+    display: grid;
+  }
+  .sp .pa {
+    gap: 8px;
+  }
+  .sp details {
+    display: grid;
+    gap: 8px;
+  }
+  .sp summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 8px;
+    border-radius: 6px;
+    background: #1b1b1b;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  .sp summary::-webkit-details-marker {
+    display: none;
+  }
+  .sp summary::before {
+    content: '';
+    width: 0;
+    height: 0;
+    border: 5px solid transparent;
+    border-right: 0;
+    border-left: 8px solid #d4d4d4;
+  }
+  .sp details[open] > summary::before {
+    transform: rotate(90deg);
+  }
+  .sp summary:hover,
+  .sp summary.is-hover {
+    background: #2e2e2e;
+  }
+  .sp .fld {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .fld input {
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #8a8a8a;
+    border-radius: 8px;
+    background: #0a0a0a;
+    color: #f5f5f5;
+    font: inherit;
+  }
+  .sp .fld input::placeholder {
+    color: #c4c4c4;
+    opacity: 1;
+  }
+  .sp .fld input:read-only {
+    background: #1b1b1b;
+  }
+  .sp .fld input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .sp .fld.bad input {
+    border: 2px solid #ff9b9b;
+  }
+  .sp .err {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #ff9b9b;
+    font-weight: 600;
+  }
+  .sp .err span {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #ff9b9b;
+    color: #0a0a0a;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .sp .fill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+  .sp .sw {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    border: 1px solid #b3b3b3;
+    border-radius: 6px;
+  }
+  .sp .s1 {
+    background: #1d3558;
+  }
+  .sp .s2 {
+    background: #7cb7ff;
+  }
+  .sp .mx {
+    background: repeating-linear-gradient(
+      45deg,
+      #1d3558 0 4px,
+      #7cb7ff 4px 8px
+    );
+  }
+  .sp .bar {
+    display: block;
+    height: 20px;
+    border-radius: 6px;
+    background: #2a2a2a;
+  }
+  .sp .bar + .bar {
+    width: 60%;
+  }
+</style>

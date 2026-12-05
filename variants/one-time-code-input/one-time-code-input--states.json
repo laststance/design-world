@@ -1,0 +1,12 @@
+{
+  "id": "one-time-code-input--states",
+  "entry": "one-time-code-input",
+  "title": "Code input states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A real code field that takes typing and paste, plus its active box, hover, focus, complete, checking, wrong-code and locked states.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "one-time-code-input/states.html"
+}
