@@ -472,9 +472,9 @@ characters (`DW1112`).
     `leading-4` (16px) in a `leading-5` (20px) line. Where its face stands at a different distance from the baseline
     than the text's and its box is as tall as the line's, the line is a pixel taller on one machine; a box that lies
     inside the line's is not seen by it. Never `line-height: 0` on a block or a flex item: it collapses the box (a chip
-    was 4px high, a label 0px); only a word that stands inside a line, with no box of its own, can carry it. A chip
-    that stands beside a label is as tall as the label's line and centred with it (`items-center`), not on its
-    baseline.
+    was 4px high, a label 0px); only a word that stands inside a line, with no box of its own, can carry it
+    (`specimen-files.test.ts` lists the files that have one). A chip that stands beside a label is as tall as the
+    label's line and centred with it (`items-center`), not on its baseline.
   - Words in a picture are HTML over the drawing, in a box of a set width at a place of whole pixels, never SVG
     `<text>` in a scaled `viewBox`, whose box is at a fraction of a pixel.
   - A length is in pixels or `em`, not `ch`, `max-w-prose` or `translate(-50%)` of words: a `ch` comes to a different
