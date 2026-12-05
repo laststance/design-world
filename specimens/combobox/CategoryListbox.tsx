@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import type { ReactElement } from 'react'
 
+import { CheckIcon } from '../shared/popup-icons.tsx'
+
 import {
   COMBOBOX_LIST_CLASS,
   CREATE_OPTION_CLASS,
@@ -138,9 +140,7 @@ export function CategoryListbox({
               />
               {option.category.name}
               {option.category.id === activeId ? (
-                <span aria-hidden="true" className="ml-auto">
-                  ✓
-                </span>
+                <CheckIcon className="ml-auto size-4 shrink-0" />
               ) : null}
             </>
           )}

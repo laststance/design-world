@@ -1,7 +1,7 @@
 - main:
   - heading "Leading chip" [level=1]
-  - paragraph: The state is read first, in a chip at the start of the status line. The right end keeps the panel buttons and the stop.
-  - region "A screen with a bar along its top":
+  - paragraph: The state is read first, in a chip at the start of the menu bar's status line. The right end keeps the panel buttons and the stop.
+  - region "A screen with a menu bar along its top":
     - text: Playing
     - paragraph: Step 3 of 8 · Renaming invoices
     - button "Steps panel"

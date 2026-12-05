@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
+import { NextLevelIcon, PreviousLevelIcon } from '../shared/popup-icons.tsx'
 import { RadioRow } from '../shared/RadioRow.tsx'
 
 import {
@@ -86,7 +87,7 @@ export default function PeriodNavigator(): ReactElement {
                   }}
                   type="button"
                 >
-                  <span aria-hidden="true">‹</span>
+                  <PreviousLevelIcon className="size-4" />
                 </button>
                 <span className={NAVIGATOR_LABEL_CLASS}>
                   {navigatorLabelOf(state)}
@@ -101,7 +102,7 @@ export default function PeriodNavigator(): ReactElement {
                   }}
                   type="button"
                 >
-                  <span aria-hidden="true">›</span>
+                  <NextLevelIcon className="size-4" />
                 </button>
               </div>
               <RadioRow
@@ -135,7 +136,7 @@ export default function PeriodNavigator(): ReactElement {
                 }}
                 type="button"
               >
-                <span aria-hidden="true">↺</span>
+                <ResetIcon />
                 Reset
               </button>
             </div>
@@ -143,5 +144,29 @@ export default function PeriodNavigator(): ReactElement {
         />
       </FilterPage>
     </AppScreen>
+  )
+}
+
+/**
+ * The turn-back arrow of the Reset button: drawn, not typed as a character, because the page's face lacks the character and
+ * a machine draws it in its own face at its own width, which moves what stands beside it.
+ *
+ * @returns The icon, hidden from assistive technology, since the button's own words say what it does.
+ */
+function ResetIcon(): ReactElement {
+  return (
+    <svg
+      aria-hidden="true"
+      className="size-4 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="2.5"
+      viewBox="0 0 24 24"
+    >
+      <path d="M4 12a8 8 0 1 0 2.6-5.9" />
+      <path d="M4 4v5h5" />
+    </svg>
   )
 }

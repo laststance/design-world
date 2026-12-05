@@ -243,6 +243,58 @@ function spreadOf(positions: readonly number[]): number {
     : Math.max(...positions) - Math.min(...positions)
 }
 
+/** How an opened popover sits in its box: how much of its content it scrolls, and whether Done lies inside it. */
+interface PopoverFit {
+  readonly scrolledPx: number
+  readonly isDoneInside: boolean
+}
+
+/**
+ * Opens a filter popover, waits until its entrance has ended, and reads how its content sits in the box.
+ *
+ * @param page - The page, with a variant that has a popover open.
+ * @param opener - The name of the button that opens the popover.
+ * @param press - How the button is pressed: a click of a mouse or a tap of a finger.
+ * @returns How many pixels of content the box scrolls (0 when all of it shows) and whether the Done button lies wholly
+ * inside the box.
+ */
+async function popoverFitAfter(
+  page: Page,
+  opener: RegExp,
+  press: (button: Locator) => Promise<void>,
+): Promise<PopoverFit> {
+  await press(page.getByRole('button', { name: opener }))
+  const popup = page.getByRole('dialog')
+  await expect(popup).toBeVisible()
+  // The entrance has ended, so that the box is measured at its own size and not at 95 % of it
+  await page.evaluate(async () => {
+    await new Promise((resolve) => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(resolve)
+      })
+    })
+    await Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((animation) => animation instanceof CSSTransition)
+        .map(async (animation) => animation.finished),
+    )
+  })
+  return popup.evaluate((box) => {
+    const boxRect = box.getBoundingClientRect()
+    const doneRect = Array.from(box.querySelectorAll('button'))
+      .find((button) => button.textContent === 'Done')
+      ?.getBoundingClientRect()
+    return {
+      scrolledPx: box.scrollHeight - box.clientHeight,
+      isDoneInside:
+        doneRect !== undefined &&
+        doneRect.top >= boxRect.top &&
+        doneRect.bottom <= boxRect.bottom,
+    }
+  })
+}
+
 test.describe('with a mouse, on a laptop', () => {
   test.use({
     viewport: { width: 1280, height: 900 },
@@ -309,6 +361,27 @@ test.describe('with a mouse, on a laptop', () => {
     expect(new Set(widths)).toEqual(new Set([176]))
   })
 
+  for (const [variant, opener] of [
+    ['filter-chips', /^Filter/u],
+    ['view-menu', /^View/u],
+  ] as const) {
+    test(`the ${variant} popover shows all its choices and its Done button without a scroll in a window 720 px high`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.setViewportSize({ width: 1280, height: 720 })
+      await openInWindow(page, variant)
+
+      // Act
+      const fit = await popoverFitAfter(page, opener, async (button) => {
+        await button.click()
+      })
+
+      // Assert
+      expect(fit).toEqual({ scrolledPx: 0, isDoneInside: true })
+    })
+  }
+
   test('the period navigator holds the longest week name of five years inside its box, clear of the arrows', async ({
     page,
   }) => {
@@ -353,6 +426,26 @@ test.describe('with a finger, on a phone', () => {
     hasTouch: true,
     isMobile: true,
   })
+
+  for (const [variant, opener] of [
+    ['filter-chips', /^Filter/u],
+    ['view-menu', /^View/u],
+  ] as const) {
+    test(`the ${variant} popover shows all its choices and its Done button without a scroll on a phone, 390 by 844 px`, async ({
+      page,
+    }) => {
+      // Arrange
+      await openInWindow(page, variant)
+
+      // Act
+      const fit = await popoverFitAfter(page, opener, async (button) => {
+        await button.tap()
+      })
+
+      // Assert
+      expect(fit).toEqual({ scrolledPx: 0, isDoneInside: true })
+    })
+  }
 
   // Each span the navigator steps by
   for (const span of ['Month', 'Week']) {

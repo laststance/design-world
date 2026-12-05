@@ -81,6 +81,72 @@ function inBetweenOpacities(frames: readonly ListLook[]): number[] {
   ]
 }
 
+/** How a Base UI popup was drawn on one frame of a sample: how opaque and how high. */
+interface PopupLook {
+  readonly opacity: number
+  readonly heightPx: number
+}
+
+/**
+ * Looks at the picker's popup on every frame for a while, while the test does something. The popup is a Base UI one,
+ * which is out of the page while it is closed, so a frame holds a look only while it is in the page.
+ *
+ * @param page - The page.
+ * @param action - What the test does while the page is looked at.
+ * @returns One look for each frame in which the popup was in the page.
+ */
+async function popupFramesWhile(
+  page: Page,
+  action: () => Promise<void>,
+): Promise<PopupLook[]> {
+  const SAMPLE_MS = 600
+  const sampling = page.evaluate(
+    async (durationMs) =>
+      new Promise<PopupLook[]>((resolve) => {
+        const frames: PopupLook[] = []
+        const startedAt = performance.now()
+        const look = (): void => {
+          // The popup is the Base UI element that holds the list: the list inside it takes its opacity and its scale
+          const popup = document.querySelector('[data-specimen-overlay]')
+          // A closed popup is not in the page
+          if (popup instanceof HTMLElement) {
+            frames.push({
+              opacity: Number(getComputedStyle(popup).opacity),
+              // The layout height, which a scale does not change
+              heightPx: popup.offsetHeight,
+            })
+          }
+          // Looking goes on until the time is up
+          if (performance.now() - startedAt < durationMs) {
+            requestAnimationFrame(look)
+          } else {
+            resolve(frames)
+          }
+        }
+        requestAnimationFrame(look)
+      }),
+    SAMPLE_MS,
+  )
+  await action()
+  return sampling
+}
+
+/**
+ * Lists the opacities, strictly between 0 and 1, that a popup was drawn with across a sample.
+ *
+ * @param frames - The frames of a sample.
+ * @returns The distinct in-between opacities, to two decimals.
+ */
+function inBetweenPopupOpacities(frames: readonly PopupLook[]): number[] {
+  return [
+    ...new Set(
+      frames
+        .map((frame) => Math.round(frame.opacity * 100) / 100)
+        .filter((opacity) => opacity > 0 && opacity < 1),
+    ),
+  ]
+}
+
 /**
  * Runs axe on the page as it stands and says what it finds, one line for each violated rule.
  *
@@ -89,6 +155,21 @@ function inBetweenOpacities(frames: readonly ListLook[]): number[] {
  * @returns `<state>: <rule id>, <how many elements>` for each violation; none when axe finds nothing.
  */
 async function violationsIn(page: Page, state: string): Promise<string[]> {
+  // The transitions that the last change started end first: a layer that is part way through a fade is a colour axe would judge
+  await page.evaluate(async () => {
+    // Two frames first, so that a transition that the change has to start is running when the animations are asked for
+    await new Promise((resolve) => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(resolve)
+      })
+    })
+    await Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((animation) => animation instanceof CSSTransition)
+        .map(async (animation) => animation.finished),
+    )
+  })
   const results = await axeResultsOf(page)
   return results.violations.map(
     (violation) =>
@@ -188,6 +269,57 @@ test.describe('with a mouse and a keyboard, on a laptop', () => {
         .filter((frame) => frame.opacity === 0)
         .map((frame) => frame.visibility),
     ).not.toContain('visible')
+  })
+
+  test('the Picker footer popup fades in from 95 % of its size with a box that does not grow, and fades out on Escape, as the other popups do', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/specimens/combobox--picker-footer')
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-specimen-ready',
+      '',
+    )
+    const trigger = page.getByRole('combobox', { name: 'Active category' })
+
+    // Act
+    const entering = await popupFramesWhile(page, async () => {
+      await trigger.click()
+    })
+    await expect(page.getByRole('listbox')).toBeVisible()
+    await page.waitForTimeout(400)
+    const leaving = await popupFramesWhile(page, async () => {
+      await page.keyboard.press('Escape')
+    })
+
+    // Assert
+    expect(inBetweenPopupOpacities(entering).length).toBeGreaterThanOrEqual(2)
+    expect(inBetweenPopupOpacities(leaving).length).toBeGreaterThanOrEqual(2)
+    // The popup is as high on its first frame as on its last: its box does not grow while it fades in
+    const heights = entering.map((frame) => frame.heightPx)
+    expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(1)
+  })
+
+  test('the Picker footer popup shows and goes at once under reduced motion', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/specimens/combobox--picker-footer')
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-specimen-ready',
+      '',
+    )
+    const trigger = page.getByRole('combobox', { name: 'Active category' })
+
+    // Act
+    const entering = await popupFramesWhile(page, async () => {
+      await trigger.click()
+    })
+    await expect(page.getByRole('listbox')).toBeVisible()
+
+    // Assert
+    expect(inBetweenPopupOpacities(entering)).toEqual([])
   })
 
   test('the arrow keys move the highlight in the Create inline list and Enter takes the row, and a press on a row of the list takes it', async ({

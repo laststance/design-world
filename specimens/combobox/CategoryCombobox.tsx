@@ -1,6 +1,8 @@
 import { useId, useMemo, useState } from 'react'
 import type { ActionDispatch, KeyboardEvent, ReactElement } from 'react'
 
+import { ChevronDownIcon } from '../shared/popup-icons.tsx'
+
 import {
   CATEGORY_FIELD_CLASS,
   COMBOBOX_CHEVRON_CLASS,
@@ -159,7 +161,7 @@ export function CategoryCombobox({
           tabIndex={-1}
           type="button"
         >
-          <span aria-hidden="true">▾</span>
+          <ChevronDownIcon className="size-4" />
         </button>
         <CategoryListbox
           activeId={active.id}

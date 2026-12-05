@@ -55,7 +55,7 @@ const RING_LAYERS: readonly FadeLayer[] = [
     node: (
       <svg
         aria-hidden="true"
-        className="absolute inset-0 size-11 motion-safe:animate-spin"
+        className="absolute -inset-px size-11 motion-safe:animate-spin"
         viewBox="0 0 44 44"
       >
         <circle

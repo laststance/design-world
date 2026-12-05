@@ -1,7 +1,7 @@
 - main:
   - heading "Overflow" [level=1]
-  - paragraph: Panel buttons fold into one more button. Hover, press or focus it to fan them out. The state pill stays in view.
-  - region "A screen with a bar along its top":
+  - paragraph: The menu bar's panel buttons fold into one more button. Hover, press or focus it to fan them out. The state pill stays in view.
+  - region "A screen with a menu bar along its top":
     - paragraph: Step 3 of 8 · Renaming invoices
     - button "More controls."
     - button "Playing. Stop the macro"

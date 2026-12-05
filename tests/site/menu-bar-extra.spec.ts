@@ -145,6 +145,21 @@ function standOf(controls: readonly Placed[]): Record<string, string> {
  * @returns `<state>: <rule id>, <how many elements>` for each violation; none when axe finds nothing.
  */
 async function violationsIn(page: Page, state: string): Promise<string[]> {
+  // The transitions that the last change started end first: a layer that is part way through a fade is a colour axe would judge
+  await page.evaluate(async () => {
+    // Two frames first, so that a transition that the change has to start is running when the animations are asked for
+    await new Promise((resolve) => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(resolve)
+      })
+    })
+    await Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((animation) => animation instanceof CSSTransition)
+        .map(async (animation) => animation.finished),
+    )
+  })
   const results = await axeResultsOf(page)
   return results.violations.map(
     (violation) =>
