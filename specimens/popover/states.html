@@ -283,6 +283,12 @@
   .sp .btn::-webkit-details-marker {
     display: none;
   }
+  /* A trigger with an arrow has one width of its own, so that the arrow stands in the same place whatever the width of
+     the label. */
+  .sp .btn:has(> .dn) {
+    min-width: 9.5rem;
+    justify-content: space-between;
+  }
   .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #b3b3b3;
