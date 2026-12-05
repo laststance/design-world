@@ -96,7 +96,8 @@ interface ValueSliderProps {
  * Slider, which follows the WAI-ARIA Authoring Practices slider pattern (`role="slider"` on the thumb's input, the
  * arrow keys, Page Up and Page Down, Home and End, and a value text). Its value text says the value in words.
  *
- * The thumb is 24 px for a mouse and 44 px for a finger, with a smaller mark drawn inside it.
+ * The thumb is 24 px for a mouse and 44 px for a finger, with a smaller mark drawn inside it. It is rendered as a `<label>`
+ * round Base UI's hidden input, which is the thumb's stop: the label is what a reader sees where the focus is.
  *
  * @param props - The label, the value, its range and steps, whether it is disabled, how it says a value, and what it tells.
  * @returns The slider.
@@ -152,6 +153,7 @@ function ValueSlider({
           <Slider.Thumb
             className={SLIDER_THUMB_CLASS}
             getAriaValueText={(_formatted, current) => words(current)}
+            render={<label />}
           >
             <span className={SLIDER_MARK_CLASS} />
           </Slider.Thumb>

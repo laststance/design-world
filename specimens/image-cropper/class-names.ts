@@ -14,12 +14,24 @@
 export const LAYOUT_CLASS =
   'grid gap-5 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start'
 
-/** The stage: the picture's frame, with the picture, the crop box and the handles drawn over each other. */
+/**
+ * The room round the stage: a handle on the picture's edge stands half outside the stage, so the room keeps all of its
+ * press inside the page. On a touch screen a handle is 44 px, so 22 px of it lie outside the stage: 22 px above and below,
+ * and 6 px at each side, where the page's own 16 px padding makes up the rest.
+ */
+export const STAGE_ROOM_CLASS =
+  'any-pointer-coarse:px-1.5 any-pointer-coarse:py-[22px] py-3'
+
+/**
+ * The stage: the picture's frame, with the picture, the crop box and the handles drawn over each other. It does not clip,
+ * so that a handle on the picture's edge keeps the whole of its press; the picture and the cover round their own corners.
+ */
 export const STAGE_CLASS =
-  'relative mx-auto select-none overflow-hidden rounded-lg outline-1 outline-white/15 bg-neutral-900 touch-pan-y'
+  'relative mx-auto select-none rounded-lg outline-1 outline-white/15 bg-neutral-900 touch-pan-y'
 
 /** The picture and its shade, under the crop box: they take no press, so the stage's own press and scroll stay. */
-export const STAGE_SVG_CLASS = 'pointer-events-none absolute inset-0 size-full'
+export const STAGE_SVG_CLASS =
+  'pointer-events-none absolute inset-0 size-full overflow-hidden rounded-lg'
 
 /**
  * The crop box's move area: the whole box. A finger that starts here moves the box, so the page does not scroll under
@@ -122,10 +134,12 @@ export const SLIDER_INDICATOR_CLASS = 'rounded-full bg-neutral-100'
 
 /**
  * A slider's thumb: a 44 px square for a finger on a touch screen and 24 px for a mouse, with the drawn mark inside it
- * (the thumb's own fill is clear, so the mark is what is seen).
+ * (the thumb's own fill is clear, so the mark is what is seen). Base UI's input stands in the thumb, hidden: it is made a
+ * pixel square and placed in the thumb (its own style fills the window), so that it is a hidden stop that the thumb, which
+ * the cropper renders as a `<label>`, draws.
  */
 export const SLIDER_THUMB_CLASS =
-  'group flex size-6 any-pointer-coarse:size-11 items-center justify-center outline-none select-none'
+  'group flex size-6 any-pointer-coarse:size-11 items-center justify-center outline-none select-none [&>input]:absolute! [&>input]:size-px!'
 
 /** The drawn mark of a slider's thumb, which the focus outlines. */
 export const SLIDER_MARK_CLASS =
@@ -135,9 +149,9 @@ export const SLIDER_MARK_CLASS =
 export const SWITCH_ROW_CLASS =
   'flex min-h-9 any-pointer-coarse:min-h-11 cursor-pointer items-center gap-3 text-sm text-neutral-100'
 
-/** The switch's track. */
+/** The switch's track: 24 px tall to look at, with a stretched `::after` that gives a finger 44 px. */
 export const SWITCH_CLASS =
-  'relative flex h-6 w-11 shrink-0 items-center rounded-full border border-white/30 bg-white/10 p-0.5 data-checked:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 motion-safe:transition-colors motion-safe:duration-150'
+  'relative flex h-6 w-11 shrink-0 items-center rounded-full after:absolute after:inset-x-0 any-pointer-coarse:after:-inset-y-3 border border-white/30 bg-white/10 p-0.5 data-checked:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 motion-safe:transition-colors motion-safe:duration-150'
 
 /** The switch's knob. */
 export const SWITCH_KNOB_CLASS =
@@ -156,7 +170,7 @@ export const CAPTION_CLASS = 'text-sm text-neutral-300'
 
 /** The layer over the stage while the picture loads or has failed: it stands where the picture was. */
 export const COVER_CLASS =
-  'absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-neutral-900 px-4 text-center'
+  'absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 rounded-lg bg-neutral-900 px-4 text-center'
 
 /** The pulse of a loading picture's skeleton. */
 export const SKELETON_CLASS =
