@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 
 import {
   axeSentences,
+  contextOptionsOf,
   errorSentence,
   expectedLoads,
   inParallel,
@@ -185,7 +186,13 @@ test('names five missing pages and counts the rest, and says nothing of a deploy
 
 test('finds no fault in a page that answers 200 and fits the window, with no axe violation and no error', () => {
   // Arrange
-  const observation = { status: 200, axe: [], overflowPx: 0, errors: [] }
+  const observation = {
+    status: 200,
+    axe: [],
+    overflowPx: 0,
+    furthest: null,
+    errors: [],
+  }
 
   // Act
   const problems = observationProblems(observation)
@@ -200,6 +207,7 @@ test('finds every fault of a page that answers 404, breaks an axe rule, is wider
     status: 404,
     axe: ['color-contrast (serious) on 2 nodes, first .hint'],
     overflowPx: 13,
+    furthest: 'a.entry-source-title "Ornament" right=403',
     errors: ['Failed to load resource', 'TypeError: x is undefined'],
   }
 
@@ -210,7 +218,7 @@ test('finds every fault of a page that answers 404, breaks an axe rule, is wider
   expect(problems).toEqual([
     'The page answered 404, not 200.',
     'axe: color-contrast (serious) on 2 nodes, first .hint',
-    'The page is 13px wider than the window.',
+    'The page is 13px wider than the window, furthest a.entry-source-title "Ornament" right=403.',
     'Error in the page: Failed to load resource',
     'Error in the page: TypeError: x is undefined',
   ])
@@ -218,7 +226,13 @@ test('finds every fault of a page that answers 404, breaks an axe rule, is wider
 
 test('says that a page that never answered answered nothing', () => {
   // Arrange
-  const observation = { status: null, axe: [], overflowPx: 0, errors: [] }
+  const observation = {
+    status: null,
+    axe: [],
+    overflowPx: 0,
+    furthest: null,
+    errors: [],
+  }
 
   // Act
   const problems = observationProblems(observation)
@@ -517,6 +531,7 @@ test('describes a page that could not be read as no answer, with the errors it h
     status: null,
     axe: [],
     overflowPx: 0,
+    furthest: null,
     errors: [
       'Failed to load resource',
       'The page could not be read: Timeout 45000ms exceeded.',
@@ -744,4 +759,55 @@ test('runs nothing and ends for no items', async () => {
 
   // Assert
   expect(seen).toEqual([])
+})
+
+test('opens the phone width of Chromium and WebKit as a phone: a mobile window with a touch screen, as a coarse pointer needs', () => {
+  // Arrange
+  const phone = {
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    deviceScaleFactor: 3,
+  }
+
+  // Act
+  const chromium = contextOptionsOf('chromium', 390)
+  const webkit = contextOptionsOf('webkit', 390)
+
+  // Assert
+  expect([chromium, webkit]).toEqual([phone, phone])
+})
+
+test('opens the phone width of Firefox with a touch screen alone, since its Playwright build has no mobile mode', () => {
+  // Arrange
+
+  // Act
+  const firefox = contextOptionsOf('firefox', 390)
+
+  // Assert
+  expect(firefox).toEqual({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+  })
+})
+
+test('opens the tablet and the laptop width as desktop windows in every engine, with the fine pointer they had', () => {
+  // Arrange
+
+  // Act
+  const windows = [768, 1280].flatMap((width) =>
+    (['chromium', 'firefox', 'webkit'] as const).map((engine) =>
+      contextOptionsOf(engine, width),
+    ),
+  )
+
+  // Assert
+  expect(windows).toEqual([
+    { viewport: { width: 768, height: 844 } },
+    { viewport: { width: 768, height: 844 } },
+    { viewport: { width: 768, height: 844 } },
+    { viewport: { width: 1280, height: 844 } },
+    { viewport: { width: 1280, height: 844 } },
+    { viewport: { width: 1280, height: 844 } },
+  ])
 })
