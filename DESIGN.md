@@ -19,14 +19,21 @@ time out instead of taking its token.
 - The site's own words follow three rules, which the catalog holds every page and variant file to ("The site's words"): a title in sentence case, the straight marks of quotation, British spelling in a sentence.
 - Links, lists and chips show only what is live: nothing links to a section or an area with nothing published. A list
   with nothing published reads "Nothing is published yet.", and no words above it invite the reader in: the home
-  page's list stands under "Pattern library", a name that holds with rows and without. Words that lead into a list
-  name the step it leads to: the home page's rows open areas, so they stand under "Choose an area to find a pattern."
+  page's list stands under "Atlas", the one name the top bar, the footer, the 404 and the Atlas index give the list of
+  areas, a name that holds with rows and without. Words that lead into a list name the step it leads to: the home
+  page's rows open areas, so they stand under "Choose an area to find a pattern."
 - Directions hold at every width: words that send the reader to a part of a page name the part ("the sources under
   Read"), never the side of the screen it stands on, since the Used for text and the checks stand beside the stage only
   in a wide window. They name the page they are about first, promise only what every such page gives (an entry page always
   has its Used for and its checks; its stage comes only with a variant the build shows, and Read only with sources), and
   stand only where the reader can reach that page: the home page's directions, "On an entry page, read what the thing is used for and
-  its checks.", show only while its list links an area; with nothing published the home page says so and no more.
+  its checks.", show only while its list links an area, in the one paragraph that leads into the list ("Choose an area to
+  find a pattern. On an entry page, read what the thing is used for and its checks."); with nothing published the home
+  page says so and no more.
+- A sentence stands under the heading of its section. Above the first heading stand only the opening (the headline, the
+  lead and the facts) and the stage of the home page ("Home's parts"); every other sentence of a front door is inside a
+  section that has a heading, never loose between two blocks (`tests/site/front-doors.spec.ts` walks the home page for a
+  paragraph outside them).
 - The site's own frame moves, and shows it: a page arrives block by block, a title travels between an index row and
   its page, the stage slides from one variant to the next (a press that can be repeated quickly, such as a tab or a
   held arrow key, takes 240ms at most), a control answers the press. All of it only under
@@ -256,8 +263,17 @@ same tag (`<HomePage />`, `<AtlasAreas />`), so that the copy and the page canno
 
 - **The opening** holds, from the top: where the page has a section to name, the eyebrow ("Atlas"; 14px, the second grey);
   the page's one headline (the doc title step, the display step from 64rem, at most 880px wide); one sentence (17px, the
-  second grey, at the measure); a line of facts (14px, the third grey, a dot between facts); and the page's actions, pills
-  12px apart in a row in the middle, **one white pill at most**.
+  second grey, at the measure, balanced with `text-wrap: balance` so that no last line is a word or two: a centred lead is
+  always balanced); a line of facts (14px, the third grey, a dot between facts); the search field, where the page has
+  one; and the page's actions, pills 12px apart in a row in the middle, **one white pill at most**.
+- **The search field** (`features/page-opening/SearchField.astro`, shared by the home page and the "Page not found" page):
+  a button in the shape of a field that says what the search dialog's own field says and opens that dialog, by the mouse,
+  by Enter and Space, and by a tap. On the home page it stands 32px under the facts, in the middle, at most 36rem wide (the
+  whole column on a phone), on the third surface, with the pills 24px under it (`features/home/home.css` says where it
+  stands; the field's look is its own style sheet). It is no white control.
+- **The order of the home page** is the headline, the lead, the facts, the field, the pills, the stage ("Home's parts",
+  48px under the pills), the section "Atlas" (its heading, the one paragraph that leads into its rows, then the rows) and
+  the section "Decisions".
 - **The facts come from the catalog**: how many entries in how many areas, how many variants, how many decisions. No number
   is written out. With nothing published the facts go, and so does every pill that would lead to an empty place (each asks
   `isLive`); the page says "Nothing is published yet." in the place of its lists.
@@ -271,16 +287,15 @@ same tag (`<HomePage />`, `<AtlasAreas />`), so that the copy and the page canno
   underlined under the pointer), then the area, origin and platform (14px, the second grey); the whole tile is one link
   that opens the entry on that variant. The tile's picture is no control, and its alternative text is empty, since the
   link's words name it. The first pictures, the ones in the first screen, load at once; the others as the page scrolls.
-  - **The home page** shows three stills under the opening: the first across two thirds of the column from 64rem with the
-    two others stacked beside it; from 40rem the first across the whole width and the two others side by side; a phone
-    stacks them. The variants are named in `features/home/home-view.ts`, and one that is not published or has no still
-    leaves the row without it.
+  - **The home page** is the exception: its picture is a piece that runs, the stage "Try the parts" ("Home's parts"),
+    and it has no still and no `img`. A page says each thing once, and a recorded window scaled to a third showed nothing
+    of what the parts do.
   - **The Atlas** shows one tile for each live area, in the Atlas's order: one across on a phone, two from 40rem, three from
     64rem. Its still is the first wide still of the area's entry that has the most variants (a rule over the catalog, never a
     list of names, so that a new entry is considered at once). The tile holds the still, the area's name as the link (22px,
     weight 500), the number of entries (14px, the third grey) and the area's sentence (17px, the second grey, at the
     measure).
-- **An area is a name, a sentence and a count** wherever a list shows one: the home page's "Pattern library" (rows, in two
+- **An area is a name, a sentence and a count** wherever a list shows one: the home page's "Atlas" list (rows, in two
   columns from 48rem: "Link rows"), the Atlas's tiles and the lead of the area's own index page. The sentence is
   `AREA_DESCRIPTIONS` of `lib/schemas.ts`, written once in the site's own words, and each area's index page says the same
   sentence as its `description` (`lib/area-descriptions.test.ts` fails when one differs, when an area has none and when two
@@ -290,9 +305,62 @@ same tag (`<HomePage />`, `<AtlasAreas />`), so that the copy and the page canno
   under them while there are more. No section stands while no decision is published. An entry page links the decisions that
   compare it ("The entry page").
 - **Proof.** `tests/site/front-doors.spec.ts` opens both pages at 390, 768 and 1280px and holds the headline and its step,
-  the one white pill, the stills that load, the sentence of each area, the link to the decision, axe and the page's width;
+  the one white pill, the stage on the home page and the stills on the Atlas, the sentence of each area, the link to the decision, axe and the page's width;
   `tests/site/shell.spec.ts` counts the white controls of every page of the build; `features/home/home-view.test.ts` and
   `features/indexes/atlas-view.test.ts` hold what the catalog gives each page.
+
+## Home's parts
+
+The stage of the home page (`features/home/HomeParts.astro`): a piece of the home page's own that runs under the opening, so
+that the first screen of the site shows parts working and not a picture of them. It is plain markup with native controls
+and one small script. It is no specimen: it loads nothing from `specimens/` and no React, and a specimen's code stays
+on the page of its own entry ("Each page loads the code of its own specimen only").
+
+- **The form.** A made-up form of seed packets, "Seed packets" (nothing of a real product), in a panel on the first surface
+  (`--s1`) with a 1px `--line` border and the panel radius (`--r-panel`). Its six parts stand in two columns from 40rem and
+  in one on a phone: a Segmented control (Packet size: Small, Medium, Large), a Stepper (How many, 1 to 9), a Slider
+  (Water per week), a Switch (Reminders), a Checkbox (Gift note) and a Progress bar ("n of 5 parts tried"). Each part is
+  a block: the form's own label at the left, the part's name in the Atlas at the right as a link to its entry (14px, the
+  third grey and underlined, white while the part is the one named), and the control under them.
+- **Names come from the entries.** A part's name, its one-sentence definition and its address are the entry's
+  (`features/home/home-parts-view.ts` reads them from the catalog by entry id); the page writes out only the form's own
+  words. A part whose entry is not published is not drawn, the Progress bar is not drawn while no other part is, and with
+  no part published the stage is not drawn at all. The count says "n of m parts tried" for the m parts that are drawn.
+- **The caption** stands under the parts, over a 1px `--line` rule. It holds the intro, "Try the parts. Each one is named as
+  you reach it.", and for each part its name (the 22px step) and its definition (17px, the second grey, at the measure),
+  all in **one cell of a grid**: the tallest sets the height, the others are `visibility: hidden`, so that nothing moves
+  as the caption changes. A part is reached by a mouse's pointer passing over it, by the keyboard's focus, by a press and
+  by a tap; it is then marked `data-active` and its caption is the one that is drawn. The caption stays on the part last
+  reached when the pointer leaves, so that it never blanks between two parts. Without a script it stays at the intro.
+- **The count.** The Progress bar fills by the number of different other parts the reader has changed (`data-tried` on
+  each), a part counting once however often it is changed, and its label says so in words.
+- **Controls.** Every control is native and answers the mouse, the keyboard (Tab, the arrow keys, Space) and a finger: radio
+  buttons, two buttons round an `output`, `input[type=range]`, `input[type=checkbox][role=switch]`, `input[type=checkbox]`
+  and `progress`. The stepper's buttons are `disabled` at 1 and at 9, and the one that reaches its end hands the keyboard's
+  place to the other. A radio, a switch and a checkbox are an `input` laid, unseen (`opacity: 0`), over the whole of its
+  control, so that a press, a tap and a key land on the input itself and the target is 44 by 44px or more; the face beside
+  it is what the reader sees, and the page's double focus ring is drawn on the face (`input:focus-visible ~ .home-face`).
+- **State is never colour alone.** The chosen segment is lighter and underlined; the switch's knob moves from one end to the
+  other, the track turns light and the word says "On" or "Off"; the checkbox holds a mark and says "Added" or "None"; a
+  button at its end is dimmed and disabled; the bar is as long as the count and says it.
+- **Tokens.** The panel and the controls take the site's greys: the track and the box `--s3`, the button and the lifted
+  segment `--s4` and `--line-2`, marks and the knob `--fg-2`; no control is white (`tests/site/shell.spec.ts` counts the white
+  controls of every page). The radii are `--r-card` for a track and `--r-media` for what stands on it: no control takes the
+  pill's. Every margin, padding and gap is a step of the spacing scale, every size of type a step of the type scale and every
+  time a duration of the theme.
+- **Feedback.** A hover shows only under `@media (hover: hover)`; the press shade, `filter: brightness(var(--press-brightness))`,
+  stands outside the motion block, and the stepper's buttons take it from the theme's list of controls. The knob's
+  slide, the caption's fade and the bar's fill stand under `prefers-reduced-motion: no-preference`; under reduced motion
+  every state still shows.
+- **Script.** One module, `features/home/home-parts.ts`, bundled for the home page alone, with its listeners on the
+  document and all its state in the page's own marks (`data-active`, `data-tried`, the stepper's value and the bar's value),
+  so that a stage that a swap of the client router brings is answered with no second call. Home's script grows by 4 KB at most
+  and its images fall to none. Where no script runs (`@media (scripting: none)`) the radios, the slider, the switch and the
+  checkbox still work and the stepper and the count, which need it, are not drawn.
+- **Proof.** `features/home/home-parts-view.test.ts` holds what the catalog gives the stage, `features/home/home-parts.test.ts`
+  the marking, the count and the stepper, `tests/site/home-parts.spec.ts` each part by mouse, by keyboard and by touch,
+  the caption that moves nothing, the count, reduced motion, axe and the page's width, and `tests/site/front-doors.spec.ts`
+  the home page's order and that no sentence stands outside a heading.
 
 ## The "Page not found" page
 
@@ -489,7 +557,7 @@ patterns too, each with a section of its own.
 
 ### Link rows
 
-Used by: the home page's list of areas (`features/indexes/LiveContents.astro`), the decisions' rows of the home page and the
+Used by: the home page's list of areas, "Atlas" (`features/indexes/LiveContents.astro`), the decisions' rows of the home page and the
 Atlas index (`DecisionLinks.astro`), each area's index (`AreaEntries.astro`) and the licence page's links
 (`features/licence/LicenceLinks.astro`). All draw their rows with `features/indexes/LinkRows.astro`. The Decisions section
 of an entry page (`features/entry/EntryDecisions.astro`) is the same row in the entry's own sheet
@@ -511,9 +579,11 @@ press, and keeps the page's double ring on its title's words, so that focus and 
 - Under the pointer or the keyboard the row lifts, as "Focus and motion" says: a lighter shade with a ring, an arrow at
   its end, a rise of 3px. All of it only under `prefers-reduced-motion: no-preference`.
 - Words that lead into the list carry the class `list-lead`, which has them arrive before the rows, and show only while
-  the list has rows. An empty list reads "Nothing is published yet." (see "Rules").
+  the list has rows; they are one paragraph, never two blocks (the home page's: "Choose an area to find a pattern. On an
+  entry page, read what the thing is used for and its checks."). An empty list reads "Nothing is published yet." (see "Rules").
 - Only the words of the title carry the name that the page they open shares (`lib/shared-transitions.ts`), never the
-  link, which takes a press while they move.
+  link, which takes a press while they move. A row whose page takes no title from it carries none: the home page's rows
+  of areas ("Focus and motion").
 
 ### Section head with its count
 
@@ -891,6 +961,11 @@ the movement is; the stage's switch, which a script runs, keeps its own time (24
   words never show on each other: the title crosses no block (above), and "you are here", whose words change as it
   moves (Components, then Drawer), shows the picture of the row it leaves until it is half way and the picture of the
   row it opens from then on, never both.
+- **A shared title name stands on one front door only.** The title of an area (`area-title-<id>`) is carried by the Atlas's
+  tiles alone, where it travels to the area's own headline. The home page's rows of areas carry none
+  (`homeAreaRows` of `features/indexes/index-lists.ts`, held by its test and by `tests/site/motion.spec.ts`), so that a
+  move from the home page to the Atlas shows no names travelling before the page arrives: with the name on both doors the
+  thirteen area names crossed the headline (the review's F13, frame 11 of a 25 fps video).
 - A switch of variant (`entry-page.css`, `live-switch.ts`): the stage is a strip, and the picture on it leaves to the
   side the reader came from as the next one comes in from the side they went to (240ms), inside the stage's corners;
   the mark of the selected tab slides to the tab pressed (240ms): a tab is pressed again and again, and a held arrow

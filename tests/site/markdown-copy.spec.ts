@@ -146,7 +146,7 @@ test('the Markdown copies of the home page and the indexes list what is live, th
   expect(count).toBeGreaterThan(1)
   // The home page's copy sends the reader to an area first, as the page does
   expect(markdowns[0]).toContain(
-    `## Pattern library\n\nChoose an area to find a pattern.\n\n- [Components](/atlas/components), ${count} entries: The parts an interface is built from, such as buttons, menus, dialogs and tables.`,
+    `## Atlas\n\nChoose an area to find a pattern. On an entry page, read what the thing is used for and its checks.\n\n- [Components](/atlas/components), ${count} entries: The parts an interface is built from, such as buttons, menus, dialogs and tables.`,
   )
   // The home page's copy leads on to the decisions, as the page does
   expect(markdowns[0]).toContain(

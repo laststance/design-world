@@ -631,9 +631,9 @@ a[class*='max-w-[48%]'] span.font-medium {
   .link-rows > li,
   .not-prose > .list-lead,
   .not-prose > .empty,
-  [data-home-page] > :is([data-page-opening], .home-stills),
+  [data-home-page] > :is([data-page-opening], .home-parts),
   [data-atlas-page] > :is([data-page-opening], .atlas-tiles),
-  [data-index-page] .index-section > :is(h2, .index-note) {
+  [data-index-page] .index-section > h2 {
     animation: var(--dur-arrive) var(--ease-out)
       min(
         var(--delay-last),
@@ -650,11 +650,11 @@ a[class*='max-w-[48%]'] span.font-medium {
     --arrive-step: 1;
   }
 
-  /* The front doors' picture and tiles, and the heading of each of their sections with the words under it, stand where
+  /* The front doors' stage and tiles, and the heading of each of their sections with the words under it, stand where
      an article's second block stands. */
-  [data-home-page] > .home-stills,
+  [data-home-page] > .home-parts,
   [data-atlas-page] > .atlas-tiles,
-  [data-index-page] .index-section > :is(h2, .index-note) {
+  [data-index-page] .index-section > h2 {
     --arrive-step: 2;
   }
 

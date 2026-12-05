@@ -1,6 +1,5 @@
 import {
   ATLAS_ADDRESS,
-  entryById,
   isLive,
   shownDecisions,
   shownVariants,
@@ -9,8 +8,6 @@ import {
 import type { Catalog } from '../../lib/catalog.ts'
 import { countWords } from '../../lib/count-words.ts'
 import { entriesInAreasLine } from '../indexes/index-lists.ts'
-import { variantTile } from '../variants-index/variants-index-view.ts'
-import type { VariantTile } from '../variants-index/variants-index-view.ts'
 
 /** The home page's title: the tab's words, the name of its link in the page tree and its entry in search. */
 export const HOME_TITLE = 'Design World'
@@ -25,25 +22,17 @@ export const HOME_HEADLINE = 'The right name for every interface part'
 export const HOME_LEAD =
   'Interface patterns for developers who build UI with a coding agent. Each entry names a pattern, says what it is used for and runs the variants it has.'
 
-/** What the row of stills is called to a screen reader: it has no heading, since the tiles carry their own names. */
-export const HOME_STILLS_LABEL = 'Parts that run on this site'
+/**
+ * The heading of the home page's list of areas: the one name the top bar, the footer, the 404 and the Atlas index give
+ * the list of areas ("The opening of a front door", DESIGN.md).
+ */
+export const HOME_ATLAS_HEADING = 'Atlas'
 
 /** The label of the home page's main action, the white pill. */
 const BROWSE_THE_ATLAS = 'Browse the Atlas'
 
 /** The label of the home page's other action, a dark pill. */
 const SEE_EVERY_VARIANT = 'See every variant'
-
-/**
- * The variants whose stills the home page shows, the first as the large picture and the others beside it: three
- * pictures of different parts, with colour in them, so that a reader sees at once that the site holds working parts.
- * A variant that is not published, or has no still, leaves the row without it ({@link homeStills}).
- */
-export const HOME_STILL_IDS: readonly string[] = [
-  'image-cropper--crop-box',
-  'liquid-glass--states',
-  'comparison-slider--states',
-]
 
 /** A pill of the page's opening: where it leads and whether it is the page's main action. */
 interface OpeningAction {
@@ -123,32 +112,4 @@ export function homeOpening(catalog: Catalog): HomeOpening {
     facts: homeFacts(catalog),
     actions: actions.filter((action) => isLive(catalog, action.address)),
   }
-}
-
-/**
- * Works out the stills of the home page's picture: the variants of {@link HOME_STILL_IDS} that are published and have
- * a still, each as the tile the Variants index draws, in that order. The first tiles load at once, since they stand in
- * the first screen.
- *
- * `HomePage.astro` calls it while the page builds, and the home page's Markdown copy while Blume writes it.
- *
- * @param catalog - The catalog.
- * @returns The tiles; fewer than three, or none, while a variant is missing.
- *
- * @example
- * ```ts
- * homeStills(catalog).map((tile) => tile.title) // => ['Image cropper · Crop box', 'Liquid glass · Floating glass controls']
- * ```
- */
-export function homeStills(catalog: Catalog): VariantTile[] {
-  const published = shownVariants(catalog)
-  return HOME_STILL_IDS.flatMap((id) => {
-    const found = published.find(({ variant }) => variant.id === id)
-    const entry = found && entryById(catalog, found.entry.id)
-    // A variant that is gone, or has no still yet, is no picture: the row shows the others
-    if (!found || !entry || !found.variant.hasStill) {
-      return []
-    }
-    return [variantTile(entry, found.variant, 'eager')]
-  })
 }

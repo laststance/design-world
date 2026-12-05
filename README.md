@@ -267,8 +267,9 @@ The home page (`/`) and the Atlas index (`/atlas`) are the first pages a reader 
 page's Markdown copy, search record and `llms.txt` line are written) and a route under `pages/` that outranks it
 (`pages/_front-doors/index.astro` and `atlas.astro`, mounted by the integration of `blume.config.ts`) and renders the same tag in the site's frame at the whole width. Each opens
 with the shared opening (`features/page-opening/`): a headline, a lead, the facts (counts from the catalog) and one white
-main action. The home page shows a picture of three recorded stills of the site's own variants (`features/home/`), the
-areas as rows with a sentence each, and the newest decisions; the Atlas shows one tile for each area (a still, its name,
+main action. The home page runs a stage of its own, "Try the parts", six native controls named from their Atlas entries as the reader
+reaches them (`features/home/`, no still and no React), then the areas as rows with a sentence each under "Atlas", and the
+newest decisions; the Atlas shows one tile for each area (a still, its name,
 its count and its sentence). The sentence of each area is `AREA_DESCRIPTIONS` in `lib/schemas.ts`, which each area's index
 page repeats as its `description`. `DESIGN.md` ("The opening of a front door") has the rules.
 

@@ -140,8 +140,10 @@ A reference site about interface design for developers who build UI with a codin
   - `indexes/`: the derived lists of the home page and the indexes, and their Markdown copies; also the Decisions index
     (`DecisionsIndex.astro`, `decisions-index.ts`) and the A to Z index (`AToZ.astro`, `a-to-z.ts`), whose opening
     (`index-page.css`) every index page of the whole width shares.
-  - `home/`: the home page's body (`HomePage.astro`, `home-view.ts`): the opening, a picture of three stills, the areas and
-    the decisions. The Atlas index's body is `indexes/AtlasAreas.astro` (one tile for each area, `atlas-view.ts`). Both
+  - `home/`: the home page's body (`HomePage.astro`, `home-view.ts`): the opening (with the search field of
+    `page-opening/`), the stage "Try the parts" (`HomeParts.astro`, `home-parts-view.ts`, `home-parts.ts`: six native
+    controls named from their entries, framework-free, nothing from `specimens/`; `DESIGN.md`, "Home's parts"), the areas
+    under "Atlas" and the decisions. The Atlas index's body is `indexes/AtlasAreas.astro` (one tile for each area, `atlas-view.ts`). Both
     stand at the whole width, open with `page-opening/` and have one white main action (`DESIGN.md`, "The opening of a
     front door"). `not-found/`: the "Page not found" page's body (a search field that presses Blume's search button, and
     a pill for each live section).

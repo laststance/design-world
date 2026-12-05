@@ -181,7 +181,7 @@ test('the "Page not found" page gives a way on that reaches an area in two steps
   ).toHaveAttribute('href', '/atlas/components')
 })
 
-test('the home page sends the reader to an area, the step its list leads to, in words right above that list', async ({
+test('the home page sends the reader to an area, the step its list leads to, in the first words of the paragraph right above that list', async ({
   page,
 }) => {
   // Arrange
@@ -190,44 +190,39 @@ test('the home page sends the reader to an area, the step its list leads to, in 
   // Act
   await page.goto(homePath)
   const article = page.locator('#blume-content article')
-  const words = article.getByText('Choose an area to find a pattern.', {
-    exact: true,
-  })
+  const words = article.getByText('Choose an area to find a pattern.')
 
   // Assert
   await expect(words).toBeVisible()
   // Under the list's heading, and right above its rows, which open areas
-  await expect(words.locator('xpath=preceding::h2[1]')).toHaveText(
-    'Pattern library',
-  )
+  await expect(words.locator('xpath=preceding::h2[1]')).toHaveText('Atlas')
   await expect(
     words.locator('xpath=following-sibling::*[1]').getByRole('link'),
   ).toHaveText(AREA_NAMES_WITH_ENTRIES)
   await expect(article.getByText('Open a pattern below')).toHaveCount(0)
 })
 
-test('the home page gives directions about an entry page while its list links an area, beginning "On an entry page", above the heading of that list, and its Markdown copy gives the same', async ({
+test('the home page gives directions about an entry page while its list links an area, beginning "On an entry page", in the one paragraph under the heading of that list, and its Markdown copy gives the same', async ({
   page,
   request,
 }) => {
   // Arrange
   const directions =
     'On an entry page, read what the thing is used for and its checks.'
+  const paragraph = `Choose an area to find a pattern. ${directions}`
 
   // Act
   await page.goto('/')
   const words = page
     .locator('#blume-content article')
-    .getByText(directions, { exact: true })
+    .getByText(paragraph, { exact: true })
   const markdown = await (await request.get('/index.md')).text()
 
   // Assert
   await expect(words).toBeVisible()
-  // Above the heading of the list, whose rows open the areas that hold entry pages
-  await expect(words.locator('xpath=following-sibling::h2[1]')).toHaveText(
-    'Pattern library',
-  )
-  expect(markdown).toContain(`${directions}\n\n## Pattern library\n`)
+  // Under the heading of the list, whose rows open the areas that hold entry pages
+  await expect(words.locator('xpath=preceding::h2[1]')).toHaveText('Atlas')
+  expect(markdown).toContain(`## Atlas\n\n${paragraph}\n\n- [Components]`)
 })
 
 // Test coverage audit of the ship workflow, pass 1.
