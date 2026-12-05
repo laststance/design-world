@@ -32,6 +32,7 @@
   ],
   "ignoreDependencies": ["astro:*", "blume:*"],
   "dynamicallyLoaded": [
+    "specimens/data-table/Sortable.tsx",
     "specimens/drawer/Overlay.tsx",
     "specimens/drawer/Push.tsx",
     "specimens/drawer/Inline.tsx",
@@ -39,6 +40,7 @@
     "specimens/kanban-board/Columns.tsx",
     "specimens/modal/Confirmation.tsx",
     "specimens/spreadsheet/CellsAndFormulas.tsx",
+    "specimens/property-filter/FormAndQueryLine.tsx",
     "specimens/StaticSpecimen.tsx"
   ],
   "boundaries": {

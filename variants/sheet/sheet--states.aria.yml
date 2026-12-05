@@ -1,0 +1,56 @@
+- main:
+  - heading "Sheet" [level=1]
+  - paragraph: A panel that hangs from the title bar of one window and blocks only that window until it is answered.
+  - checkbox "Play"
+  - text: Play
+  - heading "Closed" [level=2]
+  - paragraph: Press the button and a sheet drops from this window’s title bar. Cancel or Archive closes it again.
+  - text: Brand site
+  - checkbox "Archive project…"
+  - text: Archive project…
+  - heading "Open" [level=2]
+  - paragraph: The sheet hangs from the title bar. The window under it is dimmed and cannot be used. Archive is the default button.
+  - text: Brand site
+  - paragraph: Archive project “Brand site”?
+  - paragraph: It leaves the active list. You can restore it later.
+  - button "Cancel"
+  - button "Archive"
+  - heading "Hover" [level=2]
+  - paragraph: A lighter fill on the buttons. The second row holds it on.
+  - button "Cancel"
+  - button "Archive"
+  - text: Real hover
+  - button "Cancel"
+  - button "Archive"
+  - text: Hover, held on
+  - heading "Focus" [level=2]
+  - paragraph: Tab to a button for the real ring. In the second row the default button holds it on.
+  - button "Cancel"
+  - button "Archive"
+  - text: Real focus
+  - button "Cancel"
+  - button "Archive"
+  - text: Focus, held on
+  - heading "Disabled action" [level=2]
+  - paragraph: Create stays dimmed until the field has a name, and a line of text says why.
+  - paragraph: New invoice
+  - text: Invoice name
+  - textbox "Invoice name":
+    - /placeholder: For example, Spring retainer
+  - button "Cancel"
+  - button "Create" [disabled]
+  - paragraph: Enter a name to continue.
+  - heading "Saving" [level=2]
+  - paragraph: While it works, both buttons lock and the window stays blocked. The ring turns only while Play is ticked; with reduced motion it stands still.
+  - paragraph: Archiving…
+  - paragraph: Please wait. This window stays blocked until it finishes.
+  - button "Cancel" [disabled]
+  - button "Archive" [disabled]
+  - heading "Other windows stay usable" [level=2]
+  - paragraph: A sheet blocks only the window it hangs from. The second window keeps working.
+  - text: Brand site
+  - paragraph: Archive project?
+  - button "Cancel"
+  - button "Archive"
+  - text: Invoices
+  - button "Mark done"

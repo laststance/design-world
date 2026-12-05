@@ -4,6 +4,7 @@
   "title": "Valid and error fields",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A valid field, an error named in words, a colour-only error that fails, and a field that shows its message when you leave it with a wrong address.",
   "platform": "web",
   "movesByItself": false,

@@ -1,0 +1,501 @@
+<main class="sp" id="sp-top">
+  <h1>Steps</h1>
+  <p class="lead">
+    Numbered stages in a fixed order: done, current and still ahead. This one is
+    a checkout.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Rest</h2>
+      <p class="note">
+        Move the current step. Earlier stages turn into checks, later ones stay
+        muted.
+      </p>
+      <ol class="steps" aria-hidden="true">
+        <li class="s1">
+          <span class="ind"
+            ><b>1</b
+            ><svg class="sv" aria-hidden="true" viewBox="0 0 16 16">
+              <path d="M3 8.5l3.2 3L13 4.5" /></svg></span
+          ><span class="lb">Cart</span>
+        </li>
+        <li class="s2">
+          <span class="ind"
+            ><b>2</b
+            ><svg class="sv" aria-hidden="true" viewBox="0 0 16 16">
+              <path d="M3 8.5l3.2 3L13 4.5" /></svg></span
+          ><span class="lb">Shipping</span>
+        </li>
+        <li class="s3">
+          <span class="ind"
+            ><b>3</b
+            ><svg class="sv" aria-hidden="true" viewBox="0 0 16 16">
+              <path d="M3 8.5l3.2 3L13 4.5" /></svg></span
+          ><span class="lb">Payment</span>
+        </li>
+        <li class="s4">
+          <span class="ind"
+            ><b>4</b
+            ><svg class="sv" aria-hidden="true" viewBox="0 0 16 16">
+              <path d="M3 8.5l3.2 3L13 4.5" /></svg></span
+          ><span class="lb">Review</span>
+        </li>
+      </ol>
+      <fieldset class="pick">
+        <legend class="lab">Current step</legend>
+        <div class="rows">
+          <label class="opt"
+            ><input type="radio" name="cs" id="c1" />1 Cart</label
+          ><label class="opt"
+            ><input type="radio" name="cs" id="c2" checked />2 Shipping</label
+          ><label class="opt"
+            ><input type="radio" name="cs" id="c3" />3 Payment</label
+          ><label class="opt"
+            ><input type="radio" name="cs" id="c4" />4 Review</label
+          >
+        </div>
+      </fieldset>
+    </section>
+    <section class="cell">
+      <h2 class="state">Step states</h2>
+      <p class="note">
+        Each state has a mark and a word, so a black-and-white print still
+        reads.
+      </p>
+      <ul class="legend">
+        <li class="done">
+          <span class="ind" aria-hidden="true"
+            ><svg class="sv" aria-hidden="true" viewBox="0 0 16 16">
+              <path d="M3 8.5l3.2 3L13 4.5" /></svg></span
+          >Completed: a check, may link back
+        </li>
+        <li class="cur">
+          <span class="ind" aria-hidden="true"><b>2</b></span
+          >Current: a ringed number, bold label
+        </li>
+        <li>
+          <span class="ind" aria-hidden="true"><b>3</b></span
+          >Upcoming: a muted number
+        </li>
+        <li class="bad">
+          <span class="ind" aria-hidden="true"
+            ><svg class="sv" aria-hidden="true" viewBox="0 0 16 16">
+              <path d="M4 4l8 8M12 4l-8 8" /></svg></span
+          >Failed: a cross and a message
+        </li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">Linked back, hover and focus</h2>
+      <p class="note">
+        A finished stage can be a link. The first is live; the next two hold
+        hover and focus on. Stages ahead are inert.
+      </p>
+      <div class="row">
+        <a class="lk done" href="#sp-top"
+          ><span class="ind"
+            ><b>1</b
+            ><svg class="sv" aria-hidden="true" viewBox="0 0 16 16">
+              <path d="M3 8.5l3.2 3L13 4.5" /></svg></span
+          ><span class="lb">Cart</span></a
+        ><a class="lk done is-hover" href="#sp-top"
+          ><span class="ind"
+            ><b>1</b
+            ><svg class="sv" aria-hidden="true" viewBox="0 0 16 16">
+              <path d="M3 8.5l3.2 3L13 4.5" /></svg></span
+          ><span class="lb">Cart</span></a
+        ><a class="lk done is-focus" href="#sp-top"
+          ><span class="ind"
+            ><b>1</b
+            ><svg class="sv" aria-hidden="true" viewBox="0 0 16 16">
+              <path d="M3 8.5l3.2 3L13 4.5" /></svg></span
+          ><span class="lb">Cart</span></a
+        >
+        <span class="lk inert"
+          ><span class="ind" aria-hidden="true"><b>3</b></span
+          ><span class="lb">Payment</span></span
+        >
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Vertical</h2>
+      <p class="note">
+        The same stages as an ordered list, with a line and a hint under each
+        label.
+      </p>
+      <ol class="vert" aria-label="Checkout progress">
+        <li class="s1 done">
+          <span class="ind"
+            ><b>1</b
+            ><svg class="sv" aria-hidden="true" viewBox="0 0 16 16">
+              <path d="M3 8.5l3.2 3L13 4.5" /></svg></span
+          ><span class="lb">Cart<small>3 items</small></span>
+        </li>
+        <li class="s2 cur" aria-current="step">
+          <span class="ind"
+            ><b>2</b
+            ><svg class="sv" aria-hidden="true" viewBox="0 0 16 16">
+              <path d="M3 8.5l3.2 3L13 4.5" /></svg></span
+          ><span class="lb">Shipping<small>Add an address</small></span>
+        </li>
+        <li class="s3">
+          <span class="ind"
+            ><b>3</b
+            ><svg class="sv" aria-hidden="true" viewBox="0 0 16 16">
+              <path d="M3 8.5l3.2 3L13 4.5" /></svg></span
+          ><span class="lb">Payment<small>Choose a method</small></span>
+        </li>
+      </ol>
+    </section>
+    <section class="cell">
+      <h2 class="state">Narrow</h2>
+      <p class="note">
+        On a phone the row collapses to one short line and four dashes.
+      </p>
+      <p class="short"><b>Step 2 of 4</b> Shipping</p>
+      <p class="dashes" aria-hidden="true">
+        <i class="on"></i><i class="on"></i><i></i><i></i>
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp fieldset,
+  .sp dl,
+  .sp dd {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .lab {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  .sp .ind {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border: 2px solid #8a8a8a;
+    border-radius: 50%;
+    background: #141414;
+    color: #d4d4d4;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .sp .ind b {
+    font-weight: 600;
+  }
+  .sp .ind .sv {
+    display: none;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sp .lb {
+    display: grid;
+    font-size: 0.875rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+  }
+  .sp .lb small {
+    font-size: 0.8125rem;
+    color: #b3b3b3;
+  }
+  .sp .steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .sp .steps li {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    text-align: center;
+  }
+  .sp .steps li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 15px;
+    left: calc(50% + 22px);
+    width: calc(100% - 44px);
+    height: 2px;
+    background: #666;
+  }
+  .sp:has(#c2:checked) .s1,
+  .sp:has(#c3:checked) .s1,
+  .sp:has(#c3:checked) .s2,
+  .sp:has(#c4:checked) .s1,
+  .sp:has(#c4:checked) .s2,
+  .sp:has(#c4:checked) .s3 {
+    --on: 1;
+  }
+  .sp:has(#c2:checked) .s1 .ind,
+  .sp:has(#c3:checked) .s1 .ind,
+  .sp:has(#c3:checked) .s2 .ind,
+  .sp:has(#c4:checked) .s1 .ind,
+  .sp:has(#c4:checked) .s2 .ind,
+  .sp:has(#c4:checked) .s3 .ind,
+  .sp .done .ind {
+    background: #7cb7ff;
+    border-color: #7cb7ff;
+    color: #0a0a0a;
+  }
+  .sp:has(#c2:checked) .s1 .ind b,
+  .sp:has(#c3:checked) .s1 .ind b,
+  .sp:has(#c3:checked) .s2 .ind b,
+  .sp:has(#c4:checked) .s1 .ind b,
+  .sp:has(#c4:checked) .s2 .ind b,
+  .sp:has(#c4:checked) .s3 .ind b,
+  .sp .done .ind b,
+  .sp .bad .ind b {
+    display: none;
+  }
+  .sp:has(#c2:checked) .s1 .ind .sv,
+  .sp:has(#c3:checked) .s1 .ind .sv,
+  .sp:has(#c3:checked) .s2 .ind .sv,
+  .sp:has(#c4:checked) .s1 .ind .sv,
+  .sp:has(#c4:checked) .s2 .ind .sv,
+  .sp:has(#c4:checked) .s3 .ind .sv,
+  .sp .done .ind .sv,
+  .sp .bad .ind .sv {
+    display: block;
+  }
+  .sp:has(#c2:checked) .s1::after,
+  .sp:has(#c3:checked) .s1::after,
+  .sp:has(#c3:checked) .s2::after,
+  .sp:has(#c4:checked) .s1::after,
+  .sp:has(#c4:checked) .s2::after,
+  .sp:has(#c4:checked) .s3::after,
+  .sp .steps .done::after,
+  .sp .vert .done::after {
+    background: #7cb7ff;
+  }
+  .sp:has(#c1:checked) .s1 .ind,
+  .sp:has(#c2:checked) .s2 .ind,
+  .sp:has(#c3:checked) .s3 .ind,
+  .sp:has(#c4:checked) .s4 .ind,
+  .sp .cur .ind {
+    border-color: #7cb7ff;
+    background: #22324d;
+    color: #fff;
+    box-shadow: 0 0 0 4px rgba(124, 183, 255, 0.28);
+  }
+  .sp:has(#c1:checked) .s1 .lb,
+  .sp:has(#c2:checked) .s2 .lb,
+  .sp:has(#c3:checked) .s3 .lb,
+  .sp:has(#c4:checked) .s4 .lb,
+  .sp .cur .lb {
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .sp .bad .ind {
+    border-color: #ff8a8a;
+    background: #3d1414;
+    color: #ff9b9b;
+  }
+  .sp .pick {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .sp .rows {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+    gap: 8px;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .opt:has(input:checked) {
+    border-color: #7cb7ff;
+  }
+  .sp .legend {
+    display: grid;
+    gap: 12px;
+  }
+  .sp .legend li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.875rem;
+    line-height: 1.3;
+    color: #d4d4d4;
+  }
+  .sp .row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(4rem, 1fr));
+    align-items: start;
+    gap: 8px;
+  }
+  .sp .lk {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 8px;
+    min-width: 0;
+    min-height: 72px;
+    padding: 8px 4px;
+    border-radius: 12px;
+    color: #d4d4d4;
+    text-decoration: none;
+  }
+  .sp .lk:hover .lb,
+  .sp .lk.is-hover .lb {
+    color: #fff;
+    text-decoration: underline;
+  }
+  .sp .lk:hover,
+  .sp .lk.is-hover {
+    background: #262626;
+  }
+  .sp .lk:active {
+    background: #3a3a3a;
+  }
+  .sp .lk.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .inert {
+    cursor: not-allowed;
+    opacity: 0.7;
+  }
+  .sp .vert li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    gap: 12px;
+    padding-bottom: 24px;
+  }
+  .sp .vert li:last-child {
+    padding-bottom: 0;
+  }
+  .sp .vert li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 36px;
+    bottom: 4px;
+    width: 2px;
+    background: #666;
+  }
+  .sp .vert .lb {
+    align-content: center;
+  }
+  .sp .short {
+    font-size: 1.125rem;
+  }
+  .sp .short b {
+    margin-right: 8px;
+  }
+  .sp .dashes {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+  .sp .dashes i {
+    height: 4px;
+    border-radius: 2px;
+    background: #666;
+  }
+  .sp .dashes i.on {
+    background: #7cb7ff;
+  }
+</style>

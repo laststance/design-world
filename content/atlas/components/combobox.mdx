@@ -1,0 +1,110 @@
+---
+title: 'Combobox'
+description: 'A combobox is a text field joined to a popup list of options, where typing narrows the list, the arrow keys move through it and choosing an option puts its value in the field.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Combo box'
+  - 'Autocomplete'
+  - 'Autosuggest'
+  - 'Typeahead'
+describedAs:
+  - 'a field that lists matching suggestions underneath while you type into it'
+  - 'a choose-one box where you type a few letters to cut a long list down'
+  - 'the search-as-you-type field that offers matching names right under it'
+  - 'the country or city box on a form where you start typing and pick from what appears'
+  - 'on a phone, start typing and a list of matching options appears above the keyboard'
+describedAsJa:
+  - '入力すると候補の一覧が下に出てくる入力欄'
+  - '長い一覧から、文字を打って絞り込める選択欄'
+  - '住所や国名を入れるとき、頭の数文字を打つだけで選べるようになる欄'
+  - 'スマホで数文字打つと、キーボードの上に当てはまる候補が出てきて、タップして決める欄'
+  - '選択式なのに、自分で文字を打って探せる、検索つきの選び方の欄'
+notTheSameAs:
+  - entry: select
+    difference: 'cannot be typed into, where a combobox filters its list by typing'
+  - entry: search-field
+    difference: 'submits a query, where a combobox sets the value of a field from a list'
+  - entry: multi-select
+    difference: 'holds a set of values, where a combobox holds one'
+usedFor: 'Forms use a combobox where the list of valid values is too long to scan: a country, an assignee, a tag, a city. Typing three letters is faster than scrolling two hundred rows, and the list shows only what fits. Some comboboxes accept only listed values and others keep free text, so the form should say which one it is. Search boxes with suggestions work the same way.'
+checks:
+  - 'Typing narrows the visible options, and with no match the list says so in words.'
+  - 'The Down Arrow opens the list, the arrow keys highlight an option while focus stays in the field, Enter picks it and Escape closes the list.'
+  - 'The field exposes whether the list is open, and the highlighted option is announced to a screen reader.'
+  - 'The highlighted option differs from the others by more than colour, and the picked option carries a check mark.'
+  - 'The chosen value stays in the field after the list closes.'
+read:
+  - title: 'Combobox (Autocomplete / Typeahead)'
+    url: 'https://namethatui.com/web/combobox'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'the heading "Combobox (Autocomplete / Typeahead)" and the line "also called autocomplete, typeahead, search select, editable dropdown"'
+  - title: 'Combobox (combo box)'
+    url: 'https://vocab.design/combobox'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Combobox" and the line "also called combo box (hig), autocomplete"'
+  - title: 'Combobox'
+    url: 'https://component.gallery/components/combobox/'
+    publisher: 'The Component Gallery'
+    kind: 'Reference'
+    lookFor: 'the heading "Combobox" with "Also known as: Autocomplete, Autosuggest" and real examples'
+  - title: 'Combobox Pattern'
+    url: 'https://www.w3.org/WAI/ARIA/apg/patterns/combobox/'
+    publisher: 'W3C APG'
+    kind: 'Pattern'
+    lookFor: 'the heading "Combobox Pattern" and the section "Keyboard Interaction"'
+  - title: 'ARIA: combobox role'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/combobox_role'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading "ARIA: combobox role" and the section "Editable combobox keyboard interactions"'
+see: []
+platform: any
+tier: 2
+search:
+  keywords:
+    - combo box
+    - autocomplete
+    - autosuggest
+    - typeahead
+    - field
+    - lists
+    - matching
+    - suggestions
+    - underneath
+    - you
+    - type
+    - choose-one
+    - few
+    - letters
+    - cut
+    - long
+    - list
+    - down
+    - search-as-you-type
+    - offers
+    - names
+    - right
+    - country
+    - city
+    - form
+    - start
+    - typing
+    - pick
+    - what
+    - appears
+    - phone
+    - options
+    - above
+    - keyboard
+    - 入力すると候補の一覧が下に出てくる入力欄
+    - 長い一覧から、文字を打って絞り込める選択欄
+    - 住所や国名を入れるとき、頭の数文字を打つだけで選べるようになる欄
+    - スマホで数文字打つと、キーボードの上に当てはまる候補が出てきて、タップして決める欄
+    - 選択式なのに、自分で文字を打って探せる、検索つきの選び方の欄
+---
+
+<EntryPage />

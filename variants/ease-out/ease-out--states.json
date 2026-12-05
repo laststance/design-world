@@ -4,6 +4,7 @@
   "title": "Ease-out curves",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "Ease-out beside a sharper curve and a constant speed, each with its drawn curve, and its position at t 0, 0.5 and 1.",
   "platform": "web",
   "movesByItself": false,

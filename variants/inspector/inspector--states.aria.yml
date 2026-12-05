@@ -1,0 +1,50 @@
+- main:
+  - heading "Inspector" [level=1]
+  - paragraph: A pane beside the work that shows the properties of whatever is selected. Select another object and the whole pane changes.
+  - heading "Rest" [level=2]
+  - paragraph: Choose Card or Button on the canvas and the inspector follows. Clear selection empties it. The two groups open and close.
+  - radiogroup "Objects on the canvas":
+    - radio "Card" [checked]
+    - text: Card
+    - radio "Button"
+    - text: Button
+    - radio "Clear selection"
+    - text: Clear selection
+  - text: Card
+  - group:
+    - text: Position X
+    - textbox "X": "24"
+    - text: "Y"
+    - textbox "Y": "48"
+  - group: Fill
+  - heading "Nothing selected" [level=2]
+  - paragraph: The pane stays, empty, and names the action that fills it. A blank rail would look broken.
+  - heading "Hover" [level=2]
+  - paragraph: A group header lights up under the pointer. The second one is held on.
+  - group: Position
+  - group: Fill (held on)
+  - heading "Focus" [level=2]
+  - paragraph: A blue ring on the header. The second one holds it on. Enter or Space opens the group.
+  - group: Position
+  - group: Fill (held on)
+  - heading "Mixed values" [level=2]
+  - paragraph: With two objects selected, a value they share shows as is. A value that differs says Mixed, not blank.
+  - text: 2 objects X
+  - textbox "X": "24"
+  - text: "Y"
+  - textbox "Y":
+    - /placeholder: Mixed
+  - paragraph: Mixed fill
+  - heading "Read-only and disabled" [level=2]
+  - paragraph: On a locked object, X can be read and selected but not changed. Fill is switched off.
+  - text: Card (locked) X
+  - textbox "X": "24"
+  - text: Fill
+  - textbox "Fill" [disabled]: "#1D3558"
+  - heading "Error" [level=2]
+  - paragraph: A value that cannot apply is marked with an icon, a red edge and a sentence under it.
+  - text: Card Width
+  - textbox "Width" [invalid]: "0"
+  - paragraph: Width must be 1 or more.
+  - heading "Loading" [level=2]
+  - paragraph: The properties are on their way. Grey bars hold the places and a word says what is happening.

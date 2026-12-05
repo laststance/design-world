@@ -1,0 +1,372 @@
+<main class="sp" id="sp-top">
+  <h1>Masonry layout</h1>
+  <p class="lead">
+    Cards keep their own heights and pack into columns of equal width, with no
+    row lines. Numbers show the reading order.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Masonry, CSS columns</h2>
+      <p class="note">
+        Nine cards in CSS columns. Items run down each column, so 1 2 3 stand in
+        the first column. Native masonry, called grid lanes, is still arriving.
+      </p>
+      <div class="ms">
+        <div class="c h2">1</div>
+        <div class="c h3">2</div>
+        <div class="c h1">3</div>
+        <div class="c h3">4</div>
+        <div class="c h1">5</div>
+        <div class="c h2">6</div>
+        <div class="c h1">7</div>
+        <div class="c h2">8</div>
+        <div class="c h3">9</div>
+      </div>
+      <fieldset>
+        <legend class="cap">Columns</legend>
+        <div class="row">
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-n" id="n2" />2</label
+          >
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-n"
+              id="n3"
+              checked
+            />3</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-n" id="n4" />4</label
+          >
+        </div>
+      </fieldset>
+    </section>
+    <section class="cell">
+      <h2 class="state">Plain grid, for contrast</h2>
+      <p class="note">
+        The same cards in rows. Each row is as tall as its tallest card, so
+        short cards leave dashed dead air below them.
+      </p>
+      <div class="pg">
+        <div class="s"><div class="c h2">1</div></div>
+        <div class="s"><div class="c h3">2</div></div>
+        <div class="s"><div class="c h1">3</div></div>
+        <div class="s"><div class="c h3">4</div></div>
+        <div class="s"><div class="c h1">5</div></div>
+        <div class="s"><div class="c h2">6</div></div>
+        <div class="s"><div class="c h1">7</div></div>
+        <div class="s"><div class="c h2">8</div></div>
+        <div class="s"><div class="c h3">9</div></div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Shortest column first</h2>
+      <p class="note">
+        Each card joins the shortest column, so 1 2 3 run across the top. It
+        needs a split into columns by script or a library; the bottom edge stays
+        ragged.
+      </p>
+      <div class="ac">
+        <div class="col">
+          <div class="c h2">1</div>
+          <div class="c h1">5</div>
+          <div class="c h1">7</div>
+          <div class="c h3">9</div>
+        </div>
+        <div class="col">
+          <div class="c h3">2</div>
+          <div class="c h2">6</div>
+        </div>
+        <div class="col">
+          <div class="c h1">3</div>
+          <div class="c h3">4</div>
+          <div class="c h2">8</div>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">
+        Cards that open an item lift their edge. Point at the first; the second
+        holds hover on.
+      </p>
+      <div class="two">
+        <a class="c h2" href="#sp-top">1</a
+        ><a class="c h2 is-hover" href="#sp-top">2</a>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">Tab to the first card. The second holds focus on.</p>
+      <div class="two">
+        <a class="c h2" href="#sp-top">1</a
+        ><a class="c h2 is-focus" href="#sp-top">2</a>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Loading, space reserved</h2>
+      <p class="note">
+        Each picture's ratio is set before it loads, so the wall does not
+        reshuffle when images arrive.
+      </p>
+      <div class="ms two3" aria-busy="true">
+        <div class="c ld r1"><span>4 : 3</span></div>
+        <div class="c ld r2"><span>1 : 1</span></div>
+        <div class="c ld r3"><span>3 : 4</span></div>
+        <div class="c ld r1"><span>4 : 3</span></div>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp fieldset,
+  .sp legend {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    padding: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible,
+  .sp .is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp label:has(> input.vh:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .pick:hover {
+    box-shadow: inset 0 0 0 1px #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #7cb7ff;
+    background: #1d3350;
+    color: #fff;
+  }
+  .sp .pick:has(input:checked)::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #7cb7ff;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  .sp .ms {
+    column-count: var(--n, 3);
+    column-gap: 8px;
+  }
+  .sp .ms .c {
+    margin-bottom: 8px;
+  }
+  .sp .c {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    break-inside: avoid;
+    border: 1px solid #4a4a4a;
+    border-radius: 10px;
+    background: #1b1b1b;
+    color: #f5f5f5;
+    font-size: 1.125rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .sp .c:nth-child(3n + 1) {
+    background: #1d3350;
+  }
+  .sp .c:nth-child(3n + 2) {
+    background: #2a2438;
+  }
+  .sp .h1 {
+    min-height: 4rem;
+  }
+  .sp .h2 {
+    min-height: 6rem;
+  }
+  .sp .h3 {
+    min-height: 8.5rem;
+  }
+  .sp .pg,
+  .sp .ac,
+  .sp .two {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+  }
+  .sp .two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sp .s {
+    align-self: stretch;
+    border: 1px dashed #6a6a6a;
+    border-radius: 10px;
+  }
+  .sp .col {
+    display: grid;
+    gap: 8px;
+  }
+  .sp a.c:hover,
+  .sp .c.is-hover {
+    border-color: #fff;
+    background: #333;
+    text-decoration: underline;
+  }
+  .sp .two3 {
+    column-count: 2;
+  }
+  .sp .c.ld {
+    background: #262626;
+    border-style: dashed;
+    color: #b3b3b3;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .sp .r1 {
+    aspect-ratio: 4/3;
+  }
+  .sp .r2 {
+    aspect-ratio: 1/1;
+  }
+  .sp .r3 {
+    aspect-ratio: 3/4;
+  }
+  .sp:has(#n2:checked) {
+    --n: 2;
+  }
+  .sp:has(#n4:checked) {
+    --n: 4;
+  }
+</style>

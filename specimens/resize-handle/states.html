@@ -1,0 +1,528 @@
+<main class="sp" id="sp-top">
+  <h1>Resize handle</h1>
+  <p class="lead">
+    A small ribbed corner or edge that you drag to change the size of one box.
+    It changes that box and nothing around it.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Rest</h2>
+      <p class="note">
+        A real text box with its own corner grip. Drag the grip: the box grows
+        and shrinks, and stops at a minimum and a maximum size.
+      </p>
+      <label class="fl" for="rh-t">Message to the team</label>
+      <textarea class="ta" id="rh-t" rows="3">
+Please send the signed invoice by Friday, and copy the finance team.</textarea>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">
+        The ribs brighten and the pointer becomes a diagonal arrow. The dashed
+        square is the touch area. The second box is held on.
+      </p>
+      <div class="rb" aria-hidden="true">
+        <span class="gp"></span>Pointer away
+      </div>
+      <div class="rb" aria-hidden="true">
+        <span class="gp is-hover"></span>Pointer on the grip
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">
+        A handle must be reachable without a mouse. These options change the
+        size in steps. The second row is held focused.
+      </p>
+      <div class="segs" role="radiogroup" aria-label="Box size, live">
+        <label class="seg"
+          ><input class="vh" id="rh-s" type="radio" name="rh-k" checked /><span
+            >Small</span
+          ></label
+        >
+        <label class="seg"
+          ><input class="vh" id="rh-m" type="radio" name="rh-k" /><span
+            >Medium</span
+          ></label
+        >
+        <label class="seg"
+          ><input class="vh" id="rh-l" type="radio" name="rh-k" /><span
+            >Large</span
+          ></label
+        >
+      </div>
+      <div class="segs" role="radiogroup" aria-label="Box size, held on">
+        <label class="seg is-focus"
+          ><input
+            class="vh"
+            id="rh-s2"
+            type="radio"
+            name="rh-k2"
+            checked
+          /><span>Small</span></label
+        >
+        <label class="seg"
+          ><input class="vh" id="rh-m2" type="radio" name="rh-k2" /><span
+            >Medium</span
+          ></label
+        >
+        <label class="seg"
+          ><input class="vh" id="rh-l2" type="radio" name="rh-k2" /><span
+            >Large</span
+          ></label
+        >
+      </div>
+      <div class="rb kb" aria-hidden="true"><span class="gp"></span>Box</div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Dragging</h2>
+      <p class="note">
+        While it is held, the ribs turn blue and a readout shows the new size.
+        The dashed frame is the size before.
+      </p>
+      <div class="dz" aria-hidden="true">
+        <span class="ghost"></span>
+        <div class="rb new">
+          <span class="gp on"></span><span class="chip">224 × 100</span>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">At the limits</h2>
+      <p class="note">
+        The drag is held at a minimum and a maximum, so the box never collapses
+        and never leaves its container.
+      </p>
+      <div class="rb lim" aria-hidden="true">
+        <span class="gp"></span>Minimum, 144 px
+      </div>
+      <div class="rb" aria-hidden="true">
+        <span class="gp"></span>Maximum, full width
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Disabled</h2>
+      <p class="note">
+        A locked box has no grip at all, because there is nothing to promise. It
+        takes no focus.
+      </p>
+      <label class="fl" for="rh-d">Message (locked while sending)</label>
+      <textarea class="ta off" id="rh-d" rows="3" disabled>
+Sending to the team…</textarea>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Where it sits</h2>
+      <p class="note">
+        The pointer shows which way the drag goes, and it is the only hint
+        before the drag starts.
+      </p>
+      <div class="three" aria-hidden="true">
+        <div>
+          <div class="rb s"><span class="gp"></span></div>
+          <p class="note">Corner: <b>nwse-resize</b></p>
+        </div>
+        <div>
+          <div class="rb s"><span class="gp er"></span></div>
+          <p class="note">Right: <b>ew-resize</b></p>
+        </div>
+        <div>
+          <div class="rb s"><span class="gp eb"></span></div>
+          <p class="note">Bottom: <b>ns-resize</b></p>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .btn:hover:not(:disabled),
+  .sp .btn.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .sp .opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .arc {
+    display: inline-block;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #4a4a4a;
+    border-top-color: #7cb7ff;
+    border-radius: 50%;
+  }
+  .sp svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sp .segs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .seg {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .seg:hover,
+  .sp .seg.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .seg:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #1d3558;
+    box-shadow: inset 0 -3px 0 #7cb7ff;
+  }
+  .sp .seg:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .fl {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .ta {
+    display: block;
+    width: 100%;
+    min-width: 12rem;
+    max-width: 100%;
+    min-height: 96px;
+    max-height: 240px;
+    padding: 8px 12px;
+    border: 1px solid #8a8a8a;
+    border-radius: 8px;
+    background: #0a0a0a;
+    color: #f5f5f5;
+    font: inherit;
+    line-height: 1.5;
+    resize: both;
+  }
+  .sp .ta.off {
+    resize: none;
+    opacity: 0.6;
+  }
+  .sp .rb {
+    position: relative;
+    display: grid;
+    align-content: center;
+    min-height: 84px;
+    padding: 8px 52px 8px 12px;
+    border: 1px solid #8a8a8a;
+    border-radius: 8px;
+    background: #1b1b1b;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .gp {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 44px;
+    height: 44px;
+    border: 1px dashed #6a6a6a;
+    border-radius: 6px;
+    cursor: nwse-resize;
+  }
+  .sp .gp::after {
+    content: '';
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    width: 16px;
+    height: 16px;
+    background: linear-gradient(
+      135deg,
+      transparent 0 40%,
+      #b3b3b3 40% 48%,
+      transparent 48% 60%,
+      #b3b3b3 60% 68%,
+      transparent 68% 80%,
+      #b3b3b3 80% 88%,
+      transparent 88%
+    );
+  }
+  .sp .gp:hover,
+  .sp .gp.is-hover {
+    border-color: #fff;
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .sp .gp:hover::after,
+  .sp .gp.is-hover::after {
+    background: linear-gradient(
+      135deg,
+      transparent 0 40%,
+      #fff 40% 48%,
+      transparent 48% 60%,
+      #fff 60% 68%,
+      transparent 68% 80%,
+      #fff 80% 88%,
+      transparent 88%
+    );
+  }
+  .sp .gp.on {
+    border-color: #7cb7ff;
+    background: rgba(124, 183, 255, 0.15);
+  }
+  .sp .gp.on::after {
+    background: linear-gradient(
+      135deg,
+      transparent 0 40%,
+      #7cb7ff 40% 48%,
+      transparent 48% 60%,
+      #7cb7ff 60% 68%,
+      transparent 68% 80%,
+      #7cb7ff 80% 88%,
+      transparent 88%
+    );
+  }
+  .sp .kb {
+    width: 9rem;
+  }
+  .sp .cell:has(#rh-m:checked) .kb,
+  .sp .cell:has(#rh-m2:checked) .kb {
+    width: 14rem;
+  }
+  .sp .cell:has(#rh-l:checked) .kb,
+  .sp .cell:has(#rh-l2:checked) .kb {
+    width: 100%;
+  }
+  .sp .dz {
+    position: relative;
+    height: 132px;
+  }
+  .sp .ghost {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: 0;
+    width: 9rem;
+    height: 72px;
+    border: 2px dashed #b3b3b3;
+    border-radius: 8px;
+  }
+  .sp .new {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: min(100%, 14rem);
+    height: 100px;
+    border-color: #7cb7ff;
+  }
+  .sp .chip {
+    position: absolute;
+    left: 12px;
+    bottom: 8px;
+    padding: 0 8px;
+    border: 1px solid #7cb7ff;
+    border-radius: 6px;
+    background: #0a0a0a;
+    color: #f5f5f5;
+    font-size: 0.8125rem;
+  }
+  .sp .lim {
+    width: 9rem;
+    min-height: 84px;
+  }
+  .sp .three {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  }
+  .sp .three > div {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+  }
+  .sp .rb.s {
+    min-height: 72px;
+    padding: 8px;
+  }
+  .sp .rb.s .gp {
+    border: 0;
+  }
+  .sp .rb.s .er {
+    top: 50%;
+    right: -3px;
+    bottom: auto;
+    width: 6px;
+    height: 28px;
+    margin-top: -14px;
+    border-radius: 3px;
+    background: #b3b3b3;
+    cursor: ew-resize;
+  }
+  .sp .rb.s .er::after,
+  .sp .rb.s .eb::after {
+    display: none;
+  }
+  .sp .rb.s .eb {
+    left: 50%;
+    right: auto;
+    bottom: -3px;
+    width: 28px;
+    height: 6px;
+    margin-left: -14px;
+    border-radius: 3px;
+    background: #b3b3b3;
+    cursor: ns-resize;
+  }
+  .sp .three b {
+    white-space: nowrap;
+  }
+</style>

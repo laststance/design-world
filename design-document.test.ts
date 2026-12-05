@@ -646,6 +646,10 @@ test('a heading of the site’s own style sheets that is set at a step of the ty
     'features/decision/decision-page.css: [data-decision-page] .decision-title at --type-doc-title',
     'features/entry/entry-page.css: [data-entry-page] .entry-section-head h2 at --type-doc-part',
     'features/entry/entry-page.css: [data-entry-page] .entry-variant h3 at --type-heading-4',
+    'features/indexes/a-to-z.css: [data-a-to-z-page] .a-to-z-group h2 at --type-heading-3',
+    'features/indexes/decisions-index.css: [data-decisions-page] .decisions-title at --type-heading-4',
+    'features/indexes/index-page.css: [data-index-page] .index-title at --type-display',
+    'features/indexes/index-page.css: [data-index-page] .index-title at --type-doc-title',
     'theme.css: .prose :where(h1) at --type-doc-title',
     'theme.css: .prose :where(h2) at --type-doc-part',
   ])

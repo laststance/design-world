@@ -1,0 +1,638 @@
+<main class="sp" id="sp-top">
+  <h1>Lightbox</h1>
+  <p class="lead">
+    One image lifted out of a grid and shown large over a darkened page, with
+    arrows to step through the set and a way out.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Rest, open</h2>
+      <p class="note">
+        Choose a number to open that photo, or Closed to go back to the grid. In
+        the picture, press a thumbnail, an arrow or the dark area. The counter
+        always says where you are.
+      </p>
+      <div class="segs" role="radiogroup" aria-label="Showing">
+        <label class="seg"
+          ><input class="vh" id="lb-0" type="radio" name="lb-v" /><span
+            >Closed</span
+          ></label
+        >
+        <label class="seg"
+          ><input class="vh" id="lb-1" type="radio" name="lb-v" /><span
+            >1</span
+          ></label
+        >
+        <label class="seg"
+          ><input class="vh" id="lb-2" type="radio" name="lb-v" checked /><span
+            >2</span
+          ></label
+        >
+        <label class="seg"
+          ><input class="vh" id="lb-3" type="radio" name="lb-v" /><span
+            >3</span
+          ></label
+        >
+        <label class="seg"
+          ><input class="vh" id="lb-4" type="radio" name="lb-v" /><span
+            >4</span
+          ></label
+        >
+      </div>
+      <div class="pg">
+        <div class="thumbs">
+          <label class="th p1" for="lb-1"
+            ><span class="vh">Open photo 1</span></label
+          ><label class="th p2" for="lb-2"
+            ><span class="vh">Open photo 2</span></label
+          ><label class="th p3" for="lb-3"
+            ><span class="vh">Open photo 3</span></label
+          ><label class="th p4" for="lb-4"
+            ><span class="vh">Open photo 4</span></label
+          >
+        </div>
+        <label class="sc" for="lb-0"
+          ><span class="vh">Dark area, closes the viewer</span></label
+        >
+        <div class="lb v1" role="group" aria-label="Photo 1 of 4">
+          <div class="scn p1">
+            <label class="nv cl" for="lb-0"
+              ><svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="m5 5 10 10M15 5 5 15" /></svg
+              ><span class="vh">Close viewer</span></label
+            >
+          </div>
+          <div class="bar">
+            <span class="nv off" aria-hidden="true"
+              ><svg viewBox="0 0 20 20"><path d="m12 4-6 6 6 6" /></svg></span
+            ><span class="cp"><b>Sunrise at the harbour</b>1 of 4</span
+            ><label class="nv" for="lb-2"
+              ><svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="m8 4 6 6-6 6" /></svg
+              ><span class="vh">Next photo</span></label
+            >
+          </div>
+        </div>
+        <div class="lb v2" role="group" aria-label="Photo 2 of 4">
+          <div class="scn p2">
+            <label class="nv cl" for="lb-0"
+              ><svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="m5 5 10 10M15 5 5 15" /></svg
+              ><span class="vh">Close viewer</span></label
+            >
+          </div>
+          <div class="bar">
+            <label class="nv" for="lb-1"
+              ><svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="m12 4-6 6 6 6" /></svg
+              ><span class="vh">Previous photo</span></label
+            ><span class="cp"><b>Green hills</b>2 of 4</span
+            ><label class="nv" for="lb-3"
+              ><svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="m8 4 6 6-6 6" /></svg
+              ><span class="vh">Next photo</span></label
+            >
+          </div>
+        </div>
+        <div class="lb v3" role="group" aria-label="Photo 3 of 4">
+          <div class="scn p3">
+            <label class="nv cl" for="lb-0"
+              ><svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="m5 5 10 10M15 5 5 15" /></svg
+              ><span class="vh">Close viewer</span></label
+            >
+          </div>
+          <div class="bar">
+            <label class="nv" for="lb-2"
+              ><svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="m12 4-6 6 6 6" /></svg
+              ><span class="vh">Previous photo</span></label
+            ><span class="cp"><b>City at night</b>3 of 4</span
+            ><label class="nv" for="lb-4"
+              ><svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="m8 4 6 6-6 6" /></svg
+              ><span class="vh">Next photo</span></label
+            >
+          </div>
+        </div>
+        <div class="lb v4" role="group" aria-label="Photo 4 of 4">
+          <div class="scn p4">
+            <label class="nv cl" for="lb-0"
+              ><svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="m5 5 10 10M15 5 5 15" /></svg
+              ><span class="vh">Close viewer</span></label
+            >
+          </div>
+          <div class="bar">
+            <label class="nv" for="lb-3"
+              ><svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="m12 4-6 6 6 6" /></svg
+              ><span class="vh">Previous photo</span></label
+            ><span class="cp"><b>Desert road</b>4 of 4</span
+            ><span class="nv off" aria-hidden="true"
+              ><svg viewBox="0 0 20 20"><path d="m8 4 6 6-6 6" /></svg
+            ></span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">
+        A thumbnail gets a white frame under the pointer, to say it opens. The
+        second row holds the third one hovered.
+      </p>
+      <div class="thumbs" aria-hidden="true">
+        <span class="th p1"></span><span class="th p2"></span
+        ><span class="th p3"></span><span class="th p4"></span>
+      </div>
+      <div class="thumbs" aria-hidden="true">
+        <span class="th p1"></span><span class="th p2"></span
+        ><span class="th p3 is-hover"></span><span class="th p4"></span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">
+        Keys step through the set. The picked number takes a blue ring. The
+        second row holds the ring on.
+      </p>
+      <div class="segs" role="radiogroup" aria-label="Photo, live">
+        <label class="seg"
+          ><input class="vh" type="radio" name="lb-f1" checked /><span
+            >Photo 1</span
+          ></label
+        ><label class="seg"
+          ><input class="vh" type="radio" name="lb-f1" /><span
+            >Photo 2</span
+          ></label
+        >
+      </div>
+      <div class="segs" role="radiogroup" aria-label="Photo, held on">
+        <label class="seg is-focus"
+          ><input class="vh" type="radio" name="lb-f2" checked /><span
+            >Photo 1</span
+          ></label
+        ><label class="seg"
+          ><input class="vh" type="radio" name="lb-f2" /><span
+            >Photo 2</span
+          ></label
+        >
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Loading</h2>
+      <p class="note">
+        A small preview shows first, then the full size replaces it. A word says
+        what is coming.
+      </p>
+      <div class="lb show" aria-hidden="true">
+        <div class="scn p2 soft">
+          <span class="msg"><span class="arc"></span>Loading full size…</span>
+        </div>
+        <div class="bar">
+          <span class="nv"
+            ><svg viewBox="0 0 20 20"><path d="m12 4-6 6 6 6" /></svg></span
+          ><span class="cp"><b>Green hills</b>2 of 4</span
+          ><span class="nv"
+            ><svg viewBox="0 0 20 20"><path d="m8 4 6 6-6 6" /></svg
+          ></span>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Error</h2>
+      <p class="note">
+        If the picture fails, the frame stays the same size and says so. Arrows
+        and the exit still work.
+      </p>
+      <div class="lb show" aria-hidden="true">
+        <div class="scn bad">
+          <span class="msg"
+            ><span class="xm">!</span>This photo could not be loaded.</span
+          >
+        </div>
+        <div class="bar">
+          <span class="nv"
+            ><svg viewBox="0 0 20 20"><path d="m12 4-6 6 6 6" /></svg></span
+          ><span class="cp"><b>Desert road</b>4 of 4</span
+          ><span class="nv off"
+            ><svg viewBox="0 0 20 20"><path d="m8 4 6 6-6 6" /></svg
+          ></span>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">First photo</h2>
+      <p class="note">
+        On the first photo, Previous is switched off and dimmed. It stays in
+        place so Next does not move.
+      </p>
+      <div class="lb show" aria-hidden="true">
+        <div class="scn p1"></div>
+        <div class="bar">
+          <span class="nv off"
+            ><svg viewBox="0 0 20 20"><path d="m12 4-6 6 6 6" /></svg></span
+          ><span class="cp"><b>Sunrise at the harbour</b>1 of 4</span
+          ><span class="nv"
+            ><svg viewBox="0 0 20 20"><path d="m8 4 6 6-6 6" /></svg
+          ></span>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Empty</h2>
+      <p class="note">
+        With no photos, there is nothing to open, so the grid says how to add
+        some.
+      </p>
+      <div class="pg none" aria-hidden="true">
+        <p class="hint">No photos yet. Upload a few to see them here.</p>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .btn:hover:not(:disabled),
+  .sp .btn.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .sp .opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .arc {
+    display: inline-block;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #4a4a4a;
+    border-top-color: #7cb7ff;
+    border-radius: 50%;
+  }
+  .sp svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sp .segs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .seg {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .seg:hover,
+  .sp .seg.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .seg:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #1d3558;
+    box-shadow: inset 0 -3px 0 #7cb7ff;
+  }
+  .sp .seg:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .pg {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    min-height: 292px;
+    padding: 12px;
+    border: 1px solid #6a6a6a;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #1b1b1b;
+  }
+  .sp .thumbs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .sp .th {
+    position: relative;
+    display: block;
+    height: 56px;
+    border: 1px solid #6a6a6a;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .sp .th:hover,
+  .sp .th.is-hover {
+    outline: 3px solid #fff;
+    outline-offset: -1px;
+  }
+  .sp .p1 {
+    background: linear-gradient(#f6c177, #f2e3c6 50%, #3b6a8a 50%, #1e3f58);
+  }
+  .sp .p2 {
+    background:
+      radial-gradient(circle at 70% 25%, #fff4c2 0 8%, transparent 9%),
+      linear-gradient(#9cc9ee 55%, #4f8a54 55%, #2c5a36);
+  }
+  .sp .p3 {
+    background:
+      radial-gradient(circle at 30% 70%, #ffe08a 0 3%, transparent 4%),
+      radial-gradient(circle at 60% 76%, #ffe08a 0 3%, transparent 4%),
+      linear-gradient(#10182b, #27345a 60%, #1b1f2e 60%);
+  }
+  .sp .p4 {
+    background: linear-gradient(#f2b27a, #f7dcb3 55%, #c58a52 55%, #8a5a30);
+  }
+  .sp .sc,
+  .sp .lb {
+    display: none;
+    position: absolute;
+  }
+  .sp .sc {
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    cursor: pointer;
+  }
+  .sp .cell:not(:has(#lb-0:checked)) .sc {
+    display: block;
+  }
+  .sp .cell:has(#lb-1:checked) .v1,
+  .sp .cell:has(#lb-2:checked) .v2,
+  .sp .cell:has(#lb-3:checked) .v3,
+  .sp .cell:has(#lb-4:checked) .v4 {
+    display: grid;
+  }
+  .sp .lb {
+    inset: 8px;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 8px;
+    border: 1px solid #9a9a9a;
+    border-radius: 10px;
+    background: #161616;
+  }
+  .sp .lb.show {
+    position: static;
+    display: grid;
+    min-height: 236px;
+    grid-template-rows: 176px auto;
+  }
+  .sp .scn {
+    position: relative;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .sp .scn.soft::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: inherit;
+    filter: blur(3px);
+  }
+  .sp .scn.bad {
+    background: #242424;
+    border: 1px dashed #9a9a9a;
+  }
+  .sp .msg {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: max-content;
+    max-width: 90%;
+    padding: 6px 12px;
+    border: 1px solid #9a9a9a;
+    border-radius: 8px;
+    background: #262626;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transform: translate(-50%, -50%);
+  }
+  .sp .xm {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #ff9b9b;
+    color: #0a0a0a;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .sp .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 44px;
+  }
+  .sp .cp {
+    display: grid;
+    justify-items: center;
+    min-width: 0;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+    text-align: center;
+  }
+  .sp .cp b {
+    color: #f5f5f5;
+    font-size: 0.8125rem;
+  }
+  .sp .nv {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border: 1px solid #9a9a9a;
+    border-radius: 50%;
+    background: #262626;
+    color: #f5f5f5;
+    cursor: pointer;
+  }
+  .sp .nv:hover {
+    background: #3a3a3a;
+    border-color: #fff;
+  }
+  .sp .nv.off {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .sp .nv.cl {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    background: #161616;
+  }
+  .sp .none {
+    min-height: 132px;
+    place-content: center;
+  }
+  .sp .hint {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #b3b3b3;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+</style>

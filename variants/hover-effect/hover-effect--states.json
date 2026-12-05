@@ -4,6 +4,7 @@
   "title": "Hover on buttons",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "Rest, hover and active held on by classes, then a real button and a real link that change on hover, focus and press.",
   "platform": "web",
   "movesByItself": false,

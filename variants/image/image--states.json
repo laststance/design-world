@@ -4,6 +4,7 @@
   "title": "Six image states",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "One picture shown loaded, loading, broken, with a caption, rounded and zoomable, drawn with CSS.",
   "platform": "web",
   "movesByItself": false,
