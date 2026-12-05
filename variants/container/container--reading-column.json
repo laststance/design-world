@@ -1,0 +1,14 @@
+{
+  "id": "container--reading-column",
+  "entry": "container",
+  "title": "Reading column",
+  "origin": "original",
+  "credit": "Made for this site, December 2026, from the idea of a layout story in laststance/mui-storybook",
+  "added": "2026-12-06",
+  "keptBecause": "One centred reading column in narrow, medium and wide widths by radio, left or centred text, and the form at 1280, 768 and 390 px.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "position": 2,
+  "specimen": "container/reading-column.html"
+}

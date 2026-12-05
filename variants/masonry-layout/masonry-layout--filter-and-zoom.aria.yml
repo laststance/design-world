@@ -1,0 +1,49 @@
+- main:
+  - heading "Masonry wall with a filter" [level=1]
+  - paragraph: A wall of drawn pictures that narrows by category, changes its column count and opens one picture larger. A plain gallery sits beside it for contrast.
+  - heading "Filter, columns and zoom" [level=2]
+  - paragraph: Pick a category or a column count. Press a picture to open it larger; Escape, the Close control or a press outside puts it away and focus returns to the picture.
+  - group "Category":
+    - text: Category
+    - radio "All" [checked]
+    - text: All
+    - radio "Shapes"
+    - text: Shapes
+    - radio "Waves"
+    - text: Waves
+    - radio "Dots"
+    - text: Dots
+  - group "Columns":
+    - text: Columns
+    - radio "2"
+    - text: "2"
+    - radio "3" [checked]
+    - text: "3"
+    - radio "5"
+    - text: "5"
+  - button "Folded paper Shapes"
+  - button "Slow tide Waves"
+  - button "Moon dust Dots"
+  - button "Tilted arch Shapes"
+  - button "Ribbon loop Waves"
+  - button "Rain on glass Dots"
+  - button "Stacked tiles Shapes"
+  - button "Warm drift Waves"
+  - button "Night lamps Dots"
+  - paragraph
+  - heading "Minimal gallery, no zoom" [level=2]
+  - paragraph: "The same kind of wall with nothing to press: the pictures are figures, not controls, so no Tab stop and no larger view."
+  - figure "Moon dust"
+  - figure "Slow tide"
+  - figure "Folded paper"
+  - figure "Ribbon loop"
+  - heading "Hover" [level=2]
+  - paragraph: A picture that opens lifts its edge and its caption. Point at the first; the second holds hover on.
+  - button "Tilted arch Shapes"
+  - button "Tilted arch Shapes"
+  - heading "Focus" [level=2]
+  - paragraph: Tab to the first picture. The second holds focus on.
+  - button "Warm drift Waves"
+  - button "Warm drift Waves"
+  - heading "Opened larger" [level=2]
+  - paragraph: "What a press opens, drawn here as a still: the picture at its own ratio over a dimmed wall, with a caption and a Close control."

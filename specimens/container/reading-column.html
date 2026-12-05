@@ -1,0 +1,447 @@
+<main class="sp" id="sp-top">
+  <h1>Reading column</h1>
+  <p class="lead">
+    One column in the middle holds all the text. The window around it can be any
+    width; the column stops growing at a set number of characters, and the
+    hatched space on both sides stays equal.
+  </p>
+  <section class="cell wide">
+    <h2 class="state">Try it: width and alignment</h2>
+    <div class="controls">
+      <fieldset>
+        <legend class="cap">Column width</legend>
+        <div class="row">
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-width" id="w-narrow" />
+            Narrow 45ch</label
+          >
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-width"
+              id="w-medium"
+              checked
+            />
+            Medium 65ch</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-width" id="w-wide" /> Wide
+            90ch</label
+          >
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend class="cap">Text</legend>
+        <div class="row">
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-align"
+              id="a-left"
+              checked
+            />
+            Left</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-align" id="a-centre" />
+            Centred</label
+          >
+        </div>
+      </fieldset>
+    </div>
+    <p class="note">
+      <span class="val m-narrow">max-width: 45ch</span
+      ><span class="val m-medium">max-width: 65ch</span
+      ><span class="val m-wide">max-width: 90ch</span>
+      <span class="cpl l-narrow"
+        >A short line: easy to follow, but a new line comes often.</span
+      ><span class="cpl l-medium"
+        >The usual choice: about 65 letters, the eye finds the next line
+        easily.</span
+      ><span class="cpl l-wide"
+        >A long line: the eye loses its place when it goes back to the
+        left.</span
+      >
+    </p>
+    <div class="page">
+      <div class="col">
+        <h3>Reading a tide table</h3>
+        <p>
+          A tide table lists the hour of each high and low water for one
+          harbour. Read across a row and you have the day; read down a column
+          and you have the week.
+        </p>
+        <p>
+          The height beside each time is counted from the chart datum, the level
+          the soundings start from. A boat that draws two metres needs more
+          water than that under its keel.
+        </p>
+        <p>
+          Keep the line short enough that the eye finds the start of the next
+          one without hunting, and a long paragraph stops being a wall.
+        </p>
+      </div>
+    </div>
+  </section>
+  <div class="trio">
+    <section class="cell">
+      <h2 class="state">At 1280 px</h2>
+      <div class="win" aria-hidden="true">
+        <div class="pc c1280"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <p class="note">
+        <span class="val">65ch</span> column<br />Wide margins, equal on both
+        sides.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">At 768 px</h2>
+      <div class="win" aria-hidden="true">
+        <div class="pc c768"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <p class="note">
+        <span class="val">65ch</span> column<br />Margins shrink; the column
+        keeps its width.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">At 390 px</h2>
+      <div class="win" aria-hidden="true">
+        <div class="pc c390"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <p class="note">
+        <span class="val">100%</span> column<br />The column fills the window,
+        with a little padding.
+      </p>
+    </section>
+  </div>
+  <section class="cell">
+    <h2 class="state">Live: follows the real window width</h2>
+    <p class="note">
+      On screen now:
+      <b class="f-p">phone (under 640 px): the column fills the frame</b
+      ><b class="f-t">tablet (640 to 1023 px): a column with margins</b
+      ><b class="f-d">desktop (1024 px and up): the chosen width, centred</b>
+    </p>
+  </section>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--sp-max, 46rem);
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp dl,
+  .sp dd,
+  .sp figure,
+  .sp fieldset,
+  .sp legend {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    padding: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .trio {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp code,
+  .sp .val {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
+  .sp .val {
+    color: #f5a524;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible,
+  .sp .is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .pick:hover,
+  .sp .pick.is-hover {
+    box-shadow: inset 0 0 0 1px #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #f5a524;
+    background: #2a2008;
+    color: #fff;
+  }
+  .sp .pick:has(input:checked)::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f5a524;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .bar {
+    display: block;
+    height: 5px;
+    border-radius: 2px;
+    background: #8a8a8a;
+  }
+  .sp {
+    --sp-max: 60rem;
+    --w: 65ch;
+    --ta: left;
+  }
+  .sp:has(#w-narrow:checked) {
+    --w: 45ch;
+  }
+  .sp:has(#w-wide:checked) {
+    --w: 90ch;
+  }
+  .sp:has(#a-centre:checked) {
+    --ta: center;
+  }
+  .sp .page {
+    padding: 12px 16px;
+    border: 1px dashed #8a8a8a;
+    border-radius: 8px;
+    background:
+      repeating-linear-gradient(
+        135deg,
+        transparent 0 6px,
+        rgba(245, 165, 36, 0.16) 6px 7px
+      ),
+      #0f0f0f;
+  }
+  .sp .col {
+    display: grid;
+    gap: 12px;
+    width: min(100%, var(--w));
+    margin-inline: auto;
+    padding: 20px 16px;
+    border: 1px solid #f5a524;
+    border-radius: 6px;
+    background: #181818;
+    text-align: var(--ta);
+    line-height: 1.6;
+  }
+  .sp .col h3 {
+    font-size: 1.125rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .sp .m-narrow,
+  .sp .m-wide,
+  .sp .l-narrow,
+  .sp .l-wide {
+    display: none;
+  }
+  .sp:has(#w-narrow:checked) .m-narrow,
+  .sp:has(#w-narrow:checked) .l-narrow,
+  .sp:has(#w-wide:checked) .m-wide,
+  .sp:has(#w-wide:checked) .l-wide {
+    display: inline;
+  }
+  .sp:has(#w-narrow:checked) .m-medium,
+  .sp:has(#w-narrow:checked) .l-medium,
+  .sp:has(#w-wide:checked) .m-medium,
+  .sp:has(#w-wide:checked) .l-medium {
+    display: none;
+  }
+  .sp .win {
+    display: grid;
+    height: 96px;
+    max-width: 200px;
+    padding: 6px;
+    border: 2px solid #8a8a8a;
+    border-radius: 6px;
+    background:
+      repeating-linear-gradient(
+        135deg,
+        transparent 0 5px,
+        rgba(245, 165, 36, 0.16) 5px 6px
+      ),
+      #0f0f0f;
+  }
+  .sp .pc {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+    justify-self: center;
+    height: 100%;
+    padding: 8px 6px;
+    border: 1px solid #f5a524;
+    border-radius: 3px;
+    background: #181818;
+  }
+  .sp .pc i {
+    display: block;
+    height: 5px;
+    border-radius: 2px;
+    background: #8a8a8a;
+  }
+  .sp .c1280 {
+    width: 48%;
+  }
+  .sp .c768 {
+    width: 78%;
+  }
+  .sp .c390 {
+    width: 100%;
+  }
+  .sp .win:has(.c390) {
+    max-width: 72px;
+  }
+  .sp .f-t,
+  .sp .f-d {
+    display: none;
+  }
+  .sp .note b {
+    color: #f5a524;
+  }
+  @media (min-width: 640px) {
+    .sp .f-p {
+      display: none;
+    }
+    .sp .f-t {
+      display: inline;
+    }
+  }
+  @media (min-width: 1024px) {
+    .sp .f-t {
+      display: none;
+    }
+    .sp .f-d {
+      display: inline;
+    }
+  }
+</style>

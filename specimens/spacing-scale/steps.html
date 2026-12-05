@@ -1,0 +1,474 @@
+<main class="sp" id="sp-top">
+  <h1>Spacing scale</h1>
+  <p class="lead">
+    A short list of named gaps, each a whole multiple of one base unit. Pick the
+    base unit and read every step as a bar and as pixels, then spend the steps
+    on a card.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">The scale, bars drawn at true size</h2>
+      <fieldset>
+        <legend class="cap">Base unit</legend>
+        <div class="row">
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-unit" id="u4" checked />4
+            px</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-unit" id="u8" />8 px</label
+          >
+        </div>
+      </fieldset>
+      <ol class="steps">
+        <li>
+          <span class="nm">Step 0</span><span class="bar f0"></span
+          ><span class="v v4">0 px</span><span class="v v8">0 px</span>
+        </li>
+        <li>
+          <span class="nm">Step 1</span><span class="bar f1"></span
+          ><span class="v v4">4 px</span><span class="v v8">8 px</span>
+        </li>
+        <li>
+          <span class="nm">Step 2</span><span class="bar f2"></span
+          ><span class="v v4">8 px</span><span class="v v8">16 px</span>
+        </li>
+        <li>
+          <span class="nm">Step 3</span><span class="bar f3"></span
+          ><span class="v v4">12 px</span><span class="v v8">24 px</span>
+        </li>
+        <li>
+          <span class="nm">Step 4</span><span class="bar f4"></span
+          ><span class="v v4">16 px</span><span class="v v8">32 px</span>
+        </li>
+        <li>
+          <span class="nm">Step 6</span><span class="bar f6"></span
+          ><span class="v v4">24 px</span><span class="v v8">48 px</span>
+        </li>
+        <li>
+          <span class="nm">Step 8</span><span class="bar f8"></span
+          ><span class="v v4">32 px</span><span class="v v8">64 px</span>
+        </li>
+        <li>
+          <span class="nm">Step 12</span><span class="bar f12"></span
+          ><span class="v v4">48 px</span><span class="v v8">96 px</span>
+        </li>
+      </ol>
+      <p class="note">
+        Step numbers are factors of the base unit, so step 3 is three units.
+        Neighbouring steps differ enough to see: there is no step 5, 7 or 9.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Spend the steps on a card</h2>
+      <fieldset>
+        <legend class="cap">Padding step</legend>
+        <div class="row">
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-pad" id="p2" />2</label
+          >
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-pad"
+              id="p3"
+              checked
+            />3</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-pad" id="p4" />4</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-pad" id="p6" />6</label
+          >
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend class="cap">Gap step</legend>
+        <div class="row">
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-gap" id="g1" />1</label
+          >
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-gap"
+              id="g2"
+              checked
+            />2</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-gap" id="g3" />3</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-gap" id="g4" />4</label
+          >
+        </div>
+      </fieldset>
+      <div class="card">
+        <div class="blk t">Title</div>
+        <div class="blk">Line of text</div>
+        <div class="blk">Line of text</div>
+      </div>
+      <p class="note rd">
+        Padding step
+        <span class="rp rp2">2</span><span class="rp rp3">3</span
+        ><span class="rp rp4">4</span><span class="rp rp6">6</span>, gap step
+        <span class="rg rg1">1</span><span class="rg rg2">2</span
+        ><span class="rg rg3">3</span><span class="rg rg4">4</span>. Both follow
+        the base unit chosen above.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Off the scale, and on it</h2>
+      <p class="note">
+        Left: gaps of 13, 17 and 22 px, picked by eye, close but never equal.
+        Right: steps of 12, 16 and 24 px at the 4 px unit, so equal gaps repeat.
+      </p>
+      <div class="pair">
+        <div class="col" aria-hidden="true">
+          <span class="chip"></span><span class="gp g13"></span
+          ><span class="chip"></span><span class="gp g17"></span
+          ><span class="chip"></span><span class="gp g22"></span
+          ><span class="chip"></span>
+        </div>
+        <div class="col" aria-hidden="true">
+          <span class="chip"></span><span class="gp g12"></span
+          ><span class="chip"></span><span class="gp g16"></span
+          ><span class="chip"></span><span class="gp g24"></span
+          ><span class="chip"></span>
+        </div>
+      </div>
+      <p class="note">
+        Controls: Tab to a group, then the arrow keys move its choice. The
+        chosen one shows a dot, and a ring shows where the keyboard is.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+    --u: 4;
+    --p: 3;
+    --g: 2;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ol,
+  .sp fieldset,
+  .sp legend {
+    margin: 0;
+  }
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    padding: 0;
+    margin-bottom: 8px;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .pick:hover {
+    box-shadow: inset 0 0 0 1px #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #7cb7ff;
+    background: #1d3350;
+    color: #fff;
+  }
+  .sp .pick:has(input:checked)::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #7cb7ff;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .steps {
+    display: grid;
+    gap: 6px;
+  }
+  .sp .steps li {
+    display: grid;
+    grid-template-columns: 4.5rem 5rem minmax(0, 1fr);
+    grid-template-areas: 'nm v bar';
+    align-items: center;
+    gap: 8px;
+    min-height: 28px;
+    font-size: 0.875rem;
+  }
+  .sp .nm {
+    color: #d4d4d4;
+  }
+  .sp .bar {
+    display: block;
+    width: calc(var(--f) * var(--u) * 1px);
+    height: 12px;
+    border-radius: 3px;
+    background: #7cb7ff;
+  }
+  .sp .bar.f0 {
+    --f: 0;
+    width: 2px;
+    background: #7a7a7a;
+  }
+  .sp .bar.f1 {
+    --f: 1;
+  }
+  .sp .bar.f2 {
+    --f: 2;
+  }
+  .sp .bar.f3 {
+    --f: 3;
+  }
+  .sp .bar.f4 {
+    --f: 4;
+  }
+  .sp .bar.f6 {
+    --f: 6;
+  }
+  .sp .bar.f8 {
+    --f: 8;
+  }
+  .sp .bar.f12 {
+    --f: 12;
+  }
+  .sp .nm {
+    grid-area: nm;
+  }
+  .sp .v {
+    grid-area: v;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #f5f5f5;
+  }
+  .sp .bar {
+    grid-area: bar;
+  }
+  .sp .v8 {
+    display: none;
+  }
+  .sp:has(#u8:checked) {
+    --u: 8;
+  }
+  .sp:has(#u8:checked) .v4 {
+    display: none;
+  }
+  .sp:has(#u8:checked) .v8 {
+    display: block;
+  }
+  .sp:has(#p2:checked) {
+    --p: 2;
+  }
+  .sp:has(#p4:checked) {
+    --p: 4;
+  }
+  .sp:has(#p6:checked) {
+    --p: 6;
+  }
+  .sp:has(#g1:checked) {
+    --g: 1;
+  }
+  .sp:has(#g3:checked) {
+    --g: 3;
+  }
+  .sp:has(#g4:checked) {
+    --g: 4;
+  }
+  .sp .card {
+    display: grid;
+    gap: calc(var(--g) * var(--u) * 1px);
+    padding: calc(var(--p) * var(--u) * 1px);
+    border: 1px dashed #7a7a7a;
+    border-radius: 10px;
+    background: #0f0f0f;
+  }
+  .sp .blk {
+    min-height: 20px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: #1d3350;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+  .sp .blk.t {
+    background: #2a2438;
+    font-weight: 600;
+  }
+  .sp .rp,
+  .sp .rg {
+    display: none;
+    color: #7cb7ff;
+    font-weight: 600;
+  }
+  .sp:has(#p2:checked) .rp2,
+  .sp:has(#p3:checked) .rp3,
+  .sp:has(#p4:checked) .rp4,
+  .sp:has(#p6:checked) .rp6,
+  .sp:has(#g1:checked) .rg1,
+  .sp:has(#g2:checked) .rg2,
+  .sp:has(#g3:checked) .rg3,
+  .sp:has(#g4:checked) .rg4 {
+    display: inline;
+  }
+  .sp .pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .sp .col {
+    display: flex;
+    flex-direction: column;
+    padding: 8px;
+    border: 1px dashed #7a7a7a;
+    border-radius: 8px;
+    background: #0f0f0f;
+  }
+  .sp .chip {
+    height: 18px;
+    border-radius: 4px;
+    background: #2a2438;
+  }
+  .sp .gp {
+    display: block;
+    border-block: 1px solid #7cb7ff;
+    background: rgba(124, 183, 255, 0.28);
+  }
+  .sp .g13 {
+    height: 13px;
+  }
+  .sp .g17 {
+    height: 17px;
+  }
+  .sp .g22 {
+    height: 22px;
+  }
+  .sp .g12 {
+    height: 12px;
+  }
+  .sp .g16 {
+    height: 16px;
+  }
+  .sp .g24 {
+    height: 24px;
+  }
+</style>

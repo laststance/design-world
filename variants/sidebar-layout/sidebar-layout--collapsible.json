@@ -1,0 +1,14 @@
+{
+  "id": "sidebar-layout--collapsible",
+  "entry": "sidebar-layout",
+  "title": "Collapsible sidebar",
+  "origin": "original",
+  "credit": "Made for this site, December 2026, from the idea of a layout story in laststance/mui-storybook",
+  "added": "2026-12-06",
+  "keptBecause": "A file-manager screen whose sidebar is wide, narrow or folded to a rail by a control, with a gap between the columns.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "position": 2,
+  "specimen": "sidebar-layout/collapsible.html"
+}

@@ -1,0 +1,41 @@
+- main:
+  - heading "Scattered around one message" [level=1]
+  - paragraph: Shapes are strewn around a single central message. The message does the work; the shapes are decoration, hidden from a screen reader, and carry no information.
+  - heading "An occasion, a form and the decoration" [level=2]
+  - paragraph: Choose the occasion, a compact or a tall form, and whether the decoration shows. The words and the button stay the same when the shapes go.
+  - group "Occasion":
+    - text: Occasion
+    - radio "Sale" [checked]
+    - text: Sale
+    - radio "Launch"
+    - text: Launch
+    - radio "Celebration"
+    - text: Celebration
+  - group "Form":
+    - text: Form
+    - radio "Compact" [checked]
+    - text: Compact
+    - radio "Tall"
+    - text: Tall
+  - group "Decoration":
+    - text: Decoration
+    - radio "Shown" [checked]
+    - text: Shown
+    - radio "Off"
+    - text: "Off"
+  - heading "Lamp week is on" [level=3]
+  - paragraph: A third off every desk and floor lamp until Sunday night.
+  - link "See the lamps":
+    - /url: "#sp-top"
+  - heading "Hover" [level=2]
+  - paragraph: The one control answers the pointer; the shapes never do. The second holds hover on.
+  - link "See the lamps":
+    - /url: "#sp-top"
+  - link "See the lamps":
+    - /url: "#sp-top"
+  - heading "Focus" [level=2]
+  - paragraph: Tab goes to the button and nowhere else. The second holds focus on.
+  - link "Get it now":
+    - /url: "#sp-top"
+  - link "Get it now":
+    - /url: "#sp-top"

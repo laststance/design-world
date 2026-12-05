@@ -1,0 +1,14 @@
+{
+  "id": "design-tokens--tree",
+  "entry": "design-tokens",
+  "title": "A tree of token groups",
+  "origin": "original",
+  "credit": "Made for this site, December 2026, from the idea of a token story in laststance/mui-storybook",
+  "added": "2026-12-06",
+  "keptBecause": "Token names grouped in a tree of colour, space, type and motion with groups that open and close, a tier word on each token, arrows that follow a component token to the system and reference tokens it points at, and a filter by group.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "design-tokens/tree.html",
+  "position": 2
+}

@@ -1,0 +1,450 @@
+<main class="sp" id="sp-top">
+  <h1>Orders overview</h1>
+  <p class="lead">
+    An admin dashboard: independent panels on one grid, each with one readout,
+    its unit and its period. Change the period and the density, and look at the
+    three panels that cannot show their data. The shop and every number are made
+    up.
+  </p>
+  <div class="ctl">
+    <fieldset>
+      <legend class="cap">Period</legend>
+      <div class="row">
+        <label class="pick"
+          ><input
+            class="vh"
+            type="radio"
+            name="sp-per"
+            id="p1"
+            checked
+          />Today</label
+        >
+        <label class="pick"
+          ><input class="vh" type="radio" name="sp-per" id="p7" />7 days</label
+        >
+        <label class="pick"
+          ><input class="vh" type="radio" name="sp-per" id="p30" />30
+          days</label
+        >
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend class="cap">Density</legend>
+      <div class="row">
+        <label class="pick"
+          ><input
+            class="vh"
+            type="radio"
+            name="sp-den"
+            id="dc"
+            checked
+          />Comfortable</label
+        >
+        <label class="pick"
+          ><input class="vh" type="radio" name="sp-den" id="dk" />Compact</label
+        >
+      </div>
+    </fieldset>
+  </div>
+  <div class="board">
+    <section class="panel stat">
+      <h2>Orders</h2>
+      <p class="num">
+        <span class="v1">128</span><span class="v7">912</span
+        ><span class="v30">3,860</span>
+      </p>
+      <p class="unit">
+        orders, <span class="pl1">today</span
+        ><span class="pl7">last 7 days</span
+        ><span class="pl30">last 30 days</span>
+      </p>
+    </section>
+    <section class="panel stat">
+      <h2>Revenue</h2>
+      <p class="num">
+        <span class="v1">4,820</span><span class="v7">33,540</span
+        ><span class="v30">141,200</span>
+      </p>
+      <p class="unit">
+        USD, <span class="pl1">today</span><span class="pl7">last 7 days</span
+        ><span class="pl30">last 30 days</span>
+      </p>
+    </section>
+    <section class="panel stat">
+      <h2>Returns</h2>
+      <p class="num">
+        <span class="v1">2.1%</span><span class="v7">2.4%</span
+        ><span class="v30">2.2%</span>
+      </p>
+      <p class="unit">
+        of orders, <span class="pl1">today</span
+        ><span class="pl7">last 7 days</span
+        ><span class="pl30">last 30 days</span>
+      </p>
+    </section>
+    <section class="panel stat">
+      <h2>Late deliveries</h2>
+      <p class="num">
+        <span class="v1">7</span><span class="v7">41</span
+        ><span class="v30">163</span>
+      </p>
+      <p class="unit">
+        parcels, <span class="pl1">today</span
+        ><span class="pl7">last 7 days</span
+        ><span class="pl30">last 30 days</span>
+      </p>
+    </section>
+    <section class="panel chart">
+      <h2>Orders per day, last 7 days</h2>
+      <div
+        class="bars"
+        role="img"
+        aria-label="Orders per day over seven days: 80, 110, 96, 140, 124, 160, 132"
+      >
+        <i style="--h: 50%"></i><i style="--h: 69%"></i><i style="--h: 60%"></i
+        ><i style="--h: 88%"></i><i style="--h: 78%"></i
+        ><i style="--h: 100%"></i><i style="--h: 83%"></i>
+      </div>
+      <p class="unit">orders per day</p>
+    </section>
+    <section class="panel list">
+      <h2>Latest orders</h2>
+      <table>
+        <caption class="vh">
+          Latest orders
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Order</th>
+            <th scope="col">Total, USD</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>#4821</td>
+            <td>36.00</td>
+            <td>Packed</td>
+          </tr>
+          <tr>
+            <td>#4820</td>
+            <td>128.50</td>
+            <td>Shipped</td>
+          </tr>
+          <tr>
+            <td>#4819</td>
+            <td>12.00</td>
+            <td>Late</td>
+          </tr>
+          <tr>
+            <td>#4818</td>
+            <td>54.20</td>
+            <td>Delivered</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="panel st">
+      <h2>Top products</h2>
+      <p class="note" aria-busy="true">Loading</p>
+      <div class="skel" aria-hidden="true"><i></i><i></i><i></i></div>
+    </section>
+    <section class="panel st">
+      <h2>Returns this period</h2>
+      <p class="empty">
+        No returns in this period. Pick a longer period to look back.
+      </p>
+    </section>
+    <section class="panel st">
+      <h2>Shipping partners</h2>
+      <p class="err">Could not load this panel. The others are unaffected.</p>
+      <a class="retry" href="#sp-top">Try again</a>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 20px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+    --pad: 16px;
+    --gap: 12px;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp fieldset,
+  .sp legend {
+    margin: 0;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    padding: 0;
+    margin-bottom: 8px;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible,
+  .sp .is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .ctl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 32px;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .pick:hover {
+    box-shadow: inset 0 0 0 1px #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #7cb7ff;
+    background: #1d3350;
+    color: #fff;
+  }
+  .sp .pick:has(input:checked)::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #7cb7ff;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp:has(#dk:checked) {
+    --pad: 10px;
+    --gap: 8px;
+  }
+  .sp .board {
+    display: grid;
+    gap: var(--gap);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sp .panel {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+    min-width: 0;
+    padding: var(--pad);
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .panel h2 {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .num {
+    font-size: 1.75rem;
+    line-height: 1.2;
+    font-weight: 700;
+  }
+  .sp .unit,
+  .sp .note {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .v7,
+  .sp .v30,
+  .sp .pl7,
+  .sp .pl30 {
+    display: none;
+  }
+  .sp:has(#p7:checked) .v1,
+  .sp:has(#p7:checked) .pl1,
+  .sp:has(#p30:checked) .v1,
+  .sp:has(#p30:checked) .pl1 {
+    display: none;
+  }
+  .sp:has(#p7:checked) .v7,
+  .sp:has(#p7:checked) .pl7,
+  .sp:has(#p30:checked) .v30,
+  .sp:has(#p30:checked) .pl30 {
+    display: inline;
+  }
+  .sp .chart,
+  .sp .list {
+    grid-column: span 2;
+  }
+  .sp .bars {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    align-items: end;
+    gap: 6px;
+    height: 110px;
+  }
+  .sp .bars i {
+    display: block;
+    height: var(--h);
+    border-radius: 4px 4px 0 0;
+    background: #7cb7ff;
+  }
+  .sp table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+  }
+  .sp th,
+  .sp td {
+    padding: 6px 4px;
+    border-bottom: 1px solid #2e2e2e;
+    text-align: left;
+  }
+  .sp th {
+    color: #d4d4d4;
+  }
+  .sp .st {
+    border-style: dashed;
+  }
+  .sp .skel {
+    display: grid;
+    gap: 8px;
+  }
+  .sp .skel i {
+    display: block;
+    height: 14px;
+    border-radius: 4px;
+    background: #2a2a2a;
+  }
+  .sp .skel i:nth-child(2) {
+    width: 80%;
+  }
+  .sp .skel i:nth-child(3) {
+    width: 55%;
+  }
+  .sp .empty {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+  }
+  .sp .err {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #ffb4a6;
+  }
+  .sp .retry {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 1px #b3b3b3;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .sp .retry:hover {
+    background: #2c2c2c;
+  }
+  @media (min-width: 640px) {
+    .sp .board {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .sp .chart {
+      grid-column: span 2;
+    }
+    .sp .list {
+      grid-column: span 2;
+    }
+    .sp .st {
+      grid-column: span 2;
+    }
+    .sp .st:last-child {
+      grid-column: span 4;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .skel i {
+      animation: sp-pulse 1.4s ease-in-out infinite;
+    }
+    @keyframes sp-pulse {
+      50% {
+        opacity: 0.5;
+      }
+    }
+  }
+</style>

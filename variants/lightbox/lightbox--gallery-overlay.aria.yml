@@ -1,0 +1,30 @@
+- main:
+  - heading "Field photos" [level=1]
+  - text: Gallery
+  - radiogroup "Gallery":
+    - radio "Tiles" [checked]
+    - radio "Single image"
+  - text: Columns
+  - radiogroup "Columns":
+    - radio "2"
+    - radio "4" [checked]
+  - list "Pictures":
+    - listitem:
+      - button "Open Ember": Ember
+    - listitem:
+      - button "Open Tide": Tide
+    - listitem:
+      - button "Open Moss": Moss
+    - listitem:
+      - button "Open Dusk": Dusk
+    - listitem:
+      - button "Open Frost": Frost
+    - listitem:
+      - button "Open Dune": Dune
+    - listitem:
+      - button "Open Reed": Reed
+    - listitem:
+      - button "Open Glow": Glow
+  - paragraph:
+    - text: "Viewer:"
+    - strong: closed

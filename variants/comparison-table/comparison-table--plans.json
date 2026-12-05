@@ -1,0 +1,14 @@
+{
+  "id": "comparison-table--plans",
+  "entry": "comparison-table",
+  "title": "Three plans, side by side",
+  "origin": "original",
+  "credit": "Made for this site, December 2026, from the idea of a layout story in laststance/mui-storybook",
+  "added": "2026-12-06",
+  "keptBecause": "A real table with scoped headers, one highlighted plan, rows grouped by theme, a dense form, a text-only form, a pair of plans and a phone form that scrolls inside a named region with the feature column kept.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "position": 1,
+  "specimen": "comparison-table/plans.html"
+}

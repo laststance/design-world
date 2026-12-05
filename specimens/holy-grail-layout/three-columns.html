@@ -1,0 +1,612 @@
+<main class="sp" id="sp-top">
+  <h1>Holy grail layout</h1>
+  <p class="lead">
+    A header on top, a footer at the bottom and three columns between them: a
+    navigation on the left, the main text in the middle and a side column on the
+    right. The main text comes first in the source, so it is read first.
+  </p>
+  <section class="cell wide">
+    <h2 class="state">Try it: widths and a narrow window</h2>
+    <div class="controls">
+      <fieldset>
+        <legend class="cap">Width of the three columns</legend>
+        <div class="row">
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-dist"
+              id="d-fixed"
+              checked
+            />
+            Fixed sides</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-dist" id="d-equal" />
+            Equal</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-dist" id="d-left" />
+            Left-heavy</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-dist" id="d-right" />
+            Right-heavy</label
+          >
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend class="cap">When the frame is narrow</legend>
+        <div class="row">
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-small"
+              id="n-stack"
+              checked
+            />
+            Stack</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-small" id="n-hide" /> Hide
+            the sides</label
+          >
+        </div>
+      </fieldset>
+    </div>
+    <p class="note">
+      Wide frame:
+      <span class="val v-fixed">grid-template-columns: 10rem 1fr 10rem</span
+      ><span class="val v-equal">grid-template-columns: 1fr 1fr 1fr</span
+      ><span class="val v-left">grid-template-columns: 2fr 1fr 1fr</span
+      ><span class="val v-right">grid-template-columns: 1fr 1fr 2fr</span>
+    </p>
+    <div class="frame">
+      <p class="note now">
+        Frame now:
+        <b class="is-wide">three columns</b
+        ><b class="is-stack">one column, in source order</b
+        ><b class="is-hide">one column, the sides hidden</b>
+      </p>
+      <div class="pg">
+        <div class="r head">
+          <span class="no">1</span>
+          <h3>Header</h3>
+          <p>Harbour log</p>
+        </div>
+        <div class="r mainc">
+          <span class="no">2</span>
+          <h3>Main</h3>
+          <p>Today the water is high at 06:40 and again at 19:05.</p>
+          <a class="row-link" href="#sp-top">Open the table</a>
+        </div>
+        <nav class="r nav" aria-label="Harbour sections">
+          <span class="no">3</span>
+          <h3>Navigation</h3>
+          <a class="row-link" href="#sp-top">Tides</a>
+          <a class="row-link" href="#sp-top">Moorings</a>
+        </nav>
+        <div class="r aside">
+          <span class="no">4</span>
+          <h3>Side column</h3>
+          <p>Pier 4 is closed until noon.</p>
+          <a class="row-link" href="#sp-top">All notices</a>
+        </div>
+        <div class="r foot">
+          <span class="no">5</span>
+          <h3>Footer</h3>
+          <p>Contact and licence.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="cell">
+    <h2 class="state">Source order, not screen order</h2>
+    <ol class="order">
+      <li><b>1</b> Header</li>
+      <li><b>2</b> Main</li>
+      <li><b>3</b> Navigation</li>
+      <li><b>4</b> Side column</li>
+      <li><b>5</b> Footer</li>
+    </ol>
+    <p class="note">
+      The numbers are the order of the markup. Grid areas put the main text in
+      the middle of the screen, but the Tab key and a screen reader meet it
+      before the two side columns.
+    </p>
+  </section>
+  <div class="trio">
+    <section class="cell">
+      <h2 class="state">At 1280 px</h2>
+      <div class="hg d" aria-hidden="true">
+        <span class="h"></span><span class="n"><i></i><i></i></span
+        ><span class="m"><i></i><i></i><i></i></span
+        ><span class="a"><i></i><i></i></span><span class="f"></span>
+      </div>
+      <p class="note">
+        <span class="val">10rem 1fr 10rem</span><br />The centre takes what the
+        sides leave.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">At 768 px</h2>
+      <div class="hg t" aria-hidden="true">
+        <span class="h"></span><span class="n"><i></i><i></i></span
+        ><span class="m"><i></i><i></i><i></i></span
+        ><span class="a"><i></i><i></i></span><span class="f"></span>
+      </div>
+      <p class="note">
+        <span class="val">10rem 1fr 10rem</span><br />Same columns; the centre
+        is narrower.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">At 390 px, stacked</h2>
+      <div class="hg s" aria-hidden="true">
+        <span class="h"></span><span class="m"><i></i><i></i></span
+        ><span class="n"><i></i></span><span class="a"><i></i></span
+        ><span class="f"></span>
+      </div>
+      <p class="note">
+        <span class="val">1fr</span><br />One column, in source order.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">At 390 px, sides hidden</h2>
+      <div class="hg x" aria-hidden="true">
+        <span class="h"></span><span class="m"><i></i><i></i><i></i></span
+        ><span class="f"></span>
+      </div>
+      <p class="note">
+        <span class="val">display: none</span><br />Only the main text is left.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--sp-max, 46rem);
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp dl,
+  .sp dd,
+  .sp figure,
+  .sp fieldset,
+  .sp legend {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    padding: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .trio {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp code,
+  .sp .val {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
+  .sp .val {
+    color: #f5a524;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible,
+  .sp .is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .pick:hover,
+  .sp .pick.is-hover {
+    box-shadow: inset 0 0 0 1px #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #f5a524;
+    background: #2a2008;
+    color: #fff;
+  }
+  .sp .pick:has(input:checked)::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f5a524;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .bar {
+    display: block;
+    height: 5px;
+    border-radius: 2px;
+    background: #8a8a8a;
+  }
+  .sp {
+    --sp-max: 60rem;
+    --cols: 10rem minmax(0, 1fr) 10rem;
+  }
+  .sp:has(#d-equal:checked) {
+    --cols: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .sp:has(#d-left:checked) {
+    --cols: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .sp:has(#d-right:checked) {
+    --cols: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr);
+  }
+  .sp .v-equal,
+  .sp .v-left,
+  .sp .v-right {
+    display: none;
+  }
+  .sp:has(#d-equal:checked) .v-equal,
+  .sp:has(#d-left:checked) .v-left,
+  .sp:has(#d-right:checked) .v-right {
+    display: inline;
+  }
+  .sp:has(#d-equal:checked) .v-fixed,
+  .sp:has(#d-left:checked) .v-fixed,
+  .sp:has(#d-right:checked) .v-fixed {
+    display: none;
+  }
+  .sp .frame {
+    display: grid;
+    gap: 12px;
+    container-type: inline-size;
+    padding: 12px;
+    border: 1px dashed #8a8a8a;
+    border-radius: 8px;
+    background: #0f0f0f;
+  }
+  .sp .pg {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .sp .r {
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid #6b6b6b;
+    border-radius: 6px;
+    background: #1b1b1b;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .sp .r h3 {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .sp .no {
+    justify-self: start;
+    min-width: 20px;
+    padding: 0 6px;
+    border-radius: 4px;
+    background: #f5a524;
+    color: #0a0a0a;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 20px;
+    text-align: center;
+  }
+  .sp .head {
+    background: #2a2438;
+    border-color: #8b7bb8;
+  }
+  .sp .foot {
+    background: #2a2438;
+    border-color: #8b7bb8;
+  }
+  .sp .nav {
+    border-color: #f5a524;
+    background: rgba(245, 165, 36, 0.14);
+  }
+  .sp .aside {
+    border-color: #7cb7ff;
+    background: #1d3350;
+  }
+  .sp .row-link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 10px;
+    border: 1px solid #4a4a4a;
+    border-radius: 8px;
+    color: #f5f5f5;
+    text-decoration: none;
+  }
+  .sp .row-link:hover {
+    background: #2c2c2c;
+    border-color: #b3b3b3;
+  }
+  .sp .is-stack,
+  .sp .is-hide {
+    display: none;
+  }
+  .sp .now b {
+    color: #f5a524;
+  }
+  .sp .order {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .order li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border: 1px solid #4a4a4a;
+    border-radius: 8px;
+    font-size: 0.875rem;
+  }
+  .sp .order b {
+    min-width: 20px;
+    border-radius: 4px;
+    background: #f5a524;
+    color: #0a0a0a;
+    font-size: 0.75rem;
+    line-height: 20px;
+    text-align: center;
+  }
+  @container (min-width: 40rem) {
+    .sp .pg {
+      grid-template-columns: var(--cols);
+      grid-template-areas:
+        'head head head'
+        'nav main aside'
+        'foot foot foot';
+    }
+    .sp .head {
+      grid-area: head;
+    }
+    .sp .nav {
+      grid-area: nav;
+    }
+    .sp .mainc {
+      grid-area: main;
+    }
+    .sp .aside {
+      grid-area: aside;
+    }
+    .sp .foot {
+      grid-area: foot;
+    }
+  }
+  @container (max-width: 39.99rem) {
+    .sp .is-wide {
+      display: none;
+    }
+    .sp:has(#n-stack:checked) .is-stack,
+    .sp:has(#n-hide:checked) .is-hide {
+      display: inline;
+    }
+    .sp:has(#n-hide:checked) .nav,
+    .sp:has(#n-hide:checked) .aside {
+      display: none;
+    }
+  }
+  .sp .hg {
+    display: grid;
+    gap: 4px;
+    height: 112px;
+    padding: 6px;
+    border: 2px solid #8a8a8a;
+    border-radius: 6px;
+    background: #0f0f0f;
+  }
+  .sp .hg span {
+    display: grid;
+    gap: 5px;
+    align-content: start;
+    min-width: 0;
+    padding: 3px;
+    border-radius: 3px;
+    background: #262626;
+  }
+  .sp .hg .h,
+  .sp .hg .f {
+    min-height: 10px;
+    background: #2a2438;
+    border: 1px solid #8b7bb8;
+  }
+  .sp .hg .n {
+    border: 1px solid #f5a524;
+    background: rgba(245, 165, 36, 0.35);
+  }
+  .sp .hg .a {
+    border: 1px solid #7cb7ff;
+    background: #1d3350;
+  }
+  .sp .hg .m {
+    border: 1px solid #8a8a8a;
+  }
+  .sp .hg i {
+    display: block;
+    height: 4px;
+    border-radius: 2px;
+    background: #b3b3b3;
+  }
+  .sp .hg.d,
+  .sp .hg.t {
+    grid-template-rows: 12px 1fr 12px;
+    grid-template-areas:
+      'h h h'
+      'n m a'
+      'f f f';
+    max-width: 210px;
+  }
+  .sp .hg.d {
+    grid-template-columns: 22% 1fr 22%;
+  }
+  .sp .hg.t {
+    grid-template-columns: 30% 1fr 30%;
+    max-width: 150px;
+  }
+  .sp .hg .h {
+    grid-area: h;
+  }
+  .sp .hg .n {
+    grid-area: n;
+  }
+  .sp .hg .m {
+    grid-area: m;
+  }
+  .sp .hg .a {
+    grid-area: a;
+  }
+  .sp .hg .f {
+    grid-area: f;
+  }
+  .sp .hg.s,
+  .sp .hg.x {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 80px;
+  }
+  .sp .hg.s {
+    grid-template-rows: 10px 1fr 14px 14px 10px;
+    grid-template-areas: none;
+  }
+  .sp .hg.x {
+    grid-template-rows: 10px 1fr 10px;
+  }
+  .sp .hg.s span,
+  .sp .hg.x span {
+    grid-area: auto;
+  }
+</style>

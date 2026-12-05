@@ -249,9 +249,9 @@ test('switches to the numbers layer and back with the layer keys', async () => {
   await focusField('email')
 
   // Act
-  await pressKey('Numbers')
+  await pressKey('123 numbers')
   const onNumbers = keyNames().slice(0, 3)
-  await pressKey('Letters')
+  await pressKey('ABC letters')
 
   // Assert
   expect(onNumbers).toEqual(['1', '2', '3'])

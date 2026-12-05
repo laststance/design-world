@@ -1,0 +1,15 @@
+{
+  "id": "hud-panel--settings-tray",
+  "entry": "hud-panel",
+  "title": "Tray that grows",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "added": "2026-12-06",
+  "keptBecause": "The bar grows upward into a tray of On and Off tiles, sliders and buttons; no new window appears.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "hud-panel/settings-tray.html",
+  "chosen": false,
+  "sourceHash": "41bf5ac9549d791ec12873d41c5d538819ebd167d3e87a7093ea49a1f7295dda"
+}

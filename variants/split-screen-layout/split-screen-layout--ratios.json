@@ -1,0 +1,13 @@
+{
+  "id": "split-screen-layout--ratios",
+  "entry": "split-screen-layout",
+  "title": "Split ratios",
+  "origin": "original",
+  "credit": "Made for this site, December 2026, from the idea of a layout story in laststance/mui-storybook",
+  "added": "2026-12-06",
+  "keptBecause": "Two halves in 50/50, 40/60 and 30/70 by radio, a vertical split, a before and after pair, and the stacking on a phone.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "split-screen-layout/ratios.html"
+}

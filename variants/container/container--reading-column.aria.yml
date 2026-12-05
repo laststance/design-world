@@ -1,0 +1,31 @@
+- main:
+  - heading "Reading column" [level=1]
+  - paragraph: One column in the middle holds all the text. The window around it can be any width; the column stops growing at a set number of characters, and the hatched space on both sides stays equal.
+  - 'heading "Try it: width and alignment" [level=2]'
+  - group "Column width":
+    - text: Column width
+    - radio "Narrow 45ch"
+    - text: Narrow 45ch
+    - radio "Medium 65ch" [checked]
+    - text: Medium 65ch
+    - radio "Wide 90ch"
+    - text: Wide 90ch
+  - group "Text":
+    - text: Text
+    - radio "Left" [checked]
+    - text: Left
+    - radio "Centred"
+    - text: Centred
+  - paragraph: "max-width: 65ch The usual choice: about 65 letters, the eye finds the next line easily."
+  - heading "Reading a tide table" [level=3]
+  - paragraph: A tide table lists the hour of each high and low water for one harbour. Read across a row and you have the day; read down a column and you have the week.
+  - paragraph: The height beside each time is counted from the chart datum, the level the soundings start from. A boat that draws two metres needs more water than that under its keel.
+  - paragraph: Keep the line short enough that the eye finds the start of the next one without hunting, and a long paragraph stops being a wall.
+  - heading "At 1280 px" [level=2]
+  - paragraph: 65ch column Wide margins, equal on both sides.
+  - heading "At 768 px" [level=2]
+  - paragraph: 65ch column Margins shrink; the column keeps its width.
+  - heading "At 390 px" [level=2]
+  - paragraph: 100% column The column fills the window, with a little padding.
+  - 'heading "Live: follows the real window width" [level=2]'
+  - paragraph: "On screen now: desktop (1024 px and up): the chosen width, centred"
