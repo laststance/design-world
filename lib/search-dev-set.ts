@@ -103,6 +103,7 @@ export function copiedRun(
     const written = texts.map((text) =>
       (text.match(JAPANESE_CHARACTER) ?? []).join(''),
     )
+    // Every window of the question's characters is tried against the entry's texts
     for (let start = 0; start + COPIED_CHARACTERS <= asked.length; start++) {
       const run = asked.slice(start, start + COPIED_CHARACTERS)
       // Any one text holding the run makes the question a copy
@@ -114,6 +115,7 @@ export function copiedRun(
   }
   const asked = wordsOf(question)
   const written = texts.map((text) => ` ${wordsOf(text).join(' ')} `)
+  // Every window of the question's words is tried against the entry's texts
   for (let start = 0; start + COPIED_WORDS <= asked.length; start++) {
     const run = asked.slice(start, start + COPIED_WORDS).join(' ')
     // The spaces around each text keep a run from matching inside a longer word
@@ -254,12 +256,19 @@ function rateLine(label: string, rate: Rate): string {
  *
  * @param ranked - The ranked questions.
  * @returns The report's text.
+ *
+ * @example
+ * ```ts
+ * formatReport(ranked).split('\n')[0] // => 'In the first 3:'
+ * ```
  */
 export function formatReport(ranked: readonly RankedQuestion[]): string {
   const lines: string[] = []
+  // Three windows of the results: the goal's, the one the reader sees first, and all the dialog shows
   for (const places of [3, 1, 12]) {
     lines.push(`In the first ${places}:`)
     lines.push(`  ${rateLine('all', rateWithin(ranked, places))}`)
+    // One line for each language beside the line for all of them
     for (const language of LANGUAGES) {
       lines.push(
         `  ${rateLine(language, rateWithin(ranked, places, language))}`,
@@ -270,6 +279,7 @@ export function formatReport(ranked: readonly RankedQuestion[]): string {
     (question) => question.rank === undefined || question.rank > 3,
   )
   lines.push('', `Misses of the first 3 (${misses.length}):`)
+  // Each miss says what the reader saw instead
   for (const miss of misses) {
     lines.push(
       `  ${miss.id} [${miss.rank === undefined ? 'not found' : `place ${miss.rank}`}] ${miss.question}`,
