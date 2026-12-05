@@ -3,19 +3,18 @@ import { afterEach, expect, test, vi } from 'vitest'
 
 import { readPageOverflow } from './page-overflow.ts'
 
-/** The right edges that the test gives the elements it builds, by id: happy-dom lays nothing out. */
-const rightEdges = new Map<string, number>()
+/** The left and right edges that the test gives the elements it builds, by id: happy-dom lays nothing out. */
+const edges = new Map<string, readonly [left: number, right: number]>()
 
 vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
   function boxOf(this: Element): DOMRect {
-    const right = rightEdges.get(this.id) ?? 0
-    const width = right === 0 ? 0 : 100
-    return new DOMRect(right - width, 0, width, width === 0 ? 0 : 20)
+    const [left, right] = edges.get(this.id) ?? [0, 0]
+    return new DOMRect(left, 0, right - left, right === left ? 0 : 20)
   },
 )
 
 afterEach(() => {
-  rightEdges.clear()
+  edges.clear()
   document.body.replaceChildren()
 })
 
@@ -33,6 +32,7 @@ function layOutPage(scrollWidth: number): void {
     if (element.style.overflowX === '') {
       element.style.overflowX = 'visible'
     }
+    // The same for the position
     if (element.style.position === '') {
       element.style.position = 'static'
     }
@@ -51,8 +51,8 @@ test('names the element of a page that reaches past the window, and how far the 
   // Arrange
   document.body.innerHTML =
     '<main id="main"><a id="link" class="entry-source-title pill extra more">Ornament</a></main>'
-  rightEdges.set('main', 390)
-  rightEdges.set('link', 559)
+  edges.set('main', [24, 390])
+  edges.set('link', [24, 559])
   layOutPage(559)
 
   // Act
@@ -65,12 +65,47 @@ test('names the element of a page that reaches past the window, and how far the 
   })
 })
 
+test('names the link that crosses the window edge and not the arrow that stands wholly beyond it', () => {
+  // Arrange
+  document.body.innerHTML =
+    '<a id="link" class="entry-source-title">ornament(visibility:)<span id="arrow">↗</span></a>'
+  edges.set('link', [24, 559])
+  edges.set('arrow', [543, 559])
+  layOutPage(559)
+
+  // Act
+  const overflow = readPageOverflow()
+
+  // Assert
+  expect(overflow).toEqual({
+    overflowPx: 169,
+    furthest: 'a.entry-source-title "ornament(visibility:)↗" right=559',
+  })
+})
+
+test('names the element wholly beyond the window when no box crosses its edge', () => {
+  // Arrange
+  document.body.innerHTML = '<div id="near">Near</div><div id="far">Far</div>'
+  edges.set('near', [24, 342])
+  edges.set('far', [450, 600])
+  layOutPage(600)
+
+  // Act
+  const overflow = readPageOverflow()
+
+  // Assert
+  expect(overflow).toEqual({
+    overflowPx: 210,
+    furthest: 'div "Far" right=600',
+  })
+})
+
 test('names the later of two elements that reach as far: the one inside', () => {
   // Arrange
   document.body.innerHTML =
     '<div id="row"><button id="tab">Expanded window</button></div>'
-  rightEdges.set('row', 445)
-  rightEdges.set('tab', 445)
+  edges.set('row', [28, 445])
+  edges.set('tab', [302, 445])
   layOutPage(445)
 
   // Act
@@ -87,8 +122,8 @@ test('counts what a box that scrolls holds by the box edge: a row that scrolls i
   // Arrange
   document.body.innerHTML =
     '<div id="track" style="overflow-x: auto"><button id="tab">Expanded window</button></div>'
-  rightEdges.set('track', 366)
-  rightEdges.set('tab', 445)
+  edges.set('track', [24, 366])
+  edges.set('tab', [302, 445])
   layOutPage(390)
 
   // Act
@@ -102,8 +137,8 @@ test('does not count an element fixed to the window: a drawer that waits off scr
   // Arrange
   document.body.innerHTML =
     '<aside id="drawer" style="position: fixed"><a id="inside">Decisions</a></aside>'
-  rightEdges.set('drawer', 559)
-  rightEdges.set('inside', 559)
+  edges.set('drawer', [0, 559])
+  edges.set('inside', [24, 559])
   layOutPage(390)
 
   // Act
@@ -116,7 +151,7 @@ test('does not count an element fixed to the window: a drawer that waits off scr
 test('names nothing on a page whose elements all end inside the window', () => {
   // Arrange
   document.body.innerHTML = '<p id="words">Words</p><script id="s"></script>'
-  rightEdges.set('words', 342)
+  edges.set('words', [24, 342])
   layOutPage(390)
 
   // Act

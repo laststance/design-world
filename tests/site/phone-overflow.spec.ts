@@ -131,12 +131,11 @@ for (const address of PAGES_WITH_TEXT) {
       ({ texts, word }) => {
         const root = document.documentElement
         const found: string[] = []
-        // Each kind of text of the page, each of its first four places
+        // Each kind of text of the page
         for (const [what, selector] of texts) {
-          for (const element of [...document.querySelectorAll(selector)].slice(
-            0,
-            4,
-          )) {
+          const places = [...document.querySelectorAll(selector)].slice(0, 4)
+          // Each of its first four places
+          for (const element of places) {
             const walker = document.createTreeWalker(
               element,
               NodeFilter.SHOW_TEXT,
@@ -182,6 +181,7 @@ test('on a phone eight variants with long names stay in one row that scrolls ins
   // Five more tabs, each as the page draws one, with a long name
   await tabs.evaluate((list) => {
     const last = list.lastElementChild
+    // The fourth tab to the eighth
     for (let index = 4; index <= 8; index += 1) {
       const tab = last?.cloneNode(true)
       // The page's own last tab is the pattern of each one added

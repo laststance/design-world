@@ -2,7 +2,7 @@
  * How far a tab is kept from the edge of its track, in px: the width of the fade that says there are more tabs
  * (`--space-32` in `entry-page.css`), so that a tab that is brought into view is not left under it.
  */
-export const TAB_REVEAL_MARGIN_PX = 32
+const TAB_REVEAL_MARGIN_PX = 32
 
 /**
  * Half a pixel's worth of room: a scroll position is a fraction of a px on a screen with a device pixel ratio of 2 or

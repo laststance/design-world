@@ -2,7 +2,7 @@
  * The mechanical production QA: opens every address of the deployed site's sitemap and every specimen page in
  * Chromium, Firefox and WebKit at 390, 768 and 1280 px, and fails on an answer that is not 200, an axe violation,
  * horizontal overflow, a console error or a page error. It writes its result as JSON. The 390 px width is opened as a
- * phone, with a touch screen (`contextOptionsOf`); the other two are desktop windows.
+ * phone, with a touch screen ({@link contextOptionsOf}); the other two are desktop windows.
  *
  * Run it with `pnpm qa:production` (all three engines at once, in one process) or, as the Production QA workflow does,
  * one engine and one share of the addresses at a time (`--engine chromium --shard 2/4`). The rules it judges by are in

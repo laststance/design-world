@@ -1,10 +1,6 @@
 import { expect, test } from 'vitest'
 
-import {
-  scrollLeftToReveal,
-  TAB_REVEAL_MARGIN_PX,
-  tabTrackEdges,
-} from './tab-scroll.ts'
+import { scrollLeftToReveal, tabTrackEdges } from './tab-scroll.ts'
 
 test('marks no side of a track whose tabs all fit: no fade is drawn over a row that does not scroll', () => {
   // Arrange
@@ -118,5 +114,5 @@ test('shows a tab wider than the track from its first word, so that a long name 
   const scrollLeft = scrollLeftToReveal(track, tab)
 
   // Assert
-  expect(scrollLeft).toBe(150 - TAB_REVEAL_MARGIN_PX)
+  expect(scrollLeft).toBe(118)
 })
