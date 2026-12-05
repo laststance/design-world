@@ -1316,6 +1316,13 @@
       }
     },
     {
+      "hash": "54cb6f21c6195836672a9a692ab0e1852176c38207da2d722f20cbd66867b3b7",
+      "to": {
+        "kind": "variant",
+        "variant": "floating-navbar--inset-blurred-bar"
+      }
+    },
+    {
       "hash": "54d5b39f4f1d98a3ec111e2e0f7b069323092ea2a5087829f29d2599ae4259f6",
       "to": {
         "kind": "variant",
@@ -1966,6 +1973,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "test-output"
+      }
+    },
+    {
+      "hash": "81775347a80063d2097e6ae4f8d2d317a4a8b63223c06c255600b7c438240d94",
+      "to": {
+        "kind": "variant",
+        "variant": "hero--poster-cards"
       }
     },
     {
@@ -2941,6 +2955,13 @@
       }
     },
     {
+      "hash": "b8dc8f09291cecf53c7d008126b02a9efaca5843e73573ac2bc736653fda878d",
+      "to": {
+        "kind": "variant",
+        "variant": "drawer--edge-handle"
+      }
+    },
+    {
       "hash": "bafa0d791d8dc90fcfb2bc3b91e493af61ae9a29c5e6c0d3dcbdc0278b5ac3aa",
       "to": {
         "kind": "check",
@@ -3145,6 +3166,13 @@
       }
     },
     {
+      "hash": "c67fe82cda2ae8c495408a89ecd2e2d5120a294068b364f8d94c70bcf7d386ca",
+      "to": {
+        "kind": "variant",
+        "variant": "hero--platform-download"
+      }
+    },
+    {
       "hash": "c70a55b631718159427f04e413cdc3a5226b13ac23b0115e821f68d49a06f699",
       "to": {
         "kind": "variant",
@@ -3226,6 +3254,13 @@
       "to": {
         "kind": "variant",
         "variant": "image-well--compact"
+      }
+    },
+    {
+      "hash": "ce824dece8924a5593fdcc2a42bece48b43d8f6a19e67bbfb33fbd29ecd8d95b",
+      "to": {
+        "kind": "variant",
+        "variant": "bento-grid--mini-ui-tiles"
       }
     },
     {
@@ -3530,6 +3565,13 @@
       }
     },
     {
+      "hash": "dfa5c9e2970fb42a18f3f632afe271a618a54b723bf58832dfeee0d64ea0a3fe",
+      "to": {
+        "kind": "variant",
+        "variant": "card--platform-downloads"
+      }
+    },
+    {
       "hash": "e072ff2d3d81abac65571b4693bf2c84c05df84ce656a4c332de1b42fb178af3",
       "to": {
         "kind": "variant",
@@ -3548,6 +3590,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "log"
+      }
+    },
+    {
+      "hash": "e16abd0d405119c4c9f28ee9baa07dcb2c01f0d8755ebe4ebf974d918bc2b2a9",
+      "to": {
+        "kind": "variant",
+        "variant": "visual-effect-material--translucent-rail"
       }
     },
     {
@@ -4048,6 +4097,13 @@
       "to": {
         "kind": "variant",
         "variant": "bulk-action-bar--sticky-header"
+      }
+    },
+    {
+      "hash": "fcd958e439decc7a7dbf1cef4c0b9828fcb7413060255e8d618292ab0a61cc72",
+      "to": {
+        "kind": "variant",
+        "variant": "timeline--release-notes-by-kind"
       }
     },
     {

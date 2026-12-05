@@ -47,6 +47,8 @@
     "specimens/drawer/Overlay.tsx",
     "specimens/drawer/Push.tsx",
     "specimens/drawer/Inline.tsx",
+    "specimens/drawer/EdgeHandle.tsx",
+    "specimens/floating-navbar/InsetBar.tsx",
     "specimens/bulk-action-bar/ParcelTable.tsx",
     "specimens/confirmation-page/DemoLoop.tsx",
     "specimens/confirmation-page/PendingStep.tsx",
