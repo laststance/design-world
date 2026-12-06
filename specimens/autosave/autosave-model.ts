@@ -7,6 +7,17 @@
 /** One of the four states of the note, which the status line says in words. */
 export type SavePhase = 'saved' | 'unsaved' | 'saving' | 'failed'
 
+/**
+ * The four states in the order the page names them. The status dot stacks one shape for each, in this order, and the key
+ * lists them in it.
+ */
+export const SAVE_PHASES: readonly SavePhase[] = [
+  'saved',
+  'unsaved',
+  'saving',
+  'failed',
+]
+
 /** The name of each state, as the page shows it. */
 export const PHASE_NAMES: Readonly<Record<SavePhase, string>> = {
   saved: 'Saved',

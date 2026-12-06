@@ -31,16 +31,37 @@
     </div>
   </fieldset>
   <div class="grid">
-    <section class="cell">
+    <section class="cell wheel-cell">
       <h2 class="state">The lead and what sits opposite it</h2>
       <div
         class="wheel-box"
         role="img"
-        aria-label="A colour wheel with the lead hue marked and the hue directly opposite it marked"
+        aria-label="A colour wheel with the lead hue marked and named, and the hue directly opposite it marked, each with its degree"
       >
         <span class="wheel"></span>
-        <span class="pt a"></span>
-        <span class="pt b"></span>
+        <span class="pt a base"
+          ><i class="dot"></i
+          ><b class="deg"
+            ><span class="mode m-blue"
+              ><span class="ln">Lead</span><span class="ln">250°</span></span
+            ><span class="mode m-red"
+              ><span class="ln">Lead</span><span class="ln">25°</span></span
+            ><span class="mode m-green"
+              ><span class="ln">Lead</span><span class="ln">145°</span></span
+            ><span class="mode m-purple"
+              ><span class="ln">Lead</span><span class="ln">300°</span></span
+            ></b
+          ></span
+        >
+        <span class="pt b"
+          ><i class="dot"></i
+          ><b class="deg"
+            ><span class="mode m-blue">70°</span
+            ><span class="mode m-red">205°</span
+            ><span class="mode m-green">325°</span
+            ><span class="mode m-purple">120°</span></b
+          ></span
+        >
       </div>
       <p class="note mode m-blue">
         Blue at hue 250 and orange at hue 70, 180 degrees apart.
@@ -196,7 +217,7 @@
     overflow-wrap: anywhere;
   }
   .sp code {
-    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-family: 'Geist Mono', monospace;
     font-size: 0.8125rem;
     color: #d4d4d4;
   }
@@ -256,10 +277,20 @@
     font-size: 0.875rem;
     cursor: pointer;
   }
-  .sp .opt:hover,
   .sp .opt.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  /* A hover lights only where a pointer hovers: a tap leaves nothing lit */
+  @media (hover: hover) {
+    .sp .opt:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
+    .sp .opt:hover:has(input:checked) {
+      border-color: #7cb7ff;
+      background: #1b3350;
+    }
   }
   .sp .opt:has(input:checked) {
     border-color: #7cb7ff;
@@ -269,6 +300,25 @@
   .sp .opt.is-focus {
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
+  }
+  /* A press shows as a shade for every reader */
+  .sp .opt:active {
+    filter: brightness(0.82);
+  }
+  /* The give of a press and the fade of a hover only where motion is welcome */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .opt {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        filter 150ms ease-out;
+    }
+    .sp .opt span {
+      transition: scale 150ms ease-out;
+    }
+    .sp .opt:active span {
+      scale: 0.96;
+    }
   }
   .sp .opt span::before {
     content: '' / '\25CB  ';
@@ -301,7 +351,7 @@
     border-radius: 8px;
     background: #0f0f0f;
     color: #d4d4d4;
-    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-family: 'Geist Mono', monospace;
     font-size: 0.8125rem;
     line-height: 1.55;
     white-space: pre-wrap;
@@ -326,16 +376,31 @@
     --b: #96a85e;
   }
 
-  /* The wheel with the lead dot and the opposite dot. */
+  /* The hue wheel and the markers of the chosen hues. A marker is an arm, as long as nothing, that turns about the wheel's
+     centre by the hue; its dot lies on the ring at the end of the arm's length --r, and its label lies outside the ring at --rl
+     and turns back, so that its words stand upright. The lead is a solid disc, larger than the dot of an added hue, and says
+     its name; an added hue is a ring that says its degree. The wheel is as wide as the card allows: 9.5rem, and 11rem where
+     the card holds the box that goes with it. */
+  .sp .wheel-cell {
+    container-type: inline-size;
+  }
   .sp .wheel-box {
+    --d: 9.5rem;
+    --r: calc(var(--d) * 0.3727);
+    --rl: calc(var(--d) / 2 + 1.65rem);
     position: relative;
-    width: 12rem;
-    height: 12rem;
+    width: calc(var(--d) + 5.5rem);
+    height: calc(var(--d) + 5.5rem);
     margin: 4px auto;
+  }
+  @container (min-width: 17.5rem) {
+    .sp .wheel-box {
+      --d: 11rem;
+    }
   }
   .sp .wheel {
     position: absolute;
-    inset: 0.5rem;
+    inset: 2.75rem;
     border-radius: 50%;
     background:
       radial-gradient(circle closest-side, #141414 0 52%, transparent 52.5%),
@@ -360,19 +425,64 @@
     position: absolute;
     left: 50%;
     top: 50%;
+    display: none;
+    width: 0;
+    height: 0;
+    transform: rotate(var(--turn));
+  }
+  .sp .pt .dot {
+    position: absolute;
+    left: -0.625rem;
+    top: calc(-1 * var(--r) - 0.625rem);
+    display: block;
     width: 1.25rem;
     height: 1.25rem;
-    margin: -0.625rem 0 0 -0.625rem;
     border: 2px solid #f5f5f5;
     border-radius: 50%;
+    background: var(--tint);
+    box-shadow: 0 0 0 2px #141414;
+  }
+  .sp .pt .deg {
+    position: absolute;
+    left: -1.25rem;
+    top: calc(-1 * var(--rl) - 0.625rem);
+    width: 2.5rem;
+    color: #f5f5f5;
+    font-family: 'Geist Mono', monospace;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    line-height: 1.25rem;
+    text-align: center;
+    rotate: calc(-1 * var(--turn));
+  }
+  .sp .pt .deg .ln {
+    display: block;
+  }
+  .sp .pt.base .dot {
+    left: -0.875rem;
+    top: calc(-1 * var(--r) - 0.875rem);
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 3px solid #141414;
+    background: #f5f5f5;
+    box-shadow: 0 0 0 2px #f5f5f5;
+  }
+  .sp .pt.base .deg {
+    top: calc(-1 * var(--rl) - 1.25rem);
+    font-weight: 600;
+  }
+
+  .sp .pt {
+    display: block;
   }
   .sp .pt.a {
-    background: var(--a);
-    transform: rotate(var(--ha)) translateY(-4.1rem);
+    --turn: var(--ha);
+    --tint: var(--a);
   }
   .sp .pt.b {
-    background: var(--b);
-    transform: rotate(var(--hb)) translateY(-4.1rem);
+    --turn: var(--hb);
+    --tint: var(--b);
   }
   .sp {
     --ha: 250deg;

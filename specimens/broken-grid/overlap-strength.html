@@ -1,4 +1,4 @@
-<main class="sp" id="sp-top">
+<main class="sp" id="sp-top" data-layout-motion="margin">
   <h1>Overlap strength</h1>
   <p class="lead">
     A portfolio page whose blocks overlap by a chosen amount, then the same page
@@ -146,7 +146,7 @@
           <a class="tile t1" href="#sp-top"><span>Harbour app</span></a>
         </li>
         <li>
-          <a class="tile t3 is-focus" href="#sp-top"
+          <a inert class="tile t3 is-focus" href="#sp-top"
             ><span>Night train</span></a
           >
         </li>
@@ -293,9 +293,11 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .pick:hover {
-    box-shadow: inset 0 0 0 1px #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .pick:hover {
+      box-shadow: inset 0 0 0 1px #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .pick:has(input:checked) {
     box-shadow: inset 0 0 0 1px #f5a524;
@@ -385,8 +387,10 @@
     font-weight: 600;
     text-decoration: none;
   }
-  .sp .cta:hover {
-    background: #ffc15a;
+  @media (hover: hover) {
+    .sp .cta:hover {
+      background: #ffc15a;
+    }
   }
   .sp .reel {
     position: relative;
@@ -472,9 +476,13 @@
   .sp .work li:nth-child(2) .tile {
     min-height: 8rem;
   }
-  .sp .work li:hover,
   .sp .work li:focus-within {
     z-index: 3;
+  }
+  @media (hover: hover) {
+    .sp .work li:hover {
+      z-index: 3;
+    }
   }
   .sp .clients {
     position: relative;
@@ -536,13 +544,21 @@
   }
   .sp .pair li:has(.is-hover),
   .sp .pair li:has(.is-focus),
-  .sp .pair li:hover,
   .sp .pair li:focus-within {
     z-index: 3;
   }
-  .sp .tile:hover,
+  @media (hover: hover) {
+    .sp .pair li:hover {
+      z-index: 3;
+    }
+  }
   .sp .tile.is-hover {
     border-color: #fff;
+  }
+  @media (hover: hover) {
+    .sp .tile:hover {
+      border-color: #fff;
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -551,10 +567,14 @@
         transform 0.18s ease,
         border-color 0.15s ease;
     }
-    .sp .tile:hover,
     .sp .tile.is-hover,
     .sp .tile:focus-visible {
       transform: translateY(-4px);
+    }
+    @media (hover: hover) {
+      .sp .tile:hover {
+        transform: translateY(-4px);
+      }
     }
     .sp .hero-text,
     .sp .clients,
@@ -564,5 +584,24 @@
         margin 0.25s ease,
         transform 0.25s ease;
     }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp a.cta {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp a.cta:active:not(:disabled, [aria-disabled='true']),
+  .sp a.tile.t1:active:not(:disabled, [aria-disabled='true']),
+  .sp a.tile.t2:active:not(:disabled, [aria-disabled='true']),
+  .sp a.tile.t3:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

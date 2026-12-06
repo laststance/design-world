@@ -5,12 +5,12 @@
     - text: Point
     - code: color.accent
     - text: at
-    - radio "● blue.600" [checked]
-    - text: ● blue.600
-    - radio "○ orange.600"
-    - text: ○ orange.600
-    - radio "○ green.600"
-    - text: ○ green.600
+    - radio "blue.600" [checked]
+    - text: blue.600
+    - radio "orange.600"
+    - text: orange.600
+    - radio "green.600"
+    - text: green.600
   - heading "Four places that ask for the token" [level=2]
   - 'img "A small made-up screen: a filled button, a link, a focus ring and a selected row, all drawn in the accent token, and one badge that still uses a primitive directly"': Save changes View history Focus ring Selected row Reads blue.600 directly
   - paragraph:
@@ -20,7 +20,21 @@
     - code: blue.600
     - text: ", so it stays blue when the token moves: exactly the coupling a token is meant to remove."
   - heading "The tiers behind the name" [level=2]
-  - text: "primitive blue.600 = #1f5fd1 semantic color.accent = {blue.600} component button.background = {color.accent}"
+  - term: primitive
+  - definition:
+    - code: blue.600
+    - text: =
+    - code: "#1f5fd1"
+  - term: semantic
+  - definition:
+    - code: color.accent
+    - text: =
+    - code: "{blue.600}"
+  - term: component
+  - definition:
+    - code: button.background
+    - text: =
+    - code: "{color.accent}"
   - paragraph: A primitive is named for what the colour is. A semantic token is named for the job and holds a reference to a primitive. A component asks for the semantic token only, so a retheme is one edit instead of a search for a hex value that was also wrong in three places.
   - heading "Names worth avoiding" [level=2]
   - paragraph: Describes the job

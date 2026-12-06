@@ -25,7 +25,7 @@
       </section>
       <section class="cell">
         <h2 class="state">Focus (held on)</h2>
-        <label class="card is-focus"
+        <label inert class="card is-focus"
           ><input class="vh" type="radio" name="plan" value="extended" /><strong
             >Extended</strong
           ><span class="desc">For a whole team</span></label
@@ -163,10 +163,15 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #8a8a8a;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #8a8a8a;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active,
   .sp .btn.is-active {
@@ -216,10 +221,15 @@
     font-size: 0.875rem;
     color: #b3b3b3;
   }
-  .card:hover,
   .card.is-hover {
     border-color: #a3a3a3;
     background: #262626;
+  }
+  @media (hover: hover) {
+    .card:hover {
+      border-color: #a3a3a3;
+      background: #262626;
+    }
   }
   .card:has(input:focus-visible),
   .card.is-focus {

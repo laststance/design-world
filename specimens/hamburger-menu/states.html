@@ -128,7 +128,7 @@
       <div class="it">
         <div class="fr s">
           <div class="bar">
-            <label class="hb is-focus"
+            <label inert class="hb is-focus"
               ><input class="vh" type="checkbox" /><span
                 class="ln"
                 aria-hidden="true"
@@ -321,10 +321,15 @@
   .sp .btn::-webkit-details-marker {
     display: none;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active,
   .sp .btn.is-pressed {
@@ -432,9 +437,13 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .hb:hover,
   .sp .hb.is-hover {
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .hb:hover {
+      background: #2c2c2c;
+    }
   }
   .sp .hb:active,
   .sp .hb.is-pressed {
@@ -526,8 +535,10 @@
     color: #f5f5f5;
     text-decoration: none;
   }
-  .sp .nl:hover {
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .nl:hover {
+      background: #2c2c2c;
+    }
   }
   .sp .lst .nl[aria-current='page'] {
     border-radius: 0 8px 8px 0;
@@ -555,5 +566,21 @@
     .sp .dn {
       transition: transform 0.15s ease;
     }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp a.nl {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp a.nl:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

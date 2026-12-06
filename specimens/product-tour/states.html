@@ -141,8 +141,8 @@
         ><button type="button" class="btn">Next</button>
       </div>
       <div class="row">
-        <button type="button" class="btn is-focus">Back</button
-        ><button type="button" class="btn is-focus">Next</button>
+        <button inert type="button" class="btn is-focus">Back</button
+        ><button inert type="button" class="btn is-focus">Next</button>
       </div>
     </section>
     <section class="cell">
@@ -320,10 +320,15 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active,
   .sp .btn.is-pressed {
@@ -350,9 +355,11 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .pick:hover {
-    box-shadow: inset 0 0 0 1px #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .pick:hover {
+      box-shadow: inset 0 0 0 1px #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .pick:has(input:checked) {
     box-shadow: inset 0 0 0 1px #7cb7ff;
@@ -544,31 +551,31 @@
     display: grid;
   }
   .sp:has(#s2:checked) .spot {
-    top: 62px;
+    translate: 0 56px;
   }
-  .sp:has(#s2:checked) .bb {
-    top: 134px;
+  .sp:has(#s2:checked) .stage > .bb {
+    translate: 0 56px;
   }
   .sp:has(#s2:checked) .stage > .bc {
-    top: 62px;
+    translate: 0 56px;
   }
   .sp:has(#s3:checked) .spot {
-    top: 118px;
+    translate: 0 112px;
   }
-  .sp:has(#s3:checked) .bb {
-    top: 190px;
+  .sp:has(#s3:checked) .stage > .bb {
+    translate: 0 112px;
   }
   .sp:has(#s3:checked) .stage > .bc {
-    top: 118px;
+    translate: 0 112px;
   }
   .sp:has(#s4:checked) .spot {
-    top: 174px;
+    translate: 0 168px;
   }
-  .sp:has(#s4:checked) .bb {
-    top: 246px;
+  .sp:has(#s4:checked) .stage > .bb {
+    translate: 0 168px;
   }
   .sp:has(#s4:checked) .stage > .bc {
-    top: 174px;
+    translate: 0 168px;
   }
   .sp:has(#s5:checked) .spot,
   .sp:has(#s5:checked) .bb,
@@ -583,9 +590,9 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .sp .spot,
-    .sp .bb,
+    .sp .stage > .bb,
     .sp .stage > .bc {
-      transition: top 0.3s ease;
+      transition: translate 0.3s ease;
     }
     .sp:has(#sp-play:checked) .bc {
       animation: sp-ping 1.4s ease-out infinite;
@@ -597,6 +604,19 @@
       to {
         box-shadow: 0 0 0 14px rgba(124, 183, 255, 0);
       }
+    }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.opt,
+    .sp button.btn {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
     }
   }
 </style>

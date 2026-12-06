@@ -68,9 +68,13 @@
       </p>
       <div class="stage">
         <button type="button" class="btn">Send invoice</button
-        ><button type="button" class="btn is-focus">Send invoice</button
+        ><button inert type="button" class="btn is-focus">Send invoice</button
         ><label class="field"
-          >Client<input type="text" class="is-focus" value="Northwind Studio"
+          >Client<input
+            inert
+            type="text"
+            class="is-focus"
+            value="Northwind Studio"
         /></label>
       </div>
     </section>
@@ -419,13 +423,21 @@
       inset 0 -3px 6px rgba(255, 255, 255, 0.4),
       0 1px 3px rgba(0, 30, 90, 0.5);
   }
-  .sp .btn:hover:not(:disabled),
   .sp .btn.is-hover {
     text-decoration: underline;
     box-shadow:
       inset 0 -3px 6px rgba(255, 255, 255, 0.4),
       0 0 0 3px rgba(80, 160, 255, 0.55),
       0 0 14px rgba(40, 120, 255, 0.9);
+  }
+  @media (hover: hover) {
+    .sp .btn:hover:not(:disabled) {
+      text-decoration: underline;
+      box-shadow:
+        inset 0 -3px 6px rgba(255, 255, 255, 0.4),
+        0 0 0 3px rgba(80, 160, 255, 0.55),
+        0 0 14px rgba(40, 120, 255, 0.9);
+    }
   }
   .sp .btn:active:not(:disabled),
   .sp .btn.is-pressed {
@@ -499,5 +511,27 @@
         rgba(255, 255, 255, 0) 8px 16px
       ),
       linear-gradient(#6aaaf8, #2f78e6);
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp label.sw:hover:not(:has(input:disabled, input[aria-disabled='true'])) {
+      filter: brightness(1.12);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.sw,
+    .sp button.btn {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp label.sw:active:not(:has(input:disabled, input[aria-disabled='true'])) {
+    filter: brightness(0.82);
   }
 </style>

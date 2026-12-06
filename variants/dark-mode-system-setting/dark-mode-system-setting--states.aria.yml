@@ -18,10 +18,10 @@
   - heading "Pretend the setting" [level=2]
   - group "System setting":
     - text: System setting
-    - radio "● Light" [checked]
-    - text: ● Light
-    - radio "○ Dark"
-    - text: ○ Dark
+    - radio "Light" [checked]
+    - text: Light
+    - radio "Dark"
+    - text: Dark
   - paragraph: Weekly report
   - paragraph: Same page, same words, new colors
   - paragraph: 12 tasks done

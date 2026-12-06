@@ -8,9 +8,14 @@
  * `drawer/class-names.ts`), and a list of one specimen in its own file; `specimen-styles.test.ts` fails otherwise.
  */
 
-/** A quiet button of the fake application (Close, Cancel, a row's action): 44px tall on a device with a touch screen. */
+/**
+ * A quiet button of the fake application (Close, Cancel, a row's action): 44px tall on a device with a touch screen. A
+ * shade lighter under the pointer and a stronger one while pressed, so that a press never looks like a hover; both
+ * ease over 150 ms where motion is welcome, and the press stays a shade, not a movement, for a reader who asked for
+ * less.
+ */
 export const QUIET_BUTTON_CLASS =
-  'relative inline-flex h-9 shrink-0 any-pointer-coarse:h-11 items-center justify-center rounded-md border border-white/15 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+  'relative inline-flex h-9 shrink-0 any-pointer-coarse:h-11 items-center justify-center rounded-md border border-white/15 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The heading of a drawer, a panel or a dialog. */
 export const PANEL_TITLE_CLASS = 'text-lg font-semibold text-neutral-50'

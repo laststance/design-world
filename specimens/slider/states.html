@@ -73,6 +73,7 @@
       <div class="rng">
         <label for="rg-foc2">Alert level (%), focus held on</label>
         <input
+          inert
           id="rg-foc2"
           type="range"
           min="0"
@@ -285,9 +286,11 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .cap {
     font-size: 0.875rem;
@@ -316,10 +319,15 @@
   .sp .rng input:disabled {
     cursor: not-allowed;
   }
-  .sp .rng:hover,
   .sp .rng.is-hover {
     background: #262626;
     box-shadow: 0 0 0 1px #8a8a8a;
+  }
+  @media (hover: hover) {
+    .sp .rng:hover {
+      background: #262626;
+      box-shadow: 0 0 0 1px #8a8a8a;
+    }
   }
   .sp .rng input.is-focus {
     outline: 3px solid #7cb7ff;

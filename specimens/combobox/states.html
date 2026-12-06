@@ -55,7 +55,7 @@
           autocomplete="off"
         /><span class="chev" aria-hidden="true"></span>
       </div>
-      <div class="fd is-focus">
+      <div inert class="fd is-focus">
         <input
           aria-label="Team, focus held on"
           placeholder="Search teams"
@@ -121,7 +121,7 @@
         ><span class="chev up"></span>
       </div>
       <p class="lb none" aria-hidden="true">
-        <span class="ring"></span>Searching teams…
+        <span class="spin-ring"></span>Searching teams…
       </p>
     </section>
     <section class="cell">
@@ -325,9 +325,13 @@
   .sp .val {
     min-width: 0;
   }
-  .sp .fd:hover,
   .sp .fd.is-hover {
     border-color: #e5e5e5;
+  }
+  @media (hover: hover) {
+    .sp .fd:hover {
+      border-color: #e5e5e5;
+    }
   }
   .sp .fd:has(input:focus-visible),
   .sp .fd.is-focus,
@@ -385,9 +389,13 @@
     font-weight: 700;
     color: #fff;
   }
-  .sp .op.is-hover,
-  .sp .op:hover {
+  .sp .op.is-hover {
     background: #2e2e2e;
+  }
+  @media (hover: hover) {
+    .sp .op:hover {
+      background: #2e2e2e;
+    }
   }
   .sp .op.act {
     padding-left: 13px;
@@ -444,7 +452,7 @@
   .sp .none .x::after {
     background: #b3b3b3;
   }
-  .sp .ring {
+  .sp .spin-ring {
     flex: none;
     width: 18px;
     height: 18px;
@@ -507,8 +515,20 @@
         border-color 0.15s ease,
         background-color 0.15s ease;
     }
-    .sp:has(#sp-play:checked) .ring {
+    .sp:has(#sp-play:checked) .spin-ring {
       animation: sp-turn 0.9s linear infinite;
+    }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.opt {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
     }
   }
 </style>

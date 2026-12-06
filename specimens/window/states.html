@@ -335,11 +335,15 @@
   .sp .zoom .disc::after {
     transform: rotate(90deg);
   }
-  .sp .lights:hover .disc::before,
-  .sp .lights:hover .disc::after,
   .sp .lights:focus-within .disc::before,
   .sp .lights:focus-within .disc::after {
     opacity: 1;
+  }
+  @media (hover: hover) {
+    .sp .lights:hover .disc::before,
+    .sp .lights:hover .disc::after {
+      opacity: 1;
+    }
   }
   .sp .dot:focus-visible .disc {
     outline: 3px solid #7cb7ff;
@@ -493,10 +497,14 @@
   .sp .full .lights {
     opacity: 0;
   }
-  .sp .full:hover .lights,
   .sp .full:focus-within .lights,
   .sp:has(#sp-edge:checked) .full .lights {
     opacity: 1;
+  }
+  @media (hover: hover) {
+    .sp .full:hover .lights {
+      opacity: 1;
+    }
   }
   .sp .sizable {
     width: 100%;
@@ -531,6 +539,27 @@
   @media (prefers-reduced-motion: no-preference) {
     .sp .full .lights {
       transition: opacity 0.2s ease;
+    }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp button.dot.mini:hover:not(:disabled, [aria-disabled='true']),
+    .sp button.dot.zoom:hover:not(:disabled, [aria-disabled='true']) {
+      filter: brightness(1.12);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.opt,
+    .sp button.dot.close,
+    .sp button.dot.mini,
+    .sp button.dot.zoom {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
     }
   }
 </style>

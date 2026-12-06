@@ -22,7 +22,7 @@ import {
   DANGER_CLASS,
   EMPTY_CLASS,
   MARK_CLASS,
-  QUIET_BUTTON_CLASS,
+  LIST_BUTTON_CLASS,
 } from './class-names.ts'
 import { DeleteQuestion, useDeleteQuestionFocus } from './delete-question.tsx'
 import {
@@ -505,7 +505,7 @@ export function PackListMessage({
         {state.message}
       </p>
       <button
-        className={QUIET_BUTTON_CLASS}
+        className={LIST_BUTTON_CLASS}
         onClick={() => {
           dispatch({ type: 'reset' })
         }}

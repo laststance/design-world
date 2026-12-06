@@ -226,6 +226,8 @@ test('the disabled Publish item says Offline, cannot be chosen by a press, and t
   const plainLook = await lookOf(item(page, 'Duplicate'))
   await page.keyboard.press('End')
   await expect(item(page, 'Delete')).toBeFocused()
+  // The item's wash eases in over 150 ms, and the look is read where the ease has ended
+  await settle(page)
   const dangerLook = await lookOf(item(page, 'Delete'))
 
   // Act
@@ -411,6 +413,81 @@ test('the dots of every row stand up when Vertical is chosen, and lie flat again
   expect(lying).toBe('wide')
   expect(standing).toBe('tall')
   expect(lyingAgain).toBe('wide')
+})
+
+/**
+ * Reads how a choice of the Dots switch looks to the reader: how lit it is (its opacity and that of everything around
+ * it), the cursor it asks for, whether a pointer can reach it, and its fill.
+ *
+ * @param choice - The choice's radio, which stays in the page's tree but not in the accessibility tree while it is inert.
+ * @returns The computed values.
+ */
+async function choiceLookOf(choice: Locator): Promise<{
+  opacity: number
+  cursor: string
+  pointerEvents: string
+  background: string
+}> {
+  return choice.evaluate((element) => {
+    let opacity = 1
+    // The opacity of a parent dims everything in it, so the choice's own is multiplied by each parent's
+    for (let node: Element | null = element; node; node = node.parentElement) {
+      opacity *= Number(getComputedStyle(node).opacity)
+    }
+    const style = getComputedStyle(element)
+    return {
+      opacity: Math.round(opacity * 100) / 100,
+      cursor: style.cursor,
+      pointerEvents: style.pointerEvents,
+      background: style.backgroundColor,
+    }
+  })
+}
+
+test('while a menu is open the Dots choice under it is dimmed to 0.6, asks for the default cursor and shows no hover, a press on it only closes the menu, and once the menu is closed it is as lit as before', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await openPage(page)
+  const vertical = page.locator('[role="radio"]', { hasText: 'Vertical' })
+  const atRest = await choiceLookOf(vertical)
+
+  // Act
+  await dotsOf(page, 'Quarterly plan').click()
+  await expect(page.getByRole('menu')).toBeVisible()
+  await settle(page)
+  const middle = await vertical.boundingBox()
+  await page.mouse.move(
+    (middle?.x ?? 0) + (middle?.width ?? 0) / 2,
+    (middle?.y ?? 0) + (middle?.height ?? 0) / 2,
+  )
+  await settle(page)
+  const whileMenuIsOpen = await choiceLookOf(vertical)
+  await page.mouse.down()
+  await page.mouse.up()
+  await expect(page.getByRole('menu')).toBeHidden()
+  await settle(page)
+  await page.mouse.move(0, 0)
+  await settle(page)
+  const afterMenuCloses = await choiceLookOf(vertical)
+
+  // Assert
+  expect(atRest).toEqual({
+    opacity: 1,
+    cursor: 'pointer',
+    pointerEvents: 'auto',
+    background: 'rgba(0, 0, 0, 0)',
+  })
+  expect(whileMenuIsOpen).toEqual({
+    opacity: 0.6,
+    cursor: 'default',
+    pointerEvents: 'none',
+    background: 'rgba(0, 0, 0, 0)',
+  })
+  expect(afterMenuCloses).toEqual(atRest)
+  // The press only closed the menu: the choice did not change
+  await expect(page.getByRole('radio', { name: 'Horizontal' })).toBeChecked()
 })
 
 test('the menu of the last row flips above its button where the screen has no room below, and stays inside the screen', async ({

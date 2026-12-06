@@ -3,6 +3,7 @@ import { useEffect, useReducer } from 'react'
 import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
+import { INERT_RADIO_ROW_CLASS } from '../shared/radio-row-class-names.ts'
 import { RadioRow } from '../shared/RadioRow.tsx'
 import type { SpecimenProps } from '../specimen-state.ts'
 
@@ -118,8 +119,8 @@ export default function WaffleMenu({
       </header>
       <div className="flex flex-col gap-5 px-4 py-5 md:px-6">
         <StatusPanel message={state.message} phaseName={phaseOf(state)} />
-        {/* The open panel lies over the page, and the choice under it waits, as the page behind a dialog does */}
-        <div inert={isOpen}>
+        {/* The open panel lies over the page, and the choice under it waits, as the page behind a dialog does: dimmed, with the default cursor */}
+        <div className={INERT_RADIO_ROW_CLASS} inert={isOpen}>
           <RadioRow
             choices={SCENARIO_CHOICES}
             label="Network"

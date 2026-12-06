@@ -462,7 +462,7 @@
         </div>
         <div class="held">
           <div class="orn bottom">
-            <button type="button" class="ob is-focus">
+            <button inert type="button" class="ob is-focus">
               <svg
                 class="ic"
                 viewBox="0 0 24 24"
@@ -800,21 +800,37 @@
     overflow: hidden;
     white-space: nowrap;
     opacity: 0;
+    translate: -6px 0;
   }
-  .sp .orn.side:hover .ob,
   .sp .orn.side:focus-within .ob,
   .sp .orn.side.is-hover .ob {
     justify-content: flex-start;
   }
-  .sp .orn.side:hover .lab,
+  @media (hover: hover) {
+    .sp .orn.side:hover .ob {
+      justify-content: flex-start;
+    }
+  }
   .sp .orn.side:focus-within .lab,
   .sp .orn.side.is-hover .lab {
     max-width: 6rem;
     opacity: 1;
+    translate: 0 0;
   }
-  .sp .ob:hover,
+  @media (hover: hover) {
+    .sp .orn.side:hover .lab {
+      max-width: 6rem;
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
   .sp .ob.is-hover {
     background: rgb(255 255 255 / 0.2);
+  }
+  @media (hover: hover) {
+    .sp .ob:hover {
+      background: rgb(255 255 255 / 0.2);
+    }
   }
   .sp .ob:active,
   .sp .ob.is-active {
@@ -828,8 +844,10 @@
     opacity: 0.4;
     cursor: not-allowed;
   }
-  .sp .ob:disabled:hover {
-    background: transparent;
+  @media (hover: hover) {
+    .sp .ob:disabled:hover {
+      background: transparent;
+    }
   }
   .sp .moves .assembly {
     display: flex;
@@ -842,11 +860,12 @@
   .sp .moves .assembly .stack {
     flex: 1;
   }
+  /* The assembly is 80% wide and 10% in from the left: a tenth of its container is an eighth of itself */
   .sp .moves:has(#sp-or-left:checked) .assembly {
-    margin-left: 0;
+    translate: -12.5% 0;
   }
   .sp .moves:has(#sp-or-right:checked) .assembly {
-    margin-left: 20%;
+    translate: 12.5% 0;
   }
   .sp .hider:has(#sp-or-hide:checked) .orn {
     opacity: 0;
@@ -880,11 +899,11 @@
     }
     .sp .ob .lab {
       transition:
-        max-width 0.2s ease,
-        opacity 0.2s ease;
+        opacity 0.2s ease,
+        translate 0.2s ease;
     }
     .sp .moves .assembly {
-      transition: margin-left 0.3s ease;
+      transition: translate 0.3s ease;
     }
     .sp .hider .orn {
       transition:
@@ -895,6 +914,18 @@
       transition:
         opacity 0.25s ease,
         visibility 0s linear 0.25s;
+    }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.opt {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
     }
   }
 </style>

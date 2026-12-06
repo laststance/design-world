@@ -3,12 +3,12 @@
   - paragraph: A screen reader user moves from stop to stop, not from pixel to pixel. Grouping decides which parts of a card share one stop. The same made-up product card is drawn three ways, with its stop numbers.
   - group "How the card is exposed":
     - text: How the card is exposed
-    - radio "● Every part a stop" [checked]
-    - text: ● Every part a stop
-    - radio "○ Info grouped, button apart"
-    - text: ○ Info grouped, button apart
-    - radio "○ Whole card one stop"
-    - text: ○ Whole card one stop
+    - radio "Every part a stop" [checked]
+    - text: Every part a stop
+    - radio "Info grouped, button apart"
+    - text: Info grouped, button apart
+    - radio "Whole card one stop"
+    - text: Whole card one stop
   - 'heading "Every part a stop: the card" [level=2]'
   - paragraph: Numbers are the order of the stops, as a swipe goes.
   - heading "Stops and what each says" [level=2]

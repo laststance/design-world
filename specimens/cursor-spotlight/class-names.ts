@@ -32,7 +32,7 @@ export const FRAME_CLASS =
 
 /** A card's panel: opaque, so that the frame shows only at its 1 px edge; it darkens a little while it is pressed. */
 export const PANEL_CLASS =
-  'relative flex h-full flex-col gap-2 overflow-hidden rounded-[11px] bg-neutral-900 p-4 group-has-[button:active]:bg-neutral-950'
+  'relative flex h-full flex-col gap-2 overflow-hidden rounded-[11px] bg-neutral-900 p-4 group-has-[button:active]:bg-neutral-950 motion-safe:transition-colors motion-safe:duration-150'
 
 /**
  * The light inside the card: a soft circle centred on the pointer, drawn over the panel's background and under its
@@ -50,10 +50,12 @@ export const BODY_CLASS = 'relative text-sm text-neutral-300'
 /**
  * A card's button: the whole card is its press target, because its `::after` covers the card's panel (the button is not
  * positioned itself, so the panel is what the `::after` is placed against), so a finger anywhere on the card presses it.
- * Its focus ring is drawn round the card by the frame, not round the button.
+ * Its focus ring is drawn round the card by the frame, not round the button. The button shows a hover and a press of
+ * its own (a shade behind its words that eases over 150 ms), because the card's light and the darkening of its panel
+ * are drawn by other elements, and a reader's mouse answers the control itself.
  */
 export const ACTION_CLASS =
-  'mt-auto inline-flex min-h-11 items-center self-start text-sm font-medium text-neutral-50 underline underline-offset-4 outline-none after:absolute after:inset-0 after:content-[""]'
+  'mt-auto -mx-2 inline-flex min-h-11 items-center self-start rounded-md px-2 text-sm font-medium text-neutral-50 underline underline-offset-4 outline-none hover:bg-white/10 active:bg-white/20 after:absolute after:inset-0 after:content-[""] motion-safe:transition-colors motion-safe:duration-150'
 
 /** The sentence under the cards that says what the last press did. */
 export const MESSAGE_CLASS = 'min-h-5 text-sm text-neutral-300'

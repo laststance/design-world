@@ -5,6 +5,7 @@ import {
   MENU_MARK_CLASS,
   MENU_SEPARATOR_CLASS,
   MENU_SHORTCUT_CLASS,
+  MENU_TRIGGER_ICON_LAST_CLASS,
   MENU_TRIGGER_SHAPE_CLASS,
   PINNED_MENU_TRIGGER_CLASS,
 } from '../shared/popup-class-names.ts'
@@ -53,7 +54,7 @@ function MenuSample({ button, rows }: MenuSampleProps): ReactElement {
     <div className="flex flex-col items-start gap-1.5">
       {button === undefined ? null : (
         <span
-          className={`${MENU_TRIGGER_SHAPE_CLASS} ${PINNED_MENU_TRIGGER_CLASS[button]}`}
+          className={`${MENU_TRIGGER_SHAPE_CLASS} ${MENU_TRIGGER_ICON_LAST_CLASS} ${PINNED_MENU_TRIGGER_CLASS[button]}`}
         >
           Edit
           <ChevronDownIcon />

@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 
 import {
+  easesFill,
   labelOf,
   regionOf,
   reportOf,
@@ -127,4 +128,26 @@ test('a step up from just under the maximum stops at 100 and a step down from ju
 
   // Assert
   expect(results).toEqual([100, 0])
+})
+
+test('the fill stands on every value the slider passes through, so that it never lags behind a drag', () => {
+  // Arrange
+  const source = 'slider'
+
+  // Act
+  const eases = easesFill(source)
+
+  // Assert
+  expect(eases).toBe(false)
+})
+
+test('the fill eases to the jump of a button, which has no held control to follow', () => {
+  // Arrange
+  const source = 'button'
+
+  // Act
+  const eases = easesFill(source)
+
+  // Assert
+  expect(eases).toBe(true)
 })

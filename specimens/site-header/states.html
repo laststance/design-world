@@ -34,7 +34,7 @@
         focus to the main content.
       </p>
       <div class="bar">
-        <a class="skip is-focus" href="#sp-top">Skip to content</a>
+        <a inert class="skip is-focus" href="#sp-top">Skip to content</a>
         <a class="logo" href="#sp-top">Tallybox</a>
         <nav aria-label="Main, skip link">
           <ul>
@@ -64,7 +64,7 @@
                 >Invoices</a
               >
             </li>
-            <li><a href="#sp-top" class="is-focus">Tasks</a></li>
+            <li><a inert href="#sp-top" class="is-focus">Tasks</a></li>
             <li><a href="#sp-top">Team</a></li>
             <li class="end"><a href="#sp-top">Search</a></li>
             <li><a href="#sp-top">Sign in</a></li>
@@ -292,9 +292,11 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .cap {
     font-size: 0.875rem;
@@ -325,11 +327,17 @@
     white-space: nowrap;
     text-decoration: none;
   }
-  .sp .bar a:hover,
   .sp .bar a.is-hover {
     background: #2c2c2c;
     color: #fff;
     text-decoration: underline;
+  }
+  @media (hover: hover) {
+    .sp .bar a:hover {
+      background: #2c2c2c;
+      color: #fff;
+      text-decoration: underline;
+    }
   }
   .sp .bar a[aria-current] {
     color: #fff;
@@ -386,9 +394,11 @@
     /* Out of sight it lies over the bar's edge: it takes no press there */
     pointer-events: none;
   }
-  .sp .bar .skip:hover {
-    background: #fff;
-    color: #0a0a0a;
+  @media (hover: hover) {
+    .sp .bar .skip:hover {
+      background: #fff;
+      color: #0a0a0a;
+    }
   }
   .sp .bar .skip:focus-visible,
   .sp .bar .skip.is-focus {
@@ -491,9 +501,13 @@
       0 5px currentColor,
       0 -5px currentColor;
   }
-  .sp .menu summary:hover,
   .sp .menu[open] summary {
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .menu summary:hover {
+      background: #2c2c2c;
+    }
   }
   .sp .menu nav {
     margin-top: 4px;
@@ -507,5 +521,36 @@
   }
   .sp .menu a {
     width: 100%;
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp details.menu summary:hover:not(:disabled, [aria-disabled='true']) {
+      filter: brightness(1.12);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp a.logo,
+    .sp div.bar a,
+    .sp li.end a,
+    .sp div.bar.stick a,
+    .sp details.menu summary,
+    .sp details.menu a {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp a.logo:active:not(:disabled, [aria-disabled='true']),
+  .sp div.bar a:active:not(:disabled, [aria-disabled='true']),
+  .sp li.end a:active:not(:disabled, [aria-disabled='true']),
+  .sp div.bar.stick a:active:not(:disabled, [aria-disabled='true']),
+  .sp details.menu summary:active:not(:disabled, [aria-disabled='true']),
+  .sp details.menu a:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

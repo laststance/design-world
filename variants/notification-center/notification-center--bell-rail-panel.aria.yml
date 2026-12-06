@@ -1,0 +1,59 @@
+- main:
+  - navigation "Workspace":
+    - button "Notifications, 3 unread" [expanded]
+    - dialog "Notifications":
+      - heading "Notifications" [level=2]
+      - button "Mark all as read"
+      - button "Notification settings"
+      - list:
+        - listitem:
+          - 'button "Unread: Weekly summary is ready Report, completed Today"'
+          - 'button "Remove: Weekly summary is ready"'
+        - listitem:
+          - 'button "Unread: New comment on Launch plan Comment, new Today"'
+          - 'button "Remove: New comment on Launch plan"'
+        - listitem:
+          - 'button "Unread: Import of 240 rows finished Import, completed Today"'
+          - 'button "Remove: Import of 240 rows finished"'
+        - listitem:
+          - button "Backup of Orchard finished Backup, completed Yesterday"
+          - 'button "Remove: Backup of Orchard finished"'
+        - listitem:
+          - button "Reply on Budget sheet Comment, reply Yesterday"
+          - 'button "Remove: Reply on Budget sheet"'
+        - listitem:
+          - button "Export to CSV finished Export, completed Mon"
+          - 'button "Remove: Export to CSV finished"'
+        - listitem:
+          - button "Cleanup of old drafts finished Cleanup, completed Sun"
+          - 'button "Remove: Cleanup of old drafts finished"'
+        - listitem:
+          - button "Mention in Reading list Comment, mention Fri"
+          - 'button "Remove: Mention in Reading list"'
+  - heading "Home" [level=1]
+  - paragraph: A made-up workspace. The bell at the foot of the rail opens its notifications beside it.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: The window above is the real thing. Each look of the bell and its panel is held still here and named.
+    - list:
+      - listitem:
+        - heading "Closed" [level=3]
+        - paragraph: The bell stands at the foot of the rail. A dot says something is unread, and the name says how many, since a dot is a picture.
+      - listitem:
+        - heading "Opened from the bell" [level=3]
+        - paragraph: The bell keeps a lighter ground and a bright edge while its panel is open, and says aria-expanded. The panel stands beside the rail and stays inside the window.
+      - listitem:
+        - heading "Row hover" [level=3]
+        - paragraph: Under the pointer, and with the keyboard inside the row, the date gives its place to a removal control. A finger has the control always and finds the date in the status line.
+      - listitem:
+        - heading "Header tooltip" [level=3]
+        - paragraph: The two icons of the header show their names after a short wait, on hover and on keyboard focus.
+      - listitem:
+        - heading "Dialog over the dimmed panel" [level=3]
+        - paragraph: The settings icon opens a dialog, never a form inside the panel. The panel stays under the dimmed layer, Escape closes only the dialog, and focus returns to the icon.
+      - listitem:
+        - heading "Empty list" [level=3]
+        - paragraph: With every notice removed the list says the reader is all caught up and offers to bring the samples back.
+      - listitem:
+        - heading "Narrow window" [level=3]
+        - paragraph: Under 640 px the panel opens above the bell instead of beside it and is as wide as the window less two gutters.

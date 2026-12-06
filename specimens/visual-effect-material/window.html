@@ -377,9 +377,11 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .opt:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .opt:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .bx {
     position: relative;
@@ -633,12 +635,18 @@
   .sp .lt .row {
     color: #16161a;
   }
-  .sp .row:hover,
   .sp .row.is-hover {
     background: rgba(255, 255, 255, 0.16);
   }
-  .sp .lt .row:hover {
-    background: rgba(0, 0, 0, 0.1);
+  @media (hover: hover) {
+    .sp .row:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+  }
+  @media (hover: hover) {
+    .sp .lt .row:hover {
+      background: rgba(0, 0, 0, 0.1);
+    }
   }
   .sp .row:has(> input:checked),
   .sp .row.on {

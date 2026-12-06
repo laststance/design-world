@@ -262,19 +262,26 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn.primary {
     border-color: #7cb7ff;
     background: #7cb7ff;
     color: #0a0a0a;
   }
-  .sp .btn.primary:hover {
-    border-color: #a3cdff;
-    background: #a3cdff;
+  @media (hover: hover) {
+    .sp .btn.primary:hover {
+      border-color: #a3cdff;
+      background: #a3cdff;
+    }
   }
   .sp .btn:disabled {
     opacity: 0.55;
@@ -353,5 +360,28 @@
     border-style: solid;
     border-width: 5px 0 5px 8px;
     border-color: transparent transparent transparent currentColor;
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp button.btn,
+    .sp button.btn.o3,
+    .sp button.btn.o1,
+    .sp button.btn.o2,
+    .sp label.pick {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp button.btn:active:not(:disabled, [aria-disabled='true']),
+  .sp button.btn.o3:active:not(:disabled, [aria-disabled='true']),
+  .sp button.btn.o1:active:not(:disabled, [aria-disabled='true']),
+  .sp button.btn.o2:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

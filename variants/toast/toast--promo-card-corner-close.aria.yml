@@ -1,0 +1,31 @@
+- main:
+  - heading "Plans" [level=1]
+  - paragraph: "A page with its own work to do: the card below it asks for nothing and waits until it is closed."
+  - button "Show the card again"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: The card at the foot of the page is the real one. Each look of it is held still here and named.
+    - list:
+      - listitem:
+        - heading "Shown" [level=3]
+        - paragraph: A picture, one sentence with one phrase in violet, one call to action that fills the card, and the close disc outside the content, on the corner.
+      - listitem:
+        - heading "Button hover" [level=3]
+        - paragraph: The gradient of the call to action lightens under the pointer.
+      - listitem:
+        - heading "Button focus" [level=3]
+        - paragraph: "A violet ring stands off the button for the keyboard: violet shows both on the white card and on the dark page."
+      - listitem:
+        - heading "Button press" [level=3]
+        - paragraph: The button darkens while it is held down.
+      - listitem:
+        - heading "Close hover" [level=3]
+        - paragraph: The disc lightens under the pointer. Its target is 44 px across although the disc is 28.
+      - listitem:
+        - heading "Dismissed and remembered" [level=3]
+        - paragraph: The card is gone and stays away on later visits. The page says so and offers the way back; focus went to the page heading.
+  - status:
+    - paragraph: Try the Team plan free for up to 14 days!
+    - link "Start the free trial":
+      - /url: "#promo-note"
+    - button "Close the offer"
