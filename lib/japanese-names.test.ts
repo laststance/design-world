@@ -92,6 +92,7 @@ function competitorsOf(
   questions: readonly { question: string; entry: string }[],
 ): Entry[] {
   const picked = new Set<string>()
+  // Each name brings in its entry and the entries that can come near it
   for (const { question, entry } of questions) {
     const name = foldedName(question)
     picked.add(entry)
@@ -105,6 +106,7 @@ function competitorsOf(
         other.describedAsJa.some((phrase) => foldedName(phrase).includes(name)),
       )
       .slice(0, REPEATING_ENTRIES_PER_NAME)
+    // The nearest and the repeating entries all compete
     for (const other of [...nearest, ...repeating]) {
       picked.add(other.id)
     }
