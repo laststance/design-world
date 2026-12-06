@@ -1361,8 +1361,10 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
     `specimens/inline-validation` stood at 14px on a 20px line: the line was two pixels taller on the Mac, and the
     look of the still differed on the runner).
   - **An inline `code` has a line height under its line's, and the document gives it one.** `SpecimenDocument.astro`
-    sets `line-height: 1` on every `code` that is not in a `pre` (no specificity and no layer: it beats a utility such as
-    `text-xs`, and a rule of the specimen's own beats it), so that the box of the code lies inside the line's. With the
+    sets `line-height: 1` on every `code` that is not in a `pre`, a `div` or a `section` (no specificity and no layer: it
+    beats a utility such as `text-xs`, and a rule of the specimen's own beats it; a `code` that a `div` or a `section`
+    holds is the item of a flex or grid box, a box of its own with the height its parent gives it: the rows of the type
+    scale and of the token tree stood a few pixels closer when the rule took it too), so that the box of the code lies inside the line's. With the
     line's own height the box of a mono word stood a pixel outside the line's on the runner (the two faces' ascents and
     descents are rounded by each machine its own way, and Blink on Linux borrows a pixel from the ascent where the
     descent rounds down), and the line was a pixel taller than on the Mac: 14 variants (anchor positioning, APCA,

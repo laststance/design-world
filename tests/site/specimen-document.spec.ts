@@ -250,7 +250,30 @@ const BASELINE_ROWS_LEFT: ReadonlySet<string> = new Set([
   '/specimens/the-three-dots--overflow-menu',
 ])
 
-/** What {@link readMachineBoxes} found on one page, one line for each element. */
+/** What {@link readLineSharers} reads of a box that shares a line with words or with another inline box. */
+interface LineFact {
+  /** The box's tag and its first classes. */
+  readonly name: string
+  readonly localName: string
+  readonly display: string
+  readonly verticalAlign: string
+  /** The box's own line height and its parent's, in px. */
+  readonly lineHeight: number
+  readonly parentLineHeight: number
+  /** Whether the box stands in a `pre`. */
+  readonly isInPre: boolean
+  readonly height: number
+}
+
+/** What {@link readBaselineRows} reads of a row aligned on its baseline. */
+interface RowFact {
+  readonly name: string
+  /** How many kinds of item the row has, by size, face and line height. */
+  readonly kinds: number
+  readonly items: number
+}
+
+/** What {@link machineBoxesOf} judges one page to hold, one line for each element. */
 interface MachineBoxes {
   /** An inline `code` in a line of words whose line height is its line's or more. */
   readonly code: string[]
@@ -261,26 +284,25 @@ interface MachineBoxes {
 }
 
 /**
- * Finds the three kinds of box whose place or height the runner measures its own way, by what the page computes (the
- * Mac and the runner round a face's ascent and descent differently, so a box set by the words' baseline, or a box as tall
- * as its line next to another face, differs by a pixel between them; `DESIGN.md`, "Specimens"). It needs no runner: the
- * three are read from the computed styles of any machine.
+ * Reads every drawn box that shares a line with words or with another inline box, with what the judgement of
+ * {@link machineBoxesOf} needs: its display, vertical alignment, line height and its parent's.
  *
  * It runs in the page.
  *
- * @returns The elements of each kind, by their tag and class.
+ * @returns One fact for each such box.
  *
  * @example
  * ```ts
- * await page.evaluate(readMachineBoxes) // => { code: [], chip: ['span.tag'], baselineRow: [] }
+ * await page.evaluate(readLineSharers) // => [{ name: 'code', display: 'inline', lineHeight: 16.9, parentLineHeight: 16.9, … }]
  * ```
  */
-function readMachineBoxes(): MachineBoxes {
-  const found: { code: string[]; chip: string[]; baselineRow: string[] } = {
-    code: [],
-    chip: [],
-    baselineRow: [],
-  }
+function readLineSharers(): LineFact[] {
+  const inlineDisplays = [
+    'inline',
+    'inline-block',
+    'inline-flex',
+    'inline-grid',
+  ]
   const lineHeightOf = (element: Element): number => {
     const style = getComputedStyle(element)
     const lineHeight = Number.parseFloat(style.lineHeight)
@@ -288,79 +310,141 @@ function readMachineBoxes(): MachineBoxes {
       ? Number.parseFloat(style.fontSize) * 1.2
       : lineHeight
   }
+  // Whether a neighbour of the box stands in the same line: words, or another inline box
+  const isInLineWith = (neighbour: Node, element: Element): boolean =>
+    neighbour !== element &&
+    ((neighbour instanceof Text && neighbour.textContent.trim() !== '') ||
+      (neighbour instanceof Element &&
+        neighbour.checkVisibility() &&
+        inlineDisplays.includes(getComputedStyle(neighbour).display)))
+  const sharesLine = (element: Element, parent: Element): boolean =>
+    ['block', 'list-item', 'table-cell', 'flow-root'].includes(
+      getComputedStyle(parent).display,
+    ) &&
+    Array.from(parent.childNodes).some((node) => isInLineWith(node, element))
   const nameOf = (element: Element): string =>
-    `${element.localName}${element.getAttribute('class') === null ? '' : `.${element.getAttribute('class')?.trim().split(/\s+/u).slice(0, 3).join('.') ?? ''}`}`
-  const atomicDisplays = ['inline-block', 'inline-flex', 'inline-grid']
-  // Every box that is drawn
-  for (const element of document.body.querySelectorAll('*')) {
+    `${element.localName}${(element.getAttribute('class') ?? '').trim() === '' ? '' : `.${(element.getAttribute('class') ?? '').trim().split(/\s+/u).slice(0, 3).join('.')}`}`
+  return Array.from(document.body.querySelectorAll('*')).flatMap((element) => {
     const parent = element.parentElement
-    // A box that is not drawn has no place to measure
-    if (parent === null || !element.checkVisibility()) {
-      continue
+    // A box that is not drawn, or has no parent, has no place to measure
+    if (
+      parent === null ||
+      !element.checkVisibility() ||
+      !sharesLine(element, parent)
+    ) {
+      return []
     }
     const style = getComputedStyle(element)
-    const parentStyle = getComputedStyle(parent)
-    const isInBlock = [
-      'block',
-      'list-item',
-      'table-cell',
-      'flow-root',
-    ].includes(parentStyle.display)
-    // Whether the box shares a line with words or with another inline box
-    const sharesLine =
-      isInBlock &&
-      Array.from(parent.childNodes).some(
-        (node) =>
-          node !== element &&
-          ((node instanceof Text && node.textContent.trim() !== '') ||
-            (node instanceof Element &&
-              node.checkVisibility() &&
-              ['inline', ...atomicDisplays].includes(
-                getComputedStyle(node).display,
-              ))),
-      )
-    // An inline code whose line height is its line's or more
+    return [
+      {
+        name: nameOf(element),
+        localName: element.localName,
+        display: style.display,
+        verticalAlign: style.verticalAlign,
+        lineHeight: lineHeightOf(element),
+        parentLineHeight: lineHeightOf(parent),
+        isInPre: element.closest('pre') !== null,
+        height: element.getBoundingClientRect().height,
+      },
+    ]
+  })
+}
+
+/**
+ * Reads every row aligned on its baseline that has more than one drawn item, with how many kinds of item it holds by
+ * size, face and line height.
+ *
+ * It runs in the page.
+ *
+ * @returns One fact for each such row.
+ *
+ * @example
+ * ```ts
+ * await page.evaluate(readBaselineRows) // => [{ name: 'div.flex', kinds: 2, items: 2 }]
+ * ```
+ */
+function readBaselineRows(): RowFact[] {
+  return Array.from(document.body.querySelectorAll('*')).flatMap((row) => {
+    const style = getComputedStyle(row)
+    const items = Array.from(row.children).filter((child) =>
+      child.checkVisibility(),
+    )
+    // A row is a flex or grid box that aligns its items on their baseline
     if (
-      element.localName === 'code' &&
-      element.closest('pre') === null &&
-      style.display === 'inline' &&
-      sharesLine &&
-      lineHeightOf(element) >= lineHeightOf(parent) - 0.01
+      !(style.display.includes('flex') || style.display.includes('grid')) ||
+      !style.alignItems.includes('baseline') ||
+      items.length < 2
     ) {
-      found.code.push(nameOf(element))
+      return []
     }
+    const kinds = new Set(
+      items.map((item) => {
+        const itemStyle = getComputedStyle(item)
+        return `${itemStyle.fontSize}|${itemStyle.fontFamily}|${itemStyle.lineHeight}`
+      }),
+    )
+    return [{ name: row.localName, kinds: kinds.size, items: items.length }]
+  })
+}
+
+/**
+ * Judges the boxes of a page: the three kinds whose place or height the runner measures its own way (the Mac and the
+ * runner round a face's ascent and descent differently, so a box set by the words' baseline, or a box as tall as its line
+ * next to another face, differs by a pixel between them; `DESIGN.md`, "Specimens"). It needs no runner: the facts are the
+ * computed styles of any machine.
+ *
+ * @param lines - The facts of {@link readLineSharers}.
+ * @param rows - The facts of {@link readBaselineRows}.
+ * @returns The elements of each kind, by their tag and class.
+ *
+ * @example
+ * ```ts
+ * machineBoxesOf(await page.evaluate(readLineSharers), await page.evaluate(readBaselineRows)) // => { code: [], chip: ['span.tag'], baselineRow: [] }
+ * ```
+ */
+function machineBoxesOf(
+  lines: readonly LineFact[],
+  rows: readonly RowFact[],
+): MachineBoxes {
+  const atomicDisplays = ['inline-block', 'inline-flex', 'inline-grid']
+  const isAtTheTop = (fact: LineFact): boolean =>
+    ['top', 'bottom', 'text-top', 'text-bottom'].includes(fact.verticalAlign)
+  return {
+    // A code whose line height is its line's: the document gives every code one under it
+    code: lines
+      .filter(
+        (fact) =>
+          fact.localName === 'code' &&
+          !fact.isInPre &&
+          fact.display === 'inline' &&
+          fact.lineHeight >= fact.parentLineHeight - 0.01,
+      )
+      .map((fact) => fact.name),
     // A box on the words' baseline
-    if (
-      atomicDisplays.includes(style.display) &&
-      sharesLine &&
-      !['top', 'bottom', 'text-top', 'text-bottom'].includes(
-        style.verticalAlign,
-      ) &&
-      element.getBoundingClientRect().height > 0
-    ) {
-      found.chip.push(nameOf(element))
-    }
-    // A row on its baseline whose items differ: read once, at its first child
-    if (
-      (parentStyle.display.includes('flex') ||
-        parentStyle.display.includes('grid')) &&
-      parentStyle.alignItems.includes('baseline') &&
-      parent.firstElementChild === element
-    ) {
-      const kinds = new Set(
-        Array.from(parent.children)
-          .filter((child) => child.checkVisibility())
-          .map((child) => {
-            const childStyle = getComputedStyle(child)
-            return `${childStyle.fontSize}|${childStyle.fontFamily}|${childStyle.lineHeight}`
-          }),
+    chip: lines
+      .filter(
+        (fact) =>
+          atomicDisplays.includes(fact.display) &&
+          !isAtTheTop(fact) &&
+          fact.height > 0,
       )
-      if (parent.children.length > 1 && kinds.size > 1) {
-        found.baselineRow.push(nameOf(parent))
-      }
-    }
+      .map((fact) => fact.name),
+    // A row on its baseline whose items differ
+    baselineRow: rows.filter((row) => row.kinds > 1).map((row) => row.name),
   }
-  return found
+}
+
+/**
+ * Reads a page for the three kinds of box of {@link machineBoxesOf}.
+ *
+ * @param page - The page, with a specimen open.
+ * @returns What the page holds.
+ */
+async function readMachineBoxes(page: Page): Promise<MachineBoxes> {
+  return machineBoxesOf(
+    await page.evaluate(readLineSharers),
+    await page.evaluate(readBaselineRows),
+  )
 }
 
 /**
@@ -496,7 +580,7 @@ for (const part of pagesInParts(SPECIMEN_PAGES)) {
       // Act
       for (const address of part.addresses) {
         await openSpecimen(page, address)
-        const boxes = await page.evaluate(readMachineBoxes)
+        const boxes = await readMachineBoxes(page)
         // A code whose line height is its line's: the document gives every code one under it
         if (boxes.code.length > 0) {
           found.push(`${address}: code in a line of words: ${boxes.code[0]}`)
@@ -536,11 +620,11 @@ test(
       <p>Words <code>mono</code> <span class="chip">chip</span></p>
       <div class="row"><h2 style="font-size: 20px">Title</h2><span style="font-size: 13px">3 cards</span></div>`
     await page.setContent(markup('24px', 'baseline', 'baseline'))
-    const wrong = await page.evaluate(readMachineBoxes)
+    const wrong = await readMachineBoxes(page)
     await page.setContent(markup('1', 'top', 'center'))
 
     // Act
-    const right = await page.evaluate(readMachineBoxes)
+    const right = await readMachineBoxes(page)
 
     // Assert
     expect(wrong).toEqual({
