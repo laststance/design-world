@@ -1,0 +1,89 @@
+- navigation "Categories":
+  - group "Categories":
+    - text: Categories
+    - radio "All" [checked]
+    - text: All
+    - radio "Analytics"
+    - text: Analytics
+    - radio "Messaging"
+    - text: Messaging
+    - radio "Payments"
+    - text: Payments
+    - radio "Storage"
+    - text: Storage
+    - radio "Calendars"
+    - text: Calendars
+    - radio "Security"
+    - text: Security
+    - radio "Design"
+    - text: Design
+    - radio "Support"
+    - text: Support
+- main:
+  - heading "Connectors" [level=1]
+  - status: 112 connectors
+  - searchbox "Search connectors"
+  - region "Connector results":
+    - list:
+      - listitem:
+        - button "Amber Counter"
+        - paragraph: Sends a short note to the right channel each time something changes. It keeps a short log of each run, so that a failed one can be sent again.
+      - listitem:
+        - button "Birch Funnel"
+        - paragraph: Copies every new record into your workspace as soon as it appears. Set it up once, with no code, and change it later from the same screen.
+      - listitem:
+        - button "Cinder Trends"
+        - paragraph: Keeps a running tally and shows how it moved since the week before. You choose which fields travel, and nothing else leaves your workspace.
+      - listitem:
+        - button "Dune Cohorts"
+        - paragraph: Collects the pieces that belong together and files them in one place. Every change is dated, so you can see who switched it on and when.
+      - listitem:
+        - button "Ember Counter"
+        - paragraph: Watches a folder and tells you when a file is added, moved or removed. It pauses by itself when something looks wrong and says why.
+      - listitem:
+        - button "Fjord Funnel"
+        - paragraph: Turns a long list into a tidy summary that you can read in a minute. It keeps a short log of each run, so that a failed one can be sent again.
+      - listitem:
+        - button "Gale Trends"
+        - paragraph: Sends a short note to the right channel each time something changes. Set it up once, with no code, and change it later from the same screen.
+      - listitem:
+        - button "Heron Cohorts"
+        - paragraph: Copies every new record into your workspace as soon as it appears. You choose which fields travel, and nothing else leaves your workspace.
+      - listitem:
+        - button "Iris Counter"
+        - paragraph: Keeps a running tally and shows how it moved since the week before. Every change is dated, so you can see who switched it on and when.
+      - listitem:
+        - button "Juniper Funnel"
+        - paragraph: Collects the pieces that belong together and files them in one place. It pauses by itself when something looks wrong and says why.
+      - listitem:
+        - button "Kiln Trends"
+        - paragraph: Watches a folder and tells you when a file is added, moved or removed. It keeps a short log of each run, so that a failed one can be sent again.
+      - listitem:
+        - button "Lumen Cohorts"
+        - paragraph: Turns a long list into a tidy summary that you can read in a minute. Set it up once, with no code, and change it later from the same screen.
+  - navigation "Pages":
+    - button "Previous page" [disabled]
+    - paragraph: Page 1 of 10
+    - button "Next page"
+- region "States":
+  - heading "States" [level=2]
+  - paragraph: "Every look of the catalogue, held still and named. The live screen above is the real thing: choose a category, type in the search, step the pager or press a card."
+  - list:
+    - listitem:
+      - heading "Card at rest" [level=3]
+      - paragraph: A tinted tile, a name and three lines at most; every card is as tall as the next.
+    - listitem:
+      - heading "Card under the pointer" [level=3]
+      - paragraph: A darker edge on the whole card; a touch screen shows none of it.
+    - listitem:
+      - heading "Keyboard focus" [level=3]
+      - paragraph: A dark ring round the whole card, though the name inside it is what holds the focus.
+    - listitem:
+      - heading "Category chosen" [level=3]
+      - paragraph: The chosen row is filled dark with white words; the others are plain.
+    - listitem:
+      - heading "No results" [level=3]
+      - paragraph: A sentence that names the search and a button that clears it, where the cards were.
+    - listitem:
+      - heading "First page" [level=3]
+      - paragraph: Previous is dashed and dimmed and says it is disabled; it still takes the focus, so that the focus stays put.

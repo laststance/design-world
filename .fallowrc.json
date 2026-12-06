@@ -39,11 +39,19 @@
   ],
   "ignoreDependencies": ["astro:*", "blume:*"],
   "dynamicallyLoaded": [
+    "specimens/card-grid/CatalogueGrid.tsx",
+    "specimens/list/ResourceList.tsx",
+    "specimens/dashboard/LauncherHome.tsx",
+    "specimens/holy-grail-layout/DocsThreeColumn.tsx",
+    "specimens/sidebar-layout/GroupedSidebar.tsx",
+    "specimens/sidebar-layout/HeroSourceList.tsx",
+    "specimens/sidebar-layout/TintedTabs.tsx",
     "specimens/accordion/Accordion.tsx",
     "specimens/meter/Meter.tsx",
     "specimens/menu-bar/MenuBar.tsx",
     "specimens/data-grid/EditableRecords.tsx",
     "specimens/data-table/Sortable.tsx",
+    "specimens/data-table/TabbedTable.tsx",
     "specimens/drawer/Overlay.tsx",
     "specimens/drawer/Push.tsx",
     "specimens/drawer/Inline.tsx",
@@ -141,6 +149,12 @@
     "specimens/menu-bar-extra/StopPill.tsx",
     "specimens/menu-bar-extra/OverflowFold.tsx",
     "specimens/menu-bar-extra/LeadingChip.tsx",
+    "specimens/live-activity/WorkingPill.tsx",
+    "specimens/progress-bar/PinnedBar.tsx",
+    "specimens/progress-bar/SetupWait.tsx",
+    "specimens/spinner/GlyphStatus.tsx",
+    "specimens/steps/TaskResults.tsx",
+    "specimens/visibility-of-system-status/Takeover.tsx",
     "specimens/additive-animation/AdditiveAnimation.tsx",
     "specimens/hover/InputStates.tsx",
     "specimens/keyframe/KeyframeTimeline.tsx",
@@ -214,7 +228,15 @@
     "specimens/sign-in-page/CredentialBlocks.tsx",
     "specimens/social-login/OneCard.tsx",
     "specimens/social-login/ProvidersAboveEmail.tsx",
-    "specimens/unsaved-changes-guard/SaveBar.tsx"
+    "specimens/unsaved-changes-guard/SaveBar.tsx",
+    "specimens/inline-autocomplete/CaretList.tsx",
+    "specimens/search-field/CenteredField.tsx",
+    "specimens/search-field/ExpandingField.tsx",
+    "specimens/combobox/UpwardPanel.tsx",
+    "specimens/popover/OverridesPopover.tsx",
+    "specimens/donut-chart/PaletteDonut.tsx",
+    "specimens/choice-cards/StylePicker.tsx",
+    "specimens/choice-cards/BillingBar.tsx"
   ],
   "boundaries": {
     "zones": [
@@ -227,6 +249,10 @@
           "specimens/registry-module.ts",
           "specimens/specimen-styles.ts"
         ]
+      },
+      {
+        "name": "specimen-guards",
+        "patterns": ["specimens/real-names.test.ts"]
       },
       {
         "name": "specimens",
@@ -262,6 +288,10 @@
         ]
       },
       { "from": "specimen-registry", "allow": ["specimen-registry", "lib"] },
+      {
+        "from": "specimen-guards",
+        "allow": ["specimen-guards", "specimens", "lib", "root"]
+      },
       {
         "from": "specimens",
         "allow": ["specimens", "lib", "specimen-registry"]

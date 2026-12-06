@@ -31,4 +31,4 @@
   - meter "Tasks done": 60 percent
   - code: <meter value="0.6">
   - paragraph: With no min or max, the scale runs from 0 to 1.
-  - paragraph: "The text under each bar is the whole start tag of that meter: copy it onto a meter of your own and the browser paints the same bar. The colours come from the browser and differ between Chrome, Firefox and Safari. The words under each bar do not depend on colour."
+  - paragraph: "The text under each bar is the whole start tag of that meter: copy it onto a meter of your own and the browser paints the same bar. The colours come from the browser and differ from one browser to another. The words under each bar do not depend on colour."

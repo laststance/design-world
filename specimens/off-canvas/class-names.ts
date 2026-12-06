@@ -74,7 +74,7 @@ export const MENU_LIST_CLASS = 'flex flex-col gap-1 p-2'
 
 /** One destination: a full-width, 44 px button, marked while it is the current one. */
 export const DESTINATION_CLASS =
-  'flex h-11 w-full items-center rounded-md px-3 text-left text-sm font-medium text-neutral-200 hover:bg-white/10 active:bg-white/5 aria-[current=page]:bg-white/15 aria-[current=page]:text-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'flex h-11 w-full items-center rounded-md px-3 text-left text-sm font-medium text-neutral-200 hover:bg-white/10 active:bg-white/20 aria-[current=page]:bg-white/15 aria-[current=page]:text-neutral-50 aria-[current=page]:hover:bg-white/20 aria-[current=page]:active:bg-white/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The little window of one state in the key. */
 export const MINI_FRAME_CLASS =

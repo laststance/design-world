@@ -75,9 +75,10 @@
           from one to the next.
         </p>
         <p class="names">
-          <span><b>UIKit</b> <code>header</code></span>
+          <span><b>Class-based toolkit</b> <code>header</code></span>
           <span
-            ><b>React Native</b> <code>accessibilityRole="header"</code></span
+            ><b>Cross-platform toolkit</b>
+            <code>accessibilityRole="header"</code></span
           >
         </p>
         <div class="strip">
@@ -92,9 +93,10 @@
           Says the control behaves like a button that can be pressed.
         </p>
         <p class="names">
-          <span><b>UIKit</b> <code>button</code></span>
+          <span><b>Class-based toolkit</b> <code>button</code></span>
           <span
-            ><b>React Native</b> <code>accessibilityRole="button"</code></span
+            ><b>Cross-platform toolkit</b>
+            <code>accessibilityRole="button"</code></span
           >
         </p>
         <div class="strip">
@@ -110,10 +112,11 @@
         </p>
         <p class="names">
           <span
-            ><b>UIKit</b> <code>selected</code> with <code>button</code></span
+            ><b>Class-based toolkit</b> <code>selected</code> with
+            <code>button</code></span
           >
           <span
-            ><b>React Native</b>
+            ><b>Cross-platform toolkit</b>
             <code>accessibilityState={{ selected: true }}</code></span
           >
         </p>
@@ -132,10 +135,11 @@
         </p>
         <p class="names">
           <span
-            ><b>UIKit</b> <code>notEnabled</code> with <code>button</code></span
+            ><b>Class-based toolkit</b> <code>notEnabled</code> with
+            <code>button</code></span
           >
           <span
-            ><b>React Native</b>
+            ><b>Cross-platform toolkit</b>
             <code>accessibilityState={{ disabled: true }}</code></span
           >
         </p>
@@ -153,9 +157,9 @@
           to swipe up or down to change it.
         </p>
         <p class="names">
-          <span><b>UIKit</b> <code>adjustable</code></span>
+          <span><b>Class-based toolkit</b> <code>adjustable</code></span>
           <span
-            ><b>React Native</b>
+            ><b>Cross-platform toolkit</b>
             <code>accessibilityRole="adjustable"</code> with
             <code>accessibilityValue</code></span
           >
@@ -175,8 +179,11 @@
           looks like a button, and nothing says so.
         </p>
         <p class="names">
-          <span><b>UIKit</b> <code>none</code></span>
-          <span><b>React Native</b> <code>accessibilityRole="none"</code></span>
+          <span><b>Class-based toolkit</b> <code>none</code></span>
+          <span
+            ><b>Cross-platform toolkit</b>
+            <code>accessibilityRole="none"</code></span
+          >
         </p>
         <div class="strip">
           <span class="seg"><small>Name</small>Add note</span>
@@ -342,10 +349,15 @@
     font-size: 0.875rem;
     cursor: pointer;
   }
-  .sp .opt:hover,
   .sp .opt.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .opt:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .opt:has(input:checked) {
     border-color: #7cb7ff;
@@ -357,7 +369,7 @@
     outline-offset: 2px;
   }
   .sp .opt span::before {
-    content: '' / '\25CB  ';
+    content: '' / '';
     display: inline-block;
     width: 12px;
     height: 12px;
@@ -367,15 +379,15 @@
     vertical-align: -1px;
   }
   .sp .opt input:checked + span::before {
-    content: '' / '\25CF  ';
+    content: '' / '';
     background: currentColor;
   }
   .sp .opt.chk span::before {
-    content: '' / '\25A1  ';
+    content: '' / '';
     border-radius: 2px;
   }
   .sp .opt.chk input:checked + span::before {
-    content: '' / '\25A0  ';
+    content: '' / '';
     background: currentColor;
   }
 
@@ -634,5 +646,38 @@
     border-style: solid;
     border-width: 6px 0 6px 9px;
     border-color: transparent transparent transparent #fbbf24;
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.opt {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp label.opt:hover:not(:has(input:disabled, input[aria-disabled='true'])) {
+      filter: brightness(1.12);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.opt {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp label.opt:active:not(:has(input:disabled, input[aria-disabled='true'])) {
+    filter: brightness(0.82);
   }
 </style>

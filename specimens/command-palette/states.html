@@ -364,9 +364,11 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .pick:hover {
-    box-shadow: inset 0 0 0 1px #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .pick:hover {
+      box-shadow: inset 0 0 0 1px #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .pick:has(input:checked) {
     box-shadow: inset 0 0 0 1px #7cb7ff;
@@ -498,9 +500,13 @@
     font-weight: 600;
     color: #d4d4d4;
   }
-  .sp .rw:hover,
   .sp .rw.is-hover {
     background: #242424;
+  }
+  @media (hover: hover) {
+    .sp .rw:hover {
+      background: #242424;
+    }
   }
   .sp .sel,
   .sp label.rw:has(input:checked) {
@@ -513,8 +519,10 @@
     color: #b3b3b3;
     cursor: not-allowed;
   }
-  .sp .off:hover {
-    background: none;
+  @media (hover: hover) {
+    .sp .off:hover {
+      background: none;
+    }
   }
   .sp .none {
     padding: 12px 12px 4px;
@@ -547,9 +555,11 @@
   .sp .trg .sc {
     margin-left: auto;
   }
-  .sp .trg:hover {
-    border-color: #fff;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .trg:hover {
+      border-color: #fff;
+      background: #2c2c2c;
+    }
   }
   .sp .in {
     min-height: 48px;
@@ -584,5 +594,21 @@
   .sp:has(#t2:checked) .r2,
   .sp:has(#t3:checked) .r3 {
     display: grid;
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp button.trg {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp button.trg:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

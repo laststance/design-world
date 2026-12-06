@@ -1,0 +1,133 @@
+import { useEffect, useReducer, useRef, useState } from 'react'
+import type { ReactElement } from 'react'
+
+import { AppScreen } from '../shared/AppScreen.tsx'
+import { ScreenIcon } from '../shared/screen-icons.tsx'
+import { StateKeyList } from '../shared/StateKeyList.tsx'
+
+import {
+  GRID_CLASS,
+  GRID_SCROLLER_CLASS,
+  SEARCH_FIELD_CLASS,
+} from './catalogue-class-names.ts'
+import {
+  catalogueReducer,
+  filterConnectors,
+  initialCatalogueState,
+  pageCountOf,
+  pageOf,
+} from './catalogue-model.ts'
+import { CategoryRail, ConnectorCard, Pager } from './catalogue-parts.tsx'
+import { CATALOGUE_STATES } from './catalogue-states.tsx'
+
+/**
+ * Card grid, Catalogue with category rail and pager: a made-up shelf of connectors. A rail of categories stands at the
+ * start (a row of chips on a phone), the heading, the search field and the pager stay where they are, and only the grid
+ * between them scrolls. Every card is as tall as the next, because the description is clamped to three lines. Choosing a
+ * category or typing in the search narrows the catalogue and goes back to page one; the count is said in a live region and
+ * an empty result says so. Pressing a card only says which one it was.
+ *
+ * Loaded through the specimen registry by the specimen host, on the specimen page of
+ * `card-grid--catalogue-with-category-rail`. The state a specimen starts in makes no difference to it, so it takes no props.
+ *
+ * @returns The screen and, under it, the key of states.
+ *
+ * @example
+ * ```tsx
+ * <CatalogueGrid />
+ * ```
+ */
+export default function CatalogueGrid(): ReactElement {
+  const [state, dispatch] = useReducer(
+    catalogueReducer,
+    undefined,
+    initialCatalogueState,
+  )
+  const [opened, setOpened] = useState('')
+  const scrollerRef = useRef<HTMLDivElement>(null)
+  const matches = filterConnectors(state.categoryId, state.query)
+  const pageCount = pageCountOf(matches.length)
+  // A new page, a new category or a new search starts the grid at its top
+  useEffect(() => {
+    // The scroller exists once the first page is drawn
+    if (scrollerRef.current !== null) {
+      scrollerRef.current.scrollTop = 0
+    }
+  }, [state.page, state.categoryId, state.query])
+  return (
+    <>
+      <AppScreen
+        hasRail={false}
+        mainClassName="bg-neutral-50 text-neutral-900"
+        start={
+          <CategoryRail categoryId={state.categoryId} dispatch={dispatch} />
+        }
+      >
+        <div className="flex shrink-0 flex-col gap-2 border-b border-neutral-200 bg-white p-4 pb-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+            <h1 className="text-xl font-semibold">Connectors</h1>
+            <p className="text-sm text-neutral-600" role="status">
+              {matches.length}{' '}
+              {matches.length === 1 ? 'connector' : 'connectors'}
+              {opened === ''
+                ? ''
+                : `. Pressed ${opened}; its page would open here.`}
+            </p>
+          </div>
+          <div className="relative">
+            <ScreenIcon
+              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-neutral-600"
+              name="search"
+            />
+            <input
+              aria-label="Search connectors"
+              className={SEARCH_FIELD_CLASS}
+              data-specimen-start=""
+              onChange={(event) => {
+                dispatch({ type: 'search', query: event.target.value })
+              }}
+              placeholder="Search connectors"
+              type="search"
+              value={state.query}
+            />
+          </div>
+        </div>
+        <div
+          aria-label="Connector results"
+          className={GRID_SCROLLER_CLASS}
+          ref={scrollerRef}
+          role="region"
+          tabIndex={0}
+        >
+          {matches.length === 0 ? (
+            <div className="grid place-items-center gap-3 p-8 text-center text-sm text-neutral-700">
+              <p>No connector matches &quot;{state.query}&quot;.</p>
+              <button
+                className="min-h-11 rounded-lg border border-neutral-300 bg-white px-4 font-medium text-neutral-900 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 active:brightness-[0.82]"
+                onClick={() => {
+                  dispatch({ type: 'search', query: '' })
+                }}
+                type="button"
+              >
+                Clear search
+              </button>
+            </div>
+          ) : (
+            <ul className={GRID_CLASS}>
+              {pageOf(state).map((item) => (
+                <ConnectorCard item={item} key={item.id} onOpen={setOpened} />
+              ))}
+            </ul>
+          )}
+        </div>
+        <Pager dispatch={dispatch} page={state.page} pageCount={pageCount} />
+      </AppScreen>
+      <div className="bg-neutral-950 px-4 py-5 text-neutral-100">
+        <StateKeyList
+          intro="Every look of the catalogue, held still and named. The live screen above is the real thing: choose a category, type in the search, step the pager or press a card."
+          states={CATALOGUE_STATES}
+        />
+      </div>
+    </>
+  )
+}

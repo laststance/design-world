@@ -6,14 +6,14 @@
     - text: hue. Pick the hue the scheme was generated from.
   - group "The scheme's seed hue":
     - text: The scheme's seed hue
-    - radio "● Blue, 260" [checked]
-    - text: ● Blue, 260
-    - radio "○ Green, 145"
-    - text: ○ Green, 145
-    - radio "○ Purple, 305"
-    - text: ○ Purple, 305
-    - radio "○ Orange, 60"
-    - text: ○ Orange, 60
+    - radio "Blue, 260" [checked]
+    - text: Blue, 260
+    - radio "Green, 145"
+    - text: Green, 145
+    - radio "Purple, 305"
+    - text: Purple, 305
+    - radio "Orange, 60"
+    - text: Orange, 60
   - heading "Three outside colours, as given and harmonized" [level=2]
   - paragraph: Brand red
   - text: As given Harmonized

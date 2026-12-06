@@ -1,8 +1,8 @@
 <main class="sp" id="sp-top">
   <h1>Save Panel</h1>
   <p class="lead">
-    The sheet a Mac app slides down when you save a new file: a name, tags, a
-    place and a format. The chevron beside the name opens a file browser.
+    The sheet a desktop app slides down when you save a new file: a name, tags,
+    a place and a format. The chevron beside the name opens a file browser.
   </p>
   <div class="grid">
     <section class="cell wide">
@@ -620,8 +620,10 @@
   .sp .fld::placeholder {
     color: #9d9da3;
   }
-  .sp .fld:hover {
-    border-color: #85858c;
+  @media (hover: hover) {
+    .sp .fld:hover {
+      border-color: #85858c;
+    }
   }
   .sp select.fld {
     appearance: none;
@@ -667,9 +669,11 @@
     background: #3a3a3e;
     cursor: pointer;
   }
-  .sp .chev:hover {
-    border-color: #85858c;
-    background: #48484d;
+  @media (hover: hover) {
+    .sp .chev:hover {
+      border-color: #85858c;
+      background: #48484d;
+    }
   }
   .sp .chev:active {
     background: #2c2c30;
@@ -730,8 +734,10 @@
     line-height: 1.25;
     cursor: pointer;
   }
-  .sp .place:hover {
-    background: #34343a;
+  @media (hover: hover) {
+    .sp .place:hover {
+      background: #34343a;
+    }
   }
   .sp .place:has(> input:checked) {
     background: #45454c;
@@ -740,8 +746,10 @@
     color: #a3a3a9;
     cursor: not-allowed;
   }
-  .sp .place.off:hover {
-    background: transparent;
+  @media (hover: hover) {
+    .sp .place.off:hover {
+      background: transparent;
+    }
   }
   .sp .files {
     display: grid;
@@ -882,10 +890,15 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #8a8a92;
     background: #5a5a60;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #8a8a92;
+      background: #5a5a60;
+    }
   }
   .sp .btn:active,
   .sp .btn.is-active {
@@ -896,10 +909,15 @@
     border-color: #4b92f2;
     background: #0b63e5;
   }
-  .sp .go:hover,
   .sp .go.is-hover {
     border-color: #8fbcff;
     background: #1d6ae6;
+  }
+  @media (hover: hover) {
+    .sp .go:hover {
+      border-color: #8fbcff;
+      background: #1d6ae6;
+    }
   }
   .sp .go:active,
   .sp .go.is-active {
@@ -907,12 +925,19 @@
     background: #0a4eb5;
   }
   .sp .btn:disabled,
-  .sp .btn.is-off,
-  .sp .btn:disabled:hover {
+  .sp .btn.is-off {
     border-color: #4a4a50;
     background: #38383c;
     color: #a9a9af;
     cursor: not-allowed;
+  }
+  @media (hover: hover) {
+    .sp .btn:disabled:hover {
+      border-color: #4a4a50;
+      background: #38383c;
+      color: #a9a9af;
+      cursor: not-allowed;
+    }
   }
   /* The disabled Save stands in for the live one while the name field is empty */
   .sp .go-off {

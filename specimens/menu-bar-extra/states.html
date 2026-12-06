@@ -109,7 +109,7 @@
         </div>
         <div class="it">
           <div class="mb m">
-            <label class="xi is-focus"
+            <label inert class="xi is-focus"
               ><input class="vh" type="checkbox" /><span
                 class="gl"
                 aria-hidden="true"
@@ -332,10 +332,15 @@
   .sp .btn::-webkit-details-marker {
     display: none;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active,
   .sp .btn.is-pressed {
@@ -464,9 +469,13 @@
     color: #f5f5f5;
     cursor: pointer;
   }
-  .sp .xi:hover,
   .sp .xi.is-hover {
     background: rgba(255, 255, 255, 0.16);
+  }
+  @media (hover: hover) {
+    .sp .xi:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
   }
   .sp .xi:has(input:checked),
   .sp .xi.on {

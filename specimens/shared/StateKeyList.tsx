@@ -48,6 +48,13 @@ interface StateKeyListProps {
    * samples too wide to stand beside them.
    */
   readonly layout?: 'columns' | 'stacked' | 'samples-above'
+  /**
+   * The classes of the list where no layout fits; the layout's own by default. A key that shares the window with
+   * another column (the drawers') lays itself out by the room it has.
+   */
+  readonly listClass?: string
+  /** The classes of one state where no layout fits; the layout's own by default. */
+  readonly itemClass?: string
 }
 
 /**
@@ -56,7 +63,8 @@ interface StateKeyListProps {
  *
  * The Kanban board's key and the file upload's key both draw it from their own states.
  *
- * @param props - The sentence under the heading, the states and how the list stands.
+ * @param props - The sentence under the heading, the states, how the list stands, and the classes of the list and of a
+ *   state where no layout fits.
  * @returns The key's section.
  *
  * @example
@@ -68,6 +76,8 @@ export function StateKeyList({
   intro,
   states,
   layout = 'columns',
+  listClass,
+  itemClass,
 }: StateKeyListProps): ReactElement {
   return (
     <section aria-labelledby="states-heading">
@@ -78,9 +88,9 @@ export function StateKeyList({
         States
       </h2>
       <p className="mt-1 mb-3 text-sm text-neutral-300">{intro}</p>
-      <ul className={LIST_CLASS[layout]}>
+      <ul className={listClass ?? LIST_CLASS[layout]}>
         {states.map((state) => (
-          <li className={ITEM_CLASS[layout]} key={state.id}>
+          <li className={itemClass ?? ITEM_CLASS[layout]} key={state.id}>
             <div aria-hidden="true">{state.sample}</div>
             <div>
               <h3 className="text-sm font-semibold text-neutral-50">

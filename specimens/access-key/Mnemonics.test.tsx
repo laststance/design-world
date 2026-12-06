@@ -390,7 +390,7 @@ test('the key under the window names the six states', async () => {
   ])
 })
 
-test('the page says that the accesskey attribute has a chord the browser picks, and lists what MDN lists', async () => {
+test("the page says that the accesskey attribute has a chord the browser picks, and lists what the browsers' documentation lists", async () => {
   // Arrange
   await drawSpecimen()
 
@@ -399,7 +399,7 @@ test('the page says that the accesskey attribute has a chord the browser picks, 
 
   // Assert
   expect(text).toContain(
-    'the browser and the platform pick its chord, and MDN lists Alt, Alt+Shift, Control+Option, Control+Alt and Control+Option+Shift as the ones in use.',
+    "the browser and the platform pick its chord, and the browsers' own documentation lists Alt, Alt+Shift, Control+Option, Control+Alt and Control+Option+Shift as the ones in use.",
   )
 })
 

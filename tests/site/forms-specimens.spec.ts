@@ -262,28 +262,30 @@ test.describe('the form, Club signup', () => {
     )
   })
 
-  test('on a touch screen a tap on Join shows the summary, and every row, the rules box and every button has a 44 px target', async ({
-    baseURL,
-  }) => {
-    // Arrange
-    const phone = await openOnPhone(baseURL, FORM_PAGE)
-    const { page } = phone
+  test(
+    'on a touch screen a tap on Join shows the summary, and every row, the rules box and every button has a 44 px target',
+    { tag: '@chromium' },
+    async ({ baseURL }) => {
+      // Arrange
+      const phone = await openOnPhone(baseURL, FORM_PAGE)
+      const { page } = phone
 
-    // Act
-    await page.getByRole('button', { name: 'Join the club' }).tap()
-    await expect(
-      page.getByRole('heading', { name: 'There are 3 problems' }),
-    ).toBeVisible()
-    const areas = await measureHitAreas(page.locator('html'))
+      // Act
+      await page.getByRole('button', { name: 'Join the club' }).tap()
+      await expect(
+        page.getByRole('heading', { name: 'There are 3 problems' }),
+      ).toBeVisible()
+      const areas = await measureHitAreas(page.locator('html'))
 
-    // Assert
-    expect(areas.length).toBeGreaterThan(8)
-    expect(areas.filter(({ isEnough }) => !isEnough)).toEqual([])
-    expect(
-      Math.min(...areas.map(({ hit }) => Math.min(hit.width, hit.height))),
-    ).toBeGreaterThanOrEqual(FINGER_PX)
-    await phone.close()
-  })
+      // Assert
+      expect(areas.length).toBeGreaterThan(8)
+      expect(areas.filter(({ isEnough }) => !isEnough)).toEqual([])
+      expect(
+        Math.min(...areas.map(({ hit }) => Math.min(hit.width, hit.height))),
+      ).toBeGreaterThanOrEqual(FINGER_PX)
+      await phone.close()
+    },
+  )
 })
 
 test.describe('the character counter, Note to the crew', () => {
@@ -392,25 +394,27 @@ test.describe('the character counter, Note to the crew', () => {
     await expect(note).toHaveValue('')
   })
 
-  test('on a touch screen the fill buttons and Send note have 44 px targets and a tap fills the note', async ({
-    baseURL,
-  }) => {
-    // Arrange
-    const phone = await openOnPhone(baseURL, COUNTER_PAGE)
-    const { page } = phone
+  test(
+    'on a touch screen the fill buttons and Send note have 44 px targets and a tap fills the note',
+    { tag: '@chromium' },
+    async ({ baseURL }) => {
+      // Arrange
+      const phone = await openOnPhone(baseURL, COUNTER_PAGE)
+      const { page } = phone
 
-    // Act
-    await page.getByRole('button', { name: 'Fill a note' }).tap()
-    const areas = await measureHitAreas(page.locator('html'))
+      // Act
+      await page.getByRole('button', { name: 'Fill a note' }).tap()
+      const areas = await measureHitAreas(page.locator('html'))
 
-    // Assert
-    await expect(page.locator('[data-counter]')).toHaveText(
-      '110 / 120 · 10 left',
-    )
-    expect(areas.length).toBeGreaterThan(3)
-    expect(areas.filter(({ isEnough }) => !isEnough)).toEqual([])
-    await phone.close()
-  })
+      // Assert
+      await expect(page.locator('[data-counter]')).toHaveText(
+        '110 / 120 · 10 left',
+      )
+      expect(areas.length).toBeGreaterThan(3)
+      expect(areas.filter(({ isEnough }) => !isEnough)).toEqual([])
+      await phone.close()
+    },
+  )
 })
 
 test.describe('the inline edit, Project details', () => {
@@ -546,26 +550,28 @@ test.describe('the inline edit, Project details', () => {
     ).toBeVisible()
   })
 
-  test('on a touch screen a tap opens the editor, and the read view, Save and Cancel have 44 px targets', async ({
-    baseURL,
-  }) => {
-    // Arrange
-    const phone = await openOnPhone(baseURL, INLINE_PAGE)
-    const { page } = phone
-    const row = rowOf(page, 'project name')
+  test(
+    'on a touch screen a tap opens the editor, and the read view, Save and Cancel have 44 px targets',
+    { tag: '@chromium' },
+    async ({ baseURL }) => {
+      // Arrange
+      const phone = await openOnPhone(baseURL, INLINE_PAGE)
+      const { page } = phone
+      const row = rowOf(page, 'project name')
 
-    // Act
-    const readAreas = await measureHitAreas(page.locator('html'))
-    await row.getByRole('button', { name: /Harbour Cup regatta/ }).tap()
-    const editAreas = await measureHitAreas(row)
+      // Act
+      const readAreas = await measureHitAreas(page.locator('html'))
+      await row.getByRole('button', { name: /Harbour Cup regatta/ }).tap()
+      const editAreas = await measureHitAreas(row)
 
-    // Assert
-    await expect(row.getByRole('textbox')).toBeFocused()
-    expect(readAreas.filter(({ isEnough }) => !isEnough)).toEqual([])
-    expect(editAreas.length).toBeGreaterThanOrEqual(3)
-    expect(editAreas.filter(({ isEnough }) => !isEnough)).toEqual([])
-    await phone.close()
-  })
+      // Assert
+      await expect(row.getByRole('textbox')).toBeFocused()
+      expect(readAreas.filter(({ isEnough }) => !isEnough)).toEqual([])
+      expect(editAreas.length).toBeGreaterThanOrEqual(3)
+      expect(editAreas.filter(({ isEnough }) => !isEnough)).toEqual([])
+      await phone.close()
+    },
+  )
 })
 
 test.describe('the four static form specimens', () => {
@@ -640,7 +646,17 @@ test.describe('the four static form specimens', () => {
     await openSpecimen(page, FLOATING_PAGE)
     const field = page.getByRole('textbox', { name: 'Full name' }).first()
     const label = page.locator('label[for="fl-empty"]')
-    const topAtRest = await label.evaluate((node) => getComputedStyle(node).top)
+    // Where the label's drawn box stands under the top edge of its field, and how tall it is (a scale shrinks the box)
+    const drawnBox = async (): Promise<{ top: number; height: number }> =>
+      label.evaluate((node) => {
+        const field = node.parentElement?.getBoundingClientRect()
+        const drawn = node.getBoundingClientRect()
+        return {
+          top: Math.round((drawn.top - (field?.top ?? 0)) * 100) / 100,
+          height: Math.round(drawn.height * 100) / 100,
+        }
+      })
+    const boxAtRest = await drawnBox()
 
     // Act
     await field.focus()
@@ -648,9 +664,9 @@ test.describe('the four static form specimens', () => {
     await field.blur()
 
     // Assert
-    expect(topAtRest).toBe('16px')
-    await expect(label).toHaveCSS('top', '6px')
-    await expect(label).toHaveCSS('font-size', '13px')
+    // At rest the 20 px line of 16 px text is 16 px under the top edge; risen it is 13 px text in a 16.25 px line, 6 px under it
+    expect(boxAtRest).toEqual({ top: 16, height: 20 })
+    await expect.poll(drawnBox).toEqual({ top: 6, height: 16.25 })
   })
 
   test('the fieldset: the arrow keys move the choice inside a radio group, and a disabled fieldset takes no focus', async ({

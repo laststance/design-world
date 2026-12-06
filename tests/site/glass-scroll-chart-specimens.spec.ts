@@ -1,4 +1,4 @@
-import { expect, firefox, test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
@@ -381,11 +381,11 @@ test(
 
 test(
   'a browser without backdrop blur gets a nearly solid panel in which no stripe shows and the words keep 7:1',
-  { tag: '@chromium' },
-  async ({ baseURL }) => {
-    // protects=the fallback branch of the glass specimen: where backdrop-filter is not supported the live panel is nearly solid and readable; fails_when=the panel stays see-through without a blur, so the stripes run under the words; no_claim=a Firefox that supports the blur, which paints none in a picture; the test starts its own Firefox with layout.css.backdrop-filter.enabled off, which is why one project runs it
+  { tag: '@firefox' },
+  async ({ baseURL, playwright, browserName }) => {
+    // protects=the fallback branch of the glass specimen: where backdrop-filter is not supported the live panel is nearly solid and readable; fails_when=the panel stays see-through without a blur, so the stripes run under the words; no_claim=a Firefox that supports the blur, which paints none in a picture; the test starts the project's own browser, Firefox, anew with layout.css.backdrop-filter.enabled off (`playwright[browserName]`, never `firefox.launch`: the other projects' jobs install no Firefox), which is why only the Firefox project runs it
     // Arrange
-    const browser = await firefox.launch({
+    const browser = await playwright[browserName].launch({
       firefoxUserPrefs: { 'layout.css.backdrop-filter.enabled': false },
     })
     try {

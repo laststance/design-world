@@ -687,7 +687,7 @@
           >
         </li>
         <li class="d2">
-          <a class="row leaf is-focus" href="#sp-top"
+          <a inert class="row leaf is-focus" href="#sp-top"
             ><span class="nm"
               ><span class="ic doc" aria-hidden="true"></span>Defaults</span
             ><span class="dt">2 Nov</span><span class="sz">5 KB</span></a
@@ -834,9 +834,11 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .pick:hover {
-    box-shadow: inset 0 0 0 1px #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .pick:hover {
+      box-shadow: inset 0 0 0 1px #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .pick:has(input:checked) {
     box-shadow: inset 0 0 0 1px #f5a524;
@@ -927,10 +929,14 @@
     gap: 8px;
     min-width: 0;
   }
-  .sp a.row:hover,
-  .sp summary.row:hover,
   .sp .row.is-hover {
     background: #222;
+  }
+  @media (hover: hover) {
+    .sp a.row:hover,
+    .sp summary.row:hover {
+      background: #222;
+    }
   }
   /* The folder mark turns when the folder opens, and a closed folder shows a plus so that colour is never the only cue */
   .sp .ic {
@@ -1088,5 +1094,12 @@
     .sp summary.row {
       transition: background-color 0.15s ease;
     }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+
+  .sp summary.row:active:not(:disabled, [aria-disabled='true']),
+  .sp a.row.leaf:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

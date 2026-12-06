@@ -20,6 +20,7 @@ import {
   HEADER_CLASS,
   PANEL_BODY_CLASS,
   PANEL_CLASS,
+  PANEL_SUBJECT,
   REPORT_LIST_CLASS,
   REPORT_VALUE_CLASS,
   SUMMARY_CLASS,
@@ -97,7 +98,7 @@ export default function Accordion(): ReactElement {
                   <ChevronDownIcon className={`size-4 ${CHEVRON_CLASS}`} />
                 </BaseAccordion.Trigger>
               </BaseAccordion.Header>
-              <BaseAccordion.Panel className={PANEL_CLASS}>
+              <BaseAccordion.Panel className={PANEL_CLASS} {...PANEL_SUBJECT}>
                 <p className={PANEL_BODY_CLASS}>{section.body}</p>
               </BaseAccordion.Panel>
             </BaseAccordion.Item>

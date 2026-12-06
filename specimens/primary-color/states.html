@@ -17,7 +17,7 @@
       </div>
       <div class="row">
         <span class="label">Focus (held on)</span
-        ><button type="button" class="pbtn is-focus">Save</button>
+        ><button inert type="button" class="pbtn is-focus">Save</button>
       </div>
       <div class="row">
         <span class="label">Press (held on)</span
@@ -40,7 +40,7 @@
       </div>
       <div class="row">
         <span class="label">Focus (held on)</span
-        ><button type="button" class="pbtn is-focus">Save</button>
+        ><button inert type="button" class="pbtn is-focus">Save</button>
       </div>
       <div class="row">
         <span class="label">Press (held on)</span
@@ -146,10 +146,15 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #8a8a8a;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #8a8a8a;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active,
   .sp .btn.is-active {
@@ -226,9 +231,13 @@
     font-weight: 600;
     cursor: pointer;
   }
-  .pbtn:hover,
   .pbtn.is-hover {
     background: var(--p-hover);
+  }
+  @media (hover: hover) {
+    .pbtn:hover {
+      background: var(--p-hover);
+    }
   }
   .pbtn:active,
   .pbtn.is-active {

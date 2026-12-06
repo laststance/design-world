@@ -855,6 +855,14 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
 - **A control and the state the page names agree.** A frame never draws another count than the checked choice; a box that
   cannot hold the choice scrolls, as a labelled Tab stop. What a card tells the reader to do names the control that is
   there: a check box is pressed or ticked, a button is pressed.
+- **A button's label stands on one line wherever the page lays its buttons out, and a sample of a state is drawn as the
+  page draws the part** (the review of #229, `pr229-vl-3`, `pr229-wd-4`, `pr229-vl-4`). A layout that puts cards side by
+  side starts its columns at the width where the narrowest button holds its longest label with room to spare: the
+  platform cards stand one above the other until 960px, since a button of 173px at 768px broke "Download for laptop" over
+  two lines where 1280px held it on one. The key of states puts a sample in a cell as wide as the part is in the page,
+  so that the announcement pill stands in as many lines in the key as in the hero (the key has two columns from 840px).
+  Measured as the lines of each label's words and the heights of the two pills at 390, 768 and 1280px:
+  `tests/site/download-specimens.spec.ts`.
 - **A number in a specimen's words that names a measure of the specimen** (a width, a count) equals the measured one;
   where the window changes the measure, the words change with it, in real text and never a character.
 - **A set of N equal items stands in a count of columns that divides N** (four contrast pairs: one row, two by two, or one
@@ -874,6 +882,20 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   Tailwind. The stage frames it from the same origin: the frame keeps the reader's keyboard out until they enter, and
   is no security boundary (a specimen is the site's own code; nothing else may ever be put in the frame). It shows neutral sample content only: no real person, no e-mail address, phone number or street address,
   no real product's copy, no brand name, no outside picture.
+- **A specimen names no real product, and says a platform by its form** (the review of #229, `pr229-wd-1`). What a
+  reader sees or hears of a specimen holds no real operating system, device, browser, package manager, store, toolkit,
+  company, service, font or payment brand: not in its text, its `aria-label`, `alt`, `title` or `placeholder`, the words
+  a rule paints with `content`, the strings and data files of a script specimen, or the title, the reason and the
+  credit of its variant's file. The words say what the thing is to the reader: "Download for laptop", "the desktop
+  app", "a phone", "a tablet", "the command line", "one browser and another", "a rounded-square mask", "an adaptive
+  icon in layers", never the maker's name. A made-up product keeps its made-up name. A name that is also an ordinary
+  word (`chrome`, `windows`, `stripe`, `zoom`, `linear`) is no fault in its ordinary use, and the few places that
+  would trip the check carry their reason in `ALLOWED_WORDS`. A code comment, a CSS name and an API name that code
+  needs (`-webkit-`, `backdrop-filter`) stay: no reader sees them as words. The citation of a source stays on the
+  page that names its sources whole, and an entry's own name is a word that a source holds. Held by
+  `specimens/real-names.test.ts`, which reads the files a reader sees (only the files that can hold a name are
+  parsed), lists the names by kind, proves itself on one wrong specimen of each kind, and fails on an allowance that
+  no longer finds its words. A new name goes in its list.
 - Sibling variants share one fake application (`specimens/shared/`) and its sample data, so they differ only in the
   pattern itself. One exception: a set of ideas tried in a product (variants of `origin: trial`) that joins an entry
   which already has a variant of another origin runs on its own made-up application, shared inside the set. A tab
@@ -1169,9 +1191,11 @@ decision page (Read, Used for and Check): `features/entry/EntrySection.astro`, `
 
 ### State key
 
-Used by: the specimens that show states a reader can only reach by acting: the Kanban board, the file upload and the
-property filter (`specimens/<entry>/StateKey.tsx`). All three draw their key with `specimens/shared/StateKeyList.tsx`
-and its classes (`state-key-class-names.ts`).
+Used by: the specimens that show states a reader can only reach by acting: the Kanban board, the file upload, the
+property filter and the three drawers (`specimens/<entry>/StateKey.tsx`). All of them draw their key with
+`specimens/shared/StateKeyList.tsx` and its classes (`state-key-class-names.ts`); a key that stands beside a panel
+(the push and inline drawers) sizes its columns by the room it has, not by the window's width, through the list's
+`listClass` and `itemClass`.
 
 - A section headed "States", a sentence under it that says what the key is of and where the live thing is, then a list
   with one item for each state of the thing: a pinned sample beside its name (an `h3`) and one sentence about how the
@@ -1767,3 +1791,73 @@ the movement is; the stage's switch, which a script runs, keeps its own time (24
   length would make a picture blink out for a frame as it is swapped) and cuts every other animation to 0.01ms, so
   that code waiting for an animation's end still gets it. Blume keeps its image zoom's 1ms transition, whose end the
   zoom waits for.
+
+## Specimens: feedback, motion and states
+
+A specimen runs in a document of its own (`specimens/SpecimenDocument.astro`), on Tailwind, with none of the site's
+tokens, but a reader feels the same thing in it as on the site: its controls answer as "Feedback: hover, press and
+focus" says. Each rule holds for every specimen, static (`.html`) and React (`.tsx`), and was found as a class of fault
+by the reviews of version 1 (round 1's group S, the visual review of #143's group W, the one of #37 and #136's group
+U). A specimen whose subject is the opposite of a rule says so in its own markup, in a way its test reads: a rule has
+no list of exceptions kept in a test.
+
+- **Hover only where a pointer hovers.** Every `:hover` rule of a static specimen stands under
+  `@media (hover: hover)`, so that a tap leaves no control lit (Tailwind's `hover:` already does this). A selector list
+  that also names a held-on class (`.is-hover`) is split in two: the held-on class stays outside the media query, so
+  that the picture of the state is the same on every device. Test: `specimen-rules.test.ts`.
+- **A held-on state is a picture.** A specimen shows a state that can only be reached by acting (hover, focus, press,
+  drag) held on by a class (`is-hover`, `is-focus`, `is-active`) beside its name, as the state key does ("State
+  key"). A held-on copy of the focus is `inert`, so that Tab never lands on a control that already looks focused,
+  a press on it takes no focus, and the accessibility tree does not list a second copy of the control. Tests:
+  `specimen-rules.test.ts`, and the walk of `tests/site/specimen-keyboard.spec.ts`, which fails on a Tab stop inside
+  `.is-focus`.
+- **Every control answers a mouse.** With a mouse, each operable control of a specimen (a button, a summary, a link
+  with an address, a tab, a menu item, an option, a switch, and the label that draws a check box or a radio) shows
+  three things, all of them at 1280 px wide and with no preference about motion: a **hover** (a shade lighter, under
+  `hover: hover`); a **press** that looks like neither the hover nor rest, and that is a shade, never a movement alone,
+  so that it stands outside `prefers-reduced-motion: no-preference` and a pressed control does not look hovered for the
+  reader who asked for less motion; and an **ease** between the looks over a transition of 150ms (`--dur-hint`) that
+  only a reader who welcomes motion gets. The site's own values are the model (`--press-brightness` 0.82 for the
+  press, a hover a shade lighter, the give `--press-scale` 0.96 only inside the motion block); a specimen takes them
+  as `filter: brightness(1.12)`, `filter: brightness(0.82)` and `transition: … 150ms ease-out`, or Tailwind's
+  `hover:bg-white/10 active:bg-white/20 motion-safe:transition-colors motion-safe:duration-150`. A picture is no
+  control: a held-on copy, a disabled or an inert control and what stands in `aria-hidden` are left out. Fix a shared
+  part once (`QUIET_BUTTON_CLASS` in `specimens/shared/class-names.ts`), never a copy of it in each specimen. Test:
+  `tests/site/specimen-feedback.spec.ts` moves a mouse over every control of every specimen page and compares the pictures
+  of the control at rest, hovered and pressed. A check box that the browser draws itself, with no label round it, answers
+  a mouse in the browser's own way and is left to it.
+- **A movement is drawn by the graphics processor.** A specimen moves `transform` (`translate`, `scale`, `rotate`),
+  `opacity`, `filter` and colours, and never a layout property: `top`, `right`, `bottom`, `left`, `inset`, `width`,
+  `height`, `min-*` and `max-*`, `margin*`, `padding*`, `gap`, `font-size`, `line-height`, `letter-spacing`, `flex*`,
+  `grid-template-*`, a border's width, or `all`. A layout property that the specimen is about (the `margin` of the
+  margin specimen, the width a push drawer pushes by, the height an accordion's panel opens by) is named in its
+  markup, `data-layout-motion="margin"` (a JSX attribute, or a key of a constant, in the source of a React specimen),
+  and the test reads the name. A floating label rises by `translate` and `scale`
+  from its corner; a switch's knob slides by `translate`; a progress fill grows by `scale` from its left edge. Test:
+  `specimen-rules.test.ts` (the `<style>` blocks and `@keyframes` of the static specimens, the Tailwind
+  `transition-[…]` of the React sources).
+- **An icon beside words takes less room on its own side.** A button, a link or a summary that holds one icon next to
+  its words (gap 16px or less, both insets 32px or less) has 2px less between its edge and the icon than between its
+  edge and the words on the other side: the icon is a mark, not text, so equal insets push it too far in (the pill's
+  14 and 16, "The pill"). Test: `tests/site/specimen-controls.spec.ts`.
+- **A class of a static specimen is never drawn by a utility.** The specimen's document carries Tailwind's utilities,
+  whose names are common words (`fixed`, `blur`, `ring`, `block`, `grid`). A class of a static specimen that is also a
+  utility draws the utility's rule on the specimen's element where its own rules do not set the same property: three
+  specimens named a state `fixed` and drew `position: fixed` (the visual review of #128, finding Y5). Name a class for
+  what it is in the specimen (`set`, `flat`, `opaque`), never for a word Tailwind knows; a collision that changes
+  nothing (`.grid` beside `.sp .grid { display: grid }`) is no fault. Test: `tests/site/specimen-utilities.spec.ts`
+  takes each utility rule off an element that carries its class and fails when the element's computed style changes.
+- **A style sheet of a static specimen reads whole.** No selector holds an `@`: a list that ends in a comma before an
+  `@media` makes the browser drop the block, and the press or the ease written in it never applies
+  (`specimen-rules.test.ts`).
+- **A glyph that decorates is no part of a name.** A shape drawn as a marker beside a choice (the filled and the empty
+  circle of a radio, the square of a check box) is drawn by a border and a background, with the alternative text of
+  its `content` empty (`content: '' / ''`), never the glyph (`content: '' / '\25CF'`): a browser reads that text into
+  the control's accessible name, and a screen reader says "black circle Header". The name of a control opens with a
+  letter, a number or a sign of arithmetic, never with a pictograph. Test: `specimen-rules.test.ts` reads every
+  recorded accessibility tree (`variants/**/*.aria.yml`) and fails on a control whose name opens with one.
+- **A scroll never moves for a stop in view.** The specimen page's scroll padding is 64px (`scroll-padding` of every
+  element), which reveals a focused control whole; the 240px that Firefox needs (it scrolls a focused control into view
+  only when none of it lies inside the padded scroller) stands under `@supports (-moz-appearance: none)` and so is
+  Firefox's alone: elsewhere it made Tab scroll the page for a stop that was in view already. Test: the walk of
+  `tests/site/specimen-keyboard.spec.ts` names a Tab that scrolled the page for a stop that lay in view.

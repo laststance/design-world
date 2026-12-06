@@ -35,6 +35,13 @@ export const RAIL_SLOT_CLASS = 'relative z-10 shrink-0 @max-md:w-20'
 const RAIL_WINDOW_CLASS =
   'h-full overflow-hidden border-r border-white/10 bg-neutral-900 motion-safe:transition-[width,box-shadow] motion-safe:duration-250 motion-safe:ease-[cubic-bezier(0.2,0,0,1)]'
 
+/**
+ * The window's width is this specimen's subject (`DESIGN.md`, "Specimens: feedback, motion and states", "A movement is
+ * drawn by the graphics processor"): the rail opens and closes by it, because the clip must follow the form the reader
+ * asked for. The mark goes on the window, in this file, where the transition is written.
+ */
+export const RAIL_WINDOW_SUBJECT = { 'data-layout-motion': 'width' } as const
+
 /** The window of the collapsed rail: 80 px wide. */
 export const COLLAPSED_WINDOW_CLASS = `${RAIL_WINDOW_CLASS} w-20`
 

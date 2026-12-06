@@ -8,7 +8,7 @@ export const CONTROLS_CLASS = 'flex flex-wrap items-center gap-2'
 
 /** A button: 44 px tall, with the ring of the site's controls on focus. */
 export const BUTTON_CLASS =
-  'inline-flex h-11 min-w-11 items-center justify-center rounded-md border border-white/20 bg-white/5 px-4 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:border-white/70 active:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+  'inline-flex h-11 min-w-11 items-center justify-center rounded-md border border-white/20 bg-white/5 px-4 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:border-white/70 active:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The two regions, side by side from the medium width. */
 export const REGIONS_CLASS = 'grid gap-4 md:grid-cols-2'

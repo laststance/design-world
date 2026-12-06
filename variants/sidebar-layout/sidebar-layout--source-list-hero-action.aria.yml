@@ -1,0 +1,43 @@
+- main:
+  - navigation "Tools":
+    - list:
+      - listitem:
+        - button "Overview"
+      - listitem:
+        - button "Caches"
+      - listitem:
+        - button "Privacy"
+      - listitem:
+        - button "Startup"
+      - listitem:
+        - button "Apps"
+      - listitem:
+        - button "Large files"
+      - listitem:
+        - button "Duplicates"
+  - region "Ready when you are":
+    - heading "Ready when you are" [level=1]
+    - status: Look through the whole machine for what can go.
+  - button "Scan"
+- region "States":
+  - heading "States" [level=2]
+  - paragraph: "Every look of the utility's first screen, held still and named. The live screen above is the real thing: choose a destination, then press the round button."
+  - list:
+    - listitem:
+      - heading "Row under the pointer" [level=3]
+      - paragraph: A faint lighter ground on the row; a touch screen shows none of it.
+    - listitem:
+      - heading "Current row" [level=3]
+      - paragraph: A glass pill with a pale ring, marked for assistive technology as the current page.
+    - listitem:
+      - heading "Round button at rest" [level=3]
+      - paragraph: One white disc with the destination's verb, the only bright control on the screen.
+    - listitem:
+      - heading "Keyboard focus" [level=3]
+      - paragraph: A white ring round the disc, drawn at once.
+    - listitem:
+      - heading "Running" [level=3]
+      - paragraph: A ring fills round the disc while the run goes on, and the disc says Stop.
+    - listitem:
+      - heading "Finished" [level=3]
+      - paragraph: The line under the greeting says what was found, and the disc offers to go again.

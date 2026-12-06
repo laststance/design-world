@@ -1,0 +1,46 @@
+- main:
+  - 'region "Selected: card"':
+    - 'heading "Selected: card" [level=1]'
+    - list "Tokens":
+      - listitem:
+        - checkbox "gap-2" [checked]
+        - button "Remove gap-2"
+      - listitem:
+        - checkbox "round-md" [checked]
+        - button "Remove round-md"
+    - text: Add tokens 2 on, 0 off
+    - combobox "Add tokens" [expanded]: pad
+    - button "Add typed token"
+    - listbox "Tokens that match":
+      - 'option "pad-1 padding: 0.25rem;" [selected]'
+      - 'option "pad-2 padding: 0.5rem;"'
+      - 'option "pad-3 padding: 0.75rem;"'
+      - 'option "pad-4 padding: 1rem;"'
+      - 'option "pad-5 padding: 1.25rem;"'
+      - 'option "pad-6 padding: 1.5rem;"'
+      - 'option "pad-7 padding: 1.75rem;"'
+      - 'option "pad-8 padding: 2rem;"'
+      - 'option "pad-9 padding: 2.25rem;"'
+  - status
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Each look the panel takes, held still. The live panel above is the real thing.
+    - list:
+      - listitem:
+        - heading "Empty input" [level=3]
+        - paragraph: "No list and no plus button: the slot of the button is kept, so the input never changes width."
+      - listitem:
+        - heading "List open, narrowed live" [level=3]
+        - paragraph: Rows show a name and what it does. The list opens upward, is capped, and scrolls inside when it is longer.
+      - listitem:
+        - heading "Row highlighted" [level=3]
+        - paragraph: Down and Up move a line round one row and the focus stays in the input. Enter adds that row.
+      - listitem:
+        - heading "No match, list closed" [level=3]
+        - paragraph: A name no token holds closes the list. The plus button still adds the name as typed.
+      - listitem:
+        - heading "Chips on and off" [level=3]
+        - paragraph: A chosen row becomes a chip with a check box. Unchecking turns the item off and keeps the chip, dimmed.
+      - listitem:
+        - heading "Row chosen, chip added" [level=3]
+        - paragraph: The input empties, the list shuts, and a line that a screen reader hears says what was added.
