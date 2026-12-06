@@ -12,6 +12,7 @@ import {
   KEYS_CLASS,
   LEAD_CLASS,
   LIST_BOX_CLASS,
+  LIST_ROOM_CLASS,
   MIRROR_CLASS,
   PAGE_CLASS,
   ROW_CLASS,
@@ -134,87 +135,89 @@ export default function CaretList({
         <p className={STATUS_CLASS} role="status">
           {statusOf(view)}
         </p>
-        <div className={FIELD_BOX_CLASS}>
-          <div className={FIELD_SURFACE_CLASS}>
-            <div aria-hidden="true" className={MIRROR_CLASS}>
-              {state.typed}
-              <mark className={GUESS_MARK_CLASS}>
-                {view.value.slice(state.typed.length)}
-              </mark>
+        <div className={LIST_ROOM_CLASS}>
+          <div className={FIELD_BOX_CLASS}>
+            <div className={FIELD_SURFACE_CLASS}>
+              <div aria-hidden="true" className={MIRROR_CLASS}>
+                {state.typed}
+                <mark className={GUESS_MARK_CLASS}>
+                  {view.value.slice(state.typed.length)}
+                </mark>
+              </div>
+              <input
+                aria-activedescendant={
+                  isListOpen && view.choice !== null
+                    ? `${listId}-${String(view.choice)}`
+                    : undefined
+                }
+                aria-autocomplete="both"
+                aria-controls={isListOpen ? listId : undefined}
+                aria-expanded={isListOpen}
+                aria-label="Note line"
+                autoComplete="off"
+                className={INPUT_CLASS}
+                data-specimen-start=""
+                maxLength={TYPED_LIMIT}
+                onBlur={() => {
+                  // Leaving the field makes the guess the value, as the authoring practices ask
+                  dispatch({ type: 'accept' })
+                }}
+                onChange={onChange}
+                onKeyDown={onKeyDown}
+                ref={inputRef}
+                role="combobox"
+                spellCheck={false}
+                type="text"
+                value={view.value}
+              />
             </div>
-            <input
-              aria-activedescendant={
-                isListOpen && view.choice !== null
-                  ? `${listId}-${String(view.choice)}`
-                  : undefined
-              }
-              aria-autocomplete="both"
-              aria-controls={isListOpen ? listId : undefined}
-              aria-expanded={isListOpen}
-              aria-label="Note line"
-              autoComplete="off"
-              className={INPUT_CLASS}
-              data-specimen-start=""
-              maxLength={TYPED_LIMIT}
-              onBlur={() => {
-                // Leaving the field makes the guess the value, as the authoring practices ask
-                dispatch({ type: 'accept' })
-              }}
-              onChange={onChange}
-              onKeyDown={onKeyDown}
-              ref={inputRef}
-              role="combobox"
-              spellCheck={false}
-              type="text"
-              value={view.value}
-            />
-          </div>
-          {isListOpen ? (
-            <div
-              className={LIST_BOX_CLASS}
-              data-open=""
-              data-specimen-overlay=""
-              style={{
-                left: `min(${String(wordStartOffset(state.typed.length, view.word.length))}px, calc(100% - 13rem))`,
-              }}
-            >
-              <ul aria-label="Completions" id={listId} role="listbox">
-                {shown.map((candidate, place) => {
-                  const index = start + place
-                  return (
-                    <li
-                      aria-posinset={index + 1}
-                      aria-selected={index === view.choice}
-                      aria-setsize={view.candidates.length}
-                      className={ROW_CLASS}
-                      id={`${listId}-${String(index)}`}
-                      key={candidate}
-                      onClick={() => {
-                        dispatch({ type: 'pick', index })
-                        inputRef.current?.focus()
-                      }}
-                      onMouseDown={(event) => {
-                        // A press on a row must not take the focus out of the field
-                        event.preventDefault()
-                      }}
-                      role="option"
-                    >
-                      <span>
-                        <span className={TYPED_PART_CLASS}>
-                          {candidate.slice(0, view.word.length)}
+            {isListOpen ? (
+              <div
+                className={LIST_BOX_CLASS}
+                data-open=""
+                data-specimen-overlay=""
+                style={{
+                  left: `min(${String(wordStartOffset(state.typed.length, view.word.length))}px, calc(100% - 13rem))`,
+                }}
+              >
+                <ul aria-label="Completions" id={listId} role="listbox">
+                  {shown.map((candidate, place) => {
+                    const index = start + place
+                    return (
+                      <li
+                        aria-posinset={index + 1}
+                        aria-selected={index === view.choice}
+                        aria-setsize={view.candidates.length}
+                        className={ROW_CLASS}
+                        id={`${listId}-${String(index)}`}
+                        key={candidate}
+                        onClick={() => {
+                          dispatch({ type: 'pick', index })
+                          inputRef.current?.focus()
+                        }}
+                        onMouseDown={(event) => {
+                          // A press on a row must not take the focus out of the field
+                          event.preventDefault()
+                        }}
+                        role="option"
+                      >
+                        <span>
+                          <span className={TYPED_PART_CLASS}>
+                            {candidate.slice(0, view.word.length)}
+                          </span>
+                          {candidate.slice(view.word.length)}
                         </span>
-                        {candidate.slice(view.word.length)}
-                      </span>
-                    </li>
-                  )
-                })}
-              </ul>
-              <p aria-hidden="true" className={WINDOW_NOTE_CLASS}>
-                Rows {start + 1} to {start + shown.length} of{' '}
-                {view.candidates.length}
-              </p>
-            </div>
-          ) : null}
+                      </li>
+                    )
+                  })}
+                </ul>
+                <p aria-hidden="true" className={WINDOW_NOTE_CLASS}>
+                  Rows {start + 1} to {start + shown.length} of{' '}
+                  {view.candidates.length}
+                </p>
+              </div>
+            ) : null}
+          </div>
         </div>
         <StateKey />
       </div>

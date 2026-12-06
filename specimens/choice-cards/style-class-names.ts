@@ -59,8 +59,11 @@ export const CLOSE_CLASS =
 /** The body: the grid of cards, which scrolls inside the dialog. */
 export const DIALOG_BODY_CLASS = 'min-h-0 flex-1 overflow-y-auto p-3 sm:p-4'
 
-/** The grid of cards: one column on a phone, two from 640 px, three from 1024 px. */
-export const GRID_CLASS = 'grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3'
+/**
+ * The grid of cards: nine equal cards stand in one column on a phone and in three columns from 768 px, never two by two
+ * and one alone (the visual scan of production, finding `v1-scan-P01-1`: two columns left the ninth card alone).
+ */
+export const GRID_CLASS = 'grid items-start gap-3 md:grid-cols-3'
 
 /** The dialog's foot: Cancel and Use this style. */
 export const DIALOG_FOOT_CLASS =

@@ -1,7 +1,7 @@
 <main class="sp" id="sp-top">
   <h1>Status dot</h1>
   <p class="lead">
-    A small filled circle on an avatar or beside a name. Its color, its shape
+    A small filled circle on an avatar or beside a name. Its colour, its shape
     and a word each carry one state.
   </p>
   <label class="opt"
@@ -13,7 +13,7 @@
     <section class="cell wide">
       <h2 class="state">Rest</h2>
       <p class="note">
-        Pick a status. The dot changes shape and color, and the word beside the
+        Pick a status. The dot changes shape and colour, and the word beside the
         avatar follows it.
       </p>
       <div class="row main">
@@ -128,7 +128,7 @@
     <section class="cell">
       <h2 class="state">Separation ring</h2>
       <p class="note">
-        A border in the surface color keeps the dot readable over a bright
+        A border in the surface colour keeps the dot readable over a bright
         picture.
       </p>
       <ul class="row four">
@@ -472,12 +472,16 @@
     gap: 8px;
   }
   .sp .rows {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 8px;
   }
+  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
+     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width
+     (two columns of 126px were a few pixels short of "Available" and broke the word). */
   .sp .rows .opt {
-    justify-self: stretch;
+    flex: 0 1 calc((469px - 100%) * 999);
+    min-width: max-content;
   }
   .sp .opt:has(input:checked) {
     border-color: #7cb7ff;

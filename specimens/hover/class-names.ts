@@ -65,8 +65,13 @@ export const VALUE_PILL_CLASS =
 export const RULE_NOTE_CLASS =
   'rounded-lg border border-sky-300/40 bg-sky-300/5 px-3 py-2 text-sm text-neutral-100'
 
-/** A button of the preview choice: it keeps the page's control look, and a pressed one is filled. */
-export const CHOICE_ROW_CLASS = 'flex flex-wrap items-center gap-2'
+/**
+ * The row of the preview choice: three equal buttons stand in one row from their own width (384px) and in one column
+ * below it, never two and one (the visual scan of production, finding `v1-scan-P01-1`: the basis is huge under that
+ * width, so that each button takes a line of its own, and nothing from it on).
+ */
+export const CHOICE_ROW_CLASS =
+  'flex flex-wrap items-center gap-2 [&>*]:basis-[calc((392px_-_100%)*999)] [&>*]:min-w-max [&>*]:shrink'
 
 /** The look of a button face on a sample of the state key: smaller than a real button, which a sample is not for pressing. */
 export const SAMPLE_BUTTON_CLASS =

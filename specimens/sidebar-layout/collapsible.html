@@ -679,4 +679,21 @@
   .sp div.sample a:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
   }
+
+  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
+     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+  .sp .row > label.pick {
+    flex: 0 1 calc((297px - 100%) * 999);
+    min-width: max-content;
+  }
+
+  /* Equal cards stand in one row where their grid holds each at its own width, and in one column below that, never two
+     and one: the basis is huge under that width and nothing from it on. */
+  .sp .rows {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .sp .rows > div.sample {
+    flex: 1 1 calc((600px - 100%) * 999);
+  }
 </style>

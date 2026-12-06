@@ -324,4 +324,14 @@
         opacity 150ms ease-out;
     }
   }
+
+  /* Equal cards stand in one row where their grid holds each at its own width, and in one column below that, never two
+     and one: the basis is huge under that width and nothing from it on. */
+  .sp .grid {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .sp .grid > section.cell {
+    flex: 1 1 calc((800px - 100%) * 999);
+  }
 </style>

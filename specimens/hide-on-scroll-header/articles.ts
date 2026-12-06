@@ -20,7 +20,7 @@ const ARTICLES: readonly Article[] = [
     id: 'tides',
     title: 'How the tide table is made',
     summary:
-      'A clerk, a long ledger and a brass gauge. The numbers are older than the harbor wall.',
+      'A clerk, a long ledger and a brass gauge. The numbers are older than the harbour wall.',
   },
   {
     id: 'garden',
@@ -56,17 +56,17 @@ const ARTICLES: readonly Article[] = [
     id: 'map',
     title: 'A map drawn from memory',
     summary:
-      'Three streets are wrong and one is missing, yet every neighbor can find home with it.',
+      'Three streets are wrong and one is missing, yet every neighbour can find home with it.',
   },
   {
     id: 'weather',
     title: 'Weather in a small town',
     summary:
-      'A grey morning, a bright noon and a rumor of rain that everyone repeats by supper.',
+      'A grey morning, a bright noon and a rumour of rain that everyone repeats by supper.',
   },
   {
     id: 'clock',
-    title: 'The slow clock of the harbor',
+    title: 'The slow clock of the harbour',
     summary:
       'It loses four minutes a week, and the whole street has agreed to lose them with it.',
   },

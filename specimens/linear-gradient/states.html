@@ -1,7 +1,7 @@
 <main class="sp" id="sp-top">
   <h1>Linear gradient angles</h1>
   <p class="lead">
-    The same two colors at three angles. Choose an angle below to see it large.
+    The same two colours at three angles. Choose an angle below to see it large.
   </p>
   <div class="grid">
     <section class="cell">
@@ -97,9 +97,14 @@
     color: #b3b3b3;
   }
   .sp .grid {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     gap: 16px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  /* Three equal cards stand in one row where the grid holds them at 192px each (608px), and in one column below that,
+     never two and one: the basis is huge under that width and nothing from it on. */
+  .sp .grid > .cell {
+    flex: 1 1 calc((608px - 100%) * 999);
   }
   .sp .cell {
     display: grid;
@@ -279,5 +284,12 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
+     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+  .sp .choices > label.choice {
+    flex: 0 1 calc((376px - 100%) * 999);
+    min-width: max-content;
   }
 </style>

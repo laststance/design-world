@@ -9,6 +9,7 @@ import {
   readBrokenFigures,
   readBrokenWords,
   readFitFaults,
+  readLoneCards,
   readLoneChoices,
   readStretchedCells,
 } from './specimen-fit.ts'
@@ -21,8 +22,8 @@ import {
  * file opens every specimen page at 342, 390, 768 and 1280px and fails on a line of text that a box cuts or that lies
  * past its card, on a control that leaves its card, on a page that scrolls sideways, on a number cut from its unit, on a
  * short piece of code that breaks in the middle, on a word of a control or a link that breaks inside itself, on one of a
- * set of equal choices that stands alone on a row, and (at 768 and 1280px, where cards stand side by side) on a card that a
- * neighbour stretches past its words.
+ * set of equal choices or equal cards that stands alone on a row, and (at 768 and 1280px, where cards stand side by side)
+ * on a card that a neighbour stretches past its words.
  */
 
 /** The specimens' pages, from the review build's own files, so that a specimen is under the rule from the build that first writes it. */
@@ -35,6 +36,15 @@ const MS_PER_PAGE = 20_000
 
 /** The time a specimen has to start running: its script comes from the build, and a loaded machine is slow to run it. */
 const SPECIMEN_READY_MS = 15_000
+
+/**
+ * The widths of the stage's frame in a tablet's window (656px, in the 768px window) and in a laptop's (736px, in the
+ * 1280px one): the specimen runs in that frame on the entry page, which is narrower than the page's own window, so a set
+ * of choices or cards that stands in a row at 768 and 1280 stood two and one in the stage (the visual scan of production,
+ * findings `v1-scan-P01-1` and `v1-scan-P01-10`). The two widths read the sets alone: every other read is of the page in
+ * its own window.
+ */
+const STAGE_FRAME_WIDTHS_PX: readonly number[] = [656, 736]
 
 /** The height of every window: tall enough for a phone held upright, which is what a page's width is judged in. */
 const WINDOW_HEIGHT_PX = 844
@@ -74,6 +84,17 @@ async function faultsOfSpecimen(
           })
         }),
     )
+    const isStageFrame = STAGE_FRAME_WIDTHS_PX.includes(width)
+    // The stage's frame widths read the sets of choices and cards alone
+    if (isStageFrame) {
+      faults.push(
+        ...[
+          ...(await fromPage(page, readLoneChoices)),
+          ...(await fromPage(page, readLoneCards)),
+        ].map((fault) => `${address} at ${String(width)}px: ${fault}`),
+      )
+      continue
+    }
     const overflow = await page.evaluate(readPageOverflow)
     const found = [
       ...(overflow.overflowPx > 0
@@ -85,6 +106,7 @@ async function faultsOfSpecimen(
       ...(await fromPage(page, readBrokenFigures)),
       ...(await fromPage(page, readBrokenWords)),
       ...(await fromPage(page, readLoneChoices)),
+      ...(await fromPage(page, readLoneCards)),
       // Cards stand side by side from a tablet's width
       ...(width >= 768 ? await fromPage(page, readStretchedCells) : []),
     ]
@@ -133,7 +155,7 @@ test.describe('in a desktop window', () => {
   // One test for each part of the specimens, so that the parts run side by side
   for (const part of pagesInParts(SPECIMEN_PAGES)) {
     test(
-      `no line, control, figure or card of a specimen leaves its card or its words at 768 and 1280 px (${part.name})`,
+      `no line, control, figure or card of a specimen leaves its card or its words at 656, 736, 768 and 1280 px (${part.name})`,
       { tag: '@desktop' },
       async ({ page }) => {
         // Arrange
@@ -142,7 +164,13 @@ test.describe('in a desktop window', () => {
 
         // Act
         for (const address of part.addresses) {
-          found.push(...(await faultsOfSpecimen(page, address, [768, 1280])))
+          found.push(
+            ...(await faultsOfSpecimen(page, address, [
+              ...STAGE_FRAME_WIDTHS_PX,
+              768,
+              1280,
+            ])),
+          )
         }
 
         // Assert
@@ -272,7 +300,7 @@ test(
 )
 
 test(
-  'the lone-choice measure names a set of three choices that stand two and one on two rows, and passes a row of three and a column of three',
+  'the lone-choice measure names a set of three choices that stand two and one on two rows, and passes a row of three, a column of three and a set that says it is placed by hand',
   { tag: '@chromium' },
   async ({ page }) => {
     // Arrange
@@ -293,10 +321,61 @@ test(
     const oneRow = await fromPage(page, readLoneChoices)
     await page.setContent(setIn('95px'))
     const oneColumn = await fromPage(page, readLoneChoices)
+    await page.setContent(
+      `<div data-placed-by-hand="a diagram's boxes are set by hand">${setIn('200px')}</div>`,
+    )
+    const placedByHand = await fromPage(page, readLoneChoices)
 
     // Assert
     expect(twoAndOne).toEqual(['3 choices in fieldset stand 2 and 1 on 2 rows'])
     expect(oneRow).toEqual([])
     expect(oneColumn).toEqual([])
+    expect(placedByHand).toEqual([])
+  },
+)
+
+test(
+  'the lone-card measure names a set of three equal cards that stand two and one, and passes a row of three, a column of three, cards of different heights centred in one row, cards that differ in width and a set that says it is placed by hand',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 800, height: 600 })
+    const cards = (widths: readonly number[], height = 60): string =>
+      widths
+        .map(
+          (width, index) =>
+            `<section style="width: ${String(width)}px; height: ${String(height + index * 20)}px; border: 1px solid #888; background: #222"></section>`,
+        )
+        .join('')
+    const flexOf = (
+      inner: string,
+      width: string,
+      align = 'flex-start',
+    ): string =>
+      `<div style="display: flex; flex-wrap: wrap; align-items: ${align}; gap: 8px; width: ${width}">${inner}</div>`
+
+    // Act
+    await page.setContent(flexOf(cards([200, 200, 200]), '450px'))
+    const twoAndOne = await fromPage(page, readLoneCards)
+    await page.setContent(flexOf(cards([200, 200, 200]), '700px'))
+    const oneRow = await fromPage(page, readLoneCards)
+    await page.setContent(flexOf(cards([200, 200, 200]), '210px'))
+    const oneColumn = await fromPage(page, readLoneCards)
+    await page.setContent(flexOf(cards([200, 200, 200]), '700px', 'center'))
+    const centred = await fromPage(page, readLoneCards)
+    await page.setContent(flexOf(cards([300, 120, 120]), '450px'))
+    const unequal = await fromPage(page, readLoneCards)
+    await page.setContent(
+      `<div data-placed-by-hand="a drawing of a page at 768px">${flexOf(cards([200, 200, 200]), '450px')}</div>`,
+    )
+    const placedByHand = await fromPage(page, readLoneCards)
+
+    // Assert
+    expect(twoAndOne).toEqual(['3 cards in div stand 2 and 1 on 2 rows'])
+    expect(oneRow).toEqual([])
+    expect(oneColumn).toEqual([])
+    expect(centred).toEqual([])
+    expect(unequal).toEqual([])
+    expect(placedByHand).toEqual([])
   },
 )

@@ -85,7 +85,9 @@ const NAMED_STATES: readonly NamedState[] = [
 export const StateKey = memo(function StateKey(): ReactElement {
   return (
     <StateKeyList
+      // Three states stand in one column or in one row of three from 1024 px, never two and one
       intro="Every setting of the region, held still and named. Use Change a part above to see the first two on live regions."
+      listClass="grid gap-3 lg:grid-cols-3"
       states={NAMED_STATES}
     />
   )

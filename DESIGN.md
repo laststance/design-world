@@ -1110,14 +1110,19 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   strip stays drawn while it fades and is `inert` from the first frame) and swap in one frame under `reduce`; the
   strip's close control stands at the end of its first line on a phone, as the key's sample has it, never alone on a
   third row. Proof: `tests/site/press-keeps-place.spec.ts`.
-- **A menu that a press or a gesture opens starts closed over a page of other controls.** A variant whose menu would lie
-  open on arrival over the controls it acts on starts closed (`stillState: "closed"`): the first screen is the page, and
-  the menu is one gesture away and a named state of the key. Three variants had it open over other controls:
-  `app-shortcut--home-screen` (four icon names), `the-three-dots--overflow-menu` (four "More actions" buttons) and
-  `combo-button--option-with-consequence` (a switch). On 2026-12-06, before the last of them was added, 80 of 573
-  variants arrived open, 23 of them with an overlay, 3 of those a menu. A menu that is the entry's own subject and
-  covers no other control (`menu--edit`) may start open. Measured as the controls whose middle lies under a
-  `role="menu"` on arrival, for every variant that arrives open: `tests/site/review-186-specimens.spec.ts`.
+- **A menu that a press or a gesture opens starts closed over a page of other controls, words and figures.** A variant
+  whose menu would lie open on arrival over the controls it acts on starts closed (`stillState: "closed"`): the first
+  screen is the page, and the menu is one gesture away and a named state of the key. Three variants had it open over
+  other controls: `app-shortcut--home-screen` (four icon names), `the-three-dots--overflow-menu` (four "More actions"
+  buttons) and `combo-button--option-with-consequence` (a switch). On 2026-12-06, before the last of them was added, 80
+  of 573 variants arrived open, 23 of them with an overlay, 3 of those a menu. The donut chart's palette menu lay over
+  no control, and over the whole ring and the first five legend rows of a phone's stage, so that the first screen showed
+  a menu and none of the chart it recolours (the visual scan of production, finding `v1-scan-P01-2`); it starts shut now,
+  and `?state=open` gives the open menu. A menu that is the entry's own subject (`menu--edit`, `pop-up-button--sort-key-direction`)
+  may start open and cover the words it acts on: the menu's popup says so in its markup, `data-covers-by-design="<why>"`,
+  and a rule keeps no list of such variants in a test. Measured as the controls, and then the elements with words of
+  their own, the drawings and the pictures, whose middle lies under a `role="menu"` on arrival, for every variant that
+  arrives open: `tests/site/review-186-specimens.spec.ts`.
 - **A page whose key says "press this to watch it" arrives waiting for the press.** A run that arrives already running
   (`stillState: "open"`) takes the press away from the reader: `spinner--sending-line-under-button` sent its own order
   on arrival and its key said "Press Place order above to watch the send" while the button was dimmed and then gone
@@ -2315,6 +2320,26 @@ no list of exceptions kept in a test.
   cards start at the top of their row (`align-items: start`): a neighbour never stretches one by more than 80px, which
   left 260px of empty room under the text of a short card. Test: `tests/site/specimen-fit.spec.ts` sets `align-self:
 start` on each card for the moment of a measure and reads how much shorter it is.
+- **A set of equal choices or equal cards stands in one row or in one column, at every width a reader gives it** (the
+  visual scan of production, findings `v1-scan-P01-1` and `v1-scan-P01-10`, the class of `pr235-mi-3`). The stage frames a
+  specimen at 342px on a phone, at 656px in a tablet's window and at 736px in a laptop's, each narrower than the page's own
+  window, so that a set that stood in a row at 768 and 1280 stood two and one in the stage: 100 pages had one choice or one
+  card alone on a row (the same test of `v1-scan-P02-1` had run on the found designs only). The row of choices keeps its
+  own width and gives each choice that width from the width of its row on (`flex: 0 1 calc((<row width + 8px> - 100%) * 999);
+min-width: max-content`: the basis is huge under the row's own width, so that each choice takes a line of its own, and
+  nothing from it on); a set of cards is a flex box whose cards take the basis the same way, or a grid with one column and a
+  container query on the card that holds it for the count of columns that divides it (four directions: two by two, then four in
+  a row). A choice that never shrinks (`shrink-0`) stood 34,000px wide in a column, and one with a minimum (`min-w-11`,
+  `min-width: 44px`) lost it to `min-width: max-content`: the row's rule gives its choices `shrink` and leaves a minimum of
+  44px alone (`tests/site/specimen-keyboard.spec.ts`, `tests/site/touch.spec.ts`). The shared choice switch (`RadioRow`) measures the width of one row of its choices and stacks them in one column
+  (`data-stacked`, the track's corner at 27px) where the row that holds it is narrower. A word of a control never breaks
+  inside itself to make a row fit (`overflow-wrap: anywhere` on a card let a shrunk label break "Delivered" and "Week").
+  The boxes of a diagram, set by hand in a lane and a row of their own (the spans of the trace viewer), are no set of
+  equal choices: their grid says so, `data-placed-by-hand="<why>"`. A grid of five cards or more is the page's own layout
+  of its parts and is no set, so the card read counts three or four. Test: `tests/site/specimen-fit.spec.ts` reads
+  `readLoneChoices` and `readLoneCards` at 342, 390, 656, 736 (the two widths of the stage's frame read the sets alone),
+  768 and 1280px on every specimen page, and proves each on a page that is wrong in one way; `specimens/shared/RadioRow.test.tsx`
+  holds the stacking of the switch.
 - **A number stays with its unit, and a short name stays whole** (the visual review of #128, finding Y8). A number and
   its unit stand on one line (`7&nbsp;px`, `16.90&nbsp;to&nbsp;1`), and a short piece of code in a line of text (48
   characters or fewer) moves to the next line before it breaks in the middle of a name (`code.whole`:
@@ -2391,3 +2416,32 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   pictures at rest, hovered and pressed were the picture of an empty page. The button going down pins the panel it hovered
   open (a mouse or a pen; a finger has no hover), and the click that ends that press does not close it again.
   Test: `specimens/floating-navbar/BarDropdown.test.tsx` and `tests/site/specimen-feedback.spec.ts`.
+- **A specimen's own sentences and labels are in British spelling** (the visual scan of production, finding `v1-scan-P01-6`).
+  `DW3103` judges the pages and the variants' files, and twenty files of specimens wrote "The same two colors at three
+  angles", "Fill color", "In grayscale", "Centered", "Seed catalog" beside the page's British text. The sentences and
+  labels of a specimen follow "The site's words": `colour`, `centre`, `grey`, `catalogue`. What keeps its spelling is a
+  name and no sentence: a heading that is the name of an entry of the Atlas ("Color well" over the specimen of that entry),
+  a CSS name, code, a token written with dots (`color.accent`), a term between double quotes, and the few names in
+  `ALLOWED_SPELLINGS` of the test, each with its reason (the title of a W3C specification, the made-up project "Harbor
+  Notes", the label of an option named after the CSS keyword `center`). A sentence that says one of these names quotes it or
+  sets it in `code`. Test: `specimens/specimen-spelling.test.ts` reads every specimen through `specimens/shown-words.ts`, the
+  one reader of the words of a specimen (`real-names.test.ts` reads through it too) and applies the rule of the pages
+  (`americanSpellingsIn`).
+- **A mark that decorates is drawn, and a CSS escape of a character the faces lack is that character** (the visual scan of
+  production, finding `v1-scan-P01-9`). The tick of the selected choice card read "✓Archive": the space after
+  `content: '\2713 '` is the end of the escape and no space of the text, and the tick itself is a character that the
+  served faces lack (`machine-measures.test.ts`). A tick, a chevron, an arrow and a disclosure marker are drawn by borders
+  or an inline `svg` (`content: '' / ''` for a pseudo-element, so that no name reads a glyph), with their gap a margin.
+  Test: `specimens/machine-measures.test.ts` finds the escapes of those characters in a `content` as it finds the
+  characters themselves (the `quotes` of a page about quotation marks are its subject).
+- **A list that hangs under a field arrives with its room reserved** (the visual scan of production, finding
+  `v1-scan-P03-4`). The completion list of the inline autocomplete opened on arrival, sixteen rows with eight showing, and
+  lay over the States key under it and half of its first sample. The box that holds the field keeps the height of the
+  longest list under it (46px of field, 4px, then 8 rows of 40px, 46px under a finger, with the list's padding, edges and note:
+  402px, 450px under a finger), so that a list that opens, grows or shuts moves nothing below. Test:
+  `tests/site/found-search.spec.ts` ("the list hangs under the start of the word...") and
+  `tests/site/specimen-arrival.spec.ts`.
+- **A toggle's words follow its state** (the visual scan of production, finding `v1-scan-P03-5`). The profile page's Follow
+  toggle read "Following" with its tick on a line above the word before it was pressed, and "Follow" after (the rule that hid one
+  label hid the wrong one, and the tick of an `svg` is `display: block` in the page's reset). The label that names the state
+  that is on shows when the toggle is on, and its tick stands level with the word. Test: `tests/site/profile-follow-toggle.spec.ts`.

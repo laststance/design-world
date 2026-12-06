@@ -8,8 +8,8 @@
     <section class="cell">
       <h2 class="state">At 390&nbsp;px</h2>
       <p class="note">
-        One centered column: photo, name and bio, counts, Follow, then one
-        column of posts.
+        One centred column: photo, name and bio, counts, Follow, then one column
+        of posts.
       </p>
       <div class="ruler" aria-hidden="true"><span class="r30"></span></div>
       <div class="pf q1">
@@ -257,11 +257,21 @@
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
   }
-  .sp .tg input:checked + .btn .a,
-  .sp .tg input:not(:checked) + .btn .b {
+  /* Unchecked reads "Follow"; pressed, the toggle reads "Following" with its tick in front of the word. */
+  .sp .btn .a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .btn .a svg {
+    flex: none;
+  }
+  .sp .tg input:not(:checked) + .btn .a,
+  .sp .tg input:checked + .btn .b {
     display: none;
   }
   .sp .tg input:checked + .btn {
+    padding-left: 14px;
     background: #f5f5f5;
     border-color: #f5f5f5;
     color: #0a0a0a;
@@ -404,5 +414,15 @@
 
   .sp label.btn:active:not(:has(input:disabled, input[aria-disabled='true'])) {
     filter: brightness(0.82);
+  }
+
+  /* Equal cards stand in one row where their grid holds each at its own width, and in one column below that, never two
+     and one: the basis is huge under that width and nothing from it on. */
+  .sp .grid {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .sp .grid > section.cell {
+    flex: 1 1 calc((800px - 100%) * 999);
   }
 </style>

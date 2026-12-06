@@ -222,7 +222,7 @@ test('a reader who asked for less motion gets a plain swap even in a browser tha
   await drawSpecimen(true)
 
   // Act
-  press('Harbor Mist')
+  press('Harbour Mist')
 
   // Assert
   expect(stateName()).toBe('Detail')

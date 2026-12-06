@@ -325,4 +325,14 @@
     color: #b3b3b3;
     text-wrap: pretty;
   }
+
+  /* Equal cards stand in one row where their grid holds each at its own width, and in one column below that, never two
+     and one: the basis is huge under that width and nothing from it on. */
+  .ecc-root .ecc-states {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .ecc-root .ecc-states > li.ecc-state {
+    flex: 1 1 calc((744px - 100%) * 999);
+  }
 </style>
