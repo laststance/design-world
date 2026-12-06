@@ -1,4 +1,13 @@
-import { closeSync, openSync, readFileSync, readSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import {
+  closeSync,
+  existsSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  readSync,
+  writeFileSync,
+} from 'node:fs'
 import { join } from 'node:path'
 
 /** What the table maker reads of a Model2Vec model folder (`model.safetensors` and `tokenizer.json`). */
@@ -91,5 +100,51 @@ export function openModel(folder: string): ModelSource {
       )
     },
     vocabulary: tokenizer.model.vocab,
+  }
+}
+
+/**
+ * Makes sure each file of the model is in a folder and is the file the maker was written for, fetching the ones that are
+ * missing.
+ *
+ * `pnpm meaning:make` calls it before it opens the model, so that the table is the same on every machine: a file kept
+ * from an earlier run is not fetched again, and a file whose hash is not the one named is refused.
+ *
+ * @param folder - The cache folder, outside the repository; made when it is missing.
+ * @param model - The model's address and the SHA-256 of each file (the table in `search-meaning-model-files.ts`).
+ * @param fetchFile - Fetches the file at an address (`fetch` when the maker runs).
+ * @throws When a download fails, or a file's hash is not the one named.
+ *
+ * @example
+ * ```ts
+ * await ensureModelFiles('/cache/potion-multilingual-128M', MODEL, fetch)
+ * ```
+ */
+export async function ensureModelFiles(
+  folder: string,
+  model: {
+    readonly address: string
+    readonly files: Readonly<Record<string, string>>
+  },
+  fetchFile: (address: string) => Promise<Response>,
+): Promise<void> {
+  mkdirSync(folder, { recursive: true })
+  // Each file the maker reads
+  for (const [name, hash] of Object.entries(model.files)) {
+    const path = join(folder, name)
+    // A file kept from an earlier run is not fetched again
+    if (!existsSync(path)) {
+      const response = await fetchFile(`${model.address}/${name}`)
+      // A download that failed leaves no half file for the next run to take for the model
+      if (!response.ok) {
+        throw new Error(`${name}: ${response.status} from ${model.address}`)
+      }
+      writeFileSync(path, Buffer.from(await response.arrayBuffer()))
+    }
+    const found = createHash('sha256').update(readFileSync(path)).digest('hex')
+    // The table of another file would be a different table
+    if (found !== hash) {
+      throw new Error(`${path} has the hash ${found}, not ${hash}`)
+    }
   }
 }

@@ -8,7 +8,7 @@ import { textsOfEntry } from './search-dev-set.ts'
  * The first holds what the entry says of itself (its names, its definition and its Used for text), the second its
  * English phrases under its title, the third its Japanese phrases: the three views that measured best on the read
  * questions (issue #304). The build step embeds each and writes the vectors into the file the dialog fetches
- * (`meaning-pack.ts`).
+ * (`features/search-meaning/meaning-file.ts`).
  *
  * @param entry - The entry, as the catalog reads it.
  * @returns The three texts: names and sentences, English phrases, Japanese phrases.

@@ -90,6 +90,43 @@ A reference site about interface design for developers who build UI with a codin
   520 ms), and most of what is left is Orama's own insertion (about four fifths). The reader's browser pays that build
   when the dialog first opens, and it grows with each entry. An upgrade of Blume needs it made anew;
   `lib/blume-search.test.ts` and `scripts/blume-search-patch.test.ts` fail without it.
+- Round 7 (2026-12-06, issues #204 and #304) adds a meaning layer beside the words: a static table of word vectors
+  (`minishlab/potion-multilingual-128M`, Model2Vec, MIT, distilled from BAAI/bge-m3, MIT; its licence stands beside the
+  table and on `/licence`), cut to the 12,641 pieces that the catalog's text uses, in int8 (`features/search-meaning/data/`,
+  3.5 MB; `pnpm meaning:make` makes it, in 7 s and 1 GB, the same bytes on every run, from a model fetched once into a
+  cache outside the repository and checked against the hash in `lib/search-meaning-model-files.ts`). The build, not
+  the maker, embeds each entry from that table and the catalog into three vectors (names, definition and Used for; title
+  and English phrases; Japanese phrases: `lib/search-meaning-entry-texts.ts`), so that a change of an entry needs no run
+  of the maker, and writes the file `search-meaning.bin.gz` (3,345,214 bytes over the wire, gzipped by the build because
+  Vercel's CDN compresses text types only; `features/search-meaning/`, the route injected by `blume.config.ts`). The
+  dialog fetches it when it first opens, once the index is built, and no page asks for it before (`tests/site/search-meaning.spec.ts`
+  counts the requests): the words answer at once, and when the file is in the list on screen is answered again in one step
+  only if the reader has not moved in it. The patch holds the tokenizer (a Unigram Viterbi, equal to the model's own on 142
+  sentences of the catalog, English and Japanese: `features/search-meaning/tokenizer.test.ts`), the mean, and the fusion
+  (`src/search/meaning.ts`): a page's value is 0.6 of its words' value (over the largest of the question) and 0.4 of the
+  entry's closeness in meaning (the mean and the best of its three cosines, from 0 at the 20th best entry to 1 at the
+  best), and the pages that the question names stay first (the tiers of "Names"). It reorders the pages the words found
+  and lists no other: the first design also brought in the entries that no word found, and none of the 1,835 read
+  questions had its entry in the first twelve that way, while 824 such rows stood in the first twelve ("drawer" listed a
+  window and a data table below the pages that hold the word), so they were taken out, which moved no read question and
+  gained one in the first twelve. A question the words find nothing for finds nothing ("the a of an" stays a miss). The
+  file is read by Node as by the browser (`lib/search-meaning.ts`), so `pnpm search:dev` ranks as a reader's browser does
+  (`--words` ranks by the words alone). Read sets, first three, on the content of 2026-12-06 (461 entries): 1634 to 1678 of
+  1835 (89.0 % to 91.4 %), English 806 to 835 of 902, Japanese 828 to 843 of 933, no group lower (dev 453 to 464, fresh 322
+  to 325, spent 353 to 365, meaning 376 to 390, reviewers 104 to 108, names 26 to 26); first one 1323 to 1397, first twelve
+  1764 to 1774. The held half, asked once: 333 to 332 of 376 (English 167 to 169, Japanese 166 to 163; first one 272 to
+  284, first twelve 358 to 359): the layer's gain in the first three did not show on questions that were never read,
+  where it lifts the right entry to the first place more often (+12) and no more into the first three. The search proof of
+  #52 (180 questions, frozen): 165 of 180 on `main` at 32ba30b, 167 on `main` at ae00cfeb with the words alone, 172 (95.56 %;
+  English 85 of 90, Japanese 87 of 90) with the layer: 171 are needed, so the margin is one question. A page weighs what
+  it weighed (`/`: 26 requests and 190,669 bytes, 190,924 with the layer's code; a component page 57 requests and 317,087
+  bytes, 317,092); the dialog's script, which a page loads when the dialog opens, grew from 23,788 to 25,811 bytes
+  gzipped, and the file is read about 40 ms after the index is built. Tried on the read sets and left out: the words'
+  weight of 0.65 and 0.70 (1674 each; 0.60, 1678, is taken); five or seven bags, the best of the bags alone, and the
+  phrases' own vectors (19,800 rows, about 7 questions, 5 MB); the table's whole 500,353 pieces (1664 against 1665) and
+  float in place of int8 (the same, within one question); lower-casing the text before the tokenizer (1675 against 1677);
+  the entries that no word found (above). An upgrade of Blume needs the layer made anew; `lib/search-meaning.test.ts`,
+  `lib/blume-search.test.ts`, `scripts/blume-search-patch.test.ts` and `tests/site/search-meaning.spec.ts` fail without it.
 - The same patch also changes what a reader sees of a search, and none of how it ranks (the little words, the plural
   fold and the separator moved from `orama-index.ts` to `src/search/words.ts`, which the dialog's marks read too):
   the dialog's `highlight` marks whole words the way the index matches them, its windows of text begin and end
@@ -219,6 +256,11 @@ A reference site about interface design for developers who build UI with a codin
   - `galleries/`: the Galleries page's two lists and the pick page (`gallery-lists.ts`, `pick-view.ts`,
     `gallery-markdown.ts`, `GalleryRows.astro`, `PickRows.astro`, `PickPage.astro`).
   - `licence/`: the licence page's links. `page-actions/`: "Copy page" and "Report a problem".
+  - `search-meaning/`: the meaning layer's file (`meaning-file.ts` packs the committed table in `data/` with the entries'
+    vectors; `meaning-endpoint.ts` is the prerendered route `/search-meaning.bin.gz`, an entry point of `.fallowrc.json`),
+    the model's licence (`data/LICENSE-MODEL.txt`), the tokenizer's proof against the model's own and the budget of the
+    file (`tokenizer.test.ts`, `meaning-budget.test.ts`). The maker's modules are in `lib/search-meaning-*.ts`
+    (`lib/search-meaning.ts` is the one file that imports the layer of Blume's patch) and `scripts/make-search-meaning.ts`.
   - `agents/`: the list of addresses of "For agents" (`agent-addresses.ts`, written from the catalog). `changelog/`:
     the changelog page's rows and filter (`changelog-view.ts`, `changelog-filter.ts`, `changelog-markdown.ts`).
   - A link inside a sentence is no 44px target on a touch screen (`tests/site/touch.spec.ts` fails on one), so a page's
