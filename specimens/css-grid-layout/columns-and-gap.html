@@ -532,6 +532,10 @@
     flex: 0 1 calc((253px - 100%) * 999);
   }
   .sp .row.four > label.pick {
-    flex: 0 1 min(calc((370px - 100%) * 999), calc(50% - 4px));
+    flex: 0 1
+      max(
+        calc((216px - 100%) * 999),
+        min(calc((370px - 100%) * 999), calc(50% - 4px))
+      );
   }
 </style>
