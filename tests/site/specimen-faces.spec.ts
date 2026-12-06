@@ -45,9 +45,19 @@ function readFacesOfThePage(machineMonospaceSource: string): FacesOfThePage {
       .replaceAll("'", '')
       .trim()
 
-  /** The text nodes that a reader could see: a word, in an element that is drawn. */
-  const drawnTexts = (): { element: Element; text: string }[] => {
-    const texts: { element: Element; text: string }[] = []
+  /** Says whether an element shows its words: it is no script or style, and it is neither removed nor hidden. */
+  const isShown = (element: Element): boolean => {
+    // An element that holds code and no words
+    if (['SCRIPT', 'STYLE', 'NOSCRIPT'].includes(element.tagName)) {
+      return false
+    }
+    const style = getComputedStyle(element)
+    return style.display !== 'none' && style.visibility !== 'hidden'
+  }
+
+  /** Every text node of the page, in the order of the document. */
+  const textNodes = (): Node[] => {
+    const nodes: Node[] = []
     const walker = document.createTreeWalker(
       document.body,
       NodeFilter.SHOW_TEXT,
@@ -55,24 +65,23 @@ function readFacesOfThePage(machineMonospaceSource: string): FacesOfThePage {
     let node = walker.nextNode()
     // Each text node of the page
     while (node !== null) {
-      const element = node.parentElement
-      const text = (node.textContent ?? '').trim()
-      const style = element === null ? null : getComputedStyle(element)
-      // A text that is no script or style, in an element that shows
-      if (
-        element !== null &&
-        style !== null &&
-        text !== '' &&
-        !['SCRIPT', 'STYLE', 'NOSCRIPT'].includes(element.tagName) &&
-        style.display !== 'none' &&
-        style.visibility !== 'hidden'
-      ) {
-        texts.push({ element, text })
-      }
+      nodes.push(node)
       node = walker.nextNode()
     }
-    return texts
+    return nodes
   }
+
+  /** The text nodes that a reader could see: a word, in an element that is drawn. */
+  const drawnTexts = (): { element: Element; text: string }[] =>
+    textNodes().flatMap((node) => {
+      const element = node.parentElement
+      const text = (node.textContent ?? '').trim()
+      // A node with no words, or one whose element is not shown, is no text of the reader's
+      if (element === null || text === '' || !isShown(element)) {
+        return []
+      }
+      return [{ element, text }]
+    })
 
   /** The width of ten of a digit, set inside an element so that it takes the element's face, weight and features. */
   const widthOfTenInside = (element: Element, digit: string): number => {
