@@ -515,12 +515,14 @@ test.describe('the one card with two modes', () => {
 
 test.describe('the providers above the email form', () => {
   const ADDRESS = REACT_PAGES[3]
+  // The page arrives with its dialog shut (`v1-scan-S04-1`): the address asks for it open
+  const OPEN = `${ADDRESS}?state=open`
 
   test('started open, the dialog holds the focus: Tab never leaves it, and axe finds nothing in it', async ({
     page,
   }) => {
     // Arrange
-    await openSpecimen(page, ADDRESS)
+    await openSpecimen(page, OPEN)
     const dialog = page.getByRole('dialog', { name: 'Welcome back' })
     await expect(dialog).toBeVisible()
 
@@ -564,7 +566,7 @@ test.describe('the providers above the email form', () => {
   }) => {
     // Arrange
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await openSpecimen(page, ADDRESS)
+    await openSpecimen(page, OPEN)
     const dialog = page.getByRole('dialog', { name: 'Welcome back' })
     const quillon = dialog.getByRole('button', {
       name: 'Continue with Quillon',
@@ -587,7 +589,7 @@ test.describe('the providers above the email form', () => {
     page,
   }) => {
     // Arrange
-    await openSpecimen(page, ADDRESS)
+    await openSpecimen(page, OPEN)
     const dialog = page.getByRole('dialog', { name: 'Welcome back' })
 
     // Act
@@ -608,7 +610,7 @@ test.describe('the providers above the email form', () => {
     page,
   }) => {
     // Arrange
-    await openSpecimen(page, ADDRESS)
+    await openSpecimen(page, OPEN)
     const dialog = page.getByRole('dialog', { name: 'Welcome back' })
     await dialog
       .getByRole('textbox', { name: 'Email' })

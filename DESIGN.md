@@ -2506,7 +2506,8 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   A layer that is the entry itself may arrive open and says so in its markup, `data-covers-by-design="<why>"` on the layer: the
   menu of `menu--edit` and of `pop-up-button--sort-key-direction`, and the dialog of an entry that is a dialog (`modal`,
   `confirmation-dialog`, the cookie notices' modal and preference layer, `keyboard-shortcuts-dialog`, the express checkout's
-  payment modal, the stepped welcome, the modal tour, the overlay drawer, the standard bottom sheet, the bell's panel). Its page
+  payment modal, the stepped welcome, the modal tour, the overlay drawer, the edge handle's drawer, the standard bottom sheet, the bell's
+  panel, and the combobox whose list opens upward). Its page
   under it may be covered; the specimen's other words may not: the Edit menu's Keys list stands in a column that ends before the
   menu's. Test: `tests/site/specimen-arrival.spec.ts` opens every specimen page in the four windows (342, 390, 768 and 1280px) and
   reads what a menu, dialog, list or tip that is open on arrival lies over (`tests/site/arrival-layers.ts`), proved on a
