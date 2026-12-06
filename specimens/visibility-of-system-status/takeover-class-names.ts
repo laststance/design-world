@@ -35,7 +35,7 @@ export const SAMPLE_CANCEL_CLASS =
 /** The tab strip: a row of its own above the page, so that the label never covers the page. */
 export const STRIP_CLASS = 'flex min-w-0 items-center bg-slate-900 px-3 py-2'
 
-/** The label in the strip: an avatar and the current step in a verb phrase, cut at the strip's edge. */
+/** The label in the strip: an avatar and the current step in a verb phrase, cut at the strip's border. */
 export const CHIP_CLASS =
   'inline-flex min-w-0 max-w-full items-center gap-2 rounded-full bg-slate-800 py-1 pr-3 pl-1 text-sm leading-6 font-medium'
 

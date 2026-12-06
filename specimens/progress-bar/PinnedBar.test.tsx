@@ -128,7 +128,7 @@ test('a reader who asked for less motion gets the upgrade standing at 73 percent
 
   // Assert
   expect(control('Play')).toBeDefined()
-  expect(row.text.startsWith('Progress: [ 73%] [####')).toBe(true)
+  expect(row.text.startsWith('Upgrade: [ 73%] [####')).toBe(true)
   expect(row.valueNow).toBe('70')
 })
 
@@ -182,8 +182,8 @@ test('the live region says the share once for every ten percent, and the bar sta
   const status = container.querySelector('[role="status"]')?.textContent
 
   // Assert
-  expect(duringSlowStep.startsWith('Progress: [ 90%]')).toBe(true)
-  expect(laterInSlowStep.startsWith('Progress: [ 90%]')).toBe(true)
+  expect(duringSlowStep.startsWith('Upgrade: [ 90%]')).toBe(true)
+  expect(laterInSlowStep.startsWith('Upgrade: [ 90%]')).toBe(true)
   expect(status).toBe('Upgrade at 90 percent.')
 })
 
@@ -217,5 +217,5 @@ test('Restart starts the upgrade over from the line the page arrives at, running
 
   // Assert
   expect(control('Pause')).toBeDefined()
-  expect(barRow().text.startsWith('Progress: [ 73%]')).toBe(true)
+  expect(barRow().text.startsWith('Upgrade: [ 73%]')).toBe(true)
 })

@@ -12,7 +12,7 @@ import type { PillPhase } from './working-pill-model.ts'
 export const WORKSPACE_CLASS =
   'grid min-h-64 content-end gap-5 rounded-2xl border border-white/10 bg-linear-to-b from-slate-950 to-slate-900 p-4 sm:p-6'
 
-/** The ghost windows behind the pill: bars where a workspace would be, never read. */
+/** The ghost panels behind the pill: bars where a workspace would be, never read. */
 export const GHOST_BAR_CLASS = 'h-3 rounded-full bg-white/10'
 
 /** The pill: a column in a narrow window and a row from 640 px, a constant width whichever phase it is in. */

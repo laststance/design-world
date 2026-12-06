@@ -19,7 +19,7 @@ export const LOG_CLASS = 'flex h-[234px] flex-col justify-end overflow-hidden'
 /** The log of a sample: as tall as the rows it holds, so that a sample of a few lines is not a box of thirteen. */
 export const LOG_COMPACT_CLASS = 'flex flex-col justify-end overflow-hidden'
 
-/** One row of the log or of the bar: 18 px high, its text kept as it is written and cut at the terminal's edge. */
+/** One row of the log or of the bar: 18 px high, its text kept as it is written and cut at the terminal's border. */
 export const ROW_CLASS = 'h-[18px] overflow-hidden whitespace-pre'
 
 /** The command row of the log, which the reader typed: brighter than the output. */

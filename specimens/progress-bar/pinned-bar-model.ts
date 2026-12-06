@@ -71,17 +71,17 @@ function makeScript(): readonly UpgradeLine[] {
     const version = `2.${String(place)}.1`
     return [
       {
-        text: `Preparing to unpack ${name} ...`,
+        text: `Fetching ${name} ...`,
         percent: shareAfter(place),
         delayMs: LINE_DELAY_MS,
       },
       {
-        text: `Unpacking ${name} (${version}) ...`,
+        text: `Extracting ${name} (${version}) ...`,
         percent: shareAfter(place),
         delayMs: LINE_DELAY_MS,
       },
       {
-        text: `Setting up ${name} (${version}) ...`,
+        text: `Linking ${name} (${version}) ...`,
         percent: shareAfter(place + 1),
         delayMs: LINE_DELAY_MS,
       },
@@ -96,7 +96,7 @@ function makeScript(): readonly UpgradeLine[] {
   return [
     ...perPackage,
     ...slowStep,
-    { text: 'Processing triggers for index ...', percent: 99, delayMs: 900 },
+    { text: 'Refreshing the index cache ...', percent: 99, delayMs: 900 },
   ]
 }
 
@@ -105,8 +105,8 @@ export const UPGRADE_SCRIPT: readonly UpgradeLine[] = makeScript()
 
 /** What stands in the log before the script: the command and the first line it prints. */
 const PRELUDE: readonly string[] = [
-  '$ sudo alder-pkg upgrade',
-  'Reading package lists... Done',
+  '$ alder-pkg upgrade',
+  'Looking up the package list',
 ]
 
 /** What stands in the log after the bar is erased: the summary, in the order a terminal prints it. */
@@ -297,7 +297,7 @@ export interface LogRow {
  * @example
  * ```ts
  * logRowsOf({ tick: 0, isPlaying: true, isReducedMotion: false }).map((row) => row.text)
- * // => ['$ sudo alder-pkg upgrade', 'Reading package lists... Done']
+ * // => ['$ alder-pkg upgrade', 'Looking up the package list']
  * ```
  */
 export function logRowsOf(state: UpgradeState): readonly LogRow[] {
@@ -320,7 +320,7 @@ export function logRowsOf(state: UpgradeState): readonly LogRow[] {
  *
  * @example
  * ```ts
- * barTextOf(50, 8) // => { label: 'Progress: [ 50%]', bar: '[####....]' }
+ * barTextOf(50, 8) // => { label: 'Upgrade: [ 50%]', bar: '[####....]' }
  * ```
  */
 export function barTextOf(
@@ -329,7 +329,7 @@ export function barTextOf(
 ): { readonly label: string; readonly bar: string } {
   const filled = Math.round((percent / 100) * cells)
   return {
-    label: `Progress: [${String(percent).padStart(3, ' ')}%]`,
+    label: `Upgrade: [${String(percent).padStart(3, ' ')}%]`,
     bar: `[${'#'.repeat(filled)}${'.'.repeat(cells - filled)}]`,
   }
 }

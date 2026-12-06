@@ -75,7 +75,7 @@ const NAMED_STATES: readonly NamedState[] = [
     sample: (
       <div className="flex items-start gap-1">
         <PointerArrow />
-        <span className={SAMPLE_HINT_CLASS}>Click to take control</span>
+        <span className={SAMPLE_HINT_CLASS}>A click takes over</span>
       </div>
     ),
   },
@@ -84,9 +84,7 @@ const NAMED_STATES: readonly NamedState[] = [
     name: 'Hint on a touch screen',
     description:
       'A finger has no pointer to follow, so the same hint stands still at the foot of the page and says Tap.',
-    sample: (
-      <span className={SAMPLE_HINT_CLASS}>Tap the page to take control</span>
-    ),
+    sample: <span className={SAMPLE_HINT_CLASS}>A tap takes over</span>,
   },
   {
     id: 'held',

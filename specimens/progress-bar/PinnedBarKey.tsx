@@ -32,8 +32,8 @@ const NAMED_STATES: readonly NamedState[] = [
         isCompact
         footer={<BarRow percent={73} />}
         rows={rowsOf([
-          'Unpacking fennel-ui (2.3.1) ...',
-          'Setting up fennel-ui (2.3.1) ...',
+          'Extracting fennel-ui (2.3.1) ...',
+          'Linking fennel-ui (2.3.1) ...',
         ])}
       />
     ),
@@ -77,7 +77,7 @@ const NAMED_STATES: readonly NamedState[] = [
         <TerminalScreen
           isCompact
           footer={<BarRow percent={73} />}
-          rows={rowsOf(['Setting up hazel-net (2.4.1) ...'])}
+          rows={rowsOf(['Linking hazel-net (2.4.1) ...'])}
         />
       </div>
     ),
@@ -91,7 +91,7 @@ const NAMED_STATES: readonly NamedState[] = [
       <TerminalScreen
         isCompact
         footer={<BarRow percent={73} />}
-        rows={rowsOf(['Setting up fennel-ui (2.3.1) ...'])}
+        rows={rowsOf(['Linking fennel-ui (2.3.1) ...'])}
       />
     ),
   },

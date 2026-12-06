@@ -314,7 +314,7 @@ test('the pinned bar keeps its row at the foot while the lines scroll, counts fi
   found.push(...(await violationsIn(page, 'finished')))
 
   // Assert
-  expect(whileRunning).toMatch(/^Progress: \[ \d\d%\] \[#+\.*\]$/u)
+  expect(whileRunning).toMatch(/^Upgrade: \[ \d\d%\] \[#+\.*\]$/u)
   expect(found).toEqual([])
   expect(afterTheEnd).toContain('Done. 10 packages upgraded.')
   await expect(page.getByRole('button', { name: 'Run again' })).toBeVisible()
@@ -359,7 +359,7 @@ test('the setup wait starts a third full and creeps, and axe finds nothing when 
 
   // Act
   const first = await bar.getAttribute('aria-valuenow')
-  await runClockFor(page, 20000, 250)
+  await runClockFor(page, 20000, 100)
   const later = await bar.getAttribute('aria-valuenow')
   await page.getByRole('button', { name: 'Finish now' }).click()
   found.push(...(await violationsIn(page, 'finished')))
@@ -451,7 +451,7 @@ test('the take-over cues hand the page over: the hint follows the mouse, a click
   found.push(...(await violationsIn(page, 'agent working')))
   await page.mouse.move(700, 300)
   await page.mouse.move(720, 320)
-  const hint = windowElement.getByText('Click to take control')
+  const hint = windowElement.getByText('A click takes over')
   await expect(hint).toBeVisible()
   await page.mouse.click(720, 320)
   await expect(windowElement).toHaveAttribute('data-tone', 'taken')
@@ -492,10 +492,10 @@ test('on a touch screen the take-over hint stands at the page foot as a chip, an
 
   // Act
   const isChipShown = await windowElement
-    .getByText('Tap the page to take control')
+    .getByText('A tap takes over')
     .isVisible()
   const isFollowingHintShown = await windowElement
-    .getByText('Click to take control')
+    .getByText('A click takes over')
     .isVisible()
   await windowElement
     .locator('[role="presentation"]')

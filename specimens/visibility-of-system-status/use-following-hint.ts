@@ -4,7 +4,7 @@ import type { PointerEvent, RefObject } from 'react'
 /** How far the hint stands to the right of and below the pointer's tip, in pixels, so that it never covers what is pointed at. */
 const HINT_OFFSET_PX = { x: 14, y: 18 }
 
-/** How much room the hint keeps from the page's edge, in pixels. */
+/** How much room the hint keeps from the page's border, in pixels. */
 const EDGE_ROOM_PX = 8
 
 /** What {@link useFollowingHint} gives the page it watches. */

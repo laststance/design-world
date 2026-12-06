@@ -114,12 +114,12 @@ export default function Takeover(): ReactElement {
               data-visible={isWorking && hint.isVisible}
               ref={hint.hintRef}
             >
-              Click to take control
+              A click takes over
             </span>
             {/* A finger has no pointer to follow, so the hint stands at the page's foot while the assistant works */}
             {isWorking ? (
               <span aria-hidden="true" className={TOUCH_HINT_CLASS}>
-                Tap the page to take control
+                A tap takes over
               </span>
             ) : null}
           </div>

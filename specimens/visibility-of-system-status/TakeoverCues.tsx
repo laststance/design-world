@@ -70,7 +70,7 @@ interface StepChipProps {
 }
 
 /**
- * The label in the tab strip: a drawn avatar and the current step in a verb phrase, cut at the strip's edge when it is
+ * The label in the tab strip: a drawn avatar and the current step in a verb phrase, cut at the strip's border when it is
  * too long. The label is a polite live region, so each step is said once as it begins.
  *
  * The take-over specimen draws it in a row of its own above the page, and its state key draws pinned ones.
@@ -103,7 +103,7 @@ export function StepChip({ words, isMoving }: StepChipProps): ReactElement {
 }
 
 /**
- * The pointer's arrow, drawn: a small white arrow with a dark edge, as the hint's sample stands beside it.
+ * The pointer's arrow, drawn: a small white arrow with a dark outline, as the hint's sample stands beside it.
  *
  * The state key's hint sample draws it.
  *

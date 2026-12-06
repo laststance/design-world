@@ -135,9 +135,11 @@ test('the log shows the last thirteen lines, the oldest scrolled off the top, an
 
   // Assert
   expect(runningRows).toHaveLength(13)
-  expect(runningRows.at(-1)?.text).toBe('Unpacking hazel-net (2.4.1) ...')
+  expect(runningRows.at(-1)?.text).toBe('Extracting hazel-net (2.4.1) ...')
   expect(finishedRows.at(-1)?.text).toBe('cedar-db, fennel-ui.')
-  expect(finishedRows.map((row) => row.text)).not.toContain('Progress')
+  expect(finishedRows.some((row) => row.text.startsWith('Upgrade: ['))).toBe(
+    false,
+  )
 })
 
 test('no line of the script is longer than 35 characters, so none wraps in a narrow terminal', () => {
@@ -159,7 +161,7 @@ test('the bar row is a label with the share and a bracketed run of hash marks an
   const text = barTextOf(percent, 8)
 
   // Assert
-  expect(text).toEqual({ label: 'Progress: [ 50%]', bar: '[####....]' })
+  expect(text).toEqual({ label: 'Upgrade: [ 50%]', bar: '[####....]' })
   expect(barTextOf(99, BAR_CELLS.narrow).bar).toBe('[################]')
 })
 
