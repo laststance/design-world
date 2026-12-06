@@ -1,11 +1,14 @@
 import { markdownLink } from '../../lib/markdown.ts'
 import { REPOSITORY_URL } from '../../lib/site.ts'
+import { MEANING_LICENCE_FILE_NAME } from '../search-meaning/meaning-licence.ts'
 
 /** One link of the licence page: its words, where it leads, and the line under it. */
 interface LicenceLink {
   readonly title: string
   readonly address: string
   readonly note: string
+  /** Whether the link leads to a file (plain text) that the client router must not try to swap in. */
+  readonly isFile?: boolean
 }
 
 /**
@@ -31,6 +34,12 @@ export const LICENCE_LINKS: readonly LicenceLink[] = [
     title: 'MIT licence',
     address: `${REPOSITORY_URL}/blob/main/LICENSE`,
     note: 'The licence of the code, as the repository holds it in LICENSE',
+  },
+  {
+    title: "Notices of the search's model",
+    address: `/${MEANING_LICENCE_FILE_NAME}`,
+    note: "The MIT notices of the model the search's table is cut from, and the corpus its card names, as plain text",
+    isFile: true,
   },
   {
     title: 'Report a picture that is not ours',

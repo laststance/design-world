@@ -405,6 +405,8 @@ test('the content comes from its files through the catalog alone: of the modules
   expect(modulesThatOpenFiles).toEqual([
     // theme.css, for the two colours Blume is given
     'blume.config.ts',
+    // The project's own source files, which the owner's code rules are checked on (code-rules.test.ts asks it in a worker thread)
+    'code-rules.ts',
     // The real path of the command that runs, to tell which of Blume's commands it is
     'lib/blume-command.ts',
     // The content: every page, source and variant file, and whether a variant has its stills and its tree
@@ -417,6 +419,12 @@ test('the content comes from its files through the catalog alone: of the modules
     'lib/inventory.ts',
     // The version files of the reviews (reviews/v<N>.json), DESIGN.md and CHANGELOG.md, which are no content of the site: it checks the files with their schemas
     'lib/review-record.ts',
+    // The model's own files (its tokenizer and its table of word vectors), which pnpm meaning:make fetches once into a cache outside the repository and cuts the meaning layer's table from; no content of the site
+    'lib/search-meaning-model-source.ts',
+    // The committed table of the meaning layer (features/search-meaning/data/), which pnpm meaning:make writes and the build reads; no content of the site
+    'lib/search-meaning-table-files.ts',
+    // The meaning layer's file that a build wrote (dist/search-meaning.bin.gz), which pnpm search:dev and the tests read; no content of the site
+    'lib/search-meaning.ts',
     // The Markdown twins a build has written, and the full file of each section it writes from them
     'lib/section-llms.ts',
     // The ledger of destinations (lib/source-ledger.json), which is no content of the site: it checks the file with its schema

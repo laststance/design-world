@@ -1,9 +1,26 @@
 import { expect, onTestFinished, test, vi } from 'vitest'
 
 import { buildCatalog, entryTitled } from '../../lib/catalog.ts'
-import type { ContentFile, VariantFile } from '../../lib/catalog.ts'
+import type * as CatalogModule from '../../lib/catalog.ts'
+import type { Catalog, ContentFile, VariantFile } from '../../lib/catalog.ts'
 
 import { entryMarkdown, entryPageMarkdown } from './entry-markdown.ts'
+
+// The checkout's own catalog, read once for this file. Outside a build each call of `loadCatalog` reads every file of the
+// content again (a test may have changed one), and each serializer that Blume calls reads it afresh: a read of the whole
+// content takes seconds under coverage on a runner of CI, once for each test. Nothing here changes a file, and the
+// catalog holds no setting of the environment.
+vi.mock('../../lib/catalog.ts', async (importOriginal) => {
+  const catalog = await importOriginal<typeof CatalogModule>()
+  let read: Catalog | undefined
+  return {
+    ...catalog,
+    loadCatalog: (): Catalog => {
+      read ??= catalog.loadCatalog()
+      return read
+    },
+  }
+})
 
 /** What Drawer is used for, as its file writes it. */
 const DRAWER_USED_FOR =

@@ -50,8 +50,15 @@ const ROOT_DOCUMENTS = [
 ]
 
 /**
+ * The modules at the root that hold the owner's code rules (`code-rules.test.ts` asks them): their sentences name words
+ * of the rules (`if`, `for`, `table`, `container`) that were in a test file, which Tailwind does not read, and are no
+ * source of the site's styles.
+ */
+const CODE_RULE_MODULES = ['code-rules.ts', 'code-rules-worker.ts']
+
+/**
  * Lists the paths a build's style sheets must not read for classes, beside what Blume has them read (the whole
- * project): the tests, the scripts, every test file, the documents at the root, the inventory of names and the version files of the reviews. None of
+ * project): the tests, the scripts, every test file, the documents at the root, the modules of the code rules, the inventory of names and the version files of the reviews. None of
  * them is a source of the site's styles, and they name classes in prose, in expected values and in a list of the
  * world's interface names (`container`, `table`, `grid`), for which Tailwind would otherwise write rules. Every specimen is part of every build, so nothing of `specimens/` is left out.
  *
@@ -74,6 +81,7 @@ export function sourcesLeftOutOfStyles(projectRoot: string): string[] {
     join(projectRoot, 'scripts'),
     join(projectRoot, '**', '*.test.{ts,tsx}'),
     ...ROOT_DOCUMENTS.map((document) => join(projectRoot, document)),
+    ...CODE_RULE_MODULES.map((module) => join(projectRoot, module)),
     join(projectRoot, INVENTORY_FILE),
     join(projectRoot, REVIEWS_FOLDER),
   ].map((path) => toVitePath(path))

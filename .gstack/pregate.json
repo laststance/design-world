@@ -4,6 +4,8 @@
       ".gstack",
       "astro-components.d.ts",
       "browser-launch-tags.test.ts",
+      "code-rules-worker.ts",
+      "code-rules.ts",
       "component-registry.test.ts",
       "components.ts",
       "content.test.ts",

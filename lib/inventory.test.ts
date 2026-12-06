@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 
 import { loadCatalog, shownEntries } from './catalog.ts'
+import type { Catalog } from './catalog.ts'
 import {
   destinationsOf,
   entriesCalled,
@@ -11,6 +12,25 @@ import {
   sourceCountOf,
   type InventoryRow,
 } from './inventory.ts'
+
+/** The catalog, read once for the whole file: a read of all the content takes seconds under coverage in CI. */
+let catalogOfTheFile: Catalog | undefined
+
+/**
+ * Reads the catalog the first time a test of the file asks for it, and hands the same one to every test after.
+ *
+ * @returns The catalog.
+ * @throws When the content has a problem, as {@link loadCatalog} does.
+ *
+ * @example
+ * ```ts
+ * catalogOnce().entries.length // => 461
+ * ```
+ */
+function catalogOnce(): Catalog {
+  catalogOfTheFile ??= loadCatalog()
+  return catalogOfTheFile
+}
 
 /**
  * Writes an inventory file's text with one row, so that a test changes the one thing it is about.
@@ -283,7 +303,7 @@ test('the rows stand from the name most sources hold to the least, and by name a
 
 test('every live entry of the Atlas is named by a row: its title or one of its other names is a name of some row', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
   const inventory = readInventory()
   const entries = shownEntries(catalog)
 
@@ -361,7 +381,7 @@ test('the inventory holds this many rows of each of the goal’s thirteen kinds 
 
 test('the inventory holds 546 rows that have a destination in the Atlas, 21 of them with more than one entry', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
   const inventory = readInventory()
 
   // Act
@@ -431,7 +451,7 @@ test('each source holds this many rows of the inventory: a source with two pages
 
 test('a name written with other letter case, spaces or punctuation than the row writes it leads to the same live entry', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
   const row: InventoryRow = {
     name: 'box-shadow',
     category: 'css-effects',
@@ -453,7 +473,7 @@ test('a name written with other letter case, spaces or punctuation than the row 
 
 test('a row whose names no entry carries leads nowhere', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
   const row: InventoryRow = {
     name: 'Zzyzx',
     category: 'techniques',
@@ -593,7 +613,7 @@ test('folds a name the way the inventory compares names: lowercase, letters and 
 
 test('finds each live entry once, in the catalog’s order, for names that write the title with another letter case, punctuation or order, and finds none for a name no entry goes by', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
 
   // Act
   const entriesFound = entriesCalled(catalog, [
