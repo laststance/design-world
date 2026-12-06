@@ -601,7 +601,7 @@ test('the palette menu opens inside the page with a ramp of five swatches on eac
   await expect(page.getByRole('menuitemradio').first()).toBeVisible()
   const rows = await page.getByRole('menuitemradio').count()
   const swatches = await page
-    .getByRole('menuitemradio', { name: 'Blue' })
+    .getByRole('menuitemradio', { name: 'Blue', exact: true })
     .locator('span[style]')
     .count()
   await expectNoViolations(page)
