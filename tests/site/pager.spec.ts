@@ -169,19 +169,29 @@ test('on a phone the two cards of the pager stand one above the other, each the 
   // Arrange
   const context = await browser.newContext({ viewport: PHONE, hasTouch: true })
   const page = await context.newPage()
-  const cardsOf = async (): Promise<
-    { left: number; width: number; top: number }[]
-  > =>
-    page.locator('nav[aria-label="Pagination"] > a').evaluateAll((cards) =>
-      cards.map((card) => {
-        const box = card.getBoundingClientRect()
-        return {
-          left: Math.round(box.left),
-          width: Math.round(box.width),
-          top: Math.round(box.top),
-        }
-      }),
-    )
+  const cardsOf = async (): Promise<{
+    count: number
+    sharesLeft: boolean
+    sharesWidth: boolean
+    isStacked: boolean
+    width: number
+  }> =>
+    page.locator('nav[aria-label="Pagination"] > a').evaluateAll((cards) => {
+      const boxes = cards.map((card) => card.getBoundingClientRect())
+      const lefts = new Set(boxes.map((box) => Math.round(box.left)))
+      const widths = new Set(boxes.map((box) => Math.round(box.width)))
+      const tops = boxes.map((box) => Math.round(box.top))
+      return {
+        count: boxes.length,
+        sharesLeft: lefts.size === 1,
+        sharesWidth: widths.size === 1,
+        // Each card starts below the one before it
+        isStacked: tops.every(
+          (top, index) => index === 0 || top > (tops[index - 1] ?? 0),
+        ),
+        width: Math.round(boxes[0]?.width ?? 0),
+      }
+    })
 
   // Act
   await page.goto('/atlas/color/color-wheel')
@@ -192,10 +202,13 @@ test('on a phone the two cards of the pager stand one above the other, each the 
   await context.close()
 
   // Assert
-  expect(both).toHaveLength(2)
-  expect(both[0]?.left).toBe(both[1]?.left)
-  expect(both[0]?.width).toBe(both[1]?.width)
-  expect(both[1]?.top).toBeGreaterThan(both[0]?.top ?? 0)
-  expect(only).toHaveLength(1)
-  expect(only[0]?.width).toBe(both[0]?.width)
+  expect(both).toEqual({
+    count: 2,
+    sharesLeft: true,
+    sharesWidth: true,
+    isStacked: true,
+    width: 342,
+  })
+  expect(only.count).toBe(1)
+  expect(only.width).toBe(342)
 })

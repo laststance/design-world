@@ -71,37 +71,30 @@ for (const width of WIDTHS) {
         // The rule under the row before the last one lies on the last row's top edge, so the read starts a pixel inside it
         const from = lastRow.getBoundingClientRect().top + scrollY + 1
         const to = pager.getBoundingClientRect().top + scrollY
-        const found: string[] = []
-        // Each element of the page, for a border at the rule's place
-        for (const element of document.querySelectorAll('main *')) {
+        // A rule is a border of at least 1px that is drawn
+        const isRule = (width: string, style: string): boolean =>
+          parseFloat(width) >= 1 && style === 'solid'
+        const isBetween = (edge: number): boolean =>
+          edge >= from && edge <= to + 0.5
+        // The rules an element draws at its top and its bottom edge between the last row and the pager
+        const rulesOf = (element: Element): string[] => {
           const style = getComputedStyle(element)
           const box = element.getBoundingClientRect()
+          const name = element.tagName.toLowerCase()
           const topEdge = box.top + scrollY
           const bottomEdge = box.bottom + scrollY
-          // A rule is a border of at least 1px that is drawn
-          if (
-            parseFloat(style.borderTopWidth) >= 1 &&
-            style.borderTopStyle === 'solid' &&
-            topEdge >= from &&
-            topEdge <= to + 0.5
-          ) {
-            found.push(
-              `${element.tagName.toLowerCase()} top at ${Math.round(topEdge - from)}`,
-            )
-          }
-          // A border of 1px at the bottom edge is a rule too
-          if (
-            parseFloat(style.borderBottomWidth) >= 1 &&
-            style.borderBottomStyle === 'solid' &&
-            bottomEdge >= from &&
-            bottomEdge <= to + 0.5
-          ) {
-            found.push(
-              `${element.tagName.toLowerCase()} bottom at ${Math.round(bottomEdge - from)}`,
-            )
-          }
+          return [
+            ...(isRule(style.borderTopWidth, style.borderTopStyle) &&
+            isBetween(topEdge)
+              ? [`${name} top at ${Math.round(topEdge - from)}`]
+              : []),
+            ...(isRule(style.borderBottomWidth, style.borderBottomStyle) &&
+            isBetween(bottomEdge)
+              ? [`${name} bottom at ${Math.round(bottomEdge - from)}`]
+              : []),
+          ]
         }
-        return found
+        return [...document.querySelectorAll('main *')].flatMap(rulesOf)
       })
       // The pager's own rule is the one that stands
       if (rules !== null && rules.length !== 1) {

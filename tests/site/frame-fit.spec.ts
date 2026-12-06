@@ -288,10 +288,13 @@ test('the row of the page on screen shows its name whole in the page tree: "Reco
   ]) {
     await page.goto(address)
     const row = await page.evaluate(() => {
-      const link = document.querySelector(
-        '[data-blume-nav-tree] a[aria-current="page"]',
-      )
-      // The tree stands in the sidebar at 1280
+      // The tree is in the page twice (the sidebar and the menu); at 1280 the sidebar's row is the one that takes room
+      const link = [
+        ...document.querySelectorAll(
+          '[data-blume-nav-tree] a[aria-current="page"]',
+        ),
+      ].find((row) => row.getClientRects().length > 0)
+      // A page of the build has its row in the tree
       if (!link) {
         return null
       }
@@ -305,11 +308,12 @@ test('the row of the page on screen shows its name whole in the page tree: "Reco
           Math.max(...[...range.getClientRects()].map((box) => box.right)) -
             linkBox.right,
         ),
-        isEllipsed: getComputedStyle(link).textOverflow === 'ellipsis',
+        // A name that does not fit the row's width is cut by it: its content is wider than the row
+        isClipped: link.scrollWidth > link.clientWidth,
       }
     })
     // A row cut by the row's end, or with an ellipsis, is a fault
-    if (row === null || row.reachesPast > 0 || row.isEllipsed) {
+    if (row === null || row.reachesPast > 0 || row.isClipped) {
       faults.push(`${address}: ${JSON.stringify(row)}`)
     }
   }
