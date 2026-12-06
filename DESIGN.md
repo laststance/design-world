@@ -2434,7 +2434,12 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   and `h3`) and a block of words with `pretty` (`p`, `li`, `dd`, `figcaption`, `blockquote`, `td`), at no specificity,
   so that a specimen that sets its own wrap keeps it. Without them a Mac drew the specimen's light text on dark in the
   heavier subpixel weight and a heading broke its last line on one word. Test: `tests/site/specimen-document.spec.ts`
-  reads the computed values on a static and on a React specimen.
+  reads the computed values on a static and on a React specimen. A paragraph takes `text-wrap: pretty`, a shorthand that sets the wrap
+  mode back to wrapping, so that `white-space: nowrap` on the box that holds a paragraph does not reach it in Chromium: a
+  specimen that draws its lines by hand (the two-column pages of orphan and widow) sets `white-space: nowrap` on the
+  paragraphs themselves, and keeps each line to the width of its column at the 15.75rem of a window with a scroll bar
+  (119px at 13px). The fit spec's run in Firefox, which has no `pretty`, found the lines cut there (7px and 3px) that
+  Chromium had wrapped into a different sample.
 - **A specimen drawn in the stage starts at its sample.** The entry page above the stage says what the thing is, so a
   static specimen's title and the lead directly after it (`.sp > h1` and `.sp > h1 + .lead`: the pair that nearly every
   static page opens with, and that restates the entry's definition) are hidden where the stage frames it (`html[data-framed]`, set

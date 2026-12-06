@@ -41,12 +41,12 @@ export function Poses(): ReactElement {
             <Icon name="wind-up-pose" placeClass={POSE_PLACE_CLASS.windUp} />
             <span className={MARK_CLASS}>
               <ArrowIcon className="size-3.5" direction="left" />
-              14 px
+              14&nbsp;px
             </span>
           </Track>
           <figcaption className={POSE_CAPTION_CLASS}>
             <strong className={POSE_NAME_CLASS}>1 Wind-up.</strong> A small move
-            away from the goal, 180 ms.
+            away from the goal, 180&nbsp;ms.
           </figcaption>
         </figure>
         <figure className={POSE_CLASS}>
@@ -56,7 +56,7 @@ export function Poses(): ReactElement {
           </Track>
           <figcaption className={POSE_CAPTION_CLASS}>
             <strong className={POSE_NAME_CLASS}>2 Move.</strong> The main move
-            toward the goal, about 540 ms.
+            toward the goal, about 540&nbsp;ms.
           </figcaption>
         </figure>
         <figure className={POSE_CLASS}>
@@ -66,7 +66,7 @@ export function Poses(): ReactElement {
           </Track>
           <figcaption className={POSE_CAPTION_CLASS}>
             <strong className={POSE_NAME_CLASS}>3 Settle.</strong> A small
-            overshoot, then rest, 180 ms.
+            overshoot, then rest, 180&nbsp;ms.
           </figcaption>
         </figure>
       </div>

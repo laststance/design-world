@@ -17,12 +17,11 @@
               Rain stopped at six<br />and the street went<br />quiet for a
               while.<br />Nobody was about.
             </p>
-            <p class="para"><span class="hit">Then the baker came</span></p>
+            <p class="para"><span class="hit">Then the baker</span></p>
           </div>
           <div class="col">
             <p class="para">
-              out with a broom and<br />swept the step clean<br />before the
-              first bus.
+              came out with a<br />broom, swept the<br />step before dawn.
             </p>
           </div>
         </div>
@@ -45,8 +44,8 @@
           </div>
           <div class="col">
             <p class="para">
-              Then the baker came<br />out with a broom and<br />swept the step
-              clean<br />before the first bus.
+              Then the baker<br />came out with a<br />broom, swept the<br />step
+              before dawn.
             </p>
           </div>
         </div>
@@ -69,8 +68,8 @@
           </div>
           <div class="col">
             <p class="para">
-              Then the baker came<br />out with a broom and<br />swept the step
-              clean<br />before the first bus.
+              Then the baker<br />came out with a<br />broom, swept the<br />step
+              before dawn.
             </p>
           </div>
         </div>
@@ -94,8 +93,7 @@
           </div>
           <div class="col">
             <p class="para">
-              Then the baker came<br />out with a broom and<br />swept the step
-              clean.
+              Then the baker<br />came out with a<br />broom and swept.
             </p>
           </div>
         </div>
@@ -119,8 +117,7 @@
           <div class="col">
             <h3 class="head">The baker</h3>
             <p class="para">
-              Then the baker came<br />out with a broom and<br />swept the step
-              clean.
+              Then the baker<br />came out with a<br />broom and swept.
             </p>
           </div>
         </div>
@@ -309,6 +306,8 @@
   }
   .sp .para {
     margin-bottom: 8px;
+    /* The lines are drawn by hand: the document's own `text-wrap: pretty` on a paragraph would set them back to wrapping */
+    white-space: nowrap;
   }
   .sp .head {
     margin-bottom: 6px;
@@ -330,20 +329,21 @@
     color: #b3b3b3;
   }
 
-  /* The longest line is 118px wide and does not break. In a card narrower than 17rem (the stage's 342px window gives
-     16.25rem) the sheet gives up its padding and the gap between columns, so that each column keeps 118px. */
+  /* The longest line is 114px wide at 13px and does not break. In a card narrower than 17rem (the stage's 342px window
+     gives 16.25rem, and a window with a scroll bar 15.75rem) the sheet gives up its padding and the gap between columns,
+     so that each column keeps 119px. */
   @container (max-width: 17rem) {
     .sp .sheet {
       padding: 4px;
     }
     .sp .pages {
-      column-gap: 8px;
+      column-gap: 4px;
     }
     .sp .col + .col::before {
-      left: -4px;
+      left: -2px;
     }
     .sp .labels {
-      gap: 8px;
+      gap: 4px;
       padding: 0 4px;
     }
   }
