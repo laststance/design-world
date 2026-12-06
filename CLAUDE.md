@@ -81,7 +81,14 @@ A reference site about interface design for developers who build UI with a codin
   as it was. Tried on the content of the day before and left out: the folds of -er, -or and -tion (neutral, and four
   questions lost), one folded stem in place of the word on the index and the query (the reviewers' set lost three),
   the stems as plain extra terms with no part credit (14 lost), the stems asked on the query side alone, a credit of
-  1 for a stem (a group lost), and a list of nouns that end like a verb form. An upgrade of Blume needs it made anew;
+  1 for a stem (a group lost), and a list of nouns that end like a verb form. The index is built faster since the round
+  (2026-12-06, #325): each distinct word is folded once (`termsOfWord`, in the order `addWordTerms` adds its terms), each
+  text is tokenized once for the two sets of a page's terms (`termsOfPages`), and `foldLatin` leaves ASCII text as it is.
+  The index is the same: 88,872 token lists (every text of the index, every question and every start of one) are equal in
+  order, and the first 48 answers of the 1,835 read questions are equal place by place. On the catalog's 461 entries the
+  build took 712 ms and takes 448 ms (the real index 838 ms and 545 ms; the first build of a fresh process 640 ms and
+  520 ms), and most of what is left is Orama's own insertion (about four fifths). The reader's browser pays that build
+  when the dialog first opens, and it grows with each entry. An upgrade of Blume needs it made anew;
   `lib/blume-search.test.ts` and `scripts/blume-search-patch.test.ts` fail without it.
 - The same patch also changes what a reader sees of a search, and none of how it ranks (the little words, the plural
   fold and the separator moved from `orama-index.ts` to `src/search/words.ts`, which the dialog's marks read too):
@@ -542,6 +549,13 @@ no-preference`.
   (`Executable doesn't exist`); no tag keeps a test to Firefox or WebKit by name, so a test never launches those: one that
   needs Firefox's preferences starts the project's own browser (`playwright[browserName].launch(...)`) under `@firefox`. A new
   tag also goes into the list of `ci-workflows.test.ts`, and `browser-launch-tags.test.ts` fails on a test that lacks it.
+- A test of a move reads the move's own timeline, never the frames a machine drew, and never waits on the wall's clock for
+  a moment of a timer or a fade: a runner stalls for a second around an action, and a state that lasts 500 ms falls
+  between two frames. `tests/site/transition-film.ts` holds each CSS transition at its first frame and reads it at every
+  40 ms (`isClockHeld` where the test holds the page's clock); a test of a timer holds the clock and turns it a tick at a
+  time (`page.clock.pauseAt`, `runFor`); a press that must fall in a run that is going holds the run part way in the task of
+  its first press; `tests/site/animation-end.ts` judges an animation by its own timing. A test of the layout for a mouse
+  (a tooltip that a hover brings) carries `@desktop`, and what a touch screen must hold stays in a test of its own.
 - Use `test`, never `it`. Name each test by observable behaviour. Arrange, Act, Assert, with those three comments.
   Hard-code expected values. Prefer descriptive, repeated setup over shared helpers. Use `toBeVisible()` for what is
   on screen.

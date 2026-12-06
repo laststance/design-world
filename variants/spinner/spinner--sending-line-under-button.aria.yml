@@ -7,8 +7,8 @@
       - listitem: Clay mug, set of two $18.00
       - listitem: Delivery $4.00
     - paragraph: Total $46.00
-    - button "Place order" [disabled]
-    - status: Sending your order…
+    - button "Place order"
+    - status
   - text: Next send
   - radiogroup "Next send":
     - radio "Order is taken" [checked]

@@ -1558,3 +1558,62 @@ test('the progress ring has no box-shadow and no line round it at 390, 768 and 1
     [20, 20, 20],
   ])
 })
+
+test(
+  'pressing the table control darkens its row below the resting ground and below its hover, for a reader who asked for less motion too',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // protects=a mouse press on "Show the figures as a table" is a shade darker than both the resting ground and the hover ground, so it never reads as a stronger hover; fails_when=the press ground is as light as the hover or lighter (the finding: rgb(52, 52, 52) pressed over rgb(42, 42, 42) hovered, a step of 10 of 255 in the direction of the hover, which a diff with a tolerance reads as no press), or the same as rest; no_claim=a touch press and the fade between the grounds
+    // Arrange
+    await openSpecimen(page, CHART, 1280)
+    const summary = page.locator('details.data').first().locator('summary')
+    const grounds: Record<string, RgbTriple[]> = {}
+
+    // Act
+    // Each reader's preference about motion: the shade of a press is the static cue, shown for both
+    for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+      await page.emulateMedia({ reducedMotion })
+      await page.mouse.move(2, 2)
+      const atRest = colourAt(await paintedPictureOf(page, summary), 4, 22)
+      await summary.hover()
+      const hovered = colourAt(await paintedPictureOf(page, summary), 4, 22)
+      await page.mouse.down()
+      const pressed = colourAt(await paintedPictureOf(page, summary), 4, 22)
+      await page.mouse.move(2, 2)
+      await page.mouse.up()
+      grounds[reducedMotion] = [atRest, hovered, pressed]
+    }
+
+    // Assert
+    expect(grounds).toEqual({
+      reduce: [
+        [27, 27, 27],
+        [42, 42, 42],
+        [34, 34, 34],
+      ],
+      'no-preference': [
+        [27, 27, 27],
+        [42, 42, 42],
+        [34, 34, 34],
+      ],
+    })
+  },
+)
+
+test(
+  'the held-on press copy of the table control shows the ground a real press paints',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // protects=the picture named "press (held on)" is the press, not a second hover; fails_when=the copy is missing, or its ground differs from the pressed control's; no_claim=a real press, which the test above reads
+    // Arrange
+    await openSpecimen(page, CHART, 1280)
+    const heldOn = page.locator('details.data summary.is-active')
+
+    // Act
+    const ground = colourAt(await paintedPictureOf(page, heldOn), 4, 22)
+
+    // Assert
+    await expect(heldOn).toHaveAttribute('inert', '')
+    expect(ground).toEqual([34, 34, 34])
+  },
+)

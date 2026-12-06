@@ -48,9 +48,9 @@
   - heading "Nothing selected" [level=2]
   - paragraph: With no item chosen the bar shows the folder of the window, and that folder is the current item.
   - heading "Long path, shortened in the middle" [level=2]
-  - paragraph: "As the window narrows, the names between the first and the last item hide and only their icons stay. Narrower still, the middle folders fold into one button that opens them as a list. The first and the last item always keep their names. Shown here: a 36 rem window, then a 17 rem one. On a phone both fold."
-  - paragraph: "Window 36 rem wide: icons only between the ends."
-  - paragraph: "Window 17 rem wide: folded into one button, here with the focus on it."
+  - paragraph: "As the window narrows, the names between the first and the last item hide and only their icons stay. Narrower still, the middle folders fold into one button that opens them as a list. The first and the last item always keep their names. Shown here: a window up to 36 rem wide, then one up to 17 rem wide. On a phone both fold."
+  - paragraph: "Window wider than 30 rem: icons only between the ends."
+  - paragraph: "Window up to 17 rem wide: folded into one button, here with the focus on it."
   - heading "Pop-up style" [level=2]
   - paragraph: "The second style of a path control: one item that shows the selected name, and a menu of the disk and every folder above it. Press it."
   - group: plan.txt

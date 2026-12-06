@@ -123,6 +123,27 @@ async function violationsOf(page: Page): Promise<string[]> {
   return results.violations.map((violation) => violation.id)
 }
 
+/**
+ * Runs axe on the page as it stands now, and again with the page's scrolling area taken to its foot, so that what lies
+ * below the window's first screen is read too: axe reads the colours of what lies inside the window, and a state key
+ * that a reserved room pushed below the fold (the table form's, 284px lower) would go unread, the way it did on an
+ * iPad whose window held it on the page that had no room.
+ *
+ * @param page - The page.
+ * @returns The ids of the rules that were broken, the top of the page's first and its foot's after them.
+ */
+async function violationsOfWholePage(page: Page): Promise<string[]> {
+  const atTheTop = await violationsOf(page)
+  await page.locator('main').evaluate((scroller) => {
+    scroller.scrollTo({ top: scroller.scrollHeight })
+  })
+  const atTheFoot = await violationsOf(page)
+  await page.locator('main').evaluate((scroller) => {
+    scroller.scrollTo({ top: 0 })
+  })
+  return [...atTheTop, ...atTheFoot]
+}
+
 // Every specimen holds in each window without a sideways scroll, and axe finds nothing in it
 for (const address of PAGES) {
   // Each window gets a test of its own
@@ -769,11 +790,11 @@ test.describe('all errors at once, per part', () => {
     const found: string[] = []
 
     // Act
-    found.push(...(await violationsOf(page)))
+    found.push(...(await violationsOfWholePage(page)))
     await page.getByRole('button', { name: 'Send membership' }).click()
-    found.push(...(await violationsOf(page)))
+    found.push(...(await violationsOfWholePage(page)))
     await page.locator('#part-given').fill('Alder')
-    found.push(...(await violationsOf(page)))
+    found.push(...(await violationsOfWholePage(page)))
     await page.locator('#part-family').fill('Brindle')
     await page.locator('#part-post-area').fill('12')
     await page.locator('#part-post-block').fill('345')
@@ -782,7 +803,7 @@ test.describe('all errors at once, per part', () => {
     await page.locator('#part-phone-1').fill('123')
     await page.locator('#part-phone-2').fill('456')
     await page.locator('#part-phone-3').fill('7890')
-    found.push(...(await violationsOf(page)))
+    found.push(...(await violationsOfWholePage(page)))
 
     // Assert
     expect(found).toEqual([])
@@ -805,3 +826,115 @@ test.describe('all errors at once, per part', () => {
     await phone.close()
   })
 })
+
+/** The two required rows of the badge page, by the id of their box: "Order name" and "Pick-up person". */
+const BADGE_ROW_BOXES = ['rb-order', 'rb-person'] as const
+
+/**
+ * Measures where the Required badge of a row stands against its label: the gap between the label's words and the badge,
+ * and the gap between the badge's right edge and the label cell's right edge.
+ *
+ * @param page - The page with the badge specimen.
+ * @param boxId - The id of the row's box, which its label points at.
+ * @returns `gap`: pixels from the end of the words to the start of the badge; `edge`: pixels from the end of the badge to
+ * the end of the label cell.
+ */
+async function badgeAgainstLabel(
+  page: Page,
+  boxId: string,
+): Promise<{ gap: number; edge: number }> {
+  return page.locator(`label[for="${boxId}"]`).evaluate((cell) => {
+    const words = cell.firstElementChild
+    const badge = cell.querySelector('.rb-badge')
+    // A row without its words or its badge is a fault of the page, not a number to compare
+    if (words === null || badge === null) {
+      throw new Error('The label has no words or no badge.')
+    }
+    return {
+      gap:
+        badge.getBoundingClientRect().left -
+        words.getBoundingClientRect().right,
+      edge:
+        cell.getBoundingClientRect().right -
+        badge.getBoundingClientRect().right,
+    }
+  })
+}
+
+// Under 40rem the rows stack, and the badge follows its label
+for (const width of [342, 390]) {
+  test(`the Required badge stays within 16 px of its label when the rows stack at ${String(width)} px`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width, height: 844 })
+    await openSpecimen(page, BADGE_PAGE)
+
+    // Act
+    const measures = await Promise.all(
+      BADGE_ROW_BOXES.map(async (boxId) => badgeAgainstLabel(page, boxId)),
+    )
+
+    // Assert
+    for (const { gap } of measures) {
+      expect(gap).toBeGreaterThan(0)
+      expect(gap).toBeLessThanOrEqual(16)
+    }
+  })
+}
+
+// From 40rem the label cell is a column beside the box, and the badge stands at the cell's edge
+for (const width of [768, 1280]) {
+  test(`the Required badge stands at the right edge of the label cell beside the box at ${String(width)} px`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width, height: 720 })
+    await openSpecimen(page, BADGE_PAGE)
+
+    // Act
+    const { edge } = await badgeAgainstLabel(page, 'rb-order')
+
+    // Assert
+    // The cell's 16 px of padding and its 1 px rule stand between the badge and the cell's edge
+    expect(edge).toBeGreaterThan(16.5)
+    expect(edge).toBeLessThan(17.5)
+  })
+}
+
+// protects=axe finds no colour that is too faint in the table form on a touch screen at a tablet's width, with the whole page read (the top of it and its foot), at rest, once refused, partly fixed and whole; fails_when=words of the state key's pinned samples fall under 4.5:1 (the dimmed Look up the address sample was 3.13:1, which the iPad run of the suite read), or a state's picture falls below the window and is not read; no_claim=a pointer's own sizes, which touch.spec.ts holds
+for (const size of [
+  { width: 768, height: 1024 },
+  { width: 1024, height: 1366 },
+]) {
+  test.describe(`all errors at once, per part, on a touch screen at ${String(size.width)} px`, () => {
+    test.use({ hasTouch: true, viewport: size })
+
+    test('has no accessibility violation at rest, once refused, partly fixed and whole, with the page read to its foot', async ({
+      page,
+    }) => {
+      // Arrange
+      await openSpecimen(page, TABLE_PAGE)
+      const found: string[] = []
+
+      // Act
+      found.push(...(await violationsOfWholePage(page)))
+      await page.getByRole('button', { name: 'Send membership' }).tap()
+      found.push(...(await violationsOfWholePage(page)))
+      await page.locator('#part-given').fill('Alder')
+      found.push(...(await violationsOfWholePage(page)))
+      await page.locator('#part-family').fill('Brindle')
+      await page.locator('#part-post-area').fill('12')
+      await page.locator('#part-post-block').fill('345')
+      await page.getByRole('button', { name: 'Look up the address' }).tap()
+      await page.locator('#part-street').fill('4 Mill Row')
+      await page.locator('#part-phone-1').fill('123')
+      await page.locator('#part-phone-2').fill('456')
+      await page.locator('#part-phone-3').fill('7890')
+      found.push(...(await violationsOfWholePage(page)))
+
+      // Assert
+      expect(found).toEqual([])
+    })
+  })
+}

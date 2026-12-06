@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 import { waitForArrivalToEnd } from './arrival-settled.ts'
 import { axeResultsOf } from './axe-results.ts'
@@ -746,6 +746,29 @@ test('a page whose stage does not arrive says so, and one whose stage does says 
   await expect(words).toBeVisible()
 })
 
+/**
+ * Says whether one element lies wholly inside the horizontal reach of another, as the browser draws them.
+ *
+ * @param inner - The element that must lie inside.
+ * @param outer - The element whose box holds it.
+ * @returns `true` when the inner element's left and right edges are within the outer element's.
+ */
+async function liesInsideTheBoxOf(
+  inner: Locator,
+  outer: Locator,
+): Promise<boolean> {
+  const innerBox = await inner.boundingBox()
+  const outerBox = await outer.boundingBox()
+  // An element that is not drawn lies nowhere
+  if (innerBox === null || outerBox === null) {
+    return false
+  }
+  return (
+    innerBox.x >= outerBox.x &&
+    innerBox.x + innerBox.width <= outerBox.x + outerBox.width
+  )
+}
+
 test.describe('a page read without scripts', () => {
   test.use({ javaScriptEnabled: false })
 
@@ -1016,7 +1039,7 @@ test.describe(
       )
     })
 
-    test('the later step follows the tabs in the Tab order, goes through every page of tabs with Enter, and never loses its focus at the end', async ({
+    test('the later step follows the tabs in the Tab order, goes through every page of tabs with Enter, and at the end hands its focus to a control that is in sight, the earlier step, as the selected tab is out of sight', async ({
       page,
     }) => {
       // Arrange
@@ -1050,9 +1073,15 @@ test.describe(
         'Open in a new tab',
       ])
       await expect(later).toBeHidden()
-      // The step has gone with the end of the row: the focus is on the tab on the stage, not lost on the page
-      await expect(selectedTab).toBeFocused()
+      // The step has gone with the end of the row, and the tab on the stage lies out of sight at the row's start: the
+      // focus is on the earlier step, which is in sight and takes the reader back, and not on a tab nobody sees
+      const earlier = page.locator('[data-tab-step="before"]')
+      await expect(earlier).toBeFocused()
+      await expect(earlier).toBeInViewport({ ratio: 1 })
       await expect(selectedTab).toHaveText('Order confirmation with share')
+      expect(await liesInsideTheBoxOf(earlier, page.getByRole('tablist'))).toBe(
+        true,
+      )
     })
 
     test('the steps are 40 px targets with a mouse, a name each and the double focus ring', async ({

@@ -531,3 +531,95 @@ test('agenda view marks now between the events that are over and the next one, a
   expect(markerBox?.y ?? 0).toBeLessThan(nextBox?.y ?? 0)
   await expect(page.locator('#av-day-wed')).toContainText('Nothing planned')
 })
+
+/** The windows the summary list's address is held in: the stage's phone window, a phone, a tablet and a laptop. */
+const ADDRESS_WINDOWS = [342, 390, 768, 1280] as const
+
+/** Where the summary list's Contact row puts its address and its Change button. */
+interface ContactPlace {
+  /** How many lines the address takes. */
+  readonly lines: number
+  /** Whether the address and the button share no space: one is left of the other, or above it. */
+  readonly isClearOfButton: boolean
+  /** Whether the address stays inside its row. */
+  readonly isInsideRow: boolean
+  /** Whether the button stands beside the address or under it. */
+  readonly button: 'beside' | 'under'
+}
+
+/**
+ * Reads where the Contact row of the summary list puts its address and its Change button.
+ *
+ * @param page - The page of the description list specimen.
+ * @returns The address's lines, whether it is clear of the button and inside its row, and where the button stands.
+ */
+async function contactPlace(page: Page): Promise<ContactPlace> {
+  return page.evaluate(() => {
+    const row = Array.from(
+      document.querySelectorAll('#dl-summary > .srow'),
+    ).find(
+      (candidate) => candidate.querySelector('dt')?.textContent === 'Contact',
+    )
+    const address = row?.querySelector('dd:not(.act)')
+    const button = row?.querySelector('.act > button')
+    // A page without the row has nothing to read
+    if (!row || !address || !button) {
+      throw new Error('The Contact row of the summary list is not on the page.')
+    }
+    const range = document.createRange()
+    range.selectNodeContents(address)
+    const words = range.getBoundingClientRect()
+    const lines = new Set(
+      Array.from(range.getClientRects(), (rect) => Math.round(rect.top)),
+    ).size
+    const pressed = button.getBoundingClientRect()
+    const inside = row.getBoundingClientRect()
+    // Half a pixel is the browser's rounding of a box
+    const isLeftOfButton = words.right <= pressed.left + 0.5
+    const isAboveButton = words.bottom <= pressed.top + 0.5
+    return {
+      lines,
+      isClearOfButton: isLeftOfButton || isAboveButton,
+      isInsideRow: words.right <= inside.right + 0.5,
+      button: isLeftOfButton ? 'beside' : 'under',
+    }
+  })
+}
+
+test('description list keeps the address of its summary list whole on one line, clear of the Change button and inside its row, at 342, 390, 768 and 1280 px', async ({
+  page,
+}) => {
+  // protects=the address of the Contact row never breaks inside, so no last letters stand alone beside the Change button; fails_when=the address takes a second line (the finding: "ample" alone beside the button at 390), runs under the button or past its row; no_claim=the Departure value, which is made of words and may wrap
+  // Arrange
+  const found: Record<string, ContactPlace> = {}
+
+  // Act
+  // Each window of the table
+  for (const width of ADDRESS_WINDOWS) {
+    await page.setViewportSize({ width, height: 900 })
+    await openSpecimen(page, 'description-list--pairs')
+    found[String(width)] = await contactPlace(page)
+  }
+
+  // Assert
+  expect(
+    Object.fromEntries(
+      Object.entries(found).map(([width, place]) => [
+        width,
+        {
+          lines: place.lines,
+          isClearOfButton: place.isClearOfButton,
+          isInsideRow: place.isInsideRow,
+        },
+      ]),
+    ),
+  ).toEqual({
+    '342': { lines: 1, isClearOfButton: true, isInsideRow: true },
+    '390': { lines: 1, isClearOfButton: true, isInsideRow: true },
+    '768': { lines: 1, isClearOfButton: true, isInsideRow: true },
+    '1280': { lines: 1, isClearOfButton: true, isInsideRow: true },
+  })
+  // A button that does not fit beside the address goes under it, and one that fits stays beside it
+  expect(found['342']?.button).toBe('under')
+  expect(found['1280']?.button).toBe('beside')
+})

@@ -22,48 +22,33 @@ async function openCreateInline(page: Page): Promise<void> {
 }
 
 /**
- * Looks at the combobox's list on every frame for a while, while the test does something. The sample starts in the page
- * before the action, so that the first frames of a change are not lost to the round trip of a command.
+ * Looks at the combobox's list at every picture of the film of its transitions while the test does something.
+ *
+ * The film is read from the transitions' own timeline ({@link filmOfTransitionsWhile}), not from the frames the machine
+ * drew: a loaded machine stalls for a few hundred milliseconds right after the first frame of the fade, and a film of the
+ * frames it drew then holds one picture of a fade that has four.
  *
  * @param page - The page.
  * @param action - What the test does while the page is looked at.
- * @returns One look for each frame.
+ * @returns One look for each picture in which the list is in the page.
  */
 async function listFramesWhile(
   page: Page,
   action: () => Promise<void>,
 ): Promise<ListLook[]> {
-  const SAMPLE_MS = 600
-  const sampling = page.evaluate(
-    async (durationMs) =>
-      new Promise<ListLook[]>((resolve) => {
-        const frames: ListLook[] = []
-        const startedAt = performance.now()
-        const look = (): void => {
-          const list = document.querySelector('[role="listbox"]')
-          // The list is in the page the whole time: it is closed by a mark, not removed
-          if (list !== null) {
-            const style = getComputedStyle(list)
-            frames.push({
-              visibility: style.visibility,
-              opacity: Number(style.opacity),
-              firstRow:
-                list.querySelector('[role="option"]')?.textContent ?? '',
-            })
-          }
-          // Looking goes on until the time is up
-          if (performance.now() - startedAt < durationMs) {
-            requestAnimationFrame(look)
-          } else {
-            resolve(frames)
-          }
-        }
-        requestAnimationFrame(look)
-      }),
-    SAMPLE_MS,
+  // The list is in the page the whole time: it is closed by a mark, not removed
+  const pictures = await filmOfTransitionsWhile(
+    page,
+    '[role="listbox"]',
+    action,
   )
-  await action()
-  return sampling
+  return pictures.flatMap((picture) =>
+    picture.map(({ visibility, opacity, firstOption }) => ({
+      visibility,
+      opacity,
+      firstRow: firstOption,
+    })),
+  )
 }
 
 /**

@@ -7,6 +7,7 @@ import {
 } from '../shared/form-class-names.ts'
 import { ErrorIcon } from '../shared/form-icons.tsx'
 import { FormButton } from '../shared/FormButton.tsx'
+import { ReservedLines } from '../shared/ReservedLines.tsx'
 
 import {
   BOXES_CLASS,
@@ -23,7 +24,7 @@ import {
   SELECT_WRAPPER_CLASS,
   TINT_CLASS,
 } from './table-form-class-names.ts'
-import { PARTS, REGIONS } from './table-form-model.ts'
+import { PARTS, REGIONS, reservedSentencesOf } from './table-form-model.ts'
 import type {
   Part,
   PartErrors,
@@ -157,6 +158,7 @@ export function TableRow({
 }: TableRowProps): ReactElement {
   const parts = PARTS.filter((part) => part.row === id)
   const wrongParts = parts.filter((part) => errors[part.id] !== '')
+  const reservedLines = parts.flatMap((part) => reservedSentencesOf(part))
   return (
     <div
       aria-labelledby={`row-${id}`}
@@ -183,20 +185,24 @@ export function TableRow({
           ))}
           {aside}
         </div>
-        {/* One sentence for each part that is wrong, each under the row and tied to its own box */}
-        {wrongParts.length > 0 ? (
-          <ul className={MESSAGES_CLASS}>
-            {wrongParts.map((part) => (
-              <li
-                className={FIELD_ERROR_CLASS}
-                id={`message-${part.id}`}
-                key={part.id}
-              >
-                <ErrorIcon className={ERROR_ICON_CLASS} />
-                <span>Error: {errors[part.id]}</span>
-              </li>
-            ))}
-          </ul>
+        {/* One sentence for each part that is wrong, each under the row and tied to its own box; the room of every sentence a part can say is kept, so that the press that brings them moves nothing under it */}
+        {reservedLines.length > 0 ? (
+          <ReservedLines lines={reservedLines}>
+            {wrongParts.length > 0 ? (
+              <ul className={MESSAGES_CLASS}>
+                {wrongParts.map((part) => (
+                  <li
+                    className={FIELD_ERROR_CLASS}
+                    id={`message-${part.id}`}
+                    key={part.id}
+                  >
+                    <ErrorIcon className={ERROR_ICON_CLASS} />
+                    <span>Error: {errors[part.id]}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </ReservedLines>
         ) : null}
       </div>
     </div>

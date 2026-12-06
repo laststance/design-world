@@ -1065,27 +1065,31 @@ test.describe('the chart, Sales three ways', () => {
     await expect(plot.locator('.col:not(.peak) .tip').first()).toBeHidden()
   })
 
-  test('pointing at a day shows its tooltip and leaving hides it', async ({
-    page,
-  }) => {
-    // Arrange
-    await openSpecimen(page, PAGES.chart)
-    const plot = page.getByRole('group', {
-      name: 'Line chart: loaves sold, Monday to Saturday',
-    })
-    const wednesday = plot.locator('.col').nth(2)
+  test(
+    'pointing at a day shows its tooltip and leaving hides it',
+    // A tooltip that a pointer brings is the desktop's: the page draws it under (hover: hover), and a touch screen reads
+    // the same numbers in the table and at the peak under the focus
+    { tag: '@desktop' },
+    async ({ page }) => {
+      // Arrange
+      await openSpecimen(page, PAGES.chart)
+      const plot = page.getByRole('group', {
+        name: 'Line chart: loaves sold, Monday to Saturday',
+      })
+      const wednesday = plot.locator('.col').nth(2)
 
-    // Act
-    await wednesday.locator('.band').hover()
+      // Act
+      await wednesday.locator('.band').hover()
 
-    // Assert
-    await expect(wednesday.locator('.tip')).toBeVisible()
-    await expect(wednesday.locator('.tip')).toContainText(
-      'Harbour 45 · Hill 29',
-    )
-    await page.mouse.move(0, 0)
-    await expect(wednesday.locator('.tip')).toBeHidden()
-  })
+      // Assert
+      await expect(wednesday.locator('.tip')).toBeVisible()
+      await expect(wednesday.locator('.tip')).toContainText(
+        'Harbour 45 · Hill 29',
+      )
+      await page.mouse.move(0, 0)
+      await expect(wednesday.locator('.tip')).toBeHidden()
+    },
+  )
 
   test('the same numbers are in a table with a caption, headers and totals, and every state has its own named section', async ({
     page,

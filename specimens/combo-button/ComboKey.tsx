@@ -49,7 +49,7 @@ function SampleCombo({
   return (
     <div className="flex w-fit items-stretch">
       <span className={`${SAMPLE_MAIN_CLASS} ${PINNED_HALF_CLASS[look]}`}>
-        {isBusy ? <SpinnerIcon className="size-4" /> : null}
+        {isBusy ? <SpinnerIcon className="size-4" isStill /> : null}
         {label}
       </span>
       <span className={`${SAMPLE_ARROW_CLASS} ${PINNED_HALF_CLASS[look]}`}>

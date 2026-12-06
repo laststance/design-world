@@ -5,13 +5,13 @@ import type { ReactElement } from 'react'
 import { AppScreen } from '../shared/AppScreen.tsx'
 import {
   BUTTON_WORDS_CLASS,
-  NOTE_LINE_CLASS,
   PAGE_CLASS,
   PAGE_HEADING_CLASS,
   PAGE_TEXT_CLASS,
   QUIET_BUTTON_CLASS,
 } from '../shared/overlay-class-names.ts'
 import { CloseIcon } from '../shared/overlay-icons.tsx'
+import { ReservedNote } from '../shared/ReservedNote.tsx'
 import type { SpecimenProps } from '../specimen-state.ts'
 
 import { Cup } from './Cup.tsx'
@@ -25,6 +25,7 @@ import {
   WORDS_CLASS,
 } from './promo-class-names.ts'
 import {
+  PROMO_SENTENCES,
   initialPromoState,
   promoNoteWords,
   promoReducer,
@@ -80,9 +81,11 @@ export default function PromoCorner({
             <span className={BUTTON_WORDS_CLASS}>Show the card again</span>
           </Button>
         </div>
-        <p className={NOTE_LINE_CLASS} role="status">
-          {promoNoteWords(state.note)}
-        </p>
+        {/* The line keeps the room of its longest sentence, so that a press moves nothing under it */}
+        <ReservedNote
+          sentences={PROMO_SENTENCES}
+          words={promoNoteWords(state.note)}
+        />
         <PromoKey />
         <div className={TOAST_HOST_CLASS}>
           <div className={LIVE_BOX_CLASS} role="status">

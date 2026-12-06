@@ -12,6 +12,13 @@ import { axeResultsOf } from './axe-results.ts'
 /** The specimen's own page, which the tests open on its own. */
 const ADDRESS = '/specimens/anticipation--wind-up'
 
+/**
+ * How far along its own timeline the first run of a test is held, in milliseconds, for the press that comes next to fall
+ * in it. A wait of 350 ms of the clock let a loaded phone run it out (a run is 900 ms long, and a stall of a second is
+ * no rare thing there), so the run is held where the clock would have left it.
+ */
+const HELD_RUN_MS = 350
+
 /** One icon as the page has it at one moment: how far it has travelled and what runs on it. */
 interface IconReading {
   readonly name: string
@@ -65,9 +72,15 @@ async function openSpecimen(page: Page): Promise<void> {
  * the icons on each frame for the next 1.4 seconds.
  *
  * @param page - The page.
+ * @param options - `holdFirstRunAtMs`: the time, along its own timeline, at which the first press's run is held (paused)
+ *   in the task of the press itself, so that the next press falls in a run that is going whatever the machine does between
+ *   the two; the run goes on from there when the press that replaces it cancels it. Without it the run goes by the clock.
  */
-async function installProbe(page: Page): Promise<void> {
-  await page.evaluate(() => {
+async function installProbe(
+  page: Page,
+  options: { readonly holdFirstRunAtMs?: number } = {},
+): Promise<void> {
+  await page.evaluate((holdFirstRunAtMs) => {
     const read = (): IconReading[] =>
       ['with-wind-up', 'no-wind-up'].map((name) => {
         const icon = document.querySelector<HTMLElement>(
@@ -109,6 +122,11 @@ async function installProbe(page: Page): Promise<void> {
       // A press that started no animation has none to keep
       if (newRun) {
         probe.runs.push(newRun)
+        // The first run is held part way, in this task, when the test asks for it
+        if (press === 0 && holdFirstRunAtMs !== undefined) {
+          newRun.pause()
+          newRun.currentTime = holdFirstRunAtMs
+        }
       }
       const startedAt = performance.now()
       const sampleFrame = (): void => {
@@ -129,7 +147,7 @@ async function installProbe(page: Page): Promise<void> {
       requestAnimationFrame(sampleFrame)
     })
     window.anticipationProbe = probe
-  })
+  }, options.holdFirstRunAtMs)
 }
 
 /**
@@ -223,12 +241,11 @@ test.describe('with a mouse and a keyboard at 1280 px', () => {
     // Arrange
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await openSpecimen(page)
-    await installProbe(page)
+    await installProbe(page, { holdFirstRunAtMs: HELD_RUN_MS })
     const go = page.getByRole('button', { name: 'Go' })
 
     // Act
     await go.click()
-    await page.waitForTimeout(350)
     await go.click()
     await page.waitForTimeout(1500)
     const beforeThird = await readIcons(page)
@@ -270,13 +287,12 @@ test.describe('with a mouse and a keyboard at 1280 px', () => {
     // Arrange
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await openSpecimen(page)
-    await installProbe(page)
+    await installProbe(page, { holdFirstRunAtMs: HELD_RUN_MS })
     const go = page.getByRole('button', { name: 'Go' })
     await go.focus()
 
     // Act
     await page.keyboard.press('Enter')
-    await page.waitForTimeout(350)
     await page.keyboard.press('Space')
     await page.waitForTimeout(1500)
     await page.keyboard.press('Enter')
@@ -316,11 +332,10 @@ test.describe('with a mouse and a keyboard at 1280 px', () => {
     // Arrange
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await openSpecimen(page)
-    await installProbe(page)
+    await installProbe(page, { holdFirstRunAtMs: HELD_RUN_MS })
 
     // Act
     await page.getByRole('button', { name: 'Go' }).click()
-    await page.waitForTimeout(350)
     const midRun = await readIcons(page)
     await page.getByRole('button', { name: 'At rest' }).click()
     const justAfter = await readIcons(page)
@@ -582,12 +597,11 @@ test.describe('on a touch phone', () => {
     // Arrange
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await openSpecimen(page)
-    await installProbe(page)
+    await installProbe(page, { holdFirstRunAtMs: HELD_RUN_MS })
     const go = page.getByRole('button', { name: 'Go' })
 
     // Act
     await go.tap()
-    await page.waitForTimeout(350)
     await go.tap()
     await page.waitForTimeout(1500)
     const beforeThird = await readIcons(page)
@@ -627,11 +641,10 @@ test.describe('on a touch phone', () => {
     // Arrange
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await openSpecimen(page)
-    await installProbe(page)
+    await installProbe(page, { holdFirstRunAtMs: HELD_RUN_MS })
 
     // Act
     await page.getByRole('button', { name: 'Go' }).tap()
-    await page.waitForTimeout(350)
     await page.getByRole('button', { name: 'At rest' }).tap()
     const justAfter = await readIcons(page)
     const boxes = await Promise.all(

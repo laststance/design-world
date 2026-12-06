@@ -228,9 +228,14 @@
       border-color: #b3b3b3;
       background: #2c2c2c;
     }
+    .sp .chk:hover:has(input:checked) {
+      border-color: #7cb7ff;
+      background: #1b3350;
+    }
   }
+  /* A press is a shade for every reader, on a checked box as on an unchecked one */
   .sp .chk:active {
-    background: #383838;
+    filter: brightness(0.82);
   }
   .sp .chk:has(input:checked) {
     border-color: #7cb7ff;
@@ -254,6 +259,15 @@
   }
   .sp .chk input:checked + span::before {
     background: currentColor;
+  }
+  /* The fade of a hover and a press only where motion is welcome */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .chk {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        filter 150ms ease-out;
+    }
   }
   .sp .count {
     font-size: 0.875rem;

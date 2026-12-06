@@ -193,23 +193,41 @@ test(
       width: box.width + 8,
       height: box.height + 8,
     }
-    /** Names the transitions that a link starts in the frame after the pointer comes onto it. */
+    /**
+     * Names the transitions that a link starts when the pointer comes onto it. The link tells of each (`transitionrun`)
+     * to a listener that stands before the pointer comes, so that the names are the ones that were started, and not the
+     * ones that are still running when a frame is read: a machine that stalls for a moment has run a transition of 150 ms
+     * to its end by then, and Firefox applies the hover a frame after the pointer has moved.
+     */
     const transitionsAfterHover = async (): Promise<string[]> => {
       await page.mouse.move(2, 2)
       await page.waitForTimeout(400)
-      await page.mouse.move(box.x + 30, box.y + box.height / 2)
-      return link.evaluate(async (element) => {
-        await new Promise((done) => {
-          requestAnimationFrame(done)
+      const started = await link.evaluateHandle((element) => {
+        const names: string[] = []
+        element.addEventListener('transitionrun', (event) => {
+          // Only a transition's own event has the name of its property
+          if (event instanceof TransitionEvent) {
+            names.push(event.propertyName)
+          }
         })
-        return element
-          .getAnimations()
-          .flatMap((animation) =>
-            animation instanceof CSSTransition
-              ? [animation.transitionProperty]
-              : [],
-          )
+        return names
       })
+      // The pointer goes to where the link stands now: Firefox scrolls the page by 70 px when the press of the test ends, and
+      // the box measured before that would point under the link
+      await link.hover({ position: { x: 30, y: box.height / 2 } })
+      // The pointer is on the link when the browser has applied the hover
+      await expect
+        .poll(async () => link.evaluate((element) => element.matches(':hover')))
+        .toBe(true)
+      // A frame later the browser has told of the transitions it started
+      await page.evaluate(async () => {
+        await new Promise((done) => {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(done)
+          })
+        })
+      })
+      return started.jsonValue()
     }
 
     // Act

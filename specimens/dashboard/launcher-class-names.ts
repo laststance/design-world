@@ -12,7 +12,7 @@ export const LAUNCHER_SIDEBAR_CLASS =
   'flex-col gap-1 overflow-y-auto border-r border-neutral-200 bg-white p-3 text-neutral-900'
 
 /** A row of the navigation: the current one is a darker ground; a group's row carries a chevron at its end. */
-export const NAV_ROW_CLASS = `flex min-h-10 any-pointer-coarse:min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl px-3 text-left text-sm font-medium text-neutral-800 hover:bg-neutral-100 aria-[current=page]:bg-neutral-200 aria-[current=page]:text-neutral-950 ${ANSWER_CLASS}`
+export const NAV_ROW_CLASS = `flex min-h-10 any-pointer-coarse:min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl px-3 text-left text-sm font-medium text-neutral-800 hover:bg-neutral-100 aria-[current=page]:bg-neutral-200 aria-[current=page]:text-neutral-950 aria-[current=page]:hover:bg-neutral-300 ${ANSWER_CLASS}`
 
 /** The rows that open under a group, set in from its row on a thin rule. */
 export const NAV_CHILDREN_CLASS = 'my-0.5 ml-6 border-l border-neutral-200 pl-2'
@@ -40,13 +40,13 @@ export const TAB_TRACK_CLASS =
   'flex gap-1 overflow-x-auto rounded-xl bg-neutral-200 p-1'
 
 /** A segment: the chosen one is a raised white tab. */
-export const TAB_CLASS = `flex min-h-10 any-pointer-coarse:min-h-11 min-w-20 shrink-0 cursor-pointer items-center justify-center rounded-lg px-4 text-sm font-medium text-neutral-800 hover:bg-neutral-100 aria-selected:bg-white aria-selected:text-neutral-950 aria-selected:shadow-sm ${ANSWER_CLASS}`
+export const TAB_CLASS = `flex min-h-10 any-pointer-coarse:min-h-11 min-w-20 shrink-0 cursor-pointer items-center justify-center rounded-lg px-4 text-sm font-medium text-neutral-800 hover:bg-neutral-100 aria-selected:bg-white aria-selected:text-neutral-950 aria-selected:shadow-sm aria-selected:hover:bg-neutral-100 ${ANSWER_CLASS}`
 
 /** An outlined button: a white ground and a grey edge. */
 export const OUTLINE_BUTTON_CLASS = `flex min-h-10 any-pointer-coarse:min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-neutral-300 bg-white px-4 text-sm font-medium text-neutral-900 hover:bg-neutral-100 ${ANSWER_CLASS}`
 
-/** The page's main action: the one dark filled button. */
-export const MAIN_BUTTON_CLASS = `flex min-h-10 any-pointer-coarse:min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-neutral-900 px-4 text-sm font-medium text-white hover:bg-neutral-700 ${ANSWER_CLASS}`
+/** The page's main action: the one dark filled button, whose plus takes 2px less room on its side than its words do. */
+export const MAIN_BUTTON_CLASS = `flex min-h-10 any-pointer-coarse:min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-neutral-900 pr-4 pl-3.5 text-sm font-medium text-white hover:bg-neutral-700 ${ANSWER_CLASS}`
 
 /** The banner: a wide gradient with concentric circles drawn at its end. */
 export const BANNER_CLASS =

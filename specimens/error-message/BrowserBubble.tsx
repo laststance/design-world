@@ -11,6 +11,7 @@ import {
 } from '../shared/form-class-names.ts'
 import { ErrorIcon } from '../shared/form-icons.tsx'
 import { FormButton } from '../shared/FormButton.tsx'
+import { ReservedLines } from '../shared/ReservedLines.tsx'
 import { StateKeyList } from '../shared/StateKeyList.tsx'
 
 import {
@@ -26,6 +27,7 @@ import { TickIcon } from './bubble-icons.tsx'
 import {
   bubbleReducer,
   initialBubbleState,
+  reservedProblemWords,
   spokenWords,
 } from './bubble-model.ts'
 import { BUBBLE_STATES, BUBBLE_STATES_INTRO } from './bubble-states.tsx'
@@ -35,6 +37,15 @@ const WRONG_ADDRESS = 'alder.brindle'
 
 /** A made-up address of the right shape, on the domain that is kept for examples. */
 const GOOD_ADDRESS = 'alder@example.com'
+
+/** What the page's line says once the address is right. */
+const FIXED_WORDS = 'Fixed: the address looks right.'
+
+/** Every sentence the page's line can say, so that the line keeps the room of the longest and a press moves nothing under it. */
+const LINE_SENTENCES: readonly string[] = [
+  ...reservedProblemWords(WRONG_ADDRESS),
+  FIXED_WORDS,
+]
 
 /**
  * Browser validation bubble: a made-up sign-in card whose email box is a real `type="email"` with `required` inside a
@@ -120,19 +131,21 @@ export default function BrowserBubble(): ReactElement {
               type="email"
               value={state.value}
             />
-            {/* The page's own line: it stands where a reader can come back to it after the bubble is gone */}
-            {hasProblem ? (
-              <p className={PAGE_LINE_CLASS} id="email-problem">
-                <ErrorIcon className={ERROR_ICON_CLASS} />
-                <span>{state.problem}</span>
-              </p>
-            ) : null}
-            {state.phase === 'fixed' ? (
-              <p className={FIXED_LINE_CLASS}>
-                <TickIcon className={ERROR_ICON_CLASS} />
-                <span>Fixed: the address looks right.</span>
-              </p>
-            ) : null}
+            {/* The page's own line: it stands where a reader can come back to it after the bubble is gone, in a room that is kept for the longest sentence it can say */}
+            <ReservedLines lines={[LINE_SENTENCES]}>
+              {hasProblem ? (
+                <p className={PAGE_LINE_CLASS} id="email-problem">
+                  <ErrorIcon className={ERROR_ICON_CLASS} />
+                  <span>{state.problem}</span>
+                </p>
+              ) : null}
+              {state.phase === 'fixed' ? (
+                <p className={FIXED_LINE_CLASS}>
+                  <TickIcon className={ERROR_ICON_CLASS} />
+                  <span>{FIXED_WORDS}</span>
+                </p>
+              ) : null}
+            </ReservedLines>
           </div>
           <FormButton type="submit" variant="primary">
             Log in

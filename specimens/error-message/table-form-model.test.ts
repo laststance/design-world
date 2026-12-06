@@ -7,6 +7,7 @@ import {
   initialTableState,
   partOf,
   postcodeIsComplete,
+  reservedSentencesOf,
   tableReducer,
   validateAll,
   validatePart,
@@ -263,4 +264,23 @@ test('empties the form again with Clear', () => {
     phase: 'editing',
     announcement: '',
   })
+})
+
+test('keeps room for every sentence a required part can say, and none for a part that may stay empty', () => {
+  // Arrange
+  const postArea = partOf('post-area')
+  const club = partOf('club')
+
+  // Act
+  const reservedForPostArea = reservedSentencesOf(postArea)
+  const reservedForClub = reservedSentencesOf(club)
+
+  // Assert
+  expect(reservedForPostArea).toEqual([
+    [
+      'Error: Enter part 1 of the postcode.',
+      'Error: Part 1 of the postcode is 2 digits.',
+    ],
+  ])
+  expect(reservedForClub).toEqual([])
 })

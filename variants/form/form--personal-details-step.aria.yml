@@ -50,7 +50,7 @@
         - paragraph: A double ring stands off the box for the keyboard.
       - listitem:
         - heading "Date in three boxes" [level=3]
-        - paragraph: Each box is as wide as its digits and is followed by its unit word, so nobody guesses the order.
+        - paragraph: Each box is as wide as its digits and has its unit word above it, so nobody guesses the order.
       - listitem:
         - heading "Choice selected" [level=3]
         - paragraph: The chosen button has a tick, a lighter edge and a fill, so colour is not the only sign.

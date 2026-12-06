@@ -6,17 +6,18 @@ import { AppScreen } from '../shared/AppScreen.tsx'
 import {
   BUTTON_WORDS_CLASS,
   CLOSE_ON_LIGHT_CLASS,
-  NOTE_LINE_CLASS,
   PAGE_CLASS,
   PAGE_HEADING_CLASS,
   QUIET_BUTTON_CLASS,
 } from '../shared/overlay-class-names.ts'
 import { CloseIcon } from '../shared/overlay-icons.tsx'
+import { ReservedNote } from '../shared/ReservedNote.tsx'
 import type { SpecimenProps } from '../specimen-state.ts'
 
 import {
   CLOSE_PLACE_CLASS,
   DRAFT_ROW_CLASS,
+  FADE_CLASS,
   LINK_LIST_CLASS,
   OFF_CLASS,
   SLOT_CLASS,
@@ -27,6 +28,7 @@ import {
   STRIP_TEXT_CLASS,
 } from './legal-strip-class-names.ts'
 import {
+  NOTE_SENTENCES,
   initialStripState,
   noteWords,
   stripReducer,
@@ -54,7 +56,8 @@ const DRAFTS: readonly { readonly title: string; readonly meta: string }[] = [
  * terms, the data notice and a caution about its answers, with the five documents as a row of links of their own (never
  * links inside the sentence) and a close control. Closing remembers the choice: a dashed slot of the same height stands
  * where the strip was, so nothing below it moves, and a simulated reload keeps it closed. Focus goes to the page's
- * heading when the strip goes. A key under the page names every state.
+ * heading when the strip goes. The strip and its slot cross-fade over 200 ms where motion is welcome. A key under the
+ * page names every state.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of `banner--legal-strip-dismiss`. The
  * state a specimen starts in decides whether the strip starts shown or closed.
@@ -83,7 +86,7 @@ export default function LegalStrip({
         {/* The strip keeps its room while it is closed, so that the page below it stays where it is */}
         <section
           aria-label="Terms and data notice"
-          className={`${STRIP_CLASS} ${isRemembered ? OFF_CLASS : ''}`}
+          className={`${STRIP_CLASS} ${FADE_CLASS} ${isRemembered ? OFF_CLASS : ''}`}
           inert={isRemembered}
         >
           <p className={STRIP_TEXT_CLASS}>
@@ -122,7 +125,7 @@ export default function LegalStrip({
           </Button>
         </section>
         <div
-          className={`${SLOT_CLASS} ${isRemembered ? '' : OFF_CLASS}`}
+          className={`${SLOT_CLASS} ${FADE_CLASS} ${isRemembered ? '' : OFF_CLASS}`}
           inert={!isRemembered}
         >
           <span>Strip closed. The choice is remembered for next visits.</span>
@@ -164,9 +167,12 @@ export default function LegalStrip({
             {state.loadCount === 1 ? 'time' : 'times'}
           </span>
         </div>
-        <p className={NOTE_LINE_CLASS} id="strip-note" role="status">
-          {noteWords(state.note)}
-        </p>
+        {/* The line keeps the room of its longest sentence, so that the first press moves nothing under it */}
+        <ReservedNote
+          id="strip-note"
+          sentences={NOTE_SENTENCES}
+          words={noteWords(state.note)}
+        />
         <StateKey />
       </div>
     </AppScreen>

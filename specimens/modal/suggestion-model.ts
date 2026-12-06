@@ -62,6 +62,9 @@ const OUTCOME_WORDS: Readonly<Record<SuggestionAnswer, string>> = {
     'Closed without an answer. Tallow may ask again tomorrow, and the calendar is as it was.',
 }
 
+/** Every outcome the page can say, so that its line keeps the room of the longest at the width the page has. */
+export const OUTCOME_SENTENCES: readonly string[] = Object.values(OUTCOME_WORDS)
+
 /**
  * Says what the last answer led to.
  *
