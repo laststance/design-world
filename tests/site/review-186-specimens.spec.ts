@@ -61,6 +61,58 @@ function isInside(inner: Box, outer: Box): boolean {
   )
 }
 
+/**
+ * Lists the words and the figures of the page that an open `role="menu"` lies over: an element with words of its own, a
+ * drawing or a picture whose middle shows the menu. A menu that says `data-covers-by-design` is left out.
+ *
+ * @param page - The page with the specimen open.
+ * @returns One line for each element covered, none for a page whose menu covers no word and no figure.
+ */
+async function wordsUnderMenus(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const menus = Array.from(
+      document.querySelectorAll<HTMLElement>('[role="menu"]'),
+    ).filter(
+      (menu) =>
+        menu.getBoundingClientRect().width > 0 &&
+        !menu.hasAttribute('data-covers-by-design'),
+    )
+    // What a reader reads or looks at: an element with words of its own, a drawing or a picture
+    const shown = Array.from(
+      document.querySelectorAll<HTMLElement>('body *'),
+    ).filter((element) => {
+      const box = element.getBoundingClientRect()
+      const hasWords = Array.from(element.childNodes).some(
+        (node) =>
+          node.nodeType === Node.TEXT_NODE &&
+          (node.textContent ?? '').trim() !== '',
+      )
+      return (
+        box.width > 0 &&
+        box.height > 0 &&
+        (hasWords || ['svg', 'canvas', 'img'].includes(element.localName))
+      )
+    })
+    return menus.flatMap((menu) =>
+      shown
+        .filter((element) => !menu.contains(element) && !element.contains(menu))
+        .filter((element) => {
+          const box = element.getBoundingClientRect()
+          const top = document.elementFromPoint(
+            box.left + box.width / 2,
+            box.top + box.height / 2,
+          )
+          // An element whose middle shows the menu, or what is in it, is covered by it
+          return top !== null && menu.contains(top)
+        })
+        .map(
+          (element) =>
+            `${element.localName}: ${(element.textContent ?? '').trim().slice(0, 24)}`,
+        ),
+    )
+  })
+}
+
 // J3 and its class: a menu that lies open over other controls on arrival
 test.describe('a menu on arrival', () => {
   test.use({
@@ -164,55 +216,29 @@ test.describe('a menu on arrival', () => {
       await openSpecimen(page, `/specimens/${variant.id}`)
 
       // Act
-      const covered = await page.evaluate(() => {
-        const menus = Array.from(
-          document.querySelectorAll<HTMLElement>('[role="menu"]'),
-        ).filter(
-          (menu) =>
-            menu.getBoundingClientRect().width > 0 &&
-            !menu.hasAttribute('data-covers-by-design'),
-        )
-        // What a reader reads or looks at: an element with words of its own, a drawing or a picture
-        const shown = Array.from(
-          document.querySelectorAll<HTMLElement>('body *'),
-        ).filter((element) => {
-          const box = element.getBoundingClientRect()
-          const hasWords = Array.from(element.childNodes).some(
-            (node) =>
-              node.nodeType === Node.TEXT_NODE &&
-              (node.textContent ?? '').trim() !== '',
-          )
-          return (
-            box.width > 0 &&
-            box.height > 0 &&
-            (hasWords || ['svg', 'canvas', 'img'].includes(element.localName))
-          )
-        })
-        return menus.flatMap((menu) =>
-          shown
-            .filter(
-              (element) => !menu.contains(element) && !element.contains(menu),
-            )
-            .filter((element) => {
-              const box = element.getBoundingClientRect()
-              const top = document.elementFromPoint(
-                box.left + box.width / 2,
-                box.top + box.height / 2,
-              )
-              // An element whose middle shows the menu, or what is in it, is covered by it
-              return top !== null && menu.contains(top)
-            })
-            .map(
-              (element) =>
-                `${element.localName}: ${(element.textContent ?? '').trim().slice(0, 24)}`,
-            ),
-        )
-      })
+      const covered = await wordsUnderMenus(page)
 
       // Assert
       expect(covered).toEqual([])
     })
   }
+
+  // The proof of the measure above: the donut chart asked to start open lies over the ring and the legend
+  test("the words and the figures that the donut chart's open palette menu lies over are found, so that the measure above sees a menu over a chart", async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(
+      page,
+      '/specimens/donut-chart--palette-menu-with-ramps?state=open',
+    )
+
+    // Act
+    const covered = await wordsUnderMenus(page)
+
+    // Assert
+    expect(covered.length).toBeGreaterThan(3)
+  })
 })
 
 // J4: the hint of the on-screen keyboard and its Hide keyboard key, in the 342 px stage of a phone
