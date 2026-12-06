@@ -1,7 +1,7 @@
 - main:
   - heading "Every day" [level=1]
   - text: Routine
-  - paragraph: Tick the tasks that should be added to every day, from tomorrow. This is not today’s list.
+  - paragraph: Tick the tasks that should be added to every day, from tomorrow. This is not today's list.
   - checkbox "Reading" [checked]
   - text: Reading
   - checkbox "English" [checked]
@@ -21,7 +21,7 @@
     - definition: The list says nothing will be added, so an empty choice is never a silent one.
     - term: Saved
     - definition: Pressing Save routine says how many tasks will be added and from when.
-    - term: Not today’s list
-    - definition: The title is "Every day" with a Routine tag and the save button says "Save routine", so it is not taken for the screen that picks today’s tasks.
+    - term: Not today's list
+    - definition: The title is "Every day" with a Routine tag and the save button says "Save routine", so it is not taken for the screen that picks today's tasks.
     - term: Hover, press and focus
     - definition: A row brightens its box under the pointer and darkens it while the row is pressed; a blue ring stands off the box while the keyboard is on it.

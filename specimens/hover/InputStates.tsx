@@ -94,7 +94,10 @@ export default function InputStates(): ReactElement {
         <header>
           <p className={EYEBROW_CLASS}>Input states</p>
           <h1 className="text-2xl font-semibold text-neutral-50">Hover</h1>
-          <p className="mt-2 max-w-[572px] text-sm text-neutral-300">
+          <p
+            data-specimen-intro
+            className="mt-2 max-w-[572px] text-sm text-neutral-300"
+          >
             Hover is a pointer resting on something without pressing it. Move a
             mouse over the card, Tab to it, or judge it as a finger would.
           </p>

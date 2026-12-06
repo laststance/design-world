@@ -2510,6 +2510,82 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   as well (the visual scan of production, finding `v1-scan-S03-11`: the image well's "Center" choice and the sentence that
   names it passed because a lone word and a `;` were taken for code); a new spot where words hide from the reader widens
   `specimens/shown-words.ts` with a proof in the test.
+- **A row of controls and a set of cards leave none alone, whatever else the row or the grid holds** (the visual scan of
+  production, round 2: `v1-scan-S01-9`, `v1-scan-S02-6`, `v1-scan-S03-2`, `v1-scan-S03-6` and `v1-scan-S04-5`). The first read
+  of the rule above let the findings' pages through: it counted radios, check boxes, tabs and buttons that
+  hold a state, and no plain button; it counted a set of cards only when every card of the grid was as wide as every other, so
+  three state cells beside a cell as wide as the row (`gutter`, `container`, `layout-grid`, `padding` and 15 more) stood two and
+  one unseen; and it asked for a card to be drawn. A set is now what the reader sees as one: the buttons and links of one parent
+  that look alike (the same tag, height, size of letters and corners, whatever their class lists: a direction pad, a row of
+  chips, the pills of a nav, the samples of a button's states), and the three or four boxes of one width in a grid or a flex
+  box, drawn or not, beside any number of boxes of other widths. A set stands in one row, in one column or in equal rows, and its
+  last member either shares its row or fills it (`flex-grow` on the members of a row, which a window narrower than 30rem asks of
+  the shared rows of buttons: `max-[30rem]:[&>*]:grow`; a cell that would stand alone takes the whole row: `wide`). Reads
+  that leave a member out: a control out of the flow (the pins of a map), in the columns of a masonry wall, in a line of text, or
+  in a picture; a box that says it is placed by hand (`data-placed-by-hand`: a remote's pad, a calendar's days, the boxes of a drawing
+  with a hole in it, a page drawn with its grid broken on purpose). A grid of five cards or more is the page's own layout of its
+  parts and no set (issue #341 keeps it). The fit spec reads the sets at 342 and 390px as a phone and with a mouse (the sets alone: a window narrowed to a phone's
+  width has the same page), at 656 and 736px (the stage's frame in a tablet's and a laptop's window) and at 768 and 1280px. Test: `tests/site/specimen-fit.spec.ts` (`readLoneChoices`, `readLoneCards`, proved on a page that is wrong
+  in one way each).
+- **A layer that a press opens starts closed over a page that has words, controls or figures of its own** (the visual scan of
+  production, `v1-scan-S01-11`, `v1-scan-S02-3`, `v1-scan-S03-4` and `v1-scan-S04-1`; the rule of the menu above, for every layer).
+  A menu, a dialog, a list of results, a tip and a panel arrive shut (`stillState: "closed"`): the first screen is the page, and
+  the layer is one press away, the address `?state=open` gives it, and the key names it. Seven variants arrived open over their
+  own page: the alert dialog (its lead says "Press an opener" while an open modal makes the openers inert), the style picker of the
+  choice cards, the floating bar's panel (over the headline), the app launcher (over its intro and its State line), the tap term's tip
+  (over the lead), the header field's results (over the title) and the login dialog (over the page's own button and states).
+  A layer that is the entry itself may arrive open and says so in its markup, `data-covers-by-design="<why>"` on the layer: the
+  menu of `menu--edit` and of `pop-up-button--sort-key-direction`, and the dialog of an entry that is a dialog (`modal`,
+  `confirmation-dialog`, the cookie notices' modal and preference layer, `keyboard-shortcuts-dialog`, the express checkout's
+  payment modal, the stepped welcome, the modal tour, the overlay drawer, the edge handle's drawer, the standard bottom sheet, the bell's
+  panel, and the combobox whose list opens upward). Its page
+  under it may be covered; the specimen's other words may not: the Edit menu's Keys list stands in a column that ends before the
+  menu's. Test: `tests/site/specimen-arrival.spec.ts` opens every specimen page in the four windows (342, 390, 768 and 1280px) and
+  reads what a menu, dialog, list or tip that is open on arrival lies over (`tests/site/arrival-layers.ts`), proved on a
+  page that is wrong in one way each.
+- **A static specimen opens at the top of its window, and an introduction stops at 38rem** (the visual scan of production,
+  `v1-scan-S04-13` and `v1-scan-S04-7`). A short static page that its window centred opened with 120 to 206px of empty room above
+  its title (nine pages at 768px), while a page that fills its window starts at 24px: opened on its own, a static specimen stands
+  under its padding (`align-items: start` on `.static-specimen` where `html` has no `data-framed`; framed in the stage, where its
+  title and lead are hidden, the sample stays in the middle of the stage's window). An introduction, the paragraph that follows the
+  page's first heading, ran 1,158px on one line in an app screen: the document sets `max-width: 38rem` on the specimen's own
+  introduction (`[data-specimen-intro]`, the mark that `PickerPage`, `PopupDemoPage` and each specimen that writes a header of its
+  own put on the paragraph under their title, and the `.sp > h1 + .lead` of a static specimen) in `@layer base`, the layer under
+  Tailwind's utilities, so that a specimen that sets a narrower measure keeps it (`max-w-[572px]`). The rule never reads `h1 + p`:
+  a heading of a drawn sample (a shop's hero, an article's byline, a confirmation page's title, an email's header) has no
+  introduction, and the first version of the rule reached 564 paragraphs of the 631 pages, changed the used width or the lines of
+  132 of them, and overrode the `max-w-*` of 20, of which 14 stood in a drawn sample (nine cookie banners' shop page, a
+  confirmation page, a landing hero's three headlines and a product page's lead). A document rule that sets `max-width` on
+  anything else fails `specimens/specimen-document.test.ts`.
+  Test: `tests/site/specimen-opening.spec.ts` opens every specimen page at 390, 768 and 1280px in a window of 1024px and reads where a
+  static specimen's first box starts (at most 32px: its padding and a little) and the widest line of the introduction the rule
+  reaches (at most 38rem), and of the paragraph under the first heading when it lacks the mark (at most 38rem: an introduction
+  without its `data-specimen-intro` fails), proved on a page that is wrong in one way each and on three built pages (an
+  introduction, an introduction with a narrower measure of its own, a drawn sample).
+- **A scroll area shows that more lies beyond its edge** (the visual scan of production, `v1-scan-S04-11` and issue #249: 24 regions at
+  390px, none with the fade of the blame view). A phone draws no scroll bar until the reader scrolls, so a table that ends flush at a
+  column, a box that shows three whole rows and a code block that stops mid-line say nothing of what lies past them. An area gives
+  one of four signs: an item of its own cut by the edge (a column, a row, a card, a tab or a line of a list seen half; a word or a
+  line of code cut through its letters is none), a scroll shadow (a gradient background that moves with the content,
+  `background-attachment: local`, over gradients that stay with the box: the pattern of the scroll view's `pane-cue`, which shows
+  an edge while more waits past it and covers it once the reader has reached it), a fade over the edge (a gradient on a box that
+  takes no press, in the area, in its parent or on a pseudo-element of either, with end padding as wide as the fade where it
+  covers the last item: `specimens/blame-view/file.html` is the pattern), or a mask. The window's own scroller and a picture are no
+  area. A box whose subject is the lack of a sign (a bar that is hidden, shown beside the box that gives the cue) says so,
+  `data-no-scroll-cue="<why, in 20 characters or more>"`. Test: `tests/site/specimen-scroll-cues.spec.ts` opens every specimen page as a
+  phone at 342 and 390px and reads every scroll area (`tests/site/scroll-cues.ts`), proved on a page that is wrong in one way each.
+- **A specimen's own sentences and labels write the straight marks** (the visual scan of production, finding
+  `v1-scan-S04-14`). `DW3102` judges the pages and the variants' files and `site-marks.test.ts` the chrome's code, and a
+  specimen is none of them: 45 files wrote "No results for “invoce”", "window’s title bar", "Archive project “Brand
+  site”?" and "reader’s place" beside the straight marks of the page that holds them. What a reader sees of a specimen
+  is written with `'` and `"` and never `‘ ’ “ ”`, in a sentence, a label, an `aria-label`, an `alt`, a `title`, a
+  `placeholder` and the words a rule paints with `content` (an entity such as `&ldquo;` is the same mark). Code a
+  specimen prints (`code`, `kbd`, `pre`) is left as it is. A page whose subject is the curly marks themselves (the
+  hanging punctuation of a typeset quotation) says so in its markup, `data-curly-marks="<why, in 20 characters or
+more>"`, and the test leaves that file out: a rule has no list of exceptions kept in a test. Test:
+  `specimens/specimen-marks.test.ts` reads every specimen through `specimens/shown-words.ts`, the one reader of the words
+  of a specimen, with the rule of the pages (`curlyMarksIn`), and proves itself on a fragment of markup and a module that
+  are wrong in one way each.
 - **A mark that decorates is drawn, and a CSS escape of a character the faces lack is that character** (the visual scan of
   production, finding `v1-scan-P01-9`). The tick of the selected choice card read "✓Archive": the space after
   `content: '\2713 '` is the end of the escape and no space of the text, and the tick itself is a character that the

@@ -153,7 +153,7 @@ const NAMED_STATES: readonly NamedState[] = [
     id: 'editing',
     name: 'Editing',
     description:
-      'A note’s text is open for typing, with a ring on the note. Escape finishes and the note keeps what was typed.',
+      "A note's text is open for typing, with a ring on the note. Escape finishes and the note keeps what was typed.",
     sample: (
       <SampleCanvas id="editing">
         <div

@@ -487,10 +487,14 @@
     color: #d4d4d4;
   }
   .sp .os-states {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 12px;
     align-items: start;
+  }
+  .sp .os-states > * {
+    flex: 1 1 min(100%, 10rem);
+    min-width: 0;
   }
   .sp .os-states li {
     display: grid;

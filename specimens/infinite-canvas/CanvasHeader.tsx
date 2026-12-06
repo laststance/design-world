@@ -40,7 +40,11 @@ export function CanvasHeader({
         <h1 className="text-xl font-semibold text-neutral-50">
           Planning board
         </h1>
-        <p className="text-sm text-neutral-300" id={HELP_ID}>
+        <p
+          data-specimen-intro
+          className="text-sm text-neutral-300"
+          id={HELP_ID}
+        >
           Drag the empty canvas or press the arrow keys to pan. Hold Ctrl or Cmd
           and turn the wheel, pinch with two fingers, or press + and - to zoom.
           Press Space on an object to select it, the arrow keys to move it,

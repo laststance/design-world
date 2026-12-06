@@ -124,6 +124,7 @@ export default function SteppedWelcome({
         <Dialog.Backdrop className={BACKDROP_CLASS} />
         <Dialog.Popup
           className={DIALOG_CARD_CLASS}
+          data-covers-by-design="the variant is the welcome dialog itself, and its open card lies over the page it welcomes to"
           data-specimen-overlay=""
           initialFocus={headingRef}
         >

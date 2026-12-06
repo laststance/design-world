@@ -561,4 +561,19 @@
         opacity 150ms ease-out;
     }
   }
+
+  /* A scroll shadow: an edge shows while more waits past it, and is covered once the reader has reached it (the two covers
+     move with the content), so that a phone, which draws no scroll bar, says the box holds more. */
+  .sp .area {
+    background:
+      linear-gradient(to bottom, #0a0a0a 40%, rgb(10 10 10 / 0)) 0 0 / 100% 28px
+        no-repeat local,
+      linear-gradient(to top, #0a0a0a 40%, rgb(10 10 10 / 0)) 0 100% / 100% 28px
+        no-repeat local,
+      linear-gradient(to bottom, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0))
+        0 0 / 100% 14px no-repeat scroll,
+      linear-gradient(to top, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0)) 0
+        100% / 100% 14px no-repeat scroll,
+      #0a0a0a;
+  }
 </style>

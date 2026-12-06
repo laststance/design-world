@@ -54,7 +54,7 @@ export default function CognitiveLoad(): ReactElement {
           <h1 className="text-xl font-semibold text-neutral-50">
             Cognitive load
           </h1>
-          <p className="text-sm text-neutral-300">
+          <p data-specimen-intro className="text-sm text-neutral-300">
             Do one made-up delivery order twice: once on a crowded form, once on
             a staged flow. The page counts what is on each screen and measures
             your own run. It makes up no score.

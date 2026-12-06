@@ -732,68 +732,196 @@ export function readBrokenWords(): string[] {
   return shownTextNodes().flatMap(brokenWordsOf)
 }
 
+/** One set of equal controls or equal cards: the parent that places them and the members. */
+interface EqualSet {
+  readonly parent: Element
+  readonly members: Element[]
+}
+
 /**
- * Lists the choices of the page, with the set each stands in: its parent. A parent that says its choices are placed by
- * hand (`data-placed-by-hand` on the parent itself: the boxes of a diagram, set in a lane and a row of their own) holds
- * no set of equal choices.
+ * Tells whether a control is shown to a reader and may join a set: it takes room and nothing hides it.
+ *
+ * @param control - A control of the page.
+ * @returns Whether it is drawn.
+ */
+function isShownControl(control: Element): boolean {
+  return control.getBoundingClientRect().width > 0 && !isHidden(control)
+}
+
+/**
+ * Tells how a control looks, so that controls that look alike are one kind whatever their class lists: a direction pad's
+ * four arrows, the chips of a row, the pills of a nav, the samples of a button's states (`btn`, `btn is-hover`,
+ * `btn is-focus`) share the tag, the height, the size of letters and the corners of one kind of control.
+ *
+ * @param control - A control of the page.
+ * @returns A key that two controls share when they are of one kind.
+ */
+function lookOfControl(control: Element): string {
+  const style = getComputedStyle(control)
+  const height = Math.round(control.getBoundingClientRect().height)
+  return `${control.localName}|${String(height)}|${style.fontSize}|${style.borderTopLeftRadius}`
+}
+
+/**
+ * Tells whether a control takes part in a row of its parent: it is placed in the flow (the pins of a map are not), its parent
+ * has rows (a masonry wall has columns) and its parent does not say that its boxes are placed by hand
+ * (`data-placed-by-hand` on the parent itself: the boxes of a diagram, set in a lane and a row of their own).
+ *
+ * @param control - A control of the page.
+ * @returns Whether the control may join a set of its parent.
+ */
+function isInARow(control: Element): boolean {
+  const parent = control.parentElement
+  const { position } = getComputedStyle(control)
+  return (
+    parent !== null &&
+    position !== 'absolute' &&
+    position !== 'fixed' &&
+    getComputedStyle(parent).columnCount === 'auto' &&
+    !parent.hasAttribute('data-placed-by-hand') &&
+    isShownControl(control)
+  )
+}
+
+/**
+ * Lists the choices of the page by the set each stands in: its parent. A parent that says its choices are placed by hand
+ * (`data-placed-by-hand` on the parent itself: the boxes of a diagram, set in a lane and a row of their own) holds no
+ * set of equal choices.
  *
  * @returns The choices that are shown, by their parent.
  */
-function choiceSets(): Map<Element, Element[]> {
+function choicesByParent(): EqualSet[] {
   const selector =
     'label:has(> input[type="radio"], > input[type="checkbox"]), [role="radio"], [role="tab"], [aria-pressed]'
   const sets = new Map<Element, Element[]>()
   // Each choice joins the set of its parent
   for (const choice of document.body.querySelectorAll(selector)) {
     const parent = choice.parentElement
-    const isShown =
-      choice.getBoundingClientRect().width > 0 && !isHidden(choice)
-    const isPlacedByHand = parent?.hasAttribute('data-placed-by-hand') === true
-    // A choice that is not shown, or that its parent says is placed by hand, joins no set
-    if (parent !== null && isShown && !isPlacedByHand) {
+    // A choice that is not in a row of its parent joins no set
+    if (parent !== null && isInARow(choice)) {
       sets.set(parent, [...(sets.get(parent) ?? []), choice])
     }
   }
-  return sets
+  return Array.from(sets, ([parent, members]) => ({ parent, members }))
 }
 
 /**
- * Counts how many choices of a set stand on each row: choices whose tops lie within 4px stand on one row.
+ * Lists the plain controls of the page (buttons, links with an address, summaries) by the set each stands in: the
+ * controls of one parent that look alike ({@link lookOfControl}). A link inside a line of text is no control of a row
+ * (its box is inline), neither is a control placed out of the flow (the pins of a map) or in the columns of a masonry wall. A button that holds
+ * a state joins the buttons that look like it, as it joins the choices of its parent: a row of three buttons, one of them
+ * pressed, is a row of three.
  *
- * @param choices - The choices of a set.
- * @returns The number of choices on each row, from the top.
+ * @returns The plain controls that are shown, by their parent and their look.
  */
-function rowCountsOf(choices: Element[]): number[] {
-  const rows = new Map<number, number>()
-  // Each choice counts on its row
-  for (const choice of choices) {
-    const row = Math.round(choice.getBoundingClientRect().top / 4)
-    rows.set(row, (rows.get(row) ?? 0) + 1)
+function plainControlsByLook(): EqualSet[] {
+  const selector = 'button, a[href], summary, [role="button"]'
+  const byParent = new Map<Element, Map<string, Element[]>>()
+  // Each control joins the set of its parent that looks like it
+  for (const control of document.body.querySelectorAll(selector)) {
+    const parent = control.parentElement
+    // A control in a line of text, or out of a row, joins no set
+    if (
+      parent !== null &&
+      getComputedStyle(control).display !== 'inline' &&
+      isInARow(control)
+    ) {
+      const looks = byParent.get(parent) ?? new Map<string, Element[]>()
+      const look = lookOfControl(control)
+      looks.set(look, [...(looks.get(look) ?? []), control])
+      byParent.set(parent, looks)
+    }
   }
-  return [...rows.values()]
+  return Array.from(byParent).flatMap(([parent, looks]) =>
+    Array.from(looks.values(), (members) => ({ parent, members })),
+  )
 }
 
 /**
- * Finds the fault of one set of choices: one choice alone on a row while another row holds more than one.
+ * Lists the sets of equal controls of the page: the choices of one parent, and the plain controls of one parent that look
+ * alike.
  *
- * @param parent - The parent of the set.
- * @param choices - The choices of the set.
- * @returns The line of the fault, none for a set that stands in a row, in a column or in equal rows.
+ * @returns The sets, each with its parent.
  */
-function loneChoiceOf(parent: Element, choices: Element[]): string | null {
-  const counts = rowCountsOf(choices)
-  const isLone = counts.includes(1) && counts.some((count) => count > 1)
-  return choices.length >= 3 && isLone
-    ? `${String(choices.length)} choices in ${nameOf(parent)} stand ${counts.join(' and ')} on ${String(counts.length)} rows`
+function choiceSets(): EqualSet[] {
+  return [...choicesByParent(), ...plainControlsByLook()]
+}
+
+/**
+ * Sorts the members of a set into the rows they stand on: members whose vertical spans overlap stand on one row, whatever
+ * their tops (members of different heights centred in a row start at different tops).
+ *
+ * @param members - The controls or cards of a set.
+ * @returns The members of each row, from the top.
+ */
+function rowsOfMembers(members: Element[]): Element[][] {
+  const sorted = members.toSorted(
+    (first, second) =>
+      first.getBoundingClientRect().top - second.getBoundingClientRect().top,
+  )
+  const rows: Element[][] = []
+  let rowBottom = Number.NEGATIVE_INFINITY
+  // Each member joins the row it overlaps, or starts a new one under it
+  for (const member of sorted) {
+    const box = member.getBoundingClientRect()
+    // A member that starts above the bottom of the row joins it
+    if (box.top < rowBottom - 1) {
+      rows[rows.length - 1]?.push(member)
+      rowBottom = Math.max(rowBottom, box.bottom)
+    } else {
+      rows.push([member])
+      rowBottom = box.bottom
+    }
+  }
+  return rows
+}
+
+/**
+ * Tells whether a member fills the whole row of its parent: a control or a card that takes the width of the row stands
+ * alone by choice, as the last of a row of buttons that grow does, and is no member left over.
+ *
+ * @param member - A control or a card of a set.
+ * @param parent - The box that places it.
+ * @returns Whether the member is as wide as its parent's content.
+ */
+function fillsItsRow(member: Element, parent: Element): boolean {
+  const style = getComputedStyle(parent)
+  const inner =
+    parent.clientWidth -
+    parseFloat(style.paddingLeft) -
+    parseFloat(style.paddingRight)
+  return member.getBoundingClientRect().width >= inner - 2
+}
+
+/**
+ * Finds the fault of one set: one member alone on a row, and not as wide as the row, while another row holds more.
+ *
+ * @param set - The set and its parent.
+ * @param noun - What the members are called in the line: `choices` or `cards`.
+ * @returns The line of the fault, none for a set that stands in a row, in a column, in equal rows or with its last member
+ * across the whole row.
+ */
+function loneMemberOf(set: EqualSet, noun: string): string | null {
+  const rows = rowsOfMembers(set.members)
+  const counts = rows.map((row) => row.length)
+  const hasLeftOver = rows.some(
+    (row) => row.length === 1 && !fillsItsRow(row[0] ?? set.parent, set.parent),
+  )
+  const isLone = hasLeftOver && counts.some((count) => count > 1)
+  return set.members.length >= 3 && isLone
+    ? `${String(set.members.length)} ${noun} in ${nameOf(set.parent)} stand ${counts.join(' and ')} on ${String(counts.length)} rows`
     : null
 }
 
 /**
  * Finds the rows of equal choices that leave one choice alone on a row while another row holds more: three gutter
  * choices that stand as "4 px" and "8 px" on one row and "12 px" alone on the next (the 12-column grid in the stage's
- * 342px window, `v1-scan-P02-1`). A set of equal choices stands in one row, in one column, or in a count of columns
- * that divides it. The choices are the check boxes and radios with their labels, the tabs, the radio buttons and the
- * buttons that hold a state (`aria-pressed`).
+ * 342px window, `v1-scan-P02-1`), the four arrows of a direction pad that stand three and one, a nav's third pill that
+ * wraps under the other two (the visual scan of version 1, round 2: `v1-scan-S01-9`, `v1-scan-S03-6`, `v1-scan-S04-5`).
+ * A set of equal choices stands in one row, in one column, or in a count of columns that divides it. The choices are the
+ * check boxes and radios with their labels, the tabs, the radio buttons and the buttons that hold a state
+ * (`aria-pressed`), and the buttons and the links with an address of one parent that look alike: the same tag, height,
+ * size of letters and corners, whatever their class lists.
  *
  * @returns One line for each set, none for a page whose choices never stand one alone.
  *
@@ -803,15 +931,19 @@ function loneChoiceOf(parent: Element, choices: Element[]): string | null {
  * ```
  */
 export function readLoneChoices(): string[] {
-  return Array.from(choiceSets())
-    .map(([parent, choices]) => loneChoiceOf(parent, choices))
+  const lines = choiceSets()
+    .map((set) => loneMemberOf(set, 'choices'))
     .filter((fault) => fault !== null)
+  // A set that both ways of listing find is one fault
+  return Array.from(new Set(lines))
 }
 
 /**
- * Tells whether an element is a card that a set may hold: a drawn box in the flow that a grid or a flex box places, no
- * control (a button, a link, a label, a choice: the sets of choices have their own read), not left out of the fit
- * measure, and not placed by hand (`data-placed-by-hand` on the parent that places it: the boxes of a diagram).
+ * Tells whether an element is a card that a set may hold: a box in the flow that a grid or a flex box places, no control
+ * (a button, a link, a label, a choice: the sets of choices have their own read), not left out of the fit measure, no part
+ * of a picture, and not placed by hand (`data-placed-by-hand` on the parent that places it: the boxes of a diagram). It
+ * need not be drawn: three gauges, three figures or three list items that stand two and one are as lone as three drawn
+ * cards (the visual scan of version 1, round 2: `v1-scan-S02-6`).
  *
  * @param cell - An element of the page.
  * @returns Whether the element is a card of a set.
@@ -822,86 +954,86 @@ function isCardOfASet(cell: Element): boolean {
   const parent = cell.parentElement
   const display = parent === null ? '' : getComputedStyle(parent).display
   const isPlaced = display.includes('grid') || display.includes('flex')
+  const { position } = getComputedStyle(cell)
   // A box in a grid or a flex box that no control, no hand and no picture explains
   return (
     isPlaced &&
+    position !== 'absolute' &&
+    position !== 'fixed' &&
     !cell.matches(controlSelector) &&
     parent?.hasAttribute('data-placed-by-hand') !== true &&
-    !isLeftOutOfFit(cell) &&
-    isDrawnBoxInFlow(cell)
+    cell.closest('svg, [aria-hidden="true"], [role="img"]') === null &&
+    !isLeftOutOfFit(cell)
   )
 }
 
 /**
- * Tells whether the cards of a parent are a set of equal cards: three or four as wide as each other. Three or four equal
- * cards stand in one row, in one column or two by two, and a reader counts them at a glance; a grid of five or more is the
- * page's own layout of its parts, and no set.
+ * Groups the cards of one parent by width: cards within 2px of each other are as wide as each other.
  *
  * @param cards - The cards of one parent.
- * @returns Whether they are a set.
+ * @returns The groups of equal width, widest first.
  */
-function isSetOfEqualCards(cards: Element[]): boolean {
-  const widths = cards.map((card) => card.getBoundingClientRect().width)
-  const isCountedAtAGlance = cards.length >= 3 && cards.length <= 4
-  return isCountedAtAGlance && Math.max(...widths) - Math.min(...widths) <= 2
+function groupsOfEqualWidth(cards: Element[]): Element[][] {
+  const sorted = cards.toSorted(
+    (first, second) =>
+      second.getBoundingClientRect().width -
+      first.getBoundingClientRect().width,
+  )
+  const groups: Element[][] = []
+  // Each card joins the group whose widest card it matches, or starts one
+  for (const card of sorted) {
+    const group = groups.find(
+      (candidate) =>
+        Math.abs(
+          (candidate[0]?.getBoundingClientRect().width ?? 0) -
+            card.getBoundingClientRect().width,
+        ) <= 2,
+    )
+    // A card as wide as a group's first joins it
+    if (group === undefined) {
+      groups.push([card])
+    } else {
+      group.push(card)
+    }
+  }
+  return groups
 }
 
 /**
- * Lists the sets of cards of the page: the drawn boxes in the flow that share a grid or a flex box and are as wide as
- * each other (a set of equal cards, such as the three angles of the linear gradient or the four directions of the
- * chevron), by their parent.
+ * Lists the sets of equal cards of the page: the boxes in the flow that share a grid or a flex box and are as wide as
+ * each other, three or four of them (a set of equal cards, such as the three angles of the linear gradient, the four
+ * directions of the chevron or the three gutters that stand beside a card as wide as the row). Three or four equal
+ * cards stand in one row, in one column or two by two, and a reader counts them at a glance; a grid of five or more is
+ * the page's own layout of its parts, and no set. A parent that holds cards of other widths as well keeps the set of each
+ * width: a wide card beside three narrow ones no longer hides that the narrow ones stand two and one.
  *
- * @returns The cards, by their parent. A parent with fewer than three or more than four equal cards is left out.
+ * @returns The sets, each with its parent. A group of fewer than three or more than four equal cards is left out.
  */
-function cardSets(): Map<Element, Element[]> {
-  const sets = new Map<Element, Element[]>()
-  // Each element of the body that is a card joins the set of its parent
+function cardSets(): EqualSet[] {
+  const byParent = new Map<Element, Element[]>()
+  // Each element of the body that is a card joins the cards of its parent
   for (const cell of document.body.querySelectorAll('*')) {
     const parent = cell.parentElement
     const isShown = cell.getBoundingClientRect().width > 0 && !isHidden(cell)
     // A shown card that a grid or a flex box places
     if (parent !== null && isShown && isCardOfASet(cell)) {
-      sets.set(parent, [...(sets.get(parent) ?? []), cell])
+      byParent.set(parent, [...(byParent.get(parent) ?? []), cell])
     }
   }
-  // Equal cards only: a set whose cards differ in width (a wide cell and two narrow ones) is a layout of its own
-  return new Map(
-    Array.from(sets).filter(([, cards]) => isSetOfEqualCards(cards)),
+  // Equal cards only: each width of a parent is a set of its own, and a set is three or four
+  return Array.from(byParent).flatMap(([parent, cards]) =>
+    groupsOfEqualWidth(cards)
+      .filter((group) => group.length >= 3 && group.length <= 4)
+      .map((members) => ({ parent, members })),
   )
-}
-
-/**
- * Counts how many cards of a set stand on each row: cards whose vertical spans overlap stand on one row, whatever their
- * tops (cards of different heights centred in a row start at different tops).
- *
- * @param cards - The cards of a set.
- * @returns The number of cards on each row, from the top.
- */
-function rowCountsByOverlapOf(cards: Element[]): number[] {
-  const boxes = cards
-    .map((card) => card.getBoundingClientRect())
-    .toSorted((first, second) => first.top - second.top)
-  const counts: number[] = []
-  let rowBottom = Number.NEGATIVE_INFINITY
-  // Each card joins the row it overlaps, or starts a new one under it
-  for (const box of boxes) {
-    // A card that starts above the bottom of the row joins it
-    if (box.top < rowBottom - 1) {
-      counts[counts.length - 1] = (counts[counts.length - 1] ?? 0) + 1
-      rowBottom = Math.max(rowBottom, box.bottom)
-    } else {
-      counts.push(1)
-      rowBottom = box.bottom
-    }
-  }
-  return counts
 }
 
 /**
  * Finds the sets of equal cards that leave one card alone on a row while another row holds more: the three angles of the
  * linear gradient that stand as two and one at 1280px, the four directions of the chevron that stand as three and one
- * (the visual scan of production, finding `v1-scan-P01-10`, the class of `pr235-mi-3`). A set of equal cards stands in
- * one row, in one column, or in a count of columns that divides it.
+ * (the visual scan of production, finding `v1-scan-P01-10`, the class of `pr235-mi-3`), and the three states that stand
+ * two and one over a card as wide as the row (`v1-scan-S03-2`). A set of equal cards stands in one row, in one column, or
+ * in a count of columns that divides it.
  *
  * @returns One line for each set, none for a page whose cards never stand one alone.
  *
@@ -911,14 +1043,8 @@ function rowCountsByOverlapOf(cards: Element[]): number[] {
  * ```
  */
 export function readLoneCards(): string[] {
-  return Array.from(cardSets())
-    .map(([parent, cards]) => {
-      const counts = rowCountsByOverlapOf(cards)
-      const isLone = counts.includes(1) && counts.some((count) => count > 1)
-      return isLone
-        ? `${String(cards.length)} cards in ${nameOf(parent)} stand ${counts.join(' and ')} on ${String(counts.length)} rows`
-        : null
-    })
+  return cardSets()
+    .map((set) => loneMemberOf(set, 'cards'))
     .filter((fault) => fault !== null)
 }
 
@@ -959,14 +1085,19 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   isWordBroken,
   brokenWordsOf,
   readBrokenWords,
+  isShownControl,
+  isInARow,
+  lookOfControl,
+  choicesByParent,
+  plainControlsByLook,
   choiceSets,
-  rowCountsOf,
-  loneChoiceOf,
+  rowsOfMembers,
+  fillsItsRow,
+  loneMemberOf,
   readLoneChoices,
   isCardOfASet,
-  isSetOfEqualCards,
+  groupsOfEqualWidth,
   cardSets,
-  rowCountsByOverlapOf,
   readLoneCards,
 ]
 

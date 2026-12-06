@@ -50,7 +50,7 @@ export default function Scrollable(): ReactElement {
           <h1 className="text-2xl font-semibold text-neutral-50">
             Scrollable tabs
           </h1>
-          <p className={NOTE_CLASS}>
+          <p data-specimen-intro className={NOTE_CLASS}>
             Tabs switch between panels of one page. When the list is longer than
             its window it scrolls, and the tab that has focus is always brought
             wholly into view.

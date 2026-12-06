@@ -57,7 +57,7 @@ export default function Article(): ReactElement {
         <style>{ENTRANCE_KEYFRAMES}</style>
         <header className={LIVE_CLASS}>
           <h1 className="text-xl font-semibold text-neutral-50">Back to top</h1>
-          <p className="mt-1 text-sm text-neutral-300">
+          <p data-specimen-intro className="mt-1 text-sm text-neutral-300">
             Scroll the article. After one screen of it, a button appears in the
             corner that takes you back to the start.
           </p>

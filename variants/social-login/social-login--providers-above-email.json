@@ -8,7 +8,7 @@
   "keptBecause": "The provider buttons are the loudest things in the dialog and the email form is the fallback under a labelled divider, so a person who wants the provider never meets a form.",
   "platform": "web",
   "movesByItself": false,
-  "stillState": "open",
+  "stillState": "closed",
   "specimen": "social-login/ProvidersAboveEmail.tsx",
   "position": 2,
   "sourceHash": "7dffd9334196a3848939acfe4a07c911d2cbb4e83b60aceb2756b7b2de954617"

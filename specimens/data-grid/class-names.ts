@@ -10,7 +10,8 @@
  */
 
 /** The row of controls above the grid. */
-export const TOOLBAR_CLASS = 'flex flex-wrap items-center gap-2'
+export const TOOLBAR_CLASS =
+  'flex flex-wrap items-center gap-2 max-[30rem]:[&>*]:grow'
 
 /**
  * The filter field: 40 px tall, and 44 px on a device with a touch screen. From the width of a small screen it is 432
@@ -19,7 +20,7 @@ export const TOOLBAR_CLASS = 'flex flex-wrap items-center gap-2'
  * that it fills the row.
  */
 export const FILTER_CLASS =
-  'h-10 any-pointer-coarse:h-11 min-w-0 flex-1 basis-44 sm:w-108 sm:flex-none sm:basis-auto rounded-md border border-white/20 bg-neutral-900 px-3 text-sm text-neutral-50 placeholder:text-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+  'h-10 any-pointer-coarse:h-11 min-w-0 basis-full rounded-md border border-white/20 bg-neutral-900 px-3 text-sm text-neutral-50 placeholder:text-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
 /** A toolbar button that stays pressed while its setting is on (`aria-pressed`, `aria-expanded`). */
 export const TOGGLE_BUTTON_CLASS =

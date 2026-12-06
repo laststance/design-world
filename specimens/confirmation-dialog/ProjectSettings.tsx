@@ -116,6 +116,7 @@ export default function ProjectSettings({
         <AlertDialog.Backdrop className={BACKDROP_CLASS} />
         <AlertDialog.Popup
           className={DIALOG_CARD_CLASS}
+          data-covers-by-design="the entry is the confirmation dialog itself, and its open card lies over the page it asks about"
           data-specimen-overlay=""
           initialFocus={(openedBy) =>
             initialFocusOf(confirmCase, openedBy) === 'field'

@@ -62,7 +62,7 @@ export default function FormAndQueryLine(): ReactElement {
           <h1 className="text-xl font-semibold text-neutral-50">
             Search the design notes
           </h1>
-          <p className="text-sm text-neutral-300">
+          <p data-specimen-intro className="text-sm text-neutral-300">
             Nothing is sent: forty invented posts are searched in this page.
           </p>
         </header>

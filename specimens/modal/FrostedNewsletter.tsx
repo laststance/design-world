@@ -121,6 +121,7 @@ export default function FrostedNewsletter({
         <Dialog.Backdrop className={FROST_BACKDROP_CLASS} />
         <Dialog.Popup
           className={FROST_CARD_CLASS}
+          data-covers-by-design="the entry is the modal dialog itself, and its open card lies over the page it interrupts"
           data-specimen-overlay=""
           finalFocus={opener}
         >

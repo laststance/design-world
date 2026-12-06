@@ -61,7 +61,7 @@ export default function CardGrid(): ReactElement {
           <h1 className="text-xl font-semibold text-neutral-50">
             Cursor spotlight cards
           </h1>
-          <p className="mt-1 text-sm text-neutral-300">
+          <p data-specimen-intro className="mt-1 text-sm text-neutral-300">
             Move a mouse over a card and the light follows it. On a touch screen
             the cards look the same and open with a tap.
           </p>

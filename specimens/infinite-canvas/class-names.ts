@@ -73,7 +73,7 @@ export const SIGN_BUTTON_CLASS =
 
 /** A toolbar button of words: it dims while it has nothing to act on. */
 export const WORD_BUTTON_CLASS =
-  'disabled:cursor-not-allowed disabled:opacity-50'
+  'max-[30rem]:grow disabled:cursor-not-allowed disabled:opacity-50'
 
 /** The zoom level between the two signs. */
 export const ZOOM_LEVEL_CLASS =

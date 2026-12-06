@@ -84,7 +84,10 @@ export default function ExpandingField({
                     aria-current={
                       state.section === section ? 'page' : undefined
                     }
-                    className={TAB_CLASS}
+                    // The icon is a mark, not text: 2px less of room on its side than on the words' (`px-3` is 12px)
+                    className={
+                      section === 'Guides' ? `${TAB_CLASS} pr-2.5` : TAB_CLASS
+                    }
                     onClick={() => {
                       dispatch({ type: 'section', section })
                     }}

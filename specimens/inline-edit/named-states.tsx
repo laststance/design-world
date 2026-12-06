@@ -131,7 +131,7 @@ export const NAMED_STATES: readonly NamedState[] = [
     id: 'editing',
     name: 'Editing',
     description:
-      'The input takes the value’s place with the text selected and the focus on it. Enter or Save keeps the change, Escape or Cancel throws it away.',
+      "The input takes the value's place with the text selected and the focus on it. Enter or Save keeps the change, Escape or Cancel throws it away.",
     sample: <InputSample look="focus" value="Harbour Cup regatta" />,
   },
   {

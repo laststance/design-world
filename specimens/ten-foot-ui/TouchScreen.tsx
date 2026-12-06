@@ -47,7 +47,7 @@ const CHANGES: readonly Change[] = [
     topic: 'Distance',
     remote:
       'About three metres away, from a sofa, so type is big and few things fit.',
-    touch: 'An arm’s length, so type is small and many things fit.',
+    touch: "An arm's length, so type is small and many things fit.",
   },
   {
     topic: 'Input',
@@ -75,7 +75,7 @@ const CHANGES: readonly Change[] = [
   },
   {
     topic: 'Back',
-    remote: 'The remote’s Back button. No button is drawn on the screen.',
+    remote: "The remote's Back button. No button is drawn on the screen.",
     touch:
       'A visible Close button on the page, since a finger has no Back key.',
   },
@@ -119,7 +119,10 @@ export default function TouchScreen({
           <h1 className="text-2xl font-semibold text-neutral-50">
             10-foot UI by pointer and touch
           </h1>
-          <p className="mt-2 max-w-[572px] text-sm text-neutral-300">
+          <p
+            data-specimen-intro
+            className="mt-2 max-w-[572px] text-sm text-neutral-300"
+          >
             Take the TV away and the same app is a phone app: nothing is ten
             feet off, nothing waits for a d-pad, and every poster is a button
             that a finger or a mouse presses.

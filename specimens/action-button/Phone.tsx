@@ -59,7 +59,7 @@ export default function Phone(): ReactElement {
           <h1 className="text-xl font-semibold text-neutral-50">
             Action button: a phone
           </h1>
-          <p className="text-sm text-neutral-300">
+          <p data-specimen-intro className="text-sm text-neutral-300">
             Choose what the key does, then hold the orange key on the left edge.
             The action runs only if the hold lasts long enough.
           </p>

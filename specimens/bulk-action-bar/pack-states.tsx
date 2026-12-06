@@ -232,7 +232,7 @@ export const TOOLBAR_SWAP_STATES: readonly NamedState[] = [
       'While the search is hidden, a chip names the search and the shelf that the count belongs to.',
     sample: (
       <span className="rounded-full border border-white/20 px-2 py-px text-xs leading-4 text-neutral-200">
-        In “oak” on Alder shelf
+        In "oak" on Alder shelf
       </span>
     ),
   },

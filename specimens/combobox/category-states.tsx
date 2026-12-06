@@ -78,7 +78,7 @@ const SHARED_STATES: readonly NamedState[] = [
     id: 'field-rest',
     name: 'Control at rest',
     description:
-      'A bordered field with the active category’s dot and name, and a small arrow that says it opens a list.',
+      "A bordered field with the active category's dot and name, and a small arrow that says it opens a list.",
     sample: <FieldSample look="border-white/20">Studio</FieldSample>,
   },
   {
@@ -118,7 +118,7 @@ const SHARED_STATES: readonly NamedState[] = [
     id: 'row-highlight',
     name: 'Highlighted row',
     description:
-      'The row the pointer or the arrow keys are on is lighter and has an inset outline; the keyboard’s focus stays where it was.',
+      "The row the pointer or the arrow keys are on is lighter and has an inset outline; the keyboard's focus stays where it was.",
     sample: (
       <SampleList>
         <div
@@ -160,11 +160,11 @@ export const CREATE_INLINE_STATES: readonly NamedState[] = [
     id: 'create-row',
     name: 'Create row',
     description:
-      'A name that is no category’s yet adds a last row, Create “Health”; Enter or a press makes it and switches to it in one step.',
+      'A name that is no category\'s yet adds a last row, Create "Health"; Enter or a press makes it and switches to it in one step.',
     sample: (
       <SampleList>
         <div className={CREATE_OPTION_CLASS}>
-          <span>+</span>Create “Health”
+          <span>+</span>Create "Health"
         </div>
       </SampleList>
     ),
@@ -181,7 +181,7 @@ export const CREATE_INLINE_STATES: readonly NamedState[] = [
           Errands
         </div>
         <div className={CREATE_OPTION_CLASS}>
-          <span>+</span>Create “Err”
+          <span>+</span>Create "Err"
         </div>
       </SampleList>
     ),
@@ -258,7 +258,7 @@ export const PICKER_FOOTER_STATES: readonly NamedState[] = [
     id: 'row-default',
     name: 'Default row',
     description:
-      'The default category has a Rename button and no Delete button, since a deleted category’s entries need somewhere to go.',
+      "The default category has a Rename button and no Delete button, since a deleted category's entries need somewhere to go.",
     sample: (
       <div className="flex items-center gap-2 text-sm">
         <Dot color="blue" />

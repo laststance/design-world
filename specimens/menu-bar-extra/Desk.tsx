@@ -112,7 +112,9 @@ export function Desk({
     <div className="mx-auto flex w-full max-w-4xl min-w-0 flex-col gap-4 p-3 text-neutral-100">
       <header>
         <h1 className="text-lg font-semibold">{heading}</h1>
-        <p className="mt-1 text-sm text-neutral-300">{intro}</p>
+        <p data-specimen-intro className="mt-1 text-sm text-neutral-300">
+          {intro}
+        </p>
       </header>
       <section
         aria-label="A screen with a menu bar along its top"

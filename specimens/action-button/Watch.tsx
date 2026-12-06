@@ -69,7 +69,7 @@ export default function Watch(): ReactElement {
           <h1 className="text-xl font-semibold text-neutral-50">
             Action button: a watch
           </h1>
-          <p className="text-sm text-neutral-300">
+          <p data-specimen-intro className="text-sm text-neutral-300">
             Choose the workout, then press the orange key. Press again for the
             secondary function, or press both keys together to pause.
           </p>

@@ -39,7 +39,11 @@ export function BoardHeader({
     <>
       <header className="flex flex-col gap-1">
         <h1 className="text-xl font-semibold text-neutral-50">Launch board</h1>
-        <p className="text-sm text-neutral-300" id={HELP_ID}>
+        <p
+          data-specimen-intro
+          className="text-sm text-neutral-300"
+          id={HELP_ID}
+        >
           Drag a card by its grip, or focus a card and press Space or Enter to
           pick it up. Arrow keys move it, Space or Enter drops it, Escape
           cancels.

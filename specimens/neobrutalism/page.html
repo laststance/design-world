@@ -284,6 +284,9 @@
     flex-wrap: wrap;
     gap: 8px;
   }
+  .sp .nb-nav:has(> :nth-child(3)) > * {
+    flex-grow: 1;
+  }
   .sp .nb-link {
     display: inline-flex;
     align-items: center;
@@ -412,9 +415,13 @@
     box-shadow: none;
   }
   .sp .nb-cards {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     gap: 18px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  }
+  .sp .nb-cards > * {
+    flex: 1 1 min(100%, 11rem);
+    min-width: 0;
   }
   .sp .nb-card {
     display: grid;

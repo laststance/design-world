@@ -66,7 +66,9 @@ export default function KeyframeTimeline(): ReactElement {
       <div className={PAGE_CLASS}>
         <header className="flex flex-col gap-1">
           <h1 className="text-xl font-semibold text-neutral-50">Keyframe</h1>
-          <p className="text-sm text-neutral-300">{words.lead}</p>
+          <p data-specimen-intro className="text-sm text-neutral-300">
+            {words.lead}
+          </p>
         </header>
         <EffectStatus
           detail={`Playhead ${String(Math.round(state.playheadMs))} ms of ${String(DURATION_MS)}`}

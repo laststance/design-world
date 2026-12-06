@@ -34,7 +34,7 @@
       - listitem: "Mouse or finger: drag a node by its title. Drag from a port to another port to draw a line, or click one port and then the other."
       - listitem: "Keyboard: Tab to a node, then the arrow keys move it, Space selects it, Enter renames it and Delete removes it."
       - listitem: "Keyboard line: press Enter on a port, Tab to another port and press Enter again. Escape cancels."
-      - listitem: A line’s diamond handle selects the line, and Delete removes it.
+      - listitem: A line's diamond handle selects the line, and Delete removes it.
     - paragraph: Space selects. Arrow keys move. Enter renames. Delete removes.
     - paragraph: Enter starts a line here, or joins the line you started. Escape cancels.
     - paragraph: Space selects. Delete removes.
@@ -47,13 +47,13 @@
         - paragraph: "Nobody is touching anything: nodes stand still, free ports are hollow, and the status line says Idle."
       - listitem:
         - heading "Hover" [level=3]
-        - paragraph: "The pointer is over a node’s title or a port: the title’s surface and the port’s ring get lighter. A touch screen has no hover."
+        - paragraph: "The pointer is over a node's title or a port: the title's surface and the port's ring get lighter. A touch screen has no hover."
       - listitem:
         - heading "Focus" [level=3]
-        - paragraph: "The keyboard is on a node, a port or a line’s handle: a white outline stands off its edge."
+        - paragraph: "The keyboard is on a node, a port or a line's handle: a white outline stands off its edge."
       - listitem:
         - heading "Press" [level=3]
-        - paragraph: "A mouse button or a finger is down on a node’s title or a port: the title turns darker."
+        - paragraph: "A mouse button or a finger is down on a node's title or a port: the title turns darker."
       - listitem:
         - heading "Selected" [level=3]
         - paragraph: A node has a white ring and says Selected under its name. A selected line has a thick white stroke and a filled diamond.

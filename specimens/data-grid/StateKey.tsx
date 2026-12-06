@@ -179,7 +179,7 @@ const NAMED_STATES: readonly NamedState[] = [
     id: 'selected-row',
     name: 'Selected row',
     description:
-      'The row’s check box is ticked and its surface is lighter; the page counts the selected rows in words.',
+      "The row's check box is ticked and its surface is lighter; the page counts the selected rows in words.",
     sample: (
       <SampleRow id="selected-row" pinned="selected">
         <SampleCell width="w-12">

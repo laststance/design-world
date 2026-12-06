@@ -131,6 +131,7 @@ export default function Standard({
         <Drawer.Viewport className={STANDARD_VIEWPORT_CLASS}>
           <Drawer.Popup
             className={STANDARD_POPUP_CLASS}
+            data-covers-by-design="the entry is the bottom sheet itself, and its open sheet lies over the page it rises from"
             data-specimen-overlay=""
             initialFocus={false}
           >

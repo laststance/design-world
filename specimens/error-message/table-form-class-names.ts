@@ -31,7 +31,8 @@ export const REQUIRED_BADGE_CLASS =
 export const FIELD_CELL_CLASS = 'grid min-w-0 content-start gap-3 px-4 py-3'
 
 /** The boxes of a row, side by side while they fit and one under another when they do not. */
-export const BOXES_CLASS = 'flex flex-wrap items-end gap-3'
+export const BOXES_CLASS =
+  'flex flex-wrap items-end gap-3 max-[30rem]:[&>*]:grow'
 
 /** One box with its caption above it. */
 export const PART_CLASS = 'grid min-w-0 gap-1'

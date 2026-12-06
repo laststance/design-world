@@ -37,7 +37,7 @@ function SampleButtons({ signup }: SignupFormProps): ReactElement {
   return (
     <div
       aria-label="Sample data"
-      className="flex flex-wrap items-center gap-2"
+      className="flex flex-wrap items-center gap-2 max-[30rem]:[&>*]:grow"
       role="group"
     >
       <button

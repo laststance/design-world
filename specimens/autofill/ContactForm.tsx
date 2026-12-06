@@ -149,7 +149,7 @@ export default function ContactForm(): ReactElement {
           <h1 className="text-xl font-semibold text-neutral-50">
             Delivery contact
           </h1>
-          <p className="text-sm leading-5 text-neutral-300">
+          <p data-specimen-intro className="text-sm leading-5 text-neutral-300">
             A pretend checkout form. Each field carries a real{' '}
             <code className={INLINE_CODE_CLASS}>autocomplete</code> token,
             written under its label. Nothing is saved or sent.
