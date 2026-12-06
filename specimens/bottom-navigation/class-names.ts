@@ -102,4 +102,4 @@ export const PINNED_PILL_CLASS = {
 
 /** The surface a key sample's item stands on: the bar's own. */
 export const SAMPLE_SURFACE_CLASS =
-  'inline-grid w-24 rounded-lg border border-white/15 bg-neutral-900'
+  'inline-grid auto-cols-[6rem] rounded-lg border border-white/15 bg-neutral-900'
