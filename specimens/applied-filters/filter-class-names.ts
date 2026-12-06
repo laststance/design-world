@@ -17,9 +17,9 @@ export const CATEGORY_DOT_CLASS: Readonly<Record<CategoryId, string>> = {
 /** The size and shape of a dot. */
 export const DOT_SHAPE_CLASS = 'inline-block size-3 shrink-0 rounded-full'
 
-/** The panel of the done list: a heading with its count, the toolbar and the days. */
+/** The panel of the done list: a heading with its count, the toolbar and the days. It reaches the column's right edge, as the key of states under it does: the page has one width. */
 export const PANEL_CLASS =
-  'flex max-w-3xl flex-col gap-4 rounded-xl border border-white/10 bg-neutral-900 p-4'
+  'flex flex-col gap-4 rounded-xl border border-white/10 bg-neutral-900 p-4'
 
 /** The count of wins in the heading: a quiet pill with a monospaced number. It never breaks inside: the heading's words give way to it. */
 export const COUNT_CLASS =

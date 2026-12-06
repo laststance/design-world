@@ -155,26 +155,51 @@
     </section>
     <section class="cell">
       <h2 class="state">Hover bar</h2>
-      <div class="chart tip">
-        <a href="#sp-top" class="col"
-          ><span class="val" aria-hidden="true">12</span
-          ><span class="bar v12"></span
-          ><span class="cat">Jan<span class="vh">: 12 invoices</span></span></a
-        ><a href="#sp-top" class="col"
-          ><span class="val" aria-hidden="true">18</span
-          ><span class="bar v18"></span
-          ><span class="cat">Feb<span class="vh">: 18 invoices</span></span></a
-        ><a href="#sp-top" class="col"
-          ><span class="val" aria-hidden="true">9</span
-          ><span class="bar v9"></span
-          ><span class="cat">Mar<span class="vh">: 9 invoices</span></span></a
-        ><a href="#sp-top" class="col"
-          ><span class="val" aria-hidden="true">15</span
-          ><span class="bar v15"></span
-          ><span class="cat">Apr<span class="vh">: 15 invoices</span></span></a
-        >
-      </div>
-      <p class="note">Point at a bar, or Tab to it: its value appears.</p>
+      <fieldset class="choice">
+        <legend>Inspect a month</legend>
+        <div class="chart tip peek">
+          <label class="col"
+            ><input class="vh" type="radio" name="hb" id="hb-jan" /><span
+              class="val"
+              aria-hidden="true"
+              >12</span
+            ><span class="bar v12"></span
+            ><span class="cat"
+              >Jan<span class="vh">: 12 invoices</span></span
+            ></label
+          ><label class="col"
+            ><input class="vh" type="radio" name="hb" id="hb-feb" /><span
+              class="val"
+              aria-hidden="true"
+              >18</span
+            ><span class="bar v18"></span
+            ><span class="cat"
+              >Feb<span class="vh">: 18 invoices</span></span
+            ></label
+          ><label class="col"
+            ><input class="vh" type="radio" name="hb" id="hb-mar" /><span
+              class="val"
+              aria-hidden="true"
+              >9</span
+            ><span class="bar v9"></span
+            ><span class="cat"
+              >Mar<span class="vh">: 9 invoices</span></span
+            ></label
+          ><label class="col"
+            ><input class="vh" type="radio" name="hb" id="hb-apr" /><span
+              class="val"
+              aria-hidden="true"
+              >15</span
+            ><span class="bar v15"></span
+            ><span class="cat"
+              >Apr<span class="vh">: 15 invoices</span></span
+            ></label
+          >
+        </div>
+      </fieldset>
+      <p class="note">
+        Point at a bar, touch it, or use the arrow keys: its value appears.
+      </p>
     </section>
     <section class="cell">
       <h2 class="state">Hover bar (held on)</h2>
@@ -226,7 +251,7 @@
       <h2 class="state">Selected bar</h2>
       <fieldset class="choice">
         <legend>Pick a month</legend>
-        <div class="chart tip">
+        <div class="chart tip pick">
           <label class="col"
             ><input class="vh" type="radio" name="bc" id="bc-jan" /><span
               class="val"
@@ -467,6 +492,11 @@
     display: flex;
     flex-direction: column-reverse;
     margin: 0 8px;
+    border-radius: 4px 4px 0 0;
+    overflow: hidden;
+  }
+  .sp .seg.k-solid {
+    background: #7cb7ff;
   }
   .sp .grp {
     display: flex;
@@ -500,6 +530,8 @@
   .sp .sw {
     width: 16px;
     height: 12px;
+  }
+  .sp .sw.k-solid {
     background: #7cb7ff;
   }
   .sp .hz {
@@ -538,6 +570,7 @@
     visibility: hidden;
   }
   .sp .tip .col:focus-visible .val,
+  .sp .tip .col:has(input:focus-visible) .val,
   .sp .tip .is-hover .val,
   .sp .tip .is-focus .val,
   .sp .tip .col:has(input:checked) .val {
@@ -548,7 +581,8 @@
       visibility: visible;
     }
   }
-  .sp .tip .is-hover .bar {
+  .sp .tip .is-hover .bar,
+  .sp .peek .col:has(input:checked) .bar {
     background: #cfe5ff;
   }
   @media (hover: hover) {
@@ -562,10 +596,10 @@
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
   }
-  .sp .col:has(input:checked) .bar {
+  .sp :where(.pick) .col:has(input:checked) .bar {
     background: #ffffff;
   }
-  .sp .col:has(input:checked) .cat::before {
+  .sp :where(.pick) .col:has(input:checked) .cat::before {
     content: '' / '';
     display: inline-block;
     box-sizing: border-box;

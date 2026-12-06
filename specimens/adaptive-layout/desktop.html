@@ -477,6 +477,7 @@
     font-size: 0.8125rem;
     font-weight: 600;
     text-align: center;
+    overflow-wrap: normal;
   }
   .sp .nav {
     display: flex;
@@ -542,8 +543,9 @@
   .sp .desktop .detail {
     flex: 1;
   }
+  /* The related pane keeps room for "Nothing related" whole ("Nothing" is 51px at 13px): 21% of a narrow drawing was 54px */
   .sp .desktop .support {
-    flex: 0 0 21%;
+    flex: 0 0 max(21%, 5.5rem);
   }
 
   /* The open note: one set of rules for the live picture and for the held ones */

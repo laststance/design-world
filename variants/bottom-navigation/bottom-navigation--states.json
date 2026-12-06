@@ -5,9 +5,9 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "added": "2026-12-05",
-  "keptBecause": "A phone-width bottom bar with three items, five items, count and dot badges, and hover and focus held on.",
+  "keptBecause": "Three phones whose bottom bars work: three items, five items and count and dot badges. A press moves the current mark and the screen's title, and a key holds each state of an item still.",
   "platform": "mobile",
   "movesByItself": false,
   "stillState": "closed",
-  "specimen": "bottom-navigation/states.html"
+  "specimen": "bottom-navigation/BottomNavigation.tsx"
 }
