@@ -1057,7 +1057,12 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
 - **Focus never falls to the page body.** A control that takes itself away or goes inactive when it is pressed (a Close
   that empties a strip) hands the focus to the control that opened the thing, or to the heading that takes its place. A
   control with nothing to do stays on the Tab path as `aria-disabled`, not `disabled`, which would drop the focus.
-  Measured as `document.activeElement` after the keyboard press: `tests/site/ten-foot-ui.spec.ts`.
+  Measured as `document.activeElement` after the keyboard press: `tests/site/ten-foot-ui.spec.ts`. A notice that is
+  answered (a cookie notice's card, bar or dialog) hands the focus to the control that brings it back ("Cookie
+  settings"), in the commit of the answer and without scrolling the page (`useNoticeFocus`; a dialog's own
+  `finalFocus`); "Cookie settings" hands it on to the notice's first control (`data-specimen-start`), scrolled into
+  view, and a mouse answer draws no ring on the control it lands on. Measured in each of the nine cookie variants, with and without
+  motion: `tests/site/cookie-focus.spec.ts`.
 - Read without scripts, a specimen's page says that the specimen runs only as a script, and shows the variant's still
   in its place once the variant has one; until then it promises no picture.
 - **What a specimen says is what its pixels do** (the review of #187, groups Q and T2). A figure that a specimen states (a

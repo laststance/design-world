@@ -9,7 +9,7 @@ import {
   DIALOG_POPUP_CLASS,
   DIALOG_TITLE_CLASS,
 } from './class-names.ts'
-import { PURPOSES } from './consent-model.ts'
+import { isFirstLayerShown, PURPOSES } from './consent-model.ts'
 import { ConsentButton } from './ConsentButton.tsx'
 import { PolicyRow } from './PolicyRow.tsx'
 import { PurposeRow } from './PurposeRow.tsx'
@@ -59,7 +59,15 @@ export function PreferenceDialog({
     >
       <Dialog.Portal>
         <Dialog.Backdrop className={DIALOG_BACKDROP_CLASS} />
-        <Dialog.Popup className={DIALOG_POPUP_CLASS} data-specimen-overlay="">
+        <Dialog.Popup
+          className={DIALOG_POPUP_CLASS}
+          data-specimen-overlay=""
+          finalFocus={() =>
+            // Back to the first layer, the focus returns to the control that opened this one; an answer ends both, and
+            // the focus goes to "Cookie settings"
+            isFirstLayerShown(state) ? true : consent.settingsRef.current
+          }
+        >
           <div className={DIALOG_BODY_CLASS}>
             <div className="flex items-start justify-between gap-3">
               <Dialog.Title className={DIALOG_TITLE_CLASS}>

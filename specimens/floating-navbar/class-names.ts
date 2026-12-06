@@ -43,6 +43,9 @@ export const PINNED_GROUND_CLASS = {
 /** A link or a button of the bar: 40px high with a mouse, 44px on a touch screen. */
 export const BAR_ITEM_CLASS = `group inline-flex h-10 whitespace-nowrap any-pointer-coarse:h-11 min-w-11 cursor-pointer items-center justify-center gap-1 rounded-lg px-3 text-sm font-medium text-neutral-200 hover:bg-white/10 hover:text-white active:brightness-[.82] data-popup-open:bg-white/10 data-popup-open:text-white motion-safe:transition-[background-color,filter] motion-safe:duration-150 ${FOCUS_RING}`
 
+/** The dropdown's own button: the chevron after its words takes 2px less room on its side (10px) than the words (12px). */
+export const BAR_DROPDOWN_ITEM_CLASS = `${BAR_ITEM_CLASS} pr-2.5`
+
 /** What is inside a control, which gives a little under a press (never the control itself). */
 export const GIVE_CLASS =
   'inline-flex items-center gap-1 motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-active:scale-[.96]'
@@ -50,8 +53,8 @@ export const GIVE_CLASS =
 /** The bar's one light control. */
 export const BAR_MAIN_CLASS = `group inline-flex h-10 whitespace-nowrap any-pointer-coarse:h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg bg-neutral-100 px-4 text-sm font-semibold text-neutral-950 hover:bg-white active:brightness-[.82] motion-safe:transition-[background-color,filter] motion-safe:duration-150 ${FOCUS_RING}`
 
-/** The brand's link: the bar's first stop. */
-export const BRAND_CLASS = `group inline-flex h-10 whitespace-nowrap any-pointer-coarse:h-11 min-w-11 items-center gap-2 rounded-lg px-2 text-base font-semibold tracking-tight text-white active:brightness-[.82] ${FOCUS_RING}`
+/** The brand's link: the bar's first stop. Its mark takes 2px less room on its own side (6px) than its words (8px). */
+export const BRAND_CLASS = `group inline-flex h-10 whitespace-nowrap any-pointer-coarse:h-11 min-w-11 items-center gap-2 rounded-lg pr-2 pl-1.5 text-base font-semibold tracking-tight text-white hover:bg-white/10 active:brightness-[.82] motion-safe:transition-[background-color,filter] motion-safe:duration-150 ${FOCUS_RING}`
 
 /** The panel's frame: it hangs from the trigger, with a 12px bridge of its own so that a pointer crossing the gap never leaves it. */
 export const PANEL_FRAME_CLASS =

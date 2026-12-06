@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react'
+import type { ReactElement, Ref } from 'react'
 
 import {
   FOOTER_ACTIONS_CLASS,
@@ -128,6 +128,8 @@ export function ShopFront(): ReactElement {
 interface ShopFooterProps {
   /** What a press on "Cookie settings" does: it brings the variant's notice back. */
   readonly onOpenSettings: () => void
+  /** Where the "Cookie settings" button is kept: the notice hands the focus to it when it is answered. */
+  readonly settingsRef: Ref<HTMLButtonElement>
 }
 
 /**
@@ -137,15 +139,18 @@ interface ShopFooterProps {
  *
  * Every cookie specimen draws it under the notice.
  *
- * @param props - What a press on "Cookie settings" does.
+ * @param props - What a press on "Cookie settings" does, and where its button is kept.
  * @returns The footer.
  *
  * @example
  * ```tsx
- * <ShopFooter onOpenSettings={() => dispatch({ type: 'reopen' })} />
+ * <ShopFooter onOpenSettings={() => dispatch({ type: 'reopen' })} settingsRef={consent.settingsRef} />
  * ```
  */
-export function ShopFooter({ onOpenSettings }: ShopFooterProps): ReactElement {
+export function ShopFooter({
+  onOpenSettings,
+  settingsRef,
+}: ShopFooterProps): ReactElement {
   return (
     <footer className={FOOTER_CLASS}>
       <section
@@ -171,6 +176,7 @@ export function ShopFooter({ onOpenSettings }: ShopFooterProps): ReactElement {
       </section>
       <div className={FOOTER_ACTIONS_CLASS}>
         <ConsentButton
+          buttonRef={settingsRef}
           className="min-w-40"
           onClick={onOpenSettings}
           tone="line"

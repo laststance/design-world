@@ -64,6 +64,8 @@ function DeclineAcceptDialog({ consent }: NoticeProps): ReactElement {
         <Dialog.Popup
           className={DIALOG_POPUP_CLASS}
           data-specimen-overlay=""
+          // The dialog is the first layer and has no opener: its answer hands the focus to "Cookie settings", not the body
+          finalFocus={consent.settingsRef}
           initialFocus={() =>
             // Focus goes to the refusal, the answer that stores nothing, and not to the first link
             popupRef.current?.querySelector<HTMLElement>(

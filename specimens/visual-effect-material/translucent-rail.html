@@ -733,6 +733,10 @@
     .vm-row:hover {
       background: rgba(52, 60, 68, 0.9);
     }
+    /* The link's face is the whole row: a pointer anywhere on the row lights the name too */
+    .vm-row:hover .vm-row-link {
+      color: #fff;
+    }
     .vm-opt:hover {
       background: #333;
     }
@@ -764,6 +768,9 @@
       transition:
         background-color 150ms ease-out,
         filter 150ms ease-out;
+    }
+    .vm-row-link {
+      transition: color 150ms ease-out;
     }
     .vm-material {
       transition: background-color 200ms ease-out;

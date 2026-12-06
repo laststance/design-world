@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react'
+import type { ReactElement, ReactNode, Ref } from 'react'
 
 import {
   BUTTON_LABEL_CLASS,
@@ -22,6 +22,8 @@ interface ConsentButtonProps {
   readonly isStart?: boolean
   /** Extra classes that place the button in its row: its width, never its colours. */
   readonly className?: string
+  /** Where the real button is kept, for a page that hands the focus to it; a sample has no button to keep. */
+  readonly buttonRef?: Ref<HTMLButtonElement>
 }
 
 /**
@@ -46,6 +48,7 @@ export function ConsentButton({
   pinned,
   isStart = false,
   className = '',
+  buttonRef,
 }: ConsentButtonProps): ReactElement {
   // A sample is a picture of one look: no selector waits for the pointer, and nothing takes focus
   if (pinned !== undefined) {
@@ -64,6 +67,7 @@ export function ConsentButton({
       className={`${BUTTON_SHAPE_CLASS} ${TONES[tone].real} ${className}`}
       data-specimen-start={isStart ? '' : undefined}
       onClick={onClick}
+      ref={buttonRef}
       type="button"
     >
       <span className={BUTTON_LABEL_CLASS}>{children}</span>
