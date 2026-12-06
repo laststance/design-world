@@ -9,9 +9,6 @@ import { builtAddresses, pagesInParts } from './built-pages.ts'
  */
 const MS_PER_PAGE = 5_000
 
-/** The specimens' pages: bare documents whose island draws the specimen after the page has loaded. */
-const SPECIMEN_PAGE = /^\/specimens\//u
-
 /** One link of a page: where it stands, and where it leads. */
 interface Link {
   readonly from: string
@@ -20,59 +17,41 @@ interface Link {
   readonly place: string
 }
 
+/** What one read of an open page holds: the places on it and the links on it that stay on the site. */
+interface PageRead {
+  /** The places that the page has: the page itself (the empty place) and each `id` on it. */
+  readonly places: ReadonlySet<string>
+  /** The links of the page that stay on the site, each with the address it leads to. */
+  readonly links: readonly Link[]
+}
+
 /**
- * Reads the links of the page that stay on the site, each with the address it leads to.
+ * Reads the places that a page the browser is on has, and its links that stay on the site, in one step of the page.
  *
- * @param page - The page.
+ * A specimen's page is drawn by a client-only island after the load: read in two steps (the places, then the links), a
+ * page whose island ran between them gave its links and not their targets, and `#sp-top` of a specimen looked dead in
+ * WebKit. One step shows the page as it stands, whole or not yet drawn.
+ *
+ * @param page - The page, once its address is open.
  * @param from - The page's path.
- * @returns The links.
+ * @returns The places on the page, the empty one included, and its links.
  */
-async function linksOf(page: Page, from: string): Promise<Link[]> {
-  const addresses = await page.locator('a[href]').evaluateAll((links) =>
-    links
+async function readOpenPage(page: Page, from: string): Promise<PageRead> {
+  const read = await page.evaluate(() => ({
+    ids: [...document.querySelectorAll('[id]')].map((element) => element.id),
+    addresses: [...document.querySelectorAll('a[href]')]
       .map((link) => new URL(link.getAttribute('href') ?? '', document.baseURI))
       .filter((address) => address.origin === window.location.origin)
       .map(({ pathname, hash }) => [pathname, decodeURIComponent(hash)]),
-  )
-  return addresses.map(([path = '', hash = '']) => ({
-    from,
-    path,
-    place: hash.replace('#', ''),
   }))
-}
-
-/**
- * Opens a page and waits until it holds every place it will hold.
- *
- * A specimen's page is drawn by a client-only island, so a read right after the load can come before the island has
- * drawn the specimen: the specimen's own `#sp-top` was missing on one read and there on the next in WebKit, which made
- * a link to it look dead. The page says it is whole with `data-specimen-ready`, which this waits for.
- *
- * @param page - The browser's page.
- * @param address - The page's path.
- */
-async function openWholePage(page: Page, address: string): Promise<void> {
-  await page.goto(address)
-  // A specimen's page is whole once its island has run and the page says so
-  if (SPECIMEN_PAGE.test(address)) {
-    await expect(page.locator('html')).toHaveAttribute(
-      'data-specimen-ready',
-      '',
-    )
+  return {
+    places: new Set(['', ...read.ids]),
+    links: read.addresses.map(([path = '', hash = '']) => ({
+      from,
+      path,
+      place: hash.replace('#', ''),
+    })),
   }
-}
-
-/**
- * Reads the places that a page the browser is on has: the page itself (the empty place) and each `id` on it.
- *
- * @param page - The page, once its address is open.
- * @returns The places, the empty one included.
- */
-async function placesOnOpenPage(page: Page): Promise<ReadonlySet<string>> {
-  const ids = await page
-    .locator('[id]')
-    .evaluateAll((elements) => elements.map((element) => element.id))
-  return new Set(['', ...ids])
 }
 
 /**
@@ -158,8 +137,11 @@ async function readPlacesOnOtherPages(
       !placesOn.has(withoutFinalSlash(path))
     // Open the page once, for its places
     if (isUnread) {
-      await openWholePage(page, path)
-      placesOn.set(withoutFinalSlash(path), await placesOnOpenPage(page))
+      await page.goto(path)
+      placesOn.set(
+        withoutFinalSlash(path),
+        (await readOpenPage(page, path)).places,
+      )
     }
   }
 }
@@ -211,9 +193,10 @@ for (const part of pagesInParts(builtAddresses('.html'))) {
     // Act
     // Open each page of the part once, and read its links and the places on it
     for (const address of part.addresses) {
-      await openWholePage(page, address)
-      placesOn.set(withoutFinalSlash(address), await placesOnOpenPage(page))
-      links.push(...(await linksOf(page, address)))
+      await page.goto(address)
+      const read = await readOpenPage(page, address)
+      placesOn.set(withoutFinalSlash(address), read.places)
+      links.push(...read.links)
     }
     const answers = await answersTo(page, links)
     await readPlacesOnOtherPages(page, links, answers, placesOn)
