@@ -26,6 +26,8 @@ interface Props {
   /** The rows: what each links to, and the words under its title. */
   rows: readonly {
     readonly title: string
+    /** The title cut where a line may break (after each slash of an address); none for a title that breaks at its spaces. */
+    readonly titleParts?: readonly string[]
     readonly address: string
     readonly note: string
     /** One short line under the note, in the third grey ("127 entries"); none for a row that has no such fact. */
@@ -60,7 +62,14 @@ const { rows, columns = 1 } = Astro.props
               data-astro-reload={row.isFile ? '' : undefined}
             >
               <span class="row-title" style={row.titleStyle}>
-                {row.title}
+                {row.titleParts
+                  ? row.titleParts.map((part) => (
+                      <>
+                        {part}
+                        <wbr />
+                      </>
+                    ))
+                  : row.title}
               </span>
             </a>
             <p>{row.note}</p>

@@ -31,6 +31,7 @@ import EntrySection from '../entry/EntrySection.astro'
 import EntrySources from '../entry/EntrySources.astro'
 import PageActionsRow from '../page-actions/PageActionsRow.astro'
 import '../page-opening/page-opening.css'
+import { cardColumnsStyle } from './card-columns.ts'
 import './system-page.css'
 import { systemPageView } from './system-view.ts'
 
@@ -71,8 +72,8 @@ const { system } = view
     </div>
   </div>
 
-  <nav aria-label="Sections of this page" class="system-nav">
-    <ul>
+  <nav aria-label="Sections of this page" class="system-nav section-nav">
+    <ul class="section-track">
       {view.sectionLinks.map((link) => (
         <li>
           <a class="pill" href={link.href}>
@@ -108,7 +109,7 @@ const { system } = view
       heading="Principles"
       id="principles"
     >
-      <ul class="system-cards">
+      <ul class="system-cards" style={cardColumnsStyle(view.principles.length)}>
         {view.principles.map((principle) => (
           <li>
             <h3>{principle.name}</h3>
@@ -119,7 +120,10 @@ const { system } = view
     </EntrySection>
 
     <EntrySection count={view.tokenCount} heading="Tokens" id="tokens">
-      <ul class="system-cards system-tokens">
+      <ul
+        class="system-cards system-tokens"
+        style={cardColumnsStyle(view.tokens.length)}
+      >
         {view.tokens.map((token) => (
           <li>
             <h3>

@@ -87,6 +87,17 @@
   color: var(--fg);
 }
 
+/* ... and shows its name whole. Its heavier weight is a pixel or two wider than the same name in the regular weight of
+   the rows around it, and Blume's `truncate` ended "Recognition rather than recall" in an ellipsis on its own page,
+   where the other pages show it whole: the reader's own row is the one that is never cut, so a name wider than the row
+   goes on to a second line. */
+[data-blume-nav-tree] a.blume-nav-link[aria-current='page'] {
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
 /* The chevron stays the third grey, a mark and no words. */
 [data-blume-nav-tree] summary.blume-nav-summary > span:last-child {
   color: var(--fg-3);

@@ -69,9 +69,9 @@ const contents = exhibitionContents(articleHtml)
 
   <nav
     aria-label="Sections of this exhibition"
-    class="exhibition-pills not-prose"
+    class="exhibition-pills section-nav not-prose"
   >
-    <ol>
+    <ol class="section-track">
       {contents.map((section) => (
         <li>
           <a

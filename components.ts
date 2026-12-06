@@ -6,6 +6,7 @@ import PageContents from './components/PageContents.astro'
 import SiteFooter from './components/SiteFooter.astro'
 import SiteHeader from './components/SiteHeader.astro'
 import SiteNavTree from './components/SiteNavTree.astro'
+import SitePagination from './components/SitePagination.astro'
 import AgentAddresses from './features/agents/AgentAddresses.astro'
 import Changelog from './features/changelog/Changelog.astro'
 import DecisionPage from './features/decision/DecisionPage.astro'
@@ -31,6 +32,7 @@ export default defineComponents({
     Footer: SiteFooter,
     Header: SiteHeader,
     MobileNav,
+    Pagination: SitePagination,
     Sidebar: SiteNavTree,
     TableOfContents: PageContents,
     PageFooter: PageActionsMount,
