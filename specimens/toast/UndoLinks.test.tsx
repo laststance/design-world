@@ -64,9 +64,11 @@ async function press(name: string): Promise<void> {
  * @returns The names, in order.
  */
 function listedNames(): string[] {
-  return Array.from(
-    container.querySelectorAll('h1 + ul li > span:first-child'),
-  ).map((name) => name.textContent)
+  // The list stands after the row that holds the page's heading
+  const list = container.querySelector('h1')?.parentElement?.nextElementSibling
+  return Array.from(list?.querySelectorAll('li > span:first-child') ?? []).map(
+    (name) => name.textContent,
+  )
 }
 
 /**
@@ -147,4 +149,37 @@ test('the toast leaves by itself after ten seconds once messages are not held, a
   // Assert
   expect(toastText()).toBe('')
   expect(container.textContent).toContain('Put back')
+})
+
+test('an empty trash says so beside its heading, where it adds no row, and the words go when a workspace is in it', async () => {
+  // Arrange
+  await drawSpecimen('closed')
+  const trashRow = (): Element | null | undefined =>
+    container.querySelector('#trash-heading')?.parentElement
+
+  // Act
+  const rowWhenEmpty = trashRow()?.textContent
+  await press('Move to trash: Orchard')
+  const rowWhenFilled = trashRow()?.textContent
+
+  // Assert
+  expect(rowWhenEmpty).toBe('Trash (0)The trash is empty.')
+  expect(rowWhenFilled).toBe('Trash (1)')
+})
+
+test('a page whose four workspaces are all in the trash says so beside its own heading', async () => {
+  // Arrange
+  await drawSpecimen('closed')
+
+  // Act
+  await press('Move to trash: Orchard')
+  await press('Move to trash: Lantern')
+  await press('Move to trash: Quarry')
+  await press('Move to trash: Meadow')
+
+  // Assert
+  expect(container.querySelector('h1')?.parentElement?.textContent).toBe(
+    'WorkspacesAll are in the trash.',
+  )
+  expect(listedNames()).toEqual([])
 })

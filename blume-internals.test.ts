@@ -136,6 +136,9 @@ test('each internal of Blume the site uses is imported by one file of the site, 
     'blume/components/layout/PageActions.astro': [
       'features/page-actions/PageActionsRow.astro',
     ],
+    'blume/components/layout/Pagination.astro': [
+      'components/SitePagination.astro',
+    ],
     'blume/components/layout/RootLayout.astro': ['components/SiteLayout.astro'],
     'blume/components/layout/Search.astro': ['components/SiteHeader.astro'],
     'blume/components/layout/TableOfContents.astro': [

@@ -645,6 +645,50 @@ test('chroma ladder: a hue button changes at once under reduced motion and fades
   expect(refused).toBe('0s')
 })
 
+/**
+ * How many times a press is tried before it is said to show nothing: see {@link pressedLookAt}.
+ */
+const PRESS_TRIES = 5
+
+/**
+ * Presses the mouse on a point, reads what the pressed element shows, and lets go away from the element, so that nothing is
+ * chosen.
+ *
+ * WebKit on the Linux runner lets go of `:active` a few tens of milliseconds after the mouse went down, on a label that holds
+ * a hidden radio button (a probe of run 47614976214: pressed at the first read, not pressed at the read 50 ms later, and
+ * sometimes not pressed at the first read, since the round trip of the read is as long as the press): a read that comes after
+ * the let-go says nothing about the page. So a press that shows nothing is tried again, up to {@link PRESS_TRIES} times; a
+ * page whose press shows nothing shows nothing every time, and fails.
+ *
+ * @param page - The page.
+ * @param face - The part of the button that takes the shade and the give.
+ * @param point - Where the mouse goes down.
+ * @returns The face's `filter` and `scale` of the first press that showed a shade, or of the last press when none did.
+ */
+async function pressedLookAt(
+  page: Page,
+  face: Locator,
+  point: { readonly x: number; readonly y: number },
+): Promise<{ filter: string; scale: string }> {
+  let look = { filter: 'none', scale: 'none' }
+  // One press after another, until one is seen while it is held
+  for (
+    let attempt = 0;
+    attempt < PRESS_TRIES && look.filter === 'none';
+    attempt += 1
+  ) {
+    await page.mouse.move(point.x, point.y)
+    await page.mouse.down()
+    look = await face.evaluate((element) => ({
+      filter: getComputedStyle(element).filter,
+      scale: getComputedStyle(element).scale,
+    }))
+    await page.mouse.move(point.x + 400, point.y + 400)
+    await page.mouse.up()
+  }
+  return look
+}
+
 // protects=a mouse press darkens a hue button for every reader and gives under it by 4 percent where motion is welcome; fails_when=a press shows nothing, or the give runs under reduced motion; no_claim=a touch press, and the fade to the pressed values (its own test)
 test('chroma ladder: pressing a hue button darkens it, and gives under it only where motion is welcome', async ({
   page,
@@ -659,23 +703,9 @@ test('chroma ladder: pressing a hue button darkens it, and gives under it only w
 
   // Act
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.mouse.move(middle.x, middle.y)
-  await page.mouse.down()
-  const pressed = await chipFace.evaluate((element) => ({
-    filter: getComputedStyle(element).filter,
-    scale: getComputedStyle(element).scale,
-  }))
-  await page.mouse.move(middle.x + 400, middle.y + 400)
-  await page.mouse.up()
+  const pressed = await pressedLookAt(page, chipFace, middle)
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.mouse.move(middle.x, middle.y)
-  await page.mouse.down()
-  const reduced = await chipFace.evaluate((element) => ({
-    filter: getComputedStyle(element).filter,
-    scale: getComputedStyle(element).scale,
-  }))
-  await page.mouse.move(middle.x + 400, middle.y + 400)
-  await page.mouse.up()
+  const reduced = await pressedLookAt(page, chipFace, middle)
 
   // Assert
   expect(pressed).toEqual({ filter: 'brightness(0.82)', scale: '0.96' })

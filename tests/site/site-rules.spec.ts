@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
+import { unfinishedAnimationsOf } from './animation-end.ts'
 import { axeResultsOf } from './axe-results.ts'
 import { builtAddresses, pagesInParts } from './built-pages.ts'
 import { PAGE_TREE_SELECTOR, walksPageTree } from './page-tree.ts'
@@ -22,7 +23,7 @@ test.use({ viewport: { width: 1280, height: 720 }, trace: 'off' })
 /** The time a test that opens a part of the build's pages allows for each page: its load, its islands and its checks. */
 const MS_PER_PAGE = 5_000
 
-/** How long the axe rule waits for the animations of a page to end before it names the ones that have not. */
+/** The longest an animation of a page may take to end, by its own timing, before the axe rule names it. */
 const ANIMATION_END_MS = 2_000
 
 /** The time one Tab stop of the focus test allows: the key, the browser's round trip and the read of the ring. */
@@ -1230,47 +1231,7 @@ for (const part of pagesInParts(PAGES)) {
     for (const address of part.addresses) {
       await openWhole(page, address)
       // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
-      const unsettled = await page.evaluate(async (waitMs) => {
-        const waited = document
-          .getAnimations()
-          // Only what is drawn is waited for: on an iPhone, WebKit never settles `finished` of a
-          // transition on an element that is not shown, and the test ran out of time
-          // A scroll-driven animation (a specimen's highlight that follows the scroll) finishes when the reader
-          // scrolls to the end, so waiting for it would never end
-          // nor does one that repeats for ever (the pulse of a loading state), which the page shows at every moment of its cycle
-          .filter(
-            (animation) =>
-              animation.effect instanceof KeyframeEffect &&
-              animation.effect.target?.checkVisibility() === true &&
-              Number.isFinite(
-                animation.effect.getComputedTiming().iterations,
-              ) &&
-              !(animation.timeline && 'source' in animation.timeline),
-          )
-        // An animation that has not ended after the wait would hold the test until its time ran out: it is named instead
-        await Promise.race([
-          Promise.allSettled(
-            waited.map(async (animation) => animation.finished),
-          ),
-          new Promise((resolve) => {
-            setTimeout(resolve, waitMs)
-          }),
-        ])
-        return (
-          waited
-            // An animation that finished has ended, and so has one that was cancelled (`idle`): a bar that takes a new step
-            // every 300 ms replaces the transition of the last step, and the replaced one is not an animation that never ends
-            .filter(
-              (animation) =>
-                animation.playState === 'running' ||
-                animation.playState === 'paused',
-            )
-            .map((animation) => {
-              const timing = animation.effect?.getComputedTiming()
-              return `${animation.playState} on <${animation.effect instanceof KeyframeEffect ? animation.effect.target?.localName : '?'} class="${animation.effect instanceof KeyframeEffect ? animation.effect.target?.className : ''}">, ${String(timing?.duration)} ms for ${String(timing?.iterations)} turns after ${String(timing?.delay)} ms`
-            })
-        )
-      }, ANIMATION_END_MS)
+      const unsettled = await unfinishedAnimationsOf(page, ANIMATION_END_MS)
       found.push(
         ...unsettled.map(
           (animation) => `${address}: an animation does not end: ${animation}`,

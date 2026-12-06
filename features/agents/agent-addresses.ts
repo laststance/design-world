@@ -12,6 +12,7 @@ import type { Catalog } from '../../lib/catalog.ts'
 import { markdownLink } from '../../lib/markdown.ts'
 import { sectionsWithPages } from '../../lib/section-llms.ts'
 import { SECTIONS, siteUrlFrom } from '../../lib/site.ts'
+import { addressParts } from '../indexes/index-lists.ts'
 
 /**
  * The entry whose addresses the page gives as the example of each pattern of address: its Markdown copy, its page in
@@ -23,6 +24,8 @@ const EXAMPLE_ENTRY_ID = 'drawer'
 interface AgentAddressRow {
   /** The address as the row reads it, such as `/llms.txt`. */
   readonly title: string
+  /** The address cut after each slash, which a line may break between and nowhere else. */
+  readonly titleParts: readonly string[]
   /** Where the row leads: the same address. */
   readonly address: string
   /** What the address returns, in a sentence. */
@@ -50,7 +53,7 @@ interface AgentAddressRow {
  * @example
  * ```ts
  * agentAddressRows(catalog)[0]
- * // => { title: '/llms.txt', address: '/llms.txt', note: 'Every page of the site with its one-line definition, section by section', titleStyle: '', isFile: true }
+ * // => { title: '/llms.txt', titleParts: ['/', 'llms.txt'], address: '/llms.txt', note: 'Every page of the site with its one-line definition, section by section', titleStyle: '', isFile: true }
  * ```
  */
 export function agentAddressRows(catalog: Catalog): AgentAddressRow[] {
@@ -113,6 +116,7 @@ export function agentAddressRows(catalog: Catalog): AgentAddressRow[] {
   ]
   return rows.map(([address, note]) => ({
     title: address,
+    titleParts: addressParts(address),
     address,
     note,
     titleStyle: '',

@@ -51,7 +51,9 @@ time out instead of taking its token.
 - Text contrast is at least 4.5:1; marks of state are at least 3:1 and never colour alone.
 - Controls are at least 44px high and 44px wide on a device with a touch screen (`any-pointer: coarse`, so a laptop
   with a touch screen counts), and at least 40px each way with a mouse ("Hit areas", below): the site's own, Blume's
-  rows and links, and the buttons inside a specimen (a specimen has no mouse rule of its own). A specimen
+  rows and links, and the buttons inside a specimen (a specimen has no mouse rule of its own; the buttons of the
+  specimens' dialogs, `DIALOG_BUTTON_SHAPE_CLASS`, and the bulk action bar's list buttons are 40px since the review's
+  `pr218-vl-3`, the shared 36px of the other lists waits for #299). A specimen
   keeps that size in its own window; where the stage scales the window (a fine primary pointer, as on such a laptop)
   its controls are drawn scaled with it, never under 0.85 of their size (37px), and "Open in a new tab" shows them at
   full size.
@@ -196,6 +198,10 @@ and not a list of every row on every page (the review's C1: 788 links in a page,
   FD2). A name answers a hovering pointer with the shade of a row (`--s2`, opaque), and the row or name that has the
   keyboard stands above the names (`z-index` 3 over their 2 and 1), so that its double ring, which reaches 6px past the
   row, is whole above and below even where the row is the first under a name and the last above the next.
+- **The reader's row shows its name whole.** The row of the page on screen is heavier (600), a pixel or two wider than the
+  same name at the regular weight of the rows around it, and Blume's `truncate` ended "Recognition rather than recall"
+  in an ellipsis on its own page, where every other page shows it whole. The reader's own row is never cut: a name wider
+  than the row goes on to a second line (`components/page-tree.css`; `tests/site/frame-fit.spec.ts`).
 - **The reader's row is in view.** When a page loads, after a change of page and each time the menu opens, the tree
   scrolls to the page's own row and puts it in the middle of what the stuck names leave, unless it is in view already
   (`scrollTopToReveal`). In the sidebar Blume's own script centres the row first; this moves it only where it lies
@@ -214,7 +220,7 @@ and not a list of every row on every page (the review's C1: 788 links in a page,
   that stand loose at the root and belong to the About section (Principles, For agents, the Changelog and the Licence,
   in the footer's order) are filed in a group "About", the last section, closed unless the page is in it; the home
   page has no row (the top bar's name is its link, and it is no About page). A page that is none of those stays above
-  the groups, where Blume puts it. Blume's pager and breadcrumbs keep Blume's own tree. The tree is rendered through
+  the groups, where Blume puts it. Blume's breadcrumbs keep Blume's own tree; the pager does not ("The pager", below). The tree is rendered through
   `components/SiteNavTree.astro`, the one import of Blume's `NavTree`, as the layout's `Sidebar` part and inside the
   menu.
 - **Proof.** `tests/site/page-tree.spec.ts` reads the built tree: the rows a page carries, the order of the sections and of
@@ -476,10 +482,16 @@ text on it) over its title and one meta line (kind, day, number of pieces); the 
   (the doc title step, the heading 2 step from 64rem), the sentence (17px, at most 640px wide), the day and the number of
   pieces, entries and sources in one line (14px, the third grey), then "Copy page" and "Report a problem".
 - **The pills** are the site's pills (`pill`), one for each section of the article and one each for "In the Atlas" and
-  "Read". From 40rem the row floats 12px under the top bar; below it the row stands where it is.
+  "Read", in the section track ("Patterns", "Section track"): one capsule on the third surface, which never wraps. From
+  40rem the track floats 12px under the top bar; below it the track stands where it is. A window too narrow for every
+  pill scrolls the track inside itself.
 - **The article** is one column 680px wide in the middle of the body. A piece is as wide as the body: a panel (the stage's
   corners, the second surface) with the piece in it, and under it the piece's number, its title (the sub-heading step)
   and "Try:" with the sentence that asks the reader to try it. A second-level heading comes before every piece.
+- **What comes after the article stands in its column.** "In the Atlas" and "Read" (their headings, rules and rows) are
+  680px wide in the middle of the body, where the article's words are: at 1280px they started at the body's edge, 250px
+  to the left of the words they follow (the scan's `v1-scan-P03-13`). "Keep looking" is a grid of tiles, as wide as the
+  body, as a piece is.
 - **A piece** is made of the site's own parts: the pill for a button, the focus mark of the page, 16px for a sentence, 13px
   or more for a label, a 44px target on a touch screen. A state that is on or pressed shows a check and a ring, never the
   shade alone. A piece that moves does it only for a reader who has not asked for less motion, and for one who has it
@@ -547,7 +559,9 @@ same tag (`<HomePage />`, `<AtlasAreas />`), so that the copy and the page canno
 - **The opening** holds, from the top: where the page has a section to name, the eyebrow ("Atlas"; 14px, the second grey);
   the page's one headline (the doc title step, the display step from 64rem, at most 880px wide); one sentence (17px, the
   second grey, at the measure, balanced with `text-wrap: balance` so that no last line is a word or two: a centred lead is
-  always balanced); a line of facts (14px, the third grey, a dot between facts); the search field, where the page has
+  always balanced); a line of facts (14px, the third grey, a dot between facts, and no dot at either end of a line: four
+  facts or more stand one to a line below 40rem and have no dot, since a centred line that wraps would start its second
+  line with one; `tests/site/frame-fit.spec.ts`); the search field, where the page has
   one; and the page's actions, pills 12px apart in a row in the middle, **one white pill at most**.
 - **The search field** (`features/page-opening/SearchField.astro`, shared by the home page and the "Page not found" page):
   a button in the shape of a field that says what the search dialog's own field says and opens that dialog, by the mouse,
@@ -637,7 +651,8 @@ on the page of its own entry ("Each page loads the code of its own specimen only
   pill's. Every margin, padding and gap is a step of the spacing scale, every size of type a step of the type scale and every
   time a duration of the theme.
 - **Feedback.** A hover shows only under `@media (hover: hover)`; the press shade, `filter: brightness(var(--press-brightness))`,
-  stands outside the motion block, and the stepper's buttons take it from the theme's list of controls. The knob's
+  stands outside the motion block, and the stepper's buttons and the six part names (links to their entries, which
+  answered a hover and nothing more while they were pressed, `pr251-mi-1`) take it from the theme's list of controls. The knob's
   slide, the caption's fade and the bar's fill stand under `prefers-reduced-motion: no-preference`; under reduced motion
   every state still shows.
 - **Script.** One module, `features/home/home-parts.ts`, bundled for the home page alone, with its listeners on the
@@ -808,8 +823,11 @@ What a specimen's rows, headings and introductions do when the window is narrow 
   draws only on a side that holds tabs. A press on it takes the row a page on (the first tab out of sight becomes the
   first clear one), and never switches the stage. The steps follow the tab list in the Tab order, so that a keyboard
   reader can look at the other tabs without switching the stage (the arrow keys of the tab list select as they move); a
-  step that goes, because the end of the row is reached, hands its focus to the selected tab, so that the focus is never
-  lost to the page. The row fades into the capsule's ground at an end that holds tabs, over `--space-56`, the room a step
+  step that goes, because the end of the row is reached, hands its focus to the selected tab when that tab lies whole
+  in the track and clear of the step that remains, and else to the step at the other end of the track, which is in sight
+  and takes the reader back (`focusAfterStepGone`), so that the focus is never lost to the page and never left on a tab
+  that nobody can see (the review of #244, `pr244-mi-1`: after three presses of "Show 7 later variants" the selected tab
+  lay 1331px left of the track and the row did not move). The row fades into the capsule's ground at an end that holds tabs, over `--space-56`, the room a step
   takes: a tab brought into view stops that far from the edge (`TAB_REVEAL_MARGIN_PX`), and so does the track's
   `scroll-padding`. A count alone could not be pressed and an arrow alone does not say how far, so the step is both. It
   stands over the track and takes no width from it: a step that took width as it appeared would change which tabs are out
@@ -953,6 +971,12 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   `specimens/real-names.test.ts`, which reads the files a reader sees (only the files that can hold a name are
   parsed), lists the names by kind, proves itself on one wrong specimen of each kind, and fails on an allowance that
   no longer finds its words. A new name goes in its list.
+- **A specimen names no real person either** (the review of #235, `pr235-dr-1`). A colour specimen that states the
+  method of a published simulation says what the method is ("a published physiologically-based model of colour-vision
+  deficiency, 2009, at full severity, applied in linear sRGB") and never the surnames of the paper's authors: the paper
+  is cited whole where sources stand, in the entry's `read` list, and a code comment keeps its citation
+  (`lib/colour-vision.ts`). Held by `specimens/real-names.test.ts` (the kind "author of a published method": Machado,
+  Oliveira, Fernandes); a new paper's authors go in that list.
 - Sibling variants share one fake application (`specimens/shared/`) and its sample data, so they differ only in the
   pattern itself. One exception: a set of ideas tried in a product (variants of `origin: trial`) that joins an entry
   which already has a variant of another origin runs on its own made-up application, shared inside the set. A tab
@@ -977,8 +1001,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   scheduler's suggestion, the bulk action bar) lies over the part of the window that scrolls, and a control that the Tab
   key brought into view under it stands in plain sight and covered. The controls that can come to its place keep room
   under them when the browser scrolls them into view, as much as the card's height and its distance from the window's
-  foot (`scroll-mb-48`, 12rem, for the 162px card; `scroll-mb-44` for the bulk action bar). `tests/site/specimen-keyboard.spec.ts`
-  holds it ("is not covered").
+  foot (`scroll-mb-48`, 12rem, for the 162px card; `scroll-mb-44` for the bulk action bar; `scroll-mb-56` for the
+  inspector's sheet, which is at most half the window high, on its rows and on the button of its status line: WebKit
+  scrolls a control to the nearest edge of its scroller, and the button came to rest at the sheet's top edge, with its
+  centre under the sheet, where Chromium puts it in the middle). `tests/site/specimen-keyboard.spec.ts` holds it ("is
+  not covered").
 - **A modal layer is the top layer of what the page draws.** The scrim and the popup of a dialog stand over every layer
   of the page behind them: a first layer that stays on the page under its dialog (the cookie notices' card or bar,
   `returnTo: 'first'`) is dimmed with the page and never painted over the dialog. The layers are numbered in
@@ -1045,8 +1072,14 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   its two sides ("As given", "Harmonized"); a ramp's columns carry their step numbers and its rows their hue names, 12px or
   more. The cards of each row reach from the grid's left edge to its right edge with the grid's gap, a card that would stand
   alone in half a row takes the whole row and lays its parts out by the grid's own width (a container query), and a card
-  beside a taller one is as tall as its own words. A bar that shows a share moves by `transform`, never by `width`. Proof:
-  `tests/site/colour-layout-specimens.spec.ts`.
+  beside a taller one is as tall as its own words: a grid of cards sets `align-items: start`, so that no card has more
+  than 24px of empty ground between its last line and its padding, at 342, 390, 768 and 1280px, in every state of the
+  page's choice (the review of #235, `pr235-mi-2`, `pr235-vl-1`, `pr235-wd-2`: 140 to 230px of empty card; the survey of
+  the other static specimens is #303). A table that cannot hold its columns in the stage's 342px lays each row out as a
+  stack by the width of its own card (a container query), keeps its roles in the markup and its head row (clipped,
+  never `display: none`), and says in words in front of each value what it is (`pr218-mi-1`, `pr218-wd-1`). A bar that
+  shows a share moves by `transform`, never by `width`. Proof: `tests/site/colour-layout-specimens.spec.ts` ("color
+  alias") and `tests/site/specimen-card-heights.spec.ts`.
 - A specimen that cannot load says so on its page. What a reader writes in one stays with the file it was written on.
 - **A press moves nothing under the pointer.** A press that opens, adds or inserts something (a menu, a banner of new
   items, a form) leaves in place what the reader is on and what lies below it: the room is reserved (a slot of its own
@@ -1063,6 +1096,25 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   frame and comes by `opacity` and `visibility` (a hidden one is out of the page's tree); it never goes from
   `display: none` to `block`, which pushed the text below it 26 to 91px down on four confirmation pages, and, on a card
   that the window centres, moved the pressed pill itself.
+- **A line that a press writes, and a row that a press moves, keep their room from the start** (the review of #266 and
+  #218, `pr266-mi-1`, `pr266-mi-2`). A status line that is empty at rest and takes a sentence at the first press, an error
+  line that appears under a box, and a row that leaves one list for another (a workspace to the trash and back) all push
+  what lies below them, and the button just pressed with it. The line lies in one cell of a grid over an invisible copy of
+  each sentence it can ever say (the words painted by `content: attr(data-sentence)`, so that the page holds no second
+  copy of a sentence for a reader or a test to find), so that its box is as tall as the tallest sentence at the width the
+  page has now (`specimens/shared/ReservedNote.tsx`; `specimens/shared/ReservedLines.tsx`, which keeps an icon's width in
+  front, for an error line under a box); two lists that exchange rows (a workspace to the trash and back) are as tall
+  together whichever way the rows are shared: an empty list says so beside its heading, where it adds no row, and lets go
+  of the gap a row's neighbour would have had (`empty:-mb-2`, `specimens/toast/undo-class-names.ts`). The sentences are
+  read from the model, never typed a second time.
+  What a reader types into the line is the one thing that cannot be reserved. The States key, and the
+  button that was pressed, are measured against the page's heading before and after every press, at 342, 390, 768 and
+  1280px: `tests/site/press-keeps-place.spec.ts`.
+- **A part that arrives and a part that leaves cross-fade.** A strip that a press closes and the slot that takes its
+  place (`banner--legal-strip-dismiss`) fade over 200ms on `opacity` and `visibility` under `no-preference` (the
+  strip stays drawn while it fades and is `inert` from the first frame) and swap in one frame under `reduce`; the
+  strip's close control stands at the end of its first line on a phone, as the key's sample has it, never alone on a
+  third row. Proof: `tests/site/press-keeps-place.spec.ts`.
 - **A menu that a press or a gesture opens starts closed over a page of other controls.** A variant whose menu would lie
   open on arrival over the controls it acts on starts closed (`stillState: "closed"`): the first screen is the page, and
   the menu is one gesture away and a named state of the key. Three variants had it open over other controls:
@@ -1071,6 +1123,23 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   variants arrived open, 23 of them with an overlay, 3 of those a menu. A menu that is the entry's own subject and
   covers no other control (`menu--edit`) may start open. Measured as the controls whose middle lies under a
   `role="menu"` on arrival, for every variant that arrives open: `tests/site/review-186-specimens.spec.ts`.
+- **A page whose key says "press this to watch it" arrives waiting for the press.** A run that arrives already running
+  (`stillState: "open"`) takes the press away from the reader: `spinner--sending-line-under-button` sent its own order
+  on arrival and its key said "Press Place order above to watch the send" while the button was dimmed and then gone
+  (`pr245-wd-2`). It arrives with the button lit and the status line empty (`stillState: "closed"`), the run is one press
+  away and a named, pinned state of the key, and `?state=open` still gives the run. Proof: `tests/site/found-forms-b.spec.ts`.
+- **The trigger of a modal popup stands off the five points that axe reads, and the popup is positioned fixed** (the
+  production QA of `donut-chart--palette-menu-with-ramps`). A modal Base UI popup has focus guards that are `aria-hidden`
+  and focusable by design; axe excuses them while a modal is open (`isModalOpen`: an element at least 75 per cent of the
+  window in size, positioned, that lies under all of five points: an eighth in from each corner, and the middle). Base UI
+  cuts a hole in the backdrop where the trigger is, so a trigger that covers one of the five points takes the backdrop out
+  of that stack and the guards are reported (`aria-hidden-focus`, serious): a phone's 44px trigger stood at the first point
+  (48px from the left, 105px from the top of a 390 by 844 window). A trigger on its own row at a phone's width stands at
+  the middle (`mx-auto`), clear of both side points. A popup that a specimen draws inside its page takes
+  `positionMethod="fixed"`: its first position is read before its offset parent is known, and WebKit keeps the sideways
+  scroll that the first position made (40px at 768 and 1280) after the popup has settled. Proof:
+  `tests/site/modal-popup-axe.spec.ts` (axe on arrival and with the menu open at 342, 390, 768 and 1280px in every
+  project, and as the QA opens a phone), `tests/site/found-search.spec.ts` (no sideways scroll).
 - **A phone's stage is 342px, not 390px.** The stage of an entry frames a mobile specimen at 342px (390 less the page's
   sides and the stage's own padding), and the specimen is laid out for that width: nothing runs under a control, no name
   breaks word by word, and no title of one line wraps. A row that cannot hold its parts at 342px wraps by the width of
@@ -1131,6 +1200,12 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
 - **A count in a sentence takes its noun in the singular at one.** "1 character", never "1 characters", in the status
   line, the error line and the note of a paste alike: the sentences of one specimen take their count through one
   function (`charactersWords` in `specimens/character-counter/counter-model.ts`).
+- **A column of figures is set in a face with tabular digits, in cells of one fixed width.** The sort menu's sizes and
+  ages (`pr245-mi-4`) were Albert Sans in cells that took the width of their own words, so that the digits of one row
+  stood a character off those of the next (a spread of 19.5px at 342). They are Geist Mono at 12px (`font-mono`, which a
+  specimen's document makes Geist Mono, "Typefaces") with `tabular-nums`, each in a cell of one width, the figure in a
+  right-aligned box of its own so that a unit of another length (`1 day ago`, `3 days ago`) keeps its digit in the
+  column. Proof: the sort menu's tests in `tests/site/found-onboarding.spec.ts`.
 - **Focus never falls to the page body.** A control that takes itself away or goes inactive when it is pressed (a Close
   that empties a strip) hands the focus to the control that opened the thing, or to the heading that takes its place. A
   control with nothing to do stays on the Tab path as `aria-disabled`, not `disabled`, which would drop the focus.
@@ -1159,12 +1234,16 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   code under unit test, and a test holds the literals a static specimen prints to that code's output. The page says how a
   chosen number was chosen, and a row that cannot paint a number says what it paints instead. What a specimen says an
   engine does (how a browser paints a colour outside the screen's range) is measured in Chromium, Firefox and WebKit and
-  dated on the page, and what a standard asks is said apart from what the engines do. A comparison of two rows differs
+  dated on the page, where the page says "three engines" or "one browser and another" and never names a maker
+  (`specimens/real-names.test.ts`; the review of #235 found the two rules at odds, `pr235-mi-1`), and what a standard
+  asks is said apart from what the engines do. A comparison of two rows differs
   in what it compares alone (the same hue, the same lightness). Code a specimen prints is what it shows: copying the
   printed text paints the same pixels. Proof: `tests/site/chroma-gamut-specimens.spec.ts`,
   `tests/site/palette-banding-specimens.spec.ts` and `tests/site/glass-scroll-chart-specimens.spec.ts`.
 - **A palette is judged under colour-vision simulation and in greyscale.** A specimen that shows categories states the
-  method of its simulation (Machado, Oliveira and Fernandes 2009, severity 1.0, applied in linear sRGB) and, for normal
+  method of its simulation without the names of its authors, since a specimen names no real person (a published
+  physiologically-based model of colour-vision deficiency, 2009, severity 1.0, applied in linear sRGB; the paper stands
+  in the entry's `read` list, where sources are named whole) and, for normal
   vision, deuteranopia and protanopia, the least pairwise OKLab distance (times 100; under 2 reads as one colour), and
   offers each view beside greyscale. The colours are found by a search, never by eye, and every mark carries its name
   beside it. A claim of equal lightness states the range that the painted bars measure.
@@ -1191,7 +1270,8 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   whatever is chosen (`align-self: start`, or the room of the tallest choice reserved). A code listing is set so that no
   value breaks inside (`nowrap`), at 342px too. A class name that a Tailwind utility owns (`ring`, `grid`, `container`,
   `table`) is never a specimen's own. Proof: `tests/site/glass-scroll-chart-specimens.spec.ts`,
-  `tests/site/palette-banding-specimens.spec.ts`, `tests/site/chroma-gamut-specimens.spec.ts`.
+  `tests/site/palette-banding-specimens.spec.ts`, `tests/site/chroma-gamut-specimens.spec.ts`,
+  `tests/site/found-onboarding.spec.ts` (the one-sentence splash's arrow says what it did).
 - **A specimen that plays once has a Replay button, and a motion under a second has a Speed choice.** Replay is a button
   (Enter and Space work, its name never changes) that plays the thing again from its start in one press, and
   "Four times slower" is a choice that every duration and every caption of the page follows. A caption that names a
@@ -1341,12 +1421,88 @@ press, and keeps the page's double ring on its title's words, so that focus and 
   apart: the list's rule stands above each column's first row, and every row keeps the rule under it. A phone has one.
 - Under the pointer or the keyboard the row lifts, as "Focus and motion" says: a lighter shade with a ring, an arrow at
   its end, a rise of 3px. All of it only under `prefers-reduced-motion: no-preference`.
+- A list that stands inside a section of an entry-page kind (a pick's "In the Atlas") has no rule above it and no margin:
+  the section's head draws the one rule under its heading, and a second 24px under it was a double (the scan's
+  `v1-scan-P03-9`). The list still reaches 12px past the text.
+- A row's title that is an address ("/api/docs/pages/atlas/components/drawer.json", on "For agents") is cut after each
+  slash (`addressParts` of `features/indexes/index-lists.ts`, `titleParts` of a row, a `<wbr>` after each part), so that a
+  line breaks between folders and keeps the file name whole, where it broke "drawer.j" over "son".
+- A row gives each kind of fact a line of its own (a gallery's kind is its note, its site the line of meta under it),
+  never two joined by a dot in one line: a dot that a phone's line began or ended with was a fault.
 - Words that lead into the list carry the class `list-lead`, which has them arrive before the rows, and show only while
   the list has rows; they are one paragraph, never two blocks (the home page's: "Choose an area to find a pattern. On an
   entry page, read what the thing is used for and its checks."). An empty list reads "Nothing is published yet." (see "Rules").
 - Only the words of the title carry the name that the page they open shares (`lib/shared-transitions.ts`), never the
   link, which takes a press while they move. A row whose page takes no title from it carries none: the home page's rows
   of areas ("Focus and motion").
+
+### The pager
+
+Used by: every documentation page, an entry, a decision, a pick, an exhibition, a system and the pages of About
+(`components/SitePagination.astro`, `components/site-pagination.ts`, `theme.css`). Blume draws it; the site gives it the
+two pages and the rules below.
+
+- **It follows the page tree.** Next is the row under the one the reader is on, in the order of the tree the reader sees
+  ("The page tree": the sections in the top bar's order, a group's own page before its rows, About last: Principles, For
+  agents, the Changelog, the Licence). Blume's own order lists the pages that stand loose at the root above every group
+  and sorts the groups by name, so that Next on the Licence led back up to Principles and Previous on the Galleries page
+  led to the last exhibition (the scan's `v1-scan-P03-2`, `v1-scan-P01-7`). The home page, which the tree has no row for,
+  stands first. A page the tree does not hold keeps what Blume found for it. `components/site-pagination.test.ts` holds
+  the order; `tests/site/pager.spec.ts` walks Next through the built About group.
+- **A title is read whole.** It is 17px, wraps in as many lines as it needs, and is never ended in an ellipsis (Blume's
+  `truncate` from 48rem cut "Liquid Glass, taken apart layer …") and never broken inside a word: below 40rem the two
+  cards stand one above the other, each the whole row, the page before above the page after, where two half-width cards
+  left a title 105px at 390 and broke "Complement" over "ary colors" (the scan's `v1-scan-P01-3`, `v1-scan-P03-1`). A
+  word wider than the whole card breaks where it must. A pager with one card has no empty half.
+- **The arrows keep their 16px.** A long title never squeezes them.
+- Proof: `tests/site/pager.spec.ts` reads every title's lines at 390, 768 and 1280px; `tests/site/entry-layout.spec.ts`
+  holds the arrows and the right edge.
+
+### Section track
+
+Used by: the system page's navigation (`features/system/SystemPage.astro`) and an exhibition's pills
+(`features/exhibition/ExhibitionPage.astro`), through the classes `section-nav` (the wrapper, as wide as the page, which
+takes no press where the track is not) and `section-track` (`theme.css`).
+
+- The pills of a page's sections stand in one capsule: a 1px `--line-2` border, the panel radius (`--r-panel`), the third
+  surface (`--s3`), 6px of padding, the pills 2px apart. While the track floats over the page nothing of the page shows
+  between the pills: loose pills 8px apart let the article's words and drawings show through (the scan's
+  `v1-scan-P03-3`).
+- It is one row at every width. A window too narrow for every pill scrolls the track inside itself, as the stage's tabs
+  scroll: a row of pills that wrapped took a second row from 640 to 1023px and left "Read" alone on it.
+- A pill of the track has no ground until the pointer is on it (`--s4`), and its words are the second grey.
+- The page says where the track sticks (`top` under the top bar and `z-index`); the track says nothing of it.
+- Proof: `tests/site/frame-fit.spec.ts` counts the rows of the pills of the three exhibitions and the eight systems at
+  390, 640, 768, 1023 and 1280px, and reads the track's ground.
+
+### Equal cards
+
+Used by: the principles and the tokens of a system page (`features/system/card-columns.ts`, `system-page.css`).
+
+- A set of cards that are equal in size never leaves one card alone on the last row (liquid-glass's five principles
+  stood four and one at 1280px, and two, two and one at 768px). The columns come from the number of cards (`columnsFor`,
+  `cardColumnsStyle`), with one column below 40rem and the most columns that the window holds from 40, 48, 64 and 78rem
+  (2, 3, 4 and 5): a count that divides the number of cards where there is one (four cards: two by two, or four across;
+  eight: two or four), else the largest count that leaves at least two cards in the last row (five cards: three and two,
+  or five across), else one column (three cards where only two fit).
+- Proof: `features/system/card-columns.test.ts` holds the counts, `tests/site/frame-fit.spec.ts` measures the rows of every
+  system page at 390, 768 and 1280px.
+
+### The foot of a page
+
+Used by: every page that a list of rows ends (an area's index, the licence, the Galleries page, the Changelog) and every
+page that has no headings.
+
+- **One rule stands between the page and the pager, and it is the pager's.** The last row of a list that ends the page
+  has no rule under it, as the last row of an entry page's last section has none (`theme.css`, the Changelog's own
+  rule for the last version that is not hidden by its filter). Before, a list's last rule and the pager's stood 48px
+  apart (the scan's `v1-scan-P03-8`, `v1-scan-P02-3`, "A12" again).
+- **The actions at the end of a page that has no headings** (below 1280px, in the mount at the page's end:
+  `components/PageActionsMount.astro`) stand as the rail's do, in the page's own column: a row of "Copy page" with no
+  rule above it. Blume draws a rule and padding round that block for the dropdown it usually rides in, which made three
+  rules in a row with a full-width row between them and 56px of nothing (the scan's `v1-scan-P02-3`).
+- Proof: `tests/site/page-foot.spec.ts` counts the rules between the last row and the pager of the five area indexes,
+  the licence, the Galleries page and the Changelog at 390, 768 and 1280px.
 
 ### Section head with its count
 
@@ -1499,9 +1655,16 @@ second size for reading (16px next to 17px read as a mistake, not as a rank): th
 13, 14, 17, 20, 22, 26 and 40px, and `tests/site/entry-layout.spec.ts` fails on another. The compact 16px step is
 for Geist Mono: the accessibility tree and code.
 Code inside a sentence is text to read as well: Geist Mono at the compact 16px step, never the 0.875em of the words
-around it that Blume gives it.
+around it that Blume gives it. It is one unit too: a name in code moves to the next line whole and breaks inside only where
+it is wider than the line (`display: inline-block`, with the tighter line height of code so that its box does not make
+the line higher), where a name with hyphens broke at one ("/make-interfaces-feel-" over "better" on the Changelog at
+1280px, the scan's `v1-scan-P03-12`). A table's cell is left out: an auto-sized column would shrink to one letter.
 The 14px step is for labels, controls and meta lines only; nothing goes below 13px.
-Words break into lines the way `text-wrap` says: a heading is balanced, and a block of words (a paragraph, a list item
+Words break into lines the way `text-wrap` says: a heading is balanced, except the page's headline (`h1`), which is set
+with the plain `wrap`: balancing the lines of a name with a hyphen in it broke it at the hyphen ("Hide-on-" over "scroll
+header", the scan's `v1-scan-P03-12`), and WebKit's `pretty` does the same, where the plain wrap keeps "Hide-on-scroll"
+whole whenever it fits, in the three engines. A name never breaks at a hyphen while it fits (`tests/site/frame-fit.spec.ts`:
+the headlines of Hide-on-scroll header and Aesthetic-usability effect, and the Changelog's command names). A block of words (a paragraph, a list item
 of an entry page, a definition, a table cell, a caption) is set with `pretty`, so that none ends on one word alone
 (`feedback-rules.test.ts` fails when a documentation page or an entry page leaves one of them out). A short note of
 two or three lines in a panel (the advice of the search dialog's miss state) is balanced instead, which Firefox draws
@@ -1665,8 +1828,12 @@ narrower than the measure.
 
 No page is wider than its window on a phone, measured as a phone: a window 390px wide with a touch screen (`isMobile`
 and `hasTouch`, which gives a coarse pointer). A desktop window of the same width has a fine pointer and hides a fault
-that only a coarse one shows: under `any-pointer: coarse` the links that are made 44px targets (a source's title, a
-variant's name) are `display: inline-flex`, and a flex box does not break a long word that a line of text would.
+that only a coarse one shows: under `any-pointer: coarse` the links that are made 44px targets (a variant's name) are
+`display: inline-flex`, and a flex box does not break a long word that a line of text would. A source's title is no flex
+box: it is a block of text as wide as its words (or as the column when they wrap), 44px high by its padding and its
+minimum height, with its arrow after the last word (a no-break space holds the two together). As a flex box it made the
+arrow a second item, which stood at the row's end between two lines of a wrapped title and touched the last letter of a
+short one (the scan's `v1-scan-P02-2`, 66 pages; `tests/site/frame-fit.spec.ts`).
 
 - **A long word breaks where it must.** The text that sources, entries and writers give a page (a source's title, a
   publisher, a name, an other name, a near entry, a variant's name, a check, what a thing is used for, a page's title,
@@ -1838,7 +2005,7 @@ What the browser draws itself takes the palette too (`theme.css`):
 How a control answers the reader: one rule for every control, whatever draws it: a button, a tab, a pill, a link drawn
 as a pill ("GitHub", "Open in a new tab", "Skip the specimen", "Report a problem"), Blume's search button and "Skip to
 content", a row of the page tree, a link of the footer, a row of an index, a row of the search dialog (a result, an area of
-its miss state). Its values are tokens of `theme.css`:
+its miss state), the name of a part on the home page's stage. Its values are tokens of `theme.css`:
 
 | Token                | Value  | Use                                                                       |
 | -------------------- | ------ | ------------------------------------------------------------------------- |

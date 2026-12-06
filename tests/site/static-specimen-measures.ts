@@ -143,6 +143,24 @@ function clippersAbove(
 }
 
 /**
+ * Rounds a length that the page measured to a hundredth of a pixel, and a negative one to nothing: a box that lies on a
+ * device's fraction of a pixel (an iPad's 5 px come out as 4.999999523 and an iPhone's as 5.000000953) is the length a
+ * reader sees and a test reads, and a side the ring does not reach past reports 0.
+ *
+ * @param length - A difference of two boxes, in CSS pixels.
+ * @returns The length to two decimals; 0 where it is negative.
+ *
+ * @example
+ * ```ts
+ * pixelsOf(4.999999523162842) // => 5
+ * pixelsOf(-3) // => 0
+ * ```
+ */
+function pixelsOf(length: number): number {
+  return Math.max(0, Math.round(length * 100) / 100)
+}
+
+/**
  * Judges the readings of one Tab stop: each ring that a clipping ancestor cuts by more than half a pixel (the browser's
  * own rounding), with how far on each side.
  *
@@ -157,10 +175,10 @@ function cutsAround(readings: readonly ElementReading[]): RingCut[] {
       .map(({ name, inner }) => ({
         stop: reading.name,
         clippedBy: name,
-        left: Math.max(0, inner.left - (ring?.left ?? 0)),
-        top: Math.max(0, inner.top - (ring?.top ?? 0)),
-        right: Math.max(0, (ring?.right ?? 0) - inner.right),
-        bottom: Math.max(0, (ring?.bottom ?? 0) - inner.bottom),
+        left: pixelsOf(inner.left - (ring?.left ?? 0)),
+        top: pixelsOf(inner.top - (ring?.top ?? 0)),
+        right: pixelsOf((ring?.right ?? 0) - inner.right),
+        bottom: pixelsOf((ring?.bottom ?? 0) - inner.bottom),
       }))
       .filter((cut) => Math.max(cut.left, cut.top, cut.right, cut.bottom) > 0.5)
   })

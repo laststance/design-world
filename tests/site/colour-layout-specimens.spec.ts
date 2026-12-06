@@ -23,7 +23,7 @@ interface ColourPage {
   readonly options: readonly string[]
 }
 
-/** The eight colour specimens whose layout this file holds. */
+/** The nine colour specimens whose layout this file holds. */
 const PAGES: readonly ColourPage[] = [
   {
     id: 'color-role--schemes',
@@ -83,6 +83,12 @@ const PAGES: readonly ColourPage[] = [
     name: 'color ramp',
     kind: 'opt',
     options: ['Slate', 'Indigo', 'Amber'],
+  },
+  {
+    id: 'color-alias--amber',
+    name: 'color alias',
+    kind: 'opt',
+    options: ['Light', 'Dark'],
   },
 ]
 
@@ -587,7 +593,7 @@ function contrastOf(first: string, second: string): number {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// What every one of the eight pages holds
+// What every one of the nine pages holds
 // ---------------------------------------------------------------------------------------------------------------
 
 for (const { id, name } of PAGES) {
@@ -713,25 +719,45 @@ async function ringOf(face: Locator): Promise<string> {
 }
 
 /**
+ * How many times a press is tried before it is said to show nothing: see {@link pressedLookOf}.
+ */
+const PRESS_TRIES = 5
+
+/**
  * Reads what a press shows of an option: the shade of its face, and the give of its words.
+ *
+ * WebKit on the Linux runner lets go of `:active` a few tens of milliseconds after the mouse went down, on a label that holds
+ * a hidden radio button (a probe of run 47614976214: pressed at the first read, not pressed at the read 50 ms later, and
+ * sometimes not pressed at the first read, since the round trip of the read is as long as the press): a read that comes after
+ * the let-go says nothing about the page. So a press that shows nothing is tried again, up to {@link PRESS_TRIES} times; a
+ * page whose press shows nothing shows nothing every time, and fails.
  *
  * @param page - The page that has the specimen open.
  * @param option - The option's label.
  * @param face - The part that takes the shade.
- * @returns The face's `filter`, and the `scale` of the span inside the face.
+ * @returns The face's `filter`, and the `scale` of the span inside the face, of the first press that showed a shade, or of
+ *   the last press when none did.
  */
 async function pressedLookOf(
   page: Page,
   option: Locator,
   face: Locator,
 ): Promise<{ shade: string; give: string }> {
-  await option.hover()
-  await page.mouse.down()
-  const look = await face.evaluate((element) => ({
-    shade: getComputedStyle(element).filter,
-    give: getComputedStyle(element.querySelector('span') ?? element).scale,
-  }))
-  await page.mouse.up()
+  let look = { shade: 'none', give: 'none' }
+  // One press after another, until one is seen while it is held
+  for (
+    let attempt = 0;
+    attempt < PRESS_TRIES && look.shade === 'none';
+    attempt += 1
+  ) {
+    await option.hover()
+    await page.mouse.down()
+    look = await face.evaluate((element) => ({
+      shade: getComputedStyle(element).filter,
+      give: getComputedStyle(element.querySelector('span') ?? element).scale,
+    }))
+    await page.mouse.up()
+  }
   return look
 }
 
@@ -1087,6 +1113,111 @@ test('cmyk: the key plate takes the whole of its row and stands under the two pa
         },
       ]),
     ),
+  )
+})
+
+/** What the CMYK page shows of one swatch of a pair: the words under it, and where they and the swatch stand. */
+interface SwatchReading {
+  readonly words: string
+  readonly size: number
+  readonly paint: string
+  readonly swatchLeft: number
+  readonly swatchBottom: number
+  readonly labelLeft: number
+  readonly labelTop: number
+  readonly labelHidden: boolean
+}
+
+/**
+ * Reads the two pairs of swatches of the CMYK page: the key plate's pair and the pair of the out of print gamut.
+ *
+ * @param page - The page that has the specimen open.
+ * @returns For each pair, the reading of its swatches from the left.
+ */
+async function swatchPairsOf(
+  page: Page,
+): Promise<{ plate: SwatchReading[]; gamut: SwatchReading[] }> {
+  return page.evaluate(() => {
+    const readHalf = (half: Element): SwatchReading => {
+      const swatch = half.querySelector('[aria-hidden="true"]')
+      const label = half.querySelector('.label')
+      // A swatch with no picture or no label is a fault of the page, and a read of nothing would pass
+      if (swatch === null || label === null) {
+        throw new Error('A swatch of a pair has no picture or no label.')
+      }
+      const picture = swatch.getBoundingClientRect()
+      const words = label.getBoundingClientRect()
+      return {
+        words: label.textContent,
+        size: parseFloat(getComputedStyle(label).fontSize),
+        paint: getComputedStyle(swatch).backgroundColor,
+        swatchLeft: picture.left,
+        swatchBottom: picture.bottom,
+        labelLeft: words.left,
+        labelTop: words.top,
+        labelHidden: label.closest('[aria-hidden="true"]') !== null,
+      }
+    }
+    const pairOf = (selector: string): SwatchReading[] =>
+      Array.from(document.querySelectorAll(`${selector} .half`), readHalf)
+    return { plate: pairOf('.pair'), gamut: pairOf('.gamut') }
+  })
+}
+
+/**
+ * Says whether a swatch has its label under its own left edge, at 12 px or more, readable to a screen reader.
+ *
+ * @param swatch - The swatch's reading.
+ * @returns Whether the words stand under the picture they name.
+ */
+function labelledUnderItself(swatch: SwatchReading): boolean {
+  return (
+    Math.abs(swatch.labelLeft - swatch.swatchLeft) < 1 &&
+    swatch.labelTop >= swatch.swatchBottom &&
+    swatch.size >= 12 &&
+    !swatch.labelHidden
+  )
+}
+
+// protects=each swatch of the two pairs (three inks and three inks with the key, on screen and in print) carries its own words under it, at 12 px or more and readable to a screen reader, so that the picture says which is which without the sentence beside it; fails_when=a swatch of a pair has no label, a label stands under the other swatch, a label is under 12 px or is hidden from a screen reader; no_claim=the colours the swatches paint, which the mixer's tests do not read
+test('cmyk: each swatch of the key plate and of the out of print gamut says what it is in words under it, in every window', async ({
+  page,
+}) => {
+  // Arrange
+  await openSpecimen(page, 'cmyk--ink-and-light')
+
+  // Act
+  const readings = await inEachWindow(page, async () => {
+    const { plate, gamut } = await swatchPairsOf(page)
+    const summarise = (swatches: SwatchReading[]) =>
+      swatches.map((swatch) => ({
+        words: swatch.words,
+        paint: swatch.paint,
+        underItself: labelledUnderItself(swatch),
+      }))
+    return { plate: summarise(plate), gamut: summarise(gamut) }
+  })
+
+  // Assert
+  expect(readings).toEqual(
+    inEveryWindow({
+      plate: [
+        {
+          words: 'Three inks',
+          paint: 'rgb(59, 45, 39)',
+          underItself: true,
+        },
+        {
+          words: 'Three inks and the key',
+          paint: 'rgb(11, 11, 11)',
+          underItself: true,
+        },
+      ],
+      gamut: [
+        { words: 'On screen', paint: 'rgb(0, 255, 102)', underItself: true },
+        { words: 'In print', paint: 'rgb(79, 191, 123)', underItself: true },
+      ],
+    }),
   )
 })
 
@@ -2205,5 +2336,247 @@ test('color ramp: each row of the stack names its hue and each column carries it
       namesBesideTheirRows: true,
       leastSizeIs12: true,
     }),
+  )
+})
+
+// ---------------------------------------------------------------------------------------------------------------
+// pr218-mi-1 and pr218-wd-1: the table of aliases keeps every token whole in the stage's window and a phone's
+// ---------------------------------------------------------------------------------------------------------------
+
+/** What the alias table must print in each theme: each alias, what it points at and the value it resolves to. */
+const ALIASES: Record<string, string[][]> = {
+  Light: [
+    ['color-warning', 'amber-500', '#d4890a'],
+    ['color-pending', 'amber-300', '#f0c260'],
+    ['color-warning-surface', 'amber-100', '#fbefd2'],
+  ],
+  Dark: [
+    ['color-warning', 'amber-500', '#d4890a'],
+    ['color-pending', 'amber-300', '#f0c260'],
+    ['color-warning-surface', 'amber-900', '#4d3205'],
+  ],
+}
+
+/** The gap, in px, that a name keeps from the value drawn beside it. */
+const LEAST_GAP = 16
+
+/** One token of the alias table as the page draws it: its words, the lines it is drawn on and where its first line stands. */
+interface AliasToken {
+  readonly words: string
+  readonly lines: number
+  readonly left: number
+  readonly right: number
+  readonly top: number
+  readonly bottom: number
+}
+
+/** One row of the alias table: its alias, its values that are drawn, and the words drawn in front of each value. */
+interface AliasRow {
+  readonly alias: AliasToken
+  readonly values: AliasToken[]
+  readonly labels: { words: string; right: number }[]
+}
+
+/**
+ * Reads the three rows of the alias table as they are drawn, so that a token drawn on two lines, a value that crowds
+ * its alias and a stacked row without the words that name its values show.
+ *
+ * @param page - The page that has the specimen open, with a theme chosen.
+ * @returns One reading for each row, from the top; a value of the other theme, which is not drawn, is left out.
+ */
+async function aliasRowsOf(page: Page): Promise<AliasRow[]> {
+  return page.locator('.aliases tbody tr').evaluateAll((rows) => {
+    const tokenOf = (code: Element): AliasToken => {
+      const run = document.createRange()
+      run.selectNodeContents(code)
+      const lines = Array.from(run.getClientRects())
+      const first = lines[0]
+      // A token that is drawn has a line: one with none is a fault of the page, and a read of nothing would pass
+      if (first === undefined) {
+        throw new Error('A token that is drawn has no line.')
+      }
+      return {
+        words: code.textContent,
+        lines: lines.length,
+        left: first.left,
+        right: first.right,
+        top: first.top,
+        bottom: first.bottom,
+      }
+    }
+    const isDrawn = (element: Element): boolean =>
+      element.getClientRects().length > 0
+    const labelOf = (label: Element): { words: string; right: number } => {
+      const run = document.createRange()
+      run.selectNodeContents(label)
+      return {
+        words: label.textContent,
+        right: run.getBoundingClientRect().right,
+      }
+    }
+    return rows.map((row) => {
+      const alias = row.querySelector('th code')
+      // A row without its alias is a fault of the page
+      if (alias === null) {
+        throw new Error('A row has no alias.')
+      }
+      return {
+        alias: tokenOf(alias),
+        values: Array.from(row.querySelectorAll('td code'))
+          .filter(isDrawn)
+          .map(tokenOf),
+        labels: Array.from(row.querySelectorAll('td .lab'))
+          .filter(isDrawn)
+          .map(labelOf),
+      }
+    })
+  })
+}
+
+/**
+ * Says whether a value stands clear of its alias: 16 px or more to its right on the line, or wholly under it, where a
+ * narrow card stacks the row.
+ *
+ * @param alias - The alias.
+ * @param value - A value of its row.
+ * @returns Whether the two do not crowd.
+ */
+function standsClearOf(alias: AliasToken, value: AliasToken): boolean {
+  const stacked = value.top >= alias.bottom
+  return stacked || value.left - alias.right >= LEAST_GAP
+}
+
+/**
+ * Judges one theme of the alias table: the words of each row, whether every token keeps one line, whether each value
+ * stands clear of its alias, and the words drawn in front of the values.
+ *
+ * @param rows - The rows as drawn.
+ * @returns For each row, its words, and the three judgements.
+ */
+function judgeAliasRows(rows: readonly AliasRow[]): {
+  words: string[]
+  oneLine: boolean
+  clearOfAlias: boolean
+  labels: string[]
+  labelsClearOfValues: boolean
+}[] {
+  return rows.map((row) => ({
+    words: [row.alias, ...row.values].map((token) => token.words),
+    oneLine: [row.alias, ...row.values].every((token) => token.lines === 1),
+    clearOfAlias: row.values.every((value) => standsClearOf(row.alias, value)),
+    labels: row.labels.map((label) => label.words),
+    // A stacked row names its values with words that stand 16 px or more from the value of their own line
+    labelsClearOfValues: row.labels.every((label, at) => {
+      const value = row.values[at]
+      return value !== undefined && value.left - label.right >= LEAST_GAP
+    }),
+  }))
+}
+
+// protects=every alias, step name and hex value of the alias table is drawn on one line in the stage's window, a phone, a tablet and a laptop, in the light theme and the dark one, each value stands 16 px or more from its alias (or under it, where a narrow card stacks the row), and a stacked row says "Points at" and "Resolves to" in front of its values; fails_when=#d4890a breaks to #d4890 over a, amber-500 over its number, color-warning-surface after its hyphen, the page scrolls sideways, or a stacked row has no words that name its values; no_claim=the rows' colours, which the banner's own test reads
+test('color alias: each alias, step and hex value keeps one line and stands clear of its alias in every theme, in a 342, 390, 768 and 1280 px window', async ({
+  page,
+}) => {
+  // Arrange
+  await openSpecimen(page, 'color-alias--amber')
+  const stacked = (width: number): boolean => width < 768
+
+  // Act
+  const readings = await inEachWindow(page, async () => {
+    const byTheme = await eachOption(page, ['Light', 'Dark'], async () =>
+      judgeAliasRows(await aliasRowsOf(page)),
+    )
+    return { byTheme, sideways: await scrollsSideways(page) }
+  })
+
+  // Assert
+  expect(readings).toEqual(
+    Object.fromEntries(
+      WINDOWS.map((width) => [
+        width,
+        {
+          byTheme: Object.fromEntries(
+            Object.entries(ALIASES).map(([theme, rows]) => [
+              theme,
+              rows.map((words) => ({
+                words,
+                oneLine: true,
+                clearOfAlias: true,
+                labels: stacked(width) ? ['Points at', 'Resolves to'] : [],
+                labelsClearOfValues: true,
+              })),
+            ]),
+          ),
+          sideways: false,
+        },
+      ]),
+    ),
+  )
+})
+
+// protects=the alias table is a table to a screen reader in the stage's window and in a laptop's: the table, its two row groups, its rows, its three column heads, its row heads and its cells carry their roles in the markup, and the head row is kept (clipped when a narrow card stacks the rows) and never removed; fails_when=a role is taken from the markup, so that a browser drops the table when the rows are drawn as stacks, or the head row is hidden with display, visibility or aria-hidden; no_claim=what each engine's own accessibility tree names the parts, which Playwright reads from the markup and not from the engine
+test('color alias: the table keeps its table, row, head and cell roles and its head row in the stage and a laptop window', async ({
+  page,
+}) => {
+  // Arrange
+  await openSpecimen(page, 'color-alias--amber')
+
+  // Act
+  const readings = await inEachWindow(
+    page,
+    async () => ({
+      roles: await page
+        .locator('.aliases, .aliases :is(thead, tbody, tr, th, td)')
+        .evaluateAll((parts) =>
+          parts.map(
+            (part) =>
+              `${part.tagName.toLowerCase()}:${part.getAttribute('role')}`,
+          ),
+        ),
+      heads: await page.getByRole('columnheader').allTextContents(),
+      headsHidden: await page
+        .locator('.aliases thead')
+        .evaluate(
+          (head) =>
+            getComputedStyle(head).display === 'none' ||
+            getComputedStyle(head).visibility !== 'visible' ||
+            head.closest('[aria-hidden="true"]') !== null,
+        ),
+    }),
+    [342, 1280],
+  )
+
+  // Assert
+  expect(readings).toEqual(
+    Object.fromEntries(
+      [342, 1280].map((width) => [
+        width,
+        {
+          roles: [
+            'table:table',
+            'thead:rowgroup',
+            'tr:row',
+            'th:columnheader',
+            'th:columnheader',
+            'th:columnheader',
+            'tbody:rowgroup',
+            'tr:row',
+            'th:rowheader',
+            'td:cell',
+            'td:cell',
+            'tr:row',
+            'th:rowheader',
+            'td:cell',
+            'td:cell',
+            'tr:row',
+            'th:rowheader',
+            'td:cell',
+            'td:cell',
+          ],
+          heads: ['Alias', 'Points at', 'Resolves to'],
+          headsHidden: false,
+        },
+      ]),
+    ),
   )
 })

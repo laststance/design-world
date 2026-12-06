@@ -81,7 +81,8 @@ test('lists each gallery as a row that leads out: its name as the link, what it 
     {
       title: 'First Gallery',
       address: 'https://www.first.example/',
-      note: 'Screens of shipped products · first.example',
+      note: 'Screens of shipped products',
+      meta: 'first.example',
       titleStyle: '',
       details: [
         {
@@ -97,7 +98,8 @@ test('lists each gallery as a row that leads out: its name as the link, what it 
     {
       title: 'Second Gallery',
       address: 'https://second.example/browse',
-      note: 'Components to copy · second.example',
+      note: 'Components to copy',
+      meta: 'second.example',
       titleStyle: '',
       details: [
         { label: 'Good for', text: 'Parts you preview and copy.' },

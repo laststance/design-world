@@ -106,3 +106,18 @@ test('the serializer Blume calls writes the same list, from the catalog on disk'
     '- [/llms-full.txt](https://design-world.example/llms-full.txt): The Markdown of every page in one file',
   )
 })
+
+test('cuts each address after its slashes, so that the rows break between folders and keep a file name such as drawer.json whole', () => {
+  // Arrange
+  const catalog = loadCatalog()
+
+  // Act
+  const rows = agentAddressRows(catalog)
+  const drawerJson = rows.find(
+    (row) => row.title === '/api/docs/pages/atlas/components/drawer.json',
+  )
+
+  // Assert
+  expect(rows.every((row) => row.titleParts.join('') === row.title)).toBe(true)
+  expect(drawerJson?.titleParts.at(-1)).toBe('drawer.json')
+})

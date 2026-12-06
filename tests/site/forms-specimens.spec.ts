@@ -688,3 +688,32 @@ test.describe('the four static form specimens', () => {
     await expect(disabledGroup.getByRole('radio').first()).toBeDisabled()
   })
 })
+
+test('input group shows the whole pre-filled value of each field between its addons at 342, 390, 768 and 1280 px', async ({
+  page,
+}) => {
+  // protects=a value that a group holds is never cut through a letter by its addons: the Club website field shows its whole value in the stage's 342 px window; fails_when=the field's text is wider than its box (the finding: harbour-reads cut through the r at 342 px), in any window of the table; no_claim=a value a reader types, which may be longer than the field and scrolls inside it
+  // Arrange
+  const cut: Record<string, string[]> = {}
+
+  // Act
+  // The stage's phone window, a phone, a tablet and a laptop
+  for (const width of [342, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 })
+    await openSpecimen(page, INPUT_GROUP_PAGE)
+    cut[String(width)] = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('.ig input'))
+        .filter(
+          (field): field is HTMLInputElement =>
+            field instanceof HTMLInputElement &&
+            field.value !== '' &&
+            field.scrollWidth > field.clientWidth,
+        )
+        .map((field) => field.id),
+    )
+  }
+
+  // Assert
+  expect(cut).toEqual({ '342': [], '390': [], '768': [], '1280': [] })
+  await expect(page.locator('#ig-site')).toHaveValue('harbour')
+})

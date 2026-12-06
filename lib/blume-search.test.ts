@@ -687,6 +687,51 @@ test('finds nothing for a sentence of little words even with the meaning layer, 
   expect(routes).toEqual([])
 })
 
+test('finds a page whose text has accents for a question typed without them, and a page of plain letters beside it, as the fold of ASCII text that is skipped must not hide an accent', async () => {
+  // Arrange
+  const documents = [
+    pageOf(
+      '/things/test',
+      'Test',
+      ['proof'],
+      'Die Prüfung gilt für die Straße.',
+    ),
+    pageOf(
+      '/things/plain',
+      'Plain',
+      ['proof'],
+      'The inspection holds for the street.',
+    ),
+  ]
+
+  // Act
+  const [accented] = await searchRoutes(documents, ['prufung strasse'])
+  const [plain] = await searchRoutes(documents, ['inspection street'])
+
+  // Assert
+  expect(accented).toEqual(['/things/test'])
+  expect(plain).toEqual(['/things/plain'])
+})
+
+test('indexes a word that stands many times in the text of the site the same each time, so that a page is found by it whichever page holds it first', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/first', 'First', ['hover'], 'A tip that hovers.'),
+    pageOf('/things/second', 'Second', ['hovering'], 'A tip hovering again.'),
+    pageOf('/things/third', 'Third', ['hovered'], 'Hover hover hover.'),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['hovered'])
+
+  // Assert
+  expect([...(routes ?? [])].sort()).toEqual([
+    '/things/first',
+    '/things/second',
+    '/things/third',
+  ])
+})
+
 test('puts the page that holds two of the three words of the question above a page that holds one of them in every field', async () => {
   // Arrange
   const holdsOneEverywhere = {

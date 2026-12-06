@@ -19,7 +19,9 @@ import {
   TOAST_SLOT_CLASS,
 } from './toast-class-names.ts'
 import {
-  EMPTY_LINE_CLASS,
+  EMPTY_NOTE_CLASS,
+  HEADING_ROW_CLASS,
+  LIST_CLASS,
   ROW_CLASS,
   TRASH_HEADING_CLASS,
 } from './undo-class-names.ts'
@@ -104,45 +106,48 @@ export default function UndoLinks({
   return (
     <AppScreen>
       <div className={PAGE_CLASS}>
-        <h1
-          className={PAGE_HEADING_CLASS}
-          id="workspaces-heading"
-          ref={listHeading}
-          tabIndex={-1}
-        >
-          Workspaces
-        </h1>
-        {visible.length === 0 ? (
-          <p className={EMPTY_LINE_CLASS}>Every workspace is in the trash.</p>
-        ) : (
-          <ul className="flex flex-col gap-2">
-            {visible.map((workspace) => (
-              <li className={ROW_CLASS} key={workspace.id}>
-                <span className="font-medium">{workspace.name}</span>
-                <Button
-                  aria-label={`Move to trash: ${workspace.name}`}
-                  className={QUIET_BUTTON_CLASS}
-                  data-specimen-start={
-                    workspace.id === visible[0]?.id ? '' : undefined
-                  }
-                  id={`move-${workspace.id}`}
-                  onClick={() => {
-                    // The row is leaving: the focus goes to its neighbour, or to the heading when none is left
-                    const next = neighbourOf(
-                      visible.map((item) => item.id),
-                      workspace.id,
-                    )
-                    pendingFocusId.current =
-                      next === null ? 'workspaces-heading' : `move-${next}`
-                    dispatch({ type: 'trash', id: workspace.id })
-                  }}
-                >
-                  <span className={BUTTON_WORDS_CLASS}>Move to trash</span>
-                </Button>
-              </li>
-            ))}
-          </ul>
-        )}
+        <div className={HEADING_ROW_CLASS}>
+          <h1
+            className={PAGE_HEADING_CLASS}
+            id="workspaces-heading"
+            ref={listHeading}
+            tabIndex={-1}
+          >
+            Workspaces
+          </h1>
+          {/* An empty list says so in the line of its heading, where it adds no height */}
+          {visible.length === 0 ? (
+            <p className={EMPTY_NOTE_CLASS}>All are in the trash.</p>
+          ) : null}
+        </div>
+        {/* The two lists are as tall together whichever way the four workspaces are shared, so that a move moves nothing below */}
+        <ul className={LIST_CLASS}>
+          {visible.map((workspace) => (
+            <li className={ROW_CLASS} key={workspace.id}>
+              <span className="font-medium">{workspace.name}</span>
+              <Button
+                aria-label={`Move to trash: ${workspace.name}`}
+                className={QUIET_BUTTON_CLASS}
+                data-specimen-start={
+                  workspace.id === visible[0]?.id ? '' : undefined
+                }
+                id={`move-${workspace.id}`}
+                onClick={() => {
+                  // The row is leaving: the focus goes to its neighbour, or to the heading when none is left
+                  const next = neighbourOf(
+                    visible.map((item) => item.id),
+                    workspace.id,
+                  )
+                  pendingFocusId.current =
+                    next === null ? 'workspaces-heading' : `move-${next}`
+                  dispatch({ type: 'trash', id: workspace.id })
+                }}
+              >
+                <span className={BUTTON_WORDS_CLASS}>Move to trash</span>
+              </Button>
+            </li>
+          ))}
+        </ul>
         <label className={HOLD_ROW_CLASS}>
           <input
             checked={state.isHeld}
@@ -158,34 +163,36 @@ export default function UndoLinks({
           aria-labelledby="trash-heading"
           className="flex flex-col gap-2"
         >
-          <h2
-            className={TRASH_HEADING_CLASS}
-            id="trash-heading"
-            ref={trashHeading}
-            tabIndex={-1}
-          >
-            Trash ({trashed.length})
-          </h2>
-          {trashed.length === 0 ? (
-            <p className={EMPTY_LINE_CLASS}>The trash is empty.</p>
-          ) : (
-            <ul className="flex flex-col gap-2">
-              {trashed.map((workspace) => (
-                <li className={ROW_CLASS} key={workspace.id}>
-                  <span className="font-medium">{workspace.name}</span>
-                  <Button
-                    aria-label={`Put back: ${workspace.name}`}
-                    className={QUIET_BUTTON_CLASS}
-                    onClick={() => {
-                      restore(workspace.id)
-                    }}
-                  >
-                    <span className={BUTTON_WORDS_CLASS}>Put back</span>
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          )}
+          <div className={HEADING_ROW_CLASS}>
+            <h2
+              className={TRASH_HEADING_CLASS}
+              id="trash-heading"
+              ref={trashHeading}
+              tabIndex={-1}
+            >
+              Trash ({trashed.length})
+            </h2>
+            {/* An empty trash says so in the line of its heading, where it adds no height */}
+            {trashed.length === 0 ? (
+              <p className={EMPTY_NOTE_CLASS}>The trash is empty.</p>
+            ) : null}
+          </div>
+          <ul className={LIST_CLASS}>
+            {trashed.map((workspace) => (
+              <li className={ROW_CLASS} key={workspace.id}>
+                <span className="font-medium">{workspace.name}</span>
+                <Button
+                  aria-label={`Put back: ${workspace.name}`}
+                  className={QUIET_BUTTON_CLASS}
+                  onClick={() => {
+                    restore(workspace.id)
+                  }}
+                >
+                  <span className={BUTTON_WORDS_CLASS}>Put back</span>
+                </Button>
+              </li>
+            ))}
+          </ul>
         </section>
         <div className={TOAST_SLOT_CLASS}>
           <div className={LIVE_BOX_CLASS} role="status">

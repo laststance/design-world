@@ -168,6 +168,23 @@
         <p class="hint">The figures would show here.</p>
       </details>
       <p class="note">Tab puts a ring round the control.</p>
+      <h2 class="state">Table control, press (held on)</h2>
+      <details class="data">
+        <summary inert class="is-hover is-active">
+          <svg
+            class="chev"
+            viewBox="0 0 12 12"
+            width="12"
+            height="12"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M4 2l4 4-4 4" /></svg
+          ><span>Show the figures as a table</span>
+        </summary>
+        <p class="hint">The figures would show here.</p>
+      </details>
+      <p class="note">A press darkens the whole row.</p>
     </section>
   </div>
   <p class="note">
@@ -318,8 +335,10 @@
   .sp .data summary.is-hover {
     background: #2a2a2a;
   }
-  .sp .data summary:active {
-    background: #343434;
+  /* A press darkens the whole control by the site's own shade (--press-brightness), for every reader: lighter than the hover it would read as a stronger hover */
+  .sp .data summary:active,
+  .sp .data summary.is-active {
+    filter: brightness(0.82);
   }
   .sp .data summary:focus-visible,
   .sp .data summary.is-focus {

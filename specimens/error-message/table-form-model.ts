@@ -280,6 +280,32 @@ export function validatePart(part: Part, value: string): string {
 }
 
 /**
+ * Lists the lines that the area under a part's box keeps room for: one line, holding every sentence the part can say as
+ * the page writes it ("Error: ..."), or none for a part that may stay empty. {@link TableRow} reserves the room of them,
+ * so that the press on Send membership that brings the sentences moves nothing under it.
+ *
+ * @param part - The part.
+ * @returns One line with the part's sentences, or no line.
+ *
+ * @example
+ * ```ts
+ * reservedSentencesOf(partOf('post-area')) // => [['Error: Enter part 1 of the postcode.', 'Error: Part 1 of the postcode is 2 digits.']]
+ * reservedSentencesOf(partOf('club')) // => []
+ * ```
+ */
+export function reservedSentencesOf(part: Part): string[][] {
+  // A part that may stay empty is never wrong, so it keeps no room
+  if (!part.isRequired) {
+    return []
+  }
+  return [
+    [part.missing, part.tooShort]
+      .filter((words) => words !== '')
+      .map((words) => `Error: ${words}`),
+  ]
+}
+
+/**
  * Gives a record that holds an empty string for every part.
  *
  * @returns A fresh record, which the caller may fill.

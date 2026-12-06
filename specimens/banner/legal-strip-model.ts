@@ -37,6 +37,11 @@ const NOTE_WORDS: Readonly<Record<StripNote, string>> = {
     'Loaded again. The strip is there, because nobody closed it.',
 }
 
+/** Every sentence the note line can say, so that the line keeps the room of the longest at the width the page has. */
+export const NOTE_SENTENCES: readonly string[] = Object.values(
+  NOTE_WORDS,
+).filter((words) => words !== '')
+
 /**
  * Makes the state the legal strip's page starts in.
  *

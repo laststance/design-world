@@ -18,14 +18,14 @@
     - paragraph: "For example: Second floor"
   - region "States":
     - heading "States" [level=2]
-    - paragraph: "Only the rows that must be filled carry the badge, and it sits in the label cell, so the badges line up down one edge. The badge is text and the box has the required attribute, so a screen reader says it too. Each look is held still here and named, drawn as it stands on a phone: the label cell above the box, with the badge beside the label."
+    - paragraph: "Only the rows that must be filled carry the badge, and it sits in the label cell. Beside the box the badges line up down one edge of the cell; on a phone the cell stands above the box and the badge follows its label. The badge is text and the box has the required attribute, so a screen reader says it too. Each look is held still here and named, drawn as it stands on a phone: the label cell above the box, with the badge beside the label."
     - list:
       - listitem:
         - heading "Optional row" [level=3]
         - paragraph: "No badge and nothing else: the row that may stay empty is quiet."
       - listitem:
         - heading "Required row" [level=3]
-        - paragraph: A red badge with the word Required at the edge of the label cell.
+        - paragraph: A red badge with the word Required, right after its label. Beside the box, it stands at the edge of the label cell.
       - listitem:
         - heading "Hover" [level=3]
         - paragraph: The edge of the box under the pointer turns lighter.

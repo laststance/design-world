@@ -738,6 +738,50 @@ test("Blume's search puts a name typed alone in tiers (the page it names, a page
   })
 })
 
+/** The installed Blume's Latin folding, which the index and the dialog's marks both read. */
+const BLUME_SEARCH_FOLD = new URL(
+  '../node_modules/blume/src/search/fold.ts',
+  import.meta.url,
+)
+
+test("Blume's search builds its index with each distinct word folded once, each text tokenized once for the two sets of a page's terms, and the fold of ASCII text skipped, so that the build is faster and the index is the same", () => {
+  // Arrange
+  const index = readFileSync(BLUME_SEARCH_INDEX, 'utf8')
+  const fold = readFileSync(BLUME_SEARCH_FOLD, 'utf8')
+
+  // Act
+  const reading = {
+    foldsADistinctWordOnce: index.includes(
+      'const termsOfWord = (piece: string): readonly string[] => {',
+    ),
+    keepsTheOrderOfTheTerms: index.includes(
+      'for (const term of termsOfWord(piece)) {\n          tokens.add(term);',
+    ),
+    leavesAWordBeingTypedToTheFold: index.includes(
+      'addWordTerms(tokens, foldSpelling(foldPlural(piece)), true);',
+    ),
+    boundsTheMemo: index.includes(
+      'if (wholeWordTerms.size >= WHOLE_WORD_MEMO_LIMIT) {',
+    ),
+    tokenizesATextOnceForBothSets: index.includes(
+      'const fullTerms = new Set(headTerms);',
+    ),
+    skipsTheFoldOfAscii: fold.includes(
+      'ASCII_ONLY.test(lowered)\n    ? lowered',
+    ),
+  }
+
+  // Assert
+  expect(reading).toEqual({
+    foldsADistinctWordOnce: true,
+    keepsTheOrderOfTheTerms: true,
+    leavesAWordBeingTypedToTheFold: true,
+    boundsTheMemo: true,
+    tokenizesATextOnceForBothSets: true,
+    skipsTheFoldOfAscii: true,
+  })
+})
+
 test("Blume's search dialog marks a question typed in Japanese through the English words it is asked as, never a direction or a joining word, and leaves an entry's lines for agents out of the preview", () => {
   // Arrange
   const marks = readFileSync(BLUME_SEARCH_MARKS, 'utf8')

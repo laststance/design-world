@@ -6,7 +6,7 @@
   - text: Deposit $
   - textbox "Deposit": "25"
   - text: .00 Club website https://
-  - textbox "Club website": harbour-reads
+  - textbox "Club website": harbour
   - text: .example
   - heading "Icon addon" [level=2]
   - paragraph: "The icon is drawn, not read: the label says what the field is for."

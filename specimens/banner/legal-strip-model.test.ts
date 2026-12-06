@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 
 import {
+  NOTE_SENTENCES,
   initialStripState,
   noteWords,
   stripReducer,
@@ -72,4 +73,19 @@ test('a press on a link of the strip changes no choice and says the page stays w
   expect(noteWords(afterLink.note)).toBe(
     'The page stays where it is. A real link opens that document.',
   )
+})
+
+test('the room of the note line is kept for the five sentences the page can say, and for no empty one', () => {
+  // Arrange
+  const expectedCount = 5
+
+  // Act
+  const sentences = NOTE_SENTENCES
+
+  // Assert
+  expect(sentences).toHaveLength(expectedCount)
+  expect(sentences).toContain(
+    'Loaded again. The strip stays closed, because the choice was remembered.',
+  )
+  expect(sentences).not.toContain('')
 })
