@@ -205,6 +205,47 @@ for (const { address, kinds } of PAGES.slice(1)) {
   }
 }
 
+// A card: protects = a held press on a drawn select darkens it in every engine, whether the engine keeps the select's `:active`
+// (WebKit, Firefox) or hands the press to the browser's own picker and ends it (Chromium: the review's FD6, `filter: none`
+// and `:active` false for as long as the button was held); fails_when = a held press shows no shade in one engine; no_claim =
+// the value of the shade (`feedback-rules.test.ts`), and the picker itself, which the page cannot be photographed with.
+test(
+  'a held press on the drawn select darkens it to 0.82, in the engine that keeps :active and in the one that gives the press to its own picker',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await openWhole(page, '/exhibitions/easing-twelve-curves')
+    const control = page.locator('select.drawn-select').first()
+    await control.scrollIntoViewIfNeeded()
+    const grip = await gripOf(control)
+    await page.mouse.move(grip.x, grip.y)
+    await page.waitForTimeout(FEEDBACK_SETTLED_MS)
+    const filterOfControl = async (): Promise<string> =>
+      control.evaluate((element) => getComputedStyle(element).filter)
+    const filterUnderPointer = await filterOfControl()
+
+    // Act
+    await page.mouse.down()
+    await page.waitForTimeout(FEEDBACK_SETTLED_MS)
+    const filterWhileHeld = await filterOfControl()
+    await page.mouse.up()
+    // The picker a press opens is shut again, and the select comes back to what it was
+    await page.keyboard.press('Escape')
+    await control.evaluate((element) => {
+      element.blur()
+    })
+    await page.mouse.move(2, 2)
+    await page.waitForTimeout(FEEDBACK_SETTLED_MS)
+    const filterAtRest = await filterOfControl()
+
+    // Assert
+    expect(filterUnderPointer).toBe('none')
+    expect(filterWhileHeld).toBe('brightness(0.82)')
+    expect(filterAtRest).toBe('none')
+  },
+)
+
 // A card: protects = the give of a pressed range stands only where motion is welcome, and its shade for every reader (the
 // give is a scale of the thumb, which `prefers-reduced-motion: reduce` must not move); fails_when = the pressed range looks
 // the same with and without a preference for reduced motion (no give), or the range at rest differs between the two; no_claim

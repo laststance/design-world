@@ -15,9 +15,14 @@ interface ConsentSwitchProps {
   readonly isStart?: boolean
 }
 
-/** The switch's button: a 56px by 40px target (44px on a touch screen) round the drawn track, with the ring of the keyboard. */
+/**
+ * The switch's button: a 56px by 40px target (44px on a touch screen) round the drawn track, with the ring of the
+ * keyboard. Its ground is the answer to a mouse: a soft shade under a hover, a darker one while pressed (never a
+ * movement alone), and it eases between them where motion is welcome. A switch that is fixed on shows them too: it is a
+ * control a reader can point at and press, and it says by its words that a press changes nothing.
+ */
 const SWITCH_CLASS =
-  'group relative inline-flex h-10 any-pointer-coarse:h-11 w-14 shrink-0 items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900'
+  'group relative inline-flex h-10 any-pointer-coarse:h-11 w-14 shrink-0 items-center justify-center rounded-lg hover:bg-black/5 active:bg-black/15 motion-safe:transition-colors motion-safe:duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900'
 
 /** The track: an outline when off, filled when on, and a lighter grey when fixed on. */
 const TRACK_CLASS =

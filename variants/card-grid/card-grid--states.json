@@ -11,5 +11,10 @@
   "stillState": "closed",
   "position": 1,
   "specimen": "card-grid/states.html",
-  "areaCover": true
+  "areaCover": true,
+  "areaCrop": {
+    "x": 96,
+    "y": 144,
+    "width": 416
+  }
 }

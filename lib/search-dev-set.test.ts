@@ -488,7 +488,7 @@ test('the definition of Primary color shares no run of four words with the two s
 
   // Assert
   expect(entry?.definition).toBe(
-    'The hue a design system ranks first: its tints, shades and state colours derive from it, its ready-made components use it unless told otherwise, and so it stands for the product.',
+    'The primary colour of a design system is its main hue, the one its tints, shades and state colours are made from and its ready-made components use unless told otherwise.',
   )
   expect(run).toBeUndefined()
 })

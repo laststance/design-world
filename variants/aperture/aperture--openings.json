@@ -10,5 +10,10 @@
   "movesByItself": false,
   "stillState": "closed",
   "specimen": "aperture/openings.html",
-  "areaCover": true
+  "areaCover": true,
+  "areaCrop": {
+    "x": 324,
+    "y": 192,
+    "width": 320
+  }
 }

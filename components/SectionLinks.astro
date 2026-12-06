@@ -135,6 +135,19 @@ const { links, variant } = Astro.props
     letter-spacing: -0.015em;
   }
 
+  /* A phone on its side holds the sections in a column of their own (MobileNav.astro, theme.css): seven rows of 44px, one
+     under another, with the room that a focus mark asks for above and under them: the 326px that a window of 390px
+     leaves under the bar hold all seven, and a lower window scrolls the column. */
+  @media (36rem <= width < 64rem) and (height < 30rem) {
+    .menu ul {
+      gap: 0;
+    }
+
+    .menu a {
+      min-height: 44px;
+    }
+  }
+
   /* "You are here" keeps its heavier type at the sub-heading's size too. */
   .menu a[aria-current] {
     font-weight: 600;

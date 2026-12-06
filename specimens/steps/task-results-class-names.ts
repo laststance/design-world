@@ -48,9 +48,14 @@ export const KIND_TONE: Readonly<
   skipped: { sentence: 'text-neutral-600', result: 'text-neutral-600' },
 }
 
-/** The chip inside a sentence: the place a step works in, a drawn mark and its name. */
+/**
+ * The chip inside a sentence: the place a step works in, a drawn mark and its name. It is 26px tall in a line of 28px and
+ * hangs from the top of the line (`align-top`), moved down a pixel to stand in the middle (`top-px`, which moves what is
+ * drawn and no box). `align-middle` stood the chip on a line that each machine measured its own way, from the height of
+ * the letters' x, and a line came out a pixel taller on one machine than on the other.
+ */
 export const CHIP_CLASS =
-  'mx-0.5 inline-flex items-center gap-1.5 rounded-md border border-neutral-300 bg-white px-2 py-0.5 align-middle text-sm leading-5 font-medium text-neutral-800'
+  'relative top-px mx-0.5 inline-flex items-center gap-1.5 rounded-md border border-neutral-300 bg-white px-2 py-0.5 align-top text-sm leading-5 font-medium text-neutral-800'
 
 /** The mark of a chip: a rounded square with a letter, in a colour of its own. */
 export const CHIP_MARK_CLASS =
