@@ -2,7 +2,7 @@
   - 'heading "HUD panel: a bar that grows into a tray" [level=1]'
   - paragraph: The settings button makes the floating bar itself grow upward into a tray of tiles, sliders and buttons. The same surface changes shape.
   - heading "Rest" [level=2]
-  - paragraph: "Press the settings button: the bar itself grows upward into a tray. Switches become big tiles that show On or Off at a glance, values become sliders, and actions become buttons. No new window appears. Press the button again to shrink it."
+  - paragraph: "Press the settings button: the bar itself grows upward into a tray. Switches become big tiles that show On or Off at a glance, values become sliders, and actions become buttons. No new window appears. Press the button again to shrink it. Stop ends the session and becomes Start; the transcript button shows the last lines under the bar."
   - group "Cueboard bar that grows into a tray":
     - group "Settings tray":
       - checkbox "Transcript On" [checked]
@@ -29,10 +29,10 @@
     - button "Stop"
   - heading "Folded" [level=2]
   - paragraph: "With the settings folded away the bar holds only what a running session needs: its state, the transcript and one red Stop."
-  - group "Cueboard bar that grows into a tray, folded":
+  - group "Cueboard bar, tray folded":
     - text: Running
     - button "Show transcript"
-    - checkbox "Settings tray"
+    - button "Settings"
     - button "Stop"
   - heading "Hover" [level=2]
   - paragraph: The control under the pointer brightens. The second bar holds the settings button hovered.

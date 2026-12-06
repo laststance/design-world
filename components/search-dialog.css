@@ -11,6 +11,24 @@
   backdrop-filter: none;
 }
 
+/* The dialog's own sizes (DESIGN.md, "Search"): how tall it grows where a mouse is the main pointer, how many rows of
+   filter chips its box shows whole, and how high the fade at that box's foot is. */
+[data-blume-search-dialog] {
+  --search-dialog-height: 48rem;
+  --search-dialog-share: 94dvh;
+  --search-chip-rows: 2;
+  --search-fade: var(--space-12);
+}
+
+/* With a mouse as the main pointer, in a window as wide as Blume's `sm` (below it the dialog keeps its 8vh top margin, which
+   a taller box would carry out of the window), the list gets the room the window has: a share of the window up to a
+   height. A finger as the main pointer keeps Blume's 480px, since a soft keyboard covers the lower part of its window. */
+@media (pointer: fine) and (width >= 40rem) {
+  [data-blume-search-dialog] {
+    height: min(var(--search-dialog-height), var(--search-dialog-share));
+  }
+}
+
 /* What lies behind it is dimmed to black at 0.72: on a laptop the page stays a dim context beside the dialog. */
 [data-blume-search-dialog]::backdrop {
   background: color-mix(in srgb, var(--bg) 72%, transparent);
@@ -28,9 +46,14 @@
 /* The field is a field: its double focus ring has the corners of a field (`--r-card`), between the round "Close" pill
    and the panel's corners, and its words stand clear of them. Blume gives it no corners and no room at its sides. */
 [data-blume-search-input] {
-  min-height: 32px;
+  min-height: var(--hit-mouse);
   padding-inline: var(--space-12);
   border-radius: var(--r-card);
+}
+
+/* The header holds the field at a mouse's 40px (a finger's 44px, below) with 8px above and below it. */
+[data-blume-search-dialog] div:has(> [data-blume-search-input]) {
+  padding-block: var(--space-8);
 }
 
 /* The field's hint is a tertiary text, as the second surface holds it at 5.28:1. */
@@ -159,14 +182,50 @@
   display: none;
 }
 
-/* A device with a touch screen (any pointer): every control of the dialog is a 44px target. The field is 44px high and
-   the chips are, so the chip row and the header's padding follow; a row is 44px high with room above and below its
-   words. */
-@media (any-pointer: coarse) {
-  [data-blume-search-dialog] div:has(> [data-blume-search-input]) {
-    padding-block: var(--space-8);
+/* A row of the list is a mouse's 40px target (--hit-mouse); a row with no excerpt, an area, centres its one line in it. */
+[data-blume-search-results] [role='option'] {
+  min-height: var(--hit-mouse);
+}
+
+[data-blume-search-results] [role='option']:not(:has(.line-clamp-2)) {
+  align-items: center;
+}
+
+/* With no touch screen the filter chips are 40px (--hit-mouse), as every pill is, and wrap in a box that holds
+   --search-chip-rows whole rows and the top of the next, which fades out into the panel. A chip has 8px above it, the
+   first row's room under the box's rule and every other row's gap, and no padding stands above the box's first row, so
+   that the box rests on a row's top (scroll snap, `start` with the same 8px) with the row before it wholly out of
+   sight, never a sliver of it. The box is two rows of chips and an 8px room under, and the padding under the last row is
+   as high as the fade and that room: the next row's top lies in the fade, and at the end of the box the last row
+   stands above it. A row or two of chips take only what they need. The wheel and the Tab key bring the other rows in. */
+@media not (any-pointer: coarse) {
+  [data-blume-search-filters] {
+    box-sizing: content-box;
+    gap: 0 var(--space-4);
+    max-height: calc(
+      var(--search-chip-rows) * (var(--hit-mouse) + var(--space-8))
+    );
+    padding-block: 0 calc(var(--search-fade) + var(--space-8));
+    scroll-padding-block-start: var(--space-8);
+    scroll-snap-type: y mandatory;
+    mask-image: linear-gradient(
+      to bottom,
+      var(--bg) calc(100% - var(--search-fade)),
+      transparent
+    );
   }
 
+  [data-blume-search-filters] button {
+    min-height: var(--hit-mouse);
+    margin-block-start: var(--space-8);
+    padding-inline: var(--space-14);
+    scroll-snap-align: start;
+  }
+}
+
+/* A device with a touch screen (any pointer): every control of the dialog is a 44px target. The field is 44px high and
+   the chips are, so the chip row follows; a row is 44px high with room above and below its words. */
+@media (any-pointer: coarse) {
   [data-blume-search-input] {
     min-height: 44px;
   }
