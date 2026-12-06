@@ -13,8 +13,10 @@ import { mayHold } from './text-words.ts'
  * iPhone and iPad jobs would have failed the same way. `playwright.config.ts` leaves the tests that say `@chromium` out of
  * the four other projects, and this file fails on a test that launches a browser by name without it.
  *
- * Only `@chromium` can keep a test to a browser's project: no tag leaves a test out of every project but Firefox or
- * WebKit, so a test that launches either of them has no way to pass, which is the rule's point.
+ * Only `@chromium` can keep a test to a browser's project by that browser's name. A test that starts Firefox or WebKit
+ * by name has no way to pass: no tag leaves it out of every other project. A test that needs Firefox's own preferences
+ * starts the project's own browser (`playwright[browserName].launch(...)`) under `@firefox` instead, which
+ * `playwright.config.ts` leaves out of the four other projects.
  */
 
 /** The folder of the Playwright specs of the five projects. */
@@ -126,6 +128,7 @@ function browsersStartedUnder(
     }
     // A call of a helper that starts a browser
     if (ts.isCallExpression(child) && ts.isIdentifier(child.expression)) {
+      // Each type that helper starts
       for (const type of launchers.get(child.expression.text) ?? []) {
         started.add(type)
       }
@@ -151,6 +154,7 @@ function launchersOf(
   // Each round may find a function that calls the ones found in the round before; it ends when a round finds none
   while (isGrowing) {
     isGrowing = false
+    // Each function of the spec
     for (const [name, fn] of functions) {
       const started = browsersStartedUnder(fn, launchers)
       // A function that starts a type no round has seen it start yet
@@ -248,7 +252,7 @@ function untaggedLaunchesIn(file: string, text: string): string[] {
         )
         const title = node.arguments[0]?.getText().slice(0, 60) ?? ''
         found.push(
-          `${file}:${String(line + 1)} ${title} starts ${type} ${isOnlyKeptByTag ? 'without @chromium' : 'and no tag keeps a test to its project'}`,
+          `${file}:${String(line + 1)} ${title} starts ${type} ${isOnlyKeptByTag ? 'without @chromium' : "and no tag keeps a test to its project: start the project's own browser with playwright[browserName]"}`,
         )
       }
       return
@@ -311,8 +315,8 @@ test('a test that starts Chromium by name without @chromium is found, directly, 
     "wrong.spec.ts:6 'a tap on the button works' starts chromium without @chromium",
     "wrong.spec.ts:9 'a tap on the switch works' starts chromium without @chromium",
     "wrong.spec.ts:12 'a tap on the chip works' starts chromium without @chromium",
-    "wrong.spec.ts:15 'a swipe works' starts firefox and no tag keeps a test to its project",
-    "wrong.spec.ts:18 'a pinch works @chromium' starts webkit and no tag keeps a test to its project",
+    "wrong.spec.ts:15 'a swipe works' starts firefox and no tag keeps a test to its project: start the project's own browser with playwright[browserName]",
+    "wrong.spec.ts:18 'a pinch works @chromium' starts webkit and no tag keeps a test to its project: start the project's own browser with playwright[browserName]",
   ])
 })
 
