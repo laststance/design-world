@@ -2,7 +2,7 @@
   <h1>Line chart</h1>
   <p class="lead">
     One made-up series of paid invoices over five weeks, drawn eight ways. Hover
-    a point or Tab to it to read its value.
+    a point, tap it or Tab to it to read its value.
   </p>
   <div class="grid">
     <section class="cell">
@@ -26,7 +26,7 @@
     <section class="cell">
       <h2 class="state">Hover point</h2>
       <p class="note">
-        Hover a point or Tab to it: it grows and a label shows its value.
+        Hover, tap or Tab to a point: it grows and a label shows its value.
       </p>
       <div class="chart">
         <svg
@@ -35,26 +35,35 @@
           aria-label="Line chart of invoices paid per week: 4, 6, 5, 9, 10"
         >
           <path class="axl" d="M0,90H200" />
-          <polyline
-            class="ln1"
-            points="20,58 60,42 100,50 140,18 180,10"
-          /></svg
-        ><button type="button" class="pt p1">
-          <span class="vh">Week 1: 4 paid</span
-          ><span class="tip" aria-hidden="true">Wk 1: 4 paid</span></button
-        ><button type="button" class="pt p2">
-          <span class="vh">Week 2: 6 paid</span
-          ><span class="tip" aria-hidden="true">Wk 2: 6 paid</span></button
-        ><button type="button" class="pt p3">
-          <span class="vh">Week 3: 5 paid</span
-          ><span class="tip" aria-hidden="true">Wk 3: 5 paid</span></button
-        ><button type="button" class="pt p4">
-          <span class="vh">Week 4: 9 paid</span
-          ><span class="tip" aria-hidden="true">Wk 4: 9 paid</span></button
-        ><button type="button" class="pt p5">
-          <span class="vh">Week 5: 10 paid</span
-          ><span class="tip" aria-hidden="true">Wk 5: 10 paid</span>
-        </button>
+          <polyline class="ln1" points="20,58 60,42 100,50 140,18 180,10" />
+        </svg>
+        <div
+          class="pts"
+          role="radiogroup"
+          aria-label="Invoices paid in each week"
+        >
+          <label class="pt p1"
+            ><input class="vh" type="radio" name="lc-week" /><span class="vh"
+              >Week 1: 4 paid</span
+            ><span class="tip" aria-hidden="true">Wk 1: 4 paid</span></label
+          ><label class="pt p2"
+            ><input class="vh" type="radio" name="lc-week" /><span class="vh"
+              >Week 2: 6 paid</span
+            ><span class="tip" aria-hidden="true">Wk 2: 6 paid</span></label
+          ><label class="pt p3"
+            ><input class="vh" type="radio" name="lc-week" /><span class="vh"
+              >Week 3: 5 paid</span
+            ><span class="tip" aria-hidden="true">Wk 3: 5 paid</span></label
+          ><label class="pt p4"
+            ><input class="vh" type="radio" name="lc-week" /><span class="vh"
+              >Week 4: 9 paid</span
+            ><span class="tip" aria-hidden="true">Wk 4: 9 paid</span></label
+          ><label class="pt p5"
+            ><input class="vh" type="radio" name="lc-week" /><span class="vh"
+              >Week 5: 10 paid</span
+            ><span class="tip" aria-hidden="true">Wk 5: 10 paid</span></label
+          >
+        </div>
       </div>
       <div class="axis" aria-hidden="true">
         <span>Wk 1</span><span>Wk 2</span><span>Wk 3</span><span>Wk 4</span
@@ -387,6 +396,11 @@
     align-items: center;
     gap: 8px;
   }
+  /* The points stand over the chart as five choices of one group: a tap, a click and the arrow keys each choose one, and a chosen point keeps its label */
+  .sp .pts {
+    position: absolute;
+    inset: 0;
+  }
   .sp .pt {
     position: absolute;
     display: block;
@@ -398,6 +412,16 @@
     border-radius: 50%;
     background: none;
     cursor: pointer;
+  }
+  .sp .pt input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
   }
   .sp .pt::after {
     content: '';
@@ -411,7 +435,8 @@
     background: #7cb7ff;
     box-shadow: 0 0 0 2px #0a0a0a;
   }
-  .sp .pt:focus-visible::after,
+  .sp .pt:has(> input:focus-visible)::after,
+  .sp .pt:has(> input:checked)::after,
   .sp .pt.is-hover::after {
     background: #f5f5f5;
     box-shadow:
@@ -426,7 +451,7 @@
         0 0 0 5px #7cb7ff;
     }
   }
-  .sp .pt:focus-visible {
+  .sp .pt:has(> input:focus-visible) {
     outline: 3px solid #7cb7ff;
     outline-offset: 0;
   }
@@ -446,7 +471,8 @@
     line-height: 1.5;
     white-space: nowrap;
   }
-  .sp .pt:focus-visible .tip,
+  .sp .pt:has(> input:focus-visible) .tip,
+  .sp .pt:has(> input:checked) .tip,
   .sp .pt.is-hover .tip {
     display: block;
   }
@@ -454,6 +480,20 @@
     .sp .pt:hover .tip {
       display: block;
     }
+    /* While the pointer is on one point, the label of the chosen one gives way, so that two labels never overlap */
+    .sp .pts:has(.pt:hover) .pt:not(:hover) .tip {
+      display: none;
+    }
+  }
+  /* The labels of the first and the last point stand inside the card: they hang from the point's own box and not from its middle */
+  .sp .p1 .tip {
+    left: 0;
+    transform: none;
+  }
+  .sp .p5 .tip {
+    left: auto;
+    right: 0;
+    transform: none;
   }
   .sp .p1 {
     left: 10%;
@@ -500,11 +540,7 @@
 
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
   @media (prefers-reduced-motion: no-preference) {
-    .sp button.pt.p1,
-    .sp button.pt.p2,
-    .sp button.pt.p3,
-    .sp button.pt.p4,
-    .sp button.pt.p5 {
+    .sp label.pt {
       transition:
         filter 150ms ease-out,
         background-color 150ms ease-out,
@@ -514,11 +550,7 @@
     }
   }
 
-  .sp button.pt.p1:active:not(:disabled, [aria-disabled='true']),
-  .sp button.pt.p2:active:not(:disabled, [aria-disabled='true']),
-  .sp button.pt.p3:active:not(:disabled, [aria-disabled='true']),
-  .sp button.pt.p4:active:not(:disabled, [aria-disabled='true']),
-  .sp button.pt.p5:active:not(:disabled, [aria-disabled='true']) {
+  .sp label.pt:active {
     filter: brightness(0.82);
   }
 </style>
