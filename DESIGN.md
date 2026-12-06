@@ -1037,6 +1037,18 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   variants arrived open, 23 of them with an overlay, 3 of those a menu. A menu that is the entry's own subject and
   covers no other control (`menu--edit`) may start open. Measured as the controls whose middle lies under a
   `role="menu"` on arrival, for every variant that arrives open: `tests/site/review-186-specimens.spec.ts`.
+- **The trigger of a modal popup stands off the five points that axe reads, and the popup is positioned fixed** (the
+  production QA of `donut-chart--palette-menu-with-ramps`). A modal Base UI popup has focus guards that are `aria-hidden`
+  and focusable by design; axe excuses them while a modal is open (`isModalOpen`: an element at least 75 per cent of the
+  window in size, positioned, that lies under all of five points: an eighth in from each corner, and the middle). Base UI
+  cuts a hole in the backdrop where the trigger is, so a trigger that covers one of the five points takes the backdrop out
+  of that stack and the guards are reported (`aria-hidden-focus`, serious): a phone's 44px trigger stood at the first point
+  (48px from the left, 105px from the top of a 390 by 844 window). A trigger on its own row at a phone's width stands at
+  the middle (`mx-auto`), clear of both side points. A popup that a specimen draws inside its page takes
+  `positionMethod="fixed"`: its first position is read before its offset parent is known, and WebKit keeps the sideways
+  scroll that the first position made (40px at 768 and 1280) after the popup has settled. Proof:
+  `tests/site/modal-popup-axe.spec.ts` (axe on arrival and with the menu open at 342, 390, 768 and 1280px in every
+  project, and as the QA opens a phone), `tests/site/found-search.spec.ts` (no sideways scroll).
 - **A phone's stage is 342px, not 390px.** The stage of an entry frames a mobile specimen at 342px (390 less the page's
   sides and the stage's own padding), and the specimen is laid out for that width: nothing runs under a control, no name
   breaks word by word, and no title of one line wraps. A row that cannot hold its parts at 342px wraps by the width of
