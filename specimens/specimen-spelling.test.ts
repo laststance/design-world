@@ -263,6 +263,30 @@ test('finds an American spelling in the text between tags, the shown attributes 
   ])
 })
 
+test('finds an American spelling in a sentence that holds a semicolon and in the one-word label of a choice of a data list, and not in the value that the choice sends', () => {
+  // Arrange
+  // The image well's position choices stood in American spelling: its label was one word of a data list, and its
+  // sentence held a semicolon, which the read had taken for the mark of a CSS rule (the visual scan of production, `v1-scan-S03-11`)
+  const module = [
+    "const POSITIONS = [{ value: 'center', label: 'Center' }, { value: 'left', label: 'Left' }]",
+    "const SENTENCE = 'Left pushes it to the edge; Center puts it in the middle.'",
+    "const RULE = '.a { color: red; align-items: center }'",
+  ].join('\n')
+
+  // Act
+  const found = americanSpellingsOfSpecimen(
+    'specimens/x/a.tsx',
+    module,
+    new Set(),
+  )
+
+  // Assert
+  expect(found).toEqual([
+    'specimens/x/a.tsx: "Center" is "Centre" in "Center"',
+    'specimens/x/a.tsx: "Center" is "Centre" in "Left pushes it to the edge; Center puts it in the middle."',
+  ])
+})
+
 test('leaves a heading that is the name of an entry of the Atlas and a name that is allowed, and finds the same word in a sentence', () => {
   // Arrange
   const names = entryNames()

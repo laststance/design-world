@@ -18,7 +18,7 @@ import {
 /**
  * Image well, Preview: the settings stand beside a live preview of the window that stays as large as the page allows,
  * for the reader who composes the picture by eye. The picture is the image well (a press, a drop or a paste takes a new
- * one), and the settings are the image layout (Fill, Fit, Tile), the image position (Left, Center, Right, Top, Bottom)
+ * one), and the settings are the image layout (Fill, Fit, Tile), the image position (Left, Centre, Right, Top, Bottom)
  * and the opacity of the panes; each one moves the preview as it changes. On a phone the settings go under the preview.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of `image-well--preview`. The state a
