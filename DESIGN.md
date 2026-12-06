@@ -1966,10 +1966,13 @@ no list of exceptions kept in a test.
   `tests/site/specimen-feedback.spec.ts`.
 - **A dim control keeps its words at 4.5 to 1.** An `aria-disabled` control is no `disabled` one, so axe reads its words
   (`color-contrast`), and a sample of the key is no control at all: the Apply button dimmed as 45% of a light ground with
-  grey words (`text-neutral-700`) held 2 to 1, and the dim Share's `text-neutral-500` 4.1 to 1. A control is dimmed by a
-  darker ground or lighter words that still measure 4.5 to 1 against what is really behind them (`bg-neutral-50/55` with
-  `text-neutral-950`: 6 to 1; `text-neutral-400` on the panel: 8 to 1), never by words alone sunk toward the ground. Test:
-  `tests/site/set-g-specimens.spec.ts` runs axe on the overrides panel closed and open at 390, 768 and 1280px.
+  grey words (`text-neutral-700`) held 2 to 1, the dim Share's `text-neutral-500` 4.1 to 1, and the save bar's dim Save
+  (`opacity-50`, which dims the words with the ground) 3 to 1 on a tablet. A control is dimmed by a darker ground or lighter
+  words that still measure 4.5 to 1 against what is really behind them (`bg-neutral-50/55` with `text-neutral-950`: 6 to 1;
+  `text-neutral-400` on the panel: 8 to 1; `bg-emerald-700/50` with `text-neutral-200`: 8 to 1), never by words alone sunk
+  toward the ground and never by `opacity` on a control that holds words. Test: `tests/site/set-g-specimens.spec.ts` runs
+  axe on the overrides panel closed and open at 390, 768 and 1280px, and on a touch screen at 768 and 1024px on the panel
+  and the save bar, unsaved and after Save.
 - **A movement is drawn by the graphics processor.** A specimen moves `transform` (`translate`, `scale`, `rotate`),
   `opacity`, `filter` and colours, and never a layout property: `top`, `right`, `bottom`, `left`, `inset`, `width`,
   `height`, `min-*` and `max-*`, `margin*`, `padding*`, `gap`, `font-size`, `line-height`, `letter-spacing`, `flex*`,

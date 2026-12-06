@@ -454,3 +454,65 @@ test(
     expect(found).toEqual([])
   },
 )
+
+test(
+  'the overrides panel and the save bar have no accessibility violation on a touch screen at 768 and 1024 px, the dim buttons of the bar included, in each state a reader meets',
+  { tag: '@chromium' },
+  async ({ baseURL }) => {
+    // Arrange
+    const found: string[] = []
+    const browser = await chromium.launch(TOUCH_SCREEN)
+
+    // Act
+    // Each window of a tablet
+    for (const width of [768, 1024]) {
+      const context = await browser.newContext({
+        baseURL,
+        viewport: { width, height: 1194 },
+        hasTouch: true,
+        isMobile: true,
+      })
+      const page = await context.newPage()
+      /**
+       * Runs axe on the page as it stands and keeps what it finds, named by the window and the state.
+       *
+       * @param state - The name of the state.
+       */
+      const scan = async (state: string): Promise<void> => {
+        const results = await axeResultsOf(page)
+        found.push(
+          ...results.violations.map(
+            (violation) =>
+              `${String(width)}px ${state}: ${violation.id} on ${violation.nodes.map((node) => node.target.join(' ')).join(', ')}`,
+          ),
+        )
+      }
+      // The overrides panel, arriving closed and open
+      for (const state of ['closed', 'open']) {
+        await openSpecimen(
+          page,
+          `/specimens/popover--overrides-panel-with-apply?state=${state}`,
+        )
+        await scan(`overrides panel ${state}`)
+      }
+      // The save bar, unsaved on arrival, and after Save has dimmed both buttons and said it is saved
+      await openSpecimen(
+        page,
+        '/specimens/unsaved-changes-guard--floating-save-bar',
+      )
+      await scan('save bar unsaved')
+      await page.getByRole('button', { name: 'Save' }).tap()
+      await expect(
+        page
+          .getByRole('region', { name: 'Page changes' })
+          .getByText('Changes saved'),
+      ).toBeVisible({ timeout: 10_000 })
+      await scan('save bar saved')
+      await context.close()
+    }
+    await browser.close()
+
+    // Assert
+    expect(found).toEqual([])
+  },
+)
