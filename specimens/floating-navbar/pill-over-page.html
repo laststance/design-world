@@ -9,8 +9,8 @@
       <h2 class="state">Live bar over a scrolling page</h2>
       <p class="note">
         Scroll inside the frame and the page slides under the bar. The bar stays
-        12 px from the top, blurs what is behind it and tightens once the page
-        has moved. Tab into the frame to scroll it with the arrow keys.
+        12&nbsp;px from the top, blurs what is behind it and tightens once the
+        page has moved. Tab into the frame to scroll it with the arrow keys.
       </p>
       <div class="demo">
         <label class="opt"
@@ -110,8 +110,8 @@
     <section class="cell">
       <h2 class="state">Focus (held on)</h2>
       <p class="note">
-        A blue ring, 3 px wide, marks the link that holds the keyboard focus.
-        Tab into the live bar for the real ring.
+        A blue ring, 3&nbsp;px wide, marks the link that holds the keyboard
+        focus. Tab into the live bar for the real ring.
       </p>
       <div class="pic calm" aria-hidden="true">
         <div class="fn">
@@ -137,7 +137,8 @@
       <h2 class="state">Current page</h2>
       <p class="note">
         The link of the page you are on is tinted blue with a dot under it, and
-        carries <code>aria-current="page"</code> for a screen reader.
+        carries <code class="whole">aria-current="page"</code> for a screen
+        reader.
       </p>
       <div class="pic calm" aria-hidden="true">
         <div class="fn">
@@ -190,8 +191,8 @@
     <section class="cell">
       <h2 class="state">Narrow screen: Menu closed</h2>
       <p class="note">
-        Below about 30 rem of width the links fold into one Menu button. Press
-        it, or Tab to it and press Enter.
+        Below about 30&nbsp;rem of width the links fold into one Menu button.
+        Press it, or Tab to it and press Enter.
       </p>
       <div class="stage small">
         <nav class="fn" aria-label="Main, narrow screen">
@@ -229,7 +230,7 @@
       <h2 class="state">Narrow screen: Menu open (held on)</h2>
       <p class="note">
         The button turns into a cross and the links drop into a panel of rows,
-        each 44 px tall, under the bar.
+        each 44&nbsp;px tall, under the bar.
       </p>
       <div class="pic busy tall" aria-hidden="true">
         <div class="fn mini">
@@ -500,7 +501,7 @@
     color: #f1d9ff;
   }
   .sp .big {
-    max-width: 18ch;
+    max-width: 17.5rem;
     font-size: 1.625rem;
     line-height: 1.15;
     font-weight: 700;
@@ -960,5 +961,21 @@
   .sp a.brand:active:not(:disabled, [aria-disabled='true']),
   .sp details.menu summary:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
+  }
+
+  /* In the stage's 342px window a card holds 236px, and the four links with their padding need 257px: the links give up
+     4px of padding on each side. */
+  @media (max-width: 22rem) {
+    .sp .fn .lk {
+      padding: 0 8px;
+    }
+  }
+
+  /* A short piece of code stays whole: it moves to the next line before it breaks in the middle of a name, and breaks
+     only where it is wider than the line itself. */
+  .sp code.whole {
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 </style>

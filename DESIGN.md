@@ -1277,7 +1277,7 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
     from the ascent: every line of that size stands a pixel higher than in the still, 6% of the pixels of a page of
     mono text (the terminal transcript of the Chat bubble). A page of mono text sets its lines at whole pixels too
     (`line-height: 22px`). `specimens/machine-measures.test.ts` finds a rule that names the face and sets one of these
-    sizes, in a specimen added from 7 December on.
+    sizes, in every specimen.
   - An inline `code` (or `strong` in a mono face) in a line of text has a set line height smaller than the line's:
     `leading-4` (16px) in a `leading-5` (20px) line. Where its face stands at a different distance from the baseline
     than the text's and its box is as tall as the line's, the line is a pixel taller on one machine; a box that lies
@@ -1286,9 +1286,16 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
     (`specimen-files.test.ts` lists the files that have one). A chip that stands beside a label is as tall as the
     label's line and centred with it (`items-center`), not on its baseline. A class list that sets `font-mono` at
     `text-sm` (14px) is the same fault as a rule that names the face at 14px, and `specimens/machine-measures.test.ts`
-    finds it from 7 December on (the code of `specimens/holy-grail-layout` and the symbols of
+    finds it in every specimen (the code of `specimens/holy-grail-layout` and the symbols of
     `specimens/inline-validation` stood at 14px on a 20px line: the line was two pixels taller on the Mac, and the
     look of the still differed on the runner).
+  - `specimens/machine-measures.test.ts` reads every specimen (it read only those added from 7 December on until the
+    visual review of #185 found 21 pages with a close, a tick, a caret or an arrow typed as a character). A page whose
+    subject is the cause says so in its markup, with its reason in words of 20 characters or more:
+    `data-machine-face="the page is about the machine's own serif face"` on the page that shows a machine's serif, sans
+    or mono face, and `data-machine-length="the page is about the ch unit"` on the page that is about `ch` or `ex`.
+    A file that another pull request changes for a finding of its own stands in `LEFT_TO_ANOTHER_PULL_REQUEST` with the
+    reason, and the test fails on an entry that no longer shows its cause, so that the list only shrinks.
   - Words in a picture are HTML over the drawing, in a box of a set width at a place of whole pixels, never SVG
     `<text>` in a scaled `viewBox`, whose box is at a fraction of a pixel.
   - A length is in pixels or `em`, not `ch`, `max-w-prose` or `translate(-50%)` of words: a `ch` comes to a different
@@ -2136,6 +2143,40 @@ no list of exceptions kept in a test.
   only when none of it lies inside the padded scroller) stands under `@supports (-moz-appearance: none)` and so is
   Firefox's alone: elsewhere it made Tab scroll the page for a stop that was in view already. Test: the walk of
   `tests/site/specimen-keyboard.spec.ts` names a Tab that scrolled the page for a stop that lay in view.
+- **A specimen fits its card at every width a reader gives it** (the visual review of #128, finding Y2). The stage lays
+  a phone's specimen out at 342px, and six specimens (ascender, z-index, bidirectional-text, columns, baseline, orphan)
+  let their labels, their lines and their figures leave their card there, though each fit at 390 and at 1280. A grid
+  track that holds a card is `minmax(0, 1fr)` and never the implicit `auto`, which grows to the width of a line that
+  cannot break (a cause in all six); a drawing that is wider than a narrow card draws itself smaller by a
+  container query on the card. At 342, 390, 768 and 1280px no line of text is cut by a box that clips it (an ellipsis
+  says so, and the frame of an `aria-hidden` picture crops what it draws), no line lies past the nearest drawn box that
+  is 160px wide or more (a card has a background or an edge on both its sides; a rule above or below is a divider), no
+  control in the flow leaves its card, and the page does not scroll sideways. Nothing need leave its box for a specimen to
+  break in a narrow window, so two more things are read (the visual scan of production, finding `v1-scan-P02-1`): no word
+  of a control or a link breaks inside itself (a line box that ends in a word that has no hyphen and no soft break:
+  the scrollspy's contents links shrank to their letters and broke "Overvie" and "w"; a link that cannot fit its row
+  wraps the row and keeps its own width, `flex: none`), and a set of three or more equal choices (radios, check boxes,
+  tabs, buttons that hold a state) stands in one row, in one column, or in a count of columns that divides it, never two
+  and one (the 12-column grid's gutter choices). A specimen whose subject is a box that
+  reaches out (a marquee's window onto longer text, a number marker on the corner of the stop it numbers, a tile that fills
+  its row, a half of a split screen) says so in its
+  markup, `data-reaches-out="<why>"`, and a rule keeps no list of such specimens in a test. Test:
+  `tests/site/specimen-fit.spec.ts` opens every specimen page at the four widths and is proved on a page that is wrong
+  in one way each (`tests/site/specimen-fit.ts`).
+- **A card is as tall as its words** (the visual review of #128, finding Y7). In a grid whose cards differ in height, the
+  cards start at the top of their row (`align-items: start`): a neighbour never stretches one by more than 80px, which
+  left 260px of empty room under the text of a short card. Test: `tests/site/specimen-fit.spec.ts` sets `align-self:
+start` on each card for the moment of a measure and reads how much shorter it is.
+- **A number stays with its unit, and a short name stays whole** (the visual review of #128, finding Y8). A number and
+  its unit stand on one line (`7&nbsp;px`, `16.90&nbsp;to&nbsp;1`), and a short piece of code in a line of text (48
+  characters or fewer) moves to the next line before it breaks in the middle of a name (`code.whole`:
+  `display: inline-block; max-width: 100%; overflow-wrap: anywhere`, which breaks it only where it is wider than the line
+  itself). Test: `tests/site/specimen-fit.spec.ts` reads the boxes of every number with its unit and every short code.
+- **A code sample prints the lines it means** (the visual review of #128, finding Y4). A sample that needs lines is a
+  `<pre>` whose lines are written as they are read, with no template indentation. A `code` in a line of text that keeps
+  white space (`pre-wrap`) printed the source's own line breaks and the eight spaces of its indentation in five
+  specimens. Test: `specimens/code-samples.test.ts` reads every static specimen: a `code` outside a `pre` that keeps
+  white space holds no line break, and no line of a `pre` begins with eight spaces or more.
 - **A scrim and the card it dims fade as one.** The layer behind a modal and the card (or the layer that holds the card)
   take one duration and one curve in both directions: the shared scrim's 300ms in and 150ms out on `--ease-out`
   (`SCRIM_FADE_CLASS`, `specimens/shared/modal-class-names.ts`), or the dialog's 200ms on `ease-out`

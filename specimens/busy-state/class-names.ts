@@ -72,7 +72,7 @@ export const SPOKEN_CLASS =
 
 /** The numbered list of what was said. */
 export const SPOKEN_LIST_CLASS =
-  'list-decimal pl-6 font-mono text-sm text-neutral-50'
+  'list-decimal pl-6 font-mono text-[13px] leading-5 text-neutral-50'
 
 /** The sentence in the strip that explains what the marking does. */
 export const EXPLAIN_CLASS = 'mt-2 text-sm text-neutral-200'

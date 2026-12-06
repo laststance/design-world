@@ -205,6 +205,7 @@
   }
   .sp .grid {
     display: grid;
+    align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   }
@@ -320,7 +321,7 @@
       #ffd93d;
     box-shadow: 8px 8px 0 var(--ink);
   }
-  /* 8.97em, not 14ch: the width of a `ch` comes to a different thousandth on each machine (445.11px and 445.054px) */
+  /* 8.97em, not a length in the unit of the zero's width: that comes to a different thousandth on each machine (445.11px and 445.054px) */
   .sp .nb-h {
     max-width: 8.97em;
     padding: 4px 8px;

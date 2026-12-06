@@ -2,14 +2,14 @@
   <h1>Scrollbar color</h1>
   <p class="lead">
     The thumb and track colours of a scrollbar. A page can set the pair itself
-    with <code>scrollbar-color</code>, or declare a colour scheme and let the
-    browser draw a bar to match. Each scroller below is a live region; the strip
-    beside it is a drawing of the colours that apply to it.
+    with <code class="whole">scrollbar-color</code>, or declare a colour scheme
+    and let the browser draw a bar to match. Each scroller below is a live
+    region; the strip beside it is a drawing of the colours that apply to it.
   </p>
   <p class="note fallback">
-    This browser does not support <code>scrollbar-color</code>, so every
-    scroller below shows its own bar. The drawn strips still show the colours
-    that other browsers apply.
+    This browser does not support <code class="whole">scrollbar-color</code>, so
+    every scroller below shows its own bar. The drawn strips still show the
+    colours that other browsers apply.
   </p>
   <div class="grid">
     <section class="cell">
@@ -40,9 +40,9 @@
         </div>
       </div>
       <p class="note">
-        With <code>color-scheme: light</code>, or none declared in a light page,
-        the browser draws its light bar: a bright strip on a dark panel, and the
-        one part of the panel the page did not choose.
+        With <code class="whole">color-scheme: light</code>, or none declared in
+        a light page, the browser draws its light bar: a bright strip on a dark
+        panel, and the one part of the panel the page did not choose.
       </p>
     </section>
     <section class="cell">
@@ -73,9 +73,10 @@
         </div>
       </div>
       <p class="note">
-        <code>color-scheme: dark</code> hands the job to the browser, which
-        draws a dark bar tuned to the platform and keeps its overlay behaviour.
-        For a page that is dark all over, this is the whole job.
+        <code class="whole">color-scheme: dark</code> hands the job to the
+        browser, which draws a dark bar tuned to the platform and keeps its
+        overlay behaviour. For a page that is dark all over, this is the whole
+        job.
       </p>
     </section>
     <section class="cell">
@@ -103,15 +104,17 @@
             ><span class="thumb"></span
           ></span>
           <p class="key">
-            thumb <code>#9aa4b8</code> track <code>#232a38</code>
+            thumb <code class="whole">#9aa4b8</code> track
+            <code class="whole">#232a38</code>
           </p>
         </div>
       </div>
       <p class="note">
-        <code>scrollbar-color: #9aa4b8 #232a38</code>: thumb first, then track.
-        Reach for it when the panel sits on something the browser cannot know,
-        such as a dark sidebar in a light page. The thumb is 5.74:1 against the
-        track, above the 3:1 that the web documentation suggests.
+        <code class="whole">scrollbar-color: #9aa4b8 #232a38</code>: thumb
+        first, then track. Reach for it when the panel sits on something the
+        browser cannot know, such as a dark sidebar in a light page. The thumb
+        is 5.74:1 against the track, above the 3:1 that the web documentation
+        suggests.
       </p>
     </section>
     <section class="cell">
@@ -142,9 +145,10 @@
         </div>
       </div>
       <p class="note">
-        The same pair with <code>scrollbar-width: thin</code>. Width is about
-        the space a bar takes, not about looks, and a thin bar is a smaller
-        thing to grab: keep it where the wheel or a finger is the main way in.
+        The same pair with <code class="whole">scrollbar-width: thin</code>.
+        Width is about the space a bar takes, not about looks, and a thin bar is
+        a smaller thing to grab: keep it where the wheel or a finger is the main
+        way in.
       </p>
     </section>
     <section class="cell">
@@ -172,7 +176,8 @@
             ><span class="thumb"></span
           ></span>
           <p class="key">
-            thumb <code>#2f3b52</code> track <code>#232a38</code>
+            thumb <code class="whole">#2f3b52</code> track
+            <code class="whole">#232a38</code>
           </p>
         </div>
       </div>
@@ -249,7 +254,8 @@
         reader scrolls, and may draw no track, so a chosen colour pair is seen
         late or not at all. Give the region a cue of its own, such as a row cut
         off at the edge, and do not rely on the bar. In forced-colours mode the
-        browser resets <code>scrollbar-color</code> to <code>auto</code>.
+        browser resets <code class="whole">scrollbar-color</code> to
+        <code class="whole">auto</code>.
       </p>
     </section>
   </div>
@@ -528,6 +534,14 @@
     font-size: 0.8125rem;
     line-height: 1.3;
     color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+
+  /* A short piece of code stays whole: it moves to the next line before it breaks in the middle of a name, and breaks
+     only where it is wider than the line itself. */
+  .sp code.whole {
+    display: inline-block;
+    max-width: 100%;
     overflow-wrap: anywhere;
   }
 </style>

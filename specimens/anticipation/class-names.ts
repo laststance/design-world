@@ -113,9 +113,9 @@ export const POSE_PLACE_CLASS = {
   settle: 'translate-x-[calc(100cqw_-_76px)]',
 } as const
 
-/** The measure written beside the wind-up pose: "← 14 px". */
+/** The measure written beside the wind-up pose: a drawn arrow pointing left, then "14 px". */
 export const MARK_CLASS =
-  'absolute top-[21px] left-[66px] block font-mono text-xs text-neutral-200'
+  'absolute top-[21px] left-[66px] flex items-center gap-1 font-mono text-xs text-neutral-200'
 
 /** A sample of the state key: a small track. */
 export const SAMPLE_TRACK_CLASS =

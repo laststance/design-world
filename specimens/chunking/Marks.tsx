@@ -1,5 +1,8 @@
 import type { ReactElement } from 'react'
 
+import { CloseIcon } from '../shared/overlay-icons.tsx'
+import { CheckIcon } from '../shared/popup-icons.tsx'
+
 import { isGroupStart, markDigits } from './chunking-model.ts'
 import type { DigitMark, Form } from './chunking-model.ts'
 import {
@@ -13,8 +16,31 @@ import {
   STAGE_CLASS,
 } from './class-names.ts'
 
-/** The glyph of each verdict: a mark that does not rely on its colour. */
-const VERDICT_GLYPHS = { right: '✓', wrong: '✗' } as const
+/**
+ * The mark of a verdict, drawn: a check for right in place and a cross for wrong, so that the verdict does not rely on
+ * its colour and no machine's own glyph stands in the picture.
+ *
+ * The typed row of {@link Marks} and the sample of the marked state in the state key draw it.
+ *
+ * @param props - The verdict.
+ * @returns The check or the cross.
+ *
+ * @example
+ * ```tsx
+ * <VerdictIcon verdict="right" />
+ * ```
+ */
+export function VerdictIcon({
+  verdict,
+}: {
+  readonly verdict: 'right' | 'wrong'
+}): ReactElement {
+  return verdict === 'right' ? (
+    <CheckIcon className="size-4" />
+  ) : (
+    <CloseIcon className="size-4" />
+  )
+}
 
 /** What {@link Marks} draws. */
 interface MarksProps {
@@ -57,7 +83,7 @@ function TypedCell({ mark, gapClass }: TypedCellProps): ReactElement {
     >
       <span aria-hidden="true">{mark.typed ?? '–'}</span>
       <span aria-hidden="true" className={MARK_GLYPH_CLASS}>
-        {VERDICT_GLYPHS[verdict]}
+        <VerdictIcon verdict={verdict} />
       </span>
       <span className="sr-only">
         {mark.typed ?? 'missing'}, {verdict}

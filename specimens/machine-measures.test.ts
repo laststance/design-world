@@ -5,14 +5,52 @@ import { Window } from 'happy-dom'
 import { expect, test } from 'vitest'
 
 import { VARIANT } from '../lib/schemas.ts'
+import { mayHold } from '../text-words.ts'
 
 /**
- * The first day of the variants whose specimens this test reads. A still is recorded on one machine and compared on
- * another (`DESIGN.md`, "Specimens"), and the causes below are the ones that a specimen's own text shows: each made a
- * box come out a pixel apart on the Linux runner (#142, #154, #158). A specimen added from this day on has none of
- * them; the specimens before it are left as they are, since most of them stand on the runner as they are.
+ * Where a specimen says in its own markup that the cause is its subject: a page about the machine's own serif face names
+ * the face it shows, a page about the `ch` unit prints one. The value is the reason, in words (20 characters or more),
+ * and a rule keeps no list of such specimens in a test (`DESIGN.md`, "Specimens: feedback, motion and states").
  */
-const CHECKED_FROM = '2026-12-07'
+const FACE_IS_THE_SUBJECT = /data-machine-face="[^"]{20,}"/u
+const LENGTH_IS_THE_SUBJECT = /data-machine-length="[^"]{20,}"/u
+
+/**
+ * The files that still show a cause because another pull request changes them for a finding of its own, with the
+ * reason. A still is recorded on one machine and compared on another (`DESIGN.md`, "Specimens"), and every other
+ * specimen has lost its cause or says in its markup that the cause is its subject. An entry here has to still show its
+ * cause: a file that lost it fails the test below until the entry goes, so that the list only ever shrinks.
+ */
+const LEFT_TO_ANOTHER_PULL_REQUEST: Readonly<Record<string, string>> = {
+  'specimens/blame-view/file.html':
+    'the review of the found designs of sets G and H1 changes this file for the hover and press of its commit links',
+  'specimens/chartjunk/erase-test.html':
+    'the review of the found designs of sets G and H1 changes this file for the hover of its check boxes',
+  'specimens/settings/disclosure.html':
+    'the review of the found designs of sets G and H1 changes the settings specimens',
+  'specimens/settings/list-and-detail.html':
+    'the review of the found designs of sets G and H1 changes the settings specimens',
+  'specimens/settings/section-menu.html':
+    'the review of the found designs of sets G and H1 changes the settings specimens',
+  'specimens/settings/sticky-headings.html':
+    'the review of the found designs of sets G and H1 changes the settings specimens',
+  'specimens/settings/tabs.html':
+    'the review of the found designs of sets G and H1 changes the settings specimens',
+  'specimens/applied-filters/FilterOption.tsx':
+    'the review of the found designs of sets G and H1 changes the applied-filters variants',
+  'specimens/applied-filters/filter-states.tsx':
+    'the review of the found designs of sets G and H1 changes the applied-filters variants',
+  'specimens/view-transition/PostcardViews.tsx':
+    'the review of the found designs of sets G and H1 changes the view-transition gallery',
+  'specimens/confirmation-dialog/class-names.ts':
+    'the review of set F (the confirmation dialogs) changes this file',
+  'specimens/express-checkout/WalletButton.tsx':
+    'the review of the found designs of sets G and H1 changes the express-checkout wallet-first modal',
+  'specimens/holy-grail-layout/docs-article.tsx':
+    'the review of the found designs of sets G and H1 changes the holy-grail docs variant',
+  'specimens/inspector/class-names.ts':
+    'the review of the found designs of sets G and H1 changes the inspector variant',
+}
 
 /** The faces the specimen document serves, which a family list may start with. */
 const SERVED_FACE = /^(?:Albert Sans|Geist Mono)$/u
@@ -89,6 +127,9 @@ interface FieldInMarkup {
   readonly id: string
   readonly localName: string
 }
+
+/** What a field is written with in markup: the only files whose text the parser has to read for a field with no width. */
+const FIELD_ELEMENTS = /<(?:input|select)[\s>]/u
 
 /** Reads markup as a browser does, and runs none of it. */
 const PARSING_WINDOW = new Window()
@@ -170,6 +211,8 @@ function fieldsWithoutWidthIn(markup: string): string[] {
 const CAUSES_OF_THE_TEXT: readonly {
   readonly pattern: RegExp
   readonly words: string
+  /** What a file says in its markup when the cause is its subject; none for a cause that is never a subject. */
+  readonly isSubject?: RegExp
 }[] = [
   {
     pattern: MISSING_CHARACTERS,
@@ -178,6 +221,7 @@ const CAUSES_OF_THE_TEXT: readonly {
   {
     pattern: MACHINE_LENGTH,
     words: 'a length in ch or ex, or the prose measure',
+    isSubject: LENGTH_IS_THE_SUBJECT,
   },
   { pattern: OWN_TEXT_RENDERING, words: 'a text-rendering of its own' },
 ]
@@ -339,14 +383,18 @@ function liftedMonoClassesIn(text: string): string[] {
  */
 function machineMeasuresIn(fileName: string, text: string): string[] {
   return [
-    ...unservedFamiliesIn(text),
+    // A page about a machine's own faces says so in its markup
+    ...(FACE_IS_THE_SUBJECT.test(text) ? [] : unservedFamiliesIn(text)),
     ...liftedMonoSizesIn(text),
     ...liftedMonoClassesIn(text),
-    ...CAUSES_OF_THE_TEXT.filter(({ pattern }) => pattern.test(text)).map(
-      ({ words }) => words,
-    ),
-    // Markup says its fields' widths in its own style sheet
-    ...(fileName.endsWith('.html') ? fieldsWithoutWidthIn(text) : []),
+    ...CAUSES_OF_THE_TEXT.filter(
+      ({ pattern, isSubject }) =>
+        pattern.test(text) && !(isSubject?.test(text) ?? false),
+    ).map(({ words }) => words),
+    // Markup says its fields' widths in its own style sheet; only a file that holds a field is parsed
+    ...(fileName.endsWith('.html') && mayHold(text, FIELD_ELEMENTS)
+      ? fieldsWithoutWidthIn(text)
+      : []),
   ]
 }
 
@@ -396,19 +444,24 @@ function allSpecimens(): string[] {
 }
 
 /**
- * Lists the specimen of every variant that the dated test reads: the variants added on or after {@link CHECKED_FROM}.
+ * Reads every specimen's files for the causes of a box that differs between machines, once for the tests below.
  *
- * @returns The `specimen` key of each, such as `drawer/Push.tsx`.
+ * @returns The causes of each file that shows any, by the file's path.
  */
-function specimensToCheck(): string[] {
-  return readdirSync('variants', { recursive: true, encoding: 'utf8' })
-    .filter((path) => path.endsWith('.json'))
-    .map((path) =>
-      VARIANT.parse(JSON.parse(readFileSync(join('variants', path), 'utf8'))),
-    )
-    .filter((variant) => (variant.added ?? '') >= CHECKED_FROM)
-    .map((variant) => variant.specimen)
-    .toSorted()
+function causesOfEverySpecimen(): Map<string, string[]> {
+  const causesByFile = new Map<string, string[]>()
+  // Each specimen of each variant, and each file that makes it
+  for (const specimen of new Set(allSpecimens())) {
+    // Each file of the specimen: the one it names, and for a script specimen the files beside it
+    for (const file of filesOfSpecimen(specimen)) {
+      const causes = machineMeasuresIn(file.path, file.text)
+      // A file with a cause is listed once, though several variants share it
+      if (causes.length > 0) {
+        causesByFile.set(file.path, causes)
+      }
+    }
+  }
+  return causesByFile
 }
 
 test('has no specimen of any date that declares the machine monospace face first (ui-monospace, monospace, SF Mono, Menlo, Consolas): its text would be drawn at a width that differs from one machine to the next', () => {
@@ -428,21 +481,30 @@ test('has no specimen of any date that declares the machine monospace face first
   expect(causes).toEqual([])
 })
 
-test('has no specimen added from 7 December on that shows a cause of a box that differs between machines: a field with no width, a ch length, a machine face, a character the faces lack, a text-rendering of its own, a mono size that the runner lifts (in a style sheet or in a class list)', () => {
+test('has no specimen that shows a cause of a box that differs between machines (a field with no width, a ch length, a machine face, a character the faces lack, a text-rendering of its own, a mono size that the runner lifts in a style sheet or in a class list), unless its markup says the cause is its subject or another pull request has the file', () => {
   // Arrange
-  const specimens = specimensToCheck()
+  const causesByFile = causesOfEverySpecimen()
 
   // Act
-  const causes = [...new Set(specimens)].flatMap((specimen) =>
-    filesOfSpecimen(specimen).flatMap((file) =>
-      machineMeasuresIn(file.path, file.text).map(
-        (cause) => `${file.path}: ${cause}`,
-      ),
-    ),
-  )
+  const causes = [...causesByFile]
+    .filter(([path]) => !(path in LEFT_TO_ANOTHER_PULL_REQUEST))
+    .flatMap(([path, found]) => found.map((cause) => `${path}: ${cause}`))
 
   // Assert
   expect(causes).toEqual([])
+})
+
+test('names only files that still show a cause, so that the list of files left to another pull request only shrinks', () => {
+  // Arrange
+  const causesByFile = causesOfEverySpecimen()
+
+  // Act
+  const entriesWithoutCause = Object.keys(LEFT_TO_ANOTHER_PULL_REQUEST).filter(
+    (path) => !causesByFile.has(path),
+  )
+
+  // Assert
+  expect(entriesWithoutCause).toEqual([])
 })
 
 test('finds an input with no width in a fragment, and not one that its style sheet or its attribute sets', () => {
@@ -612,6 +674,34 @@ test('finds a class list that sets font-mono at text-sm, 14px or 15px, and not o
     sixteen: 0,
     sans: 0,
     monoNoSize: 0,
+  })
+})
+
+test('lets a page that is about a machine face or about the ch unit say so in its markup, and not one that gives no reason or only a short one', () => {
+  // Arrange
+  const aboutFaces =
+    '<main data-machine-face="the page is about the machine own serif face"></main><style>.a { font-family: Georgia, serif; }</style>'
+  const aboutLengths =
+    '<main data-machine-length="the page is about the measure of a reading column"><p style="max-width: 65ch">Hi</p></main>'
+  const noReason =
+    '<main data-machine-face=""></main><style>.a { font-family: Georgia, serif; }</style>'
+  const shortReason =
+    '<main data-machine-length="subject"><p style="max-width: 65ch">Hi</p></main>'
+
+  // Act
+  const found = {
+    aboutFaces: machineMeasuresIn('x.html', aboutFaces),
+    aboutLengths: machineMeasuresIn('x.html', aboutLengths),
+    noReason: machineMeasuresIn('x.html', noReason),
+    shortReason: machineMeasuresIn('x.html', shortReason),
+  }
+
+  // Assert
+  expect(found).toEqual({
+    aboutFaces: [],
+    aboutLengths: [],
+    noReason: ['a font family that starts with Georgia'],
+    shortReason: ['a length in ch or ex, or the prose measure'],
   })
 })
 

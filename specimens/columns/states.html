@@ -46,37 +46,37 @@
       <h2 class="state">The count follows the width</h2>
       <div class="sizes">
         <figure class="sized">
-          <div class="paper small by-width" style="width: 18rem">
+          <div class="paper small by-width" style="width: 15rem">
             <p>
               The ferry crosses the bay twice an hour. A boy counts the gulls
               that follow the wake, and a woman sorts postcards into piles, one
               for each island.
             </p>
           </div>
-          <figcaption>box 18rem wide</figcaption>
+          <figcaption>box 15rem wide</figcaption>
         </figure>
         <figure class="sized">
-          <div class="paper small by-width" style="width: 12rem">
+          <div class="paper small by-width" style="width: 10rem">
             <p>
               The ferry crosses the bay twice an hour. A boy counts the gulls
               that follow the wake, and a woman sorts postcards into piles, one
               for each island.
             </p>
           </div>
-          <figcaption>box 12rem wide</figcaption>
+          <figcaption>box 10rem wide</figcaption>
         </figure>
         <figure class="sized">
-          <div class="paper small by-width" style="width: 6rem">
+          <div class="paper small by-width" style="width: 5rem">
             <p>
               The ferry crosses the bay twice an hour. A boy counts the gulls
               that follow the wake, and a woman sorts postcards into piles, one
               for each island.
             </p>
           </div>
-          <figcaption>box 6rem wide</figcaption>
+          <figcaption>box 5rem wide</figcaption>
         </figure>
       </div>
-      <code class="decl">columns: 5rem</code>
+      <code class="decl">columns: 4rem</code>
       <p class="note">
         Only a column width is given. The browser fits as many columns of that
         width as the box allows: three, two and one in these boxes.
@@ -231,6 +231,7 @@
   }
   .sp .cell {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
     align-content: start;
     min-width: 0;
@@ -305,6 +306,7 @@
   }
   .sp .sized {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 6px;
     min-width: 0;
     max-width: 100%;
@@ -318,7 +320,7 @@
     color: #b3b3b3;
   }
   .sp .by-width {
-    columns: 5rem;
+    columns: 4rem;
     column-gap: 12px;
     column-rule: 1px solid #3a3a3a;
   }

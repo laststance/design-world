@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from 'react'
 
+import { CheckIcon, ChevronDownIcon } from '../shared/popup-icons.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
 import {
@@ -53,7 +54,7 @@ function FieldSample({ look, children }: FieldSampleProps): ReactElement {
         <Dot color="orange" />
         {children}
       </span>
-      <span>▾</span>
+      <ChevronDownIcon className="size-3.5" />
     </div>
   )
 }
@@ -108,7 +109,7 @@ const SHARED_STATES: readonly NamedState[] = [
         <div className={OPTION_CLASS}>
           <Dot color="orange" />
           Studio
-          <span className="ml-auto">✓</span>
+          <CheckIcon className="ml-auto size-4" />
         </div>
       </SampleList>
     ),
@@ -222,7 +223,8 @@ export const PICKER_FOOTER_STATES: readonly NamedState[] = [
       <SampleList>
         <div className={OPTION_CLASS}>
           <Dot color="orange" />
-          Studio<span className="ml-auto">✓</span>
+          Studio
+          <CheckIcon className="ml-auto size-4" />
         </div>
         <div className="mx-1 my-1 h-px bg-white/10" />
         <div className={`${OPTION_CLASS} text-neutral-200`}>

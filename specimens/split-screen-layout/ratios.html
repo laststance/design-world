@@ -59,7 +59,10 @@
         ><span class="out" id="o-in">Chosen: Sign in.</span
         ><span class="out" id="o-join">Chosen: Join.</span>
       </p>
-      <div class="split">
+      <div
+        class="split"
+        data-reaches-out="a split screen is two halves that fill the same height"
+      >
         <div class="half a">
           <h3>Already a member?</h3>
           <p>Sign in to see your berth and your bills.</p>
@@ -112,7 +115,7 @@
   </div>
   <div class="trio">
     <section class="cell">
-      <h2 class="state">At 1280 px</h2>
+      <h2 class="state">At 1280&nbsp;px</h2>
       <div class="sd d" aria-hidden="true">
         <span class="a"></span><span class="b"></span>
       </div>
@@ -121,7 +124,7 @@
       </p>
     </section>
     <section class="cell">
-      <h2 class="state">At 768 px</h2>
+      <h2 class="state">At 768&nbsp;px</h2>
       <div class="sd t" aria-hidden="true">
         <span class="a"></span><span class="b"></span>
       </div>
@@ -130,7 +133,7 @@
       </p>
     </section>
     <section class="cell">
-      <h2 class="state">At 390 px</h2>
+      <h2 class="state">At 390&nbsp;px</h2>
       <div class="sd p" aria-hidden="true">
         <span class="a"></span><span class="b"></span>
       </div>
@@ -196,6 +199,7 @@
   }
   .sp .grid {
     display: grid;
+    align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   }

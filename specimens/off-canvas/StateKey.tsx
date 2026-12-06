@@ -1,6 +1,7 @@
 import { memo } from 'react'
 import type { ReactElement } from 'react'
 
+import { ArrowIcon } from '../shared/popup-icons.tsx'
 import { StateKeyList } from '../shared/StateKeyList.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
@@ -60,7 +61,13 @@ function MiniWindow({ kind }: MiniWindowProps): ReactElement {
           <span
             className={`absolute inset-y-0 left-0 grid w-14 place-items-center border-r border-white/20 bg-neutral-800 text-[9px] text-neutral-300 ${MINI_PANEL_CLASS[kind]}`}
           >
-            {kind === 'opening' ? '→' : kind === 'closing' ? '←' : 'Menu'}
+            {kind === 'opening' ? (
+              <ArrowIcon className="size-3" direction="right" />
+            ) : kind === 'closing' ? (
+              <ArrowIcon className="size-3" direction="left" />
+            ) : (
+              'Menu'
+            )}
           </span>
         </>
       )}

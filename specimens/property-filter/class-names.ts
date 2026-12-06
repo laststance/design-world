@@ -32,7 +32,7 @@ export const PINNED_FIELD_CLASS = {
 
 /** The query line: a field that holds code, which wraps on a narrow screen. */
 export const LINE_CLASS =
-  'block min-h-24 w-full resize-none rounded-md border border-white/25 bg-neutral-950 px-3 py-2 font-mono text-sm any-pointer-coarse:text-base leading-6 text-neutral-50 placeholder:text-neutral-400 hover:border-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-invalid:border-rose-400 motion-safe:transition-colors motion-safe:duration-150'
+  'block min-h-24 w-full resize-none rounded-md border border-white/25 bg-neutral-950 px-3 py-2 font-mono text-[13px] any-pointer-coarse:text-base leading-6 text-neutral-50 placeholder:text-neutral-400 hover:border-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-invalid:border-rose-400 motion-safe:transition-colors motion-safe:duration-150'
 
 /** The label of a field. */
 export const LABEL_CLASS = 'text-sm font-medium text-neutral-50'

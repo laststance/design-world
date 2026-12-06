@@ -494,6 +494,15 @@
   .sp .done .n::after {
     content: counter(n) ' tasks will be added every day from tomorrow.';
   }
+  /* Exactly one task ticked: a sentence that agrees with its count. */
+  .sp
+    .pick:has(.chk input:checked):not(
+      :has(.chk:has(input:checked) ~ .chk:has(input:checked))
+    )
+    .done
+    .n::after {
+    content: counter(n) ' task will be added every day from tomorrow.';
+  }
   /* The note and the saved message fade in as they come. */
   @media (prefers-reduced-motion: no-preference) {
     .sp .pick:not(:has(input:checked)) .empty,

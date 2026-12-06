@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from 'react'
 
+import { CheckIcon } from '../shared/popup-icons.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
 import { backdropStyleOf, initialWellState } from './background-model.ts'
@@ -278,7 +279,10 @@ export const QUICK_CHANGE_STATES: readonly NamedState[] = [
       'The menu lists the library with a check on the picture in use, then Upload image… and Remove image; Escape closes it and gives the keyboard back to the button.',
     sample: (
       <div className="flex w-full flex-col rounded-xl border border-white/10 bg-neutral-900 p-1 text-sm text-neutral-100">
-        <span className="px-3 py-1.5">✓ Dunes</span>
+        <span className="flex items-center gap-1.5 px-3 py-1.5">
+          <CheckIcon className="size-3.5" />
+          Dunes
+        </span>
         <span className="px-3 py-1.5">Harbour</span>
         <span className="px-3 py-1.5">Upload image…</span>
       </div>
