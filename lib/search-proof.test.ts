@@ -427,38 +427,15 @@ test('names a question that only one of the two proofs holds, in either directio
 })
 
 /**
- * The questions that the proof's checks flag today, each as `entry:language rule`, in the order of the file, and that
- * wait for their replacement: another agent, who has never seen an entry's text, writes the replacements from a brief of
- * the entry's title, its area and the language; they are then frozen, the hash below is set and the proof is measured
- * once. The list holds ids and rules and no word. A question flagged that is not here, or here and no longer flagged,
- * fails the test below, and when the replacements are in the list is empty.
+ * The questions that the proof's checks flag and that wait for their replacement, each as `entry:language rule`, in the
+ * order of the file. The list is empty: the 22 questions that the checks flagged when they were widened (#357) were
+ * replaced by a writer who saw only an entry's title and its area (README, "The search proof"), the replacements were
+ * frozen, and no question is flagged now. A question flagged that is not listed fails the test below; a list that holds
+ * ids holds questions that await a writer who has never seen the entry's text, and says so in the pull request.
  */
-const FLAGGED_AND_AWAITING_REPLACEMENT: string[] = [
-  'alert:ja holds-a-name-by-the-vocabulary',
-  'blog-post:ja holds-a-name-by-the-vocabulary',
-  'border-radius:ja holds-a-name-by-the-vocabulary',
-  'breakpoints:ja holds-a-name-by-the-vocabulary',
-  'checkbox:ja holds-a-name-by-the-vocabulary',
-  'pointer:ja holds-a-name-by-the-vocabulary',
-  'profile-page:ja holds-a-name-by-the-vocabulary',
-  'serif-typeface:ja holds-a-name-by-the-vocabulary',
-  'tag:ja holds-a-name-by-the-vocabulary',
-  'video:ja holds-a-name-by-the-vocabulary',
-  'landmark-regions:ja holds-a-name-by-the-vocabulary',
-  'accent-color:en holds-a-name',
-  'neutral-colors:ja holds-a-name-by-the-vocabulary',
-  'primary-color:en holds-a-name',
-  'icon:ja holds-a-name-by-the-vocabulary',
-  'image:en holds-a-name',
-  'floating-action-button:ja holds-a-name-by-the-vocabulary',
-  'hud-panel:ja holds-a-name-by-the-vocabulary',
-  'font-weight:en holds-a-name',
-  'body-text:ja holds-a-name-by-the-vocabulary',
-  'sans-serif-typeface:en copies-a-run',
-  'pill:en holds-a-name',
-]
+const FLAGGED_AND_AWAITING_REPLACEMENT: string[] = []
 
-test('the questions that the proof’s checks flag are the ones that await their replacement, no more and no fewer: a name held, or a run of the entry’s texts copied, whatever the entry’s page, its sources and its variants say', () => {
+test('the questions that the proof’s checks flag are the ones listed as awaiting their replacement, and none is listed: a name held, or a run of the entry’s texts copied, whatever the entry’s page, its sources and its variants say', () => {
   // Arrange
   const catalog = loadCatalog()
 
@@ -787,7 +764,7 @@ test('the recorded results were ranked as the search box ranks, by the words and
  * (written at {@link readQuestions}); nobody who has read the questions while the search was tuned changes it.
  */
 const FROZEN_QUESTIONS_SHA256 =
-  '637ed4be338a336f71a5066790e9988c0fa9c085da6f43a9c66e9d663e4a7e8a'
+  '29fd1b6359fbe2454ec2b2419c36c1a0c7b30b35446dbcae5ff107139d221365'
 
 test('the questions are the frozen ones: a question reworded, added, removed or moved fails until the hash is changed on purpose, with a new measure and the reason in the pull request', () => {
   // Arrange

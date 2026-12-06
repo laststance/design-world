@@ -362,9 +362,12 @@ no-preference`.
     its title or another name as whole words, holds a Japanese name after the search's own fold, or holds Japanese
     words that the site's vocabulary turns into a name (`lib/search-proof-guards.ts`; `pnpm search:proof:flags --out
 <folder>` writes, outside the repository, the ids with the rule that flagged them and a brief of an entry's title,
-    its area's title and the language for a writer who has never seen the entry). The ids flagged today wait for their
-    replacement in `FLAGGED_AND_AWAITING_REPLACEMENT` of `lib/search-proof.test.ts`: a question flagged that is not
-    listed fails, and the list is emptied when the replacements are frozen. No development question may nearly repeat a
+    its area's title and the language for a writer who has never seen the entry). The 22 questions that the widened checks flagged were replaced on 2026-12-06 by a writer who saw only each entry's title,
+    its area and the language, in four rounds (the third and fourth for `pointer:ja`, whose brief gained an `avoid` list of
+    names, vocabulary keys and synonym words); none is flagged now, and `FLAGGED_AND_AWAITING_REPLACEMENT` of
+    `lib/search-proof.test.ts` is empty (`README.md`, "The search proof", tells the story). Measured once after the hash
+    was set: 170 of 180, under the 171 needed, so the test of the 95 % rate is red, which is the proof's state: whoever
+    tunes the search starts from that number and never reads the proof's questions. No development question may nearly repeat a
     proof question (a run of four words or eight characters, or 0.6 of the shorter question's content words or
     character pairs): `pnpm search:dev:prune` removes them from the development sets, never from the proof, and the
     test fails on a pair. A script that runs the proof or its checks prints ids, ranks and pages, never a question's

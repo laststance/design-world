@@ -2112,12 +2112,6 @@
     "entry": "monospaced-font"
   },
   {
-    "id": "ja-f174",
-    "language": "ja",
-    "question": "文芸誌っぽい見出しにしたいから、線の端に小さな出っ張りがある格調高い文字を使いたい",
-    "entry": "serif-typeface"
-  },
-  {
     "id": "ja-f175",
     "language": "ja",
     "question": "サイト全体で使う文字の形のデザインを決めたい。見出しと本文で別々のものを組み合わせたい",

@@ -412,6 +412,31 @@ text, and at least 95 in 100 of them with the right entry among the first three 
   that the site's vocabulary turns into a name (`lib/search-proof-guards.ts`). No question of the development sets may
   nearly repeat a proof question; `pnpm search:dev:prune` takes such a question out of the development sets, never out of
   the proof.
+- **The 22 replacements (2026-12-06, #357, #358).** An audit of the proof found its copy check narrower than the
+  development sets' and no check for a question that holds the entry's own name. When both were widened
+  (`lib/search-proof-guards.ts`) they flagged 22 of the 180 questions: 16 Japanese ones that held Japanese words which
+  the site's vocabulary turns into a name of the entry, 5 English ones that held the entry's title or another name, and 1
+  English one that copied a run of the entry's texts. Those 22 were replaced, by entry and language, and nothing else of
+  the file changed (the other 158 are byte-identical to the frozen file). The replaced ones are
+  `alert:ja`, `blog-post:ja`, `border-radius:ja`, `breakpoints:ja`, `checkbox:ja`, `pointer:ja`, `profile-page:ja`, `serif-typeface:ja`, `tag:ja`, `video:ja`, `landmark-regions:ja`, `accent-color:en`, `neutral-colors:ja`, `primary-color:en`, `icon:ja`, `image:en`, `floating-action-button:ja`, `hud-panel:ja`, `font-weight:en`, `body-text:ja`, `sans-serif-typeface:en`, `pill:en`.
+  - Who wrote them: one writer, an agent other than the one that tuned the search, who saw for each question only the
+    entry's title, its area's title and the language (`proof-replace-brief.json`, outside the repository), and no text of
+    the entry, no other question, no result and nothing of how the search works. The branch's author (who tuned the
+    search) never read a question's words: scripts read the file, and the author read ids, rules and counts.
+  - Four rounds, each checked by the widened rules before the next: round 1 replaced the 22 and 11 were still flagged
+    (7 Japanese by the vocabulary, 3 Japanese and 1 English by a copied run); round 2 rewrote the 11 and 2 were still
+    flagged (`pointer:ja` by the vocabulary, `profile-page:ja` by a copied run); round 3 rewrote the 2 and `pointer:ja` was
+    still flagged; round 4 rewrote `pointer:ja` with one more key in its brief, `avoid`: 15 words, the entry's title, its
+    other names and its Japanese names, the 8 keys of the site's vocabulary of Japanese words and the 3 words of a synonym
+    group that fold to them, because the writer said it was unsure what the thing was and could not know which everyday
+    word the vocabulary turns into the entry's name. The brief held names and vocabulary keys only, no definition, phrase
+    or check. Round 4 flagged nothing.
+  - Then, and only then, the list of flagged questions that the unit test holds was emptied, the development sets were
+    pruned of the questions that nearly repeat a new proof question (2 more were taken out), the hash was set, and the
+    proof was run once: **170 of 180 (94.44 %)**, English 85 of 90 and Japanese 85 of 90. The 22 replacements found their
+    entry in the first three 19 times (the 22 questions they replaced, 21 times); the 158 kept questions 151 times, as
+    before. The proof is under the 171 it needs, and the test of the 95 % rate says so: it was not changed, and nothing was
+    tuned, rewritten or run again after the number was known.
 - `tests/site/search-proof.spec.ts` types each active question into the search box of the build, in a browser, once the
   box has fetched the meaning layer, and fails when the rows differ from the file, so a results file that is out of date, or that the box would not give, fails the
   end-to-end run. The unit test of the file fails below 95 in 100.

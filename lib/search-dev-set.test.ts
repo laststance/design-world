@@ -356,7 +356,7 @@ function questionsOf(
   )
 }
 
-test('the first set has 223 English and 235 Japanese questions, the fresh set 181 and 181, the spent set 197 and 201, the meaning set 208 and 215, the held-aside set 178 and 183, the reviewers group 50 and 58, the names group 0 and 26 (75 questions that nearly repeated a proof question are taken out), each about an entry that exists', () => {
+test('the first set has 223 English and 235 Japanese questions, the fresh set 181 and 180, the spent set 197 and 201, the meaning set 208 and 215, the held-aside set 178 and 182, the reviewers group 50 and 58, the names group 0 and 26 (77 questions that nearly repeated a proof question are taken out), each about an entry that exists', () => {
   // Arrange
   const catalog = catalogOnce()
 
@@ -378,10 +378,10 @@ test('the first set has 223 English and 235 Japanese questions, the fresh set 18
   // Assert
   expect(counts).toEqual([
     { name: 'first', english: 223, japanese: 235, withoutEntry: [] },
-    { name: 'fresh', english: 181, japanese: 181, withoutEntry: [] },
+    { name: 'fresh', english: 181, japanese: 180, withoutEntry: [] },
     { name: 'spent', english: 197, japanese: 201, withoutEntry: [] },
     { name: 'meaning', english: 208, japanese: 215, withoutEntry: [] },
-    { name: 'held', english: 178, japanese: 183, withoutEntry: [] },
+    { name: 'held', english: 178, japanese: 182, withoutEntry: [] },
     { name: 'reviewers', english: 50, japanese: 58, withoutEntry: [] },
     { name: 'names', english: 0, japanese: 26, withoutEntry: [] },
   ])
@@ -413,7 +413,7 @@ test('the fresh questions stand for at most one question of an entry in each lan
   }).toEqual({
     englishEntries: 378,
     englishRepeats: 0,
-    japaneseEntries: 382,
+    japaneseEntries: 381,
     japaneseRepeats: 0,
     entriesInBothSets: [],
   })
@@ -458,7 +458,7 @@ test('round 4 questions stand for at most one question of each of its 404 entrie
   }).toEqual({
     englishEntries: 386,
     englishRepeats: 0,
-    japaneseEntries: 398,
+    japaneseEntries: 397,
     japaneseRepeats: 0,
     entriesInBothSets: [],
     questionsInTheWrongHalf: [],

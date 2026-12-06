@@ -2,27 +2,27 @@
   "topRanks": 3,
   "requiredHitPercent": 95,
   "ranking": "words and meaning",
-  "questionsSha256": "637ed4be338a336f71a5066790e9988c0fa9c085da6f43a9c66e9d663e4a7e8a",
+  "questionsSha256": "29fd1b6359fbe2454ec2b2419c36c1a0c7b30b35446dbcae5ff107139d221365",
   "totals": {
     "liveEntries": 461,
     "indexedPages": 505,
     "pending": 0,
-    "all": { "active": 180, "hits": 172, "hitRate": 0.9556 },
+    "all": { "active": 180, "hits": 170, "hitRate": 0.9444 },
     "english": { "active": 90, "hits": 85, "hitRate": 0.9444 },
-    "japanese": { "active": 90, "hits": 87, "hitRate": 0.9667 }
+    "japanese": { "active": 90, "hits": 85, "hitRate": 0.9444 }
   },
   "questions": [
     {
       "entry": "alert",
       "language": "ja",
       "address": "/atlas/components/alert",
-      "rank": 1,
+      "rank": 9,
       "top3": [
-        "/atlas/components/alert",
-        "/atlas/interactions/affordance",
-        "/atlas/patterns/offline-indicator"
+        "/atlas/patterns/reading-progress",
+        "/atlas/components/callout",
+        "/atlas/ux/error-message"
       ],
-      "hit": true
+      "hit": false
     },
     {
       "entry": "alt-text",
@@ -91,8 +91,8 @@
       "rank": 1,
       "top3": [
         "/atlas/pages/blog-post",
-        "/atlas/accessibility/page-title",
-        "/atlas/components/comment"
+        "/atlas/components/heading",
+        "/atlas/components/quote"
       ],
       "hit": true
     },
@@ -103,8 +103,8 @@
       "rank": 1,
       "top3": [
         "/atlas/effects/border-radius",
-        "/atlas/components/checkbox",
-        "/atlas/components/pill"
+        "/atlas/components/card",
+        "/atlas/components/checkbox"
       ],
       "hit": true
     },
@@ -148,11 +148,11 @@
       "entry": "breakpoints",
       "language": "ja",
       "address": "/atlas/devices/breakpoints",
-      "rank": 2,
+      "rank": 1,
       "top3": [
-        "/atlas/devices/adaptive-layout",
         "/atlas/devices/breakpoints",
-        "/atlas/layout/responsive-layout"
+        "/atlas/layout/responsive-layout",
+        "/atlas/layout/columns"
       ],
       "hit": true
     },
@@ -196,11 +196,11 @@
       "entry": "checkbox",
       "language": "ja",
       "address": "/atlas/components/checkbox",
-      "rank": 2,
+      "rank": 1,
       "top3": [
-        "/atlas/components/multi-select",
         "/atlas/components/checkbox",
-        "/atlas/components/choice-cards"
+        "/atlas/components/card",
+        "/atlas/components/listbox"
       ],
       "hit": true
     },
@@ -595,8 +595,8 @@
       "rank": 1,
       "top3": [
         "/atlas/components/pointer",
-        "/atlas/motion/cursor-spotlight",
-        "/atlas/components/combo-button"
+        "/atlas/motion/arc-motion",
+        "/atlas/interactions/drag-and-drop"
       ],
       "hit": true
     },
@@ -616,13 +616,13 @@
       "entry": "profile-page",
       "language": "ja",
       "address": "/atlas/pages/profile-page",
-      "rank": 1,
+      "rank": 4,
       "top3": [
-        "/atlas/pages/profile-page",
-        "/atlas/components/app-shortcut",
-        "/atlas/pages/sign-in-page"
+        "/atlas/components/avatar",
+        "/atlas/components/image-cropper",
+        "/atlas/components/image-well"
       ],
-      "hit": true
+      "hit": false
     },
     {
       "entry": "progress-bar",
@@ -835,8 +835,8 @@
       "rank": 1,
       "top3": [
         "/atlas/components/tag",
-        "/atlas/pages/blog-post",
-        "/atlas/typography/body-text"
+        "/atlas/components/chip",
+        "/atlas/components/pill"
       ],
       "hit": true
     },
@@ -895,8 +895,8 @@
       "rank": 1,
       "top3": [
         "/atlas/components/video",
-        "/atlas/patterns/autoplay",
-        "/atlas/layout/centering"
+        "/atlas/components/skeleton",
+        "/atlas/motion/keyframe-animation"
       ],
       "hit": true
     },
@@ -931,8 +931,8 @@
       "rank": 1,
       "top3": [
         "/atlas/accessibility/landmark-regions",
-        "/atlas/motion/hide-on-scroll-header",
-        "/atlas/components/heading"
+        "/atlas/accessibility/audio-description",
+        "/atlas/accessibility/captions"
       ],
       "hit": true
     },
@@ -964,13 +964,13 @@
       "entry": "accent-color",
       "language": "en",
       "address": "/atlas/color/accent-color",
-      "rank": 1,
+      "rank": 42,
       "top3": [
-        "/atlas/color/accent-color",
-        "/atlas/color/primary-color",
-        "/atlas/components/color-picker"
+        "/atlas/color/complementary-colors",
+        "/atlas/color/outline-color",
+        "/atlas/styles/glassmorphism"
       ],
-      "hit": true
+      "hit": false
     },
     {
       "entry": "neutral-colors",
@@ -979,8 +979,8 @@
       "rank": 1,
       "top3": [
         "/atlas/color/neutral-colors",
-        "/atlas/color/color-ramp",
-        "/atlas/color/analogous-colors"
+        "/atlas/color/container-color",
+        "/atlas/color/color-role"
       ],
       "hit": true
     },
@@ -991,8 +991,8 @@
       "rank": 1,
       "top3": [
         "/atlas/color/primary-color",
-        "/atlas/color/accent-color",
-        "/atlas/color/color-token"
+        "/atlas/components/toggle-group",
+        "/atlas/components/floating-action-button"
       ],
       "hit": true
     },
@@ -1171,8 +1171,8 @@
       "rank": 1,
       "top3": [
         "/atlas/components/icon",
-        "/atlas/components/menu-bar-extra",
-        "/atlas/components/badge"
+        "/atlas/layout/picture-in-picture",
+        "/atlas/components/modal"
       ],
       "hit": true
     },
@@ -1204,13 +1204,13 @@
       "entry": "image",
       "language": "en",
       "address": "/atlas/components/image",
-      "rank": 6,
+      "rank": 3,
       "top3": [
-        "/atlas/layout/aspect-ratio-box",
-        "/atlas/components/video",
-        "/atlas/layout/picture-in-picture"
+        "/atlas/components/icon-button",
+        "/atlas/layout/css-box-model",
+        "/atlas/components/image"
       ],
-      "hit": false
+      "hit": true
     },
     {
       "entry": "hamburger-menu",
@@ -1291,8 +1291,8 @@
       "rank": 1,
       "top3": [
         "/atlas/components/floating-action-button",
-        "/atlas/components/floating-toolbar",
-        "/atlas/components/pull-down-button"
+        "/atlas/components/toggletip",
+        "/atlas/components/textarea"
       ],
       "hit": true
     },
@@ -1363,8 +1363,8 @@
       "rank": 1,
       "top3": [
         "/atlas/components/hud-panel",
-        "/atlas/styles/glassmorphism",
-        "/atlas/layout/picture-in-picture"
+        "/atlas/styles/windows-aero",
+        "/atlas/color/alpha-channel"
       ],
       "hit": true
     },
@@ -1615,8 +1615,8 @@
       "rank": 1,
       "top3": [
         "/atlas/typography/font-weight",
-        "/atlas/color/outline-color",
-        "/atlas/components/track"
+        "/atlas/typography/serif-typeface",
+        "/atlas/styles/neobrutalism"
       ],
       "hit": true
     },
@@ -1627,8 +1627,8 @@
       "rank": 1,
       "top3": [
         "/atlas/typography/body-text",
-        "/atlas/pages/blog-post",
-        "/atlas/patterns/reading-progress"
+        "/atlas/typography/font-size",
+        "/atlas/typography/letter-spacing"
       ],
       "hit": true
     },
@@ -1636,11 +1636,11 @@
       "entry": "sans-serif-typeface",
       "language": "en",
       "address": "/atlas/typography/sans-serif-typeface",
-      "rank": 2,
+      "rank": 1,
       "top3": [
-        "/atlas/typography/serif-typeface",
         "/atlas/typography/sans-serif-typeface",
-        "/atlas/typography/ascender"
+        "/atlas/typography/serif-typeface",
+        "/atlas/typography/letter-spacing"
       ],
       "hit": true
     },
@@ -1744,11 +1744,11 @@
       "entry": "pill",
       "language": "en",
       "address": "/atlas/components/pill",
-      "rank": 1,
+      "rank": 2,
       "top3": [
+        "/atlas/effects/border-radius",
         "/atlas/components/pill",
-        "/atlas/components/chip",
-        "/atlas/components/status-dot"
+        "/atlas/components/icon-button"
       ],
       "hit": true
     },
