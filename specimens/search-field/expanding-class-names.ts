@@ -28,6 +28,14 @@ export const TAB_CLASS =
 export const SEARCH_BOX_CLASS =
   'absolute inset-y-2 right-3 w-11 rounded-full bg-neutral-800 sm:w-55 data-open:w-[calc(100%-1.5rem)] data-open:bg-neutral-100 data-open:shadow-[0_8px_24px_rgb(0_0_0/0.5)] motion-safe:transition-[width,background-color,box-shadow] motion-safe:duration-200 motion-safe:ease-out'
 
+/**
+ * The box's width is this specimen's subject (`DESIGN.md`, "Specimens: feedback, motion and states", "A movement is
+ * drawn by the graphics processor"): a search field that grows is the thing shown, and the bar inside must be laid out
+ * at each width so that its words and its close button stay in their places. The mark goes on the box, in this file,
+ * where the transition is written.
+ */
+export const SEARCH_BOX_SUBJECT = { 'data-layout-motion': 'width' } as const
+
 /** The collapsed pill: a button the whole size of its box. */
 export const PILL_CLASS =
   'flex h-full w-full items-center justify-center gap-2 rounded-full px-3 text-sm text-neutral-200 hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color] sm:justify-start'

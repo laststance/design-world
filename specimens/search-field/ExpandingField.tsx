@@ -22,6 +22,7 @@ import {
   RESULT_CLASS,
   RESULT_SECTION_CLASS,
   SEARCH_BOX_CLASS,
+  SEARCH_BOX_SUBJECT,
   STATUS_CLASS,
   TAB_CLASS,
   TAB_ROW_CLASS,
@@ -100,6 +101,7 @@ export default function ExpandingField({
           </nav>
           <div
             className={SEARCH_BOX_CLASS}
+            {...SEARCH_BOX_SUBJECT}
             data-open={state.isOpen ? '' : undefined}
             data-specimen-overlay={state.isOpen ? '' : undefined}
             onBlur={(event) => {
