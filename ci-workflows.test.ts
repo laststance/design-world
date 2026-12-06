@@ -1367,6 +1367,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     ],
     'buttons-specimens.spec.ts': Array.from({ length: 2 }, () => '@chromium'),
     'chart-reading.spec.ts': Array.from({ length: 2 }, () => '@chromium'),
+    'context-menu.spec.ts': ['@chromium'],
     'data-grid.spec.ts': ['@desktop', '@chromium'],
     'data-table.spec.ts': ['@desktop'],
     'dialogs-specimens.spec.ts': Array.from({ length: 7 }, () => '@chromium'),

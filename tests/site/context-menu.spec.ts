@@ -45,6 +45,8 @@ test('Enter on a file opens a menu that the arrow keys walk through, and Escape 
   // Act
   await page.keyboard.press('Enter')
   await expect(page.getByRole('menu')).toBeVisible()
+  // The menu takes the focus a moment after it shows: an arrow pressed before that goes to the row and moves nothing
+  await expect(page.getByRole('menu')).toBeFocused()
   await page.keyboard.press('ArrowDown')
   const afterFirstArrow = await focusedThing(page)
   await page.keyboard.press('ArrowDown')
@@ -186,4 +188,45 @@ test.describe('with a touch screen', () => {
     )
     await expect(page.getByRole('menu')).toHaveCount(0)
   })
+})
+
+test.describe('on a phone', () => {
+  // A phone's own pointer is coarse, so that the menu's entries take the height of a finger
+  test.use({
+    isMobile: true,
+    hasTouch: true,
+    viewport: { width: 390, height: 844 },
+  })
+
+  test(
+    'every entry of the menu of a file and of the empty space is 44px tall under a finger, since the menus arrive shut and the sweeps of every page never open them',
+    { tag: '@chromium' },
+    async ({ page }) => {
+      // Arrange
+      await openSpecimen(page)
+      const heightsOfEntries = async (): Promise<number[]> =>
+        page.getByRole('menuitem').evaluateAll((entries) =>
+          // The layout height, which the popup's opening scale (95% at first) does not change
+          entries.map((entry) =>
+            entry instanceof HTMLElement ? entry.offsetHeight : 0,
+          ),
+        )
+
+      // Act
+      await page.getByRole('button', { name: /Invoice-1041\.pdf/u }).tap()
+      await expect(page.getByRole('menu')).toBeVisible()
+      const heightsOfFile = await heightsOfEntries()
+      await page.keyboard.press('Escape')
+      await expect(page.getByRole('menu')).toHaveCount(0)
+      await page.getByRole('button', { name: 'Empty space in Invoices' }).tap()
+      await expect(page.getByRole('menu')).toBeVisible()
+      const heightsOfSpace = await heightsOfEntries()
+
+      // Assert
+      expect(heightsOfFile.length).toBeGreaterThanOrEqual(5)
+      expect(heightsOfSpace.length).toBeGreaterThanOrEqual(3)
+      expect(Math.min(...heightsOfFile)).toBeGreaterThanOrEqual(44)
+      expect(Math.min(...heightsOfSpace)).toBeGreaterThanOrEqual(44)
+    },
+  )
 })
