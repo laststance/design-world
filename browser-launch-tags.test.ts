@@ -194,6 +194,52 @@ function keepsToChromium(call: ts.CallExpression): boolean {
 }
 
 /**
+ * Describes the one fault of a test: it starts a browser by name that no tag keeps it to the project of.
+ *
+ * @param type - The browser type the test starts.
+ * @param isKept - Whether `@chromium` keeps the test to Chromium's project.
+ * @returns The words of the fault, or `null` when there is none: Chromium, and the test is kept to it.
+ */
+function faultOf(type: string, isKept: boolean): string | null {
+  // Chromium has a tag that keeps a test to its project
+  if (type === 'chromium') {
+    return isKept ? null : 'without @chromium'
+  }
+  return "and no tag keeps a test to its project: start the project's own browser with playwright[browserName]"
+}
+
+/**
+ * Lists the faults of one test: each browser it starts by name that it is not kept to the project of.
+ *
+ * @param call - The `test(` call.
+ * @param isKept - Whether `@chromium` keeps the test to Chromium's project (its own, or a group's round it).
+ * @param launchers - The functions of the spec that start a browser.
+ * @returns One line for each fault, as `file:line title starts <type> <fault>`.
+ */
+function faultsOfTest(
+  call: ts.CallExpression,
+  isKept: boolean,
+  launchers: ReadonlyMap<string, ReadonlySet<string>>,
+): string[] {
+  const body = call.arguments.at(-1)
+  const started =
+    body === undefined
+      ? new Set<string>()
+      : browsersStartedUnder(body, launchers)
+  const sourceFile = call.getSourceFile()
+  const { line } = sourceFile.getLineAndCharacterOfPosition(call.getStart())
+  const title = call.arguments[0]?.getText().slice(0, 60) ?? ''
+  return [...started].flatMap((type) => {
+    const fault = faultOf(type, isKept)
+    return fault === null
+      ? []
+      : [
+          `${sourceFile.fileName}:${String(line + 1)} ${title} starts ${type} ${fault}`,
+        ]
+  })
+}
+
+/**
  * Lists the tests of a spec that start a browser by name without being kept to its project.
  *
  * Called by the tests below, on each spec of `tests/site/` and on the wrong files that show the rule fails. A spec whose
@@ -201,12 +247,12 @@ function keepsToChromium(call: ts.CallExpression): boolean {
  *
  * @param file - The spec's name, for the findings.
  * @param text - The spec's text.
- * @returns One line for each test, as `file:line "title" starts <type>`, with the reason when no tag can help.
+ * @returns One line for each fault of a test, with the reason when no tag can help.
  *
  * @example
  * ```ts
  * untaggedLaunchesIn('a.spec.ts', "test('taps', async () => { await chromium.launch() })")
- * // => ['a.spec.ts:1 "taps" starts chromium without @chromium']
+ * // => ["a.spec.ts:1 'taps' starts chromium without @chromium"]
  * ```
  */
 function untaggedLaunchesIn(file: string, text: string): string[] {
@@ -224,42 +270,22 @@ function untaggedLaunchesIn(file: string, text: string): string[] {
   const launchers = launchersOf(functionsOf(sourceFile))
   const found: string[] = []
   const visit = (node: ts.Node, isKept: boolean): void => {
-    // Only calls open a test or a group
-    if (!ts.isCallExpression(node)) {
-      ts.forEachChild(node, (child) => {
-        visit(child, isKept)
-      })
+    const callee = ts.isCallExpression(node) ? node.expression.getText() : ''
+    // A test: its faults are listed, and no test holds another
+    if (ts.isCallExpression(node) && TEST_CALL.test(callee)) {
+      found.push(
+        ...faultsOfTest(node, isKept || keepsToChromium(node), launchers),
+      )
       return
     }
-    const callee = node.expression.getText()
-    const isKeptHere = isKept || keepsToChromium(node)
-    // A test: it is flagged when it starts a browser it is not kept to
-    if (TEST_CALL.test(callee)) {
-      const body = node.arguments.at(-1)
-      const started =
-        body === undefined
-          ? new Set<string>()
-          : browsersStartedUnder(body, launchers)
-      // Each browser the test starts: Chromium needs the tag, the others have none
-      for (const type of started) {
-        const isOnlyKeptByTag = type === 'chromium'
-        // A kept Chromium launch is the one case that passes
-        if (isOnlyKeptByTag && isKeptHere) {
-          continue
-        }
-        const { line } = sourceFile.getLineAndCharacterOfPosition(
-          node.getStart(),
-        )
-        const title = node.arguments[0]?.getText().slice(0, 60) ?? ''
-        found.push(
-          `${file}:${String(line + 1)} ${title} starts ${type} ${isOnlyKeptByTag ? 'without @chromium' : "and no tag keeps a test to its project: start the project's own browser with playwright[browserName]"}`,
-        )
-      }
-      return
-    }
-    // A group keeps its tests to Chromium when it says so, and its callback holds the tests
+    // A group that says `@chromium` keeps the tests inside it
+    const isKeptInside =
+      isKept ||
+      (ts.isCallExpression(node) &&
+        DESCRIBE_CALL.test(callee) &&
+        keepsToChromium(node))
     ts.forEachChild(node, (child) => {
-      visit(child, DESCRIBE_CALL.test(callee) ? isKeptHere : isKept)
+      visit(child, isKeptInside)
     })
   }
   visit(sourceFile, false)
