@@ -88,7 +88,11 @@ const columns = footerColumns(loadCatalog())
     color: var(--fg-2);
     font-size: var(--type-ui);
     line-height: 1.5;
-    text-decoration: none;
+    /* The line under the words is drawn at rest and clear, so that it arrives as a colour over the time of a hint, which
+       a line that appears cannot do (theme.css has the link in the list of controls that answer a press) */
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
     /* A word wider than its column breaks rather than reach into the next one */
     overflow-wrap: anywhere;
   }
@@ -98,8 +102,7 @@ const columns = footerColumns(loadCatalog())
   @media (hover: hover) {
     .footer-links a:hover {
       color: var(--fg);
-      text-decoration: underline;
-      text-underline-offset: 3px;
+      text-decoration-color: var(--fg);
     }
   }
 

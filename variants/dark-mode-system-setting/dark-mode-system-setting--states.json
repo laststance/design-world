@@ -9,6 +9,5 @@
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",
-  "specimen": "dark-mode-system-setting/states.html",
-  "areaCover": true
+  "specimen": "dark-mode-system-setting/states.html"
 }

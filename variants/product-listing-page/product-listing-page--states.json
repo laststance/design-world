@@ -11,5 +11,10 @@
   "stillState": "closed",
   "position": 1,
   "specimen": "product-listing-page/states.html",
-  "areaCover": true
+  "areaCover": true,
+  "areaCrop": {
+    "x": 488,
+    "y": 160,
+    "width": 320
+  }
 }
