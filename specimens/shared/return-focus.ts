@@ -13,7 +13,7 @@ const FOCUS_TAKERS =
  * opened it gets the focus back, unless the press chose another control.
  *
  * Base UI gives the focus back only from inside the popup or from the page body, and a popover never does after a press
- * outside. In the fake application the screen's scrolling area has `tabindex="-1"` (`AppScreen`), so a press on empty
+ * outside. In the fake application the screen's scrolling area has `tabindex="-1"` ({@link AppScreen}), so a press on empty
  * space moves the focus to it, in every engine, and it stays there: the reader's place in the list is lost, and the
  * next Tab starts at the top of the screen. A press that lands on a control is another matter: the reader pointed at
  * it, and it keeps the focus. So does a control that a choice of the popup focused on purpose (the next row, after a
