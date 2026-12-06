@@ -93,7 +93,7 @@
     </li>
     <li class="rn-release" id="rn-3-1">
       <span class="rn-marker" aria-hidden="true"></span>
-      <details class="rn-older">
+      <details class="rn-older" data-layout-motion="grid-template-rows">
         <summary class="rn-summary">
           <span class="rn-version">Tarnpool 3.1</span>
           <time class="rn-date" datetime="2026-11-04">4 November 2026</time>
@@ -101,44 +101,46 @@
             <path d="m9 6 6 6-6 6" />
           </svg>
         </summary>
-        <section class="rn-group" aria-labelledby="rn-31-new">
-          <h3 class="rn-kind rn-new" id="rn-31-new">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7z"
-              />
-            </svg>
-            New
-          </h3>
-          <ul class="rn-entries">
-            <li>
-              <strong class="rn-area">Templates:</strong> Start a note from a
-              saved layout, such as a meeting page or a weekly plan.
-            </li>
-          </ul>
-        </section>
-        <section class="rn-group" aria-labelledby="rn-31-fixes">
-          <h3 class="rn-kind rn-fix" id="rn-31-fixes">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <ellipse cx="12" cy="14" rx="5" ry="6.5" />
-              <path
-                d="M9 7.5a3 3 0 0 1 6 0M12 8v12M7 12H3m18 0h-4M7.5 17 4 19m12.5-2 3.5 2M8 9.5 5 7m11 2.5L19 7"
-              />
-            </svg>
-            Fixes
-          </h3>
-          <ul class="rn-entries">
-            <li>
-              <strong class="rn-area">Editor:</strong> The cursor no longer
-              jumps to the start of a note after a paste.
-            </li>
-          </ul>
-        </section>
+        <div class="rn-body">
+          <section class="rn-group" aria-labelledby="rn-31-new">
+            <h3 class="rn-kind rn-new" id="rn-31-new">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7z"
+                />
+              </svg>
+              New
+            </h3>
+            <ul class="rn-entries">
+              <li>
+                <strong class="rn-area">Templates:</strong> Start a note from a
+                saved layout, such as a meeting page or a weekly plan.
+              </li>
+            </ul>
+          </section>
+          <section class="rn-group" aria-labelledby="rn-31-fixes">
+            <h3 class="rn-kind rn-fix" id="rn-31-fixes">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <ellipse cx="12" cy="14" rx="5" ry="6.5" />
+                <path
+                  d="M9 7.5a3 3 0 0 1 6 0M12 8v12M7 12H3m18 0h-4M7.5 17 4 19m12.5-2 3.5 2M8 9.5 5 7m11 2.5L19 7"
+                />
+              </svg>
+              Fixes
+            </h3>
+            <ul class="rn-entries">
+              <li>
+                <strong class="rn-area">Editor:</strong> The cursor no longer
+                jumps to the start of a note after a paste.
+              </li>
+            </ul>
+          </section>
+        </div>
       </details>
     </li>
     <li class="rn-release" id="rn-3-0">
       <span class="rn-marker" aria-hidden="true"></span>
-      <details class="rn-older">
+      <details class="rn-older" data-layout-motion="grid-template-rows">
         <summary class="rn-summary">
           <span class="rn-version">Tarnpool 3.0</span>
           <time class="rn-date" datetime="2026-10-14">14 October 2026</time>
@@ -146,21 +148,23 @@
             <path d="m9 6 6 6-6 6" />
           </svg>
         </summary>
-        <section class="rn-group" aria-labelledby="rn-30-better">
-          <h3 class="rn-kind rn-better" id="rn-30-better">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M7 4h10l4 5-9 11L3 9z" />
-              <path d="M3 9h18M9.5 4 8 9l4 11 4-11-1.5-5" />
-            </svg>
-            Improvements
-          </h3>
-          <ul class="rn-entries">
-            <li>
-              <strong class="rn-area">Sidebar:</strong> Notebooks can be moved
-              by dragging, and the order is kept.
-            </li>
-          </ul>
-        </section>
+        <div class="rn-body">
+          <section class="rn-group" aria-labelledby="rn-30-better">
+            <h3 class="rn-kind rn-better" id="rn-30-better">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 4h10l4 5-9 11L3 9z" />
+                <path d="M3 9h18M9.5 4 8 9l4 11 4-11-1.5-5" />
+              </svg>
+              Improvements
+            </h3>
+            <ul class="rn-entries">
+              <li>
+                <strong class="rn-area">Sidebar:</strong> Notebooks can be moved
+                by dragging, and the order is kept.
+              </li>
+            </ul>
+          </section>
+        </div>
       </details>
     </li>
   </ol>
@@ -234,7 +238,8 @@
         <div>
           <h3 class="rn-states-name">Older release, open</h3>
           <p class="rn-states-text">
-            The arrow turns down and the release's groups appear under it.
+            The arrow turns down and the release's groups open under it over
+            200ms, in one step for a reader who asked for less motion.
           </p>
         </div>
       </li>
@@ -440,10 +445,23 @@
     white-space: nowrap;
   }
 
-  /* An older release folds: its summary is the whole row's target */
+  /* An older release folds: its summary is the whole row's target, and its body is one box that a grid track folds */
   .rn-older {
+    display: block;
+  }
+  .rn-older::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+  }
+  .rn-older[open]::details-content {
+    grid-template-rows: 1fr;
+  }
+  .rn-body {
     display: grid;
     gap: 16px;
+    min-height: 0;
+    padding-top: 20px;
+    overflow: hidden;
   }
   .rn-summary {
     display: flex;
@@ -473,9 +491,6 @@
   }
   .rn-older[open] > .rn-summary .rn-fold {
     rotate: 90deg;
-  }
-  .rn-older[open] {
-    gap: 20px;
   }
 
   /* Focus: the ring is for every reader, at once */
@@ -516,7 +531,13 @@
         filter 150ms ease-out;
     }
     .rn-fold {
-      transition: rotate 150ms ease-out;
+      transition: rotate 200ms ease-out;
+    }
+    /* The body opens and closes on a grid track over the time the arrow turns: the content stays drawn until the fold ends */
+    .rn-older::details-content {
+      transition:
+        grid-template-rows 200ms ease-out,
+        content-visibility 200ms allow-discrete;
     }
   }
 

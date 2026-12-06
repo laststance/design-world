@@ -3,17 +3,18 @@ import { useRef } from 'react'
 import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
-import { BACKDROP_CLASS } from '../shared/modal-class-names.ts'
 import type { SpecimenProps } from '../specimen-state.ts'
 
 import { AnswerPair } from './AnswerPair.tsx'
 import {
+  DIALOG_BACKDROP_CLASS,
   DIALOG_BODY_CLASS,
   DIALOG_FOOT_CLASS,
   DIALOG_POPUP_CLASS,
   DIALOG_TITLE_CLASS,
 } from './class-names.ts'
 import type { ConsentConfig } from './consent-config.ts'
+import { isFirstLayerShown } from './consent-model.ts'
 import { ConsentPage } from './ConsentPage.tsx'
 import { CookieMark } from './CookieMark.tsx'
 import { PolicyRow } from './PolicyRow.tsx'
@@ -41,7 +42,8 @@ const CONFIG: ConsentConfig = {
  * the scrim is no way out: only an answer ends it, and Escape is a refusal.
  *
  * @param props - The notice's state and dispatcher.
- * @returns The dialog, open while the first layer shows.
+ * @returns The dialog, open while the first layer shows; it fades out when it is answered and is taken from the page
+ * once it has.
  */
 function DeclineAcceptDialog({ consent }: NoticeProps): ReactElement {
   const { dispatch } = consent
@@ -55,13 +57,15 @@ function DeclineAcceptDialog({ consent }: NoticeProps): ReactElement {
           dispatch({ type: 'reject' })
         }
       }}
-      open
+      open={isFirstLayerShown(consent.state)}
     >
       <Dialog.Portal>
-        <Dialog.Backdrop className={BACKDROP_CLASS} />
+        <Dialog.Backdrop className={DIALOG_BACKDROP_CLASS} />
         <Dialog.Popup
           className={DIALOG_POPUP_CLASS}
           data-specimen-overlay=""
+          // The dialog is the first layer and has no opener: its answer hands the focus to "Cookie settings", not the body
+          finalFocus={consent.settingsRef}
           initialFocus={() =>
             // Focus goes to the refusal, the answer that stores nothing, and not to the first link
             popupRef.current?.querySelector<HTMLElement>(
