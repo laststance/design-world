@@ -423,25 +423,23 @@
     font-size: 0.8125rem;
     line-height: 1.6;
   }
+  /* A line wraps at the log's edge, whatever the window: a path that runs past it would be cut through a letter, and the
+     digest's failures are the lines a reader came to read. The number stays at the first line of what it numbers. */
   .sp .lines {
-    min-width: max-content;
     padding: 4px 0;
   }
   .sp .lines li {
     display: grid;
-    grid-template-columns: 4.25rem auto;
-    align-items: center;
+    grid-template-columns: 4.25rem minmax(0, 1fr);
+    align-items: start;
     border-left: 3px solid transparent;
     scroll-margin: 40px;
   }
   .sp .ln {
-    position: sticky;
-    left: 0;
-    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    min-height: 26px;
+    min-height: 40px;
     padding: 0 12px 0 8px;
     background: #0b0f14;
     color: #8b95a3;
@@ -449,8 +447,11 @@
     font-variant-numeric: tabular-nums;
   }
   .sp .tx {
-    padding: 0 16px 0 8px;
-    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 8px 16px 8px 8px;
+    overflow-wrap: anywhere;
   }
   .sp .dim {
     color: #8b95a3;
@@ -508,17 +509,28 @@
       background: #262d38;
     }
     .sp .ln:hover {
+      background: #1a222d;
       color: #fff;
       text-decoration: underline;
     }
+    .sp .lines li:target .ln:hover {
+      background: #1d3550;
+    }
+  }
+  /* The press is a shade, after the hover so that a pressed number held under the pointer is not read as hovered */
+  .sp .ln:active {
+    filter: brightness(0.82);
   }
   @media (any-pointer: coarse) {
     .sp .ln {
       min-height: 44px;
       min-width: 44px;
     }
+    .sp .tx {
+      min-height: 44px;
+    }
     .sp .lines li {
-      grid-template-columns: 4.75rem auto;
+      grid-template-columns: 4.75rem minmax(0, 1fr);
     }
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -536,6 +548,12 @@
     }
     .sp .head .in {
       transition: scale 0.15s ease;
+    }
+    .sp .ln {
+      transition:
+        background-color 0.15s ease,
+        color 0.15s ease,
+        filter 0.15s ease;
     }
   }
 </style>

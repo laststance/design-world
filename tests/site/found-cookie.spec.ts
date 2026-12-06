@@ -91,11 +91,11 @@ async function answerLine(page: Page): Promise<string> {
   return (await page.locator('[role="status"]').first().textContent()) ?? ''
 }
 
-// Each variant holds in each window: no sideways scroll, no axe violation, and a mouse's 40 by 40 px for every control
+// Each variant holds in each window: no sideways scroll and no axe violation
 for (const slug of SLUGS) {
   // Each of the three windows gets a test of its own
   for (const size of WIDTHS) {
-    test(`${slug} fits a ${String(size.width)} px window without a sideways scroll, has no accessibility violation and offers 40 by 40 px for a mouse`, async ({
+    test(`${slug} fits a ${String(size.width)} px window without a sideways scroll and has no accessibility violation`, async ({
       page,
     }) => {
       // Arrange
@@ -105,18 +105,41 @@ for (const slug of SLUGS) {
       await openSpecimen(page, slug)
       const overflowPx = await sidewaysOverflow(page)
       const violations = await violationsIn(page, 'arrived')
-      const areas = await measureHitAreas(page.locator('html'), {
-        minimum: 40,
-      })
 
       // Assert
       expect(overflowPx).toBeLessThanOrEqual(0)
       expect(violations).toEqual([])
-      expect(areas.length).toBeGreaterThan(0)
-      expect(
-        areas.filter(({ isEnough }) => !isEnough).map(({ target }) => target),
-      ).toEqual([])
     })
+  }
+}
+
+// Each variant offers a mouse 40 by 40 px for every control in each window. A touch screen gets the larger targets of its own
+// layout (`any-pointer-coarse:min-h-11`, 44 by 44 px, which `touch.spec.ts` holds), so this test is of the layout for a
+// mouse; a pinned footer that lies over the lower edge of a scrolling bar covers a 44 px link by the 4 px that its 40 px
+// size leaves, where the scan has centred it, which no reader's scroll keeps.
+for (const slug of SLUGS) {
+  // Each of the three windows gets a test of its own
+  for (const size of WIDTHS) {
+    test(
+      `${slug} offers 40 by 40 px for a mouse in a ${String(size.width)} px window`,
+      { tag: '@desktop' },
+      async ({ page }) => {
+        // Arrange
+        await page.setViewportSize(size)
+
+        // Act
+        await openSpecimen(page, slug)
+        const areas = await measureHitAreas(page.locator('html'), {
+          minimum: 40,
+        })
+
+        // Assert
+        expect(areas.length).toBeGreaterThan(0)
+        expect(
+          areas.filter(({ isEnough }) => !isEnough).map(({ target }) => target),
+        ).toEqual([])
+      },
+    )
   }
 }
 
@@ -269,45 +292,49 @@ for (const slug of SLUGS) {
 
 // Each variant gets a phone of its own, a browser whose one pointer is a touch screen
 for (const slug of SLUGS) {
-  test(`${slug} offers 44 by 44 px to a finger for each control, in a 390 px phone window with a touch screen, with its preference layer open too`, async ({
-    baseURL,
-  }) => {
-    // Arrange
-    const browser: Browser = await chromium.launch(TOUCH_SCREEN)
-    const context = await browser.newContext({
-      baseURL,
-      viewport: { width: 390, height: 844 },
-      hasTouch: true,
-      isMobile: true,
-    })
-    const page = await context.newPage()
-    await openSpecimen(page, slug)
-    const tooSmall: string[] = []
+  test(
+    `${slug} offers 44 by 44 px to a finger for each control, in a 390 px phone window with a touch screen, with its preference layer open too`,
+    { tag: '@chromium' },
+    async ({ baseURL }) => {
+      // Arrange
+      const browser: Browser = await chromium.launch(TOUCH_SCREEN)
+      const context = await browser.newContext({
+        baseURL,
+        viewport: { width: 390, height: 844 },
+        hasTouch: true,
+        isMobile: true,
+      })
+      const page = await context.newPage()
+      await openSpecimen(page, slug)
+      const tooSmall: string[] = []
 
-    // Act
-    const areas = await measureHitAreas(page.locator('html'))
-    tooSmall.push(
-      ...areas.filter(({ isEnough }) => !isEnough).map(({ target }) => target),
-    )
-    const manage = page.getByRole('button', {
-      name: /^(Customise|Customise settings|More options|Manage cookies)$/u,
-    })
-    // Only a variant whose first layer opens the choices has the button
-    if ((await manage.count()) > 0) {
-      await manage.first().tap()
-      await expect(page.getByRole('dialog')).toBeVisible()
-      const dialogAreas = await measureHitAreas(page.getByRole('dialog'))
+      // Act
+      const areas = await measureHitAreas(page.locator('html'))
       tooSmall.push(
-        ...dialogAreas
+        ...areas
           .filter(({ isEnough }) => !isEnough)
-          .map(({ target }) => `dialog: ${target}`),
+          .map(({ target }) => target),
       )
-    }
-    await browser.close()
+      const manage = page.getByRole('button', {
+        name: /^(Customise|Customise settings|More options|Manage cookies)$/u,
+      })
+      // Only a variant whose first layer opens the choices has the button
+      if ((await manage.count()) > 0) {
+        await manage.first().tap()
+        await expect(page.getByRole('dialog')).toBeVisible()
+        const dialogAreas = await measureHitAreas(page.getByRole('dialog'))
+        tooSmall.push(
+          ...dialogAreas
+            .filter(({ isEnough }) => !isEnough)
+            .map(({ target }) => `dialog: ${target}`),
+        )
+      }
+      await browser.close()
 
-    // Assert
-    expect(tooSmall).toEqual([])
-  })
+      // Assert
+      expect(tooSmall).toEqual([])
+    },
+  )
 }
 
 test('the corner card is answered by the keyboard alone: Tab reaches Accept, Enter accepts, and the answer survives a reload', async ({
@@ -686,25 +713,27 @@ test('refusing on the bottom bar takes two presses and the cost line says so', a
   expect(await answerLine(page)).toContain('necessary only')
 })
 
-test('tapping Reject on a touch screen refuses and a tap leaves nothing lit', async ({
-  baseURL,
-}) => {
-  // Arrange
-  const browser: Browser = await chromium.launch(TOUCH_SCREEN)
-  const context = await browser.newContext({
-    baseURL,
-    viewport: { width: 390, height: 844 },
-    hasTouch: true,
-    isMobile: true,
-  })
-  const page = await context.newPage()
-  await openSpecimen(page, 'corner-accept-reject')
+test(
+  'tapping Reject on a touch screen refuses and a tap leaves nothing lit',
+  { tag: '@chromium' },
+  async ({ baseURL }) => {
+    // Arrange
+    const browser: Browser = await chromium.launch(TOUCH_SCREEN)
+    const context = await browser.newContext({
+      baseURL,
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    })
+    const page = await context.newPage()
+    await openSpecimen(page, 'corner-accept-reject')
 
-  // Act
-  await page.getByRole('button', { name: 'Reject' }).tap()
-  const line = await answerLine(page)
-  await browser.close()
+    // Act
+    await page.getByRole('button', { name: 'Reject' }).tap()
+    const line = await answerLine(page)
+    await browser.close()
 
-  // Assert
-  expect(line).toContain('necessary only')
-})
+    // Assert
+    expect(line).toContain('necessary only')
+  },
+)

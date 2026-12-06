@@ -1,4 +1,4 @@
-import { expect, firefox, test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
@@ -381,11 +381,11 @@ test(
 
 test(
   'a browser without backdrop blur gets a nearly solid panel in which no stripe shows and the words keep 7:1',
-  { tag: '@chromium' },
-  async ({ baseURL }) => {
-    // protects=the fallback branch of the glass specimen: where backdrop-filter is not supported the live panel is nearly solid and readable; fails_when=the panel stays see-through without a blur, so the stripes run under the words; no_claim=a Firefox that supports the blur, which paints none in a picture; the test starts its own Firefox with layout.css.backdrop-filter.enabled off, which is why one project runs it
+  { tag: '@firefox' },
+  async ({ baseURL, playwright, browserName }) => {
+    // protects=the fallback branch of the glass specimen: where backdrop-filter is not supported the live panel is nearly solid and readable; fails_when=the panel stays see-through without a blur, so the stripes run under the words; no_claim=a Firefox that supports the blur, which paints none in a picture; the test starts the project's own browser, Firefox, anew with layout.css.backdrop-filter.enabled off (`playwright[browserName]`, never `firefox.launch`: the other projects' jobs install no Firefox), which is why only the Firefox project runs it
     // Arrange
-    const browser = await firefox.launch({
+    const browser = await playwright[browserName].launch({
       firefoxUserPrefs: { 'layout.css.backdrop-filter.enabled': false },
     })
     try {
@@ -1288,13 +1288,16 @@ test('the chartjunk specimen has no axe violation arrived and with all six marks
 
 const REVIEW = 'check-answers--review-page'
 
-/** The five Change links, by their names for a screen reader, with the panel each leads to. */
+/**
+ * The four Change links a reader can follow, by their names for a screen reader, with the panel each leads to. The fifth
+ * row's link ("Change delivery date") is a picture of the focus held on, `inert` as every copy of a state is, so nobody
+ * can press it.
+ */
 const CHANGES = [
   { link: 'Change full name', panel: 'change-name' },
   { link: 'Change email address', panel: 'change-email' },
   { link: 'Add phone number', panel: 'change-phone' },
   { link: 'Change delivery notes', panel: 'change-notes' },
-  { link: 'Change delivery date', panel: 'change-date' },
 ]
 
 /**
@@ -1367,7 +1370,7 @@ test('following a Change link moves no link by more than 40 px and neither scrol
   expect(Math.max(...followed.map(({ scrolled }) => scrolled))).toBe(0)
   expect(Math.max(...followed.map(({ growth }) => growth))).toBe(0)
   expect(followed.every(({ isPanelInside }) => isPanelInside)).toBe(true)
-  expect(followed).toHaveLength(20)
+  expect(followed).toHaveLength(16)
 })
 
 test(
@@ -1555,3 +1558,62 @@ test('the progress ring has no box-shadow and no line round it at 390, 768 and 1
     [20, 20, 20],
   ])
 })
+
+test(
+  'pressing the table control darkens its row below the resting ground and below its hover, for a reader who asked for less motion too',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // protects=a mouse press on "Show the figures as a table" is a shade darker than both the resting ground and the hover ground, so it never reads as a stronger hover; fails_when=the press ground is as light as the hover or lighter (the finding: rgb(52, 52, 52) pressed over rgb(42, 42, 42) hovered, a step of 10 of 255 in the direction of the hover, which a diff with a tolerance reads as no press), or the same as rest; no_claim=a touch press and the fade between the grounds
+    // Arrange
+    await openSpecimen(page, CHART, 1280)
+    const summary = page.locator('details.data').first().locator('summary')
+    const grounds: Record<string, RgbTriple[]> = {}
+
+    // Act
+    // Each reader's preference about motion: the shade of a press is the static cue, shown for both
+    for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+      await page.emulateMedia({ reducedMotion })
+      await page.mouse.move(2, 2)
+      const atRest = colourAt(await paintedPictureOf(page, summary), 4, 22)
+      await summary.hover()
+      const hovered = colourAt(await paintedPictureOf(page, summary), 4, 22)
+      await page.mouse.down()
+      const pressed = colourAt(await paintedPictureOf(page, summary), 4, 22)
+      await page.mouse.move(2, 2)
+      await page.mouse.up()
+      grounds[reducedMotion] = [atRest, hovered, pressed]
+    }
+
+    // Assert
+    expect(grounds).toEqual({
+      reduce: [
+        [27, 27, 27],
+        [42, 42, 42],
+        [34, 34, 34],
+      ],
+      'no-preference': [
+        [27, 27, 27],
+        [42, 42, 42],
+        [34, 34, 34],
+      ],
+    })
+  },
+)
+
+test(
+  'the held-on press copy of the table control shows the ground a real press paints',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // protects=the picture named "press (held on)" is the press, not a second hover; fails_when=the copy is missing, or its ground differs from the pressed control's; no_claim=a real press, which the test above reads
+    // Arrange
+    await openSpecimen(page, CHART, 1280)
+    const heldOn = page.locator('details.data summary.is-active')
+
+    // Act
+    const ground = colourAt(await paintedPictureOf(page, heldOn), 4, 22)
+
+    // Assert
+    await expect(heldOn).toHaveAttribute('inert', '')
+    expect(ground).toEqual([34, 34, 34])
+  },
+)

@@ -3,7 +3,7 @@ import { act } from 'react'
 import type { ComponentType } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
-import { afterEach, beforeEach, expect, test } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import type { SpecimenProps } from '../specimen-state.ts'
 
@@ -25,6 +25,14 @@ let container: HTMLElement
 
 beforeEach(() => {
   window.sessionStorage.clear()
+  // These tests read what the page holds once a notice has gone: a reader who asked for less motion has no exit to wait for
+  // (`NoticeMotion.test.tsx` holds the exit of a reader who allows motion)
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: query === '(prefers-reduced-motion: reduce)',
+    media: query,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  }))
   container = document.body.appendChild(document.createElement('div'))
   root = createRoot(container)
 })
@@ -34,6 +42,7 @@ afterEach(() => {
     root.unmount()
   })
   document.body.replaceChildren()
+  vi.unstubAllGlobals()
 })
 
 /**

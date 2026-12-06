@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
+import { filmOfTransitionsWhile } from './transition-film.ts'
 
 /** How the list was drawn on one frame of a sample: whether it was in the page, how opaque, and what its first row said. */
 interface ListLook {
@@ -21,48 +22,33 @@ async function openCreateInline(page: Page): Promise<void> {
 }
 
 /**
- * Looks at the combobox's list on every frame for a while, while the test does something. The sample starts in the page
- * before the action, so that the first frames of a change are not lost to the round trip of a command.
+ * Looks at the combobox's list at every picture of the film of its transitions while the test does something.
+ *
+ * The film is read from the transitions' own timeline ({@link filmOfTransitionsWhile}), not from the frames the machine
+ * drew: a loaded machine stalls for a few hundred milliseconds right after the first frame of the fade, and a film of the
+ * frames it drew then holds one picture of a fade that has four.
  *
  * @param page - The page.
  * @param action - What the test does while the page is looked at.
- * @returns One look for each frame.
+ * @returns One look for each picture in which the list is in the page.
  */
 async function listFramesWhile(
   page: Page,
   action: () => Promise<void>,
 ): Promise<ListLook[]> {
-  const SAMPLE_MS = 600
-  const sampling = page.evaluate(
-    async (durationMs) =>
-      new Promise<ListLook[]>((resolve) => {
-        const frames: ListLook[] = []
-        const startedAt = performance.now()
-        const look = (): void => {
-          const list = document.querySelector('[role="listbox"]')
-          // The list is in the page the whole time: it is closed by a mark, not removed
-          if (list !== null) {
-            const style = getComputedStyle(list)
-            frames.push({
-              visibility: style.visibility,
-              opacity: Number(style.opacity),
-              firstRow:
-                list.querySelector('[role="option"]')?.textContent ?? '',
-            })
-          }
-          // Looking goes on until the time is up
-          if (performance.now() - startedAt < durationMs) {
-            requestAnimationFrame(look)
-          } else {
-            resolve(frames)
-          }
-        }
-        requestAnimationFrame(look)
-      }),
-    SAMPLE_MS,
+  // The list is in the page the whole time: it is closed by a mark, not removed
+  const pictures = await filmOfTransitionsWhile(
+    page,
+    '[role="listbox"]',
+    action,
   )
-  await action()
-  return sampling
+  return pictures.flatMap((picture) =>
+    picture.map(({ visibility, opacity, firstOption }) => ({
+      visibility,
+      opacity,
+      firstRow: firstOption,
+    })),
+  )
 }
 
 /**
@@ -88,47 +74,30 @@ interface PopupLook {
 }
 
 /**
- * Looks at the picker's popup on every frame for a while, while the test does something. The popup is a Base UI one,
- * which is out of the page while it is closed, so a frame holds a look only while it is in the page.
+ * Looks at the picker's popup at every picture of the film of its transitions while the test does something. The popup is
+ * a Base UI one, which is out of the page while it is closed, so a picture holds a look only while it is in the page.
+ *
+ * The film is read from the transitions' own timeline ({@link filmOfTransitionsWhile}), not from the frames the machine
+ * drew: a loaded machine stalls for a few hundred milliseconds right after the first frame of the fade, and a film of the
+ * frames it drew then holds one picture of a fade that has four.
  *
  * @param page - The page.
  * @param action - What the test does while the page is looked at.
- * @returns One look for each frame in which the popup was in the page.
+ * @returns One look for each picture in which the popup was in the page.
  */
 async function popupFramesWhile(
   page: Page,
   action: () => Promise<void>,
 ): Promise<PopupLook[]> {
-  const SAMPLE_MS = 600
-  const sampling = page.evaluate(
-    async (durationMs) =>
-      new Promise<PopupLook[]>((resolve) => {
-        const frames: PopupLook[] = []
-        const startedAt = performance.now()
-        const look = (): void => {
-          // The popup is the Base UI element that holds the list: the list inside it takes its opacity and its scale
-          const popup = document.querySelector('[data-specimen-overlay]')
-          // A closed popup is not in the page
-          if (popup instanceof HTMLElement) {
-            frames.push({
-              opacity: Number(getComputedStyle(popup).opacity),
-              // The layout height, which a scale does not change
-              heightPx: popup.offsetHeight,
-            })
-          }
-          // Looking goes on until the time is up
-          if (performance.now() - startedAt < durationMs) {
-            requestAnimationFrame(look)
-          } else {
-            resolve(frames)
-          }
-        }
-        requestAnimationFrame(look)
-      }),
-    SAMPLE_MS,
+  // The popup is the Base UI element that holds the list: the list inside it takes its opacity and its scale
+  const pictures = await filmOfTransitionsWhile(
+    page,
+    '[data-specimen-overlay]',
+    action,
   )
-  await action()
-  return sampling
+  return pictures.flatMap((picture) =>
+    picture.map(({ opacity, heightPx }) => ({ opacity, heightPx })),
+  )
 }
 
 /**

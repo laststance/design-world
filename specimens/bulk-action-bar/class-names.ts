@@ -7,8 +7,6 @@
  * Tailwind class has to appear whole in a source file, so the two cannot be built from one string.
  */
 
-import { QUIET_BUTTON_CLASS } from '../shared/class-names.ts'
-
 /** The table of parcels: it takes the width of the page and never more. */
 export const TABLE_CLASS = 'w-full border-collapse text-left text-sm'
 
@@ -56,14 +54,17 @@ export const MARK_CLASS = 'inline-flex items-center justify-center'
 export const STATUS_CLASS = 'text-neutral-100'
 
 /**
- * A control of the list that is not a check box: the row's Details, the Reset button. It is the site's quiet button
- * (36 px, 44 on a touch screen, with its hover, its press and the ease between them) and a disabled one is dim.
+ * A control of the list that is not a check box: the row's Details, the Reset button. It is the specimens' quiet button
+ * (`../shared/class-names.ts`) at the height a mouse is asked for: 40 px (`--hit-mouse`, `DESIGN.md`, "Hit areas"), 44 on
+ * a touch screen, with its hover, its press and the ease between them, and a disabled one is dim. Written out and not
+ * built from the shared one, whose 36 px (`h-9`) would stand beside a `h-10` with no order between them.
  */
-export const LIST_BUTTON_CLASS = `${QUIET_BUTTON_CLASS} disabled:cursor-not-allowed disabled:border-white/10 disabled:bg-transparent disabled:text-neutral-400`
+export const LIST_BUTTON_CLASS =
+  'relative inline-flex h-10 shrink-0 any-pointer-coarse:h-11 items-center justify-center rounded-md border border-white/15 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150 disabled:cursor-not-allowed disabled:border-white/10 disabled:bg-transparent disabled:text-neutral-400'
 
 /** The face of a row's Details button while it is off, for the state key. */
 export const SAMPLE_QUIET_OFF_CLASS =
-  'inline-flex h-9 shrink-0 items-center justify-center rounded-md border border-white/10 px-3 text-sm font-medium text-neutral-400'
+  'inline-flex h-10 shrink-0 items-center justify-center rounded-md border border-white/10 px-3 text-sm font-medium text-neutral-400'
 
 /**
  * The bar: it floats at the bottom centre of the window, over the end of the page, which keeps room for it. It rises in

@@ -1,12 +1,17 @@
-import type { ReactElement, ReactNode } from 'react'
+import { useRef } from 'react'
+import type { ReactElement, ReactNode, RefObject } from 'react'
 
-import { CONTENT_CLASS, PAGE_CLASS } from './class-names.ts'
+import { useReducedMotion } from '../shared/use-reduced-motion.ts'
+
+import { CONTENT_CLASS, NOTICE_SLOT_CLASS, PAGE_CLASS } from './class-names.ts'
 import type { ConsentConfig } from './consent-config.ts'
 import { isFirstLayerShown } from './consent-model.ts'
 import { PreferenceDialog } from './PreferenceDialog.tsx'
 import { SampleBar, ShopFooter, ShopFront } from './ShopPage.tsx'
 import { StateKey } from './StateKey.tsx'
 import type { Consent } from './use-consent.ts'
+import { useNoticeFocus } from './use-notice-focus.ts'
+import { useNoticePresence } from './use-notice-presence.ts'
 
 /** What {@link ConsentPage} draws. */
 interface ConsentPageProps {
@@ -24,6 +29,10 @@ interface ConsentPageProps {
  * page's end is never covered and a notice docked to the window's foot has a page to cover), the footer with the way
  * back to the notice, the state key, and the preference dialog for the variants that have one.
  *
+ * The first layer comes in and goes out as a card does: it stays in the page, out of reach of a press, while it fades
+ * and sinks out after an answer ({@link useNoticePresence}). A first layer that is a dialog (`blocksPage`) is always drawn: its
+ * own `open` says when it is shown, and Base UI keeps it in the page while it fades.
+ *
  * Each of the nine variants of the cookie consent banner draws it with its own config and its own notice.
  *
  * @param props - The config, the notice's state and the variant's first layer.
@@ -40,24 +49,97 @@ export function ConsentPage({
   notice,
 }: ConsentPageProps): ReactElement {
   const { state, dispatch } = consent
+  const isShown = isFirstLayerShown(state)
+  const { isMounted, isInPlace } = useNoticePresence(
+    isShown,
+    useReducedMotion(),
+  )
+  // A dialog is drawn always and keeps itself in the page while it fades; any other first layer is held by the slot
+  const firstLayer = config.blocksPage ? (
+    notice
+  ) : (
+    <NoticeSlot
+      isInPlace={isInPlace}
+      isMounted={isMounted}
+      isShown={isShown}
+      settingsRef={consent.settingsRef}
+    >
+      {notice}
+    </NoticeSlot>
+  )
   return (
     <div className={PAGE_CLASS}>
       <div className={CONTENT_CLASS}>
-        <SampleBar answer={state.answer} cost={config.cost} />
+        <SampleBar
+          answer={state.answer}
+          cost={config.cost}
+          isLifted={consent.isBlocked}
+        />
         <ShopFront />
       </div>
-      {isFirstLayerShown(state) ? notice : null}
+      {firstLayer}
       <div className={CONTENT_CLASS}>
         <ShopFooter
           onOpenSettings={() => {
             dispatch({ type: 'reopen' })
           }}
+          settingsRef={consent.settingsRef}
         />
         <StateKey look={config.key} />
       </div>
       {config.hasPreferenceDialog ? (
         <PreferenceDialog consent={consent} />
       ) : null}
+    </div>
+  )
+}
+
+/** What {@link NoticeSlot} holds. */
+interface NoticeSlotProps {
+  /** The variant's first layer. */
+  readonly children: ReactNode
+  /** Whether the first layer is wanted now. */
+  readonly isShown: boolean
+  /** Whether the first layer is in the page: wanted, or still going out. */
+  readonly isMounted: boolean
+  /** Whether the first layer stands in its place. */
+  readonly isInPlace: boolean
+  /** The "Cookie settings" button, which takes the focus when the layer is answered. */
+  readonly settingsRef: RefObject<HTMLButtonElement | null>
+}
+
+/**
+ * Holds the first layer in the page while it goes out, and marks it `data-closed` while it is out of its place, which
+ * the docked notice's classes read to fade and sink. The slot is out of reach of a press and of the Tab key (`inert`)
+ * once the layer is no longer wanted, so that a button that is fading cannot be pressed twice. It hands the focus on as
+ * the layer goes and comes ({@link useNoticeFocus}), so that an answer never leaves it on the page's `body`.
+ *
+ * {@link ConsentPage} draws it around the first layer of every variant that is not a dialog.
+ *
+ * @param props - The layer, the three answers of the notice's presence and the "Cookie settings" button.
+ * @returns The slot, or nothing once the layer is gone.
+ */
+function NoticeSlot({
+  children,
+  isShown,
+  isMounted,
+  isInPlace,
+  settingsRef,
+}: NoticeSlotProps): ReactElement | null {
+  const slotRef = useRef<HTMLDivElement>(null)
+  useNoticeFocus({ isShown, slotRef, settingsRef })
+  // The layer is gone: nothing stands in its place
+  if (!isMounted) {
+    return null
+  }
+  return (
+    <div
+      className={NOTICE_SLOT_CLASS}
+      data-closed={isInPlace ? undefined : ''}
+      inert={!isShown}
+      ref={slotRef}
+    >
+      {children}
     </div>
   )
 }

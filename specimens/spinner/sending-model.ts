@@ -65,8 +65,10 @@ export const SEND_WORDS: Readonly<Record<SendPhase, SendWords>> = {
 }
 
 /**
- * Gives the state the specimen starts in. With the specimen open the send is already on its way, which is what the
- * still shows; with it closed the form waits for a press.
+ * Gives the state the specimen starts in. With the specimen closed, which is how the variant arrives (its `stillState`),
+ * the form waits for a press: the first screen is the page, and the sending look is one press away and a named state
+ * of the key. With the specimen open (`?state=open`) the send is already on its way, the look that an address can ask
+ * for.
  *
  * The specimen calls it once, when it first renders.
  *

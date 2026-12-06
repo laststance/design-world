@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 
 import {
+  OUTCOME_SENTENCES,
   initialSuggestionState,
   outcomeWords,
   suggestionReducer,
@@ -70,4 +71,18 @@ test('before any answer the line is empty', () => {
 
   // Assert
   expect(words).toBe('')
+})
+
+test('the room of the outcome line is kept for the three outcomes the page can say', () => {
+  // Arrange
+  const expectedCount = 3
+
+  // Act
+  const sentences = OUTCOME_SENTENCES
+
+  // Assert
+  expect(sentences).toHaveLength(expectedCount)
+  expect(sentences).toContain(
+    'Understood. Tallow will not ask again today, and the calendar is as it was.',
+  )
 })

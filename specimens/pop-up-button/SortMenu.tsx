@@ -17,12 +17,17 @@ import {
 import { QUIET_SIZED_BUTTON_CLASS } from '../shared/sized-button-class-names.ts'
 import type { SpecimenProps } from '../specimen-state.ts'
 
+import { FileFact } from './FileFact.tsx'
 import {
+  FILE_AGE_CELL_CLASS,
+  FILE_AGE_FIGURE_CLASS,
   FILE_FACTS_CLASS,
   FILE_KEY_CLASS,
   FILE_LIST_CLASS,
   FILE_OTHER_CLASS,
   FILE_ROW_CLASS,
+  FILE_SIZE_CELL_CLASS,
+  FILE_SIZE_FIGURE_CLASS,
   SORT_ITEM_CLASS,
   TOOLBAR_CLASS,
   VALUE_CLASS,
@@ -30,12 +35,12 @@ import {
 import {
   DIRECTIONS,
   SORT_KEYS,
-  editedLabelOf,
+  editedPartsOf,
   initialSortState,
   isSortDirection,
   isSortKeyId,
   keyLabelOf,
-  sizeLabelOf,
+  sizePartsOf,
   sortReducer,
   sortedRows,
 } from './sort-model.ts'
@@ -205,20 +210,20 @@ export default function SortMenu({
                   {row.name}
                 </span>
                 <span className={FILE_FACTS_CLASS}>
-                  <span
-                    className={
+                  <FileFact
+                    cellClass={`${FILE_SIZE_CELL_CLASS} ${
                       state.key === 'size' ? FILE_KEY_CLASS : FILE_OTHER_CLASS
-                    }
-                  >
-                    {sizeLabelOf(row.sizeKb)}
-                  </span>
-                  <span
-                    className={
+                    }`}
+                    figureClass={FILE_SIZE_FIGURE_CLASS}
+                    parts={sizePartsOf(row.sizeKb)}
+                  />
+                  <FileFact
+                    cellClass={`${FILE_AGE_CELL_CLASS} ${
                       state.key === 'edited' ? FILE_KEY_CLASS : FILE_OTHER_CLASS
-                    }
-                  >
-                    {editedLabelOf(row.editedDaysAgo)}
-                  </span>
+                    }`}
+                    figureClass={FILE_AGE_FIGURE_CLASS}
+                    parts={editedPartsOf(row.editedDaysAgo)}
+                  />
                 </span>
               </li>
             ))}

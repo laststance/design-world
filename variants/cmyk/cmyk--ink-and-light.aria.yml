@@ -6,6 +6,7 @@
   - heading "Ink subtracts (CMY)" [level=2]
   - paragraph: Cyan, magenta and yellow ink overlap into blue, red and green, and all three go toward black.
   - heading "The key plate (K)" [level=2]
+  - text: Three inks Three inks and the key
   - paragraph: Three inks printed on top of each other give a muddy dark brown. A fourth ink, black (the key), makes a clean black and sharp text. This is an illustration, not a conversion.
   - heading "Four inks, as percent" [level=2]
   - group "Sample colour":
@@ -26,5 +27,6 @@
   - definition
   - paragraph: Each percent is the share of the paper covered by that ink. The swatch is how a screen shows the mix, which is close and never exact.
   - heading "Out of print gamut" [level=2]
+  - text: On screen In print
   - paragraph: A neon green that a screen can glow has no match in four inks. Printed, it comes out duller. This is why brand colours meant for print are chosen in CMYK first.
   - paragraph: "Real hover and keyboard focus work on the sample buttons: press Tab, then the arrow keys."

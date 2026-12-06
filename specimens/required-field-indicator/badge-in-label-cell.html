@@ -95,10 +95,12 @@
     <h2 id="rb-key-title">States</h2>
     <p class="rb-key-intro">
       Only the rows that must be filled carry the badge, and it sits in the
-      label cell, so the badges line up down one edge. The badge is text and the
-      box has the required attribute, so a screen reader says it too. Each look
-      is held still here and named, drawn as it stands on a phone: the label
-      cell above the box, with the badge beside the label.
+      label cell. Beside the box the badges line up down one edge of the cell;
+      on a phone the cell stands above the box and the badge follows its label.
+      The badge is text and the box has the required attribute, so a screen
+      reader says it too. Each look is held still here and named, drawn as it
+      stands on a phone: the label cell above the box, with the badge beside the
+      label.
     </p>
     <ul class="rb-states">
       <li class="rb-state">
@@ -134,7 +136,8 @@
         <div class="rb-state-words">
           <h3>Required row</h3>
           <p>
-            A red badge with the word Required at the edge of the label cell.
+            A red badge with the word Required, right after its label. Beside
+            the box, it stands at the edge of the label cell.
           </p>
         </div>
       </li>
@@ -282,11 +285,13 @@
     }
   }
 
-  /* The label cell is the label itself, so a press anywhere on it puts the cursor in the box */
+  /* The label cell is the label itself, so a press anywhere on it puts the cursor in the box. When the rows stack (under
+     40rem, and in the key's samples, which are drawn as on a phone) the badge follows its label; it stands at the cell's
+     edge only beside the box, where the cell is a column of its own. */
   .rb-label {
     display: flex;
     align-items: flex-start;
-    justify-content: space-between;
+    justify-content: flex-start;
     gap: 12px;
     min-height: 44px;
     padding: 12px 16px;
@@ -299,6 +304,7 @@
   }
   @media (min-width: 40rem) {
     .rb-row:not(.is-stacked) .rb-label {
+      justify-content: space-between;
       border-right: 1px solid #3a3a3a;
     }
   }

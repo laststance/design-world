@@ -187,10 +187,10 @@
       <p class="note">
         Under 2, two colours read as one: that is the smallest difference CSS
         Color 4 counts as noticeable. The two ways of seeing are simulated with
-        the matrices of Machado, Oliveira and Fernandes (2009) at full severity,
-        applied in linear sRGB. A search raised the least of the three distances
-        while it kept the lightness level, and tritanopia (blue and yellow) is
-        not simulated here.
+        a published physiologically-based model of colour-vision deficiency
+        (2009), at full severity, applied in linear sRGB. A search raised the
+        least of the three distances while it kept the lightness level, and
+        tritanopia (blue and yellow) is not simulated here.
       </p>
     </section>
   </div>
@@ -327,6 +327,10 @@
     .sp .opt:hover {
       border-color: #b3b3b3;
       background: #2c2c2c;
+    }
+    .sp .opt:hover:has(input:checked) {
+      border-color: #7cb7ff;
+      background: #1b3350;
     }
   }
   .sp .opt:active {

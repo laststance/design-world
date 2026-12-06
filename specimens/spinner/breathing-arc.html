@@ -448,14 +448,18 @@
       }
     }
 
-    /* Right: three turns of the arc, then the layout fades in over it once and stays. A tick of the box runs it again. */
+    /*
+     * Right: a turn and a bit of the arc, then the layout fades in over it once and stays (2.1 s: 1.8 s of arc and 0.3 s of
+     * fade). The page is ready once this has ended, and a test waits five seconds for that, hydration included. A tick of
+     * the box runs it again.
+     */
     .ba-right .ba-wait {
       opacity: 1;
-      animation: ba-wait-a 4.5s linear forwards;
+      animation: ba-wait-a 2.1s linear forwards;
     }
     .ba-right .ba-content {
       opacity: 0;
-      animation: ba-reveal-a 4.5s linear forwards;
+      animation: ba-reveal-a 2.1s linear forwards;
     }
     .ba-demo:has(#ba-replay:checked) .ba-wait {
       animation-name: ba-wait-b;

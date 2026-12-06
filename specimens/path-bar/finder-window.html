@@ -635,10 +635,10 @@
         As the window narrows, the names between the first and the last item
         hide and only their icons stay. Narrower still, the middle folders fold
         into one button that opens them as a list. The first and the last item
-        always keep their names. Shown here: a 36 rem window, then a 17 rem one.
-        On a phone both fold.
+        always keep their names. Shown here: a window up to 36 rem wide, then
+        one up to 17 rem wide. On a phone both fold.
       </p>
-      <div class="it">
+      <div class="it long">
         <div class="pbar w36" aria-hidden="true">
           <div class="crumbs">
             <ol>
@@ -684,7 +684,12 @@
             </ol>
           </div>
         </div>
-        <p class="cn">Window 36 rem wide: icons only between the ends.</p>
+        <p class="cn when-room">
+          Window wider than 30 rem: icons only between the ends.
+        </p>
+        <p class="cn when-tight">
+          Window 30 rem wide or less, as on a phone: folded into one button.
+        </p>
       </div>
       <div class="it">
         <div class="pbar w17" aria-hidden="true">
@@ -735,7 +740,8 @@
           </div>
         </div>
         <p class="cn">
-          Window 17 rem wide: folded into one button, here with the focus on it.
+          Window up to 17 rem wide: folded into one button, here with the focus
+          on it.
         </p>
       </div>
     </section>
@@ -1090,7 +1096,8 @@
   .sp .file {
     position: relative;
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) 7rem 5rem;
+    /* The icon's box is one width in every row (the widest icon, a folder's), so that every name starts at one x whichever icon its row has */
+    grid-template-columns: 18px minmax(0, 1fr) 7rem 5rem;
     align-items: center;
     gap: 10px;
     min-height: 44px;
@@ -1101,6 +1108,8 @@
   }
   .sp .file .ic {
     margin-top: 0;
+    /* A narrower icon (a document's) stands in the middle of the box */
+    justify-self: center;
   }
   .sp .fk,
   .sp .fs {
@@ -1125,7 +1134,7 @@
   }
   @container win (max-width: 32rem) {
     .sp .file {
-      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-columns: 18px minmax(0, 1fr) auto;
     }
     .sp .file .fk {
       display: none;
@@ -1167,6 +1176,23 @@
   }
   .sp .pbar.w17 {
     max-width: 17rem;
+  }
+  /* The first long bar is up to 36 rem wide, and as wide as its card where that is less: its caption names the form the
+     bar has at the width it has. The bar's own query reads what lies inside its padding and border (8px and 1px each
+     side), so the card's width is read 18px above the bar's 30 rem. */
+  .sp .it.long {
+    container: long / inline-size;
+  }
+  .sp .cn.when-tight {
+    display: none;
+  }
+  @container long (max-width: calc(30rem + 18px)) {
+    .sp .cn.when-room {
+      display: none;
+    }
+    .sp .cn.when-tight {
+      display: block;
+    }
   }
   .sp .duo {
     display: flex;

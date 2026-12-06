@@ -232,7 +232,9 @@ page as sound that was wider than a phone's window (`DESIGN.md`, "Text and contr
 widths stay desktop windows: a tablet's coarse pointer is read by `tests/site/touch.spec.ts` only.
 
 A page with a problem is opened a second time. A fault that is there again fails the run. One that is gone (a
-deployment swapped the page's files while it loaded) is listed as flaky, and fails nothing.
+deployment swapped the page's files while it loaded) is listed as flaky, and fails nothing. At the second look an answer
+of 304 is the page's own, as 200 is: Firefox asks the host again for the page it has just loaded and is told that it has
+not changed, where Chromium and WebKit load it anew.
 
 It also fails when it opened fewer pages than there are, and when the deployed site lacks a page of the commit (a
 deployment older than the commit). It writes its result as JSON (`.qa-production/result.json`). Options: `--engine`,

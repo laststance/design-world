@@ -262,28 +262,30 @@ test.describe('the form, Club signup', () => {
     )
   })
 
-  test('on a touch screen a tap on Join shows the summary, and every row, the rules box and every button has a 44 px target', async ({
-    baseURL,
-  }) => {
-    // Arrange
-    const phone = await openOnPhone(baseURL, FORM_PAGE)
-    const { page } = phone
+  test(
+    'on a touch screen a tap on Join shows the summary, and every row, the rules box and every button has a 44 px target',
+    { tag: '@chromium' },
+    async ({ baseURL }) => {
+      // Arrange
+      const phone = await openOnPhone(baseURL, FORM_PAGE)
+      const { page } = phone
 
-    // Act
-    await page.getByRole('button', { name: 'Join the club' }).tap()
-    await expect(
-      page.getByRole('heading', { name: 'There are 3 problems' }),
-    ).toBeVisible()
-    const areas = await measureHitAreas(page.locator('html'))
+      // Act
+      await page.getByRole('button', { name: 'Join the club' }).tap()
+      await expect(
+        page.getByRole('heading', { name: 'There are 3 problems' }),
+      ).toBeVisible()
+      const areas = await measureHitAreas(page.locator('html'))
 
-    // Assert
-    expect(areas.length).toBeGreaterThan(8)
-    expect(areas.filter(({ isEnough }) => !isEnough)).toEqual([])
-    expect(
-      Math.min(...areas.map(({ hit }) => Math.min(hit.width, hit.height))),
-    ).toBeGreaterThanOrEqual(FINGER_PX)
-    await phone.close()
-  })
+      // Assert
+      expect(areas.length).toBeGreaterThan(8)
+      expect(areas.filter(({ isEnough }) => !isEnough)).toEqual([])
+      expect(
+        Math.min(...areas.map(({ hit }) => Math.min(hit.width, hit.height))),
+      ).toBeGreaterThanOrEqual(FINGER_PX)
+      await phone.close()
+    },
+  )
 })
 
 test.describe('the character counter, Note to the crew', () => {
@@ -392,25 +394,27 @@ test.describe('the character counter, Note to the crew', () => {
     await expect(note).toHaveValue('')
   })
 
-  test('on a touch screen the fill buttons and Send note have 44 px targets and a tap fills the note', async ({
-    baseURL,
-  }) => {
-    // Arrange
-    const phone = await openOnPhone(baseURL, COUNTER_PAGE)
-    const { page } = phone
+  test(
+    'on a touch screen the fill buttons and Send note have 44 px targets and a tap fills the note',
+    { tag: '@chromium' },
+    async ({ baseURL }) => {
+      // Arrange
+      const phone = await openOnPhone(baseURL, COUNTER_PAGE)
+      const { page } = phone
 
-    // Act
-    await page.getByRole('button', { name: 'Fill a note' }).tap()
-    const areas = await measureHitAreas(page.locator('html'))
+      // Act
+      await page.getByRole('button', { name: 'Fill a note' }).tap()
+      const areas = await measureHitAreas(page.locator('html'))
 
-    // Assert
-    await expect(page.locator('[data-counter]')).toHaveText(
-      '110 / 120 · 10 left',
-    )
-    expect(areas.length).toBeGreaterThan(3)
-    expect(areas.filter(({ isEnough }) => !isEnough)).toEqual([])
-    await phone.close()
-  })
+      // Assert
+      await expect(page.locator('[data-counter]')).toHaveText(
+        '110 / 120 · 10 left',
+      )
+      expect(areas.length).toBeGreaterThan(3)
+      expect(areas.filter(({ isEnough }) => !isEnough)).toEqual([])
+      await phone.close()
+    },
+  )
 })
 
 test.describe('the inline edit, Project details', () => {
@@ -546,26 +550,28 @@ test.describe('the inline edit, Project details', () => {
     ).toBeVisible()
   })
 
-  test('on a touch screen a tap opens the editor, and the read view, Save and Cancel have 44 px targets', async ({
-    baseURL,
-  }) => {
-    // Arrange
-    const phone = await openOnPhone(baseURL, INLINE_PAGE)
-    const { page } = phone
-    const row = rowOf(page, 'project name')
+  test(
+    'on a touch screen a tap opens the editor, and the read view, Save and Cancel have 44 px targets',
+    { tag: '@chromium' },
+    async ({ baseURL }) => {
+      // Arrange
+      const phone = await openOnPhone(baseURL, INLINE_PAGE)
+      const { page } = phone
+      const row = rowOf(page, 'project name')
 
-    // Act
-    const readAreas = await measureHitAreas(page.locator('html'))
-    await row.getByRole('button', { name: /Harbour Cup regatta/ }).tap()
-    const editAreas = await measureHitAreas(row)
+      // Act
+      const readAreas = await measureHitAreas(page.locator('html'))
+      await row.getByRole('button', { name: /Harbour Cup regatta/ }).tap()
+      const editAreas = await measureHitAreas(row)
 
-    // Assert
-    await expect(row.getByRole('textbox')).toBeFocused()
-    expect(readAreas.filter(({ isEnough }) => !isEnough)).toEqual([])
-    expect(editAreas.length).toBeGreaterThanOrEqual(3)
-    expect(editAreas.filter(({ isEnough }) => !isEnough)).toEqual([])
-    await phone.close()
-  })
+      // Assert
+      await expect(row.getByRole('textbox')).toBeFocused()
+      expect(readAreas.filter(({ isEnough }) => !isEnough)).toEqual([])
+      expect(editAreas.length).toBeGreaterThanOrEqual(3)
+      expect(editAreas.filter(({ isEnough }) => !isEnough)).toEqual([])
+      await phone.close()
+    },
+  )
 })
 
 test.describe('the four static form specimens', () => {
@@ -681,4 +687,33 @@ test.describe('the four static form specimens', () => {
     const disabledGroup = page.locator('fieldset[disabled]')
     await expect(disabledGroup.getByRole('radio').first()).toBeDisabled()
   })
+})
+
+test('input group shows the whole pre-filled value of each field between its addons at 342, 390, 768 and 1280 px', async ({
+  page,
+}) => {
+  // protects=a value that a group holds is never cut through a letter by its addons: the Club website field shows its whole value in the stage's 342 px window; fails_when=the field's text is wider than its box (the finding: harbour-reads cut through the r at 342 px), in any window of the table; no_claim=a value a reader types, which may be longer than the field and scrolls inside it
+  // Arrange
+  const cut: Record<string, string[]> = {}
+
+  // Act
+  // The stage's phone window, a phone, a tablet and a laptop
+  for (const width of [342, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 })
+    await openSpecimen(page, INPUT_GROUP_PAGE)
+    cut[String(width)] = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('.ig input'))
+        .filter(
+          (field): field is HTMLInputElement =>
+            field instanceof HTMLInputElement &&
+            field.value !== '' &&
+            field.scrollWidth > field.clientWidth,
+        )
+        .map((field) => field.id),
+    )
+  }
+
+  // Assert
+  expect(cut).toEqual({ '342': [], '390': [], '768': [], '1280': [] })
+  await expect(page.locator('#ig-site')).toHaveValue('harbour')
 })

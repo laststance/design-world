@@ -52,10 +52,10 @@
   grid-column: 1;
 }
 
-/* The picture is the part of the still that tells the area, not the window at a third: the still's centre at
-   `--still-zoom`, in a box that clips it to the media corners and draws its outline (`.still-picture`, theme.css). The
-   16:9 box keeps its room before the picture arrives, and the picture is no part of the link: the link's stretched box
-   takes the press for the whole tile. */
+/* The picture is a part of the still that stands between things (`areaCrop` of the cover's variant file, DESIGN.md, "A still
+   in a tile"), in a box that clips it to the media corners and draws its outline (`.still-picture`, theme.css). The 16:9
+   box keeps its room before the picture arrives, and the picture is no part of the link: the link's stretched box takes
+   the press for the whole tile. */
 [data-atlas-page] .atlas-tile-art {
   display: block;
   grid-row: 1;
@@ -64,16 +64,18 @@
   aspect-ratio: 16 / 9;
 }
 
-/* The picture is made larger than its box and centred, never scaled: a scaled image is a layer of its own, which would
-   paint over the box's outline. A percentage margin is a part of the box's width, so the vertical half of the excess is
-   the horizontal one at the box's 16:9, 9 / 16 of it. */
+/* The picture is made larger than its box and moved, never scaled: a scaled image is a layer of its own, which would
+   paint over the box's outline. The tile's style gives three numbers (`cropStyleOf`): how many times the still is wider
+   than the crop (`--crop-zoom`), and where the crop starts, left and down, in widths of the crop (`--crop-left`,
+   `--crop-top`). A percentage margin is a part of the box's width, in both directions. A cover with no crop has none of
+   the three and fills the box with the whole still. */
 [data-atlas-page] .atlas-tile-art img {
   display: block;
-  width: calc(var(--still-zoom) * 100%);
+  width: calc(var(--crop-zoom, 1) * 100%);
   max-width: none;
-  height: calc(var(--still-zoom) * 100%);
-  margin-block-start: calc((1 - var(--still-zoom)) * 50% * 9 / 16);
-  margin-inline-start: calc((1 - var(--still-zoom)) * 50%);
+  height: calc(var(--crop-zoom, 1) * 100%);
+  margin-block-start: calc(var(--crop-top, 0) * -100%);
+  margin-inline-start: calc(var(--crop-left, 0) * -100%);
   object-fit: cover;
 }
 

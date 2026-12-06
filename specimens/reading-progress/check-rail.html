@@ -482,15 +482,16 @@
   .sp summary::-webkit-details-marker {
     display: none;
   }
-  .sp summary:active {
-    border-color: #b3b3b3;
-    background: #141414;
-  }
   @media (hover: hover) {
     .sp summary:hover {
       border-color: #b3b3b3;
       background: #2c2c2c;
     }
+  }
+  /* After the hover rule, so that a pressed summary (which is also hovered) shows the press and not the hover */
+  .sp summary:active {
+    border-color: #b3b3b3;
+    background: #141414;
   }
   .sp summary:focus-visible {
     outline: 3px solid #7cb7ff;
@@ -723,6 +724,11 @@
     font-size: 0.875rem;
   }
   @media (prefers-reduced-motion: no-preference) {
+    .sp summary {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out;
+    }
     .sp .face {
       transition:
         background-color 150ms ease-out,

@@ -74,9 +74,14 @@ export const PINNED_BOX_CLASS = {
   wrong: 'border-rose-400 bg-rose-950',
 } as const
 
-/** A pinned lookup button that is not lit: the shape of the real one, dimmed, with the dashed edge of a button that waits. */
+/**
+ * A pinned lookup button that is not lit: the shape of the real one, dimmed, with the dashed edge of a button that waits. Its
+ * words are `neutral-200` under the dimming (`opacity-60`), 5.5:1 against the key's ground: the sample is a picture of a
+ * disabled control, but axe reads a picture's words too, and `neutral-400` under that dimming was 3.13:1 (the iPad run of
+ * the end-to-end suite, where this sample lies inside the window).
+ */
 export const SAMPLE_DISABLED_BUTTON_CLASS =
-  'inline-flex h-10 any-pointer-coarse:h-11 items-center justify-center rounded-md border border-dashed border-white/20 bg-white/5 px-4 text-sm font-medium text-neutral-400 opacity-60'
+  'inline-flex h-10 any-pointer-coarse:h-11 items-center justify-center rounded-md border border-dashed border-white/20 bg-white/5 px-4 text-sm font-medium text-neutral-200 opacity-60'
 
 /** A pinned lookup button that is lit. */
 export const SAMPLE_ENABLED_BUTTON_CLASS =

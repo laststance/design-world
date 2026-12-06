@@ -4,36 +4,119 @@ import { expect, test } from 'vitest'
 
 import { searchRoutes } from './blume-search.ts'
 import { loadCatalog } from './catalog.ts'
+import type { Catalog, Entry } from './catalog.ts'
 import { parseDevQuestions } from './search-dev-set.ts'
 import { deriveSearchKeywords } from './search-keywords.ts'
 
+/** The catalog, read once for the whole file: a read of all the content takes seconds under coverage in CI. */
+let catalogOfTheFile: Catalog | undefined
+
 /**
- * The catalog's entries as a search index holds them: the title, the definition, the Used for text and the keywords
- * that the build writes. Their sentences are all the text this test needs, and the real index is measured by
- * `pnpm search:dev`.
+ * Reads the catalog the first time a test of the file asks for it, and hands the same one to every test after.
+ *
+ * @returns The catalog.
+ *
+ * @example
+ * ```ts
+ * catalogOnce().entries.length // => 461
+ * ```
  */
-function documentsOfCatalog() {
-  const catalog = loadCatalog()
+function catalogOnce(): Catalog {
+  catalogOfTheFile ??= loadCatalog()
+  return catalogOfTheFile
+}
+
+/**
+ * Folds a name the way the index reads a Japanese name: the width of the letters, the spaces, the middle dot and the
+ * marks do not tell one name from another.
+ *
+ * @param text - A name, or a text that may hold it.
+ * @returns The folded text.
+ *
+ * @example
+ * ```ts
+ * foldedName('ドラッグ・アンド・ドロップ') // => 'ドラッグアンドドロップ'
+ * ```
+ */
+function foldedName(text: string): string {
+  return text
+    .normalize('NFKC')
+    .replaceAll(/[\s・･·.-]/gu, '')
+    .toLowerCase()
+}
+
+/**
+ * An entry as a search index holds it: the title, the definition, the Used for text and the keywords that the build
+ * writes. Their sentences are all the text this test needs, and the real index is measured by `pnpm search:dev`.
+ *
+ * @param entry - The entry.
+ * @returns The document.
+ */
+function documentOf(entry: Entry) {
   return {
-    entries: catalog.entries,
-    documents: catalog.entries.map((entry) => ({
-      route: entry.address,
-      title: entry.title,
-      description: entry.definition,
-      content: `${entry.definition} ${entry.usedFor}`,
-      keywords: deriveSearchKeywords(
-        entry.otherNames,
-        entry.describedAs,
-        entry.describedAsJa,
-        entry.namesJa.map(({ name }) => name),
-      ),
-    })),
+    route: entry.address,
+    title: entry.title,
+    description: entry.definition,
+    content: `${entry.definition} ${entry.usedFor}`,
+    keywords: deriveSearchKeywords(
+      entry.otherNames,
+      entry.describedAs,
+      entry.describedAsJa,
+      entry.namesJa.map(({ name }) => name),
+    ),
   }
 }
 
-test('puts the entry first for each Japanese name of a plain part that a reviewer typed alone, with the entries of the catalog as its competitors', async () => {
+/** How many entries that repeat a name inside their own phrases stand against each name, as its competitors. */
+const REPEATING_ENTRIES_PER_NAME = 2
+
+/**
+ * Picks the entries a name typed alone can be mistaken for: the entry it names; the entries whose own Japanese name
+ * holds it (モーダルダイアログ for ダイアログ), which come nearest; and, for each name, the first few entries that only
+ * repeat it inside their phrases, which the index ranks below the entry named (round 3's rule).
+ *
+ * An entry that holds none of these cannot take a place the rule gives to the entry a name stands for, and the index of
+ * all 461 entries took over five seconds to build under coverage in CI, so the test indexes these and no more.
+ *
+ * @param entries - Every entry of the catalog.
+ * @param questions - The names typed alone, each with the entry it stands for.
+ * @returns The entries to index, in the catalog's order.
+ *
+ * @example
+ * ```ts
+ * competitorsOf(entries, [{ question: 'ダイアログ', entry: 'modal' }]).length // => 3
+ * ```
+ */
+function competitorsOf(
+  entries: readonly Entry[],
+  questions: readonly { question: string; entry: string }[],
+): Entry[] {
+  const picked = new Set<string>()
+  // Each name brings in its entry and the entries that can come near it
+  for (const { question, entry } of questions) {
+    const name = foldedName(question)
+    picked.add(entry)
+    const nearest = entries.filter((other) =>
+      other.namesJa.some((japanese) =>
+        foldedName(japanese.name).includes(name),
+      ),
+    )
+    const repeating = entries
+      .filter((other) =>
+        other.describedAsJa.some((phrase) => foldedName(phrase).includes(name)),
+      )
+      .slice(0, REPEATING_ENTRIES_PER_NAME)
+    // The nearest and the repeating entries all compete
+    for (const other of [...nearest, ...repeating]) {
+      picked.add(other.id)
+    }
+  }
+  return entries.filter((entry) => picked.has(entry.id))
+}
+
+test('puts the entry first for each Japanese name of a plain part that a reviewer typed alone, with the entries that come nearest its name as competitors', async () => {
   // Arrange
-  const { entries, documents } = documentsOfCatalog()
+  const { entries } = catalogOnce()
   const questions = parseDevQuestions(
     JSON.parse(
       readFileSync(
@@ -47,7 +130,7 @@ test('puts the entry first for each Japanese name of a plain part that a reviewe
 
   // Act
   const answers = await searchRoutes(
-    documents,
+    competitorsOf(entries, questions).map((entry) => documentOf(entry)),
     questions.map(({ question }) => question),
   )
 
@@ -62,7 +145,7 @@ test('puts the entry first for each Japanese name of a plain part that a reviewe
 
 test('holds the Japanese names of at least 150 entries, so that the names do not fall away as entries come and go', () => {
   // Arrange
-  const { entries } = documentsOfCatalog()
+  const { entries } = catalogOnce()
 
   // Act
   const named = entries.filter((entry) => entry.namesJa.length > 0)

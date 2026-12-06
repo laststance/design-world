@@ -16,7 +16,7 @@ export const RAIL_CLASS =
 
 /** The round bell: the quiet icon button, a step lighter while its panel is open. */
 export const BELL_CLASS =
-  'relative inline-flex size-11 shrink-0 select-none items-center justify-center rounded-full border border-white/15 bg-white/5 text-neutral-100 hover:bg-white/10 active:brightness-[.82] data-popup-open:border-white/60 data-popup-open:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,filter] motion-safe:duration-150'
+  'relative inline-flex size-11 shrink-0 select-none items-center justify-center rounded-full border border-white/15 bg-white/5 text-neutral-100 hover:bg-white/10 active:brightness-[.82] data-popup-open:border-white/60 data-popup-open:bg-white/20 data-popup-open:hover:bg-white/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,filter] motion-safe:duration-150'
 
 /** The dot on the bell that says something is unread: a drawn circle with a ring in the rail's ground. */
 export const UNREAD_DOT_CLASS =
@@ -53,7 +53,10 @@ export const ROW_CLASS = 'group relative'
 
 /** The row's button: 56 px tall at least, a round mark, two lines of words and a date. */
 export const ROW_BUTTON_CLASS =
-  'flex min-h-14 w-full items-center gap-3 rounded-xl px-3 py-2 pe-3 text-start hover:bg-white/10 active:brightness-[.82] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,filter] motion-safe:duration-150'
+  'flex min-h-14 w-full items-center gap-3 rounded-xl px-3 py-2 pe-3 any-pointer-coarse:pe-14 text-start hover:bg-white/10 active:brightness-[.82] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,filter] motion-safe:duration-150'
+
+/** The room of a row that a press has just removed: the row's own height, empty and dashed, so that no other row slides into its place. */
+export const ROW_ROOM_CLASS = 'rounded-xl border border-dashed border-white/15'
 
 /** The round mark at the start of a row: a circle that holds the picture of the kind, with a dot when unread. */
 export const ROW_MARK_CLASS =
@@ -77,11 +80,11 @@ export const ROW_STATUS_CLASS = 'truncate text-xs text-neutral-300'
  * always, and the date goes to the status instead.
  */
 export const ROW_DATE_CLASS =
-  'shrink-0 text-xs text-neutral-300 group-focus-within:opacity-0 group-hover:opacity-0 any-pointer-coarse:hidden'
+  'shrink-0 text-xs text-neutral-300 [.group:focus-within_&]:opacity-0 group-hover:opacity-0 any-pointer-coarse:hidden'
 
 /** The removal control of a row: it takes the date's place on hover and focus, and is always there for a finger. */
 export const ROW_REMOVE_CLASS =
-  'absolute end-1 top-1/2 inline-flex size-10 -translate-y-1/2 select-none items-center justify-center rounded-full text-neutral-100 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 any-pointer-coarse:size-11 any-pointer-coarse:opacity-100 hover:bg-white/15 active:brightness-[.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,filter,opacity] motion-safe:duration-150'
+  'absolute end-1 top-1/2 inline-flex size-10 -translate-y-1/2 select-none items-center justify-center rounded-full text-neutral-100 opacity-0 [.group:focus-within_&]:opacity-100 group-hover:opacity-100 any-pointer-coarse:size-11 any-pointer-coarse:opacity-100 hover:bg-white/15 active:brightness-[.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,filter,opacity] motion-safe:duration-150'
 
 /** The line that stands in the list when it is empty. */
 export const EMPTY_CLASS =

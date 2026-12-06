@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 
 import { initialSendState, sendReducer } from './sending-model.ts'
 
-test('a specimen started open is already sending, so that the still shows the dimmed button with its line', () => {
+test('a specimen started open (?state=open) is already sending, so that an address can ask for the dimmed button with its line', () => {
   // Arrange
   const initial = 'open'
 
@@ -13,7 +13,7 @@ test('a specimen started open is already sending, so that the still shows the di
   expect(state).toEqual({ phase: 'sending', willFail: false })
 })
 
-test('a specimen started closed waits for a press, so that a reader can watch the send begin', () => {
+test('a specimen started closed, which is how the variant arrives, waits for a press, so that a reader can watch the send begin', () => {
   // Arrange
   const initial = 'closed'
 

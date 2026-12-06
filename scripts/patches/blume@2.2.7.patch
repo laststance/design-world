@@ -364,7 +364,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
 diff --git a/src/components/layout/search/types.ts b/src/components/layout/search/types.ts
 --- a/src/components/layout/search/types.ts
 +++ b/src/components/layout/search/types.ts
-@@ -1,6 +1,15 @@
+@@ -1,6 +1,16 @@
  import { escape } from "html-escaper";
  
 -import { accentInsensitive } from "../../../search/fold.ts";
@@ -376,12 +376,13 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
 +  englishWordsOfJapanese,
 +  foldPlural,
 +  foldSpelling,
++  stemsOf,
 +  isDroppedLittleWord,
 +} from "../../../search/words.ts";
  
  /** A single result rendered in the search dialog. */
  export interface SearchHit {
-@@ -98,38 +107,141 @@ export const SEARCH_LIMIT = 12;
+@@ -98,38 +108,149 @@ export const SEARCH_LIMIT = 12;
   */
  export const RESULT_POOL = 48;
  
@@ -397,6 +398,8 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
 +interface QueryWord {
 +  /** The word, folded the way the index folds it: lowercase, no accents, a plural as its singular. */
 +  term: string;
++  /** The word and its stems ({@link stemsOf}): another form of the word shares one of them. */
++  forms: string[];
 +  /** The last word of a query, which matches by its start; every other word matches whole. */
 +  isTyped: boolean;
 +}
@@ -457,16 +460,18 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
 +    if (piece === "" || isDroppedLittleWord(piece, pieces)) {
 +      continue;
 +    }
++    const term = foldSpelling(foldPlural(piece));
 +    words.push({
++      forms: [term, ...stemsOf(term)],
 +      isTyped: position === pieces.length - 1,
-+      term: foldSpelling(foldPlural(piece)),
++      term,
 +    });
 +  }
 +  // The English words of a Japanese question are whole words, never a start
 +  for (const english of englishWordsOfJapanese(query.normalize("NFC"))) {
 +    const term = foldSpelling(foldPlural(foldLatin(english.toLowerCase())));
 +    if (!STOP_WORDS.has(english)) {
-+      words.push({ isTyped: false, term });
++      words.push({ forms: [term, ...stemsOf(term)], isTyped: false, term });
 +    }
 +  }
 +  return words;
@@ -490,11 +495,15 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
 +      if (STOP_WORDS.has(folded)) {
 +        continue;
 +      }
++      // The word of the text and its stems: "hovering" is marked for "hover", as the index matches it
++      const forms = [folded, ...stemsOf(folded)];
 +      // A direction or a joining word of the text is never the reason for a result
 +      const isMatch =
 +        !NEVER_MARKED.has(folded) &&
-+        words.some(({ isTyped, term }) =>
-+          isTyped ? folded.startsWith(term) : folded === term
++        words.some((word) =>
++          word.isTyped
++            ? forms.some((form) => word.forms.some((typed) => form.startsWith(typed)))
++            : forms.some((form) => word.forms.includes(form))
 +        );
 +      if (isMatch) {
 +        ranges.push([match.index, match.index + match[0].length]);
@@ -543,7 +552,7 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
  };
  
  // Either a tag-shaped run — an opening `<` with a letter or `/` after it,
-@@ -165,51 +277,197 @@ export const sanitizeExcerpt = (html: string): string =>
+@@ -165,51 +286,197 @@ export const sanitizeExcerpt = (html: string): string =>
      .join("");
  
  /**
@@ -764,7 +773,7 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
  };
  
  /** Tally how many matches fall into each section, in first-seen order. */
-@@ -239,8 +497,11 @@ export const buildResult = (
+@@ -239,8 +506,11 @@ export const buildResult = (
      : docs;
    const hits = filtered.slice(0, SEARCH_LIMIT).map((doc) => ({
      breadcrumb: doc.breadcrumb ?? [],
@@ -781,7 +790,7 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
 diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 --- a/src/search/orama-index.ts
 +++ b/src/search/orama-index.ts
-@@ -9,6 +9,18 @@ import type {
+@@ -9,6 +9,19 @@ import type {
  } from "@orama/orama";
  
  import { foldLatin, foldLatinTerm, stripSoftHyphens } from "./fold.ts";
@@ -793,6 +802,7 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 +  englishWordsOfJapanese,
 +  foldPlural,
 +  foldSpelling,
++  stemsOf,
 +  isDroppedLittleWord,
 +  japaneseNameOf,
 +  synonymGroupsOf,
@@ -800,7 +810,7 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
  
  /**
   * The minimal document shape both the client-side search dialog and the
-@@ -50,7 +62,12 @@ const SCHEMA = {
+@@ -50,7 +63,12 @@ const SCHEMA = {
    // serves every project's facet keys, with `containsAll` matching a filter
    // set. Derived from `facets` at insert time.
    facetTerms: "enum[]",
@@ -814,7 +824,7 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
    locale: "enum",
    route: "string",
    title: "string",
-@@ -65,7 +82,17 @@ const toFacetTerms = (facets: Record<string, string>): string[] =>
+@@ -65,7 +83,17 @@ const toFacetTerms = (facets: Record<string, string>): string[] =>
   * Title and description outrank body text, matching the search dialog; a
   * page's keywords count as much as its title, since its author chose them.
   */
@@ -833,7 +843,7 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
  
  /** Databases holding a boosted page, which rank by boosted score. */
  const boostedDatabases = new WeakSet<AnyOrama>();
-@@ -184,24 +211,103 @@ const BIGRAM_SCRIPTS =
+@@ -184,24 +212,180 @@ const BIGRAM_SCRIPTS =
  const TERM =
    /[\p{L}\p{M}\p{N}]+(?:(?:['’](?=\p{L})|(?<=\p{N})[.,](?=\p{N}))[\p{L}\p{M}\p{N}]+)*/gu;
  
@@ -860,9 +870,10 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 + * the {@link STOP_WORDS}.
 + *
 + * Each English word is indexed as a whole word ({@link WORD_END}), with its
-+ * plural folded ({@link foldPlural}). A query, which Orama tokenizes without a
-+ * property, leaves its last word without the mark: that word is still being
-+ * typed, and matches by prefix.
++ * plural folded ({@link foldPlural}), and beside it the stems of its verb form
++ * ({@link stemsOf}), so that "hovering" and "hover" meet. A query, which Orama
++ * tokenizes without a property, leaves its last word without the mark: that
++ * word is still being typed, and matches by prefix.
 + *
 + * Japanese and Chinese in a text no locale declared (an English site whose
 + * keywords hold Japanese phrases) would otherwise vanish, and every question
@@ -901,7 +912,13 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 +      }
 +      // Only a query (no property) has a word still being typed: its last
 +      const isTyped = property === undefined && position === pieces.length - 1;
-+      addWordTerms(tokens, foldSpelling(foldPlural(piece)), isTyped);
++      if (isTyped) {
++        addWordTerms(tokens, foldSpelling(foldPlural(piece)), true);
++      } else {
++        for (const term of termsOfWord(piece)) {
++          tokens.add(term);
++        }
++      }
 +    }
 +    const text = raw.normalize("NFC");
 +    for (const [run] of text.matchAll(CJK_RUN)) {
@@ -923,6 +940,73 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 +  },
  });
  
++/** The term of a word: the word whole ({@link WORD_END}), unless it is still being typed. */
++const wordTerm = (word: string, isTyped: boolean): string =>
++  isTyped ? word : `${word}${WORD_END}`;
++
++/**
++ * For each English word of a query, the terms of its stems ({@link stemsOf}),
++ * by the word's own term. The index holds a stem of every word it holds, and
++ * {@link rerankByCoverage} counts a page that holds only a stem of a query
++ * word for part of the word.
++ */
++const stemTermsOfQuery = (query: string): Map<string, string[]> => {
++  const stemTerms = new Map<string, string[]>();
++  const addWord = (word: string, isTyped: boolean): void => {
++    const stems = stemsOf(word);
++    if (stems.length > 0) {
++      stemTerms.set(
++        wordTerm(word, isTyped),
++        stems.map((stem) => wordTerm(stem, isTyped))
++      );
++    }
++  };
++  const pieces = foldLatin(query.toLowerCase()).split(LATIN_SEPARATOR);
++  for (const [position, piece] of pieces.entries()) {
++    if (piece === "" || isDroppedLittleWord(piece, pieces)) {
++      continue;
++    }
++    addWord(foldSpelling(foldPlural(piece)), position === pieces.length - 1);
++  }
++  for (const english of englishWordsOfJapanese(query.normalize("NFC"))) {
++    if (!STOP_WORDS.has(english)) {
++      addWord(foldSpelling(foldPlural(english)), false);
++    }
++  }
++  return stemTerms;
++};
++
++/**
++ * The terms of a whole English word ({@link addWordTerms} with the word not
++ * being typed), by the word as it stands in a folded text. A text holds the
++ * same few thousand words again and again, and folding each (plural, spelling,
++ * verb form, the groups of words that stand for it) is the same work every
++ * time, so each distinct word is folded once. The terms keep the order
++ * {@link addWordTerms} adds them in, so the index is the one it was without
++ * the memo.
++ */
++const termsOfWord = (piece: string): readonly string[] => {
++  const known = wholeWordTerms.get(piece);
++  if (known) {
++    return known;
++  }
++  const terms = new Set<string>();
++  addWordTerms(terms, foldSpelling(foldPlural(piece)), false);
++  const list = [...terms];
++  // A session of queries never grows the memo past the words of a site
++  if (wholeWordTerms.size >= WHOLE_WORD_MEMO_LIMIT) {
++    wholeWordTerms.clear();
++  }
++  wholeWordTerms.set(piece, list);
++  return list;
++};
++
++/** The terms of each whole word met so far, by {@link termsOfWord}. */
++const wholeWordTerms = new Map<string, readonly string[]>();
++
++/** The most words {@link wholeWordTerms} holds before it starts again. */
++const WHOLE_WORD_MEMO_LIMIT = 100_000;
++
 +/**
 + * Add the terms of one English word: the word, whole ({@link WORD_END}) unless
 + * it is still being typed, and the name of each group of words that stand for
@@ -933,7 +1017,10 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 +  word: string,
 +  isTyped: boolean
 +): void => {
-+  tokens.add(isTyped ? word : `${word}${WORD_END}`);
++  tokens.add(wordTerm(word, isTyped));
++  for (const stem of stemsOf(word)) {
++    tokens.add(wordTerm(stem, isTyped));
++  }
 +  for (const group of synonymGroupsOf(word)) {
 +    tokens.add(
 +      isTyped ? `${SYNONYM_MARK}${group}` : `${SYNONYM_MARK}${group}${WORD_END}`
@@ -944,7 +1031,7 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
  /**
   * Emit every overlapping 2-character window of `run`, or the lone character.
   * Windows are cut by code point: an ideograph outside the basic plane is a
-@@ -352,11 +458,98 @@ const dispatchingTokenizer = (
+@@ -352,11 +536,102 @@ const dispatchingTokenizer = (
    return {
      language: standard.language,
      normalizationCache: standard.normalizationCache,
@@ -1006,9 +1093,9 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 +
 +/**
 + * The index terms of the fields the search reads, for each page: what the
-+ * page's own tokenizer makes of its title, description, keywords and text, or
-+ * of the first four alone (`withText` false: what its author chose to name it
-+ * by).
++ * page's own tokenizer makes of its title, description, keywords and text
++ * (`full`), and of the first four alone (`head`: what its author chose to name
++ * it by). Each text is tokenized once, for both.
 + */
 +const termsOfPages = (
 +  db: AnyOrama,
@@ -1020,32 +1107,36 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 +    keywords: string;
 +    keywordsCjk: string;
 +    content: string;
-+  }[],
-+  withText: boolean
-+): Map<string, Set<string>> => {
-+  const pages = new Map<string, Set<string>>();
++  }[]
++): { full: Map<string, Set<string>>; head: Map<string, Set<string>> } => {
++  const full = new Map<string, Set<string>>();
++  const head = new Map<string, Set<string>>();
 +  for (const row of rows) {
-+    const terms = new Set<string>();
++    const headTerms = new Set<string>();
 +    for (const text of [
 +      row.title,
 +      row.description,
 +      row.keywords,
 +      row.keywordsCjk,
-+      ...(withText ? [row.content] : []),
 +    ]) {
 +      for (const term of db.tokenizer.tokenize(text, row.locale, "terms")) {
-+        terms.add(term);
++        headTerms.add(term);
 +      }
 +    }
-+    pages.set(row.route, terms);
++    const fullTerms = new Set(headTerms);
++    for (const term of db.tokenizer.tokenize(row.content, row.locale, "terms")) {
++      fullTerms.add(term);
++    }
++    head.set(row.route, headTerms);
++    full.set(row.route, fullTerms);
 +  }
-+  return pages;
++  return { full, head };
 +};
 +
  /**
   * Build an in-memory Orama full-text index from search documents. Shared by the
   * Orama client loader (browser), the MCP server, and assistant grounding (Node),
-@@ -373,9 +566,10 @@ export const buildOramaIndex = async (
+@@ -373,9 +648,10 @@ export const buildOramaIndex = async (
    documents: OramaDoc[],
    locale?: string
  ): Promise<AnyOrama> => {
@@ -1059,12 +1150,13 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
    const tokenizer = segmentingTokenizer(locale);
    const translations = tokenizer ? undefined : localeTokenizers(documents);
    let db: AnyOrama;
-@@ -399,6 +593,17 @@ export const buildOramaIndex = async (
+@@ -399,6 +675,18 @@ export const buildOramaIndex = async (
    if (documents.some((doc) => (doc.boost ?? 1) !== 1)) {
      boostedDatabases.add(db);
    }
-+  pageTerms.set(db, termsOfPages(db, rows, true));
-+  pageHeadTerms.set(db, termsOfPages(db, rows, false));
++  const { full, head } = termsOfPages(db, rows);
++  pageTerms.set(db, full);
++  pageHeadTerms.set(db, head);
 +  pageJapaneseNames.set(
 +    db,
 +    new Map(
@@ -1077,7 +1169,7 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
    return db;
  };
  
-@@ -474,6 +679,132 @@ const rankedHits = async (
+@@ -474,6 +762,175 @@ const rankedHits = async (
  const boostedScore = (hit: Hit): number =>
    hit.score * (hit.document.boost ?? 1);
  
@@ -1138,6 +1230,14 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 +const TEXT_ONLY_SHARE = 0.5;
 +
 +/**
++ * How much of a query word's weight a page holds when it holds only a stem of
++ * the word, another form of it, and not the word itself: a word the person
++ * typed says more than another form of it, and a page that holds the word
++ * should not lose its place to a page that holds the stem of it many times.
++ */
++const STEM_SHARE = 0.4;
++
++/**
 + * Rank the matches again by relevance times the share of the query's weight
 + * the page holds. A question is a bag of words, and the relevance of Orama sums
 + * the words' scores: a page that holds one rare word of the question many
@@ -1183,13 +1283,48 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 +  const weights = pagesHolding.map((count) =>
 +    Math.log(1 + (pages.size - count + 0.5) / (count + 0.5))
 +  );
-+  const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
++  // The terms that stand for the stems of a word are no words of the query:
++  // they weigh nothing in the total, and a page that holds one of them holds
++  // part of the word
++  const positionOf = new Map(
++    queryTerms.map((queryTerm, position) => [queryTerm, position])
++  );
++  const stemTerms = stemTermsOfQuery(term);
++  const stemsOfPosition = new Map<number, number[]>();
++  for (const [wordTermOfQuery, stems] of stemTerms) {
++    const position = positionOf.get(wordTermOfQuery);
++    const stemPositions = stems
++      .map((stem) => positionOf.get(stem))
++      .filter(
++        (stemPosition): stemPosition is number =>
++          stemPosition !== undefined &&
++          stemPosition !== position &&
++          !stemTerms.has(queryTerms[stemPosition] ?? "")
++      );
++    if (position !== undefined && stemPositions.length > 0) {
++      stemsOfPosition.set(position, stemPositions);
++    }
++  }
++  const isStem = new Set([...stemsOfPosition.values()].flat());
++  const totalWeight = weights.reduce(
++    (sum, weight, position) => sum + (isStem.has(position) ? 0 : weight),
++    0
++  );
 +  const valueOf = (hit: Hit): number => {
 +    const holds = holdings.get(hit.document.route) ?? [];
-+    const heldWeight = weights.reduce(
-+      (sum, weight, position) => sum + weight * (holds[position] ?? 0),
-+      0
-+    );
++    const heldWeight = weights.reduce((sum, weight, position) => {
++      if (isStem.has(position)) {
++        return sum;
++      }
++      // The word, or the best of its stems at part of its weight
++      const stemShare = Math.max(
++        0,
++        ...(stemsOfPosition.get(position) ?? []).map(
++          (stem) => STEM_SHARE * (weights[stem] ?? 0) * (holds[stem] ?? 0)
++        )
++      );
++      return sum + Math.max(weight * (holds[position] ?? 0), stemShare);
++    }, 0);
 +    return boostedScore(hit) * (heldWeight / totalWeight) ** COVERAGE_POWER;
 +  };
 +  const asked = nameOf(term);
@@ -1210,7 +1345,7 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
  /**
   * Query the index, returning the matching documents (highest-ranked first).
   * `filters` narrows results by exact `where` matches on the enum fields:
-@@ -513,7 +844,8 @@ export const queryOramaIndex = async (
+@@ -513,7 +970,8 @@ export const queryOramaIndex = async (
    const unfiltered = {
      boost: BOOST,
      limit,
@@ -1220,7 +1355,7 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
      ...(boostedDatabases.has(db) && { sortBy: byBoostedScore }),
      term,
    };
-@@ -522,8 +854,15 @@ export const queryOramaIndex = async (
+@@ -522,8 +980,15 @@ export const queryOramaIndex = async (
    const translations = translationTokenizers.get(db);
    if (!translations) {
      const bigrammed = isBigramLanguage(db.tokenizer?.language ?? "");
@@ -1242,7 +1377,7 @@ diff --git a/b/src/search/words.ts b/src/search/words.ts
 new file mode 100644
 --- /dev/null
 +++ b/src/search/words.ts
-@@ -0,0 +1,2389 @@
+@@ -0,0 +1,2577 @@
 +/**
 + * What the search index and the search dialog both read in a text: where a
 + * Latin word ends, which little words carry no meaning, where a run of Han,
@@ -1439,6 +1574,194 @@ new file mode 100644
 + */
 +export const foldSpelling = (word: string): string =>
 +  BRITISH_OF.get(word) ?? word;
++
++/** Whether the letter at a place of a lowercase word is a vowel: a, e, i, o, u, and y after a consonant. */
++const isVowelAt = (word: string, place: number): boolean => {
++  const letter = word[place] ?? "";
++  return (
++    "aeiou".includes(letter) ||
++    (letter === "y" && place > 0 && !isVowelAt(word, place - 1))
++  );
++};
++
++/** Whether a stem holds a vowel. */
++const hasVowel = (stem: string): boolean =>
++  [...stem].some((_, place) => isVowelAt(stem, place));
++
++/**
++ * The measure of a stem, as Porter's stemmer counts it: how many runs of
++ * vowels are followed by a run of consonants ("hov" 1, "hover" 2).
++ */
++const measureOf = (stem: string): number => {
++  let measure = 0;
++  let afterVowel = false;
++  for (let place = 0; place < stem.length; place += 1) {
++    const isVowel = isVowelAt(stem, place);
++    if (!isVowel && afterVowel) {
++      measure += 1;
++    }
++    afterVowel = isVowel;
++  }
++  return measure;
++};
++
++/** Whether a stem ends in consonant, vowel, consonant, the last not w, x or y ("slid", "tap", not "snow"). */
++const endsConsonantVowelConsonant = (stem: string): boolean => {
++  const last = stem.length - 1;
++  return (
++    last >= 2 &&
++    !isVowelAt(stem, last) &&
++    isVowelAt(stem, last - 1) &&
++    !isVowelAt(stem, last - 2) &&
++    !"wxy".includes(stem[last] ?? "")
++  );
++};
++
++/** Whether a stem ends in one consonant doubled by an ending ("dragg", "tapp"; not "call", "pass", "buzz", "stuff", "add"). */
++const endsInDoubledConsonant = (stem: string): boolean =>
++  stem.length >= 4 &&
++  /([^aeiou])\1$/u.test(stem) &&
++  !"lszf".includes(stem.at(-1) ?? "") &&
++  isVowelAt(stem, stem.length - 3) &&
++  !isVowelAt(stem, stem.length - 4);
++
++/**
++ * Words that end like a verb form and are not one, so that {@link foldInflection}
++ * leaves them as they are: "embed" is not "emb" with an ending, "something" is
++ * not "someth", and "during" and "morning" are no "dure" and "morn". The words
++ * that look inflected and need no entry are left alone by the rule itself: a
++ * stem with no vowel or of fewer than three letters ("red", "bed", "thing",
++ * "ring", "string", "bring") and a word of four letters or fewer.
++ */
++const NOT_INFLECTED: ReadonlySet<string> = new Set([
++  "anything",
++  "bearing",
++  "ceiling",
++  "during",
++  "embed",
++  "evening",
++  "everything",
++  "hundred",
++  "morning",
++  "nothing",
++  "ongoing",
++  "sacred",
++  "sibling",
++  "something",
++  "wicked",
++]);
++
++/**
++ * Fold an English verb form to its stem, so that "hover", "hovering" and
++ * "hovered" share one, as do "drag" and "dragging", "slide" and "sliding", "tap"
++ * and "tapped", "collapse" and "collapsed": a person who describes a thing uses
++ * the verb in whatever form comes, and the page holds another. Porter's steps
++ * for an ending in ed or ing and for a final e, as a rule of endings and not a
++ * dictionary, run on the index and on the query alike, so a word the rule gets
++ * wrong still meets itself:
++ *
++ * - "ied" becomes "y" ("applied" and "apply"); "ed" and "ing" are cut when a
++ *   stem of three letters or more with a vowel is left, unless the word is in
++ *   {@link NOT_INFLECTED} or ends in "eed" ("need", "speed").
++ * - A stem ending in at, bl or iz takes its e back ("creat" to "create"), a
++ *   stem that doubled a consonant to take the ending loses one ("dragg" to
++ *   "drag", but "call" and "add" stay), and a short stem of consonant, vowel,
++ *   consonant takes its e back ("hid" to "hide", "slid" to "slide").
++ * - The American spelling of the stem folds to the British one
++ *   ({@link foldSpelling}), so that "coloring" and "colour" meet.
++ * - A final e is dropped from a word of five letters or more when what is left
++ *   is long enough to tell ("collapse" to "collaps", "image" to "imag"), and
++ *   kept on a short consonant-vowel-consonant stem ("slide", "tape", "close"),
++ *   so that "collapsed" and "collapse" share a stem and "tape" stays apart
++ *   from "tap".
++ *
++ * @param word - A word of lowercase letters, its plural and its spelling folded.
++ * @returns The stem; a word of other characters, or of four letters or fewer, comes back as it is.
++ */
++export const foldInflection = (word: string): string => {
++  let folded = word;
++  if (
++    word.length > 4 &&
++    PLAIN_WORD.test(word) &&
++    !NOT_INFLECTED.has(word) &&
++    !word.endsWith("eed")
++  ) {
++    let stem: string | undefined;
++    if (word.endsWith("ied")) {
++      folded = `${word.slice(0, -3)}y`;
++    } else if (word.endsWith("ing")) {
++      stem = word.slice(0, -3);
++    } else if (word.endsWith("ed")) {
++      stem = word.slice(0, -2);
++    }
++    if (stem !== undefined && stem.length >= 3 && hasVowel(stem)) {
++      if (/(?:at|bl|iz)$/u.test(stem)) {
++        // "creat" takes its e back
++        stem = `${stem}e`;
++      } else if (endsInDoubledConsonant(stem)) {
++        // "dragg" loses the letter the ending doubled
++        stem = stem.slice(0, -1);
++      } else if (measureOf(stem) === 1 && endsConsonantVowelConsonant(stem)) {
++        // "slid" takes its e back
++        stem = `${stem}e`;
++      }
++      folded = stem;
++    }
++  }
++  folded = foldSpelling(folded);
++  // A final e that the stem does not need to be told apart
++  if (folded.length >= 5 && folded.endsWith("e")) {
++    const stem = folded.slice(0, -1);
++    const measure = measureOf(stem);
++    if (measure > 1 || (measure === 1 && !endsConsonantVowelConsonant(stem))) {
++      folded = stem;
++    }
++  }
++  return folded;
++};
++
++/** The ending of an adjective that a person swaps for the verb it comes from: scrollable, collapsible. */
++const ABLE_ENDING = /(?:able|ible)$/u;
++
++/**
++ * The stems of the verbs an adjective in able or ible may come from:
++ * "scrollable" from "scroll", "collapsible" from "collapse", "clickable" from
++ * "click". It cuts the ending of a word of seven letters or more and offers the
++ * stem, the stem with its e back and the stem without a doubled last consonant,
++ * so that some of the words it offers are no words and meet nothing.
++ *
++ * @param word - A word of lowercase letters, its plural and its spelling folded.
++ * @returns The stems of the words it may come from; none for a word with no such ending.
++ */
++export const ableFormsOf = (word: string): string[] => {
++  if (word.length < 7 || !PLAIN_WORD.test(word) || !ABLE_ENDING.test(word)) {
++    return [];
++  }
++  const stem = word.slice(0, -4);
++  if (!hasVowel(stem)) {
++    return [];
++  }
++  const forms = [stem, `${stem}e`];
++  if (endsInDoubledConsonant(stem)) {
++    forms.push(stem.slice(0, -1));
++  }
++  return forms.map((form) => foldInflection(foldSpelling(form)));
++};
++
++/**
++ * The terms the index adds beside an English word, and a query asks for
++ * beside it, so that a page that holds the word in another form is found: the
++ * stem of its verb form ({@link foldInflection}) and, for an adjective in able
++ * or ible, the stems of the verbs it comes from ({@link ableFormsOf}). The
++ * word itself is not among them.
++ *
++ * @param word - A word of lowercase letters, its plural and its spelling folded.
++ * @returns The stems, none when the word is its own.
++ */
++export const stemsOf = (word: string): string[] =>
++  [...new Set([foldInflection(word), ...ableFormsOf(word)])].filter(
++    (stem) => stem !== word
++  );
 +
 +/**
 + * Groups of English words that people use for one thing when they describe an
@@ -3773,3 +4096,42 @@ diff --git a/src/core/i18n-ui.ts b/src/core/i18n-ui.ts
        error: z.string().default("Something went wrong. Please try again."),
        label: z.string().default("Search docs"),
        // The version tag on a result from the current docs in an all-versions
+diff --git a/src/search/fold.ts b/src/search/fold.ts
+--- a/src/search/fold.ts
++++ b/src/search/fold.ts
+@@ -36,6 +36,9 @@ const LATIN_FOLDS = new Map([
+  */
+ const SOFT_HYPHEN = /\u00AD/gu;
+ 
++/** Text of ASCII characters alone. */
++const ASCII_ONLY = /^[\x00-\x7F]*$/u;
++
+ /** `text` without its soft hyphens. */
+ export const stripSoftHyphens = (text: string): string =>
+   text.replace(SOFT_HYPHEN, "");
+@@ -49,14 +52,17 @@ export const stripSoftHyphens = (text: string): string =>
+  * (the keycap in 1️⃣), stay.
+  */
+ export const foldLatin = (lowered: string): string =>
+-  stripSoftHyphens(lowered)
+-    .normalize("NFD")
+-    .replace(
+-      NON_ASCII_LATIN,
+-      (letter) =>
+-        LATIN_FOLDS.get(letter) ?? letter.normalize("NFKD").toLowerCase()
+-    )
+-    .replace(LATIN_ACCENTS, "$<letter>");
++  // ASCII has no accent, no soft hyphen and no compatibility form to fold: most of the site's text is as it stands
++  ASCII_ONLY.test(lowered)
++    ? lowered
++    : stripSoftHyphens(lowered)
++        .normalize("NFD")
++        .replace(
++          NON_ASCII_LATIN,
++          (letter) =>
++            LATIN_FOLDS.get(letter) ?? letter.normalize("NFKD").toLowerCase()
++        )
++        .replace(LATIN_ACCENTS, "$<letter>");
+ 
+ /**
+  * A run of Latin letters and the marks on them (lowercase İ is i plus a

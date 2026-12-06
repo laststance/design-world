@@ -573,23 +573,47 @@ export function judgeSecondLook(
 }
 
 /**
+ * The answer of a host to a browser that holds the page already and asks whether it has changed: it has not, and the
+ * browser shows the copy it holds.
+ */
+const NOT_MODIFIED_STATUS = 304
+
+/** Which of the two looks at a page an observation is: the first, or the second that a page with a problem gets. */
+type PageLook = 'first' | 'second'
+
+/**
  * Says what is wrong with one page as the QA read it: an answer that is not 200, an axe violation, a page wider than
  * the window (with the element that reaches furthest), a console error or a page error.
  *
- * The runner calls it for each page at each width in each engine.
+ * At the second look an answer of 304 is the page's own too: Firefox asks the host again for a page it has just loaded
+ * and is told that the page has not changed (Chromium and WebKit load it anew and get 200), so a second look that read
+ * 304 as a fault could never come back clean there, and a moment of the host failed the run in Firefox alone. A first
+ * look holds no copy, so a 304 there is a fault.
+ *
+ * The runner calls it for each page at each width in each engine, and again with `'second'` for a page that had a
+ * problem ({@link judgeSecondLook}).
  *
  * @param observation - What was read from the page.
+ * @param look - Which look this is; the first unless said.
  * @returns One sentence for each fault; none when the page is sound.
  *
  * @example
  * ```ts
  * observationProblems({ status: 200, axe: [], overflowPx: 0, furthest: null, errors: [] }) // => []
+ * observationProblems({ status: 304, axe: [], overflowPx: 0, furthest: null, errors: [] }) // => ['The page answered 304, not 200.']
+ * observationProblems({ status: 304, axe: [], overflowPx: 0, furthest: null, errors: [] }, 'second') // => []
  * ```
  */
-export function observationProblems(observation: PageObservation): string[] {
+export function observationProblems(
+  observation: PageObservation,
+  look: PageLook = 'first',
+): string[] {
   const { status, axe, overflowPx, furthest, errors } = observation
+  // At its second look a browser may hold the page already and be told that it has not changed
+  const isAnswered =
+    status === 200 || (look === 'second' && status === NOT_MODIFIED_STATUS)
   return [
-    ...(status === 200
+    ...(isAnswered
       ? []
       : [`The page answered ${status ?? 'nothing'}, not 200.`]),
     ...axe.map((violation) => `axe: ${violation}`),

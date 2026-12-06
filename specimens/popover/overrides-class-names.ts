@@ -63,9 +63,9 @@ export const SEARCH_ICON_CLASS =
 export const SEARCH_INPUT_CLASS =
   'h-10 any-pointer-coarse:h-11 w-full rounded-md border border-white/25 bg-neutral-950 pr-3 pl-9 text-sm text-neutral-50 placeholder:text-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white [&::-webkit-search-cancel-button]:appearance-none'
 
-/** The Filter button. */
+/** The Filter button: its icon is at the start, so that side takes 2 px less room than the words' side. */
 export const FILTER_BUTTON_CLASS =
-  'inline-flex h-10 any-pointer-coarse:h-11 min-w-20 shrink-0 items-center justify-center gap-2 rounded-md border border-white/20 bg-white/5 px-3 text-sm text-neutral-100 hover:bg-white/10 active:brightness-[0.82] data-popup-open:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
+  'inline-flex h-10 any-pointer-coarse:h-11 min-w-20 shrink-0 items-center justify-center gap-2 rounded-md border border-white/20 bg-white/5 pr-3 pl-2.5 text-sm text-neutral-100 hover:bg-white/10 active:brightness-[0.82] data-popup-open:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
 
 /** The scope select: full width, blue, with its icon at the left and its drawn chevron at the right. */
 export const SCOPE_BOX_CLASS = 'relative'
@@ -121,14 +121,18 @@ export const FOOT_ROW_CLASS = 'flex items-center justify-end gap-2'
 
 /** The Share button: a quiet text button, dim while there is nothing to share. */
 export const SHARE_CLASS =
-  'inline-flex h-10 any-pointer-coarse:h-11 min-w-16 items-center justify-center rounded-md px-3 text-sm text-neutral-100 hover:bg-white/10 active:brightness-[0.82] aria-disabled:text-neutral-500 aria-disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
+  'inline-flex h-10 any-pointer-coarse:h-11 min-w-16 items-center justify-center rounded-md px-3 text-sm text-neutral-100 hover:bg-white/10 active:brightness-[0.82] aria-disabled:text-neutral-400 aria-disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
 
 /** The split button's two halves share a height and sit edge to edge. */
 export const SPLIT_CLASS = 'flex items-stretch'
 
-/** The Apply half: the panel's one light control; it dims while there is nothing to apply. */
+/**
+ * The Apply half: the panel's one light control; it dims while there is nothing to apply. Dim, it is a ground that is
+ * 55% light over the panel's near-black and near-black words (6:1; the 45% ground with grey words was 2:1), and the
+ * Share beside it takes lighter grey words (8:1).
+ */
 export const APPLY_CLASS =
-  'inline-flex h-10 any-pointer-coarse:h-11 min-w-20 items-center justify-center rounded-l-md bg-neutral-50 px-4 text-sm font-medium text-neutral-950 active:brightness-[0.82] aria-disabled:bg-neutral-50/45 aria-disabled:text-neutral-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
+  'inline-flex h-10 any-pointer-coarse:h-11 min-w-20 items-center justify-center rounded-l-md bg-neutral-50 px-4 text-sm font-medium text-neutral-950 active:brightness-[0.82] aria-disabled:bg-neutral-50/55 aria-disabled:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
 
 /** The chevron half of the split button, which opens the other ways to apply. */
 export const APPLY_MORE_CLASS =
@@ -156,7 +160,7 @@ export const SAMPLE_APPLIED_CLASS =
 
 /** A sample Apply button while there is nothing to apply. */
 export const SAMPLE_APPLY_DIM_CLASS =
-  'inline-flex h-10 min-w-20 items-center justify-center rounded-md bg-neutral-50/45 px-4 text-sm font-medium text-neutral-700'
+  'inline-flex h-10 min-w-20 items-center justify-center rounded-md bg-neutral-50/55 px-4 text-sm font-medium text-neutral-950'
 
 /** A sample Apply button once there is a change. */
 export const SAMPLE_APPLY_READY_CLASS =
@@ -167,7 +171,7 @@ export const SAMPLE_APPLY_PRESSED_CLASS = `${SAMPLE_APPLY_READY_CLASS} brightnes
 
 /** A sample Share button while nothing is applied. */
 export const SAMPLE_SHARE_DIM_CLASS =
-  'inline-flex h-10 min-w-16 items-center justify-center px-3 text-sm text-neutral-500'
+  'inline-flex h-10 min-w-16 items-center justify-center px-3 text-sm text-neutral-400'
 
 /** A sample menu of the key: the filter or the apply ways, held open. */
 export const SAMPLE_MENU_CLASS =

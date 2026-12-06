@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react'
+import type { ReactElement, Ref } from 'react'
 
 import {
   FOOTER_ACTIONS_CLASS,
@@ -9,6 +9,7 @@ import {
   POLICY_TITLE_CLASS,
   SAMPLE_ANSWER_CLASS,
   SAMPLE_BAR_CLASS,
+  SAMPLE_BAR_LIFTED_CLASS,
   SHOP_BAR_CLASS,
   SHOP_HEADLINE_CLASS,
   SHOP_LEAD_CLASS,
@@ -35,26 +36,39 @@ interface SampleBarProps {
   readonly answer: Selection | null
   /** What an answer costs in presses, in the variant's words. */
   readonly cost: string
+  /** Whether a modal layer holds the page back: the bar then stands over the scrim, so that its words keep their colours. */
+  readonly isLifted: boolean
 }
 
 /**
  * The bar above the sample shop. It belongs to the specimen and not to the shop: it says in words what the notice has
  * kept (so that the answer is visible, and the tab that holds it is named) and what an answer costs in presses. The
- * first line is a live region, so that a screen reader says the answer when it is given.
+ * first line is a live region, so that a screen reader says the answer when it is given. While a modal layer holds
+ * the page back it stands over the scrim and under the dialog: the scrim dims the shop, and the bar is not the shop.
  *
  * Every cookie specimen draws it above the shop.
  *
- * @param props - The answer and the cost line.
+ * @param props - The answer, the cost line and whether a modal layer is open.
  * @returns The bar.
  *
  * @example
  * ```tsx
- * <SampleBar answer={null} cost="Accept takes 1 press. Refuse takes 1: Reject." />
+ * <SampleBar answer={null} cost="Accept takes 1 press. Refuse takes 1: Reject." isLifted={false} />
  * ```
  */
-export function SampleBar({ answer, cost }: SampleBarProps): ReactElement {
+export function SampleBar({
+  answer,
+  cost,
+  isLifted,
+}: SampleBarProps): ReactElement {
   return (
-    <div className={SAMPLE_BAR_CLASS}>
+    <div
+      className={
+        isLifted
+          ? `${SAMPLE_BAR_CLASS} ${SAMPLE_BAR_LIFTED_CLASS}`
+          : SAMPLE_BAR_CLASS
+      }
+    >
       <p role="status">
         Cookie answer:{' '}
         <strong className={SAMPLE_ANSWER_CLASS}>
@@ -114,6 +128,8 @@ export function ShopFront(): ReactElement {
 interface ShopFooterProps {
   /** What a press on "Cookie settings" does: it brings the variant's notice back. */
   readonly onOpenSettings: () => void
+  /** Where the "Cookie settings" button is kept: the notice hands the focus to it when it is answered. */
+  readonly settingsRef: Ref<HTMLButtonElement>
 }
 
 /**
@@ -123,15 +139,18 @@ interface ShopFooterProps {
  *
  * Every cookie specimen draws it under the notice.
  *
- * @param props - What a press on "Cookie settings" does.
+ * @param props - What a press on "Cookie settings" does, and where its button is kept.
  * @returns The footer.
  *
  * @example
  * ```tsx
- * <ShopFooter onOpenSettings={() => dispatch({ type: 'reopen' })} />
+ * <ShopFooter onOpenSettings={() => dispatch({ type: 'reopen' })} settingsRef={consent.settingsRef} />
  * ```
  */
-export function ShopFooter({ onOpenSettings }: ShopFooterProps): ReactElement {
+export function ShopFooter({
+  onOpenSettings,
+  settingsRef,
+}: ShopFooterProps): ReactElement {
   return (
     <footer className={FOOTER_CLASS}>
       <section
@@ -157,6 +176,7 @@ export function ShopFooter({ onOpenSettings }: ShopFooterProps): ReactElement {
       </section>
       <div className={FOOTER_ACTIONS_CLASS}>
         <ConsentButton
+          buttonRef={settingsRef}
           className="min-w-40"
           onClick={onOpenSettings}
           tone="line"

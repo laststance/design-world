@@ -66,8 +66,30 @@ A reference site about interface design for developers who build UI with a codin
   ten nor any other field of the entry hold (another noun, another verb, the moment one meets the thing, what one types
   when the name is gone), and the read questions' top-three rate rose from 86.7% to 88.6% (the search file grew by
   13.6%, 661,915 to 768,511 bytes gzipped). With the lists doubled, a field length of 0.10, 0.40, 0.55 or 0.75 and a
-  keyword weight of 2 or 4 each moved that rate by under 0.5 point, so none was changed. An upgrade of Blume needs it
-  made anew; `lib/blume-search.test.ts` and `scripts/blume-search-patch.test.ts` fail without it.
+  keyword weight of 2 or 4 each moved that rate by under 0.5 point, so none was changed. Round 6 (2026-12-06) folds an
+  English verb form to its stem (`foldInflection`, `ableFormsOf` and `stemsOf` of `src/search/words.ts`; `NOT_INFLECTED`
+  lists the words that only end like a verb form): the index holds the stem of each English word as one more term of
+  its page, the query asks the stems of its words, and a page that holds only a stem of a word of the question counts
+  for 0.4 of that word (`STEM_SHARE`) in the share of the question's weight, so that "hovering" meets "hovered",
+  "dragging" "drag", "collapsed" "collapse" and "scrollable" "scroll" while a page that holds the very word still
+  outranks a page that holds another form of it. It is a rule of endings and no dictionary, the same on the index and
+  the query, so a word it gets wrong still meets itself, and the dialog's marks read the same forms (`types.ts`). 36 of
+  the 101 English read questions that missed the first three held a word whose form was absent from the right entry
+  while another form of its stem was present (35.6 %; the bar was 10 %). On the content of 2026-12-06 the read
+  questions rose from 1624 to 1632 of 1835 in the first three (English 801 to 805, Japanese 823 to 827, no group
+  lower); the Orama index in Node grew by 7.1 % (17.2 to 18.4 MB, 3.78 to 3.89 MB gzipped) and the search file stayed
+  as it was. Tried on the content of the day before and left out: the folds of -er, -or and -tion (neutral, and four
+  questions lost), one folded stem in place of the word on the index and the query (the reviewers' set lost three),
+  the stems as plain extra terms with no part credit (14 lost), the stems asked on the query side alone, a credit of
+  1 for a stem (a group lost), and a list of nouns that end like a verb form. The index is built faster since the round
+  (2026-12-06, #325): each distinct word is folded once (`termsOfWord`, in the order `addWordTerms` adds its terms), each
+  text is tokenized once for the two sets of a page's terms (`termsOfPages`), and `foldLatin` leaves ASCII text as it is.
+  The index is the same: 88,872 token lists (every text of the index, every question and every start of one) are equal in
+  order, and the first 48 answers of the 1,835 read questions are equal place by place. On the catalog's 461 entries the
+  build took 712 ms and takes 448 ms (the real index 838 ms and 545 ms; the first build of a fresh process 640 ms and
+  520 ms), and most of what is left is Orama's own insertion (about four fifths). The reader's browser pays that build
+  when the dialog first opens, and it grows with each entry. An upgrade of Blume needs it made anew;
+  `lib/blume-search.test.ts` and `scripts/blume-search-patch.test.ts` fail without it.
 - The same patch also changes what a reader sees of a search, and none of how it ranks (the little words, the plural
   fold and the separator moved from `orama-index.ts` to `src/search/words.ts`, which the dialog's marks read too):
   the dialog's `highlight` marks whole words the way the index matches them, its windows of text begin and end
@@ -159,7 +181,7 @@ A reference site about interface design for developers who build UI with a codin
   it, `SearchMissPanel.astro` and `SearchClose.astro` fill the two slots the patch gives it.
   - The page tree is Blume's navigation with every group a `<details>` (`navigation.sidebar.display: 'group'` in
     `blume.config.ts`; DESIGN.md, "The page tree"): `page-tree.css` draws its rows, `menu-toggle.ts` opens the menu at its
-    top, and `content/atlas/meta.ts` hands Blume the areas in `AREA_IDS` order and keeps the Atlas open. A page names the
+    top, and `content/atlas/meta.ts` hands Blume the areas in `AREA_IDS` order (the Atlas is open only where the page is in it, as every group is). A page names the
     base of the group fragments (`navFragmentBaseOf`, in `SiteLayout.astro` too), or Blume's shared cache of rendered
     groups would fill with the whole tree. `PageContents.astro` and `PageActionsMount.astro` (`layout.TableOfContents` and
     `layout.PageFooter` in `components.ts`) leave out the empty "On this page" disclosure of a page with no headings and
@@ -234,8 +256,10 @@ no-preference`.
   adds ten tabular digits and a `tnum` feature to each, and writes them again, the same bytes on every run.
   `lib/tabular-figures.test.ts` fails when a face loses `tnum` (its reader is `lib/woff2-font.ts`), and
   `tests/site/numerals.spec.ts` measures the digits in a browser. The `@fontsource/albert-sans` package stays: the
-  specimens' documents import its CSS, and the script reads it. A new face goes through the script, never in as
-  Fontsource has it (`site-assets.test.ts` names the four files).
+  script reads it. The specimens' documents serve these four files as well (`SpecimenDocument.astro`, one `@font-face`
+  each), so that `tabular-nums` draws digits of one width in a specimen (`tests/site/specimen-faces.spec.ts` measures it
+  on every specimen page). A new face goes through the script, never in as Fontsource has it (`site-assets.test.ts` names
+  the four files).
 - `pages/`: `404.astro` (the "Page not found" page, in `SiteLayout`), `decisions/index.astro` (the Decisions index),
   `variants/index.astro` (the Variants index), `atlas/a-z.astro` (the A to Z index), `decisions/[slug].astro` (the
   decision route, one page for each decision) and `_specimens/[id].astro` (the specimen page of each variant, mounted by the integration in
@@ -428,8 +452,9 @@ no-preference`.
   padding is `min(240px, 35vh)` in Firefox alone (`@supports (-moz-appearance: none)`): Firefox reveals a control only
   when none of it lies inside the padded scroller, so the padding must clear the tallest stop (a 224 px scroll area);
   Chromium and WebKit scrolled the page on a Tab for a stop in view with it. A taller stop (a table's region, a phone's
-  screen) sets `html { scroll-padding-block: 64px }` in its own style (`DESIGN.md`, "Specimens"). `AppScreen`'s `main`
-  draws a focus ring, because Firefox makes a scrolling `main` a Tab stop of its own.
+  screen) sets `html { scroll-padding-block: 64px }` in its own style (`DESIGN.md`, "Specimens"). `AppScreen`'s `main` is
+  `tabIndex={-1}`: Firefox makes a scrolling box a Tab stop of its own, which a positioned child of a specimen lies over
+  (the stop shows nothing and is covered), and every control inside the area takes the focus and scrolls into view.
 - The rules of the specimens (`DESIGN.md`, "Specimens: feedback, motion and states") each have a test.
   `specimen-rules.test.ts` reads every static specimen and every specimen source: `:hover` under `(hover: hover)`, a
   held-on `.is-focus` copy that is `inert`, no layout property animated unless the specimen says it is its subject
@@ -519,6 +544,18 @@ no-preference`.
   box, which does not break a long word), so a width is never judged in a desktop window alone. The same spec puts a word
   of 90 characters into each kind of text and eight long tabs into the stage's row, and builds pages that are wrong in
   one way each to prove the measure. The production QA opens its 390px width the same way (`contextOptionsOf`).
+- A test of `tests/site/` that starts a browser by name (`chromium.launch(...)` for a touch screen's Blink settings) carries
+  `{ tag: '@chromium' }`, because each project's job installs its own browser alone and the test would fail in the other four
+  (`Executable doesn't exist`); no tag keeps a test to Firefox or WebKit by name, so a test never launches those: one that
+  needs Firefox's preferences starts the project's own browser (`playwright[browserName].launch(...)`) under `@firefox`. A new
+  tag also goes into the list of `ci-workflows.test.ts`, and `browser-launch-tags.test.ts` fails on a test that lacks it.
+- A test of a move reads the move's own timeline, never the frames a machine drew, and never waits on the wall's clock for
+  a moment of a timer or a fade: a runner stalls for a second around an action, and a state that lasts 500 ms falls
+  between two frames. `tests/site/transition-film.ts` holds each CSS transition at its first frame and reads it at every
+  40 ms (`isClockHeld` where the test holds the page's clock); a test of a timer holds the clock and turns it a tick at a
+  time (`page.clock.pauseAt`, `runFor`); a press that must fall in a run that is going holds the run part way in the task of
+  its first press; `tests/site/animation-end.ts` judges an animation by its own timing. A test of the layout for a mouse
+  (a tooltip that a hover brings) carries `@desktop`, and what a touch screen must hold stays in a test of its own.
 - Use `test`, never `it`. Name each test by observable behaviour. Arrange, Act, Assert, with those three comments.
   Hard-code expected values. Prefer descriptive, repeated setup over shared helpers. Use `toBeVisible()` for what is
   on screen.

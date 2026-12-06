@@ -4,6 +4,7 @@ import {
   bubbleReducer,
   initialBubbleState,
   problemWords,
+  reservedProblemWords,
   spokenWords,
 } from './bubble-model.ts'
 
@@ -156,5 +157,22 @@ test('speaks only where the form is fixed or sent, since the browser announces i
     '',
     'The address looks right.',
     'Signed in. Nothing leaves this page.',
+  ])
+})
+
+test('the room of the page line is kept for the five sentences it can say about an address', () => {
+  // Arrange
+  const typed = 'alder.brindle'
+
+  // Act
+  const sentences = reservedProblemWords(typed)
+
+  // Assert
+  expect(sentences).toEqual([
+    'Enter your email address.',
+    'Include an @ in the address. "alder.brindle" has none.',
+    'Add the part after the @.',
+    'Add the part before the @.',
+    'Enter an address like name@example.com.',
   ])
 })

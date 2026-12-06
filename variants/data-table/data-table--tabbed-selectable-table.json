@@ -1,0 +1,14 @@
+{
+  "id": "data-table--tabbed-selectable-table",
+  "entry": "data-table",
+  "title": "Tabbed table with selectable rows",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "One table serves browsing, bulk selecting and reordering: tabs with counts cut it into views, every row carries a drag handle, a check box, a status pill with a drawing and a menu, and the toolbar chooses columns and adds a row.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "data-table/TabbedTable.tsx",
+  "sourceHash": "a8a530b3f83bb975cf1cc512cfd1f23533e8cf56052f1959e7de4fdbed1fd10e"
+}

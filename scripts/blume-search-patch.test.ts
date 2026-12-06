@@ -21,9 +21,9 @@ test("Blume's search tokenizer for a site with no locale drops the little words 
   const marks = {
     dropsLittleWords: body.includes('STOP_WORDS.has(piece)'),
     foldsPlurals: body.includes('foldPlural(piece)'),
-    marksWholeWords: code.includes(
-      'tokens.add(isTyped ? word : `${word}${WORD_END}`);',
-    ),
+    marksWholeWords:
+      code.includes('tokens.add(wordTerm(word, isTyped));') &&
+      code.includes('isTyped ? word : `${word}${WORD_END}`;'),
     leavesTheTypedWordOpen: body.includes(
       'property === undefined && position === pieces.length - 1',
     ),
@@ -85,9 +85,9 @@ test("Blume's search ranks the matches again by the share of the question's weig
 
   // Act
   const marks = {
-    recordsTermsOfPages: code.includes(
-      'pageTerms.set(db, termsOfPages(db, rows, true));',
-    ),
+    recordsTermsOfPages:
+      code.includes('const { full, head } = termsOfPages(db, rows);') &&
+      code.includes('pageTerms.set(db, full);'),
     ranksAgain: code.includes('return rerankByCoverage(db, term, hits)'),
     pullsAWidePool: code.includes('limit: Math.max(limit, RERANK_POOL)'),
     weighsATermByItsRarity: code.includes(
@@ -296,7 +296,7 @@ test("Blume's search indexes a word also as the name of each group of words that
       index.includes('for (const group of synonymGroupsOf(word))') &&
       index.includes('`${SYNONYM_MARK}${group}${WORD_END}`'),
     indexKeepsTheWordItself: index.includes(
-      'tokens.add(isTyped ? word : `${word}${WORD_END}`);',
+      'tokens.add(wordTerm(word, isTyped));',
     ),
     indexTranslatesOnlyAQuery:
       index.includes('if (property === undefined) {') &&
@@ -333,7 +333,7 @@ test("Blume's search puts a page whose Japanese keyword is the whole question fi
     ),
     indexKeepsTheHeadTermsOfEachPage:
       index.includes('const pageHeadTerms = new WeakMap') &&
-      index.includes('pageHeadTerms.set(db, termsOfPages(db, rows, false));'),
+      index.includes('pageHeadTerms.set(db, head);'),
     indexHalvesAWordOfTheTextAlone:
       index.includes('const TEXT_ONLY_SHARE = 0.5;') &&
       index.includes('? TEXT_ONLY_SHARE'),
@@ -538,6 +538,91 @@ test("Blume's search dialog answers a typed query once the field has rested for 
     dropsAKeyForANewerAnswer: true,
     enterWaits: true,
     closeStopsTheTimer: true,
+  })
+})
+
+test("Blume's search indexes the stem of an English verb form as one more term of a page, asks the stems of the query's words, counts a page that holds only a stem for 0.4 of the word, and lets the dialog's marks read the same forms", () => {
+  // Arrange
+  const index = readFileSync(BLUME_SEARCH_INDEX, 'utf8')
+  const words = readFileSync(BLUME_SEARCH_WORDS, 'utf8')
+  const marks = readFileSync(BLUME_SEARCH_MARKS, 'utf8')
+
+  // Act
+  const reading = {
+    wordsExportTheFold: words.includes('export const foldInflection'),
+    wordsExportTheAbleForms: words.includes('export const ableFormsOf'),
+    wordsExportTheStems: words.includes('export const stemsOf'),
+    wordsListWhatOnlyLooksInflected: words.includes(
+      'const NOT_INFLECTED: ReadonlySet<string> = new Set([',
+    ),
+    indexAddsTheStemsOfAWord: index.includes(
+      'for (const stem of stemsOf(word)) {\n    tokens.add(wordTerm(stem, isTyped));',
+    ),
+    indexAsksTheStemsOfTheQuery: index.includes(
+      'const stemTermsOfQuery = (query: string): Map<string, string[]> => {',
+    ),
+    indexCountsAStemForPartOfTheWord: index.includes('const STEM_SHARE = 0.4;'),
+    indexWeighsNoStemInTheTotal: index.includes(
+      '(sum, weight, position) => sum + (isStem.has(position) ? 0 : weight),',
+    ),
+    marksReadTheForms: marks.includes('forms: [term, ...stemsOf(term)],'),
+  }
+
+  // Assert
+  expect(reading).toEqual({
+    wordsExportTheFold: true,
+    wordsExportTheAbleForms: true,
+    wordsExportTheStems: true,
+    wordsListWhatOnlyLooksInflected: true,
+    indexAddsTheStemsOfAWord: true,
+    indexAsksTheStemsOfTheQuery: true,
+    indexCountsAStemForPartOfTheWord: true,
+    indexWeighsNoStemInTheTotal: true,
+    marksReadTheForms: true,
+  })
+})
+
+/** The installed Blume's Latin folding, which the index and the dialog's marks both read. */
+const BLUME_SEARCH_FOLD = new URL(
+  '../node_modules/blume/src/search/fold.ts',
+  import.meta.url,
+)
+
+test("Blume's search builds its index with each distinct word folded once, each text tokenized once for the two sets of a page's terms, and the fold of ASCII text skipped, so that the build is faster and the index is the same", () => {
+  // Arrange
+  const index = readFileSync(BLUME_SEARCH_INDEX, 'utf8')
+  const fold = readFileSync(BLUME_SEARCH_FOLD, 'utf8')
+
+  // Act
+  const reading = {
+    foldsADistinctWordOnce: index.includes(
+      'const termsOfWord = (piece: string): readonly string[] => {',
+    ),
+    keepsTheOrderOfTheTerms: index.includes(
+      'for (const term of termsOfWord(piece)) {\n          tokens.add(term);',
+    ),
+    leavesAWordBeingTypedToTheFold: index.includes(
+      'addWordTerms(tokens, foldSpelling(foldPlural(piece)), true);',
+    ),
+    boundsTheMemo: index.includes(
+      'if (wholeWordTerms.size >= WHOLE_WORD_MEMO_LIMIT) {',
+    ),
+    tokenizesATextOnceForBothSets: index.includes(
+      'const fullTerms = new Set(headTerms);',
+    ),
+    skipsTheFoldOfAscii: fold.includes(
+      'ASCII_ONLY.test(lowered)\n    ? lowered',
+    ),
+  }
+
+  // Assert
+  expect(reading).toEqual({
+    foldsADistinctWordOnce: true,
+    keepsTheOrderOfTheTerms: true,
+    leavesAWordBeingTypedToTheFold: true,
+    boundsTheMemo: true,
+    tokenizesATextOnceForBothSets: true,
+    skipsTheFoldOfAscii: true,
   })
 })
 

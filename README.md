@@ -141,7 +141,8 @@ file.
     variant with no `added` comes before every one that has one), `position` (1 is first; the first variant is the one
     the stage opens on; those without it follow by title), `chosen`, `sourceHash`, `siteKinds` and `areaCover` (`true`:
     the variant's still stands for its area on the Atlas index; one variant of each live area carries it, chosen by looking
-    at the stills, and `DESIGN.md`, "A still in a tile", says how).
+    at the stills, and `DESIGN.md`, "A still in a tile", says how) with `areaCrop` (`{ x, y, width }`, the box of the still
+    that the Atlas's tile shows, whose four edges cross nothing).
 
   Beside the file stand its still (`<variant-id>.png`), the still for a phone's stage (`<variant-id>.narrow.png`) and
   its accessibility tree (`<variant-id>.aria.yml`), all written by `pnpm specimens:record` and committed.
@@ -413,7 +414,7 @@ number to the matrix. Locally `pnpm test:unit` and `pnpm verify` run the suite w
 
 A local run takes every core and no shard (`workers` in `playwright.config.ts`). A shard pays where it is a machine of
 its own, so CI runs the suite in jobs of about ten minutes for each project (`E2E_SHARD`). One test that opened every page alone set the time of the whole run,
-whatever the workers: a rule of every page is one test for each ten pages (`pagesInParts` in `tests/site/built-pages.ts`).
+whatever the workers: a rule of every page is one test for each ten pages or fewer, each of the same number of pages give or take one, so that no test is left with one page and the time of one (`pagesInParts` in `tests/site/built-pages.ts`).
 
 The jobs of CI take about the same time because the tests are dealt out to them one by one (`tests/site/shard-reporter.ts`,
 `lib/e2e-shard.ts`), not cut into ranges: Playwright's own sharding gives each job a range of the tests in file order,

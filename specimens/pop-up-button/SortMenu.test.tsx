@@ -130,3 +130,20 @@ test('puts the largest file first when Descending is chosen', async () => {
     'The list is sorted by size, descending.',
   )
 })
+
+test("reads each row's size and age as one phrase, with a no-break space between the figure and its unit", async () => {
+  // Arrange
+  await drawSpecimen('closed')
+
+  // Act
+  const facts = Array.from(
+    container.querySelectorAll('ul[aria-label="Garden files"] li'),
+  ).map((row) =>
+    Array.from(row.children[1]?.children ?? []).map((cell) => cell.textContent),
+  )
+
+  // Assert
+  expect(facts[0]).toEqual(['7\u00a0KB', '2\u00a0days ago'])
+  expect(facts[3]).toEqual(['96\u00a0KB', '1\u00a0day ago'])
+  expect(facts[9]).toEqual(['12.4\u00a0MB', '11\u00a0days ago'])
+})

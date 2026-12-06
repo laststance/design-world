@@ -20,4 +20,7 @@
   - heading "Table control, focus (held on)" [level=2]
   - group: Show the figures as a table
   - paragraph: Tab puts a ring round the control.
+  - heading "Table control, press (held on)" [level=2]
+  - group: Show the figures as a table
+  - paragraph: A press darkens the whole row.
   - paragraph: "Real hover and keyboard focus work on every control above: press Tab, then Enter or Space."

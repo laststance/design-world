@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
+import { filmOfTransitionsWhile } from './transition-film.ts'
+import type { TransitionLook } from './transition-film.ts'
 
 /** The three specimens whose state a line, a control or a region tells: the autosave note, the autoplay loop and the busy results. */
 const AUTOSAVE_PAGE = 'autosave--trip-note'
@@ -48,6 +50,132 @@ async function openSpecimen(
   await page.setViewportSize({ width, height: 900 })
   await page.goto(`/specimens/${variantId}`)
   await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
+}
+
+/**
+ * Opens a specimen on a clock that stands still once the page has loaded, so that the page's timers (a chunk of results
+ * that arrives every 500 ms) fire when the test turns the clock and not when the machine gets to them.
+ *
+ * A test that waits for the state "one row, four to come" with a poll of the clock on the wall misses it when the
+ * machine stalls for longer than the 500 ms the state lasts: a loaded iPhone and WebKit ran through two rows at once. The
+ * clock is installed before the page opens so that the page loads with its timers running, and held after it.
+ *
+ * @param page - The browser's page.
+ * @param variantId - The variant whose specimen page to open.
+ */
+async function openSpecimenOnAHeldClock(
+  page: Page,
+  variantId: string,
+): Promise<void> {
+  await page.clock.install()
+  await openSpecimen(page, variantId)
+  await page.clock.pauseAt(Date.now() + 1_000)
+}
+
+/** The two timers of the autosave note, which its specimen waits: the pause after the last key, and the save itself. */
+const AUTOSAVE_PAUSE_MS = 1_200
+const AUTOSAVE_SAVE_MS = 900
+
+/** What the autosave note's four shapes and its sentence are followed by: every shape, and the sentence beside them. */
+const AUTOSAVE_FOLLOWED = '[data-shape], [role="status"] > span:last-child'
+
+/**
+ * Turns the pictures of films of the autosave note into frames that {@link shapeChangesOver} and the tests read: one
+ * frame for each picture, each shape under its name and the sentence under `words`.
+ *
+ * @param films - The films of the note's changes, in the order they were taken.
+ * @returns The frames of all the films one after the other.
+ */
+function framesOfFilms(
+  films: readonly (readonly (readonly TransitionLook[])[])[],
+): Frame[] {
+  return films.flatMap((pictures) =>
+    pictures.map((picture, index) => ({
+      time: index * 40,
+      animations: 0,
+      infinite: 0,
+      elements: Object.fromEntries(
+        picture.map((look) => [
+          look.shape ?? 'words',
+          {
+            top: 0,
+            height: look.heightPx,
+            opacity: look.opacity,
+            scale: look.scale,
+            filter: look.filter,
+            active: look.active,
+            text: look.text,
+          },
+        ]),
+      ),
+    })),
+  )
+}
+
+/**
+ * Takes the three films of an autosave save: the key that makes the note unsaved, the pause that starts the save, and the
+ * save that ends. The page's clock is held and turned by the test, so each change comes when the test says, and each film
+ * reads the transitions on their own timeline ({@link filmOfTransitionsWhile}), not the frames a loaded machine drew.
+ *
+ * @param page - The autosave specimen's page, opened on a held clock ({@link openSpecimenOnAHeldClock}).
+ * @returns The frames of the three films one after the other.
+ */
+async function framesOfASave(page: Page): Promise<Frame[]> {
+  const typed = await filmOfTransitionsWhile(
+    page,
+    AUTOSAVE_FOLLOWED,
+    async () => {
+      await page.locator('#autosave-note').click()
+      await page.keyboard.press('End')
+      await page.keyboard.type('!')
+    },
+    { isClockHeld: true },
+  )
+  const saving = await filmOfTransitionsWhile(
+    page,
+    AUTOSAVE_FOLLOWED,
+    async () => {
+      await page.clock.runFor(AUTOSAVE_PAUSE_MS)
+    },
+    { isClockHeld: true },
+  )
+  const saved = await filmOfTransitionsWhile(
+    page,
+    AUTOSAVE_FOLLOWED,
+    async () => {
+      await page.clock.runFor(AUTOSAVE_SAVE_MS)
+    },
+    { isClockHeld: true },
+  )
+  return framesOfFilms([typed, saving, saved])
+}
+
+/** The time between two chunks of the busy results, which the specimen's timer waits: a tick of the load. */
+const ROW_TICK_MS = 500
+
+/**
+ * Lets the busy results' chunks arrive one tick at a time, from a clock held by {@link openSpecimenOnAHeldClock}.
+ *
+ * The page sets the timer of the next chunk once it has drawn the one before, so the clock turns one tick, and the test
+ * waits for the row it brought, before it turns again: a single turn of several ticks would fire the first timer only.
+ *
+ * @param page - The browser's page, with the busy results open on a held clock.
+ * @param firstRow - The number of the first row to let arrive, from 1.
+ * @param lastRow - The number of the last row to let arrive.
+ */
+async function letRowsArrive(
+  page: Page,
+  firstRow: number,
+  lastRow: number,
+): Promise<void> {
+  const realRows = page.locator(
+    'ul[aria-label="Search results"] li:not([data-skeleton])',
+  )
+  // One tick for each row, and the row on the page before the next tick
+  for (let row = firstRow; row <= lastRow; row += 1) {
+    await page.clock.runFor(ROW_TICK_MS)
+    await expect(realRows).toHaveCount(row)
+  }
 }
 
 /**
@@ -365,22 +493,13 @@ test.describe('autosave note, Trip note', () => {
     // frame (a frame with the old shape whole, then the new one whole), or a new shape arrives whole and sharp;
     // no_claim=the look of the fade at 60 frames a second, which depends on the machine
     // Arrange
-    await openSpecimen(page, AUTOSAVE_PAGE)
-    await startFrames(page, {
-      ...AUTOSAVE_SHAPES,
-      words: '[role="status"] > span:last-child',
-    })
+    await openSpecimenOnAHeldClock(page, AUTOSAVE_PAGE)
 
     // Act
-    await page.locator('#autosave-note').click()
-    await page.keyboard.press('End')
-    await page.keyboard.type('!')
+    const frames = await framesOfASave(page)
     await expect(page.getByRole('status')).toHaveText(
       'All changes saved. Version 2.',
-      { timeout: 8000 },
     )
-    await page.waitForTimeout(600)
-    const frames = await stopFrames(page)
 
     // Assert
     const changes = shapeChangesOver(frames)
@@ -423,19 +542,10 @@ test.describe('autosave note, Trip note', () => {
     // (0.51 then 1.00 in one frame) where the save ends, so the ring's opacity has two peaks or a peak under 0.99;
     // no_claim=the swell of the ring, which is a size and no opacity
     // Arrange
-    await openSpecimen(page, AUTOSAVE_PAGE)
-    await startFrames(page, AUTOSAVE_SHAPES)
+    await openSpecimenOnAHeldClock(page, AUTOSAVE_PAGE)
 
     // Act
-    await page.locator('#autosave-note').click()
-    await page.keyboard.press('End')
-    await page.keyboard.type('!')
-    await expect(page.getByRole('status')).toHaveText(
-      'All changes saved. Version 2.',
-      { timeout: 8000 },
-    )
-    await page.waitForTimeout(600)
-    const frames = await stopFrames(page)
+    const frames = await framesOfASave(page)
 
     // Assert
     const ring = frames.map((frame) => frame.elements.saving?.opacity ?? 0)
@@ -963,12 +1073,13 @@ test.describe('busy results, Results', () => {
     // protects=a list that loads does not look like a finished one; fails_when=the busy region is the same picture as
     // the finished one, or a skeleton row is read as a row; no_claim=the pulse, which is a movement
     // Arrange
-    await openSpecimen(page, BUSY_PAGE)
+    await openSpecimenOnAHeldClock(page, BUSY_PAGE)
     const region = page.getByRole('list', { name: 'Search results' })
 
     // Act
     await page.getByRole('button', { name: 'Load results' }).click()
-    await expect(region.locator('li:not([data-skeleton])')).toHaveCount(1)
+    // The first chunk arrives one tick after the press: one real row, four still to come
+    await letRowsArrive(page, 1, 1)
     const skeletonRows = region.locator('[data-skeleton]')
     const bars = await skeletonRows.locator('span').evaluateAll((spans) =>
       spans.map((span) => {
@@ -980,9 +1091,11 @@ test.describe('busy results, Results', () => {
     const fifthSlot = await region.locator('li').nth(4).boundingBox()
     // A picture of the busy region, its animations stopped, to compare with the finished one
     const whileBusy = await region.screenshot({ animations: 'disabled' })
+    // The clock runs the four chunks that are still to come, and the request ends one tick after the last
+    await letRowsArrive(page, 2, 5)
+    await page.clock.runFor(ROW_TICK_MS)
     await expect(page.locator('[data-busy-status]')).toHaveText(
       'Loaded 5 results.',
-      { timeout: 8000 },
     )
     const whenDone = await region.screenshot({ animations: 'disabled' })
 
@@ -1006,13 +1119,12 @@ test.describe('busy results, Results', () => {
     // protects=the skeleton is a picture; fails_when=a skeleton row is exposed as a list item; no_claim=what a screen
     // reader says, which the page's own strip simulates
     // Arrange
-    await openSpecimen(page, BUSY_PAGE)
+    await openSpecimenOnAHeldClock(page, BUSY_PAGE)
 
     // Act
     await page.getByRole('button', { name: 'Load results' }).click()
-    await expect(
-      page.locator('ul[aria-label="Search results"] li:not([data-skeleton])'),
-    ).toHaveCount(2)
+    // A chunk arrives at every tick: two real rows after two ticks, three still to come
+    await letRowsArrive(page, 1, 2)
 
     // Assert
     await expect(
@@ -1063,6 +1175,10 @@ test.describe('busy results, Results', () => {
     // failure row breaks an axe rule; no_claim=how a screen reader reads a live region
     test.setTimeout(180_000)
     // Arrange
+    // A row that arrives fades in over 200 ms and the next one comes 500 ms later, so a scan that takes longer than 300 ms
+    // (Firefox under load takes seconds) reads a row half way, whose text axe composes with the ground it fades from. Under
+    // reduced motion each row is there at once, in the colours a reader meets at rest, which is what the rule reads
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await openSpecimen(page, BUSY_PAGE)
     const found: string[] = []
     found.push(...(await violationsIn(page, 'before a load')))

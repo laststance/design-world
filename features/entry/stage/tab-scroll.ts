@@ -39,6 +39,12 @@ export interface TabsOutOfSight {
 /** The two ends of a track of tabs, where a step stands. */
 export type TabSide = 'before' | 'after'
 
+/** Which of the two steps of a track stand over its ends now. */
+type ShownSteps = Readonly<Record<TabSide, boolean>>
+
+/** What takes the focus of a step that has just gone: the selected tab, or the step at the other end of the track. */
+type FocusHandOver = 'selected-tab' | 'other-step'
+
 /** What a wheel reports of one notch or one flick of a trackpad. */
 interface WheelMove {
   readonly deltaX: number
@@ -89,6 +95,47 @@ export function tabsOutOfSight(
       (tab) => tab.left + tab.width > clearRight + SCROLL_POSITION_TOLERANCE_PX,
     ).length,
   }
+}
+
+/**
+ * Chooses who takes the focus of a step that has just gone, because the row was taken to its end: the selected tab when
+ * it lies whole in the track and clear of the steps that remain, else the step at the other end, which is in sight and
+ * takes the reader back. The focus is thus never lost to the page and never left on a tab that nobody can see.
+ *
+ * The stage's tab list calls it when the step that holds the focus goes.
+ *
+ * @param track - The track's scroll position and width.
+ * @param selectedTab - The selected tab's place in the track.
+ * @param shown - Which steps stand over the track's ends now, the one that went not among them.
+ * @param goneSide - The side of the step that went.
+ * @returns `selected-tab`, or `other-step` when the selected tab is out of sight and the step at the other end is shown.
+ *
+ * @example
+ * ```ts
+ * const track = { scrollLeft: 1335, clientWidth: 342 }
+ * focusAfterStepGone(track, { left: 4, width: 139 }, { before: true, after: false }, 'after') // => 'other-step'
+ * focusAfterStepGone(track, { left: 1400, width: 139 }, { before: true, after: false }, 'after') // => 'selected-tab'
+ * ```
+ */
+export function focusAfterStepGone(
+  track: Pick<TabTrackSizes, 'scrollLeft' | 'clientWidth'>,
+  selectedTab: TabBox,
+  shown: ShownSteps,
+  goneSide: TabSide,
+): FocusHandOver {
+  // Where a step stands, it hides what is under it
+  const clearLeft = track.scrollLeft + (shown.before ? TAB_REVEAL_MARGIN_PX : 0)
+  const clearRight =
+    track.scrollLeft +
+    track.clientWidth -
+    (shown.after ? TAB_REVEAL_MARGIN_PX : 0)
+  const isSelectedClear =
+    selectedTab.left >= clearLeft - SCROLL_POSITION_TOLERANCE_PX &&
+    selectedTab.left + selectedTab.width <=
+      clearRight + SCROLL_POSITION_TOLERANCE_PX
+  const otherSide: TabSide = goneSide === 'before' ? 'after' : 'before'
+  // A tab nobody sees cannot hold a focus that is to be seen: the step at the other end is there to take it
+  return !isSelectedClear && shown[otherSide] ? 'other-step' : 'selected-tab'
 }
 
 /**

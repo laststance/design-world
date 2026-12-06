@@ -4,6 +4,7 @@ import type { RefObject } from 'react'
 import { pagePath } from '../../../lib/page-moves.ts'
 
 import {
+  focusAfterStepGone,
   scrollLeftAfterWheel,
   scrollLeftForStep,
   scrollLeftToReveal,
@@ -219,11 +220,40 @@ export function useScrollingTabs(
       const isStepWithFocusGone =
         (stepWithFocus === 'before' && outOfSight.before === 0) ||
         (stepWithFocus === 'after' && outOfSight.after === 0)
-      // The focus goes to the tab the reader is on
+      // The focus goes to the tab the reader is on, or, when that tab is out of sight, to the step that takes them back
       if (isStepWithFocusGone) {
-        element
-          .querySelector<HTMLElement>('[aria-selected="true"]')
-          ?.focus({ preventScroll: true })
+        const selectedTab = element.querySelector<HTMLElement>(
+          '[aria-selected="true"]',
+        )
+        const goneSide = stepWithFocus === 'before' ? 'before' : 'after'
+        const otherSide = goneSide === 'before' ? 'after' : 'before'
+        const selectedBox = selectedTab?.getBoundingClientRect()
+        const handOver =
+          selectedBox === undefined
+            ? 'selected-tab'
+            : focusAfterStepGone(
+                element,
+                {
+                  left:
+                    selectedBox.left -
+                    element.getBoundingClientRect().left +
+                    element.scrollLeft,
+                  width: selectedBox.width,
+                },
+                {
+                  before: outOfSight.before > 0,
+                  after: outOfSight.after > 0,
+                },
+                goneSide,
+              )
+        // The step at the other end is a sibling of the track, inside the capsule that frames both
+        const target =
+          handOver === 'other-step'
+            ? element.parentElement?.querySelector<HTMLElement>(
+                `[data-tab-step="${otherSide}"]`,
+              )
+            : selectedTab
+        target?.focus({ preventScroll: true })
       }
     }
     // A wheel that runs up and down moves the row sideways while it can; at an end the page scrolls on

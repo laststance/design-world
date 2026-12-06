@@ -101,6 +101,12 @@ type IsOn = (x: number, y: number) => boolean
  * no pointer event, one wholly off the screen (a skip link kept out of it until it takes the focus), and one whose box
  * is a pixel (an input that a label stands in for: its label is measured in its place).
  *
+ * A target inside an area that scrolls on its own (a row of tabs) is measured as a finger finds it once the area has
+ * stopped. Bringing the target to the middle moves such an area, and the browser sends the area's scroll event with the
+ * next frame, while this function runs in one task: what the page marks from the scroll (a step over the end of a row,
+ * which says more tabs lie beyond it) would still be the mark of the side that the area has just left, and would cover
+ * the last tab. So the function sends the event itself, to each area that moved, and the page's listeners run now.
+ *
  * Runs inside the page, so it takes no closure: Playwright sends its source. {@link measureHitAreas} calls it for a
  * page's targets and {@link hitAreaOf} for one element.
  *
@@ -571,17 +577,61 @@ function measureInPage(
     }
   }
 
+  /**
+   * The areas round a target that scroll on their own, with the place each is scrolled to: every ancestor below the page
+   * that has more inside than it shows. The page itself is left out: every target moves it, and no mark of the page
+   * follows it.
+   */
+  const scrollAreasAround = (
+    target: Element,
+  ): { area: Element; left: number; top: number }[] => {
+    const areas: { area: Element; left: number; top: number }[] = []
+    // Each ancestor, up to the body
+    for (
+      let area = target.parentElement;
+      area !== null &&
+      area !== document.body &&
+      area !== document.documentElement;
+      area = area.parentElement
+    ) {
+      // Only an area with more inside than it shows can be scrolled
+      if (
+        area.scrollWidth > area.clientWidth ||
+        area.scrollHeight > area.clientHeight
+      ) {
+        areas.push({ area, left: area.scrollLeft, top: area.scrollTop })
+      }
+    }
+    return areas
+  }
+
+  /**
+   * Brings a target to the middle of the screen, as the finger's scan does, and sends the `scroll` event of each area round
+   * it that moved: the browser would send it with the next frame, and this function runs in one task.
+   */
+  const bringToMiddle = (target: Element): void => {
+    const areasBefore = scrollAreasAround(target)
+    target.scrollIntoView({
+      block: 'center',
+      inline: 'center',
+      behavior: 'instant',
+    })
+    // Each area that moved sends the scroll event that the browser would send with the next frame
+    for (const { area, left, top } of areasBefore) {
+      // An area that stayed where it was sends nothing
+      if (area.scrollLeft !== left || area.scrollTop !== top) {
+        area.dispatchEvent(new Event('scroll'))
+      }
+    }
+  }
+
   /** Measures one target, or answers `null` when no finger can press it. */
   const measure = (target: Element): HitArea | null => {
     // A target that no finger can press is no target
     if (isDead(target)) {
       return null
     }
-    target.scrollIntoView({
-      block: 'center',
-      inline: 'center',
-      behavior: 'instant',
-    })
+    bringToMiddle(target)
     const labels = labelsOf(target)
     // The places the target is drawn in: one for a box, one for each line of a link that breaks, and its labels'
     const shapes = [target, ...labels].flatMap((element) =>

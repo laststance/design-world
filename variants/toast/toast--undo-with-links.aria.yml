@@ -18,6 +18,11 @@
       - listitem:
         - text: Quarry
         - 'button "Put back: Quarry"': Put back
+  - status:
+    - paragraph: Quarry moved to the trash
+    - button "Go to trash"
+    - button "Restore"
+    - button "Close message"
   - region "States":
     - heading "States" [level=2]
     - paragraph: Move to trash above raises the real toast. Each look of it is held still here and named.
@@ -40,8 +45,3 @@
       - listitem:
         - heading "Left by itself" [level=3]
         - paragraph: After ten seconds the toast goes. The workspace is still in the trash, with a Put back button of its own.
-  - status:
-    - paragraph: Quarry moved to the trash
-    - button "Go to trash"
-    - button "Restore"
-    - button "Close message"
