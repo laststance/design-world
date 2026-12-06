@@ -15,7 +15,7 @@ pieces:
     title: Compare two
     specimen: exhibitions/easing/Compare.tsx
     summary: 'Two selects pick two of the twelve curves; both are drawn on one graph, run on two tracks together, and a sentence says how far each has got at the moment on the Time range.'
-    tryThis: 'Choose ease-in for the first curve and ease-out for the second, press Play both, then drag Time to 50% and read which one is ahead.'
+    tryThis: 'Choose `ease-in` for the first curve and `ease-out` for the second, press Play both, then drag Time to 50% and read which one is ahead.'
 entries:
   - easing
   - ease-out
@@ -28,12 +28,12 @@ read:
     url: 'https://easings.net/'
     publisher: 'easings.net'
     kind: 'Reference'
-    lookFor: 'the names of the curves (easeInSine, easeOutQuart, easeOutBack and the rest) and the cubic-bezier numbers each one gives'
+    lookFor: 'the names of the curves (easeInSine, easeOutQuart, easeOutBack and the rest) and the `cubic-bezier` numbers each one gives'
   - title: '<easing-function>'
     url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/easing-function'
     publisher: 'MDN Web Docs'
     kind: 'Reference'
-    lookFor: 'the keywords linear, ease, ease-in, ease-out and ease-in-out and the cubic-bezier() each one equals'
+    lookFor: 'the keywords `linear`, `ease`, `ease-in`, `ease-out` and `ease-in-out` and the `cubic-bezier()` each one equals'
   - title: 'Easing and duration'
     url: 'https://m3.material.io/styles/motion/easing-and-duration/tokens-specs'
     publisher: 'Material Design 3'
@@ -63,9 +63,9 @@ Each card is a graph. A straight diagonal is constant speed. A line that lies fl
 
 ## What they are called
 
-The first five are the keywords CSS gives you: linear, ease, ease-in, ease-out and ease-in-out. MDN writes each one as a cubic-bezier of four numbers, the two handles you can see on every graph. The other seven are named on easings.net, which gives the four numbers of each. Sine, Quad, Quart, Cubic and Expo name how steep the curve is, In and Out say which end it bends at, and Back is the curve that leaves the track: easeInBack pulls the dot backwards before it goes, and easeOutBack carries it past the end and returns.
+The first five are the keywords CSS gives you: `linear`, `ease`, `ease-in`, `ease-out` and `ease-in-out`. MDN writes each one as a `cubic-bezier` of four numbers, the two handles you can see on every graph. The other seven are named on easings.net, which gives the four numbers of each. Sine, Quad, Quart, Cubic and Expo name how steep the curve is, In and Out say which end it bends at, and Back is the curve that leaves the track: easeInBack pulls the dot backwards before it goes, and easeOutBack carries it past the end and returns.
 
-One of them is this site's own. The motion of the site's frame runs on easeOutExpo, written in its stylesheet as cubic-bezier(0.16, 1, 0.3, 1): nearly all of the distance in the first moments, then a long settle.
+One of them is this site's own. The motion of the site's frame runs on easeOutExpo, written in its stylesheet as `cubic-bezier(0.16, 1, 0.3, 1)`: nearly all of the distance in the first moments, then a long settle.
 
 ## Compare two
 

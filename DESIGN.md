@@ -410,7 +410,15 @@ field keeps its name, "Search".
   a line a window cut (it carries `…`), is text. It does not scroll: what does not fit fades out at its foot, since a
   region that scrolls and holds nothing the keyboard reaches fails axe (`scrollable-region-focusable`), and the arrow
   keys belong to the results. While it has nothing to show (before a word is typed, or while no hit stands in it) it is
-  not drawn and the list takes the dialog's whole width; the pane comes back with the first hit.
+  not drawn and the list takes the dialog's whole width; the pane comes back with the first hit. The pane opens on
+  the first word of a line, never on the tail of one: where the window around the first match would open inside the
+  definition, it opens on the definition's first word instead, while the match keeps a third of the window after it
+  (Split view's pane under "drawer" began "…shows." above "Also called": the review's `pr350-wd-101`; the patch's
+  `matchSnippet(…, opensOnLine)`). A row's excerpt is one part of the entry and opens as it did.
+- **One current row.** The row with the focus ring is the row that is filled, previewed and opened by Enter. The
+  arrows choose a row while the focus stays in the field; the Tab key then takes the focus to a row of the list, and
+  that row becomes the current one, so that the ring never stands on one row with the fill and the pane on another
+  (the review's `pr350-wd-102`: the ring on the first row and the fill on the third).
 - **Typing.** A typed query is answered once the field has rested for 150ms, and an emptied field at once: the word
   being typed matches by its first letters, so a list that follows every key flashes entries that have nothing to do
   with the question (the first row changed 17 times in 43 keys). Enter and the arrows wait for the answer to the words
@@ -422,11 +430,16 @@ field keeps its name, "Search".
   the end of the box the last row stands above the fade, and so does the row the arrow keys select (`scroll-padding`). On a finger the chips are one row that moves sideways and
   fades out at its end in the same way.
 - **A search that finds nothing** puts a panel in the place of the results, at the dialog's whole width: "0 results
-  for" and the query between straight double quotes (the lead step, 17px, white; a long query wraps), "Nothing in the atlas is described with these
+  for" and the query between straight double quotes (the lead step, 17px, white; a long query wraps), "Nothing in the Atlas is described with these
   words yet. Try other words, or browse instead." (the compact step, `--fg-2`, `text-wrap: balance`, so that its last
   line is more than a word in every engine), "Browse by area" (the UI step,
   `--fg-3`) and the areas that have an entry as links, each a card (`--r-card`, a border of `--line-2`) at least 44px
-  high and 14rem wide, with its name and its number of entries. With no area published the advice reads "Try other
+  high and 13rem wide, with its name and its number of entries. No card stands alone on the last row, whatever the
+  number of areas (13 stood 4, 4, 4 and 1, and 2 a row and 1 at 768: the reviews' `pr300-dr-101`, `pr350-wd-103`): the
+  panel is a grid of twelve columns and each row holds as many cards as the rows can share evenly (`components/area-tiles.ts`:
+  4, 3, 3 and 3 where four fit, 3, 3, 3, 2 and 2 where three do, and a card that has a row of its own, with two to a
+  row, takes the whole row, as the "Page not found" page's odd pill does); the widths of the panel that change the
+  count are 27, 40 and 53.5rem of its own width (a container query), and a phone has one column. With no area published the advice reads "Try other
   words." and neither the label nor a list stands. It is a status, so a screen reader hears it. None of the three keys
   of the strip of hints does anything there (the arrows and Enter belong to the list of results, "Preview" to the pane),
   so the strip and its row are not drawn.
@@ -446,8 +459,8 @@ field keeps its name, "Search".
   whole rows of the list above its fade at 1280 by 800 (six), and that the dialog stays inside the window at four
   sizes; and it reads every row's excerpt against the page's text, so that none runs two parts together.
   `lib/blume-search.test.ts` holds the rules of the marks, the windows, the excerpt and the preview,
-  `scripts/blume-search-patch.test.ts` what the patch gives the dialog, and `search-dialog-style.test.ts` what the
-  dialog's style sheet holds, tokens included.
+  `scripts/blume-search-patch.test.ts` what the patch gives the dialog, `components/area-tiles.test.ts` the rows of the
+  miss state's areas, and `search-dialog-style.test.ts` what the dialog's style sheet holds, tokens included.
 
 ## The decision page
 
@@ -492,19 +505,19 @@ come before one column of words. The tile of an exhibition is key art (a soft gr
 text on it) over its title and one meta line (kind, day, number of pieces); the whole tile is one link.
 
 - **The opening** is set in the middle: "Exhibition · Kind" (14px, the second grey), the title as the page's one headline
-  (the doc title step, the heading 2 step from 64rem), the sentence (17px, at most 640px wide), the day and the number of
+  (the doc title step, the heading 2 step from 64rem), the sentence (17px, at the measure), the day and the number of
   pieces, entries and sources in one line (14px, the third grey), then "Copy page" and "Report a problem".
 - **The pills** are the site's pills (`pill`), one for each section of the article and one each for "In the Atlas" and
   "Read", in the section track ("Patterns", "Section track"): one capsule on the third surface, which never wraps. From
   40rem the track floats 12px under the top bar; below it the track stands where it is. A window too narrow for every
   pill scrolls the track inside itself.
-- **The article** is one column 680px wide in the middle of the body. A piece is as wide as the body: a panel (the stage's
+- **The article** is one column at the measure (512px) in the middle of the body. A piece is as wide as the body: a panel (the stage's
   corners, the second surface) with the piece in it, and under it the piece's number, its title (the sub-heading step)
   and "Try:" with the sentence that asks the reader to try it. A second-level heading comes before every piece.
 - **What comes after the article stands in its column.** "In the Atlas" and "Read" (their headings, rules and rows) are
-  680px wide in the middle of the body, where the article's words are: at 1280px they started at the body's edge, 250px
-  to the left of the words they follow (the scan's `v1-scan-P03-13`). "Keep looking" is a grid of tiles, as wide as the
-  body, as a piece is.
+  as wide as the article, in the middle of the body, where the article's words are: at 1280px they started at the
+  body's edge, 250px to the left of the words they follow (the scan's `v1-scan-P03-13`). "Keep looking" is a grid of
+  tiles, as wide as the body, as a piece is.
 - **A piece** is made of the site's own parts: the pill for a button, the focus mark of the page, 16px for a sentence, 13px
   or more for a label, a 44px target on a touch screen. A state that is on or pressed shows a check and a ring, never the
   shade alone. A piece that moves does it only for a reader who has not asked for less motion, and for one who has it
@@ -515,7 +528,7 @@ text on it) over its title and one meta line (kind, day, number of pieces); the 
 
 Decisions (`/decisions`), Variants (`/variants`) and A to Z (`/atlas/a-z`) stand in the frame at the whole width, like a
 decision. Each opens the same way, at the left: the page's one headline (the documentation title step, the display step
-from 64rem) and one sentence under it (17px, the second grey, at most 640px wide). With nothing published a page says
+from 64rem) and one sentence under it (17px, the second grey, at the measure). With nothing published a page says
 "Nothing is published yet." in the place of its list, and the top bar links to it only while it has something to list.
 
 - **Decisions**: a calm dated list under a hairline. A row has the day (14px, the second grey) with what the decision
@@ -1466,7 +1479,13 @@ press, and keeps the page's double ring on its title's words, so that focus and 
   its end, a rise of 3px. All of it only under `prefers-reduced-motion: no-preference`.
 - A list that stands inside a section of an entry-page kind (a pick's "In the Atlas") has no rule above it and no margin:
   the section's head draws the one rule under its heading, and a second 24px under it was a double (the scan's
-  `v1-scan-P03-9`). The list still reaches 12px past the text.
+  `v1-scan-P03-9`). The list still reaches 12px past the text, for the shade of a lifted row, and the rule under each
+  row stops where the section's own rule does: a hairline that went as far ran 12px past the heading's rule on each
+  side, two widths of hairline in one section (the review's `pr339-mi-103`). The Decisions section of an entry page
+  is the same row and has the same rule (`entry-page.css`, `entry-decisions.css`; `tests/site/frame-fit.spec.ts` reads
+  the rules' left and right edges against the section head's).
+- The sentence of a row, and the words that lead into the list, stop at the measure ("Measure"); the row reaches the
+  column's edge.
 - A row's title that is an address ("/api/docs/pages/atlas/components/drawer.json", on "For agents") is cut after each
   slash (`addressParts` of `features/indexes/index-lists.ts`, `titleParts` of a row, a `<wbr>` after each part), so that a
   line breaks between folders and keeps the file name whole, where it broke "drawer.j" over "son".
@@ -1481,9 +1500,11 @@ press, and keeps the page's double ring on its title's words, so that focus and 
 
 ### The pager
 
-Used by: every documentation page, an entry, a decision, a pick, an exhibition, a system and the pages of About
-(`components/SitePagination.astro`, `components/site-pagination.ts`, `theme.css`). Blume draws it; the site gives it the
-two pages and the rules below.
+Used by: every page that has a row in the page tree: a documentation page, an entry, a pick and the pages of About, and
+the pages of `pages/` too, a decision, an exhibition, a system and the front doors and indexes (`SiteLayout.astro` hands
+the layout `SitePagination` and turns the pager on; `components/SitePagination.astro`, `components/site-pagination.ts`,
+`theme.css`). Blume draws it; the site gives it the two pages and the rules below. A page that the tree has no row for
+(the "Page not found" page) has none.
 
 - **It follows the page tree.** Next is the row under the one the reader is on, in the order of the tree the reader sees
   ("The page tree": the sections in the top bar's order, a group's own page before its rows, About last: Principles, For
@@ -1497,9 +1518,19 @@ two pages and the rules below.
   cards stand one above the other, each the whole row, the page before above the page after, where two half-width cards
   left a title 105px at 390 and broke "Complement" over "ary colors" (the scan's `v1-scan-P01-3`, `v1-scan-P03-1`). A
   word wider than the whole card breaks where it must. A pager with one card has no empty half.
+- **A pager with one card has no empty half, at any width.** A page at an end of the chain (the Licence, which ends the
+  tree, and the home page, which starts it) has one card, as wide as the row, with its arrow at the end it points to;
+  the stand-in Blume keeps for the missing card takes no room (`theme.css`, `nav > a:only-of-type`). Below 40rem every
+  card is the whole row anyway. At 1280px the Licence's Previous card took 315 of 656px (the review's `pr339-wd-103`).
+- **Every page of the chain carries it.** Next from one page leads to a page whose Previous leads back: the pages of
+  `pages/` (a decision, an exhibition, a system, the indexes and the front doors) stand in `SiteLayout.astro`, which
+  had `pagination={false}`, so that Next from Principles' Previous, the last exhibition, had no Next back (the review's
+  `pr339-dr-101`).
+- **A title ends on more than one word.** It is a short block and is balanced (`text-wrap: balance`, "Type").
 - **The arrows keep their 16px.** A long title never squeezes them.
-- Proof: `tests/site/pager.spec.ts` reads every title's lines at 390, 768 and 1280px; `tests/site/entry-layout.spec.ts`
-  holds the arrows and the right edge.
+- Proof: `tests/site/pager.spec.ts` reads every title's lines at 390, 768 and 1280px, the card of a pager of one at
+  those widths, the chain through the pages of `pages/`, and the last line of every title (never one word alone);
+  `tests/site/entry-layout.spec.ts` holds the arrows and the right edge.
 
 ### Section track
 
@@ -1513,10 +1544,21 @@ takes no press where the track is not) and `section-track` (`theme.css`).
   `v1-scan-P03-3`).
 - It is one row at every width. A window too narrow for every pill scrolls the track inside itself, as the stage's tabs
   scroll: a row of pills that wrapped took a second row from 640 to 1023px and left "Read" alone on it.
+- A track that scrolls says so, as the stage's row of tabs does: the row fades into the capsule's ground over
+  `--space-56` at each edge that holds more pills (`data-more-before`, `data-more-after`, which
+  `components/section-track.ts` marks on the track, on each scroll, on a change of width and when a face arrives), so
+  that "Read" never lies wholly outside the capsule with nothing to say it is there (at 390px the system page showed 4
+  of its 5 pills and the exhibition 2 of its 6: the reviews' `pr339-vl-101`, `pr339-wd-101`). The fades are the track's
+  own `::before` and `::after`, stuck to the edges of the box that scrolls, and take no press. A pill the keyboard
+  brings into view stops short of the fade (`scroll-padding-inline`). The stage's tabs also have a step with the number
+  of tabs out of sight; the section track has the fade alone, since each pill is a link and a step would be one more
+  control.
 - A pill of the track has no ground until the pointer is on it (`--s4`), and its words are the second grey.
 - The page says where the track sticks (`top` under the top bar and `z-index`); the track says nothing of it.
 - Proof: `tests/site/frame-fit.spec.ts` counts the rows of the pills of the three exhibitions and the eight systems at
-  390, 640, 768, 1023 and 1280px, and reads the track's ground.
+  390, 640, 768, 1023 and 1280px, and reads the track's ground; at 390px it reads that a track which holds pills out of
+  sight is marked on that side, that the fade is drawn there and that it is gone at the other end, and
+  `components/section-track.test.ts` holds the marks.
 
 ### Equal cards
 
@@ -1713,11 +1755,18 @@ Words break into lines the way `text-wrap` says: a heading is balanced, except t
 with the plain `wrap`: balancing the lines of a name with a hyphen in it broke it at the hyphen ("Hide-on-" over "scroll
 header", the scan's `v1-scan-P03-12`), and WebKit's `pretty` does the same, where the plain wrap keeps "Hide-on-scroll"
 whole whenever it fits, in the three engines. A name never breaks at a hyphen while it fits (`tests/site/frame-fit.spec.ts`:
-the headlines of Hide-on-scroll header and Aesthetic-usability effect, and the Changelog's command names). A block of words (a paragraph, a list item
-of an entry page, a definition, a table cell, a caption) is set with `pretty`, so that none ends on one word alone
-(`feedback-rules.test.ts` fails when a documentation page or an entry page leaves one of them out). A short note of
-two or three lines in a panel (the advice of the search dialog's miss state) is balanced instead, which Firefox draws
-too.
+the headlines of Hide-on-scroll header and Aesthetic-usability effect, and the Changelog's command names). A CSS
+function, keyword or property and a package or model name (`ease-in`, `cubic-bezier()`, `potion-multilingual-128M`) is
+written in backticks in every page of the site's own that is no entry, so that it is code and one unit: the line of a
+frontmatter that is plain text (a source's "Look for:", an exhibition piece's "Try:") draws a name in backticks as code
+too (`lib/code-spans.ts`), where plain words broke "cubic-" over "bezier(0.16, 1, 0.3, 1)" and "ease-" over "in-out" (the
+reviews' `pr339-wd-107`, `pr350-wd-104`); `content-names.test.ts` fails on such a name written as plain words. A block of
+words (a paragraph, a list item of any page, a definition, a table cell, a caption) is set with `pretty`, so that none
+ends on one word alone ("only." alone on the About and Licence list items: the reviews' `pr339-mi-102`);
+`feedback-rules.test.ts` fails when a documentation page or an entry page leaves one of them out. A short block of two
+or three lines (the advice of the search dialog's miss state, the title of a pager's card: "layer by" over "layer", the
+reviews' `pr339-wd-105`, `pr339-mi-101`) is balanced instead, which Firefox draws too and `pretty` it does not;
+`tests/site/pager.spec.ts` reads the pager's title in the three engines.
 Documentation pages (the entries and the indexes) take their title and section sizes from the mockups'
 `site.css` (`.doc h1`, `.doc h2`). `theme.css` raises Tailwind's smallest step, which Blume's chrome uses for small
 print, from 12px to 13px.
@@ -1861,17 +1910,32 @@ bar's, the page's or the footer's sides.
 
 ## Measure
 
-A run of text to read stands at most 75 characters to a line. The width that gives it is one token of `theme.css`,
-and `tests/site/entry-layout.spec.ts` counts the characters of every line of the definition, Used for, the rows of
-Variants and Read, and the decision's article and table.
+A run of text to read stands at most 75 characters to a line, on every kind of page. The width that gives it is one token
+of `theme.css`.
 
-| Token       | Value   | Use                                                                         |
-| ----------- | ------- | --------------------------------------------------------------------------- |
-| `--measure` | `540px` | The widest a paragraph, a definition or a table cell of words is set (17px) |
+| Token       | Value   | Use                                                                                     |
+| ----------- | ------- | --------------------------------------------------------------------------------------- |
+| `--measure` | `512px` | The widest a paragraph, a list, a definition, a row's sentence or a table cell is set (17px) |
 
 Rules, rows, cards and tables go to the column's right edge, which is the edge of the first screen and of the pager; the
 words inside them stop at the measure. A table of several columns stands at the column's width, its cells each
 narrower than the measure.
+
+- **It is the site's, not the entry page's.** Blume's column for an article is 54rem less its sides and set 85 to 94
+  characters to a line on Principles, the Licence, For agents and an area's lead (the review's `pr339-wd-102`), 143 on
+  the home page's decision row and 99 under "Atlas", where only an entry and a decision kept 75. What stops at the
+  measure: the paragraphs, lists and quotations of an article (`.prose`, in `theme.css`), the sentence of every row of
+  `LinkRows.astro` and the words that lead into a list (`list-lead`), the lead under a documentation title, the sentence
+  of an opening (an index's, the Decisions', the exhibitions' and each exhibition's), an exhibition's article, its
+  captions and its closing sections, and what a live piece writes in a sentence of its own.
+- **Why 512px and not 540px.** The first measure of 540px held 66 to 70 letters of a normal line and 78 of a line of
+  narrow letters ("A search field is a single-line text field for typing…"): 3 of 31 entries and the rows of two area
+  indexes had a line of 76 to 78. At 512px 90 sampled entries had none over 75. A width in pixels cannot count letters,
+  so the token is set where the narrowest letters of the site's text still stay under.
+- **Proof.** `tests/site/entry-layout.spec.ts` counts the characters of every line of the definition, Used for, the rows
+  of Variants and Read and the decision's article and table, and of every block of running text on one page of each of
+  15 kinds (the home page, the Atlas index, an area index, the Decisions, Variants, Galleries, Systems and Exhibitions
+  pages, a pick, a system, an exhibition, Principles, For agents, the Changelog and the Licence) at 768 and 1280px.
 
 ## Text and controls fit a phone
 
