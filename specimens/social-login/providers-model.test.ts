@@ -23,9 +23,9 @@ test('an email address needs something, an at sign, a domain with a dot and no s
   // Assert
   expect(errors).toEqual([
     undefined,
-    'Enter your email address, like name@example.com.',
-    'Enter your email address, like name@example.com.',
-    'Enter your email address, like name@example.com.',
+    'Enter an email address.',
+    'Enter an email address.',
+    'Enter an email address.',
   ])
 })
 
@@ -37,10 +37,7 @@ test('a password of eight characters is enough and one of seven is not', () => {
   const errors = passwords.map((password) => passwordError(password))
 
   // Assert
-  expect(errors).toEqual([
-    undefined,
-    'Enter your password, at least 8 characters.',
-  ])
+  expect(errors).toEqual([undefined, 'Use at least 8 characters.'])
 })
 
 test('the form is valid only with both boxes acceptable', () => {

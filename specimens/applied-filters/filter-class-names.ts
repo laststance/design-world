@@ -40,9 +40,15 @@ export const LABELLED_CLASS =
 export const LABELLED_SELECT_CLASS =
   'h-full min-w-0 rounded-md bg-transparent pr-1 pl-1 text-sm font-medium text-neutral-50 outline-none'
 
-/** A button of the toolbar: 44 px tall. */
-export const BUTTON_CLASS =
-  'inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md border border-white/20 bg-neutral-950 pr-2.5 pl-3 text-sm font-medium text-neutral-50 hover:border-white/50 active:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-popup-open:border-white data-popup-open:hover:bg-white/5 data-popup-open:active:bg-white/15 disabled:cursor-not-allowed disabled:text-neutral-500 motion-safe:transition-colors motion-safe:duration-150'
+/** What every button of the toolbar shares: 44 px tall. The padding is each button's own ({@link BUTTON_CLASS}, {@link ICON_FIRST_BUTTON_CLASS}). */
+const BUTTON_BASE_CLASS =
+  'inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md border border-white/20 bg-neutral-950 text-sm font-medium text-neutral-50 hover:border-white/50 active:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-popup-open:border-white data-popup-open:hover:bg-white/5 data-popup-open:active:bg-white/15 disabled:cursor-not-allowed disabled:text-neutral-500 motion-safe:transition-colors motion-safe:duration-150'
+
+/** A button of the toolbar whose icon, if it has one, stands after its words: the icon's side (the right) has 2px less room than the words' side. */
+export const BUTTON_CLASS = `${BUTTON_BASE_CLASS} pr-2.5 pl-3`
+
+/** A button of the toolbar whose icon stands before its words (Reset): the icon's side (the left) has 2px less room than the words' side. */
+export const ICON_FIRST_BUTTON_CLASS = `${BUTTON_BASE_CLASS} pr-3 pl-2.5`
 
 /** The text button that clears every filter: it stands only while a filter is in force. */
 export const CLEAR_CLASS =

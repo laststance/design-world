@@ -49,7 +49,7 @@ export const EMPTY_SLOT_CLASS =
   'h-14 rounded-xl border border-dashed border-white/30'
 
 /** A row of the tab list: a folder row or a tab row, the current tab lit and heavier. */
-export const TAB_ROW_CLASS = `flex min-h-10 any-pointer-coarse:min-h-11 w-full cursor-pointer items-center gap-2 rounded-xl px-2 text-left text-sm text-neutral-100 hover:bg-white/15 aria-[current=true]:bg-white/25 aria-[current=true]:font-medium aria-[current=true]:text-white ${PRESS_CLASS} ${RING_DARK_CLASS} motion-safe:transition-colors motion-safe:duration-150`
+export const TAB_ROW_CLASS = `flex min-h-10 any-pointer-coarse:min-h-11 w-full cursor-pointer items-center gap-2 rounded-xl px-2 text-left text-sm text-neutral-100 hover:bg-white/15 aria-[current=true]:bg-white/25 aria-[current=true]:font-medium aria-[current=true]:text-white aria-[current=true]:hover:bg-white/35 ${PRESS_CLASS} ${RING_DARK_CLASS} motion-safe:transition-colors motion-safe:duration-150`
 
 /** The tabs inside an open folder, set in from the folder's row. */
 export const FOLDER_TABS_CLASS =

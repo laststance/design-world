@@ -19,9 +19,17 @@ export const STOP_DISC_CLASS =
 export const PILL_CLASS =
   'relative inline-flex min-h-11 min-w-34 shrink-0 items-center justify-center rounded-full border px-3 text-sm font-semibold whitespace-nowrap sm:min-w-36 sm:px-4 motion-safe:transition-colors motion-safe:duration-150'
 
-/** A labelled button of an opened panel: an icon and its name, 44 px high. */
+/**
+ * The transparent button laid over a pill or a ring that is the state and the stop at once. It carries the answer to a
+ * mouse itself, since a reader's pointer is on the button and not on the box under it: a shade of white lighter under the
+ * pointer and a shade of black darker while pressed, both easing over 150 ms where motion is welcome.
+ */
+export const OVERLAY_BUTTON_CLASS =
+  'absolute -inset-px cursor-pointer rounded-full hover:bg-white/15 active:bg-black/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+
+/** A labelled button of an opened panel: an icon and its name, 44 px high, with 2 px less room on the icon's side. */
 export const LABELLED_BUTTON_CLASS =
-  'inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 text-sm font-medium text-neutral-50 hover:bg-white/20 active:bg-white/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-pressed:border-sky-300 aria-pressed:bg-sky-900 aria-pressed:hover:bg-sky-800 aria-pressed:active:bg-sky-700 motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-white/25 bg-white/10 pr-4 pl-3.5 text-sm font-medium text-neutral-50 hover:bg-white/20 active:bg-white/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-pressed:border-sky-300 aria-pressed:bg-sky-900 aria-pressed:hover:bg-sky-800 aria-pressed:active:bg-sky-700 motion-safe:transition-colors motion-safe:duration-150'
 
 /** The row of the bar: the three panel buttons and the macro's own part. */
 export const BAR_ROW_CLASS =

@@ -11,6 +11,7 @@ import { emailError, passwordError } from './providers-model.ts'
 import type { EmailFormState } from './providers-model.ts'
 import {
   DIALOG_BOX_CLASS,
+  DIALOG_ERROR_ROOM_CLASS,
   DIALOG_FIELD_CLASS,
   FORGOT_BUTTON_CLASS,
   FORGOT_ROW_CLASS,
@@ -70,13 +71,16 @@ export function EmailFields({
           type="email"
           value={form.email}
         />
-        <Field.Error
-          className={FIELD_ERROR_CLASS}
-          match={emailMessage !== undefined}
-        >
-          <ErrorIcon className={ERROR_ICON_CLASS} />
-          <span>Error: {emailMessage ?? ''}</span>
-        </Field.Error>
+        {/* The error's room is reserved, so that Log in stays where it was pressed */}
+        <div className={DIALOG_ERROR_ROOM_CLASS}>
+          <Field.Error
+            className={FIELD_ERROR_CLASS}
+            match={emailMessage !== undefined}
+          >
+            <ErrorIcon className={ERROR_ICON_CLASS} />
+            <span>Error: {emailMessage ?? ''}</span>
+          </Field.Error>
+        </div>
       </Field.Root>
       <Field.Root
         className={DIALOG_FIELD_CLASS}
@@ -94,13 +98,16 @@ export function EmailFields({
           type="password"
           value={form.password}
         />
-        <Field.Error
-          className={FIELD_ERROR_CLASS}
-          match={passwordMessage !== undefined}
-        >
-          <ErrorIcon className={ERROR_ICON_CLASS} />
-          <span>Error: {passwordMessage ?? ''}</span>
-        </Field.Error>
+        {/* The error's room is reserved, so that Log in stays where it was pressed */}
+        <div className={DIALOG_ERROR_ROOM_CLASS}>
+          <Field.Error
+            className={FIELD_ERROR_CLASS}
+            match={passwordMessage !== undefined}
+          >
+            <ErrorIcon className={ERROR_ICON_CLASS} />
+            <span>Error: {passwordMessage ?? ''}</span>
+          </Field.Error>
+        </div>
       </Field.Root>
       <div className={FORGOT_ROW_CLASS}>
         <button

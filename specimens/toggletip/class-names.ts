@@ -29,7 +29,7 @@ export const TERM_PARAGRAPH_CLASS =
  * shade darker under the press and a step lighter while its tip is open.
  */
 export const TERM_CLASS =
-  'group inline-flex min-h-10 any-pointer-coarse:min-h-11 min-w-11 items-center justify-center rounded-md px-1 align-middle font-semibold text-neutral-50 select-none hover:bg-white/10 aria-expanded:bg-white/15 active:brightness-[.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,filter] motion-safe:duration-150'
+  'group inline-flex min-h-10 any-pointer-coarse:min-h-11 min-w-11 items-center justify-center rounded-md px-1 align-middle font-semibold text-neutral-50 select-none hover:bg-white/10 aria-expanded:bg-white/15 aria-expanded:hover:bg-white/25 active:brightness-[.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,filter] motion-safe:duration-150'
 
 /** The words of a term: a dotted underline 3 px under them, and a small give under the press where motion is welcome. */
 export const TERM_WORDS_CLASS =
@@ -37,10 +37,11 @@ export const TERM_WORDS_CLASS =
 
 /**
  * The tip: a light box as wide as its words up to 320 px (and never wider than the window less a gutter), placed by the
- * script, fading in where motion is welcome. It is on the page, and read out, from the moment it exists.
+ * script, fading in where motion is welcome. It is on the page, and read out, from the moment it exists; it takes no press
+ * until it has faded in, so that a tip that is not placed yet lies over no control.
  */
 export const TIP_CLASS =
-  'absolute z-20 w-max max-w-[min(20rem,calc(100vw-1rem))] rounded-xl bg-neutral-200 px-4 py-3 text-left text-sm leading-5 font-normal text-neutral-950 opacity-0 shadow-[0_12px_32px_rgb(0_0_0/0.5)] motion-safe:transition-opacity motion-safe:duration-200 data-entered:opacity-100'
+  'absolute z-20 w-max max-w-[min(20rem,calc(100vw-1rem))] rounded-xl bg-neutral-200 px-4 py-3 text-left text-sm leading-5 font-normal text-neutral-950 opacity-0 shadow-[0_12px_32px_rgb(0_0_0/0.5)] pointer-events-none motion-safe:transition-opacity motion-safe:duration-200 data-entered:pointer-events-auto data-entered:opacity-100'
 
 /** The arrow: a square turned on its corner, half hidden behind the tip's own box, in the tip's ground. */
 export const ARROW_CLASS = 'absolute size-3 rotate-45 bg-neutral-200'

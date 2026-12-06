@@ -166,6 +166,7 @@ export function UndoKey(): ReactElement {
   return (
     <StateKeyList
       intro="Move to trash above raises the real toast. Each look of it is held still here and named."
+      layout="samples-above"
       states={NAMED_STATES}
     />
   )

@@ -117,6 +117,9 @@ export const CODE: readonly (readonly CodeSegment[])[] = [
   [{ text: 'load', fn: 'load' }, { text: '()' }],
 ]
 
+/** The height of a row of the diagram: 72px, and 48px zoomed out, so that a box keeps 44px of height with its 2px margins. */
+export const ROW_HEIGHT_PX = { in: 72, out: 48 } as const
+
 /** How many steps the diagram has: one more than the lowest box's row. */
 export const ROW_COUNT: number = Math.max(...SPANS.map((span) => span.row)) + 1
 

@@ -80,8 +80,12 @@ for (const size of WINDOWS) {
     const samplePill = page.locator('.hp-sample .hp-announce')
 
     // Act
-    const heroHeight = (await heroPill.boundingBox())?.height
-    const sampleHeight = (await samplePill.boundingBox())?.height
+    // In whole pixels: Firefox lays a box out in sixtieths of a pixel (44.000030517578125 for a 44px pill), and the lines of
+    // a pill differ by a line's height, not by a fraction
+    const heroHeight = Math.round((await heroPill.boundingBox())?.height ?? 0)
+    const sampleHeight = Math.round(
+      (await samplePill.boundingBox())?.height ?? -1,
+    )
 
     // Assert
     expect(sampleHeight).toBe(heroHeight)
