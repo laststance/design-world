@@ -56,7 +56,7 @@
     - code: "#232a38"
   - paragraph:
     - code: "scrollbar-color: #9aa4b8 #232a38"
-    - text: ": thumb first, then track. Reach for it when the panel sits on something the browser cannot know, such as a dark sidebar in a light page. The thumb is 5.74:1 against the track, above the 3:1 that MDN suggests."
+    - text: ": thumb first, then track. Reach for it when the panel sits on something the browser cannot know, such as a dark sidebar in a light page. The thumb is 5.74:1 against the track, above the 3:1 that the web documentation suggests."
   - 'heading "scrollbar-width: thin" [level=2]'
   - region "Notes list with a thin set bar":
     - paragraph: Morning notes

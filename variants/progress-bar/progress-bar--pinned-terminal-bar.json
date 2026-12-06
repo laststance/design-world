@@ -1,0 +1,14 @@
+{
+  "id": "progress-bar--pinned-terminal-bar",
+  "entry": "progress-bar",
+  "title": "Bar pinned under a scrolling log",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "The bar is redrawn on the last row while the log scrolls above it, counts finished steps so it can wait on a slow one, and erases itself at the end so the saved log stays clean.",
+  "platform": "terminal",
+  "movesByItself": true,
+  "stillState": "closed",
+  "specimen": "progress-bar/PinnedBar.tsx",
+  "sourceHash": "6b2100667e5dedd03e008e0fc775259a5ad8f12c2483b03aa197716fe0019dea"
+}

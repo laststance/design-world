@@ -1,0 +1,14 @@
+{
+  "id": "progress-bar--setup-wait-with-tip",
+  "entry": "progress-bar",
+  "title": "Setup wait with a tip",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A thin bar that starts a third full and creeps without ever stalling, with a tip to read under it, so a long wait shows progress and gives the reader something to do.",
+  "platform": "web",
+  "movesByItself": true,
+  "stillState": "closed",
+  "specimen": "progress-bar/SetupWait.tsx",
+  "sourceHash": "864441cca2194879e96ee00de246fb5a4e61c3208e429f1af1e2ac3f0a2b6db4"
+}
