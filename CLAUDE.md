@@ -426,8 +426,9 @@ no-preference`.
   gives every scroller a `scroll-padding` so that a browser reveals a focused control whole. The document's own block
   padding is `min(240px, 35vh)`: Firefox reveals a control only when none of it lies inside the padded scroller, so the
   padding must clear the tallest stop (a 224 px scroll area). A taller stop (a table's region, a phone's screen) sets
-  `html { scroll-padding-block: 64px }` in its own style (`DESIGN.md`, "Specimens"). `AppScreen`'s `main` draws a focus
-  ring, because Firefox makes a scrolling `main` a Tab stop of its own.
+  `html { scroll-padding-block: 64px }` in its own style (`DESIGN.md`, "Specimens"). `AppScreen`'s `main` is `tabIndex={-1}`:
+  Firefox makes a scrolling box a Tab stop of its own, which a positioned child of a specimen lies over (the stop shows
+  nothing and is covered), and every control inside the area takes the focus and scrolls into view.
 - The entry's first screen holds the stage, Used for and all of the checks (the one place a page says them: there is no
   Check section and no caption under the stage). The stage and the side column stand beside each other only where the
   frame (`.first-screen-frame`, a container) is 1156px wide, and the stage is never drawn under 0.85 of its window
