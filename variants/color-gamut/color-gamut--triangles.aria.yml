@@ -38,7 +38,7 @@
     - code: rgb(0 194 72)
     - text: ", chroma 0.21 at hue 147.1."
   - paragraph:
-    - text: Chromium, Firefox and WebKit do not do that today. Measured in December 2026 on a screen that reports sRGB, each clips every channel and paints
+    - text: None of the three browser engines measured does that today. Measured in December 2026 on a screen that reports sRGB, each clips every channel and paints
     - code: rgb(0 203 0)
     - text: ", chroma 0.25 at hue 142.5: more vivid than the mapped colour, and 7.5 degrees from the hue asked where the mapped colour is 2.9. A screen with a wider range has more room, and CSS Color 4 maps into the range of the screen in use. The mapped chip is a plain sRGB value, so it looks the same everywhere."
   - heading "Layer the wide value over a plain one" [level=2]

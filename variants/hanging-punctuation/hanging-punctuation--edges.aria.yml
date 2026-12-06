@@ -12,7 +12,7 @@
   - heading "The property, with the same result everywhere" [level=2]
   - paragraph: “Nobody told us the lamp was broken until the evening, and by then the whole house had learned to read by the window,” she wrote in the margin of the ledger.
   - code: "hanging-punctuation: first; @supports not (hanging-punctuation: first) { text-indent: -0.4em; }"
-  - paragraph: The property is only in Safari today. Where it is missing, the negative indent draws the same hang, so this cell looks the same in every browser.
+  - paragraph: The property is only in one browser today. Where it is missing, the negative indent draws the same hang, so this cell looks the same in every browser.
   - heading "Bullets hang the same way" [level=2]
   - paragraph: Marker inside the text
   - list:

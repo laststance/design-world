@@ -1,0 +1,58 @@
+- complementary "Browser sidebar":
+  - button "Hide sidebar" [expanded]
+  - search:
+    - text: Address
+    - textbox "Address":
+      - /placeholder: Search or enter address
+  - list "Pinned tabs":
+    - listitem:
+      - button "Mail, pinned"
+    - listitem
+  - paragraph: Work
+  - list "Tabs in Work":
+    - listitem:
+      - button "Launch week" [expanded]
+      - list:
+        - listitem:
+          - button "Plan board"
+        - listitem:
+          - button "Meeting notes"
+    - listitem:
+      - button "References"
+    - listitem:
+      - button "Roadmap"
+    - listitem:
+      - button "New tab"
+  - group "Spaces":
+    - text: Spaces
+    - radio "Work" [checked]
+    - text: Work
+    - radio "Home"
+    - text: Home
+    - radio "Trips"
+    - text: Trips
+- main:
+  - heading "Roadmap" [level=1]
+  - status: Showing Roadmap in Work. The page is drawn blurred, and the sidebar takes the space's tint.
+- region "States":
+  - heading "States" [level=2]
+  - paragraph: "Every look of the tab sidebar, held still and named. The live screen above is the real thing: choose a tab, open a folder, press a dot, hide the sidebar or type an address."
+  - list:
+    - listitem:
+      - heading "Tab under the pointer" [level=3]
+      - paragraph: A lighter ground on the row; a touch screen shows none of it.
+    - listitem:
+      - heading "Tab on screen" [level=3]
+      - paragraph: A lit ground and heavier words, marked for assistive technology as the current tab.
+    - listitem:
+      - heading "Folder open" [level=3]
+      - paragraph: A down chevron and the folder's tabs on a guide line under the row.
+    - listitem:
+      - heading "Folder folded" [level=3]
+      - paragraph: A right chevron and none of its tabs.
+    - listitem:
+      - heading "Pinned slots" [level=3]
+      - paragraph: A filled tile for a pinned tab, ringed in white while it is on screen, beside an empty dashed slot.
+    - listitem:
+      - heading "Space chosen" [level=3]
+      - paragraph: "The sidebar takes the tint of the space whose dot is chosen: Work, Home or Trips."

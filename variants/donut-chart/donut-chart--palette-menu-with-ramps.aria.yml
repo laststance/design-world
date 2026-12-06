@@ -1,0 +1,47 @@
+- main:
+  - region "Tickets by team":
+    - heading "Tickets by team" [level=1]
+    - 'button "Palette: Colourful" [expanded]'
+    - 'menu "Palette: Colourful"':
+      - group:
+        - menuitemradio "Auto draws Blue here"
+        - menuitemradio "Colourful" [checked]
+        - separator
+        - menuitemradio "Greys"
+        - menuitemradio "Blue"
+        - menuitemradio "Yellow"
+        - menuitemradio "Green"
+        - menuitemradio "Purple"
+        - menuitemradio "Teal"
+        - menuitemradio "Orange"
+        - menuitemradio "Pink"
+        - menuitemradio "Red"
+    - text: 372 Total
+    - list "Tickets by team":
+      - listitem: Billing 118 32%
+      - listitem: Search 92 25%
+      - listitem: Mobile 64 17%
+      - listitem: Imports 41 11%
+      - listitem: Sharing 29 8%
+      - listitem: Reports 18 5%
+      - listitem: Other 10 3%
+  - status: "Palette: Colourful. Each team has a hue of its own."
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Each look the chart and its menu take, held still. The live chart above is the real thing.
+    - list:
+      - listitem:
+        - heading "Multi-hue palette current" [level=3]
+        - paragraph: Each team has a hue of its own, all at one lightness. The legend still carries every number.
+      - listitem:
+        - heading "Row under the pointer or the keyboard" [level=3]
+        - paragraph: The row takes a lighter ground and a line inside it, and the arrow keys move this mark from row to row.
+      - listitem:
+        - heading "Single hue chosen" [level=3]
+        - paragraph: The segments take one hue from strong to pale, in order of size, and the check moves to that row.
+      - listitem:
+        - heading "Menu closed" [level=3]
+        - paragraph: The button names the palette in force and shows its ramp. A line under the chart says the same in words.
+      - listitem:
+        - heading "Automatic" [level=3]
+        - paragraph: "Auto picks for the data: one hue once there are six segments or more, several below that. Its row says what it drew."
