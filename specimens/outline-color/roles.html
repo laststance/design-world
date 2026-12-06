@@ -428,9 +428,16 @@
     gap: 4px;
   }
   .sp .tok p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5em;
     font-size: 0.8125rem;
     line-height: 1.3;
     overflow-wrap: anywhere;
+  }
+  /* A name stays on one line inside its own box: a code that wraps inside itself has its baseline on its last line. */
+  .sp .cap code {
+    white-space: nowrap;
   }
   .sp .bar {
     display: block;

@@ -21,6 +21,12 @@ const READY_ATTRIBUTE = 'data-specimen-ready'
  */
 const PAINT_WAIT_MS = 1000
 
+/**
+ * How long a specimen waits for an image that is still loading. The specimens' images are data addresses and load at
+ * once, so this only ends a wait that a lost file would make for ever.
+ */
+const IMAGE_WAIT_MS = 5000
+
 /** What {@link connectSpecimenFrame} connects: the specimen page's window, its parent's, and what it runs. */
 interface FrameBridgeOptions {
   /** The specimen page's own window. */
@@ -165,14 +171,68 @@ async function whenPainted(view: Window): Promise<void> {
 }
 
 /**
- * Waits until the specimen's fonts have loaded, it has painted its first state and every animation it started that
- * ends by itself has ended, so that the frame replacing the still looks like the still from its first frame. An
+ * Waits until every image that the page loads at once has loaded or failed. An image takes part in the size of the box it
+ * stands in (a grid track sizes itself by the image's own width), so a look or a still taken before it has loaded shows
+ * another layout from one load to the next: the two cards of `aspect-ratio-box--states` were 157px wide in one and 62px
+ * in another under load, and the fingerprint of their look flipped (`tests/site/stills.spec.ts`). An image that waits to
+ * be scrolled near (`loading="lazy"`) loads when the reader scrolls, and is not waited for.
+ *
+ * {@link whenSettled} calls it after the fonts, before the first paint is waited for.
+ *
+ * @param view - The specimen page's window.
+ */
+async function whenImagesLoaded(view: Window): Promise<void> {
+  const loading = [
+    ...view.document.querySelectorAll<HTMLImageElement>('img'),
+  ].filter(
+    // A complete image has nothing to wait for, and a lazy one outside the view would never report
+    (image) => !image.complete && image.loading !== 'lazy',
+  )
+  // Nothing is loading: no timer is started
+  if (loading.length === 0) {
+    return
+  }
+  let timer: number | undefined
+  await Promise.race([
+    Promise.all(
+      loading.map(
+        async (image) =>
+          new Promise<void>((resolve) => {
+            // A file that fails to load settles the wait as well: the box it leaves is the one every run draws
+            image.addEventListener(
+              'load',
+              () => {
+                resolve()
+              },
+              { once: true },
+            )
+            image.addEventListener(
+              'error',
+              () => {
+                resolve()
+              },
+              { once: true },
+            )
+          }),
+      ),
+    ),
+    new Promise<void>((resolve) => {
+      timer = view.setTimeout(resolve, IMAGE_WAIT_MS)
+    }),
+  ])
+  view.clearTimeout(timer)
+}
+
+/**
+ * Waits until the specimen's fonts and images have loaded, it has painted its first state and every animation it started
+ * that ends by itself has ended, so that the frame replacing the still looks like the still from its first frame. An
  * animation that repeats for ever is not waited for.
  *
  * @param view - The specimen page's window.
  */
 async function whenSettled(view: Window): Promise<void> {
   await view.document.fonts.ready
+  await whenImagesLoaded(view)
   await whenPainted(view)
   await Promise.allSettled(
     view.document
