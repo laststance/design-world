@@ -6,18 +6,21 @@
     - text: hue. Pick the hue the scheme was generated from.
   - group "The scheme's seed hue":
     - text: The scheme's seed hue
-    - radio "● Blue, 260" [checked]
-    - text: ● Blue, 260
-    - radio "○ Green, 145"
-    - text: ○ Green, 145
-    - radio "○ Purple, 305"
-    - text: ○ Purple, 305
-    - radio "○ Orange, 60"
-    - text: ○ Orange, 60
+    - radio "Blue, 260" [checked]
+    - text: Blue, 260
+    - radio "Green, 145"
+    - text: Green, 145
+    - radio "Purple, 305"
+    - text: Purple, 305
+    - radio "Orange, 60"
+    - text: Orange, 60
   - heading "Three outside colours, as given and harmonized" [level=2]
   - paragraph: Brand red
+  - text: As given Harmonized
   - paragraph: Partner green
+  - text: As given Harmonized
   - paragraph: Status amber
+  - text: As given Harmonized
   - list:
     - listitem:
       - strong: Brand red
@@ -28,6 +31,6 @@
     - listitem:
       - strong: Status amber
       - text: ": hue 85 to 100.0 (+15.0)"
-  - paragraph: The left chip of each pair is the colour as given and the right one is harmonized. Lightness and chroma never change, so every contrast ratio the colour was chosen for survives.
+  - paragraph: Lightness and chroma never change, so every contrast ratio the colour was chosen for survives.
   - heading "Why the rotation has a cap" [level=2]
   - paragraph: Some colours are not yours to move. A status colour carries a meaning agreed outside your palette, so a red rotated far enough stops reading as an error before it starts reading as harmonized, and a green that drifts to teal no longer says safe. The same holds for a brand mark under a contract. A colour already near the scheme barely shifts, and a colour on the far side shifts by the cap and no further.

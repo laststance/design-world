@@ -46,10 +46,11 @@ export const LINE_HANDLE_CLASS =
 
 /** The diamond a line's handle draws, for each status of the line. */
 export const LINE_DIAMOND_CLASS: Readonly<Record<LineStatus, string>> = {
-  rest: 'size-3.5 rotate-45 rounded-xs border-2 border-neutral-400 bg-neutral-950 group-hover/handle:border-white group-hover/handle:bg-neutral-700 group-active/handle:bg-neutral-950',
-  selected: 'size-3.5 rotate-45 rounded-xs border-2 border-white bg-white',
+  rest: 'size-3.5 rotate-45 rounded-xs border-2 border-neutral-400 bg-neutral-950 group-hover/handle:border-white group-hover/handle:bg-neutral-700 group-active/handle:bg-neutral-950 motion-safe:transition-colors motion-safe:duration-150',
+  selected:
+    'size-3.5 rotate-45 rounded-xs border-2 border-white bg-white group-hover/handle:bg-neutral-300 group-active/handle:bg-neutral-500 motion-safe:transition-colors motion-safe:duration-150',
   joined:
-    'size-3.5 rotate-45 rounded-xs border-2 border-emerald-300 bg-emerald-300',
+    'size-3.5 rotate-45 rounded-xs border-2 border-emerald-300 bg-emerald-300 group-hover/handle:bg-emerald-200 group-active/handle:bg-emerald-500 motion-safe:transition-colors motion-safe:duration-150',
 }
 
 /**
@@ -123,9 +124,9 @@ export const OUTPUT_BUTTON_CLASS = '-right-5.5'
  * a free port waits for; a status that says something else (a start, a target, a refusal) keeps its own look.
  */
 export const PORT_DOT_CLASS: Readonly<Record<PortStatus, string>> = {
-  free: 'size-4 rounded-full border-2 border-neutral-400 bg-neutral-900 group-hover/port:border-white group-hover/port:bg-neutral-700 group-active/port:bg-neutral-950',
+  free: 'size-4 rounded-full border-2 border-neutral-400 bg-neutral-900 group-hover/port:border-white group-hover/port:bg-neutral-700 group-active/port:bg-neutral-950 motion-safe:transition-colors motion-safe:duration-150',
   joined:
-    'size-4 rounded-full border-2 border-white bg-white group-hover/port:bg-neutral-300',
+    'size-4 rounded-full border-2 border-white bg-white group-hover/port:bg-neutral-300 group-active/port:bg-neutral-500 motion-safe:transition-colors motion-safe:duration-150',
   start:
     'size-4 rounded-full border-2 border-white bg-white ring-4 ring-white/40',
   'can-join': 'size-4 rounded-full border-2 border-emerald-300 bg-neutral-900',

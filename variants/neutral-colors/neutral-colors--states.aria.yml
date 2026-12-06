@@ -29,11 +29,11 @@
   - heading "Try a text step on 50" [level=2]
   - group "Text step":
     - text: Text step
-    - radio "● 900" [checked]
-    - text: ● 900
-    - radio "○ 500"
-    - text: ○ 500
-    - radio "○ 400"
-    - text: ○ 400
+    - radio "900" [checked]
+    - text: "900"
+    - radio "500"
+    - text: "500"
+    - radio "400"
+    - text: "400"
   - list:
     - listitem: "✓ 900 on 50, 16.5:1: passes"

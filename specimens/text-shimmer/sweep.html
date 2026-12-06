@@ -266,9 +266,11 @@
     background: #1f1f1f;
     cursor: pointer;
   }
-  .sp .opt:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .opt:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .bx {
     position: relative;
@@ -313,8 +315,10 @@
   .sp .sg + .sg {
     border-left: 1px solid #4a4a4a;
   }
-  .sp .sg:hover {
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .sg:hover {
+      background: #2c2c2c;
+    }
   }
   .sp .sg:has(input:checked) {
     background: #f5f5f5;

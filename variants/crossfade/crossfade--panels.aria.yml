@@ -3,10 +3,10 @@
   - paragraph: Two panels take turns in one spot. A crossfade fades the old one out while the new one fades in, at the same time. Pick a panel, then compare the three ways to change.
   - group "Show panel":
     - text: Show panel
-    - radio "● Week" [checked]
-    - text: ● Week
-    - radio "○ Month"
-    - text: ○ Month
+    - radio "Week" [checked]
+    - text: Week
+    - radio "Month"
+    - text: Month
   - paragraph: "Your system asks for reduced motion: the panel changes at once in all three ways. The frames at the bottom still show what a crossfade does."
   - heading "Crossfade" [level=2]
   - paragraph: out and in together, 600 ms, linear

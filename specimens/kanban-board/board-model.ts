@@ -370,6 +370,18 @@ export function gapAt(
 }
 
 /**
+ * Says where a place is in words: the place among the cards of a column, and the column.
+ *
+ * @param place - The 1-based place of the card.
+ * @param count - How many cards the column holds.
+ * @param columnTitle - The column's name.
+ * @returns For example `position 2 of 3 in To do`.
+ */
+function placeWords(place: number, count: number, columnTitle: string): string {
+  return `position ${String(place)} of ${String(count)} in ${columnTitle}`
+}
+
+/**
  * Tells where a card stands in words: its place among its column's cards, and the column.
  *
  * @param columns - The columns.
@@ -385,7 +397,7 @@ function describeCard(columns: readonly Column[], cardId: string): string {
   if (position === null || column === undefined) {
     return ''
   }
-  return `position ${String(position.index + 1)} of ${String(column.cardIds.length)} in ${column.title}`
+  return placeWords(position.index + 1, column.cardIds.length, column.title)
 }
 
 /**
@@ -396,6 +408,54 @@ function describeCard(columns: readonly Column[], cardId: string): string {
  */
 function titleOf(cardId: string): string {
   return CARD_BY_ID.get(cardId)?.title ?? cardId
+}
+
+/**
+ * Builds the sentence the board says when a card is picked up by keyboard, the longest of the sentences it says.
+ *
+ * @param title - The card's title.
+ * @param place - Where the card stands, from {@link placeWords}.
+ * @returns The sentence.
+ */
+function pickedUpMessage(title: string, place: string): string {
+  return `Picked up ${title}, ${place}. Arrow keys move it, Space or Enter drops it, Escape cancels.`
+}
+
+/**
+ * Gives the longest of a list of words.
+ *
+ * @param words - The words; the list holds at least one.
+ * @returns The one with the most characters, the first of equals.
+ */
+function longestOf(words: readonly string[]): string {
+  return words.reduce((longest, word) =>
+    word.length > longest.length ? word : longest,
+  )
+}
+
+/**
+ * Gives the longest sentence the live region can say: the pick up of the longest title that can be picked up, for the
+ * last place of the fullest column, in the column with the longest name.
+ *
+ * The status panel draws it, unseen, in a copy of the panel that shares its cell, so that the room under the panel is
+ * as tall as the longest message needs at the width it has, and a message that wraps never moves the columns under a
+ * dragging pointer. `board-model.test.ts` holds that no sentence the board says is longer.
+ *
+ * @returns The sentence.
+ *
+ * @example
+ * ```ts
+ * longestMessage() // => 'Picked up Draft the checklist, position 5 of 5 in In progress. Arrow keys move it, Space or Enter drops it, Escape cancels.'
+ * ```
+ */
+export function longestMessage(): string {
+  const title = longestOf(
+    CARDS.filter((card) => !card.locked).map((card) => card.title),
+  )
+  const column = longestOf(
+    initialBoardState().columns.map((candidate) => candidate.title),
+  )
+  return pickedUpMessage(title, placeWords(CARDS.length, CARDS.length, column))
 }
 
 /** What the board is told: a key press on a card, a pointer grabbing, aiming and releasing, or a drag called off. */
@@ -604,7 +664,10 @@ function pickUp(
     ...state,
     held: { mode, cardId, origin },
     droppedCardId: null,
-    message: `Picked up ${titleOf(cardId)}, ${describeCard(state.columns, cardId)}. Arrow keys move it, Space or Enter drops it, Escape cancels.`,
+    message: pickedUpMessage(
+      titleOf(cardId),
+      describeCard(state.columns, cardId),
+    ),
   }
 }
 

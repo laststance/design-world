@@ -317,7 +317,6 @@
       35% 85%
     );
   }
-  .sp .cmp:hover .kn::before,
   .sp .is-hover .kn::before,
   .sp .is-drag .kn::before {
     background: #0a0a0a;
@@ -325,10 +324,22 @@
       0 0 0 2px #fff,
       0 0 0 6px rgba(10, 10, 10, 0.5);
   }
-  .sp .cmp:hover .kn::after,
+  @media (hover: hover) {
+    .sp .cmp:hover .kn::before {
+      background: #0a0a0a;
+      box-shadow:
+        0 0 0 2px #fff,
+        0 0 0 6px rgba(10, 10, 10, 0.5);
+    }
+  }
   .sp .is-hover .kn::after,
   .sp .is-drag .kn::after {
     background: #fff;
+  }
+  @media (hover: hover) {
+    .sp .cmp:hover .kn::after {
+      background: #fff;
+    }
   }
   .sp .is-drag .kn {
     width: 6px;

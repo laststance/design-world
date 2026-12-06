@@ -1,0 +1,5 @@
+- dialog "There is not much on your calendar today. Shall I play a focus mix to help you settle in?":
+  - heading "There is not much on your calendar today. Shall I play a focus mix to help you settle in?" [level=2]
+  - button "Yes"
+  - button "No"
+  - button "Close"

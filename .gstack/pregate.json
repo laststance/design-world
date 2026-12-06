@@ -13,6 +13,7 @@
       "site-marks.test.ts",
       "social-cards.test.ts",
       "specimen-files.test.ts",
+      "specimen-rules.test.ts",
       "text-words.test.ts",
       "text-words.ts",
       "vercel.json",

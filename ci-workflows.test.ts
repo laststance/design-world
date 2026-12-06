@@ -1338,12 +1338,14 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     ipad: '/@chromium|@desktop/u',
   })
   expect(taggedIn).toEqual({
+    'accordion-meter-menu-bar.spec.ts': ['@desktop', '@desktop', '@desktop'],
     'advanced-search.spec.ts': ['@desktop', '@desktop'],
     'access-key.spec.ts': Array.from({ length: 8 }, () => '@desktop'),
     'activity-feed.spec.ts': Array.from({ length: 6 }, () => '@desktop'),
     'aesthetic-usability.spec.ts': Array.from({ length: 3 }, () => '@desktop'),
     'anticipation.spec.ts': ['@desktop'],
     'app-icons.spec.ts': Array.from({ length: 5 }, () => '@desktop'),
+    'applied-filters.spec.ts': ['@desktop', '@desktop'],
     'bulk-action-bar.spec.ts': [
       '@chromium',
       '@desktop',
@@ -1365,6 +1367,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     ],
     'data-grid.spec.ts': ['@desktop', '@chromium'],
     'data-table.spec.ts': ['@desktop'],
+    'drawer-specimens.spec.ts': ['@desktop'],
     'entry-decisions.spec.ts': ['@desktop'],
     'entry-layout.spec.ts': ['@desktop'],
     'feedback.spec.ts': ['@desktop', '@chromium'],
@@ -1435,6 +1438,9 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     ],
     'scroll-reveal.spec.ts': ['@chromium'],
     'shell.spec.ts': ['@desktop'],
+    'specimen-controls.spec.ts': ['@chromium', '@chromium'],
+    'specimen-feedback.spec.ts': ['@chromium', '@chromium'],
+    'specimen-utilities.spec.ts': ['@chromium', '@chromium'],
     'specimens.spec.ts': ['@chromium'],
     'rotating-words.spec.ts': ['@desktop'],
     'rule-editor.spec.ts': ['@desktop'],

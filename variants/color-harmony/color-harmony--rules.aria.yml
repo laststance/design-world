@@ -6,20 +6,20 @@
     - text: hue angles.
   - group "Rule":
     - text: Rule
-    - radio "● Complementary" [checked]
-    - text: ● Complementary
-    - radio "○ Analogous"
-    - text: ○ Analogous
-    - radio "○ Triad"
-    - text: ○ Triad
-    - radio "○ Split complementary"
-    - text: ○ Split complementary
-    - radio "○ Tetrad"
-    - text: ○ Tetrad
-    - radio "○ Monochromatic"
-    - text: ○ Monochromatic
+    - radio "Complementary" [checked]
+    - text: Complementary
+    - radio "Analogous"
+    - text: Analogous
+    - radio "Triad"
+    - text: Triad
+    - radio "Split complementary"
+    - text: Split complementary
+    - radio "Tetrad"
+    - text: Tetrad
+    - radio "Monochromatic"
+    - text: Monochromatic
   - heading "Where the rule puts its hues" [level=2]
-  - img "A colour wheel with the lead hue 250 marked and the hues the chosen rule adds marked around it"
+  - img "A colour wheel with the lead hue 250 marked and named, and the hues the chosen rule adds marked, each with its degree": Lead 250° 70°
   - paragraph: "Complementary: the lead and the hue directly opposite it, 250 and 70. The strongest contrast of hue, best spent as a small accent on a large field of the lead."
   - heading "The colours the rule gives" [level=2]
   - paragraph: All chips share one lightness and one chroma, so the rule alone decides the difference, except in the monochromatic set where lightness is the only thing that varies.

@@ -3,12 +3,12 @@ import type { ReactElement } from 'react'
 
 import {
   MENU_GROUP_LABEL_CLASS,
-  MENU_ITEM_CLASS,
   MENU_MARK_CLASS,
   MENU_SEPARATOR_CLASS,
 } from '../shared/popup-class-names.ts'
 import { CheckIcon } from '../shared/popup-icons.tsx'
 
+import { BAR_ITEM_CLASS } from './class-names.ts'
 import { TEXT_SIZES, isTextSize } from './menu-bar-model.ts'
 import type { MenuBarEvent, MenuBarState } from './menu-bar-model.ts'
 
@@ -54,7 +54,7 @@ export function ViewItems({ state, onEvent }: ViewItemsProps): ReactElement {
     <>
       <Menu.CheckboxItem
         checked={state.showRuler}
-        className={MENU_ITEM_CLASS}
+        className={BAR_ITEM_CLASS}
         onCheckedChange={(checked) => {
           onEvent({ type: 'ruler', checked })
         }}
@@ -82,7 +82,7 @@ export function ViewItems({ state, onEvent }: ViewItemsProps): ReactElement {
         >
           {TEXT_SIZES.map(({ value, label }) => (
             <Menu.RadioItem
-              className={MENU_ITEM_CLASS}
+              className={BAR_ITEM_CLASS}
               key={value}
               value={value}
             >

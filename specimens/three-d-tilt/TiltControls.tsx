@@ -6,6 +6,7 @@ import type { ArrowDirection } from '../shared/popup-icons.tsx'
 import {
   CONTROL_BASE_CLASS,
   CONTROL_CLASS,
+  CONTROL_ICON_FIRST_CLASS,
   CONTROLS_CLASS,
 } from '../shared/transport-class-names.ts'
 
@@ -58,6 +59,8 @@ interface TiltControlsProps {
  */
 export function TiltControls({ tilt, onKey }: TiltControlsProps): ReactElement {
   const buttonClass = `${CONTROL_BASE_CLASS} ${CONTROL_CLASS}`
+  // A button that draws an arrow before its words gives up 2px on the arrow's side
+  const arrowButtonClass = `${buttonClass} ${CONTROL_ICON_FIRST_CLASS}`
   return (
     <div className={CONTROL_GROUP_CLASS}>
       <p className={CONTROL_LABEL_CLASS}>
@@ -66,7 +69,9 @@ export function TiltControls({ tilt, onKey }: TiltControlsProps): ReactElement {
       <div className={CONTROLS_CLASS}>
         {BUTTONS.map((button) => (
           <Button
-            className={buttonClass}
+            className={
+              button.direction === null ? buttonClass : arrowButtonClass
+            }
             disabled={!canStep(tilt, button.key)}
             focusableWhenDisabled
             key={button.key}

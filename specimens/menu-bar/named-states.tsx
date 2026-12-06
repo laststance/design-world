@@ -1,7 +1,6 @@
 import type { ReactElement } from 'react'
 
 import {
-  MENU_ITEM_CLASS,
   MENU_MARK_CLASS,
   PINNED_MENU_POPUP_CLASS,
 } from '../shared/popup-class-names.ts'
@@ -9,8 +8,10 @@ import { CheckIcon } from '../shared/popup-icons.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
 import {
+  BAR_ITEM_CLASS,
   BAR_TRIGGER_SHAPE_CLASS,
   PINNED_BAR_TRIGGER_CLASS,
+  PINNED_POINTER_ITEM_CLASS,
   SAMPLE_BAR_CLASS,
 } from './class-names.ts'
 
@@ -68,9 +69,19 @@ const ITEM_WORDS: Readonly<Record<ItemKind, string>> = {
   ticked: 'Show ruler',
 }
 
+/**
+ * The extra class of the second pinned item of each look: in the highlighted sample it is the row that a pointer lights,
+ * with the fill alone and no outline (a still has no pointer to hover, so the fill is written plain).
+ */
+const SECOND_ITEM_CLASS: Readonly<Record<ItemKind, string>> = {
+  highlighted: PINNED_POINTER_ITEM_CLASS,
+  disabled: '',
+  ticked: '',
+}
+
 /** What {@link ItemSample} draws. */
 interface ItemSampleProps {
-  /** The look of the first item: highlighted, switched off or ticked. */
+  /** The look of the first item: lit by the keys, switched off or ticked. */
   readonly kind: ItemKind
 }
 
@@ -84,8 +95,9 @@ interface ItemSampleProps {
 function ItemSample({ kind }: ItemSampleProps): ReactElement {
   const hasMarks = kind === 'ticked'
   return (
-    <div className={PINNED_MENU_POPUP_CLASS}>
-      <div className={MENU_ITEM_CLASS} {...ITEM_ATTRIBUTES[kind]}>
+    // The popup says who lit its items, as the real one does: here the keys
+    <div className={`group/menu ${PINNED_MENU_POPUP_CLASS}`} data-lit-by="keys">
+      <div className={BAR_ITEM_CLASS} {...ITEM_ATTRIBUTES[kind]}>
         {/* A ticked item draws its tick in the mark box, where the others leave it out */}
         {hasMarks ? (
           <span className={MENU_MARK_CLASS}>
@@ -94,7 +106,7 @@ function ItemSample({ kind }: ItemSampleProps): ReactElement {
         ) : null}
         {ITEM_WORDS[kind]}
       </div>
-      <div className={MENU_ITEM_CLASS}>
+      <div className={`${BAR_ITEM_CLASS} ${SECOND_ITEM_CLASS[kind]}`}>
         {hasMarks ? <span className={MENU_MARK_CLASS} /> : null}
         Close note
       </div>
@@ -139,14 +151,14 @@ export const NAMED_STATES: readonly NamedState[] = [
     id: 'neighbour',
     name: 'Neighbour hovered',
     description:
-      'While one menu is open, moving the pointer to the next word, or pressing the Right arrow, switches to the menu of that word without another click.',
+      'While one menu is open, moving the pointer to the next word, or pressing the Left or Right arrow, switches to the menu of that word without another click. The new menu is there at once and the old one is gone in the same frame, and the Left or Right arrow puts the focus on the first item.',
     sample: <BarSample neighbour="open" pinned="hover" />,
   },
   {
     id: 'highlighted',
     name: 'Item highlighted',
     description:
-      'The arrow keys, a typed letter or the pointer move the highlight. It lightens the row and draws an outline inside it.',
+      'The arrow keys, a typed letter or the opening of a menu light a row: it lightens and draws an outline inside it (the first row). A pointer lights a row with the fill alone and no outline (the second row), and a tap leaves nothing lit.',
     sample: <ItemSample kind="highlighted" />,
   },
   {

@@ -30,12 +30,13 @@ import {
   METER_MAX,
   METER_MIN,
   STARTING_VALUE,
+  easesFill,
   labelOf,
   reportOf,
   steppedValue,
   valueTextOf,
 } from './meter-model.ts'
-import type { MeterDirection } from './meter-model.ts'
+import type { MeterDirection, ValueSource } from './meter-model.ts'
 import { StateKey } from './StateKey.tsx'
 
 /** The two kinds of thing the meter can measure, as the radio row offers them. */
@@ -69,8 +70,19 @@ const STEP = 5
 export default function Meter(): ReactElement {
   const [value, setValue] = useState(STARTING_VALUE)
   const [direction, setDirection] = useState<MeterDirection>('lower')
+  // What moved the value last decides whether the fill eases to it or stands on it at once
+  const [source, setSource] = useState<ValueSource>('button')
   const rangeId = useId()
   const report = reportOf(value, direction)
+  /**
+   * Moves the value by a button: the fill may ease to it.
+   *
+   * @param next - What the value becomes, from the value now.
+   */
+  const jumpTo = (next: (current: number) => number): void => {
+    setSource('button')
+    setValue(next)
+  }
 
   return (
     <AppScreen>
@@ -108,7 +120,13 @@ export default function Meter(): ReactElement {
             <BaseMeter.Track className={`${TRACK_CLASS} mt-2`}>
               <BaseMeter.Indicator
                 className={INDICATOR_CLASS}
+                data-eased={easesFill(source) ? '' : undefined}
                 data-region={report.region}
+                // The fill is as wide as its track and slides in from the left: a movement the graphics processor draws
+                style={{
+                  width: '100%',
+                  translate: `${String(((value - METER_MIN) / (METER_MAX - METER_MIN)) * 100 - 100)}% 0`,
+                }}
               />
               <span
                 aria-hidden="true"
@@ -154,6 +172,8 @@ export default function Meter(): ReactElement {
               max={METER_MAX}
               min={METER_MIN}
               onChange={(event) => {
+                // The slider is held: the fill stands on every value it passes through
+                setSource('slider')
                 setValue(Number(event.currentTarget.value))
               }}
               type="range"
@@ -163,7 +183,7 @@ export default function Meter(): ReactElement {
               <button
                 className={BUTTON_CLASS}
                 onClick={() => {
-                  setValue((current) => steppedValue(current, -STEP))
+                  jumpTo((current) => steppedValue(current, -STEP))
                 }}
                 type="button"
               >
@@ -172,7 +192,7 @@ export default function Meter(): ReactElement {
               <button
                 className={BUTTON_CLASS}
                 onClick={() => {
-                  setValue((current) => steppedValue(current, STEP))
+                  jumpTo((current) => steppedValue(current, STEP))
                 }}
                 type="button"
               >
@@ -181,7 +201,7 @@ export default function Meter(): ReactElement {
               <button
                 className={BUTTON_CLASS}
                 onClick={() => {
-                  setValue(METER_MIN)
+                  jumpTo(() => METER_MIN)
                 }}
                 type="button"
               >
@@ -190,7 +210,7 @@ export default function Meter(): ReactElement {
               <button
                 className={BUTTON_CLASS}
                 onClick={() => {
-                  setValue(METER_MAX)
+                  jumpTo(() => METER_MAX)
                 }}
                 type="button"
               >

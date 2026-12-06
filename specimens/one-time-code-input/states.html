@@ -111,7 +111,7 @@
         />
       </div>
       <span class="lab">Held on</span>
-      <div class="otp is-focus">
+      <div inert class="otp is-focus">
         <span class="bx" aria-hidden="true"
           ><i></i><i></i><i></i><i></i><i></i><i></i></span
         ><input
@@ -175,7 +175,7 @@
         />
       </div>
       <p class="msg">
-        <span class="ring" aria-hidden="true"></span>Checking code…
+        <span class="spin-ring" aria-hidden="true"></span>Checking code…
       </p>
     </section>
     <section class="cell">
@@ -388,10 +388,15 @@
   .sp .otp:has(input:not(:placeholder-shown)) i {
     background: #1c1c1c;
   }
-  .sp .otp:hover i,
   .sp .otp.is-hover i {
     border-color: #e5e5e5;
     background: #262626;
+  }
+  @media (hover: hover) {
+    .sp .otp:hover i {
+      border-color: #e5e5e5;
+      background: #262626;
+    }
   }
   .sp .otp input:focus-visible,
   .sp .otp.is-focus input {
@@ -456,7 +461,7 @@
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  .sp .ring {
+  .sp .spin-ring {
     flex: none;
     width: 16px;
     height: 16px;
@@ -480,11 +485,23 @@
         border-color 0.12s ease,
         background-color 0.12s ease;
     }
-    .sp:has(#sp-play:checked) .ring {
+    .sp:has(#sp-play:checked) .spin-ring {
       animation: sp-turn 0.9s linear infinite;
     }
     .sp:has(#sp-play:checked) .bx i.act::after {
       animation: sp-blink 1.1s steps(1) infinite;
+    }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.opt {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
     }
   }
 </style>

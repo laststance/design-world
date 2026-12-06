@@ -30,11 +30,11 @@ export const SCREEN_CLASS =
 
 /** The key of the phone: on the left edge, 44 px wide at least and held down, with a ring for the keyboard. */
 export const PHONE_KEY_CLASS =
-  'relative -mr-px flex h-16 w-12 shrink-0 touch-none items-center justify-center rounded-l-lg border-2 border-r-0 border-orange-300/60 bg-orange-500 text-[11px] font-semibold text-neutral-950 select-none hover:bg-orange-400 active:bg-orange-300 data-[hold=holding]:bg-orange-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+  'relative -mr-px flex h-16 w-12 shrink-0 touch-none items-center justify-center rounded-l-lg border-2 border-r-0 border-orange-300/60 bg-orange-500 text-[11px] font-semibold text-neutral-950 select-none hover:bg-orange-400 active:bg-orange-300 data-[hold=holding]:bg-orange-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The Action button of the watch: on the right edge, 44 px tall, pressed once. */
 export const WATCH_KEY_CLASS =
-  'relative -ml-px flex h-11 w-14 shrink-0 items-center justify-center rounded-r-lg border-2 border-l-0 border-orange-300/60 bg-orange-500 text-[11px] font-semibold text-neutral-950 select-none hover:bg-orange-400 active:bg-orange-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+  'relative -ml-px flex h-11 w-14 shrink-0 items-center justify-center rounded-r-lg border-2 border-l-0 border-orange-300/60 bg-orange-500 text-[11px] font-semibold text-neutral-950 select-none hover:bg-orange-400 active:bg-orange-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The side key of the watch: a picture of a second key, which the Both keys button presses with the Action button. */
 export const SIDE_KEY_CLASS =
@@ -49,7 +49,7 @@ export const BUTTON_CLASS =
 
 /** A button on a device's screen, which can be pale: it follows the screen's text colour. */
 export const SCREEN_BUTTON_CLASS =
-  'inline-flex h-11 min-w-11 items-center justify-center rounded-md border border-current/50 px-3 text-sm font-medium hover:bg-current/10 active:bg-current/20 disabled:cursor-not-allowed disabled:border-dashed disabled:opacity-60 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current'
+  'inline-flex h-11 min-w-11 items-center justify-center rounded-md border border-current/50 px-3 text-sm font-medium hover:bg-current/10 active:bg-current/20 disabled:cursor-not-allowed disabled:border-dashed disabled:opacity-60 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current motion-safe:transition-colors motion-safe:duration-150'
 
 /** The row of chips on the phone's screen. */
 export const CHIPS_CLASS = 'flex flex-wrap gap-1'
@@ -66,11 +66,13 @@ export const METER_TRACK_CLASS =
   'mt-auto h-2 w-full overflow-hidden rounded-full bg-current/20'
 
 /**
- * The fill of the hold meter: it grows to full over the hold's time while the key is held, and goes back at once. With
- * less motion it does not grow, since a bar that jumps to full would say the hold is over; the message says it instead.
+ * The fill of the hold meter: a pill as wide as its groove that waits out of sight on the left and slides in over the
+ * hold's time while the key is held, and goes back at once (`translate`, so that its round end stays round and the page
+ * is never laid out again). With less motion it does not slide, since a bar that jumps to full would say the hold is
+ * over; the message says it instead.
  */
 export const METER_FILL_CLASS =
-  'block h-full w-0 rounded-full bg-orange-500 data-[hold=holding]:w-full motion-safe:transition-[width] motion-safe:ease-linear motion-reduce:data-[hold=holding]:w-0'
+  'block h-full w-full -translate-x-full rounded-full bg-orange-500 data-[hold=holding]:translate-x-0 motion-safe:transition-[translate] motion-safe:ease-linear motion-reduce:data-[hold=holding]:-translate-x-full'
 
 /** The little screen of one state in the key. */
 export const MINI_SCREEN_CLASS =

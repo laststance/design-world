@@ -448,13 +448,21 @@
   .sp .t-bordered td {
     border: 1px solid #6b6b6b;
   }
-  .sp .t-hover tbody tr:hover,
   .sp .t-hover tbody tr.is-hover {
     background: #26364d;
   }
-  .sp .t-hover tbody tr:hover th,
+  @media (hover: hover) {
+    .sp .t-hover tbody tr:hover {
+      background: #26364d;
+    }
+  }
   .sp .t-hover tbody tr.is-hover th {
     box-shadow: inset 4px 0 0 #7cb7ff;
+  }
+  @media (hover: hover) {
+    .sp .t-hover tbody tr:hover th {
+      box-shadow: inset 4px 0 0 #7cb7ff;
+    }
   }
   .sp .t-compact th,
   .sp .t-compact td {

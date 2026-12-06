@@ -28,7 +28,7 @@
     </section>
     <section class="cell">
       <h2 class="state">Focus (held on)</h2>
-      <details class="disc is-focus">
+      <details inert class="disc is-focus">
         <summary>Shipping notes</summary>
         <p>Parcels leave on weekdays. Allow two days for packing.</p>
       </details>
@@ -132,10 +132,15 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #8a8a8a;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #8a8a8a;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active,
   .sp .btn.is-active {
@@ -187,9 +192,13 @@
     padding: 4px 12px 12px;
     color: #b3b3b3;
   }
-  .disc summary:hover,
   .disc.is-hover summary {
     background: #2a2a2a;
+  }
+  @media (hover: hover) {
+    .disc summary:hover {
+      background: #2a2a2a;
+    }
   }
   .disc summary:focus-visible,
   .disc.is-focus summary {
@@ -200,5 +209,21 @@
     .disc summary::before {
       transition: transform 0.15s ease;
     }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp details.disc summary {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp details.disc summary:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

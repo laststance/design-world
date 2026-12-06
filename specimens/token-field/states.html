@@ -107,7 +107,7 @@
           autocomplete="off"
         />
       </div>
-      <div class="tf is-focus">
+      <div inert class="tf is-focus">
         <input
           aria-label="Recipients, focus held on"
           placeholder="Add a recipient"
@@ -327,10 +327,15 @@
     padding-right: 0;
     gap: 0;
   }
-  .sp .tok:hover,
   .sp .tok.is-hover {
     border-color: #e3efff;
     background: #35598a;
+  }
+  @media (hover: hover) {
+    .sp .tok:hover {
+      border-color: #e3efff;
+      background: #35598a;
+    }
   }
   .sp .tok.sel {
     border-color: #7cb7ff;
@@ -353,8 +358,10 @@
     border-radius: 50%;
     cursor: pointer;
   }
-  .sp .xb:hover {
-    background: #2c4a73;
+  @media (hover: hover) {
+    .sp .xb:hover {
+      background: #2c4a73;
+    }
   }
   .sp .xb input:focus-visible {
     outline: none;
@@ -492,9 +499,11 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .btn:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   @media (prefers-reduced-motion: no-preference) {
     .sp .tok,
@@ -503,5 +512,21 @@
         background-color 0.15s ease,
         border-color 0.15s ease;
     }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp button.btn {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp button.btn:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

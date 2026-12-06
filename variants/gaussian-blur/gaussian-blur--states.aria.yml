@@ -17,10 +17,10 @@
   - heading "Try a radius" [level=2]
   - group "Blur of the picture":
     - text: Blur of the picture
-    - radio "● 0 px" [checked]
-    - text: ● 0 px
-    - radio "○ 4 px"
-    - text: ○ 4 px
-    - radio "○ 16 px"
-    - text: ○ 16 px
+    - radio "0 px" [checked]
+    - text: 0 px
+    - radio "4 px"
+    - text: 4 px
+    - radio "16 px"
+    - text: 16 px
   - paragraph: Harbour at dusk. This text is never blurred.

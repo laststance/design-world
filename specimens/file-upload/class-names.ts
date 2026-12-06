@@ -71,9 +71,13 @@ export const STATUS_LINE_CLASS =
 export const TRACK_CLASS =
   'mt-2 block h-1.5 w-full overflow-hidden rounded-full bg-white/15'
 
-/** The bar's fill, which grows with the percent and turns green when the upload is done. */
+/**
+ * The bar's fill, which moves in with the percent and turns green when the upload is done: a pill as wide as the track
+ * that slides in from the left (`translate`, set in `FileRow.tsx`), so that its round end stays round and the page is
+ * never laid out again.
+ */
 export const INDICATOR_CLASS =
-  'block h-full rounded-full bg-neutral-100 group-data-[status=done]:bg-emerald-400 motion-safe:transition-[width] motion-safe:duration-300'
+  'block h-full rounded-full bg-neutral-100 group-data-[status=done]:bg-emerald-400 motion-safe:transition-[translate] motion-safe:duration-300'
 
 /** The place of the list when it holds no file: a dashed box with a sentence. */
 export const EMPTY_LIST_CLASS =

@@ -12,6 +12,7 @@ import {
   MENU_SEPARATOR_CLASS,
   MENU_SHORTCUT_CLASS,
   MENU_TRIGGER_CLASS,
+  MENU_TRIGGER_ICON_LAST_CLASS,
   STATUS_LABEL_CLASS,
   STATUS_LINE_CLASS,
 } from '../shared/popup-class-names.ts'
@@ -61,7 +62,10 @@ export default function FileActions(): ReactElement {
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-base font-semibold text-neutral-50">Files</h2>
           <Menu.Root>
-            <Menu.Trigger className={MENU_TRIGGER_CLASS} data-specimen-start="">
+            <Menu.Trigger
+              className={`${MENU_TRIGGER_CLASS} ${MENU_TRIGGER_ICON_LAST_CLASS}`}
+              data-specimen-start=""
+            >
               Options
               <ChevronDownIcon />
             </Menu.Trigger>

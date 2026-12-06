@@ -37,51 +37,68 @@
       <h2 class="state">Three outside colours, as given and harmonized</h2>
       <div class="trio">
         <div class="fig">
-          <div class="pair" aria-hidden="true">
-            <span class="chip brand-before"></span
-            ><span class="chip brand-after"></span>
-          </div>
           <p class="cap">Brand red</p>
+          <div class="pair">
+            <div class="half">
+              <span class="chip brand-before" aria-hidden="true"></span>
+              <span class="label">As given</span>
+            </div>
+            <div class="half">
+              <span class="chip brand-after" aria-hidden="true"></span>
+              <span class="label">Harmonized</span>
+            </div>
+          </div>
         </div>
         <div class="fig">
-          <div class="pair" aria-hidden="true">
-            <span class="chip partner-before"></span
-            ><span class="chip partner-after"></span>
-          </div>
           <p class="cap">Partner green</p>
+          <div class="pair">
+            <div class="half">
+              <span class="chip partner-before" aria-hidden="true"></span>
+              <span class="label">As given</span>
+            </div>
+            <div class="half">
+              <span class="chip partner-after" aria-hidden="true"></span>
+              <span class="label">Harmonized</span>
+            </div>
+          </div>
         </div>
         <div class="fig">
-          <div class="pair" aria-hidden="true">
-            <span class="chip status-before"></span
-            ><span class="chip status-after"></span>
-          </div>
           <p class="cap">Status amber</p>
+          <div class="pair">
+            <div class="half">
+              <span class="chip status-before" aria-hidden="true"></span>
+              <span class="label">As given</span>
+            </div>
+            <div class="half">
+              <span class="chip status-after" aria-hidden="true"></span>
+              <span class="label">Harmonized</span>
+            </div>
+          </div>
         </div>
       </div>
-      <ul class="shifts mode m-blue">
+      <ul role="list" class="shifts mode m-blue">
         <li><strong>Brand red</strong>: hue 28 to 13.0 (-15.0)</li>
         <li><strong>Partner green</strong>: hue 150 to 165.0 (+15.0)</li>
         <li><strong>Status amber</strong>: hue 85 to 100.0 (+15.0)</li>
       </ul>
-      <ul class="shifts mode m-green">
+      <ul role="list" class="shifts mode m-green">
         <li><strong>Brand red</strong>: hue 28 to 43.0 (+15.0)</li>
         <li><strong>Partner green</strong>: hue 150 to 147.5 (-2.5)</li>
         <li><strong>Status amber</strong>: hue 85 to 100.0 (+15.0)</li>
       </ul>
-      <ul class="shifts mode m-purple">
+      <ul role="list" class="shifts mode m-purple">
         <li><strong>Brand red</strong>: hue 28 to 13.0 (-15.0)</li>
         <li><strong>Partner green</strong>: hue 150 to 165.0 (+15.0)</li>
         <li><strong>Status amber</strong>: hue 85 to 70.0 (-15.0)</li>
       </ul>
-      <ul class="shifts mode m-orange">
+      <ul role="list" class="shifts mode m-orange">
         <li><strong>Brand red</strong>: hue 28 to 43.0 (+15.0)</li>
         <li><strong>Partner green</strong>: hue 150 to 135.0 (-15.0)</li>
         <li><strong>Status amber</strong>: hue 85 to 72.5 (-12.5)</li>
       </ul>
       <p class="note">
-        The left chip of each pair is the colour as given and the right one is
-        harmonized. Lightness and chroma never change, so every contrast ratio
-        the colour was chosen for survives.
+        Lightness and chroma never change, so every contrast ratio the colour
+        was chosen for survives.
       </p>
     </section>
     <section class="cell wide">
@@ -148,6 +165,7 @@
   }
   .sp .wide {
     grid-column: 1 / -1;
+    container-type: inline-size;
   }
   .sp .state {
     font-size: 0.875rem;
@@ -168,7 +186,7 @@
     overflow-wrap: anywhere;
   }
   .sp code {
-    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-family: 'Geist Mono', monospace;
     font-size: 0.8125rem;
     color: #d4d4d4;
   }
@@ -228,10 +246,20 @@
     font-size: 0.875rem;
     cursor: pointer;
   }
-  .sp .opt:hover,
   .sp .opt.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  /* A hover lights only where a pointer hovers: a tap leaves nothing lit */
+  @media (hover: hover) {
+    .sp .opt:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
+    .sp .opt:hover:has(input:checked) {
+      border-color: #7cb7ff;
+      background: #1b3350;
+    }
   }
   .sp .opt:has(input:checked) {
     border-color: #7cb7ff;
@@ -241,6 +269,25 @@
   .sp .opt.is-focus {
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
+  }
+  /* A press shows as a shade for every reader */
+  .sp .opt:active {
+    filter: brightness(0.82);
+  }
+  /* The give of a press and the fade of a hover only where motion is welcome */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .opt {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        filter 150ms ease-out;
+    }
+    .sp .opt span {
+      transition: scale 150ms ease-out;
+    }
+    .sp .opt:active span {
+      scale: 0.96;
+    }
   }
   .sp .opt span::before {
     content: '' / '\25CB  ';
@@ -273,7 +320,7 @@
     border-radius: 8px;
     background: #0f0f0f;
     color: #d4d4d4;
-    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-family: 'Geist Mono', monospace;
     font-size: 0.8125rem;
     line-height: 1.55;
     white-space: pre-wrap;
@@ -341,8 +388,14 @@
   /* Chips, in pairs. */
   .sp .trio {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: 14px;
+  }
+  /* Three figures in a row once the card is wide enough for three, and one under another below that: never two and one */
+  @container (min-width: 36rem) {
+    .sp .trio {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
   .sp .fig {
     display: grid;
@@ -353,16 +406,30 @@
   .sp .pair {
     display: grid;
     grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .sp .half {
+    display: grid;
     gap: 4px;
+    align-content: start;
+    min-width: 0;
   }
   .sp .chip {
+    display: block;
     height: 3.5rem;
     border-radius: 8px;
   }
+  .sp .label {
+    color: #d4d4d4;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+  }
+  /* The lines of shifts stand at the card's own edge, like every other line of it: no marker draws, so none leaves room */
   .sp .shifts {
     gap: 4px;
     margin: 0;
-    padding-left: 18px;
+    padding: 0;
+    list-style: none;
     font-size: 0.875rem;
     color: #d4d4d4;
   }

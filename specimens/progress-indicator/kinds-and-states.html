@@ -561,8 +561,10 @@
     font-weight: 600;
     cursor: pointer;
   }
-  .sp .btn:hover {
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .btn:hover {
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active {
     background: #3a3a3a;
@@ -592,6 +594,18 @@
     }
     .sp .btn {
       transition: background-color 0.15s ease;
+    }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.opt {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
     }
   }
 </style>

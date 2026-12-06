@@ -103,7 +103,7 @@
     <section class="cell">
       <h2 class="state">Expanded, held on</h2>
       <p class="val"><code>.is-hover and .is-focus</code></p>
-      <button type="button" class="peek is-hover is-focus">
+      <button inert type="button" class="peek is-hover is-focus">
         <span class="peek-text"
           >Invoice 214 for the design team covers three projects, nine tasks and
           two late files from March.</span
@@ -233,9 +233,11 @@
     margin: 0;
     accent-color: #7cb7ff;
   }
-  .sp .opt:hover {
-    border-color: #a0a0a0;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .opt:hover {
+      border-color: #a0a0a0;
+      background: #2c2c2c;
+    }
   }
   .sp .opt:has(input:checked) {
     border-color: #7cb7ff;
@@ -366,22 +368,57 @@
     white-space: nowrap;
     text-overflow: ellipsis;
   }
-  .sp .peek:hover,
   .sp .peek:focus,
   .sp .peek.is-hover {
     border-color: #a0a0a0;
     background: #2c2c2c;
   }
-  .sp .peek:hover .peek-text,
+  @media (hover: hover) {
+    .sp .peek:hover {
+      border-color: #a0a0a0;
+      background: #2c2c2c;
+    }
+  }
   .sp .peek:focus .peek-text,
   .sp .peek.is-hover .peek-text {
     overflow: visible;
     white-space: normal;
     overflow-wrap: anywhere;
   }
+  @media (hover: hover) {
+    .sp .peek:hover .peek-text {
+      overflow: visible;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
   .sp .peek:focus-visible,
   .sp .peek.is-focus {
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp summary.tsum:hover:not(:disabled, [aria-disabled='true']) {
+      filter: brightness(1.12);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.opt,
+    .sp summary.tsum,
+    .sp button.peek {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp summary.tsum:active:not(:disabled, [aria-disabled='true']),
+  .sp button.peek:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

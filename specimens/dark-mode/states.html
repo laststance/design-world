@@ -194,9 +194,11 @@
     font-size: 0.875rem;
     cursor: pointer;
   }
-  .sp .opt:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .opt:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .opt:has(input:checked) {
     border-color: #7cb7ff;
@@ -209,7 +211,7 @@
   /* The marks are drawn, not typed: the letters ○ ● □ ■ are not in Albert Sans, and a machine's own font would give
      each a width of its own. The alternative text after the slash keeps the accessible name. */
   .sp .opt span::before {
-    content: '' / '\25CB ';
+    content: '' / '';
     display: inline-block;
     box-sizing: border-box;
     width: 0.75rem;
@@ -220,15 +222,15 @@
     vertical-align: middle;
   }
   .sp .opt input:checked + span::before {
-    content: '' / '\25CF ';
+    content: '' / '';
     background: currentColor;
   }
   .sp .opt.chk span::before {
-    content: '' / '\25A1 ';
+    content: '' / '';
     border-radius: 2px;
   }
   .sp .opt.chk input:checked + span::before {
-    content: '' / '\25A0 ';
+    content: '' / '';
     background: currentColor;
   }
   .sp .list {
@@ -306,9 +308,11 @@
     background: #2f5fe0;
     color: #ffffff;
   }
-  .sp .pl .p-btn:hover,
-  .sp .px .p-btn:hover {
-    background: #1e4bc4;
+  @media (hover: hover) {
+    .sp .pl .p-btn:hover,
+    .sp .px .p-btn:hover {
+      background: #1e4bc4;
+    }
   }
   .sp .pl .p-btn:focus-visible,
   .sp .px .p-btn:focus-visible {
@@ -335,9 +339,11 @@
     background: #7c9cff;
     color: #0a0a0a;
   }
-  .sp .pd .p-btn:hover,
-  .sp:has(#dm-dark:checked) .px .p-btn:hover {
-    background: #a5bbff;
+  @media (hover: hover) {
+    .sp .pd .p-btn:hover,
+    .sp:has(#dm-dark:checked) .px .p-btn:hover {
+      background: #a5bbff;
+    }
   }
   .sp .pd .p-btn:focus-visible,
   .sp:has(#dm-dark:checked) .px .p-btn:focus-visible {
@@ -352,5 +358,11 @@
         background-color 0.15s ease,
         color 0.15s ease;
     }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+
+  .sp button.p-btn:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>
