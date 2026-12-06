@@ -6,6 +6,7 @@ import { EffectStatus } from '../shared/EffectStatus.tsx'
 import { useReducedMotion } from '../shared/use-reduced-motion.ts'
 
 import {
+  KEEPSAKE_ANGLE_CLASS,
   KEEPSAKE_PAGE_CLASS,
   KEEPSAKE_READOUT_CLASS,
   KEEPSAKE_ROW_CLASS,
@@ -74,8 +75,14 @@ export default function KeepsakeCard(): ReactElement {
               tilt={tilt}
             />
             <p className={KEEPSAKE_READOUT_CLASS} data-tilt-readout="">
-              rotateX {describeAngle(tilt.rotateX)} · rotateY{' '}
-              {describeAngle(tilt.rotateY)}
+              rotateX{' '}
+              <span className={KEEPSAKE_ANGLE_CLASS}>
+                {describeAngle(tilt.rotateX)}
+              </span>{' '}
+              · rotateY{' '}
+              <span className={KEEPSAKE_ANGLE_CLASS}>
+                {describeAngle(tilt.rotateY)}
+              </span>
             </p>
           </section>
           <ReplyForm />

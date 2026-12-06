@@ -254,7 +254,7 @@ export function DonePanel({
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-lg font-semibold text-neutral-50">Done list</h2>
-          <p className="text-sm text-neutral-300">
+          <p className="text-sm text-balance text-neutral-300">
             Your finished jobs, newest first
           </p>
         </div>

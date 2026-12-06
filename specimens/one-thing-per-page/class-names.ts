@@ -64,7 +64,7 @@ export const REQUIRED_TAG_CLASS =
 export const FIELD_CLASS =
   'mt-6 block w-full border-0 border-b-2 border-white/50 bg-transparent px-0 py-2 text-2xl text-white placeholder:text-white/60 read-only:text-neutral-300 focus-visible:border-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white aria-invalid:border-rose-300'
 
-/** The message under the field. */
+/** The message of a failed press: it stands under the OK row, so that the button just pressed stays under the pointer. */
 export const ERROR_CLASS =
   'mt-3 flex items-start gap-2 text-base font-medium text-rose-200'
 

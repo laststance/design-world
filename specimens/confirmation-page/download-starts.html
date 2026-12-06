@@ -287,17 +287,28 @@
     text-underline-offset: 4px;
   }
   .cp-started {
-    display: none;
     padding: 8px 14px;
     border-radius: 10px;
     background: #e3f1ea;
     color: #164a33;
     font-size: 0.9375rem;
     line-height: 1.45;
+    visibility: hidden;
+    opacity: 0;
   }
   .cp-started:target,
   .cp-started.is-shown {
-    display: block;
+    visibility: visible;
+    opacity: 1;
+  }
+  /* The line is kept in its place from the start: a press only shows it, so nothing under the pressed control moves. It
+     fades in and out, and a hidden line is out of the page's tree until it shows. */
+  @media (prefers-reduced-motion: no-preference) {
+    .cp-started {
+      transition:
+        opacity 0.2s ease,
+        visibility 0.2s;
+    }
   }
   .cp-notice {
     display: grid;
@@ -434,7 +445,8 @@
     min-width: 0;
     padding: 8px;
     border: 1px solid #2e2e2e;
-    border-radius: 14px;
+    /* The outer corner of the sample (18px) plus the card's padding and border (9px): the corners stand concentric */
+    border-radius: 27px;
     background: #141414;
   }
   .cp-sample {
@@ -444,7 +456,8 @@
     justify-items: center;
     min-height: 88px;
     padding: 16px 8px;
-    border-radius: 6px;
+    /* The link that the first three samples hold has 10px corners, 8px in from this box's side: 10px plus 8px */
+    border-radius: 18px;
     background: #faf8f6;
     color: #1b1a1f;
     overflow: hidden;

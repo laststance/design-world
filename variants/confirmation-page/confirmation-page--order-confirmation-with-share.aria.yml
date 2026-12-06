@@ -17,8 +17,10 @@
   - region "Show a friend what you bought":
     - heading "Show a friend what you bought" [level=2]
     - paragraph: Slate desk lamp, warm light
-    - button "Share by message"
-    - button "Copy link"
+    - link "Share by message":
+      - /url: "#cp-shared"
+    - link "Copy link":
+      - /url: "#cp-copied"
   - region "States":
     - heading "States" [level=2]
     - paragraph: The live page above answers a pointer, the keyboard and a press. Each look is held still here and named.
@@ -33,5 +35,5 @@
         - heading "Press" [level=3]
         - paragraph: The control darkens and its words give a little while held.
       - listitem:
-        - heading "Row link" [level=3]
-        - paragraph: The whole row is the target, 44px high. Words underline on hover.
+        - heading "After a press" [level=3]
+        - paragraph: The row, Share by message and Copy link each answer with a sentence in a place kept for it, so nothing moves. The row's words underline on hover.

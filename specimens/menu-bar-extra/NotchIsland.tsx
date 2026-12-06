@@ -89,7 +89,7 @@ function Island({ bar }: { readonly bar: BarControls }): ReactElement {
           ) : null}
           {isStoppable(bar.phase) ? (
             <button
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-red-600 px-4 text-sm font-semibold text-white hover:bg-red-700 active:bg-red-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-red-600 pr-4 pl-3.5 text-sm font-semibold text-white hover:bg-red-700 active:bg-red-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150"
               onClick={bar.onStop}
               type="button"
             >
@@ -99,7 +99,7 @@ function Island({ bar }: { readonly bar: BarControls }): ReactElement {
           ) : null}
           {bar.phase === 'stopped' ? (
             <button
-              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-red-300 px-4 text-sm font-semibold text-red-100 hover:bg-white/15 active:bg-white/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-red-300 pr-4 pl-3.5 text-sm font-semibold text-red-100 hover:bg-white/15 active:bg-white/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150"
               onClick={bar.onClear}
               type="button"
             >

@@ -291,7 +291,10 @@ async function observe(
   }
   return judgeSecondLook(
     first,
-    observationProblems(await observeOnce(context, target, origin, axeSource)),
+    observationProblems(
+      await observeOnce(context, target, origin, axeSource),
+      'second',
+    ),
   )
 }
 

@@ -273,13 +273,13 @@ test('writes the times of a block with a dash and no space, so that a line never
   expect(range).toBe('09:30–11:00')
 })
 
-test('gives two lines of title to an event of an hour and a half and one line to an hour, so that no title is cut by its time', () => {
+test('gives two lines of title to an event of an hour and one line to a half hour, so that "Choir practice" is not cut in a block that has room for two lines', () => {
   // Arrange
-  const review = EVENTS.find((event) => event.id === 'tue-review')
   const choir = EVENTS.find((event) => event.id === 'tue-choir')
+  const standUp = EVENTS.find((event) => event.id === 'mon-standup')
 
   // Act
-  const lines = [review, choir].map((event) =>
+  const lines = [choir, standUp].map((event) =>
     event === undefined ? null : titleLinesOf(event),
   )
 

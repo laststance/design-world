@@ -57,11 +57,11 @@ notTheSameAs:
   - entry: steps
     difference: 'steps show progress through a task, where a tour points at controls on a live screen'
   - entry: modal
-    difference: 'a modal opens in the centre of the screen, where a tour bubble points at one control'
+    difference: 'a modal asks for one decision, where a tour walks through several controls in turn, each pointed at on the screen or pictured on a card'
 usedFor: 'New users meet a product tour the first time they open an app or after a big redesign. It names the few controls that matter most so the person can start without reading help pages. It works best short and aimed at one change, and it must be easy to skip, because people reach the end to be rid of it rather than to learn.'
 checks:
-  - 'Exactly one control is lit at a time, and a dim layer covers the rest of the screen.'
-  - 'The bubble is attached to the lit control and names what it does in one or two short sentences.'
+  - 'Exactly one control is the subject of each step, lit under a dim layer that covers the rest of the screen, or pictured on a card when the tour is a modal one.'
+  - 'The words of the step stand with that control, in a bubble attached to the lit control or in a caption under its picture, and name what it does in one or two short sentences.'
   - 'A step counter such as 2 of 4 is visible, with Back, Next and Skip as real buttons.'
   - 'Skip and Escape end the tour at every step, and the tour is not shown again once seen.'
   - 'Focus moves into the bubble when a step opens, and the lit control stays where it is when the window resizes.'
