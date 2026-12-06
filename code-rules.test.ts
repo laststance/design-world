@@ -22,6 +22,12 @@ import type { FileShare, RuleFindings, RuleName } from './code-rules.ts'
 /** The worker that scans the project's files, started when the first test asks it for a rule. */
 let worker: Worker | undefined
 
+/** How many requests the tests have posted to the worker: the number of the last one. */
+let requestsMade = 0
+
+/** What the worker answers: the request's number, and the rule's findings or the text of what stopped the scan. */
+type Answer = ({ id: number } & RuleFindings) | { id: number; error: string }
+
 afterAll(async () => {
   await worker?.terminate()
 })
@@ -47,24 +53,31 @@ async function scanProject(
     execArgv: [],
   })
   const thread = worker
+  requestsMade += 1
+  const id = requestsMade
   return new Promise((resolve, reject) => {
-    // The worker answers each request once, so the listeners are taken off with the answer
-    function answered(answer: RuleFindings | { error: string }): void {
+    // The worker numbers each answer as the request, so that an answer to an earlier request is let pass
+    function answered(answer: Answer): void {
+      // An answer to another request (one that timed out) is not this test's
+      if (answer.id !== id) {
+        return
+      }
+      thread.off('message', answered)
       thread.off('error', failed)
       // A scan that stopped says why
       if ('error' in answer) {
         reject(new Error(answer.error))
         return
       }
-      resolve(answer)
+      resolve({ filesRead: answer.filesRead, findings: answer.findings })
     }
     function failed(error: Error): void {
       thread.off('message', answered)
       reject(error)
     }
-    thread.once('message', answered)
+    thread.on('message', answered)
     thread.once('error', failed)
-    thread.postMessage({ rule, share })
+    thread.postMessage({ id, rule, share })
   })
 }
 
