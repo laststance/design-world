@@ -71,7 +71,7 @@
       <span class="val c-2">column-count: 2</span
       ><span class="val c-3">column-count: 3</span
       ><span class="val c-4">column-count: 4</span
-      ><span class="val c-auto">column-width: 11rem</span> <br /><span
+      ><span class="val c-auto">column-width: 12rem</span> <br /><span
         class="val rl-line"
         >column-rule: 1px solid</span
       ><span class="val rl-none">column-rule: none</span> <br /><span
@@ -79,7 +79,12 @@
         >column-gap: 16px</span
       ><span class="val gp-w">column-gap: 48px</span>
     </p>
-    <div class="frame">
+    <div
+      class="frame"
+      role="region"
+      aria-label="The text in columns, scrolls sideways when the window is narrow"
+      tabindex="0"
+    >
       <div class="mc">
         <h3>Notes from the weekly harbour walk</h3>
         <p>
@@ -110,8 +115,14 @@
     </div>
     <p class="note now">
       Frame now:
-      <b class="is-wide">the chosen count of columns</b
-      ><b class="is-narrow">at most two columns, and a smaller gap</b>
+      <span class="k-fixed"
+        ><b class="k-2">2 columns</b><b class="k-3">3 columns</b
+        ><b class="k-4">4 columns</b>, each at least 12rem wide. A window too
+        narrow for them scrolls the frame sideways.</span
+      ><span class="k-auto"
+        ><b>as many columns as fit</b>, each at least 12rem wide, so a narrow
+        window gets fewer.</span
+      >
     </p>
   </section>
   <section class="cell wide">
@@ -174,7 +185,7 @@
       </div>
     </div>
     <p class="note">
-      With <span class="val">column-width: 11rem</span> the browser fits as many
+      With <span class="val">column-width: 12rem</span> the browser fits as many
       columns of that width as the box holds, so a narrow window gets fewer.
     </p>
   </section>
@@ -369,10 +380,11 @@
     background: #8a8a8a;
   }
   .sp {
-    --sp-max: 60rem;
+    --sp-max: 62rem;
     --n: 3;
     --gap: 16px;
     --rule: 1px solid #7a7a7a;
+    --col-min: 12rem;
   }
   .sp:has(#n-2:checked) {
     --n: 2;
@@ -392,12 +404,17 @@
   .sp .rl-none,
   .sp .gp-w,
   .sp .fl-a,
-  .sp .is-narrow {
+  .sp .k-2,
+  .sp .k-4,
+  .sp .k-auto {
     display: none;
   }
   .sp:has(#n-2:checked) .c-2,
   .sp:has(#n-4:checked) .c-4,
   .sp:has(#n-auto:checked) .c-auto,
+  .sp:has(#n-2:checked) .k-2,
+  .sp:has(#n-4:checked) .k-4,
+  .sp:has(#n-auto:checked) .k-auto,
   .sp:has(#r-none:checked) .rl-none,
   .sp:has(#g-wide:checked) .gp-w,
   .sp:has(#f-auto:checked) .fl-a {
@@ -406,30 +423,39 @@
   .sp:has(#n-2:checked) .c-3,
   .sp:has(#n-4:checked) .c-3,
   .sp:has(#n-auto:checked) .c-3,
+  .sp:has(#n-2:checked) .k-3,
+  .sp:has(#n-4:checked) .k-3,
+  .sp:has(#n-auto:checked) .k-3,
+  .sp:has(#n-auto:checked) .k-fixed,
   .sp:has(#r-none:checked) .rl-line,
   .sp:has(#g-wide:checked) .gp-n,
   .sp:has(#f-auto:checked) .fl-b {
     display: none;
   }
+  /* The frame is the box that scrolls: a window too narrow for the chosen columns scrolls it sideways, and never
+     draws fewer columns than the control says */
   .sp .frame {
-    container-type: inline-size;
     padding: 12px;
     border: 1px dashed #8a8a8a;
     border-radius: 8px;
     background: #0f0f0f;
+    overflow-x: auto;
   }
   .sp .mc {
     column-count: var(--n);
     column-gap: var(--gap);
     column-rule: var(--rule);
+    /* Each of the n columns is at least --col-min wide, so a line holds 22 characters or more */
+    min-width: calc(var(--n) * var(--col-min) + (var(--n) - 1) * var(--gap));
     font-size: 0.875rem;
     line-height: 1.55;
-    hyphens: auto;
-    overflow-wrap: anywhere;
+    /* A column of that width holds its words whole: the browser never breaks one with a hyphen */
+    hyphens: manual;
   }
   .sp:has(#n-auto:checked) .mc {
     column-count: auto;
-    column-width: 11rem;
+    column-width: var(--col-min);
+    min-width: 0;
   }
   .sp .mc h3 {
     column-span: all;
@@ -466,20 +492,6 @@
   }
   .sp .now b {
     color: #f5a524;
-  }
-  @container (max-width: 30rem) {
-    .sp .mc {
-      column-count: 2;
-    }
-    .sp:has(#g-wide:checked) .mc {
-      column-gap: 20px;
-    }
-    .sp .is-wide {
-      display: none;
-    }
-    .sp .is-narrow {
-      display: inline;
-    }
   }
   .sp .fillbox {
     column-count: 3;
