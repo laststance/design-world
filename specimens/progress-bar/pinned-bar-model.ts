@@ -1,5 +1,3 @@
-import { holdFigures } from '../shared/hold-figures.ts'
-
 /** How many rows of text the terminal shows above its bar row, so that older lines scroll off the top. */
 const LOG_ROWS = 13
 
@@ -340,11 +338,11 @@ export function barTextOf(
  * Says what the live region holds: the share in whole tens while the upgrade runs, and a sentence when it ends.
  *
  * @param state - The upgrade's state.
- * @returns The sentence for a screen reader, with a no-break space between the share and its unit ({@link holdFigures}).
+ * @returns The sentence for a screen reader.
  *
  * @example
  * ```ts
- * statusOf({ tick: 14, isPlaying: true, isReducedMotion: false }) // => 'Upgrade at 60\u00a0percent.'
+ * statusOf({ tick: 14, isPlaying: true, isReducedMotion: false }) // => 'Upgrade at 60 percent.'
  * ```
  */
 export function statusOf(state: UpgradeState): string {
@@ -352,7 +350,5 @@ export function statusOf(state: UpgradeState): string {
   if (isFinished(state)) {
     return 'Upgrade finished with two warnings. A restart is needed.'
   }
-  return holdFigures(
-    `Upgrade at ${String(announcedPercentOf(percentOf(state.tick)))} percent.`,
-  )
+  return `Upgrade at ${String(announcedPercentOf(percentOf(state.tick)))} percent.`
 }
