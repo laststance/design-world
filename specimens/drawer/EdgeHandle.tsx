@@ -11,7 +11,7 @@ import type { ReactElement } from 'react'
 
 import { isEscapeOfPage } from '../escape-key.ts'
 import { AppScreen } from '../shared/AppScreen.tsx'
-import { useNarrowWindow } from '../shared/use-narrow-window.ts'
+import { useMediaMatch } from '../shared/use-media-match.ts'
 import type { SpecimenProps } from '../specimen-state.ts'
 
 import {
@@ -65,7 +65,7 @@ export default function EdgeHandle({
   const closeRef = useRef<HTMLButtonElement>(null)
   const drawerId = useId()
   const headingId = useId()
-  const isNarrow = useNarrowWindow(NARROW_QUERY)
+  const isNarrow = useMediaMatch(NARROW_QUERY)
   const game = gameById(drawer.gameId)
   // A sheet that covers the whole hub leaves the hub nothing to be reached by
   const isHubBehind = isNarrow && drawer.isOpen

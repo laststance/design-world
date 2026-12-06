@@ -10,7 +10,7 @@ import {
   PAGE_HEADING_CLASS,
   PAGE_TEXT_CLASS,
 } from '../shared/overlay-class-names.ts'
-import { useNarrowWindow } from '../shared/use-narrow-window.ts'
+import { useMediaMatch } from '../shared/use-media-match.ts'
 import type { SpecimenProps } from '../specimen-state.ts'
 
 import {
@@ -73,7 +73,7 @@ export default function BellRailPanel({
   const [isOpen, setIsOpen] = useState(initialState === 'open')
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
   const [host, setHost] = useState<HTMLDivElement | null>(null)
-  const isNarrow = useNarrowWindow(NARROW_QUERY)
+  const isNarrow = useMediaMatch(NARROW_QUERY)
   const panel = useRef<HTMLDivElement>(null)
   // The id of the element that takes the focus once the next draw has put it on the page; the panel when none is named
   const pendingFocusId = useRef<string | null>(null)

@@ -6,7 +6,7 @@ import type { Root } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import { useNarrowWindow } from './use-narrow-window.ts'
+import { useMediaMatch } from './use-media-match.ts'
 
 // React's act() expects to know it runs in a test
 Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true)
@@ -56,7 +56,7 @@ afterEach(() => {
  * @returns A paragraph with `narrow` or `wide`.
  */
 function Probe(): ReactElement {
-  return <p>{useNarrowWindow('(width < 48rem)') ? 'narrow' : 'wide'}</p>
+  return <p>{useMediaMatch('(width < 48rem)') ? 'narrow' : 'wide'}</p>
 }
 
 test('a window under 768px is narrow and one at or over it is wide', async () => {
