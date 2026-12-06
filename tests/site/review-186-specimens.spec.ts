@@ -576,6 +576,51 @@ test.describe('the glyph of the copy button', () => {
     }
   }
 
+  /**
+   * Presses the invite-link copy button and reads where the incoming glyph's transitions start and how long they take,
+   * from the transitions' own timeline. A computed style in the first frame is the same thing in Chromium, but Firefox
+   * has not sampled a `scale` transition that began in that frame and reads it as `none`, so the frame is no measure.
+   *
+   * @param page - The page.
+   * @returns The scale and the opacity the glyph starts from, and the length of the transitions in milliseconds.
+   */
+  async function glyphTransitionOnArrival(page: Page): Promise<{
+    readonly scale: number
+    readonly opacity: number
+    readonly durationsMs: readonly number[]
+  }> {
+    return page
+      .getByRole('button', { name: /Copy invite link/u })
+      .evaluate(async (button) => {
+        // The press comes first, so that the next frame is the glyph's first
+        button.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+        await new Promise((resolve) => {
+          requestAnimationFrame(resolve)
+        })
+        const transitions = (button.querySelector('span') ?? button)
+          .getAnimations()
+          .filter((animation) => animation instanceof CSSTransition)
+        // The first keyframe of a transition is the value it starts from
+        const startOf = (property: string): number => {
+          const transition = transitions.find(
+            (candidate) => candidate.transitionProperty === property,
+          )
+          const keyframe =
+            transition?.effect instanceof KeyframeEffect
+              ? transition.effect.getKeyframes()[0]
+              : undefined
+          return Number.parseFloat(String(keyframe?.[property] ?? 'NaN'))
+        }
+        return {
+          scale: startOf('scale'),
+          opacity: startOf('opacity'),
+          durationsMs: transitions.map((transition) =>
+            Number(transition.effect?.getTiming().duration),
+          ),
+        }
+      })
+  }
+
   test('arrives from a quarter of its size and no opacity over 300 ms, as the method of the contextual icon says', async ({
     page,
   }) => {
@@ -583,12 +628,13 @@ test.describe('the glyph of the copy button', () => {
     await openSpecimen(page, '/specimens/copy-button--code-and-links')
 
     // Act
-    const arrival = await glyphOnArrival(page)
+    const arrival = await glyphTransitionOnArrival(page)
 
     // Assert
     expect(arrival.scale).toBeLessThanOrEqual(0.3)
     expect(arrival.opacity).toBeLessThanOrEqual(0.1)
-    expect(arrival.duration).toBe('0.3s')
+    // The scale, the opacity and the blur: three transitions of 300 ms
+    expect(arrival.durationsMs).toEqual([300, 300, 300])
   })
 
   test.describe('for a reader who asks for less motion', () => {
