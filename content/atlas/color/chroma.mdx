@@ -55,7 +55,7 @@ describedAsJa:
 notTheSameAs:
   - entry: neutral-colors
     difference: 'the colours that carry almost no chroma, where chroma is the measure itself and can be any amount'
-usedFor: 'Design tokens, theme generators and colour pickers that work in OKLCH or HCT set chroma beside lightness and hue. Raising it makes a colour more vivid without changing its brightness, and lowering it moves the colour toward grey, so every step of a palette can stay equally calm or equally strong. A screen shows only so much chroma, so higher values are clipped.'
+usedFor: 'Design tokens, theme generators and colour pickers that work in OKLCH or HCT set chroma beside lightness and hue. Raising it makes a colour more vivid without changing its brightness, and lowering it moves the colour toward grey, so every step of a palette can stay equally calm or equally strong. A screen shows only so much chroma, so a higher value is clipped or mapped into range.'
 checks:
   - 'Chroma is an amount counted from grey at the same lightness, and zero is neutral grey.'
   - 'Changing chroma alone changes how vivid the colour is and leaves its lightness and hue as they were.'

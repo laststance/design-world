@@ -1,21 +1,27 @@
 - main:
   - heading "Bounce" [level=1]
   - paragraph: A bounce arrives, rebounds and arrives again with less each time, and never goes through the line it lands on. Choose Drop to compare three arrivals.
-  - group "Balls":
-    - text: Balls
+  - text: Balls
+  - radiogroup "Balls":
     - radio "Held up" [checked]
-    - text: Held up
     - radio "Drop"
-    - text: Drop
-  - paragraph: "Your system asks for reduced motion: Drop puts each ball on the line at once, with no bounce. A bounce is the first motion to leave."
+  - text: Speed
+  - radiogroup "Speed":
+    - radio "Normal" [checked]
+    - radio "Four times slower"
+  - button "Replay"
+  - status: The balls are held up.
+  - paragraph: "Your system asks for reduced motion: Drop and Replay put each ball on the line at once, with no bounce. A bounce is the first motion to leave."
   - 'heading "Bounce: rebounds that fade" [level=2]'
-  - paragraph: "heights 100, 25, 6: 600 ms in all"
+  - paragraph: "heights 100, 25 and 6.25 px: 600 ms in all"
   - paragraph: Each rebound is a quarter as high and takes half as long. The ball only ever comes back from above the line.
   - 'heading "Elastic: crosses the line" [level=2]'
   - paragraph: "overshoot 14 px, then back and forth: 700 ms"
   - paragraph: This one sinks past the line and swings around it, like a ball on a rubber band. That is a spring, not a bounce.
   - 'heading "Ease-out: one landing" [level=2]'
-  - paragraph: "ease-out: 300 ms"
+  - paragraph:
+    - code: cubic-bezier(0, 0, 0.2, 1)
+    - text: ": 300 ms"
   - paragraph: The ball slows and stops. It is usable at once, which is why menus and messages that appear all day should use this and not a bounce.
   - heading "Where a bounce belongs" [level=2]
   - list:

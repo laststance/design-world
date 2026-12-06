@@ -94,7 +94,8 @@
       <div class="s">
         <dt>Press</dt>
         <dd>
-          Space or a tap flips the switch at once; there is no Save to forget.
+          The knob stretches while the switch is held. Space or a tap flips the
+          switch at once; there is no Save to forget.
         </dd>
       </div>
     </dl>
@@ -279,14 +280,21 @@
     height: 20px;
     border-radius: 50%;
     background: #d4d7de;
+    transform-origin: 0 50%;
   }
   .sp .sw:has(input:checked) .track {
     border-color: #6ee7b7;
     background: #14532d;
   }
   .sp .sw:has(input:checked) .track::after {
-    left: 24px;
+    transform: translateX(20px);
     background: #6ee7b7;
+  }
+  .sp .sw:active .track::after {
+    transform: scaleX(1.2);
+  }
+  .sp .sw:has(input:checked):active .track::after {
+    transform: translateX(16px) scaleX(1.2);
   }
   .sp .sw:has(input:focus-visible) .track,
   .sp .chk:has(input:focus-visible) .box {
@@ -328,13 +336,29 @@
     border-color: #6ee7b7;
     background: #6ee7b7;
   }
+  .sp .box::after {
+    content: '';
+    width: 6px;
+    height: 12px;
+    margin-top: -3px;
+    border: solid currentColor;
+    border-width: 0 3px 3px 0;
+    transform: rotate(45deg);
+    opacity: 0;
+  }
   .sp .chk:has(input:checked) .box::after {
-    content: '✓';
+    opacity: 1;
   }
   @media (hover: hover) {
     .sp .chk:hover .box {
       border-color: #d4d7de;
     }
+  }
+  .sp .chk:active .box {
+    background: #3a3f4b;
+  }
+  .sp .chk:has(input:checked):active .box {
+    background: #4cc79a;
   }
   .sp .on,
   .sp .sel-only {
@@ -393,6 +417,9 @@
       background: #1b6b3a;
     }
   }
+  .sp .primary:active {
+    background: #0f3d21;
+  }
   .sp .primary:focus-visible {
     outline: 3px solid #7cb7ff;
     outline-offset: 3px;
@@ -409,6 +436,34 @@
   .sp .sub {
     font-size: 0.8125rem;
     color: #b8bdc9;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes sp-in {
+      from {
+        opacity: 0;
+      }
+    }
+    .sp .track {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out;
+    }
+    .sp .track::after {
+      transition:
+        transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+        background-color 150ms ease-out;
+    }
+    .sp .box {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out;
+    }
+    .sp .box::after {
+      transition: opacity 150ms ease-out;
+    }
+    .sp .primary {
+      transition: background-color 150ms ease-out;
+    }
   }
 
   .sp:has(#auto:checked) .on-only {
@@ -451,5 +506,17 @@
     padding: 0 14px 12px;
     color: #b8bdc9;
     font-size: 0.8125rem;
+  }
+  /* What a choice shows or hides fades in as it comes; the name's colour fades as it is struck out. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .today .name {
+      transition: color 150ms ease-out;
+    }
+    .sp:has(#auto:checked) .on-only,
+    .sp:not(:has(#auto:checked)) .off-only,
+    .sp:has(#auto:checked) .skip-row,
+    .sp:has(#skip:checked) .today .gone {
+      animation: sp-in 180ms ease-out;
+    }
   }
 </style>

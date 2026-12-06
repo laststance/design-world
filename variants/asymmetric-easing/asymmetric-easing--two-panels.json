@@ -5,7 +5,7 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "added": "2026-12-06",
-  "keptBecause": "Two panels that arrive and leave side by side, one on a single curve both ways and one on a decelerating entrance and an accelerating exit, with a switch to four times slower and the three curves drawn.",
+  "keptBecause": "Two panels that arrive and leave side by side, one on a single curve both ways and one on a decelerating entrance and an accelerating exit, each curve named by the cubic-bezier it runs, with a switch to four times slower and the three curves drawn.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "open",

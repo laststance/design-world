@@ -11,8 +11,8 @@
     - text: Twelve levels with grain
   - heading "A dark hero background" [level=2]
   - img "A dark panel that fades from deep indigo to near black"
-  - paragraph: "Smooth: the gradient uses the levels your display has. On many screens a shallow dark ramp like this one still shows faint bands."
+  - paragraph: "Smooth: the gradient uses the levels your display has. This panel is 176 px tall and 120 levels deep, so a level changes every 1.5 px: too fine to see as a stripe. A taller panel or a shallower ramp gives each level more pixels."
   - heading "The arithmetic behind the stripes" [level=2]
-  - text: "from #2a2f66 to #0f1330 blue channel: 102 down to 48 = 54 values panel 540 px tall = about 10 px for each value"
-  - paragraph: A screen stores eight bits for each channel, so only these values exist between the two ends. Ten flat pixels beside ten flat pixels of the next value is a stripe.
+  - text: "from #3a4496 to #04091e blue channel: 150 down to 30 = 120 levels panel 176 px tall = about 1.5 px for each level twelve levels, one for each stripe 176 px / 12 = 14.7 px for each stripe a stripe differs from the next by 4.5 in red, 4.9 in green, 10.0 in blue"
+  - paragraph: A screen stores eight bits for each channel, so only whole levels exist between the two ends. Fourteen pixels of one flat level beside fourteen pixels of the next is a stripe.
   - paragraph: "Shallow transitions over a large area band hardest: dark hero backgrounds, near-flat overlays and blurred backdrops. Compression makes it worse, and a screenshot can add bands that the live page did not have."

@@ -2,7 +2,9 @@
   <h1>Check your answers before you send your application</h1>
   <p class="lead">
     The last page of a made-up form. Every answer stands under its question with
-    a Change link. Press a Change link to see where it would take the reader.
+    a Change link. Press a Change link to see where it would take the reader:
+    the answer stays where it is, and a panel at the foot of the window says
+    where the link leads.
   </p>
   <div class="layout">
     <section class="review" aria-labelledby="applicant-heading">
@@ -57,62 +59,106 @@
     </section>
     <section class="send" aria-labelledby="send-heading">
       <h2 id="send-heading" class="group">Now send your application</h2>
-      <p>
-        Your application is not sent yet. By sending it you confirm that these
-        answers are correct.
+      <p class="status" role="status">
+        <span class="unsent"
+          >Your application is not sent yet. By sending it you confirm that
+          these answers are correct.</span
+        >
+        <span class="sent"
+          >Your application was sent. A receipt is on its way to the email
+          address above.</span
+        >
       </p>
-      <button type="button" class="primary">Send application</button>
+      <div class="send-actions">
+        <button
+          type="button"
+          class="primary"
+          popovertarget="sent-flag"
+          popovertargetaction="show"
+        >
+          Send application
+        </button>
+        <button
+          type="button"
+          class="again"
+          popovertarget="sent-flag"
+          popovertargetaction="hide"
+        >
+          Start again
+        </button>
+      </div>
+      <div id="sent-flag" popover="manual" aria-hidden="true"></div>
     </section>
   </div>
   <section
     id="change-name"
     class="edit"
     aria-label="Where Change leads: full name"
+    tabindex="-1"
   >
     <p>
       The form goes back to the question <strong>Full name</strong>. After the
       reader changes it, they return to this page.
     </p>
+    <a class="close" href="#edit-closed"
+      >Close<span class="vh"> this panel</span></a
+    >
   </section>
   <section
     id="change-email"
     class="edit"
     aria-label="Where Change leads: email address"
+    tabindex="-1"
   >
     <p>
       The form goes back to the question <strong>Email address</strong>, then
       returns to this page.
     </p>
+    <a class="close" href="#edit-closed"
+      >Close<span class="vh"> this panel</span></a
+    >
   </section>
   <section
     id="change-phone"
     class="edit"
     aria-label="Where Add leads: phone number"
+    tabindex="-1"
   >
     <p>
       The form goes to the optional question <strong>Phone number</strong>. Once
       answered, it shows here in place of Not provided.
     </p>
+    <a class="close" href="#edit-closed"
+      >Close<span class="vh"> this panel</span></a
+    >
   </section>
   <section
     id="change-notes"
     class="edit"
     aria-label="Where Change leads: delivery notes"
+    tabindex="-1"
   >
     <p>
       The form goes back to the question <strong>Delivery notes</strong>, then
       returns to this page.
     </p>
+    <a class="close" href="#edit-closed"
+      >Close<span class="vh"> this panel</span></a
+    >
   </section>
   <section
     id="change-date"
     class="edit"
     aria-label="Where Change leads: delivery date"
+    tabindex="-1"
   >
     <p>
       The form goes back to the question <strong>Delivery date</strong>, then
       returns to this page.
     </p>
+    <a class="close" href="#edit-closed"
+      >Close<span class="vh"> this panel</span></a
+    >
   </section>
   <p class="note">
     Real hover and keyboard focus work on every link and the button: press Tab,
@@ -235,15 +281,19 @@
     color: #7cb7ff;
     font-weight: 500;
   }
-  .sp .change.is-hover {
-    background: #1b2b40;
-    color: #b9d8ff;
-  }
   @media (hover: hover) {
     .sp .change:hover {
       background: #1b2b40;
       color: #b9d8ff;
     }
+  }
+  .sp .change.is-hover {
+    background: #1b2b40;
+    color: #b9d8ff;
+  }
+  .sp .change:active {
+    background: #24384f;
+    color: #b9d8ff;
   }
   .sp .row.is-hover {
     background: #1a1a1a;
@@ -253,7 +303,13 @@
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
   }
-  .sp .primary {
+  .sp .send-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .primary,
+  .sp .again {
     justify-self: start;
     min-width: 44px;
     min-height: 44px;
@@ -266,26 +322,105 @@
     font-weight: 600;
     cursor: pointer;
   }
+  .sp .again {
+    border-color: #8a8a8a;
+    background: #1f1f1f;
+    color: #f5f5f5;
+  }
   @media (hover: hover) {
     .sp .primary:hover {
       background: #d9d9d9;
     }
+    .sp .again:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
-  .sp .primary:focus-visible {
+  .sp .primary:active {
+    background: #bdbdbd;
+  }
+  .sp .again:active {
+    background: #383838;
+  }
+  .sp .primary:focus-visible,
+  .sp .again:focus-visible {
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
   }
+  /* The status line: the words that say what the button did. The state is held by an invisible popover that the
+     button opens (no script), so the line reads "not sent" until the button is pressed and "sent" after it. */
+  .sp .status .sent,
+  .sp .again,
+  .sp #sent-flag {
+    display: none;
+  }
+  .sp:has(#sent-flag:popover-open) .status .unsent,
+  .sp:has(#sent-flag:popover-open) .primary {
+    display: none;
+  }
+  .sp:has(#sent-flag:popover-open) .status .sent {
+    display: inline;
+  }
+  .sp:has(#sent-flag:popover-open) .again {
+    display: inline-flex;
+    align-items: center;
+  }
+  .sp:has(#sent-flag:popover-open) .send {
+    border-color: #4caf7a;
+  }
+  /* Where a Change link leads: a panel in the window's own foot, never in the page, so that following a link moves
+     nothing and the page keeps its height. A browser scrolls to a target only when the target takes part in the page's
+     scrolling. */
   .sp .edit {
     display: none;
-    padding: 12px 16px;
+    position: fixed;
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    z-index: 2;
+    max-width: 42rem;
+    margin-inline: auto;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 12px;
+    padding: 8px 8px 8px 16px;
     border: 1px solid #7cb7ff;
     border-radius: 12px;
     background: #101c2b;
     color: #e8e8e8;
     font-size: 0.875rem;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
   }
   .sp .edit:target {
-    display: block;
+    display: grid;
+  }
+  .sp .edit:focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .close {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 8px;
+    color: #7cb7ff;
+    font-weight: 500;
+  }
+  @media (hover: hover) {
+    .sp .close:hover {
+      background: #1b2b40;
+      color: #b9d8ff;
+    }
+  }
+  .sp .close:active {
+    background: #24384f;
+    color: #b9d8ff;
+  }
+  .sp .close:focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
   }
   @media (min-width: 40rem) {
     .sp .row {
@@ -295,17 +430,17 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .sp .change,
-    .sp .primary {
+    .sp .primary,
+    .sp .again,
+    .sp .close {
       transition:
         background-color 0.15s ease,
-        color 0.15s ease;
+        color 0.15s ease,
+        transform 0.1s ease;
     }
-  }
-
-  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
-
-  .sp a.change:active:not(:disabled, [aria-disabled='true']),
-  .sp button.primary:active:not(:disabled, [aria-disabled='true']) {
-    filter: brightness(0.82);
+    .sp .primary:active,
+    .sp .again:active {
+      transform: scale(0.98);
+    }
   }
 </style>

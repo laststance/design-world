@@ -5,7 +5,7 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "added": "2026-12-06",
-  "keptBecause": "Six swatches of one lightness and hue whose chroma rises from grey to beyond sRGB, four hues to pick with the keyboard, and a row of fixed chroma set beside a row of fixed HSL saturation.",
+  "keptBecause": "Six swatches of one lightness whose chroma rises from grey to beyond sRGB (the last says what it paints instead), four hues to pick with the keyboard, and a row of one chroma that sRGB can show at five lightnesses set beside a row of one HSL saturation, each swatch printed with the lightness and chroma it paints.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

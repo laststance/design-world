@@ -321,7 +321,7 @@
             ><b>Open at login</b
             ><small>Start Fernbook when you sign in.</small></span
           ><span class="ghost"
-            ><span class="spin-ring" aria-hidden="true"></span> Saving…</span
+            ><span class="ring" aria-hidden="true"></span> Saving…</span
           ><input
             class="swt"
             type="checkbox"
@@ -514,7 +514,7 @@
     opacity: 0.5;
     cursor: not-allowed;
   }
-  .sp .spin-ring {
+  .sp .ring {
     display: inline-block;
     flex: none;
     width: 16px;
@@ -546,6 +546,9 @@
       border-color: #b3b3b3;
       background: #2c2c2c;
     }
+  }
+  .sp .seg:active {
+    background: #383838;
   }
   .sp .seg:has(input:checked) {
     border-color: #7cb7ff;
@@ -581,7 +584,7 @@
         transform: rotate(360deg);
       }
     }
-    .sp .spin-ring {
+    .sp .ring {
       animation: sp-turn 0.9s linear infinite;
     }
   }
@@ -608,6 +611,7 @@
     height: 18px;
     border-radius: 50%;
     background: #d4d4d4;
+    transform-origin: 0 50%;
   }
   .sp .swt:checked {
     border-color: #7cb7ff;
@@ -619,11 +623,11 @@
   }
   .sp .swt:active:not(:disabled)::before,
   .sp .swt.is-press::before {
-    width: 24px;
+    transform: scaleX(1.3333);
   }
   .sp .swt:checked:active:not(:disabled)::before,
   .sp .swt:checked.is-press::before {
-    transform: translateX(14px);
+    transform: translateX(14px) scaleX(1.3333);
   }
   .sp .row.is-hover .swt:not(:disabled) {
     box-shadow: 0 0 0 4px rgba(124, 183, 255, 0.4);
@@ -654,11 +658,38 @@
     opacity: 0.5;
     cursor: not-allowed;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .swt {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        box-shadow 150ms ease-out;
+    }
+    .sp .swt::before {
+      transition:
+        transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+        background-color 150ms ease-out;
+    }
+    .sp .seg {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        box-shadow 150ms ease-out;
+    }
+    .sp .btn {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out;
+    }
+    .sp label.row {
+      transition: background-color 150ms ease-out;
+    }
+  }
 
   .sp .win {
     display: grid;
     align-content: start;
-    width: min(100%, 22.5rem);
+    width: 100%;
     min-width: 0;
     border: 1px solid #4a4a4a;
     border-radius: 14px;
@@ -676,6 +707,7 @@
     padding: 0 8px 0 16px;
     border-bottom: 1px solid #333;
     font-weight: 600;
+    white-space: nowrap;
   }
   .sp .row {
     display: flex;
@@ -699,6 +731,9 @@
     .sp label.row:hover {
       background: #242424;
     }
+  }
+  .sp label.row:active:not(:has(input:disabled)) {
+    background: #2e2e2e;
   }
   .sp .txt {
     display: grid;
@@ -781,6 +816,9 @@
       background: #242424;
     }
   }
+  .sp .nav:active {
+    background: #2e2e2e;
+  }
   .sp .nav:has(input:focus-visible) {
     outline: 3px solid #7cb7ff;
     outline-offset: -3px;
@@ -817,17 +855,21 @@
   .sp .win:has(input[value='shortcuts']:checked) .p-shortcuts {
     display: block;
   }
-
-  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  /* The screen that comes in fades in over the one that went; the rows' own states move with their parts. */
   @media (prefers-reduced-motion: no-preference) {
-    .sp label.row,
-    .sp button.btn {
-      transition:
-        filter 150ms ease-out,
-        background-color 150ms ease-out,
-        border-color 150ms ease-out,
-        color 150ms ease-out,
-        opacity 150ms ease-out;
+    @keyframes sp-in {
+      from {
+        opacity: 0;
+      }
+    }
+    .sp .nav {
+      transition: background-color 150ms ease-out;
+    }
+    .sp .list,
+    .sp .list-head,
+    .sp .detail-head,
+    .sp .pane {
+      animation: sp-in 180ms ease-out;
     }
   }
 </style>

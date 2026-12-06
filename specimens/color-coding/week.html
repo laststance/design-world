@@ -45,17 +45,19 @@
         <li style="--i: 13"><span class="sw"></span>Social</li>
       </ul>
       <p class="note mode m-4">
-        Four hues a quarter turn apart: each is found at a glance, and the
-        mapping is learned once.
+        Four hues <span class="fig" data-fig="step-4">90</span> degrees apart, a
+        quarter turn: each is found at a glance, and the mapping is learned
+        once.
       </p>
       <p class="note mode m-8">
-        Eight hues, a few tens of degrees apart. Readers start to check the key
-        before trusting a mark.
+        Eight hues <span class="fig" data-fig="step-8">45</span> degrees apart.
+        Readers start to check the key before trusting a mark.
       </p>
       <p class="note mode m-14">
-        Fourteen hues a few degrees apart. Neighbours read as one colour seen
-        twice. A code set that has outgrown the limit is repaired by coding
-        fewer things, not by picking better colours.
+        Fourteen hues <span class="fig" data-fig="step-14">25.7</span> degrees
+        apart. Neighbours read as one colour seen twice. A code set that has
+        outgrown the limit is repaired by coding fewer things, not by picking
+        better colours.
       </p>
     </section>
     <section class="cell">
@@ -88,6 +90,9 @@
   .sp {
     position: relative;
     box-sizing: border-box;
+    /* The page stands at the top of its window and grows downwards: the document centres a short page, and a page
+       that is centred moves its heading and the choice just pressed whenever a longer list is chosen. */
+    align-self: start;
     width: 100%;
     max-width: 46rem;
     min-width: 0;
@@ -133,9 +138,6 @@
     background: #141414;
     overflow-wrap: anywhere;
   }
-  .sp .wide {
-    grid-column: 1 / -1;
-  }
   .sp .state {
     font-size: 0.875rem;
     line-height: 1.3;
@@ -148,16 +150,11 @@
     color: #b3b3b3;
     overflow-wrap: anywhere;
   }
-  .sp .cap {
-    font-size: 0.8125rem;
-    line-height: 1.3;
-    color: #b3b3b3;
-    overflow-wrap: anywhere;
-  }
-  .sp code {
-    font-family: 'Geist Mono', ui-monospace, monospace;
+  .sp .fig {
+    font-family: 'Geist Mono', monospace;
     font-size: 0.8125rem;
     color: #d4d4d4;
+    white-space: nowrap;
   }
   .sp .vh {
     position: absolute;
@@ -215,27 +212,25 @@
     font-size: 0.875rem;
     cursor: pointer;
   }
-  .sp .opt.is-hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
-  }
   @media (hover: hover) {
     .sp .opt:hover {
       border-color: #b3b3b3;
       background: #2c2c2c;
     }
   }
+  .sp .opt:active {
+    filter: brightness(0.82);
+  }
   .sp .opt:has(input:checked) {
     border-color: #7cb7ff;
     background: #14243a;
   }
-  .sp .opt:has(input:focus-visible),
-  .sp .opt.is-focus {
+  .sp .opt:has(input:focus-visible) {
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
   }
   .sp .opt span::before {
-    content: '' / '';
+    content: '';
     display: inline-block;
     width: 12px;
     height: 12px;
@@ -245,31 +240,21 @@
     vertical-align: -1px;
   }
   .sp .opt input:checked + span::before {
-    content: '' / '';
     background: currentColor;
   }
-  .sp .opt.chk span::before {
-    content: '' / '';
-    border-radius: 2px;
-  }
-  .sp .opt.chk input:checked + span::before {
-    content: '' / '';
-    background: currentColor;
-  }
-
-  /* A listing of made-up markup or values */
-  .sp .code {
-    margin: 0;
-    padding: 12px;
-    border: 1px solid #2e2e2e;
-    border-radius: 8px;
-    background: #0f0f0f;
-    color: #d4d4d4;
-    font-family: 'Geist Mono', ui-monospace, monospace;
-    font-size: 0.8125rem;
-    line-height: 1.55;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .opt {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out;
+    }
+    .sp .opt span {
+      transition: scale 150ms ease-out;
+    }
+    .sp .opt:active span {
+      scale: 0.96;
+    }
   }
 
   /* The hues are spread evenly over the categories chosen. */
@@ -331,26 +316,5 @@
     align-self: stretch;
     border-radius: 3px;
     background: oklch(0.74 0.13 calc(var(--i) * var(--gap) + 20));
-  }
-
-  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
-  @media (hover: hover) {
-    .sp label.opt:hover:not(:has(input:disabled, input[aria-disabled='true'])) {
-      filter: brightness(1.12);
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .sp label.opt {
-      transition:
-        filter 150ms ease-out,
-        background-color 150ms ease-out,
-        border-color 150ms ease-out,
-        color 150ms ease-out,
-        opacity 150ms ease-out;
-    }
-  }
-
-  .sp label.opt:active:not(:has(input:disabled, input[aria-disabled='true'])) {
-    filter: brightness(0.82);
   }
 </style>

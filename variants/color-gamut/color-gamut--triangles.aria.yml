@@ -10,20 +10,40 @@
     - radio "Rec. 2020"
     - text: Rec. 2020
   - heading "Three gamuts inside every visible colour" [level=2]
-  - 'img "A chromaticity diagram: a rounded shape of every colour a person can see, with three triangles inside it, sRGB the smallest, Display P3 larger and Rec. 2020 the largest"'
+  - 'img "A chromaticity diagram: a horseshoe-shaped outline of every colour a person can see, with three triangles inside it, sRGB the smallest, Display P3 larger and Rec. 2020 the largest"'
   - list:
     - listitem: sRGB
     - listitem: Display P3
     - listitem: Rec. 2020
+    - listitem: All visible colours
   - paragraph: "sRGB is the triangle the web assumed for about twenty years: the smallest of the three, and one that nearly every colour display can show."
   - heading "Asking for more than the screen can show" [level=2]
-  - text: asked oklch(0.7 0.3 150) inside oklch(0.7 0.15 150)
+  - list:
+    - listitem:
+      - strong: Asked
+      - text: ", as this browser paints it"
+      - code: oklch(0.7 0.3 150)
+    - listitem:
+      - strong: Mapped
+      - text: into sRGB by the CSS Color 4 method
+      - code: rgb(0 194 72)
+    - listitem:
+      - strong: Inside
+      - text: sRGB, nothing to map
+      - code: oklch(0.7 0.15 150)
   - paragraph:
     - text: A chroma of 0.3 is beyond every common display, because
     - code: oklch()
-    - text: "is bounded by no device. The browser does not fail: it brings the colour back inside the range, keeping hue and lightness as far as it can and giving up chroma first. Two screens can draw the asked colour differently."
+    - text: is bounded by no device. CSS Color 4 asks the browser to gamut map such a colour into the range of the screen, and allows three methods that all lower the chroma and keep the lightness and the hue. The one computed here stops where clipping what is left would move the colour by less than one just noticeable difference (0.02 in Oklab), and gives
+    - code: rgb(0 194 72)
+    - text: ", chroma 0.21 at hue 147.1."
+  - paragraph:
+    - text: Chromium, Firefox and WebKit do not do that today. Measured in December 2026 on a screen that reports sRGB, each clips every channel and paints
+    - code: rgb(0 203 0)
+    - text: ", chroma 0.25 at hue 142.5: more vivid than the mapped colour, and 7.5 degrees from the hue asked where the mapped colour is 2.9. A screen with a wider range has more room, and CSS Color 4 maps into the range of the screen in use. The mapped chip is a plain sRGB value, so it looks the same everywhere."
   - heading "Layer the wide value over a plain one" [level=2]
-  - text: ".accent { color: #d6283a; } @media (color-gamut: p3) { .accent { color: color(display-p3 0.95 0.16 0.2); } }"
-  - paragraph: The plain value, then the P3 value. A screen that cannot show P3 keeps the first.
+  - text: ".accent { color: #d6283a; } @media (color-gamut: p3) { .accent { color: color( display-p3 0.95 0.16 0.2 ); } }"
+  - paragraph: The plain value, then the same rule with the P3 value layered over it. A screen that cannot show P3 keeps the first.
+  - paragraph: This screen does not report P3, so both chips are the same colour.
   - text: Failed
   - paragraph: "Wide gamut is decoration, never information: the meaning is in the word and the icon, and the extra vividness is a bonus. A status that is only distinguishable as a more vivid red on a good laptop is broken everywhere else."

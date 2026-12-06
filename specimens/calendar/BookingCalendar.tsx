@@ -22,9 +22,11 @@ import type { SelectionMode, WeekStart } from './calendar-model.ts'
 import {
   CALENDAR_PANEL_CLASS,
   EVENT_LIST_CLASS,
+  HEADER_ROW_CLASS,
   MONTH_HEADING_CLASS,
   NAV_BUTTON_CLASS,
   NO_EVENT_CLASS,
+  TODAY_BUTTON_CLASS,
 } from './class-names.ts'
 import { MonthGrid } from './MonthGrid.tsx'
 import { NAMED_STATES, STATES_INTRO } from './named-states.tsx'
@@ -81,9 +83,9 @@ export default function BookingCalendar(): ReactElement {
         statesIntro={STATES_INTRO}
         title="Booking calendar"
       >
-        <div className="grid gap-6 md:grid-cols-[auto_1fr] md:items-start">
+        <div className="grid gap-6 md:grid-cols-[24rem_1fr] md:items-start">
           <section aria-label="Month" className={CALENDAR_PANEL_CLASS}>
-            <div className="flex items-center gap-2">
+            <div className={HEADER_ROW_CLASS}>
               <button
                 aria-label={`Previous month, ${monthTitle(addMonths(state.visibleMonth, -1))}`}
                 className={NAV_BUTTON_CLASS}
@@ -108,7 +110,7 @@ export default function BookingCalendar(): ReactElement {
                 <ChevronDownIcon className="size-4 -rotate-90" />
               </button>
               <button
-                className={NAV_BUTTON_CLASS}
+                className={TODAY_BUTTON_CLASS}
                 onClick={() => {
                   dispatch({ type: 'go-today' })
                 }}

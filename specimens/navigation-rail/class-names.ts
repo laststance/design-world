@@ -20,23 +20,52 @@ export const FRAME_CLASS =
   '@container relative flex h-[32rem] overflow-hidden rounded-xl border border-white/10 bg-neutral-950'
 
 /**
- * The place the rail keeps in the layout. In a wide window it is the rail's own width. In a narrow one it is the width of
- * the collapsed rail whichever form the rail is in, because the expanded rail then lies over the pane.
+ * The place the rail keeps in the layout. In a wide window it is the width of the rail's window, which moves while the
+ * rail opens and closes, so that the pane follows it. In a narrow one it is the width of the collapsed rail whichever
+ * form the rail is in, because the expanded rail then lies over the pane.
  */
 export const RAIL_SLOT_CLASS = 'relative z-10 shrink-0 @max-md:w-20'
 
-/** The collapsed rail: 80 px wide, icons with their labels under them, centred. */
-export const COLLAPSED_RAIL_CLASS =
-  'flex h-full w-20 flex-col items-center gap-3 border-r border-white/10 bg-neutral-900 py-3'
+/**
+ * What both windows of the rail share: the clip, the line on the pane's side, the ground and the one transition. The
+ * window is as wide as the form the rail is in and clips what is wider, and its width moves over 250 ms while the reader
+ * allows motion, on one curve and one duration for both ways, so that a press in the middle of a move turns it round
+ * from where it is (a transition, not a keyframe: it retargets).
+ */
+const RAIL_WINDOW_CLASS =
+  'h-full overflow-hidden border-r border-white/10 bg-neutral-900 motion-safe:transition-[width,box-shadow] motion-safe:duration-250 motion-safe:ease-[cubic-bezier(0.2,0,0,1)]'
 
 /**
- * The expanded rail: 224 px wide, labels beside the icons. In a narrow window it lies over the pane with a shadow,
- * and the slot keeps the pane where it was. Its width does not animate: the two forms are different markup (a pill with
- * the label under the icon, a row with the label beside it), so a width that moved would show the icons squeezed and
- * the labels cut between them, and it would run one way only.
+ * The window's width is this specimen's subject (`DESIGN.md`, "Specimens: feedback, motion and states", "A movement is
+ * drawn by the graphics processor"): the rail opens and closes by it, because the clip must follow the form the reader
+ * asked for. The mark goes on the window, in this file, where the transition is written.
+ */
+export const RAIL_WINDOW_SUBJECT = { 'data-layout-motion': 'width' } as const
+
+/** The window of the collapsed rail: 80 px wide. */
+export const COLLAPSED_WINDOW_CLASS = `${RAIL_WINDOW_CLASS} w-20`
+
+/**
+ * The window of the expanded rail: 224 px wide. In a narrow window it lies over the pane with a shadow, and the slot
+ * keeps the pane where it was.
+ */
+export const EXPANDED_WINDOW_CLASS = `${RAIL_WINDOW_CLASS} w-56 @max-md:absolute @max-md:inset-y-0 @max-md:left-0 @max-md:shadow-[8px_0_24px_rgb(0_0_0/0.55)]`
+
+/**
+ * The collapsed rail: 80 px wide, icons with their labels under them, centred. It is drawn at its own width whatever the
+ * window's, so that a window that is still opening or closing shows it whole or cut, never squeezed.
+ */
+export const COLLAPSED_RAIL_CLASS =
+  'flex h-full w-20 flex-col items-center gap-3 py-3'
+
+/**
+ * The expanded rail: 224 px wide, labels beside the icons. The two forms are different markup (a pill with the label
+ * under the icon, a row with the label beside it), so a width that moved the rail itself would show the icons squeezed
+ * and the labels cut between them. The rail therefore keeps its own width and the window in front of it moves: the form
+ * the reader asked for is drawn at once at its final size and is uncovered, or covered, by the window's edge.
  */
 export const EXPANDED_RAIL_CLASS =
-  'flex h-full w-56 flex-col items-stretch gap-3 border-r border-white/10 bg-neutral-900 px-3 py-3 @max-md:absolute @max-md:inset-y-0 @max-md:left-0 @max-md:shadow-[8px_0_24px_rgb(0_0_0/0.55)]'
+  'flex h-full w-56 flex-col items-stretch gap-3 px-3 py-3'
 
 /** The list of destinations: a column with room between the items. */
 export const DESTINATION_LIST_CLASS = 'flex flex-col gap-3'

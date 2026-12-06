@@ -1,15 +1,16 @@
 <main class="sp" id="sp-top">
   <h1>Settings: collapsible sections</h1>
   <p class="lead">
-    The sections of a small settings window are headings that fold. Opening one
-    folds the one that was open.
+    The sections of a small settings window are headings that fold. Each one
+    opens and closes on its own.
   </p>
   <div class="grid">
     <section class="cell wide">
       <h2 class="state">Rest</h2>
       <p class="note">
         Each section is a heading with an arrow. Press a heading, or Tab to it
-        and press Enter or Space: it opens and the one that was open closes.
+        and press Enter or Space: it opens or closes and no other section
+        changes, so the heading stays under the pointer.
       </p>
       <div
         class="win"
@@ -17,7 +18,7 @@
         aria-label="Fernbook settings, collapsible sections"
       >
         <div class="wh">Settings</div>
-        <details class="dsec" name="ds-sections" open>
+        <details class="dsec" open>
           <summary class="dsum">
             <span>Application</span
             ><span class="chev" aria-hidden="true"></span>
@@ -58,7 +59,7 @@
             ><button class="btn" type="button">Restore default size</button>
           </div>
         </details>
-        <details class="dsec" name="ds-sections">
+        <details class="dsec">
           <summary class="dsum">
             <span>Writing</span><span class="chev" aria-hidden="true"></span>
           </summary>
@@ -103,7 +104,7 @@
             </select></label
           >
         </details>
-        <details class="dsec" name="ds-sections">
+        <details class="dsec">
           <summary class="dsum">
             <span>Appearance</span><span class="chev" aria-hidden="true"></span>
           </summary>
@@ -141,7 +142,7 @@
             ><input class="swt" type="checkbox" role="switch"
           /></label>
         </details>
-        <details class="dsec" name="ds-sections">
+        <details class="dsec">
           <summary class="dsum">
             <span>Shortcuts</span><span class="chev" aria-hidden="true"></span>
           </summary>
@@ -418,7 +419,7 @@
             ><b>Open at login</b
             ><small>Start Fernbook when you sign in.</small></span
           ><span class="ghost"
-            ><span class="spin-ring" aria-hidden="true"></span> Saving…</span
+            ><span class="ring" aria-hidden="true"></span> Saving…</span
           ><input
             class="swt"
             type="checkbox"
@@ -611,7 +612,7 @@
     opacity: 0.5;
     cursor: not-allowed;
   }
-  .sp .spin-ring {
+  .sp .ring {
     display: inline-block;
     flex: none;
     width: 16px;
@@ -643,6 +644,9 @@
       border-color: #b3b3b3;
       background: #2c2c2c;
     }
+  }
+  .sp .seg:active {
+    background: #383838;
   }
   .sp .seg:has(input:checked) {
     border-color: #7cb7ff;
@@ -678,7 +682,7 @@
         transform: rotate(360deg);
       }
     }
-    .sp .spin-ring {
+    .sp .ring {
       animation: sp-turn 0.9s linear infinite;
     }
   }
@@ -705,6 +709,7 @@
     height: 18px;
     border-radius: 50%;
     background: #d4d4d4;
+    transform-origin: 0 50%;
   }
   .sp .swt:checked {
     border-color: #7cb7ff;
@@ -716,11 +721,11 @@
   }
   .sp .swt:active:not(:disabled)::before,
   .sp .swt.is-press::before {
-    width: 24px;
+    transform: scaleX(1.3333);
   }
   .sp .swt:checked:active:not(:disabled)::before,
   .sp .swt:checked.is-press::before {
-    transform: translateX(14px);
+    transform: translateX(14px) scaleX(1.3333);
   }
   .sp .row.is-hover .swt:not(:disabled) {
     box-shadow: 0 0 0 4px rgba(124, 183, 255, 0.4);
@@ -751,11 +756,38 @@
     opacity: 0.5;
     cursor: not-allowed;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .swt {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        box-shadow 150ms ease-out;
+    }
+    .sp .swt::before {
+      transition:
+        transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+        background-color 150ms ease-out;
+    }
+    .sp .seg {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        box-shadow 150ms ease-out;
+    }
+    .sp .btn {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out;
+    }
+    .sp label.row {
+      transition: background-color 150ms ease-out;
+    }
+  }
 
   .sp .win {
     display: grid;
     align-content: start;
-    width: min(100%, 22.5rem);
+    width: 100%;
     min-width: 0;
     border: 1px solid #4a4a4a;
     border-radius: 14px;
@@ -773,6 +805,7 @@
     padding: 0 8px 0 16px;
     border-bottom: 1px solid #333;
     font-weight: 600;
+    white-space: nowrap;
   }
   .sp .row {
     display: flex;
@@ -796,6 +829,9 @@
     .sp label.row:hover {
       background: #242424;
     }
+  }
+  .sp label.row:active:not(:has(input:disabled)) {
+    background: #2e2e2e;
   }
   .sp .txt {
     display: grid;
@@ -879,30 +915,39 @@
   .sp .dsum::-webkit-details-marker {
     display: none;
   }
+  /* The ring of a heading stands inside its row, which runs to the window's edge, so that the window's clip never cuts it. */
+  .sp .dsum:focus-visible {
+    outline-offset: -3px;
+  }
   @media (hover: hover) {
     .sp .dsum:hover {
       background: #242424;
     }
   }
+  .sp .dsum:active {
+    background: #2e2e2e;
+  }
   .sp .dsec[open] > .dsum .chev {
     transform: rotate(225deg);
   }
-
-  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
-  @media (prefers-reduced-motion: no-preference) {
-    .sp summary.dsum,
-    .sp label.row,
-    .sp button.btn {
-      transition:
-        filter 150ms ease-out,
-        background-color 150ms ease-out,
-        border-color 150ms ease-out,
-        color 150ms ease-out,
-        opacity 150ms ease-out;
-    }
+  /* A section's rows fade in as it opens and fade out as it closes; a browser without the pseudo-element opens at once. */
+  .sp .dsec::details-content {
+    opacity: 0;
   }
-
-  .sp summary.dsum:active:not(:disabled, [aria-disabled='true']) {
-    filter: brightness(0.82);
+  .sp .dsec[open]::details-content {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .dsum {
+      transition: background-color 150ms ease-out;
+    }
+    .sp .dsum .chev {
+      transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .sp .dsec::details-content {
+      transition:
+        opacity 200ms ease-out,
+        content-visibility 200ms allow-discrete;
+    }
   }
 </style>

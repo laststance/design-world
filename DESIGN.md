@@ -724,6 +724,26 @@ characters (`DW1112`).
   scripts, and for an unknown id, the page shows the first variant. Switching keeps the address in step without adding
   history.
 
+### Rows, headings and rings in a specimen
+
+What a specimen's rows, headings and introductions do when the window is narrow or a control is pressed. Held by
+`tests/site/settings.spec.ts`, `dashboard.spec.ts`, `recurring-event.spec.ts`, `bulk-action-bar.spec.ts` and
+`reading-progress.spec.ts`, with the measures of `tests/site/static-specimen-measures.ts`.
+
+- **A row that cuts an item says so.** A row of tabs, chips or segments that does not fit scrolls inside its own box,
+  fades its end edge (with end padding as wide as the fade) and shows one item half seen; a state card that shows "too
+  many" shows that cut.
+- **A heading that is pressed stays under the pointer.** Sections fold open independently, and an opened section changes
+  only what lies below its heading.
+- **A focus ring is never cut by a clipping ancestor.** A control that runs to an `overflow: hidden` edge draws its ring
+  inside it (`outline-offset: -3px`), or the edge has the room.
+- **A specimen's introduction is at most 38rem wide and at least 8px under its title.** A column of tracks ends at one
+  x: the last column of the grid is as wide as its widest label, tabular.
+- **A toolbar that swaps its content keeps its height:** the row is the same height in each of its states at 342, 390,
+  768 and 1280px, and what stands under it moves by at most 1px when something is ticked, ticked more or cleared.
+- **A band that says a page is finished reads the count:** it says "complete" only when every block is read, and
+  otherwise says how many are unread.
+
 ### The stage
 
 - A bar on top: the variants as tabs (Left, Right, Home and End move between them, once while a key is held; with a
@@ -901,12 +921,93 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   control, never above it, so that the button just pressed is still in its window. Measured as the top of what lies
   below, before and after the press, at 342, 390, 768 and 1280px: `tests/site/access-key.spec.ts`,
   `tests/site/activity-feed.spec.ts` and `tests/site/aesthetic-usability.spec.ts`.
+- **A menu that a press or a gesture opens starts closed over a page of other controls.** A variant whose menu would lie
+  open on arrival over the controls it acts on starts closed (`stillState: "closed"`): the first screen is the page, and
+  the menu is one gesture away and a named state of the key (`app-shortcut--home-screen`, whose menu covered four icon
+  names, and `the-three-dots--overflow-menu`, whose menu covered four "More actions" buttons; 80 of 573 variants arrive
+  open, 23 of them with an overlay, 3 of those a menu). A menu that is the entry's own subject and covers no other
+  control (`menu--edit`) may start open. Measured as the controls whose middle lies under a `role="menu"` on arrival, for
+  every variant that arrives open: `tests/site/review-186-specimens.spec.ts`.
+- **A phone's stage is 342px, not 390px.** The stage of an entry frames a mobile specimen at 342px (390 less the page's
+  sides and the stage's own padding), and the specimen is laid out for that width: nothing runs under a control, no name
+  breaks word by word, and no title of one line wraps. A row that cannot hold its parts at 342px wraps by the width of
+  its own panel (a container query, `specimens/calendar/class-names.ts`) or takes the key to a row of its own
+  (`specimens/virtual-keyboard/class-names.ts`), and a phone's columns are narrower and set in `text-xs`
+  (`specimens/tree-grid/class-names.ts`). Measured at 342px with a touch screen: `tests/site/review-186-specimens.spec.ts`.
+- **A region that scrolls sideways shows that more lies beyond its edge.** A code column cut through a letter says
+  nothing, and a sentence above it is read after the fact. The region fades at each edge that holds more: two sticky
+  edges of no width inside the region, each drawing a gradient to the region's ground, so that neither a scroll bar nor the
+  region's focus ring lies under a fade (a `mask` on the region would clip both). For a reader who allows motion, in a
+  browser that can drive an animation by a scroll (`animation-timeline: scroll(nearest inline)`), the left fade comes in
+  over the first 40px and the right one leaves over the last 40px; elsewhere the right one stays and the left one stays
+  out. The pattern is `specimens/blame-view/file.html` (`.track`, `.edge`). 24 of 573 variants have
+  a sideways region at 390px, none of the other 23 with a sign of this kind: they are listed in issue #249.
+  Measured: `tests/site/review-186-specimens.spec.ts`.
+- **A state change that moves a box is a transition, and what is inside never changes width on the way.** A rail that
+  opens (`specimens/navigation-rail/class-names.ts`) moves the width of its window over 250ms under `no-preference`,
+  and draws each form at its own final width inside it, so that the window uncovers it and nothing is squeezed; it is a
+  CSS transition, so that a press in the middle turns the move round from where it is. Under `reduce` it is one step.
+  A glyph that swaps with a state starts at a quarter of its size, with no opacity and 4px of blur, and settles in 300ms
+  (`specimens/copy-button/copy-icons.tsx`).
+- **A count in a sentence takes its noun in the singular at one.** "1 character", never "1 characters", in the status
+  line, the error line and the note of a paste alike: the sentences of one specimen take their count through one
+  function (`charactersWords` in `specimens/character-counter/counter-model.ts`).
 - **Focus never falls to the page body.** A control that takes itself away or goes inactive when it is pressed (a Close
   that empties a strip) hands the focus to the control that opened the thing, or to the heading that takes its place. A
   control with nothing to do stays on the Tab path as `aria-disabled`, not `disabled`, which would drop the focus.
   Measured as `document.activeElement` after the keyboard press: `tests/site/ten-foot-ui.spec.ts`.
 - Read without scripts, a specimen's page says that the specimen runs only as a script, and shows the variant's still
   in its place once the variant has one; until then it promises no picture.
+- **What a specimen says is what its pixels do** (the review of #187, groups Q and T2). A figure that a specimen states (a
+  colour, a chroma, a hue, a lightness, a distance, a limit, an angle, a count, a height, a ratio, a curve, the markup
+  it prints) is what the painted page has, and the specimen's spec reads it back from what the browser draws (a decoded
+  screenshot, a computed style, `getAnimations()`, a box), never from the source. A figure that is computed comes from
+  code under unit test, and a test holds the literals a static specimen prints to that code's output. The page says how a
+  chosen number was chosen, and a row that cannot paint a number says what it paints instead. What a specimen says an
+  engine does (how a browser paints a colour outside the screen's range) is measured in Chromium, Firefox and WebKit and
+  dated on the page, and what a standard asks is said apart from what the engines do. A comparison of two rows differs
+  in what it compares alone (the same hue, the same lightness). Code a specimen prints is what it shows: copying the
+  printed text paints the same pixels. Proof: `tests/site/chroma-gamut-specimens.spec.ts`,
+  `tests/site/palette-banding-specimens.spec.ts` and `tests/site/glass-scroll-chart-specimens.spec.ts`.
+- **A palette is judged under colour-vision simulation and in greyscale.** A specimen that shows categories states the
+  method of its simulation (Machado, Oliveira and Fernandes 2009, severity 1.0, applied in linear sRGB) and, for normal
+  vision, deuteranopia and protanopia, the least pairwise OKLab distance (times 100; under 2 reads as one colour), and
+  offers each view beside greyscale. The colours are found by a search, never by eye, and every mark carries its name
+  beside it. A claim of equal lightness states the range that the painted bars measure.
+  Proof: `tests/site/palette-banding-specimens.spec.ts`, `lib/palette-search.test.ts`, `lib/colour-vision.test.ts`.
+- **A demonstration of a blur, a grain or a banding is drawn at the size its arithmetic names, over something that
+  shows it.** A panel has a fixed height in pixels and the arithmetic prints it; simulated steps are at least 8px wide
+  and at least 3 of 255 apart in every channel; grain adds noise of mean zero in whole 8-bit levels, so that no
+  engine's rounding moves the level (the mean of the grain panel equals the smooth one within 0.5 of 255); a blur is
+  shown over a backdrop with edges (shapes, stripes or text drawn for the site), where the same panel with the effect on
+  and off differs by at least 20 of 255 a pixel, and the words on it hold 4.5:1 against the brightest pixel behind them.
+  Proof: `tests/site/palette-banding-specimens.spec.ts`, `tests/site/glass-scroll-chart-specimens.spec.ts`.
+- **A state the platform draws or hides is also drawn by the specimen.** A box that overflows shows a cut row and an edge
+  of its own where the platform hides its scrollbar until the reader scrolls, and the page says so; a box with its bar
+  hidden shows neither. A chart's marks are proportional to the figures it names (each bar is its figure's share of one
+  baseline, within 1px), a number a sentence gives (the gridlines left, a count) equals the number painted, and a control
+  that opens and closes shows a drawn mark that differs in shape, not in colour alone. A smooth shape is read at its
+  joints: a curve a label calls smooth is drawn from 60 points or more through a spline, and its spec measures the turn at
+  every joint. A rising sequence of swatches stands in one row or in equal rows, never cut with half of the second row
+  empty. Proof: `tests/site/glass-scroll-chart-specimens.spec.ts`, `tests/site/chroma-gamut-specimens.spec.ts`.
+- **A link that leads inside a specimen does not scroll the page, and a button that does something says it.** The place
+  a link leads to stands in the window's own foot, and no link moves by more than 40px at 342, 390, 768 and 1280; a
+  button that acts changes the words of a `role="status"` line (a static specimen holds the state with a popover that a
+  button opens, no script). A short specimen page keeps its heading and the control just pressed where they are,
+  whatever is chosen (`align-self: start`, or the room of the tallest choice reserved). A code listing is set so that no
+  value breaks inside (`nowrap`), at 342px too. A class name that a Tailwind utility owns (`ring`, `grid`, `container`,
+  `table`) is never a specimen's own. Proof: `tests/site/glass-scroll-chart-specimens.spec.ts`,
+  `tests/site/palette-banding-specimens.spec.ts`, `tests/site/chroma-gamut-specimens.spec.ts`.
+- **A specimen that plays once has a Replay button, and a motion under a second has a Speed choice.** Replay is a button
+  (Enter and Space work, its name never changes) that plays the thing again from its start in one press, and
+  "Four times slower" is a choice that every duration and every caption of the page follows. A caption that names a
+  timing curve names the curve the animation runs, written as CSS writes it (`cubic-bezier(0, 0, 0.2, 1)`, never
+  `ease-out` for another curve), with the length in milliseconds in use; the spec reads the running animation back. A
+  mark that says where a thing is stands where the thing is, within 0.5px, and a thing held at its start stands inside
+  its frame. A swap of two faces (a flip) draws one of its faces in every frame except within 2 degrees of edge-on: a face
+  that arrives is visible from its first frame, a face that leaves stays until the turn is over, `backface-visibility`
+  stops the one pointing away, and no `visibility` change is timed against an angle. A frame that holds nothing while its
+  thing is away names itself with a word and keeps its size. Proof: `tests/site/motion-static-specimens.spec.ts`.
 - A specimen lays out so that no box depends on a machine's own measure. The stills are recorded on one machine and
   compared on another (`tests/site/stills.spec.ts` compares each element's styles, sizes and places exactly, and the
   daily run of CI reads it on a Linux runner: that is the measure of this rule), and a box that a machine measures its
@@ -1043,6 +1144,10 @@ property filter and the three drawers (`specimens/<entry>/StateKey.tsx`). All of
   by plain classes, not by the pointer, the keyboard or the board.
 - A sample is a picture: `aria-hidden`, with nothing in it that takes focus, so that it is never a Tab stop
   (`tests/site/specimen-keyboard.spec.ts`).
+- A specimen that has states (hover, focus, press, off, open, a chosen item) carries a key that names each of them, and
+  only them: a state it does not have is not in the key (a page with no check box names no check-box state), and the key
+  stands under the stage, not in a sentence (`tests/site/reading-progress.spec.ts`, `bulk-action-bar.spec.ts`,
+  `mui-layouts-b.spec.ts`).
 
 ### Check cards
 

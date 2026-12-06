@@ -412,6 +412,10 @@
     line-height: 1.4;
     color: #b3b3b3;
   }
+  .sp > div > .lead {
+    max-width: 38rem;
+    margin-top: 8px;
+  }
   .sp .vh {
     position: absolute;
     width: 1px;
@@ -437,7 +441,7 @@
     position: relative;
   }
   .sp .mono {
-    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-family: 'Geist Mono', ui-monospace, monospace;
   }
   .sp .panel {
     border: 1px solid #2e2e2e;
@@ -521,16 +525,32 @@
     display: none;
   }
   .sp details > summary::before {
-    content: '▸';
-    color: #b3b3b3;
+    content: '';
+    flex: none;
+    width: 7px;
+    height: 7px;
+    margin: 0 3px;
+    border-right: 2px solid #b3b3b3;
+    border-bottom: 2px solid #b3b3b3;
+    transform: rotate(-45deg);
   }
   .sp details[open] > summary::before {
-    content: '▾';
+    transform: rotate(45deg);
   }
   @media (hover: hover) {
     .sp details > summary:hover {
       background: #1a1a1a;
     }
+  }
+  .sp details > summary:active {
+    background: #222;
+  }
+  /* A section's rows fade in as it opens and fade out as it closes; a browser without the pseudo-element opens at once. */
+  .sp details::details-content {
+    opacity: 0;
+  }
+  .sp details[open]::details-content {
+    opacity: 1;
   }
   .sp details > summary:focus-visible {
     outline: 3px solid #7cb7ff;
@@ -570,6 +590,9 @@
       background: #181818;
     }
   }
+  .sp .row label:active {
+    background: #222;
+  }
   .sp .row:has(input:checked) label {
     background: #1c2230;
     border-left-color: #7cb7ff;
@@ -586,6 +609,32 @@
   }
   .sp .row:has(input:checked) .next {
     display: block;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes sp-in {
+      from {
+        opacity: 0;
+      }
+    }
+    .sp .row label {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out;
+    }
+    .sp .row:has(input:checked) .next {
+      animation: sp-in 180ms ease-out;
+    }
+    .sp details > summary {
+      transition: background-color 150ms ease-out;
+    }
+    .sp details > summary::before {
+      transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .sp details::details-content {
+      transition:
+        opacity 200ms ease-out,
+        content-visibility 200ms allow-discrete;
+    }
   }
   .sp .keys {
     font-size: 0.8125rem;
@@ -626,7 +675,7 @@
     place-items: center;
     border-radius: 4px;
     color: #0b0b0b;
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 600;
     overflow: hidden;
   }
@@ -673,8 +722,10 @@
     height: 12px;
     border-radius: 3px;
   }
+  /* The last column is as wide as the widest tail (the automation chip and a three-letter age), so that every row's
+     track ends at one place. */
   .sp .row label {
-    grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) 10.25rem;
   }
   @media (max-width: 40rem) {
     .sp .row label {

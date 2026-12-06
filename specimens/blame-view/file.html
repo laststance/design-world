@@ -21,292 +21,299 @@
         role="region"
         aria-label="Blame view of timetable.js: scroll to read every line"
       >
-        <table class="blame" id="bv-table">
-          <caption>
-            timetable.js
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col" class="h-gutter">Last change</th>
-              <th scope="col" class="h-ln">Line</th>
-              <th scope="col" class="h-code">Code</th>
-            </tr>
-          </thead>
-          <tbody class="grp age-4" id="bv-g1">
-            <tr>
-              <th scope="rowgroup" rowspan="5" class="gutter">
-                <span class="who"
-                  ><span class="av" aria-hidden="true">NH</span
-                  ><span class="nm">Noor Haddad</span></span
-                >
-                <a class="msg" href="#bv-g1">Add timetable reader</a>
-                <span class="meta"
-                  ><time datetime="2023-11-14">3 years ago</time>
-                  <code class="hash">a41f9c2</code></span
-                >
-              </th>
-              <th scope="row" class="ln">1</th>
-              <td class="code">
-                <code
-                  ><span class="c"
-                    >// Reads the winter timetable and answers "what leaves
-                    next?".</span
-                  ></code
-                >
-              </td>
-            </tr>
-            <tr>
-              <th scope="row" class="ln">2</th>
-              <td class="code">
-                <code
-                  ><span class="k">import</span> { readFile }
-                  <span class="k">from</span>
-                  <span class="s">'node:fs/promises'</span></code
-                >
-              </td>
-            </tr>
-            <tr>
-              <th scope="row" class="ln">3</th>
-              <td class="code"><code></code></td>
-            </tr>
-            <tr>
-              <th scope="row" class="ln">4</th>
-              <td class="code">
-                <code
-                  ><span class="k">const</span> FILE =
-                  <span class="k">new</span> URL(<span class="s"
-                    >'./winter.json'</span
-                  >, <span class="k">import</span>.meta.url)</code
-                >
-              </td>
-            </tr>
-            <tr>
-              <th scope="row" class="ln">5</th>
-              <td class="code">
-                <code
-                  ><span class="k">const</span> MINUTES_PER_DAY = 24 * 60</code
-                >
-              </td>
-            </tr>
-          </tbody>
-          <tbody class="grp age-3" id="bv-g2">
-            <tr>
-              <th scope="rowgroup" rowspan="4" class="gutter">
-                <span class="who"
-                  ><span class="av" aria-hidden="true">TR</span
-                  ><span class="nm">Tomas Reyes</span></span
-                >
-                <a class="msg" href="#bv-g2">Add a clock helper</a>
-                <span class="meta"
-                  ><time datetime="2025-10-02">14 months ago</time>
-                  <code class="hash">7be03d1</code></span
-                >
-              </th>
-              <th scope="row" class="ln">6</th>
-              <td class="code">
-                <code
-                  ><span class="k">function</span>
-                  <span class="f">toMinutes</span>(clock) {</code
-                >
-              </td>
-            </tr>
-            <tr>
-              <th scope="row" class="ln">7</th>
-              <td class="code">
-                <code style="--i: 1">
-                  <span class="k">const</span> [hours, minutes] =
-                  clock.split(<span class="s">':'</span>).map(Number)</code
-                >
-              </td>
-            </tr>
-            <tr>
-              <th scope="row" class="ln">8</th>
-              <td class="code">
-                <code style="--i: 1">
-                  <span class="k">return</span> hours * 60 + minutes</code
-                >
-              </td>
-            </tr>
-            <tr>
-              <th scope="row" class="ln">9</th>
-              <td class="code"><code>}</code></td>
-            </tr>
-          </tbody>
-          <tbody class="grp age-2" id="bv-g3">
-            <tr>
-              <th scope="rowgroup" rowspan="2" class="gutter">
-                <span class="who"
-                  ><span class="av" aria-hidden="true">TR</span
-                  ><span class="nm">Tomas Reyes</span></span
-                >
-                <a class="msg" href="#bv-g3"
-                  >Read the file inside the function</a
-                >
-                <span class="meta"
-                  ><time datetime="2026-04-09">8 months ago</time>
-                  <code class="hash">5d77a0b</code></span
-                >
-              </th>
-              <th scope="row" class="ln">10</th>
-              <td class="code">
-                <code
-                  ><span class="k">export async function</span>
-                  <span class="f">nextCrossings</span>(now, count = 3) {</code
-                >
-              </td>
-            </tr>
-            <tr>
-              <th scope="row" class="ln">11</th>
-              <td class="code">
-                <code style="--i: 1">
-                  <span class="k">const</span> table = JSON.parse(<span
-                    class="k"
-                    >await</span
+        <div class="track">
+          <span class="edge edge-l" aria-hidden="true"></span>
+          <table class="blame" id="bv-table">
+            <caption>
+              timetable.js
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col" class="h-gutter">Last change</th>
+                <th scope="col" class="h-ln">Line</th>
+                <th scope="col" class="h-code">Code</th>
+              </tr>
+            </thead>
+            <tbody class="grp age-4" id="bv-g1">
+              <tr>
+                <th scope="rowgroup" rowspan="5" class="gutter">
+                  <span class="who"
+                    ><span class="av" aria-hidden="true">NH</span
+                    ><span class="nm">Noor Haddad</span></span
                   >
-                  readFile(FILE, <span class="s">'utf8'</span>))</code
-                >
-              </td>
-            </tr>
-          </tbody>
-          <tbody class="grp age-1" id="bv-g4">
-            <tr>
-              <th scope="rowgroup" rowspan="2" class="gutter">
-                <span class="who"
-                  ><span class="av" aria-hidden="true">YA</span
-                  ><span class="nm">Yuki Aalto</span></span
-                >
-                <a class="msg" href="#bv-g4">Fix the Friday off-by-one</a>
-                <span class="meta"
-                  ><time datetime="2026-11-13">3 weeks ago</time>
-                  <code class="hash">e5902aa</code></span
-                >
-              </th>
-              <th scope="row" class="ln">12</th>
-              <td class="code">
-                <code style="--i: 1">
-                  <span class="k">const</span> dayIndex = (now.getDay() + 6) % 7
-                  <span class="c">// Monday is 0</span></code
-                >
-              </td>
-            </tr>
-            <tr>
-              <th scope="row" class="ln">13</th>
-              <td class="code">
-                <code style="--i: 1">
-                  <span class="k">const</span> today = table.days[dayIndex] ??
-                  []</code
-                >
-              </td>
-            </tr>
-          </tbody>
-          <tbody class="grp age-0" id="bv-g5">
-            <tr>
-              <th scope="rowgroup" rowspan="6" class="gutter">
-                <span class="who"
-                  ><span class="av" aria-hidden="true">NH</span
-                  ><span class="nm">Noor Haddad</span></span
-                >
-                <a class="msg" href="#bv-g5">Sort by departure time</a>
-                <span class="meta"
-                  ><time datetime="2026-12-03">2 days ago</time>
-                  <code class="hash">c30a8e6</code></span
-                >
-              </th>
-              <th scope="row" class="ln">14</th>
-              <td class="code">
-                <code style="--i: 1">
-                  <span class="k">const</span> nowMinutes = now.getHours() * 60
-                  + now.getMinutes()</code
-                >
-              </td>
-            </tr>
-            <tr>
-              <th scope="row" class="ln">15</th>
-              <td class="code">
-                <code style="--i: 1"> <span class="k">return</span> today</code>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row" class="ln">16</th>
-              <td class="code">
-                <code style="--i: 2">
-                  .filter((trip) =&gt; toMinutes(trip.leaves) &gt;= nowMinutes
-                  &amp;&amp; !trip.notes?.includes(<span class="s"
-                    >'cancelled by the harbour office because of the tide table
-                    revision'</span
-                  >))</code
-                >
-              </td>
-            </tr>
-            <tr>
-              <th scope="row" class="ln">17</th>
-              <td class="code">
-                <code style="--i: 2">
-                  .sort((first, second) =&gt; toMinutes(first.leaves) -
-                  toMinutes(second.leaves))</code
-                >
-              </td>
-            </tr>
-            <tr>
-              <th scope="row" class="ln">18</th>
-              <td class="code">
-                <code style="--i: 2"> .slice(0, count)</code>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row" class="ln">19</th>
-              <td class="code"><code>}</code></td>
-            </tr>
-          </tbody>
-          <tbody class="grp age-4" id="bv-g6">
-            <tr>
-              <th scope="rowgroup" rowspan="2" class="gutter">
-                <span class="who"
-                  ><span class="av" aria-hidden="true">NH</span
-                  ><span class="nm">Noor Haddad</span></span
-                >
-                <a class="msg" href="#bv-g6">Add timetable reader</a>
-                <span class="meta"
-                  ><time datetime="2023-11-14">3 years ago</time>
-                  <code class="hash">a41f9c2</code></span
-                >
-              </th>
-              <th scope="row" class="ln">20</th>
-              <td class="code"><code></code></td>
-            </tr>
-            <tr>
-              <th scope="row" class="ln">21</th>
-              <td class="code">
-                <code><span class="k">export</span> { toMinutes }</code>
-              </td>
-            </tr>
-          </tbody>
-          <tbody class="grp fresh" id="bv-g7">
-            <tr>
-              <th scope="rowgroup" rowspan="2" class="gutter">
-                <span class="nm">Not committed yet</span>
-                <span class="meta">Changes in your working copy</span>
-              </th>
-              <th scope="row" class="ln">22</th>
-              <td class="code">
-                <code
-                  ><span class="c"
-                    >// TODO: skip crossings that are cancelled</span
-                  ></code
-                >
-              </td>
-            </tr>
-            <tr>
-              <th scope="row" class="ln">23</th>
-              <td class="code">
-                <code
-                  ><span class="k">export const</span> CANCELLED =
-                  <span class="k">new</span> Set()</code
-                >
-              </td>
-            </tr>
-          </tbody>
-        </table>
+                  <a class="msg" href="#bv-g1">Add timetable reader</a>
+                  <span class="meta"
+                    ><time datetime="2023-11-14">3 years ago</time>
+                    <code class="hash">a41f9c2</code></span
+                  >
+                </th>
+                <th scope="row" class="ln">1</th>
+                <td class="code">
+                  <code
+                    ><span class="c"
+                      >// Reads the winter timetable and answers "what leaves
+                      next?".</span
+                    ></code
+                  >
+                </td>
+              </tr>
+              <tr>
+                <th scope="row" class="ln">2</th>
+                <td class="code">
+                  <code
+                    ><span class="k">import</span> { readFile }
+                    <span class="k">from</span>
+                    <span class="s">'node:fs/promises'</span></code
+                  >
+                </td>
+              </tr>
+              <tr>
+                <th scope="row" class="ln">3</th>
+                <td class="code"><code></code></td>
+              </tr>
+              <tr>
+                <th scope="row" class="ln">4</th>
+                <td class="code">
+                  <code
+                    ><span class="k">const</span> FILE =
+                    <span class="k">new</span> URL(<span class="s"
+                      >'./winter.json'</span
+                    >, <span class="k">import</span>.meta.url)</code
+                  >
+                </td>
+              </tr>
+              <tr>
+                <th scope="row" class="ln">5</th>
+                <td class="code">
+                  <code
+                    ><span class="k">const</span> MINUTES_PER_DAY = 24 *
+                    60</code
+                  >
+                </td>
+              </tr>
+            </tbody>
+            <tbody class="grp age-3" id="bv-g2">
+              <tr>
+                <th scope="rowgroup" rowspan="4" class="gutter">
+                  <span class="who"
+                    ><span class="av" aria-hidden="true">TR</span
+                    ><span class="nm">Tomas Reyes</span></span
+                  >
+                  <a class="msg" href="#bv-g2">Add a clock helper</a>
+                  <span class="meta"
+                    ><time datetime="2025-10-02">14 months ago</time>
+                    <code class="hash">7be03d1</code></span
+                  >
+                </th>
+                <th scope="row" class="ln">6</th>
+                <td class="code">
+                  <code
+                    ><span class="k">function</span>
+                    <span class="f">toMinutes</span>(clock) {</code
+                  >
+                </td>
+              </tr>
+              <tr>
+                <th scope="row" class="ln">7</th>
+                <td class="code">
+                  <code style="--i: 1">
+                    <span class="k">const</span> [hours, minutes] =
+                    clock.split(<span class="s">':'</span>).map(Number)</code
+                  >
+                </td>
+              </tr>
+              <tr>
+                <th scope="row" class="ln">8</th>
+                <td class="code">
+                  <code style="--i: 1">
+                    <span class="k">return</span> hours * 60 + minutes</code
+                  >
+                </td>
+              </tr>
+              <tr>
+                <th scope="row" class="ln">9</th>
+                <td class="code"><code>}</code></td>
+              </tr>
+            </tbody>
+            <tbody class="grp age-2" id="bv-g3">
+              <tr>
+                <th scope="rowgroup" rowspan="2" class="gutter">
+                  <span class="who"
+                    ><span class="av" aria-hidden="true">TR</span
+                    ><span class="nm">Tomas Reyes</span></span
+                  >
+                  <a class="msg" href="#bv-g3"
+                    >Read the file inside the function</a
+                  >
+                  <span class="meta"
+                    ><time datetime="2026-04-09">8 months ago</time>
+                    <code class="hash">5d77a0b</code></span
+                  >
+                </th>
+                <th scope="row" class="ln">10</th>
+                <td class="code">
+                  <code
+                    ><span class="k">export async function</span>
+                    <span class="f">nextCrossings</span>(now, count = 3) {</code
+                  >
+                </td>
+              </tr>
+              <tr>
+                <th scope="row" class="ln">11</th>
+                <td class="code">
+                  <code style="--i: 1">
+                    <span class="k">const</span> table = JSON.parse(<span
+                      class="k"
+                      >await</span
+                    >
+                    readFile(FILE, <span class="s">'utf8'</span>))</code
+                  >
+                </td>
+              </tr>
+            </tbody>
+            <tbody class="grp age-1" id="bv-g4">
+              <tr>
+                <th scope="rowgroup" rowspan="2" class="gutter">
+                  <span class="who"
+                    ><span class="av" aria-hidden="true">YA</span
+                    ><span class="nm">Yuki Aalto</span></span
+                  >
+                  <a class="msg" href="#bv-g4">Fix the Friday off-by-one</a>
+                  <span class="meta"
+                    ><time datetime="2026-11-13">3 weeks ago</time>
+                    <code class="hash">e5902aa</code></span
+                  >
+                </th>
+                <th scope="row" class="ln">12</th>
+                <td class="code">
+                  <code style="--i: 1">
+                    <span class="k">const</span> dayIndex = (now.getDay() + 6) %
+                    7 <span class="c">// Monday is 0</span></code
+                  >
+                </td>
+              </tr>
+              <tr>
+                <th scope="row" class="ln">13</th>
+                <td class="code">
+                  <code style="--i: 1">
+                    <span class="k">const</span> today = table.days[dayIndex] ??
+                    []</code
+                  >
+                </td>
+              </tr>
+            </tbody>
+            <tbody class="grp age-0" id="bv-g5">
+              <tr>
+                <th scope="rowgroup" rowspan="6" class="gutter">
+                  <span class="who"
+                    ><span class="av" aria-hidden="true">NH</span
+                    ><span class="nm">Noor Haddad</span></span
+                  >
+                  <a class="msg" href="#bv-g5">Sort by departure time</a>
+                  <span class="meta"
+                    ><time datetime="2026-12-03">2 days ago</time>
+                    <code class="hash">c30a8e6</code></span
+                  >
+                </th>
+                <th scope="row" class="ln">14</th>
+                <td class="code">
+                  <code style="--i: 1">
+                    <span class="k">const</span> nowMinutes = now.getHours() *
+                    60 + now.getMinutes()</code
+                  >
+                </td>
+              </tr>
+              <tr>
+                <th scope="row" class="ln">15</th>
+                <td class="code">
+                  <code style="--i: 1">
+                    <span class="k">return</span> today</code
+                  >
+                </td>
+              </tr>
+              <tr>
+                <th scope="row" class="ln">16</th>
+                <td class="code">
+                  <code style="--i: 2">
+                    .filter((trip) =&gt; toMinutes(trip.leaves) &gt;= nowMinutes
+                    &amp;&amp; !trip.notes?.includes(<span class="s"
+                      >'cancelled by the harbour office because of the tide
+                      table revision'</span
+                    >))</code
+                  >
+                </td>
+              </tr>
+              <tr>
+                <th scope="row" class="ln">17</th>
+                <td class="code">
+                  <code style="--i: 2">
+                    .sort((first, second) =&gt; toMinutes(first.leaves) -
+                    toMinutes(second.leaves))</code
+                  >
+                </td>
+              </tr>
+              <tr>
+                <th scope="row" class="ln">18</th>
+                <td class="code">
+                  <code style="--i: 2"> .slice(0, count)</code>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row" class="ln">19</th>
+                <td class="code"><code>}</code></td>
+              </tr>
+            </tbody>
+            <tbody class="grp age-4" id="bv-g6">
+              <tr>
+                <th scope="rowgroup" rowspan="2" class="gutter">
+                  <span class="who"
+                    ><span class="av" aria-hidden="true">NH</span
+                    ><span class="nm">Noor Haddad</span></span
+                  >
+                  <a class="msg" href="#bv-g6">Add timetable reader</a>
+                  <span class="meta"
+                    ><time datetime="2023-11-14">3 years ago</time>
+                    <code class="hash">a41f9c2</code></span
+                  >
+                </th>
+                <th scope="row" class="ln">20</th>
+                <td class="code"><code></code></td>
+              </tr>
+              <tr>
+                <th scope="row" class="ln">21</th>
+                <td class="code">
+                  <code><span class="k">export</span> { toMinutes }</code>
+                </td>
+              </tr>
+            </tbody>
+            <tbody class="grp fresh" id="bv-g7">
+              <tr>
+                <th scope="rowgroup" rowspan="2" class="gutter">
+                  <span class="nm">Not committed yet</span>
+                  <span class="meta">Changes in your working copy</span>
+                </th>
+                <th scope="row" class="ln">22</th>
+                <td class="code">
+                  <code
+                    ><span class="c"
+                      >// TODO: skip crossings that are cancelled</span
+                    ></code
+                  >
+                </td>
+              </tr>
+              <tr>
+                <th scope="row" class="ln">23</th>
+                <td class="code">
+                  <code
+                    ><span class="k">export const</span> CANCELLED =
+                    <span class="k">new</span> Set()</code
+                  >
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <span class="edge edge-r" aria-hidden="true"></span>
+        </div>
       </div>
       <p class="note">
         Press Tab to reach the file, then scroll it with the arrow keys: down
@@ -342,102 +349,108 @@
         role="region"
         aria-label="States of a group of lines, shown one after another"
       >
-        <table class="blame" id="bv-table-states">
-          <caption>
-            Four groups of two lines each
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col" class="h-gutter">Last change</th>
-              <th scope="col" class="h-ln">Line</th>
-              <th scope="col" class="h-code">Code</th>
-            </tr>
-          </thead>
-          <tbody class="grp age-3" id="bv-s-rest">
-            <tr>
-              <th scope="rowgroup" rowspan="2" class="gutter">
-                <span class="who"
-                  ><span class="av" aria-hidden="true">TR</span
-                  ><span class="nm">Tomas Reyes</span></span
-                >
-                <a class="msg" href="#bv-s-rest">Resting</a>
-                <span class="meta"
-                  ><time datetime="2025-10-02">14 months ago</time>
-                  <code class="hash">7be03d1</code></span
-                >
-              </th>
-              <th scope="row" class="ln">1</th>
-              <td class="code"><code>const a = 1</code></td>
-            </tr>
-            <tr>
-              <th scope="row" class="ln">2</th>
-              <td class="code"><code>const b = 2</code></td>
-            </tr>
-          </tbody>
-          <tbody class="grp age-3 is-hover" id="bv-s-hover">
-            <tr>
-              <th scope="rowgroup" rowspan="2" class="gutter">
-                <span class="who"
-                  ><span class="av" aria-hidden="true">TR</span
-                  ><span class="nm">Tomas Reyes</span></span
-                >
-                <a class="msg" href="#bv-s-hover">Hover held</a>
-                <span class="meta"
-                  ><time datetime="2025-10-02">14 months ago</time>
-                  <code class="hash">7be03d1</code></span
-                >
-              </th>
-              <th scope="row" class="ln">3</th>
-              <td class="code"><code>const c = 3</code></td>
-            </tr>
-            <tr>
-              <th scope="row" class="ln">4</th>
-              <td class="code"><code>const d = 4</code></td>
-            </tr>
-          </tbody>
-          <tbody class="grp age-3 is-selected" id="bv-s-selected">
-            <tr>
-              <th scope="rowgroup" rowspan="2" class="gutter">
-                <span class="who"
-                  ><span class="av" aria-hidden="true">TR</span
-                  ><span class="nm">Tomas Reyes</span></span
-                >
-                <a class="msg" href="#bv-s-selected">Selected held</a>
-                <span class="meta"
-                  ><time datetime="2025-10-02">14 months ago</time>
-                  <code class="hash">7be03d1</code></span
-                >
-              </th>
-              <th scope="row" class="ln">5</th>
-              <td class="code"><code>const e = 5</code></td>
-            </tr>
-            <tr>
-              <th scope="row" class="ln">6</th>
-              <td class="code"><code>const f = 6</code></td>
-            </tr>
-          </tbody>
-          <tbody class="grp age-3" id="bv-s-focus">
-            <tr>
-              <th scope="rowgroup" rowspan="2" class="gutter">
-                <span class="who"
-                  ><span class="av" aria-hidden="true">TR</span
-                  ><span class="nm">Tomas Reyes</span></span
-                >
-                <a inert class="msg is-focus" href="#bv-s-focus">Focus held</a>
-                <span class="meta"
-                  ><time datetime="2025-10-02">14 months ago</time>
-                  <code class="hash">7be03d1</code></span
-                >
-              </th>
-              <th scope="row" class="ln">7</th>
-              <td class="code"><code>const g = 7</code></td>
-            </tr>
-            <tr>
-              <th scope="row" class="ln">8</th>
-              <td class="code"><code>const h = 8</code></td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="track">
+          <span class="edge edge-l" aria-hidden="true"></span>
+          <table class="blame" id="bv-table-states">
+            <caption>
+              Four groups of two lines each
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col" class="h-gutter">Last change</th>
+                <th scope="col" class="h-ln">Line</th>
+                <th scope="col" class="h-code">Code</th>
+              </tr>
+            </thead>
+            <tbody class="grp age-3" id="bv-s-rest">
+              <tr>
+                <th scope="rowgroup" rowspan="2" class="gutter">
+                  <span class="who"
+                    ><span class="av" aria-hidden="true">TR</span
+                    ><span class="nm">Tomas Reyes</span></span
+                  >
+                  <a class="msg" href="#bv-s-rest">Resting</a>
+                  <span class="meta"
+                    ><time datetime="2025-10-02">14 months ago</time>
+                    <code class="hash">7be03d1</code></span
+                  >
+                </th>
+                <th scope="row" class="ln">1</th>
+                <td class="code"><code>const a = 1</code></td>
+              </tr>
+              <tr>
+                <th scope="row" class="ln">2</th>
+                <td class="code"><code>const b = 2</code></td>
+              </tr>
+            </tbody>
+            <tbody class="grp age-3 is-hover" id="bv-s-hover">
+              <tr>
+                <th scope="rowgroup" rowspan="2" class="gutter">
+                  <span class="who"
+                    ><span class="av" aria-hidden="true">TR</span
+                    ><span class="nm">Tomas Reyes</span></span
+                  >
+                  <a class="msg" href="#bv-s-hover">Hover held</a>
+                  <span class="meta"
+                    ><time datetime="2025-10-02">14 months ago</time>
+                    <code class="hash">7be03d1</code></span
+                  >
+                </th>
+                <th scope="row" class="ln">3</th>
+                <td class="code"><code>const c = 3</code></td>
+              </tr>
+              <tr>
+                <th scope="row" class="ln">4</th>
+                <td class="code"><code>const d = 4</code></td>
+              </tr>
+            </tbody>
+            <tbody class="grp age-3 is-selected" id="bv-s-selected">
+              <tr>
+                <th scope="rowgroup" rowspan="2" class="gutter">
+                  <span class="who"
+                    ><span class="av" aria-hidden="true">TR</span
+                    ><span class="nm">Tomas Reyes</span></span
+                  >
+                  <a class="msg" href="#bv-s-selected">Selected held</a>
+                  <span class="meta"
+                    ><time datetime="2025-10-02">14 months ago</time>
+                    <code class="hash">7be03d1</code></span
+                  >
+                </th>
+                <th scope="row" class="ln">5</th>
+                <td class="code"><code>const e = 5</code></td>
+              </tr>
+              <tr>
+                <th scope="row" class="ln">6</th>
+                <td class="code"><code>const f = 6</code></td>
+              </tr>
+            </tbody>
+            <tbody class="grp age-3" id="bv-s-focus">
+              <tr>
+                <th scope="rowgroup" rowspan="2" class="gutter">
+                  <span class="who"
+                    ><span class="av" aria-hidden="true">TR</span
+                    ><span class="nm">Tomas Reyes</span></span
+                  >
+                  <a inert class="msg is-focus" href="#bv-s-focus"
+                    >Focus held</a
+                  >
+                  <span class="meta"
+                    ><time datetime="2025-10-02">14 months ago</time>
+                    <code class="hash">7be03d1</code></span
+                  >
+                </th>
+                <th scope="row" class="ln">7</th>
+                <td class="code"><code>const g = 7</code></td>
+              </tr>
+              <tr>
+                <th scope="row" class="ln">8</th>
+                <td class="code"><code>const h = 8</code></td>
+              </tr>
+            </tbody>
+          </table>
+          <span class="edge edge-r" aria-hidden="true"></span>
+        </div>
       </div>
       <p class="note">
         Resting, hover, selected (a press on the message selects its group) and
@@ -738,6 +751,85 @@
     outline-offset: 2px;
   }
 
+  /*
+   * The fade at each edge of the region that holds more. The track is as wide as the table and holds two edges of no
+   * width, which stick to the left and the right of the region's own window (a sticky box moves with the scroll and stays
+   * inside it, so a scrollbar and the region's focus ring are never under a fade). A fade is a gradient to the region's
+   * ground, which is what a mask would show.
+   */
+  .sp .track {
+    display: flex;
+    min-width: 100%;
+    width: max-content;
+  }
+  .sp .track .blame {
+    flex: 1 0 auto;
+    width: auto;
+  }
+  .sp .edge {
+    position: sticky;
+    z-index: 3;
+    flex: 0 0 0;
+    pointer-events: none;
+  }
+  .sp .edge::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 40px;
+  }
+  .sp .edge-l {
+    left: 0;
+    /* The file starts at its left edge: nothing lies before it. */
+    opacity: 0;
+  }
+  .sp .edge-l::before {
+    left: 0;
+    background: linear-gradient(to right, #0c0c0c, rgba(12, 12, 12, 0));
+  }
+  .sp .edge-r {
+    right: 0;
+    /* The table is wider than the region at every width of the page (46rem against less), so more lies on the right. */
+    opacity: 1;
+  }
+  .sp .edge-r::before {
+    right: 0;
+    background: linear-gradient(to left, #0c0c0c, rgba(12, 12, 12, 0));
+  }
+  /* A reader who allows motion has the fades follow the scroll: the left one comes in over the first 40px, the right one
+     leaves over the last 40px. Elsewhere the right one stays, and the left one stays out. */
+  @keyframes bv-edge-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes bv-edge-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .sp .edge-l {
+        animation: bv-edge-in linear both;
+        animation-timeline: scroll(nearest inline);
+        animation-range: 0 40px;
+      }
+      .sp .edge-r {
+        animation: bv-edge-out linear both;
+        animation-timeline: scroll(nearest inline);
+        animation-range: calc(100% - 40px) 100%;
+      }
+    }
+  }
+
   /* The hint of the scrolling file stands only where the code lies past the window's edge. */
   .sp .hint {
     display: none;
@@ -754,26 +846,5 @@
     .sp .gutter::before {
       width: 8rem;
     }
-  }
-
-  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
-  @media (hover: hover) {
-    .sp a.msg:hover:not(:disabled, [aria-disabled='true']) {
-      filter: brightness(1.12);
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .sp a.msg {
-      transition:
-        filter 150ms ease-out,
-        background-color 150ms ease-out,
-        border-color 150ms ease-out,
-        color 150ms ease-out,
-        opacity 150ms ease-out;
-    }
-  }
-
-  .sp a.msg:active:not(:disabled, [aria-disabled='true']) {
-    filter: brightness(0.82);
   }
 </style>

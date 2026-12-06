@@ -29,7 +29,7 @@
       >
     </div>
   </fieldset>
-  <div class="grid">
+  <div class="cells">
     <section class="cell">
       <h2 class="state">A smooth sweep</h2>
       <div
@@ -118,11 +118,11 @@ background: conic-gradient(
     <section class="cell">
       <h2 class="state">A ring: the same hard stop with the middle cut out</h2>
       <div
-        class="spin-ring"
+        class="progress-dial"
         role="img"
         aria-label="A progress ring, 72 percent complete"
       >
-        <span class="ring-text" aria-hidden="true">72%</span>
+        <span class="progress-dial-text" aria-hidden="true">72%</span>
       </div>
       <p class="note">
         One hard stop at 72% and a radial mask that cuts out the middle. The
@@ -165,7 +165,7 @@ background: conic-gradient(
     max-width: 37.75rem;
     color: #b3b3b3;
   }
-  .sp .grid {
+  .sp .cells {
     display: grid;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
@@ -283,7 +283,7 @@ background: conic-gradient(
     outline-offset: 2px;
   }
   .sp .opt span::before {
-    content: '' / '';
+    content: '' / '\25CB  ';
     display: inline-block;
     width: 12px;
     height: 12px;
@@ -293,15 +293,15 @@ background: conic-gradient(
     vertical-align: -1px;
   }
   .sp .opt input:checked + span::before {
-    content: '' / '';
+    content: '' / '\25CF  ';
     background: currentColor;
   }
   .sp .opt.chk span::before {
-    content: '' / '';
+    content: '' / '\25A1  ';
     border-radius: 2px;
   }
   .sp .opt.chk input:checked + span::before {
-    content: '' / '';
+    content: '' / '\25A0  ';
     background: currentColor;
   }
 
@@ -441,13 +441,13 @@ background: conic-gradient(
   }
 
   /* A progress ring: a hard stop and a mask that cuts out the middle. */
-  .sp .spin-ring {
+  .sp .progress-dial {
     position: relative;
     width: 8rem;
     height: 8rem;
     margin: 4px auto;
   }
-  .sp .spin-ring::before {
+  .sp .progress-dial::before {
     content: '';
     position: absolute;
     inset: 0;
@@ -460,7 +460,7 @@ background: conic-gradient(
     );
     mask: radial-gradient(circle closest-side, transparent 66%, #000 67%);
   }
-  .sp .ring-text {
+  .sp .progress-dial-text {
     position: absolute;
     inset: 0;
     display: flex;
@@ -468,26 +468,5 @@ background: conic-gradient(
     justify-content: center;
     font-size: 1.25rem;
     font-weight: 600;
-  }
-
-  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
-  @media (hover: hover) {
-    .sp label.opt:hover:not(:has(input:disabled, input[aria-disabled='true'])) {
-      filter: brightness(1.12);
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .sp label.opt {
-      transition:
-        filter 150ms ease-out,
-        background-color 150ms ease-out,
-        border-color 150ms ease-out,
-        color 150ms ease-out,
-        opacity 150ms ease-out;
-    }
-  }
-
-  .sp label.opt:active:not(:has(input:disabled, input[aria-disabled='true'])) {
-    filter: brightness(0.82);
   }
 </style>

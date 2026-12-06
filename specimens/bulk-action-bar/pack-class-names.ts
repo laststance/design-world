@@ -40,9 +40,35 @@ export const PACK_FIELD_CLASS =
 /** The toolbar: the search, the shelf filter and, in some variants, the master check box, on one line. */
 export const PACK_TOOLBAR_CLASS = 'flex min-h-14 items-center gap-2'
 
-/** The row that swaps: the master check box, then either the toolbar's fields or the count and the actions. */
+/**
+ * The row that swaps: the master check box, then either the toolbar's fields or the count and the actions. Below 768 px
+ * it has two lines in both of its states (the search and the shelf, or the count and the actions), so that its height is
+ * the same and nothing under it moves; from 768 px it has one.
+ */
 export const PACK_SWAP_ROW_CLASS =
   'flex min-h-14 flex-wrap items-center gap-2 rounded-lg border border-white/10 bg-neutral-900 px-2 py-1'
+
+/** The words of the swapped row: as tall as a control, so that the row's first line keeps the search's height. */
+export const PACK_SWAP_TEXT_CLASS =
+  'flex h-10 any-pointer-coarse:h-11 min-w-0 flex-1 flex-col justify-center'
+
+/** The count, or the delete question, of the swapped row. */
+export const PACK_SWAP_COUNT_CLASS =
+  'text-sm leading-5 font-semibold text-neutral-50'
+
+/** What the delete will do, under its question in the swapped row. */
+export const PACK_SWAP_NOTE_CLASS = 'text-xs leading-4 text-neutral-300'
+
+/** The actions of the swapped row: the row's second line below 768 px, and part of its one line from there. */
+export const PACK_SWAP_ACTIONS_CLASS =
+  'flex items-center gap-2 max-md:basis-full md:contents'
+
+/** The column of a bulk-selection page: the title, the sentence, the list and the key, with room at the sides. */
+export const PACK_PAGE_CLASS =
+  'mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 pt-6 text-neutral-100 md:px-6'
+
+/** The sentence under the page's title: 16 px, and at most 38 rem wide. */
+export const PACK_LEAD_CLASS = 'max-w-[38rem] text-base text-neutral-300'
 
 /** The header of a sticky list: it stays at the top of the scroll area under the toolbar. */
 export const PACK_STICKY_HEADER_CLASS =
@@ -54,14 +80,17 @@ export const PACK_STICKY_TOOLBAR_CLASS =
 
 /** The sort button of a header: the word "Name" and an arrow. */
 export const PACK_SORT_CLASS =
-  'inline-flex h-10 any-pointer-coarse:h-11 items-center gap-1 rounded-md px-2 text-xs font-semibold tracking-wide text-neutral-200 uppercase hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-10 any-pointer-coarse:h-11 items-center gap-1 rounded-md px-2 text-xs font-semibold tracking-wide text-neutral-200 uppercase hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
 /** The count of a header, at its right edge. */
 export const PACK_COUNT_RIGHT_CLASS = 'ml-auto text-xs text-neutral-300'
 
-/** The chip that says which search and shelf the count belongs to while the toolbar is swapped. */
+/**
+ * The chip that says which search and shelf the count belongs to while the toolbar is swapped. It is one line of 16 px,
+ * and a search that is longer than the room is cut with an ellipsis (its words are the chip's `title`).
+ */
 export const PACK_CONTEXT_CHIP_CLASS =
-  'rounded-full border border-white/20 px-2 py-0.5 text-xs text-neutral-200'
+  'min-w-0 max-w-full self-start truncate rounded-full border border-white/20 px-2 py-px text-xs leading-4 text-neutral-200 md:self-auto'
 
 /** The banner of the smart select: one line over the list, with two buttons. */
 export const PACK_BANNER_CLASS =
@@ -75,15 +104,20 @@ export const PACK_KEY_HINT_CLASS =
   'inline-block pl-2 text-xs font-normal text-neutral-300'
 
 /** A text button of a banner or a status line: 44 px on a touch screen, with an underline so that it reads as a button. */
-export const PACK_TEXT_BUTTON_CLASS = `${PACK_UNDERLINED_CLASS} inline-flex h-10 any-pointer-coarse:h-11 items-center rounded-md px-2 text-sm font-medium text-neutral-50 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150`
+export const PACK_TEXT_BUTTON_CLASS = `${PACK_UNDERLINED_CLASS} inline-flex h-10 any-pointer-coarse:h-11 items-center rounded-md px-2 text-sm font-medium text-neutral-50 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white`
 
 /** The inspector's row: a pack the pointer or the keyboard can select, with no check box. */
 export const PACK_OPTION_CLASS =
-  'flex min-h-14 cursor-default select-none items-center gap-3 border-b border-l-2 border-white/10 border-l-transparent px-3 outline-0 last:border-b-0 hover:bg-white/5 active:bg-white/15 aria-selected:border-l-white aria-selected:bg-white/10 aria-selected:hover:bg-white/15 aria-selected:active:bg-white/20 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'flex min-h-14 cursor-default select-none items-center gap-3 border-b border-l-2 border-white/10 border-l-transparent px-3 outline-0 last:border-b-0 max-md:scroll-mb-56 hover:bg-white/5 active:bg-white/15 aria-selected:border-l-white aria-selected:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
-/** The inspector: the panel beside the list that says what the selection is and what can be done to it. */
+/**
+ * The inspector: the panel beside the list that says what the selection is and what can be done to it. From 768 px it is
+ * a column beside the list. Below 768 px it is a sheet at the foot of the window (`sticky`), so that the result of a tap
+ * on a pack is in sight where the finger is, however far down the list the pack stands; it is at most half the window
+ * high, and scrolls inside itself beyond that.
+ */
 export const PACK_INSPECTOR_CLASS =
-  'flex min-h-48 flex-col gap-3 rounded-lg border border-white/10 bg-neutral-900 p-3'
+  'flex flex-col gap-2 rounded-lg border border-white/10 bg-neutral-900 p-3 md:min-h-48 md:gap-3 max-md:sticky max-md:bottom-2 max-md:z-10 max-md:max-h-[50dvh] max-md:overflow-y-auto max-md:shadow-[0_8px_32px_rgb(0_0_0/0.7)]'
 
 /** The status line under the inspector's list. */
 export const PACK_STATUS_LINE_CLASS =
@@ -91,7 +125,7 @@ export const PACK_STATUS_LINE_CLASS =
 
 /** The small remove button of an inspector's member row: a cross with a 44 px target. */
 export const PACK_REMOVE_CLASS =
-  'relative inline-flex size-6 shrink-0 items-center justify-center rounded text-neutral-200 after:absolute after:-inset-2.5 after:content-[""] hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'relative inline-flex size-6 shrink-0 items-center justify-center rounded text-neutral-200 after:absolute after:-inset-2.5 after:content-[""] hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
 /** The layout of the inspector's page: the list and the inspector side by side from 768 px up, one over the other below. */
 export const PACK_SPLIT_CLASS =
