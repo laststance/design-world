@@ -191,6 +191,7 @@
     "specimens/character-counter/CrewNote.tsx",
     "specimens/inline-edit/ProjectDetails.tsx",
     "specimens/navigation-rail/NavigationRail.tsx",
+    "specimens/bottom-navigation/BottomNavigation.tsx",
     "specimens/virtual-keyboard/OnScreenKeyboard.tsx",
     "specimens/copy-button/CodeAndLinks.tsx",
     "specimens/alert-dialog/ErrorAndDiscard.tsx",
