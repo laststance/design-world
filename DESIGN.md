@@ -2280,7 +2280,9 @@ start` on each card for the moment of a measure and reads how much shorter it is
 min-width: max-content`: the basis is huge under the row's own width, so that each choice takes a line of its own, and
   nothing from it on); a set of cards is a flex box whose cards take the basis the same way, or a grid with one column and a
   container query on the card that holds it for the count of columns that divides it (four directions: two by two, then four in
-  a row). The shared choice switch (`RadioRow`) measures the width of one row of its choices and stacks them in one column
+  a row). A choice that never shrinks (`shrink-0`) stood 34,000px wide in a column, and one with a minimum (`min-w-11`,
+  `min-width: 44px`) lost it to `min-width: max-content`: the row's rule gives its choices `shrink` and leaves a minimum of
+  44px alone (`tests/site/specimen-keyboard.spec.ts`, `tests/site/touch.spec.ts`). The shared choice switch (`RadioRow`) measures the width of one row of its choices and stacks them in one column
   (`data-stacked`, the track's corner at 27px) where the row that holds it is narrower. A word of a control never breaks
   inside itself to make a row fit (`overflow-wrap: anywhere` on a card let a shrunk label break "Delivered" and "Week").
   The boxes of a diagram, set by hand in a lane and a row of their own (the spans of the trace viewer), are no set of
