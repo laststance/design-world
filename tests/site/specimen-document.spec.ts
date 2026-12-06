@@ -630,7 +630,7 @@ test(
     expect(wrong).toEqual({
       code: ['code'],
       chip: ['span.chip'],
-      baselineRow: ['div.row'],
+      baselineRow: ['div'],
     })
     expect(right).toEqual({ code: [], chip: [], baselineRow: [] })
   },

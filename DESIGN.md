@@ -1361,8 +1361,9 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
     `specimens/inline-validation` stood at 14px on a 20px line: the line was two pixels taller on the Mac, and the
     look of the still differed on the runner).
   - **An inline `code` has a line height under its line's, and the document gives it one.** `SpecimenDocument.astro`
-    sets `line-height: 1` on every `code` that is not in a `pre`, a `div` or a `section` (no specificity and no layer: it
-    beats a utility such as `text-xs`, and a rule of the specimen's own beats it; a `code` that a `div` or a `section`
+    sets `line-height: 1` on every `code` that is not in a `pre`, a `div` or a `section` and has no `leading-*` class (no
+    specificity and no layer: it beats a utility such as `text-xs`, so a `code` that needs its own line height sets a
+    `leading-*`, which it then keeps, or a rule of its own, which beats it; a `code` that a `div` or a `section`
     holds is the item of a flex or grid box, a box of its own with the height its parent gives it: the rows of the type
     scale and of the token tree stood a few pixels closer when the rule took it too), so that the box of the code lies inside the line's. With the
     line's own height the box of a mono word stood a pixel outside the line's on the runner (the two faces' ascents and
@@ -1370,10 +1371,14 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
     descent rounds down), and the line was a pixel taller than on the Mac: 14 variants (anchor positioning, APCA,
     aspect ratio box, asymmetric easing, blame view, breakout, colour wheel, counter, em, linear gradient, object fit,
     path bar, picture-in-picture, accessible authentication) failed `tests/site/stills.spec.ts` on the runner for this
-    alone. A short code that stands whole (`code.whole`, an inline-block) hangs from the top of its line
-    (`vertical-align: top`) and keeps the line's height, since a box set by the words' baseline stood a pixel apart on
-    each machine. A specimen that sets a line height of its own on a `code` sets one under its line's. Test:
-    `specimens/specimen-document.test.ts` holds the two rules of the document, and
+    alone. A short code that stands whole (`code.whole`, an inline-block, a rule of its specimen) that is a box set
+    by the words' baseline stood a pixel apart on each machine: where that failed, the specimen's rule hangs it from the top of
+    its line (`vertical-align: top`, `line-height: inherit`) and moves it down by what the baseline had given
+    (`position: relative; top: 1px` in a note of 14px on 19.6px, 3px in a lead of 16px on 24px). A rule for every
+    `code.whole` in the document put each of them 1 to 3px above the words on 20 pages, which the baseline test of
+    `tests/site/specimen-document.spec.ts` (`readCodeOffsets`) measures. A specimen that sets a line height of its own on a `code` sets one under its line's. Test:
+    `specimens/specimen-document.test.ts` holds the rule of the document and the list of every rule of it that sets a line
+    height (a new one fails the test), and
     `tests/site/specimen-document.spec.ts` reads every specimen page for a `code` in a line of words whose line height is
     its line's or more (none may be).
   - **A box that stands in a line of words does not stand on the words' baseline, and a row of different sizes is not

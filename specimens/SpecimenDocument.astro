@@ -184,18 +184,11 @@ const { title } = Astro.props
      line's: where its line height was the line's, the two faces' ascents and descents (which the machines round their
      own way) put the box a pixel outside the line's on the runner, and the line was a pixel taller than on the Mac
      (`DESIGN.md`, "An inline code has a line height under its line's"). No specificity, and no layer: it beats a
-     utility (`text-xs`), and a rule of the specimen's own (`.sp code`) beats it. A code inside a `pre` keeps its lines, and
-     a code that is the item of a flex or grid box (a `div` or a `section` holds it) is a box of its own with the height
-     its parent gives it. */
-  :where(:not(pre, div, section) > code) {
+     utility (`text-xs`), and a rule of the specimen's own (`.sp code`) beats it. A code inside a `pre` keeps its lines, a
+     code that is the item of a flex or grid box (a `div` or a `section` holds it) is a box of its own with the height its
+     parent gives it, and a code with a `leading-*` of its own keeps it (a rule of no layer would beat the utility). */
+  :where(:not(pre, div, section) > code:not([class*='leading-'])) {
     line-height: 1;
-  }
-
-  /* A short code that stands whole (`code.whole`, an inline-block of the line's own height) hangs from the top of its
-     line: set by the words' baseline, its box stood a pixel apart on each machine. */
-  .static-specimen code.whole {
-    vertical-align: top;
-    line-height: inherit;
   }
 
   /* A static specimen drawn as the stage frames it starts at its sample: the entry page above the stage says what the

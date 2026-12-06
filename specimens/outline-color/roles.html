@@ -481,5 +481,13 @@
     display: inline-block;
     max-width: 100%;
     overflow-wrap: anywhere;
+    vertical-align: top;
+    line-height: inherit;
+  }
+  /* A code that stands whole hangs from the top of its line, so that no machine sets its box by the words' baseline; in a
+     note (14px on 19.6px) it stands 1px lower, where the baseline put it. */
+  .sp .note code.whole {
+    position: relative;
+    top: 1px;
   }
 </style>

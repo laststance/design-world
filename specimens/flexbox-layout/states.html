@@ -372,6 +372,14 @@
     display: inline-block;
     max-width: 100%;
     overflow-wrap: anywhere;
+    vertical-align: top;
+    line-height: inherit;
+  }
+  /* A code that stands whole hangs from the top of its line, so that no machine sets its box by the words' baseline; in a
+     note (14px on 19.6px) it stands 1px lower, where the baseline put it. */
+  .sp .note code.whole {
+    position: relative;
+    top: 1px;
   }
 
   /* A short piece of code stays whole: it moves to the next line before it breaks in the middle of a name, and breaks
@@ -380,6 +388,14 @@
     display: inline-block;
     max-width: 100%;
     overflow-wrap: anywhere;
+    vertical-align: top;
+    line-height: inherit;
+  }
+  /* A code that stands whole hangs from the top of its line, so that no machine sets its box by the words' baseline; in a
+     note (14px on 19.6px) it stands 1px lower, where the baseline put it. */
+  .sp .note code.whole {
+    position: relative;
+    top: 1px;
   }
 
   /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two

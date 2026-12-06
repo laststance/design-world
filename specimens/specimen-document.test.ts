@@ -74,70 +74,118 @@ test('names the text-wrap shorthand, text-wrap-mode and white-space of a style s
 })
 
 /**
- * Tells which of the two rules of the specimen document that keep the line of an inline code from growing a pixel on
- * the runner a document holds: every `code` that is not in a `pre` has a line height of `1`, and a `code.whole` hangs
- * from the top of its line and keeps the line's height (`DESIGN.md`, "An inline `code` has a line height under its
- * line's, and the document gives it one").
+ * Tells whether a document holds the rule that keeps the line of an inline code from growing a pixel on the runner:
+ * every `code` that is not in a `pre`, a `div` or a `section` and has no `leading-*` class has a line height of `1`
+ * (`DESIGN.md`, "An inline `code` has a line height under its line's, and the document gives it one").
  *
- * The tests below call it with the text of `SpecimenDocument.astro` and with a document that has neither rule.
+ * The tests below call it with the text of `SpecimenDocument.astro` and with documents that lack the rule.
  *
  * @param source - The text of a document: its `<style>` blocks are read, its comments are not.
- * @returns Whether each rule stands in the document's style sheets.
+ * @returns Whether the rule stands in the document's style sheets.
  *
  * @example
  * ```ts
- * codeRulesIn('<style>:where(:not(pre, div, section) > code) { line-height: 1; }</style>') // => { codeLineHeight: true, wholeCodeAtTop: false }
+ * hasCodeLineHeightRule("<style>:where(:not(pre, div, section) > code:not([class*='leading-'])) { line-height: 1; }</style>") // => true
  * ```
  */
-function codeRulesIn(source: string): {
-  codeLineHeight: boolean
-  wholeCodeAtTop: boolean
-} {
+function hasCodeLineHeightRule(source: string): boolean {
   const sheets = [...source.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gu)]
     .map((block) => (block[1] ?? '').replaceAll(/\/\*[\s\S]*?\*\//gu, ''))
     .join('\n')
-  return {
-    codeLineHeight:
-      /:where\(:not\(pre, div, section\) > code\)\s*\{\s*line-height:\s*1;\s*\}/u.test(
-        sheets,
-      ),
-    wholeCodeAtTop:
-      /\.static-specimen code\.whole\s*\{\s*vertical-align:\s*top;\s*line-height:\s*inherit;\s*\}/u.test(
-        sheets,
-      ),
-  }
+  return /:where\(:not\(pre, div, section\) > code:not\(\[class\*=["']leading-["']\]\)\)\s*\{\s*line-height:\s*1;\s*\}/u.test(
+    sheets,
+  )
 }
 
-test('the specimen document gives a code outside a pre a line height of 1 and hangs a whole code from the top of its line, so that no mono word grows its line a pixel on the runner', () => {
+test('the specimen document gives a code outside a pre, a div and a section, and with no leading class, a line height of 1, so that no mono word grows its line a pixel on the runner', () => {
   // Arrange
   const document = readFileSync('specimens/SpecimenDocument.astro', 'utf8')
 
   // Act
-  const rules = codeRulesIn(document)
+  const hasRule = hasCodeLineHeightRule(document)
 
   // Assert
-  expect(rules).toEqual({ codeLineHeight: true, wholeCodeAtTop: true })
+  expect(hasRule).toBe(true)
 })
 
-test('names a document that has no line height for the code and no top alignment for the whole code, and passes one that has both', () => {
+test('names a document that has no line height for the code, a rule that a comment holds and a rule for every code, and passes the one that skips a pre, a div, a section and a leading class', () => {
   // Arrange
   const neither = '<style>code { color: red; }</style>'
   const commentedOut =
-    '<style>/* :where(:not(pre, div, section) > code) { line-height: 1; } */ p { color: red; }</style>'
-  const both =
-    '<style>:where(:not(pre, div, section) > code) { line-height: 1; } .static-specimen code.whole { vertical-align: top; line-height: inherit; }</style>'
+    "<style>/* :where(:not(pre, div, section) > code:not([class*='leading-'])) { line-height: 1; } */ p { color: red; }</style>"
+  const forEveryCode = '<style>:where(code) { line-height: 1; }</style>'
+  const intended =
+    "<style>:where(:not(pre, div, section) > code:not([class*='leading-'])) { line-height: 1; }</style>"
 
   // Act
   const found = {
-    neither: codeRulesIn(neither),
-    commentedOut: codeRulesIn(commentedOut),
-    both: codeRulesIn(both),
+    neither: hasCodeLineHeightRule(neither),
+    commentedOut: hasCodeLineHeightRule(commentedOut),
+    forEveryCode: hasCodeLineHeightRule(forEveryCode),
+    intended: hasCodeLineHeightRule(intended),
   }
 
   // Assert
   expect(found).toEqual({
-    neither: { codeLineHeight: false, wholeCodeAtTop: false },
-    commentedOut: { codeLineHeight: false, wholeCodeAtTop: false },
-    both: { codeLineHeight: true, wholeCodeAtTop: true },
+    neither: false,
+    commentedOut: false,
+    forEveryCode: false,
+    intended: true,
   })
+})
+
+/**
+ * Lists the rules of a document's style sheets that set a line height, each as `selector: value`. A rule of the document
+ * with no layer beats every utility of Tailwind (`leading-*`, and the line height inside `text-xs`), so each one that
+ * sets a line height is a decision about every element it reaches (`DESIGN.md`, "An inline `code` has a line height under
+ * its line's, and the document gives it one"): the test below holds the list.
+ *
+ * @param source - The text of a document: its `<style>` blocks are read, its comments are not.
+ * @returns One line for each rule that sets a line height, in the order of the document.
+ *
+ * @example
+ * ```ts
+ * lineHeightRulesIn('<style>.a, .b { color: red; line-height: 1.5; }</style>') // => ['.a, .b: 1.5']
+ * ```
+ */
+function lineHeightRulesIn(source: string): string[] {
+  const sheets = [...source.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gu)]
+    .map((block) => (block[1] ?? '').replaceAll(/\/\*[\s\S]*?\*\//gu, ''))
+    .join('\n')
+  // The innermost rules: a selector, then a block with no brace in it
+  return [...sheets.matchAll(/([^{}]+)\{([^{}]*)\}/gu)].flatMap((rule) => {
+    const value = /(?:^|[\s;])line-height\s*:\s*([^;}]+)/u.exec(rule[2] ?? '')
+    return value === null
+      ? []
+      : [
+          `${(rule[1] ?? '').trim().replaceAll(/\s+/gu, ' ')}: ${(value[1] ?? '').trim()}`,
+        ]
+  })
+}
+
+test('the specimen document sets a line height only on the page, the waiting text and the code, so that no rule of no layer overrides the leading or the text size of another element', () => {
+  // Arrange
+  const document = readFileSync('specimens/SpecimenDocument.astro', 'utf8')
+
+  // Act
+  const rules = lineHeightRulesIn(document)
+
+  // Assert
+  expect(rules).toEqual([
+    '.static-specimen: 1.5',
+    ":where(:not(pre, div, section) > code:not([class*='leading-'])): 1",
+    '.specimen-waiting: 1.5',
+  ])
+})
+
+test('lists the rules that set a line height, and none for a custom property of one or for a comment', () => {
+  // Arrange
+  const sheet =
+    '<style>:root { --text-xs--line-height: 1.2; } /* p { line-height: 9; } */ .a, .b { color: red; line-height: 1.5; } @media (min-width: 640px) { li { line-height: 2 } } span { color: red }</style>'
+
+  // Act
+  const rules = lineHeightRulesIn(sheet)
+
+  // Assert
+  expect(rules).toEqual(['.a, .b: 1.5', 'li: 2'])
 })
