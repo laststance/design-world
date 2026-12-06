@@ -2,12 +2,12 @@
   "topRanks": 3,
   "requiredHitPercent": 95,
   "totals": {
-    "liveEntries": 450,
-    "indexedPages": 494,
+    "liveEntries": 454,
+    "indexedPages": 498,
     "pending": 0,
-    "all": { "active": 180, "hits": 163, "hitRate": 0.9056 },
+    "all": { "active": 180, "hits": 165, "hitRate": 0.9167 },
     "english": { "active": 90, "hits": 78, "hitRate": 0.8667 },
-    "japanese": { "active": 90, "hits": 85, "hitRate": 0.9444 }
+    "japanese": { "active": 90, "hits": 87, "hitRate": 0.9667 }
   },
   "questions": [
     {
@@ -18,8 +18,8 @@
       "rank": 1,
       "top3": [
         "/atlas/components/alert",
-        "/atlas/components/close-button",
-        "/atlas/color/semantic-colors"
+        "/atlas/color/semantic-colors",
+        "/atlas/components/close-button"
       ],
       "hit": true
     },
@@ -28,10 +28,10 @@
       "language": "en",
       "text": "a short sentence read out loud for a photo that someone is unable to look at on a web page",
       "address": "/atlas/accessibility/alt-text",
-      "rank": 10,
+      "rank": 12,
       "top3": [
-        "/atlas/accessibility/audio-description",
         "/atlas/components/quote",
+        "/atlas/accessibility/audio-description",
         "/atlas/accessibility/accessible-authentication"
       ],
       "hit": false
@@ -57,8 +57,8 @@
       "rank": 1,
       "top3": [
         "/atlas/effects/backdrop-blur",
-        "/atlas/styles/glassmorphism",
-        "/atlas/components/visual-effect-material"
+        "/atlas/color/alpha-compositing",
+        "/atlas/styles/glassmorphism"
       ],
       "hit": true
     },
@@ -83,8 +83,8 @@
       "rank": 1,
       "top3": [
         "/atlas/components/bar-chart",
-        "/atlas/components/chart",
-        "/atlas/components/text-input"
+        "/atlas/components/chip",
+        "/atlas/components/chart"
       ],
       "hit": true
     },
@@ -96,8 +96,8 @@
       "rank": 1,
       "top3": [
         "/atlas/pages/blog-post",
-        "/atlas/components/comment",
-        "/atlas/components/timeline"
+        "/atlas/typography/blockquote",
+        "/atlas/components/quote"
       ],
       "hit": true
     },
@@ -110,7 +110,7 @@
       "top3": [
         "/atlas/effects/border-radius",
         "/atlas/devices/app-icons",
-        "/atlas/components/avatar"
+        "/atlas/layout/bento-grid"
       ],
       "hit": true
     },
@@ -119,10 +119,10 @@
       "language": "en",
       "text": "the row of icons stuck at the foot of a phone app's screen for moving between its main sections",
       "address": "/atlas/components/bottom-navigation",
-      "rank": 1,
+      "rank": 2,
       "top3": [
-        "/atlas/components/bottom-navigation",
         "/atlas/devices/app-icons",
+        "/atlas/components/bottom-navigation",
         "/atlas/components/dock-badge"
       ],
       "hit": true
@@ -135,8 +135,8 @@
       "rank": 1,
       "top3": [
         "/atlas/effects/box-shadow",
-        "/atlas/motion/cursor-spotlight",
-        "/atlas/effects/elevation"
+        "/atlas/effects/elevation",
+        "/atlas/motion/cursor-spotlight"
       ],
       "hit": true
     },
@@ -149,7 +149,7 @@
       "top3": [
         "/atlas/components/breadcrumbs",
         "/atlas/components/chevron",
-        "/atlas/layout/top-shelf"
+        "/atlas/components/bubble-menu"
       ],
       "hit": true
     },
@@ -158,11 +158,11 @@
       "language": "ja",
       "text": "画面の幅がある大きさを超えると配置が切り替わる境目",
       "address": "/atlas/devices/breakpoints",
-      "rank": 2,
+      "rank": 3,
       "top3": [
+        "/atlas/devices/adaptive-layout",
         "/atlas/layout/responsive-layout",
-        "/atlas/devices/breakpoints",
-        "/atlas/devices/adaptive-layout"
+        "/atlas/devices/breakpoints"
       ],
       "hit": true
     },
@@ -175,7 +175,7 @@
       "top3": [
         "/atlas/accessibility/captions",
         "/atlas/accessibility/audio-description",
-        "/atlas/components/quote"
+        "/atlas/ux/microcopy"
       ],
       "hit": true
     },
@@ -187,7 +187,7 @@
       "rank": 1,
       "top3": [
         "/atlas/components/card",
-        "/atlas/components/figure",
+        "/atlas/components/image-well",
         "/atlas/layout/bento-grid"
       ],
       "hit": true
@@ -197,11 +197,11 @@
       "language": "en",
       "text": "how to make a box sit in the exact center, both sideways and up and down",
       "address": "/atlas/layout/centering",
-      "rank": 2,
+      "rank": 1,
       "top3": [
-        "/atlas/components/donut-chart",
         "/atlas/layout/centering",
-        "/atlas/layout/scroll-snap"
+        "/atlas/typography/text-alignment",
+        "/atlas/layout/container"
       ],
       "hit": true
     },
@@ -223,11 +223,11 @@
       "language": "en",
       "text": "the final screen where I type my card number and address to pay",
       "address": "/atlas/pages/checkout-page",
-      "rank": 1,
+      "rank": 2,
       "top3": [
-        "/atlas/pages/checkout-page",
         "/atlas/patterns/express-checkout",
-        "/atlas/motion/count-up"
+        "/atlas/pages/checkout-page",
+        "/atlas/patterns/autofill"
       ],
       "hit": true
     },
@@ -236,7 +236,7 @@
       "language": "en",
       "text": "a box on documentation sites where program text is lined up in typewriter letters",
       "address": "/atlas/components/code-block",
-      "rank": 6,
+      "rank": 8,
       "top3": [
         "/atlas/motion/typewriter",
         "/atlas/typography/monospaced-font",
@@ -304,7 +304,7 @@
       "rank": 3,
       "top3": [
         "/atlas/devices/off-canvas",
-        "/atlas/components/bottom-sheet",
+        "/atlas/components/sheet",
         "/atlas/components/drawer"
       ],
       "hit": true
@@ -317,8 +317,8 @@
       "rank": 1,
       "top3": [
         "/atlas/motion/ease-out",
-        "/atlas/motion/asymmetric-easing",
-        "/atlas/motion/arc-motion"
+        "/atlas/motion/count-up",
+        "/atlas/motion/spring-animation"
       ],
       "hit": true
     },
@@ -331,7 +331,7 @@
       "top3": [
         "/atlas/patterns/empty-state",
         "/atlas/components/image",
-        "/atlas/accessibility/reading-flow"
+        "/atlas/styles/claymorphism"
       ],
       "hit": true
     },
@@ -340,11 +340,11 @@
       "language": "ja",
       "text": "フォームに変なことを書いたとき、その下に出てくる直し方のメッセージ",
       "address": "/atlas/ux/error-message",
-      "rank": 2,
+      "rank": 1,
       "top3": [
-        "/atlas/accessibility/error-identification",
         "/atlas/ux/error-message",
-        "/atlas/components/toast"
+        "/atlas/accessibility/error-identification",
+        "/atlas/ux/microcopy"
       ],
       "hit": true
     },
@@ -366,11 +366,11 @@
       "language": "en",
       "text": "the thin lane of nothing separating one column from the next",
       "address": "/atlas/layout/gutter",
-      "rank": null,
+      "rank": 8,
       "top3": [
         "/atlas/layout/columns",
-        "/atlas/typography/word-spacing",
-        "/atlas/components/track"
+        "/atlas/components/track",
+        "/atlas/typography/word-spacing"
       ],
       "hit": false
     },
@@ -379,11 +379,11 @@
       "language": "ja",
       "text": "見出しの大きさを h1 から順番に正しく使い分けること",
       "address": "/atlas/accessibility/heading-structure",
-      "rank": 1,
+      "rank": 3,
       "top3": [
-        "/atlas/accessibility/heading-structure",
+        "/atlas/accessibility/focus-order",
         "/atlas/typography/type-hierarchy",
-        "/atlas/patterns/product-tour"
+        "/atlas/accessibility/heading-structure"
       ],
       "hit": true
     },
@@ -395,8 +395,8 @@
       "rank": 1,
       "top3": [
         "/atlas/components/hero",
-        "/atlas/styles/aurora-ui",
-        "/atlas/pages/home-page"
+        "/atlas/pages/home-page",
+        "/atlas/styles/aurora-ui"
       ],
       "hit": true
     },
@@ -418,11 +418,11 @@
       "language": "ja",
       "text": "サイトを開いたときに最初に出てくる玄関のようなページ",
       "address": "/atlas/pages/home-page",
-      "rank": 7,
+      "rank": 8,
       "top3": [
         "/atlas/accessibility/page-title",
         "/atlas/pages/dashboard",
-        "/atlas/components/banner"
+        "/atlas/patterns/onboarding"
       ],
       "hit": false
     },
@@ -448,7 +448,7 @@
       "top3": [
         "/atlas/components/insertion-caret",
         "/atlas/motion/typewriter",
-        "/atlas/accessibility/active-descendant"
+        "/atlas/components/text-input"
       ],
       "hit": true
     },
@@ -483,13 +483,13 @@
       "language": "ja",
       "text": "途中の動きを段階ごとに決めて、自動で動かす仕組み",
       "address": "/atlas/motion/keyframe-animation",
-      "rank": 6,
+      "rank": 3,
       "top3": [
         "/atlas/motion/keyframe",
         "/atlas/patterns/kanban-board",
-        "/atlas/motion/additive-animation"
+        "/atlas/motion/keyframe-animation"
       ],
-      "hit": false
+      "hit": true
     },
     {
       "entry": "line-chart",
@@ -509,11 +509,11 @@
       "language": "en",
       "text": "the gap between lines of a paragraph that makes it easier to read",
       "address": "/atlas/typography/line-height",
-      "rank": 3,
+      "rank": 2,
       "top3": [
         "/atlas/layout/whitespace",
-        "/atlas/typography/word-spacing",
-        "/atlas/typography/line-height"
+        "/atlas/typography/line-height",
+        "/atlas/typography/word-spacing"
       ],
       "hit": true
     },
@@ -538,8 +538,8 @@
       "rank": 1,
       "top3": [
         "/atlas/components/link",
-        "/atlas/effects/underline-style",
-        "/atlas/interactions/access-key"
+        "/atlas/interactions/access-key",
+        "/atlas/effects/underline-style"
       ],
       "hit": true
     },
@@ -551,8 +551,8 @@
       "rank": 1,
       "top3": [
         "/atlas/components/list",
-        "/atlas/components/back-to-top",
-        "/atlas/components/color-picker"
+        "/atlas/layout/scroll-snap",
+        "/atlas/components/back-to-top"
       ],
       "hit": true
     },
@@ -565,7 +565,7 @@
       "top3": [
         "/atlas/layout/margin",
         "/atlas/layout/padding",
-        "/atlas/layout/stack"
+        "/atlas/components/button-group"
       ],
       "hit": true
     },
@@ -590,8 +590,8 @@
       "rank": 1,
       "top3": [
         "/atlas/styles/minimalism",
-        "/atlas/layout/top-shelf",
-        "/atlas/components/floating-label"
+        "/atlas/layout/whitespace",
+        "/atlas/devices/app-icons"
       ],
       "hit": true
     },
@@ -600,23 +600,23 @@
       "language": "en",
       "text": "a window that jumps up over the app and blocks everything else until I press OK",
       "address": "/atlas/components/modal",
-      "rank": 2,
+      "rank": 4,
       "top3": [
         "/atlas/components/confirmation-dialog",
-        "/atlas/components/modal",
-        "/atlas/components/sheet"
+        "/atlas/components/alert-dialog",
+        "/atlas/layout/picture-in-picture"
       ],
-      "hit": true
+      "hit": false
     },
     {
       "entry": "monospaced-font",
       "language": "en",
       "text": "the typewriter-looking letters used for code, where every letter is equally wide",
       "address": "/atlas/typography/monospaced-font",
-      "rank": 1,
+      "rank": 2,
       "top3": [
-        "/atlas/typography/monospaced-font",
         "/atlas/typography/letter-spacing",
+        "/atlas/typography/monospaced-font",
         "/atlas/typography/all-caps"
       ],
       "hit": true
@@ -626,11 +626,11 @@
       "language": "en",
       "text": "the little numbered buttons with arrows beneath a list of search results, for moving on to the following set",
       "address": "/atlas/components/pagination",
-      "rank": 1,
+      "rank": 2,
       "top3": [
-        "/atlas/components/pagination",
         "/atlas/components/rule-editor",
-        "/atlas/pages/search-results-page"
+        "/atlas/components/pagination",
+        "/atlas/components/dropdown-menu"
       ],
       "hit": true
     },
@@ -643,7 +643,7 @@
       "top3": [
         "/atlas/motion/cursor-spotlight",
         "/atlas/components/pointer",
-        "/atlas/components/ornament"
+        "/atlas/components/insertion-caret"
       ],
       "hit": true
     },
@@ -656,7 +656,7 @@
       "top3": [
         "/atlas/pages/product-page",
         "/atlas/pages/shopping-cart-page",
-        "/atlas/components/lightbox"
+        "/atlas/pages/product-listing-page"
       ],
       "hit": true
     },
@@ -708,7 +708,7 @@
       "top3": [
         "/atlas/devices/responsive-images",
         "/atlas/components/lightbox",
-        "/atlas/devices/media-queries"
+        "/atlas/typography/font-size"
       ],
       "hit": true
     },
@@ -720,8 +720,8 @@
       "rank": 1,
       "top3": [
         "/atlas/layout/responsive-layout",
-        "/atlas/layout/twelve-column-grid",
-        "/atlas/devices/viewport-meta"
+        "/atlas/layout/container",
+        "/atlas/layout/masonry-layout"
       ],
       "hit": true
     },
@@ -730,11 +730,11 @@
       "language": "en",
       "text": "writing that nobody can see on the page but blind users’ software still reads out",
       "address": "/atlas/accessibility/screen-reader-only-text",
-      "rank": 21,
+      "rank": 4,
       "top3": [
+        "/atlas/accessibility/chart-description",
         "/atlas/accessibility/busy-state",
-        "/atlas/accessibility/error-identification",
-        "/atlas/accessibility/chart-description"
+        "/atlas/accessibility/error-identification"
       ],
       "hit": false
     },
@@ -743,11 +743,11 @@
       "language": "ja",
       "text": "縦に長い文章の端にある、つまんで動かすと上や下に移れる細い棒",
       "address": "/atlas/components/scrollbar",
-      "rank": 1,
+      "rank": 2,
       "top3": [
-        "/atlas/components/scrollbar",
         "/atlas/patterns/reading-progress",
-        "/atlas/components/status-bar"
+        "/atlas/components/scrollbar",
+        "/atlas/components/insertion-caret"
       ],
       "hit": true
     },
@@ -760,7 +760,7 @@
       "top3": [
         "/atlas/components/select",
         "/atlas/components/cascader",
-        "/atlas/components/combobox"
+        "/atlas/patterns/address-autocomplete"
       ],
       "hit": true
     },
@@ -772,8 +772,8 @@
       "rank": 1,
       "top3": [
         "/atlas/color/semantic-colors",
-        "/atlas/color/color-harmonization",
-        "/atlas/color/analogous-colors"
+        "/atlas/components/alert",
+        "/atlas/color/color-harmonization"
       ],
       "hit": true
     },
@@ -798,8 +798,8 @@
       "rank": 1,
       "top3": [
         "/atlas/layout/sidebar-layout",
-        "/atlas/layout/holy-grail-layout",
-        "/atlas/components/split-view"
+        "/atlas/components/navigation-rail",
+        "/atlas/layout/holy-grail-layout"
       ],
       "hit": true
     },
@@ -808,11 +808,11 @@
       "language": "en",
       "text": "the screen where I put my email and password to get into my account",
       "address": "/atlas/pages/sign-in-page",
-      "rank": 1,
+      "rank": 3,
       "top3": [
-        "/atlas/pages/sign-in-page",
-        "/atlas/components/account-menu",
-        "/atlas/patterns/autofill"
+        "/atlas/patterns/social-login",
+        "/atlas/patterns/autofill",
+        "/atlas/pages/sign-in-page"
       ],
       "hit": true
     },
@@ -824,8 +824,8 @@
       "rank": 1,
       "top3": [
         "/atlas/components/skeleton",
-        "/atlas/styles/aqua",
-        "/atlas/components/action-list"
+        "/atlas/components/action-list",
+        "/atlas/components/avatar"
       ],
       "hit": true
     },
@@ -834,10 +834,10 @@
       "language": "en",
       "text": "a link nobody sees until the keyboard reaches it, which lets you leap over the menu",
       "address": "/atlas/accessibility/skip-link",
-      "rank": 1,
+      "rank": 2,
       "top3": [
-        "/atlas/accessibility/skip-link",
         "/atlas/accessibility/focus-order",
+        "/atlas/accessibility/skip-link",
         "/atlas/components/menu"
       ],
       "hit": true
@@ -873,10 +873,10 @@
       "language": "en",
       "text": "a header that scrolls away and then stays stuck to the top of the screen",
       "address": "/atlas/layout/sticky-positioning",
-      "rank": 2,
+      "rank": 1,
       "top3": [
-        "/atlas/layout/fixed-positioning",
         "/atlas/layout/sticky-positioning",
+        "/atlas/layout/fixed-positioning",
         "/atlas/motion/hide-on-scroll-header"
       ],
       "hit": true
@@ -886,10 +886,10 @@
       "language": "en",
       "text": "a little pill you slide left or right to turn a setting on",
       "address": "/atlas/components/switch",
-      "rank": 2,
+      "rank": 1,
       "top3": [
-        "/atlas/devices/off-canvas",
         "/atlas/components/switch",
+        "/atlas/components/segmented-control",
         "/atlas/components/drawer"
       ],
       "hit": true
@@ -902,8 +902,8 @@
       "rank": 1,
       "top3": [
         "/atlas/components/tag",
-        "/atlas/components/search-field",
-        "/atlas/components/comment"
+        "/atlas/components/chip",
+        "/atlas/pages/blog-post"
       ],
       "hit": true
     },
@@ -942,7 +942,7 @@
       "top3": [
         "/atlas/components/textarea",
         "/atlas/components/resize-handle",
-        "/atlas/components/data-grid"
+        "/atlas/components/rule-editor"
       ],
       "hit": true
     },
@@ -951,11 +951,11 @@
       "language": "en",
       "text": "buttons that are too tiny to tap with a thumb",
       "address": "/atlas/devices/touch-target-size",
-      "rank": 3,
+      "rank": 1,
       "top3": [
+        "/atlas/devices/touch-target-size",
         "/atlas/ux/fitts-law",
-        "/atlas/components/bottom-navigation",
-        "/atlas/devices/touch-target-size"
+        "/atlas/components/bottom-navigation"
       ],
       "hit": true
     },
@@ -981,7 +981,7 @@
       "top3": [
         "/atlas/typography/web-font",
         "/atlas/components/progress-bar",
-        "/atlas/typography/typeface"
+        "/atlas/typography/aperture"
       ],
       "hit": true
     },
@@ -1006,8 +1006,8 @@
       "rank": 1,
       "top3": [
         "/atlas/accessibility/landmark-regions",
-        "/atlas/motion/hide-on-scroll-header",
-        "/atlas/layout/holy-grail-layout"
+        "/atlas/components/waffle-menu",
+        "/atlas/layout/app-shell"
       ],
       "hit": true
     },
@@ -1016,11 +1016,11 @@
       "language": "en",
       "text": "making sure each text box has a caption that a screen reader reads out when you land in it",
       "address": "/atlas/accessibility/form-labels",
-      "rank": 17,
+      "rank": 23,
       "top3": [
-        "/atlas/components/modal",
         "/atlas/components/confirmation-dialog",
-        "/atlas/typography/text-box-trim"
+        "/atlas/accessibility/captions",
+        "/atlas/components/figure"
       ],
       "hit": false
     },
@@ -1032,8 +1032,8 @@
       "rank": 1,
       "top3": [
         "/atlas/accessibility/use-of-color",
-        "/atlas/color/semantic-colors",
-        "/atlas/effects/underline-style"
+        "/atlas/color/color-coding",
+        "/atlas/color/semantic-colors"
       ],
       "hit": true
     },
@@ -1058,8 +1058,8 @@
       "rank": 1,
       "top3": [
         "/atlas/color/neutral-colors",
-        "/atlas/color/color-ramp",
-        "/atlas/color/color-temperature"
+        "/atlas/color/color-temperature",
+        "/atlas/color/color-ramp"
       ],
       "hit": true
     },
@@ -1072,7 +1072,7 @@
       "top3": [
         "/atlas/color/primary-color",
         "/atlas/layout/visual-hierarchy",
-        "/atlas/color/complementary-colors"
+        "/atlas/color/color-harmony"
       ],
       "hit": true
     },
@@ -1110,8 +1110,8 @@
       "rank": null,
       "top3": [
         "/atlas/components/app-bar",
-        "/atlas/motion/hide-on-scroll-header",
-        "/atlas/components/hamburger-menu"
+        "/atlas/components/drill-down-menu",
+        "/atlas/components/site-header"
       ],
       "hit": false
     },
@@ -1124,7 +1124,7 @@
       "top3": [
         "/atlas/components/steps",
         "/atlas/components/button-group",
-        "/atlas/components/avatar-group"
+        "/atlas/components/form"
       ],
       "hit": true
     },
@@ -1136,8 +1136,8 @@
       "rank": 1,
       "top3": [
         "/atlas/components/outline-view",
-        "/atlas/components/disclosure-triangle",
-        "/atlas/components/tree-grid"
+        "/atlas/components/tree-grid",
+        "/atlas/components/disclosure-triangle"
       ],
       "hit": true
     },
@@ -1146,10 +1146,10 @@
       "language": "en",
       "text": "a round dot choice where picking one automatically unpicks the others in the group",
       "address": "/atlas/components/radio-button",
-      "rank": 1,
+      "rank": 2,
       "top3": [
-        "/atlas/components/radio-button",
         "/atlas/components/choice-cards",
+        "/atlas/components/radio-button",
         "/atlas/styles/aqua"
       ],
       "hit": true
@@ -1163,7 +1163,7 @@
       "top3": [
         "/atlas/components/scrim",
         "/atlas/components/visual-effect-material",
-        "/atlas/effects/backdrop-blur"
+        "/atlas/effects/box-shadow"
       ],
       "hit": true
     },
@@ -1176,7 +1176,7 @@
       "top3": [
         "/atlas/components/chat-bubble",
         "/atlas/components/chip",
-        "/atlas/components/chat-launcher"
+        "/atlas/components/button-group"
       ],
       "hit": true
     },
@@ -1201,8 +1201,8 @@
       "rank": 1,
       "top3": [
         "/atlas/components/toast",
-        "/atlas/components/tooltip",
-        "/atlas/components/bottom-sheet"
+        "/atlas/components/floating-navbar",
+        "/atlas/components/tooltip"
       ],
       "hit": true
     },
@@ -1224,13 +1224,13 @@
       "language": "en",
       "text": "a text box that drops down a list of suggestions as you type and lets you pick one",
       "address": "/atlas/components/combobox",
-      "rank": 2,
+      "rank": 4,
       "top3": [
+        "/atlas/patterns/address-autocomplete",
         "/atlas/accessibility/active-descendant",
-        "/atlas/components/combobox",
-        "/atlas/patterns/address-autocomplete"
+        "/atlas/components/select"
       ],
-      "hit": true
+      "hit": false
     },
     {
       "entry": "token-field",
@@ -1241,7 +1241,7 @@
       "top3": [
         "/atlas/components/token-field",
         "/atlas/components/chip",
-        "/atlas/patterns/autofill"
+        "/atlas/components/property-filter"
       ],
       "hit": true
     },
@@ -1266,8 +1266,8 @@
       "rank": 1,
       "top3": [
         "/atlas/components/icon",
-        "/atlas/components/the-three-dots",
-        "/atlas/accessibility/chart-description"
+        "/atlas/components/menu-bar-extra",
+        "/atlas/components/divider"
       ],
       "hit": true
     },
@@ -1280,7 +1280,7 @@
       "top3": [
         "/atlas/components/inline-alert",
         "/atlas/components/floating-action-button",
-        "/atlas/components/floating-toolbar"
+        "/atlas/components/character-counter"
       ],
       "hit": true
     },
@@ -1302,7 +1302,7 @@
       "language": "en",
       "text": "a picture embedded in a page that keeps its shape as the window gets narrower",
       "address": "/atlas/components/image",
-      "rank": 13,
+      "rank": 16,
       "top3": [
         "/atlas/components/video",
         "/atlas/layout/responsive-layout",
@@ -1319,7 +1319,7 @@
       "top3": [
         "/atlas/components/hamburger-menu",
         "/atlas/components/drawer",
-        "/atlas/layout/responsive-layout"
+        "/atlas/components/combo-button"
       ],
       "hit": true
     },
@@ -1345,7 +1345,7 @@
       "top3": [
         "/atlas/components/segmented-control",
         "/atlas/components/floating-action-button",
-        "/atlas/components/floating-navbar"
+        "/atlas/components/switch"
       ],
       "hit": true
     },
@@ -1358,7 +1358,7 @@
       "top3": [
         "/atlas/components/color-well",
         "/atlas/components/color-picker",
-        "/atlas/color/color-wheel"
+        "/atlas/components/calendar"
       ],
       "hit": true
     },
@@ -1371,7 +1371,7 @@
       "top3": [
         "/atlas/components/button",
         "/atlas/devices/action-button",
-        "/atlas/components/pointer"
+        "/atlas/motion/anticipation"
       ],
       "hit": true
     },
@@ -1396,8 +1396,8 @@
       "rank": 1,
       "top3": [
         "/atlas/components/floating-action-button",
-        "/atlas/styles/material-design",
-        "/atlas/components/chat-launcher"
+        "/atlas/components/navigation-rail",
+        "/atlas/styles/material-design"
       ],
       "hit": true
     },
@@ -1406,11 +1406,11 @@
       "language": "en",
       "text": "the short words next to or above a text box that say what to type in it",
       "address": "/atlas/components/form-label",
-      "rank": 13,
+      "rank": 7,
       "top3": [
         "/atlas/ux/error-message",
-        "/atlas/components/text-input",
-        "/atlas/components/character-counter"
+        "/atlas/components/character-counter",
+        "/atlas/components/text-input"
       ],
       "hit": false
     },
@@ -1447,9 +1447,9 @@
       "address": "/atlas/components/toggle-group",
       "rank": 2,
       "top3": [
-        "/atlas/layout/bento-grid",
+        "/atlas/devices/app-icons",
         "/atlas/components/toggle-group",
-        "/atlas/styles/neobrutalism"
+        "/atlas/typography/font-weight"
       ],
       "hit": true
     },
@@ -1462,7 +1462,7 @@
       "top3": [
         "/atlas/components/checkbox",
         "/atlas/components/multi-select",
-        "/atlas/components/fieldset"
+        "/atlas/components/bulk-action-bar"
       ],
       "hit": true
     },
@@ -1501,7 +1501,7 @@
       "top3": [
         "/atlas/effects/scroll-edge-fade",
         "/atlas/styles/liquid-glass",
-        "/atlas/color/outline-color"
+        "/atlas/layout/infinite-canvas"
       ],
       "hit": true
     },
@@ -1526,8 +1526,8 @@
       "rank": 1,
       "top3": [
         "/atlas/layout/card-grid",
-        "/atlas/layout/bento-grid",
-        "/atlas/layout/object-fit"
+        "/atlas/components/card",
+        "/atlas/layout/bento-grid"
       ],
       "hit": true
     },
@@ -1536,11 +1536,11 @@
       "language": "en",
       "text": "splitting a layout into a dozen equal vertical strips so items can span some of them",
       "address": "/atlas/layout/twelve-column-grid",
-      "rank": 3,
+      "rank": 1,
       "top3": [
+        "/atlas/layout/twelve-column-grid",
         "/atlas/layout/columns",
-        "/atlas/layout/css-grid-layout",
-        "/atlas/layout/twelve-column-grid"
+        "/atlas/layout/css-grid-layout"
       ],
       "hit": true
     },
@@ -1552,8 +1552,8 @@
       "rank": 1,
       "top3": [
         "/atlas/layout/visual-hierarchy",
-        "/atlas/typography/type-hierarchy",
-        "/atlas/typography/font-weight"
+        "/atlas/typography/font-weight",
+        "/atlas/typography/type-hierarchy"
       ],
       "hit": true
     },
@@ -1565,8 +1565,8 @@
       "rank": 1,
       "top3": [
         "/atlas/layout/bento-grid",
-        "/atlas/typography/text-box-trim",
-        "/atlas/layout/dashboard-grid"
+        "/atlas/layout/masonry-layout",
+        "/atlas/typography/text-box-trim"
       ],
       "hit": true
     },
@@ -1605,7 +1605,7 @@
       "top3": [
         "/atlas/motion/spring-animation",
         "/atlas/motion/bounce",
-        "/atlas/components/activity-rings"
+        "/atlas/motion/count-up"
       ],
       "hit": true
     },
@@ -1618,7 +1618,7 @@
       "top3": [
         "/atlas/motion/parallax-scrolling",
         "/atlas/layout/scroll-snap",
-        "/atlas/components/track"
+        "/atlas/motion/ease-out"
       ],
       "hit": true
     },
@@ -1644,7 +1644,7 @@
       "top3": [
         "/atlas/pages/product-listing-page",
         "/atlas/layout/dashboard-grid",
-        "/atlas/components/segmented-control"
+        "/atlas/patterns/applied-filters"
       ],
       "hit": true
     },
@@ -1682,8 +1682,8 @@
       "rank": 1,
       "top3": [
         "/atlas/styles/material-design",
-        "/atlas/color/blend-mode",
-        "/atlas/styles/neobrutalism"
+        "/atlas/color/color-gamut",
+        "/atlas/motion/hover-effect"
       ],
       "hit": true
     },
@@ -1695,8 +1695,8 @@
       "rank": 1,
       "top3": [
         "/atlas/styles/skeuomorphism",
-        "/atlas/styles/y2k-digital-aesthetic",
-        "/atlas/styles/acid-graphics"
+        "/atlas/styles/aqua",
+        "/atlas/styles/y2k-digital-aesthetic"
       ],
       "hit": true
     },
@@ -1709,7 +1709,7 @@
       "top3": [
         "/atlas/styles/neumorphism",
         "/atlas/styles/claymorphism",
-        "/atlas/effects/box-shadow"
+        "/atlas/styles/aqua"
       ],
       "hit": true
     },
@@ -1722,7 +1722,7 @@
       "top3": [
         "/atlas/styles/aqua",
         "/atlas/styles/frutiger-aero",
-        "/atlas/styles/liquid-glass"
+        "/atlas/styles/y2k-digital-aesthetic"
       ],
       "hit": true
     },
@@ -1748,7 +1748,7 @@
       "top3": [
         "/atlas/typography/font-weight",
         "/atlas/components/track",
-        "/atlas/color/outline-color"
+        "/atlas/typography/serif-typeface"
       ],
       "hit": true
     },
@@ -1761,7 +1761,7 @@
       "top3": [
         "/atlas/typography/body-text",
         "/atlas/pages/blog-post",
-        "/atlas/accessibility/contrast-minimum-aa"
+        "/atlas/typography/serif-typeface"
       ],
       "hit": true
     },
@@ -1786,8 +1786,8 @@
       "rank": 1,
       "top3": [
         "/atlas/typography/type-scale",
-        "/atlas/typography/font-size",
-        "/atlas/typography/em"
+        "/atlas/typography/em",
+        "/atlas/typography/font-size"
       ],
       "hit": true
     },
@@ -1799,8 +1799,8 @@
       "rank": 1,
       "top3": [
         "/atlas/ux/visibility-of-system-status",
-        "/atlas/components/floating-label",
-        "/atlas/components/progress-bar"
+        "/atlas/components/image-well",
+        "/atlas/components/save-panel"
       ],
       "hit": true
     },
@@ -1822,11 +1822,11 @@
       "language": "ja",
       "text": "文字が一文字ずつ打たれていくように現れて、最後に縦棒が点滅している見出しの動き",
       "address": "/atlas/motion/typewriter",
-      "rank": 3,
+      "rank": 1,
       "top3": [
-        "/atlas/components/insertion-caret",
+        "/atlas/motion/typewriter",
         "/atlas/motion/text-scramble",
-        "/atlas/motion/typewriter"
+        "/atlas/components/insertion-caret"
       ],
       "hit": true
     },
@@ -1864,8 +1864,8 @@
       "rank": 1,
       "top3": [
         "/atlas/components/chat-launcher",
-        "/atlas/components/button-group",
-        "/atlas/components/comment"
+        "/atlas/components/floating-action-button",
+        "/atlas/components/button-group"
       ],
       "hit": true
     },
@@ -1878,7 +1878,7 @@
       "top3": [
         "/atlas/patterns/activity-feed",
         "/atlas/layout/feed-layout",
-        "/atlas/layout/columns"
+        "/atlas/components/timeline"
       ],
       "hit": true
     },
@@ -1887,11 +1887,11 @@
       "language": "en",
       "text": "a tiny capsule-shaped label, round at both ends, showing a status or a category",
       "address": "/atlas/components/pill",
-      "rank": 3,
+      "rank": 1,
       "top3": [
+        "/atlas/components/pill",
         "/atlas/components/status-dot",
-        "/atlas/components/badge",
-        "/atlas/components/pill"
+        "/atlas/components/badge"
       ],
       "hit": true
     },
@@ -1902,8 +1902,8 @@
       "address": "/atlas/components/pull-down-button",
       "rank": 3,
       "top3": [
-        "/atlas/components/dropdown-menu",
         "/atlas/components/combo-button",
+        "/atlas/components/dropdown-menu",
         "/atlas/components/pull-down-button"
       ],
       "hit": true
@@ -1939,13 +1939,13 @@
       "language": "en",
       "text": "several buttons stuck together in one row, sharing their borders, like bold, italic and underline in an editor toolbar",
       "address": "/atlas/components/button-group",
-      "rank": 4,
+      "rank": 2,
       "top3": [
-        "/atlas/components/floating-toolbar",
-        "/atlas/components/rich-text-editor",
-        "/atlas/components/toggle-group"
+        "/atlas/components/toggle-group",
+        "/atlas/components/button-group",
+        "/atlas/components/rich-text-editor"
       ],
-      "hit": false
+      "hit": true
     },
     {
       "entry": "fixed-positioning",
@@ -1965,13 +1965,13 @@
       "language": "en",
       "text": "invisible horizontal lines that every line of text sits on so that columns of text standing next to each other stay level",
       "address": "/atlas/layout/baseline-grid",
-      "rank": 2,
+      "rank": 4,
       "top3": [
+        "/atlas/components/column-view",
         "/atlas/typography/baseline",
-        "/atlas/layout/baseline-grid",
-        "/atlas/typography/cap-height"
+        "/atlas/components/the-three-dots"
       ],
-      "hit": true
+      "hit": false
     },
     {
       "entry": "comment",
@@ -2021,7 +2021,7 @@
       "top3": [
         "/atlas/components/pie-chart",
         "/atlas/components/donut-chart",
-        "/atlas/color/color-wheel"
+        "/atlas/components/progress-indicator"
       ],
       "hit": true
     },
@@ -2033,8 +2033,8 @@
       "rank": 1,
       "top3": [
         "/atlas/components/footer",
-        "/atlas/patterns/infinite-scroll",
-        "/atlas/components/scrollspy"
+        "/atlas/components/pagination",
+        "/atlas/components/accordion"
       ],
       "hit": true
     },
@@ -2043,13 +2043,13 @@
       "language": "en",
       "text": "a rule of thumb about the amounts of the main colour, a second colour and an accent to paint a screen with",
       "address": "/atlas/color/sixty-thirty-ten-rule",
-      "rank": 4,
+      "rank": 2,
       "top3": [
         "/atlas/color/color-harmony",
-        "/atlas/color/complementary-colors",
+        "/atlas/color/sixty-thirty-ten-rule",
         "/atlas/color/scrollbar-color"
       ],
-      "hit": false
+      "hit": true
     },
     {
       "entry": "anti-pattern",
@@ -2069,24 +2069,24 @@
       "language": "en",
       "text": "a list where each term has its explanation next to it, like a glossary or a spec sheet",
       "address": "/atlas/components/description-list",
-      "rank": 4,
+      "rank": 2,
       "top3": [
         "/atlas/components/action-sheet",
-        "/atlas/components/action-list",
-        "/atlas/components/comparison-table"
+        "/atlas/components/description-list",
+        "/atlas/components/action-list"
       ],
-      "hit": false
+      "hit": true
     },
     {
       "entry": "accessibility-grouping",
       "language": "ja",
       "text": "読み上げソフトが、近くにある複数の部品を一つのかたまりとして扱って読んでくれるようにする指定",
       "address": "/atlas/accessibility/accessibility-grouping",
-      "rank": 3,
+      "rank": 1,
       "top3": [
+        "/atlas/accessibility/accessibility-grouping",
         "/atlas/components/fieldset",
-        "/atlas/components/button-group",
-        "/atlas/accessibility/accessibility-grouping"
+        "/atlas/ux/law-of-proximity"
       ],
       "hit": true
     },
@@ -2099,7 +2099,7 @@
       "top3": [
         "/atlas/interactions/access-key",
         "/atlas/components/insertion-caret",
-        "/atlas/components/focus-ring"
+        "/atlas/accessibility/keyboard-accessibility"
       ],
       "hit": true
     },
@@ -2112,7 +2112,7 @@
       "top3": [
         "/atlas/components/rich-text-editor",
         "/atlas/components/inline-edit",
-        "/atlas/patterns/spreadsheet"
+        "/atlas/components/data-grid"
       ],
       "hit": true
     },
@@ -2125,7 +2125,7 @@
       "top3": [
         "/atlas/typography/text-box-trim",
         "/atlas/typography/hanging-punctuation",
-        "/atlas/layout/stack"
+        "/atlas/typography/text-alignment"
       ],
       "hit": true
     },
@@ -2164,7 +2164,7 @@
       "top3": [
         "/atlas/ux/chunking",
         "/atlas/layout/spacing-scale",
-        "/atlas/accessibility/heading-structure"
+        "/atlas/typography/em"
       ],
       "hit": false
     },
@@ -2177,7 +2177,7 @@
       "top3": [
         "/atlas/devices/adaptive-layout",
         "/atlas/devices/media-queries",
-        "/atlas/components/navigation-rail"
+        "/atlas/motion/view-transition"
       ],
       "hit": true
     },
@@ -2189,7 +2189,7 @@
       "rank": 1,
       "top3": [
         "/atlas/motion/keyframe",
-        "/atlas/components/progress-indicator",
+        "/atlas/color/color-stop",
         "/atlas/patterns/autoplay"
       ],
       "hit": true
@@ -2242,7 +2242,7 @@
       "top3": [
         "/atlas/components/tooltip",
         "/atlas/components/hover-card",
-        "/atlas/patterns/product-tour"
+        "/atlas/interactions/hover"
       ],
       "hit": true
     },
@@ -2268,7 +2268,7 @@
       "top3": [
         "/atlas/layout/broken-grid",
         "/atlas/styles/anti-design",
-        "/atlas/components/image-well"
+        "/atlas/layout/layout-grid"
       ],
       "hit": true
     },
@@ -2277,11 +2277,11 @@
       "language": "en",
       "text": "a segmented gauge that shows how full something is, such as a storage meter",
       "address": "/atlas/components/level-indicator",
-      "rank": 3,
+      "rank": 2,
       "top3": [
         "/atlas/components/meter",
-        "/atlas/components/gauge",
-        "/atlas/components/level-indicator"
+        "/atlas/components/level-indicator",
+        "/atlas/components/gauge"
       ],
       "hit": true
     },
@@ -2293,8 +2293,8 @@
       "rank": 1,
       "top3": [
         "/atlas/components/the-three-dots",
-        "/atlas/components/hamburger-menu",
-        "/atlas/components/app-shortcut"
+        "/atlas/components/dropdown-menu",
+        "/atlas/components/hamburger-menu"
       ],
       "hit": true
     },
@@ -2316,13 +2316,13 @@
       "language": "ja",
       "text": "重ねた二枚の絵の色を、掛け算のように計算して混ぜる設定",
       "address": "/atlas/color/blend-mode",
-      "rank": 4,
+      "rank": 2,
       "top3": [
         "/atlas/color/alpha-compositing",
-        "/atlas/color/color-interpolation",
-        "/atlas/color/color-space"
+        "/atlas/color/blend-mode",
+        "/atlas/color/color-interpolation"
       ],
-      "hit": false
+      "hit": true
     },
     {
       "entry": "additive-animation",
@@ -2333,7 +2333,7 @@
       "top3": [
         "/atlas/motion/additive-animation",
         "/atlas/motion/spring-animation",
-        "/atlas/motion/view-transition"
+        "/atlas/motion/keyframe-animation"
       ],
       "hit": true
     },
