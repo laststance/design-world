@@ -47,9 +47,13 @@ export const RULE_WORDS_CLASS: Record<RuleStatus, string> = {
 /** The mark in front of a rule. It is drawn, 20 px, and hidden from assistive technology: a hidden word says the same. */
 export const RULE_MARK_CLASS = 'mt-px size-5 shrink-0'
 
-/** The symbols of the third rule, in the served mono face, named, with a fixed line height, a space between each. */
+/**
+ * The symbols of the third rule, in the served mono face, named, a space between each. They stand inside a 14px line of
+ * 20px: 13px (Geist Mono's descent rounds the same on every machine at 12, 13 and 16px) with a line height of 16px, under
+ * the line's, so that the line keeps its height on every machine.
+ */
 export const SYMBOLS_CLASS =
-  '[font-family:Geist_Mono,monospace] leading-5 text-neutral-50'
+  '[font-family:Geist_Mono,monospace] text-[13px] leading-4 text-neutral-50'
 
 /** The pinned box of the state key: the shape of the real one, a div that holds no focus. */
 export const SAMPLE_BOX_CLASS =

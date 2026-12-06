@@ -1166,7 +1166,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
     inside the line's is not seen by it. Never `line-height: 0` on a block or a flex item: it collapses the box (a chip
     was 4px high, a label 0px); only a word that stands inside a line, with no box of its own, can carry it
     (`specimen-files.test.ts` lists the files that have one). A chip that stands beside a label is as tall as the
-    label's line and centred with it (`items-center`), not on its baseline.
+    label's line and centred with it (`items-center`), not on its baseline. A class list that sets `font-mono` at
+    `text-sm` (14px) is the same fault as a rule that names the face at 14px, and `specimens/machine-measures.test.ts`
+    finds it from 7 December on (the code of `specimens/holy-grail-layout` and the symbols of
+    `specimens/inline-validation` stood at 14px on a 20px line: the line was two pixels taller on the Mac, and the
+    look of the still differed on the runner).
   - Words in a picture are HTML over the drawing, in a box of a set width at a place of whole pixels, never SVG
     `<text>` in a scaled `viewBox`, whose box is at a fraction of a pixel.
   - A length is in pixels or `em`, not `ch`, `max-w-prose` or `translate(-50%)` of words: a `ch` comes to a different
@@ -1175,6 +1179,10 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
     neighbours' words, which each machine measures its own way.
   - A row of items of different sizes or faces is not aligned on their baseline (`align-items: baseline`): each machine
     puts the baselines a pixel apart. Stand the items at the top (with the offset the baseline gave) or in the middle.
+  - A box that stands inside a sentence and is nearly as tall as its line (the 26px chip of a 28px line) hangs from the
+    top of the line (`align-top`), moved down to the middle by `relative top-px`, which moves what is drawn and no box.
+    `align-middle` stands it by the machine's own measure of the letters' x-height and the line came out a pixel taller
+    on the Mac than on the runner (`specimens/steps/task-results-class-names.ts`).
   - A size that a container decides (`cqw`) is written once, as a registered length (`@property --u`) set on the
     drawing inside the container, which computes to pixels and inherits; the rest of the drawing takes shares of it
     (`calc(var(--u) * 3)`). Forty-nine `cqw` in eight containers took a third of a second to lay out on one machine and
@@ -1184,6 +1192,13 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
 
 The rules a specimen keeps in how it moves and where its controls stand. Each is held by the specs of the specimens that
 state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.spec.ts`, `applied-filters.spec.ts`).
+
+- **What a specimen plays once on arrival ends within 2.5 seconds.** A specimen page is ready (`data-specimen-ready`, the
+  mark the stage and the tests wait for) once its fonts have loaded, it has painted and every animation that ends by
+  itself has ended, so a demonstration that plays once for 4.5 seconds kept its page unready for 5.3 seconds, over the
+  five that a test waits (`specimens/spinner/breathing-arc.html` plays its load in 2.1 seconds now, and "Replay the
+  load" runs it again). An animation that repeats for ever is not waited for. Proof: `tests/site/accessibility.spec.ts`
+  waits five seconds, hydration included, for each specimen page to be ready, and names the page that is not.
 
 - **Every state change moves, and only under `prefers-reduced-motion: no-preference`:** a switch's knob and track, a tab,
   a tile, a row, a check mark, a swapped word or glyph, and the entrance and the exit of a popup, card, tray or column.

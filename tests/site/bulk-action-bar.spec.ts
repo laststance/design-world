@@ -605,10 +605,17 @@ for (const { label, reducedMotion } of [
       return bar
     }
 
-    /** Asks the bar for what it is one frame after the cross is pressed: its node, its opacity and whether it leaves. */
-    async function oneFrameAfterClear(
-      page: Page,
-    ): Promise<{ present: boolean; opacity: string; isLeaving: boolean }> {
+    /**
+     * Asks the bar for what it is one frame after the cross is pressed: its node, whether it leaves, and the fade it runs,
+     * read from its own timeline (the length of its opacity transition and the opacity it goes to), so that the answer
+     * does not depend on how far a slow machine has drawn the fade by then.
+     */
+    async function oneFrameAfterClear(page: Page): Promise<{
+      present: boolean
+      isLeaving: boolean
+      fadeMs: number
+      fadesTo: string
+    }> {
       return page.evaluate(async () => {
         const cross = document.querySelector<HTMLElement>(
           'button[aria-label="Clear selection"]',
@@ -619,10 +626,22 @@ for (const { label, reducedMotion } of [
         const bar = document.querySelector<HTMLElement>(
           '[aria-label="Actions for the ticked packs"][role="region"]',
         )
+        const fade = bar
+          ?.getAnimations()
+          .find(
+            (animation) =>
+              animation instanceof CSSTransition &&
+              animation.transitionProperty === 'opacity',
+          )
+        const keyframes =
+          fade?.effect instanceof KeyframeEffect
+            ? fade.effect.getKeyframes()
+            : []
         return {
           present: bar !== null,
-          opacity: bar === null ? '' : getComputedStyle(bar).opacity,
           isLeaving: bar?.hasAttribute('data-leaving') ?? false,
+          fadeMs: Number(fade?.effect?.getTiming().duration ?? 0),
+          fadesTo: String(keyframes.at(-1)?.opacity ?? ''),
         }
       })
     }
@@ -643,7 +662,8 @@ for (const { label, reducedMotion } of [
         // Assert
         expect(afterOneFrame.present).toBe(true)
         expect(afterOneFrame.isLeaving).toBe(true)
-        expect(Number(afterOneFrame.opacity)).toBeLessThan(1)
+        expect(afterOneFrame.fadeMs).toBe(150)
+        expect(afterOneFrame.fadesTo).toBe('0')
         await expect(bar).toHaveCount(0)
       })
 
