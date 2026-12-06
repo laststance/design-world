@@ -323,9 +323,13 @@
     gap: 10px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  /* A label is one column that may shrink to its grid cell: with an automatic column the label took the input's own
+     width (about 170px) and, in the two cells of a phone, left them */
   .sp .fld {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 4px;
+    min-width: 0;
     font-size: 0.875rem;
     font-weight: 600;
   }

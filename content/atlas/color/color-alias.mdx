@@ -20,6 +20,16 @@ describedAs:
   - variable that only forwards to another and shows the final value
   - components request a job name rather than a numbered shade
   - light and dark themes sending one variable to different shades
+  - semantic token pointing to a raw colour
+  - brand-blue referenced by button-primary
+  - change one source and many names follow
+  - reference value in design tokens
+  - theme swap by repointing aliases
+  - layer between palette and component
+  - surface refers to gray-50 in light and gray-900 in dark
+  - json tokens with curly brace references
+  - naming by meaning not by shade
+  - indirection that keeps a system flexible
 describedAsJa:
   - 'すでに名前のある色に重ねて付ける二つ目の名前で、一つの黄色が「警告」にも「保留」にもなれる'
   - '色そのもののコピーではなく、「警告」のような意味のある名前から色の段階を指し示すもの'
@@ -31,6 +41,16 @@ describedAsJa:
   - 別の変数の名前を指しているだけで、横に最終的な色が表示される変数
   - コンポーネントは番号付きの色ではなく、用途の名前で色を呼ぶ決まり
   - ライトとダークで同じ名前が別の濃さの色を指すようにする仕組み
+  - 生の色を指す意味のあるトークン
+  - button-primaryが指すbrand-blue
+  - 元を一つ変えると多くの名前が追随する
+  - デザイントークンの参照の値
+  - 別名の指す先を変えて替えるテーマ
+  - パレットと部品の間の層
+  - 明るいときはgray-50、暗いときはgray-900を指すsurface
+  - 波括弧の参照があるJSONのトークン
+  - 色合いでなく意味で付ける名前
+  - 仕組みを柔軟に保つ間接参照
 notTheSameAs:
   - entry: color-token
     difference: 'any named value in the chain, where an alias is a token whose value is the name of another token'
@@ -145,6 +165,35 @@ search:
     - sending
     - different
     - shades
+    - pointing
+    - raw
+    - brand-blue
+    - referenced
+    - button-primary
+    - source
+    - many
+    - names
+    - follow
+    - tokens
+    - swap
+    - repointing
+    - aliases
+    - layer
+    - palette
+    - component
+    - surface
+    - refers
+    - gray-50
+    - gray-900
+    - json
+    - curly
+    - brace
+    - references
+    - naming
+    - meaning
+    - indirection
+    - keeps
+    - flexible
     - すでに名前のある色に重ねて付ける二つ目の名前で、一つの黄色が「警告」にも「保留」にもなれる
     - 色そのもののコピーではなく、「警告」のような意味のある名前から色の段階を指し示すもの
     - 下のスケールを塗り直さなくても、テーマが色の意味づけだけを入れ替えられる理由
@@ -155,6 +204,16 @@ search:
     - 別の変数の名前を指しているだけで、横に最終的な色が表示される変数
     - コンポーネントは番号付きの色ではなく、用途の名前で色を呼ぶ決まり
     - ライトとダークで同じ名前が別の濃さの色を指すようにする仕組み
+    - 生の色を指す意味のあるトークン
+    - button-primaryが指すbrand-blue
+    - 元を一つ変えると多くの名前が追随する
+    - デザイントークンの参照の値
+    - 別名の指す先を変えて替えるテーマ
+    - パレットと部品の間の層
+    - 明るいときはgray-50、暗いときはgray-900を指すsurface
+    - 波括弧の参照があるJSONのトークン
+    - 色合いでなく意味で付ける名前
+    - 仕組みを柔軟に保つ間接参照
 ---
 
 <EntryPage />

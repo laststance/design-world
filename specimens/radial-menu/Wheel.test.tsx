@@ -23,6 +23,7 @@ afterEach(() => {
   })
   document.body.replaceChildren()
   vi.unstubAllGlobals()
+  vi.useRealTimers()
 })
 
 /**
@@ -202,4 +203,73 @@ test('the half circle holds four items and the quarter circle three', async () =
   // Assert
   expect(halfItems).toEqual(['Brush', 'Erase', 'Fill', 'Text'])
   expect(itemLabels()).toEqual(['Brush', 'Erase', 'Fill'])
+})
+
+test('where motion is welcome, a closed wheel keeps its items in the page, out of the keyboard and the screen reader, while they go back, and takes them away after 200 ms', async () => {
+  // Arrange
+  vi.useFakeTimers()
+  await drawSpecimen(false)
+  await press('Tools')
+
+  // Act
+  await pressKey('Escape')
+  const labelsAtOnce = itemLabels()
+  const menuAtOnce = container.querySelector('[role="menu"]')
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(250)
+  })
+
+  // Assert
+  expect(labelsAtOnce).toEqual([
+    'Brush',
+    'Erase',
+    'Fill',
+    'Text',
+    'Shape',
+    'Pick',
+  ])
+  expect(menuAtOnce?.hasAttribute('inert')).toBe(true)
+  expect(itemLabels()).toEqual([])
+  expect(document.activeElement).toBe(controlNamed('Tools'))
+})
+
+test('a wheel that is open keeps its menu in the keyboard and the screen reader', async () => {
+  // Arrange
+  await drawSpecimen(false)
+
+  // Act
+  await press('Tools')
+
+  // Assert
+  expect(container.querySelector('[role="menu"]')?.hasAttribute('inert')).toBe(
+    false,
+  )
+})
+
+test('the state key names every look of the wheel and holds no control that takes a press or a Tab', async () => {
+  // Arrange
+  await drawSpecimen()
+
+  // Act
+  const heading = container.querySelector('h2#states-heading')
+  const names = Array.from(container.querySelectorAll('section h3')).map(
+    (item) => item.textContent,
+  )
+  const pinnedControls = container.querySelectorAll(
+    '[aria-hidden="true"] button, [aria-hidden="true"] a, [aria-hidden="true"] [tabindex]',
+  )
+
+  // Assert
+  expect(heading?.textContent).toBe('States')
+  expect(names).toEqual([
+    'Closed',
+    'Open, full circle',
+    'Open, half circle',
+    'Open, quarter circle',
+    'Hover',
+    'Focus',
+    'Press',
+    'Chosen',
+  ])
+  expect(pinnedControls).toHaveLength(0)
 })

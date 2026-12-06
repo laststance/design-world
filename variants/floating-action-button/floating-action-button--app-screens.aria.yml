@@ -52,11 +52,19 @@
   - paragraph: The list keeps room under its last row, so the button never hides something a reader needs. The extended form shows its words; the icon form keeps them for a screen reader.
   - heading "Hover, focus and press" [level=2]
   - paragraph: Point at the first button or Tab to it. The next three hold hover, focus and press on.
-  - link "Normal":
-    - /url: "#o-mail"
-  - link "Hover held on":
-    - /url: "#o-mail"
-  - link "Focus held on":
-    - /url: "#o-mail"
-  - link "Press held on":
-    - /url: "#o-mail"
+  - figure "Rest":
+    - link "Rest":
+      - /url: "#o-mail"
+    - text: Rest
+  - figure "Hover":
+    - link "Hover held on":
+      - /url: "#o-mail"
+    - text: Hover
+  - figure "Focus":
+    - link "Focus held on":
+      - /url: "#o-mail"
+    - text: Focus
+  - figure "Press":
+    - link "Press held on":
+      - /url: "#o-mail"
+    - text: Press

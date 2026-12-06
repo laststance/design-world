@@ -24,6 +24,16 @@ describedAs:
   - bar vanishes after exporting and a done message takes its place
   - letting me judge whether a big export is worth waiting for
   - labelled states for a background job from waiting to finished
+  - shows work is happening and how far along
+  - upload percentage while a file goes up
+  - loading bar under the header
+  - spinner when the length is unknown
+  - steps done out of total
+  - wait feedback so people do not leave
+  - progress element with value and max
+  - estimated time remaining
+  - stays while a long task runs
+  - tells me it has not frozen
 describedAsJa:
   - '待っている間、作業が続いていることを知らせる棒や輪'
   - 'ページが読み込まれるにつれて、画面の上端で伸びていく線'
@@ -35,6 +45,15 @@ describedAsJa:
   - 書き出しが終わると消えて、完了のメッセージに入れ替わる棒
   - 大きな書き出しを待つか後で戻るか、決める助けになる表示
   - 待ち、実行中、一時停止、失敗、完了と、作業の状態を言葉で示すこと
+  - 作業が進んでいることとどこまで来たかを見せる
+  - ファイルが上がる間の割合
+  - 見出しの下の読み込みの棒
+  - 長さが分からないときの回る印
+  - 全体のうち終わった段階
+  - 人が離れないための待ちの返事
+  - valueとmaxのあるprogress要素
+  - 残りの見込みの時間
+  - 長い作業の間は出たままになる
 notTheSameAs:
   - entry: progress-bar
     difference: 'one kind of indicator, the straight bar that fills; a progress indicator is the family that also holds rings and loops of unknown length, and the choice between them'
@@ -147,6 +166,30 @@ search:
     - states
     - background
     - finished
+    - work
+    - happening
+    - upload
+    - goes
+    - header
+    - spinner
+    - length
+    - unknown
+    - steps
+    - total
+    - feedback
+    - people
+    - do
+    - leave
+    - element
+    - estimated
+    - time
+    - remaining
+    - stays
+    - task
+    - runs
+    - tells
+    - has
+    - frozen
     - 待っている間、作業が続いていることを知らせる棒や輪
     - ページが読み込まれるにつれて、画面の上端で伸びていく線
     - 終わるまでの時間が分からないときに、回り続ける丸
@@ -157,6 +200,15 @@ search:
     - 書き出しが終わると消えて、完了のメッセージに入れ替わる棒
     - 大きな書き出しを待つか後で戻るか、決める助けになる表示
     - 待ち、実行中、一時停止、失敗、完了と、作業の状態を言葉で示すこと
+    - 作業が進んでいることとどこまで来たかを見せる
+    - ファイルが上がる間の割合
+    - 見出しの下の読み込みの棒
+    - 長さが分からないときの回る印
+    - 全体のうち終わった段階
+    - 人が離れないための待ちの返事
+    - valueとmaxのあるprogress要素
+    - 残りの見込みの時間
+    - 長い作業の間は出たままになる
 ---
 
 <EntryPage />

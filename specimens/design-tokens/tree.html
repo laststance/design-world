@@ -417,8 +417,25 @@
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
   }
-  .sp summary::marker {
-    color: #7cb7ff;
+  /* The summary is a flex box, so the browser draws no marker of its own: this one is a chevron made of two borders,
+     pointing right on a closed group and down on an open one */
+  .sp summary::before {
+    content: '';
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-right: 12px;
+    border-right: 2px solid #7cb7ff;
+    border-bottom: 2px solid #7cb7ff;
+    rotate: -45deg;
+  }
+  .sp details[open] > summary::before {
+    rotate: 45deg;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp summary::before {
+      transition: rotate 150ms ease-out;
+    }
   }
   .sp .leaves {
     display: grid;

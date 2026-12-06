@@ -20,6 +20,16 @@ describedAs:
   - a shared library of named motion styles so the product feels consistent
   - leaving things should gain pace while arriving things relax into place
   - a loading spinner that turns at one unchanging rate
+  - acceleration curve of a move
+  - ease-in, ease-out and linear presets
+  - the shape of a speed graph over a half second
+  - slow start, quick middle, soft landing
+  - cubic-bezier handles in the browser inspector
+  - spring feeling versus a plain slide
+  - what makes a menu feel snappy rather than mushy
+  - timing function value on a transition
+  - motion curve names shared in a design system
+  - deceleration into place after a swipe
 describedAsJa:
   - '動きが一定の速さではなく、速くなったり遅くなったりする様子'
   - 'ゆっくり始まって急に速くなるスライド'
@@ -31,6 +41,16 @@ describedAsJa:
   - 製品全体の動きに統一感を出すため、名前を付けた速度の型を共有する
   - 去るものは勢いを増し、来るものは落ち着いて止まる、という動きの付け方
   - ローディングの回転だけは、一定の調子で回り続けさせたい
+  - 動きの加速の曲線
+  - イーズインやイーズアウトやリニアの既定値
+  - 0.5秒の間の速度のグラフの形
+  - 始めはゆっくり、中ほどは速く、最後は柔らかく止まる
+  - ブラウザの検査ツールにあるキュービックベジェの持ち手
+  - ばねのような感触と、ただのスライドの違い
+  - メニューがもたつかず軽快に感じるわけ
+  - 遷移に書くタイミング関数の値
+  - デザインシステムで共有する動きの曲線の名前
+  - スワイプのあと、所定の位置にゆっくり減速して止まる
 notTheSameAs:
   - entry: animation-duration
     difference: 'how long the movement takes, not how its speed changes'
@@ -139,6 +159,34 @@ search:
     - turns
     - unchanging
     - rate
+    - ease-in
+    - ease-out
+    - presets
+    - slow
+    - start
+    - quick
+    - middle
+    - soft
+    - landing
+    - browser
+    - inspector
+    - spring
+    - feeling
+    - versus
+    - plain
+    - what
+    - makes
+    - feel
+    - snappy
+    - rather
+    - mushy
+    - value
+    - transition
+    - names
+    - design
+    - system
+    - deceleration
+    - swipe
     - 動きが一定の速さではなく、速くなったり遅くなったりする様子
     - ゆっくり始まって急に速くなるスライド
     - 二つの小さな持ち手をドラッグして、動きの速さの変化を形づくる曲がった線のグラフ
@@ -149,6 +197,16 @@ search:
     - 製品全体の動きに統一感を出すため、名前を付けた速度の型を共有する
     - 去るものは勢いを増し、来るものは落ち着いて止まる、という動きの付け方
     - ローディングの回転だけは、一定の調子で回り続けさせたい
+    - 動きの加速の曲線
+    - イーズインやイーズアウトやリニアの既定値
+    - 0.5秒の間の速度のグラフの形
+    - 始めはゆっくり、中ほどは速く、最後は柔らかく止まる
+    - ブラウザの検査ツールにあるキュービックベジェの持ち手
+    - ばねのような感触と、ただのスライドの違い
+    - メニューがもたつかず軽快に感じるわけ
+    - 遷移に書くタイミング関数の値
+    - デザインシステムで共有する動きの曲線の名前
+    - スワイプのあと、所定の位置にゆっくり減速して止まる
 ---
 
 <EntryPage />

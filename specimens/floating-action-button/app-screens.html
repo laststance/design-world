@@ -139,22 +139,34 @@
       and press on.
     </p>
     <div class="row sts">
-      <a class="fab fixed" href="#o-mail"
-        ><span class="ico" aria-hidden="true"></span
-        ><span class="vh">Normal</span></a
-      >
-      <a class="fab fixed is-hover" href="#o-mail"
-        ><span class="ico" aria-hidden="true"></span
-        ><span class="vh">Hover held on</span></a
-      >
-      <a inert class="fab fixed is-focus" href="#o-mail"
-        ><span class="ico" aria-hidden="true"></span
-        ><span class="vh">Focus held on</span></a
-      >
-      <a class="fab fixed is-press" href="#o-mail"
-        ><span class="ico" aria-hidden="true"></span
-        ><span class="vh">Press held on</span></a
-      >
+      <figure class="st">
+        <a class="fab fixed" href="#o-mail"
+          ><span class="ico" aria-hidden="true"></span
+          ><span class="vh">Rest</span></a
+        >
+        <figcaption class="cap">Rest</figcaption>
+      </figure>
+      <figure class="st">
+        <a class="fab fixed is-hover" href="#o-mail"
+          ><span class="ico" aria-hidden="true"></span
+          ><span class="vh">Hover held on</span></a
+        >
+        <figcaption class="cap">Hover</figcaption>
+      </figure>
+      <figure class="st">
+        <a inert class="fab fixed is-focus" href="#o-mail"
+          ><span class="ico" aria-hidden="true"></span
+          ><span class="vh">Focus held on</span></a
+        >
+        <figcaption class="cap">Focus</figcaption>
+      </figure>
+      <figure class="st">
+        <a class="fab fixed is-press" href="#o-mail"
+          ><span class="ico" aria-hidden="true"></span
+          ><span class="vh">Press held on</span></a
+        >
+        <figcaption class="cap">Press</figcaption>
+      </figure>
     </div>
   </section>
 </main>
@@ -566,32 +578,28 @@
     gap: 24px;
     padding: 8px 4px;
   }
+  .sp .st {
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    min-width: 56px;
+    margin: 0;
+  }
+  .sp .st .cap {
+    text-align: center;
+  }
+  @media (max-width: 24rem) {
+    .sp .sts {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      justify-items: center;
+    }
+  }
   @media (prefers-reduced-motion: no-preference) {
     .sp .fab {
       transition:
         background-color 0.15s,
         box-shadow 0.15s;
     }
-  }
-
-  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
-  @media (hover: hover) {
-    .sp a.fab.fixed:hover:not(:disabled, [aria-disabled='true']) {
-      filter: brightness(1.12);
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .sp a.fab.fixed {
-      transition:
-        filter 150ms ease-out,
-        background-color 150ms ease-out,
-        border-color 150ms ease-out,
-        color 150ms ease-out,
-        opacity 150ms ease-out;
-    }
-  }
-
-  .sp a.fab.fixed:active:not(:disabled, [aria-disabled='true']) {
-    filter: brightness(0.82);
   }
 </style>

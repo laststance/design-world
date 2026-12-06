@@ -293,6 +293,14 @@ field keeps its name, "Search".
   phrase of `describedAsJa` is a sentence. No page shows `namesJa`: the entry page, its Markdown copy and the dialog's
   preview say what they said before. A name is one that a Japanese page holds (its `url` is beside it): a name that is
   made up, a sentence or a name in Latin letters alone is no entry of the list (`DW3401` to `DW3403`).
+- **Phrases.** An entry's `describedAs` and `describedAsJa` hold two to twenty phrases each, the words a person says
+  before the name is known. The first ten are the vague descriptions of someone who does not know the name; each
+  phrase after the tenth brings words that no other field of the entry holds yet: another noun the person calls the
+  thing by, another verb for what it does, the moment one meets it, what one would say to a colleague or type into a
+  search box when the name is gone, in the same voice and, in Japanese, in plain spoken words. A phrase never names
+  another entry's thing as its own and never carries the words of a question of the development set: the writer sees
+  the entry's title, area, description and phrases only. `pnpm keywords:fix` writes the keywords from them. A search
+  miss is first a word that no field of the entry holds, so a miss is answered by a phrase and not by a rule.
 - **Marks.** A mark stands on a whole word that the index matched, in white (`--fg`) on `--line-2` (11.4:1): never on
   a little word of a question ("the", "a", "in", "that"), never on a direction or a joining word the index reads
   ("on", "off", "up", "out", "over", "to", "one", "something", "between", "after"; a word still being typed that
@@ -816,6 +824,29 @@ characters (`DW1112`).
 - The accessibility tree is Geist Mono text at the compact step. Its lines wrap at the box's edge, a wrapped part
   hanging two characters further in than the line's own words, so that nothing is cut and nothing scrolls sideways
   (the box scrolls downwards only, and the keyboard reaches it).
+
+### Sizes, states and words in a specimen
+
+What a specimen draws, names and says agrees with what it is. Held by `tests/site/mui-tokens-pages.spec.ts`,
+`mui-layouts-columns.spec.ts`, `mui-layouts-b.spec.ts` and `specimens/responsive-layout/width-names.test.ts`.
+
+- **A drawn bar, column or frame never leaves its card.** A width that comes from a value is a share of the column
+  (`min()` against it), and the bars keep their proportions, which the words say where a narrow window shrinks the scale.
+- **A control and the state the page names agree.** A frame never draws another count than the checked choice; a box that
+  cannot hold the choice scrolls, as a labelled Tab stop. What a card tells the reader to do names the control that is
+  there: a check box is pressed or ticked, a button is pressed.
+- **A number in a specimen's words that names a measure of the specimen** (a width, a count) equals the measured one;
+  where the window changes the measure, the words change with it, in real text and never a character.
+- **A set of N equal items stands in a count of columns that divides N** (four contrast pairs: one row, two by two, or one
+  column, never three and one).
+- **A disclosure shows whether it is open or closed by a drawn marker** (an inline SVG or a CSS-drawn chevron, never a
+  character) that differs between the two and turns only under `no-preference`; its whole name stays a 44px target.
+- **A box inside a rounded box takes the outer radius minus the distance between their edges** (padding plus border),
+  never under 2px.
+- **In a picture of a state, the part that marks the state stands at 3:1 or more against what it stands on** (it never
+  rests on colour alone), and the picture says its state in a word.
+- **One name per window width across specimens:** `responsive-layout` takes the names of `breakpoints` (phone, tablet,
+  laptop from 1024px, desktop from 1360px), and a unit test reads both.
 
 ### Specimens
 

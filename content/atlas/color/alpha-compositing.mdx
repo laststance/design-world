@@ -23,6 +23,16 @@ describedAs:
   - storing colour channels already multiplied by coverage, versus stored plain
   - group flattened before fading so inner pieces stay hidden behind one another
   - frosted panel colour over a busy wallpaper, worked out pixel by pixel
+  - how stacked transparent layers combine into one pixel
+  - porter-duff operators like source-over
+  - ordering of layers changing the result
+  - blend maths used by browsers and graphics cards
+  - glass panel over a photo giving a mixed colour
+  - why two fifty percent layers make seventy-five percent
+  - premultiplied alpha in textures
+  - flattening a layered image into one
+  - checking contrast through a see-through overlay
+  - the rule behind every semi-transparent pixel
 describedAsJa:
   - '半透明の板を二枚重ねても光を完全にはさえぎらない理由になっている計算'
   - '半透明の層が別の画像に重なる画素ごとに、画面が行っている計算'
@@ -34,6 +44,16 @@ describedAsJa:
   - 色の値にあらかじめ濃さを掛けて保存する方法と、そのまま保存する方法の違い
   - グループ全体をいったん一枚に平らにしてから薄めると、中の部品が重なって透けない
   - すりガラス風のパネルが、背景の壁紙の上でどんな色になるかを求める計算
+  - 重なった透明な層が一つの画素にまとまる仕組み
+  - source-overのようなポーター・ダフの演算
+  - 層の順で結果が変わる
+  - ブラウザとグラフィックスのカードが使う混ぜる計算
+  - 写真の上のガラス板が作る混ざった色
+  - 五十パーセントを二枚で七十五になる理由
+  - テクスチャでの事前乗算されたアルファ
+  - 層のある画像を一枚に平らにする
+  - 透けた重ねを通した対比の確認
+  - すべての半透明の画素の裏にある規則
 notTheSameAs:
   - entry: blend-mode
     difference: 'decides what colour comes out where two layers are both present; compositing decides how much of each layer survives'
@@ -155,6 +175,34 @@ search:
     - busy
     - wallpaper
     - worked
+    - transparent
+    - layers
+    - combine
+    - porter-duff
+    - operators
+    - like
+    - ordering
+    - changing
+    - result
+    - blend
+    - maths
+    - used
+    - browsers
+    - graphics
+    - cards
+    - giving
+    - fifty
+    - percent
+    - make
+    - seventy-five
+    - textures
+    - flattening
+    - layered
+    - image
+    - checking
+    - see-through
+    - overlay
+    - semi-transparent
     - 半透明の板を二枚重ねても光を完全にはさえぎらない理由になっている計算
     - 半透明の層が別の画像に重なる画素ごとに、画面が行っている計算
     - 薄い重ねを何枚足しても、完全な不透明には近づくだけで届かない理由
@@ -165,6 +213,16 @@ search:
     - 色の値にあらかじめ濃さを掛けて保存する方法と、そのまま保存する方法の違い
     - グループ全体をいったん一枚に平らにしてから薄めると、中の部品が重なって透けない
     - すりガラス風のパネルが、背景の壁紙の上でどんな色になるかを求める計算
+    - 重なった透明な層が一つの画素にまとまる仕組み
+    - source-overのようなポーター・ダフの演算
+    - 層の順で結果が変わる
+    - ブラウザとグラフィックスのカードが使う混ぜる計算
+    - 写真の上のガラス板が作る混ざった色
+    - 五十パーセントを二枚で七十五になる理由
+    - テクスチャでの事前乗算されたアルファ
+    - 層のある画像を一枚に平らにする
+    - 透けた重ねを通した対比の確認
+    - すべての半透明の画素の裏にある規則
 ---
 
 <EntryPage />

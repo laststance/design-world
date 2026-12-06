@@ -19,6 +19,16 @@ describedAs:
   - notification that responds instantly and then lands softly
   - constant-speed entrance looks stiff, so lose pace near the end
   - curve with a steep beginning and flat finish for entrance animations
+  - fast start slow finish
+  - deceleration curve for entering elements
+  - cubic-bezier 0 0 0.2 1
+  - decelerate easing in material motion
+  - arriving objects settle in place
+  - feels responsive because motion begins immediately
+  - opposite of ease-in
+  - default for menus and dialogs opening
+  - natural slowdown like friction
+  - css keyword ease-out
 describedAsJa:
   - '速く始まり、最後はやさしく止まる動き'
   - 'さっと出てきて、ゆっくり止まるメニュー'
@@ -30,6 +40,16 @@ describedAsJa:
   - 通知が押した瞬間に反応して、そのあとふんわり着地する
   - 等速で現れるとぎこちないので、近づくにつれて勢いを失わせたい
   - 出だしが急で終わりが平らな、登場アニメ向けの曲線
+  - 速く始まりゆっくり終わる
+  - 入ってくる要素の減速の曲線
+  - cubic-bezierの0 0 0.2 1
+  - マテリアルの動きの減速のイージング
+  - 着くものが所定の位置に落ち着く
+  - すぐに動き出すので反応が良く感じる
+  - イーズインの反対
+  - メニューやダイアログが開くときの標準
+  - 摩擦のような自然な減速
+  - CSSのキーワードease-out
 notTheSameAs: []
 usedFor: 'Something new arrives on screen at the moment someone asks for it: a drawer, a dropdown, a modal, a toast. A curve that reacts at once and then eases off makes the arrival feel immediate yet calm, and it gives the eye time to land on the new element. Exits take a different curve, so a team names one entrance curve and reuses it everywhere.'
 checks:
@@ -119,6 +139,34 @@ search:
     - flat
     - finish
     - animations
+    - start
+    - slow
+    - entering
+    - elements
+    - cubic-bezier
+    - '0'
+    - '0.2'
+    - '1'
+    - material
+    - objects
+    - settle
+    - place
+    - feels
+    - responsive
+    - because
+    - begins
+    - immediately
+    - opposite
+    - ease-in
+    - default
+    - menus
+    - dialogs
+    - opening
+    - natural
+    - slowdown
+    - like
+    - friction
+    - ease-out
     - 速く始まり、最後はやさしく止まる動き
     - さっと出てきて、ゆっくり止まるメニュー
     - 飛び込んできて、置かれる直前にそっとブレーキがかかる動き
@@ -129,6 +177,16 @@ search:
     - 通知が押した瞬間に反応して、そのあとふんわり着地する
     - 等速で現れるとぎこちないので、近づくにつれて勢いを失わせたい
     - 出だしが急で終わりが平らな、登場アニメ向けの曲線
+    - 速く始まりゆっくり終わる
+    - 入ってくる要素の減速の曲線
+    - cubic-bezierの0 0 0.2 1
+    - マテリアルの動きの減速のイージング
+    - 着くものが所定の位置に落ち着く
+    - すぐに動き出すので反応が良く感じる
+    - イーズインの反対
+    - メニューやダイアログが開くときの標準
+    - 摩擦のような自然な減速
+    - CSSのキーワードease-out
 ---
 
 <EntryPage />

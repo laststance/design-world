@@ -7,6 +7,7 @@ import {
   BUTTON_CLASS,
   CONTROLS_CLASS,
   FRAME_CLASS,
+  ICON_BUTTON_CLASS,
   SCRIM_CLASS,
   TONE_CLASS,
   VIEWER_CLASS,
@@ -21,11 +22,14 @@ import {
   zoomOf,
 } from './gallery-model.ts'
 import type { Picture, ViewerAction, ViewerState } from './gallery-model.ts'
+import { ZoomIcon } from './ZoomIcon.tsx'
 
 /** What {@link ViewerControlButton} draws. */
 interface ViewerControlButtonProps {
-  /** The button's words. */
+  /** The button's name: shown as words, or, with `icon`, said to a screen reader alone. */
   readonly label: string
+  /** The icon the button shows in place of its words, or `undefined` for a button that shows them. */
+  readonly icon?: ReactElement
   /** Whether the button has nothing to do now: it stays in the tab order and says so, instead of vanishing. */
   readonly isOff: boolean
   /** What the button asks of the viewer. */
@@ -36,11 +40,13 @@ interface ViewerControlButtonProps {
 
 /**
  * One of the viewer's buttons (Previous, Next, Zoom in, Zoom out): 44 px tall, marked off with `aria-disabled` when it
- * has nothing to do, so a keyboard user who pressed it is not left without focus.
+ * has nothing to do, so a keyboard user who pressed it is not left without focus. Previous and Next show their words;
+ * the two zoom buttons show an icon and keep their words for a screen reader, so that the row stays one row in a window
+ * of 342 px.
  *
  * Drawn by {@link ViewerPopup}.
  *
- * @param props - The words, whether it is off, the action and the dispatch.
+ * @param props - The name, the icon, whether it is off, the action and the dispatch.
  * @returns The button.
  *
  * @example
@@ -50,6 +56,7 @@ interface ViewerControlButtonProps {
  */
 function ViewerControlButton({
   label,
+  icon,
   isOff,
   action,
   dispatch,
@@ -57,13 +64,15 @@ function ViewerControlButton({
   return (
     <button
       aria-disabled={isOff}
-      className={BUTTON_CLASS}
+      className={icon === undefined ? BUTTON_CLASS : ICON_BUTTON_CLASS}
       onClick={() => {
         dispatch(action)
       }}
       type="button"
     >
-      {label}
+      {icon}
+      {/* An icon has no words of its own: the name is read, never shown */}
+      {icon === undefined ? label : <span className="sr-only">{label}</span>}
     </button>
   )
 }
@@ -170,12 +179,14 @@ export function ViewerPopup({
             <ViewerControlButton
               action={{ type: 'zoom-out' }}
               dispatch={dispatch}
+              icon={<ZoomIcon direction="out" />}
               isOff={!canZoomOut(viewer)}
               label="Zoom out"
             />
             <ViewerControlButton
               action={{ type: 'zoom-in' }}
               dispatch={dispatch}
+              icon={<ZoomIcon direction="in" />}
               isOff={!canZoomIn(viewer)}
               label="Zoom in"
             />

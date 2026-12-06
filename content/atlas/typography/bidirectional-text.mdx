@@ -21,6 +21,16 @@ describedAs:
   - chat bubble where I cannot know which way the sender's language reads
   - a phone number typed inside a Hebrew paragraph that comes out reversed
   - web form supporting languages that start from the right edge
+  - arabic or hebrew with numbers and english names inside
+  - dir=rtl on a page
+  - unicode bidi algorithm
+  - punctuation jumping to the wrong side
+  - logical order versus visual order
+  - auto direction for user generated text
+  - bdi element for names
+  - mirrored layout for right-to-left languages
+  - a phone number in the middle of arabic
+  - mixed scripts in one line
 describedAsJa:
   - 'ヘブライ語やアラビア語の文の途中に、数字や英単語が混ざっているもの'
   - '右から読む文の中に、左から読む部分が入っているもの'
@@ -32,6 +42,16 @@ describedAsJa:
   - 中東の言語のメッセージに入れた注文番号が、逆向きに表示される
   - 投稿者の言語が分からないコメント欄で、行の読む向きを自動で決めたい
   - ファイル名を埋め込んだ文章が、右から始まる言語だと語順が崩れる
+  - 数字や英語の名前が混ざるアラビア語やヘブライ語
+  - ページのdir=rtl
+  - ユニコードの双方向アルゴリズム
+  - 反対側へ跳ぶ句読点
+  - 論理の順と見える順
+  - 利用者が書いた文字のための自動の向き
+  - 名前のためのbdi要素
+  - 右から左の言語のための鏡写しの配置
+  - アラビア語の途中の電話番号
+  - 一行に混ざる文字の種類
 notTheSameAs:
   - entry: text-alignment
     difference: 'places the lines of a block at the start, the end, the left, the right or the centre; bidirectional handling decides the order of runs inside a line, though start and end follow the direction it declares'
@@ -137,6 +157,27 @@ search:
     - languages
     - start
     - edge
+    - numbers
+    - names
+    - dir=rtl
+    - page
+    - unicode
+    - bidi
+    - algorithm
+    - punctuation
+    - jumping
+    - logical
+    - versus
+    - visual
+    - auto
+    - direction
+    - generated
+    - bdi
+    - element
+    - mirrored
+    - layout
+    - mixed
+    - scripts
     - ヘブライ語やアラビア語の文の途中に、数字や英単語が混ざっているもの
     - 右から読む文の中に、左から読む部分が入っているもの
     - 行末の疑問符や西暦の数字が、なぜか行の反対側に飛んでしまう原因
@@ -147,6 +188,16 @@ search:
     - 中東の言語のメッセージに入れた注文番号が、逆向きに表示される
     - 投稿者の言語が分からないコメント欄で、行の読む向きを自動で決めたい
     - ファイル名を埋め込んだ文章が、右から始まる言語だと語順が崩れる
+    - 数字や英語の名前が混ざるアラビア語やヘブライ語
+    - ページのdir=rtl
+    - ユニコードの双方向アルゴリズム
+    - 反対側へ跳ぶ句読点
+    - 論理の順と見える順
+    - 利用者が書いた文字のための自動の向き
+    - 名前のためのbdi要素
+    - 右から左の言語のための鏡写しの配置
+    - アラビア語の途中の電話番号
+    - 一行に混ざる文字の種類
 ---
 
 <EntryPage />

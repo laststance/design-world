@@ -6,8 +6,14 @@
     phone. The product here is made up.
   </p>
   <div class="grid">
-    <section class="cell">
-      <h2 class="state">The page, 360 px wide</h2>
+    <section class="cell shell">
+      <h2 class="state">
+        The page, <span class="w w360">360</span><span class="w w340">340</span
+        ><span class="w w320">320</span><span class="w w300">300</span
+        ><span class="w w280">280</span><span class="w w260">260</span
+        ><span class="w w240">240</span><span class="w w220">220</span
+        ><span class="w w200">200</span> px wide
+      </h2>
       <div
         class="phone"
         role="region"
@@ -145,11 +151,12 @@
     color: #b3b3b3;
   }
   .sp .grid {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     gap: 16px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
   }
   .sp .cell {
+    flex: 1 1 19rem;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
@@ -188,11 +195,24 @@
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
   }
+  /* The card of the frame is as wide as a frame of 360px needs: 360px and the card's own sides. A window that holds
+     less takes the card down to it, and the frame follows in steps of 20px, so that the label can name the width it
+     has (one word of the label shows for each step) */
+  .sp .shell {
+    flex: 0 1 24.625rem;
+    container-type: inline-size;
+  }
+  .sp .w {
+    display: none;
+  }
   .sp .phone {
     position: relative;
-    width: 100%;
-    max-width: 22.5rem;
-    max-height: 34rem;
+    justify-self: center;
+    width: 200px;
+    max-width: 100%;
+    /* A frame taller than the room under its card's top would leave part of its focus ring below a laptop's window:
+       it takes 34rem where the window is tall and what the window leaves where it is not, never under 18rem */
+    max-height: max(18rem, min(34rem, calc(100vh - 17.5rem)));
     overflow: auto;
     border: 2px solid #8a8a8a;
     border-radius: 22px;
@@ -352,6 +372,78 @@
     padding: 10px 14px;
     background: #ffffff;
     border-top: 1px solid #d8dde6;
+  }
+  @container (width < 220px) {
+    .sp .phone {
+      width: 200px;
+    }
+    .sp .w200 {
+      display: inline;
+    }
+  }
+  @container (220px <= width < 240px) {
+    .sp .phone {
+      width: 220px;
+    }
+    .sp .w220 {
+      display: inline;
+    }
+  }
+  @container (240px <= width < 260px) {
+    .sp .phone {
+      width: 240px;
+    }
+    .sp .w240 {
+      display: inline;
+    }
+  }
+  @container (260px <= width < 280px) {
+    .sp .phone {
+      width: 260px;
+    }
+    .sp .w260 {
+      display: inline;
+    }
+  }
+  @container (280px <= width < 300px) {
+    .sp .phone {
+      width: 280px;
+    }
+    .sp .w280 {
+      display: inline;
+    }
+  }
+  @container (300px <= width < 320px) {
+    .sp .phone {
+      width: 300px;
+    }
+    .sp .w300 {
+      display: inline;
+    }
+  }
+  @container (320px <= width < 340px) {
+    .sp .phone {
+      width: 320px;
+    }
+    .sp .w320 {
+      display: inline;
+    }
+  }
+  @container (340px <= width < 360px) {
+    .sp .phone {
+      width: 340px;
+    }
+    .sp .w340 {
+      display: inline;
+    }
+  }
+  @container (360px <= width) {
+    .sp .phone {
+      width: 360px;
+    }
+    .sp .w360 {
+      display: inline;
+    }
   }
 
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */

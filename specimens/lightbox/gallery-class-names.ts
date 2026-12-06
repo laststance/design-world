@@ -21,8 +21,14 @@ export const TONE_CLASS: Readonly<Record<PictureTone, string>> = {
   glow: 'bg-[radial-gradient(circle_at_70%_30%,#f5a524,#14293d_65%)]',
 }
 
-/** A button of the specimen: 44 px tall, with the keyboard's ring. */
-export const BUTTON_CLASS = `inline-flex h-11 min-w-11 items-center justify-center rounded-md border border-white/25 bg-white/5 px-4 text-sm font-medium text-neutral-50 hover:border-white/50 hover:bg-white/10 active:bg-white/20 aria-disabled:cursor-default aria-disabled:border-dashed aria-disabled:border-white/15 aria-disabled:text-neutral-400 aria-disabled:hover:bg-white/5 aria-disabled:active:bg-white/5 ${FOCUS_RING_CLASS} motion-safe:transition-colors motion-safe:duration-150`
+/** What every button of the specimen shares: 44 px tall, a quiet face, a dashed one when it is off, and the keyboard's ring. */
+const BUTTON_BASE_CLASS = `inline-flex h-11 min-w-11 items-center justify-center rounded-md border border-white/25 bg-white/5 text-sm font-medium text-neutral-50 hover:border-white/50 hover:bg-white/10 active:border-white/50 active:bg-black/30 aria-disabled:cursor-default aria-disabled:border-dashed aria-disabled:border-white/15 aria-disabled:text-neutral-400 aria-disabled:hover:bg-white/5 ${FOCUS_RING_CLASS}`
+
+/** A button of the specimen that shows words (Close, Previous, Next): 44 px tall, with the keyboard's ring. */
+export const BUTTON_CLASS = `${BUTTON_BASE_CLASS} px-4`
+
+/** A button of the specimen that shows an icon (Zoom out, Zoom in): 44 px square, named for a screen reader. */
+export const ICON_BUTTON_CLASS = `${BUTTON_BASE_CLASS} w-11`
 
 /** The grid of tiles: two columns or four, which the reader picks. */
 export const GRID_CLASS = {
@@ -31,11 +37,11 @@ export const GRID_CLASS = {
 } as const
 
 /** A tile: a square picture that opens the viewer, its caption laid over its foot. */
-export const TILE_CLASS = `group relative block aspect-square w-full overflow-hidden rounded-lg border border-white/20 text-left hover:border-white active:brightness-[0.82] ${FOCUS_RING_CLASS} motion-safe:transition-[border-color,filter] motion-safe:duration-150`
+export const TILE_CLASS = `group relative block aspect-square w-full overflow-hidden rounded-lg border border-white/20 text-left hover:border-white ${FOCUS_RING_CLASS}`
 
 /** The caption laid over the picture's foot: a dark band, so the words stay readable on any drawing. */
 export const CAPTION_CLASS =
-  'absolute inset-x-0 bottom-0 truncate bg-black/80 px-2 py-1 text-xs font-medium text-neutral-50 group-hover:bg-black motion-safe:transition-colors motion-safe:duration-150'
+  'absolute inset-x-0 bottom-0 truncate bg-black/80 px-2 py-1 text-xs font-medium text-neutral-50 group-hover:bg-black'
 
 /** The scrim behind the viewer. */
 export const SCRIM_CLASS =
@@ -51,6 +57,73 @@ export const FRAME_CLASS = `min-h-0 flex-1 overflow-auto rounded-lg border borde
 /** The picture itself in the viewer; its width is set to the zoom. */
 export const VIEWER_PICTURE_CLASS = 'aspect-[4/3] max-w-none'
 
-/** The row of controls under the picture. */
-export const CONTROLS_CLASS =
-  'flex flex-wrap items-center justify-between gap-2'
+/** The row of controls under the picture: one row in every window, Previous and Next at its two ends. */
+export const CONTROLS_CLASS = 'flex items-center justify-between gap-2'
+
+/** The frame of a picture in the state key: the page's ground at a fixed size, so that every part stands at whole pixels. */
+export const SAMPLE_FRAME_CLASS =
+  'relative h-24 w-38 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-neutral-900'
+
+/** Where each of the four small tiles of the closed picture stands, from the left, written whole for Tailwind. */
+export const SAMPLE_TILE_LEFT_CLASS = [
+  'left-[7px]',
+  'left-[43px]',
+  'left-[79px]',
+  'left-[115px]',
+] as const
+
+/** One small tile of the closed picture: a drawn square with its caption band at the foot. */
+export const SAMPLE_SMALL_TILE_CLASS =
+  'absolute top-[33px] size-7 overflow-hidden rounded-md border border-white/20'
+
+/** The dark band at a small tile's foot, where its caption stands. */
+export const SAMPLE_BAND_CLASS = 'absolute inset-x-0 bottom-0 h-1.5 bg-black/80'
+
+/** The scrim of the open pictures. */
+export const SAMPLE_SCRIM_CLASS = 'absolute inset-0 bg-black/80'
+
+/** The viewer of the open pictures: a panel above the scrim. */
+export const SAMPLE_VIEWER_CLASS =
+  'absolute inset-x-5 inset-y-3 rounded-lg border border-white/30 bg-neutral-900'
+
+/** The picture's frame inside the viewer of a picture; it clips what is larger than itself. */
+export const SAMPLE_PICTURE_FRAME_CLASS =
+  'absolute inset-x-1.5 top-1.5 h-9 overflow-hidden rounded-sm border border-white/15 bg-neutral-950'
+
+/** The row of three small controls at the viewer's foot. */
+export const SAMPLE_CONTROLS_CLASS =
+  'absolute inset-x-1.5 bottom-1.5 flex items-center justify-between'
+
+/** One small control of that row: a pill with no words. */
+export const SAMPLE_PIP_CLASS =
+  'h-3 w-7 rounded-full border border-white/25 bg-white/10'
+
+/** The bar of a scroll box in the zoomed picture: it says that the picture scrolls. */
+export const SAMPLE_SCROLL_BAR_CLASS =
+  'absolute top-1 right-0.5 h-3 w-1 rounded-full bg-white/60'
+
+/** A control that is off, at its own size, in a picture: dashed and dim, as `aria-disabled` draws the live one. */
+export const SAMPLE_OFF_BUTTON_CLASS =
+  'absolute top-[14px] grid h-11 place-items-center rounded-md border border-dashed border-white/15 bg-white/5 text-sm font-medium text-neutral-400'
+
+/** The counter under an off control. */
+export const SAMPLE_COUNTER_CLASS =
+  'absolute inset-x-0 bottom-3 text-center text-sm text-neutral-300'
+
+/** A tile at its own size in a picture of a look; the look is one of {@link PINNED_TILE_CLASS}. */
+export const SAMPLE_BIG_TILE_CLASS =
+  'absolute top-[15px] left-[43px] size-16 overflow-hidden rounded-lg border'
+
+/** The looks a tile is held in for the key: what the live tile's `hover:` and `focus-visible:` give. */
+export const PINNED_TILE_CLASS = {
+  hover: 'border-white',
+  focus: 'border-white/20 outline-2 outline-offset-2 outline-white',
+} as const
+
+/** The caption of a tile in a picture of a look. */
+export const SAMPLE_CAPTION_CLASS =
+  'absolute inset-x-0 bottom-0 truncate bg-black px-2 py-1 text-xs font-medium text-neutral-50'
+
+/** The icon button at its own size, held pressed: what the live one's `active:` gives. */
+export const SAMPLE_PRESSED_BUTTON_CLASS =
+  'absolute top-[25px] left-[53px] grid size-11 place-items-center rounded-md border border-white/50 bg-black/30 text-neutral-50'

@@ -22,6 +22,16 @@ describedAs:
   - page text reflowing when real letters replace a temporary look
   - slow page because I load six weights of a downloaded typeface
   - hosting my own brand letters instead of relying on a visitor's installed ones
+  - custom typeface loaded over the network
+  - woff2 file declared in css
+  - flash of unstyled or invisible text
+  - google fonts link tag
+  - variable font to cut file count
+  - preloading the font for faster first paint
+  - fallback stack while loading
+  - subsetting to the characters used
+  - self-hosting for privacy and speed
+  - layout shift when the real font arrives
 describedAsJa:
   - 'どの端末でも同じ見た目になるよう、ページがダウンロードして使う書体'
   - 'フォントファイルから読み込んだブランドの文字'
@@ -33,6 +43,16 @@ describedAsJa:
   - 本物の文字に差し替わるとき、段落が少し動いてレイアウトがずれる
   - 太さを6種類も読み込んでいるせいでページが重い
   - 訪問者の端末に入っているかどうかに頼らず、自前で配信する文字データ
+  - ネットワークで読み込む独自の書体
+  - CSSで宣言したwoff2ファイル
+  - 書式のない文字や見えない文字の一瞬のちらつき
+  - Google Fontsのlinkタグ
+  - ファイルの数を減らす可変フォント
+  - 最初の描画を速くするためにフォントを先読みする
+  - 読み込み中の代わりの書体の並び
+  - 使う文字だけに切り出す
+  - プライバシーと速さのための自前の配信
+  - 本物の書体が届いたときの配置のずれ
 notTheSameAs: []
 usedFor: "Sites that want one look on every visitor's device, instead of whatever happens to be installed, use web fonts. The font file travels with the page, so the first moments matter. A stand-in typeface should show at once, the swap should barely shift the text, and only the weights in use should be fetched."
 checks:
@@ -124,6 +144,30 @@ search:
     - instead
     - relying
     - visitor's
+    - network
+    - declared
+    - css
+    - flash
+    - unstyled
+    - google
+    - fonts
+    - link
+    - tag
+    - variable
+    - cut
+    - count
+    - preloading
+    - fallback
+    - stack
+    - subsetting
+    - characters
+    - used
+    - self-hosting
+    - privacy
+    - speed
+    - layout
+    - shift
+    - arrives
     - どの端末でも同じ見た目になるよう、ページがダウンロードして使う書体
     - フォントファイルから読み込んだブランドの文字
     - 読み込みが終わった瞬間に、普通の字から凝った字へ文章が切り替わる現象
@@ -134,6 +178,16 @@ search:
     - 本物の文字に差し替わるとき、段落が少し動いてレイアウトがずれる
     - 太さを6種類も読み込んでいるせいでページが重い
     - 訪問者の端末に入っているかどうかに頼らず、自前で配信する文字データ
+    - ネットワークで読み込む独自の書体
+    - CSSで宣言したwoff2ファイル
+    - 書式のない文字や見えない文字の一瞬のちらつき
+    - Google Fontsのlinkタグ
+    - ファイルの数を減らす可変フォント
+    - 最初の描画を速くするためにフォントを先読みする
+    - 読み込み中の代わりの書体の並び
+    - 使う文字だけに切り出す
+    - プライバシーと速さのための自前の配信
+    - 本物の書体が届いたときの配置のずれ
 ---
 
 <EntryPage />

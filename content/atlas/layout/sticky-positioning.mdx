@@ -21,6 +21,16 @@ describedAs:
   - heading gets pushed away when the next section's heading arrives
   - top bar will not hold because an ancestor hides overflow
   - keep a toolbar at the top edge yet inside normal flow
+  - position sticky with top zero
+  - header that pins while scrolling
+  - table header stays visible
+  - sidebar stays in view
+  - stops being sticky at the end of its container
+  - alphabet index letters in a list
+  - works within the scroll parent
+  - z index to stay above
+  - overflow hidden breaks it
+  - pinned bar below the nav
 describedAsJa:
   - 'ページと一緒に動き、上端に着くとそこで止まる要素'
   - 'スクロールすると上端に張り付く見出し'
@@ -32,6 +42,16 @@ describedAsJa:
   - 次の見出しが来ると押し出されて消えていく、上に留まっている見出し
   - 上端で止まる指定をしたのに、祖先要素がはみ出しを隠していて効かない
   - レイアウトの流れから外さずに、ツールバーを上端に保持しておく書き方
+  - topがゼロのposition sticky
+  - スクロール中に留まる見出し
+  - 見えたままの表の見出し
+  - 見えたままの横の帯
+  - 入れ物の終わりで貼りつきが終わる
+  - 一覧のあいうえおの見出し
+  - スクロールする親の中で働く
+  - 上に残すz index
+  - overflow hiddenが壊す
+  - 案内の下に留まる帯
 notTheSameAs: []
 usedFor: 'While a long page scrolls past, a section heading, a table header or a top bar can stay in view. Readers keep their bearings, and the main controls stay within reach with no trip back to the top. Unlike a bar fixed to the window, a sticky element travels with the page until its moment comes, holds, and leaves when its section ends.'
 checks:
@@ -123,6 +143,27 @@ search:
     - inside
     - normal
     - flow
+    - zero
+    - header
+    - pins
+    - visible
+    - sidebar
+    - stops
+    - being
+    - end
+    - container
+    - alphabet
+    - index
+    - letters
+    - works
+    - within
+    - parent
+    - z
+    - above
+    - hidden
+    - breaks
+    - below
+    - nav
     - ページと一緒に動き、上端に着くとそこで止まる要素
     - スクロールすると上端に張り付く見出し
     - 何百行もスクロールしても、列の名前だけは見えたまま残るもの
@@ -133,6 +174,16 @@ search:
     - 次の見出しが来ると押し出されて消えていく、上に留まっている見出し
     - 上端で止まる指定をしたのに、祖先要素がはみ出しを隠していて効かない
     - レイアウトの流れから外さずに、ツールバーを上端に保持しておく書き方
+    - topがゼロのposition sticky
+    - スクロール中に留まる見出し
+    - 見えたままの表の見出し
+    - 見えたままの横の帯
+    - 入れ物の終わりで貼りつきが終わる
+    - 一覧のあいうえおの見出し
+    - スクロールする親の中で働く
+    - 上に残すz index
+    - overflow hiddenが壊す
+    - 案内の下に留まる帯
 ---
 
 <EntryPage />

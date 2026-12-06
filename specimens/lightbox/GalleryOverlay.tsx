@@ -13,6 +13,7 @@ import {
   viewerReducer,
   zoomOf,
 } from './gallery-model.ts'
+import { GalleryStateKey } from './GalleryStateKey.tsx'
 import { GalleryTiles } from './GalleryTiles.tsx'
 import { ViewerPopup } from './ViewerPopup.tsx'
 
@@ -72,7 +73,7 @@ function viewerLine(
  * above the page. The viewer shows one picture with Previous and Next (off at the first and the last picture), Zoom in
  * and Zoom out, a counter and a Close control; the arrow keys, Escape and a press on the dark area work too. The page
  * behind it is inert and does not scroll, and focus goes back to the tile of the picture last shown. The grid has two
- * columns or four, and a single-image form drops the counter and the arrows.
+ * columns or four, and a single-image form drops the counter and the arrows. A key under the page names each look.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of `lightbox--gallery-overlay`.
  *
@@ -154,6 +155,7 @@ export default function GalleryOverlay({
               )}
             </strong>
           </p>
+          <GalleryStateKey />
         </div>
       </AppScreen>
       <Dialog.Portal>
