@@ -73,7 +73,26 @@ export default function TabbedTable(): ReactElement {
         <div className="contents" ref={setPopupHost}>
           <PhoneStrip dispatch={dispatch} />
           <div className="flex min-w-0 flex-col gap-4 p-4 md:p-6">
-            <h1 className="text-xl font-semibold text-white">Launch plan</h1>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h1 className="text-xl font-semibold text-white">Launch plan</h1>
+              <div className="flex gap-2">
+                <ColumnsMenu
+                  dispatch={dispatch}
+                  popupHost={popupHost}
+                  shownColumns={state.shownColumns}
+                />
+                <button
+                  className={TOOLBAR_BUTTON_CLASS}
+                  onClick={() => {
+                    dispatch({ type: 'add' })
+                  }}
+                  type="button"
+                >
+                  <ScreenIcon className="size-4" name="plus" />
+                  Add task
+                </button>
+              </div>
+            </div>
             <Tabs.Root
               className="flex min-w-0 flex-col gap-3"
               onValueChange={(value) => {
@@ -81,42 +100,23 @@ export default function TabbedTable(): ReactElement {
               }}
               value={state.tabId}
             >
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <Tabs.List aria-label="Task views" className={TAB_TRACK_CLASS}>
-                  {TABS.map((tab) => (
-                    <Tabs.Tab
-                      className={TAB_CLASS}
-                      data-specimen-start={tab.id === 'all' ? '' : undefined}
-                      key={tab.id}
-                      value={tab.id}
-                    >
-                      {tab.label}
-                      {tab.status === undefined ? null : (
-                        <span className={TAB_BADGE_CLASS}>
-                          {countOfTab(state.tasks, tab.id)}
-                        </span>
-                      )}
-                    </Tabs.Tab>
-                  ))}
-                </Tabs.List>
-                <div className="flex gap-2">
-                  <ColumnsMenu
-                    dispatch={dispatch}
-                    popupHost={popupHost}
-                    shownColumns={state.shownColumns}
-                  />
-                  <button
-                    className={TOOLBAR_BUTTON_CLASS}
-                    onClick={() => {
-                      dispatch({ type: 'add' })
-                    }}
-                    type="button"
+              <Tabs.List aria-label="Task views" className={TAB_TRACK_CLASS}>
+                {TABS.map((tab) => (
+                  <Tabs.Tab
+                    className={TAB_CLASS}
+                    data-specimen-start={tab.id === 'all' ? '' : undefined}
+                    key={tab.id}
+                    value={tab.id}
                   >
-                    <ScreenIcon className="size-4" name="plus" />
-                    Add task
-                  </button>
-                </div>
-              </div>
+                    {tab.label}
+                    {tab.status === undefined ? null : (
+                      <span className={TAB_BADGE_CLASS}>
+                        {countOfTab(state.tasks, tab.id)}
+                      </span>
+                    )}
+                  </Tabs.Tab>
+                ))}
+              </Tabs.List>
               <Tabs.Panel className="min-w-0" value={state.tabId}>
                 <div
                   aria-label="Tasks"

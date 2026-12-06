@@ -156,7 +156,7 @@ for (const address of ALL_PAGES) {
 
 // Under a finger every control reaches 44 px each way
 for (const address of ALL_PAGES) {
-  test(`${address} offers a hit area of 44 by 44 px for every control on a touch phone`, async ({
+  test(`${address} offers a hit area of 44 by 44 px for every control on a touch phone @chromium`, async ({
     baseURL,
   }) => {
     // Arrange
