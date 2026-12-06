@@ -502,9 +502,13 @@
     content: counter(shown) ' products on this page';
   }
   .sp .items {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     gap: 10px;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+  }
+  .sp .items > * {
+    flex: 1 1 min(100%, 9rem);
+    min-width: 0;
   }
   .sp .items.two {
     grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -471,9 +471,13 @@
 
   /* The poses: a slab turned by a given angle, with the perspective of its own container */
   .sp .poses {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     gap: 12px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  }
+  .sp .poses > * {
+    flex: 1 1 min(100%, 9rem);
+    min-width: 0;
   }
   .sp .pose {
     display: grid;

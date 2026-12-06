@@ -51,7 +51,8 @@ export const SEPARATOR_CLASS =
   'block h-[1.1em] w-[round(0.3em,1px)] text-center leading-[1.1em] text-neutral-400'
 
 /** The row of controls under the number. */
-export const CONTROLS_CLASS = 'flex flex-wrap items-end gap-2'
+export const CONTROLS_CLASS =
+  'flex flex-wrap items-end gap-2 max-[30rem]:[&>*]:grow'
 
 /**
  * A button of the controls: 44 px tall, and dashed and dim while it is disabled (it stays in the tab order). Hover,

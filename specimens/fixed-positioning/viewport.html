@@ -296,9 +296,13 @@
 
   /* Three small pictures of the jump a fixed header can cause. */
   .sp .trio {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     gap: 12px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  }
+  .sp .trio > * {
+    flex: 1 1 min(100%, 12rem);
+    min-width: 0;
   }
   .sp .tagged {
     display: grid;
@@ -433,5 +437,20 @@
     display: inline-block;
     max-width: 100%;
     overflow-wrap: anywhere;
+  }
+
+  /* A scroll shadow: an edge shows while more waits past it, and is covered once the reader has reached it (the two covers
+     move with the content), so that a phone, which draws no scroll bar, says the box holds more. */
+  .sp .box {
+    background:
+      linear-gradient(to bottom, #0f0f0f 40%, rgb(15 15 15 / 0)) 0 0 / 100% 28px
+        no-repeat local,
+      linear-gradient(to top, #0f0f0f 40%, rgb(15 15 15 / 0)) 0 100% / 100% 28px
+        no-repeat local,
+      linear-gradient(to bottom, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0))
+        0 0 / 100% 14px no-repeat scroll,
+      linear-gradient(to top, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0)) 0
+        100% / 100% 14px no-repeat scroll,
+      #0f0f0f;
   }
 </style>

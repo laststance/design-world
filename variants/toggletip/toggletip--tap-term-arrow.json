@@ -8,7 +8,7 @@
   "keptBecause": "A tip that opens on a press so that it works by touch: placed above the term, kept inside the window, with an arrow that keeps pointing at the term.",
   "platform": "web",
   "movesByItself": false,
-  "stillState": "open",
+  "stillState": "closed",
   "specimen": "toggletip/TapTerm.tsx",
   "position": 1,
   "sourceHash": "0a2bd418646a2a1f825d6d9fece6f9def84393c1b4925dccd2b4f77845a9d270"

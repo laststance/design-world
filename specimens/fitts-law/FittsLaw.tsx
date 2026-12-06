@@ -51,7 +51,7 @@ export default function FittsLaw(): ReactElement {
       <div className="flex flex-col gap-5 px-4 py-5 md:px-6">
         <header className="flex flex-col gap-1">
           <h1 className="text-xl font-semibold text-neutral-50">Fitts's law</h1>
-          <p className="text-sm text-neutral-300">
+          <p data-specimen-intro className="text-sm text-neutral-300">
             Press Start, then press the highlighted target as fast as you can.
             With a keyboard, press Start with Enter, then Tab once and press
             Enter.

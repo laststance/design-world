@@ -78,7 +78,7 @@ export default function HeroSourceList(): ReactElement {
                 <span className="size-3 rounded-full bg-white/35" />
                 <span className="size-3 rounded-full bg-white/35" />
               </span>
-              <ul className="flex gap-1 overflow-x-auto md:flex-col md:overflow-visible">
+              <ul className="flex gap-1 overflow-x-auto md:flex-col md:overflow-visible max-md:pr-8 max-md:[mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)]">
                 {DESTINATIONS.map((item) => (
                   <li key={item.id}>
                     <button

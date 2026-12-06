@@ -64,7 +64,7 @@ export default function HideOnScrollHeader(): ReactElement {
           <h1 className="text-xl font-semibold text-neutral-50">
             Hide-on-scroll header
           </h1>
-          <p className="text-sm text-neutral-300">
+          <p data-specimen-intro className="text-sm text-neutral-300">
             Scroll the page below: scrolling down sends the header away, and the
             first scroll up brings it back. Focus the page and press Page Down,
             or use the buttons.

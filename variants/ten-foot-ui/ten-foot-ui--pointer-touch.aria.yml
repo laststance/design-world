@@ -38,7 +38,7 @@
       - listitem:
         - paragraph: Distance
         - paragraph: With a remote About three metres away, from a sofa, so type is big and few things fit.
-        - paragraph: Touched An arm’s length, so type is small and many things fit.
+        - paragraph: Touched An arm's length, so type is small and many things fit.
       - listitem:
         - paragraph: Input
         - paragraph: With a remote A d-pad, OK and Back. There is no pointer.
@@ -57,7 +57,7 @@
         - paragraph: Touched A swipe scrolls the row, and the focus does not matter.
       - listitem:
         - paragraph: Back
-        - paragraph: With a remote The remote’s Back button. No button is drawn on the screen.
+        - paragraph: With a remote The remote's Back button. No button is drawn on the screen.
         - paragraph: Touched A visible Close button on the page, since a finger has no Back key.
   - region "States":
     - heading "States" [level=2]

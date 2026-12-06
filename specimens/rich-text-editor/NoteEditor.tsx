@@ -82,7 +82,7 @@ export default function NoteEditor(): ReactElement {
           <kbd className={KEY_CAP_CLASS}>I</kbd> or{' '}
           <kbd className={KEY_CAP_CLASS}>U</kbd>. A paste keeps the words only.
         </p>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 max-[30rem]:[&>*]:grow">
           <button
             aria-pressed={state.isReadOnly}
             className={`${QUIET_BUTTON_CLASS} ${TOGGLE_ON_CLASS}`}

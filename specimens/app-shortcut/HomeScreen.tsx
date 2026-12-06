@@ -43,7 +43,7 @@ const KEY_ROWS: readonly KeyRow[] = [
   {
     keys: 'Shift + F10, Menu',
     words:
-      'On a focused icon: the keyboard’s way to the quick actions, since Enter opens the app.',
+      "On a focused icon: the keyboard's way to the quick actions, since Enter opens the app.",
   },
   {
     keys: 'Enter, Space',

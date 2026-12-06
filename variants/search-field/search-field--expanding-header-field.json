@@ -8,7 +8,7 @@
   "keptBecause": "The field rests as a small pill in the header and, on a press, grows leftwards over the tabs to the header's whole width, so the query gets the full width and the results hang below it.",
   "platform": "web",
   "movesByItself": false,
-  "stillState": "open",
+  "stillState": "closed",
   "specimen": "search-field/ExpandingField.tsx",
   "sourceHash": "239fe2ee6682300eb128d4556f1bbba9859bbc1f280e60c2808ade82a3a3521a"
 }

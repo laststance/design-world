@@ -92,7 +92,7 @@ export default function CrewNote(): ReactElement {
         </h2>
         <div
           aria-labelledby="fill-heading"
-          className="flex flex-wrap items-center gap-2"
+          className="flex flex-wrap items-center gap-2 max-[30rem]:[&>*]:grow"
           role="group"
         >
           <button
@@ -178,7 +178,7 @@ export default function CrewNote(): ReactElement {
             {`Pasted ${charactersWords(state.pastedCount)}. Nothing was cut.`}
           </p>
         )}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 max-[30rem]:[&>*]:grow">
           <button
             className={PRIMARY_BUTTON_CLASS}
             disabled={state.isSent || state.status === 'empty' || isOver}

@@ -20,7 +20,7 @@
         - paragraph: A modal dialog with a field and Add, and a row for each category with its entry count, Rename and Delete; Escape closes it and the focus returns to the picker.
       - listitem:
         - heading "Default row" [level=3]
-        - paragraph: The default category has a Rename button and no Delete button, since a deleted category’s entries need somewhere to go.
+        - paragraph: The default category has a Rename button and no Delete button, since a deleted category's entries need somewhere to go.
       - listitem:
         - heading "Row being renamed" [level=3]
         - paragraph: Rename turns the row into a field with five colour buttons, each named by its colour, and Save and Cancel; Enter saves and Escape cancels.
@@ -29,7 +29,7 @@
         - paragraph: "Delete turns the row into a question that leads with what survives: the category is removed and its entries move to General. The focus is on Cancel."
       - listitem:
         - heading "Control at rest" [level=3]
-        - paragraph: A bordered field with the active category’s dot and name, and a small arrow that says it opens a list.
+        - paragraph: A bordered field with the active category's dot and name, and a small arrow that says it opens a list.
       - listitem:
         - heading "Control hover" [level=3]
         - paragraph: "The pointer is over the control: its border turns lighter. A touch screen has no hover."
@@ -41,4 +41,4 @@
         - paragraph: The category in use carries a check mark in its row, so that it is known by more than its colour.
       - listitem:
         - heading "Highlighted row" [level=3]
-        - paragraph: The row the pointer or the arrow keys are on is lighter and has an inset outline; the keyboard’s focus stays where it was.
+        - paragraph: The row the pointer or the arrow keys are on is lighter and has an inset outline; the keyboard's focus stays where it was.

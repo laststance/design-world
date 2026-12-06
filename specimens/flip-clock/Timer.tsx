@@ -80,7 +80,7 @@ export default function Timer(): ReactElement {
           <h1 className="text-xl font-semibold text-neutral-50">
             Flip clock timer
           </h1>
-          <p className="mt-1 text-sm text-neutral-300">
+          <p data-specimen-intro className="mt-1 text-sm text-neutral-300">
             Each card folds its top half down over the hinge when its digit
             changes. Start the timer to watch the seconds fold.
           </p>

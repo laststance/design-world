@@ -52,7 +52,7 @@ export function ListBody({
   if (total === 0) {
     return (
       <div className={TAIL_CLASS} data-state="empty">
-        <p>No items match “{state.query.trim()}”.</p>
+        <p>No items match "{state.query.trim()}".</p>
         <button className={BUTTON_CLASS} onClick={onClearSearch} type="button">
           Clear search
         </button>

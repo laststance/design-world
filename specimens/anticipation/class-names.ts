@@ -89,9 +89,9 @@ export const ICON_PLACE_CLASS = {
 export const ARROW_CLASS =
   'absolute top-3 left-[15px] block size-0 border-y-8 border-l-12 border-y-transparent border-l-[#0a0a0a]'
 
-/** The strip of the three poses: one pose, or three side by side where each has 12 rem. */
+/** The strip of the three poses: a row that wraps, each pose growing from 12 rem so that a pose left over takes the whole row. */
 export const POSES_GRID_CLASS =
-  'grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))]'
+  'flex flex-wrap gap-3 [&>*]:min-w-0 [&>*]:flex-[1_1_min(100%,12rem)]'
 
 /** One pose: a held track above its caption. */
 export const POSE_CLASS = 'm-0 grid min-w-0 content-start gap-2'

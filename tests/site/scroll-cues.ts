@@ -1,0 +1,263 @@
+import type { Page } from '@playwright/test'
+
+import { runInPage } from './run-in-page.ts'
+
+/**
+ * The read of the scroll areas of a specimen page and what each shows of more beyond its edge (`DESIGN.md`, "Specimens: feedback,
+ * motion and states", the rule "A scroll area shows that more lies beyond its edge"). It runs in the browser's page and
+ * returns one line for each scroll area that gives no sign: {@link readAreasWithNoCue}.
+ *
+ * A read is a set of small function declarations that use nothing outside themselves but one another: {@link fromPage}
+ * sends the source of every one of them to the page and calls the read there.
+ */
+
+/** How far an item must lie on each side of the edge to count as cut by it: a sliver is no item half seen. */
+const CUT_MARGIN_PX = 6
+
+/** The share of what an area scrolls that a box may fill and still be an item of it: a wrapper that fills it is none. */
+const WHOLE_CONTENT_SHARE = 0.9
+
+/**
+ * Names an element for a line to read: its tag, its id and its first classes.
+ *
+ * @param element - An element of the page.
+ * @returns For example `div#bv-region.track`.
+ */
+function nameOf(element: Element): string {
+  const id = element.id === '' ? '' : `#${element.id}`
+  return `${element.localName}${id}${Array.from(element.classList)
+    .slice(0, 2)
+    .map((name) => `.${name}`)
+    .join('')}`
+}
+
+/**
+ * Tells whether a box is an area that a reader operates as a part of the page: it is drawn, no picture or inert box holds it,
+ * and it is not the specimen's `main` that fills the window (the stage says "more below" of the window, and a picture is not
+ * operated).
+ *
+ * @param element - An element of the page.
+ * @returns Whether the box is drawn and operated, and not the window's own scroller.
+ */
+function isOperatedArea(element: Element): boolean {
+  const box = element.getBoundingClientRect()
+  const isWindowHigh =
+    element.localName === 'main' && box.height >= window.innerHeight - 2
+  return (
+    box.width > 0 &&
+    !isWindowHigh &&
+    element.checkVisibility() &&
+    element.closest('[aria-hidden="true"], [inert]') === null
+  )
+}
+
+/**
+ * Tells whether a box lets a reader move its content along an axis: its content is wider or taller than it and its
+ * overflow is `auto` or `scroll`.
+ *
+ * @param element - An element of the page.
+ * @param axis - The axis to ask about.
+ * @returns Whether the box scrolls along the axis.
+ */
+function scrollsAlong(element: Element, axis: 'x' | 'y'): boolean {
+  const style = getComputedStyle(element)
+  const overflow = axis === 'x' ? style.overflowX : style.overflowY
+  const isMore =
+    axis === 'x'
+      ? element.scrollWidth > element.clientWidth + 1
+      : element.scrollHeight > element.clientHeight + 1
+  return /auto|scroll/u.test(overflow) && isMore
+}
+
+/**
+ * Tells which way an area scrolls, if it is one: a box that a reader operates and whose content is wider or taller than it.
+ *
+ * @param element - An element of the page.
+ * @returns `x` or `y` for the axis it scrolls on, `null` for a box that does not scroll as an area of the page.
+ */
+function axisOfScrollArea(element: Element): 'x' | 'y' | null {
+  // A box a reader cannot move, the window's own and a picture are no area of the page
+  if (!isOperatedArea(element)) {
+    return null
+  }
+  // A box that moves sideways is an area of that axis, else one that moves downwards is
+  if (scrollsAlong(element, 'x')) {
+    return 'x'
+  }
+  return scrollsAlong(element, 'y') ? 'y' : null
+}
+
+/**
+ * Tells whether an item of the area lies across its far edge: it starts inside by a few pixels and ends outside by as
+ * many, so that an item is seen half, and more lies beyond. An item is a box of its own (a column, a row, a card, a tab,
+ * a line of a list) and smaller than what the area scrolls: the wrapper that holds it all, a line of code or a word cut
+ * through its letter says nothing ("A code column cut through a letter says nothing").
+ *
+ * @param area - A scroll area.
+ * @param axis - The axis it scrolls on.
+ * @returns Whether an item of the area is cut by the edge.
+ */
+function hasItemCutByEdge(area: Element, axis: 'x' | 'y'): boolean {
+  const areaBox = area.getBoundingClientRect()
+  const end = axis === 'x' ? areaBox.right : areaBox.bottom
+  const content = axis === 'x' ? area.scrollWidth : area.scrollHeight
+  return Array.from(area.querySelectorAll('*')).some((item) => {
+    const box = item.getBoundingClientRect()
+    const start = axis === 'x' ? box.left : box.top
+    const finish = axis === 'x' ? box.right : box.bottom
+    const style = getComputedStyle(item)
+    // A box of its own, smaller than the content, in the area's own flow
+    const isItem =
+      style.display !== 'inline' &&
+      style.display !== 'contents' &&
+      finish - start < content * WHOLE_CONTENT_SHARE
+    // An item that begins inside the edge and ends past it
+    return (
+      isItem &&
+      box.width > 0 &&
+      box.height > 0 &&
+      start < end - CUT_MARGIN_PX &&
+      finish > end + CUT_MARGIN_PX
+    )
+  })
+}
+
+/**
+ * Tells whether a box draws a fade to its ground that no press reaches: a gradient background on a box that takes no
+ * press, which stands in the area, in the box that holds it, or on the `::before` or the `::after` of either.
+ *
+ * @param area - A scroll area.
+ * @returns Whether a fade is drawn over the area's edge.
+ */
+function hasFadeAtEdge(area: Element): boolean {
+  const boxes = [
+    area,
+    ...area.querySelectorAll('*'),
+    ...(area.parentElement?.children ?? []),
+    area.parentElement,
+  ]
+  // The area, what is in it, the box that holds it and its other children, and the two pseudo-elements of each
+  return boxes.some((box) =>
+    [null, '::before', '::after'].some((pseudo) => {
+      const style = getComputedStyle(box ?? area, pseudo)
+      const isLayer = box !== area || pseudo !== null
+      return (
+        isLayer &&
+        /gradient/u.test(style.backgroundImage) &&
+        style.pointerEvents === 'none'
+      )
+    }),
+  )
+}
+
+/**
+ * Tells whether an area draws a scroll shadow: a gradient background that moves with the content (`background-attachment:
+ * local`) over gradients that stay with the box, so that an edge shows while more waits past it and is covered once the reader
+ * has reached it, as the scroll view's `pane-cue` does.
+ *
+ * @param area - A scroll area.
+ * @returns Whether the area's own background is a scroll shadow.
+ */
+function hasScrollShadow(area: Element): boolean {
+  const { backgroundImage, backgroundAttachment } = getComputedStyle(area)
+  return (
+    /gradient/u.test(backgroundImage) && /local/u.test(backgroundAttachment)
+  )
+}
+
+/**
+ * Tells whether a scroll area says on purpose that it shows no sign: its subject is a box that gives none (a bar that
+ * is hidden), and it says so in its markup, `data-no-scroll-cue="<why, in 20 characters or more>"` on the area or a box that
+ * holds it.
+ *
+ * @param area - A scroll area.
+ * @returns Whether the area has a reason of 20 characters or more.
+ */
+function saysItShowsNoCue(area: Element): boolean {
+  const reason = area.closest('[data-no-scroll-cue]')
+  return (reason?.getAttribute('data-no-scroll-cue') ?? '').length >= 20
+}
+
+/**
+ * Tells whether a scroll area shows that more lies beyond its edge: an item cut by the edge, a fade at the edge, a scroll shadow, or a mask
+ * that fades it. A scroll bar is no sign, since a phone draws none until the reader scrolls.
+ *
+ * @param area - A scroll area.
+ * @param axis - The axis it scrolls on.
+ * @returns Whether a reader of a touch screen sees that there is more.
+ */
+function showsThereIsMore(area: Element, axis: 'x' | 'y'): boolean {
+  const { maskImage, webkitMaskImage } = getComputedStyle(area)
+  return (
+    maskImage !== 'none' ||
+    webkitMaskImage !== 'none' ||
+    hasItemCutByEdge(area, axis) ||
+    hasScrollShadow(area) ||
+    hasFadeAtEdge(area)
+  )
+}
+
+/**
+ * Finds the scroll areas of a specimen page that give no sign of more beyond their edge: a table that ends flush at a
+ * column, a box that shows three whole rows, a code block that stops mid-line with no fade (the visual scan of production,
+ * findings `v1-scan-S04-11` and #249: 24 regions at 390px, 23 of them with no sign of the kind the blame view gives).
+ * A reader on a touch screen sees no scroll bar until they scroll, so the area itself says it holds more.
+ *
+ * @returns One line for each scroll area with no sign, none for a page whose areas all show that there is more.
+ *
+ * @example
+ * ```ts
+ * await fromPage(page) // => ['div.scroll scrolls sideways (544px in 306px) and shows no sign of more']
+ * ```
+ */
+export function readAreasWithNoCue(): string[] {
+  return Array.from(document.body.querySelectorAll('*'))
+    .map((area) => ({ area, axis: axisOfScrollArea(area) }))
+    .filter(
+      ({ area, axis }) =>
+        axis !== null &&
+        !saysItShowsNoCue(area) &&
+        !showsThereIsMore(area, axis),
+    )
+    .map(
+      ({ area, axis }) =>
+        `${nameOf(area)} scrolls ${axis === 'x' ? 'sideways' : 'downwards'} and shows no sign of more`,
+    )
+}
+
+/** Every function that the read needs in the page: {@link fromPage} sends the source of each. */
+const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
+  nameOf,
+  isOperatedArea,
+  scrollsAlong,
+  axisOfScrollArea,
+  hasItemCutByEdge,
+  hasFadeAtEdge,
+  hasScrollShadow,
+  saysItShowsNoCue,
+  showsThereIsMore,
+  readAreasWithNoCue,
+]
+
+/**
+ * Runs {@link readAreasWithNoCue} in a page: the source of every function of this file goes to the page, and the read is
+ * called there. The constants {@link CUT_MARGIN_PX} and {@link WHOLE_CONTENT_SHARE} go with them.
+ *
+ * Called by `tests/site/specimen-scroll-cues.spec.ts` for every specimen page.
+ *
+ * @param page - The browser's page, with a specimen on it.
+ * @returns What the read returns in the page: one line for each scroll area with no sign of more.
+ *
+ * @example
+ * ```ts
+ * await fromPage(page) // => []
+ * ```
+ */
+export async function fromPage(page: Page): Promise<string[]> {
+  return runInPage<string[]>(
+    page,
+    PAGE_FUNCTIONS,
+    'readAreasWithNoCue',
+    `const CUT_MARGIN_PX = ${String(CUT_MARGIN_PX)}\nconst WHOLE_CONTENT_SHARE = ${String(WHOLE_CONTENT_SHARE)}`,
+  )
+}

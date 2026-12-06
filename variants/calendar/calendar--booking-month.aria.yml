@@ -136,7 +136,7 @@
         - paragraph: The last days of the month before and the first days of the next keep every week whole. They are faint numbers, not buttons.
       - listitem:
         - heading "Has events" [level=3]
-        - paragraph: "A dot under the number marks a day with events. The dot is only a picture: the day’s name says how many, and the list beside the grid names them."
+        - paragraph: "A dot under the number marks a day with events. The dot is only a picture: the day's name says how many, and the list beside the grid names them."
       - listitem:
         - heading "Touch" [level=3]
         - paragraph: On a touch screen every day is at least 44 px tall, and so is each button above the grid.

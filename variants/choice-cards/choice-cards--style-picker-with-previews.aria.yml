@@ -1,15 +1,20 @@
-- dialog "Choose a style":
-  - heading "Choose a style" [level=2]
-  - button "Close the style picker"
-  - radiogroup "Style":
-    - radio "Chalk Plain"
-    - radio "Chalk Rose"
-    - radio "Embers Night"
-    - radio "Harbour Day" [checked]
-    - radio "Harbour Dusk"
-    - radio "Marsh Sage"
-    - radio "Orchard Warm"
-    - radio "Plum Evening"
-    - radio "Slate Mist"
-  - button "Cancel"
-  - button "Use this style"
+- main:
+  - heading "Garden talk, a deck" [level=1]
+  - status: "Style in force: Harbour, Day"
+  - button "Choose a style"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Each look a card takes, held still. The live cards in the dialog are the real thing.
+    - list:
+      - listitem:
+        - heading "Card at rest" [level=3]
+        - paragraph: A name tile, six swatches and two thumbnails of the same sample content, a page and a phone.
+      - listitem:
+        - heading "Card under the pointer" [level=3]
+        - paragraph: The card lifts to a lighter panel. The whole card is the target, not its name.
+      - listitem:
+        - heading "Card with the keyboard" [level=3]
+        - paragraph: The white ring stands round the whole card. The arrow keys move between cards and choose as they go.
+      - listitem:
+        - heading "Card chosen" [level=3]
+        - paragraph: A sky border, a tint and a drawn check at the corner, so that the choice is never colour alone.

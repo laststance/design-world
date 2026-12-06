@@ -466,10 +466,14 @@
 
   /* Three places of the backdrop and what white text gets on each */
   .sp .samples {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     gap: 12px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
     list-style: none;
+  }
+  .sp .samples > * {
+    flex: 1 1 min(100%, 12rem);
+    min-width: 0;
   }
   .sp .samples li {
     display: grid;

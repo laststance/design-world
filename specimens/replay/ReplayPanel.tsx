@@ -34,7 +34,9 @@ export function ReplayHeader({ title, lead }: ReplayHeaderProps): ReactElement {
   return (
     <header className="flex flex-col gap-1">
       <h1 className="text-xl font-semibold text-neutral-50">{title}</h1>
-      <p className="text-sm text-neutral-300">{lead}</p>
+      <p data-specimen-intro className="text-sm text-neutral-300">
+        {lead}
+      </p>
     </header>
   )
 }

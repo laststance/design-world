@@ -66,6 +66,7 @@ export default function Overlay({ initialState }: SpecimenProps): ReactElement {
         <Drawer.Viewport className="fixed inset-0 flex justify-end">
           <Drawer.Popup
             className={`${PANEL_SURFACE_CLASS} h-full w-[min(360px,90vw)] border-l border-white/10 shadow-[-24px_0_64px_rgb(0_0_0/0.5)] outline-none [transform:translateX(var(--drawer-swipe-movement-x))] data-ending-style:[transform:translateX(100%)] data-starting-style:[transform:translateX(100%)] motion-safe:transition-transform motion-safe:duration-300 motion-safe:data-ending-style:duration-150 ${DRAWER_EASE_CLASS}`}
+            data-covers-by-design="the variant is the overlay drawer itself, and its open panel lies over the page it slides over"
             data-specimen-overlay=""
           >
             <Drawer.Content className="h-full min-w-[min(320px,90vw)]">

@@ -133,7 +133,7 @@ export default function ViewTransition(): ReactElement {
           <h1 className="text-xl font-semibold text-neutral-50">
             View transition
           </h1>
-          <p className="text-sm text-neutral-300">
+          <p data-specimen-intro className="text-sm text-neutral-300">
             Press a postcard. Its tile moves and grows into the detail view
             where the browser can animate it, and the page says which path ran.
           </p>

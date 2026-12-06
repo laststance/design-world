@@ -91,7 +91,9 @@ export function OffCanvas({
         <h1 className="text-xl font-semibold text-neutral-50">
           {INTRO[layout].title}
         </h1>
-        <p className="text-sm text-neutral-300">{INTRO[layout].text}</p>
+        <p data-specimen-intro className="text-sm text-neutral-300">
+          {INTRO[layout].text}
+        </p>
       </header>
       <div className={STATUS_CLASS}>
         <p className="text-xs text-neutral-300">State</p>

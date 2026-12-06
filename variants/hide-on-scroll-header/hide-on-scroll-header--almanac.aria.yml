@@ -68,7 +68,7 @@
         - paragraph: Focus is on a control of the header, such as the search field, so the header stays however the page scrolls.
       - listitem:
         - heading "Pinned by a menu" [level=3]
-        - paragraph: The header’s menu is open, so the header stays while the page scrolls under the open menu.
+        - paragraph: The header's menu is open, so the header stays while the page scrolls under the open menu.
       - listitem:
         - heading "Hover" [level=3]
         - paragraph: "The pointer is over a control of the header: its border and its surface get lighter. A touch screen has no hover."

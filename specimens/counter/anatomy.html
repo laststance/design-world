@@ -377,9 +377,13 @@
     height: 9rem;
   }
   .sp .weights {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     gap: 12px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  }
+  .sp .weights > * {
+    flex: 1 1 min(100%, 9rem);
+    min-width: 0;
   }
   .sp .weights .w {
     display: grid;
