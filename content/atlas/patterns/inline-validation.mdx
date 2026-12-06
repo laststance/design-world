@@ -1,0 +1,155 @@
+---
+title: 'Inline validation'
+description: 'Inline validation checks a field while the reader fills it or when they leave it, and shows the verdict beside that field instead of saving every complaint for the submit button.'
+type: term
+mode: wide
+area: patterns
+otherNames:
+  - 'Live validation'
+  - 'Real-time validation'
+  - 'As-you-type validation'
+  - 'Input feedback'
+describedAs:
+  - 'a box that tells me my password is too short before I press the button'
+  - 'a list of rules under a field with ticks that switch on as I type'
+  - 'the field turning red as soon as I leave it with a wrong value'
+  - 'a green tick appearing next to a username that is free'
+  - 'getting told what is wrong with each box straight away, not after sending the whole form'
+  - 'a note under an email box saying it does not look like an address'
+  - 'the outline of a box turning orange when what I wrote is not allowed'
+  - 'a small warning sign popping up beside a box right after I tab away'
+  - 'a counter of characters left that goes red when I write too much'
+  - 'a sign-up that quietly points at the one bad box before I send anything'
+describedAsJa:
+  - 'ボタンを押す前に、パスワードが短すぎると教えてくれる入力欄'
+  - '入力欄の下に並んだ条件が、打つたびに一つずつ満たされて印が付いていく表示'
+  - '間違った値のまま欄を離れた瞬間に、その欄が赤くなる動き'
+  - '使えるユーザー名のとき、入力欄の横に緑のチェックが出る表示'
+  - '送信してからまとめて叱られるのではなく、欄ごとにその場で間違いを知らせてくれる仕組み'
+  - 'メールの形になっていないと欄の下に小さく注意が出る'
+  - '文字を入れている最中に枠の色が変わって間違いを教える'
+  - '別の欄に移った途端にその横へ小さな警告マークが付く'
+  - '残りの文字数が出ていて超えると赤くなる数字'
+  - '送る前に問題のある欄だけをそっと指してくれる申し込み画面'
+notTheSameAs:
+  - entry: error-message
+    difference: 'the sentence that a failed check shows, where inline validation is when and where that sentence appears'
+  - entry: error-identification
+    difference: 'the rule that an error is found and described in text, where inline validation is the timing and the place of the check'
+usedFor: 'Sign-up and checkout forms use it for answers that cannot be guessed in advance, such as a password that must meet rules or a username that may be taken. The check runs when the reader leaves the field, or as they type where the rules are a list to work through, and the verdict stands beside the field. The room for a message is kept before it comes, so that the form below does not jump.'
+checks:
+  - 'The verdict appears beside its own field, and a reader is not called wrong while still typing: a rule that cannot be met yet shows as pending, not as an error.'
+  - 'A rule that is met says so as the reader types, with a sign that is not colour alone, such as a tick, and with words for a screen reader.'
+  - 'The rules are written before the reader types, so that nobody has to guess what a good value looks like.'
+  - 'The space for the message is kept in advance, so that its arrival moves nothing below it.'
+  - 'A screen reader is told at a threshold, such as all rules met or a field left with a failure, and not at every key.'
+read:
+  - title: 'Inline validation'
+    url: 'https://vocab.design/inline-validation'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Inline validation (live validation)" and the part on when the verdict should arrive'
+  - title: 'Inline Validation in Web Forms'
+    url: 'https://alistapart.com/article/inline-validation-in-web-forms/'
+    publisher: 'A List Apart'
+    kind: 'Article'
+    lookFor: 'the headings "Testing when to show inline validation" and "After method helps users to complete forms more quickly"'
+  - title: '10 Design Guidelines for Reporting Errors in Forms'
+    url: 'https://www.nngroup.com/articles/errors-forms-design-guidelines/'
+    publisher: 'Nielsen Norman Group'
+    kind: 'Guidelines'
+    lookFor: 'the headings "Aim for Inline Validation Whenever Possible" and "Don''t Validate Fields Before Input is Complete"'
+  - title: 'Field'
+    url: 'https://base-ui.com/react/components/field'
+    publisher: 'Base UI'
+    kind: 'Documentation'
+    lookFor: 'the parts Field.Root, Field.Label, Field.Description and Field.Error, and the validation props of the root'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - live validation
+    - real-time validation
+    - as-you-type validation
+    - input feedback
+    - box
+    - tells
+    - me
+    - my
+    - password
+    - too
+    - short
+    - i
+    - press
+    - button
+    - list
+    - rules
+    - field
+    - ticks
+    - switch
+    - type
+    - turning
+    - red
+    - soon
+    - leave
+    - wrong
+    - value
+    - green
+    - tick
+    - appearing
+    - next
+    - username
+    - free
+    - getting
+    - told
+    - what
+    - each
+    - straight
+    - away
+    - sending
+    - whole
+    - form
+    - note
+    - email
+    - saying
+    - does
+    - look
+    - like
+    - address
+    - outline
+    - orange
+    - wrote
+    - allowed
+    - small
+    - warning
+    - sign
+    - popping
+    - right
+    - tab
+    - counter
+    - characters
+    - left
+    - goes
+    - write
+    - much
+    - sign-up
+    - quietly
+    - points
+    - one
+    - bad
+    - send
+    - anything
+    - ボタンを押す前に、パスワードが短すぎると教えてくれる入力欄
+    - 入力欄の下に並んだ条件が、打つたびに一つずつ満たされて印が付いていく表示
+    - 間違った値のまま欄を離れた瞬間に、その欄が赤くなる動き
+    - 使えるユーザー名のとき、入力欄の横に緑のチェックが出る表示
+    - 送信してからまとめて叱られるのではなく、欄ごとにその場で間違いを知らせてくれる仕組み
+    - メールの形になっていないと欄の下に小さく注意が出る
+    - 文字を入れている最中に枠の色が変わって間違いを教える
+    - 別の欄に移った途端にその横へ小さな警告マークが付く
+    - 残りの文字数が出ていて超えると赤くなる数字
+    - 送る前に問題のある欄だけをそっと指してくれる申し込み画面
+---
+
+<EntryPage />

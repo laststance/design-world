@@ -1,0 +1,47 @@
+- main:
+  - region "Your name tag":
+    - heading "Your name tag" [level=1]
+    - text: Required Family name
+    - paragraph: e.g. Brindle
+    - textbox "Required Family name"
+    - paragraph: 0 / 20
+    - text: Required Given name
+    - paragraph: e.g. Alder
+    - textbox "Required Given name"
+    - paragraph: 0 / 20
+    - text: Required Family name, as it is said
+    - paragraph: e.g. Brin-dul
+    - textbox "Required Family name, as it is said"
+    - paragraph: 0 / 40
+    - text: Required Given name, as it is said
+    - paragraph: e.g. Awl-der
+    - textbox "Required Given name, as it is said"
+    - paragraph: 0 / 40
+    - button "Fill the boxes"
+    - button "Overfill the boxes"
+    - button "Clear"
+    - paragraph:
+      - text: "Said aloud:"
+      - status
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of a counter with its own limit, held still and named. Use the card above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Limits differ" [level=3]
+        - paragraph: "Each box counts against its own maximum: a short value reads 5 / 20 in the box for the written name and 7 / 40 in the box for the said form."
+      - listitem:
+        - heading "Empty" [level=3]
+        - paragraph: The example stays inside the box, above where the value goes, and the count reads 0 of the limit in a quiet colour.
+      - listitem:
+        - heading "Typing" [level=3]
+        - paragraph: Far from the limit the count says only used over maximum, and the example is still there. Typing here announces nothing.
+      - listitem:
+        - heading "Near the limit" [level=3]
+        - paragraph: From 17 of 20 characters the count turns amber and adds how many are left. The status line says it once, naming the box.
+      - listitem:
+        - heading "At the limit" [level=3]
+        - paragraph: Exactly on the limit the count says "limit reached". The box does not stop the reader from typing on.
+      - listitem:
+        - heading "Over the limit" [level=3]
+        - paragraph: Past the limit the edge and the count turn rose, an error line with an icon says by how many, and the box is marked invalid. Nothing is cut.

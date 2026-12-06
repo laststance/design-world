@@ -1,0 +1,154 @@
+---
+title: 'Inline autocomplete'
+description: 'Inline autocomplete finishes the word a person is typing inside the field itself: the likeliest whole word appears at once, and only the part not yet typed is selected, so the next letter replaces it.'
+type: term
+mode: wide
+area: patterns
+otherNames:
+  - 'Inline completion'
+  - 'Type-ahead completion'
+  - 'URL bar autofill'
+describedAs:
+  - 'I type the first letter of a word and the rest of it appears in the box already, highlighted'
+  - 'the box guesses the end of what I am writing and shows it in blue, and typing on simply writes over it'
+  - 'a short list of other words hangs under the letters I have typed, with one of them picked for me'
+  - 'in the address bar, the rest of a website name fills in as I start typing it'
+  - 'press Enter or the right arrow and the guessed rest becomes real text'
+  - 'the box seems to know what I mean and writes the ending for me'
+  - 'half a word typed and the other half already sitting in a paler shade'
+  - 'I keep typing and the pale letters ahead of my cursor get used up'
+  - 'a name I only started to type is already completed before I finish'
+  - 'the field offers the whole ending and I can take it or carry on'
+describedAsJa:
+  - '一文字打つと、単語の続きが先に入力欄に出ていて、青く選択された状態になる'
+  - '打ち続ければ、青く出ている予想の部分はそのまま上書きされて消える'
+  - '打った文字の真下に、ほかの候補の言葉が短い一覧で出て、その一つが選ばれている'
+  - 'アドレスバーに打ち始めると、ウェブサイト名の残りが自動で補われて出る'
+  - 'EnterキーかRightキーを押すと、青い予想の部分が本物の文字として確定する'
+  - '打ちかけの言葉の残りを入力欄が先回りして薄く見せてくれる'
+  - '入力の途中で単語が最後まで勝手に書き足されていく欄'
+  - '頭の数文字を打っただけで長い名前が欄に入ってしまう'
+  - '続きの部分だけ色が付いていて打つとすっと入れ替わる'
+  - '打ち始めたら欄が言葉の続きを先に書いてくれて少し驚く'
+notTheSameAs:
+  - entry: combobox
+    difference: 'a combobox chooses a value from a list and puts it in the field, where inline autocomplete writes its guess into the text and selects it, so typing on replaces it'
+  - entry: autofill
+    difference: 'the browser fills whole fields from what it stored, where inline autocomplete finishes one word as it is typed'
+  - entry: address-autocomplete
+    difference: 'a lookup that fills several structured fields from one match, where inline autocomplete completes the text of one field'
+usedFor: 'Address bars, mail recipient lines, command lines and word processors use it to finish a word the reader has begun. The field shows the likeliest whole word, with only the part the reader has not typed selected, so a reader who ignores the guess keeps typing and a reader who wants it presses a key. A list under the caret can show the other candidates, so the guess is a choice and never a trap.'
+checks:
+  - 'Only the guessed remainder is selected, so the next letter typed replaces it and the text never turns into two words run together.'
+  - 'Backspace deletes what the reader sees and does not make a new guess straight away.'
+  - 'Enter, Right arrow or End takes the guess as typed text, and Escape takes it out again and shuts the list.'
+  - 'Down and Up move the highlight through the candidates, and the selected remainder in the text changes to the highlighted word each time.'
+  - 'How many completions there are, and which one is highlighted, reaches a screen reader as text while the focus stays in the field.'
+  - 'A word that no candidate begins with shows no guess and no list, and says so in words.'
+read:
+  - title: 'Inline autocomplete'
+    url: 'https://vocab.design/inline-autocomplete'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Inline autocomplete" and its line "also called autocomplete inline (aria-apg), inline completion, ghost text, type-ahead completion, URL bar autofill"'
+  - title: 'Editable Combobox With Both List and Inline Autocomplete Example'
+    url: 'https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-autocomplete-both/'
+    publisher: 'W3C'
+    kind: 'Guidelines'
+    lookFor: 'the heading "Editable Combobox With Both List and Inline Autocomplete Example" and the part on the completion string that follows the input cursor'
+  - title: 'ARIA: aria-autocomplete attribute'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-autocomplete'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading "ARIA: aria-autocomplete attribute" and the part that tells the inline model from the list model'
+see: []
+platform: web
+tier: 2
+search:
+  keywords:
+    - inline completion
+    - type-ahead completion
+    - url bar autofill
+    - i
+    - type
+    - first
+    - letter
+    - word
+    - rest
+    - appears
+    - box
+    - already
+    - highlighted
+    - guesses
+    - end
+    - what
+    - am
+    - writing
+    - shows
+    - blue
+    - typing
+    - simply
+    - writes
+    - short
+    - list
+    - other
+    - words
+    - hangs
+    - letters
+    - have
+    - typed
+    - one
+    - them
+    - picked
+    - me
+    - address
+    - website
+    - name
+    - fills
+    - start
+    - press
+    - enter
+    - right
+    - arrow
+    - guessed
+    - becomes
+    - real
+    - text
+    - seems
+    - know
+    - mean
+    - ending
+    - half
+    - sitting
+    - paler
+    - shade
+    - keep
+    - pale
+    - ahead
+    - my
+    - cursor
+    - get
+    - used
+    - only
+    - started
+    - completed
+    - finish
+    - field
+    - offers
+    - whole
+    - can
+    - take
+    - carry
+    - 一文字打つと、単語の続きが先に入力欄に出ていて、青く選択された状態になる
+    - 打ち続ければ、青く出ている予想の部分はそのまま上書きされて消える
+    - 打った文字の真下に、ほかの候補の言葉が短い一覧で出て、その一つが選ばれている
+    - アドレスバーに打ち始めると、ウェブサイト名の残りが自動で補われて出る
+    - EnterキーかRightキーを押すと、青い予想の部分が本物の文字として確定する
+    - 打ちかけの言葉の残りを入力欄が先回りして薄く見せてくれる
+    - 入力の途中で単語が最後まで勝手に書き足されていく欄
+    - 頭の数文字を打っただけで長い名前が欄に入ってしまう
+    - 続きの部分だけ色が付いていて打つとすっと入れ替わる
+    - 打ち始めたら欄が言葉の続きを先に書いてくれて少し驚く
+---
+
+<EntryPage />

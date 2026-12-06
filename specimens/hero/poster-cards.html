@@ -219,7 +219,10 @@
     align-items: center;
     gap: 8px;
     min-height: 44px;
-    margin-right: auto;
+    /* The logo stays where the page's edge is: the left padding is taken back by the margin, and the logo takes 2px less room on its side (8px) than the words (10px) */
+    margin: 0 auto 0 -8px;
+    padding: 0 10px 0 8px;
+    border-radius: 10px;
     color: #1b1b19;
     font-size: 1.125rem;
     font-weight: 600;
@@ -424,7 +427,10 @@
   /* The card's whole face is the link's target: the link's ::after covers it */
   .wp-card-link {
     color: inherit;
-    text-decoration: none;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
   }
   .wp-card-link::after {
     content: '';
@@ -538,9 +544,14 @@
 
   /* A hover is for a pointer that hovers: a tap leaves nothing lit */
   @media (hover: hover) {
-    .wp-link:hover {
+    .wp-link:hover,
+    .wp-brand:hover {
       background: rgba(0, 0, 0, 0.06);
       color: #1b1b19;
+    }
+    /* The link's face is the whole card, so a pointer anywhere on the card underlines its title */
+    .wp-card-link:hover {
+      text-decoration-color: currentcolor;
     }
     .wp-main:hover {
       background: #33332f;
@@ -566,6 +577,8 @@
   /* The press is a shade, shown to every reader, and differs from the hover */
   .wp-pill:active,
   .wp-pill.is-press,
+  .wp-brand:active,
+  .wp-link:active,
   .wp-card:has(.wp-card-link:active) {
     filter: brightness(0.82);
   }
@@ -574,11 +587,15 @@
   @media (prefers-reduced-motion: no-preference) {
     .wp-pill,
     .wp-link,
+    .wp-brand,
     .wp-card {
       transition:
         background-color 150ms ease-out,
         box-shadow 150ms ease-out,
         filter 150ms ease-out;
+    }
+    .wp-card-link {
+      transition: text-decoration-color 150ms ease-out;
     }
     .wp-scene,
     .wp-in {
@@ -637,7 +654,8 @@
   .wp-sample {
     display: grid;
     padding: 12px;
-    border-radius: 8px;
+    /* The card's 20px corners and the 12px of padding round the sample's: 32px, concentric with the card's */
+    border-radius: 32px;
     background: #f6f5f1;
     color: #1b1b19;
   }

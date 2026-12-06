@@ -15,8 +15,8 @@ import {
   FILL_ROW_CLASS,
   FINE_PRINT_CLASS,
   INPUT_CLASS,
+  INSPECTOR_PANEL_CLASS,
   LAYER_NAME_CLASS,
-  PANEL_CLASS,
   PANEL_TITLE_CLASS,
   SECTION_BODY_CLASS,
   SECTION_CLASS,
@@ -362,7 +362,10 @@ export function InspectorPanel({
   // With nothing chosen the panel says so and says where to start
   if (layer === undefined) {
     return (
-      <section aria-labelledby="inspector-title" className={PANEL_CLASS}>
+      <section
+        aria-labelledby="inspector-title"
+        className={INSPECTOR_PANEL_CLASS}
+      >
         <h2 className={PANEL_TITLE_CLASS} id="inspector-title">
           Properties
         </h2>
@@ -374,7 +377,10 @@ export function InspectorPanel({
     )
   }
   return (
-    <section aria-labelledby="inspector-title" className={PANEL_CLASS}>
+    <section
+      aria-labelledby="inspector-title"
+      className={INSPECTOR_PANEL_CLASS}
+    >
       <h2 className={PANEL_TITLE_CLASS} id="inspector-title">
         Properties
       </h2>

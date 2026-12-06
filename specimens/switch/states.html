@@ -67,6 +67,7 @@
       >
       <label class="sw"
         ><input
+          inert
           type="checkbox"
           role="switch"
           id="sw-foc2"
@@ -121,7 +122,7 @@
           aria-busy="true"
         /><span class="txt">Team alerts</span
         ><span class="word" aria-hidden="true"
-          ><span class="ring sm" aria-hidden="true"></span> Saving…</span
+          ><span class="spin-ring sm" aria-hidden="true"></span> Saving…</span
         ></label
       >
     </section>
@@ -246,9 +247,11 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .cap {
     font-size: 0.875rem;
@@ -293,9 +296,13 @@
     background: #0a0a0a;
     transform: translateX(20px);
   }
-  .sp .sw:hover input,
   .sp .sw.is-hover input {
     box-shadow: 0 0 0 4px rgba(124, 183, 255, 0.4);
+  }
+  @media (hover: hover) {
+    .sp .sw:hover input {
+      box-shadow: 0 0 0 4px rgba(124, 183, 255, 0.4);
+    }
   }
   .sp .sw input:focus-visible,
   .sp .sw input.is-focus {
@@ -328,7 +335,7 @@
   .sp .sw input:checked ~ .word .w-off {
     display: none;
   }
-  .sp .ring {
+  .sp .spin-ring {
     display: inline-block;
     width: 16px;
     height: 16px;
@@ -348,8 +355,24 @@
         transform 0.15s ease,
         background-color 0.15s ease;
     }
-    .sp:has(#sp-play:checked) .ring {
+    .sp:has(#sp-play:checked) .spin-ring {
       animation: sp-turn 0.9s linear infinite;
     }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.opt {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp label.sw:active:not(:has(input:disabled, input[aria-disabled='true'])) {
+    filter: brightness(0.82);
   }
 </style>

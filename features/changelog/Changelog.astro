@@ -221,6 +221,12 @@ const view = changelogView(readChangelog(), loadCatalog())
     border-bottom: 1px solid var(--line);
   }
 
+  /* The last version that shows has no rule under it: the pager under the list draws one, and two rules 48px apart
+     were a double (a filter hides versions, so it is the last one that is not hidden). */
+  .changelog .version:not([hidden]):not(:has(~ .version:not([hidden]))) {
+    border-bottom: 0;
+  }
+
   @media (min-width: 48rem) {
     .changelog .version {
       grid-template-columns: 9rem minmax(0, 1fr) auto;

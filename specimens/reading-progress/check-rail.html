@@ -12,7 +12,8 @@
         ><input class="vh" type="checkbox" /><span
           class="face"
           aria-hidden="true"
-        ></span
+          ><svg class="tk" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3.5 8.5l3 3 6-7" /></svg></span
         ><span class="vh">Mark “Introduction” as read</span></label
       >
       <div class="body">
@@ -28,7 +29,8 @@
         ><input class="vh" type="checkbox" /><span
           class="face"
           aria-hidden="true"
-        ></span
+          ><svg class="tk" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3.5 8.5l3 3 6-7" /></svg></span
         ><span class="vh">Mark “Route diagram” as read</span></label
       >
       <div class="body">
@@ -37,10 +39,23 @@
           role="img"
           aria-label="Drop box, then sorting, then check, then cart, then shelf"
         >
-          <span>Drop box</span><i aria-hidden="true">→</i><span>Sorting</span
-          ><i aria-hidden="true">→</i><span>Check</span
-          ><i aria-hidden="true">→</i><span>Cart</span
-          ><i aria-hidden="true">→</i><span>Shelf</span>
+          <span>Drop box</span
+          ><i aria-hidden="true"
+            ><svg class="ic" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3 8h10M9 4l4 4-4 4" /></svg></i
+          ><span>Sorting</span
+          ><i aria-hidden="true"
+            ><svg class="ic" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3 8h10M9 4l4 4-4 4" /></svg></i
+          ><span>Check</span
+          ><i aria-hidden="true"
+            ><svg class="ic" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3 8h10M9 4l4 4-4 4" /></svg></i
+          ><span>Cart</span
+          ><i aria-hidden="true"
+            ><svg class="ic" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3 8h10M9 4l4 4-4 4" /></svg></i
+          ><span>Shelf</span>
         </div>
       </div>
     </li>
@@ -49,7 +64,8 @@
         ><input class="vh" type="checkbox" /><span
           class="face"
           aria-hidden="true"
-        ></span
+          ><svg class="tk" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3.5 8.5l3 3 6-7" /></svg></span
         ><span class="vh">Mark “The four stations” as read</span></label
       >
       <div class="body">
@@ -68,7 +84,8 @@
         ><input class="vh" type="checkbox" /><span
           class="face"
           aria-hidden="true"
-        ></span
+          ><svg class="tk" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3.5 8.5l3 3 6-7" /></svg></span
         ><span class="vh">Mark “Where a failure shows up” as read</span></label
       >
       <div class="body">
@@ -110,7 +127,8 @@
         ><input class="vh" type="checkbox" /><span
           class="face"
           aria-hidden="true"
-        ></span
+          ><svg class="tk" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3.5 8.5l3 3 6-7" /></svg></span
         ><span class="vh">Mark “Summary” as read</span></label
       >
       <div class="body">
@@ -123,7 +141,11 @@
   </ol>
   <div class="status">
     <div class="row">
-      <span class="cnt"></span><span class="sub">Page 2 of 2</span>
+      <span class="cnt"
+        ><svg class="tk" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M3.5 8.5l3 3 6-7" /></svg
+        ><span class="cn"></span></span
+      ><span class="sub">Page 1 of 2</span>
     </div>
     <div class="segs" aria-hidden="true">
       <i class="s s1"></i><i class="s s2"></i><i class="s s3"></i
@@ -132,10 +154,126 @@
   </div>
   <details class="fin">
     <summary>Next page</summary>
-    <div class="band">
-      <strong>Page complete</strong><span class="n"></span>
+    <div class="band" role="status">
+      <strong class="done">Page complete</strong>
+      <strong class="todo">Page not complete</strong>
+      <span class="n done"></span><span class="n todo"></span>
     </div>
   </details>
+  <section class="states" aria-labelledby="states-h">
+    <h2 id="states-h">States</h2>
+    <p class="intro">
+      Every look of the circles, the bar and the finish band, held still and
+      named. The page above is the real thing.
+    </p>
+    <ul class="keys">
+      <li class="k">
+        <div class="smp" aria-hidden="true"><span class="face"></span></div>
+        <div>
+          <h3>Unread</h3>
+          <p>
+            An empty circle with a grey line under it: the block is not marked.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true">
+          <span class="face is-hover"></span>
+        </div>
+        <div>
+          <h3>Hover</h3>
+          <p>
+            The pointer is over the circle: its edge turns light. A touch screen
+            has no hover.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true">
+          <span class="face is-focus"></span>
+        </div>
+        <div>
+          <h3>Focus</h3>
+          <p>
+            The keyboard is on the circle: a blue ring stands off it, and Space
+            marks the block.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true">
+          <span class="face is-press"></span>
+        </div>
+        <div>
+          <h3>Press</h3>
+          <p>
+            A button or a finger is down on the circle: it turns darker, and
+            gives a little when motion is allowed.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true">
+          <span class="face is-marked"
+            ><svg class="tk" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3.5 8.5l3 3 6-7" /></svg
+          ></span>
+        </div>
+        <div>
+          <h3>Marked</h3>
+          <p>
+            A green disc with a tick. The line under it turns green, and the
+            counter and the bar step on.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true">
+          <span class="segs mini"
+            ><i class="s on"></i><i class="s on"></i><i class="s"></i
+            ><i class="s"></i><i class="s"></i
+          ></span>
+        </div>
+        <div>
+          <h3>Counter and bar</h3>
+          <p>
+            One segment of the bar for each block: green when it is read, grey
+            when it is not. The counter says "2 / 5 read".
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true">
+          <span class="band is-todo"
+            ><strong>Page not complete</strong
+            ><span>3 of 5 blocks unread.</span></span
+          >
+        </div>
+        <div>
+          <h3>Next page, not all read</h3>
+          <p>
+            An amber band says how many blocks are still unread. It never says
+            "Page complete".
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true">
+          <span class="band"
+            ><strong>Page complete</strong
+            ><span>5 of 5 blocks read.</span></span
+          >
+        </div>
+        <div>
+          <h3>Next page, all read</h3>
+          <p>
+            A green band says the page is complete. With motion allowed, the
+            Next page button also glows.
+          </p>
+        </div>
+      </li>
+    </ul>
+  </section>
 </main>
 <style>
   .sp {
@@ -151,7 +289,7 @@
     color: #f5f5f5;
     font-size: 1rem;
     line-height: 1.5;
-    counter-reset: read xp 0;
+    counter-reset: read unread 0;
   }
   .sp *,
   .sp *::before,
@@ -160,6 +298,7 @@
   }
   .sp h1,
   .sp h2,
+  .sp h3,
   .sp p,
   .sp ol,
   .sp ul,
@@ -245,8 +384,14 @@
     font-weight: 700;
     line-height: 1;
   }
-  .sp .mark:hover .face {
+  .sp .mark:active .face {
     border-color: #d4d4d4;
+    background: #2a2a2a;
+  }
+  @media (hover: hover) {
+    .sp .mark:hover .face {
+      border-color: #d4d4d4;
+    }
   }
   .sp .mark:has(input:focus-visible) .face {
     outline: 3px solid #7cb7ff;
@@ -269,8 +414,26 @@
     border-radius: 10px;
   }
   .sp .route i {
-    font-style: normal;
+    display: inline-grid;
+    place-items: center;
     color: #b3b3b3;
+  }
+  .sp .ic,
+  .sp .tk {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sp .tk {
+    stroke-width: 2.25;
+  }
+  .sp .face .tk {
+    opacity: 0;
   }
   .sp .steps {
     display: grid;
@@ -319,9 +482,16 @@
   .sp summary::-webkit-details-marker {
     display: none;
   }
-  .sp summary:hover {
+  @media (hover: hover) {
+    .sp summary:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
+  }
+  /* After the hover rule, so that a pressed summary (which is also hovered) shows the press and not the hover */
+  .sp summary:active {
     border-color: #b3b3b3;
-    background: #2c2c2c;
+    background: #141414;
   }
   .sp summary:focus-visible {
     outline: 3px solid #7cb7ff;
@@ -368,15 +538,20 @@
     gap: 12px;
     flex-wrap: wrap;
   }
-  /* A width of its own: the check mark is a character that the page's face lacks, which each machine draws at its own
-     width (90.66px on one, 90px on another), and the row's other items move with it */
+  /* A width of its own, so that the counter's digits do not move the page's number beside it */
   .sp .cnt {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     width: 6rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
-  .sp .cnt::after {
-    content: '✓ ' counter(read) ' / 5 read';
+  .sp .cnt .tk {
+    color: #34c77b;
+  }
+  .sp .cn::after {
+    content: counter(read) ' / 5 read';
   }
   .sp .segs {
     display: grid;
@@ -417,8 +592,11 @@
     border-color: #34c77b;
     background: #34c77b;
   }
-  .sp .b:has(input:checked) .face::after {
-    content: '✓';
+  .sp .b:has(input:checked) .face .tk {
+    opacity: 1;
+  }
+  .sp .b:has(input:not(:checked)) {
+    counter-increment: unread;
   }
   .sp .fin {
     order: 2;
@@ -438,10 +616,119 @@
   .sp .band strong {
     font-size: 1.125rem;
   }
-  .sp .band .n::after {
-    content: counter(read) ' of 5 blocks read';
+  .sp .band .n.done::after {
+    content: counter(read) ' of 5 blocks read.';
+  }
+  .sp .band .n.todo::after {
+    content: counter(unread) ' of 5 blocks unread.';
+  }
+  .sp .band .todo {
+    display: none;
+  }
+  .sp:has(.doc input:not(:checked)) .fin .band {
+    border-color: #d9a441;
+    background: #2a2110;
+  }
+  .sp:has(.doc input:not(:checked)) .fin .band .done {
+    display: none;
+  }
+  .sp:has(.doc input:not(:checked)) .fin .band strong.todo {
+    display: block;
+  }
+  .sp:has(.doc input:not(:checked)) .fin .band span.todo {
+    display: inline;
+  }
+  .sp .states {
+    order: 3;
+    display: grid;
+    gap: 12px;
+  }
+  .sp .states h2 {
+    font-size: 1.125rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .sp .states h3 {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .sp .states .intro,
+  .sp .k p {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .keys {
+    display: grid;
+    gap: 12px;
+  }
+  .sp .k {
+    display: grid;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .smp {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-left: 8px;
+  }
+  @media (min-width: 40rem) {
+    .sp .k {
+      grid-template-columns: 9.5rem minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+  .sp .face.is-hover {
+    border-color: #d4d4d4;
+  }
+  .sp .face.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 3px;
+  }
+  .sp .face.is-press {
+    border-color: #d4d4d4;
+    background: #2a2a2a;
+    transform: scale(0.88);
+  }
+  .sp .face.is-marked {
+    border-color: #34c77b;
+    background: #34c77b;
+  }
+  .sp .face.is-marked .tk {
+    opacity: 1;
+  }
+  .sp .segs.mini {
+    width: 7.5rem;
+  }
+  .sp .segs .s.on {
+    background: #34c77b;
+  }
+  .sp .band.is-todo {
+    display: grid;
+    border-color: #d9a441;
+    background: #2a2110;
+  }
+  .sp .smp .band {
+    width: auto;
+    padding: 10px 12px;
+  }
+  .sp .smp .band strong {
+    font-size: 1rem;
+  }
+  .sp .smp .band span {
+    font-size: 0.875rem;
   }
   @media (prefers-reduced-motion: no-preference) {
+    .sp summary {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out;
+    }
     .sp .face {
       transition:
         background-color 150ms ease-out,

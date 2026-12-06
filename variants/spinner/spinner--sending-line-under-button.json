@@ -8,7 +8,7 @@
   "keptBecause": "The submit button stays where it is, dimmed and unpressable, while a turning mark and a sentence under its end say what is being sent, so a second press cannot send a second order.",
   "platform": "web",
   "movesByItself": true,
-  "stillState": "open",
+  "stillState": "closed",
   "specimen": "spinner/SendingLine.tsx",
   "sourceHash": "f319fb2538067f1611342930920c48610a261e5e80a10d098ae5d9464c0e82e0"
 }

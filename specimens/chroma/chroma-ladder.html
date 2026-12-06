@@ -33,85 +33,116 @@
       </fieldset>
       <ul class="ladder">
         <li>
-          <span class="swatch c0"></span><span class="tag">0</span
+          <span class="swatch c0"></span><span class="tag">C 0</span
           ><span class="what">Neutral grey</span>
         </li>
         <li>
-          <span class="swatch c04"></span><span class="tag">0.04</span
+          <span class="swatch c04"></span><span class="tag">C 0.04</span
           ><span class="what">Muted</span>
         </li>
         <li>
-          <span class="swatch c08"></span><span class="tag">0.08</span
+          <span class="swatch c08"></span><span class="tag">C 0.08</span
           ><span class="what">Soft</span>
         </li>
         <li>
-          <span class="swatch c12"></span><span class="tag">0.12</span
+          <span class="swatch c12"></span><span class="tag">C 0.12</span
           ><span class="what">Clear</span>
         </li>
         <li>
-          <span class="swatch c16"></span><span class="tag">0.16</span
+          <span class="swatch c16"></span><span class="tag">C 0.16</span
           ><span class="what">Vivid</span>
         </li>
         <li>
-          <span class="swatch c37"></span><span class="tag">0.37</span
-          ><span class="what">Beyond sRGB: clipped</span>
+          <span class="swatch c37"></span><span class="tag">C 0.37</span
+          ><span class="what"
+            ><span class="by by-blue">Beyond sRGB: paints C 0.20</span
+            ><span class="by by-green">Beyond sRGB: paints C 0.26</span
+            ><span class="by by-magenta">Beyond sRGB: paints C 0.31</span
+            ><span class="by by-orange">Beyond sRGB: paints C 0.26</span></span
+          >
         </li>
       </ul>
       <p class="note">
-        Every swatch has the same lightness (0.7) and hue. Only chroma changes.
-        The last one asks for more colour than an sRGB screen can show, so the
-        screen clips it to the nearest colour it can.
+        Every swatch has the same lightness (0.7) and hue, and only chroma
+        changes. Up to 0.16 each swatch is painted at the chroma it names. The
+        last asks for 0.37, more than an sRGB screen can show at this lightness
+        and hue, so the browser paints another colour: all three browser engines
+        measured clip each channel, which lowers the chroma (the number under
+        the swatch is what it paints) and also moves the hue.
       </p>
     </section>
     <section class="cell">
       <h2 class="state">Fixed chroma</h2>
       <ul class="row">
         <li>
-          <span class="swatch oklch-a"></span><span class="tag">L 0.30</span>
+          <span class="swatch fixed-a"></span><span class="tag">L 0.40</span
+          ><span class="tag">C 0.10</span>
         </li>
         <li>
-          <span class="swatch oklch-b"></span><span class="tag">L 0.45</span>
+          <span class="swatch fixed-b"></span><span class="tag">L 0.50</span
+          ><span class="tag">C 0.10</span>
         </li>
         <li>
-          <span class="swatch oklch-c"></span><span class="tag">L 0.60</span>
+          <span class="swatch fixed-c"></span><span class="tag">L 0.60</span
+          ><span class="tag">C 0.10</span>
         </li>
         <li>
-          <span class="swatch oklch-d"></span><span class="tag">L 0.75</span>
+          <span class="swatch fixed-d"></span><span class="tag">L 0.70</span
+          ><span class="tag">C 0.10</span>
         </li>
         <li>
-          <span class="swatch oklch-e"></span><span class="tag">L 0.90</span>
+          <span class="swatch fixed-e"></span><span class="tag">L 0.80</span
+          ><span class="tag">C 0.10</span>
         </li>
       </ul>
-      <p class="note">Chroma holds at 0.12 as lightness changes.</p>
+      <p class="note">
+        Chroma holds at <span data-fixed-chroma>0.10</span> as lightness
+        changes, at OKLCH hue 250. How it was chosen: at this hue the most
+        chroma sRGB can show is <span data-limit-at="0.40">0.113</span>,
+        <span data-limit-at="0.50">0.142</span>,
+        <span data-limit-at="0.60">0.170</span>,
+        <span data-limit-at="0.70">0.163</span> and
+        <span data-limit-at="0.80">0.105</span> at these five lightnesses, so
+        0.10 is the largest hundredth that fits at all five. Past this range it
+        would not hold: at L 0.30 the limit is
+        <span data-limit-at="0.30">0.085</span> and at L 0.90 it is
+        <span data-limit-at="0.90">0.050</span>.
+      </p>
     </section>
     <section class="cell">
       <h2 class="state">Fixed HSL saturation</h2>
       <ul class="row">
         <li>
-          <span class="swatch hsl-a"></span><span class="tag">C 0.14</span>
+          <span class="swatch hsl-a"></span><span class="tag">L 0.37</span
+          ><span class="tag">C 0.09</span>
         </li>
         <li>
-          <span class="swatch hsl-b"></span><span class="tag">C 0.21</span>
+          <span class="swatch hsl-b"></span><span class="tag">L 0.50</span
+          ><span class="tag">C 0.13</span>
         </li>
         <li>
-          <span class="swatch hsl-c"></span><span class="tag">C 0.23</span>
+          <span class="swatch hsl-c"></span><span class="tag">L 0.63</span
+          ><span class="tag">C 0.15</span>
         </li>
         <li>
-          <span class="swatch hsl-d"></span><span class="tag">C 0.16</span>
+          <span class="swatch hsl-d"></span><span class="tag">L 0.75</span
+          ><span class="tag">C 0.10</span>
         </li>
         <li>
-          <span class="swatch hsl-e"></span><span class="tag">C 0.08</span>
+          <span class="swatch hsl-e"></span><span class="tag">L 0.87</span
+          ><span class="tag">C 0.05</span>
         </li>
       </ul>
       <p class="note">
-        Saturation stays at 70%, yet the chroma underneath swings from 0.08 to
-        0.23.
+        Saturation stays at 70% while HSL lightness runs from 25% to 85%, and
+        the OKLCH hue stays near 250. Yet the chroma underneath swings from 0.05
+        to 0.15, so the swatches are not equally strong.
       </p>
     </section>
   </div>
   <p class="note">
-    Real hover and keyboard focus work on the hue buttons: press Tab, then the
-    arrow keys.
+    The hue buttons take Tab to reach the group and the arrow keys to move
+    between them.
   </p>
 </main>
 <style>
@@ -173,9 +204,12 @@
     border: 1px solid #2e2e2e;
     border-radius: 12px;
     background: #141414;
+    overflow-wrap: anywhere;
   }
+  /* The ladder's box is a container, so that its six swatches stand by the box's own width and not the window's */
   .sp .wide {
     grid-column: 1 / -1;
+    container-type: inline-size;
   }
   .sp .state {
     font-size: 0.875rem;
@@ -230,24 +264,61 @@
     min-width: 44px;
     min-height: 44px;
     padding: 0 16px;
-    border: 1px solid #4a4a4a;
+    border: 1px solid #767676;
     border-radius: 10px;
     background: #1f1f1f;
     color: #f5f5f5;
     font-size: 0.875rem;
     font-weight: 500;
   }
-  .sp .chip:hover span {
-    border-color: #8a8a8a;
-    background: #2c2c2c;
+  /* The mark of the choice: a ring, filled once the hue is the one chosen, so that no state rests on colour alone */
+  .sp .chip span::before {
+    content: '';
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 8px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
   }
   .sp .chip input:checked + span {
     border-color: #7cb7ff;
     background: #1b2b40;
   }
+  .sp .chip input:checked + span::before {
+    background: currentColor;
+  }
   .sp .chip input:focus-visible + span {
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
+  }
+  /* A hover lights only where a pointer hovers: a tap leaves nothing lit */
+  @media (hover: hover) {
+    .sp .chip:hover span {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
+    .sp .chip:hover input:checked + span {
+      border-color: #7cb7ff;
+      background: #22364f;
+    }
+  }
+  /* A press shows as a shade for every reader */
+  .sp .chip:active span {
+    filter: brightness(0.82);
+  }
+  /* The give of a press and the fade of a hover only where motion is welcome */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .chip span {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        filter 150ms ease-out,
+        scale 150ms ease-out;
+    }
+    .sp .chip:active span {
+      scale: 0.96;
+    }
   }
   .sp ul {
     display: grid;
@@ -256,8 +327,14 @@
     padding: 0;
     list-style: none;
   }
+  /* Six swatches stand as 3 and 3 until the box is wide enough for one row of six, never 4 and 2 */
   .sp .ladder {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  @container (min-width: 36rem) {
+    .sp .ladder {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
   }
   .sp .ladder li,
   .sp .row li {
@@ -278,71 +355,71 @@
   }
   .sp .tag {
     color: #d4d4d4;
-    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-family: 'Geist Mono', monospace;
     font-size: 0.75rem;
+    white-space: nowrap;
   }
   .sp .what {
     color: #b3b3b3;
     font-size: 0.8125rem;
     line-height: 1.3;
   }
+  /* The words under the last swatch say what that hue paints: one is shown for the hue chosen */
+  .sp .by {
+    display: none;
+  }
+  .sp:has(#h-blue:checked) .by-blue,
+  .sp:has(#h-green:checked) .by-green,
+  .sp:has(#h-magenta:checked) .by-magenta,
+  .sp:has(#h-orange:checked) .by-orange {
+    display: inline;
+  }
   .sp .c0 {
-    background: #9e9e9e;
     background: oklch(0.7 0 var(--h));
   }
   .sp .c04 {
-    background: #8ca1b7;
     background: oklch(0.7 0.04 var(--h));
   }
   .sp .c08 {
-    background: #78a3cf;
     background: oklch(0.7 0.08 var(--h));
   }
   .sp .c12 {
-    background: #61a3e6;
     background: oklch(0.7 0.12 var(--h));
   }
   .sp .c16 {
-    background: #42a3fd;
     background: oklch(0.7 0.16 var(--h));
   }
   .sp .c37 {
-    background: #008dff;
     background: oklch(0.7 0.37 var(--h));
   }
-  .sp .oklch-a {
-    background: #0e5794;
-    background: oklch(0.3 0.12 250);
+  .sp .fixed-a {
+    background: oklch(0.4 0.1 250);
   }
-  .sp .oklch-b {
-    background: #0e5794;
-    background: oklch(0.45 0.12 250);
+  .sp .fixed-b {
+    background: oklch(0.5 0.1 250);
   }
-  .sp .oklch-c {
-    background: #3275b4;
-    background: oklch(0.6 0.12 250);
+  .sp .fixed-c {
+    background: oklch(0.6 0.1 250);
   }
-  .sp .oklch-d {
-    background: #70b3f7;
-    background: oklch(0.75 0.12 250);
+  .sp .fixed-d {
+    background: oklch(0.7 0.1 250);
   }
-  .sp .oklch-e {
-    background: #cfe5ff;
-    background: oklch(0.9 0.12 250);
+  .sp .fixed-e {
+    background: oklch(0.8 0.1 250);
   }
   .sp .hsl-a {
-    background: hsl(250 70% 25%);
+    background: hsl(210 70% 25%);
   }
   .sp .hsl-b {
-    background: hsl(250 70% 40%);
+    background: hsl(210 70% 40%);
   }
   .sp .hsl-c {
-    background: hsl(250 70% 55%);
+    background: hsl(210 70% 55%);
   }
   .sp .hsl-d {
-    background: hsl(250 70% 70%);
+    background: hsl(210 70% 70%);
   }
   .sp .hsl-e {
-    background: hsl(250 70% 85%);
+    background: hsl(210 70% 85%);
   }
 </style>

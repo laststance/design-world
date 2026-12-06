@@ -150,7 +150,7 @@ for (const address of PAGES) {
     })
   }
 
-  test(`${address} gives every control a 44 px target on a touch screen`, async ({
+  test(`${address} gives every control a 44 px target on a touch screen @chromium`, async ({
     baseURL,
   }) => {
     // Arrange
@@ -214,12 +214,42 @@ for (const address of PAGES) {
 test.describe('the sending line under the button', () => {
   const ADDRESS = REACT_PAGES[0]
 
-  test('with reduced motion the sending state shows a dimmed button with its words and says what is being sent, and axe finds nothing in it', async ({
+  test('the plain address arrives waiting for a press: an enabled Place order button and an empty status line, and a click on the button shows Sending your order', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, ADDRESS)
+    const button = page.getByRole('button', { name: 'Place order' })
+    const status = page.getByRole('status')
+
+    // Act
+    const violationsWhileWaiting = await violationsOf(page)
+    const waitingBefore = {
+      isBusy: await button.getAttribute('aria-busy'),
+      isDisabled: await button.getAttribute('aria-disabled'),
+      line: await status.innerText(),
+      isEnabled: await button.isEnabled(),
+    }
+    await button.click()
+
+    // Assert
+    expect(waitingBefore).toEqual({
+      isBusy: null,
+      isDisabled: 'false',
+      line: '',
+      isEnabled: true,
+    })
+    expect(violationsWhileWaiting).toEqual([])
+    await expect(status).toHaveText('Sending your order…')
+    await expect(button).toHaveAttribute('aria-busy', 'true')
+  })
+
+  test('with reduced motion the sending state, which the address asks for with ?state=open, shows a dimmed button with its words and says what is being sent, and axe finds nothing in it', async ({
     page,
   }) => {
     // Arrange
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await openSpecimen(page, ADDRESS)
+    await openSpecimen(page, `${ADDRESS}?state=open`)
 
     // Act
     const button = page.getByRole('button', { name: 'Place order' })
@@ -277,7 +307,7 @@ test.describe('the sending line under the button', () => {
     expect(violations).toEqual([])
   })
 
-  test('on a touch screen a tap on the button starts the send', async ({
+  test('on a touch screen a tap on the button starts the send @chromium', async ({
     baseURL,
   }) => {
     // Arrange
@@ -375,7 +405,7 @@ test.describe('the credential blocks', () => {
     )
   })
 
-  test('on a touch screen a tap on Show reveals the password', async ({
+  test('on a touch screen a tap on Show reveals the password @chromium', async ({
     baseURL,
   }) => {
     // Arrange
@@ -466,7 +496,7 @@ test.describe('the one card with two modes', () => {
     expect(violations).toEqual([])
   })
 
-  test('on a touch screen a tap on the footer button switches the mode', async ({
+  test('on a touch screen a tap on the footer button switches the mode @chromium', async ({
     baseURL,
   }) => {
     // Arrange
@@ -566,12 +596,10 @@ test.describe('the providers above the email form', () => {
 
     // Assert
     await expect(
-      dialog.getByText(
-        'Error: Enter your email address, like name@example.com.',
-      ),
+      dialog.getByText('Error: Enter an email address.'),
     ).toBeVisible()
     await expect(
-      dialog.getByText('Error: Enter your password, at least 8 characters.'),
+      dialog.getByText('Error: Use at least 8 characters.'),
     ).toBeVisible()
     expect(violations).toEqual([])
   })
@@ -597,7 +625,7 @@ test.describe('the providers above the email form', () => {
     )
   })
 
-  test('on a touch screen a tap on Log in opens the dialog', async ({
+  test('on a touch screen a tap on Log in opens the dialog @chromium', async ({
     baseURL,
   }) => {
     // Arrange
@@ -737,7 +765,7 @@ test.describe('the floating save bar', () => {
     expect(violations).toEqual([])
   })
 
-  test('on a touch screen a tap on the switch raises the bar and a tap on Reset takes it away', async ({
+  test('on a touch screen a tap on the switch raises the bar and a tap on Reset takes it away @chromium', async ({
     baseURL,
   }) => {
     // Arrange

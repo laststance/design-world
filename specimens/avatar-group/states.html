@@ -18,7 +18,7 @@
         ><span class="av a4" aria-hidden="true">NA</span>
         <details class="more">
           <summary class="chip">
-            +3<span class="vh"> more collaborators</span>
+            <span>+3</span><span class="vh"> more collaborators</span>
           </summary>
           <ul class="names">
             <li><b>Ivo O.</b> Review</li>
@@ -37,7 +37,7 @@
         <li>
           <details class="more">
             <summary class="chip">
-              +3<span class="vh"> more collaborators</span>
+              <span>+3</span><span class="vh"> more collaborators</span>
             </summary>
             <ul class="names">
               <li><b>Ivo O.</b> Review</li>
@@ -50,7 +50,7 @@
         <li>
           <details class="more is-hover">
             <summary class="chip">
-              +3<span class="vh"> more collaborators</span>
+              <span>+3</span><span class="vh"> more collaborators</span>
             </summary>
             <ul class="names">
               <li><b>Ivo O.</b> Review</li>
@@ -61,9 +61,9 @@
           <span>Hover</span>
         </li>
         <li>
-          <details class="more is-focus">
+          <details inert class="more is-focus">
             <summary class="chip">
-              +3<span class="vh"> more collaborators</span>
+              <span>+3</span><span class="vh"> more collaborators</span>
             </summary>
             <ul class="names">
               <li><b>Ivo O.</b> Review</li>
@@ -76,7 +76,7 @@
         <li>
           <details class="more is-pressed">
             <summary class="chip">
-              +3<span class="vh"> more collaborators</span>
+              <span>+3</span><span class="vh"> more collaborators</span>
             </summary>
             <ul class="names">
               <li><b>Ivo O.</b> Review</li>
@@ -99,7 +99,7 @@
         ><span class="av a3" aria-hidden="true">IO</span>
         <details class="more" open>
           <summary class="chip">
-            +3<span class="vh"> more collaborators</span>
+            <span>+3</span><span class="vh"> more collaborators</span>
           </summary>
           <ul class="names">
             <li><b>Ivo O.</b> Review</li>
@@ -277,10 +277,15 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active,
   .sp .btn.is-pressed {
@@ -364,6 +369,8 @@
   .sp .stack .chip {
     margin-left: -14px;
   }
+  /* The label stands in a span of its own: as a bare text node beside the absolutely placed `.vh` span it sat 5px above
+     the middle of its circle. */
   .sp .chip {
     display: grid;
     place-items: center;
@@ -381,9 +388,13 @@
   .sp .chip::-webkit-details-marker {
     display: none;
   }
-  .sp .chip:hover,
   .sp .more.is-hover .chip {
     background: #454545;
+  }
+  @media (hover: hover) {
+    .sp .chip:hover {
+      background: #454545;
+    }
   }
   .sp .chip:active,
   .sp .more.is-pressed .chip {
@@ -445,5 +456,38 @@
     .sp .chip {
       transition: background-color 0.12s ease;
     }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp button.btn {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp summary.chip:hover:not(:disabled, [aria-disabled='true']) {
+      filter: brightness(1.12);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp summary.chip {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp summary.chip:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

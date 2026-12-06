@@ -1,0 +1,15 @@
+{
+  "id": "notification-center--bell-rail-panel",
+  "entry": "notification-center",
+  "title": "Bell panel beside a rail",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A non-modal panel that opens from a bell at the foot of a rail, stays inside the window, scrolls its list inside itself and sends its settings to a dialog.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "notification-center/BellRailPanel.tsx",
+  "position": 1,
+  "sourceHash": "234678142da00b64c07799be92355aeae0990afb5c686f981833d0aca2e0a5e5"
+}

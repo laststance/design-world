@@ -2,6 +2,7 @@ import { useEffect, useReducer, useState } from 'react'
 import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
+import { ArrowIcon } from '../shared/popup-icons.tsx'
 
 import { ARTICLE_BLOCKS } from './article.ts'
 import type { ArticleBlock } from './article.ts'
@@ -25,7 +26,44 @@ const GEM_BUTTON_CLASS =
 
 /** The gem itself: a diamond that fills when its block is marked. */
 const GEM_CLASS =
-  'size-5 rotate-45 rounded-sm border-2 border-neutral-400 bg-neutral-900 group-hover:border-white group-aria-pressed:border-fuchsia-300 group-aria-pressed:bg-fuchsia-400 motion-safe:transition-colors motion-safe:duration-150'
+  'size-5 rotate-45 rounded-sm border-2 border-neutral-400 bg-neutral-900 group-hover:border-white group-active:bg-neutral-600 group-aria-pressed:border-fuchsia-300 group-aria-pressed:bg-fuchsia-400 group-aria-pressed:group-hover:bg-fuchsia-300 group-aria-pressed:group-active:bg-fuchsia-600 motion-safe:transition-colors motion-safe:duration-150'
+
+/** What {@link StarIcon} draws. */
+interface StarIconProps {
+  /** Whether the star is filled (earned) or only an outline (not earned). */
+  readonly isFilled: boolean
+}
+
+/**
+ * One star of the stage-clear card, drawn as a shape so that no machine face decides how wide it is: filled when it is
+ * earned, an outline when it is not. Hidden from assistive technology, because the card's `aria-label` says "2 of 3
+ * stars".
+ *
+ * Only the stage-clear card of this specimen draws it.
+ *
+ * @param props - Whether the star is filled.
+ * @returns The star.
+ *
+ * @example
+ * ```tsx
+ * <StarIcon isFilled />
+ * ```
+ */
+function StarIcon({ isFilled }: StarIconProps): ReactElement {
+  return (
+    <svg
+      aria-hidden="true"
+      className="size-7 text-fuchsia-300"
+      fill={isFilled ? 'currentColor' : 'none'}
+      stroke="currentColor"
+      strokeLinejoin="round"
+      strokeWidth="1.5"
+      viewBox="0 0 16 16"
+    >
+      <path d="M8 1.5l1.9 4.2 4.6.5-3.4 3.1 1 4.5L8 11.5l-4.1 2.3 1-4.5L1.5 6.2l4.6-.5z" />
+    </svg>
+  )
+}
 
 /** What {@link BlockBody} draws. */
 interface BlockBodyProps {
@@ -50,7 +88,12 @@ function BlockBody({ block }: BlockBodyProps): ReactElement {
       >
         {block.lines.map((stop, index) => (
           <span aria-hidden="true" className="contents" key={stop}>
-            {index > 0 ? <span className="text-neutral-400">→</span> : null}
+            {index > 0 ? (
+              <ArrowIcon
+                className="size-4 text-neutral-400"
+                direction="right"
+              />
+            ) : null}
             <span className="rounded-lg border border-white/25 px-2.5 py-1">
               {stop}
             </span>
@@ -180,8 +223,12 @@ export default function ComboGems(): ReactElement {
         <div className="sticky top-0 z-10 grid gap-2 rounded-xl border border-white/15 bg-neutral-900 px-3 py-2.5">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 font-semibold tabular-nums">
             <span>Combo ×{state.combo}</span>
-            <span>
-              ◆ {count} / {BLOCK_COUNT}
+            <span className="inline-flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="size-2.5 rotate-45 rounded-[2px] bg-fuchsia-400"
+              />
+              {count} / {BLOCK_COUNT}
             </span>
           </div>
           <div
@@ -189,8 +236,8 @@ export default function ComboGems(): ReactElement {
             className="h-1.5 overflow-hidden rounded-full bg-white/10"
           >
             <div
-              className="h-full bg-fuchsia-400 motion-safe:transition-[width] motion-safe:duration-300"
-              style={{ width: `${percentLeft}%` }}
+              className="h-full w-full bg-fuchsia-400 motion-safe:transition-[translate] motion-safe:duration-300"
+              style={{ translate: `${String(percentLeft - 100)}% 0` }}
             />
           </div>
         </div>
@@ -236,16 +283,21 @@ export default function ComboGems(): ReactElement {
             className="grid justify-items-start gap-2 rounded-xl border border-fuchsia-300 bg-fuchsia-950 p-4"
           >
             <h2 className="text-lg font-semibold">Stage clear</h2>
-            <p aria-label={`${stars} of 3 stars`} className="text-2xl">
-              {'★'.repeat(stars)}
-              {'☆'.repeat(3 - stars)}
+            <p
+              aria-label={`${stars} of 3 stars`}
+              className="flex gap-1"
+              role="img"
+            >
+              {[0, 1, 2].map((star) => (
+                <StarIcon isFilled={star < stars} key={star} />
+              ))}
             </p>
             <p className="text-sm">
               {count} of {BLOCK_COUNT} blocks read · best combo ×
               {state.maxCombo}
             </p>
             <button
-              className="inline-flex min-h-11 items-center rounded-lg border border-white/40 bg-white/10 px-4 font-semibold hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="inline-flex min-h-11 items-center rounded-lg border border-white/40 bg-white/10 px-4 font-semibold hover:bg-white/20 active:bg-white/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150"
               onClick={() => {
                 dispatch({ type: 'reset' })
               }}
@@ -256,7 +308,7 @@ export default function ComboGems(): ReactElement {
           </section>
         ) : (
           <button
-            className="inline-flex min-h-11 items-center justify-self-start rounded-lg border border-white/40 bg-neutral-800 px-5 font-semibold hover:bg-neutral-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="inline-flex min-h-11 items-center justify-self-start rounded-lg border border-white/40 bg-neutral-800 px-5 font-semibold hover:bg-neutral-700 active:bg-neutral-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150"
             onClick={() => {
               dispatch({ type: 'finish' })
             }}

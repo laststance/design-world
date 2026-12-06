@@ -1,0 +1,47 @@
+- main:
+  - heading "Workspaces" [level=1]
+  - list:
+    - listitem:
+      - text: Orchard
+      - 'button "Move to trash: Orchard"': Move to trash
+    - listitem:
+      - text: Lantern
+      - 'button "Move to trash: Lantern"': Move to trash
+    - listitem:
+      - text: Meadow
+      - 'button "Move to trash: Meadow"': Move to trash
+  - checkbox "Keep messages until I close them" [checked]
+  - text: Keep messages until I close them
+  - region "Trash (1)":
+    - heading "Trash (1)" [level=2]
+    - list:
+      - listitem:
+        - text: Quarry
+        - 'button "Put back: Quarry"': Put back
+  - status:
+    - paragraph: Quarry moved to the trash
+    - button "Go to trash"
+    - button "Restore"
+    - button "Close message"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Move to trash above raises the real toast. Each look of it is held still here and named.
+    - list:
+      - listitem:
+        - heading "Shown after the move" [level=3]
+        - paragraph: "The toast does not ask first. It says the workspace is in the trash and offers two follow-ups on a row of their own: one goes there, one undoes it."
+      - listitem:
+        - heading "Follow-up hover" [level=3]
+        - paragraph: A follow-up takes a pale ground under the pointer.
+      - listitem:
+        - heading "Follow-up focus" [level=3]
+        - paragraph: A blue ring stands off the follow-up for the keyboard, and the timer waits while the focus is on the toast.
+      - listitem:
+        - heading "Follow-up press" [level=3]
+        - paragraph: The follow-up darkens while it is held down.
+      - listitem:
+        - heading "Restored" [level=3]
+        - paragraph: Restore puts the workspace back in its own place in the list and the toast changes to a short confirmation with no follow-ups. Focus goes to the restored row.
+      - listitem:
+        - heading "Left by itself" [level=3]
+        - paragraph: After ten seconds the toast goes. The workspace is still in the trash, with a Put back button of its own.

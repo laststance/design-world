@@ -81,6 +81,10 @@ delegates are `pstack:poteto-agent` subagents.
   cite it. Every source must pass the link check.
 - Other people's material stays out: no real product name, text, logo, picture or personal data in a specimen or a page.
   Every specimen, picture and sample text is made for this site. Never copy a sentence of a source.
+  A real name in what a specimen shows (an operating system, a device, a browser, a package manager, a store, a toolkit,
+  a company, a service, a font, a payment brand) fails `specimens/real-names.test.ts`: say a platform by its form ("the
+  desktop app", "a phone", "the command line", "one browser and another"), never by its maker (`DESIGN.md`,
+  "Specimens").
 - The owner's source folders (the captures, the trials and the inspiration folders `PRODUCT_GOAL.md` names) are off
   limits: do not read them, and put nothing of them in the repository, a pull request or a build.
 - No purchase and no paid plan. Never change a licence.
@@ -119,6 +123,13 @@ delegates are `pstack:poteto-agent` subagents.
   it is, and leaves a redirect from each of its old addresses.
 - A static specimen (`.html`, markup and style, no script) fits a thing that is only looked at. A thing whose defining
   behaviour needs script gets a React specimen (`.tsx`).
+- A specimen keeps the rules of `DESIGN.md`, "Specimens: feedback, motion and states": every `:hover` of a static
+  specimen under `@media (hover: hover)`; a held-on copy of the focus `inert`; no layout property animated (a specimen
+  that is about one names it with `data-layout-motion`); every control answers a mouse with a hover, a press unlike it
+  and an ease; an icon beside words with 2px less on its side; no class of a static specimen that a Tailwind utility
+  draws. `specimen-rules.test.ts`, `tests/site/specimen-feedback.spec.ts`, `tests/site/specimen-controls.spec.ts`,
+  `tests/site/specimen-utilities.spec.ts` and `specimen-keyboard.spec.ts` fail on a specimen that repeats one of these
+  faults.
 - Every page: axe 0, every action by keyboard, a visible focus, 44 by 44 px touch targets, no link inside a sentence,
   motion only under `prefers-reduced-motion: no-preference`, no horizontal overflow at 390, 768 and 1280.
 - `lib/inventory.json` holds a row that names the entry (`lib/inventory.test.ts`). If none does, add a row made from
@@ -220,7 +231,9 @@ page as sound that was wider than a phone's window (`DESIGN.md`, "Text and contr
 widths stay desktop windows: a tablet's coarse pointer is read by `tests/site/touch.spec.ts` only.
 
 A page with a problem is opened a second time. A fault that is there again fails the run. One that is gone (a
-deployment swapped the page's files while it loaded) is listed as flaky, and fails nothing.
+deployment swapped the page's files while it loaded) is listed as flaky, and fails nothing. At the second look an answer
+of 304 is the page's own, as 200 is: Firefox asks the host again for the page it has just loaded and is told that it has
+not changed, where Chromium and WebKit load it anew.
 
 It also fails when it opened fewer pages than there are, and when the deployed site lacks a page of the commit (a
 deployment older than the commit). It writes its result as JSON (`.qa-production/result.json`). Options: `--engine`,

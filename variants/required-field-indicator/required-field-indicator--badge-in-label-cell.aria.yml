@@ -1,0 +1,40 @@
+- main:
+  - region "Parcel pick-up":
+    - heading "Parcel pick-up" [level=1]
+    - text: Order name Required
+    - textbox "Order name Required"
+    - paragraph: "For example: Spring seed order"
+    - text: Shop name
+    - textbox "Shop name"
+    - paragraph: "For example: Alder Mill"
+    - text: Branch
+    - textbox "Branch"
+    - paragraph: "For example: Brindle Lane"
+    - text: Pick-up person Required
+    - textbox "Pick-up person Required"
+    - paragraph: "For example: Sam Cinder"
+    - text: Floor or room
+    - textbox "Floor or room"
+    - paragraph: "For example: Second floor"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: "Only the rows that must be filled carry the badge, and it sits in the label cell. Beside the box the badges line up down one edge of the cell; on a phone the cell stands above the box and the badge follows its label. The badge is text and the box has the required attribute, so a screen reader says it too. Each look is held still here and named, drawn as it stands on a phone: the label cell above the box, with the badge beside the label."
+    - list:
+      - listitem:
+        - heading "Optional row" [level=3]
+        - paragraph: "No badge and nothing else: the row that may stay empty is quiet."
+      - listitem:
+        - heading "Required row" [level=3]
+        - paragraph: A red badge with the word Required, right after its label. Beside the box, it stands at the edge of the label cell.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: The edge of the box under the pointer turns lighter.
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: A double ring stands off the box for the keyboard.
+      - listitem:
+        - heading "Filled" [level=3]
+        - paragraph: "The badge stays after the row is filled: it describes the row."
+      - listitem:
+        - heading "Left empty" [level=3]
+        - paragraph: After the reader leaves the empty box it gets a red edge and a sentence with an icon.

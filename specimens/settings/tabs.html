@@ -190,8 +190,8 @@
     <section class="cell">
       <h2 class="state">Too many tabs</h2>
       <p class="note">
-        When the tabs do not fit, the row scrolls sideways and the last tab is
-        cut off, which hints there is more.
+        When the tabs do not fit, the row scrolls sideways. The tab at its edge
+        is cut off and fades, which says there are more.
       </p>
       <div
         class="win narrow"
@@ -276,7 +276,12 @@
           ><span class="txt"
             ><b>Check spelling</b
             ><small>Underline words that look wrong.</small></span
-          ><input class="swt is-focus" type="checkbox" role="switch" checked
+          ><input
+            inert
+            class="swt is-focus"
+            type="checkbox"
+            role="switch"
+            checked
         /></label>
       </div>
     </section>
@@ -328,7 +333,7 @@
             ><b>Open at login</b
             ><small>Start Fernbook when you sign in.</small></span
           ><span class="ghost"
-            ><span class="ring" aria-hidden="true"></span> Saving…</span
+            ><span class="saving-mark" aria-hidden="true"></span> Saving…</span
           ><input
             class="swt"
             type="checkbox"
@@ -503,10 +508,15 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover:not(:disabled),
   .sp .btn.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover:not(:disabled) {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active:not(:disabled),
   .sp .btn.is-press {
@@ -516,7 +526,7 @@
     opacity: 0.5;
     cursor: not-allowed;
   }
-  .sp .ring {
+  .sp .saving-mark {
     display: inline-block;
     flex: none;
     width: 16px;
@@ -539,10 +549,18 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .seg:hover,
   .sp .seg.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .seg:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
+  }
+  .sp .seg:active {
+    background: #383838;
   }
   .sp .seg:has(input:checked) {
     border-color: #7cb7ff;
@@ -578,7 +596,7 @@
         transform: rotate(360deg);
       }
     }
-    .sp .ring {
+    .sp .saving-mark {
       animation: sp-turn 0.9s linear infinite;
     }
   }
@@ -605,6 +623,7 @@
     height: 18px;
     border-radius: 50%;
     background: #d4d4d4;
+    transform-origin: 0 50%;
   }
   .sp .swt:checked {
     border-color: #7cb7ff;
@@ -616,15 +635,19 @@
   }
   .sp .swt:active:not(:disabled)::before,
   .sp .swt.is-press::before {
-    width: 24px;
+    transform: scaleX(1.3333);
   }
   .sp .swt:checked:active:not(:disabled)::before,
   .sp .swt:checked.is-press::before {
-    transform: translateX(14px);
+    transform: translateX(14px) scaleX(1.3333);
   }
-  .sp .row:hover .swt:not(:disabled),
   .sp .row.is-hover .swt:not(:disabled) {
     box-shadow: 0 0 0 4px rgba(124, 183, 255, 0.4);
+  }
+  @media (hover: hover) {
+    .sp .row:hover .swt:not(:disabled) {
+      box-shadow: 0 0 0 4px rgba(124, 183, 255, 0.4);
+    }
   }
   .sp span.swt {
     display: block;
@@ -647,11 +670,38 @@
     opacity: 0.5;
     cursor: not-allowed;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .swt {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        box-shadow 150ms ease-out;
+    }
+    .sp .swt::before {
+      transition:
+        transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+        background-color 150ms ease-out;
+    }
+    .sp .seg {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        box-shadow 150ms ease-out;
+    }
+    .sp .btn {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out;
+    }
+    .sp label.row {
+      transition: background-color 150ms ease-out;
+    }
+  }
 
   .sp .win {
     display: grid;
     align-content: start;
-    width: min(100%, 22.5rem);
+    width: 100%;
     min-width: 0;
     border: 1px solid #4a4a4a;
     border-radius: 14px;
@@ -669,6 +719,7 @@
     padding: 0 8px 0 16px;
     border-bottom: 1px solid #333;
     font-weight: 600;
+    white-space: nowrap;
   }
   .sp .row {
     display: flex;
@@ -685,9 +736,16 @@
   .sp label.row {
     cursor: pointer;
   }
-  .sp label.row:hover,
   .sp .row.is-hover {
     background: #242424;
+  }
+  @media (hover: hover) {
+    .sp label.row:hover {
+      background: #242424;
+    }
+  }
+  .sp label.row:active:not(:has(input:disabled)) {
+    background: #2e2e2e;
   }
   .sp .txt {
     display: grid;
@@ -755,11 +813,14 @@
   .sp .tl {
     border-bottom: 1px solid #333;
   }
+  /* The row scrolls when its tabs do not fit, and its right edge fades: the end padding is as wide as the fade, so
+     that the last tab, once scrolled to, stands whole and clear. With room to spare the fade falls on empty space. */
   .sp .tabrow {
     display: flex;
     overflow-x: auto;
     scrollbar-width: thin;
-    padding: 0 8px;
+    padding: 0 28px 0 8px;
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
   }
   .sp .tabrow:focus-visible {
     outline-offset: -3px;
@@ -770,20 +831,24 @@
     flex: none;
     align-items: center;
     min-height: 44px;
-    padding: 0 12px;
+    padding: 0 8px;
     border-bottom: 3px solid transparent;
     color: #b3b3b3;
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .tb:hover {
-    background: #242424;
-    color: #f5f5f5;
+  @media (hover: hover) {
+    .sp .tb:hover {
+      background: #242424;
+      color: #f5f5f5;
+    }
+  }
+  .sp .tb:active:not(:has(input:checked)) {
+    background: #2e2e2e;
   }
   .sp .tb:has(input:checked) {
     border-bottom-color: #7cb7ff;
     color: #f5f5f5;
-    font-weight: 700;
   }
   .sp .tb:has(input:focus-visible) {
     outline: 3px solid #7cb7ff;
@@ -791,6 +856,22 @@
   }
   .sp .pane {
     display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes sp-in {
+      from {
+        opacity: 0;
+      }
+    }
+    .sp .tb {
+      transition:
+        background-color 150ms ease-out,
+        color 150ms ease-out,
+        border-bottom-color 150ms ease-out;
+    }
+    .sp .pane {
+      animation: sp-in 180ms ease-out;
+    }
   }
   .sp .ph {
     padding: 12px 16px 4px;

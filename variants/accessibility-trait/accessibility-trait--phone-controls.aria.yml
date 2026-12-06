@@ -3,27 +3,27 @@
   - paragraph: A trait tells assistive technology what kind of thing a control is and what state it is in. Pick a control on the made-up phone screen to see its trait and what a screen reader says for it.
   - group "Control on the screen":
     - text: Control on the screen
-    - radio "● Header" [checked]
-    - text: ● Header
-    - radio "○ Button"
-    - text: ○ Button
-    - radio "○ Selected"
-    - text: ○ Selected
-    - radio "○ Not enabled"
-    - text: ○ Not enabled
-    - radio "○ Adjustable"
-    - text: ○ Adjustable
-    - radio "○ No trait"
-    - text: ○ No trait
+    - radio "Header" [checked]
+    - text: Header
+    - radio "Button"
+    - text: Button
+    - radio "Selected"
+    - text: Selected
+    - radio "Not enabled"
+    - text: Not enabled
+    - radio "Adjustable"
+    - text: Adjustable
+    - radio "No trait"
+    - text: No trait
   - heading "The screen (made up)" [level=2]
   - paragraph: The marked control is the one picked above. The last one is drawn by hand, with no trait.
   - heading "Trait and announcement" [level=2]
   - heading "Header" [level=3]
   - paragraph: Marks a title that divides the screen into parts, so a user can jump from one to the next.
   - paragraph:
-    - text: UIKit
+    - text: Class-based toolkit
     - code: header
-    - text: React Native
+    - text: Cross-platform toolkit
     - code: accessibilityRole="header"
   - text: Name Trip planner Trait heading
   - paragraph: Typical wording only. Each screen reader and each version says it a little differently.

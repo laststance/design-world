@@ -88,7 +88,7 @@
       </p>
       <div class="bg" role="group" aria-label="Focus example">
         <button type="button" class="m">Copy</button
-        ><button type="button" class="m is-focus">Focus held</button
+        ><button inert type="button" class="m is-focus">Focus held</button
         ><button type="button" class="m">Archive</button>
       </div>
     </section>
@@ -284,9 +284,13 @@
     border-color: #c25d55;
     color: #ff9c94;
   }
-  .sp .m.danger:hover:not(:disabled),
   .sp .m.danger.is-hover {
     background: #3a1b19;
+  }
+  @media (hover: hover) {
+    .sp .m.danger:hover:not(:disabled) {
+      background: #3a1b19;
+    }
   }
 
   /* A container of its own, so the group answers to the width of its stage and not of the window. */
@@ -319,9 +323,13 @@
   }
 
   /* States: real, and held on by a class so that a phone can see them. */
-  .sp .m:hover:not(:disabled),
   .sp .m.is-hover {
     background: #333;
+  }
+  @media (hover: hover) {
+    .sp .m:hover:not(:disabled) {
+      background: #333;
+    }
   }
   .sp .m:active:not(:disabled),
   .sp .m.is-active {

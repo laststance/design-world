@@ -926,6 +926,45 @@ for (const size of [
   })
 }
 
+// Each window of a width on either side of the one where the table (40 rem) stops fitting its region: 673 px is the last
+// window that scrolls it sideways, 674 px the first that does not
+for (const { width, scrollsSideways, roomUnderLastRow } of [
+  { width: 390, scrollsSideways: true, roomUnderLastRow: 16 },
+  { width: 600, scrollsSideways: true, roomUnderLastRow: 16 },
+  { width: 673, scrollsSideways: true, roomUnderLastRow: 16 },
+  { width: 674, scrollsSideways: false, roomUnderLastRow: 0 },
+  { width: 700, scrollsSideways: false, roomUnderLastRow: 0 },
+  { width: 768, scrollsSideways: false, roomUnderLastRow: 0 },
+  { width: 1280, scrollsSideways: false, roomUnderLastRow: 0 },
+]) {
+  test(`at ${String(width)} px the region ${scrollsSideways ? 'scrolls sideways and keeps 16 px under the last row for its scroll bar' : 'holds the table whole and keeps no room under the last row, where no scroll bar can stand'}`, async ({
+    page,
+  }) => {
+    // Arrange
+    await openTable(page, { width, height: 900 })
+    const region = page.getByRole('region', { name: 'Files table' })
+    await expect(page.locator('tbody tr[data-row-id]').first()).toBeVisible()
+
+    // Act
+    const measures = await region.evaluate((element) => {
+      const rows = element.querySelectorAll('tbody tr')
+      const lastRow = rows[rows.length - 1]
+      const style = getComputedStyle(element)
+      return {
+        scrollsSideways: element.scrollWidth > element.clientWidth,
+        // From the last row to the region's inner edge: the room is what the border does not take
+        roomUnderLastRow:
+          element.getBoundingClientRect().bottom -
+          (lastRow?.getBoundingClientRect().bottom ?? 0) -
+          Number.parseFloat(style.borderBottomWidth),
+      }
+    })
+
+    // Assert
+    expect(measures).toEqual({ scrollsSideways, roomUnderLastRow })
+  })
+}
+
 test('at rest nothing on the page animates, since the samples of the key are held still and only the loading table pulses', async ({
   page,
 }) => {

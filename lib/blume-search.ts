@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 
 import {
   buildResult,
@@ -8,8 +9,15 @@ import {
   RESULT_POOL,
   type IndexedDocument,
 } from 'blume/components/layout/search/types.ts'
-import { buildOramaIndex, queryOramaIndex } from 'blume/search/orama-index.ts'
+import {
+  buildOramaIndex,
+  queryOramaFused,
+  queryOramaIndex,
+} from 'blume/search/orama-index.ts'
 import { z } from 'zod'
+
+import { readMeaningFile, type MeaningData } from './search-meaning.ts'
+import type { Ranking } from './search-ranking.ts'
 
 /**
  * A document of Blume's search index as the search reads it. The keys the search ranks on are checked, and any other
@@ -41,6 +49,9 @@ const INDEX_DOCUMENT = z.looseObject({
  *
  * @param documents - The documents of the built site's `blume-search.json`, as the file holds them.
  * @param queries - The words typed into the search box, one string for each search.
+ * @param meaning - The meaning layer's files, read ({@link readMeaningFile}): with them the pages the words found are
+ * put in an order that counts their closeness in meaning too (and no page that no word found is added), as the dialog
+ * does once it has fetched the layer; without them the words alone rank, as the dialog does until then.
  * @returns For each query, the routes of the pages the search ranks, best first, at most {@link RESULT_POOL}; an empty
  * list for a query that matches nothing.
  *
@@ -53,15 +64,18 @@ const INDEX_DOCUMENT = z.looseObject({
 export async function searchRoutes(
   documents: readonly IndexedDocument[],
   queries: readonly string[],
+  meaning?: MeaningData,
 ): Promise<string[][]> {
   const database = await buildOramaIndex([...documents], undefined)
+  const filters = { locale: undefined, version: undefined }
   const answers: string[][] = []
   // One search after the other, on the one index, as a reader's searches are
   for (const query of queries) {
-    const pages = await queryOramaIndex(database, query, RESULT_POOL, {
-      locale: undefined,
-      version: undefined,
-    })
+    // With the meaning layer the dialog answers by the fused order, without it by the words
+    const pages =
+      meaning === undefined
+        ? await queryOramaIndex(database, query, RESULT_POOL, filters)
+        : await queryOramaFused(database, query, RESULT_POOL, filters, meaning)
     answers.push(pages.map((page) => page.route))
   }
   return answers
@@ -71,7 +85,7 @@ export async function searchRoutes(
  * Reads the search index a build wrote, the file a reader's browser fetches as `/blume-search.json`: one document for
  * each page that is searched, with its route, its title, its description, its text and its keywords.
  *
- * `scripts/search-proof.ts` calls it, and hands the documents to {@link searchRoutes}.
+ * {@link readBuiltSearch} calls it, and hands the documents to its callers, who pass them to {@link searchRoutes}.
  *
  * @param path - The index file's path, such as `dist/blume-search.json`.
  * @returns The documents, in the order the build wrote them.
@@ -83,8 +97,63 @@ export async function searchRoutes(
  * readSearchIndex('dist/blume-search.json').length // => 99
  * ```
  */
-export function readSearchIndex(path: string): IndexedDocument[] {
+function readSearchIndex(path: string): IndexedDocument[] {
   return z.array(INDEX_DOCUMENT).parse(JSON.parse(readFileSync(path, 'utf8')))
+}
+
+/** Where a build writes the index that the search box builds its Orama index from. */
+const BUILT_SEARCH_INDEX = 'dist/blume-search.json'
+
+/** Where a build writes the meaning layer's file, which the dialog fetches beside the index once it has opened. */
+const BUILT_MEANING_FILE = 'dist/search-meaning.bin.gz'
+
+/** What a build wrote for the search, as the dialog reads it once the layer has arrived. */
+interface BuiltSearch {
+  /** The documents of the index. */
+  readonly documents: IndexedDocument[]
+  /** The meaning layer's files; none when the words alone rank. */
+  readonly meaning: MeaningData | undefined
+  /** How {@link searchRoutes} ranks with these: by the words alone or by the words and the meaning. */
+  readonly ranking: Ranking
+}
+
+/**
+ * Reads what a build wrote for the search: the index and, unless the words alone are asked for, the meaning layer's
+ * file. It is the one place that finds them, so that `pnpm search:dev` and `pnpm search:proof` rank with the same
+ * calls on the same files, the dialog's, and never with a copy of them: each hands the result to {@link searchRoutes}.
+ *
+ * @param projectRoot - The project's folder, where `dist/` stands.
+ * @param ranking - `words and meaning` (the dialog's order once it has fetched the layer, the default) or `words`
+ * (its order until then).
+ * @returns The documents, the layer's files (none for `words`) and the ranking they give.
+ * @throws When the build did not write the index, or the layer's file when it is asked for: run `pnpm build` first.
+ *
+ * @example
+ * ```ts
+ * const built = readBuiltSearch(process.cwd())
+ * const routesOf = await searchRoutes(built.documents, ['the little red number on an app icon'], built.meaning)
+ * ```
+ */
+export function readBuiltSearch(
+  projectRoot: string,
+  ranking: Ranking = 'words and meaning',
+): BuiltSearch {
+  const indexPath = join(projectRoot, BUILT_SEARCH_INDEX)
+  // Without a build there is no index to ask
+  if (!existsSync(indexPath)) {
+    throw new Error(`${BUILT_SEARCH_INDEX} is missing: run pnpm build first.`)
+  }
+  const documents = readSearchIndex(indexPath)
+  // The words alone need no file beside the index
+  if (ranking === 'words') {
+    return { documents, meaning: undefined, ranking }
+  }
+  const meaningPath = join(projectRoot, BUILT_MEANING_FILE)
+  // Without the meaning layer's file there is nothing to fuse with
+  if (!existsSync(meaningPath)) {
+    throw new Error(`${BUILT_MEANING_FILE} is missing: run pnpm build first.`)
+  }
+  return { documents, meaning: readMeaningFile(meaningPath), ranking }
 }
 
 /** A `<mark>` of the dialog's highlight, with the words it holds. */

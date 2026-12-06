@@ -142,7 +142,8 @@ file.
     variant with no `added` comes before every one that has one), `position` (1 is first; the first variant is the one
     the stage opens on; those without it follow by title), `chosen`, `sourceHash`, `siteKinds` and `areaCover` (`true`:
     the variant's still stands for its area on the Atlas index; one variant of each live area carries it, chosen by looking
-    at the stills, and `DESIGN.md`, "A still in a tile", says how).
+    at the stills, and `DESIGN.md`, "A still in a tile", says how) with `areaCrop` (`{ x, y, width }`, the box of the still
+    that the Atlas's tile shows, whose four edges cross nothing).
 
   Beside the file stand its still (`<variant-id>.png`), the still for a phone's stage (`<variant-id>.narrow.png`) and
   its accessibility tree (`<variant-id>.aria.yml`), all written by `pnpm specimens:record` and committed.
@@ -388,12 +389,15 @@ text, and at least 95 in 100 of them with the right entry among the first three 
   with a text of its entry (name, other names, both kinds of phrase, definition, "Used for", checks), when a question is
   only a name, when the live entries have fewer than one question in three, or when the languages differ by more than
   one. Write the questions before you look at a result, and never copy a question's words into an entry.
-- `pnpm search:proof` builds the site, asks every active question of Blume's own search (`lib/blume-search.ts` builds the
-  Orama index from `dist/blume-search.json` with Blume's `buildOramaIndex` and ranks with its `queryOramaIndex`, the two
-  calls the search box makes in a browser) and writes `lib/search-results.json`: for each question the rank of its entry
-  and the first three pages, and the totals. Run it after a change of an entry, a question or the search.
-- `tests/site/search-proof.spec.ts` types each active question into the search box of the build, in a browser, and fails
-  when the rows differ from the file, so a results file that is out of date, or that the box would not give, fails the
+- `pnpm search:proof` builds the site, asks every active question of Blume's own search the way the search box does once
+  its dialog has fetched the meaning layer (`readBuiltSearch` of `lib/blume-search.ts` reads `dist/blume-search.json` and
+  `dist/search-meaning.bin.gz`, and `searchRoutes` builds the Orama index with Blume's `buildOramaIndex` and ranks with
+  `queryOramaFused`: the same two calls, on the same files, as `pnpm search:dev`) and writes `lib/search-results.json`:
+  how the questions were ranked (`ranking`, which the unit test requires to be `words and meaning`), for each question
+  the rank of its entry and the first three pages, and the totals. Run it after a change of an entry, a question or the
+  search.
+- `tests/site/search-proof.spec.ts` types each active question into the search box of the build, in a browser, once the
+  box has fetched the meaning layer, and fails when the rows differ from the file, so a results file that is out of date, or that the box would not give, fails the
   end-to-end run. The unit test of the file fails below 95 in 100.
 
 ## Checks
@@ -435,7 +439,7 @@ number to the matrix. Locally `pnpm test:unit` and `pnpm verify` run the suite w
 
 A local run takes every core and no shard (`workers` in `playwright.config.ts`). A shard pays where it is a machine of
 its own, so CI runs the suite in jobs of about ten minutes for each project (`E2E_SHARD`). One test that opened every page alone set the time of the whole run,
-whatever the workers: a rule of every page is one test for each ten pages (`pagesInParts` in `tests/site/built-pages.ts`).
+whatever the workers: a rule of every page is one test for each ten pages or fewer, each of the same number of pages give or take one, so that no test is left with one page and the time of one (`pagesInParts` in `tests/site/built-pages.ts`).
 
 The jobs of CI take about the same time because the tests are dealt out to them one by one (`tests/site/shard-reporter.ts`,
 `lib/e2e-shard.ts`), not cut into ranges: Playwright's own sharding gives each job a range of the tests in file order,

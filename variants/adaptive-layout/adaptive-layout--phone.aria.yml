@@ -33,7 +33,7 @@
   - heading "Note screen" [level=2]
   - paragraph: A note fills the window, with a Back arrow.
   - heading "Between thresholds" [level=2]
-  - paragraph: "Android's window size classes split the width at 600 dp and 840 dp: compact below 600, medium from 600, expanded from 840. A responsive layout stretches one arrangement across every width. An adaptive layout holds one of a few drawn arrangements until the next threshold."
+  - paragraph: "A phone toolkit's window size classes split the width at 600 dp and 840 dp: compact below 600, medium from 600, expanded from 840. A responsive layout stretches one arrangement across every width. An adaptive layout holds one of a few drawn arrangements until the next threshold."
   - list:
     - listitem: 320 dp compact
     - listitem: "480 dp compact: the same arrangement as 320"

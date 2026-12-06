@@ -2,8 +2,8 @@
   <h1>Card flip</h1>
   <p class="lead">
     One card, two faces, turned about its own middle. Press the card, or use the
-    switch under it, to see the back. The face that is turned away is not drawn
-    and not read.
+    switch under it, to see the back. The face that is turned away is not drawn,
+    and once the turn is over it is not read either.
   </p>
   <section class="cell wide">
     <h2 class="state">Flashcard</h2>
@@ -27,9 +27,31 @@
         >Show the back</span
       ></label
     >
+    <fieldset class="choice">
+      <legend>Speed</legend>
+      <div class="opts">
+        <label class="opt"
+          ><input
+            class="vh"
+            type="radio"
+            name="cf-speed"
+            id="cf-normal"
+            checked
+          /><span>Normal</span></label
+        >
+        <label class="opt"
+          ><input class="vh" type="radio" name="cf-speed" id="cf-slow" /><span
+            >Four times slower</span
+          ></label
+        >
+      </div>
+    </fieldset>
     <p class="note rm-off">
-      Motion is allowed: the card turns over 600 ms. The back is already waiting
-      at 180 degrees, so no fading is involved.
+      Motion is allowed: the card turns over in
+      <span class="at-1">600 ms</span><span class="at-4">2400 ms</span>. The
+      back is already waiting at 180 degrees, so no fading is involved. Both
+      faces stay in the page until the turn is over, and the browser stops
+      drawing whichever one points away.
     </p>
     <p class="note rm-on">
       Your system asks for reduced motion: the card shows the other face at
@@ -223,9 +245,21 @@
     font-size: 0.875rem;
     cursor: pointer;
   }
-  .sp .opt:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .opt:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
+    .sp .opt:hover:has(input:checked) {
+      border-color: #7cb7ff;
+      background: #1b3350;
+    }
+  }
+  .sp .opt:active {
+    filter: brightness(0.82);
+  }
+  .sp .opt span {
+    display: inline-block;
   }
   .sp .opt:has(input:checked) {
     border-color: #7cb7ff;
@@ -236,7 +270,7 @@
     outline-offset: 2px;
   }
   .sp .opt span::before {
-    content: '' / '\25CB  ';
+    content: '' / '';
     display: inline-block;
     box-sizing: border-box;
     width: 12px;
@@ -247,7 +281,7 @@
     vertical-align: -1px;
   }
   .sp .opt input:checked + span::before {
-    content: '' / '\25CF  ';
+    content: '' / '';
     background: currentColor;
   }
 
@@ -264,6 +298,23 @@
     }
   }
 
+  /* Speed: every duration of the page is its own time times --k, and the words that name a time show the one in use */
+  .sp {
+    --k: 1;
+  }
+  .sp:has(#cf-slow:checked) {
+    --k: 4;
+  }
+  .sp .at-4 {
+    display: none;
+  }
+  .sp:has(#cf-slow:checked) .at-1 {
+    display: none;
+  }
+  .sp:has(#cf-slow:checked) .at-4 {
+    display: inline;
+  }
+
   /* The scene owns the perspective; the card inside it turns; the two faces sit in the same box */
   .sp .scene {
     display: block;
@@ -271,6 +322,9 @@
     height: 176px;
     perspective: 800px;
     cursor: pointer;
+  }
+  .sp .scene:active {
+    filter: brightness(0.82);
   }
   .sp .card {
     position: relative;
@@ -330,9 +384,21 @@
     font-size: 0.875rem;
     cursor: pointer;
   }
-  .sp .switch:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .switch:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
+    .sp .switch:hover:has(input:checked) {
+      border-color: #7cb7ff;
+      background: #1b3350;
+    }
+  }
+  .sp .switch:active {
+    filter: brightness(0.82);
+  }
+  .sp .switch-text {
+    display: inline-block;
   }
   .sp .switch:has(input:checked) {
     border-color: #7cb7ff;
@@ -369,13 +435,37 @@
     visibility: visible;
   }
 
-  /* The motion: the turn, and the face that leaves stops being read at the middle of it */
+  /* The motion: the turn, and a face that leaves stays in the page until the turn is over. The browser stops drawing
+     the face that points away (backface-visibility), so every frame of the turn draws one of the two faces; a face
+     that arrives is in the page from the first frame, and a face that leaves goes after the whole turn. */
   @media (prefers-reduced-motion: no-preference) {
-    .sp .card {
-      transition: transform 600ms cubic-bezier(0.4, 0, 0.2, 1);
+    .sp .back,
+    .sp:has(#cf-flip:checked) .front {
+      transition: visibility 0s linear calc(600ms * var(--k));
     }
-    .sp .face {
-      transition: visibility 0s linear 300ms;
+    .sp:has(#cf-flip:checked) .back {
+      transition: none;
+    }
+    .sp .opt,
+    .sp .switch,
+    .sp .scene {
+      transition: filter 150ms ease-out;
+    }
+    .sp .opt span,
+    .sp .switch-text {
+      transition: scale 150ms ease-out;
+    }
+    .sp .opt:active span,
+    .sp .switch:active .switch-text {
+      scale: 0.96;
+    }
+    .sp .card {
+      transition:
+        transform calc(600ms * var(--k)) cubic-bezier(0.4, 0, 0.2, 1),
+        scale 150ms ease-out;
+    }
+    .sp .scene:active .card {
+      scale: 0.96;
     }
   }
 

@@ -1,0 +1,14 @@
+{
+  "id": "sidebar-layout--tinted-tab-sidebar",
+  "entry": "sidebar-layout",
+  "title": "Tinted vertical-tab sidebar",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Browser chrome folds into a tinted, translucent sidebar: the address field on top, pinned tiles, folders as disclosure rows and a row of space dots whose choice re-tints the column, so tabs become a list that can be grouped instead of a strip that is scrolled.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "sidebar-layout/TintedTabs.tsx",
+  "sourceHash": "5accb05b4a9ffcf2cf0ecf1d971c4529fe494bf792bf44b0327ad23fe729c6b3"
+}

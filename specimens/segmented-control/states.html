@@ -96,7 +96,7 @@
       </fieldset>
       <fieldset class="sg">
         <legend class="vh">Focus, held on</legend>
-        <label class="sl is-focus"
+        <label inert class="sl is-focus"
           ><input class="vh" type="radio" name="sf2" checked /><span
             >Day</span
           ></label
@@ -348,10 +348,15 @@
     border-width: 0 2px 2px 0;
     transform: rotate(45deg);
   }
-  .sp .sl:hover:not(:has(input:checked)),
   .sp .sl.is-hover:not(:has(input:checked)) {
     background: #2e2e2e;
     color: #fff;
+  }
+  @media (hover: hover) {
+    .sp .sl:hover:not(:has(input:checked)) {
+      background: #2e2e2e;
+      color: #fff;
+    }
   }
   .sp .sl:active:not(:has(input:checked)),
   .sp .sl.is-pressed:not(:has(input:checked)) {

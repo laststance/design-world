@@ -404,6 +404,7 @@ test('puts the rank of the entry a question asks for into the proof, with the fi
 
   // Act
   const proof = proofOf({
+    ranking: 'words and meaning',
     liveEntries: 2,
     indexedPages: 5,
     pending: 1,
@@ -463,6 +464,7 @@ test('counts a question whose entry the search did not rank at all as a miss wit
 
   // Act
   const proof = proofOf({
+    ranking: 'words and meaning',
     liveEntries: 1,
     indexedPages: 3,
     pending: 0,
@@ -487,6 +489,7 @@ test('totals the hits of all the questions and of each language, with the share 
 
   // Act
   const proof = proofOf({
+    ranking: 'words and meaning',
     liveEntries: 4,
     indexedPages: 9,
     pending: 2,
@@ -520,6 +523,7 @@ test('refuses to pair the questions with answers when there are not as many answ
   // Act
   const pairing = () =>
     proofOf({
+      ranking: 'words and meaning',
       liveEntries: 1,
       indexedPages: 1,
       pending: 0,
@@ -539,6 +543,7 @@ test('the proof passes at 19 hits of 20 questions and fails at 18, whatever the 
       JSON.stringify({
         topRanks: 3,
         requiredHitPercent: 95,
+        ranking: 'words and meaning',
         totals: {
           liveEntries: active,
           indexedPages: active,
@@ -620,6 +625,17 @@ test('every recorded result agrees with itself: a hit is a rank of three or less
   expect(proof.totals.english.active + proof.totals.japanese.active).toBe(
     proof.totals.all.active,
   )
+})
+
+test('the recorded results were ranked as the search box ranks, by the words and the meaning layer, so that a proof of the words alone is never the proof', () => {
+  // Arrange
+  const proof = readProof()
+
+  // Act
+  const { ranking } = proof
+
+  // Assert
+  expect(ranking).toBe('words and meaning')
 })
 
 test('at least 95 in 100 of the active questions find their entry among the first three results of the site’s search', () => {

@@ -12,7 +12,8 @@
         ><input class="vh" type="checkbox" /><span
           class="face"
           aria-hidden="true"
-        ></span
+          ><svg class="tk" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3.5 8.5l3 3 6-7" /></svg></span
         ><span class="vh">Mark “Introduction” as read</span></label
       >
       <div class="body">
@@ -28,7 +29,8 @@
         ><input class="vh" type="checkbox" /><span
           class="face"
           aria-hidden="true"
-        ></span
+          ><svg class="tk" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3.5 8.5l3 3 6-7" /></svg></span
         ><span class="vh">Mark “Route diagram” as read</span></label
       >
       <div class="body">
@@ -37,10 +39,23 @@
           role="img"
           aria-label="Drop box, then sorting, then check, then cart, then shelf"
         >
-          <span>Drop box</span><i aria-hidden="true">→</i><span>Sorting</span
-          ><i aria-hidden="true">→</i><span>Check</span
-          ><i aria-hidden="true">→</i><span>Cart</span
-          ><i aria-hidden="true">→</i><span>Shelf</span>
+          <span>Drop box</span
+          ><i aria-hidden="true"
+            ><svg class="ic" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3 8h10M9 4l4 4-4 4" /></svg></i
+          ><span>Sorting</span
+          ><i aria-hidden="true"
+            ><svg class="ic" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3 8h10M9 4l4 4-4 4" /></svg></i
+          ><span>Check</span
+          ><i aria-hidden="true"
+            ><svg class="ic" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3 8h10M9 4l4 4-4 4" /></svg></i
+          ><span>Cart</span
+          ><i aria-hidden="true"
+            ><svg class="ic" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3 8h10M9 4l4 4-4 4" /></svg></i
+          ><span>Shelf</span>
         </div>
       </div>
     </li>
@@ -49,7 +64,8 @@
         ><input class="vh" type="checkbox" /><span
           class="face"
           aria-hidden="true"
-        ></span
+          ><svg class="tk" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3.5 8.5l3 3 6-7" /></svg></span
         ><span class="vh">Mark “The four stations” as read</span></label
       >
       <div class="body">
@@ -68,7 +84,8 @@
         ><input class="vh" type="checkbox" /><span
           class="face"
           aria-hidden="true"
-        ></span
+          ><svg class="tk" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3.5 8.5l3 3 6-7" /></svg></span
         ><span class="vh">Mark “Where a failure shows up” as read</span></label
       >
       <div class="body">
@@ -110,7 +127,8 @@
         ><input class="vh" type="checkbox" /><span
           class="face"
           aria-hidden="true"
-        ></span
+          ><svg class="tk" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3.5 8.5l3 3 6-7" /></svg></span
         ><span class="vh">Mark “Summary” as read</span></label
       >
       <div class="body">
@@ -123,7 +141,7 @@
   </ol>
   <div class="status">
     <div class="row">
-      <span class="cnt"></span><span class="sub">Page 2 of 2</span>
+      <span class="cnt"></span><span class="sub">Page 1 of 2</span>
     </div>
     <ul class="shelf" aria-label="Milestones">
       <li class="k1"><span class="dot" aria-hidden="true"></span>First step</li>
@@ -138,21 +156,33 @@
   </div>
   <div class="toasts">
     <p class="toast t1" aria-hidden="true">
-      <span class="ico">★</span
+      <span class="ico"
+        ><svg class="ic st" viewBox="0 0 16 16" aria-hidden="true">
+          <path
+            d="M8 1.5l1.9 4.2 4.6.5-3.4 3.1 1 4.5L8 11.5l-4.1 2.3 1-4.5L1.5 6.2l4.6-.5z"
+          /></svg></span
       ><span
         ><strong>First step</strong
         ><small>You marked your first block</small></span
       >
     </p>
     <p class="toast t2" aria-hidden="true">
-      <span class="ico">★</span
+      <span class="ico"
+        ><svg class="ic st" viewBox="0 0 16 16" aria-hidden="true">
+          <path
+            d="M8 1.5l1.9 4.2 4.6.5-3.4 3.1 1 4.5L8 11.5l-4.1 2.3 1-4.5L1.5 6.2l4.6-.5z"
+          /></svg></span
       ><span
         ><strong>Halfway</strong
         ><small>Three of five blocks marked</small></span
       >
     </p>
     <p class="toast t3" aria-hidden="true">
-      <span class="ico">★</span
+      <span class="ico"
+        ><svg class="ic st" viewBox="0 0 16 16" aria-hidden="true">
+          <path
+            d="M8 1.5l1.9 4.2 4.6.5-3.4 3.1 1 4.5L8 11.5l-4.1 2.3 1-4.5L1.5 6.2l4.6-.5z"
+          /></svg></span
       ><span
         ><strong>Finished</strong
         ><small>Every block of the page is marked</small></span
@@ -161,13 +191,163 @@
   </div>
   <details class="fin">
     <summary>Next page</summary>
-    <div class="trophy">
-      <strong>Page finished</strong
-      ><span class="gold">Gold: all five blocks read.</span
-      ><span class="silver">Silver: three or four blocks read.</span
-      ><span class="bronze">Bronze: fewer than three blocks read.</span>
+    <div class="trophy" role="status">
+      <strong class="done">Page finished</strong>
+      <strong class="todo">Page not finished</strong>
+      <span class="n todo"></span>
+      <span class="gold">Gold: all five blocks read.</span>
+      <span class="silver">Silver: three or four blocks read.</span>
+      <span class="bronze">Bronze: fewer than three blocks read.</span>
     </div>
   </details>
+  <section class="states" aria-labelledby="states-h">
+    <h2 id="states-h">States</h2>
+    <p class="intro">
+      Every look of the dots, the shelf, the toast and the Next page card, held
+      still and named. The page above is the real thing.
+    </p>
+    <ul class="keys">
+      <li class="k">
+        <div class="smp" aria-hidden="true"><span class="face"></span></div>
+        <div>
+          <h3>Unread</h3>
+          <p>
+            A small grey ring: the block is not marked, and marking is quiet.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true">
+          <span class="face is-hover"></span>
+        </div>
+        <div>
+          <h3>Hover</h3>
+          <p>
+            The pointer is over the ring: its edge turns light. A touch screen
+            has no hover.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true">
+          <span class="face is-focus"></span>
+        </div>
+        <div>
+          <h3>Focus</h3>
+          <p>
+            The keyboard is on the ring: a blue ring stands round it, and Space
+            marks the block.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true">
+          <span class="face is-press"></span>
+        </div>
+        <div>
+          <h3>Press</h3>
+          <p>A button or a finger is down on the ring: it turns darker.</p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true">
+          <span class="face is-marked"
+            ><svg class="tk" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3.5 8.5l3 3 6-7" /></svg
+          ></span>
+        </div>
+        <div>
+          <h3>Marked</h3>
+          <p>
+            The ring grows into a gold disc with a tick, and the counter steps
+            on. Nothing else opens unless this block is a milestone.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true">
+          <ul class="shelf mini">
+            <li class="on"><span class="dot"></span>First step</li>
+            <li class="on"><span class="dot"></span>Halfway</li>
+            <li><span class="dot"></span>Finished</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Milestone shelf</h3>
+          <p>
+            Three dots, First step, Halfway and Finished, fill gold as each is
+            reached, so that the milestones stay in words after the toast is
+            gone.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true">
+          <span class="toast pin"
+            ><span class="ico"
+              ><svg class="ic st" viewBox="0 0 16 16" aria-hidden="true">
+                <path
+                  d="M8 1.5l1.9 4.2 4.6.5-3.4 3.1 1 4.5L8 11.5l-4.1 2.3 1-4.5L1.5 6.2l4.6-.5z"
+                /></svg></span
+            ><span
+              ><strong>Halfway</strong
+              ><small>Three of five blocks marked</small></span
+            ></span
+          >
+        </div>
+        <div>
+          <h3>Toast</h3>
+          <p>
+            A gold pill opens under the bar at the first block, the halfway
+            point and the last block, and leaves by itself. Without motion it is
+            only said in the status line.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true">
+          <span class="line">Halfway reached: three blocks marked.</span>
+        </div>
+        <div>
+          <h3>Status line</h3>
+          <p>
+            The same milestone in words, for a screen reader and for a reader
+            who has motion turned off.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true">
+          <span class="trophy is-todo"
+            ><strong>Page not finished</strong><span>2 of 5 blocks unread.</span
+            ><span>Bronze: fewer than three blocks read.</span></span
+          >
+        </div>
+        <div>
+          <h3>Next page, not finished</h3>
+          <p>
+            The card says how many blocks are unread and gives a medal for what
+            was read. It never says "Page finished".
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true">
+          <span class="trophy"
+            ><strong>Page finished</strong
+            ><span>Gold: all five blocks read.</span></span
+          >
+        </div>
+        <div>
+          <h3>Next page, finished</h3>
+          <p>
+            With every block read the card says the page is finished and gives
+            gold.
+          </p>
+        </div>
+      </li>
+    </ul>
+  </section>
 </main>
 <style>
   .sp {
@@ -183,7 +363,7 @@
     color: #f5f5f5;
     font-size: 1rem;
     line-height: 1.5;
-    counter-reset: read xp 0;
+    counter-reset: read unread 0;
   }
   .sp *,
   .sp *::before,
@@ -192,6 +372,7 @@
   }
   .sp h1,
   .sp h2,
+  .sp h3,
   .sp p,
   .sp ol,
   .sp ul,
@@ -277,12 +458,19 @@
     font-weight: 700;
     line-height: 1;
   }
-  .sp .mark:hover .face {
+  .sp .mark:active .face {
     border-color: #d4d4d4;
+    background: #2a2a2a;
   }
-  .sp .mark:has(input:focus-visible) .face {
+  @media (hover: hover) {
+    .sp .mark:hover .face {
+      border-color: #d4d4d4;
+    }
+  }
+  .sp .mark:has(input:focus-visible) {
     outline: 3px solid #7cb7ff;
-    outline-offset: 3px;
+    outline-offset: -2px;
+    border-radius: 50%;
   }
   .sp .route {
     display: flex;
@@ -301,8 +489,30 @@
     border-radius: 10px;
   }
   .sp .route i {
-    font-style: normal;
+    display: inline-grid;
+    place-items: center;
     color: #b3b3b3;
+  }
+  .sp .ic,
+  .sp .tk {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sp .tk {
+    stroke-width: 2.25;
+  }
+  .sp .face .tk {
+    opacity: 0;
+  }
+  .sp .ic.st {
+    fill: currentColor;
+    stroke: none;
   }
   .sp .steps {
     display: grid;
@@ -351,9 +561,16 @@
   .sp summary::-webkit-details-marker {
     display: none;
   }
-  .sp summary:hover {
+  @media (hover: hover) {
+    .sp summary:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
+  }
+  /* After the hover rule, so that a pressed summary (which is also hovered) shows the press and not the hover */
+  .sp summary:active {
     border-color: #b3b3b3;
-    background: #2c2c2c;
+    background: #141414;
   }
   .sp summary:focus-visible {
     outline: 3px solid #7cb7ff;
@@ -607,7 +824,6 @@
     border-radius: 50%;
     background: #f5b83d;
     color: #1d1608;
-    font-weight: 700;
   }
   .sp .toast small {
     display: block;
@@ -618,23 +834,24 @@
     counter-increment: read;
   }
   .sp .face {
-    width: 14px;
-    height: 14px;
-    border-width: 2px;
-    font-size: 0;
+    width: 22px;
+    height: 22px;
+    border-width: 3px;
+    transform: scale(0.636);
   }
   .sp .mark {
     height: 44px;
   }
   .sp .b:has(input:checked) .face {
-    width: 22px;
-    height: 22px;
     border-color: #f5b83d;
     background: #f5b83d;
-    font-size: 0.75rem;
+    transform: none;
   }
-  .sp .b:has(input:checked) .face::after {
-    content: '✓';
+  .sp .b:has(input:checked) .face .tk {
+    opacity: 1;
+  }
+  .sp .b:has(input:not(:checked)) {
+    counter-increment: unread;
   }
   .sp .fin {
     order: 2;
@@ -655,8 +872,21 @@
     font-size: 1.125rem;
   }
   .sp .trophy .silver,
-  .sp .trophy .gold {
+  .sp .trophy .gold,
+  .sp .trophy .todo {
     display: none;
+  }
+  .sp .trophy .n.todo::after {
+    content: counter(unread) ' of 5 blocks unread.';
+  }
+  .sp:has(.doc input:not(:checked)) .fin .trophy .done {
+    display: none;
+  }
+  .sp:has(.doc input:not(:checked)) .fin .trophy strong.todo {
+    display: block;
+  }
+  .sp:has(.doc input:not(:checked)) .fin .trophy span.todo {
+    display: inline;
   }
   .sp:has(.b1 input:checked):has(.b2 input:checked):has(.b3 input:checked)
     .trophy
@@ -736,6 +966,95 @@
     .gold {
     display: block;
   }
+  .sp .states {
+    order: 3;
+    display: grid;
+    gap: 12px;
+  }
+  .sp .states h2 {
+    font-size: 1.125rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .sp .states h3 {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .sp .states .intro,
+  .sp .k p {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .keys {
+    display: grid;
+    gap: 12px;
+  }
+  .sp .k {
+    display: grid;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .smp {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-left: 8px;
+  }
+  @media (min-width: 40rem) {
+    .sp .k {
+      grid-template-columns: 9.5rem minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+  .sp .face.is-hover {
+    border-color: #d4d4d4;
+  }
+  .sp .face.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 3px;
+  }
+  .sp .face.is-press {
+    border-color: #d4d4d4;
+    background: #2a2a2a;
+  }
+  .sp .face.is-marked {
+    border-color: #f5b83d;
+    background: #f5b83d;
+    transform: none;
+  }
+  .sp .face.is-marked .tk {
+    opacity: 1;
+  }
+  .sp .shelf.mini li.on .dot {
+    border-color: #f5b83d;
+    background: #f5b83d;
+  }
+  .sp .toast.pin {
+    position: static;
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    width: 100%;
+  }
+  .sp .line {
+    font-size: 0.875rem;
+    color: #f5d78a;
+  }
+  .sp .smp .trophy {
+    width: auto;
+    padding: 10px 12px;
+  }
+  .sp .smp .trophy strong {
+    font-size: 1rem;
+  }
+  .sp .smp .trophy span {
+    font-size: 0.875rem;
+  }
   @media (prefers-reduced-motion: no-preference) {
     .sp:has(.b1 input:checked) .t1,
     .sp:has(.b2 input:checked) .t1,
@@ -772,11 +1091,19 @@
       .t3 {
       animation: toast 3200ms ease-in-out both;
     }
+    .sp summary {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out;
+    }
     .sp .face {
       transition:
-        width 150ms ease-out,
-        height 150ms ease-out,
+        transform 150ms ease-out,
+        border-color 150ms ease-out,
         background-color 150ms ease-out;
+    }
+    .sp .face .tk {
+      transition: opacity 150ms ease-out;
     }
   }
   @keyframes toast {

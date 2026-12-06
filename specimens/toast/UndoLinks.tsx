@@ -1,0 +1,223 @@
+import { Button } from '@base-ui/react/button'
+import { useEffect, useReducer, useRef } from 'react'
+import type { ReactElement } from 'react'
+
+import { AppScreen } from '../shared/AppScreen.tsx'
+import { neighbourOf } from '../shared/list-neighbour.ts'
+import {
+  BUTTON_WORDS_CLASS,
+  PAGE_CLASS,
+  PAGE_HEADING_CLASS,
+  QUIET_BUTTON_CLASS,
+} from '../shared/overlay-class-names.ts'
+import type { SpecimenProps } from '../specimen-state.ts'
+
+import {
+  HOLD_BOX_CLASS,
+  HOLD_ROW_CLASS,
+  LIVE_BOX_CLASS,
+  TOAST_SLOT_CLASS,
+} from './toast-class-names.ts'
+import {
+  EMPTY_NOTE_CLASS,
+  HEADING_ROW_CLASS,
+  LIST_CLASS,
+  ROW_CLASS,
+  TRASH_HEADING_CLASS,
+} from './undo-class-names.ts'
+import {
+  initialUndoState,
+  MOVED_DURATION_MS,
+  RESTORED_DURATION_MS,
+  trashedWorkspaces,
+  undoReducer,
+  visibleWorkspaces,
+} from './undo-model.ts'
+import { UndoKey } from './UndoKey.tsx'
+import { UndoToastCard } from './UndoToastCard.tsx'
+import { useToastLifetime } from './use-toast-lifetime.ts'
+
+/**
+ * Toast, Undo toast with two follow-ups: a made-up list of workspaces, each with a Move to trash button. The move does
+ * not ask first: the workspace leaves the list at once, and a toast says it is done and offers two follow-ups on a row of
+ * their own, Go to trash (focus goes to the trash's heading) and Restore (the workspace returns to its own place in the
+ * list). The time is ten seconds, waits while the pointer is over the toast or the focus is inside it, and a box turns it
+ * off. The trash under the list keeps a Put back button for every workspace, so that the way back outlives the toast.
+ * Focus never falls to the page body: it goes to the neighbour of the row that left, to the restored row, or to a
+ * heading. A key under the page names every state.
+ *
+ * Loaded through the specimen registry by the specimen host, on the specimen page of `toast--undo-with-links`. The state
+ * a specimen starts in decides whether one workspace starts in the trash with its toast on screen, held.
+ *
+ * @param props - The state the specimen starts in.
+ * @returns The fake application with its list, its trash, its toast and its key.
+ *
+ * @example
+ * ```tsx
+ * <UndoLinks initialState="open" />
+ * ```
+ */
+export default function UndoLinks({
+  initialState,
+}: SpecimenProps): ReactElement {
+  const [state, dispatch] = useReducer(
+    undoReducer,
+    initialState,
+    initialUndoState,
+  )
+  const listHeading = useRef<HTMLHeadingElement>(null)
+  const trashHeading = useRef<HTMLHeadingElement>(null)
+  // The id of the element that takes the focus once the next draw has put it on the page
+  const pendingFocusId = useRef<string | null>(null)
+  const { toast } = state
+  const { isPaused, holdProps } = useToastLifetime({
+    isShown: toast !== null,
+    durationMs:
+      toast?.kind === 'restored' ? RESTORED_DURATION_MS : MOVED_DURATION_MS,
+    isHeld: state.isHeld,
+    restartKey: toast?.serial,
+    onExpire: () => {
+      dispatch({ type: 'close' })
+    },
+  })
+  const visible = visibleWorkspaces(state)
+  const trashed = trashedWorkspaces(state)
+
+  // A control that left the page hands the focus on, once its replacement is there
+  useEffect(() => {
+    const id = pendingFocusId.current
+    pendingFocusId.current = null
+    // Only a draw that follows a request moves the focus
+    if (id !== null) {
+      document.getElementById(id)?.focus()
+    }
+  })
+
+  /**
+   * Brings a workspace back and asks for the focus to go to its row.
+   *
+   * @param id - The workspace's id.
+   */
+  function restore(id: string): void {
+    pendingFocusId.current = `move-${id}`
+    dispatch({ type: 'restore', id })
+  }
+
+  return (
+    <AppScreen>
+      <div className={PAGE_CLASS}>
+        <div className={HEADING_ROW_CLASS}>
+          <h1
+            className={PAGE_HEADING_CLASS}
+            id="workspaces-heading"
+            ref={listHeading}
+            tabIndex={-1}
+          >
+            Workspaces
+          </h1>
+          {/* An empty list says so in the line of its heading, where it adds no height */}
+          {visible.length === 0 ? (
+            <p className={EMPTY_NOTE_CLASS}>All are in the trash.</p>
+          ) : null}
+        </div>
+        {/* The two lists are as tall together whichever way the four workspaces are shared, so that a move moves nothing below */}
+        <ul className={LIST_CLASS}>
+          {visible.map((workspace) => (
+            <li className={ROW_CLASS} key={workspace.id}>
+              <span className="font-medium">{workspace.name}</span>
+              <Button
+                aria-label={`Move to trash: ${workspace.name}`}
+                className={QUIET_BUTTON_CLASS}
+                data-specimen-start={
+                  workspace.id === visible[0]?.id ? '' : undefined
+                }
+                id={`move-${workspace.id}`}
+                onClick={() => {
+                  // The row is leaving: the focus goes to its neighbour, or to the heading when none is left
+                  const next = neighbourOf(
+                    visible.map((item) => item.id),
+                    workspace.id,
+                  )
+                  pendingFocusId.current =
+                    next === null ? 'workspaces-heading' : `move-${next}`
+                  dispatch({ type: 'trash', id: workspace.id })
+                }}
+              >
+                <span className={BUTTON_WORDS_CLASS}>Move to trash</span>
+              </Button>
+            </li>
+          ))}
+        </ul>
+        <label className={HOLD_ROW_CLASS}>
+          <input
+            checked={state.isHeld}
+            className={HOLD_BOX_CLASS}
+            onChange={(event) => {
+              dispatch({ type: 'hold', isHeld: event.target.checked })
+            }}
+            type="checkbox"
+          />
+          Keep messages until I close them
+        </label>
+        <section
+          aria-labelledby="trash-heading"
+          className="flex flex-col gap-2"
+        >
+          <div className={HEADING_ROW_CLASS}>
+            <h2
+              className={TRASH_HEADING_CLASS}
+              id="trash-heading"
+              ref={trashHeading}
+              tabIndex={-1}
+            >
+              Trash ({trashed.length})
+            </h2>
+            {/* An empty trash says so in the line of its heading, where it adds no height */}
+            {trashed.length === 0 ? (
+              <p className={EMPTY_NOTE_CLASS}>The trash is empty.</p>
+            ) : null}
+          </div>
+          <ul className={LIST_CLASS}>
+            {trashed.map((workspace) => (
+              <li className={ROW_CLASS} key={workspace.id}>
+                <span className="font-medium">{workspace.name}</span>
+                <Button
+                  aria-label={`Put back: ${workspace.name}`}
+                  className={QUIET_BUTTON_CLASS}
+                  onClick={() => {
+                    restore(workspace.id)
+                  }}
+                >
+                  <span className={BUTTON_WORDS_CLASS}>Put back</span>
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <div className={TOAST_SLOT_CLASS}>
+          <div className={LIVE_BOX_CLASS} role="status">
+            {toast === null ? null : (
+              <UndoToastCard
+                holdProps={holdProps}
+                isPaused={isPaused}
+                onClose={() => {
+                  dispatch({ type: 'close' })
+                  // The toast is leaving: the focus goes to the heading of the list, never to the page's body
+                  listHeading.current?.focus()
+                }}
+                onGoToTrash={() => {
+                  trashHeading.current?.focus()
+                }}
+                onRestore={() => {
+                  restore(toast.workspaceId)
+                }}
+                toast={toast}
+              />
+            )}
+          </div>
+        </div>
+        <UndoKey />
+      </div>
+    </AppScreen>
+  )
+}

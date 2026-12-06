@@ -63,7 +63,7 @@ interface SampleBarProps {
  */
 function SampleBar({ ground, children }: SampleBarProps): ReactElement {
   return (
-    <span className="relative block overflow-hidden rounded-xl bg-gradient-to-br from-amber-200 via-rose-300 to-indigo-400 p-2">
+    <span className="relative block overflow-hidden rounded-[20px] bg-gradient-to-br from-amber-200 via-rose-300 to-indigo-400 p-2">
       <span className="absolute -top-6 left-6 size-24 rounded-full bg-white/70" />
       <span
         className={`relative flex items-center gap-1 rounded-xl border px-1 py-1 backdrop-blur-xl ${PINNED_GROUND_CLASS[ground]}`}

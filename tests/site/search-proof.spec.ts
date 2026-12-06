@@ -29,6 +29,11 @@ test('the search box answers each question of the search proof with the pages th
     .click()
   const searchBox = page.getByRole('combobox', { name: 'Search' })
   await expect(searchBox).toBeVisible()
+  // The proof was ranked by the words and the meaning layer, which the dialog fetches once it has opened: the first
+  // question waits for the file, so that every answer is the fused one and none is put in order again under the poll
+  await page.waitForFunction(
+    () => performance.getEntriesByName('blume-search-meaning-ready').length > 0,
+  )
   const rows = page.locator('[data-blume-search-results] a')
   const routesInDialog = async () =>
     rows.evaluateAll((links) =>

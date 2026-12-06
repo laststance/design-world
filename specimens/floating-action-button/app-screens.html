@@ -154,14 +154,14 @@
         <figcaption class="cap">Hover</figcaption>
       </figure>
       <figure class="st">
-        <a class="fab fixed is-focus" href="#o-mail"
+        <a inert class="fab fixed is-focus" href="#o-mail"
           ><span class="ico" aria-hidden="true"></span
           ><span class="vh">Focus held on</span></a
         >
         <figcaption class="cap">Focus</figcaption>
       </figure>
       <figure class="st">
-        <a class="fab fixed is-press" href="#o-mail"
+        <a inert class="fab fixed is-press" href="#o-mail"
           ><span class="ico" aria-hidden="true"></span
           ><span class="vh">Press held on</span></a
         >
@@ -332,10 +332,15 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .pick:hover,
   .sp .pick.is-hover {
     box-shadow: inset 0 0 0 1px #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .pick:hover {
+      box-shadow: inset 0 0 0 1px #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .pick:has(input:checked) {
     box-shadow: inset 0 0 0 1px #f5a524;
@@ -505,9 +510,13 @@
     flex: none;
     --fs: 56px;
   }
-  .sp .fab:hover,
   .sp .fab.is-hover {
     background: #ffc247;
+  }
+  @media (hover: hover) {
+    .sp .fab:hover {
+      background: #ffc247;
+    }
   }
   .sp .fab:active,
   .sp .fab.is-press {

@@ -69,9 +69,9 @@
           The same shapes in one tint on a dark ground, even more subdued.
         </p>
         <p class="note m-sq">
-          Mask: rounded square, as on iPhone, iPad and Mac.
+          Mask: rounded square, as on phones, tablets and laptops.
         </p>
-        <p class="note m-circle">Mask: circle, as on Apple Watch and Vision.</p>
+        <p class="note m-circle">Mask: circle, as on watches and headsets.</p>
         <p class="note g-on">
           Guides on: the thirds grid and the centre area. Keep the main shape
           inside it, so no mask or system effect cuts into it.
@@ -177,11 +177,11 @@
       <h2 class="state">What the sources give as numbers</h2>
       <ul class="facts">
         <li>
-          <span class="cap">Apple (iOS, iPadOS, macOS)</span>layout size 1024 by
-          1024 px, a square the system masks
+          <span class="cap">Rounded-square mask</span>layout size 1024 by 1024
+          px, a square the system masks
         </li>
         <li>
-          <span class="cap">Android adaptive icon</span>layers 108 by 108 dp,
+          <span class="cap">Adaptive icon in layers</span>layers 108 by 108 dp,
           the logo no larger than 66 by 66 dp; the outer 18 dp of each side is
           left for the mask and effects
         </li>
@@ -322,6 +322,17 @@
     display: flex;
     flex-wrap: wrap;
     gap: 16px 32px;
+  }
+  /* Three choices need about 21rem in one row; in a window narrower than 28rem the choices of a group stand one under
+     another in rows of one width, never two and one with the last alone */
+  @media (max-width: 28rem) {
+    .sp .seg .row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .sp .seg .row > .pick {
+      justify-self: stretch;
+    }
   }
 
   /* The looks and masks, switched by the radios */
@@ -565,5 +576,17 @@
     padding: 12px;
     border: 1px solid #4a4a4a;
     border-radius: 8px;
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.pick {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
   }
 </style>

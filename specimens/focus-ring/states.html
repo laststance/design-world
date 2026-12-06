@@ -21,7 +21,7 @@
       <p class="note">Drawn on any focus, including a mouse press.</p>
       <div class="pair">
         <button type="button" class="btn ring-focus">Save</button
-        ><button type="button" class="btn ring-focus is-focus">
+        ><button inert type="button" class="btn ring-focus is-focus">
           Save (focus held)
         </button>
       </div>
@@ -31,7 +31,7 @@
       <p class="note">Drawn for the keyboard, left out for a mouse press.</p>
       <div class="pair">
         <button type="button" class="btn ring-visible">Save</button
-        ><button type="button" class="btn ring-visible is-focus">
+        ><button inert type="button" class="btn ring-visible is-focus">
           Save (focus held)
         </button>
       </div>
@@ -43,7 +43,7 @@
       </p>
       <div class="pair">
         <button type="button" class="btn ring-contrast">Save</button
-        ><button type="button" class="btn ring-contrast is-focus">
+        ><button inert type="button" class="btn ring-contrast is-focus">
           Save (focus held)
         </button>
       </div>
@@ -143,10 +143,15 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #8a8a8a;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #8a8a8a;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active,
   .sp .btn.is-active {

@@ -32,7 +32,7 @@ export const CONTENT_CLASS = 'block text-neutral-300'
  * ticked or mixed, and a white outline stands off it while the keyboard is on it.
  */
 export const CHECKBOX_CLASS =
-  'relative inline-flex size-5 shrink-0 scroll-mb-44 cursor-pointer items-center justify-center rounded border border-white/50 bg-neutral-900 text-neutral-950 after:absolute after:-inset-3.5 after:content-[""] hover:border-white data-checked:border-white data-checked:bg-white data-indeterminate:border-white data-indeterminate:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'relative inline-flex size-5 shrink-0 scroll-mb-44 cursor-pointer items-center justify-center rounded border border-white/50 bg-neutral-900 text-neutral-950 after:absolute after:-inset-3.5 after:content-[""] hover:border-white active:bg-white/20 data-checked:border-white data-checked:bg-white data-checked:hover:bg-neutral-100 data-checked:active:bg-neutral-300 data-indeterminate:border-white data-indeterminate:bg-white data-indeterminate:hover:bg-neutral-100 data-indeterminate:active:bg-neutral-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The pinned look of a check box in the states of the key. */
 export const PINNED_CHECKBOX_CLASS = {
@@ -47,23 +47,32 @@ export const PINNED_CHECKBOX_CLASS = {
 export const SAMPLE_CHECKBOX_CLASS =
   'inline-flex size-5 shrink-0 items-center justify-center rounded border text-neutral-950'
 
-/** The mark in a check box: a tick, or a dash for a mixed selection. */
-export const MARK_CLASS = 'text-sm leading-none font-bold'
+/** The mark in a check box: a drawn tick, or a drawn dash for a mixed selection. */
+export const MARK_CLASS = 'inline-flex items-center justify-center'
 
 /** A parcel's status: a word, never a colour alone. */
 export const STATUS_CLASS = 'text-neutral-100'
 
-/** A control of the list that is not a check box: the row's Details, the Reset button. 36 px, 44 on a touch screen. */
-export const QUIET_BUTTON_CLASS =
-  'relative inline-flex h-9 shrink-0 any-pointer-coarse:h-11 items-center justify-center rounded-md border border-white/15 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:border-white/10 disabled:bg-transparent disabled:text-neutral-400 motion-safe:transition-colors motion-safe:duration-150'
+/**
+ * A control of the list that is not a check box: the row's Details, the Reset button. It is the specimens' quiet button
+ * (`../shared/class-names.ts`) at the height a mouse is asked for: 40 px (`--hit-mouse`, `DESIGN.md`, "Hit areas"), 44 on
+ * a touch screen, with its hover, its press and the ease between them, and a disabled one is dim. Written out and not
+ * built from the shared one, whose 36 px (`h-9`) would stand beside a `h-10` with no order between them.
+ */
+export const LIST_BUTTON_CLASS =
+  'relative inline-flex h-10 shrink-0 any-pointer-coarse:h-11 items-center justify-center rounded-md border border-white/15 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150 disabled:cursor-not-allowed disabled:border-white/10 disabled:bg-transparent disabled:text-neutral-400'
 
 /** The face of a row's Details button while it is off, for the state key. */
 export const SAMPLE_QUIET_OFF_CLASS =
-  'inline-flex h-9 shrink-0 items-center justify-center rounded-md border border-white/10 px-3 text-sm font-medium text-neutral-400'
+  'inline-flex h-10 shrink-0 items-center justify-center rounded-md border border-white/10 px-3 text-sm font-medium text-neutral-400'
 
-/** The bar: it floats at the bottom centre of the window, over the end of the page, which keeps room for it. */
+/**
+ * The bar: it floats at the bottom centre of the window, over the end of the page, which keeps room for it. It rises in
+ * and fades in (`starting:`), and sinks out and fades out while it leaves (`data-leaving`, which {@link useBarExit} sets), both
+ * over the same 150 ms and only when motion is allowed.
+ */
 export const BAR_CLASS =
-  'fixed inset-x-0 bottom-4 z-10 mx-auto flex w-[min(36rem,calc(100vw-1.5rem))] flex-wrap items-center gap-2 rounded-xl border border-white/20 bg-neutral-800 p-2 pl-4 shadow-[0_16px_48px_rgb(0_0_0/0.6)] motion-safe:transition-[opacity,translate] motion-safe:duration-150 starting:translate-y-2 starting:opacity-0'
+  'fixed inset-x-0 bottom-4 z-10 mx-auto flex w-[min(36rem,calc(100vw-1.5rem))] flex-wrap items-center gap-2 rounded-xl border border-white/20 bg-neutral-800 p-2 pl-4 shadow-[0_16px_48px_rgb(0_0_0/0.6)] motion-safe:transition-[opacity,translate] motion-safe:duration-150 starting:translate-y-2 starting:opacity-0 data-leaving:translate-y-2 data-leaving:opacity-0'
 
 /** The count in the bar. */
 export const COUNT_CLASS = 'mr-auto text-sm font-semibold text-neutral-50'
@@ -73,14 +82,14 @@ export const COUNT_CLASS = 'mr-auto text-sm font-semibold text-neutral-50'
  * keyboard can reach it and says why in words beside it.
  */
 export const ACTION_CLASS =
-  'inline-flex h-10 any-pointer-coarse:h-11 shrink-0 cursor-pointer items-center justify-center rounded-md border border-white/20 bg-white/5 px-3 text-sm font-medium text-neutral-50 hover:bg-white/15 active:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-disabled:cursor-not-allowed aria-disabled:border-dashed aria-disabled:border-white/20 aria-disabled:bg-transparent aria-disabled:text-neutral-400 aria-disabled:hover:bg-transparent motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-10 any-pointer-coarse:h-11 shrink-0 cursor-pointer items-center justify-center rounded-md border border-white/20 bg-white/5 px-3 text-sm font-medium text-neutral-50 hover:bg-white/15 active:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-disabled:cursor-not-allowed aria-disabled:border-dashed aria-disabled:border-white/20 aria-disabled:bg-transparent aria-disabled:text-neutral-400 aria-disabled:hover:bg-transparent aria-disabled:active:bg-transparent motion-safe:transition-colors motion-safe:duration-150'
 
 /** The pinned look of an action in each state the pointer and the keyboard make, for the samples of the state key. */
 export const PINNED_ACTION_CLASS = {
   rest: 'border-white/20 bg-white/5',
   hover: 'border-white/20 bg-white/15',
   focus: 'border-white/20 bg-white/5 outline-2 outline-offset-2 outline-white',
-  press: 'border-white/20 bg-white/5',
+  press: 'border-white/20 bg-white/25',
   off: 'border-dashed border-white/20 bg-transparent text-neutral-400',
 } as const
 

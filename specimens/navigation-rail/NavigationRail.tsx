@@ -11,14 +11,17 @@ import type { SpecimenProps } from '../specimen-state.ts'
 
 import {
   COLLAPSED_RAIL_CLASS,
+  COLLAPSED_WINDOW_CLASS,
   DESTINATION_LIST_CLASS,
   EXPANDED_RAIL_CLASS,
+  EXPANDED_WINDOW_CLASS,
   FRAME_CLASS,
   PANE_CLASS,
   PANE_HEADING_CLASS,
   PANE_LIST_CLASS,
   PANE_ROW_CLASS,
   RAIL_SLOT_CLASS,
+  RAIL_WINDOW_SUBJECT,
 } from './class-names.ts'
 import { NAMED_STATES, STATES_INTRO } from './named-states.tsx'
 import {
@@ -39,7 +42,9 @@ import {
  * pane. The rail holds a menu button and a compose button in its top slot and five destinations, each an icon with a
  * label and an indicator for the current one; Inbox has a count badge, Files a dot, and Reports is off. Choosing a
  * destination changes the pane, and the menu button swaps the labels between under the icons (collapsed) and beside
- * them (expanded). Every item is a button that says `aria-current="page"`; Tab walks them. Nothing is saved.
+ * them (expanded). For a reader who allows motion, the window in front of the rail opens and closes over 250 ms and the
+ * pane follows it; the rail inside keeps the width of its form, so that nothing is squeezed on the way. Every item is a
+ * button that says `aria-current="page"`; Tab walks them. Nothing is saved.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of
  * `navigation-rail--workspace`. The state it starts in is the rail's form: `open` is the expanded rail.
@@ -72,38 +77,47 @@ export default function NavigationRail({
       >
         <div className={FRAME_CLASS}>
           <div className={RAIL_SLOT_CLASS}>
-            <nav
-              aria-label="Main"
+            <div
               className={
-                state.isExpanded ? EXPANDED_RAIL_CLASS : COLLAPSED_RAIL_CLASS
+                state.isExpanded
+                  ? EXPANDED_WINDOW_CLASS
+                  : COLLAPSED_WINDOW_CLASS
               }
+              {...RAIL_WINDOW_SUBJECT}
             >
-              <MenuButton
-                isExpanded={state.isExpanded}
-                onPress={() => {
-                  dispatch({ type: 'toggle' })
-                }}
-              />
-              <ComposeButton
-                isExpanded={state.isExpanded}
-                onPress={() => {
-                  dispatch({ type: 'compose' })
-                }}
-              />
-              <ul className={DESTINATION_LIST_CLASS} id={DESTINATION_LIST_ID}>
-                {DESTINATIONS.map((destination) => (
-                  <RailItem
-                    destination={destination}
-                    isExpanded={state.isExpanded}
-                    isSelected={destination.id === state.selected}
-                    key={destination.id}
-                    onPress={() => {
-                      dispatch({ type: 'select', id: destination.id })
-                    }}
-                  />
-                ))}
-              </ul>
-            </nav>
+              <nav
+                aria-label="Main"
+                className={
+                  state.isExpanded ? EXPANDED_RAIL_CLASS : COLLAPSED_RAIL_CLASS
+                }
+              >
+                <MenuButton
+                  isExpanded={state.isExpanded}
+                  onPress={() => {
+                    dispatch({ type: 'toggle' })
+                  }}
+                />
+                <ComposeButton
+                  isExpanded={state.isExpanded}
+                  onPress={() => {
+                    dispatch({ type: 'compose' })
+                  }}
+                />
+                <ul className={DESTINATION_LIST_CLASS} id={DESTINATION_LIST_ID}>
+                  {DESTINATIONS.map((destination) => (
+                    <RailItem
+                      destination={destination}
+                      isExpanded={state.isExpanded}
+                      isSelected={destination.id === state.selected}
+                      key={destination.id}
+                      onPress={() => {
+                        dispatch({ type: 'select', id: destination.id })
+                      }}
+                    />
+                  ))}
+                </ul>
+              </nav>
+            </div>
           </div>
           <section aria-labelledby="rail-pane-heading" className={PANE_CLASS}>
             <h2 className={PANE_HEADING_CLASS} id="rail-pane-heading">

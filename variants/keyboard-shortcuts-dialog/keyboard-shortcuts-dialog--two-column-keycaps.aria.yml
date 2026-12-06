@@ -1,0 +1,14 @@
+- dialog "Keyboard shortcuts":
+  - heading "Keyboard shortcuts" [level=2]
+  - button "Close"
+  - paragraph: Press ? outside a text field to open this list, and again to close it.
+  - list:
+    - listitem: Start a new note Ctrl plus Shift plus N
+    - listitem: Focus the search field /
+    - listitem: Copy the note link Ctrl plus Shift plus L
+    - listitem: Duplicate the note Ctrl plus D
+  - list:
+    - listitem: Show or hide the sidebar Ctrl plus Shift plus S
+    - listitem: Pin the note Ctrl plus Shift plus P
+    - listitem: Delete the note Ctrl plus Shift plus Backspace
+    - listitem: Show the shortcuts ?

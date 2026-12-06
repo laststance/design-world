@@ -1,0 +1,14 @@
+{
+  "id": "steps--setup-step-log",
+  "entry": "steps",
+  "title": "Setup script step log",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Each phase narrates itself in the same shape, a start line, a dim line with the reason and a result line, and every glyph comes with a word so colour is never the only cue.",
+  "platform": "terminal",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "steps/setup-step-log.html",
+  "sourceHash": "d97c03d4f620da2b1c10a5046025f1af491a354f13f4c1f81aff255d2e8eb84d"
+}

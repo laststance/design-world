@@ -1,7 +1,10 @@
 import { Checkbox } from '@base-ui/react/checkbox'
 import type { ComponentProps, ReactElement } from 'react'
 
+import { CheckIcon } from '../shared/popup-icons.tsx'
+
 import { CHECKBOX_CLASS, MARK_CLASS } from './class-names.ts'
+import { DashIcon } from './pack-icons.tsx'
 
 /** What {@link ParcelCheckbox} draws. */
 interface ParcelCheckboxProps {
@@ -50,7 +53,13 @@ export function ParcelCheckbox({
       <Checkbox.Indicator
         className={MARK_CLASS}
         render={(props, state) => (
-          <span {...props}>{state.indeterminate ? '–' : '✓'}</span>
+          <span {...props}>
+            {state.indeterminate ? (
+              <DashIcon />
+            ) : (
+              <CheckIcon className="size-3.5" />
+            )}
+          </span>
         )}
       />
     </Checkbox.Root>

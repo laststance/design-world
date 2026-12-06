@@ -199,7 +199,7 @@
         </div>
         <div class="srow">
           <dt>Contact</dt>
-          <dd>noor.haddad@northquay.example</dd>
+          <dd class="addr">noor.haddad@northquay.example</dd>
           <dd class="act">
             <button class="btn" type="button">
               Change<span class="vh"> contact</span>
@@ -225,6 +225,7 @@
         </div>
         <div class="held">
           <button
+            inert
             class="btn is-focus"
             type="button"
             aria-label="Change departure, focus held"
@@ -437,9 +438,15 @@
     grid-column: 2;
   }
 
-  /* The summary list: a row of label, value and action. */
+  /* The summary list: a row of label, value and action. It is the container its rows answer to, so that they fold by
+     the room the list has and not by the window's width. */
   .sp .dl.summary {
+    container: sum / inline-size;
     gap: 0;
+  }
+  /* An address is one word: it never breaks inside, where it would leave its last letters alone beside the button */
+  .sp .dl dd.addr {
+    white-space: nowrap;
   }
   .sp .dl.summary > .srow {
     grid-template-columns: minmax(5.5rem, 9rem) minmax(0, 1fr) auto;
@@ -457,15 +464,24 @@
     grid-column: 3;
     justify-self: end;
   }
-  @media (max-width: 30rem) {
+  /* Below 30rem the label takes a line of its own, and the value and the button share the next while they fit: a
+     button that does not fit beside its value goes under it, at the end of its line */
+  @container sum (max-width: 30rem) {
     .sp .dl.summary > .srow {
-      grid-template-columns: minmax(0, 1fr) auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 16px;
     }
     .sp .dl.summary > .srow > dt {
-      grid-column: 1 / -1;
+      flex: 1 0 100%;
     }
     .sp .dl.summary > .srow > dd:not(.act) {
-      grid-column: 1;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .sp .dl.summary > .srow > .act {
+      flex: none;
+      margin-left: auto;
     }
   }
   .sp .locked {
@@ -494,11 +510,17 @@
     font-weight: 600;
     cursor: pointer;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #7cb7ff;
     background: #10243a;
     color: #a3cdff;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #7cb7ff;
+      background: #10243a;
+      color: #a3cdff;
+    }
   }
   .sp .btn:active,
   .sp .btn.is-active {

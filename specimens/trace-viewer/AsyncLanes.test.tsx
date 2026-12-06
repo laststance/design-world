@@ -122,9 +122,9 @@ test('pressing a box opens its chain in the tree with the box listed and marked 
     (candidate) => candidate.textContent.startsWith('Chain from line 8'),
   )
   expect(chainButton?.getAttribute('aria-expanded')).toBe('true')
-  const listed = Array.from(container.querySelectorAll('ul ul button')).map(
-    (candidate) => candidate.textContent,
-  )
+  const listed = Array.from(
+    container.querySelectorAll('ul ul:not([inert]) button'),
+  ).map((candidate) => candidate.textContent)
   expect(listed).toEqual([
     'getCovers · app.js:5',
     'resize · app.js:6',
@@ -132,6 +132,27 @@ test('pressing a box opens its chain in the tree with the box listed and marked 
     'getNotes · app.js:8',
     'trim · app.js:8',
   ])
+})
+
+test('keeps the rows of a closed chain in the page but out of the tree and the Tab order, so that the chain can fold by height', async () => {
+  // Arrange
+  const closedChain = (): Element | null =>
+    container.querySelector('ul[id="chain-from-line-8"]')
+
+  // Act
+  const before = {
+    isInert: closedChain()?.hasAttribute('inert'),
+    isHidden: closedChain()?.getAttribute('aria-hidden'),
+  }
+  await press(box('2×trim'))
+  const after = {
+    isInert: closedChain()?.hasAttribute('inert'),
+    isHidden: closedChain()?.getAttribute('aria-hidden'),
+  }
+
+  // Assert
+  expect(before).toEqual({ isInert: true, isHidden: 'true' })
+  expect(after).toEqual({ isInert: false, isHidden: null })
 })
 
 test('the arrow keys move the choice down a lane and across to the next lane, and Home goes to the top of the lane', async () => {

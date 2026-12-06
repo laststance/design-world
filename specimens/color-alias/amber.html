@@ -28,41 +28,55 @@
   <div class="grid">
     <section class="cell wide">
       <h2 class="state">Three aliases over one amber scale</h2>
-      <table class="aliases">
-        <thead>
-          <tr>
-            <th scope="col">Alias</th>
-            <th scope="col">Points at</th>
-            <th scope="col">Resolves to</th>
+      <table class="aliases" role="table">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">Alias</th>
+            <th scope="col" role="columnheader">Points at</th>
+            <th scope="col" role="columnheader">Resolves to</th>
           </tr>
         </thead>
-        <tbody>
-          <tr>
-            <th scope="row"><code>color-warning</code></th>
-            <td><code>amber-500</code></td>
-            <td>
-              <span class="rv"
+        <tbody role="rowgroup">
+          <tr role="row">
+            <th scope="row" role="rowheader"><code>color-warning</code></th>
+            <td role="cell">
+              <span class="lab" aria-hidden="true">Points at</span
+              ><code>amber-500</code>
+            </td>
+            <td role="cell">
+              <span class="lab" aria-hidden="true">Resolves to</span
+              ><span class="rv"
                 ><span class="chip c500" aria-hidden="true"></span
                 ><code>#d4890a</code></span
               >
             </td>
           </tr>
-          <tr>
-            <th scope="row"><code>color-pending</code></th>
-            <td><code>amber-300</code></td>
-            <td>
-              <span class="rv"
+          <tr role="row">
+            <th scope="row" role="rowheader"><code>color-pending</code></th>
+            <td role="cell">
+              <span class="lab" aria-hidden="true">Points at</span
+              ><code>amber-300</code>
+            </td>
+            <td role="cell">
+              <span class="lab" aria-hidden="true">Resolves to</span
+              ><span class="rv"
                 ><span class="chip c300" aria-hidden="true"></span
                 ><code>#f0c260</code></span
               >
             </td>
           </tr>
-          <tr>
-            <th scope="row"><code>color-warning-surface</code></th>
-            <td class="mode m-light"><code>amber-100</code></td>
-            <td class="mode m-dark"><code>amber-900</code></td>
-            <td>
-              <span class="rv"
+          <tr role="row">
+            <th scope="row" role="rowheader">
+              <code>color-warning-surface</code>
+            </th>
+            <td role="cell">
+              <span class="lab" aria-hidden="true">Points at</span
+              ><code class="mode m-light">amber-100</code
+              ><code class="mode m-dark">amber-900</code>
+            </td>
+            <td role="cell">
+              <span class="lab" aria-hidden="true">Resolves to</span
+              ><span class="rv"
                 ><span class="chip surface" aria-hidden="true"></span
                 ><code class="mode m-light">#fbefd2</code
                 ><code class="mode m-dark">#4d3205</code></span
@@ -97,7 +111,8 @@ button.background
   = #d4890a</pre>
       <p class="cap">Two hops: the resolved value can be read at a glance.</p>
       <pre class="code bad">
-button.background -> a -> b -> c
+button.background
+  -> a -> b -> c
   -> d -> amber-500 = ?</pre>
       <p class="cap">
         Five hops: nobody can see the value without tracing it. Print the
@@ -139,9 +154,11 @@ button.background -> a -> b -> c
     max-width: 37.75rem;
     color: #b3b3b3;
   }
+  /* A card beside a taller one is as tall as its own words: no card is stretched to the row and left with an empty foot */
   .sp .grid {
     display: grid;
     gap: 16px;
+    align-items: start;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   }
   .sp .cell {
@@ -153,10 +170,11 @@ button.background -> a -> b -> c
     border: 1px solid #2e2e2e;
     border-radius: 12px;
     background: #141414;
-    overflow-wrap: anywhere;
   }
+  /* The table's card is a container: the table lays its rows out by the card's own width, not the window's */
   .sp .wide {
     grid-column: 1 / -1;
+    container-type: inline-size;
   }
   .sp .state {
     font-size: 0.875rem;
@@ -176,12 +194,15 @@ button.background -> a -> b -> c
     color: #b3b3b3;
     overflow-wrap: anywhere;
   }
-  /* A line height under the line's, so that the mono word's box lies inside it whatever each machine rounds its face to */
+  /* A line height under the line's, so that the mono word's box lies inside it whatever each machine rounds its face to.
+     A token stays whole: it takes the next line before it breaks inside. */
   .sp code {
-    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-family: 'Geist Mono', monospace;
     font-size: 0.8125rem;
     line-height: 1;
     color: #d4d4d4;
+    overflow-wrap: normal;
+    white-space: nowrap;
   }
   .sp .vh {
     position: absolute;
@@ -239,10 +260,15 @@ button.background -> a -> b -> c
     font-size: 0.875rem;
     cursor: pointer;
   }
-  .sp .opt:hover,
   .sp .opt.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .opt:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .opt:has(input:checked) {
     border-color: #7cb7ff;
@@ -254,7 +280,7 @@ button.background -> a -> b -> c
     outline-offset: 2px;
   }
   .sp .opt span::before {
-    content: '' / '\25CB  ';
+    content: '' / '';
     display: inline-block;
     width: 12px;
     height: 12px;
@@ -264,15 +290,15 @@ button.background -> a -> b -> c
     vertical-align: -1px;
   }
   .sp .opt input:checked + span::before {
-    content: '' / '\25CF  ';
+    content: '' / '';
     background: currentColor;
   }
   .sp .opt.chk span::before {
-    content: '' / '\25A1  ';
+    content: '' / '';
     border-radius: 2px;
   }
   .sp .opt.chk input:checked + span::before {
-    content: '' / '\25A0  ';
+    content: '' / '';
     background: currentColor;
   }
 
@@ -284,11 +310,11 @@ button.background -> a -> b -> c
     border-radius: 8px;
     background: #0f0f0f;
     color: #d4d4d4;
-    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-family: 'Geist Mono', monospace;
     font-size: 0.8125rem;
     line-height: 1.55;
     white-space: pre-wrap;
-    overflow-wrap: anywhere;
+    overflow-wrap: normal;
   }
 
   /* The mutable alias resolves differently in the two themes. */
@@ -307,12 +333,8 @@ button.background -> a -> b -> c
   .sp:has(#al-dark:checked) .m-dark {
     display: inline;
   }
-  .sp:has(#al-light:checked) td.m-light,
-  .sp:has(#al-dark:checked) td.m-dark {
-    display: table-cell;
-  }
 
-  /* The table of aliases. */
+  /* The table of aliases: three columns where the card holds them, each name 16px or more from the next column. */
   .sp .aliases {
     width: 100%;
     border-collapse: collapse;
@@ -320,7 +342,7 @@ button.background -> a -> b -> c
   }
   .sp .aliases th,
   .sp .aliases td {
-    padding: 8px 8px 8px 0;
+    padding: 8px 16px 8px 0;
     border-top: 1px solid #2e2e2e;
     text-align: left;
     font-weight: 500;
@@ -328,6 +350,55 @@ button.background -> a -> b -> c
   }
   .sp .aliases thead th {
     color: #b3b3b3;
+  }
+  /* The words of a column's head, which a stacked row says in front of its value (the head row says them to a screen reader) */
+  .sp .aliases .lab {
+    display: none;
+    color: #b3b3b3;
+  }
+  /* In a card too narrow for three columns (the longest name alone is 164px) each row stands as a stack: the alias, then
+     what it points at, then what it resolves to. The table keeps its roles in the markup, which a browser would drop
+     from a table whose parts are no longer drawn as a table, and the head row stays for a screen reader (clipped, never
+     hidden). */
+  @container (max-width: 28rem) {
+    .sp .aliases,
+    .sp .aliases tbody {
+      display: block;
+    }
+    .sp .aliases thead {
+      position: absolute;
+      display: block;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .sp .aliases tr {
+      display: grid;
+      gap: 6px;
+      padding: 12px 0;
+      border-top: 1px solid #2e2e2e;
+    }
+    .sp .aliases tbody th {
+      display: block;
+      padding: 0;
+      border-top: 0;
+    }
+    .sp .aliases td {
+      display: grid;
+      grid-template-columns: 6.5rem minmax(0, 1fr);
+      column-gap: 12px;
+      align-items: center;
+      padding: 0;
+      border-top: 0;
+    }
+    .sp .aliases .lab {
+      display: block;
+    }
   }
   /* The swatch and its value stand in a row of their own, centred by their boxes: on a baseline each machine put the
      swatch a pixel from where another did, and a row that stands in the line of the cell (inline) made the line a pixel
@@ -369,5 +440,34 @@ button.background -> a -> b -> c
   }
   .sp .code.bad {
     border-color: #7a3b3b;
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp label.opt:hover:not(:has(input:disabled, input[aria-disabled='true'])) {
+      filter: brightness(1.12);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.opt {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+    .sp label.opt span {
+      transition: scale 150ms ease-out;
+    }
+    .sp
+      label.opt:active:not(:has(input:disabled, input[aria-disabled='true']))
+      span {
+      scale: 0.96;
+    }
+  }
+
+  .sp label.opt:active:not(:has(input:disabled, input[aria-disabled='true'])) {
+    filter: brightness(0.82);
   }
 </style>

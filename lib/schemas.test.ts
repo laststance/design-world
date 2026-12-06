@@ -627,6 +627,47 @@ test('accepts areaCover as a true or false on a variant, and refuses any other v
   ])
 })
 
+test('accepts areaCrop as a box of whole pixels whose width is a multiple of 16, and refuses a box that cannot be a 16:9 picture, naming the key', () => {
+  // Arrange
+  const variant = {
+    id: 'drawer--push',
+    entry: 'drawer',
+    title: 'Push',
+    origin: 'original',
+    credit: 'Made for this site, November 2026',
+    keptBecause: 'The list stays readable.',
+    platform: 'web',
+    movesByItself: false,
+    stillState: 'open',
+    specimen: 'drawer/Overlay.tsx',
+    areaCover: true,
+  }
+
+  // Act
+  const results = [
+    VARIANT.safeParse({ ...variant, areaCrop: { x: 156, y: 192, width: 320 } }),
+    VARIANT.safeParse(variant),
+    VARIANT.safeParse({ ...variant, areaCrop: { x: 156, y: 192, width: 330 } }),
+    VARIANT.safeParse({ ...variant, areaCrop: { x: -4, y: 192, width: 320 } }),
+    VARIANT.safeParse({
+      ...variant,
+      areaCrop: { x: 156, y: 192, width: 320, height: 180 },
+    }),
+  ]
+
+  // Assert
+  expect(results.map((result) => result.success)).toEqual([
+    true,
+    true,
+    false,
+    false,
+    false,
+  ])
+  expect(results[2]?.error?.issues.map((issue) => issue.path)).toEqual([
+    ['areaCrop', 'width'],
+  ])
+})
+
 test('a find or a trial names the capture or the session it came from by its hash: one without it is refused, naming the key and the origin', () => {
   // Arrange
   const variant = {

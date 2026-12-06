@@ -152,7 +152,8 @@
     gap: 8px;
     min-width: 44px;
     min-height: 44px;
-    padding: 0 16px;
+    /* The icon comes first: its side has 2px less room than the words' side */
+    padding: 0 16px 0 14px;
     border: 1px solid #7a7a7a;
     border-radius: 10px;
     background: #1f1f1f;
@@ -161,10 +162,19 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .btn:hover,
+  /* With the words hidden the icon stands alone, so its two sides are equal */
+  .sp .btn:has(> .sr) {
+    padding: 0 16px;
+  }
   .sp .btn.is-hover {
     border-color: #bdbdbd;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #bdbdbd;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:focus-visible,
   .sp .btn.is-focus,
@@ -254,5 +264,21 @@
     border: 1px dashed #7a7a7a;
     border-radius: 10px;
     color: #b3b3b3;
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.check {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp button.btn:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

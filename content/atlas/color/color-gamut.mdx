@@ -55,7 +55,7 @@ describedAsJa:
 notTheSameAs:
   - entry: color-space
     difference: 'the coordinate system that gives a colour its numbers, where the gamut says which of those colours a space or a screen can show'
-usedFor: 'Designers and developers meet gamut when a brand colour looks duller on one screen than on another, when a design file in Display P3 is exported for the web, or when a picker warns that a colour will change. CSS can name colours beyond sRGB, and the browser maps what a screen cannot show. The usual pattern is a plain sRGB value with a wider one layered over it for screens that report the range.'
+usedFor: 'Designers and developers meet gamut when a brand colour looks duller on one screen than on another, when a design file in Display P3 is exported for the web, or when a picker warns that a colour will change. CSS can name colours beyond sRGB, and the browser must fit them to the screen. The usual pattern is a plain sRGB value with a wider one layered over it for screens that report the range.'
 checks:
   - 'The page states the space of every colour it writes and does not assume that bare numbers are in a wide space.'
   - 'A wide-gamut value sits over a plain sRGB value that works alone, inside a color-gamut query or after a support check.'

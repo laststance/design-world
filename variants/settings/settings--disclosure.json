@@ -5,7 +5,7 @@
   "origin": "trial",
   "credit": "Made for this site, December 2026, from an idea tried in a product",
   "added": "2026-12-06",
-  "keptBecause": "Sections as headings that fold, with one open at a time.",
+  "keptBecause": "Sections as headings that fold, each opening on its own, so that a heading that is pressed keeps its place under the pointer.",
   "platform": "desktop",
   "movesByItself": false,
   "stillState": "closed",

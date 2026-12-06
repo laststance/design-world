@@ -1,12 +1,25 @@
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { gzipSync } from 'node:zlib'
+
 import { expect, test } from 'vitest'
 
 import {
   markedWords,
   previewOf,
+  readBuiltSearch,
   searchRoutes,
   shownOf,
   snippetOf,
 } from './blume-search.ts'
+import {
+  embedMeaning,
+  meaningDataOf,
+  packMeaning,
+  parseMeaning,
+  quantiseVectors,
+} from './search-meaning.ts'
 
 /** A page of a made-up index, as `blume-search.json` writes one. */
 function pageOf(
@@ -321,6 +334,420 @@ test('keeps a word that only looks like a plural, such as a status, whole, so th
   expect(routes).toEqual(['/things/badge'])
 })
 
+test('finds the page that holds a verb ending in ed for a question that says it ending in ing', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/rope', 'Rope', ['hovered', 'knot']),
+    pageOf('/things/anchor', 'Anchor', ['mooring']),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['hovering drawn'])
+
+  // Assert
+  expect(routes).toEqual(['/things/rope'])
+})
+
+test('finds the page that holds a verb ending in ing for a question that says it ending in ed', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/rope', 'Rope', ['hovering', 'knot']),
+    pageOf('/things/anchor', 'Anchor', ['mooring']),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['hovered drawn'])
+
+  // Assert
+  expect(routes).toEqual(['/things/rope'])
+})
+
+test('finds the page that holds the bare verb for a question that doubles its last letter before ing, and the other way round', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/rope', 'Rope', ['drag', 'knot']),
+    pageOf('/things/anchor', 'Anchor', ['mooring']),
+  ]
+  const reversed = [
+    pageOf('/things/rope', 'Rope', ['dragging', 'knot']),
+    pageOf('/things/anchor', 'Anchor', ['mooring']),
+  ]
+
+  // Act
+  const [forIng] = await searchRoutes(documents, ['dragging drawn'])
+  const [forBare] = await searchRoutes(reversed, ['drag drawn'])
+
+  // Assert
+  expect(forIng).toEqual(['/things/rope'])
+  expect(forBare).toEqual(['/things/rope'])
+})
+
+test('finds the page that holds a verb with its final e for a question that says it ending in ed', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/rope', 'Rope', ['collapse', 'knot']),
+    pageOf('/things/anchor', 'Anchor', ['mooring']),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['collapsed drawn'])
+
+  // Assert
+  expect(routes).toEqual(['/things/rope'])
+})
+
+test('finds the page that holds a verb for a question that says the adjective made of it, such as scrollable and clickable', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/rope', 'Rope', ['scroll', 'knot']),
+    pageOf('/things/lamp', 'Lamp', ['click', 'bulb']),
+    pageOf('/things/anchor', 'Anchor', ['mooring']),
+  ]
+
+  // Act
+  const [scrollable, clickable] = await searchRoutes(documents, [
+    'scrollable drawn',
+    'clickable drawn',
+  ])
+
+  // Assert
+  expect(scrollable).toEqual(['/things/rope'])
+  expect(clickable).toEqual(['/things/lamp'])
+})
+
+test('keeps a short word whole, so that tapped meets tap and never tape', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/finger', 'Finger', ['tap', 'press']),
+    pageOf('/things/ribbon', 'Ribbon', ['tape', 'sticky']),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['tapped drawn'])
+
+  // Assert
+  expect(routes).toEqual(['/things/finger'])
+})
+
+test('keeps a word that only ends like a verb form, such as sacred, whole, so that it does not match the word it would fold to', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/temple', 'Temple', ['sacred', 'holy']),
+    pageOf('/things/rope', 'Rope', ['sacr']),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['sacred drawn'])
+
+  // Assert
+  expect(routes).toEqual(['/things/temple'])
+})
+
+test('puts the page that holds the very word of the question above a page that holds only another form of it', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/rope', 'Rope', ['hovered']),
+    pageOf('/things/lamp', 'Lamp', ['hovering']),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['hovering drawn'])
+
+  // Assert
+  expect(routes).toEqual(['/things/lamp', '/things/rope'])
+})
+
+test('marks the word of a result that holds another form of the verb the question names', () => {
+  // Arrange
+  const text = 'The tip stays open while the pointer hovered over its control.'
+
+  // Act
+  const marked = markedWords(text, 'hovering tip')
+
+  // Assert
+  expect(marked).toEqual(['tip', 'hovered'])
+})
+
+test('puts the pages named dialog ahead of a page that only mentions dialogs, for the Japanese name of a dialog typed alone', async () => {
+  // Arrange
+  const documents = [
+    pageOf(
+      '/things/elevation',
+      'Elevation',
+      ['shadow', 'dialog dialog dialog'],
+      'Elevation lifts cards, menus and dialogs. A dialog sits above a dialog.',
+    ),
+    pageOf('/things/alert-dialog', 'Alert dialog', ['warning']),
+    pageOf(
+      '/things/modal',
+      'Modal',
+      ['blocking'],
+      'A modal blocks the page.\nAlso called: Modal dialog, Dialog.',
+    ),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['ダイアログ'])
+
+  // Assert
+  expect(routes).toEqual([
+    '/things/modal',
+    '/things/alert-dialog',
+    '/things/elevation',
+  ])
+})
+
+test('puts the page that is also called the one word of the question ahead of a page that holds the word in its title', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/alert-dialog', 'Alert dialog', ['warning']),
+    pageOf(
+      '/things/modal',
+      'Modal',
+      ['blocking'],
+      'A modal blocks the page.\nAlso called: Modal dialog, Dialog.',
+    ),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['dialog'])
+
+  // Assert
+  expect(routes).toEqual(['/things/modal', '/things/alert-dialog'])
+})
+
+test('lists, for a name written in Katakana and typed alone, the pages that write the name and not a page that holds only pairs of its letters', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/lamp', 'Lamp', ['light', 'ランプのあかり']),
+    pageOf('/things/pager', 'Pager', [
+      'beeper',
+      'ランドセルを背負う',
+      'インプットの欄',
+    ]),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['ランプ'])
+
+  // Assert
+  expect(routes).toEqual(['/things/lamp'])
+})
+
+test('keeps the pairs of letters for a Katakana name that no page writes, as it does for a description', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/pager', 'Pager', [
+      'beeper',
+      'ランドセルを背負う',
+      'インプットの欄',
+    ]),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['ランプ'])
+
+  // Assert
+  expect(routes).toEqual(['/things/pager'])
+})
+
+test('shows the sentence about the thing under a result and not the line of its other names, though that line is where the word first stands', () => {
+  // Arrange
+  const document = {
+    route: '/atlas/components/button',
+    title: 'Button',
+    description: 'A control that runs one action.',
+    content:
+      'A control that runs one action.\nAlso called: Push button, Command button.\nUsed for\nA button stands where a person commits to something.',
+  }
+
+  // Act
+  const shown = shownOf(document, 'button')
+
+  // Assert
+  expect(shown.excerpt).toBe(
+    'A <mark>button</mark> stands where a person commits to something.',
+  )
+})
+
+test('shows the line of other names when it is the only line that holds the word', () => {
+  // Arrange
+  const document = {
+    route: '/atlas/components/select',
+    title: 'Select',
+    description: 'A form control that opens a list of options.',
+    content:
+      'A form control that opens a list of options.\nAlso called: Dropdown, Select box.\nUsed for\nForms that need one answer.',
+  }
+
+  // Act
+  const shown = shownOf(document, 'dropdown')
+
+  // Assert
+  expect(shown.excerpt).toBe('Also called: <mark>Dropdown</mark>, Select box.')
+})
+
+test('does not show a citation or a credit while a sentence about the thing holds the word', () => {
+  // Arrange
+  const document = {
+    route: '/atlas/components/button',
+    title: 'Button',
+    description: '',
+    content:
+      'Read\nButton (The Component Gallery, Reference). Look for: the heading "Button" and the text under it.\nCheck\nThe button is at least 44 by 44 px.',
+  }
+
+  // Act
+  const shown = shownOf(document, 'button')
+
+  // Assert
+  expect(shown.excerpt).toBe('The <mark>button</mark> is at least 44 by 44 px.')
+})
+
+/**
+ * Makes the made-up meaning files of the tests below: "cat" and "feline" point along the first of two numbers, "dog"
+ * along the second, "pet" between them, and each entry has the one text for its three vectors.
+ *
+ * @param entries - Each entry's route and the one text of its vectors.
+ * @returns The parts of the files, before they are packed.
+ */
+function madeUpMeaningParts(
+  entries: readonly { route: string; text: string }[],
+) {
+  const base = {
+    bagScales: new Float32Array(0),
+    bags: new Int8Array(0),
+    dim: 2,
+    pieces: [
+      ['▁cat', -1],
+      ['▁feline', -1],
+      ['▁dog', -1],
+      ['▁pet', -1],
+    ] as const,
+    routes: [],
+    scales: new Float32Array([1 / 127, 1 / 127, 1 / 127, 1 / 127]),
+    table: new Int8Array([127, 0, 120, 30, 0, 127, 90, 90]),
+  }
+  const data = meaningDataOf(base)
+  const vectors = entries.flatMap(({ text }) =>
+    [text, text, text].map((bag) => embedMeaning(data, bag)),
+  )
+  const { rows, scales } = quantiseVectors(vectors)
+  return {
+    ...base,
+    bagScales: scales,
+    bags: rows,
+    routes: entries.map(({ route }) => route),
+  }
+}
+
+/**
+ * Makes the meaning layer's files for a made-up site, read as the dialog reads them.
+ *
+ * @param entries - The entries, each with its route and the one word its three vectors are made of.
+ * @returns The files, read as the dialog reads them.
+ */
+function madeUpMeaning(entries: readonly { route: string; text: string }[]) {
+  return parseMeaning(packMeaning(madeUpMeaningParts(entries)))
+}
+
+test('puts the entry close in meaning ahead of an entry that the words rank first, when the words tell them apart by little', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/dog', 'Dog', ['pet', 'pet']),
+    pageOf('/things/cat', 'Cat', ['pet']),
+  ]
+  const meaning = madeUpMeaning([
+    { route: '/things/dog', text: 'dog' },
+    { route: '/things/cat', text: 'cat' },
+  ])
+
+  // Act
+  const [byWords] = await searchRoutes(documents, ['feline pet'])
+  const [byMeaning] = await searchRoutes(documents, ['feline pet'], meaning)
+
+  // Assert
+  expect(byWords).toEqual(['/things/dog', '/things/cat'])
+  expect(byMeaning).toEqual(['/things/cat', '/things/dog'])
+})
+
+test('lists no entry that no word of the question found, however close its vectors are to the question', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/pet-shop', 'Pet shop', ['pet']),
+    pageOf('/things/tabby', 'Tabby', ['whiskers']),
+    pageOf('/things/hound', 'Hound', ['bark']),
+  ]
+  const meaning = madeUpMeaning([
+    { route: '/things/pet-shop', text: 'dog' },
+    { route: '/things/tabby', text: 'cat' },
+    { route: '/things/hound', text: 'dog' },
+  ])
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['feline pet'], meaning)
+
+  // Assert
+  expect(routes).toEqual(['/things/pet-shop'])
+})
+
+test('finds nothing for a sentence of little words even with the meaning layer, so that the site still says there is no match', async () => {
+  // Arrange
+  const documents = [pageOf('/things/dog', 'Dog', ['pet'])]
+  const meaning = madeUpMeaning([{ route: '/things/dog', text: 'dog' }])
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['the a of an'], meaning)
+
+  // Assert
+  expect(routes).toEqual([])
+})
+
+test('finds a page whose text has accents for a question typed without them, and a page of plain letters beside it, as the fold of ASCII text that is skipped must not hide an accent', async () => {
+  // Arrange
+  const documents = [
+    pageOf(
+      '/things/test',
+      'Test',
+      ['proof'],
+      'Die Prüfung gilt für die Straße.',
+    ),
+    pageOf(
+      '/things/plain',
+      'Plain',
+      ['proof'],
+      'The inspection holds for the street.',
+    ),
+  ]
+
+  // Act
+  const [accented] = await searchRoutes(documents, ['prufung strasse'])
+  const [plain] = await searchRoutes(documents, ['inspection street'])
+
+  // Assert
+  expect(accented).toEqual(['/things/test'])
+  expect(plain).toEqual(['/things/plain'])
+})
+
+test('indexes a word that stands many times in the text of the site the same each time, so that a page is found by it whichever page holds it first', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/first', 'First', ['hover'], 'A tip that hovers.'),
+    pageOf('/things/second', 'Second', ['hovering'], 'A tip hovering again.'),
+    pageOf('/things/third', 'Third', ['hovered'], 'Hover hover hover.'),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['hovered'])
+
+  // Assert
+  expect([...(routes ?? [])].sort()).toEqual([
+    '/things/first',
+    '/things/second',
+    '/things/third',
+  ])
+})
+
 test('puts the page that holds two of the three words of the question above a page that holds one of them in every field', async () => {
   // Arrange
   const holdsOneEverywhere = {
@@ -446,7 +873,7 @@ test('ranks a page that asks for a lower rank (search.boost below 1) below a pag
 
 test('marks the words of a result that a long question matches, and none of its little words or directions', () => {
   // Arrange
-  const text = 'The dot on the icon shows a number in a corner.'
+  const text = 'The dot on the icon sits by a number in a corner.'
 
   // Act
   const marked = markedWords(text, 'little dot on an icon showing a number')
@@ -479,7 +906,7 @@ test('marks the words that begin with a little word that is the whole of the que
 
 test('marks a finished word of the question whole and never as the letters that begin a longer word', () => {
   // Arrange
-  const text = 'A dotted line and a dot.'
+  const text = 'A dotty line and a dot.'
 
   // Act
   const marked = markedWords(text, 'dot line')
@@ -1208,4 +1635,96 @@ test('asks a Japanese name written as a compound of loan words in English as wel
 
   // Assert
   expect(routes?.[0]).toBe('/things/sheet')
+})
+
+/**
+ * Writes the files a build leaves for the search into a new folder: the index and, when given, the meaning layer's file.
+ *
+ * @param documents - The pages of the index.
+ * @param meaningEntries - The entries of the meaning layer's file; none leaves the file out.
+ * @returns The project's folder, with its `dist/`.
+ */
+function builtSiteOf(
+  documents: readonly ReturnType<typeof pageOf>[],
+  meaningEntries?: readonly { route: string; text: string }[],
+): string {
+  const root = mkdtempSync(join(tmpdir(), 'built-search-'))
+  mkdirSync(join(root, 'dist'))
+  writeFileSync(
+    join(root, 'dist', 'blume-search.json'),
+    JSON.stringify(documents),
+  )
+  // A build that wrote the layer's file leaves it beside the index, gzipped
+  if (meaningEntries !== undefined) {
+    writeFileSync(
+      join(root, 'dist', 'search-meaning.bin.gz'),
+      gzipSync(packMeaning(madeUpMeaningParts(meaningEntries))),
+    )
+  }
+  return root
+}
+
+test('reads the index and the meaning layer of a build and ranks with both as the dialog does once the layer has arrived, the one path that the proof and the development set share', async () => {
+  // Arrange
+  const root = builtSiteOf(
+    [
+      pageOf('/things/dog', 'Dog', ['pet', 'pet']),
+      pageOf('/things/cat', 'Cat', ['pet']),
+    ],
+    [
+      { route: '/things/dog', text: 'dog' },
+      { route: '/things/cat', text: 'cat' },
+    ],
+  )
+
+  // Act
+  const built = readBuiltSearch(root)
+  const [routes] = await searchRoutes(
+    built.documents,
+    ['feline pet'],
+    built.meaning,
+  )
+
+  // Assert
+  expect(built.ranking).toBe('words and meaning')
+  expect(routes).toEqual(['/things/cat', '/things/dog'])
+})
+
+test('reads the index alone for the words, as the dialog ranks until the layer has arrived, and needs no file beside it', async () => {
+  // Arrange
+  const root = builtSiteOf([
+    pageOf('/things/dog', 'Dog', ['pet', 'pet']),
+    pageOf('/things/cat', 'Cat', ['pet']),
+  ])
+
+  // Act
+  const built = readBuiltSearch(root, 'words')
+  const [routes] = await searchRoutes(
+    built.documents,
+    ['feline pet'],
+    built.meaning,
+  )
+
+  // Assert
+  expect(built.ranking).toBe('words')
+  expect(built.meaning).toBeUndefined()
+  expect(routes).toEqual(['/things/dog', '/things/cat'])
+})
+
+test('says to build first when the build left no index, and when it left no meaning layer for a ranking that needs it', () => {
+  // Arrange
+  const empty = mkdtempSync(join(tmpdir(), 'built-search-'))
+  const withoutLayer = builtSiteOf([pageOf('/things/dog', 'Dog', ['pet'])])
+
+  // Act
+  const withoutIndex = () => readBuiltSearch(empty)
+  const withoutMeaning = () => readBuiltSearch(withoutLayer)
+
+  // Assert
+  expect(withoutIndex).toThrow(
+    'dist/blume-search.json is missing: run pnpm build first.',
+  )
+  expect(withoutMeaning).toThrow(
+    'dist/search-meaning.bin.gz is missing: run pnpm build first.',
+  )
 })

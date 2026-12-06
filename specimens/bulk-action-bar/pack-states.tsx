@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from 'react'
 
+import { ArrowIcon } from '../shared/popup-icons.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
 import {
@@ -58,7 +59,7 @@ function SampleRow({
           <span className="size-5 rounded border border-dashed border-white/25" />
         ) : (
           <SampleCheckbox
-            mark={isSelected ? '✓' : undefined}
+            mark={isSelected ? 'tick' : undefined}
             pinned={isSelected ? 'checked' : 'rest'}
           />
         )}
@@ -72,8 +73,11 @@ function SampleRow({
   )
 }
 
-/** The states that every one of the five variants has: the check box, the actions, the confirmation and the empty list. */
-const SHARED_STATES: readonly NamedState[] = [
+/**
+ * The states of the check boxes, which four of the variants have: the toolbar swap, the floating bar, the sticky header and
+ * the smart select. The inspector has no check box, and names none of them.
+ */
+const CHECK_BOX_STATES: readonly NamedState[] = [
   {
     id: 'checkbox-rest',
     name: 'Check box at rest',
@@ -106,8 +110,12 @@ const SHARED_STATES: readonly NamedState[] = [
     name: 'Mixed master box',
     description:
       'The master box shows a dash while only some of the shown packs are ticked, and ticks every shown pack when it is pressed.',
-    sample: <SampleCheckbox mark="–" pinned="checked" />,
+    sample: <SampleCheckbox mark="dash" pinned="checked" />,
   },
+]
+
+/** The states of the actions, which every one of the variants has: hover, focus, press and the question Delete asks. */
+const ACTION_STATES: readonly NamedState[] = [
   {
     id: 'action-hover',
     name: 'Action hover',
@@ -140,34 +148,55 @@ const SHARED_STATES: readonly NamedState[] = [
       </div>
     ),
   },
-  {
+]
+
+/**
+ * The state of a locked pack in the selection, drawn with the row the variant has (with a check box, or without).
+ *
+ * @param row - The sample row, selected, with the tag that says it is locked.
+ * @returns The named state.
+ */
+function lockedState(row: ReactElement): NamedState {
+  return {
     id: 'locked-skipped',
     name: 'Locked pack skipped',
     description:
-      'A locked pack can be ticked, and Delete says in words that it will be left alone; the count on the button is of the packs that go.',
+      'A locked pack can be selected, and Delete says in words that it will be left alone; the count on the button is of the packs that go.',
     sample: (
       <div className="flex flex-col gap-2">
-        <SampleRow isSelected>
-          <span className={PACK_TAG_CLASS}>Locked</span>
-        </SampleRow>
+        {row}
         <p className={BAR_NOTE_CLASS}>1 pack locked will be skipped.</p>
       </div>
     ),
-  },
-  {
-    id: 'no-match',
-    name: 'Empty list',
-    description:
-      'A search that matches nothing, or a list every pack of which was deleted, gives way to a dashed box that says so.',
-    sample: <p className={EMPTY_CLASS}>No packs match.</p>,
-  },
+  }
+}
+
+/** The state of the empty list, which every one of the variants has. */
+const EMPTY_LIST_STATE: NamedState = {
+  id: 'no-match',
+  name: 'Empty list',
+  description:
+    'A search that matches nothing, or a list every pack of which was deleted, gives way to a dashed box that says so.',
+  sample: <p className={EMPTY_CLASS}>No packs match.</p>,
+}
+
+/** The states that the four variants with check boxes have in common. */
+const SHARED_STATES: readonly NamedState[] = [
+  ...CHECK_BOX_STATES,
+  ...ACTION_STATES,
+  lockedState(
+    <SampleRow isSelected>
+      <span className={PACK_TAG_CLASS}>Locked</span>
+    </SampleRow>,
+  ),
+  EMPTY_LIST_STATE,
 ]
 
 /** A sample of the swapped row: the master box, the count, the actions and the cross. */
 function SampleSwappedRow(): ReactElement {
   return (
     <div className={`${SAMPLE_BAR_CLASS} pl-2`}>
-      <SampleCheckbox mark="–" pinned="checked" />
+      <SampleCheckbox mark="dash" pinned="checked" />
       <p className={COUNT_CLASS}>3 selected</p>
       <SampleAction label="Copy to…" pinned="rest" />
       <SampleAction isDanger label="Delete 3 packs" pinned="rest" />
@@ -181,7 +210,7 @@ export const TOOLBAR_SWAP_STATES: readonly NamedState[] = [
     id: 'toolbar-rest',
     name: 'Toolbar at rest',
     description:
-      'The master box, the search and the shelf stand on one row of the same height the swapped row will have.',
+      'The master box, the search and the shelf stand in a row of the same height the swapped row will have.',
     sample: (
       <div className="flex items-center gap-2">
         <SampleCheckbox pinned="rest" />
@@ -193,7 +222,7 @@ export const TOOLBAR_SWAP_STATES: readonly NamedState[] = [
     id: 'toolbar-swapped',
     name: 'Swapped row',
     description:
-      'Ticking one pack swaps the search for the count and the actions in the same row, so that the list does not move.',
+      'Ticking one pack swaps the search for the count and the actions in the same row, at the same height: two lines below 768 px, the search over the shelf and then the count over the actions, and one line from there, so that the list does not move.',
     sample: <SampleSwappedRow />,
   },
   {
@@ -202,7 +231,7 @@ export const TOOLBAR_SWAP_STATES: readonly NamedState[] = [
     description:
       'While the search is hidden, a chip names the search and the shelf that the count belongs to.',
     sample: (
-      <span className="rounded-full border border-white/20 px-2 py-0.5 text-xs text-neutral-200">
+      <span className="rounded-full border border-white/20 px-2 py-px text-xs leading-4 text-neutral-200">
         In “oak” on Alder shelf
       </span>
     ),
@@ -263,8 +292,9 @@ export const STICKY_HEADER_STATES: readonly NamedState[] = [
     sample: (
       <div className="flex items-center gap-2 rounded-md border border-white/10 bg-neutral-950 px-2 py-2">
         <SampleCheckbox pinned="rest" />
-        <span className="text-xs font-semibold tracking-wide text-neutral-200 uppercase">
-          Name ↓
+        <span className="inline-flex items-center gap-1 text-xs font-semibold tracking-wide text-neutral-200 uppercase">
+          Name
+          <ArrowIcon className="size-3.5" direction="down" />
         </span>
         <span className="ml-auto text-xs text-neutral-300">24 packs</span>
       </div>
@@ -274,51 +304,77 @@ export const STICKY_HEADER_STATES: readonly NamedState[] = [
     id: 'header-ticked',
     name: 'Header while ticked',
     description:
-      'The same row becomes the count and the actions, and the check boxes of the rows stay in sight.',
+      'The same row becomes the count and the actions, in the same one line and the same height. Below 768 px Copy to…, Delete and Clear are icons that keep their words as their names. The check boxes of the rows stay in sight.',
     sample: <SampleSwappedRow />,
   },
   ...SHARED_STATES,
 ]
 
-/** The states of the inspector: the shared ones, the selected row, the panel, the menu and the switch. */
+/** A row of the inspector's list in a sample: no check box, a pack's name and its shelf, with the state held by classes. */
+function SampleOptionRow({
+  stateClass = '',
+  children,
+}: {
+  /** The classes that hold the row's state: the edge, the fill or the outline. */
+  readonly stateClass?: string
+  /** What ends the row, such as a tag. */
+  readonly children?: ReactNode
+}): ReactElement {
+  return (
+    <div className={`${SAMPLE_ROW_CLASS} ${stateClass}`}>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className={PACK_NAME_CLASS}>Oak timeline</span>
+        <span className={PACK_META_CLASS}>Alder shelf · Linked</span>
+      </span>
+      {children}
+    </div>
+  )
+}
+
+/**
+ * The states of the inspector. It has no check box: a pack is selected by a click, a click with a modifier, the keyboard
+ * or a tap with the switch on, and the panel says what the selection is. So it names the states of a row and of the panel,
+ * and none of a check box.
+ */
 export const INSPECTOR_STATES: readonly NamedState[] = [
+  {
+    id: 'option-hover',
+    name: 'Row under the pointer',
+    description:
+      'The pointer is over a row: it turns a little lighter. A touch screen has no hover.',
+    sample: <SampleOptionRow stateClass="bg-white/5" />,
+  },
+  {
+    id: 'option-focus',
+    name: 'Row focus',
+    description:
+      'The keyboard is on a row: a white outline runs inside it. The arrows move it, and Space adds or removes the row.',
+    sample: (
+      <SampleOptionRow stateClass="outline-2 -outline-offset-2 outline-white" />
+    ),
+  },
   {
     id: 'option-selected',
     name: 'Selected row',
     description:
-      'The list has no check boxes: a selected row is lighter and has a white edge. A click selects it alone.',
+      'A selected row is lighter and has a white edge, so that the state is never colour alone. A click selects it alone.',
+    sample: <SampleOptionRow stateClass="border-l-white bg-white/10" />,
+  },
+  {
+    id: 'modifier-click',
+    name: 'Click with a modifier',
+    description:
+      'Ctrl or Command with a click adds or removes one pack, and Shift with a click extends a range from the last pack.',
     sample: (
-      <div className={`${SAMPLE_ROW_CLASS} border-l-white bg-white/10`}>
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className={PACK_NAME_CLASS}>Oak timeline</span>
-          <span className={PACK_META_CLASS}>Alder shelf · Linked</span>
+      <span className="inline-flex items-center gap-1 text-sm text-neutral-100">
+        <kbd className="rounded-md border border-white/30 bg-neutral-800 px-2 py-1">
+          Ctrl
+        </kbd>
+        +
+        <span className="rounded-md border border-white/30 px-2 py-1">
+          click
         </span>
-      </div>
-    ),
-  },
-  {
-    id: 'inspector-several',
-    name: 'Inspector with several',
-    description:
-      'With two or more packs selected, the panel says how many, lists them with a cross each, and holds the actions.',
-    sample: (
-      <div className="flex flex-col gap-2 rounded-lg border border-white/10 bg-neutral-900 p-3">
-        <p className={COUNT_CLASS}>4 packs selected</p>
-        <p className={PACK_META_CLASS}>Across all shelves</p>
-        <SampleAction isDanger label="Delete 4 packs" pinned="rest" />
-      </div>
-    ),
-  },
-  {
-    id: 'context-menu',
-    name: 'Context menu',
-    description:
-      'A right-click, a long press or Shift+F10 on a row opens the actions at that row; a row that was not selected is selected first.',
-    sample: (
-      <div className="flex w-full flex-col rounded-xl border border-white/10 bg-neutral-900 p-1 text-sm text-neutral-100">
-        <span className="px-3 py-1.5">Copy 4 to…</span>
-        <span className="px-3 py-1.5 text-rose-300">Delete 4 packs</span>
-      </div>
+      </span>
     ),
   },
   {
@@ -334,7 +390,75 @@ export const INSPECTOR_STATES: readonly NamedState[] = [
       </span>
     ),
   },
-  ...SHARED_STATES,
+  {
+    id: 'inspector-none',
+    name: 'Panel with nothing selected',
+    description:
+      'The panel says Nothing selected and how to select. It stands beside the list from 768 px and under the list, as a sheet at the foot of the window, below.',
+    sample: (
+      <div className="flex flex-col gap-2 rounded-lg border border-white/10 bg-neutral-900 p-3">
+        <p className={PACK_NAME_CLASS}>Nothing selected</p>
+        <p className={PACK_META_CLASS}>Select a pack to see what it is.</p>
+      </div>
+    ),
+  },
+  {
+    id: 'inspector-one',
+    name: 'Panel with one pack',
+    description:
+      'The panel shows the pack: its name, its shelf and its link, with Copy to… and Delete 1 pack under them.',
+    sample: (
+      <div className="flex flex-col gap-2 rounded-lg border border-white/10 bg-neutral-900 p-3">
+        <p className={COUNT_CLASS}>Oak timeline</p>
+        <p className={PACK_META_CLASS}>Alder shelf · Linked</p>
+        <SampleAction isDanger label="Delete 1 pack" pinned="rest" />
+      </div>
+    ),
+  },
+  {
+    id: 'inspector-several',
+    name: 'Panel with several',
+    description:
+      'With two or more packs selected, the panel says how many, lists them with a cross each, and holds the actions.',
+    sample: (
+      <div className="flex flex-col gap-2 rounded-lg border border-white/10 bg-neutral-900 p-3">
+        <p className={COUNT_CLASS}>4 packs selected</p>
+        <p className={PACK_META_CLASS}>Across all shelves</p>
+        <SampleAction isDanger label="Delete 4 packs" pinned="rest" />
+      </div>
+    ),
+  },
+  {
+    id: 'inspector-sheet',
+    name: 'Panel as a sheet on a phone',
+    description:
+      'Below 768 px the panel stays at the foot of the window, over the list, so that the result of a tap is where the finger is. It is at most half the window high.',
+    sample: (
+      <div className="flex w-full flex-col gap-1 rounded-lg border border-white/10 bg-neutral-900 p-3 shadow-[0_8px_32px_rgb(0_0_0/0.7)]">
+        <p className={COUNT_CLASS}>Oak timeline</p>
+        <SampleAction label="Copy to…" pinned="rest" />
+      </div>
+    ),
+  },
+  {
+    id: 'context-menu',
+    name: 'Context menu',
+    description:
+      'A right-click, a long press or Shift+F10 on a row opens the actions at that row; a row that was not selected is selected first.',
+    sample: (
+      <div className="flex w-full flex-col rounded-xl border border-white/10 bg-neutral-900 p-1 text-sm text-neutral-100">
+        <span className="px-3 py-1.5">Copy 4 to…</span>
+        <span className="px-3 py-1.5 text-rose-300">Delete 4 packs</span>
+      </div>
+    ),
+  },
+  ...ACTION_STATES,
+  lockedState(
+    <SampleOptionRow stateClass="border-l-white bg-white/10">
+      <span className={PACK_TAG_CLASS}>Locked</span>
+    </SampleOptionRow>,
+  ),
+  EMPTY_LIST_STATE,
 ]
 
 /** The states of the smart select: the shared ones, the swapped row, the menu and the banner. */

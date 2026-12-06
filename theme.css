@@ -30,10 +30,6 @@
   --r-panel: 22px;
   --r-pill: 999px;
 
-  /* How much a tile of the Atlas enlarges a still, from its centre, so that the picture shows the part that tells the
-     area and not a whole window at a third (DESIGN.md, "A still in a tile"). */
-  --still-zoom: 1.8;
-
   /* The top bar's height. The bar itself, what sticks under it (Blume's sidebar and its contents column, the menu) and
      where a heading stops when a link scrolls to it all follow this one value. */
   --header-height: 4rem;
@@ -350,15 +346,60 @@ input[type='range'].drawn-range {
   }
 }
 
+/* The track of a floating section navigation (DESIGN.md, "Patterns", "Section track"): the system page's and an exhibition's
+   row of pills that lead to the sections of the page. The pills stand in one capsule on the third surface, 2px apart,
+   so that nothing of the page shows between them while the row floats over it; a window too narrow for all of them
+   scrolls the track inside itself, where a row of loose pills wrapped to a second row. A pill of the track has no ground
+   of its own until the pointer is on it, as a tab of the stage has none. The wrapper (`.section-nav`) is as wide as the
+   page and takes no press where the track is not; its page says where it sticks. */
+.section-nav {
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.section-nav > :is(ul, ol).section-track {
+  display: flex;
+  gap: var(--space-2);
+  max-width: 100%;
+  margin: 0;
+  padding: var(--space-6);
+  overflow-x: auto;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-panel);
+  background: var(--s3);
+  list-style: none;
+  scrollbar-width: none;
+  pointer-events: auto;
+}
+
+/* A pill keeps its own width: a row item that shrank would stand under the pill beside it, and the track scrolls instead. */
+.section-track > li {
+  flex: none;
+}
+
+.section-track a.pill {
+  background: transparent;
+  color: var(--fg-2);
+}
+
+@media (hover: hover) {
+  .section-track a.pill:hover {
+    background: var(--s4);
+    color: var(--fg);
+  }
+}
+
 /* The press: what a control does under the finger or the button, on every control of the site: a button, a tab, a
    pill drawn from a link, a select or a range the site draws, Blume's search button and "Skip to content", a row of the
-   page tree and the link to report a problem. Its face darkens. The shade is the static cue and stands for every
+   page tree, a link of the footer and the link to report a problem. Its face darkens. The shade is the static cue and stands for every
    reader, under reduced motion too; only what moves stands under `no-preference`: what is on the control gives a
    little, and the shade, the give and the fade of a hover run over one short time, so that a release in the middle of
    a press eases back and never snaps. The control itself keeps its size, because one that shrank would slip away from
    a press near its edge. The quarter turn of the page tree's chevron (a child of the summary, which Blume turns with
    `rotate`) runs over the same time. A button that takes no focus ("Leave the specimen") is one by its role. A row of
-   the search dialog (a result, an area of its miss state) is one by its place. A row of an index or a tile takes the
+   the search dialog (a result, an area of its miss state) is one by its place, and so is the name of a part on the home
+   page's stage (a link to its entry, which answered a hover and nothing more while it was pressed). A row of an index or a tile takes the
    same shade (their own style sheets). The list of controls stands here once, and the three rules nest in it. A drawn
    range's thumb is no child of the range, so its give is a rule of its own (above). */
 :is(
@@ -372,9 +413,11 @@ input[type='range'].drawn-range {
   [data-blume-search-open],
   body > a[href='#blume-content'],
   [data-blume-nav-tree] a,
+  [data-blume-footer] a,
   .entry-report,
   [data-blume-search-dialog] [role='option'],
-  [data-blume-search-miss] a
+  [data-blume-search-miss] a,
+  [data-home-parts] .home-part-name
 ) {
   &:active {
     filter: brightness(var(--press-brightness));
@@ -389,13 +432,22 @@ input[type='range'].drawn-range {
         color var(--dur-hint) ease-out,
         filter var(--dur-hint) ease-out,
         rotate var(--dur-hint) var(--ease-out),
-        scale var(--dur-hint) var(--ease-out);
+        scale var(--dur-hint) var(--ease-out),
+        text-decoration-color var(--dur-hint) ease-out;
     }
 
     &:active > * {
       scale: var(--press-scale);
     }
   }
+}
+
+/* A drawn select keeps the press's shade for as long as its picker is open. A press on a select opens the browser's own
+   picker, and Chromium then ends the select's `:active` at once (WebKit and Firefox hold it for as long as the button is
+   down), so the press of the list above never showed there: the select looked as it did under the pointer. `:open` is
+   true in the three engines from the press on, and the shade is the same token, outside the motion block. */
+select.drawn-select:open {
+  filter: brightness(var(--press-brightness));
 }
 
 /* A pill with an icon at its start has 14px before the icon and 16px after its words: the icon's own side is lighter,
@@ -560,12 +612,15 @@ body {
     min-height: 0;
   }
 
+  /* The tree's box is the one that scrolls in the menu, so a row that the keyboard brings into view stops below the two stuck
+     names here too: the drawer's own scroll padding (page-tree.css) is another scroller's. */
   [data-menu-tree] {
     flex: 1 1 auto;
     min-height: 0;
     padding-block-end: var(--space-48);
     overflow-y: auto;
     overscroll-behavior: contain;
+    scroll-padding-block-start: calc(2 * var(--tree-row));
   }
 
   /* The menu covers the whole page under the bar, so the cover Blume lays over the page to take a press outside its
@@ -575,10 +630,33 @@ body {
   }
 }
 
-/* A window too short for the sections and a stretch of tree both (a phone on its side): the whole menu scrolls
-   instead, the sections with it. */
-@media (width < 64rem) and (height < 30rem) {
+/* A window too short for the sections above a stretch of tree (a phone on its side, 844 by 390) has the two side by
+   side: the sections stand still in a column at the menu's start (MobileNav.astro and SectionLinks.astro draw it: seven
+   rows of 44px, which a window of 390px holds whole and a lower one scrolls), and the tree, in the other column, is the one box that scrolls, as it is
+   in portrait, with its names stuck at its very top. The menu's own box does not scroll and has no padding above the
+   names, where a row would show as the tree scrolls (DESIGN.md, "The frame"). */
+@media (36rem <= width < 64rem) and (height < 30rem) {
   [data-blume-nav-drawer] {
+    padding-block-start: 0;
+  }
+
+  [data-blume-nav-tree] > div:first-child {
+    flex-direction: row;
+    column-gap: var(--space-16);
+  }
+
+  [data-menu-tree] {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+/* A window that is short and too narrow for two columns (under 36rem wide: the tree would have under 140px) has the
+   whole menu scroll, the sections with it. Its padding goes to the sections (MobileNav.astro), so that no row shows
+   above the stuck names as it scrolls. */
+@media (width < 36rem) and (height < 30rem) {
+  [data-blume-nav-drawer] {
+    padding-block-start: 0;
     overflow-y: auto;
   }
 
@@ -643,6 +721,17 @@ body {
   font-size: var(--type-compact);
 }
 
+/* A name in code inside a sentence is one unit: it moves to the next line whole, where a name with hyphens broke at one
+   ("/make-interfaces-feel-" over "better", on the Changelog at 1280px), and it breaks inside only where it is wider than
+   the line. Its line height is the tighter one of code, so that the box it makes does not make the line higher. A table's
+   cell is left out: an auto-sized column that took this would shrink to one letter. */
+.prose :where(p code, li code, dd code, blockquote code):not(:where(pre code)) {
+  display: inline-block;
+  max-width: 100%;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
 #blume-content article > h1 + p.text-lg {
   max-width: 760px;
   margin-top: var(--space-16);
@@ -679,23 +768,50 @@ body {
   text-wrap: pretty;
 }
 
-/* Blume's pager (previous and next page): its arrows never shrink beside a long title (they were 8 to 15px wide at 390
-   instead of 16), a title is text to read (17px) and is never cut: it wraps instead of ending in "Recognition rather
-   than". */
+/* The page's headline is set with the plain `wrap`, not `balance` or `pretty`: balancing the lines of a name with a hyphen
+   in it breaks it at the hyphen to even them ("Hide-on-" over "scroll header"), and WebKit's `pretty` does the same,
+   where the plain wrap keeps "Hide-on-scroll" whole whenever it fits, in the three engines. A heading of a section is
+   short enough to stay balanced. */
+.prose :where(h1) {
+  text-wrap: wrap;
+}
+
+/* Blume's pager (previous and next page), in the order of the page tree (components/SitePagination.astro): its arrows
+   never shrink beside a long title (they were 8 to 15px wide at 390 instead of 16), and a title is text to read (17px)
+   that is never cut and never broken inside a word. Blume ends a title in an ellipsis from 48rem and clips it to two
+   lines below; here it wraps at every width, in as many lines as it needs, and a word breaks inside itself only where it
+   is wider than the whole card. */
 a[class*='max-w-[48%]'] > svg {
   flex-shrink: 0;
 }
 
 a[class*='max-w-[48%]'] span.font-medium {
+  display: block;
+  overflow: visible;
   font-size: var(--type-lead);
+  text-overflow: clip;
+  overflow-wrap: break-word;
+  white-space: normal;
+  -webkit-line-clamp: unset;
+  line-clamp: none;
 }
 
-@media (width < 48rem) {
-  a[class*='max-w-[48%]'] span.font-medium {
-    display: block;
-    overflow: visible;
-    -webkit-line-clamp: unset;
-    line-clamp: none;
+/* Below 40rem two cards side by side leave a title 105px at 390 (a word of 12 letters broke in two), so each card has
+   the row to itself, the page before above the page after; a pager with one card has no empty half. */
+@media (width < 40rem) {
+  nav:has(> a[class*='max-w-[48%]']) {
+    flex-direction: column;
+  }
+
+  nav:has(> a[class*='max-w-[48%]']) > a[class*='max-w-[48%]'] {
+    flex: none;
+    max-width: none;
+    /* The page after has `ms-auto` to stand at the end of a row; in a column it would shrink the card to its words */
+    margin-inline-start: 0;
+  }
+
+  nav:has(> a[class*='max-w-[48%]']) > span:empty {
+    display: none;
   }
 }
 
@@ -797,6 +913,36 @@ a[class*='max-w-[48%]'] span.font-medium {
    above that they are in the rail, and this mount stays empty): a space above them, as under the page's last block. */
 .page-actions-end:has(> [data-blume-page-actions]) {
   margin-top: var(--space-24);
+}
+
+/* The mount stands in the page's own column, as the pager under it does, and its actions are a row of that column with no
+   rule above them: Blume draws a rule and 8px of padding round the block for the dropdown it usually rides in, which here
+   made three rules in a row (the list's last row, the block's own, the pager's) with a row between. The one rule between
+   the page and the pager is the pager's. */
+.page-actions-end[data-blume-page-actions-mount] {
+  max-width: var(--container-content);
+  margin-inline: auto;
+}
+
+.page-actions-end[data-blume-page-actions-mount] > [data-blume-page-actions] {
+  padding: 0;
+  border-top: 0;
+}
+
+.page-actions-end[data-blume-page-actions-mount]
+  [data-blume-page-actions]
+  > :is(a, button) {
+  padding-inline: 0;
+}
+
+/* A list of rows that ends a page (an area's index, the licence, the Galleries) has no rule under its last row: the
+   pager draws the one rule between the page and itself, as it does on an entry page, whose last row has none either. */
+#blume-content
+  article
+  > .not-prose:last-child
+  > .link-rows:last-child
+  > li:last-child {
+  border-bottom: 0;
 }
 
 /* The search dialog's key hints, which Blume sets under 11px, at the smallest label size. */

@@ -36,12 +36,12 @@
   - heading "Line position" [level=2]
   - group "Underline":
     - text: Underline
-    - radio "● Default" [checked]
-    - text: ● Default
-    - radio "○ Lower, thicker"
-    - text: ○ Lower, thicker
-    - radio "○ No skip"
-    - text: ○ No skip
+    - radio "Default" [checked]
+    - text: Default
+    - radio "Lower, thicker"
+    - text: Lower, thicker
+    - radio "No skip"
+    - text: No skip
   - link "Pending quotes and big jobs":
     - /url: "#sp-top"
   - paragraph: offset auto, skip-ink auto

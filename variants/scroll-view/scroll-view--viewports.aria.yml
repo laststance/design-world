@@ -3,49 +3,50 @@
   - paragraph: "A scroll view is a box that shows part of content that is larger than the box. Scroll each one with a wheel, a finger or the arrow keys: Tab to a box first, then press the Up, Down, Page Down, Home or End key."
   - heading "Overflowing" [level=2]
   - region "Packing notes, overflowing":
-    - paragraph: 1. Tent, two sleeping bags and a small stove.
-    - paragraph: 2. Water for two days and a spare bottle.
-    - paragraph: 3. Rain jackets and one dry change of clothes.
-    - paragraph: 4. A map, a torch and a power bank.
-    - paragraph: 5. First aid kit and a whistle.
-    - paragraph: 6. Bread, cheese and something sweet.
-    - paragraph: 7. Rubbish bags to carry everything back.
-    - paragraph: 8. A book for the evening.
-  - paragraph: The content is taller than the box, so the box scrolls and takes a Tab stop.
+    - paragraph: 1. Tent and sleeping bags
+    - paragraph: 2. Water for two days
+    - paragraph: 3. Rain jackets, dry socks
+    - paragraph: 4. Map, torch, power bank
+    - paragraph: 5. First aid kit, whistle
+    - paragraph: 6. Bread, cheese, fruit
+    - paragraph: 7. Bags for the rubbish
+    - paragraph: 8. A book for the evening
+  - paragraph: "The content is taller than the box, so the box scrolls and takes a Tab stop. A phone or a laptop with a trackpad hides the bar until the reader scrolls, so the box shows that more waits by itself: half a row at its foot and a light edge under it, both gone once it reaches its end."
   - heading "Fits" [level=2]
-  - paragraph: 1. Tent and two sleeping bags.
-  - paragraph: 2. Water for two days.
+  - paragraph: 1. Tent and sleeping bags
+  - paragraph: 2. Water for two days
   - paragraph: "The content fits, so there is nothing to scroll: no bar, and no Tab stop."
   - heading "Bar hidden" [level=2]
   - region "Packing notes, no bar":
-    - paragraph: 1. Tent, two sleeping bags and a small stove.
-    - paragraph: 2. Water for two days and a spare bottle.
-    - paragraph: 3. Rain jackets and one dry change of clothes.
-    - paragraph: 4. A map, a torch and a power bank.
-    - paragraph: 5. First aid kit and a whistle.
-    - paragraph: 6. Bread, cheese and something sweet.
-    - paragraph: 7. Rubbish bags to carry everything back.
-  - paragraph: No bar is drawn, yet the box still scrolls. Nothing tells a person that there is more below.
+    - paragraph: 1. Tent and sleeping bags
+    - paragraph: 2. Water for two days
+    - paragraph: 3. Rain jackets, dry socks
+    - paragraph: 4. Map, torch, power bank
+    - paragraph: 5. First aid kit, whistle
+    - paragraph: 6. Bread, cheese, fruit
+    - paragraph: 7. Bags for the rubbish
+    - paragraph: 8. A book for the evening
+  - paragraph: No bar is drawn and the last row ends flush with the edge, yet the box still scrolls. Nothing tells a person that there is more below.
   - heading "Snap points" [level=2]
   - region "Trip photos, one at a time": Day 1 Day 2 Day 3 Day 4
   - paragraph: Scrolling sideways settles on the start of a card instead of between two cards.
   - heading "Scroll contained" [level=2]
   - region "Packing notes, scroll contained":
-    - paragraph: 1. Tent, two sleeping bags and a small stove.
-    - paragraph: 2. Water for two days and a spare bottle.
-    - paragraph: 3. Rain jackets and one dry change of clothes.
-    - paragraph: 4. A map, a torch and a power bank.
-    - paragraph: 5. First aid kit and a whistle.
-    - paragraph: 6. Bread, cheese and something sweet.
-    - paragraph: 7. Rubbish bags to carry everything back.
+    - paragraph: 1. Tent and sleeping bags
+    - paragraph: 2. Water for two days
+    - paragraph: 3. Rain jackets, dry socks
+    - paragraph: 4. Map, torch, power bank
+    - paragraph: 5. First aid kit, whistle
+    - paragraph: 6. Bread, cheese, fruit
+    - paragraph: 7. Bags for the rubbish
   - paragraph: At the end of this box the scroll stops here. It does not carry on to the page behind it.
   - heading "Focus (held on)" [level=2]
   - region "Packing notes, focus shown":
-    - paragraph: 1. Tent, two sleeping bags and a small stove.
-    - paragraph: 2. Water for two days and a spare bottle.
-    - paragraph: 3. Rain jackets and one dry change of clothes.
-    - paragraph: 4. A map, a torch and a power bank.
-    - paragraph: 5. First aid kit and a whistle.
-    - paragraph: 6. Bread, cheese and something sweet.
+    - paragraph: 1. Tent and sleeping bags
+    - paragraph: 2. Water for two days
+    - paragraph: 3. Rain jackets, dry socks
+    - paragraph: 4. Map, torch, power bank
+    - paragraph: 5. First aid kit, whistle
+    - paragraph: 6. Bread, cheese, fruit
   - paragraph: Tab puts a ring round the whole box. The arrow keys then scroll it.
   - paragraph: Real hover and keyboard focus work on every box above. A touch screen scrolls a box by dragging in it.

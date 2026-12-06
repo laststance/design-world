@@ -9,7 +9,8 @@
         "content/**/*.{md,mdx}",
         "content/**/meta.ts",
         "pages/**/*.astro",
-        "features/variant-files/*-endpoint.ts"
+        "features/variant-files/*-endpoint.ts",
+        "features/search-meaning/*-endpoint.ts"
       ],
       "configPatterns": ["blume.config.ts", "components.ts"],
       "entryPointRole": "runtime",
@@ -25,6 +26,7 @@
         "scripts/check-live-site.ts",
         "scripts/check-source-ledger.ts",
         "scripts/daily-rebuild.ts",
+        "scripts/make-search-meaning.ts",
         "scripts/qa-plan.ts",
         "scripts/qa-production.ts",
         "scripts/qa-record.ts",
@@ -40,17 +42,29 @@
   ],
   "ignoreDependencies": ["astro:*", "blume:*"],
   "dynamicallyLoaded": [
+    "specimens/card-grid/CatalogueGrid.tsx",
+    "specimens/list/ResourceList.tsx",
+    "specimens/dashboard/LauncherHome.tsx",
+    "specimens/holy-grail-layout/DocsThreeColumn.tsx",
+    "specimens/sidebar-layout/GroupedSidebar.tsx",
+    "specimens/sidebar-layout/HeroSourceList.tsx",
+    "specimens/sidebar-layout/TintedTabs.tsx",
     "specimens/accordion/Accordion.tsx",
     "specimens/meter/Meter.tsx",
     "specimens/menu-bar/MenuBar.tsx",
     "specimens/data-grid/EditableRecords.tsx",
     "specimens/data-table/Sortable.tsx",
+    "specimens/data-table/TabbedTable.tsx",
     "specimens/drawer/Overlay.tsx",
     "specimens/drawer/Push.tsx",
     "specimens/drawer/Inline.tsx",
     "specimens/drawer/EdgeHandle.tsx",
     "specimens/floating-navbar/InsetBar.tsx",
     "specimens/bulk-action-bar/ParcelTable.tsx",
+    "specimens/inline-validation/PasswordRules.tsx",
+    "specimens/character-counter/PerFieldLimits.tsx",
+    "specimens/error-message/BrowserBubble.tsx",
+    "specimens/error-message/TableFormErrors.tsx",
     "specimens/confirmation-page/DemoLoop.tsx",
     "specimens/confirmation-page/PendingStep.tsx",
     "specimens/bulk-action-bar/ToolbarSwap.tsx",
@@ -138,6 +152,12 @@
     "specimens/menu-bar-extra/StopPill.tsx",
     "specimens/menu-bar-extra/OverflowFold.tsx",
     "specimens/menu-bar-extra/LeadingChip.tsx",
+    "specimens/live-activity/WorkingPill.tsx",
+    "specimens/progress-bar/PinnedBar.tsx",
+    "specimens/progress-bar/SetupWait.tsx",
+    "specimens/spinner/GlyphStatus.tsx",
+    "specimens/steps/TaskResults.tsx",
+    "specimens/visibility-of-system-status/Takeover.tsx",
     "specimens/additive-animation/AdditiveAnimation.tsx",
     "specimens/hover/InputStates.tsx",
     "specimens/keyframe/KeyframeTimeline.tsx",
@@ -188,6 +208,18 @@
     "specimens/image-well/ProfilePictureWell.tsx",
     "specimens/rich-text-editor/NoteEditor.tsx",
     "specimens/anticipation/Anticipation.tsx",
+    "specimens/banner/LegalStrip.tsx",
+    "specimens/keyboard-shortcuts-dialog/TwoColumnKeycaps.tsx",
+    "specimens/modal/FrostedNewsletter.tsx",
+    "specimens/modal/YesNoSuggestion.tsx",
+    "specimens/notification-center/BellRailPanel.tsx",
+    "specimens/toast/OutlinedBadge.tsx",
+    "specimens/toast/PromoCorner.tsx",
+    "specimens/toast/UndoLinks.tsx",
+    "specimens/toggletip/TapTerm.tsx",
+    "specimens/offline-indicator/ReconnectOverlay.tsx",
+    "specimens/arc-motion/ArcMotion.tsx",
+    "specimens/bounce/Bounce.tsx",
     "specimens/dark-mode/AutoLightDark.tsx",
     "specimens/express-checkout/WalletFirstModal.tsx",
     "specimens/scheduler/WeekGrid.tsx",
@@ -199,7 +231,15 @@
     "specimens/sign-in-page/CredentialBlocks.tsx",
     "specimens/social-login/OneCard.tsx",
     "specimens/social-login/ProvidersAboveEmail.tsx",
-    "specimens/unsaved-changes-guard/SaveBar.tsx"
+    "specimens/unsaved-changes-guard/SaveBar.tsx",
+    "specimens/inline-autocomplete/CaretList.tsx",
+    "specimens/search-field/CenteredField.tsx",
+    "specimens/search-field/ExpandingField.tsx",
+    "specimens/combobox/UpwardPanel.tsx",
+    "specimens/popover/OverridesPopover.tsx",
+    "specimens/donut-chart/PaletteDonut.tsx",
+    "specimens/choice-cards/StylePicker.tsx",
+    "specimens/choice-cards/BillingBar.tsx"
   ],
   "boundaries": {
     "zones": [
@@ -212,6 +252,10 @@
           "specimens/registry-module.ts",
           "specimens/specimen-styles.ts"
         ]
+      },
+      {
+        "name": "specimen-guards",
+        "patterns": ["specimens/real-names.test.ts"]
       },
       {
         "name": "specimens",
@@ -247,6 +291,10 @@
         ]
       },
       { "from": "specimen-registry", "allow": ["specimen-registry", "lib"] },
+      {
+        "from": "specimen-guards",
+        "allow": ["specimen-guards", "specimens", "lib", "root"]
+      },
       {
         "from": "specimens",
         "allow": ["specimens", "lib", "specimen-registry"]

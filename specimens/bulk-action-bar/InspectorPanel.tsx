@@ -7,6 +7,7 @@ import {
   PACK_NAME_CLASS,
   PACK_REMOVE_CLASS,
 } from './pack-class-names.ts'
+import { CrossIcon } from './pack-icons.tsx'
 import { LINK_LABELS, packsIn, selectedPacks, SOURCES } from './pack-model.ts'
 import type { PackState } from './pack-model.ts'
 import { ClearButton, SelectionActions, sourceLabel } from './PackParts.tsx'
@@ -40,7 +41,8 @@ function shelvesSentence(state: PackState): string {
 /**
  * The inspector beside the list: it says what the selection is and what can be done to it. With nothing selected it says
  * how to select. With one pack it shows that pack. With several it says how many, lists them each with a cross that takes
- * it out of the selection, and holds the actions, with a note of the locked packs that Delete will skip.
+ * it out of the selection, and holds the actions, with a note of the locked packs that Delete will skip. Below 768 px
+ * it is a sheet at the foot of the window, so that a tap on a pack shows its result where the finger is.
  *
  * The inspector variant renders it beside its list.
  *
@@ -85,7 +87,7 @@ export function InspectorPanel({
           <p className={PACK_META_CLASS}>{shelvesSentence(state)}</p>
           <ul
             aria-label="Selected packs"
-            className="flex max-h-56 flex-col overflow-y-auto"
+            className="flex flex-col md:max-h-56 md:overflow-y-auto"
           >
             {chosen.map((pack) => (
               <li
@@ -101,7 +103,7 @@ export function InspectorPanel({
                   }}
                   type="button"
                 >
-                  ✕
+                  <CrossIcon className="size-3.5" />
                 </button>
               </li>
             ))}
@@ -110,8 +112,8 @@ export function InspectorPanel({
       )}
       <div className="flex flex-wrap items-center gap-2">
         <SelectionActions dispatch={dispatch} state={state} />
+        <ClearButton dispatch={dispatch} />
       </div>
-      <ClearButton dispatch={dispatch} />
     </section>
   )
 }

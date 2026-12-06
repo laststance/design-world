@@ -136,6 +136,9 @@ test('each internal of Blume the site uses is imported by one file of the site, 
     'blume/components/layout/PageActions.astro': [
       'features/page-actions/PageActionsRow.astro',
     ],
+    'blume/components/layout/Pagination.astro': [
+      'components/SitePagination.astro',
+    ],
     'blume/components/layout/RootLayout.astro': ['components/SiteLayout.astro'],
     'blume/components/layout/Search.astro': ['components/SiteHeader.astro'],
     'blume/components/layout/TableOfContents.astro': [
@@ -143,6 +146,7 @@ test('each internal of Blume the site uses is imported by one file of the site, 
     ],
     'blume/components/layout/search/types.ts': ['lib/blume-search.ts'],
     'blume/core/frontmatter.ts': ['lib/catalog.ts'],
+    'blume/search/meaning.ts': ['lib/search-meaning.ts'],
     'blume/search/orama-index.ts': ['lib/blume-search.ts'],
     'blume/theme/fonts.ts': ['blume.config.ts'],
     'blume:data': ['lib/blume-data.ts'],

@@ -2,9 +2,7 @@
   <div class="phone">
     <div class="top"><h1>Routines by weekday</h1></div>
     <div class="body tight">
-      <p class="sub" style="padding: 0 10px">
-        Choose the days each task is added. Today is Wednesday.
-      </p>
+      <p class="sub">Choose the days each task is added. Today is Wednesday.</p>
       <div class="card grid">
         <fieldset class="g">
           <legend>Reading</legend>
@@ -176,10 +174,10 @@
         </dd>
       </div>
       <div class="s">
-        <dt>Hover and focus</dt>
+        <dt>Hover, press and focus</dt>
         <dd>
-          A square brightens its edge under the pointer; a blue ring stands off
-          it while the keyboard is on it.
+          A square brightens its edge under the pointer and darkens while it is
+          pressed; a blue ring stands off it while the keyboard is on it.
         </dd>
       </div>
     </dl>
@@ -364,22 +362,31 @@
     height: 20px;
     border-radius: 50%;
     background: #d4d7de;
+    transform-origin: 0 50%;
   }
   .sp .sw:has(input:checked) .track {
     border-color: #6ee7b7;
     background: #14532d;
   }
   .sp .sw:has(input:checked) .track::after {
-    left: 24px;
+    transform: translateX(20px);
     background: #6ee7b7;
+  }
+  .sp .sw:active .track::after {
+    transform: scaleX(1.2);
+  }
+  .sp .sw:has(input:checked):active .track::after {
+    transform: translateX(16px) scaleX(1.2);
   }
   .sp .sw:has(input:focus-visible) .track,
   .sp .chk:has(input:focus-visible) .box {
     outline: 3px solid #7cb7ff;
     outline-offset: 3px;
   }
-  .sp .sw:hover .track {
-    border-color: #b8bdc9;
+  @media (hover: hover) {
+    .sp .sw:hover .track {
+      border-color: #b8bdc9;
+    }
   }
   .sp .chk {
     position: relative;
@@ -411,11 +418,29 @@
     border-color: #6ee7b7;
     background: #6ee7b7;
   }
-  .sp .chk:has(input:checked) .box::after {
-    content: '✓';
+  .sp .box::after {
+    content: '';
+    width: 6px;
+    height: 12px;
+    margin-top: -3px;
+    border: solid currentColor;
+    border-width: 0 3px 3px 0;
+    transform: rotate(45deg);
+    opacity: 0;
   }
-  .sp .chk:hover .box {
-    border-color: #d4d7de;
+  .sp .chk:has(input:checked) .box::after {
+    opacity: 1;
+  }
+  @media (hover: hover) {
+    .sp .chk:hover .box {
+      border-color: #d4d7de;
+    }
+  }
+  .sp .chk:active .box {
+    background: #3a3f4b;
+  }
+  .sp .chk:has(input:checked):active .box {
+    background: #4cc79a;
   }
   .sp .on,
   .sp .sel-only {
@@ -469,8 +494,13 @@
   .sp .primary::-webkit-details-marker {
     display: none;
   }
-  .sp .primary:hover {
-    background: #1b6b3a;
+  @media (hover: hover) {
+    .sp .primary:hover {
+      background: #1b6b3a;
+    }
+  }
+  .sp .primary:active {
+    background: #0f3d21;
   }
   .sp .primary:focus-visible {
     outline: 3px solid #7cb7ff;
@@ -489,13 +519,46 @@
     font-size: 0.8125rem;
     color: #b8bdc9;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes sp-in {
+      from {
+        opacity: 0;
+      }
+    }
+    .sp .track {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out;
+    }
+    .sp .track::after {
+      transition:
+        transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+        background-color 150ms ease-out;
+    }
+    .sp .box {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out;
+    }
+    .sp .box::after {
+      transition: opacity 150ms ease-out;
+    }
+    .sp .primary {
+      transition: background-color 150ms ease-out;
+    }
+  }
 
   .sp .grid {
     display: grid;
     gap: 0;
   }
+  /* One left edge: the title, the introduction, the task names, the squares and the notes all start at the same
+     inset, and the squares end at the introduction's right edge. */
+  .sp .top {
+    padding: 0 8px;
+  }
   .sp .body.tight {
-    padding: 12px 4px 16px;
+    padding: 12px 8px 16px;
   }
   .sp .card.grid {
     border: 0;
@@ -513,14 +576,32 @@
   .sp fieldset.g legend {
     float: left;
     width: 100%;
-    padding: 0 4px 6px;
+    padding: 0 0 6px;
     font-weight: 600;
   }
+  /* Seven squares of 44px (or more) stand in one row where the frame is 336px wide or wider; in a narrower window the
+     squares keep their size and stand in two rows. */
   .sp .days {
     clear: both;
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: 2px;
+  }
+  @media (max-width: 20.99rem) {
+    .sp .days {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  /* A window that cannot hold the frame and seven squares of 44px (the stage on a phone, 342px) lets the frame run to
+     the window's edges: the frame's own border and rounded corners are no part of the idea. */
+  @media (max-width: 24.25rem) {
+    .sp .phone {
+      width: calc(100% + 48px);
+      max-width: none;
+      margin-inline: -24px;
+      border-inline-width: 0;
+      border-radius: 0;
+    }
   }
   .sp .day {
     position: relative;
@@ -535,8 +616,13 @@
     font-size: 0.75rem;
     cursor: pointer;
   }
-  .sp .day:hover {
-    border-color: #d4d7de;
+  @media (hover: hover) {
+    .sp .day:hover {
+      border-color: #d4d7de;
+    }
+  }
+  .sp .day:active {
+    background: #1d2129;
   }
   .sp .day:has(input:checked) {
     border-color: #6ee7b7;
@@ -549,7 +635,7 @@
     outline-offset: 2px;
   }
   .sp .nx {
-    padding: 8px 4px 0;
+    padding: 8px 0 0;
     color: #b8bdc9;
     font-size: 0.8125rem;
   }
@@ -563,13 +649,12 @@
   .sp fieldset.g:not(:has(.thu input:checked)) .nx .n {
     display: inline;
   }
-  .sp .head7 {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 3px;
-    padding: 10px 10px 0;
-    color: #b8bdc9;
-    font-size: 0.6875rem;
-    text-align: center;
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .day {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out;
+    }
   }
 </style>

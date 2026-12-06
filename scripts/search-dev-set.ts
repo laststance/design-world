@@ -3,7 +3,7 @@
  * first three results (the goal of `PRODUCT_GOAL.md` is 95 %), for all questions, for each language and for each area,
  * and each miss.
  *
- * Run it with `pnpm search:dev` after `pnpm build`: it reads the `dist/blume-search.json` that build writes, builds the
+ * Run it with `pnpm search:dev` after `pnpm build`: it reads the `dist/blume-search.json` that build writes ({@link readBuiltSearch}, which `pnpm search:proof` calls too), builds the
  * index with Blume's own functions (`lib/blume-search.ts`) and ranks each question as a reader's browser does. It
  * changes no file. The questions are in `lib/search-dev-questions.json` (the first set, tuned on),
  * `lib/search-fresh-questions.json` (fresh questions, written from the title and the area of each entry alone, read
@@ -13,6 +13,10 @@
  * `lib/search-names-questions.json` (the Japanese names of plain parts that a reviewer typed alone); their rules are in
  * `lib/search-dev-set.ts`. The report counts each file as a group.
  *
+ * It ranks as a reader's browser does once it has fetched the meaning layer: the words' order fused with the entries'
+ * closeness in meaning (`dist/search-meaning.bin.gz`, which the build writes). `pnpm search:dev --words` ranks by the
+ * words alone, as the dialog does until the layer arrives.
+ *
  * `pnpm search:dev --held` asks the held-aside questions of `lib/search-held-questions.json` instead and prints counts
  * alone, with no question and no miss: that set is never read while tuning, and is asked once, at the end of a piece
  * of work, for the number that forecasts a frozen proof.
@@ -20,9 +24,9 @@
  * It exits with 1 when the first-three rate of all questions is under 95 %, so that a run can serve as a gate once the
  * ranking reaches it.
  */
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 
-import { searchRoutes } from '../lib/blume-search.ts'
+import { readBuiltSearch, searchRoutes } from '../lib/blume-search.ts'
 import { entryById, loadCatalog } from '../lib/catalog.ts'
 import {
   formatReport,
@@ -30,9 +34,6 @@ import {
   rankQuestions,
   rateWithin,
 } from '../lib/search-dev-set.ts'
-
-/** Where the build writes the index the search box reads. */
-const SEARCH_INDEX = 'dist/blume-search.json'
 
 /** The share of questions, in percent, that must find their entry in the first three results. */
 const GOAL_PERCENT = 95
@@ -50,17 +51,23 @@ const TUNED_FILES = [
 /** The file of the questions held aside. */
 const HELD_FILE = 'lib/search-held-questions.json'
 
-// Without a build there is no index to ask
-if (!existsSync(SEARCH_INDEX)) {
-  console.error(`${SEARCH_INDEX} is missing: run pnpm build first.`)
-  process.exit(2)
-}
-
 const isHeld = process.argv.includes('--held')
+// The words alone, as the dialog ranks until the meaning layer has been fetched; otherwise the layer is read from the build
+const wordsOnly = process.argv.includes('--words')
+// The index and the meaning layer's file of the build, read as `pnpm search:proof` reads them
+const built = (() => {
+  try {
+    return readBuiltSearch(
+      process.cwd(),
+      wordsOnly ? 'words' : 'words and meaning',
+    )
+  } catch (error) {
+    // Without a build there is nothing to ask
+    console.error(error instanceof Error ? error.message : String(error))
+    return process.exit(2)
+  }
+})()
 const catalog = loadCatalog()
-const documents: Parameters<typeof searchRoutes>[0] = JSON.parse(
-  readFileSync(SEARCH_INDEX, 'utf8'),
-)
 const questionsOfFile = (isHeld ? [HELD_FILE] : TUNED_FILES).map((file) => ({
   // The group of a question is the file it comes from, without its folder and its ending
   group: file.replace(/^lib\/search-|-questions\.json$/gu, ''),
@@ -73,8 +80,9 @@ const groups = new Map(
   ),
 )
 const results = await searchRoutes(
-  documents,
+  built.documents,
   questions.map((question) => question.question),
+  built.meaning,
 )
 const ranked = rankQuestions(
   questions,

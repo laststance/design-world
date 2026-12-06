@@ -1,0 +1,14 @@
+{
+  "id": "form--personal-details-step",
+  "entry": "form",
+  "title": "Personal details step",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Asks for what the card will print and says so: the capitals are made for the reader with a warning to check them, and the consent stands right above the one button that gives it.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "form/personal-details.html",
+  "sourceHash": "312c2237b8170ba74e8b79ad077081222352f90fc942e008e6999f2b7149c6fe"
+}

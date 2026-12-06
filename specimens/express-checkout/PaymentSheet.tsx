@@ -32,6 +32,8 @@ import {
   CHECKOUT_METHOD_CLASS,
   CHECKOUT_METHODS_CLASS,
   CHECKOUT_MORE_CLASS,
+  CHECKOUT_MORE_PANEL_CLASS,
+  CHECKOUT_MORE_PANEL_SUBJECT,
   CHECKOUT_PAY_CLASS,
   CHECKOUT_RADIO_DOT_CLASS,
   CHECKOUT_RADIO_MARK_CLASS,
@@ -194,20 +196,25 @@ export function PaymentSheet({
               <path d="M6 9l6 6 6-6" />
             </svg>
           </Collapsible.Trigger>
-          <Collapsible.Panel className="flex flex-col gap-2 pb-2">
-            {OTHER_WALLETS.map((wallet) => (
-              <WalletButton
-                isBusy={isBusy}
-                key={wallet.id}
-                onPress={(chosen) => {
-                  dispatch({ type: 'wallet', wallet: chosen })
-                }}
-                wallet={wallet}
-              />
-            ))}
-            <p className="text-center text-xs text-neutral-700">
-              Wallets that this device cannot use are not shown.
-            </p>
+          <Collapsible.Panel
+            className={CHECKOUT_MORE_PANEL_CLASS}
+            {...CHECKOUT_MORE_PANEL_SUBJECT}
+          >
+            <div className="flex flex-col gap-2 px-1 pt-1 pb-2">
+              {OTHER_WALLETS.map((wallet) => (
+                <WalletButton
+                  isBusy={isBusy}
+                  key={wallet.id}
+                  onPress={(chosen) => {
+                    dispatch({ type: 'wallet', wallet: chosen })
+                  }}
+                  wallet={wallet}
+                />
+              ))}
+              <p className="text-center text-xs text-neutral-700">
+                Wallets that this device cannot use are not shown.
+              </p>
+            </div>
           </Collapsible.Panel>
         </Collapsible.Root>
       </div>

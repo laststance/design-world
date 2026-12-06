@@ -5,6 +5,7 @@ import { z } from 'zod'
 
 import type { Entry } from './catalog.ts'
 import { ENTRY_ID } from './schemas.ts'
+import { RANKINGS, type Ranking } from './search-ranking.ts'
 
 /**
  * The file the search proof's questions are kept in, from the project's root. It is data, written by hand and read by
@@ -371,6 +372,8 @@ const GROUP_TOTALS = z.strictObject({
 const SEARCH_PROOF = z.strictObject({
   topRanks: z.literal(TOP_RANKS),
   requiredHitPercent: z.literal(REQUIRED_HIT_PERCENT),
+  /** How the questions were ranked: the proof counts for the box only when it was ranked as the box ranks. */
+  ranking: z.enum(RANKINGS),
   totals: z.strictObject({
     /** The entries on the site when the questions were asked. */
     liveEntries: z.number().int().nonnegative(),
@@ -421,6 +424,7 @@ function totalsOf(results: readonly QuestionResult[]): {
  * `scripts/search-proof.ts` calls it with the routes {@link searchRoutes} (`lib/blume-search.ts`) gives for the
  * questions; tests call it with routes written by hand.
  *
+ * @param options.ranking - How the search ranked the questions ({@link readBuiltSearch} says).
  * @param options.liveEntries - How many entries are on the site.
  * @param options.indexedPages - How many pages the search index holds.
  * @param options.pending - How many questions wait for their entry.
@@ -432,11 +436,12 @@ function totalsOf(results: readonly QuestionResult[]): {
  *
  * @example
  * ```ts
- * proofOf({ liveEntries: 1, indexedPages: 2, pending: 0, questions: [badgeQuestion], addressOf: new Map([['badge', '/atlas/components/badge']]), routesOf: [['/atlas/components/badge']] }).totals.hitRate
+ * proofOf({ ranking: 'words and meaning', liveEntries: 1, indexedPages: 2, pending: 0, questions: [badgeQuestion], addressOf: new Map([['badge', '/atlas/components/badge']]), routesOf: [['/atlas/components/badge']] }).totals.hitRate
  * // => 1
  * ```
  */
 export function proofOf(options: {
+  readonly ranking: Ranking
   readonly liveEntries: number
   readonly indexedPages: number
   readonly pending: number
@@ -444,8 +449,15 @@ export function proofOf(options: {
   readonly addressOf: ReadonlyMap<string, string>
   readonly routesOf: readonly (readonly string[])[]
 }): SearchProof {
-  const { liveEntries, indexedPages, pending, questions, addressOf, routesOf } =
-    options
+  const {
+    ranking,
+    liveEntries,
+    indexedPages,
+    pending,
+    questions,
+    addressOf,
+    routesOf,
+  } = options
   // One answer for each question, or a result would be paired with the wrong question
   if (routesOf.length !== questions.length) {
     throw new Error(
@@ -474,6 +486,7 @@ export function proofOf(options: {
   return {
     topRanks: TOP_RANKS,
     requiredHitPercent: REQUIRED_HIT_PERCENT,
+    ranking,
     totals: {
       liveEntries,
       indexedPages,

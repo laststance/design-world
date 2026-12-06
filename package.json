@@ -15,6 +15,7 @@
     "specimens:record": "pnpm build && jiti scripts/record-specimens.ts",
     "keywords:fix": "jiti scripts/fix-keywords.ts",
     "search:proof": "SITE_URL= VERCEL= pnpm build && jiti scripts/search-proof.ts",
+    "meaning:make": "jiti scripts/make-search-meaning.ts",
     "names:check": "jiti scripts/check-japanese-names.ts",
     "writing:fix": "jiti scripts/fix-writing.ts",
     "changelog:draft": "jiti scripts/changelog-draft.ts",
@@ -49,7 +50,6 @@
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
-    "@fontsource/albert-sans": "5.3.0",
     "@fontsource/geist-mono": "5.3.0",
     "blume": "2.2.7",
     "react": "19.3.1",
@@ -59,6 +59,7 @@
   },
   "devDependencies": {
     "@eslint/compat": "2.1.1",
+    "@fontsource/albert-sans": "5.3.0",
     "@playwright/test": "1.65.1",
     "@types/node": "24.19.4",
     "@types/react": "19.3.3",

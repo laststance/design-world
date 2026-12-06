@@ -1,0 +1,14 @@
+{
+  "id": "visibility-of-system-status--agent-takeover-cues",
+  "entry": "visibility-of-system-status",
+  "title": "Agent at work, person can take over",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Four cues say an agent is working and none blocks the person: a bar with Cancel, a tinted frame, a label that names the step, and a hint that a click takes control.",
+  "platform": "web",
+  "movesByItself": true,
+  "stillState": "closed",
+  "specimen": "visibility-of-system-status/Takeover.tsx",
+  "sourceHash": "daf3a5ab65a6bd85f962b143b253d5426a751321a167a8a52afe91381d670e6d"
+}

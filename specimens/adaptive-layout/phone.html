@@ -137,10 +137,10 @@
   <section class="cell wide">
     <h2 class="state">Between thresholds</h2>
     <p class="note">
-      Android's window size classes split the width at 600 dp and 840 dp:
-      compact below 600, medium from 600, expanded from 840. A responsive layout
-      stretches one arrangement across every width. An adaptive layout holds one
-      of a few drawn arrangements until the next threshold.
+      A phone toolkit's window size classes split the width at 600 dp and 840
+      dp: compact below 600, medium from 600, expanded from 840. A responsive
+      layout stretches one arrangement across every width. An adaptive layout
+      holds one of a few drawn arrangements until the next threshold.
     </p>
     <div class="thr" aria-hidden="true">
       <p class="cap">Responsive: one arrangement, stretched</p>
@@ -769,5 +769,17 @@
     padding: 10px 12px;
     border: 1px solid #4a4a4a;
     border-radius: 8px;
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.pick {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
   }
 </style>

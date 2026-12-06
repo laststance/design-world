@@ -30,6 +30,9 @@ const LONG_PRESS_MS = 700
 /** The state that a specimen that starts open is asked to start in instead, so that a test opens it itself. */
 const CLOSED = '?state=closed'
 
+/** The state that a specimen whose variant starts closed is asked to start in instead: its overlay is out on arrival. */
+const OPEN = '?state=open'
+
 /**
  * Opens a specimen and waits until its island has run.
  *
@@ -365,33 +368,35 @@ test.describe('the listbox, Choices', () => {
     ])
   })
 
-  test('on a phone a tap works the lists, every option is at least 44 px tall and no target is too small', async ({
-    baseURL,
-  }) => {
-    // Arrange
-    const phone = await openOnPhone(baseURL, PAGES.listbox)
-    const { page } = phone
+  test(
+    'on a phone a tap works the lists, every option is at least 44 px tall and no target is too small',
+    { tag: '@chromium' },
+    async ({ baseURL }) => {
+      // Arrange
+      const phone = await openOnPhone(baseURL, PAGES.listbox)
+      const { page } = phone
 
-    // Act
-    await page
-      .getByRole('listbox', { name: 'Reminder sound' })
-      .getByRole('option', { name: 'Ember' })
-      .tap()
-    await page
-      .getByRole('listbox', { name: 'Notify me about' })
-      .getByRole('option', { name: 'Reminders' })
-      .tap()
-    const heights = await heightsOf(page.getByRole('option'))
-    const areas = await measureHitAreas(page.locator('html'))
+      // Act
+      await page
+        .getByRole('listbox', { name: 'Reminder sound' })
+        .getByRole('option', { name: 'Ember' })
+        .tap()
+      await page
+        .getByRole('listbox', { name: 'Notify me about' })
+        .getByRole('option', { name: 'Reminders' })
+        .tap()
+      const heights = await heightsOf(page.getByRole('option'))
+      const areas = await measureHitAreas(page.locator('html'))
 
-    // Assert
-    await expect(statusLine(page)).toContainText(
-      'Notify me about: Mentions, Reminders, Security alerts',
-    )
-    expect(Math.min(...heights)).toBeGreaterThanOrEqual(FINGER_PX)
-    expect(areas.filter((area) => !area.isEnough)).toEqual([])
-    await phone.close()
-  })
+      // Assert
+      await expect(statusLine(page)).toContainText(
+        'Notify me about: Mentions, Reminders, Security alerts',
+      )
+      expect(Math.min(...heights)).toBeGreaterThanOrEqual(FINGER_PX)
+      expect(areas.filter((area) => !area.isEnough)).toEqual([])
+      await phone.close()
+    },
+  )
 })
 
 test.describe('the tree grid, Project tasks', () => {
@@ -554,31 +559,33 @@ test.describe('the tree grid, Project tasks', () => {
     expect(await grid.locator('[tabindex="0"]').count()).toBe(1)
   })
 
-  test('on a phone a tap on a chevron opens a row, a tap on a row chooses it, and every target is at least 44 px', async ({
-    baseURL,
-  }) => {
-    // Arrange
-    const phone = await openOnPhone(baseURL, PAGES.treeGrid)
-    const { page } = phone
-    const grid = page.getByRole('treegrid')
+  test(
+    'on a phone a tap on a chevron opens a row, a tap on a row chooses it, and every target is at least 44 px',
+    { tag: '@chromium' },
+    async ({ baseURL }) => {
+      // Arrange
+      const phone = await openOnPhone(baseURL, PAGES.treeGrid)
+      const { page } = phone
+      const grid = page.getByRole('treegrid')
 
-    // Act
-    await grid.getByRole('button', { name: 'Open Design the page' }).tap()
-    await taskRow(page, 'Hero artwork').tap()
-    const areas = await measureHitAreas(page.locator('html'))
-    const rowHeights = await heightsOf(
-      grid.getByRole('row').filter({ has: page.getByRole('rowheader') }),
-    )
+      // Act
+      await grid.getByRole('button', { name: 'Open Design the page' }).tap()
+      await taskRow(page, 'Hero artwork').tap()
+      const areas = await measureHitAreas(page.locator('html'))
+      const rowHeights = await heightsOf(
+        grid.getByRole('row').filter({ has: page.getByRole('rowheader') }),
+      )
 
-    // Assert
-    await expect(taskRow(page, 'Hero artwork')).toHaveAttribute(
-      'aria-selected',
-      'true',
-    )
-    expect(Math.min(...rowHeights)).toBeGreaterThanOrEqual(FINGER_PX)
-    expect(areas.filter((area) => !area.isEnough)).toEqual([])
-    await phone.close()
-  })
+      // Assert
+      await expect(taskRow(page, 'Hero artwork')).toHaveAttribute(
+        'aria-selected',
+        'true',
+      )
+      expect(Math.min(...rowHeights)).toBeGreaterThanOrEqual(FINGER_PX)
+      expect(areas.filter((area) => !area.isEnough)).toEqual([])
+      await phone.close()
+    },
+  )
 })
 
 test.describe('the action list, Project actions', () => {
@@ -698,26 +705,30 @@ test.describe('the action list, Project actions', () => {
     ).toHaveAttribute('aria-selected', 'true')
   })
 
-  test('on a phone a tap runs a command, every item is at least 44 px tall and no target is too small', async ({
-    baseURL,
-  }) => {
-    // Arrange
-    const phone = await openOnPhone(baseURL, PAGES.actionList)
-    const { page } = phone
+  test(
+    'on a phone a tap runs a command, every item is at least 44 px tall and no target is too small',
+    { tag: '@chromium' },
+    async ({ baseURL }) => {
+      // Arrange
+      const phone = await openOnPhone(baseURL, PAGES.actionList)
+      const { page } = phone
 
-    // Act
-    await page.getByRole('button', { name: /^Invite people/u }).tap()
-    const heights = await heightsOf(page.getByRole('list').getByRole('button'))
-    const areas = await measureHitAreas(page.locator('html'))
+      // Act
+      await page.getByRole('button', { name: /^Invite people/u }).tap()
+      const heights = await heightsOf(
+        page.getByRole('list').getByRole('button'),
+      )
+      const areas = await measureHitAreas(page.locator('html'))
 
-    // Assert
-    await expect(statusLine(page)).toContainText(
-      'The invite box would open here.',
-    )
-    expect(Math.min(...heights)).toBeGreaterThanOrEqual(FINGER_PX)
-    expect(areas.filter((area) => !area.isEnough)).toEqual([])
-    await phone.close()
-  })
+      // Assert
+      await expect(statusLine(page)).toContainText(
+        'The invite box would open here.',
+      )
+      expect(Math.min(...heights)).toBeGreaterThanOrEqual(FINGER_PX)
+      expect(areas.filter((area) => !area.isEnough)).toEqual([])
+      await phone.close()
+    },
+  )
 })
 
 test.describe('the menu, Edit', () => {
@@ -865,32 +876,34 @@ test.describe('the menu, Edit', () => {
     await expect(statusLine(page)).toContainText('Text size is large.')
   })
 
-  test('on a phone a tap on Edit opens the menu, every item is at least 44 px tall, and a tap on Clear note empties the note', async ({
-    baseURL,
-  }) => {
-    // Arrange
-    const phone = await openOnPhone(baseURL, `${PAGES.menu}${CLOSED}`)
-    const { page } = phone
+  test(
+    'on a phone a tap on Edit opens the menu, every item is at least 44 px tall, and a tap on Clear note empties the note',
+    { tag: '@chromium' },
+    async ({ baseURL }) => {
+      // Arrange
+      const phone = await openOnPhone(baseURL, `${PAGES.menu}${CLOSED}`)
+      const { page } = phone
 
-    // Act
-    // The popup eases in over a moment, and its boxes are not final until it ends: this reader has no easing
-    await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.getByRole('button', { name: 'Edit' }).tap()
-    await expect(page.locator('[data-starting-style]')).toHaveCount(0)
-    await settle(page)
-    const heights = await heightsOf(
-      page.locator('[role="menuitem"], [role="menuitemcheckbox"]'),
-    )
-    const areas = await measureHitAreas(page.locator('[role="menu"]').first())
-    await page.getByRole('menuitem', { name: 'Clear note' }).tap()
+      // Act
+      // The popup eases in over a moment, and its boxes are not final until it ends: this reader has no easing
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.getByRole('button', { name: 'Edit' }).tap()
+      await expect(page.locator('[data-starting-style]')).toHaveCount(0)
+      await settle(page)
+      const heights = await heightsOf(
+        page.locator('[role="menuitem"], [role="menuitemcheckbox"]'),
+      )
+      const areas = await measureHitAreas(page.locator('[role="menu"]').first())
+      await page.getByRole('menuitem', { name: 'Clear note' }).tap()
 
-    // Assert
-    expect(heights.length).toBeGreaterThan(0)
-    expect(Math.min(...heights)).toBeGreaterThanOrEqual(FINGER_PX)
-    expect(areas.filter((area) => !area.isEnough)).toEqual([])
-    await expect(page.getByText('The note is empty.')).toBeVisible()
-    await phone.close()
-  })
+      // Assert
+      expect(heights.length).toBeGreaterThan(0)
+      expect(Math.min(...heights)).toBeGreaterThanOrEqual(FINGER_PX)
+      expect(areas.filter((area) => !area.isEnough)).toEqual([])
+      await expect(page.getByText('The note is empty.')).toBeVisible()
+      await phone.close()
+    },
+  )
 })
 
 test.describe('the app shortcut, Home screen', () => {
@@ -898,7 +911,8 @@ test.describe('the app shortcut, Home screen', () => {
     page,
   }) => {
     // Arrange
-    await openSpecimen(page, PAGES.appShortcut)
+    // The page's own start is closed (its variant says so); the open state is asked for by its address
+    await openSpecimen(page, `${PAGES.appShortcut}${OPEN}`)
 
     // Act
     const items = page.getByRole('menuitem')
@@ -1018,91 +1032,97 @@ test.describe('the app shortcut, Home screen', () => {
     )
   })
 
-  test('a long press with a finger opens the shortcuts under it without opening the app, and a tap on a shortcut opens the app inside it', async ({
-    baseURL,
-  }) => {
-    // Arrange
-    const phone = await openOnPhone(baseURL, `${PAGES.appShortcut}${CLOSED}`)
-    const { page } = phone
-    const beacon = page.getByRole('button', { name: /Beacon/u })
-    const box = await beacon.boundingBox()
-    const client = await page.context().newCDPSession(page)
-    const point = {
-      x: (box?.x ?? 0) + (box?.width ?? 0) / 2,
-      y: (box?.y ?? 0) + (box?.height ?? 0) / 2,
-    }
+  test(
+    'a long press with a finger opens the shortcuts under it without opening the app, and a tap on a shortcut opens the app inside it',
+    { tag: '@chromium' },
+    async ({ baseURL }) => {
+      // Arrange
+      const phone = await openOnPhone(baseURL, `${PAGES.appShortcut}${CLOSED}`)
+      const { page } = phone
+      const beacon = page.getByRole('button', { name: /Beacon/u })
+      const box = await beacon.boundingBox()
+      const client = await page.context().newCDPSession(page)
+      const point = {
+        x: (box?.x ?? 0) + (box?.width ?? 0) / 2,
+        y: (box?.y ?? 0) + (box?.height ?? 0) / 2,
+      }
 
-    // Act
-    await client.send('Input.dispatchTouchEvent', {
-      type: 'touchStart',
-      touchPoints: [point],
-    })
-    await page.waitForTimeout(LONG_PRESS_MS)
-    await client.send('Input.dispatchTouchEvent', {
-      type: 'touchEnd',
-      touchPoints: [],
-    })
-    await expect(page.getByRole('menu')).toBeVisible()
-    const heights = await heightsOf(page.getByRole('menuitem'))
-    await page.getByRole('menuitem', { name: /^Unread/u }).tap()
+      // Act
+      await client.send('Input.dispatchTouchEvent', {
+        type: 'touchStart',
+        touchPoints: [point],
+      })
+      await page.waitForTimeout(LONG_PRESS_MS)
+      await client.send('Input.dispatchTouchEvent', {
+        type: 'touchEnd',
+        touchPoints: [],
+      })
+      await expect(page.getByRole('menu')).toBeVisible()
+      const heights = await heightsOf(page.getByRole('menuitem'))
+      await page.getByRole('menuitem', { name: /^Unread/u }).tap()
 
-    // Assert
-    expect(Math.min(...heights)).toBeGreaterThanOrEqual(FINGER_PX)
-    await expect(statusLine(page)).toContainText(
-      'Beacon opened straight on "Unread". Its start screen was skipped.',
-    )
-    await phone.close()
-  })
+      // Assert
+      expect(Math.min(...heights)).toBeGreaterThanOrEqual(FINGER_PX)
+      await expect(statusLine(page)).toContainText(
+        'Beacon opened straight on "Unread". Its start screen was skipped.',
+      )
+      await phone.close()
+    },
+  )
 
-  test('a short tap on an icon opens the app and no menu, and a finger that moves before half a second opens no menu', async ({
-    baseURL,
-  }) => {
-    // Arrange
-    const phone = await openOnPhone(baseURL, `${PAGES.appShortcut}${CLOSED}`)
-    const { page } = phone
-    const client = await page.context().newCDPSession(page)
-    const beacon = page.getByRole('button', { name: /Beacon/u })
-    const box = await beacon.boundingBox()
-    const x = (box?.x ?? 0) + (box?.width ?? 0) / 2
-    const y = (box?.y ?? 0) + (box?.height ?? 0) / 2
+  test(
+    'a short tap on an icon opens the app and no menu, and a finger that moves before half a second opens no menu',
+    { tag: '@chromium' },
+    async ({ baseURL }) => {
+      // Arrange
+      const phone = await openOnPhone(baseURL, `${PAGES.appShortcut}${CLOSED}`)
+      const { page } = phone
+      const client = await page.context().newCDPSession(page)
+      const beacon = page.getByRole('button', { name: /Beacon/u })
+      const box = await beacon.boundingBox()
+      const x = (box?.x ?? 0) + (box?.width ?? 0) / 2
+      const y = (box?.y ?? 0) + (box?.height ?? 0) / 2
 
-    // Act
-    await beacon.tap()
-    await expect(statusLine(page)).toContainText(
-      'Beacon opened on its start screen.',
-    )
-    await client.send('Input.dispatchTouchEvent', {
-      type: 'touchStart',
-      touchPoints: [{ x, y }],
-    })
-    await client.send('Input.dispatchTouchEvent', {
-      type: 'touchMove',
-      touchPoints: [{ x: x + 40, y }],
-    })
-    await page.waitForTimeout(LONG_PRESS_MS)
-    await client.send('Input.dispatchTouchEvent', {
-      type: 'touchEnd',
-      touchPoints: [],
-    })
+      // Act
+      await beacon.tap()
+      await expect(statusLine(page)).toContainText(
+        'Beacon opened on its start screen.',
+      )
+      await client.send('Input.dispatchTouchEvent', {
+        type: 'touchStart',
+        touchPoints: [{ x, y }],
+      })
+      await client.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [{ x: x + 40, y }],
+      })
+      await page.waitForTimeout(LONG_PRESS_MS)
+      await client.send('Input.dispatchTouchEvent', {
+        type: 'touchEnd',
+        touchPoints: [],
+      })
 
-    // Assert
-    await expect(page.getByRole('menu')).toHaveCount(0)
-    await phone.close()
-  })
+      // Assert
+      await expect(page.getByRole('menu')).toHaveCount(0)
+      await phone.close()
+    },
+  )
 
-  test('on a phone every icon is at least 44 px square', async ({
-    baseURL,
-  }) => {
-    // Arrange
-    const phone = await openOnPhone(baseURL, `${PAGES.appShortcut}${CLOSED}`)
-    const { page } = phone
+  test(
+    'on a phone every icon is at least 44 px square',
+    { tag: '@chromium' },
+    async ({ baseURL }) => {
+      // Arrange
+      const phone = await openOnPhone(baseURL, `${PAGES.appShortcut}${CLOSED}`)
+      const { page } = phone
 
-    // Act
-    const areas = await measureHitAreas(page.locator('html'))
+      // Act
+      const areas = await measureHitAreas(page.locator('html'))
 
-    // Assert
-    expect(areas.length).toBeGreaterThan(0)
-    expect(areas.filter((area) => !area.isEnough)).toEqual([])
-    await phone.close()
-  })
+      // Assert
+      expect(areas.length).toBeGreaterThan(0)
+      expect(areas.filter((area) => !area.isEnough)).toEqual([])
+      await phone.close()
+    },
+  )
 })

@@ -15,7 +15,7 @@
       - listitem: Invoice 1048 · Draft
       - listitem: Invoice 1049 · Due soon
   - heading "Thin bar" [level=2]
-  - paragraph: "scrollbar-width: thin takes less room and still drags. Chromium draws it with rules of the same look."
+  - paragraph: "scrollbar-width: thin takes less room and still drags. A browser that reads ::-webkit-scrollbar rules draws it with them, in the same look."
   - region "Thin bar, invoice list":
     - list:
       - listitem: Invoice 1041 · Paid
@@ -28,7 +28,7 @@
       - listitem: Invoice 1048 · Draft
       - listitem: Invoice 1049 · Due soon
   - heading "Coloured bar" [level=2]
-  - paragraph: scrollbar-color sets a blue thumb on a dark track. Chromium draws it with rules of the same look.
+  - paragraph: scrollbar-color sets a blue thumb on a dark track. A browser that reads ::-webkit-scrollbar rules draws it with them, in the same look.
   - region "Coloured bar, invoice list":
     - list:
       - listitem: Invoice 1041 · Paid

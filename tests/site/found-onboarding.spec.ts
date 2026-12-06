@@ -146,7 +146,7 @@ for (const id of SPECIMENS) {
 
 // Each variant offers a finger 44 by 44 px for every control on a phone with a touch screen
 for (const id of SPECIMENS) {
-  test(`${id} offers a hit area of 44 by 44 px for every control on a touch phone`, async ({
+  test(`${id} offers a hit area of 44 by 44 px for every control on a touch phone @chromium`, async ({
     baseURL,
   }) => {
     // Arrange
@@ -810,3 +810,178 @@ test('splash: the first Tab reaches the one arrow, which is a real button with a
     page.getByRole('heading', { name: 'Make room for your week.' }),
   ).toBeVisible()
 })
+
+/** What the splash's status line says before the arrow is pressed. */
+const SPLASH_RESTING_WORDS =
+  'The arrow is the way on. Press it to hear where it would lead.'
+
+/** What the splash's status line says once the arrow was pressed. */
+const SPLASH_ANSWERED_WORDS =
+  'A real welcome moves on to its second screen here, and that screen carries a Skip of its own. This page stays on its first screen so that the key below stays in view.'
+
+/** The three ways a reader presses the arrow: a mouse click, Enter on the focused arrow and Space on it. */
+const SPLASH_PRESSES = ['mouse', 'Enter', 'Space'] as const
+
+// One test for each way of pressing the arrow
+for (const press of SPLASH_PRESSES) {
+  test(`splash: pressing Next by ${press} swaps the words of the status line, moves nothing and leaves axe nothing to report`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: 390, height: 844 })
+    await openSpecimen(page, SPECIMENS[1])
+    const status = page.getByRole('status')
+    const key = page.getByRole('region', { name: 'States' })
+    await expect(status).toHaveText(SPLASH_RESTING_WORDS, {
+      useInnerText: true,
+    })
+    const keyBefore = await key.boundingBox()
+    const statusBefore = await status.boundingBox()
+    const keyWordsBefore = await key.innerText()
+
+    // Act
+    if (press === 'mouse') {
+      await page.getByRole('button', { name: 'Next' }).click()
+    } else {
+      await pressTab(page)
+      await expect(page.getByRole('button', { name: 'Next' })).toBeFocused()
+      await page.keyboard.press(press)
+    }
+
+    // Assert
+    await expect(status).toHaveText(SPLASH_ANSWERED_WORDS, {
+      useInnerText: true,
+    })
+    expect(await status.boundingBox()).toEqual(statusBefore)
+    expect(await key.boundingBox()).toEqual(keyBefore)
+    expect(await key.innerText()).toBe(keyWordsBefore)
+    expect(await violationsIn(page, 'answered')).toEqual([])
+  })
+}
+
+test('splash: the key shows the answered state as a picture that holds no control and is hidden from a screen reader', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await openSpecimen(page, SPECIMENS[1])
+  const key = page.getByRole('region', { name: 'States' })
+
+  // Act
+  const stateNames = await key
+    .getByRole('heading', { level: 3 })
+    .allTextContents()
+  const pictures = key.locator('.os-pic')
+  const focusableInPictures = await pictures
+    .locator('button, a[href], input, select, textarea, [tabindex]')
+    .count()
+  const hiddenPictures = await pictures.evaluateAll(
+    (nodes) =>
+      nodes.filter((node) => node.getAttribute('aria-hidden') === 'true')
+        .length,
+  )
+
+  // Assert
+  expect(stateNames).toEqual([
+    'Rest',
+    'Arrow hovered',
+    'Arrow focused',
+    'Arrow pressed',
+    'Press answered',
+  ])
+  await expect(
+    key.getByText('A real welcome moves on to its second screen here.'),
+  ).toBeVisible()
+  expect(focusableInPictures).toBe(0)
+  expect(hiddenPictures).toBe(5)
+})
+
+/** What {@link sortFactColumns} reads of one column of the file list. */
+interface FactColumn {
+  /** Where each row's cell ends, in pixels from the window's left edge, top row first. */
+  readonly cellRights: number[]
+  /** Where each row's figure ends, in the same pixels: the column that the last digits stand in. */
+  readonly figureRights: number[]
+  /** The computed `font-family` of each row's cell. */
+  readonly families: string[]
+}
+
+/**
+ * Reads, for each row of the sort list, where its size cell and its age cell end, where the figure of each ends, and
+ * the face each is set in.
+ *
+ * @param page - The page with the sort menu's specimen.
+ * @returns The size column and the age column, each with a value for each row, top to bottom.
+ */
+async function sortFactColumns(
+  page: Page,
+): Promise<{ sizes: FactColumn; ages: FactColumn }> {
+  const columns = await page
+    .getByRole('list', { name: 'Garden files' })
+    .evaluate((list) => {
+      // Each row's second child is the group of its two facts: the size cell, then the age cell
+      const rows = Array.from(list.querySelectorAll('li'))
+      return [0, 1].map((column) => {
+        const cells = rows.map((row) => {
+          const cell = row.children[1]?.children[column]
+          // A row without both cells is a fault of the page, not a number to compare
+          if (cell?.firstElementChild === null || cell === undefined) {
+            throw new Error('A row of the list has no fact cell.')
+          }
+          return { cell, figure: cell.firstElementChild }
+        })
+        return {
+          cellRights: cells.map(
+            ({ cell }) => cell.getBoundingClientRect().right,
+          ),
+          figureRights: cells.map(
+            ({ figure }) => figure?.getBoundingClientRect().right ?? 0,
+          ),
+          families: cells.map(({ cell }) => getComputedStyle(cell).fontFamily),
+        }
+      })
+    })
+  const [sizes, ages] = columns
+  // A page that holds no size or no age cell has nothing to measure, and a test that went on would pass on nothing
+  if (sizes === undefined || ages === undefined) {
+    throw new Error('The list has no size column or no age column.')
+  }
+  return { sizes, ages }
+}
+
+/**
+ * Tells how far apart the furthest values are.
+ *
+ * @param values - The numbers.
+ * @returns The largest minus the smallest.
+ */
+function spreadOf(values: readonly number[]): number {
+  return Math.max(...values) - Math.min(...values)
+}
+
+// Each window gets a test of its own: the columns of the file list hold at a phone's stage, a phone, a tablet and a laptop
+for (const size of WIDTHS) {
+  test(`sort menu: the size and age of every file row end at one edge and keep their digits in one column in Geist Mono at ${String(size.width)} px`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize(size)
+    await openSpecimen(page, SPECIMENS[6], 'closed')
+
+    // Act
+    const { sizes, ages } = await sortFactColumns(page)
+
+    // Assert
+    expect(sizes.cellRights).toHaveLength(10)
+    expect(ages.cellRights).toHaveLength(10)
+    expect(spreadOf(sizes.cellRights)).toBeLessThanOrEqual(0.5)
+    expect(spreadOf(ages.cellRights)).toBeLessThanOrEqual(0.5)
+    expect(spreadOf(sizes.figureRights)).toBeLessThanOrEqual(0.5)
+    expect(spreadOf(ages.figureRights)).toBeLessThanOrEqual(0.5)
+    expect(
+      [...sizes.families, ...ages.families].map((family) =>
+        family.replaceAll('"', '').startsWith('Geist Mono'),
+      ),
+    ).toEqual(Array<boolean>(20).fill(true))
+  })
+}

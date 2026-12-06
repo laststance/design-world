@@ -285,20 +285,22 @@ for (const address of [
     { width: 768, height: 1024 },
     { width: 1024, height: 1366 },
   ]) {
-    test(`${address} starting open keeps every target at least 44 px on a touch screen in a ${String(viewport.width)} px window`, async ({
-      baseURL,
-    }) => {
-      // Arrange
-      const phone = await openOnPhone(baseURL, address, 'open', viewport)
+    test(
+      `${address} starting open keeps every target at least 44 px on a touch screen in a ${String(viewport.width)} px window`,
+      { tag: '@chromium' },
+      async ({ baseURL }) => {
+        // Arrange
+        const phone = await openOnPhone(baseURL, address, 'open', viewport)
 
-      // Act
-      const areas = await settledHitAreas(phone.page)
+        // Act
+        const areas = await settledHitAreas(phone.page)
 
-      // Assert
-      expect(areas.length).toBeGreaterThan(0)
-      expect(areas.filter((area) => !area.isEnough)).toEqual([])
-      await phone.close()
-    })
+        // Assert
+        expect(areas.length).toBeGreaterThan(0)
+        expect(areas.filter((area) => !area.isEnough)).toEqual([])
+        await phone.close()
+      },
+    )
   }
 }
 
@@ -458,27 +460,29 @@ test.describe('the alert dialog', () => {
     expect(second.y).toBeGreaterThanOrEqual(first.y + first.height)
   })
 
-  test('a tap on Sync notes raises the error and a tap on Got it closes it, with every target at least 44 px', async ({
-    baseURL,
-  }) => {
-    // Arrange
-    const phone = await openOnPhone(baseURL, ALERT_PAGE)
-    const { page } = phone
+  test(
+    'a tap on Sync notes raises the error and a tap on Got it closes it, with every target at least 44 px',
+    { tag: '@chromium' },
+    async ({ baseURL }) => {
+      // Arrange
+      const phone = await openOnPhone(baseURL, ALERT_PAGE)
+      const { page } = phone
 
-    // Act
-    await page.getByRole('button', { name: 'Close draft' }).tap()
-    const areas = await settledHitAreas(page)
-    await page.getByRole('button', { name: 'Keep editing' }).tap()
+      // Act
+      await page.getByRole('button', { name: 'Close draft' }).tap()
+      const areas = await settledHitAreas(page)
+      await page.getByRole('button', { name: 'Keep editing' }).tap()
 
-    // Assert
-    expect(areas.length).toBeGreaterThan(0)
-    expect(areas.filter((area) => !area.isEnough)).toEqual([])
-    await expect(page.getByRole('alertdialog')).toBeHidden()
-    await expect(pageStatus(page)).toContainText(
-      'Draft kept: Keep editing was chosen.',
-    )
-    await phone.close()
-  })
+      // Assert
+      expect(areas.length).toBeGreaterThan(0)
+      expect(areas.filter((area) => !area.isEnough)).toEqual([])
+      await expect(page.getByRole('alertdialog')).toBeHidden()
+      await expect(pageStatus(page)).toContainText(
+        'Draft kept: Keep editing was chosen.',
+      )
+      await phone.close()
+    },
+  )
 })
 
 test.describe('the confirmation dialog', () => {
@@ -627,29 +631,31 @@ test.describe('the confirmation dialog', () => {
     )
   })
 
-  test('taps raise the delete question, a typed name turns on the confirm, and every target is at least 44 px', async ({
-    baseURL,
-  }) => {
-    // Arrange
-    const phone = await openOnPhone(baseURL, CONFIRM_PAGE)
-    const { page } = phone
+  test(
+    'taps raise the delete question, a typed name turns on the confirm, and every target is at least 44 px',
+    { tag: '@chromium' },
+    async ({ baseURL }) => {
+      // Arrange
+      const phone = await openOnPhone(baseURL, CONFIRM_PAGE)
+      const { page } = phone
 
-    // Act
-    await page.getByRole('button', { name: 'Delete project' }).tap()
-    const dialog = page.getByRole('alertdialog', {
-      name: 'Delete Harbor Notes?',
-    })
-    await dialog.getByRole('textbox').fill('harbor-notes')
-    const areas = await settledHitAreas(page)
-    await dialog.getByRole('button', { name: 'Delete project' }).tap()
+      // Act
+      await page.getByRole('button', { name: 'Delete project' }).tap()
+      const dialog = page.getByRole('alertdialog', {
+        name: 'Delete Harbor Notes?',
+      })
+      await dialog.getByRole('textbox').fill('harbor-notes')
+      const areas = await settledHitAreas(page)
+      await dialog.getByRole('button', { name: 'Delete project' }).tap()
 
-    // Assert
-    expect(areas.length).toBeGreaterThan(0)
-    expect(areas.filter((area) => !area.isEnough)).toEqual([])
-    await expect(dialog).toBeHidden({ timeout: WORK_WAIT_MS })
-    await expect(pageStatus(page)).toContainText('Harbor Notes was deleted.')
-    await phone.close()
-  })
+      // Assert
+      expect(areas.length).toBeGreaterThan(0)
+      expect(areas.filter((area) => !area.isEnough)).toEqual([])
+      await expect(dialog).toBeHidden({ timeout: WORK_WAIT_MS })
+      await expect(pageStatus(page)).toContainText('Harbor Notes was deleted.')
+      await phone.close()
+    },
+  )
 })
 
 test.describe('the action sheet', () => {
@@ -794,25 +800,27 @@ test.describe('the action sheet', () => {
     expect(Math.min(...rowHeights)).toBeGreaterThanOrEqual(FINGER_PX)
   })
 
-  test('taps raise the sheet and choose a row, with every target at least 44 px', async ({
-    baseURL,
-  }) => {
-    // Arrange
-    const phone = await openOnPhone(baseURL, ACTION_PAGE)
-    const { page } = phone
+  test(
+    'taps raise the sheet and choose a row, with every target at least 44 px',
+    { tag: '@chromium' },
+    async ({ baseURL }) => {
+      // Arrange
+      const phone = await openOnPhone(baseURL, ACTION_PAGE)
+      const { page } = phone
 
-    // Act
-    await page.getByRole('button', { name: 'Close note' }).tap()
-    const areas = await settledHitAreas(page)
-    await page.getByRole('button', { name: 'Save draft' }).tap()
+      // Act
+      await page.getByRole('button', { name: 'Close note' }).tap()
+      const areas = await settledHitAreas(page)
+      await page.getByRole('button', { name: 'Save draft' }).tap()
 
-    // Assert
-    expect(areas.length).toBeGreaterThan(0)
-    expect(areas.filter((area) => !area.isEnough)).toEqual([])
-    await expect(page.getByRole('dialog')).toBeHidden()
-    await expect(pageStatus(page)).toContainText('Chose Save draft.')
-    await phone.close()
-  })
+      // Assert
+      expect(areas.length).toBeGreaterThan(0)
+      expect(areas.filter((area) => !area.isEnough)).toEqual([])
+      await expect(page.getByRole('dialog')).toBeHidden()
+      await expect(pageStatus(page)).toContainText('Chose Save draft.')
+      await phone.close()
+    },
+  )
 })
 
 test.describe('the modal bottom sheet', () => {
@@ -867,54 +875,58 @@ test.describe('the modal bottom sheet', () => {
     )
   })
 
-  test('a finger swipe down on the handle closes the sheet', async ({
-    baseURL,
-  }) => {
-    // Arrange
-    const phone = await openOnPhone(baseURL, MODAL_PAGE)
-    const { page } = phone
-    await page.getByRole('button', { name: 'Details of Cedar Loop' }).tap()
-    const sheet = page.getByRole('dialog', { name: 'Cedar Loop' })
-    await expect(sheet).toBeVisible()
+  test(
+    'a finger swipe down on the handle closes the sheet',
+    { tag: '@chromium' },
+    async ({ baseURL }) => {
+      // Arrange
+      const phone = await openOnPhone(baseURL, MODAL_PAGE)
+      const { page } = phone
+      await page.getByRole('button', { name: 'Details of Cedar Loop' }).tap()
+      const sheet = page.getByRole('dialog', { name: 'Cedar Loop' })
+      await expect(sheet).toBeVisible()
 
-    // Act
-    await swipeVertically(
-      page,
-      sheet.locator('[aria-hidden="true"]').first(),
-      500,
-    )
+      // Act
+      await swipeVertically(
+        page,
+        sheet.locator('[aria-hidden="true"]').first(),
+        500,
+      )
 
-    // Assert
-    await expect(sheet).toBeHidden()
-    await expect(pageStatus(page)).toContainText(
-      'Closed by dragging the sheet down.',
-    )
-    await phone.close()
-  })
+      // Assert
+      await expect(sheet).toBeHidden()
+      await expect(pageStatus(page)).toContainText(
+        'Closed by dragging the sheet down.',
+      )
+      await phone.close()
+    },
+  )
 
-  test('the drag handle is a zone at least 96 by 44 px that no assistive technology reads, and the Expand button is a real button of at least 44 px on a touch screen', async ({
-    baseURL,
-  }) => {
-    // Arrange
-    const phone = await openOnPhone(baseURL, MODAL_PAGE, 'open')
-    const { page } = phone
-    const sheet = page.getByRole('dialog', { name: 'Cedar Loop' })
+  test(
+    'the drag handle is a zone at least 96 by 44 px that no assistive technology reads, and the Expand button is a real button of at least 44 px on a touch screen',
+    { tag: '@chromium' },
+    async ({ baseURL }) => {
+      // Arrange
+      const phone = await openOnPhone(baseURL, MODAL_PAGE, 'open')
+      const { page } = phone
+      const sheet = page.getByRole('dialog', { name: 'Cedar Loop' })
 
-    // Act
-    const zone = await boxOf(sheet.locator('[aria-hidden="true"]').first())
-    const expand = await boxOf(
-      sheet.getByRole('button', { name: 'Expand sheet' }),
-    )
-    const areas = await settledHitAreas(page)
+      // Act
+      const zone = await boxOf(sheet.locator('[aria-hidden="true"]').first())
+      const expand = await boxOf(
+        sheet.getByRole('button', { name: 'Expand sheet' }),
+      )
+      const areas = await settledHitAreas(page)
 
-    // Assert
-    expect(zone.width).toBeGreaterThanOrEqual(96)
-    expect(zone.height).toBeGreaterThanOrEqual(FINGER_PX)
-    expect(expand.width).toBeGreaterThanOrEqual(FINGER_PX)
-    expect(expand.height).toBeGreaterThanOrEqual(FINGER_PX)
-    expect(areas.filter((area) => !area.isEnough)).toEqual([])
-    await phone.close()
-  })
+      // Assert
+      expect(zone.width).toBeGreaterThanOrEqual(96)
+      expect(zone.height).toBeGreaterThanOrEqual(FINGER_PX)
+      expect(expand.width).toBeGreaterThanOrEqual(FINGER_PX)
+      expect(expand.height).toBeGreaterThanOrEqual(FINGER_PX)
+      expect(areas.filter((area) => !area.isEnough)).toEqual([])
+      await phone.close()
+    },
+  )
 
   test('Tab goes round inside the open sheet, the Up arrow on the Expand button expands it, and Escape closes it with focus back on Details', async ({
     page,
@@ -1107,23 +1119,27 @@ test.describe('the standard bottom sheet', () => {
     )
   })
 
-  test('Tab reaches the pins and then the sheet, a pin is at least 44 px square, and the sheet does not hold the focus', async ({
-    baseURL,
-  }) => {
-    // Arrange
-    const phone = await openOnPhone(baseURL, STANDARD_PAGE, 'open')
-    const { page } = phone
+  test(
+    'Tab reaches the pins and then the sheet, a pin is at least 44 px square, and the sheet does not hold the focus',
+    { tag: '@chromium' },
+    async ({ baseURL }) => {
+      // Arrange
+      const phone = await openOnPhone(baseURL, STANDARD_PAGE, 'open')
+      const { page } = phone
 
-    // Act
-    const areas = await settledHitAreas(page)
-    const pin = await boxOf(page.getByRole('button', { name: 'Fox Ridge' }))
-    await page.getByRole('button', { name: 'Fox Ridge' }).tap()
+      // Act
+      const areas = await settledHitAreas(page)
+      const pin = await boxOf(page.getByRole('button', { name: 'Fox Ridge' }))
+      await page.getByRole('button', { name: 'Fox Ridge' }).tap()
 
-    // Assert
-    expect(areas.length).toBeGreaterThan(0)
-    expect(areas.filter((area) => !area.isEnough)).toEqual([])
-    expect(pin.height).toBeGreaterThanOrEqual(FINGER_PX)
-    await expect(page.getByRole('dialog', { name: 'Fox Ridge' })).toBeVisible()
-    await phone.close()
-  })
+      // Assert
+      expect(areas.length).toBeGreaterThan(0)
+      expect(areas.filter((area) => !area.isEnough)).toEqual([])
+      expect(pin.height).toBeGreaterThanOrEqual(FINGER_PX)
+      await expect(
+        page.getByRole('dialog', { name: 'Fox Ridge' }),
+      ).toBeVisible()
+      await phone.close()
+    },
+  )
 })

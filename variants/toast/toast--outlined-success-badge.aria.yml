@@ -1,0 +1,39 @@
+- main:
+  - heading "Profile" [level=1]
+  - text: Outcome of the save
+  - radiogroup "Outcome of the save":
+    - radio "Saved" [checked]
+    - radio "Failed"
+    - radio "Too long"
+  - button "Save name"
+  - checkbox "Keep messages until I close them" [checked]
+  - text: Keep messages until I close them
+  - status:
+    - paragraph: Name was updated
+    - button "Close message"
+  - alert
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Save name above raises the real toast. Each look of it is held still here and named.
+    - list:
+      - listitem:
+        - heading "Success" [level=3]
+        - paragraph: "A green outline, green words and a check in the corner badge: the meaning shows from the border before the words are read."
+      - listitem:
+        - heading "Failure" [level=3]
+        - paragraph: A rose outline and a cross in the badge. It goes into an assertive live region, so that a screen reader says it at once.
+      - listitem:
+        - heading "Warning" [level=3]
+        - paragraph: An amber outline and an exclamation in the badge. It reports a result with a caution, in the polite live region.
+      - listitem:
+        - heading "Timer paused" [level=3]
+        - paragraph: While the pointer is over the toast or the focus is inside it, the time waits, and the small line says so. It goes on from where it stopped.
+      - listitem:
+        - heading "Held" [level=3]
+        - paragraph: With the box ticked a message has no timer and stays until it is closed, for a reader who needs longer than six seconds.
+      - listitem:
+        - heading "Close hover" [level=3]
+        - paragraph: The cross takes a darker ground under the pointer.
+      - listitem:
+        - heading "Close focus" [level=3]
+        - paragraph: A dark ring stands off the cross for the keyboard, and the toast is held while the focus is on it.

@@ -1,0 +1,14 @@
+{
+  "id": "steps--task-steps-with-results",
+  "entry": "steps",
+  "title": "Task steps with live results",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Every row ends in a result figure, and the tone of the right column names the state: grey for finished work, an accent fraction for the running row, a plain word for the next one.",
+  "platform": "web",
+  "movesByItself": true,
+  "stillState": "closed",
+  "specimen": "steps/TaskResults.tsx",
+  "sourceHash": "f2e139bd0c6e2ead0677fab5ba55e78066dc728c54ab13f13d17d04ad24921fb"
+}

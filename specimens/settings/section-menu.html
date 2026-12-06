@@ -220,7 +220,12 @@
           ><span class="txt"
             ><b>Check spelling</b
             ><small>Underline words that look wrong.</small></span
-          ><input class="swt is-focus" type="checkbox" role="switch" checked
+          ><input
+            inert
+            class="swt is-focus"
+            type="checkbox"
+            role="switch"
+            checked
         /></label>
       </div>
     </section>
@@ -272,7 +277,7 @@
             ><b>Open at login</b
             ><small>Start Fernbook when you sign in.</small></span
           ><span class="ghost"
-            ><span class="ring" aria-hidden="true"></span> Saving…</span
+            ><span class="saving-mark" aria-hidden="true"></span> Saving…</span
           ><input
             class="swt"
             type="checkbox"
@@ -447,10 +452,15 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover:not(:disabled),
   .sp .btn.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover:not(:disabled) {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active:not(:disabled),
   .sp .btn.is-press {
@@ -460,7 +470,7 @@
     opacity: 0.5;
     cursor: not-allowed;
   }
-  .sp .ring {
+  .sp .saving-mark {
     display: inline-block;
     flex: none;
     width: 16px;
@@ -483,10 +493,18 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .seg:hover,
   .sp .seg.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .seg:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
+  }
+  .sp .seg:active {
+    background: #383838;
   }
   .sp .seg:has(input:checked) {
     border-color: #7cb7ff;
@@ -522,7 +540,7 @@
         transform: rotate(360deg);
       }
     }
-    .sp .ring {
+    .sp .saving-mark {
       animation: sp-turn 0.9s linear infinite;
     }
   }
@@ -549,6 +567,7 @@
     height: 18px;
     border-radius: 50%;
     background: #d4d4d4;
+    transform-origin: 0 50%;
   }
   .sp .swt:checked {
     border-color: #7cb7ff;
@@ -560,15 +579,19 @@
   }
   .sp .swt:active:not(:disabled)::before,
   .sp .swt.is-press::before {
-    width: 24px;
+    transform: scaleX(1.3333);
   }
   .sp .swt:checked:active:not(:disabled)::before,
   .sp .swt:checked.is-press::before {
-    transform: translateX(14px);
+    transform: translateX(14px) scaleX(1.3333);
   }
-  .sp .row:hover .swt:not(:disabled),
   .sp .row.is-hover .swt:not(:disabled) {
     box-shadow: 0 0 0 4px rgba(124, 183, 255, 0.4);
+  }
+  @media (hover: hover) {
+    .sp .row:hover .swt:not(:disabled) {
+      box-shadow: 0 0 0 4px rgba(124, 183, 255, 0.4);
+    }
   }
   .sp span.swt {
     display: block;
@@ -591,11 +614,38 @@
     opacity: 0.5;
     cursor: not-allowed;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .swt {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        box-shadow 150ms ease-out;
+    }
+    .sp .swt::before {
+      transition:
+        transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+        background-color 150ms ease-out;
+    }
+    .sp .seg {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        box-shadow 150ms ease-out;
+    }
+    .sp .btn {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out;
+    }
+    .sp label.row {
+      transition: background-color 150ms ease-out;
+    }
+  }
 
   .sp .win {
     display: grid;
     align-content: start;
-    width: min(100%, 22.5rem);
+    width: 100%;
     min-width: 0;
     border: 1px solid #4a4a4a;
     border-radius: 14px;
@@ -613,6 +663,7 @@
     padding: 0 8px 0 16px;
     border-bottom: 1px solid #333;
     font-weight: 600;
+    white-space: nowrap;
   }
   .sp .row {
     display: flex;
@@ -629,9 +680,16 @@
   .sp label.row {
     cursor: pointer;
   }
-  .sp label.row:hover,
   .sp .row.is-hover {
     background: #242424;
+  }
+  @media (hover: hover) {
+    .sp label.row:hover {
+      background: #242424;
+    }
+  }
+  .sp label.row:active:not(:has(input:disabled)) {
+    background: #2e2e2e;
   }
   .sp .txt {
     display: grid;
@@ -696,9 +754,15 @@
     justify-items: start;
   }
 
+  /* The menu takes what the title leaves of the bar and may be narrower than 9.5rem, so that the word "Settings" is
+     never squeezed; the bar is as tall as the menu and the room its ring needs, so that the window's clip never cuts it. */
   .sp .secsel {
-    min-width: 9.5rem;
+    flex: 0 1 9.5rem;
+    min-width: 0;
     font-weight: 600;
+  }
+  .sp .wh:has(.secsel) {
+    padding-block: 6px;
   }
   .sp .pane {
     display: none;
@@ -729,8 +793,26 @@
     font-weight: 600;
   }
   .sp .menu-picture li.on::before {
-    content: '✓';
+    content: '';
     position: absolute;
-    left: 10px;
+    top: 50%;
+    left: 12px;
+    width: 5px;
+    height: 10px;
+    margin-top: -7px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  /* The section that comes in fades in; the rows' own states move with their parts. */
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes sp-in {
+      from {
+        opacity: 0;
+      }
+    }
+    .sp .pane {
+      animation: sp-in 180ms ease-out;
+    }
   }
 </style>

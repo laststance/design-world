@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
+import { unfinishedAnimationsOf } from './animation-end.ts'
 import { axeResultsOf } from './axe-results.ts'
 import { builtAddresses, pagesInParts } from './built-pages.ts'
 import { PAGE_TREE_SELECTOR, walksPageTree } from './page-tree.ts'
@@ -10,13 +11,19 @@ import { pressTab } from './tab-key.ts'
 /**
  * The rules that stand on every page, whatever the step of the plan that added the page: each test here takes its
  * pages from the review build's own files, so a page is under them from the build that first writes it.
+ *
+ * No trace is kept for these tests. Each one walks pages and reports the list of faults it found, which a trace of
+ * thousands of steps does not explain better, and the walk of the focus mark presses Tab at every stop of every page (664
+ * times on the Variants index): the trace records each press and each read of the page, which WebKit on the Linux runner
+ * pays for on the page's own thread. The walk of the Variants index took 59 s there with the trace (56 ms for a press and
+ * 32 ms for the read after it) and 22 s without it (30 ms and 3 ms; run 47599530809).
  */
-test.use({ viewport: { width: 1280, height: 720 } })
+test.use({ viewport: { width: 1280, height: 720 }, trace: 'off' })
 
 /** The time a test that opens a part of the build's pages allows for each page: its load, its islands and its checks. */
 const MS_PER_PAGE = 5_000
 
-/** How long the axe rule waits for the animations of a page to end before it names the ones that have not. */
+/** The longest an animation of a page may take to end, by its own timing, before the axe rule names it. */
 const ANIMATION_END_MS = 2_000
 
 /** The time one Tab stop of the focus test allows: the key, the browser's round trip and the read of the ring. */
@@ -845,39 +852,80 @@ for (const part of pagesInParts(SITE_PAGES)) {
     // The test opens the home page for the list to hold each page to, and then each page of its part
     test.setTimeout(MS_PER_PAGE * (part.addresses.length + 1))
     await openWhole(page, '/')
-    // The links of the tree, in order, and not the entries of an open group: every group of the tree is a disclosure, which
-    // holds the page on screen and so shows its entries, while its own page ("Overview of ...") stands in every page
-    const treeLinksOf = async (): Promise<string[]> =>
-      page
-        .locator(`${PAGE_TREE_SELECTOR} a[href]`)
-        .evaluateAll((links) =>
-          links
-            .filter(
-              (link) =>
-                link.closest('details[open]') === null ||
-                (link.getAttribute('aria-label') ?? '').startsWith(
-                  'Overview of ',
-                ),
-            )
-            .map((link) => link.getAttribute('href') ?? ''),
-        )
+    // The links of the tree, in order, each with the group it stands in, and told apart by whether it is an entry of an
+    // open group: every group of the tree is a disclosure, which holds the page on screen and so shows its entries, while
+    // the own page of a group of the first level ("Overview of ...") stands in every page. The Atlas is open on the pages
+    // of the Atlas alone: there its entries are the areas' own pages, each an "Overview of ..." of a group that stands in
+    // the Atlas, and so an entry of the open Atlas and no page of a group of the first level. A group with no page of
+    // its own (About) has all its links in home's tree, where it is closed
+    const treeLinksOf = async (): Promise<
+      {
+        href: string
+        group: string
+        isOverview: boolean
+        isEntryOfOpenGroup: boolean
+      }[]
+    > =>
+      page.locator(`${PAGE_TREE_SELECTOR} a[href]`).evaluateAll((links) =>
+        links.map((link) => {
+          const group = link.closest('details')
+          // The own page of a group of the first level: an "Overview of ..." whose group stands in no other group
+          const isOverview =
+            (link.getAttribute('aria-label') ?? '').startsWith(
+              'Overview of ',
+            ) && group?.parentElement?.closest('details') === null
+          return {
+            href: link.getAttribute('href') ?? '',
+            group: group?.querySelector('summary')?.textContent?.trim() ?? '',
+            isOverview,
+            isEntryOfOpenGroup:
+              link.closest('details[open]') !== null && !isOverview,
+          }
+        }),
+      )
     const homeTree = await treeLinksOf()
     const pagesWithAnotherTree: string[] = []
+    const pagesOutsideTheAtlasWithItsAreas: string[] = []
 
     // Act
     for (const address of part.addresses) {
       await openWhole(page, address)
       const tree = await treeLinksOf()
+      // The areas' own pages are the entries of the open Atlas: a page outside the Atlas has the Atlas shut
+      if (
+        !address.startsWith('/atlas') &&
+        tree.some(({ href }) => href === '/atlas/components')
+      ) {
+        pagesOutsideTheAtlasWithItsAreas.push(address)
+      }
+      const openGroups = new Set(
+        tree
+          .filter(({ isEntryOfOpenGroup }) => isEntryOfOpenGroup)
+          .map(({ group }) => group),
+      )
+      const linksOfPage = tree
+        .filter(({ isEntryOfOpenGroup }) => !isEntryOfOpenGroup)
+        .map(({ href }) => href)
+      // Home's links, but the entries of the group the page is in, which home shows where that group is closed
+      const linksOfHome = homeTree
+        .filter(
+          ({ group, isOverview, isEntryOfOpenGroup }) =>
+            !isEntryOfOpenGroup && (isOverview || !openGroups.has(group)),
+        )
+        .map(({ href }) => href)
       // The links of a page's tree, in order, are the home page's
-      if (tree.join(' ') !== homeTree.join(' ')) {
+      if (linksOfPage.join(' ') !== linksOfHome.join(' ')) {
         pagesWithAnotherTree.push(address)
       }
     }
 
     // Assert
-    // The areas' own pages are in the home page's tree though no area is open there
-    expect(homeTree).toContain('/atlas/components')
-    expect(homeTree).toContain('/licence')
+    // The Atlas's own page is in the home page's tree, and so is a page of the About group: both groups are closed there
+    expect(homeTree.map(({ href }) => href)).toContain('/atlas')
+    expect(homeTree.map(({ href }) => href)).toContain('/licence')
+    // The Atlas is shut on the home page, so that none of the areas' own pages is in its tree
+    expect(homeTree.map(({ href }) => href)).not.toContain('/atlas/components')
+    expect(pagesOutsideTheAtlasWithItsAreas).toEqual([])
     expect(pagesWithAnotherTree).toEqual([])
   })
 }
@@ -1183,39 +1231,7 @@ for (const part of pagesInParts(PAGES)) {
     for (const address of part.addresses) {
       await openWhole(page, address)
       // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
-      const unsettled = await page.evaluate(async (waitMs) => {
-        const waited = document
-          .getAnimations()
-          // Only what is drawn is waited for: on an iPhone, WebKit never settles `finished` of a
-          // transition on an element that is not shown, and the test ran out of time
-          // A scroll-driven animation (a specimen's highlight that follows the scroll) finishes when the reader
-          // scrolls to the end, so waiting for it would never end
-          // nor does one that repeats for ever (the pulse of a loading state), which the page shows at every moment of its cycle
-          .filter(
-            (animation) =>
-              animation.effect instanceof KeyframeEffect &&
-              animation.effect.target?.checkVisibility() === true &&
-              Number.isFinite(
-                animation.effect.getComputedTiming().iterations,
-              ) &&
-              !(animation.timeline && 'source' in animation.timeline),
-          )
-        // An animation that has not ended after the wait would hold the test until its time ran out: it is named instead
-        await Promise.race([
-          Promise.allSettled(
-            waited.map(async (animation) => animation.finished),
-          ),
-          new Promise((resolve) => {
-            setTimeout(resolve, waitMs)
-          }),
-        ])
-        return waited
-          .filter((animation) => animation.playState !== 'finished')
-          .map((animation) => {
-            const timing = animation.effect?.getComputedTiming()
-            return `${animation.playState} on <${animation.effect instanceof KeyframeEffect ? animation.effect.target?.localName : '?'} class="${animation.effect instanceof KeyframeEffect ? animation.effect.target?.className : ''}">, ${String(timing?.duration)} ms for ${String(timing?.iterations)} turns after ${String(timing?.delay)} ms`
-          })
-      }, ANIMATION_END_MS)
+      const unsettled = await unfinishedAnimationsOf(page, ANIMATION_END_MS)
       found.push(
         ...unsettled.map(
           (animation) => `${address}: an animation does not end: ${animation}`,

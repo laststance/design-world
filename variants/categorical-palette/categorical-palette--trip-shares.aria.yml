@@ -1,12 +1,17 @@
 - main:
   - heading "Categorical palette" [level=1]
-  - paragraph: Six groups with no order between them, drawn with two palettes. Switch to greyscale to check whether a reader could still tell the groups apart without hue.
+  - paragraph: Six groups with no order between them, drawn with two palettes. Look at them the way a reader with another way of seeing would, and check that every group can still be told from every other.
   - group "View":
     - text: View
     - radio "Colour" [checked]
     - text: Colour
     - radio "Greyscale"
     - text: Greyscale
+    - radio "Deuteranopia"
+    - text: Deuteranopia
+    - radio "Protanopia"
+    - text: Protanopia
+  - paragraph: The bars as they are drawn.
   - heading "Distinct hues, level weight" [level=2]
   - list:
     - listitem: Bike 28%
@@ -15,7 +20,7 @@
     - listitem: Walk 15%
     - listitem: Car 12%
     - listitem: Ferry 6%
-  - paragraph: The hues are spread round the colour wheel at about the same lightness and colourfulness, so no group looks more important. Each bar also has its name written beside it.
+  - paragraph: "The hues are spread round the colour wheel, at least 48 degrees apart, and the lightness is level: L 0.72 to 0.78 in OKLab, so no group looks heavier than another. Each bar also has its name beside it, so colour is never the only sign."
   - heading "One hue in six shades (wrong here)" [level=2]
   - list:
     - listitem: Bike 28%
@@ -25,4 +30,25 @@
     - listitem: Car 12%
     - listitem: Ferry 6%
   - paragraph: Shades of one hue say that the groups are ordered from more to less. These groups have no order, so the palette tells a story that is not true.
-  - paragraph: "Real hover and keyboard focus work on the view buttons: press Tab, then the arrow keys."
+  - heading "How far apart the six hues stand" [level=2]
+  - table "Least distance between any two of the six bars, in OKLab, times 100":
+    - caption: Least distance between any two of the six bars, in OKLab, times 100
+    - rowgroup:
+      - row "Way of seeing Least distance Closest pair":
+        - columnheader "Way of seeing"
+        - columnheader "Least distance"
+        - columnheader "Closest pair"
+    - rowgroup:
+      - row "Normal vision 12.0 Walk and Ferry":
+        - rowheader "Normal vision"
+        - cell "12.0"
+        - cell "Walk and Ferry"
+      - row "Deuteranopia 8.3 Bus and Walk":
+        - rowheader "Deuteranopia"
+        - cell "8.3"
+        - cell "Bus and Walk"
+      - row "Protanopia 9.8 Walk and Ferry":
+        - rowheader "Protanopia"
+        - cell "9.8"
+        - cell "Walk and Ferry"
+  - paragraph: "Under 2, two colours read as one: that is the smallest difference CSS Color 4 counts as noticeable. The two ways of seeing are simulated with a published physiologically-based model of colour-vision deficiency (2009), at full severity, applied in linear sRGB. A search raised the least of the three distances while it kept the lightness level, and tritanopia (blue and yellow) is not simulated here."

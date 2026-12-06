@@ -138,7 +138,7 @@ test('one list of controls answers the press: the shade, the ease and the give o
   // Assert
   // The list stands once, with the shade, the ease (of the controls and of what is on them) and the give inside it
   const list =
-    "button, [role='button'], [role='tab'], summary, .pill:not(button *), select.drawn-select, input.drawn-range, [data-blume-search-open], body > a[href='#blume-content'], [data-blume-nav-tree] a, .entry-report, [data-blume-search-dialog] [role='option'], [data-blume-search-miss] a"
+    "button, [role='button'], [role='tab'], summary, .pill:not(button *), select.drawn-select, input.drawn-range, [data-blume-search-open], body > a[href='#blume-content'], [data-blume-nav-tree] a, [data-blume-footer] a, .entry-report, [data-blume-search-dialog] [role='option'], [data-blume-search-miss] a, [data-home-parts] .home-part-name"
   expect(listsAndRules).toEqual([
     `${list} => &:active`,
     `${list} => &, > *`,
@@ -195,6 +195,64 @@ test('the drawn select and the drawn range answer a hovering pointer under (hove
       declarations: ['scale: var(--press-scale)'],
     },
   ])
+})
+
+test('a drawn select keeps the press’s shade while its picker is open, from the token and outside the motion block, since Chromium ends the select’s :active when its own picker takes the press', () => {
+  // Arrange
+  const openRules = ownStyleRules().filter(({ selector }) =>
+    selector.includes(':open'),
+  )
+
+  // Act
+  const shades = openRules.map(
+    ({ file, selector, conditions, declarations }) => ({
+      where: `${file}: ${selector}`,
+      isUnderNoPreference: conditions.includes(
+        '@media (prefers-reduced-motion: no-preference)',
+      ),
+      declarations: declarations.map(
+        ({ property, value }) => `${property}: ${value}`,
+      ),
+    }),
+  )
+
+  // Assert
+  expect(shades).toEqual([
+    {
+      where: 'theme.css: select.drawn-select:open',
+      isUnderNoPreference: false,
+      declarations: ['filter: brightness(var(--press-brightness))'],
+    },
+  ])
+})
+
+test('a link of the footer rests with its line under the words drawn and clear, and shows the line as a colour under a hovering pointer, so that the line fades over the transition of the press’s list', () => {
+  // Arrange
+  const footerRules = ownStyleRules().filter(
+    ({ file, selector }) =>
+      file === 'components/SiteFooter.astro' &&
+      selector.includes('footer-links a'),
+  )
+  const declarationsOf = (isHover: boolean): string[] =>
+    footerRules
+      .filter(({ selector }) => selector.includes(':hover') === isHover)
+      .flatMap(({ declarations }) =>
+        declarations
+          .filter(({ property }) => property.startsWith('text-decoration'))
+          .map(({ property, value }) => `${property}: ${value}`),
+      )
+
+  // Act
+  const atRest = declarationsOf(false)
+  const underPointer = declarationsOf(true)
+
+  // Assert
+  expect(atRest).toEqual([
+    'text-decoration: underline',
+    'text-decoration-color: transparent',
+  ])
+  // Only the colour of the line changes: a line that appears from `none` cannot be faded
+  expect(underPointer).toEqual(['text-decoration-color: var(--fg)'])
 })
 
 test('text-wrap: pretty covers a paragraph, a definition, a table cell and a caption of a documentation page and of an entry page, so that none ends on a word alone', () => {

@@ -1,0 +1,426 @@
+<main class="rw-root" id="rw-top">
+  <div class="rw-card" role="group" aria-labelledby="rw-title">
+    <h1 class="rw-title" id="rw-title">About your studio</h1>
+    <div class="rw-field">
+      <label class="rw-label" for="rw-about"
+        ><span class="rw-label-name">What does your studio make?</span></label
+      >
+      <p class="rw-hint" id="rw-about-hint">
+        The more detail, the better the suggestions will be.
+      </p>
+      <textarea
+        class="rw-input rw-area"
+        id="rw-about"
+        rows="3"
+        aria-describedby="rw-about-hint"
+      ></textarea>
+    </div>
+    <div class="rw-field">
+      <label class="rw-label" for="rw-studio"
+        ><span class="rw-label-name">Studio name</span>
+        <span class="rw-required">Required</span></label
+      >
+      <p class="rw-hint" id="rw-studio-hint">
+        Short, and easy to say out loud.
+      </p>
+      <a class="rw-link" href="#rw-ideas"
+        ><span class="rw-link-words">Open the name ideas</span></a
+      >
+      <input
+        class="rw-input"
+        id="rw-studio"
+        type="text"
+        required
+        autocomplete="off"
+        aria-describedby="rw-studio-hint"
+      />
+      <p class="rw-error" role="alert">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+          <circle cx="8" cy="8" r="7" />
+          <path d="M8 4.5v4M8 11v.5" />
+        </svg>
+        <span>Error: enter a name for the studio.</span>
+      </p>
+      <p class="rw-result" id="rw-ideas" role="status">
+        A real page lists name ideas here. Nothing opens in this specimen.
+      </p>
+    </div>
+  </div>
+
+  <section class="rw-key" aria-labelledby="rw-key-title">
+    <h2 id="rw-key-title">States</h2>
+    <p class="rw-key-intro">
+      The marker is a word, so it needs no legend. It stands on the label line,
+      the hint that helps comes before the box, and only the field that must be
+      filled is marked. Each look is held still here and named.
+    </p>
+    <ul class="rw-states">
+      <li class="rw-state">
+        <div class="rw-sample" aria-hidden="true">
+          <span class="rw-label"
+            ><span class="rw-label-name">Studio name</span>
+            <span class="rw-required">Required</span></span
+          >
+          <span class="rw-hint">Short, and easy to say out loud.</span>
+          <span class="rw-input"></span>
+        </div>
+        <div class="rw-state-words">
+          <h3>Required</h3>
+          <p>A short red word after the label, in the label's own line.</p>
+        </div>
+      </li>
+      <li class="rw-state">
+        <div class="rw-sample" aria-hidden="true">
+          <span class="rw-label"
+            ><span class="rw-label-name"
+              >What does your studio make?</span
+            ></span
+          >
+          <span class="rw-hint"
+            >The more detail, the better the suggestions will be.</span
+          >
+          <span class="rw-input rw-area"></span>
+        </div>
+        <div class="rw-state-words">
+          <h3>Not marked</h3>
+          <p>A field that may stay empty carries no word at all.</p>
+        </div>
+      </li>
+      <li class="rw-state">
+        <div class="rw-sample" aria-hidden="true">
+          <span class="rw-label"
+            ><span class="rw-label-name">Studio name</span>
+            <span class="rw-required">Required</span></span
+          >
+          <span class="rw-hint">Short, and easy to say out loud.</span>
+          <span class="rw-input is-focus"></span>
+        </div>
+        <div class="rw-state-words">
+          <h3>Focus</h3>
+          <p>A double ring stands off the box for the keyboard.</p>
+        </div>
+      </li>
+      <li class="rw-state">
+        <div class="rw-sample" aria-hidden="true">
+          <span class="rw-label"
+            ><span class="rw-label-name">Studio name</span>
+            <span class="rw-required">Required</span></span
+          >
+          <span class="rw-hint">Short, and easy to say out loud.</span>
+          <span class="rw-input">Alder and Pine</span>
+        </div>
+        <div class="rw-state-words">
+          <h3>Filled</h3>
+          <p>The word stays: it names the field's rule, not its content.</p>
+        </div>
+      </li>
+      <li class="rw-state">
+        <div class="rw-sample" aria-hidden="true">
+          <span class="rw-label"
+            ><span class="rw-label-name">Studio name</span>
+            <span class="rw-required">Required</span></span
+          >
+          <span class="rw-hint">Short, and easy to say out loud.</span>
+          <span class="rw-input is-bad"></span>
+          <span class="rw-error is-shown">
+            <svg viewBox="0 0 16 16" width="16" height="16">
+              <circle cx="8" cy="8" r="7" />
+              <path d="M8 4.5v4M8 11v.5" />
+            </svg>
+            <span>Error: enter a name for the studio.</span>
+          </span>
+        </div>
+        <div class="rw-state-words">
+          <h3>Left empty</h3>
+          <p>
+            The box gets a red edge and a sentence with an icon, so colour is
+            never the only sign.
+          </p>
+        </div>
+      </li>
+      <li class="rw-state">
+        <div class="rw-sample" aria-hidden="true">
+          <span class="rw-link is-hover"
+            ><span class="rw-link-words">Open the name ideas</span></span
+          >
+          <span class="rw-link is-focus"
+            ><span class="rw-link-words">Open the name ideas</span></span
+          >
+        </div>
+        <div class="rw-state-words">
+          <h3>Help link</h3>
+          <p>
+            Under the hint, as a row of its own: first under the pointer, then
+            with the keyboard's ring. It is never a link inside a sentence.
+          </p>
+        </div>
+      </li>
+    </ul>
+  </section>
+</main>
+<style>
+  .rw-root,
+  .rw-root *,
+  .rw-root *::before,
+  .rw-root *::after {
+    box-sizing: border-box;
+  }
+  .rw-root {
+    display: grid;
+    gap: 32px;
+    align-self: start;
+    width: 100%;
+    max-width: 44rem;
+    min-width: 0;
+    text-align: left;
+    color: #f5f5f5;
+  }
+  :where(.rw-root) :is(h1, h2, h3, p, ul) {
+    margin: 0;
+    padding: 0;
+  }
+  :where(.rw-root) ul {
+    list-style: none;
+  }
+
+  .rw-card {
+    display: grid;
+    gap: 24px;
+    justify-self: center;
+    width: 100%;
+    max-width: 34rem;
+    min-width: 0;
+    padding: 24px;
+    border: 1px solid #2e2e2e;
+    border-radius: 18px;
+    background: #141414;
+  }
+  .rw-title {
+    font-size: 1.375rem;
+    line-height: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .rw-field {
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    min-width: 0;
+  }
+  .rw-label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  .rw-label-name {
+    font-weight: 600;
+  }
+
+  /* The marker is a word in the error red (8.4:1 on the card), set on the label's own line */
+  .rw-required {
+    color: #ff8f86;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  .rw-hint {
+    display: block;
+    color: #b3b3b3;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    text-wrap: pretty;
+  }
+  .rw-input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    margin-top: 4px;
+    padding: 0 12px;
+    border: 1px solid #8a8a8a;
+    border-radius: 10px;
+    background: #0a0a0a;
+    color: #f5f5f5;
+    font: inherit;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  .rw-area {
+    min-height: 96px;
+    padding: 10px 12px;
+    resize: vertical;
+  }
+  span.rw-input {
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  span.rw-area {
+    align-items: flex-start;
+    padding-top: 10px;
+  }
+
+  /* The help link stands as a row of its own: 44px high, never inside a sentence */
+  .rw-link {
+    display: flex;
+    align-items: center;
+    justify-self: start;
+    min-height: 44px;
+    padding: 0 4px;
+    color: #9cc4ff;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+  .rw-link-words {
+    display: block;
+  }
+  .rw-error {
+    display: none;
+    align-items: flex-start;
+    gap: 8px;
+    color: #ff9a9a;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+  .rw-error svg {
+    flex: none;
+    margin-top: 2px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+  .rw-field:has(.rw-input:user-invalid) .rw-error,
+  .rw-error.is-shown {
+    display: flex;
+  }
+  .rw-input:user-invalid,
+  .rw-input.is-bad {
+    border: 2px solid #ff6b6b;
+    padding: 0 11px;
+  }
+  .rw-result {
+    display: none;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: #1f2b26;
+    color: #b9ecd1;
+    font-size: 0.9375rem;
+    line-height: 1.375rem;
+    text-wrap: pretty;
+  }
+  .rw-result:target {
+    display: block;
+  }
+
+  /* Hover answers only where a pointer hovers; a tap leaves nothing lit */
+  @media (hover: hover) {
+    .rw-input:hover {
+      border-color: #d4d4d4;
+    }
+    .rw-link:hover {
+      color: #c8defd;
+      text-decoration-thickness: 3px;
+    }
+  }
+  .rw-link.is-hover {
+    color: #c8defd;
+    text-decoration-thickness: 3px;
+  }
+  /* The press is a shade that every reader sees, and it differs from the hover */
+  .rw-link:active {
+    filter: brightness(0.82);
+  }
+  /* The ease between rest, hover and press, for a reader who welcomes motion */
+  @media (prefers-reduced-motion: no-preference) {
+    .rw-link {
+      transition:
+        color 150ms ease-out,
+        text-decoration-thickness 150ms ease-out,
+        filter 150ms ease-out;
+    }
+  }
+  /* The double ring: black against the control, then white */
+  .rw-input:focus-visible,
+  .rw-input.is-focus,
+  .rw-link:focus-visible,
+  .rw-link.is-focus {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px #000;
+  }
+  .rw-link:focus-visible,
+  .rw-link.is-focus {
+    border-radius: 6px;
+  }
+
+  /* The key of states: held-still pictures beside their names */
+  .rw-key {
+    display: grid;
+    gap: 12px;
+  }
+  .rw-key h2 {
+    font-size: 1.125rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .rw-key-intro {
+    max-width: 40rem;
+    color: #b3b3b3;
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+    text-wrap: pretty;
+  }
+  .rw-states {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: start;
+  }
+  .rw-state {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+    padding: 8px;
+    border: 1px solid #2e2e2e;
+    border-radius: 14px;
+    background: #141414;
+  }
+  .rw-sample {
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    justify-items: stretch;
+    min-width: 0;
+    padding: 16px;
+    border-radius: 6px;
+    background: #101010;
+  }
+  .rw-sample .rw-link {
+    justify-self: start;
+  }
+  .rw-state-words {
+    display: grid;
+    gap: 2px;
+    padding: 4px 4px 6px;
+  }
+  .rw-state h3 {
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .rw-state-words p {
+    color: #b3b3b3;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+</style>

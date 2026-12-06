@@ -21,9 +21,9 @@ test("Blume's search tokenizer for a site with no locale drops the little words 
   const marks = {
     dropsLittleWords: body.includes('STOP_WORDS.has(piece)'),
     foldsPlurals: body.includes('foldPlural(piece)'),
-    marksWholeWords: code.includes(
-      'tokens.add(isTyped ? word : `${word}${WORD_END}`);',
-    ),
+    marksWholeWords:
+      code.includes('tokens.add(wordTerm(word, isTyped));') &&
+      code.includes('isTyped ? word : `${word}${WORD_END}`;'),
     leavesTheTypedWordOpen: body.includes(
       'property === undefined && position === pieces.length - 1',
     ),
@@ -85,9 +85,9 @@ test("Blume's search ranks the matches again by the share of the question's weig
 
   // Act
   const marks = {
-    recordsTermsOfPages: code.includes(
-      'pageTerms.set(db, termsOfPages(db, rows, true));',
-    ),
+    recordsTermsOfPages:
+      code.includes('const { full, head } = termsOfPages(db, rows);') &&
+      code.includes('pageTerms.set(db, full);'),
     ranksAgain: code.includes('return rerankByCoverage(db, term, hits)'),
     pullsAWidePool: code.includes('limit: Math.max(limit, RERANK_POOL)'),
     weighsATermByItsRarity: code.includes(
@@ -100,7 +100,10 @@ test("Blume's search ranks the matches again by the share of the question's weig
     squaresTheShare: code.includes('const COVERAGE_POWER = 2;'),
     putsTheNamedPageFirst:
       code.includes('nameOf(hit.document.title) === asked') &&
-      code.includes('Number(isNamed(b)) - Number(isNamed(a))'),
+      code.includes('if (isNamed(hit)) {\n      return 3;') &&
+      code.includes(
+        '(standing.get(b)?.tier ?? 0) - (standing.get(a)?.tier ?? 0)',
+      ),
     foldsNamesLikeWords: code.includes(
       '.map((word) => foldSpelling(foldPlural(word)))',
     ),
@@ -296,7 +299,7 @@ test("Blume's search indexes a word also as the name of each group of words that
       index.includes('for (const group of synonymGroupsOf(word))') &&
       index.includes('`${SYNONYM_MARK}${group}${WORD_END}`'),
     indexKeepsTheWordItself: index.includes(
-      'tokens.add(isTyped ? word : `${word}${WORD_END}`);',
+      'tokens.add(wordTerm(word, isTyped));',
     ),
     indexTranslatesOnlyAQuery:
       index.includes('if (property === undefined) {') &&
@@ -333,7 +336,7 @@ test("Blume's search puts a page whose Japanese keyword is the whole question fi
     ),
     indexKeepsTheHeadTermsOfEachPage:
       index.includes('const pageHeadTerms = new WeakMap') &&
-      index.includes('pageHeadTerms.set(db, termsOfPages(db, rows, false));'),
+      index.includes('pageHeadTerms.set(db, head);'),
     indexHalvesAWordOfTheTextAlone:
       index.includes('const TEXT_ONLY_SHARE = 0.5;') &&
       index.includes('? TEXT_ONLY_SHARE'),
@@ -510,7 +513,7 @@ test("Blume's search dialog answers a typed query once the field has rested for 
         'this.settleTimer = window.setTimeout(() => this.render(), SETTLE_MS);',
       ),
     renderStopsTheTimer: code.includes(
-      'async search() {\n        window.clearTimeout(this.settleTimer);',
+      'async search(refine = false) {\n        window.clearTimeout(this.settleTimer);',
     ),
     arrowsWait: code.includes('this.whenSettled(() => this.move(1));'),
     waitsForASearchInFlight: code.includes(
@@ -538,6 +541,253 @@ test("Blume's search dialog answers a typed query once the field has rested for 
     dropsAKeyForANewerAnswer: true,
     enterWaits: true,
     closeStopsTheTimer: true,
+  })
+})
+
+test("Blume's search indexes the stem of an English verb form as one more term of a page, asks the stems of the query's words, counts a page that holds only a stem for 0.4 of the word, and lets the dialog's marks read the same forms", () => {
+  // Arrange
+  const index = readFileSync(BLUME_SEARCH_INDEX, 'utf8')
+  const words = readFileSync(BLUME_SEARCH_WORDS, 'utf8')
+  const marks = readFileSync(BLUME_SEARCH_MARKS, 'utf8')
+
+  // Act
+  const reading = {
+    wordsExportTheFold: words.includes('export const foldInflection'),
+    wordsExportTheAbleForms: words.includes('export const ableFormsOf'),
+    wordsExportTheStems: words.includes('export const stemsOf'),
+    wordsListWhatOnlyLooksInflected: words.includes(
+      'const NOT_INFLECTED: ReadonlySet<string> = new Set([',
+    ),
+    indexAddsTheStemsOfAWord: index.includes(
+      'for (const stem of stemsOf(word)) {\n    tokens.add(wordTerm(stem, isTyped));',
+    ),
+    indexAsksTheStemsOfTheQuery: index.includes(
+      'const stemTermsOfQuery = (query: string): Map<string, string[]> => {',
+    ),
+    indexCountsAStemForPartOfTheWord: index.includes('const STEM_SHARE = 0.4;'),
+    indexWeighsNoStemInTheTotal: index.includes(
+      '(sum, weight, position) => sum + (isStem.has(position) ? 0 : weight),',
+    ),
+    marksReadTheForms: marks.includes('forms: [term, ...stemsOf(term)],'),
+  }
+
+  // Assert
+  expect(reading).toEqual({
+    wordsExportTheFold: true,
+    wordsExportTheAbleForms: true,
+    wordsExportTheStems: true,
+    wordsListWhatOnlyLooksInflected: true,
+    indexAddsTheStemsOfAWord: true,
+    indexAsksTheStemsOfTheQuery: true,
+    indexCountsAStemForPartOfTheWord: true,
+    indexWeighsNoStemInTheTotal: true,
+    marksReadTheForms: true,
+  })
+})
+
+/** The installed Blume's Orama client, which fetches the index and, since the site's patch, the meaning layer. */
+const BLUME_SEARCH_CLIENT = new URL(
+  '../node_modules/blume/src/components/layout/search/orama.ts',
+  import.meta.url,
+)
+
+/** The installed Blume's meaning layer: the tokenizer, the table's reader and the fusion, which the patch adds. */
+const BLUME_MEANING = new URL(
+  '../node_modules/blume/src/search/meaning.ts',
+  import.meta.url,
+)
+
+test("Blume's search fuses the words' order with the entries' closeness in meaning from a module that imports nothing, and fetches the layer once the index is built, so that the words answer at once", () => {
+  // Arrange
+  const meaning = readFileSync(BLUME_MEANING, 'utf8')
+  const index = readFileSync(BLUME_SEARCH_INDEX, 'utf8')
+  const client = readFileSync(BLUME_SEARCH_CLIENT, 'utf8')
+
+  // Act
+  const reading = {
+    meaningImportsNothing: !/^import /mu.test(meaning),
+    meaningExportsTheFusion: meaning.includes('export const fuseMeaning'),
+    meaningExportsTheTokenizer: meaning.includes(
+      'export const tokenizeMeaning',
+    ),
+    meaningWeighsTheWordsAtSixTenths: meaning.includes(
+      'export const WORD_SHARE = 0.6;',
+    ),
+    meaningNeverAnswersAlone: meaning.includes('if (words.length === 0) {'),
+    indexExposesTheWordsValue: index.includes('export const queryOramaScored'),
+    indexFusesAnAnswer: index.includes('export const queryOramaFused'),
+    clientNamesTheFileTheSiteServes: client.includes(
+      'const MEANING_FILE = "search-meaning.bin.gz";',
+    ),
+    clientFetchesAfterTheIndex:
+      client.indexOf('await buildOramaIndex(') <
+      client.indexOf('void loadMeaning(opts.indexUrl)'),
+    clientUnzipsInTheBrowser: client.includes(
+      'new DecompressionStream("gzip")',
+    ),
+    clientTellsTheWindow: client.includes(
+      'window.dispatchEvent(new CustomEvent(MEANING_READY_EVENT));',
+    ),
+    clientKeepsTheWordsWithoutTheFile: client.includes(
+      'const docs = await queryOramaIndex(db, query, RESULT_POOL, filters);',
+    ),
+  }
+
+  // Assert
+  expect(reading).toEqual({
+    meaningImportsNothing: true,
+    meaningExportsTheFusion: true,
+    meaningExportsTheTokenizer: true,
+    meaningWeighsTheWordsAtSixTenths: true,
+    meaningNeverAnswersAlone: true,
+    indexExposesTheWordsValue: true,
+    indexFusesAnAnswer: true,
+    clientNamesTheFileTheSiteServes: true,
+    clientFetchesAfterTheIndex: true,
+    clientUnzipsInTheBrowser: true,
+    clientTellsTheWindow: true,
+    clientKeepsTheWordsWithoutTheFile: true,
+  })
+})
+
+test("Blume's search dialog puts the open list in the fused order when the layer arrives only while the focus is in the field, the reader has not moved in the list and the query was asked less than a second ago, and replaces it in one step", () => {
+  // Arrange
+  const dialog = readFileSync(BLUME_SEARCH_DIALOG, 'utf8')
+
+  // Act
+  const reading = {
+    listensForTheLayer: dialog.includes(
+      'window.addEventListener(MEANING_READY_EVENT, this.#onMeaningReady);',
+    ),
+    namesTheEventAsTheClientDoes: dialog.includes(
+      'const MEANING_READY_EVENT = "blume:search-meaning";',
+    ),
+    answersAgainOnlyIfTheFocusIsInTheField: dialog.includes(
+      '          document.activeElement === this.input &&\n          !this.didMove &&',
+    ),
+    answersAgainOnlyIfNotMoved: dialog.includes(
+      '          !this.didMove &&\n          performance.now() - this.askedAt <= REFINE_WINDOW_MS &&\n          this.settleTimer === undefined\n        ) {\n          void this.search(true);',
+    ),
+    theWindowIsASecondFromTheQueryAsked: dialog.includes(
+      'const REFINE_WINDOW_MS = 1000;',
+    ),
+    theQueryAskedIsTimedWhenItIsNotARefine: dialog.includes(
+      '          this.didMove = false;\n          this.askedAt = performance.now();',
+    ),
+    arrowsAreAMove: dialog.includes(
+      '["ArrowDown", "ArrowUp", "PageDown", "PageUp"].includes(event.key)',
+    ),
+    wheelFingerAndPressAreAMove: dialog.includes(
+      '["wheel", "touchmove", "pointerdown"]',
+    ),
+    aPointerThatMovedIsAMove: dialog.includes(
+      '"pointermove",\n          (event) => {\n            if (event.movementX !== 0 || event.movementY !== 0) {\n              this.didMove = true;',
+    ),
+    aRowSlidingUnderThePointerIsNoMove: !dialog.includes(
+      '"mouseenter", (event) =>',
+    ),
+    refineReplacesTheListInOneStep: dialog.includes(
+      '        if (refine) {\n          clearList();\n        }',
+    ),
+  }
+
+  // Assert
+  expect(reading).toEqual({
+    listensForTheLayer: true,
+    namesTheEventAsTheClientDoes: true,
+    answersAgainOnlyIfTheFocusIsInTheField: true,
+    answersAgainOnlyIfNotMoved: true,
+    theWindowIsASecondFromTheQueryAsked: true,
+    theQueryAskedIsTimedWhenItIsNotARefine: true,
+    arrowsAreAMove: true,
+    wheelFingerAndPressAreAMove: true,
+    aPointerThatMovedIsAMove: true,
+    aRowSlidingUnderThePointerIsNoMove: true,
+    refineReplacesTheListInOneStep: true,
+  })
+})
+
+test("Blume's search puts a name typed alone in tiers (the page it names, a page it is another name of, a page whose title holds it), lists a Katakana name by the pages that write it, and shows a sentence about the thing under a result and not its other names, a credit or a citation", () => {
+  // Arrange
+  const index = readFileSync(BLUME_SEARCH_INDEX, 'utf8')
+  const marks = readFileSync(BLUME_SEARCH_MARKS, 'utf8')
+
+  // Act
+  const reading = {
+    readsTheOtherNamesOfPages: index.includes(
+      'const ALSO_CALLED = /^Also called: (?<names>.+)\\.$/mu;',
+    ),
+    asksTheOneWordOfAName: index.includes(
+      'const askedWordOf = (query: string): string => {',
+    ),
+    tiersAnOtherName: index.includes('return 2;'),
+    tiersATitleThatHoldsTheWord: index.includes(
+      'return nameOf(hit.document.title).split(" ").includes(askedWord) ? 1 : 0;',
+    ),
+    listsAKatakanaNameByThePagesThatWriteIt: index.includes(
+      'const writesTheName = (hit: Hit): boolean =>',
+    ),
+    skipsOtherNamesCreditsAndCitations: marks.includes(
+      'const INCIDENTAL_PART = /^(?:Also called|Credit): |\\)\\. Look for: /u;',
+    ),
+    showsTheFirstPartThatSaysSomething: marks.includes(
+      'parts.find((candidate) => !INCIDENTAL_PART.test(candidate)) ?? parts[0];',
+    ),
+  }
+
+  // Assert
+  expect(reading).toEqual({
+    readsTheOtherNamesOfPages: true,
+    asksTheOneWordOfAName: true,
+    tiersAnOtherName: true,
+    tiersATitleThatHoldsTheWord: true,
+    listsAKatakanaNameByThePagesThatWriteIt: true,
+    skipsOtherNamesCreditsAndCitations: true,
+    showsTheFirstPartThatSaysSomething: true,
+  })
+})
+
+/** The installed Blume's Latin folding, which the index and the dialog's marks both read. */
+const BLUME_SEARCH_FOLD = new URL(
+  '../node_modules/blume/src/search/fold.ts',
+  import.meta.url,
+)
+
+test("Blume's search builds its index with each distinct word folded once, each text tokenized once for the two sets of a page's terms, and the fold of ASCII text skipped, so that the build is faster and the index is the same", () => {
+  // Arrange
+  const index = readFileSync(BLUME_SEARCH_INDEX, 'utf8')
+  const fold = readFileSync(BLUME_SEARCH_FOLD, 'utf8')
+
+  // Act
+  const reading = {
+    foldsADistinctWordOnce: index.includes(
+      'const termsOfWord = (piece: string): readonly string[] => {',
+    ),
+    keepsTheOrderOfTheTerms: index.includes(
+      'for (const term of termsOfWord(piece)) {\n          tokens.add(term);',
+    ),
+    leavesAWordBeingTypedToTheFold: index.includes(
+      'addWordTerms(tokens, foldSpelling(foldPlural(piece)), true);',
+    ),
+    boundsTheMemo: index.includes(
+      'if (wholeWordTerms.size >= WHOLE_WORD_MEMO_LIMIT) {',
+    ),
+    tokenizesATextOnceForBothSets: index.includes(
+      'const fullTerms = new Set(headTerms);',
+    ),
+    skipsTheFoldOfAscii: fold.includes(
+      'ASCII_ONLY.test(lowered)\n    ? lowered',
+    ),
+  }
+
+  // Assert
+  expect(reading).toEqual({
+    foldsADistinctWordOnce: true,
+    keepsTheOrderOfTheTerms: true,
+    leavesAWordBeingTypedToTheFold: true,
+    boundsTheMemo: true,
+    tokenizesATextOnceForBothSets: true,
+    skipsTheFoldOfAscii: true,
   })
 })
 

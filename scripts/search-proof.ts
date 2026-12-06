@@ -4,16 +4,17 @@
  * proof asks for 95 in 100 of the questions to have their entry among the first three, and this exits with a failure
  * when they do not.
  *
- * Run it with `pnpm search:proof`, which builds the site first: the search is asked of the `blume-search.json` that the
- * build wrote, the file a reader's browser fetches. Run it again after any change of an entry, of a question, or of
- * Blume's search, because a test fails on a results file that is out of date.
+ * Run it with `pnpm search:proof`, which builds the site first: the search is asked of the files that the build wrote,
+ * the ones a reader's browser fetches (`blume-search.json` and, once the dialog has opened, the meaning layer's
+ * `search-meaning.bin.gz`), by the one code path that `pnpm search:dev` uses ({@link readBuiltSearch} and {@link searchRoutes}), so that the ranking the proof records is the dialog's. Run it again after any change of an
+ * entry, of a question, or of the search, because a test fails on a results file that is out of date.
  */
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { format, resolveConfig } from 'prettier'
 
-import { readSearchIndex, searchRoutes } from '../lib/blume-search.ts'
+import { readBuiltSearch, searchRoutes } from '../lib/blume-search.ts'
 import { loadCatalog } from '../lib/catalog.ts'
 import {
   PROOF_FILE,
@@ -26,22 +27,22 @@ import {
 /** The project's folder: the command runs from it. */
 const projectRoot = process.cwd()
 
-/** The index of the build, which a reader's browser fetches as `/blume-search.json`. */
-const indexFile = join(projectRoot, 'dist/blume-search.json')
-
 const catalog = loadCatalog({ projectRoot })
-const documents = readSearchIndex(indexFile)
+// The index and the meaning layer's file of the build, as the dialog reads them once the layer has arrived
+const built = readBuiltSearch(projectRoot)
 const { active, pending } = splitByLiveness(
   readQuestions(projectRoot),
   new Set(catalog.entries.map((entry) => entry.id)),
 )
 const routesOf = await searchRoutes(
-  documents,
+  built.documents,
   active.map((question) => question.text),
+  built.meaning,
 )
 const proof = proofOf({
+  ranking: built.ranking,
   liveEntries: catalog.entries.length,
-  indexedPages: documents.length,
+  indexedPages: built.documents.length,
   pending: pending.length,
   questions: active,
   addressOf: new Map(catalog.entries.map((entry) => [entry.id, entry.address])),

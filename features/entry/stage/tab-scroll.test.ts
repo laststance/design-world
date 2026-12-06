@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 
 import {
+  focusAfterStepGone,
   scrollLeftAfterWheel,
   scrollLeftForStep,
   scrollLeftToReveal,
@@ -317,4 +318,55 @@ test('reads a wheel of lines as 16 px a line and a wheel of pages as the width o
 
   // Assert
   expect([byLines, byPages]).toEqual([48, 342])
+})
+
+test('hands the focus of a step that went at the end of the row to the step at the other end when the selected tab is out of sight, so that the keyboard reader still sees it', () => {
+  // Arrange
+  const trackAtItsEnd = { scrollLeft: 762, clientWidth: 342 }
+  const selectedTabAtTheStart = { left: 4, width: 120 }
+
+  // Act
+  const handOver = focusAfterStepGone(
+    trackAtItsEnd,
+    selectedTabAtTheStart,
+    { before: true, after: false },
+    'after',
+  )
+
+  // Assert
+  expect(handOver).toBe('other-step')
+})
+
+test('hands the focus to the selected tab when it lies whole in the track and clear of the step that remains', () => {
+  // Arrange
+  const trackAtItsEnd = { scrollLeft: 762, clientWidth: 342 }
+  const selectedTabAtTheEnd = { left: 858, width: 120 }
+
+  // Act
+  const handOver = focusAfterStepGone(
+    trackAtItsEnd,
+    selectedTabAtTheEnd,
+    { before: true, after: false },
+    'after',
+  )
+
+  // Assert
+  expect(handOver).toBe('selected-tab')
+})
+
+test('keeps the focus on the selected tab when it lies under the step that remains and no step stands at the other end', () => {
+  // Arrange
+  const trackAtItsStart = { scrollLeft: 0, clientWidth: 342 }
+  const selectedTabUnderTheStep = { left: 4, width: 120 }
+
+  // Act
+  const handOver = focusAfterStepGone(
+    trackAtItsStart,
+    selectedTabUnderTheStep,
+    { before: false, after: false },
+    'before',
+  )
+
+  // Assert
+  expect(handOver).toBe('selected-tab')
 })

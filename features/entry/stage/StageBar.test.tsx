@@ -302,9 +302,9 @@ test('takes the tab list a page on when the later step is pressed, without switc
   expect(onSelect).not.toHaveBeenCalled()
 })
 
-test('hands the focus to the selected tab when the step that has it goes at the end of the row, so that the keyboard is never lost', () => {
+test('hands the focus to the selected tab when the step that has it goes at the end of the row and the tab is in sight, so that the keyboard is never lost', () => {
   // Arrange
-  const { list } = mountBar(COMPACT)
+  const { list } = mountBar(EXPANDED)
   sizeTrack(list, { ...THREE_TABS, scrollLeft: 0 })
   act(() => {
     list.dispatchEvent(new Event('scroll'))
@@ -323,8 +323,29 @@ test('hands the focus to the selected tab when the step that has it goes at the 
   // Assert
   expect(focusedBefore).toBe('after')
   expect(document.activeElement?.getAttribute('data-variant-tab')).toBe(
-    'layout--compact',
+    'layout--expanded',
   )
+})
+
+test('hands the focus to the step at the other end when the step that has it goes and the selected tab is out of sight, so that the keyboard reader sees where the focus is', () => {
+  // Arrange
+  const { list } = mountBar(COMPACT)
+  sizeTrack(list, { ...THREE_TABS, scrollLeft: 0 })
+  act(() => {
+    list.dispatchEvent(new Event('scroll'))
+  })
+  act(() => {
+    stepAt(list, 'after').focus()
+  })
+
+  // Act
+  sizeTrack(list, { ...THREE_TABS, scrollLeft: 30 })
+  act(() => {
+    list.dispatchEvent(new Event('scroll'))
+  })
+
+  // Assert
+  expect(document.activeElement?.getAttribute('data-tab-step')).toBe('before')
 })
 
 test('moves the tab list sideways for a wheel that runs up and down, and keeps the page from scrolling with it', () => {

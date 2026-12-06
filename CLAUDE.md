@@ -66,8 +66,74 @@ A reference site about interface design for developers who build UI with a codin
   ten nor any other field of the entry hold (another noun, another verb, the moment one meets the thing, what one types
   when the name is gone), and the read questions' top-three rate rose from 86.7% to 88.6% (the search file grew by
   13.6%, 661,915 to 768,511 bytes gzipped). With the lists doubled, a field length of 0.10, 0.40, 0.55 or 0.75 and a
-  keyword weight of 2 or 4 each moved that rate by under 0.5 point, so none was changed. An upgrade of Blume needs it
-  made anew; `lib/blume-search.test.ts` and `scripts/blume-search-patch.test.ts` fail without it.
+  keyword weight of 2 or 4 each moved that rate by under 0.5 point, so none was changed. Round 6 (2026-12-06) folds an
+  English verb form to its stem (`foldInflection`, `ableFormsOf` and `stemsOf` of `src/search/words.ts`; `NOT_INFLECTED`
+  lists the words that only end like a verb form): the index holds the stem of each English word as one more term of
+  its page, the query asks the stems of its words, and a page that holds only a stem of a word of the question counts
+  for 0.4 of that word (`STEM_SHARE`) in the share of the question's weight, so that "hovering" meets "hovered",
+  "dragging" "drag", "collapsed" "collapse" and "scrollable" "scroll" while a page that holds the very word still
+  outranks a page that holds another form of it. It is a rule of endings and no dictionary, the same on the index and
+  the query, so a word it gets wrong still meets itself, and the dialog's marks read the same forms (`types.ts`). 36 of
+  the 101 English read questions that missed the first three held a word whose form was absent from the right entry
+  while another form of its stem was present (35.6 %; the bar was 10 %). On the content of 2026-12-06 the read
+  questions rose from 1624 to 1632 of 1835 in the first three (English 801 to 805, Japanese 823 to 827, no group
+  lower); the Orama index in Node grew by 7.1 % (17.2 to 18.4 MB, 3.78 to 3.89 MB gzipped) and the search file stayed
+  as it was. Tried on the content of the day before and left out: the folds of -er, -or and -tion (neutral, and four
+  questions lost), one folded stem in place of the word on the index and the query (the reviewers' set lost three),
+  the stems as plain extra terms with no part credit (14 lost), the stems asked on the query side alone, a credit of
+  1 for a stem (a group lost), and a list of nouns that end like a verb form. The index is built faster since the round
+  (2026-12-06, #325): each distinct word is folded once (`termsOfWord`, in the order `addWordTerms` adds its terms), each
+  text is tokenized once for the two sets of a page's terms (`termsOfPages`), and `foldLatin` leaves ASCII text as it is.
+  The index is the same: 88,872 token lists (every text of the index, every question and every start of one) are equal in
+  order, and the first 48 answers of the 1,835 read questions are equal place by place. On the catalog's 461 entries the
+  build took 712 ms and takes 448 ms (the real index 838 ms and 545 ms; the first build of a fresh process 640 ms and
+  520 ms), and most of what is left is Orama's own insertion (about four fifths). The reader's browser pays that build
+  when the dialog first opens, and it grows with each entry. An upgrade of Blume needs it made anew;
+  `lib/blume-search.test.ts` and `scripts/blume-search-patch.test.ts` fail without it.
+- Round 7 (2026-12-06, issues #204 and #304) adds a meaning layer beside the words: a static table of word vectors
+  (`minishlab/potion-multilingual-128M`, Model2Vec, MIT, distilled from BAAI/bge-m3, MIT; its notices, with the corpus its card names
+  (allenai/c4, ODC-BY), are served at `/search-meaning-licence.txt` and linked as a row of `/licence`), cut to the 12,641 pieces that the catalog's text uses, in int8 (`features/search-meaning/data/`,
+  3.5 MB; `pnpm meaning:make` makes it, in 7 s and 1 GB, the same bytes on every run, from a model fetched once into a
+  cache outside the repository, from one fixed revision of the model's repository and checked against the hash in
+  `lib/search-meaning-model-files.ts`). The committed table is made from the catalog of its day: a remake today keeps
+  12,642 pieces and not 12,641 (#306 added "pictured"), and only the entries' vectors, which the build makes, follow the
+  catalog at once. The build, not
+  the maker, embeds each entry from that table and the catalog into three vectors (names, definition and Used for; title
+  and English phrases; Japanese phrases: `lib/search-meaning-entry-texts.ts`), so that a change of an entry needs no run
+  of the maker, and writes the file `search-meaning.bin.gz` (3,345,214 bytes over the wire, gzipped by the build because
+  Vercel's CDN compresses text types only; `features/search-meaning/`, the route injected by `blume.config.ts`). The
+  dialog fetches it when it first opens, once the index is built, and no page asks for it before (`tests/site/search-meaning.spec.ts`
+  counts the requests): the words answer at once, and when the file is in the list on screen is answered again in one step
+  only while the focus is in the field, the reader has not moved in it (a `pointermove` that moved counts; the `mouseenter`
+  of a row that slid under a pointer at rest does not, since its `movementX` is 0) and the question was asked less than a
+  second ago (`REFINE_WINDOW_MS`), the four guards of `DESIGN.md` "Search". The patch holds the tokenizer (a Unigram Viterbi, equal to the model's own on 142
+  sentences of the catalog, English and Japanese: `features/search-meaning/tokenizer.test.ts`), the mean, and the fusion
+  (`src/search/meaning.ts`): a page's value is 0.6 of its words' value (over the largest of the question) and 0.4 of the
+  entry's closeness in meaning (the mean and the best of its three cosines, from 0 at the 20th best entry to 1 at the
+  best), and the pages that the question names stay first (the tiers of "Names"). It reorders the pages the words found
+  and lists no other: the first design also brought in the entries that no word found, and none of the 1,835 read
+  questions had its entry in the first twelve that way, while 824 such rows stood in the first twelve ("drawer" listed a
+  window and a data table below the pages that hold the word), so they were taken out, which moved no read question and
+  gained one in the first twelve. A page that is no entry (a decision, a pick, a system, an exhibition) has no vector, so the
+  fusion can only move it down: asked by its own description, 3 of 22 such pages fell by one or two places (1 to 2, 1 to 2,
+  1 to 3) and none rose, and no question set measures them (a review of #350 counted 3 of 29; #353). A question the words find nothing for finds nothing ("the a of an" stays a miss). The
+  file is read by Node as by the browser (`lib/search-meaning.ts`), so `pnpm search:dev` ranks as a reader's browser does
+  (`--words` ranks by the words alone). Read sets, first three, on the content of 2026-12-06 (461 entries): 1634 to 1678 of
+  1835 (89.0 % to 91.4 %), English 806 to 835 of 902, Japanese 828 to 843 of 933, no group lower (dev 453 to 464, fresh 322
+  to 325, spent 353 to 365, meaning 376 to 390, reviewers 104 to 108, names 26 to 26); first one 1323 to 1397, first twelve
+  1764 to 1774. The held half, asked once: 333 to 332 of 376 (English 167 to 169, Japanese 166 to 163; first one 272 to
+  284, first twelve 358 to 359): the layer's gain in the first three did not show on questions that were never read,
+  where it lifts the right entry to the first place more often (+12) and no more into the first three. The search proof of
+  #52 (180 questions, frozen): 165 of 180 on `main` at 32ba30b, 167 on `main` at ae00cfeb with the words alone, 172 (95.56 %;
+  English 85 of 90, Japanese 87 of 90) with the layer: 171 are needed, so the margin is one question. A page weighs what
+  it weighed (`/`: 26 requests and 190,669 bytes, 190,924 with the layer's code; a component page 57 requests and 317,087
+  bytes, 317,092); the dialog's script, which a page loads when the dialog opens, grew from 23,788 to 25,811 bytes
+  gzipped, and the file is read about 40 ms after the index is built. Tried on the read sets and left out: the words'
+  weight of 0.65 and 0.70 (1674 each; 0.60, 1678, is taken); five or seven bags, the best of the bags alone, and the
+  phrases' own vectors (19,800 rows, about 7 questions, 5 MB); the table's whole 500,353 pieces (1664 against 1665) and
+  float in place of int8 (the same, within one question); lower-casing the text before the tokenizer (1675 against 1677);
+  the entries that no word found (above). An upgrade of Blume needs the layer made anew; `lib/search-meaning.test.ts`,
+  `lib/blume-search.test.ts`, `scripts/blume-search-patch.test.ts` and `tests/site/search-meaning.spec.ts` fail without it.
 - The same patch also changes what a reader sees of a search, and none of how it ranks (the little words, the plural
   fold and the separator moved from `orama-index.ts` to `src/search/words.ts`, which the dialog's marks read too):
   the dialog's `highlight` marks whole words the way the index matches them, its windows of text begin and end
@@ -159,7 +225,7 @@ A reference site about interface design for developers who build UI with a codin
   it, `SearchMissPanel.astro` and `SearchClose.astro` fill the two slots the patch gives it.
   - The page tree is Blume's navigation with every group a `<details>` (`navigation.sidebar.display: 'group'` in
     `blume.config.ts`; DESIGN.md, "The page tree"): `page-tree.css` draws its rows, `menu-toggle.ts` opens the menu at its
-    top, and `content/atlas/meta.ts` hands Blume the areas in `AREA_IDS` order and keeps the Atlas open. A page names the
+    top, and `content/atlas/meta.ts` hands Blume the areas in `AREA_IDS` order (the Atlas is open only where the page is in it, as every group is). A page names the
     base of the group fragments (`navFragmentBaseOf`, in `SiteLayout.astro` too), or Blume's shared cache of rendered
     groups would fill with the whole tree. `PageContents.astro` and `PageActionsMount.astro` (`layout.TableOfContents` and
     `layout.PageFooter` in `components.ts`) leave out the empty "On this page" disclosure of a page with no headings and
@@ -197,6 +263,11 @@ A reference site about interface design for developers who build UI with a codin
   - `galleries/`: the Galleries page's two lists and the pick page (`gallery-lists.ts`, `pick-view.ts`,
     `gallery-markdown.ts`, `GalleryRows.astro`, `PickRows.astro`, `PickPage.astro`).
   - `licence/`: the licence page's links. `page-actions/`: "Copy page" and "Report a problem".
+  - `search-meaning/`: the meaning layer's file (`meaning-file.ts` packs the committed table in `data/` with the entries'
+    vectors; `meaning-endpoint.ts` is the prerendered route `/search-meaning.bin.gz`, an entry point of `.fallowrc.json`),
+    the model's licence (`data/LICENSE-MODEL.txt`), the tokenizer's proof against the model's own and the budget of the
+    file (`tokenizer.test.ts`, `meaning-budget.test.ts`). The maker's modules are in `lib/search-meaning-*.ts`
+    (`lib/search-meaning.ts` is the one file that imports the layer of Blume's patch) and `scripts/make-search-meaning.ts`.
   - `agents/`: the list of addresses of "For agents" (`agent-addresses.ts`, written from the catalog). `changelog/`:
     the changelog page's rows and filter (`changelog-view.ts`, `changelog-filter.ts`, `changelog-markdown.ts`).
   - A link inside a sentence is no 44px target on a touch screen (`tests/site/touch.spec.ts` fails on one), so a page's
@@ -218,6 +289,8 @@ A reference site about interface design for developers who build UI with a codin
   chunk of its own. A piece's `.tsx` file is named in `dynamicallyLoaded` like a specimen. A piece takes the site's own
   tokens (the `pill`, the focus mark, 16px sentences, 44px targets) and moves only under `prefers-reduced-motion:
 no-preference`.
+- `specimens/replay/`: the Replay button and the Speed choice that a specimen which plays once shares (`ReplayControls.tsx`,
+  `ReplayPanel.tsx`, `replay-model.ts`): arc motion and bounce use them (`DESIGN.md`, "Specimens").
 - `specimens/` and fallow: only `pages/` imports from `specimens/`, and only its public files (`SpecimenHost.tsx`,
   `SpecimenDocument.astro`, `specimen-pages.ts`). `registry-module.ts` and `specimen-styles.ts` are a zone of their own,
   which `blume.config.ts` reads too. Nothing imports a React specimen but the generated module, so `.fallowrc.json`
@@ -232,8 +305,10 @@ no-preference`.
   adds ten tabular digits and a `tnum` feature to each, and writes them again, the same bytes on every run.
   `lib/tabular-figures.test.ts` fails when a face loses `tnum` (its reader is `lib/woff2-font.ts`), and
   `tests/site/numerals.spec.ts` measures the digits in a browser. The `@fontsource/albert-sans` package stays: the
-  specimens' documents import its CSS, and the script reads it. A new face goes through the script, never in as
-  Fontsource has it (`site-assets.test.ts` names the four files).
+  script reads it. The specimens' documents serve these four files as well (`SpecimenDocument.astro`, one `@font-face`
+  each), so that `tabular-nums` draws digits of one width in a specimen (`tests/site/specimen-faces.spec.ts` measures it
+  on every specimen page). A new face goes through the script, never in as Fontsource has it (`site-assets.test.ts` names
+  the four files).
 - `pages/`: `404.astro` (the "Page not found" page, in `SiteLayout`), `decisions/index.astro` (the Decisions index),
   `variants/index.astro` (the Variants index), `atlas/a-z.astro` (the A to Z index), `decisions/[slug].astro` (the
   decision route, one page for each decision) and `_specimens/[id].astro` (the specimen page of each variant, mounted by the integration in
@@ -330,6 +405,12 @@ no-preference`.
     name that is no row. The file stands among the paths Tailwind leaves out (`sourcesLeftOutOfStyles`): its names
     (`container`, `table`) would write rules. A new row is a new line of the file made from the sources, never a name
     thought up.
+  - The colour maths of the colour specimens, each with its unit test and each the one place that does it: `colour-vision.ts`
+    (sRGB, OKLab and the Machado simulation of deuteranopia and protanopia, with the OKLab distance), `palette-search.ts`
+    (the seeded search that chooses a categorical palette), `oklch-gamut.ts` (OKLCH to sRGB, the largest chroma sRGB can
+    show at a lightness and a hue, and the CSS Color 4 mapping), `spectral-locus.ts` (the CIE table and the smooth outline of
+    visible colours) and `banding-levels.ts` (the levels of the banding specimen). A static specimen's printed numbers are
+    written from them, and its own `*.test.ts` proves the literals equal their output (`DESIGN.md`, "Specimens").
   - `review-record.ts` is the one reader of `reviews/v<N>.json`, the file a version gets at its release: the round's
     date and commit, the four reviews' counts, and every finding with its status (`open`, `fixed`, `fixed-with-rule`,
     `declined`) and its closing fields. It holds the Zod schemas of that file and of the visual-review comment
@@ -411,15 +492,24 @@ no-preference`.
   in `tests/site/still-looks.json`, and the picture beyond a tolerance for letters. `specimen-files.test.ts` fails on a
   missing file.
 - `tests/site/specimen-keyboard.spec.ts` Tabs through every specimen page in a laptop (1280x720) and a phone (390x844)
-  window. Each real stop must change what the viewport shows when it takes the focus (a held-on `.is-focus` state is
-  judged by its class), lie inside the viewport, and show at its own centre. So a bad example, such as a button with no
-  ring, is a picture (`aria-hidden`, nothing focusable), never a Tab stop. A check box hidden with `.vh` fills its
+  window. Each real stop must change what the viewport shows when it takes the focus, lie inside the viewport, and show
+  at its own centre, and a Tab must not scroll the page for a stop that lay in view already. A copy of a state held on
+  by a class (`.is-focus`) is a picture, never a Tab stop: it is `inert`, as a bad example, such as a button with no
+  ring, is a picture (`aria-hidden`, nothing focusable). A check box hidden with `.vh` fills its
   container (`.sp input.vh`), because a browser scrolls to the box and not to what draws it, and `SpecimenDocument.astro`
   gives every scroller a `scroll-padding` so that a browser reveals a focused control whole. The document's own block
-  padding is `min(240px, 35vh)`: Firefox reveals a control only when none of it lies inside the padded scroller, so the
-  padding must clear the tallest stop (a 224 px scroll area). A taller stop (a table's region, a phone's screen) sets
-  `html { scroll-padding-block: 64px }` in its own style (`DESIGN.md`, "Specimens"). `AppScreen`'s `main` draws a focus
-  ring, because Firefox makes a scrolling `main` a Tab stop of its own.
+  padding is `min(240px, 35vh)` in Firefox alone (`@supports (-moz-appearance: none)`): Firefox reveals a control only
+  when none of it lies inside the padded scroller, so the padding must clear the tallest stop (a 224 px scroll area);
+  Chromium and WebKit scrolled the page on a Tab for a stop in view with it. A taller stop (a table's region, a phone's
+  screen) sets `html { scroll-padding-block: 64px }` in its own style (`DESIGN.md`, "Specimens"). `AppScreen`'s `main` is
+  `tabIndex={-1}`: Firefox makes a scrolling box a Tab stop of its own, which a positioned child of a specimen lies over
+  (the stop shows nothing and is covered), and every control inside the area takes the focus and scrolls into view.
+- The rules of the specimens (`DESIGN.md`, "Specimens: feedback, motion and states") each have a test.
+  `specimen-rules.test.ts` reads every static specimen and every specimen source: `:hover` under `(hover: hover)`, a
+  held-on `.is-focus` copy that is `inert`, no layout property animated unless the specimen says it is its subject
+  (`data-layout-motion`). `tests/site/specimen-feedback.spec.ts` moves a mouse over every control of every specimen page
+  and compares the pictures at rest, hovered and pressed; `tests/site/specimen-controls.spec.ts` measures an icon
+  beside words. A new specimen that repeats one of these faults fails them: fix the specimen, never the test.
 - The entry's first screen holds the stage, Used for and all of the checks (the one place a page says them: there is no
   Check section and no caption under the stage). The stage and the side column stand beside each other only where the
   frame (`.first-screen-frame`, a container) is 1156px wide, and the stage is never drawn under 0.85 of its window
@@ -503,6 +593,18 @@ no-preference`.
   box, which does not break a long word), so a width is never judged in a desktop window alone. The same spec puts a word
   of 90 characters into each kind of text and eight long tabs into the stage's row, and builds pages that are wrong in
   one way each to prove the measure. The production QA opens its 390px width the same way (`contextOptionsOf`).
+- A test of `tests/site/` that starts a browser by name (`chromium.launch(...)` for a touch screen's Blink settings) carries
+  `{ tag: '@chromium' }`, because each project's job installs its own browser alone and the test would fail in the other four
+  (`Executable doesn't exist`); no tag keeps a test to Firefox or WebKit by name, so a test never launches those: one that
+  needs Firefox's preferences starts the project's own browser (`playwright[browserName].launch(...)`) under `@firefox`. A new
+  tag also goes into the list of `ci-workflows.test.ts`, and `browser-launch-tags.test.ts` fails on a test that lacks it.
+- A test of a move reads the move's own timeline, never the frames a machine drew, and never waits on the wall's clock for
+  a moment of a timer or a fade: a runner stalls for a second around an action, and a state that lasts 500 ms falls
+  between two frames. `tests/site/transition-film.ts` holds each CSS transition at its first frame and reads it at every
+  40 ms (`isClockHeld` where the test holds the page's clock); a test of a timer holds the clock and turns it a tick at a
+  time (`page.clock.pauseAt`, `runFor`); a press that must fall in a run that is going holds the run part way in the task of
+  its first press; `tests/site/animation-end.ts` judges an animation by its own timing. A test of the layout for a mouse
+  (a tooltip that a hover brings) carries `@desktop`, and what a touch screen must hold stays in a test of its own.
 - Use `test`, never `it`. Name each test by observable behaviour. Arrange, Act, Assert, with those three comments.
   Hard-code expected values. Prefer descriptive, repeated setup over shared helpers. Use `toBeVisible()` for what is
   on screen.

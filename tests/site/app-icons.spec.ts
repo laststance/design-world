@@ -333,7 +333,7 @@ test.describe('in a laptop window, with a mouse', () => {
       await expect(page.getByText('Tinted look', { exact: true })).toBeVisible()
       await page.getByRole('radio', { name: 'Circle' }).click()
       await expect(
-        page.getByText('Mask: circle, as on Apple Watch and Vision.'),
+        page.getByText('Mask: circle, as on watches and headsets.'),
       ).toBeVisible()
       await page
         .getByRole('checkbox', { name: 'Show the grid and centre area' })
@@ -382,7 +382,7 @@ test.describe('with a keyboard in a laptop window', () => {
       ).toBeChecked()
       await expect(page.getByText('Tinted look', { exact: true })).toBeVisible()
       await expect(
-        page.getByText('Mask: circle, as on Apple Watch and Vision.'),
+        page.getByText('Mask: circle, as on watches and headsets.'),
       ).toBeVisible()
       await expect(page.getByText('Guides on:')).toBeVisible()
     },
@@ -492,6 +492,51 @@ test.describe('on a touch phone', () => {
       tinted: [],
       circle: [],
       guides: [],
+    })
+  })
+})
+
+test.describe('the Look choices of the controls', () => {
+  test('the three Look choices stand in one row, or in three rows of one width and never two and one, at any width from 320px to 1280px', async ({
+    page,
+  }) => {
+    // protects=the Look choices (Default, Dark, Tinted) never leave one alone on a row under two others, which read as a mistake, and a stacked choice is as wide as the others (equal rows); fails_when=the choices wrap two and one (the finding: Tinted alone under Default and Dark at 390), or stack in rows of different widths; no_claim=the Mask choices, which are two and fit one row
+    // Arrange
+    await openSpecimen(page)
+    const widths = [320, 342, 390, 430, 448, 449, 520, 768, 1024, 1280]
+    const choices = page.locator('fieldset:has(#look-def) .pick')
+    const shapes: Record<string, string> = {}
+
+    // Act
+    // The window is made wider step by step, and the choices are read at each step
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 844 })
+      const { rowSizes } = await itemPlaces(
+        page,
+        'fieldset:has(#look-def) .pick',
+      )
+      const choiceWidths = await choices.evaluateAll((labels) =>
+        labels.map((label) => Math.round(label.getBoundingClientRect().width)),
+      )
+      const hasOneWidth =
+        Math.max(...choiceWidths) - Math.min(...choiceWidths) <= 1
+      shapes[String(width)] =
+        rowSizes.join('+') +
+        (rowSizes.length === 3 && hasOneWidth ? ' of one width' : '')
+    }
+
+    // Assert
+    expect(shapes).toEqual({
+      '320': '1+1+1 of one width',
+      '342': '1+1+1 of one width',
+      '390': '1+1+1 of one width',
+      '430': '1+1+1 of one width',
+      '448': '1+1+1 of one width',
+      '449': '3',
+      '520': '3',
+      '768': '3',
+      '1024': '3',
+      '1280': '3',
     })
   })
 })

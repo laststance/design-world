@@ -70,9 +70,9 @@
     </figure>
     <p class="note">
       Every number is as easy to read with all six marks erased as with none.
-      That is what makes them junk. The axis labels, the value above each bar
-      and one light gridline stay, because they make a position readable as a
-      quantity.
+      That is what makes them junk. The month labels, the value above each bar,
+      the axis and one light gridline stay, because they make a position
+      readable as a quantity.
     </p>
   </section>
   <section class="cell wide">
@@ -161,13 +161,6 @@
     line-height: 1.4;
     color: #b3b3b3;
   }
-  .sp .val {
-    font-family: 'Geist Mono', ui-monospace, monospace;
-    font-size: 0.8125rem;
-    line-height: 1.4;
-    color: #b3b3b3;
-    overflow-wrap: anywhere;
-  }
   .sp .vh {
     position: absolute;
     width: 1px;
@@ -191,7 +184,7 @@
     outline-offset: 2px;
   }
 
-  /* The choice: radio buttons that look like pills of 44 px */
+  /* The choice: a group of check boxes that look like pills of 44 px */
   .sp .choice {
     min-width: 0;
     border: 0;
@@ -207,60 +200,6 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-  }
-  .sp .opt {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    min-width: 44px;
-    min-height: 44px;
-    padding: 0 14px;
-    border: 1px solid #767676;
-    border-radius: 10px;
-    background: #1f1f1f;
-    color: #f5f5f5;
-    font-size: 0.875rem;
-    cursor: pointer;
-  }
-  .sp .opt:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
-  }
-  .sp .opt:has(input:checked) {
-    border-color: #7cb7ff;
-    background: #14243a;
-  }
-  .sp .opt:has(input:focus-visible) {
-    outline: 3px solid #7cb7ff;
-    outline-offset: 2px;
-  }
-  .sp .opt span::before {
-    content: '' / '\25CB  ';
-    display: inline-block;
-    box-sizing: border-box;
-    width: 12px;
-    height: 12px;
-    margin-right: 8px;
-    border: 2px solid currentColor;
-    border-radius: 50%;
-    vertical-align: -1px;
-  }
-  .sp .opt input:checked + span::before {
-    content: '' / '\25CF  ';
-    background: currentColor;
-  }
-
-  /* Only the line that matches the system's setting shows */
-  .sp .rm-on {
-    display: none;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .sp .rm-on {
-      display: block;
-    }
-    .sp .rm-off {
-      display: none;
-    }
   }
 
   .sp .chips {
@@ -284,9 +223,19 @@
     font-size: 0.875rem;
     cursor: pointer;
   }
-  .sp .chk:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .chk:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
+    .sp .chk:hover:has(input:checked) {
+      border-color: #7cb7ff;
+      background: #1b3350;
+    }
+  }
+  /* A press is a shade for every reader, on a checked box as on an unchecked one */
+  .sp .chk:active {
+    filter: brightness(0.82);
   }
   .sp .chk:has(input:checked) {
     border-color: #7cb7ff;
@@ -311,6 +260,15 @@
   .sp .chk input:checked + span::before {
     background: currentColor;
   }
+  /* The fade of a hover and a press only where motion is welcome */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .chk {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        filter 150ms ease-out;
+    }
+  }
   .sp .count {
     font-size: 0.875rem;
     color: #b3b3b3;
@@ -319,7 +277,7 @@
      so the machine made it at its own width) and a line height under the line's */
   .sp .count .n {
     color: #f5f5f5;
-    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-family: 'Geist Mono', monospace;
     font-weight: 500;
     line-height: 1;
   }
@@ -379,7 +337,7 @@
     right: 0;
     top: -26px;
     text-align: center;
-    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-family: 'Geist Mono', monospace;
     font-size: 0.9375rem;
     color: #fff;
     text-shadow: 2px 2px 0 #000;
@@ -473,10 +431,12 @@
     border: 1px solid #3d3d3d;
     border-radius: 8px;
   }
+  /* One light gridline halfway up (a value of 40 on this scale of 80) over the axis, which is the plot's bottom edge */
   .sp:has(#cj-grid:checked) .plot {
-    background-image: linear-gradient(0deg, #3d3d3d 0 1px, transparent 1px);
-    background-size: 100% 25%;
-    background-position: 0 0;
+    background-image: linear-gradient(#3d3d3d, #3d3d3d);
+    background-repeat: no-repeat;
+    background-size: 100% 1px;
+    background-position: 0 50%;
     border-bottom: 1px solid #8a8a8a;
   }
   .sp:has(#cj-fill:checked):has(#cj-3d:checked) .bar b {

@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 
-import { PILL_CLASS } from './class-names.ts'
+import { OVERLAY_BUTTON_CLASS, PILL_CLASS } from './class-names.ts'
 import type { BarControls } from './Desk.tsx'
 import { FadeStack } from './FadeStack.tsx'
 import type { FadeLayer } from './FadeStack.tsx'
@@ -24,29 +24,16 @@ interface PillAction {
 }
 
 /**
- * The look of the pill in each phase, as classes: the ground, the line round it, the words' colour and, for a pill that
- * answers a press, the shade under the pointer. Every phase has a line (clear where the pill is filled), so that the
- * pill never changes size and the ground and the line fade into each other.
+ * The look of the pill in each phase, as classes: the ground, the line round it and the words' colour. Every phase has a
+ * line (clear where the pill is filled), so that the pill never changes size and the ground and the line fade into each
+ * other. The shade under the pointer and the one while pressed belong to the button laid over the pill
+ * ({@link OVERLAY_BUTTON_CLASS}).
  */
-const PILL_LOOK: Readonly<
-  Record<MacroPhase, { readonly rest: string; readonly hover: string }>
-> = {
-  playing: {
-    rest: 'border-transparent bg-red-600 text-white',
-    hover: 'hover:bg-red-700',
-  },
-  waiting: {
-    rest: 'border-transparent bg-amber-400 text-neutral-950',
-    hover: 'hover:bg-amber-300',
-  },
-  stopped: {
-    rest: 'border-red-300 bg-transparent text-red-100',
-    hover: 'hover:bg-white/15',
-  },
-  idle: {
-    rest: 'border-white/20 bg-transparent text-neutral-300',
-    hover: '',
-  },
+const PILL_LOOK: Readonly<Record<MacroPhase, string>> = {
+  playing: 'border-transparent bg-red-600 text-white',
+  waiting: 'border-transparent bg-amber-400 text-neutral-950',
+  stopped: 'border-red-300 bg-transparent text-red-100',
+  idle: 'border-white/20 bg-transparent text-neutral-300',
 }
 
 /** The four faces of the pill, laid on each other: each phase's words and drawing. */
@@ -105,11 +92,8 @@ export function StatePill({
   isAnswerInPill = true,
 }: StatePillProps): ReactElement {
   const action = pillActionOf(bar, isAnswerInPill)
-  const look = PILL_LOOK[bar.phase]
   return (
-    <span
-      className={`${PILL_CLASS} group ${look.rest} ${action === null ? '' : look.hover}`}
-    >
+    <span className={`${PILL_CLASS} group ${PILL_LOOK[bar.phase]}`}>
       <FadeStack
         active={[bar.phase]}
         isDecorative={action !== null}
@@ -118,7 +102,7 @@ export function StatePill({
       {action === null ? null : (
         <button
           aria-label={action.label}
-          className="absolute -inset-px cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className={OVERLAY_BUTTON_CLASS}
           onClick={action.onPress}
           type="button"
         />
