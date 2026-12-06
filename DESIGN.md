@@ -2028,4 +2028,6 @@ no list of exceptions kept in a test.
   holds a target is as high as the target. A grid's cells (`role="gridcell"`, a spreadsheet's rows of 36px) are no target
   of the scan and keep the grid's own rows. Measured where a press lands (`measureHitAreas` with `minimum: 40`,
   `tests/site/hit-area.ts`) on every specimen page at 1280 by 800 with a mouse and reduced motion, in parts of ten pages:
-  `tests/site/specimen-mouse-targets.spec.ts`. **SWEEP**
+  `tests/site/specimen-mouse-targets.spec.ts`. On 2026-12-06 the first sweep found 209 targets on 50 of 631 pages under 40px (issue #290); after this change it finds 16 on
+  two: the job log's line numbers and the week grid's half hours, which the finding `FC2` of the set F review (issue
+  #280) closes in those two specimens' own files, and until it merges the spec names them.
