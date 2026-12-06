@@ -1,5 +1,7 @@
 import type { Page } from '@playwright/test'
 
+import { runInPage } from './run-in-page.ts'
+
 /**
  * The read of what a specimen's open layers cover on arrival (`DESIGN.md`, "Specimens: feedback, motion and states", the
  * rule "A layer that a press opens starts closed"). It runs in the browser's page and returns one line for each word, control
@@ -191,8 +193,5 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
  * ```
  */
 export async function fromPage(page: Page): Promise<string[]> {
-  const sources = PAGE_FUNCTIONS.map((fn) => fn.toString()).join('\n')
-  return page.evaluate(
-    `(() => {\n${sources}\nreturn readCoveredByLayers()\n})()`,
-  )
+  return runInPage<string[]>(page, PAGE_FUNCTIONS, 'readCoveredByLayers')
 }

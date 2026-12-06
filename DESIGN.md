@@ -2483,7 +2483,7 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   production, round 2: `v1-scan-S01-9`, `v1-scan-S02-6`, `v1-scan-S03-2`, `v1-scan-S03-6` and `v1-scan-S04-5`). The first read
   of the rule above let the findings' pages through: it counted radios, check boxes, tabs and buttons that
   hold a state, and no plain button; it counted a set of cards only when every card of the grid was as wide as every other, so
-  three state cells beside a cell as wide as the row (`gutter`, `container`, `layout-grid`, `padding` and 14 more) stood two and
+  three state cells beside a cell as wide as the row (`gutter`, `container`, `layout-grid`, `padding` and 15 more) stood two and
   one unseen; and it asked for a card to be drawn. A set is now what the reader sees as one: the buttons and links of one parent
   that look alike (the same tag, height, size of letters and corners, whatever their class lists: a direction pad, a row of
   chips, the pills of a nav, the samples of a button's states), and the three or four boxes of one width in a grid or a flex

@@ -1,5 +1,7 @@
 import type { Page } from '@playwright/test'
 
+import { runInPage } from './run-in-page.ts'
+
 /**
  * The read of the scroll areas of a specimen page and what each shows of more beyond its edge (`DESIGN.md`, "Specimens: feedback,
  * motion and states", the rule "A scroll area shows that more lies beyond its edge"). It runs in the browser's page and
@@ -219,8 +221,10 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
  * ```
  */
 export async function fromPage(page: Page): Promise<string[]> {
-  const sources = PAGE_FUNCTIONS.map((fn) => fn.toString()).join('\n')
-  return page.evaluate(
-    `(() => {\nconst CUT_MARGIN_PX = ${String(CUT_MARGIN_PX)}\nconst WHOLE_CONTENT_SHARE = ${String(WHOLE_CONTENT_SHARE)}\n${sources}\nreturn readAreasWithNoCue()\n})()`,
+  return runInPage<string[]>(
+    page,
+    PAGE_FUNCTIONS,
+    'readAreasWithNoCue',
+    `const CUT_MARGIN_PX = ${String(CUT_MARGIN_PX)}\nconst WHOLE_CONTENT_SHARE = ${String(WHOLE_CONTENT_SHARE)}`,
   )
 }

@@ -1,5 +1,7 @@
 import type { Page } from '@playwright/test'
 
+import { runInPage } from './run-in-page.ts'
+
 /**
  * The read of how a specimen page opens (`DESIGN.md`, "Specimens: feedback, motion and states", the rules "A specimen page
  * opens at its title" and "A specimen's introduction stops at 38rem"). It runs in the browser's page and returns what the
@@ -131,6 +133,5 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
  * ```
  */
 export async function fromPage(page: Page): Promise<Opening> {
-  const sources = PAGE_FUNCTIONS.map((fn) => fn.toString()).join('\n')
-  return page.evaluate(`(() => {\n${sources}\nreturn readOpening()\n})()`)
+  return runInPage<Opening>(page, PAGE_FUNCTIONS, 'readOpening')
 }
