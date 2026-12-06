@@ -1,0 +1,39 @@
+---
+/**
+ * The previous and next page of every documentation page, in the order of the page tree the reader sees: Blume's own
+ * `Pagination` with the two pages {@link pagerAround} finds, where Blume would find them in its own tree (which lists the
+ * About pages above every group, so that Next on the Licence led back up to Principles). It is the one place the site
+ * imports Blume's pager from, so the pager keeps Blume's markup and the styles of `theme.css` that hang from it.
+ *
+ * Registered in components.ts as Blume's pagination part (`layout.Pagination`), so Blume's RootLayout renders it at the
+ * end of a page in place of its own, with the props its own pager gets.
+ *
+ * @example
+ * ```ts
+ * // components.ts
+ * export default defineComponents({ layout: { Pagination: SitePagination } })
+ * ```
+ */
+import type { UIStrings } from 'blume'
+import Pagination from 'blume/components/layout/Pagination.astro'
+
+import { blumeData } from '../lib/blume-data.ts'
+import { pagerAround, type PagerPage } from './site-pagination.ts'
+
+interface Props {
+  /** The page before this one in Blume's own order, or `null` at the start. */
+  prev: PagerPage | null
+  /** The page after this one in Blume's own order, or `null` at the end. */
+  next: PagerPage | null
+  /** The pager's words. */
+  strings: UIStrings['page']
+}
+
+const { prev, next, strings } = Astro.props
+const pager = pagerAround(blumeData.navigation.sidebar, Astro.url.pathname, {
+  prev,
+  next,
+})
+---
+
+<Pagination next={pager.next} prev={pager.prev} strings={strings} />

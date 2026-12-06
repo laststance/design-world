@@ -372,3 +372,23 @@ export function decisionLinks(catalog: Catalog): DecisionLink[] {
 export function hasMoreDecisions(catalog: Catalog): boolean {
   return shownDecisions(catalog).length > DECISIONS_SHOWN
 }
+
+/**
+ * Cuts an address after each of its slashes, so that a row of links can offer a place to break at each slash and
+ * nowhere else: a long address ("/api/docs/pages/atlas/components/drawer.json") then breaks between its folders and keeps
+ * its file name whole, where a line that broke wherever it ran out of room cut "drawer.json" in two ("drawer.j" over "son").
+ *
+ * {@link AgentAddresses} gives each row of the list of addresses its parts; `LinkRows.astro` puts a break opportunity
+ * after each part.
+ *
+ * @param address - An address as a row reads it.
+ * @returns The address cut after each slash, in order; the parts joined are the address.
+ *
+ * @example
+ * ```ts
+ * addressParts('/api/docs/pages.json') // => ['/', 'api/', 'docs/', 'pages.json']
+ * ```
+ */
+export function addressParts(address: string): string[] {
+  return address.split(/(?<=\/)/u)
+}
