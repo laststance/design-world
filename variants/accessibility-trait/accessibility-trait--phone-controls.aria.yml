@@ -21,9 +21,9 @@
   - heading "Header" [level=3]
   - paragraph: Marks a title that divides the screen into parts, so a user can jump from one to the next.
   - paragraph:
-    - text: UIKit
+    - text: Class-based toolkit
     - code: header
-    - text: React Native
+    - text: Cross-platform toolkit
     - code: accessibilityRole="header"
   - text: Name Trip planner Trait heading
   - paragraph: Typical wording only. Each screen reader and each version says it a little differently.

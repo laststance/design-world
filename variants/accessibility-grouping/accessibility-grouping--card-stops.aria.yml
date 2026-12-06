@@ -18,19 +18,19 @@
     - listitem: 3 “$18”
     - listitem: 4 “Add to basket, button”
   - paragraph: "Works, but slow: four swipes to pass one card, and the price stands alone"
-  - heading "Markup (made up, Jetpack Compose)" [level=2]
+  - heading "Markup (made up, for a declarative phone toolkit)" [level=2]
   - text: "Column { Image(photo, contentDescription = \"Moss green mug\") Text(\"Moss mug\") Text(\"$18\") Button(onClick = addToBasket) { Text(\"Add to basket\") } }"
   - heading "The same idea under other names" [level=2]
   - list:
     - listitem:
-      - text: Jetpack Compose
+      - text: Declarative toolkit
       - code: mergeDescendants
     - listitem:
-      - text: Android views
+      - text: View-tree toolkit
       - code: importantForAccessibility
     - listitem:
-      - text: UIKit
+      - text: Class-based toolkit
       - code: shouldGroupAccessibilityChildren
     - listitem:
-      - text: React Native
+      - text: Cross-platform toolkit
       - code: accessible

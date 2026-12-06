@@ -222,7 +222,7 @@
     text-wrap: balance;
   }
 
-  /* Cards stand one above the other on a phone and side by side from 720px */
+  /* Cards stand one above the other until 960px, and side by side from there */
   .pd-cards {
     display: grid;
     gap: 16px;
@@ -498,6 +498,10 @@
     .pd-panel {
       padding: 32px;
     }
+  }
+
+  /* Three cards stand side by side only where each button keeps its label on one line: a card of 207px, as at 768px, broke it */
+  @media (min-width: 960px) {
     .pd-cards {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       max-width: none;

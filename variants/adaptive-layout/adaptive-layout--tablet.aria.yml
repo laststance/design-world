@@ -33,4 +33,4 @@
   - heading "Note open" [level=2]
   - paragraph: The list marks the open note and the note pane shows it.
   - heading "A choice, not a law" [level=2]
-  - paragraph: Android's own list-detail scaffold shows two panes only from the expanded class, and one pane in compact and medium. This made-up app chose two panes for medium. Each size class is a design decision of the team, which is what separates an adaptive layout from one that only stretches.
+  - paragraph: A phone toolkit's own list-detail scaffold shows two panes only from the expanded class, and one pane in compact and medium. This made-up app chose two panes for medium. Each size class is a design decision of the team, which is what separates an adaptive layout from one that only stretches.

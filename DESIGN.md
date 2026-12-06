@@ -855,6 +855,14 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
 - **A control and the state the page names agree.** A frame never draws another count than the checked choice; a box that
   cannot hold the choice scrolls, as a labelled Tab stop. What a card tells the reader to do names the control that is
   there: a check box is pressed or ticked, a button is pressed.
+- **A button's label stands on one line wherever the page lays its buttons out, and a sample of a state is drawn as the
+  page draws the part** (the review of #229, `pr229-vl-3`, `pr229-wd-4`, `pr229-vl-4`). A layout that puts cards side by
+  side starts its columns at the width where the narrowest button holds its longest label with room to spare: the
+  platform cards stand one above the other until 960px, since a button of 173px at 768px broke "Download for laptop" over
+  two lines where 1280px held it on one. The key of states puts a sample in a cell as wide as the part is in the page,
+  so that the announcement pill stands in as many lines in the key as in the hero (the key has two columns from 840px).
+  Measured as the lines of each label's words and the heights of the two pills at 390, 768 and 1280px:
+  `tests/site/download-specimens.spec.ts`.
 - **A number in a specimen's words that names a measure of the specimen** (a width, a count) equals the measured one;
   where the window changes the measure, the words change with it, in real text and never a character.
 - **A set of N equal items stands in a count of columns that divides N** (four contrast pairs: one row, two by two, or one
