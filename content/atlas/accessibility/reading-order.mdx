@@ -20,6 +20,16 @@ describedAs:
   - sidebar placed visually first but spoken last on a blog page
   - absolute positioning that puts content somewhere other than where it is written
   - call to action heard by blind visitors only after unrelated links
+  - the order a screen reader goes through the page
+  - dom order versus visual order
+  - tab sequence out of step with the layout
+  - tabindex greater than zero is risky
+  - css grid reorder breaks it
+  - linearised content without styles
+  - focus jumps around
+  - wcag meaningful sequence
+  - headings and landmarks decide it
+  - listen to it with voiceover
 describedAsJa:
   - 'Tabキーを押すと、見た目の並びとは違う場所へ枠が飛んでいく現象'
   - '画面の上にあるボタンが、読み上げではずっと後で出てくること'
@@ -31,6 +41,15 @@ describedAsJa:
   - 見た目では最初に出るサイドバーが、読み上げでは最後に回ってくる
   - 絶対配置で置いた部品が、HTMLに書かれた位置と違う場所に出ている
   - ページの本文より先に広告や補足が読み上げられてしまう並び方
+  - DOMの順と見た目の順
+  - 配置と食い違うタブの順
+  - 0より大きいtabindexは危ない
+  - CSS gridでの並べ替えが壊す
+  - 装飾なしの一列の内容
+  - フォーカスがあちこち飛ぶ
+  - WCAGの意味のある順序
+  - 見出しとランドマークが決める
+  - VoiceOverで聞いて確かめる
 notTheSameAs:
   - entry: focus-order
     difference: 'the order of the Tab stops only; reading order also covers what a screen reader reads, and a mismatch of it is what makes a focus order jump'
@@ -144,6 +163,29 @@ search:
     - only
     - unrelated
     - links
+    - reader
+    - goes
+    - versus
+    - step
+    - tabindex
+    - greater
+    - zero
+    - risky
+    - css
+    - grid
+    - reorder
+    - breaks
+    - linearised
+    - without
+    - styles
+    - focus
+    - jumps
+    - wcag
+    - headings
+    - landmarks
+    - decide
+    - listen
+    - voiceover
     - Tabキーを押すと、見た目の並びとは違う場所へ枠が飛んでいく現象
     - 画面の上にあるボタンが、読み上げではずっと後で出てくること
     - 見た目はきれいなのに、裏側の並びがばらばらになっている状態
@@ -154,6 +196,15 @@ search:
     - 見た目では最初に出るサイドバーが、読み上げでは最後に回ってくる
     - 絶対配置で置いた部品が、HTMLに書かれた位置と違う場所に出ている
     - ページの本文より先に広告や補足が読み上げられてしまう並び方
+    - DOMの順と見た目の順
+    - 配置と食い違うタブの順
+    - 0より大きいtabindexは危ない
+    - CSS gridでの並べ替えが壊す
+    - 装飾なしの一列の内容
+    - フォーカスがあちこち飛ぶ
+    - WCAGの意味のある順序
+    - 見出しとランドマークが決める
+    - VoiceOverで聞いて確かめる
 ---
 
 <EntryPage />

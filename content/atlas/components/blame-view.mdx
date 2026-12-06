@@ -19,6 +19,16 @@ describedAs:
   - lines I just typed show as not yet saved to history
   - follow a strange line back to the review thread that introduced it
   - short commit hash and relative age beside each chunk of a file
+  - code listing annotated with the author of each line
+  - git blame in a web interface
+  - who changed this line and why
+  - commit hash and date in the gutter
+  - hover to see the message
+  - jump to the previous version of the line
+  - colour bands by recent changes
+  - find the origin of a bug
+  - ignore revs for bulk reformats
+  - per-line history
 describedAsJa:
   - '各行の左に名前と日付が列で並んでいるソースコード'
   - '行ごとに最後に変えた人が分かり、古さで色が薄くなるファイル表示'
@@ -30,6 +40,16 @@ describedAsJa:
   - まだコミットしていない行は、昔の作者の名前ではなく未保存と出る
   - 不思議な行を見つけて、それを入れた変更の経緯までたどりたい
   - 短い識別子と「3か月前」のような経過時間が、まとまりごとの左に並ぶ
+  - 各行に書いた人が付いたコードの一覧
+  - ウェブの画面のgit blame
+  - この行は誰がなぜ変えたか
+  - 余白にあるコミットのハッシュと日付
+  - 乗せるとメッセージが見える
+  - その行の前の版へ飛ぶ
+  - 最近の変更で分けた色の帯
+  - 不具合の出どころを探す
+  - 一括整形を無視する指定
+  - 行ごとの履歴
 notTheSameAs:
   - entry: code-block
     difference: 'shows lines of code to read or copy, with no history; a blame view puts the last change of each line beside it'
@@ -137,6 +157,27 @@ search:
     - hash
     - relative
     - chunk
+    - listing
+    - annotated
+    - web
+    - interface
+    - gutter
+    - hover
+    - see
+    - jump
+    - previous
+    - version
+    - colour
+    - bands
+    - recent
+    - changes
+    - origin
+    - bug
+    - ignore
+    - revs
+    - bulk
+    - reformats
+    - per-line
     - 各行の左に名前と日付が列で並んでいるソースコード
     - 行ごとに最後に変えた人が分かり、古さで色が薄くなるファイル表示
     - コードの横に、作者のイニシャルと短いメモが入った色付きの帯
@@ -147,6 +188,16 @@ search:
     - まだコミットしていない行は、昔の作者の名前ではなく未保存と出る
     - 不思議な行を見つけて、それを入れた変更の経緯までたどりたい
     - 短い識別子と「3か月前」のような経過時間が、まとまりごとの左に並ぶ
+    - 各行に書いた人が付いたコードの一覧
+    - ウェブの画面のgit blame
+    - この行は誰がなぜ変えたか
+    - 余白にあるコミットのハッシュと日付
+    - 乗せるとメッセージが見える
+    - その行の前の版へ飛ぶ
+    - 最近の変更で分けた色の帯
+    - 不具合の出どころを探す
+    - 一括整形を無視する指定
+    - 行ごとの履歴
 ---
 
 <EntryPage />

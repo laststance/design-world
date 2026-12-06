@@ -20,6 +20,16 @@ describedAs:
   - page changes feel like a jarring jump, I want visual continuity
   - grid card expanding into a full detail screen with no abrupt cut
   - matching CSS names on two screens so the browser tweens between them
+  - browser animates between two page states
+  - shared element morphing to the next screen
+  - crossfade between routes
+  - startViewTransition call in javascript
+  - view-transition-name matching on two elements
+  - smooth page-to-page navigation in a multi-page site
+  - image continuity from list to detail
+  - snapshot of old and new views
+  - pseudo-elements that style the animation
+  - reduced motion variant that skips it
 describedAsJa:
   - 'サムネイルをタップすると、そのまま大きくなって詳細ページになる動き'
   - '一覧から詳細へ、写真だけがすべるように移っていく画面の切り替え'
@@ -31,6 +41,16 @@ describedAsJa:
   - ブラウザ標準の機能で、前後の画面の位置や大きさの差を自動でアニメにする
   - 一覧のカードを押すと、そのカードがそのまま詳細画面の枠に変形していく
   - 同じ名前を付けた二つの要素の間を、ブラウザが補間して動かすCSSの仕組み
+  - ブラウザが二つのページ状態の間を動かす
+  - 次の画面へ変形する共有された要素
+  - ルートの間のクロスフェード
+  - JavaScriptのstartViewTransitionの呼び出し
+  - 二つの要素に付けるview-transition-nameの一致
+  - 複数ページのサイトの滑らかなページ移動
+  - 一覧から詳細まで続く画像
+  - 古い見た目と新しい見た目の写し
+  - アニメーションを装飾する擬似要素
+  - 動きを減らす設定で飛ばす版
 notTheSameAs:
   - entry: crossfade
     difference: 'a crossfade only blends old into new in place; a view transition can also move and resize a shared element between the two states'
@@ -131,6 +151,30 @@ search:
     - css
     - names
     - tweens
+    - animates
+    - states
+    - morphing
+    - next
+    - crossfade
+    - routes
+    - startviewtransition
+    - call
+    - javascript
+    - view-transition-name
+    - elements
+    - page-to-page
+    - multi-page
+    - site
+    - image
+    - snapshot
+    - old
+    - views
+    - pseudo-elements
+    - style
+    - reduced
+    - motion
+    - variant
+    - skips
     - サムネイルをタップすると、そのまま大きくなって詳細ページになる動き
     - 一覧から詳細へ、写真だけがすべるように移っていく画面の切り替え
     - 画面が変わるとき、同じ部品が新しい場所へ移動していくように見える変化
@@ -141,6 +185,16 @@ search:
     - ブラウザ標準の機能で、前後の画面の位置や大きさの差を自動でアニメにする
     - 一覧のカードを押すと、そのカードがそのまま詳細画面の枠に変形していく
     - 同じ名前を付けた二つの要素の間を、ブラウザが補間して動かすCSSの仕組み
+    - ブラウザが二つのページ状態の間を動かす
+    - 次の画面へ変形する共有された要素
+    - ルートの間のクロスフェード
+    - JavaScriptのstartViewTransitionの呼び出し
+    - 二つの要素に付けるview-transition-nameの一致
+    - 複数ページのサイトの滑らかなページ移動
+    - 一覧から詳細まで続く画像
+    - 古い見た目と新しい見た目の写し
+    - アニメーションを装飾する擬似要素
+    - 動きを減らす設定で飛ばす版
 ---
 
 <EntryPage />

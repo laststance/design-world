@@ -18,6 +18,16 @@ describedAs:
   - pressing Escape picks the safe answer instead of the destructive one
   - interruption that traps keyboard focus inside until answered, rest of page frozen
   - too many forced interruptions make people stop paying attention to them
+  - modal that demands an answer before anything else
+  - error that needs acknowledging
+  - destructive confirmation with cancel focused first
+  - role alertdialog
+  - blocks interaction with the page
+  - urgent message in the centre
+  - leave without saving prompt
+  - escape and enter keys have clear meanings
+  - dim backdrop and focus trap
+  - one or two buttons only
 describedAsJa:
   - '警告が出て、ボタンを押すまで消えない、画面の真ん中の箱'
   - 'エラーを知らせて「わかりました」のボタンが一つだけある窓'
@@ -29,6 +39,16 @@ describedAsJa:
   - Escapeを押すと安全な方の返事になる、危険な操作の確認
   - タブキーを押しても窓の外に出られず、答えが出るまで閉じられない警告
   - 多用すると利用者が慣れてしまって読まなくなる、緊急時専用の割り込み
+  - 他の何よりも先に返事を求める窓
+  - 認めなければならない誤り
+  - キャンセルに最初の焦点がある取り返しのつかない確認
+  - alertdialogという役割
+  - ページの操作をふさぐ
+  - 中央にある急ぎのメッセージ
+  - 保存せずに離れるときの問い
+  - EscapeとEnterの意味がはっきりしている
+  - 暗い背面とフォーカスの閉じ込め
+  - ボタンは一つか二つだけ
 notTheSameAs:
   - entry: modal
     difference: 'any window that blocks the page; an alert dialog is the urgent kind, announced at once, that needs an answer and cannot be waved away'
@@ -151,6 +171,31 @@ search:
     - paying
     - attention
     - them
+    - demands
+    - else
+    - needs
+    - acknowledging
+    - confirmation
+    - cancel
+    - focused
+    - first
+    - role
+    - interaction
+    - urgent
+    - centre
+    - leave
+    - without
+    - saving
+    - prompt
+    - keys
+    - have
+    - clear
+    - meanings
+    - dim
+    - backdrop
+    - trap
+    - two
+    - only
     - 警告が出て、ボタンを押すまで消えない、画面の真ん中の箱
     - エラーを知らせて「わかりました」のボタンが一つだけある窓
     - 「本当に破棄しますか」と聞いてきて、暗くなった外側をクリックしても閉じない箱
@@ -161,6 +206,16 @@ search:
     - Escapeを押すと安全な方の返事になる、危険な操作の確認
     - タブキーを押しても窓の外に出られず、答えが出るまで閉じられない警告
     - 多用すると利用者が慣れてしまって読まなくなる、緊急時専用の割り込み
+    - 他の何よりも先に返事を求める窓
+    - 認めなければならない誤り
+    - キャンセルに最初の焦点がある取り返しのつかない確認
+    - alertdialogという役割
+    - ページの操作をふさぐ
+    - 中央にある急ぎのメッセージ
+    - 保存せずに離れるときの問い
+    - EscapeとEnterの意味がはっきりしている
+    - 暗い背面とフォーカスの閉じ込め
+    - ボタンは一つか二つだけ
 ---
 
 <EntryPage />

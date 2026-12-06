@@ -18,6 +18,15 @@ describedAs:
   - the label vanished once I started typing and I forgot the question
   - light hint wording too faint to read against its background
   - dim wording that clears itself the moment a character is entered
+  - disappears when typing begins
+  - not a label substitute
+  - contrast too low to read
+  - input placeholder attribute
+  - search or message prompts
+  - sample format hint
+  - grey italic hint
+  - skeleton placeholders for loading are a different thing
+  - autofill colour conflicts
 describedAsJa:
   - '空の欄の中で打つと消える薄い文字'
   - '入力例が最初から入っている灰色の語'
@@ -29,6 +38,16 @@ describedAsJa:
   - コントラストが足りなくて読みづらい、薄い案内の文字
   - 日付の書き方を示す、薄い見本表示
   - 入力前だけ見えて、書き始めると消えていく補助の言葉
+  - 空の入力欄の中の薄い見本の文
+  - 打ち始めると消える
+  - ラベルの代わりにならない
+  - 読めないほど低い対比
+  - inputのplaceholder属性
+  - 検索やメッセージの促し
+  - 見本の形式の手がかり
+  - 灰色の斜めのヒント
+  - 読み込み中の骨組みの仮の表示は別のもの
+  - 自動入力の色との衝突
 notTheSameAs: []
 usedFor: 'Search boxes, sign-up forms and filter fields often show one while empty. It gives a hint about the shape of the answer, such as a sample email address or a date format, which goes away as soon as typing starts. It is no replacement for the label, because once the grey text is gone the person can no longer see what the field asked. Pale grey is also hard to read.'
 checks:
@@ -126,6 +145,24 @@ search:
     - moment
     - character
     - entered
+    - disappears
+    - begins
+    - substitute
+    - contrast
+    - low
+    - input
+    - attribute
+    - search
+    - prompts
+    - italic
+    - skeleton
+    - placeholders
+    - loading
+    - different
+    - thing
+    - autofill
+    - colour
+    - conflicts
     - 空の欄の中で打つと消える薄い文字
     - 入力例が最初から入っている灰色の語
     - チャットの空の返信欄に薄く出ている「メッセージを入力」の文字
@@ -136,6 +173,16 @@ search:
     - コントラストが足りなくて読みづらい、薄い案内の文字
     - 日付の書き方を示す、薄い見本表示
     - 入力前だけ見えて、書き始めると消えていく補助の言葉
+    - 空の入力欄の中の薄い見本の文
+    - 打ち始めると消える
+    - ラベルの代わりにならない
+    - 読めないほど低い対比
+    - inputのplaceholder属性
+    - 検索やメッセージの促し
+    - 見本の形式の手がかり
+    - 灰色の斜めのヒント
+    - 読み込み中の骨組みの仮の表示は別のもの
+    - 自動入力の色との衝突
 ---
 
 <EntryPage />

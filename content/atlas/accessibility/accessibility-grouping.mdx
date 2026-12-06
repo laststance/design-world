@@ -21,6 +21,16 @@ describedAs:
   - native mobile setting that bundles child views into one reading unit
   - fixing cells where a blind user hears every fragment separately
   - keeping an inner button reachable while surrounding text reads as one chunk
+  - merge several elements into one swipe stop
+  - container that reads children as a sentence
+  - voiceover container and talkback grouping
+  - list row announced as one item
+  - avoiding repetitive swiping over parts of a card
+  - group label that summarises its contents
+  - importantForAccessibility and shouldGroupAccessibilityChildren
+  - combine a name, a price and a button label
+  - too many tiny focus stops
+  - choose which child elements stay separately reachable
 describedAsJa:
   - '写真・商品名・値段のカードを、ばらばらではなく一息で読み上げさせること'
   - 'スクリーンリーダーで、小さなラベルごとに一回ずつスワイプしなければならない状態'
@@ -32,6 +42,16 @@ describedAsJa:
   - セルの中の文字と画像が別々に読み上げられて、何の行か分かりにくい状態
   - 行の中のボタンだけは別に操作できるよう残しつつ、残りを一括りにする方法
   - メッセージや設定の行を、音声ユーザーが一回の操作で一項目ずつ聞ける工夫
+  - 複数の要素を一回のスワイプにまとめる
+  - 子を一つの文として読む入れ物
+  - VoiceOverのコンテナとTalkBackのグループ化
+  - 一つの項目として読み上げられる一覧の行
+  - カードの各部を何度もスワイプしなくて済ませる
+  - 中身を要約するグループのラベル
+  - importantForAccessibilityとshouldGroupAccessibilityChildren
+  - 名前と値段とボタンの名前を合わせる
+  - 細かすぎる停止点が多い
+  - どの子だけを別々に届くようにするか選ぶ
 notTheSameAs:
   - entry: focus-order
     difference: 'the order of the stops for the Tab key; grouping sets how many stops a screen reader user meets, which can differ from the Tab stops'
@@ -159,6 +179,29 @@ search:
     - surrounding
     - text
     - chunk
+    - several
+    - elements
+    - stop
+    - container
+    - children
+    - voiceover
+    - talkback
+    - grouping
+    - announced
+    - avoiding
+    - repetitive
+    - swiping
+    - group
+    - summarises
+    - contents
+    - combine
+    - too
+    - many
+    - tiny
+    - focus
+    - stops
+    - choose
+    - stay
     - 写真・商品名・値段のカードを、ばらばらではなく一息で読み上げさせること
     - スクリーンリーダーで、小さなラベルごとに一回ずつスワイプしなければならない状態
     - 音声で画面をたどる人にとって、どこまでが一つのまとまりかを決めること
@@ -169,6 +212,16 @@ search:
     - セルの中の文字と画像が別々に読み上げられて、何の行か分かりにくい状態
     - 行の中のボタンだけは別に操作できるよう残しつつ、残りを一括りにする方法
     - メッセージや設定の行を、音声ユーザーが一回の操作で一項目ずつ聞ける工夫
+    - 複数の要素を一回のスワイプにまとめる
+    - 子を一つの文として読む入れ物
+    - VoiceOverのコンテナとTalkBackのグループ化
+    - 一つの項目として読み上げられる一覧の行
+    - カードの各部を何度もスワイプしなくて済ませる
+    - 中身を要約するグループのラベル
+    - importantForAccessibilityとshouldGroupAccessibilityChildren
+    - 名前と値段とボタンの名前を合わせる
+    - 細かすぎる停止点が多い
+    - どの子だけを別々に届くようにするか選ぶ
 ---
 
 <EntryPage />
