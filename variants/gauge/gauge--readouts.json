@@ -10,5 +10,10 @@
   "stillState": "closed",
   "specimen": "gauge/readouts.html",
   "position": 1,
-  "areaCover": true
+  "areaCover": true,
+  "areaCrop": {
+    "x": 148,
+    "y": 188,
+    "width": 336
+  }
 }

@@ -30,6 +30,9 @@ const LONG_PRESS_MS = 700
 /** The state that a specimen that starts open is asked to start in instead, so that a test opens it itself. */
 const CLOSED = '?state=closed'
 
+/** The state that a specimen whose variant starts closed is asked to start in instead: its overlay is out on arrival. */
+const OPEN = '?state=open'
+
 /**
  * Opens a specimen and waits until its island has run.
  *
@@ -908,7 +911,8 @@ test.describe('the app shortcut, Home screen', () => {
     page,
   }) => {
     // Arrange
-    await openSpecimen(page, PAGES.appShortcut)
+    // The page's own start is closed (its variant says so); the open state is asked for by its address
+    await openSpecimen(page, `${PAGES.appShortcut}${OPEN}`)
 
     // Act
     const items = page.getByRole('menuitem')

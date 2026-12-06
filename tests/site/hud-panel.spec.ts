@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
+import { filmOfTransitionsWhile } from './transition-film.ts'
 
 /** The five HUD settings variants, after `hud-panel--settings-`. */
 type Variant = 'card' | 'menu' | 'panel' | 'tray' | 'column'
@@ -154,60 +155,40 @@ async function transitionMs(
 }
 
 /**
- * Samples a drawn property of an element on each frame for a time while an action runs, and says how many different
- * pictures a reader at 25 frames a second would see.
+ * Counts the different pictures that a reader of a 25 frames a second film sees of an element while an action runs: the
+ * element before the action, one picture for each 40 ms of its longest transition, and the element after it.
+ *
+ * It reads the transitions' own timeline ({@link filmOfTransitionsWhile}), not the frames the machine drew: a loaded
+ * machine stalls for a few hundred milliseconds right after the first frame of a transition, and a film of the frames it
+ * drew then holds three pictures of a fade that has seven.
  *
  * @param page - The page.
  * @param selector - Selects the element to watch.
- * @param clickSelector - Selects the control that the page clicks, once the sampling is on, to start the change.
- * @returns The number of different values among the samples taken every 40 ms.
+ * @param clickSelector - Selects the control that the page clicks, once the film is on, to start the change.
+ * @returns The number of different pictures (opacity, transform and visibility of the element) in the film.
  */
 async function distinctFramesOf(
   page: Page,
   selector: string,
   clickSelector: string,
 ): Promise<number> {
-  return page.evaluate(
-    async ({ watch, click }) => {
-      const element = document.querySelector(watch)
-      const control = document.querySelector<HTMLElement>(click)
-      // A page without the element to watch or the control to click cannot be sampled
-      if (!element || !control) {
-        throw new Error(`No ${watch} or no ${click}`)
+  const pictures = await filmOfTransitionsWhile(page, selector, async () => {
+    // The control is clicked in the page, as the script of a reader's click would
+    await page.locator(clickSelector).evaluate((control) => {
+      // A control that is no element of the page's own cannot be clicked
+      if (!(control instanceof HTMLElement)) {
+        throw new Error(`${clickSelector} is no HTML element`)
       }
-      const samples: { at: number; picture: string }[] = []
-      const start = performance.now()
-      let running = true
-      const tick = (): void => {
-        const style = getComputedStyle(element)
-        samples.push({
-          at: performance.now() - start,
-          picture: `${style.opacity}|${style.transform}|${style.visibility}`,
-        })
-        // Another frame while the sampling lasts
-        if (running) {
-          requestAnimationFrame(tick)
-        }
-      }
-      requestAnimationFrame(tick)
-      // A moment of rest, then the action, then long enough for the longest transition
-      await new Promise((resolve) => setTimeout(resolve, 100))
       control.click()
-      await new Promise((resolve) => setTimeout(resolve, 700))
-      running = false
-      const pictures = new Set<string>()
-      // One sample for each 40 ms: what a reader of a 25 frames a second film sees
-      for (let at = 40; at < 800; at += 40) {
-        const sample = samples.find((candidate) => candidate.at >= at)
-        // A sample was taken at or after this moment
-        if (sample) {
-          pictures.add(sample.picture)
-        }
-      }
-      return pictures.size
-    },
-    { watch: selector, click: clickSelector },
-  )
+    })
+  })
+  return new Set(
+    pictures.map((picture) =>
+      picture
+        .map((look) => `${look.opacity}|${look.transform}|${look.visibility}`)
+        .join(' '),
+    ),
+  ).size
 }
 
 test('the settings card shows all of its settings with no inner scroll in a 342, 390, 768 and 1280 px window, so that "Every setting is in view" is true', async ({

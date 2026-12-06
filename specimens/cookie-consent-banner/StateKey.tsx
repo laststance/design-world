@@ -42,7 +42,8 @@ const SAMPLE_LINE_CLASS = 'text-[13px] leading-snug'
 
 /**
  * The ground a sample stands on: the surface of the variant's notice, so that its buttons read as they do in the
- * notice.
+ * notice. Its corners are the button's 6px and the 8px of its padding (14px), so that they are concentric with the
+ * button's.
  *
  * @param props - The surface and what stands on it.
  * @returns The ground.
@@ -56,7 +57,7 @@ function Ground({
 }): ReactElement {
   return (
     <div
-      className={`grid gap-2 rounded-sm p-2 ${surface === 'dark' ? 'bg-neutral-800 text-neutral-100' : 'bg-neutral-50 text-neutral-900'}`}
+      className={`grid gap-2 rounded-[14px] p-2 ${surface === 'dark' ? 'bg-neutral-800 text-neutral-100' : 'bg-neutral-50 text-neutral-900'}`}
     >
       {children}
     </div>

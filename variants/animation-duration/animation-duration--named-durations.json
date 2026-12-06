@@ -11,5 +11,10 @@
   "stillState": "closed",
   "specimen": "animation-duration/named-durations.html",
   "position": 2,
-  "areaCover": true
+  "areaCover": true,
+  "areaCrop": {
+    "x": 152,
+    "y": 292,
+    "width": 384
+  }
 }

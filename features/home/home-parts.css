@@ -124,6 +124,9 @@
   cursor: pointer;
 }
 
+/* `appearance: none` keeps the input's own focus mark whole in WebKit, which clears the `box-shadow` of a native checkbox
+   or radio (the inner ring of the double ring, theme.css, "A native control the site draws itself"); the input is not
+   seen, so nothing of the native look is lost. */
 [data-home-parts] .home-choice > input {
   position: absolute;
   inset: 0;
@@ -131,6 +134,7 @@
   width: 100%;
   height: 100%;
   margin: 0;
+  appearance: none;
   opacity: 0;
   cursor: pointer;
 }

@@ -1,7 +1,7 @@
 <main class="bt" id="bt-top">
   <h1 class="bt-title">What Gorsepath does while you work</h1>
   <ul class="bt-grid">
-    <li class="bt-tile">
+    <li class="bt-tile bt-wide">
       <h2 class="bt-claim">Read every change before it lands</h2>
       <p class="bt-sentence">
         Each edit arrives as a diff that you accept or refuse.
@@ -22,29 +22,7 @@
         <span class="bt-chip bt-float">Apply change</span>
       </div>
     </li>
-    <li class="bt-tile">
-      <h2 class="bt-claim">Preview beside the code</h2>
-      <p class="bt-sentence">Watch the page change as the agent edits it.</p>
-      <div class="bt-mini bt-split" aria-hidden="true">
-        <div class="bt-side bt-side-code">
-          <p class="bt-ln">&lt;Button size="lg"&gt;</p>
-          <p class="bt-ln"><span class="bt-ind"></span>Save notes</p>
-          <p class="bt-ln">&lt;/Button&gt;</p>
-          <p class="bt-ln">&lt;Card tone="soft" /&gt;</p>
-          <p class="bt-ln">&lt;Footer /&gt;</p>
-        </div>
-        <span class="bt-divider"
-          ><span class="bt-chip bt-float">Preview</span></span
-        >
-        <div class="bt-side bt-side-page">
-          <span class="bt-fake-pill"></span>
-          <span class="bt-fake-line"></span>
-          <span class="bt-fake-line bt-fake-short"></span>
-          <span class="bt-fake-card"></span>
-        </div>
-      </div>
-    </li>
-    <li class="bt-tile">
+    <li class="bt-tile bt-tall">
       <h2 class="bt-claim">Connect the tools you already use</h2>
       <p class="bt-sentence">
         Switch a service on once and every task can reach it.
@@ -77,6 +55,43 @@
             /></svg
         ></span>
         <span class="bt-cell"></span>
+        <span class="bt-cell"></span>
+        <span class="bt-cell"></span>
+        <span class="bt-cell"></span>
+        <span class="bt-cell"></span>
+        <span class="bt-cell"></span>
+        <span class="bt-cell"></span>
+        <span class="bt-cell"></span>
+        <span class="bt-cell"></span>
+        <span class="bt-cell"></span>
+        <span class="bt-cell"></span>
+        <span class="bt-cell"></span>
+        <span class="bt-cell"></span>
+        <span class="bt-cell"></span>
+        <span class="bt-cell"></span>
+        <span class="bt-cell"></span>
+      </div>
+    </li>
+    <li class="bt-tile">
+      <h2 class="bt-claim">Preview beside the code</h2>
+      <p class="bt-sentence">Watch the page change as the agent edits it.</p>
+      <div class="bt-mini bt-split" aria-hidden="true">
+        <div class="bt-side bt-side-code">
+          <p class="bt-ln">&lt;Button big&gt;</p>
+          <p class="bt-ln"><span class="bt-ind"></span>Save notes</p>
+          <p class="bt-ln">&lt;/Button&gt;</p>
+          <p class="bt-ln">&lt;Card soft /&gt;</p>
+          <p class="bt-ln">&lt;Footer /&gt;</p>
+        </div>
+        <span class="bt-divider"
+          ><span class="bt-chip bt-float">Preview</span></span
+        >
+        <div class="bt-side bt-side-page">
+          <span class="bt-fake-pill"></span>
+          <span class="bt-fake-line"></span>
+          <span class="bt-fake-line bt-fake-short"></span>
+          <span class="bt-fake-card"></span>
+        </div>
       </div>
     </li>
     <li class="bt-tile">
@@ -135,7 +150,7 @@
         </p>
       </div>
     </li>
-    <li class="bt-tile">
+    <li class="bt-tile bt-wide">
       <h2 class="bt-claim">Ship from the same window</h2>
       <p class="bt-sentence">Follow the build all the way to a live page.</p>
       <div class="bt-mini bt-log" aria-hidden="true">
@@ -160,6 +175,10 @@
         <div class="bt-sample" aria-hidden="true">
           <span class="bt-tile bt-mini-tile"
             ><span class="bt-claim">Read every change</span
+            ><span class="bt-mini bt-pic"
+              ><span class="bt-fake-line"></span
+              ><span class="bt-fake-line bt-fake-short"></span
+              ><span class="bt-fake-line"></span></span
             ><span class="bt-chip bt-float">Apply change</span></span
           >
         </div>
@@ -175,6 +194,10 @@
         <div class="bt-sample" aria-hidden="true">
           <span class="bt-tile bt-mini-tile is-hover"
             ><span class="bt-claim">Read every change</span
+            ><span class="bt-mini bt-pic"
+              ><span class="bt-fake-line"></span
+              ><span class="bt-fake-line bt-fake-short"></span
+              ><span class="bt-fake-line"></span></span
             ><span class="bt-chip bt-float">Apply change</span></span
           >
         </div>
@@ -221,7 +244,9 @@
     letter-spacing: -0.01em;
   }
 
-  /* One column on a phone, two from 640px, three from 960px */
+  /* One column on a phone and the tiles in the order of the markup. From 640px the grid has two columns and the diff and
+     the log span both (eight cells: no hole); from 960px it has three, the diff and the log span two columns and the
+     connect tile spans two rows (nine cells: no hole). One gap separates every tile. */
   .bt-grid {
     display: grid;
     gap: 12px;
@@ -230,10 +255,22 @@
     .bt-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+    .bt-wide {
+      grid-column: span 2;
+    }
   }
   @media (min-width: 960px) {
     .bt-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .bt-tall {
+      grid-row: span 2;
+    }
+    /* The connect tile's picture takes the room that the second row gives it, and its cells run on below the foot */
+    .bt-tall .bt-icons {
+      flex: 1 1 auto;
+      height: auto;
+      min-height: 0;
     }
   }
 
@@ -394,7 +431,7 @@
 
   .bt-icons {
     display: grid;
-    grid-template-columns: repeat(5, 3.25rem);
+    grid-template-columns: repeat(5, minmax(0, 3.25rem));
     gap: 10px;
     justify-content: center;
     height: 8.25rem;
@@ -429,9 +466,10 @@
     stroke-linejoin: round;
   }
 
+  /* The search field and four whole rows: the foot of the tile falls between two rows, never through a row's letters */
   .bt-list {
     display: grid;
-    height: 8.25rem;
+    height: calc(9.5rem + 1px);
     padding: 8px 8px 0;
   }
   .bt-search,
@@ -468,10 +506,10 @@
     border-radius: 4px;
   }
 
+  /* Three whole tasks: the foot of the tile never falls through the letters of one */
   .bt-tasks {
     display: grid;
-    gap: 8px;
-    height: 8.25rem;
+    gap: 6px;
     padding: 12px 12px 0;
     border: 0;
     background: none;
@@ -480,7 +518,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 6px 10px;
+    padding: 5px 10px;
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 8px;
     background: #101614;
@@ -584,9 +622,17 @@
     display: grid;
   }
   .bt-mini-tile {
-    display: block;
-    height: 6rem;
-    padding: 14px;
+    min-height: 0;
+    height: 6.5rem;
+    padding: 14px 14px 0;
+  }
+  /* The picture of a sample tile: a few made-up lines, cropped by the tile's foot as the picture of a real tile is */
+  .bt-pic {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    height: 2.75rem;
+    padding: 10px 14px 0;
   }
   .bt-mini-tile .bt-float {
     right: 14px;

@@ -5,11 +5,11 @@
       - heading "Read every change before it lands" [level=2]
       - paragraph: Each edit arrives as a diff that you accept or refuse.
     - listitem:
-      - heading "Preview beside the code" [level=2]
-      - paragraph: Watch the page change as the agent edits it.
-    - listitem:
       - heading "Connect the tools you already use" [level=2]
       - paragraph: Switch a service on once and every task can reach it.
+    - listitem:
+      - heading "Preview beside the code" [level=2]
+      - paragraph: Watch the page change as the agent edits it.
     - listitem:
       - heading "Choose what the agent may use" [level=2]
       - paragraph: Search the tools on offer and enable only what a task needs.
