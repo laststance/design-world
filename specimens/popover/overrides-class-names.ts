@@ -121,14 +121,18 @@ export const FOOT_ROW_CLASS = 'flex items-center justify-end gap-2'
 
 /** The Share button: a quiet text button, dim while there is nothing to share. */
 export const SHARE_CLASS =
-  'inline-flex h-10 any-pointer-coarse:h-11 min-w-16 items-center justify-center rounded-md px-3 text-sm text-neutral-100 hover:bg-white/10 active:brightness-[0.82] aria-disabled:text-neutral-500 aria-disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
+  'inline-flex h-10 any-pointer-coarse:h-11 min-w-16 items-center justify-center rounded-md px-3 text-sm text-neutral-100 hover:bg-white/10 active:brightness-[0.82] aria-disabled:text-neutral-400 aria-disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
 
 /** The split button's two halves share a height and sit edge to edge. */
 export const SPLIT_CLASS = 'flex items-stretch'
 
-/** The Apply half: the panel's one light control; it dims while there is nothing to apply. */
+/**
+ * The Apply half: the panel's one light control; it dims while there is nothing to apply. Dim, it is a ground that is
+ * 55% light over the panel's near-black and near-black words (6:1; the 45% ground with grey words was 2:1), and the
+ * Share beside it takes lighter grey words (8:1).
+ */
 export const APPLY_CLASS =
-  'inline-flex h-10 any-pointer-coarse:h-11 min-w-20 items-center justify-center rounded-l-md bg-neutral-50 px-4 text-sm font-medium text-neutral-950 active:brightness-[0.82] aria-disabled:bg-neutral-50/45 aria-disabled:text-neutral-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
+  'inline-flex h-10 any-pointer-coarse:h-11 min-w-20 items-center justify-center rounded-l-md bg-neutral-50 px-4 text-sm font-medium text-neutral-950 active:brightness-[0.82] aria-disabled:bg-neutral-50/55 aria-disabled:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
 
 /** The chevron half of the split button, which opens the other ways to apply. */
 export const APPLY_MORE_CLASS =
@@ -156,7 +160,7 @@ export const SAMPLE_APPLIED_CLASS =
 
 /** A sample Apply button while there is nothing to apply. */
 export const SAMPLE_APPLY_DIM_CLASS =
-  'inline-flex h-10 min-w-20 items-center justify-center rounded-md bg-neutral-50/45 px-4 text-sm font-medium text-neutral-700'
+  'inline-flex h-10 min-w-20 items-center justify-center rounded-md bg-neutral-50/55 px-4 text-sm font-medium text-neutral-950'
 
 /** A sample Apply button once there is a change. */
 export const SAMPLE_APPLY_READY_CLASS =
@@ -167,7 +171,7 @@ export const SAMPLE_APPLY_PRESSED_CLASS = `${SAMPLE_APPLY_READY_CLASS} brightnes
 
 /** A sample Share button while nothing is applied. */
 export const SAMPLE_SHARE_DIM_CLASS =
-  'inline-flex h-10 min-w-16 items-center justify-center px-3 text-sm text-neutral-500'
+  'inline-flex h-10 min-w-16 items-center justify-center px-3 text-sm text-neutral-400'
 
 /** A sample menu of the key: the filter or the apply ways, held open. */
 export const SAMPLE_MENU_CLASS =

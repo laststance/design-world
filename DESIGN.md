@@ -1891,6 +1891,12 @@ no list of exceptions kept in a test.
   static specimen the `:active` rule stands after the `:hover` rule, since a pressed control is hovered too and the later
   rule of equal weight wins; `summary:hover` written last made the press look like the hover. Test:
   `tests/site/specimen-feedback.spec.ts`.
+- **A dim control keeps its words at 4.5 to 1.** An `aria-disabled` control is no `disabled` one, so axe reads its words
+  (`color-contrast`), and a sample of the key is no control at all: the Apply button dimmed as 45% of a light ground with
+  grey words (`text-neutral-700`) held 2 to 1, and the dim Share's `text-neutral-500` 4.1 to 1. A control is dimmed by a
+  darker ground or lighter words that still measure 4.5 to 1 against what is really behind them (`bg-neutral-50/55` with
+  `text-neutral-950`: 6 to 1; `text-neutral-400` on the panel: 8 to 1), never by words alone sunk toward the ground. Test:
+  `tests/site/set-g-specimens.spec.ts` runs axe on the overrides panel closed and open at 390, 768 and 1280px.
 - **A movement is drawn by the graphics processor.** A specimen moves `transform` (`translate`, `scale`, `rotate`),
   `opacity`, `filter` and colours, and never a layout property: `top`, `right`, `bottom`, `left`, `inset`, `width`,
   `height`, `min-*` and `max-*`, `margin*`, `padding*`, `gap`, `font-size`, `line-height`, `letter-spacing`, `flex*`,

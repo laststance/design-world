@@ -1,6 +1,8 @@
 import { chromium, expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
+import { axeResultsOf } from './axe-results.ts'
+
 /**
  * The faults of the visual review of set G that stood on four specimens, held where a browser can measure them: a key's
  * sample that is not the thing it names (`pr266-dr-1`, `pr266-mi-3`, `pr266-vl-1`, `pr266-wd-2`, `pr266-wd-4`), a toast
@@ -58,6 +60,41 @@ function sampleFaults(): string[] {
   const wordsOf = (element: Element): string =>
     (element.textContent ?? '').trim().slice(0, 30)
   /**
+   * Says whether a part's box clips its text (an ellipsis): a title that the sample cut.
+   *
+   * @param element - The part.
+   * @returns Whether it clips.
+   */
+  const isCut = (element: Element): boolean =>
+    getComputedStyle(element).overflow !== 'visible' &&
+    element.scrollWidth > element.clientWidth + 1
+  /**
+   * Says how far a part stands past the sample's right edge: a part that has left its card.
+   *
+   * @param element - The part.
+   * @param edge - The sample's right edge.
+   * @returns The overshoot in pixels, 0 when the part stays inside or is positioned on purpose.
+   */
+  const overshootOf = (element: Element, edge: number): number => {
+    const { width, right } = element.getBoundingClientRect()
+    const isFlowing = getComputedStyle(element).position !== 'absolute'
+    return isFlowing && width > 0 && right > edge + 1 ? right - edge : 0
+  }
+  /**
+   * Says whether a follow-up, which is one line of words, breaks over lines: 34px high at most, where three lines are 48.
+   *
+   * @param element - The part.
+   * @returns Whether it is a follow-up of more than one line.
+   */
+  const isBrokenFollowUp = (element: Element): boolean => {
+    const words = wordsOf(element)
+    return (
+      (words === 'Go to trash' || words === 'Restore') &&
+      element.children.length === 0 &&
+      element.getBoundingClientRect().height > 34
+    )
+  }
+  /**
    * Lists what is wrong with one part of a sample.
    *
    * @param element - The part.
@@ -65,38 +102,19 @@ function sampleFaults(): string[] {
    * @returns The faults of the part, without the state's name.
    */
   const faultsOfPart = (element: Element, edge: number): string[] => {
-    const style = getComputedStyle(element)
-    const box = element.getBoundingClientRect()
     const words = wordsOf(element)
-    const faults: string[] = []
-    // A text that its box clips (an ellipsis) is a title that the sample cut
-    if (
-      style.overflow !== 'visible' &&
-      element.scrollWidth > element.clientWidth + 1
-    ) {
-      faults.push(`a text is cut by its box (${words})`)
-    }
-    // A part that stands past the sample's right edge has left its card
-    if (
-      style.position !== 'absolute' &&
-      box.width > 0 &&
-      box.right > edge + 1
-    ) {
-      faults.push(
-        `a part reaches ${(box.right - edge).toFixed(1)}px past the edge (${words})`,
-      )
-    }
-    // A follow-up is one line of words: 34px at most, where three lines are 48
-    if (
-      (words === 'Go to trash' || words === 'Restore') &&
-      element.children.length === 0 &&
-      box.height > 34
-    ) {
-      faults.push(
-        `"${words}" breaks over lines (${box.height.toFixed(0)}px high)`,
-      )
-    }
-    return faults
+    const overshoot = overshootOf(element, edge)
+    return [
+      ...(isCut(element) ? [`a text is cut by its box (${words})`] : []),
+      ...(overshoot > 0
+        ? [`a part reaches ${overshoot.toFixed(1)}px past the edge (${words})`]
+        : []),
+      ...(isBrokenFollowUp(element)
+        ? [
+            `"${words}" breaks over lines (${element.getBoundingClientRect().height.toFixed(0)}px high)`,
+          ]
+        : []),
+    ]
   }
   // A key with no sample would pass every rule, which is itself the fault
   if (samples.length === 0) {
@@ -404,3 +422,35 @@ for (const width of [342, 390]) {
     },
   )
 }
+
+test(
+  'the overrides panel has no accessibility violation, its dim Apply button included, as it arrives and with the panel open, at 390, 768 and 1280 px',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    const found: string[] = []
+
+    // Act
+    // Each window
+    for (const width of [390, 768, 1280]) {
+      // The two states of the page: arriving with the panel closed, and open
+      for (const state of ['closed', 'open']) {
+        await page.setViewportSize({ width, height: 900 })
+        await openSpecimen(
+          page,
+          `/specimens/popover--overrides-panel-with-apply?state=${state}`,
+        )
+        const results = await axeResultsOf(page)
+        found.push(
+          ...results.violations.map(
+            (violation) =>
+              `${String(width)}px ${state}: ${violation.id} on ${violation.nodes.map((node) => node.target.join(' ')).join(', ')}`,
+          ),
+        )
+      }
+    }
+
+    // Assert
+    expect(found).toEqual([])
+  },
+)
