@@ -123,20 +123,13 @@ function readHead(): { hasHead: boolean; drawn: string[] } {
  * ```
  */
 function readCodeOffsets(): string[] {
-  const found: string[] = []
-  // Each code, key and sample that runs inside a line of words
-  for (const code of document.querySelectorAll(
-    '.static-specimen :is(code, kbd, samp)',
-  )) {
-    const display = getComputedStyle(code).display
-    // Block code and a code sample of lines have no words beside them
-    if (
-      (display !== 'inline' && display !== 'inline-block') ||
-      code.closest('pre') !== null ||
-      !code.checkVisibility()
-    ) {
-      continue
-    }
+  // Whether the code runs inside a line of words: block code and a code sample of lines have none beside them
+  const runsInLine = (code: Element): boolean =>
+    ['inline', 'inline-block'].includes(getComputedStyle(code).display) &&
+    code.closest('pre') === null &&
+    code.checkVisibility()
+  // How far the code's baseline stands below the baseline of the words beside it, in px (negative: above)
+  const offsetOf = (code: Element): number => {
     const inside = document.createElement('span')
     const beside = document.createElement('span')
     // A box with no size, on the baseline of whatever it stands in
@@ -150,15 +143,19 @@ function readCodeOffsets(): string[] {
       inside.getBoundingClientRect().top - beside.getBoundingClientRect().top
     inside.remove()
     beside.remove()
-    // The code's own baseline is the line's
-    if (Math.abs(offset) >= 0.5) {
-      const words = (code.textContent ?? '').slice(0, 24)
-      found.push(
-        `${code.localName} "${words}" stands ${String(Math.abs(Math.round(offset * 10) / 10))}px ${offset < 0 ? 'above' : 'below'} the words beside it`,
-      )
-    }
+    return offset
   }
-  return found
+  // One line of words for a code that stands off, saying which way
+  const lineOf = (code: Element, offset: number): string => {
+    const words = (code.textContent ?? '').slice(0, 24)
+    const px = String(Math.abs(Math.round(offset * 10) / 10))
+    return `${code.localName} "${words}" stands ${px}px ${offset < 0 ? 'above' : 'below'} the words beside it`
+  }
+  return [...document.querySelectorAll('.static-specimen :is(code, kbd, samp)')]
+    .filter(runsInLine)
+    .map((code) => ({ code, offset: offsetOf(code) }))
+    .filter(({ offset }) => Math.abs(offset) >= 0.5)
+    .map(({ code, offset }) => lineOf(code, offset))
 }
 
 /**
