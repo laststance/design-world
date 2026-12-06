@@ -67,14 +67,61 @@ function attributeOf(
 }
 
 /**
- * Tells whether an expression is a condition that picks between words, or words and nothing.
+ * Collects every name that a piece of code reads: `isOn` of `isOn`, and `state` and `isOn` of `state.isOn`.
+ *
+ * @param node - Any node, such as the value of `aria-pressed` or the test of a condition.
+ * @returns The names, in no order.
+ */
+function namesReadBy(node: ts.Node): Set<string> {
+  const names = new Set<string>()
+
+  /**
+   * Adds the name of an identifier and goes on into the node's children.
+   *
+   * @param part - A node of the code.
+   */
+  function collect(part: ts.Node): void {
+    // An identifier is a name the code reads
+    if (ts.isIdentifier(part)) {
+      names.add(part.text)
+    }
+    ts.forEachChild(part, collect)
+  }
+  collect(node)
+  return names
+}
+
+/**
+ * Tells whether a condition reads the state that `aria-pressed` carries: a name in its test is a name in the state.
+ * A condition on something else (whether a time is shown) leaves the name the same in both states of the toggle.
+ *
+ * @param condition - A conditional expression.
+ * @param stateNames - The names that the value of `aria-pressed` reads.
+ * @returns Whether the test of the condition reads one of them.
+ */
+function readsState(
+  condition: ts.ConditionalExpression,
+  stateNames: ReadonlySet<string>,
+): boolean {
+  return [...namesReadBy(condition.condition)].some((name) =>
+    stateNames.has(name),
+  )
+}
+
+/**
+ * Tells whether an expression is a condition on the toggle's state that picks between words, or words and nothing.
  *
  * @param expression - An expression.
- * @returns Whether it is `a ? 'words' : b` or `a ? b : 'words'`.
+ * @param stateNames - The names that the value of `aria-pressed` reads.
+ * @returns Whether it is `on ? 'words' : b` or `on ? b : 'words'`, `on` being the state.
  */
-function picksWords(expression: ts.Expression): boolean {
+function picksWords(
+  expression: ts.Expression,
+  stateNames: ReadonlySet<string>,
+): boolean {
   return (
     ts.isConditionalExpression(expression) &&
+    readsState(expression, stateNames) &&
     (isWrittenText(withoutParentheses(expression.whenTrue)) ||
       isWrittenText(withoutParentheses(expression.whenFalse)))
   )
@@ -85,9 +132,13 @@ function picksWords(expression: ts.Expression): boolean {
  * hidden from assistive technology (a state word in an `aria-hidden` span is no part of the name).
  *
  * @param node - A child of the toggle button, or a part of one.
- * @returns Whether the part, or anything inside it that is read, has a condition that picks words.
+ * @param stateNames - The names that the value of `aria-pressed` reads.
+ * @returns Whether the part, or anything inside it that is read, has a condition on the state that picks words.
  */
-function holdsConditionalWords(node: ts.Node): boolean {
+function holdsConditionalWords(
+  node: ts.Node,
+  stateNames: ReadonlySet<string>,
+): boolean {
   const tag = tagOf(node)
   // A part that assistive technology does not read takes no part in the name
   if (tag !== undefined && attributeOf(tag, 'aria-hidden') !== undefined) {
@@ -97,21 +148,27 @@ function holdsConditionalWords(node: ts.Node): boolean {
   if (
     ts.isJsxExpression(node) &&
     node.expression !== undefined &&
-    picksWords(withoutParentheses(node.expression))
+    picksWords(withoutParentheses(node.expression), stateNames)
   ) {
     return true
   }
-  return ts.forEachChild(node, holdsConditionalWords) ?? false
+  return (
+    ts.forEachChild(node, (child) =>
+      holdsConditionalWords(child, stateNames),
+    ) ?? false
+  )
 }
 
 /**
  * Tells whether a tag's `aria-label` is one text or another by a condition.
  *
  * @param tag - A JSX tag.
- * @returns Whether the label is `{on ? 'Mute' : 'Unmute'}`.
+ * @param stateNames - The names that the value of `aria-pressed` reads.
+ * @returns Whether the label is `{on ? 'Mute' : 'Unmute'}`, `on` being the state.
  */
 function hasConditionalLabel(
   tag: ts.JsxOpeningElement | ts.JsxSelfClosingElement,
+  stateNames: ReadonlySet<string>,
 ): boolean {
   const initializer = attributeOf(tag, 'aria-label')?.initializer
   // A label that is no expression is one fixed text
@@ -125,6 +182,7 @@ function hasConditionalLabel(
   return (
     condition !== undefined &&
     ts.isConditionalExpression(condition) &&
+    readsState(condition, stateNames) &&
     isWrittenText(withoutParentheses(condition.whenTrue)) &&
     isWrittenText(withoutParentheses(condition.whenFalse))
   )
@@ -132,8 +190,9 @@ function hasConditionalLabel(
 
 /**
  * Lists the toggle buttons of a source file whose name changes with their state: a control that carries `aria-pressed`
- * and whose `aria-label` is one text or another by a condition, or whose children hold words that a condition chooses
- * (`{isOn ? 'Sound on' : 'Sound off'}`). The WAI-ARIA toggle button pattern keeps the name and lets `aria-pressed` say
+ * and whose `aria-label` is one text or another by a condition on its state, or whose children hold words that a
+ * condition on its state chooses (`{isOn ? 'Sound on' : 'Sound off'}`, `isOn` being what `aria-pressed` carries). A
+ * condition on anything else (whether a time shows) is the same in both states and stands. The WAI-ARIA toggle button pattern keeps the name and lets `aria-pressed` say
  * the state: with both, a screen reader says "Sound off, toggle button, not pressed".
  *
  * @param fileName - The file's name, for the report.
@@ -163,16 +222,22 @@ function togglesWithChangingNames(fileName: string, source: string): string[] {
    */
   function visit(node: ts.Node): void {
     const tag = tagOf(node)
+    const pressed =
+      tag === undefined ? undefined : attributeOf(tag, 'aria-pressed')
     // Only a control that says aria-pressed is a toggle button
-    if (tag !== undefined && attributeOf(tag, 'aria-pressed') !== undefined) {
+    if (tag !== undefined && pressed !== undefined) {
+      const stateNames = namesReadBy(pressed)
       const line = file.getLineAndCharacterOfPosition(node.getStart(file)).line
       const place = `${fileName}:${String(line + 1)}`
       // A label that is one text or another is a name that changes with the state
-      if (hasConditionalLabel(tag)) {
+      if (hasConditionalLabel(tag, stateNames)) {
         problems.push(`${place} a label that a condition chooses`)
       }
       // The words between the tags are the other part of the name
-      if (ts.isJsxElement(node) && node.children.some(holdsConditionalWords)) {
+      if (
+        ts.isJsxElement(node) &&
+        node.children.some((child) => holdsConditionalWords(child, stateNames))
+      ) {
         problems.push(`${place} words that a condition chooses`)
       }
     }
@@ -199,7 +264,7 @@ test('a toggle button that carries aria-pressed keeps its name when its state ch
   expect(problems).toEqual([])
 })
 
-test('the scan names a toggle whose words or label a condition chooses, and lets a state word hidden from assistive technology stand', () => {
+test('the scan names a toggle whose words or label a condition chooses, and lets a state word hidden from assistive technology, and a condition on something other than the state, stand', () => {
   // Arrange
   const sources = {
     words: `<button aria-pressed={on}>{on ? 'Sound on' : 'Sound off'}</button>`,
@@ -207,6 +272,8 @@ test('the scan names a toggle whose words or label a condition chooses, and lets
     hiddenWord: `<button aria-pressed={on}>Disable<span aria-hidden="true">{on ? 'On' : 'Off'}</span></button>`,
     fixedName: `<button aria-pressed={on}><Icon isOn={on} />Sound</button>`,
     iconThatComesAndGoes: `<button aria-pressed={on}>{on ? <Check /> : null}Bold</button>`,
+    conditionOnSomethingElse: `<button aria-pressed={isOpen}>Event{hasTime ? '' : \`\${range}, \`}</button>`,
+    conditionOnAPartOfTheState: `<button aria-pressed={state.isOn}>{state.isOn ? 'Sound on' : 'Sound off'}</button>`,
   }
 
   // Act
@@ -224,5 +291,7 @@ test('the scan names a toggle whose words or label a condition chooses, and lets
     hiddenWord: [],
     fixedName: [],
     iconThatComesAndGoes: [],
+    conditionOnSomethingElse: [],
+    conditionOnAPartOfTheState: ['x.tsx:1 words that a condition chooses'],
   })
 })
