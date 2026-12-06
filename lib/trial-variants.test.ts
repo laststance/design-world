@@ -8,6 +8,26 @@ import {
   stillAddress,
   variantDataAddress,
 } from './catalog.ts'
+import type { Catalog } from './catalog.ts'
+
+/** The catalog, read once for the whole file: a read of all the content takes seconds under coverage in CI. */
+let catalogOfTheFile: Catalog | undefined
+
+/**
+ * Reads the catalog the first time a test of the file asks for it, and hands the same one to every test after.
+ *
+ * @returns The catalog.
+ * @throws When the content has a problem, as {@link loadCatalog} does.
+ *
+ * @example
+ * ```ts
+ * catalogOnce().entries.length // => 461
+ * ```
+ */
+function catalogOnce(): Catalog {
+  catalogOfTheFile ??= loadCatalog()
+  return catalogOfTheFile
+}
 
 /**
  * The variants that moved from one entry to another after they were published, each with its id before and after.
@@ -74,7 +94,7 @@ function rootRedirects(): readonly {
 
 test('a variant tried in a product says where it runs in its Kept because line, in an entry that has a variant of another origin, so that a reader knows before a tab change that the subject changes with the idea', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
   const entriesWithOtherOrigins = new Set(
     catalog.variants
       .filter((variant) =>
@@ -104,7 +124,7 @@ test('a variant tried in a product says where it runs in its Kept because line, 
 
 test('a variant that moved to another entry is live under its new id only, and the old id is no variant', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
   const ids = new Set(catalog.variants.map((variant) => variant.id))
 
   // Act

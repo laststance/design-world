@@ -37,6 +37,14 @@ const KEEPS_TO_CHROMIUM = '@chromium'
  */
 const BROWSER_WORDS = /\b(?:chromium|firefox|webkit)\b/u
 
+/**
+ * The words that a spec that starts a browser by name holds beside the name of the type: the method that starts it
+ * (`launch`, `launchPersistentContext`). Under coverage the parser took 3.3 s of this test's 5 on a runner of CI, and 55
+ * of the specs name a browser type (`browserName === 'webkit'`, a project's name) while few of them launch one: a spec
+ * that lacks either word is not parsed ({@link mayHold}).
+ */
+const LAUNCH_WORDS = /\blaunch(?:PersistentContext)?\b/u
+
 /** The calls that open a test, `test(` and `test.only(`: the callee's text. */
 const TEST_CALL = /^test(?:\.only)?$/u
 
@@ -243,7 +251,7 @@ function faultsOfTest(
  * Lists the tests of a spec that start a browser by name without being kept to its project.
  *
  * Called by the tests below, on each spec of `tests/site/` and on the wrong files that show the rule fails. A spec whose
- * text names no browser type is not parsed ({@link mayHold}).
+ * text names no browser type, or writes no launching method, is not parsed ({@link mayHold}).
  *
  * @param file - The spec's name, for the findings.
  * @param text - The spec's text.
@@ -256,8 +264,8 @@ function faultsOfTest(
  * ```
  */
 function untaggedLaunchesIn(file: string, text: string): string[] {
-  // A spec that names no browser type starts none by name
-  if (!mayHold(text, BROWSER_WORDS)) {
+  // A spec that names no browser type, or writes no method that starts a browser, starts none by name
+  if (!mayHold(text, BROWSER_WORDS) || !mayHold(text, LAUNCH_WORDS)) {
     return []
   }
   const sourceFile = ts.createSourceFile(
@@ -386,18 +394,81 @@ test('a test that starts Chromium by name passes when @chromium is in its title,
   expect(found).toEqual([])
 })
 
-test('a spec that names no browser type is not parsed, and one that names a type, even through an escape, is, so the scan never misses a launch and its cost follows the specs that can matter', () => {
+test('finds a launch spelt the way a reader would not think of first: an escape in the name of the type or of the method, the call across lines, an optional chain, and a persistent context of WebKit', () => {
   // Arrange
-  const namesNone = "test('a click works', async ({ page }) => page.goto('/'))"
-  const namesOne = "test('a tap works', async () => chromium.launch())"
-  const namesOneThroughAnEscape =
-    "test('a tap works', async () => playwright['chrom\\x69um'].launch())"
+  const escapedType = "test('a tap works', async () => chrom\\u0069um.launch())"
+  const escapedMethod =
+    "test('a tap works', async () => chromium.l\\u0061unch())"
+  const escapedPersistentMethod =
+    "test('a tap works', async () => webkit.launchPersistent\\u0043ontext(folder))"
+  const acrossLines = [
+    "test('a tap works', async () => {",
+    '  await chromium',
+    '    .launch()',
+    '})',
+  ].join('\n')
+  const optionalChain = "test('a tap works', async () => chromium?.launch())"
+  const persistentWebkit =
+    "test('a tap works', async () => playwright.webkit.launchPersistentContext(folder))"
 
   // Act
-  const areRead = [namesNone, namesOne, namesOneThroughAnEscape].map((text) =>
-    mayHold(text, BROWSER_WORDS),
+  const found = [
+    escapedType,
+    escapedMethod,
+    escapedPersistentMethod,
+    acrossLines,
+    optionalChain,
+    persistentWebkit,
+  ].map((text) => untaggedLaunchesIn('wrong.spec.ts', text))
+
+  // Assert
+  expect(found).toEqual([
+    ["wrong.spec.ts:1 'a tap works' starts chromium without @chromium"],
+    ["wrong.spec.ts:1 'a tap works' starts chromium without @chromium"],
+    [
+      "wrong.spec.ts:1 'a tap works' starts webkit and no tag keeps a test to its project: start the project's own browser with playwright[browserName]",
+    ],
+    ["wrong.spec.ts:1 'a tap works' starts chromium without @chromium"],
+    ["wrong.spec.ts:1 'a tap works' starts chromium without @chromium"],
+    [
+      "wrong.spec.ts:1 'a tap works' starts webkit and no tag keeps a test to its project: start the project's own browser with playwright[browserName]",
+    ],
+  ])
+})
+
+test('a spec that names no browser type, or writes no launching method, is not parsed, and one that writes both, even through an escape, is, so the scan never misses a launch and its cost follows the specs that can matter', () => {
+  // Arrange
+  const namesNone = "test('a click works', async ({ page }) => page.goto('/'))"
+  const namesATypeAndNoLaunch =
+    "test('a tap works', async ({ browserName }) => browserName === 'webkit')"
+  const launchesNoType = "test('a tap works', async () => server.launch())"
+  const namesOne = "test('a tap works', async () => chromium.launch())"
+  const launchesPersistent =
+    "test('a tap works', async () => chromium.launchPersistentContext(folder))"
+  const namesOneThroughAnEscape =
+    "test('a tap works', async () => playwright['chrom\\x69um'].launch())"
+  const launchesThroughAnEscape =
+    "test('a tap works', async () => chromium['la\\u0075nch']())"
+  const wrongSpecs = [namesOne, launchesPersistent]
+
+  // Act
+  const areRead = [
+    namesNone,
+    namesATypeAndNoLaunch,
+    launchesNoType,
+    namesOne,
+    launchesPersistent,
+    namesOneThroughAnEscape,
+    launchesThroughAnEscape,
+  ].map((text) => mayHold(text, BROWSER_WORDS) && mayHold(text, LAUNCH_WORDS))
+  const found = wrongSpecs.flatMap((text) =>
+    untaggedLaunchesIn('wrong.spec.ts', text),
   )
 
   // Assert
-  expect(areRead).toEqual([false, true, true])
+  expect(areRead).toEqual([false, false, false, true, true, true, true])
+  expect(found).toEqual([
+    "wrong.spec.ts:1 'a tap works' starts chromium without @chromium",
+    "wrong.spec.ts:1 'a tap works' starts chromium without @chromium",
+  ])
 })

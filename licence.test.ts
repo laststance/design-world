@@ -62,6 +62,46 @@ test('the licence page gives the text CC BY 4.0 and the code MIT, and lists the 
   expect(page).toContain('\n<LicenceLinks />\n')
 })
 
+test('the licence page names the model of the search’s table and its MIT licence, and the notices of its makers and the corpus its card names are the text file that the page links', () => {
+  // Arrange
+  const page = readFileSync('content/licence.mdx', 'utf8')
+  const notice = readFileSync(
+    'features/search-meaning/data/LICENSE-MODEL.txt',
+    'utf8',
+  )
+
+  // Act
+  const named = {
+    pageNamesTheModel: page.includes('potion-multilingual-128M of MinishLab'),
+    pageNamesTheMakers: page.includes('BGE-M3 of BAAI'),
+    pageNamesTheLicence: page.includes('both are under the MIT licence'),
+    pageSaysWhereTheNoticesAre: page.includes(
+      'are in the text file that the list at the foot of this page links',
+    ),
+    noticeHoldsModel2Vec: notice.includes(
+      'Copyright (c) 2024 Thomas van Dongen',
+    ),
+    noticeHoldsBgeM3: notice.includes('Copyright (c) 2022 staoxiao'),
+    noticeHoldsTheGrant: notice.includes(
+      'Permission is hereby granted, free of charge, to any person obtaining a copy',
+    ),
+    noticeNamesTheCorpus:
+      notice.includes('allenai/c4') && notice.includes('ODC-BY 1.0'),
+  }
+
+  // Assert
+  expect(named).toEqual({
+    pageNamesTheModel: true,
+    pageNamesTheMakers: true,
+    pageNamesTheLicence: true,
+    pageSaysWhereTheNoticesAre: true,
+    noticeHoldsModel2Vec: true,
+    noticeHoldsBgeM3: true,
+    noticeHoldsTheGrant: true,
+    noticeNamesTheCorpus: true,
+  })
+})
+
 test('package.json names both licences as one SPDX expression', () => {
   // Arrange
   const packagePath = 'package.json'

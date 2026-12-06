@@ -1,0 +1,504 @@
+import { expect, test } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
+
+import { axeResultsOf } from './axe-results.ts'
+
+/** The address of the file the dialog fetches beside its index: the table of word vectors and the entries' vectors. */
+const MEANING_FILE = '/search-meaning.bin.gz'
+
+/** What the budget of #204 allows over the wire: 4.6 MB. */
+const BUDGET_BYTES = 4_600_000
+
+/**
+ * A description of a switch. The words alone put the carousel first (a "control" with a "sliding" part); with the
+ * meaning layer the switch is first. If a later round changes this order, take another question of
+ * `lib/search-reviewers-questions.json` whose first row changes (`pnpm search:dev --words` and `pnpm search:dev`).
+ */
+const SWITCH_QUESTION =
+  'a control with a sliding knob that enables or disables a feature'
+
+/** The pages the question ranks first by the words alone, and by the words and the meaning. */
+const FIRST_BY_WORDS = '/atlas/components/carousel'
+const FIRST_BY_MEANING = '/atlas/components/switch'
+
+/** The rows the dialog shows for a question: their routes, in order. */
+async function rowsOf(dialog: Locator): Promise<string[]> {
+  return dialog
+    .getByRole('option')
+    .evaluateAll((rows) =>
+      rows.map((row) => row.getAttribute('href') ?? '').filter(Boolean),
+    )
+}
+
+/**
+ * Holds the answer of the meaning file until the test lets it go, so that the dialog is seen in the moments between
+ * the words' answer and the fused one.
+ *
+ * @param page - The page.
+ * @returns A function that lets the held answer through.
+ */
+async function holdMeaningFile(page: Page): Promise<() => void> {
+  let release: () => void = () => undefined
+  const gate = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  await page.route(`**${MEANING_FILE}`, async (route) => {
+    await gate
+    await route.continue()
+  })
+  return release
+}
+
+/**
+ * Opens the search dialog with the keyboard, and types the question into its field.
+ *
+ * @param page - The page, at an address.
+ * @param question - What to type.
+ * @returns The dialog.
+ */
+async function askInDialog(page: Page, question: string): Promise<Locator> {
+  await page.keyboard.press('Control+k')
+  const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+  await dialog.getByRole('combobox').fill(question)
+  await answerIsShown(dialog)
+  return dialog
+}
+
+/**
+ * Waits until the dialog lists the answer to the question typed and no longer the pages it lists for an empty field
+ * ("Popular"): the answer is the group "Results", which stands once the index is built and has ranked the question.
+ *
+ * @param dialog - The search dialog, with a question typed into its field.
+ */
+async function answerIsShown(dialog: Locator): Promise<void> {
+  await expect(dialog.getByRole('group', { name: 'Results' })).toBeVisible()
+  await expect(dialog.getByRole('option').first()).toBeVisible()
+}
+
+/**
+ * Holds the page's clock where it stands, once the answer is shown. The dialog puts a list in the fused order only
+ * within a second of the question asked, and that second is read from the page's clock: held, it neither runs out
+ * while a loaded machine is slow between two steps of the test, nor lets a test that waits for no reorder pass because
+ * the second ran out. The test must have installed the clock before the page was opened.
+ *
+ * @param page - The page, with its clock installed.
+ */
+async function holdTheClock(page: Page): Promise<void> {
+  await page.clock.pauseAt(Date.now() + 50)
+}
+
+/**
+ * Lets the page, whose clock is held, take in what has just happened: the clock runs a moment, and the round trip
+ * lets the promises that a reorder is made of finish.
+ *
+ * @param page - The page, with its clock held.
+ */
+async function letTheHeldPageSettle(page: Page): Promise<void> {
+  await page.clock.runFor(100)
+  await page.evaluate(async () => Promise.resolve())
+}
+
+/**
+ * Waits until the dialog's client has read the meaning file, which it tells the window by an event. The event is noted
+ * by the script that {@link noteTheArrivalOfTheMeaning} adds, and not read from the page's timeline: a page whose clock
+ * is held has an empty timeline.
+ *
+ * @param page - The page.
+ */
+async function meaningIsRead(page: Page): Promise<void> {
+  // Asked from here, round trip by round trip, since the page's own polling stands still when its clock is held
+  await expect
+    .poll(async () =>
+      page.evaluate(() => Reflect.get(window, 'meaningArrived') === true),
+    )
+    .toBe(true)
+}
+
+/**
+ * Has every page of the test note the arrival of the meaning layer: the dialog's client tells the window by the event
+ * `blume:search-meaning` once, and the script remembers it for {@link meaningIsRead}.
+ *
+ * @param page - The page, before it is opened at an address.
+ */
+async function noteTheArrivalOfTheMeaning(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    window.addEventListener('blume:search-meaning', () => {
+      Object.assign(window, { meaningArrived: true })
+    })
+  })
+}
+
+test.beforeEach(async ({ page }) => {
+  await noteTheArrivalOfTheMeaning(page)
+})
+
+test.describe('the meaning layer of the search', { tag: '@desktop' }, () => {
+  test.use({ viewport: { width: 1280, height: 800 } })
+
+  test('is fetched when the dialog first opens and not by any page before, so that no page weighs more for it', async ({
+    page,
+  }) => {
+    // Arrange
+    const requested: string[] = []
+    page.on('request', (request) => {
+      // Only the meaning file's requests are of interest
+      if (request.url().includes('search-meaning')) {
+        requested.push(request.url())
+      }
+    })
+
+    // Act
+    await page.goto('/')
+    await page.goto('/atlas/components/button')
+    await page.waitForLoadState('networkidle')
+    const beforeOpening = [...requested]
+    await askInDialog(page, 'drawer')
+    await meaningIsRead(page)
+
+    // Assert
+    expect(beforeOpening).toEqual([])
+    expect(requested).toHaveLength(1)
+  })
+
+  test('is 4.6 MB or less over the wire and is a gzip file the dialog unzips itself', async ({
+    page,
+  }) => {
+    // Arrange
+    const response = await page.request.get(MEANING_FILE)
+
+    // Act
+    const body = await response.body()
+
+    // Assert
+    expect(response.ok()).toBe(true)
+    expect(body.length).toBeLessThanOrEqual(BUDGET_BYTES)
+    // The preview server and some hosts send the file with the encoding already undone
+    const isStillGzip = body[0] === 0x1f && body[1] === 0x8b
+    const isUnzipped = body.subarray(0, 5).toString('utf8') === 'DWSM1'
+    expect(isStillGzip || isUnzipped).toBe(true)
+  })
+
+  test('serves the notices of the model as plain text and links them from the licence page as a row of its own', async ({
+    page,
+  }) => {
+    // Arrange
+    const response = await page.request.get('/search-meaning-licence.txt')
+
+    // Act
+    const notices = await response.text()
+    await page.goto('/licence')
+    const row = page.getByRole('link', {
+      name: /Notices of the search's model/u,
+    })
+
+    // Assert
+    expect(response.ok()).toBe(true)
+    expect(response.headers()['content-type']).toContain('text/plain')
+    expect(notices).toContain('Copyright (c) 2024 Thomas van Dongen')
+    expect(notices).toContain('allenai/c4')
+    await expect(row).toBeVisible()
+    await expect(row).toHaveAttribute('href', '/search-meaning-licence.txt')
+  })
+
+  test('shows the words’ list at once, then the fused list in one step, twelve rows again, without the dialog or its list changing size', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.clock.install()
+    const release = await holdMeaningFile(page)
+    await page.goto('/')
+    const dialog = await askInDialog(page, SWITCH_QUESTION)
+    await holdTheClock(page)
+    const list = dialog.locator('[data-blume-search-results]')
+    const wordsRows = await rowsOf(dialog)
+    const dialogBefore = await dialog.boundingBox()
+    const listBefore = await list.boundingBox()
+
+    // Act
+    release()
+    await expect(dialog.getByRole('option').first()).toHaveAttribute(
+      'href',
+      FIRST_BY_MEANING,
+    )
+    const fusedRows = await rowsOf(dialog)
+
+    // Assert
+    expect(wordsRows[0]).toBe(FIRST_BY_WORDS)
+    expect(wordsRows).toHaveLength(12)
+    expect(fusedRows).toHaveLength(12)
+    expect(await dialog.boundingBox()).toEqual(dialogBefore)
+    expect(await list.boundingBox()).toEqual(listBefore)
+  })
+
+  test('puts nothing out of place while motion is reduced: the same answer and the same boxes', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.clock.install()
+    const release = await holdMeaningFile(page)
+    await page.goto('/')
+    const dialog = await askInDialog(page, SWITCH_QUESTION)
+    await holdTheClock(page)
+    const dialogBefore = await dialog.boundingBox()
+
+    // Act
+    release()
+    await expect(dialog.getByRole('option').first()).toHaveAttribute(
+      'href',
+      FIRST_BY_MEANING,
+    )
+
+    // Assert
+    expect(await dialog.boundingBox()).toEqual(dialogBefore)
+  })
+
+  test('leaves the list as it is when the reader has moved in it with the arrow keys before the file arrives', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.clock.install()
+    const release = await holdMeaningFile(page)
+    await page.goto('/')
+    const dialog = await askInDialog(page, SWITCH_QUESTION)
+    await holdTheClock(page)
+    const wordsRows = await rowsOf(dialog)
+    await page.keyboard.press('ArrowDown')
+    await expect(dialog.getByRole('option').nth(1)).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+
+    // Act
+    release()
+    await meaningIsRead(page)
+    await letTheHeldPageSettle(page)
+
+    // Assert
+    expect(await rowsOf(dialog)).toEqual(wordsRows)
+    await expect(dialog.getByRole('option').nth(1)).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+  })
+
+  test('leaves the list as it is when the reader has moved the pointer onto a row before the file arrives, so that no other page comes under it', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.clock.install()
+    const release = await holdMeaningFile(page)
+    await page.goto('/')
+    const dialog = await askInDialog(page, SWITCH_QUESTION)
+    await holdTheClock(page)
+    const wordsRows = await rowsOf(dialog)
+    const hovered = dialog.getByRole('option').nth(5)
+    const box = await hovered.boundingBox()
+    // A row has a box when it is on the screen
+    if (box === null) {
+      throw new Error('the sixth row has no box')
+    }
+    const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+    await page.mouse.move(centre.x - 60, centre.y - 60)
+    await page.mouse.move(centre.x, centre.y, { steps: 6 })
+    await expect(hovered).toHaveAttribute('aria-selected', 'true')
+
+    // Act
+    release()
+    await meaningIsRead(page)
+    await letTheHeldPageSettle(page)
+
+    // Assert
+    expect(await rowsOf(dialog)).toEqual(wordsRows)
+    await expect(hovered).toHaveAttribute('href', wordsRows[5] ?? '')
+    await expect(hovered).toHaveAttribute('aria-selected', 'true')
+  })
+
+  test('leaves the list as it is when the reader has pressed Tab out of the field before the file arrives, so that the focus is not lost with the rows', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.clock.install()
+    const release = await holdMeaningFile(page)
+    await page.goto('/')
+    const dialog = await askInDialog(page, SWITCH_QUESTION)
+    await holdTheClock(page)
+    const wordsRows = await rowsOf(dialog)
+    // Where Tab leads from the field is each engine's own (a row's link, a pill, or out of the page): the test notes it
+    await page.keyboard.press('Tab')
+    const isStillInTheField = await page.evaluate(() => {
+      Object.assign(window, { focusedByTab: document.activeElement })
+      return document.activeElement?.matches('input') === true
+    })
+
+    // Act
+    release()
+    await meaningIsRead(page)
+    await letTheHeldPageSettle(page)
+
+    // Assert
+    expect(isStillInTheField).toBe(false)
+    expect(await rowsOf(dialog)).toEqual(wordsRows)
+    expect(
+      await page.evaluate(
+        () => document.activeElement === Reflect.get(window, 'focusedByTab'),
+      ),
+    ).toBe(true)
+  })
+
+  test('leaves the list as it is when the file arrives more than a second after the question was asked, so that a slow line never reorders a list the reader is already in', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.clock.install()
+    const release = await holdMeaningFile(page)
+    await page.goto('/')
+    const dialog = await askInDialog(page, SWITCH_QUESTION)
+    await holdTheClock(page)
+    const wordsRows = await rowsOf(dialog)
+    // The page's clock runs on for a second and a half, and then the file arrives
+    await page.clock.runFor(1_500)
+
+    // Act
+    release()
+    await meaningIsRead(page)
+    await letTheHeldPageSettle(page)
+
+    // Assert
+    expect(wordsRows[0]).toBe(FIRST_BY_WORDS)
+    expect(await rowsOf(dialog)).toEqual(wordsRows)
+  })
+
+  test('answers a question typed after the file has arrived in the fused order at once, and Enter opens the first row', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    await meaningIsRead(page)
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+
+    // Act
+    await dialog.getByRole('combobox').fill(SWITCH_QUESTION)
+    await expect(dialog.getByRole('option').first()).toHaveAttribute(
+      'href',
+      FIRST_BY_MEANING,
+    )
+    await page.keyboard.press('Enter')
+
+    // Assert
+    await expect(page).toHaveURL(new RegExp(`${FIRST_BY_MEANING}$`, 'u'))
+  })
+
+  test('keeps the pages the words found when the file arrives, so that a name typed alone does not list parts that only sound close to it', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.clock.install()
+    const release = await holdMeaningFile(page)
+    await page.goto('/')
+    const dialog = await askInDialog(page, 'drawer')
+    await holdTheClock(page)
+    const wordsRows = await rowsOf(dialog)
+
+    // Act
+    release()
+    await meaningIsRead(page)
+    await letTheHeldPageSettle(page)
+    const fusedRows = await rowsOf(dialog)
+
+    // Assert
+    const kept = fusedRows.filter((route) => wordsRows.includes(route))
+    expect(wordsRows).toHaveLength(12)
+    expect(fusedRows).toHaveLength(12)
+    expect(kept.length).toBeGreaterThanOrEqual(10)
+    await expect(dialog.getByRole('option').first()).toHaveAttribute(
+      'href',
+      '/atlas/components/drawer',
+    )
+  })
+
+  test('has no accessibility violation in the dialog with the fused list, with every row it lists', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    await meaningIsRead(page)
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    await dialog
+      .getByRole('combobox')
+      .fill('grey boxes that shimmer where the content will appear')
+    await answerIsShown(dialog)
+
+    // Act
+    const results = await axeResultsOf(page)
+
+    // Assert
+    expect(results.violations).toEqual([])
+  })
+
+  test('still says that nothing matches for a sentence of little words, since the layer never answers alone', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    await meaningIsRead(page)
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+
+    // Act
+    await dialog.getByRole('combobox').fill('the a of an')
+
+    // Assert
+    await expect(dialog.locator('[data-blume-search-miss]')).toBeVisible()
+    await expect(dialog.getByRole('option')).toHaveCount(0)
+  })
+})
+
+// The screens that a finger is the reader's pointer on: a phone, which is a mobile browser, and a tablet
+for (const screen of [
+  { name: 'a phone', width: 390, height: 844, isPhone: true },
+  { name: 'a tablet 768 px wide', width: 768, height: 1024, isPhone: false },
+]) {
+  test.describe(`the meaning layer of the search on ${screen.name}`, () => {
+    test.use({
+      viewport: { width: screen.width, height: screen.height },
+      hasTouch: true,
+      isMobile: screen.isPhone,
+    })
+
+    test(`on ${screen.name} a dialog opened by a tap puts the fused list in place of the words’ list when the file arrives, twelve rows again, without its box changing`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.clock.install()
+      const release = await holdMeaningFile(page)
+      await page.goto('/')
+      await page
+        .locator('[data-blume-header]')
+        .getByRole('button', { name: 'Search' })
+        .tap()
+      const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+      await dialog.getByRole('combobox').fill(SWITCH_QUESTION)
+      await answerIsShown(dialog)
+      await holdTheClock(page)
+      const wordsRows = await rowsOf(dialog)
+      const dialogBefore = await dialog.boundingBox()
+
+      // Act
+      release()
+      await expect(dialog.getByRole('option').first()).toHaveAttribute(
+        'href',
+        FIRST_BY_MEANING,
+      )
+      const fusedRows = await rowsOf(dialog)
+
+      // Assert
+      expect(wordsRows[0]).toBe(FIRST_BY_WORDS)
+      expect(wordsRows).toHaveLength(12)
+      expect(fusedRows).toHaveLength(12)
+      expect(await dialog.boundingBox()).toEqual(dialogBefore)
+    })
+  })
+}

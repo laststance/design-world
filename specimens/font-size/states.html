@@ -221,9 +221,9 @@
     font-size: 0.875rem;
     cursor: pointer;
   }
-  /* A set of equal choices stands in one row where its card holds the whole row (583px, and 8px more), and in one column
-     below that, never three and one: the basis is huge under the width of the row and nothing from it on, and each choice
-     keeps its own width. */
+  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
+     and one: the basis is huge under the width of the row (583px of four choices at 13px, and 8px) and nothing from it
+     on, and each choice keeps its own width. */
   .sp .choices > .choice {
     flex: 0 1 calc((592px - 100%) * 999);
     min-width: max-content;

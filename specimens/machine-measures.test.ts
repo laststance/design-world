@@ -5,6 +5,7 @@ import { Window } from 'happy-dom'
 import { expect, test } from 'vitest'
 
 import { VARIANT } from '../lib/schemas.ts'
+import type { VariantData } from '../lib/schemas.ts'
 import { mayHold } from '../text-words.ts'
 
 /**
@@ -106,6 +107,16 @@ const QUOTED_TEXT = /["'`]([^"'`\n]*)["'`]/gu
 /** A Tailwind class that sets a text size where Geist Mono's descent rounds down (14px and 15px), with any variant before it. */
 const LIFTED_SIZE_CLASS =
   /^(?:[\w-]+:)*text-(?:sm|\[(?:14px|15px|0\.875rem|0\.9375rem)\])$/u
+
+/**
+ * The words that a fragment of markup with a font family holds: `font`, then `family`, with nothing but characters that
+ * are no letters (a hyphen, an escape) or a named character reference between them, or a numeric character reference
+ * (`&#`) anywhere. The parser reads a `style` attribute with its references decoded, so `font&#x2d;family` and
+ * `f&#111;nt-family` are `font-family` there, and a reference can spell any letter of the word. A fragment whose text
+ * holds none declares no family, so the parser does not read it: under coverage the parser took the larger part of the
+ * first test of the file, which was 1.9 s in CI.
+ */
+const FONT_FAMILY_WORDS = /font(?:[^a-z]|&[a-z]+;)*family|&#/iu
 
 /** A `font-family` declaration in a style sheet or in a class written as `[font-family:…]`. */
 const FONT_FAMILY_DECLARATION = /font-family:\s*([^;}\]\n]+)/giu
@@ -313,6 +324,10 @@ function cssOfMarkup(markup: string): string {
  * ```
  */
 function machineMonospaceIn(fileName: string, text: string): string[] {
+  // A fragment of markup that writes no font family declares none
+  if (fileName.endsWith('.html') && !FONT_FAMILY_WORDS.test(text)) {
+    return []
+  }
   const css = fileName.endsWith('.html') ? cssOfMarkup(text) : text
   return firstFamiliesIn(css)
     .filter((first) => MACHINE_MONOSPACE.test(first))
@@ -407,6 +422,26 @@ function machineMeasuresIn(fileName: string, text: string): string[] {
 /** A test beside a specimen's code: it is no part of the specimen. */
 const TEST_FILE = /\.test\.tsx?$/u
 
+/** The text of each file that a test has read, so that the two tests of the file read each file once. */
+const textsRead = new Map<string, string>()
+
+/**
+ * Reads the text of a file, once.
+ *
+ * @param path - The file's path from the project's root.
+ * @returns The file's text.
+ */
+function textOf(path: string): string {
+  const known = textsRead.get(path)
+  // A file that an earlier read took is not read again
+  if (known !== undefined) {
+    return known
+  }
+  const text = readFileSync(path, 'utf8')
+  textsRead.set(path, text)
+  return text
+}
+
 /**
  * Reads the files that make a variant's specimen: the file the variant names, and for a script specimen the files
  * beside it in its folder (its class names and its parts), which are where its fields and its faces are written.
@@ -420,7 +455,7 @@ function filesOfSpecimen(
   const path = `specimens/${specimen}`
   // A fragment of markup is the one file
   if (specimen.endsWith('.html')) {
-    return existsSync(path) ? [{ path, text: readFileSync(path, 'utf8') }] : []
+    return existsSync(path) ? [{ path, text: textOf(path) }] : []
   }
   const folder = dirname(path)
   return readdirSync(folder, { withFileTypes: true })
@@ -431,7 +466,50 @@ function filesOfSpecimen(
         !TEST_FILE.test(entry.name),
     )
     .map((entry) => join(folder, entry.name))
-    .map((file) => ({ path: file, text: readFileSync(file, 'utf8') }))
+    .map((file) => ({ path: file, text: textOf(file) }))
+}
+
+/**
+ * Collects the files of some specimens, each once: the specimens of one folder share its files, and a file that is
+ * read and scanned for each of them is read and scanned that many times.
+ *
+ * @param specimens - The `specimen` keys of the variants.
+ * @returns The files, each with its path and its text, in the order they are first met.
+ */
+function distinctFilesOf(
+  specimens: readonly string[],
+): { readonly path: string; readonly text: string }[] {
+  const files = new Map<string, string>()
+  // Each specimen adds the files it is made of, and a file met before is the same file
+  for (const specimen of new Set(specimens)) {
+    // Each file of the specimen is kept under its path, so that a file two specimens share is one entry
+    for (const file of filesOfSpecimen(specimen)) {
+      files.set(file.path, file.text)
+    }
+  }
+  return [...files].map(([path, text]) => ({ path, text }))
+}
+
+/** The variants of the catalog as their files write them, read and checked once for the tests of the file. */
+let variantsOnDisk: VariantData[] | undefined
+
+/**
+ * Reads every variant file of the project and checks it with its schema, once: a variant file that is wrong in any
+ * key fails here, as it did before the files were read once for all tests.
+ *
+ * @returns Each variant, as the schema reads it.
+ * @throws When a variant file does not fit the schema.
+ */
+function variantsRead(): VariantData[] {
+  variantsOnDisk ??= readdirSync('variants', {
+    recursive: true,
+    encoding: 'utf8',
+  })
+    .filter((path) => path.endsWith('.json'))
+    .map((path) =>
+      VARIANT.parse(JSON.parse(readFileSync(join('variants', path), 'utf8'))),
+    )
+  return variantsOnDisk
 }
 
 /**
@@ -440,11 +518,7 @@ function filesOfSpecimen(
  * @returns The `specimen` key of each, such as `drawer/Push.tsx`, sorted.
  */
 function allSpecimens(): string[] {
-  return readdirSync('variants', { recursive: true, encoding: 'utf8' })
-    .filter((path) => path.endsWith('.json'))
-    .map((path) =>
-      VARIANT.parse(JSON.parse(readFileSync(join('variants', path), 'utf8'))),
-    )
+  return variantsRead()
     .map((variant) => variant.specimen)
     .toSorted()
 }
@@ -456,15 +530,12 @@ function allSpecimens(): string[] {
  */
 function causesOfEverySpecimen(): Map<string, string[]> {
   const causesByFile = new Map<string, string[]>()
-  // Each specimen of each variant, and each file that makes it
-  for (const specimen of new Set(allSpecimens())) {
-    // Each file of the specimen: the one it names, and for a script specimen the files beside it
-    for (const file of filesOfSpecimen(specimen)) {
-      const causes = machineMeasuresIn(file.path, file.text)
-      // A file with a cause is listed once, though several variants share it
-      if (causes.length > 0) {
-        causesByFile.set(file.path, causes)
-      }
+  // Each file of every specimen once: the file a variant names, and for a script specimen the files beside it
+  for (const file of distinctFilesOf(allSpecimens())) {
+    const causes = machineMeasuresIn(file.path, file.text)
+    // A file with a cause is listed once, though several variants share it
+    if (causes.length > 0) {
+      causesByFile.set(file.path, causes)
     }
   }
   return causesByFile
@@ -475,11 +546,9 @@ test('has no specimen of any date that declares the machine monospace face first
   const specimens = allSpecimens()
 
   // Act
-  const causes = [...new Set(specimens)].flatMap((specimen) =>
-    filesOfSpecimen(specimen).flatMap((file) =>
-      machineMonospaceIn(file.path, file.text).map(
-        (cause) => `${file.path}: ${cause}`,
-      ),
+  const causes = distinctFilesOf(specimens).flatMap((file) =>
+    machineMonospaceIn(file.path, file.text).map(
+      (cause) => `${file.path}: ${cause}`,
     ),
   )
 
@@ -772,6 +841,17 @@ test('finds a declaration that starts with the machine monospace face in a style
   const sans = '<style>.a { font-family: system-ui, sans-serif; }</style>'
   const quoted =
     '<p>Write <code>font-family: ui-monospace, monospace</code>.</p>'
+  const writtenWithAReference =
+    '<p style="font&#45;family: Menlo, monospace">Hi</p>'
+  const writtenWithAHexadecimalReference =
+    '<p style="font&#x2d;family: Menlo, monospace">Hi</p>'
+  const writtenWithAReferenceForALetter =
+    '<p style="f&#111;nt-family: Menlo, monospace">Hi</p>'
+  const writtenWithAnUpperCaseReference =
+    '<p STYLE="FONT&#X2D;FAMILY: Menlo, monospace">Hi</p>'
+  const writtenWithAReferenceAndNoSemicolon =
+    '<p style="font&#45family: Menlo, monospace">Hi</p>'
+  const writesNoFamily = '<p style="color: red">Menlo, monospace</p>'
 
   // Act
   const found = {
@@ -783,6 +863,24 @@ test('finds a declaration that starts with the machine monospace face in a style
     served: machineMonospaceIn('x.html', served),
     sans: machineMonospaceIn('x.html', sans),
     quoted: machineMonospaceIn('x.html', quoted),
+    writtenWithAReference: machineMonospaceIn('x.html', writtenWithAReference),
+    writtenWithAHexadecimalReference: machineMonospaceIn(
+      'x.html',
+      writtenWithAHexadecimalReference,
+    ),
+    writtenWithAReferenceForALetter: machineMonospaceIn(
+      'x.html',
+      writtenWithAReferenceForALetter,
+    ),
+    writtenWithAnUpperCaseReference: machineMonospaceIn(
+      'x.html',
+      writtenWithAnUpperCaseReference,
+    ),
+    writtenWithAReferenceAndNoSemicolon: machineMonospaceIn(
+      'x.html',
+      writtenWithAReferenceAndNoSemicolon,
+    ),
+    writesNoFamily: machineMonospaceIn('x.html', writesNoFamily),
   }
 
   // Assert
@@ -795,5 +893,13 @@ test('finds a declaration that starts with the machine monospace face in a style
     served: [],
     sans: [],
     quoted: [],
+    writtenWithAReference: ['a machine monospace face first: Menlo'],
+    writtenWithAHexadecimalReference: ['a machine monospace face first: Menlo'],
+    writtenWithAReferenceForALetter: ['a machine monospace face first: Menlo'],
+    writtenWithAnUpperCaseReference: ['a machine monospace face first: Menlo'],
+    writtenWithAReferenceAndNoSemicolon: [
+      'a machine monospace face first: Menlo',
+    ],
+    writesNoFamily: [],
   })
 })
