@@ -230,6 +230,7 @@
   .sp .choices {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
     gap: 8px;
   }
   @container (min-width: 20rem) {
@@ -239,7 +240,6 @@
     }
   }
   .sp .choices legend {
-    width: 100%;
     margin-bottom: 4px;
   }
   .sp .toggle {
