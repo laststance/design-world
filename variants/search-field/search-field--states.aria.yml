@@ -55,7 +55,7 @@
     - button "Clear search"
     - status:
       - strong: No results
-      - text: for “invoce”. Check the spelling or clear the search.
+      - text: for "invoce". Check the spelling or clear the search.
   - heading "Disabled" [level=2]
   - paragraph: Search is off while the list syncs. The field cannot take focus.
   - search "Search, disabled":

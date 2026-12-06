@@ -2,14 +2,14 @@
   - checkbox "Play"
   - text: Play
   - heading "Closed" [level=2]
-  - paragraph: Press the button and a sheet drops from this window’s title bar. Cancel or Archive closes it again.
+  - paragraph: Press the button and a sheet drops from this window's title bar. Cancel or Archive closes it again.
   - text: Brand site
   - checkbox "Archive project…"
   - text: Archive project…
   - heading "Open" [level=2]
   - paragraph: The sheet hangs from the title bar. The window under it is dimmed and cannot be used. Archive is the default button.
   - text: Brand site
-  - paragraph: Archive project “Brand site”?
+  - paragraph: Archive project "Brand site"?
   - paragraph: It leaves the active list. You can restore it later.
   - button "Cancel"
   - button "Archive"

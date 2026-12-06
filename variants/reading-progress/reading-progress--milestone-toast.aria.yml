@@ -3,16 +3,16 @@
   - paragraph: "Marks are quiet. A toast opens under the bar only at a milestone: the first block, the halfway point and the last block."
   - list:
     - listitem:
-      - checkbox "Mark “Introduction” as read"
-      - text: Mark “Introduction” as read
+      - checkbox "Mark \"Introduction\" as read"
+      - text: Mark "Introduction" as read
       - paragraph: A returned book passes four stations before it is back on a shelf. Knowing what each one looks at tells you where to search when a book goes missing.
     - listitem:
-      - checkbox "Mark “Route diagram” as read"
-      - text: Mark “Route diagram” as read
+      - checkbox "Mark \"Route diagram\" as read"
+      - text: Mark "Route diagram" as read
       - img "Drop box, then sorting, then check, then cart, then shelf": Drop box Sorting Check Cart Shelf
     - listitem:
-      - checkbox "Mark “The four stations” as read"
-      - text: Mark “The four stations” as read
+      - checkbox "Mark \"The four stations\" as read"
+      - text: Mark "The four stations" as read
       - list:
         - listitem:
           - strong: Sorting
@@ -27,8 +27,8 @@
           - strong: Shelf
           - text: puts each book where its call number says.
     - listitem:
-      - checkbox "Mark “Where a failure shows up” as read"
-      - text: Mark “Where a failure shows up” as read
+      - checkbox "Mark \"Where a failure shows up\" as read"
+      - text: Mark "Where a failure shows up" as read
       - table:
         - rowgroup:
           - row "Station Looks at If it stops":
@@ -53,8 +53,8 @@
             - cell "Call number"
             - cell "Misplaced"
     - listitem:
-      - checkbox "Mark “Summary” as read"
-      - text: Mark “Summary” as read
+      - checkbox "Mark \"Summary\" as read"
+      - text: Mark "Summary" as read
       - paragraph: Read the stations in order. A book that stopped early is found by the station before the one that never saw it.
   - text: Page 1 of 2
   - list "Milestones":

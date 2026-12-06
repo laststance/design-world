@@ -1,13 +1,33 @@
-- dialog "Welcome back":
-  - button "Close"
-  - paragraph: Hazelmoor
-  - heading "Welcome back" [level=2]
-  - button "Continue with Quillon"
-  - button "Continue with single sign-on"
-  - paragraph: Or log in with email
-  - text: Email
-  - textbox "Email"
-  - text: Password
-  - textbox "Password"
-  - button "Forgot password?"
+- main:
+  - heading "Hazelmoor workspace" [level=1]
+  - paragraph: You are signed out. Log in to open your notes.
   - button "Log in"
+  - text: Provider
+  - radiogroup "Provider":
+    - radio "Agrees" [checked]
+    - radio "Refuses"
+  - paragraph:
+    - text: "Last step:"
+    - status: Nothing has been sent.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every look of the dialog, held still and named. Press Log in to open it, press a provider to watch the hand-off, and choose Refuses first to see the refusal.
+    - list:
+      - listitem:
+        - heading "Default" [level=3]
+        - paragraph: Two white provider buttons are the loudest things in the dialog. A labelled divider then offers the email form as the fallback.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: Under a pointer a provider button turns a shade greyer.
+      - listitem:
+        - heading "Loading" [level=3]
+        - paragraph: The mark gives way to a ring and the label dims, with the same words. Neither button takes another press.
+      - listitem:
+        - heading "Refused" [level=3]
+        - paragraph: The provider said no. The dialog stays, the buttons are lit again, and a line with a cross says nothing was created.
+      - listitem:
+        - heading "Box focused" [level=3]
+        - paragraph: A white ring stands off a box of the email form for the keyboard.
+      - listitem:
+        - heading "Error" [level=3]
+        - paragraph: Log in with a wrong box gives it a rose edge and a sentence with the word Error and a cross.

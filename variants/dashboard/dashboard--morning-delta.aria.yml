@@ -9,7 +9,7 @@
     - text: 14 days
     - radio "30 days"
     - text: 30 days
-  - paragraph: "No earlier snapshot exists for build state, replies or change requests: they cannot be read as of a past day, so they are left out here rather than shown as “no change”."
+  - paragraph: "No earlier snapshot exists for build state, replies or change requests: they cannot be read as of a past day, so they are left out here rather than shown as \"no change\"."
   - region "Worse 4 ordered by how far it fell":
     - heading "Worse 4 ordered by how far it fell" [level=2]
     - list:
