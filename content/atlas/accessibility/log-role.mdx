@@ -19,6 +19,16 @@ describedAs:
   - deployment output streaming into a page and being spoken as it appears
   - auto-scroll that pauses when I scroll up and resumes on a button
   - history area that speaks only fresh entries and never repeats old ones
+  - aria role for scrolling output that appends
+  - chat transcripts and terminal text
+  - implicit polite live region
+  - new lines announced without moving focus
+  - ci build output pane
+  - keeps old lines unannounced
+  - aria-live off for history
+  - console panel of a web tool
+  - newest message at the bottom
+  - timestamps read with each line
 describedAsJa:
   - '新しい行が増えるたびに、自動で読み上げてくれる記録の欄'
   - 'チャットやビルドの出力のように下へ下へ足されていき、増えた分だけが読み上げられる画面'
@@ -30,6 +40,16 @@ describedAsJa:
   - デプロイの経過表示が流れていくとき、増えた文だけを音声で伝える方法
   - 上へスクロールしたら自動追従を止め、最新行へ戻るボタンを出すコンソール画面
   - ゲームの出来事一覧のように、状況が刻々と追加される欄を見えない人に伝える
+  - 追記されていく出力のためのariaの役割
+  - チャットの記録や端末の文字
+  - 暗黙の丁寧なライブ領域
+  - フォーカスを動かさずに告げられる新しい行
+  - CIの組み立ての出力の板
+  - 古い行は告げない
+  - 履歴にはaria-liveをオフにする
+  - ウェブの道具のコンソールの板
+  - 一番新しい言葉が下に来る
+  - 各行とともに読まれる時刻
 notTheSameAs:
   - entry: toast
     difference: 'a short message that goes away by itself, where a log keeps its lines in order and adds to the end'
@@ -144,6 +164,24 @@ search:
     - never
     - repeats
     - old
+    - role
+    - appends
+    - transcripts
+    - implicit
+    - polite
+    - live
+    - region
+    - moving
+    - focus
+    - ci
+    - pane
+    - unannounced
+    - aria-live
+    - console
+    - web
+    - tool
+    - message
+    - timestamps
     - 新しい行が増えるたびに、自動で読み上げてくれる記録の欄
     - チャットやビルドの出力のように下へ下へ足されていき、増えた分だけが読み上げられる画面
     - クリックしなくても、目の見えない人に新しい行だけが聞こえる流れ
@@ -154,6 +192,16 @@ search:
     - デプロイの経過表示が流れていくとき、増えた文だけを音声で伝える方法
     - 上へスクロールしたら自動追従を止め、最新行へ戻るボタンを出すコンソール画面
     - ゲームの出来事一覧のように、状況が刻々と追加される欄を見えない人に伝える
+    - 追記されていく出力のためのariaの役割
+    - チャットの記録や端末の文字
+    - 暗黙の丁寧なライブ領域
+    - フォーカスを動かさずに告げられる新しい行
+    - CIの組み立ての出力の板
+    - 古い行は告げない
+    - 履歴にはaria-liveをオフにする
+    - ウェブの道具のコンソールの板
+    - 一番新しい言葉が下に来る
+    - 各行とともに読まれる時刻
 ---
 
 <EntryPage />

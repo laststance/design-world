@@ -49,11 +49,23 @@ export const SAMPLE_FRAME_CLASS =
 /** The dimmed layer of a sample. */
 export const SAMPLE_SCRIM_CLASS = 'absolute inset-0 bg-black/55'
 
-/** The panel of a sample, in the place each edge gives it. */
+/**
+ * What every panel of a sample shares: a light surface, so that it stands out of the dimmed ground (rgb 17) and of the
+ * closed canvas (rgb 38) by far more than 3:1, and the side it comes from in words (dark on light, 4.5:1 and more).
+ */
+const SAMPLE_PANEL_BASE_CLASS =
+  'absolute grid place-items-center border-neutral-950/60 bg-neutral-400 text-xs font-semibold text-neutral-950'
+
+/** The panel of a sample, in the place each edge gives it; each says its side in a word, set in the panel. */
 export const SAMPLE_PANEL_CLASS: Readonly<Record<PanelEdge, string>> = {
-  left: 'absolute inset-y-0 left-0 w-2/5 border-r border-white/40 bg-neutral-900',
-  right:
-    'absolute inset-y-0 right-0 w-2/5 border-l border-white/40 bg-neutral-900',
-  bottom:
-    'absolute inset-x-0 bottom-0 h-1/2 rounded-t-lg border-t border-white/40 bg-neutral-900',
+  left: `${SAMPLE_PANEL_BASE_CLASS} inset-y-0 left-0 w-15 border-r`,
+  right: `${SAMPLE_PANEL_BASE_CLASS} inset-y-0 right-0 w-15 border-l`,
+  bottom: `${SAMPLE_PANEL_BASE_CLASS} inset-x-0 bottom-0 h-12 rounded-t-lg border-t`,
 }
+
+/** The panel of the persistent form's sample: the same surface, standing in the page's own column. */
+export const SAMPLE_COLUMN_CLASS = `${SAMPLE_PANEL_BASE_CLASS} inset-y-0 right-0 w-15 border-l`
+
+/** The word that names the state in a picture whose ground holds no panel: set at the foot, in white on the ground. */
+export const SAMPLE_WORD_CLASS =
+  'absolute bottom-2 left-3 text-xs font-semibold text-neutral-100'

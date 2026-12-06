@@ -19,6 +19,16 @@ describedAs:
   - tying password rules to the input so they are spoken on arrival
   - placeholder-only instructions that vanish and are never announced
   - attribute pointing at another element's text as extra information for a control
+  - aria-describedby pointing at a hint
+  - extra spoken detail after the name
+  - helper text read with the field
+  - tooltip content exposed to screen readers
+  - long explanation separate from the label
+  - error text linked to an input
+  - role and name first, description last
+  - requirement text such as password rules
+  - difference between label and description
+  - text read on focus but not shown as the name
 describedAsJa:
   - '入力欄の下にある小さなヒントを、ラベルのあとに読み上げさせる仕組み'
   - 'ボタンに結びつけた補足の説明で、名前のあとに読まれるもの'
@@ -30,6 +40,16 @@ describedAsJa:
   - パスワードの条件を画面に書いたのに、視覚に頼らない人には届いていない
   - プレースホルダーに書いた説明は、入力を始めると消えて読み上げもされない
   - 別の場所にある文章のidを指定して、部品の補足として扱わせる属性
+  - ヒントを指すaria-describedby
+  - 名前のあとに話される補足
+  - 入力欄とともに読まれる補助の文
+  - 読み上げに公開されるツールチップの中身
+  - ラベルとは別の長い説明
+  - 入力欄に結びつけたエラーの文
+  - 役割と名前が先で、説明は最後
+  - パスワードの決まりのような条件の文
+  - ラベルと説明の違い
+  - フォーカスで読まれるが名前にはならない文
 notTheSameAs:
   - entry: accessible-name
     difference: 'the words that say what the control is; the description adds how to use it and is spoken after the name'
@@ -137,6 +157,26 @@ search:
     - element's
     - information
     - control
+    - detail
+    - helper
+    - tooltip
+    - content
+    - exposed
+    - readers
+    - long
+    - explanation
+    - separate
+    - error
+    - linked
+    - role
+    - first
+    - description
+    - last
+    - requirement
+    - such
+    - difference
+    - focus
+    - shown
     - 入力欄の下にある小さなヒントを、ラベルのあとに読み上げさせる仕組み
     - ボタンに結びつけた補足の説明で、名前のあとに読まれるもの
     - 目で見えるヒントなのに、読み上げソフトの利用者には聞こえない文
@@ -147,6 +187,16 @@ search:
     - パスワードの条件を画面に書いたのに、視覚に頼らない人には届いていない
     - プレースホルダーに書いた説明は、入力を始めると消えて読み上げもされない
     - 別の場所にある文章のidを指定して、部品の補足として扱わせる属性
+    - ヒントを指すaria-describedby
+    - 名前のあとに話される補足
+    - 入力欄とともに読まれる補助の文
+    - 読み上げに公開されるツールチップの中身
+    - ラベルとは別の長い説明
+    - 入力欄に結びつけたエラーの文
+    - 役割と名前が先で、説明は最後
+    - パスワードの決まりのような条件の文
+    - ラベルと説明の違い
+    - フォーカスで読まれるが名前にはならない文
 ---
 
 <EntryPage />

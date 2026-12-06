@@ -22,6 +22,16 @@ describedAs:
   - clickable div with no keyboard focus and no role for speech tools
   - tests locating elements by role and text rather than class names
   - why my icon shows as an unnamed node in the browser's inspector
+  - the structure screen readers walk through instead of pixels
+  - role, name and value for every element
+  - chrome devtools accessibility panel
+  - computed from the dom and aria
+  - hidden nodes and ignored decoration
+  - a snapshot used by automated tests to find elements
+  - why role=button on a div matters
+  - how aria-hidden prunes branches
+  - landmarks and headings in the outline
+  - what assistive tech actually sees
 describedAsJa:
   - 'スクリーンリーダーが見た目の代わりに読む、ページの裏側の構造'
   - 'ボタン、見出し、入力欄だけを並べた、読み上げソフト向けの簡単な骨組み'
@@ -33,6 +43,16 @@ describedAsJa:
   - 支援ソフトが実際に見ているページの姿を、実機テストの前に確認したい
   - 自動テストが、クラス名ではなく役割と名前で要素を探すときに頼る構造
   - アイコンだけの要素が、名前のない項目として一覧に出てしまう状況
+  - 読み上げが画素の代わりにたどる構造
+  - すべての要素の役割と名前と値
+  - Chromeの開発者ツールのアクセシビリティの板
+  - DOMとARIAから算出されるもの
+  - 隠れたノードと無視される飾り
+  - 自動テストが要素を探すときの写し
+  - divにrole=buttonを付ける意味
+  - aria-hiddenが枝を刈り取る仕組み
+  - 骨組みの中のランドマークと見出し
+  - 支援技術が実際に見ているもの
 notTheSameAs:
   - entry: accessible-name
     difference: 'one thing a node holds, the words a screen reader says for it; the tree is the whole structure of nodes'
@@ -145,6 +165,32 @@ search:
     - icon
     - unnamed
     - inspector
+    - structure
+    - readers
+    - walk
+    - pixels
+    - value
+    - every
+    - chrome
+    - computed
+    - dom
+    - aria
+    - nodes
+    - ignored
+    - decoration
+    - snapshot
+    - used
+    - automated
+    - find
+    - role=button
+    - matters
+    - aria-hidden
+    - prunes
+    - branches
+    - landmarks
+    - tech
+    - actually
+    - sees
     - スクリーンリーダーが見た目の代わりに読む、ページの裏側の構造
     - ボタン、見出し、入力欄だけを並べた、読み上げソフト向けの簡単な骨組み
     - ブラウザが支援ツールに渡す、部品ごとの種類・名前・状態の一覧
@@ -155,6 +201,16 @@ search:
     - 支援ソフトが実際に見ているページの姿を、実機テストの前に確認したい
     - 自動テストが、クラス名ではなく役割と名前で要素を探すときに頼る構造
     - アイコンだけの要素が、名前のない項目として一覧に出てしまう状況
+    - 読み上げが画素の代わりにたどる構造
+    - すべての要素の役割と名前と値
+    - Chromeの開発者ツールのアクセシビリティの板
+    - DOMとARIAから算出されるもの
+    - 隠れたノードと無視される飾り
+    - 自動テストが要素を探すときの写し
+    - divにrole=buttonを付ける意味
+    - aria-hiddenが枝を刈り取る仕組み
+    - 骨組みの中のランドマークと見出し
+    - 支援技術が実際に見ているもの
 ---
 
 <EntryPage />

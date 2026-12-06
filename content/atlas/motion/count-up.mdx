@@ -18,6 +18,15 @@ describedAs:
   - numbers that tally once and do not restart when I scroll back
   - animate a KPI from zero to its total, slowing near the end
   - digits change width and the card jiggles while the figure grows
+  - statistic animating from zero to its final figure
+  - number roller on a homepage
+  - easing out so it settles gently
+  - stat strip in a marketing page
+  - requestAnimationFrame number tween
+  - respect reduced motion by showing the final value
+  - aria-live not needed for decorative counts
+  - numbers with thousands separators
+  - odometer-like rise
 describedAsJa:
   - 'ゼロから最終的な値まで一気に増えていく数字'
   - 'スクロールして近づくと上がっていく、ページの実績の数字'
@@ -29,6 +38,15 @@ describedAsJa:
   - 一度だけ数えて、上下にスクロールし直しても再び始まらない統計
   - KPIの数値をゼロから合計まで増やし、終わり際を減速させる実装
   - 数字が増える間に桁の幅が変わって、カードがぶるぶる揺れる
+  - トップページの数のローラー
+  - 見える位置に来ると動く、顧客数のカウンター
+  - ゆっくり落ち着くように減速する
+  - 宣伝のページの数字の帯
+  - requestAnimationFrameで数を補間する
+  - 動きを減らす設定では最終の値だけを見せる
+  - 飾りの数にはaria-liveは要らない
+  - 桁区切り付きの数字
+  - 走行距離計のように増えていく
 notTheSameAs:
   - entry: flip-clock
     difference: 'folds a card for each digit that changes; a count-up sweeps the whole value through every number on the way'
@@ -122,6 +140,28 @@ search:
     - card
     - jiggles
     - grows
+    - roller
+    - homepage
+    - easing
+    - settles
+    - gently
+    - stat
+    - strip
+    - marketing
+    - requestanimationframe
+    - tween
+    - respect
+    - reduced
+    - motion
+    - showing
+    - aria-live
+    - needed
+    - decorative
+    - counts
+    - thousands
+    - separators
+    - odometer-like
+    - rise
     - ゼロから最終的な値まで一気に増えていく数字
     - スクロールして近づくと上がっていく、ページの実績の数字
     - 勢いよく増えて、合計に近づくとゆっくりになる大きな数字
@@ -132,6 +172,15 @@ search:
     - 一度だけ数えて、上下にスクロールし直しても再び始まらない統計
     - KPIの数値をゼロから合計まで増やし、終わり際を減速させる実装
     - 数字が増える間に桁の幅が変わって、カードがぶるぶる揺れる
+    - トップページの数のローラー
+    - 見える位置に来ると動く、顧客数のカウンター
+    - ゆっくり落ち着くように減速する
+    - 宣伝のページの数字の帯
+    - requestAnimationFrameで数を補間する
+    - 動きを減らす設定では最終の値だけを見せる
+    - 飾りの数にはaria-liveは要らない
+    - 桁区切り付きの数字
+    - 走行距離計のように増えていく
 ---
 
 <EntryPage />

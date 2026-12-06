@@ -5,7 +5,7 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "added": "2026-12-06",
-  "keptBecause": "Real frosted panels over a vivid backdrop with two switches for the blur and the edge, the same panel over a plain backdrop, the solid fallback for no blur and for reduced transparency, a contrast scrim and held hover and focus.",
+  "keptBecause": "Real frosted panels over a backdrop of stripes and discs, so that the blur is seen, with two switches for the blur and the edge, the same panel over a plain backdrop, the solid fallback for no blur and for reduced transparency (both real branches of the style sheet), a contrast scrim, and a button whose label holds 4.5:1 in every state, with held hover and focus.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

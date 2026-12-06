@@ -282,18 +282,22 @@ test('quick change: Upload image in the menu opens the file chooser', async () =
   expect(opened).toHaveBeenCalledTimes(1)
 })
 
-test('presets: a look sets the picture and the opacity together, and the custom note goes away until the settings are changed by hand', async () => {
+test('presets: a look sets the picture and the opacity together, the Custom look card is checked only while the settings match no look, and a layout change leaves the look as it is', async () => {
   // Arrange
   await mount(<Presets />)
-  const before = document.body.textContent
+  const customCardBefore = control('Custom look').getAttribute('aria-checked')
 
   // Act
   await click(control('Dusk'))
+  const customCardAfterDusk =
+    control('Custom look').getAttribute('aria-checked')
   const after = document.body.textContent
   await click(control('Fit'))
 
   // Assert
-  expect(before).toContain('Custom look')
+  expect(customCardBefore).toBe('true')
+  expect(customCardAfterDusk).toBe('false')
+  expect(control('Custom look').getAttribute('aria-checked')).toBe('false')
   expect(after).toContain('Harbour · Fill')
   expect(after).toContain('60%')
   expect(find('[role="status"]').textContent).toBe('Layout: fit.')

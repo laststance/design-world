@@ -7,7 +7,7 @@
   "keptBecause": "Six made-up app icons: a long press, a right click or Shift+F10 opens three or four shortcuts, choosing one opens the app already inside it, and one app offers none and one is updating.",
   "platform": "mobile",
   "movesByItself": false,
-  "stillState": "open",
+  "stillState": "closed",
   "specimen": "app-shortcut/HomeScreen.tsx",
   "position": 1,
   "siteKinds": ["product-app"]

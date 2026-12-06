@@ -26,6 +26,16 @@ describedAs:
   - long chain of levels whose middle part folds into three dots
   - last entry is plain text because I am already there
   - screen reader landmark listing each level from the home page
+  - path of pages from the homepage to here
+  - trail above the heading with separators
+  - each level is a link except the last
+  - useful when landing from a search engine
+  - nav aria-label breadcrumb
+  - collapsed middle items on mobile
+  - location indicator for deep sites
+  - schema markup for search result paths
+  - where am I and how do I go up
+  - hierarchy shown in one line
 describedAsJa:
   - 'ホーム、店、靴のように並ぶ現在地のリンク'
   - 'お店やヘルプのページの上にある、今いる章や節を教えてくれる小さな地図のようなもの'
@@ -37,6 +47,16 @@ describedAsJa:
   - 階層が深いと真ん中が「…」にたたまれて、最初と最後だけ残る並び
   - 一番右の項目はリンクではなく、いま見ているページの名前だけ
   - ECサイトで、カテゴリーから商品までの道筋を上部に小さく見せる部品
+  - ホームからここまでのページの道筋
+  - 区切り付きで見出しの上にある足跡
+  - 最後以外の各階層はリンク
+  - 検索エンジンから着いたときに役立つ
+  - navのaria-labelにbreadcrumb
+  - 携帯で真ん中をたたむ項目
+  - 深いサイトのための現在地の目印
+  - 検索結果の経路のための構造化データ
+  - 自分はどこにいて、どう上がるか
+  - 一行で見せる階層
 notTheSameAs: []
 usedFor: 'Documentation sets, catalogues and admin areas have many levels, and a person who arrives deep inside one from a search result needs to see how it fits. Breadcrumbs under the header give that orientation and a quick way up to any parent level, with no repeated presses of Back. The last item also confirms which page the person has reached.'
 checks:
@@ -146,6 +166,31 @@ search:
     - landmark
     - listing
     - each
+    - pages
+    - homepage
+    - here
+    - heading
+    - separators
+    - link
+    - except
+    - useful
+    - landing
+    - engine
+    - nav
+    - aria-label
+    - collapsed
+    - items
+    - mobile
+    - location
+    - indicator
+    - sites
+    - schema
+    - markup
+    - result
+    - paths
+    - do
+    - go
+    - shown
     - ホーム、店、靴のように並ぶ現在地のリンク
     - お店やヘルプのページの上にある、今いる章や節を教えてくれる小さな地図のようなもの
     - ホーム > 商品 > スマホ のように矢印でつながった文字
@@ -156,6 +201,16 @@ search:
     - 階層が深いと真ん中が「…」にたたまれて、最初と最後だけ残る並び
     - 一番右の項目はリンクではなく、いま見ているページの名前だけ
     - ECサイトで、カテゴリーから商品までの道筋を上部に小さく見せる部品
+    - ホームからここまでのページの道筋
+    - 区切り付きで見出しの上にある足跡
+    - 最後以外の各階層はリンク
+    - 検索エンジンから着いたときに役立つ
+    - navのaria-labelにbreadcrumb
+    - 携帯で真ん中をたたむ項目
+    - 深いサイトのための現在地の目印
+    - 検索結果の経路のための構造化データ
+    - 自分はどこにいて、どう上がるか
+    - 一行で見せる階層
 ---
 
 <EntryPage />

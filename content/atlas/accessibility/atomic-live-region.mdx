@@ -19,6 +19,16 @@ describedAs:
   - basket total refreshing and the speech output restating the summary in full
   - setting that speaks a changed cell together with its neighbours
   - validation summary spoken from the top when one item changes
+  - aria-atomic true on a status area
+  - read the whole message every time
+  - one changed digit repeats the full sentence
+  - polite announcements of a score or a total
+  - prevents fragmented speech
+  - cart summary reread after an update
+  - clock or countdown spoken in full
+  - alert box content announced together
+  - assertive versus polite regions
+  - updating a line of text inside a live area
 describedAsJa:
   - '一部が変わるたびに、スクリーンリーダーがメッセージ全体を最初から読み直す領域'
   - '搭乗口を変えると、便名と搭乗口と時刻をまとめて読み上げる出発案内の行'
@@ -30,6 +40,16 @@ describedAsJa:
   - 買い物かごの合計金額が変わったら、内訳も含めて丸ごと読み上げさせたい
   - 電光掲示板のように、一か所の書き換えでも一行ぶんをまとめて聞かせる指定
   - エラーの一覧に項目が追加されたとき、一覧ぜんぶを続けて音声で聞かせたい
+  - 状況の領域に付けたaria-atomicのtrue
+  - 毎回メッセージ全体を読む
+  - 一桁変わると全文が繰り返される
+  - 点数や合計の丁寧な告知
+  - 切れ切れの音声を防ぐ
+  - 更新後にもう一度読まれるかごのまとめ
+  - 全部読み上げられる時計やカウントダウン
+  - 一緒に告げられる警告の箱の中身
+  - 強い告知と丁寧な告知の領域
+  - ライブの領域の中の一行を更新する
 notTheSameAs:
   - entry: log-role
     difference: 'a log role is a polite live region for a stream of lines where each new line stands alone; an atomic live region is read whole each time'
@@ -133,6 +153,28 @@ search:
     - validation
     - top
     - item
+    - 'true'
+    - area
+    - every
+    - digit
+    - repeats
+    - polite
+    - announcements
+    - score
+    - prevents
+    - fragmented
+    - cart
+    - reread
+    - clock
+    - countdown
+    - content
+    - announced
+    - assertive
+    - versus
+    - regions
+    - updating
+    - text
+    - live
     - 一部が変わるたびに、スクリーンリーダーがメッセージ全体を最初から読み直す領域
     - 搭乗口を変えると、便名と搭乗口と時刻をまとめて読み上げる出発案内の行
     - ばらばらの断片ではなく、ひとつの文として読み上げられる状況表示
@@ -143,6 +185,16 @@ search:
     - 買い物かごの合計金額が変わったら、内訳も含めて丸ごと読み上げさせたい
     - 電光掲示板のように、一か所の書き換えでも一行ぶんをまとめて聞かせる指定
     - エラーの一覧に項目が追加されたとき、一覧ぜんぶを続けて音声で聞かせたい
+    - 状況の領域に付けたaria-atomicのtrue
+    - 毎回メッセージ全体を読む
+    - 一桁変わると全文が繰り返される
+    - 点数や合計の丁寧な告知
+    - 切れ切れの音声を防ぐ
+    - 更新後にもう一度読まれるかごのまとめ
+    - 全部読み上げられる時計やカウントダウン
+    - 一緒に告げられる警告の箱の中身
+    - 強い告知と丁寧な告知の領域
+    - ライブの領域の中の一行を更新する
 ---
 
 <EntryPage />

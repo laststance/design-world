@@ -21,6 +21,16 @@ describedAs:
   - dragging to the middle of a colour disc until it goes neutral
   - past a point, pushing the colour further stops changing anything on screen
   - number that evens out punch across hues where HSL saturation fails
+  - colour intensity apart from lightness
+  - vividness of a hue
+  - how far a colour is from grey
+  - why two blues of equal lightness can look so different
+  - saturation but measured in a perceptual colour space
+  - the C in a perceptual colour model
+  - muting colours for a calmer interface
+  - keeping brand colours equally punchy in light and dark themes
+  - how much a pixel colour pops
+  - pastel versus neon at the same brightness
 describedAsJa:
   - '明るさとは別に、色がどれだけあざやかか、くすんでいるかを表す度合い'
   - '色が灰色に変わる手前で、どれだけ色味が残っているかの量'
@@ -32,10 +42,20 @@ describedAsJa:
   - 色の円盤の中心へ動かすほど、色味が抜けて無彩色に近づく軸
   - ある値を超えると、数値を上げても画面の色がそれ以上変わらなくなる理由
   - ブランドカラーの派手さを、明るさや色相とは別の数字で管理したい
+  - 明るさとは別の、色の強さ
+  - 色相のあざやかさ
+  - 灰色からどれだけ離れているか
+  - 同じ明るさの青なのに、見た目がこんなに違う理由
+  - 知覚に近い色空間で測った彩度
+  - 知覚的な色のモデルにある C
+  - 落ち着いた画面にするために色を抑える
+  - ライトでもダークでも、ブランドの色の迫力をそろえる
+  - ピクセルの色がどれだけ目立つか
+  - 同じ明るさのパステルとネオン
 notTheSameAs:
   - entry: neutral-colors
     difference: 'the colours that carry almost no chroma, where chroma is the measure itself and can be any amount'
-usedFor: 'Design tokens, theme generators and colour pickers that work in OKLCH or HCT set chroma beside lightness and hue. Raising it makes a colour more vivid without changing its brightness, and lowering it moves the colour toward grey, so every step of a palette can stay equally calm or equally strong. A screen shows only so much chroma, so higher values are clipped.'
+usedFor: 'Design tokens, theme generators and colour pickers that work in OKLCH or HCT set chroma beside lightness and hue. Raising it makes a colour more vivid without changing its brightness, and lowering it moves the colour toward grey, so every step of a palette can stay equally calm or equally strong. A screen shows only so much chroma, so a higher value is clipped or mapped into range.'
 checks:
   - 'Chroma is an amount counted from grey at the same lightness, and zero is neutral grey.'
   - 'Changing chroma alone changes how vivid the colour is and leaves its lightness and hue as they were.'
@@ -136,6 +156,37 @@ search:
     - hsl
     - saturation
     - fails
+    - intensity
+    - apart
+    - vividness
+    - far
+    - why
+    - two
+    - blues
+    - equal
+    - can
+    - look
+    - different
+    - measured
+    - perceptual
+    - space
+    - model
+    - muting
+    - colours
+    - calmer
+    - interface
+    - keeping
+    - brand
+    - punchy
+    - light
+    - dark
+    - themes
+    - much
+    - pixel
+    - pops
+    - pastel
+    - versus
+    - neon
     - 明るさとは別に、色がどれだけあざやかか、くすんでいるかを表す度合い
     - 色が灰色に変わる手前で、どれだけ色味が残っているかの量
     - 明るくも暗くもせずに、淡い青を強い青に変えられるつまみ
@@ -146,6 +197,16 @@ search:
     - 色の円盤の中心へ動かすほど、色味が抜けて無彩色に近づく軸
     - ある値を超えると、数値を上げても画面の色がそれ以上変わらなくなる理由
     - ブランドカラーの派手さを、明るさや色相とは別の数字で管理したい
+    - 明るさとは別の、色の強さ
+    - 色相のあざやかさ
+    - 灰色からどれだけ離れているか
+    - 同じ明るさの青なのに、見た目がこんなに違う理由
+    - 知覚に近い色空間で測った彩度
+    - 知覚的な色のモデルにある C
+    - 落ち着いた画面にするために色を抑える
+    - ライトでもダークでも、ブランドの色の迫力をそろえる
+    - ピクセルの色がどれだけ目立つか
+    - 同じ明るさのパステルとネオン
 ---
 
 <EntryPage />

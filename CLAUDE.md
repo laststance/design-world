@@ -61,8 +61,13 @@ A reference site about interface design for developers who build UI with a codin
   left out because it did not help: the best single phrase in place of the bag of words, leaving a page's
   Not-the-same-as, Read and See lines or its checks out of the index, weighing the fields of the entry's name above
   its text, dropping the words most entries hold from the keywords, 282 more synonym groups, other field weights and
-  lengths. The dialog's marks stay on the query's own words. An upgrade of Blume needs it made anew;
-  `lib/blume-search.test.ts` and `scripts/blume-search-patch.test.ts` fail without it.
+  lengths. The dialog's marks stay on the query's own words. Round 5 (2026-12-06) took the lever from the rules to
+  the words: an entry holds up to twenty phrases of each language, the second ten bringing words that neither the first
+  ten nor any other field of the entry hold (another noun, another verb, the moment one meets the thing, what one types
+  when the name is gone), and the read questions' top-three rate rose from 86.7% to 88.6% (the search file grew by
+  13.6%, 661,915 to 768,511 bytes gzipped). With the lists doubled, a field length of 0.10, 0.40, 0.55 or 0.75 and a
+  keyword weight of 2 or 4 each moved that rate by under 0.5 point, so none was changed. An upgrade of Blume needs it
+  made anew; `lib/blume-search.test.ts` and `scripts/blume-search-patch.test.ts` fail without it.
 - The same patch also changes what a reader sees of a search, and none of how it ranks (the little words, the plural
   fold and the separator moved from `orama-index.ts` to `src/search/words.ts`, which the dialog's marks read too):
   the dialog's `highlight` marks whole words the way the index matches them, its windows of text begin and end
@@ -213,6 +218,8 @@ A reference site about interface design for developers who build UI with a codin
   chunk of its own. A piece's `.tsx` file is named in `dynamicallyLoaded` like a specimen. A piece takes the site's own
   tokens (the `pill`, the focus mark, 16px sentences, 44px targets) and moves only under `prefers-reduced-motion:
 no-preference`.
+- `specimens/replay/`: the Replay button and the Speed choice that a specimen which plays once shares (`ReplayControls.tsx`,
+  `ReplayPanel.tsx`, `replay-model.ts`): arc motion and bounce use them (`DESIGN.md`, "Specimens").
 - `specimens/` and fallow: only `pages/` imports from `specimens/`, and only its public files (`SpecimenHost.tsx`,
   `SpecimenDocument.astro`, `specimen-pages.ts`). `registry-module.ts` and `specimen-styles.ts` are a zone of their own,
   which `blume.config.ts` reads too. Nothing imports a React specimen but the generated module, so `.fallowrc.json`
@@ -258,7 +265,7 @@ no-preference`.
   while tuning; the next round needs a new held half). No question repeats four words or eight Japanese characters
   of any text of its entry, its sources and its variants, or is only a name of it (`lib/search-dev-set.test.ts`). The
   sets are read while tuning the ranking: never add a question's words to an entry, never let a rule name one entry, and
-  write the phrases of an entry (`describedAs`, up to ten of each language) without opening any of the question files.
+  write the phrases of an entry (`describedAs`, up to twenty of each language) without opening any of the question files.
   `check-live-site.ts` (`pnpm live production` or `pnpm live preview <branch>`; its rules in `live-site.ts`) asks the
   deployed site what it answers. `daily-rebuild.ts` (`pnpm rebuild:daily`) asks Vercel for a new production build.
   `.fallowrc.json` names each script as an entry point, one by one.
@@ -325,6 +332,12 @@ no-preference`.
     name that is no row. The file stands among the paths Tailwind leaves out (`sourcesLeftOutOfStyles`): its names
     (`container`, `table`) would write rules. A new row is a new line of the file made from the sources, never a name
     thought up.
+  - The colour maths of the colour specimens, each with its unit test and each the one place that does it: `colour-vision.ts`
+    (sRGB, OKLab and the Machado simulation of deuteranopia and protanopia, with the OKLab distance), `palette-search.ts`
+    (the seeded search that chooses a categorical palette), `oklch-gamut.ts` (OKLCH to sRGB, the largest chroma sRGB can
+    show at a lightness and a hue, and the CSS Color 4 mapping), `spectral-locus.ts` (the CIE table and the smooth outline of
+    visible colours) and `banding-levels.ts` (the levels of the banding specimen). A static specimen's printed numbers are
+    written from them, and its own `*.test.ts` proves the literals equal their output (`DESIGN.md`, "Specimens").
   - `review-record.ts` is the one reader of `reviews/v<N>.json`, the file a version gets at its release: the round's
     date and commit, the four reviews' counts, and every finding with its status (`open`, `fixed`, `fixed-with-rule`,
     `declined`) and its closing fields. It holds the Zod schemas of that file and of the visual-review comment
@@ -392,7 +405,7 @@ no-preference`.
   so the entry's copy finds the entry by its title, which the catalog keeps unique (DW1206).
 - Entry search keywords are the words `deriveSearchKeywords` gets from `otherNames`, `namesJa` (the names that Japanese
   pages write for the entry, each with the address of a page that holds it: DW3401 to DW3403), `describedAs` (two to
-  ten phrases) and `describedAsJa` (two to ten). The build fails when `search.keywords` differ (DW1204);
+  twenty phrases) and `describedAsJa` (two to twenty). The build fails when `search.keywords` differ (DW1204);
   `pnpm keywords:fix` writes them, and `pnpm format` keeps their quotes as the files hold them. A Japanese name is
   never made up: the page at its `url` holds it, and the page's own title or text says it is the name of the thing.
 - The words of the site follow three rules (`DESIGN.md`, "The site's words"), which the catalog holds every page and

@@ -19,6 +19,15 @@ describedAs:
   - memory-matching game piece that swivels to show a picture underneath
   - my rotating box shows mirrored text or both sides at once
   - quiz answer shown on the reverse of the question, not somewhere new
+  - flashcard with question and answer faces
+  - 3d rotate y with backface hidden
+  - hover or tap to flip
+  - pricing details on the back
+  - transform-style preserve-3d
+  - memory game cards
+  - team member card with bio on the back
+  - animation of about half a second
+  - two sides of a single object
 describedAsJa:
   - '本物の紙のようにひっくり返って、裏に答えが出てくるカード'
   - '真ん中を軸にくるりと回って、反対側に別の内容が現れるタイル'
@@ -30,6 +39,16 @@ describedAsJa:
   - 回転させたとき、裏側の文字が左右反転して見えてしまう問題の直し方
   - クイズの答えを別の画面に移さず、問題の反対側に載せたい
   - CSSで奥行きをつけて、裏面を最初から半周まわしておく作り方
+  - 裏を見せるために裏返るタイル
+  - 問いと答えの面がある単語カード
+  - 背面を隠した3Dのrotate y
+  - ホバーやタップでひっくり返す
+  - 裏にある料金の詳細
+  - transform-styleのpreserve-3d
+  - 神経衰弱のカード
+  - 裏に経歴があるチームの人のカード
+  - 半秒ほどの動き
+  - 一つのものの二つの面
 notTheSameAs:
   - entry: crossfade
     difference: 'a crossfade dissolves one thing into another that takes its place; a flip says the back is the same object as the front'
@@ -41,7 +60,7 @@ usedFor: 'Flashcards, quiz answers, team and profile cards, pricing cards and ga
 checks:
   - 'The card sits in a container that sets the perspective, and the two faces are exactly the same size, so that the card does not seem to change shape mid-turn.'
   - 'The back face is already turned 180 degrees and both faces hide their backs, so that only one face is drawn at a time, with no fading involved.'
-  - 'The face that is turned away is not read by a screen reader and holds nothing that takes focus.'
+  - 'Once the turn is over, the face that is turned away is not read by a screen reader and holds nothing that takes focus; while it turns, both faces stay in the page and the browser draws only the one that faces the viewer.'
   - 'The card can be turned with a keyboard key and with a tap, and a visible ring shows that it has the focus.'
   - 'With less motion asked for, the other face shows at once, with no turn.'
 read:
@@ -135,6 +154,19 @@ search:
     - reverse
     - question
     - somewhere
+    - faces
+    - rotate
+    - y
+    - backface
+    - details
+    - transform-style
+    - preserve-3d
+    - memory
+    - cards
+    - animation
+    - half
+    - single
+    - object
     - 本物の紙のようにひっくり返って、裏に答えが出てくるカード
     - 真ん中を軸にくるりと回って、反対側に別の内容が現れるタイル
     - ホバーやタップで立体的に回転する、料金やプロフィールのカード
@@ -145,6 +177,16 @@ search:
     - 回転させたとき、裏側の文字が左右反転して見えてしまう問題の直し方
     - クイズの答えを別の画面に移さず、問題の反対側に載せたい
     - CSSで奥行きをつけて、裏面を最初から半周まわしておく作り方
+    - 裏を見せるために裏返るタイル
+    - 問いと答えの面がある単語カード
+    - 背面を隠した3Dのrotate y
+    - ホバーやタップでひっくり返す
+    - 裏にある料金の詳細
+    - transform-styleのpreserve-3d
+    - 神経衰弱のカード
+    - 裏に経歴があるチームの人のカード
+    - 半秒ほどの動き
+    - 一つのものの二つの面
 ---
 
 <EntryPage />

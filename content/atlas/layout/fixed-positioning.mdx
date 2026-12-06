@@ -17,6 +17,16 @@ describedAs:
   - header hides my first lines because nothing makes room for it
   - pinned strip moves with the page once a parent is transformed
   - bottom action bar hides the form field I just tabbed into
+  - pinned relative to the window, not the page
+  - position fixed in a stylesheet
+  - sticky bar glued to the screen edge
+  - always-visible help button
+  - overlay that ignores scrolling
+  - element leaving the flow of the page
+  - top nav that stays on screen as the content moves
+  - floating action in the bottom corner
+  - covering content under a fixed header
+  - back-to-top arrow that appears and stays in a corner
 describedAsJa:
   - 'スクロールしても動かず、画面の上に貼りついたままの帯'
   - 'ウィンドウの隅に残り続ける浮いたボタン'
@@ -28,6 +38,16 @@ describedAsJa:
   - ヘッダーが本文の最初の数行を隠してしまうので、上に余白を空けたい
   - 画面の端に居座る操作バーのせいで、Tabで選んだ入力欄が見えなくなる
   - ページ本体ではなくブラウザの表示領域を基準にして、部品を置く指定
+  - ページではなく窓を基準に貼りつけたもの
+  - 'スタイルシートのposition: fixed'
+  - 画面の端に貼りついた帯
+  - いつも見えているヘルプのボタン
+  - スクロールを無視する重なり
+  - ページの流れから外れた要素
+  - 内容が動いても画面に残る上のナビゲーション
+  - 下の隅に浮かぶ操作
+  - 固定したヘッダーの下に内容が隠れる
+  - 隅に現れて居座る、上へ戻る矢印
 notTheSameAs:
   - entry: sticky-positioning
     difference: 'scrolls with its container until it reaches an offset and then holds inside that container; fixed is anchored to the viewport from the start and keeps no room in the flow'
@@ -115,6 +135,23 @@ search:
     - field
     - just
     - tabbed
+    - relative
+    - position
+    - stylesheet
+    - sticky
+    - edge
+    - always-visible
+    - help
+    - overlay
+    - ignores
+    - scrolling
+    - leaving
+    - flow
+    - nav
+    - covering
+    - back-to-top
+    - arrow
+    - appears
     - スクロールしても動かず、画面の上に貼りついたままの帯
     - ウィンドウの隅に残り続ける浮いたボタン
     - ページを下へ動かしても、画面の決まった位置に張り付いたまま動かない部品
@@ -125,6 +162,16 @@ search:
     - ヘッダーが本文の最初の数行を隠してしまうので、上に余白を空けたい
     - 画面の端に居座る操作バーのせいで、Tabで選んだ入力欄が見えなくなる
     - ページ本体ではなくブラウザの表示領域を基準にして、部品を置く指定
+    - ページではなく窓を基準に貼りつけたもの
+    - 'スタイルシートのposition: fixed'
+    - 画面の端に貼りついた帯
+    - いつも見えているヘルプのボタン
+    - スクロールを無視する重なり
+    - ページの流れから外れた要素
+    - 内容が動いても画面に残る上のナビゲーション
+    - 下の隅に浮かぶ操作
+    - 固定したヘッダーの下に内容が隠れる
+    - 隅に現れて居座る、上へ戻る矢印
 ---
 
 <EntryPage />

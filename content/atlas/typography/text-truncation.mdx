@@ -20,6 +20,16 @@ describedAs:
   - hovering a shortened name to see its complete version
   - narrow data column that would break the layout if titles wrapped
   - side navigation entries too long for their slot so the end disappears
+  - ellipsis at the end of long text
+  - text-overflow ellipsis
+  - line clamp after two lines
+  - cut a title to fit
+  - middle truncation for file names
+  - tooltip shows the full text
+  - overflow hidden and white-space nowrap
+  - show more link
+  - dots instead of wrapping
+  - keeps rows one line tall
 describedAsJa:
   - '長い行が途中で切れて、最後に「…」が付いたもの'
   - '折り返さず、切れた所に「…」が出る題名'
@@ -31,6 +41,16 @@ describedAsJa:
   - 短くされた名前にマウスを重ねると、全文が出てくる仕組み
   - 幅の狭いデータ列で、題名が折り返すとレイアウトが崩れるのを避けたい
   - ナビゲーションの項目名が長すぎて末尾が見えず、全文を確認したい
+  - 長い文字の終わりの省略記号
+  - text-overflowのellipsis
+  - 二行で切るline clamp
+  - 収まるように題を切る
+  - ファイル名の真ん中を省く
+  - ヒントが全文を見せる
+  - overflow hiddenとwhite-space nowrap
+  - もっと見るリンク
+  - 折り返さずに点にする
+  - 行の高さを一行に保つ
 notTheSameAs: []
 usedFor: 'A table cell, a list row or a notification header has a fixed amount of space and unpredictable text. Cutting a long title with an ellipsis keeps rows even and the layout intact, at the cost of hiding the end. So the full text should stay reachable on hover, by a link or behind a control that expands it. Key facts like prices and statuses never get cut.'
 checks:
@@ -126,6 +146,18 @@ search:
     - their
     - slot
     - disappears
+    - text-overflow
+    - clamp
+    - fit
+    - names
+    - tooltip
+    - full
+    - white-space
+    - show
+    - instead
+    - wrapping
+    - keeps
+    - rows
     - 長い行が途中で切れて、最後に「…」が付いたもの
     - 折り返さず、切れた所に「…」が出る題名
     - 一覧の長いファイル名が、点々で終わって1行に収まっているもの
@@ -136,6 +168,16 @@ search:
     - 短くされた名前にマウスを重ねると、全文が出てくる仕組み
     - 幅の狭いデータ列で、題名が折り返すとレイアウトが崩れるのを避けたい
     - ナビゲーションの項目名が長すぎて末尾が見えず、全文を確認したい
+    - 長い文字の終わりの省略記号
+    - text-overflowのellipsis
+    - 二行で切るline clamp
+    - 収まるように題を切る
+    - ファイル名の真ん中を省く
+    - ヒントが全文を見せる
+    - overflow hiddenとwhite-space nowrap
+    - もっと見るリンク
+    - 折り返さずに点にする
+    - 行の高さを一行に保つ
 ---
 
 <EntryPage />

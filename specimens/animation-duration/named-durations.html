@@ -2,8 +2,9 @@
   <h1>Durations named by their job</h1>
   <p class="lead">
     A duration scale gives each time a name, so a screen asks for "enter", not
-    for 225. Bars below are drawn in proportion to their time. The names and
-    numbers are this page's own.
+    for 225. Bars below are drawn in proportion to their time, on one scale: a
+    narrow window shrinks it so that the longest bar still fits its row. The
+    names and numbers are this page's own.
   </p>
   <div class="grid">
     <section class="cell wide">
@@ -202,6 +203,8 @@
   .sp .tokens {
     display: grid;
     gap: 10px;
+    /* The time of the longest token, in milliseconds: the scale of a narrow window fits it to the row */
+    --longest: 375;
   }
   .sp .tokens li {
     display: grid;
@@ -223,7 +226,9 @@
   .sp .bar {
     grid-area: bar;
     display: block;
-    width: calc(var(--t) * 0.5px);
+    /* Half a pixel for each millisecond where the row has room; where it has not, the longest bar is the row's whole
+       width. Both scales are the time times one rate, so the bars keep their proportions at every width */
+    width: calc(var(--t) * min(0.5px, 100% / var(--longest)));
     height: 12px;
     border-radius: 3px;
     background: #7cb7ff;
