@@ -7,6 +7,18 @@ export interface TransitionLook {
   readonly transform: string
   /** The layout height, which a scale does not change. */
   readonly heightPx: number
+  /** The first number of the computed `scale` property: 1 where the element has none. */
+  readonly scale: number
+  /** The computed `filter`, `none` where the element has none. */
+  readonly filter: string
+  /** The element's `data-active`, which a specimen sets on the shape of its current state; `null` where it has none. */
+  readonly active: string | null
+  /** The element's `data-shape`; `null` where it has none. */
+  readonly shape: string | null
+  /** The element's text. */
+  readonly text: string
+  /** The text of the first `[role="option"]` inside the element: what a list shows at the top; empty where it has none. */
+  readonly firstOption: string
 }
 
 /** The time between two pictures of a film: what a reader of a 25 frames a second film sees. */
@@ -34,8 +46,8 @@ const SETTLE_FRAMES = 5
  * pictures are those of a 25 frames a second film with no frame lost.
  *
  * It catches each CSS transition the moment the page starts it and pauses it (the page tells of a transition at its next
- * frame, `transitionrun`, which a stall can put after the end of the transition, so a timer of 2 ms asks the page for its
- * animations, which makes the page resolve its style and start them), runs `action`, waits until the page has had the time
+ * frame, `transitionrun`, which a stall can put after the end of the transition, so an observer of the page's markup and a
+ * timer of 2 ms ask the page for its animations, which makes the page resolve its style and start them), runs `action`, waits until the page has had the time
  * and the frames to start the transitions the action caused, looks at the elements at each picture, and finishes the
  * transitions so the page goes on as it would have. A change with no transition (reduced motion,
  * an instant change) has the two pictures that bound it: the page before the action and the page after it.
@@ -46,6 +58,8 @@ const SETTLE_FRAMES = 5
  * @param page - The page.
  * @param selector - Selects the elements to look at; each picture holds one look for each element the selector matches then.
  * @param action - What the test does that starts the change.
+ * @param options - `isClockHeld`: the test holds the page's clock (`page.clock.pauseAt`), which stops the timers and the
+ *   frames that the wait for the transitions to start counts on, so that wait is made here, on the machine's own clock.
  * @returns The pictures in order: the page before the action, then one for each 40 ms of the longest transition (at most
  *   600 ms), then the page after the transitions were finished. A picture is empty while no element matches.
  *
@@ -61,6 +75,7 @@ export async function filmOfTransitionsWhile(
   page: Page,
   selector: string,
   action: () => Promise<void>,
+  options: { readonly isClockHeld?: boolean } = {},
 ): Promise<TransitionLook[][]> {
   // The catcher goes in before the action, so that no transition of the change starts unseen
   const catcher = await page.evaluateHandle(
@@ -76,6 +91,13 @@ export async function filmOfTransitionsWhile(
             opacity: Number(style.opacity),
             transform: style.transform,
             heightPx: element instanceof HTMLElement ? element.offsetHeight : 0,
+            scale: Number.parseFloat(style.scale) || 1,
+            filter: style.filter,
+            active: element.getAttribute('data-active'),
+            shape: element.getAttribute('data-shape'),
+            text: element.textContent,
+            firstOption:
+              element.querySelector('[role="option"]')?.textContent ?? '',
           }
         })
       /** Holds each transition that started since the catcher went in at its first frame. */
@@ -98,12 +120,22 @@ export async function filmOfTransitionsWhile(
       // frame: a machine that stalls between the two has run the whole transition by then. Asking the page for its animations
       // makes it resolve its style, so a timer holds each transition within a few milliseconds of the change.
       const timer = setInterval(hold, holdEveryMs)
+      // A change that the page makes in its markup (a state's mark, a class) is told to the observer in the same task, before
+      // the next frame: the transitions it starts are held at once, whatever the machine does next
+      const observer = new MutationObserver(hold)
+      observer.observe(document, {
+        attributes: true,
+        characterData: true,
+        childList: true,
+        subtree: true,
+      })
       return {
         held,
         look,
         before: look(),
         stop: (): void => {
           clearInterval(timer)
+          observer.disconnect()
           document.removeEventListener('transitionrun', hold, true)
         },
       }
@@ -112,24 +144,34 @@ export async function filmOfTransitionsWhile(
   )
 
   await action()
+  // A clock that the test holds (`page.clock.pauseAt`) stops the page's timers and its frames, which the wait below counts
+  // on: the time the page is given is waited out here, on the machine's own clock, while the observer holds the transitions
+  if (options.isClockHeld === true) {
+    await page.waitForTimeout(SETTLE_MS)
+  }
 
   const pictures = await catcher.evaluate(
-    async (film, { pictureMs, filmMs, settleMs, settleFrames }) => {
-      const settledAt = performance.now() + settleMs
-      let frames = 0
+    async (
+      film,
+      { pictureMs, filmMs, settleMs, settleFrames, isClockHeld },
+    ) => {
       // The page draws its frames, so that the transitions of the change have started and been held
-      await new Promise<void>((resolve) => {
-        const count = (): void => {
-          frames += 1
-          // Enough frames and enough time have passed
-          if (frames >= settleFrames && performance.now() >= settledAt) {
-            resolve()
-          } else {
-            requestAnimationFrame(count)
+      if (!isClockHeld) {
+        const settledAt = performance.now() + settleMs
+        let frames = 0
+        await new Promise<void>((resolve) => {
+          const count = (): void => {
+            frames += 1
+            // Enough frames and enough time have passed
+            if (frames >= settleFrames && performance.now() >= settledAt) {
+              resolve()
+            } else {
+              requestAnimationFrame(count)
+            }
           }
-        }
-        requestAnimationFrame(count)
-      })
+          requestAnimationFrame(count)
+        })
+      }
       film.stop()
       // A transition that was cancelled or whose element left the page has no timeline to read
       const running = film.held.filter(
@@ -179,6 +221,7 @@ export async function filmOfTransitionsWhile(
       filmMs: FILM_MS,
       settleMs: SETTLE_MS,
       settleFrames: SETTLE_FRAMES,
+      isClockHeld: options.isClockHeld === true,
     },
   )
   await catcher.dispose()

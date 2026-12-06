@@ -143,3 +143,72 @@ test('the film stops at 600 ms for a fade that takes 2 s, so that a test of "don
   expect(opacities.at(-1)).toBe(1)
   expect(opacities).toHaveLength(18)
 })
+
+test('the film reads each 40 ms of a 200 ms fade on a page whose clock the test holds, where the timers and the frames of the page stand still', async ({
+  page,
+}) => {
+  // Arrange
+  await page.clock.install()
+  await openBox(page, 'transition: opacity 200ms linear;')
+  await page.clock.pauseAt(Date.now() + 1_000)
+
+  // Act
+  const pictures = await filmOfTransitionsWhile(
+    page,
+    '#box',
+    async () => {
+      await page.getByRole('button', { name: 'Turn on' }).click()
+    },
+    { isClockHeld: true },
+  )
+
+  // Assert
+  expect(
+    pictures.flatMap((picture) =>
+      picture.map((look) => Math.round(look.opacity * 100) / 100),
+    ),
+  ).toEqual([0, 0, 0.2, 0.4, 0.6, 0.8, 1, 1])
+})
+
+test('the film holds the scale, the filter, the marks and the text of an element at each picture, as a specimen of a shape that changes needs', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setContent(`<style>
+      #shape { scale: 0.5; filter: blur(4px); transition: scale 200ms linear, filter 200ms linear; }
+      #shape.on { scale: 1; filter: blur(0px); }
+    </style>
+    <div id="shape" data-shape="saved" data-active="true">Saved</div>
+    <button id="turn-on">Turn on</button>
+    <script>
+      document.getElementById('turn-on').addEventListener('click', () => {
+        document.getElementById('shape').classList.add('on')
+      })
+    </script>`)
+
+  // Act
+  const pictures = await filmOfTransitionsWhile(page, '#shape', async () => {
+    await page.getByRole('button', { name: 'Turn on' }).click()
+  })
+  const looks = pictures.flat()
+
+  // Assert
+  expect(looks.map((look) => Math.round(look.scale * 100) / 100)).toEqual([
+    0.5, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1,
+  ])
+  expect(looks.map((look) => look.filter)).toEqual([
+    'blur(4px)',
+    'blur(4px)',
+    'blur(3.2px)',
+    'blur(2.4px)',
+    'blur(1.6px)',
+    'blur(0.8px)',
+    'blur(0px)',
+    'blur(0px)',
+  ])
+  expect(looks.at(-1)).toMatchObject({
+    shape: 'saved',
+    active: 'true',
+    text: 'Saved',
+  })
+})

@@ -434,44 +434,47 @@ test('the task card moves one row along on Advance by the keyboard, says each ch
   )
 })
 
-test('the take-over cues hand the page over: the hint follows the mouse, a click takes control, and axe finds nothing in any mode', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 720 })
-  await page.clock.install()
-  await openSpecimen(page, 'visibility-of-system-status--agent-takeover-cues')
-  const windowElement = page.getByRole('region', {
-    name: 'Browser window the assistant is working in',
-  })
-  const found: string[] = []
+test(
+  'the take-over cues hand the page over: the hint follows the mouse, a click takes control, and axe finds nothing in any mode',
+  // The hint that follows the mouse is the desktop's: a touch screen gets the chip at the page foot (the test below)
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.clock.install()
+    await openSpecimen(page, 'visibility-of-system-status--agent-takeover-cues')
+    const windowElement = page.getByRole('region', {
+      name: 'Browser window the assistant is working in',
+    })
+    const found: string[] = []
 
-  // Act
-  await page.clock.runFor(1500)
-  found.push(...(await violationsIn(page, 'agent working')))
-  await page.mouse.move(700, 300)
-  await page.mouse.move(720, 320)
-  const hint = windowElement.getByText('A click takes over')
-  await expect(hint).toBeVisible()
-  await page.mouse.click(720, 320)
-  await expect(windowElement).toHaveAttribute('data-tone', 'taken')
-  found.push(...(await violationsIn(page, 'taken')))
-  await page.getByRole('button', { name: 'Start again' }).click()
-  await page.getByRole('button', { name: 'Pause' }).click()
-  await expect(windowElement).toHaveAttribute('data-tone', 'held')
-  found.push(...(await violationsIn(page, 'paused')))
-  await page.getByRole('button', { name: 'Resume' }).click()
-  await windowElement.getByRole('button', { name: 'Cancel' }).click()
-  await expect(windowElement).toHaveAttribute('data-tone', 'stopped')
-  found.push(...(await violationsIn(page, 'stopped')))
-  await page.getByRole('button', { name: 'Start again' }).click()
-  await runClockFor(page, 7000, 100)
-  await expect(windowElement).toHaveAttribute('data-tone', 'finished')
-  found.push(...(await violationsIn(page, 'finished')))
+    // Act
+    await page.clock.runFor(1500)
+    found.push(...(await violationsIn(page, 'agent working')))
+    await page.mouse.move(700, 300)
+    await page.mouse.move(720, 320)
+    const hint = windowElement.getByText('A click takes over')
+    await expect(hint).toBeVisible()
+    await page.mouse.click(720, 320)
+    await expect(windowElement).toHaveAttribute('data-tone', 'taken')
+    found.push(...(await violationsIn(page, 'taken')))
+    await page.getByRole('button', { name: 'Start again' }).click()
+    await page.getByRole('button', { name: 'Pause' }).click()
+    await expect(windowElement).toHaveAttribute('data-tone', 'held')
+    found.push(...(await violationsIn(page, 'paused')))
+    await page.getByRole('button', { name: 'Resume' }).click()
+    await windowElement.getByRole('button', { name: 'Cancel' }).click()
+    await expect(windowElement).toHaveAttribute('data-tone', 'stopped')
+    found.push(...(await violationsIn(page, 'stopped')))
+    await page.getByRole('button', { name: 'Start again' }).click()
+    await runClockFor(page, 7000, 100)
+    await expect(windowElement).toHaveAttribute('data-tone', 'finished')
+    found.push(...(await violationsIn(page, 'finished')))
 
-  // Assert
-  expect(found).toEqual([])
-})
+    // Assert
+    expect(found).toEqual([])
+  },
+)
 
 test('on a touch screen the take-over hint stands at the page foot as a chip, and a tap on the page takes control @chromium', async ({
   baseURL,

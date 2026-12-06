@@ -392,28 +392,32 @@ test.describe('with a mouse, on a laptop', () => {
     await openInWindow(page, 'period-navigator')
     await page.getByRole('radio', { name: 'Week' }).click()
     const next = page.getByRole('button', { name: /^Next/u })
-    let widestNamePx = 0
 
     // Act
-    // Each press moves the view one week on, and the name between the arrows is measured as its text is drawn
-    for (
-      let pressNumber = 0;
-      pressNumber < WEEKS_IN_FIVE_YEARS;
-      pressNumber += 1
-    ) {
-      const namePx = await next.evaluate((button) => {
+    // Each press moves the view one week on, and the name between the arrows is measured as its text is drawn. The 260
+    // presses are made in the page, a press and a read at a time: a press that Playwright made went through the browser's
+    // protocol and its checks of the button each time, which a loaded iPhone could not do 260 times in 30 s
+    const widestNamePx = await next.evaluate(async (button, weeks) => {
+      let widestPx = 0
+      // One press for each week
+      for (let pressNumber = 0; pressNumber < weeks; pressNumber += 1) {
         const name = button.previousElementSibling
         // The name stands before the Next button
-        if (name === null) {
-          return 0
+        if (name !== null) {
+          const range = document.createRange()
+          range.selectNodeContents(name)
+          widestPx = Math.max(widestPx, range.getBoundingClientRect().width)
         }
-        const range = document.createRange()
-        range.selectNodeContents(name)
-        return range.getBoundingClientRect().width
-      })
-      widestNamePx = Math.max(widestNamePx, namePx)
-      await next.click()
-    }
+        // A press, and a turn of the page's task queue so that the view has drawn the next week before it is read
+        if (button instanceof HTMLElement) {
+          button.click()
+        }
+        await new Promise((resolve) => {
+          setTimeout(resolve, 0)
+        })
+      }
+      return widestPx
+    }, WEEKS_IN_FIVE_YEARS)
 
     // Assert
     // The box is 176 px wide and its padding 8 px on each side
