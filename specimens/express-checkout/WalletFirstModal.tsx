@@ -116,7 +116,11 @@ export default function WalletFirstModal({
       </AppScreen>
       <Dialog.Portal>
         <Dialog.Backdrop className={CHECKOUT_BACKDROP_CLASS} />
-        <Dialog.Popup className={CHECKOUT_POPUP_CLASS} data-specimen-overlay="">
+        <Dialog.Popup
+          className={CHECKOUT_POPUP_CLASS}
+          data-covers-by-design="the variant is the payment modal itself, and its open card lies over the page it pays for"
+          data-specimen-overlay=""
+        >
           <PaymentSheet dispatch={dispatch} state={state} />
         </Dialog.Popup>
       </Dialog.Portal>

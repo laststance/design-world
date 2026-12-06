@@ -46,6 +46,14 @@ const SPECIMEN_READY_MS = 15_000
  */
 const STAGE_FRAME_WIDTHS_PX: readonly number[] = [656, 736]
 
+/**
+ * The widths of a narrow window with a mouse: the stage's phone width and a phone's, read in a desktop window, where the
+ * controls are 40px and the pointer is fine. A reader who narrows a browser window to a phone's width has the same page in
+ * them, and the visual scan found a row of buttons alone on its last row in such a window that a touch screen's 44px did not
+ * (`v1-scan-S01-9`). Like the stage's frame, they read the sets alone.
+ */
+const NARROW_MOUSE_WIDTHS_PX: readonly number[] = [342, 390]
+
 /** The height of every window: tall enough for a phone held upright, which is what a page's width is judged in. */
 const WINDOW_HEIGHT_PX = 844
 
@@ -56,12 +64,14 @@ const WINDOW_HEIGHT_PX = 844
  * @param page - The browser's page, in a window of the kind the widths are of.
  * @param address - The specimen's page, from the build's own files.
  * @param widths - The window widths to measure at, in px.
+ * @param setsOnlyWidths - The widths among them that read the sets of choices and cards alone.
  * @returns One line for each fault, with the address and the width, none for a specimen that fits.
  */
 async function faultsOfSpecimen(
   page: Page,
   address: string,
   widths: readonly number[],
+  setsOnlyWidths: readonly number[] = STAGE_FRAME_WIDTHS_PX,
 ): Promise<string[]> {
   await page.goto(address)
   await expect(page.locator('html')).toHaveAttribute(
@@ -84,9 +94,9 @@ async function faultsOfSpecimen(
           })
         }),
     )
-    const isStageFrame = STAGE_FRAME_WIDTHS_PX.includes(width)
-    // The stage's frame widths read the sets of choices and cards alone
-    if (isStageFrame) {
+    const isSetsOnly = setsOnlyWidths.includes(width)
+    // The stage's frame widths and a narrow window with a mouse read the sets of choices and cards alone
+    if (isSetsOnly) {
       faults.push(
         ...[
           ...(await fromPage(page, readLoneChoices)),
@@ -155,7 +165,7 @@ test.describe('in a desktop window', () => {
   // One test for each part of the specimens, so that the parts run side by side
   for (const part of pagesInParts(SPECIMEN_PAGES)) {
     test(
-      `no line, control, figure or card of a specimen leaves its card or its words at 656, 736, 768 and 1280 px (${part.name})`,
+      `no line, control, figure or card of a specimen leaves its card or its words at 342, 390, 656, 736, 768 and 1280 px (the two narrowest with a mouse, for the sets alone) (${part.name})`,
       { tag: '@desktop' },
       async ({ page }) => {
         // Arrange
@@ -165,11 +175,12 @@ test.describe('in a desktop window', () => {
         // Act
         for (const address of part.addresses) {
           found.push(
-            ...(await faultsOfSpecimen(page, address, [
-              ...STAGE_FRAME_WIDTHS_PX,
-              768,
-              1280,
-            ])),
+            ...(await faultsOfSpecimen(
+              page,
+              address,
+              [...NARROW_MOUSE_WIDTHS_PX, ...STAGE_FRAME_WIDTHS_PX, 768, 1280],
+              [...NARROW_MOUSE_WIDTHS_PX, ...STAGE_FRAME_WIDTHS_PX],
+            )),
           )
         }
 

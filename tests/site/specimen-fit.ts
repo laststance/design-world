@@ -763,6 +763,27 @@ function lookOfControl(control: Element): string {
 }
 
 /**
+ * Tells whether a control takes part in a row of its parent: it is placed in the flow (the pins of a map are not), its parent
+ * has rows (a masonry wall has columns) and its parent does not say that its boxes are placed by hand
+ * (`data-placed-by-hand` on the parent itself: the boxes of a diagram, set in a lane and a row of their own).
+ *
+ * @param control - A control of the page.
+ * @returns Whether the control may join a set of its parent.
+ */
+function isInARow(control: Element): boolean {
+  const parent = control.parentElement
+  const { position } = getComputedStyle(control)
+  return (
+    parent !== null &&
+    position !== 'absolute' &&
+    position !== 'fixed' &&
+    getComputedStyle(parent).columnCount === 'auto' &&
+    !parent.hasAttribute('data-placed-by-hand') &&
+    isShownControl(control)
+  )
+}
+
+/**
  * Lists the choices of the page by the set each stands in: its parent. A parent that says its choices are placed by hand
  * (`data-placed-by-hand` on the parent itself: the boxes of a diagram, set in a lane and a row of their own) holds no
  * set of equal choices.
@@ -776,9 +797,8 @@ function choicesByParent(): EqualSet[] {
   // Each choice joins the set of its parent
   for (const choice of document.body.querySelectorAll(selector)) {
     const parent = choice.parentElement
-    const isPlacedByHand = parent?.hasAttribute('data-placed-by-hand') === true
-    // A choice that is not shown, or that its parent says is placed by hand, joins no set
-    if (parent !== null && isShownControl(choice) && !isPlacedByHand) {
+    // A choice that is not in a row of its parent joins no set
+    if (parent !== null && isInARow(choice)) {
       sets.set(parent, [...(sets.get(parent) ?? []), choice])
     }
   }
@@ -788,34 +808,23 @@ function choicesByParent(): EqualSet[] {
 /**
  * Lists the plain controls of the page (buttons, links with an address, summaries) by the set each stands in: the
  * controls of one parent that look alike ({@link lookOfControl}). A link inside a line of text is no control of a row
- * (its box is inline), neither is a control placed out of the flow (the pins of a map) or in the columns of a masonry wall, and a
- * choice that {@link choicesByParent} lists is not listed twice.
+ * (its box is inline), neither is a control placed out of the flow (the pins of a map) or in the columns of a masonry wall. A button that holds
+ * a state joins the buttons that look like it, as it joins the choices of its parent: a row of three buttons, one of them
+ * pressed, is a row of three.
  *
- * @param taken - The choices that stand in a set already.
  * @returns The plain controls that are shown, by their parent and their look.
  */
-function plainControlsByLook(taken: ReadonlySet<Element>): EqualSet[] {
+function plainControlsByLook(): EqualSet[] {
   const selector = 'button, a[href], summary, [role="button"]'
   const byParent = new Map<Element, Map<string, Element[]>>()
   // Each control joins the set of its parent that looks like it
   for (const control of document.body.querySelectorAll(selector)) {
     const parent = control.parentElement
-    const { display, position } = getComputedStyle(control)
-    const isInLine = display === 'inline'
-    const isOutOfFlow = position === 'absolute' || position === 'fixed'
-    const isPlacedByHand = parent?.hasAttribute('data-placed-by-hand') === true
-    // A column of a masonry wall has no row
-    const isInColumns =
-      parent !== null && getComputedStyle(parent).columnCount !== 'auto'
-    // A control that is no part of a row of controls joins no set
+    // A control in a line of text, or out of a row, joins no set
     if (
       parent !== null &&
-      !taken.has(control) &&
-      !isInLine &&
-      !isOutOfFlow &&
-      !isInColumns &&
-      !isPlacedByHand &&
-      isShownControl(control)
+      getComputedStyle(control).display !== 'inline' &&
+      isInARow(control)
     ) {
       const looks = byParent.get(parent) ?? new Map<string, Element[]>()
       const look = lookOfControl(control)
@@ -835,9 +844,7 @@ function plainControlsByLook(taken: ReadonlySet<Element>): EqualSet[] {
  * @returns The sets, each with its parent.
  */
 function choiceSets(): EqualSet[] {
-  const choices = choicesByParent()
-  const taken = new Set(choices.flatMap(({ members }) => members))
-  return [...choices, ...plainControlsByLook(taken)]
+  return [...choicesByParent(), ...plainControlsByLook()]
 }
 
 /**
@@ -924,9 +931,11 @@ function loneMemberOf(set: EqualSet, noun: string): string | null {
  * ```
  */
 export function readLoneChoices(): string[] {
-  return choiceSets()
+  const lines = choiceSets()
     .map((set) => loneMemberOf(set, 'choices'))
     .filter((fault) => fault !== null)
+  // A set that both ways of listing find is one fault
+  return Array.from(new Set(lines))
 }
 
 /**
@@ -1077,6 +1086,7 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   brokenWordsOf,
   readBrokenWords,
   isShownControl,
+  isInARow,
   lookOfControl,
   choicesByParent,
   plainControlsByLook,

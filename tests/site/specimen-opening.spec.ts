@@ -117,7 +117,9 @@ test(
     // Act
     await page.setContent(staticPage('place-items: center'))
     const centred = await fromPage(page)
-    await page.setContent(staticPage('align-items: start; justify-items: center'))
+    await page.setContent(
+      staticPage('align-items: start; justify-items: center'),
+    )
     const atTheTop = await fromPage(page)
     await page.setContent(lead('1100px'))
     const wide = await fromPage(page)

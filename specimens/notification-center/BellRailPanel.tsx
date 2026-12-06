@@ -127,6 +127,7 @@ export default function BellRailPanel({
                 >
                   <Popover.Popup
                     className={PANEL_CLASS}
+                    data-covers-by-design="the entry is the notification panel itself, and its open list lies over the page it belongs to"
                     data-specimen-overlay=""
                     initialFocus={panel}
                     onKeyDownCapture={(event) => {

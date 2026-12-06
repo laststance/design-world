@@ -61,6 +61,7 @@ export function PreferenceDialog({
         <Dialog.Backdrop className={DIALOG_BACKDROP_CLASS} />
         <Dialog.Popup
           className={DIALOG_POPUP_CLASS}
+          data-covers-by-design="the variant is the cookie notice as a preference dialog, and its open card lies over the page it asks about"
           data-specimen-overlay=""
           finalFocus={() =>
             // Back to the first layer, the focus returns to the control that opened this one; an answer ends both, and

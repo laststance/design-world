@@ -71,6 +71,7 @@ export default function Confirmation({
         <AlertDialog.Backdrop className={BACKDROP_CLASS} />
         <AlertDialog.Popup
           className={`${PANEL_SURFACE_CLASS} fixed top-1/2 left-1/2 w-[min(400px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-white/10 p-6 shadow-[0_24px_64px_rgb(0_0_0/0.6)] outline-none data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-safe:transition-[scale,opacity] motion-safe:duration-200 motion-safe:ease-out`}
+          data-covers-by-design="the entry is the modal dialog itself, and its open card lies over the page it interrupts"
           data-specimen-overlay=""
           initialFocus={safeAnswer}
         >
