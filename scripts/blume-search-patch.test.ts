@@ -85,9 +85,9 @@ test("Blume's search ranks the matches again by the share of the question's weig
 
   // Act
   const marks = {
-    recordsTermsOfPages: code.includes(
-      'pageTerms.set(db, termsOfPages(db, rows, true));',
-    ),
+    recordsTermsOfPages:
+      code.includes('const { full, head } = termsOfPages(db, rows);') &&
+      code.includes('pageTerms.set(db, full);'),
     ranksAgain: code.includes('return rerankByCoverage(db, term, hits)'),
     pullsAWidePool: code.includes('limit: Math.max(limit, RERANK_POOL)'),
     weighsATermByItsRarity: code.includes(
@@ -333,7 +333,7 @@ test("Blume's search puts a page whose Japanese keyword is the whole question fi
     ),
     indexKeepsTheHeadTermsOfEachPage:
       index.includes('const pageHeadTerms = new WeakMap') &&
-      index.includes('pageHeadTerms.set(db, termsOfPages(db, rows, false));'),
+      index.includes('pageHeadTerms.set(db, head);'),
     indexHalvesAWordOfTheTextAlone:
       index.includes('const TEXT_ONLY_SHARE = 0.5;') &&
       index.includes('? TEXT_ONLY_SHARE'),
@@ -579,6 +579,50 @@ test("Blume's search indexes the stem of an English verb form as one more term o
     indexCountsAStemForPartOfTheWord: true,
     indexWeighsNoStemInTheTotal: true,
     marksReadTheForms: true,
+  })
+})
+
+/** The installed Blume's Latin folding, which the index and the dialog's marks both read. */
+const BLUME_SEARCH_FOLD = new URL(
+  '../node_modules/blume/src/search/fold.ts',
+  import.meta.url,
+)
+
+test("Blume's search builds its index with each distinct word folded once, each text tokenized once for the two sets of a page's terms, and the fold of ASCII text skipped, so that the build is faster and the index is the same", () => {
+  // Arrange
+  const index = readFileSync(BLUME_SEARCH_INDEX, 'utf8')
+  const fold = readFileSync(BLUME_SEARCH_FOLD, 'utf8')
+
+  // Act
+  const reading = {
+    foldsADistinctWordOnce: index.includes(
+      'const termsOfWord = (piece: string): readonly string[] => {',
+    ),
+    keepsTheOrderOfTheTerms: index.includes(
+      'for (const term of termsOfWord(piece)) {\n          tokens.add(term);',
+    ),
+    leavesAWordBeingTypedToTheFold: index.includes(
+      'addWordTerms(tokens, foldSpelling(foldPlural(piece)), true);',
+    ),
+    boundsTheMemo: index.includes(
+      'if (wholeWordTerms.size >= WHOLE_WORD_MEMO_LIMIT) {',
+    ),
+    tokenizesATextOnceForBothSets: index.includes(
+      'const fullTerms = new Set(headTerms);',
+    ),
+    skipsTheFoldOfAscii: fold.includes(
+      'ASCII_ONLY.test(lowered)\n    ? lowered',
+    ),
+  }
+
+  // Assert
+  expect(reading).toEqual({
+    foldsADistinctWordOnce: true,
+    keepsTheOrderOfTheTerms: true,
+    leavesAWordBeingTypedToTheFold: true,
+    boundsTheMemo: true,
+    tokenizesATextOnceForBothSets: true,
+    skipsTheFoldOfAscii: true,
   })
 })
 
