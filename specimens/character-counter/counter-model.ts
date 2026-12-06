@@ -127,7 +127,8 @@ export function counterWords(count: number): string {
 /**
  * Counts characters in words, in the singular for one.
  *
- * {@link announcementFor} calls it for each sentence that holds a count.
+ * {@link announcementFor} calls it for each sentence that holds a count, and the specimen's error line and paste note
+ * call it too, so that no sentence of the counter says "1 characters".
  *
  * @param count - How many characters.
  * @returns "1 character", "0 characters", "26 characters".
@@ -138,7 +139,7 @@ export function counterWords(count: number): string {
  * charactersWords(26) // => '26 characters'
  * ```
  */
-function charactersWords(count: number): string {
+export function charactersWords(count: number): string {
   return count === 1 ? '1 character' : `${String(count)} characters`
 }
 

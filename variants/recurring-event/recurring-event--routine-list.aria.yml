@@ -2,9 +2,9 @@
   - heading "Routines" [level=1]
   - text: Settings
   - group "Routines":
-    - group: Reading Every day ›
-    - group: English Every day ›
-  - group: ＋ Add from existing tasks
+    - group: Reading Every day
+    - group: English Every day
+  - group: Add from existing tasks
   - paragraph: Press a routine to open the same switch the task’s edit screen has.
   - region "States":
     - heading "States" [level=2]
@@ -17,5 +17,5 @@
     - definition: Switching a routine off keeps its row, now saying "Off", so it can be turned on again.
     - term: Add from existing tasks
     - definition: The last row opens a list of tasks that are not routines yet, each with a check box.
-    - term: Hover and focus
-    - definition: A row brightens under the pointer; a blue ring runs round it while the keyboard is on it.
+    - term: Hover, press and focus
+    - definition: A row brightens under the pointer and darkens while it is pressed; a blue ring runs round it while the keyboard is on it.

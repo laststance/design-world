@@ -2,7 +2,6 @@ import { useEffect, useReducer, useRef } from 'react'
 import type { KeyboardEvent, ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
-import { PickerPage } from '../shared/PickerPage.tsx'
 
 import { ActionBar } from './ActionBar.tsx'
 import {
@@ -17,6 +16,7 @@ import {
   STATUS_CLASS,
   TABLE_CLASS,
 } from './class-names.ts'
+import { PackPageFrame } from './PackParts.tsx'
 import {
   initialParcelState,
   parcelReducer,
@@ -24,14 +24,15 @@ import {
 } from './parcel-model.ts'
 import { ParcelCheckbox } from './ParcelCheckbox.tsx'
 import { StateKey } from './StateKey.tsx'
+import { isFocusLost, useBarExit } from './use-bar-exit.ts'
 
 /**
  * Bulk action bar, Parcel list: a table of made-up parcels with a check box on each row and a select-all check box in
  * its header, which is mixed while only some rows are ticked. Ticking a row makes a bar appear at the bottom centre with
  * the count, the actions that apply to every ticked row and a Clear button; unticking the last row, Clear or Escape takes
  * the bar away. While the bar shows, each row's own Details button is off. Move is off, and says why, while a held parcel
- * is ticked, and Delete asks a second question. A live region says each change of the selection, and the end of the page
- * keeps room so that the bar never covers the last row.
+ * is ticked, and Delete asks a second question. The bar leaves as it came, sinking and fading over 150 ms. A live region
+ * says each change of the selection, and the end of the page keeps room so that the bar never covers the last row.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of `bulk-action-bar--parcel-list`. The
  * state a specimen starts in makes no difference to a list, so it takes no props.
@@ -53,14 +54,12 @@ export default function ParcelTable(): ReactElement {
   const previousCount = useRef(0)
   const count = state.selectedIds.length
   const level = selectionLevelOf(state)
+  // The bar stays on the page while it leaves, drawn from the selection it was last drawn from
+  const { shown: barState, isLeaving } = useBarExit(state, count > 0)
   // A bar that goes away with the focus on one of its buttons leaves the focus on nothing: it goes to the header's check box
   useEffect(() => {
-    // The selection was emptied and the page's focus fell to the document
-    if (
-      previousCount.current > 0 &&
-      count === 0 &&
-      document.activeElement === document.body
-    ) {
+    // The selection was emptied and the page's focus fell to the document, or sits in a bar that is leaving
+    if (previousCount.current > 0 && count === 0 && isFocusLost()) {
       selectAllRef.current?.focus()
     }
     previousCount.current = count
@@ -75,7 +74,7 @@ export default function ParcelTable(): ReactElement {
   }
   return (
     <AppScreen>
-      <PickerPage
+      <PackPageFrame
         hasFloatingBar
         lead="Tick one or more parcels and a bar of actions appears. Clear, Escape or unticking the last parcel takes it away."
         title="Parcels to send"
@@ -178,10 +177,16 @@ export default function ParcelTable(): ReactElement {
               </tbody>
             </table>
           )}
-          {count > 0 ? <ActionBar dispatch={dispatch} state={state} /> : null}
+          {barState === null ? null : (
+            <ActionBar
+              dispatch={dispatch}
+              isLeaving={isLeaving}
+              state={barState}
+            />
+          )}
         </section>
         <StateKey />
-      </PickerPage>
+      </PackPageFrame>
     </AppScreen>
   )
 }

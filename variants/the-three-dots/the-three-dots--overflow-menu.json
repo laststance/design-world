@@ -7,7 +7,7 @@
   "keptBecause": "Each row ends in a three dots button named after its document, and the menu it opens keeps a disabled item, a danger item and the arrow keys, with every state named under the list.",
   "platform": "web",
   "movesByItself": false,
-  "stillState": "open",
+  "stillState": "closed",
   "specimen": "the-three-dots/TheThreeDots.tsx",
   "position": 1
 }

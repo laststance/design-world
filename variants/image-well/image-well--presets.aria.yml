@@ -7,7 +7,7 @@
       - radio "Dusk Dark · 60% opacity"
       - radio "Sunny Light · 75% opacity"
       - radio "Quiet Dark · 80% opacity"
-    - paragraph: Custom look
+      - radio "Custom look Made by the settings below" [checked] [disabled]
     - heading "Customize" [level=3]
     - 'button "Background picture: Dunes"'
     - paragraph: Dunes
@@ -37,7 +37,7 @@
         - paragraph: The preset whose picture, colours and opacity all match the settings has a white border and a lighter fill.
       - listitem:
         - heading "Custom look" [level=3]
-        - paragraph: Changing the picture or the opacity by hand leaves no preset in use, and the line under the presets says the look is custom.
+        - paragraph: The fourth card. Changing the picture or the opacity by hand leaves no preset in use, and this card takes the white border and the picture in use; while a preset is in use it is dashed and empty. It is never pressed.
       - listitem:
         - heading "Empty well" [level=3]
         - paragraph: "No picture is in use: a dashed box says in words that an image can be dropped here or the box pressed."

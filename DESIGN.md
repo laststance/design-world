@@ -724,6 +724,26 @@ characters (`DW1112`).
   scripts, and for an unknown id, the page shows the first variant. Switching keeps the address in step without adding
   history.
 
+### Rows, headings and rings in a specimen
+
+What a specimen's rows, headings and introductions do when the window is narrow or a control is pressed. Held by
+`tests/site/settings.spec.ts`, `dashboard.spec.ts`, `recurring-event.spec.ts`, `bulk-action-bar.spec.ts` and
+`reading-progress.spec.ts`, with the measures of `tests/site/static-specimen-measures.ts`.
+
+- **A row that cuts an item says so.** A row of tabs, chips or segments that does not fit scrolls inside its own box,
+  fades its end edge (with end padding as wide as the fade) and shows one item half seen; a state card that shows "too
+  many" shows that cut.
+- **A heading that is pressed stays under the pointer.** Sections fold open independently, and an opened section changes
+  only what lies below its heading.
+- **A focus ring is never cut by a clipping ancestor.** A control that runs to an `overflow: hidden` edge draws its ring
+  inside it (`outline-offset: -3px`), or the edge has the room.
+- **A specimen's introduction is at most 38rem wide and at least 8px under its title.** A column of tracks ends at one
+  x: the last column of the grid is as wide as its widest label, tabular.
+- **A toolbar that swaps its content keeps its height:** the row is the same height in each of its states at 342, 390,
+  768 and 1280px, and what stands under it moves by at most 1px when something is ticked, ticked more or cleared.
+- **A band that says a page is finished reads the count:** it says "complete" only when every block is read, and
+  otherwise says how many are unread.
+
 ### The stage
 
 - A bar on top: the variants as tabs (Left, Right, Home and End move between them, once while a key is held; with a
@@ -915,6 +935,37 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   control, never above it, so that the button just pressed is still in its window. Measured as the top of what lies
   below, before and after the press, at 342, 390, 768 and 1280px: `tests/site/access-key.spec.ts`,
   `tests/site/activity-feed.spec.ts` and `tests/site/aesthetic-usability.spec.ts`.
+- **A menu that a press or a gesture opens starts closed over a page of other controls.** A variant whose menu would lie
+  open on arrival over the controls it acts on starts closed (`stillState: "closed"`): the first screen is the page, and
+  the menu is one gesture away and a named state of the key (`app-shortcut--home-screen`, whose menu covered four icon
+  names, and `the-three-dots--overflow-menu`, whose menu covered four "More actions" buttons; 80 of 573 variants arrive
+  open, 23 of them with an overlay, 3 of those a menu). A menu that is the entry's own subject and covers no other
+  control (`menu--edit`) may start open. Measured as the controls whose middle lies under a `role="menu"` on arrival, for
+  every variant that arrives open: `tests/site/review-186-specimens.spec.ts`.
+- **A phone's stage is 342px, not 390px.** The stage of an entry frames a mobile specimen at 342px (390 less the page's
+  sides and the stage's own padding), and the specimen is laid out for that width: nothing runs under a control, no name
+  breaks word by word, and no title of one line wraps. A row that cannot hold its parts at 342px wraps by the width of
+  its own panel (a container query, `specimens/calendar/class-names.ts`) or takes the key to a row of its own
+  (`specimens/virtual-keyboard/class-names.ts`), and a phone's columns are narrower and set in `text-xs`
+  (`specimens/tree-grid/class-names.ts`). Measured at 342px with a touch screen: `tests/site/review-186-specimens.spec.ts`.
+- **A region that scrolls sideways shows that more lies beyond its edge.** A code column cut through a letter says
+  nothing, and a sentence above it is read after the fact. The region fades at each edge that holds more: two sticky
+  edges of no width inside the region, each drawing a gradient to the region's ground, so that neither a scroll bar nor the
+  region's focus ring lies under a fade (a `mask` on the region would clip both). For a reader who allows motion, in a
+  browser that can drive an animation by a scroll (`animation-timeline: scroll(nearest inline)`), the left fade comes in
+  over the first 40px and the right one leaves over the last 40px; elsewhere the right one stays and the left one stays
+  out. The pattern is `specimens/blame-view/file.html` (`.track`, `.edge`). 24 of 573 variants have
+  a sideways region at 390px, none of the other 23 with a sign of this kind: they are listed in issue #249.
+  Measured: `tests/site/review-186-specimens.spec.ts`.
+- **A state change that moves a box is a transition, and what is inside never changes width on the way.** A rail that
+  opens (`specimens/navigation-rail/class-names.ts`) moves the width of its window over 250ms under `no-preference`,
+  and draws each form at its own final width inside it, so that the window uncovers it and nothing is squeezed; it is a
+  CSS transition, so that a press in the middle turns the move round from where it is. Under `reduce` it is one step.
+  A glyph that swaps with a state starts at a quarter of its size, with no opacity and 4px of blur, and settles in 300ms
+  (`specimens/copy-button/copy-icons.tsx`).
+- **A count in a sentence takes its noun in the singular at one.** "1 character", never "1 characters", in the status
+  line, the error line and the note of a paste alike: the sentences of one specimen take their count through one
+  function (`charactersWords` in `specimens/character-counter/counter-model.ts`).
 - **Focus never falls to the page body.** A control that takes itself away or goes inactive when it is pressed (a Close
   that empties a strip) hands the focus to the control that opened the thing, or to the heading that takes its place. A
   control with nothing to do stays on the Tab path as `aria-disabled`, not `disabled`, which would drop the focus.
@@ -1105,6 +1156,10 @@ and its classes (`state-key-class-names.ts`).
   by plain classes, not by the pointer, the keyboard or the board.
 - A sample is a picture: `aria-hidden`, with nothing in it that takes focus, so that it is never a Tab stop
   (`tests/site/specimen-keyboard.spec.ts`).
+- A specimen that has states (hover, focus, press, off, open, a chosen item) carries a key that names each of them, and
+  only them: a state it does not have is not in the key (a page with no check box names no check-box state), and the key
+  stands under the stage, not in a sentence (`tests/site/reading-progress.spec.ts`, `bulk-action-bar.spec.ts`,
+  `mui-layouts-b.spec.ts`).
 
 ### Check cards
 
