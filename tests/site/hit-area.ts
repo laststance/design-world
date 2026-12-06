@@ -101,6 +101,11 @@ type IsOn = (x: number, y: number) => boolean
  * no pointer event, one wholly off the screen (a skip link kept out of it until it takes the focus), and one whose box
  * is a pixel (an input that a label stands in for: its label is measured in its place).
  *
+ * A target inside an area that scrolls (a row of tabs) is measured at rest: when bringing it to the middle moved such
+ * an area, the function waits one frame, in which the browser delivers the area's scroll event, so that what the page
+ * marks from the scroll (a step that says more tabs lie beyond an edge) is as a finger finds it once the row has
+ * stopped. A press judged in the same task as the scroll would find the step of the side the row has just left.
+ *
  * Runs inside the page, so it takes no closure: Playwright sends its source. {@link measureHitAreas} calls it for a
  * page's targets and {@link hitAreaOf} for one element.
  *
@@ -112,17 +117,17 @@ type IsOn = (x: number, y: number) => boolean
  *
  * @example
  * ```ts
- * measureInPage(document.body, { selector: 'a[href]', minimum: 44, stopWhenEnough: false }) // => [{ target: 'a "Color"', box: {…}, hit: {…}, isEnough: false }]
+ * await measureInPage(document.body, { selector: 'a[href]', minimum: 44, stopWhenEnough: false }) // => [{ target: 'a "Color"', box: {…}, hit: {…}, isEnough: false }]
  * ```
  */
-function measureInPage(
+async function measureInPage(
   root: Element,
   {
     selector,
     minimum,
     stopWhenEnough,
   }: { selector: string | null; minimum: number; stopWhenEnough: boolean },
-): HitArea[] {
+): Promise<HitArea[]> {
   /** The side of a cell of the lattice, in CSS px: even, so that a cell's centre is a whole pixel. */
   const CELL = 4
   const screenWidth = document.documentElement.clientWidth
@@ -571,17 +576,45 @@ function measureInPage(
     }
   }
 
+  /**
+   * The places the areas round a target are scrolled to, as one string: the areas that scroll on their own (a row of
+   * tabs), never the page, which every target moves and whose scroll no mark of the page follows.
+   */
+  const scrollPlacesAround = (target: Element): string => {
+    const places: string[] = []
+    // Each ancestor below the page that has something to scroll
+    for (
+      let area = target.parentElement;
+      area !== null && area !== document.body && area !== document.documentElement;
+      area = area.parentElement
+    ) {
+      // Only an area with more inside than it shows can be scrolled
+      if (
+        area.scrollWidth > area.clientWidth ||
+        area.scrollHeight > area.clientHeight
+      ) {
+        places.push(`${area.scrollLeft},${area.scrollTop}`)
+      }
+    }
+    return places.join(';')
+  }
+
   /** Measures one target, or answers `null` when no finger can press it. */
-  const measure = (target: Element): HitArea | null => {
+  const measure = async (target: Element): Promise<HitArea | null> => {
     // A target that no finger can press is no target
     if (isDead(target)) {
       return null
     }
+    const placesBefore = scrollPlacesAround(target)
     target.scrollIntoView({
       block: 'center',
       inline: 'center',
       behavior: 'instant',
     })
+    // An area that scrolled sends its scroll event with the next frame: one frame on, what the page marks from it holds
+    if (scrollPlacesAround(target) !== placesBefore) {
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+    }
     const labels = labelsOf(target)
     // The places the target is drawn in: one for a box, one for each line of a link that breaks, and its labels'
     const shapes = [target, ...labels].flatMap((element) =>
@@ -643,10 +676,16 @@ function measureInPage(
           ...(root.matches(selector) ? [root] : []),
           ...root.querySelectorAll(selector),
         ]
-  // Each target is measured alone, scrolled to the middle of the screen
-  return targets
-    .map((target) => measure(target))
-    .filter((area) => area !== null)
+  const areas: HitArea[] = []
+  // Each target is measured alone, scrolled to the middle of the screen, one after the other
+  for (const target of targets) {
+    const area = await measure(target)
+    // A target that no finger can press has no area
+    if (area !== null) {
+      areas.push(area)
+    }
+  }
+  return areas
 }
 
 /**
