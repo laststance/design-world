@@ -340,8 +340,7 @@ field keeps its name, "Search".
 - **Meaning.** The words answer first and at once. The dialog fetches `search-meaning.bin.gz` beside the index when it
   first opens, once the index is built (no page loads any of it before: a page weighs what it weighed), and when the file
   has arrived it puts the pages the words found in an order that counts their closeness in meaning too: a page's value is
-  0.6 of its words' value (divided by the largest of the question and raised to the power 0.7, `WORD_POWER`, so that a
-  page the words rank a little lower keeps part of its words' value) and 0.4 of the entry's closeness in meaning (the
+  0.6 of its words' value (divided by the largest of the question) and 0.4 of the entry's closeness in meaning (the
   mean and the best of the cosines of the question's vector with the entry's three vectors, scaled from 0 at the 20th
   best entry to 1 at the best; a page that is no entry has no vector and scores 0, so the fusion can only move it
   down). The pages the question names stay first. The layer lists no page that no word of the question found: of the

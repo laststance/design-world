@@ -108,8 +108,7 @@ A reference site about interface design for developers who build UI with a codin
   of a row that slid under a pointer at rest does not, since its `movementX` is 0) and the question was asked less than a
   second ago (`REFINE_WINDOW_MS`), the four guards of `DESIGN.md` "Search". The patch holds the tokenizer (a Unigram Viterbi, equal to the model's own on 142
   sentences of the catalog, English and Japanese: `features/search-meaning/tokenizer.test.ts`), the mean, and the fusion
-  (`src/search/meaning.ts`): a page's value is 0.6 of its words' value (over the largest of the question, to the power
-  0.7 since round 8) and 0.4 of the
+  (`src/search/meaning.ts`): a page's value is 0.6 of its words' value (over the largest of the question) and 0.4 of the
   entry's closeness in meaning (the mean and the best of its three cosines, from 0 at the 20th best entry to 1 at the
   best), and the pages that the question names stay first (the tiers of "Names"). It reorders the pages the words found
   and lists no other: the first design also brought in the entries that no word found, and none of the 1,835 read
@@ -135,41 +134,35 @@ A reference site about interface design for developers who build UI with a codin
   float in place of int8 (the same, within one question); lower-casing the text before the tokenizer (1675 against 1677);
   the entries that no word found (above). An upgrade of Blume needs the layer made anew; `lib/search-meaning.test.ts`,
   `lib/blume-search.test.ts`, `scripts/blume-search-patch.test.ts` and `tests/site/search-meaning.spec.ts` fail without it.
-- Round 8 (2026-12-06, issue #361) found no lever that moves the search beyond noise, and says why. The read questions
-  (1,774 once the proof's near repeats were pruned) were split once by `sha256("round8:<entry id>")`: a first byte that
-  is even sends the entry's questions to a half that is read and tuned on (A, 857), an odd one to a half that is only
-  scored (B, 917); a change is kept when B rises and no language and no group falls on both halves. Round 7 gave A 788
-  and B 833 (English 411 of 444, Japanese 422 of 473). Of A's 69 misses the words' pool of 200 held the entry 67 times;
-  41 stood 4th to 12th (behind a `notTheSameAs` sibling 20, an entry of the same area 16, another 5) and 26 further down
+- Round 8 (2026-12-06, issue #361) kept nothing, and says why. The read questions (1,774 once the proof's near repeats
+  were pruned) were split once by `sha256("round8:<entry id>")`: a first byte that is even sends the entry's questions to
+  a half that is read and tuned on (A, 857), an odd one to a half that is only scored (B, 917). Round 7 gives A 788 and B
+  833 (English 411 of 444, Japanese 422 of 473). Of A's 69 misses the words' pool of 200 held the entry 67 times; 41
+  stood 4th to 12th (behind a `notTheSameAs` sibling 20, an entry of the same area 16, another 5) and 26 further down
   (8, 9 and 9). Either signal alone puts the entry in the first three for 849 of B against the fusion's 833, so no
-  fusion of these two signals can gain more than 16 there. One change met the rule and is kept: the words' value, over
-  the largest of the question, is raised to the power 0.7 before it is weighed (`WORD_POWER` in `src/search/meaning.ts`):
-  A 788 to 788, B 833 to 836 (English 412, Japanese 424), all 1,621 to 1,624 (English 796 to 799, Japanese 825 to 825;
-  dev 438 to 440, fresh 320 to 321, spent, meaning, reviewers and names as they were; first one 1,347 to 1,349, first
-  twelve 1,713 to 1,715), 7 questions gained and 4 lost. That is within the noise of choosing one of some sixty variants
-  by B (0.9, 0.8 and 0.75 gave B 834, 834 and 835). Every other variant moved B by 3 or less, or lowered it (A and B,
-  B first): the words' share at 0.5 and 0.4 (826, 802), the words' value to the power 0.5 and 0.33 (834, 823), the
+  fusion of these two signals can gain more than 16 there, and the meaning alone puts it there for 690. Some sixty
+  variants moved B by 3 or less, or lowered it (A and B, B first): the words' share at 0.5 and 0.4 (826, 802), the words'
+  value to the power 0.9, 0.8, 0.75, 0.7, 0.65, 0.5 and 0.33 (834, 834, 835, 836, 834, 834, 823; 0.7 was first kept and
+  then taken out: one of sixty variants at 3 of 917 is the noise of the choice, and with it the proof gave 169), the
   words' rank in place of their value (826), the meaning's foot at the 10th or the 40th entry (827, 832), a share for
-  each language (825 to 834), a weight for each bag and each language fitted on A (834), a share that follows the
-  words' confidence (827 to 835), the coverage power at 1.5 and 3 (833, 827), a text-only share of 0.3 and 0.7 (832,
-  830), other field weights (831 to 833), a pool of 500 (833), a second coverage by the rarity of a term among the first
-  10, 20 or 40 pages (826 to 829), Japanese questions without their all-hiragana pairs or their lone Han characters
-  (827, 821), a Japanese pair's weight of 0.5 or 1.5 in the coverage (828, 831), the meaning of the vocabulary's English
-  beside a Japanese question's (825 to 832), the bags centred (830, 832), each entry's bags minus its siblings' or its
-  nearest entries' (811 to 830), each phrase's own vector, best or best three (810 to 829), the siblings' differences in
-  a bag or a fourth bag (836 with English lower, 825), the "Not the same as" lines left out or moved to the entry they
-  describe (829 to 833), and a penalty for the entries that stand in the first three for many other entries' phrases
-  (807 to 834). Half of the Japanese vocabulary dropped costs 7 of the 1,774, so more rows are no lever either. The
-  misses gather on the entries whose meaning stands nearest another entry's: the third most alike (a cosine of 0.825 or
-  more to its nearest) misses 12.4 % of its questions, the other two thirds 7.6 % and 6.0 %. Four fresh writers, who saw
-  the entry pages and never a question, rewrote 141 of those 154 entries: they replaced the phrases all of whose words
-  the entry held elsewhere (283 English, 85 Japanese) with phrases that tell the entry from its nearest, and filled the
-  lists to twenty (101 more). A rose to 790, B fell to 826 (English 413, Japanese 413: the Japanese questions of entries
-  the writers had not touched lost 6), so the phrases were taken back. The proof was asked twice, counts only: on the
-  search of round 7, 170 of 180 (English 85, Japanese 85), as #358 measured; with the power kept, 169 (English 84,
-  Japanese 85), and nothing was tuned after it. What the numbers leave as the next step: a stronger signal, not a new mix
-  of these two (the meaning alone puts the entry in the first three for 690 of B's 917), or phrases added to the most
-  alike third and never put in the place of the ones it holds, which the cap of twenty forbids today.
+  each language (825 to 834), a weight for each bag and each language fitted on A (834), a share that follows the words'
+  confidence (827 to 835), the coverage power at 1.5 and 3 (833, 827), a text-only share of 0.3 and 0.7 (832, 830),
+  other field weights (831 to 833), a pool of 500 (833), a second coverage by the rarity of a term among the first 10, 20
+  or 40 pages (826 to 829), Japanese questions without their all-hiragana pairs or their lone Han characters (827, 821),
+  a Japanese pair's weight of 0.5 or 1.5 in the coverage (828, 831), the meaning of the vocabulary's English beside a
+  Japanese question's (825 to 832), the bags centred (830, 832), each entry's bags minus its siblings' or its nearest
+  entries' (811 to 830), each phrase's own vector, best or best three (810 to 829), the siblings' differences in a bag
+  or a fourth bag (836 with English lower, 825), the "Not the same as" lines left out or moved to the entry they describe
+  (829 to 833), and a penalty for the entries that stand in the first three for many other entries' phrases (807 to
+  834). Half of the Japanese vocabulary dropped costs 7 of the 1,774, so more rows are no lever either. The misses
+  gather on the entries whose meaning stands nearest another entry's: the third most alike (a cosine of 0.825 or more to
+  its nearest) misses 12.4 % of its questions, the other two thirds 7.6 % and 6.0 %. Four fresh writers, who saw the
+  entry pages and never a question, rewrote 141 of those 154 entries: they replaced the phrases all of whose words the
+  entry held elsewhere (283 English, 85 Japanese) with phrases that tell the entry from its nearest, and filled the lists
+  to twenty (101 more). A rose to 790, B fell to 826 (English 413, Japanese 413: the Japanese questions of entries the
+  writers had not touched lost 6), so the phrases were taken back. The proof, asked once on the search as it is, counts
+  only: 170 of 180 (English 85, Japanese 85), as #358 measured. From round 8 on a change is kept only when B rises by 9
+  or more (a point of 917) and no language falls.
 - The same patch also changes what a reader sees of a search, and none of how it ranks (the little words, the plural
   fold and the separator moved from `orama-index.ts` to `src/search/words.ts`, which the dialog's marks read too):
   the dialog's `highlight` marks whole words the way the index matches them, its windows of text begin and end
