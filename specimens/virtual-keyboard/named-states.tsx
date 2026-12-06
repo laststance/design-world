@@ -138,7 +138,7 @@ export const NAMED_STATES: readonly NamedState[] = [
     id: 'return-words',
     name: 'Return key words',
     description:
-      'The field’s enterkeyhint chooses the word on the return key: return, next, go, done or search. It changes the key and nothing the field accepts.',
+      "The field's enterkeyhint chooses the word on the return key: return, next, go, done or search. It changes the key and nothing the field accepts.",
     sample: (
       <Strip
         keys={[

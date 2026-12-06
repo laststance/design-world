@@ -47,7 +47,7 @@ const CHANGES: readonly Change[] = [
     topic: 'Distance',
     remote:
       'About three metres away, from a sofa, so type is big and few things fit.',
-    touch: 'An arm’s length, so type is small and many things fit.',
+    touch: "An arm's length, so type is small and many things fit.",
   },
   {
     topic: 'Input',
@@ -75,7 +75,7 @@ const CHANGES: readonly Change[] = [
   },
   {
     topic: 'Back',
-    remote: 'The remote’s Back button. No button is drawn on the screen.',
+    remote: "The remote's Back button. No button is drawn on the screen.",
     touch:
       'A visible Close button on the page, since a finger has no Back key.',
   },

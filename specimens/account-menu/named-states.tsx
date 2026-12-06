@@ -90,7 +90,7 @@ export const NAMED_STATES: readonly NamedState[] = [
     id: 'open',
     name: 'Open',
     description:
-      'A white ring with a gap rings the avatar while its menu hangs from it, lined up with the avatar’s right edge.',
+      "A white ring with a gap rings the avatar while its menu hangs from it, lined up with the avatar's right edge.",
     sample: <AvatarSample />,
   },
   {

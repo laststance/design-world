@@ -261,7 +261,7 @@ test('a search that matches nothing says so and Clear search brings the notes ba
   press('Clear search')
 
   // Assert
-  expect(emptyWords).toBe('No items match “zzz”.Clear search')
+  expect(emptyWords).toBe('No items match "zzz".Clear search')
   expect(rowCount()).toBe(8)
 })
 

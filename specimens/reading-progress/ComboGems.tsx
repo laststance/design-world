@@ -250,7 +250,7 @@ export default function ComboGems(): ReactElement {
                 key={block.title}
               >
                 <button
-                  aria-label={`Mark “${block.title}” as read`}
+                  aria-label={`Mark "${block.title}" as read`}
                   aria-pressed={isMarked}
                   className={GEM_BUTTON_CLASS}
                   disabled={state.isFinished}

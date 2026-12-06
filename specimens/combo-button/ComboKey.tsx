@@ -165,7 +165,7 @@ const NAMED_STATES: readonly NamedState[] = [
     id: 'working',
     name: 'Working',
     description:
-      'The main half takes the work’s word and a spinner, and both halves ignore a press until it ends.',
+      "The main half takes the work's word and a spinner, and both halves ignore a press until it ends.",
     sample: <SampleCombo isBusy label="Publishing" look="rest" />,
   },
   {

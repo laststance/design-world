@@ -82,7 +82,7 @@ export function GraphStatus({
             Enter again. Escape cancels.
           </li>
           <li>
-            A line’s diamond handle selects the line, and Delete removes it.
+            A line's diamond handle selects the line, and Delete removes it.
           </li>
         </ul>
         <p className={HINT_CLASS} id={NODE_HINT_ID}>

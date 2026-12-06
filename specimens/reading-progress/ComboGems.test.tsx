@@ -62,33 +62,33 @@ test('says "Combo ×2" and "2 of 5 blocks read" when two gems are pressed one af
   const status = container.querySelector('[role="status"]')
 
   // Act
-  press(buttonNamed('Mark “Introduction” as read'))
-  press(buttonNamed('Mark “Route diagram” as read'))
+  press(buttonNamed('Mark "Introduction" as read'))
+  press(buttonNamed('Mark "Route diagram" as read'))
 
   // Assert
   expect(status?.textContent).toBe('Combo ×2. 2 of 5 blocks read.')
   expect(
-    buttonNamed('Mark “Introduction” as read').getAttribute('aria-pressed'),
+    buttonNamed('Mark "Introduction" as read').getAttribute('aria-pressed'),
   ).toBe('true')
 })
 
 test('takes a gem back when a marked gem is pressed again', () => {
   // Arrange
-  press(buttonNamed('Mark “Summary” as read'))
+  press(buttonNamed('Mark "Summary" as read'))
 
   // Act
-  press(buttonNamed('Mark “Summary” as read'))
+  press(buttonNamed('Mark "Summary" as read'))
 
   // Assert
   expect(
-    buttonNamed('Mark “Summary” as read').getAttribute('aria-pressed'),
+    buttonNamed('Mark "Summary" as read').getAttribute('aria-pressed'),
   ).toBe('false')
 })
 
 test('shows a stage-clear card with the best combo after "Next page", and a fresh page after "Read again"', () => {
   // Arrange
-  press(buttonNamed('Mark “Introduction” as read'))
-  press(buttonNamed('Mark “Route diagram” as read'))
+  press(buttonNamed('Mark "Introduction" as read'))
+  press(buttonNamed('Mark "Route diagram" as read'))
 
   // Act
   press(buttonNamed('Next page'))

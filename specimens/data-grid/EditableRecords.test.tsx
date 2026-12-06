@@ -738,7 +738,7 @@ test('a filter that matches nothing draws the empty sentence, and a filter that 
 
   // Assert
   expect(empty).toBe(
-    'No record matches “zzz”. Clear the filter to see every record again.',
+    'No record matches "zzz". Clear the filter to see every record again.',
   )
   expect(phase).toBe('Empty')
   expect(rows).toEqual(['PT-0001'])

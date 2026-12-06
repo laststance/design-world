@@ -130,7 +130,7 @@ export function CategoryListbox({
           {option.kind === 'create' ? (
             <>
               <span aria-hidden="true">+</span>
-              Create “{option.name}”
+              Create "{option.name}"
             </>
           ) : (
             <>
