@@ -1,6 +1,4 @@
 - main:
-  - 'heading "Bar chart: invoices per month" [level=1]'
-  - paragraph: One bar for each month. The height of the bar shows how many invoices went out.
   - heading "Default" [level=2]
   - list:
     - listitem: "Jan : 12 invoices"

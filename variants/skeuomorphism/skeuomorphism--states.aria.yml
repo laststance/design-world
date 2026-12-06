@@ -1,6 +1,4 @@
 - main:
-  - heading "Leather, paper and metal" [level=1]
-  - paragraph: "The screen is drawn as the real objects it replaces: a stitched leather cover, a ruled paper pad and a brushed metal button, all lit from above."
   - heading "Rest" [level=2]
   - paragraph: "One work screen as a leather notebook: a paper card, a metal button, a brass label."
   - text: Invoice 1041 Draft Client

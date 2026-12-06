@@ -1,6 +1,4 @@
 - main:
-  - heading "Error message" [level=1]
-  - paragraph: One email field in five situations, and one to try. A good message says what is wrong and how to fix it, and it never relies on red alone.
   - heading "Hidden" [level=2]
   - paragraph: Nothing is wrong yet, so only the hint shows.
   - text: Email

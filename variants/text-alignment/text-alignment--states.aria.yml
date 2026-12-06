@@ -1,6 +1,4 @@
 - main:
-  - heading "Text alignment" [level=1]
-  - paragraph: How lines of text sit in their box. The blue lines mark the left and right edges of each box.
   - heading "start" [level=2]
   - paragraph:
     - code: "text-align: start"

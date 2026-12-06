@@ -1,6 +1,4 @@
 - main:
-  - heading "Bypassing pattern" [level=1]
-  - paragraph: When every line of a list opens with the same words, readers stop looking at the left edge and jump past those words. Where the eye lands first is marked with a gold dot; the hatched words are the ones that are skipped.
   - heading "Every line starts the same way" [level=2]
   - list "Six steps that all open with the same two words":
     - listitem: Steps to change the invoice name

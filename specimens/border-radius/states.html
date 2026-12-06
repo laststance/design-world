@@ -15,7 +15,7 @@
       <p class="note">Sharp corners. Strict and plain.</p>
     </section>
     <section class="cell">
-      <h2 class="state">8 px</h2>
+      <h2 class="state">8&nbsp;px</h2>
       <div class="demo">
         <div class="box r8">Card</div>
         <button type="button" class="rbtn r8">Pay now</button>
@@ -24,7 +24,7 @@
       <p class="note">A small curve for controls.</p>
     </section>
     <section class="cell">
-      <h2 class="state">16 px</h2>
+      <h2 class="state">16&nbsp;px</h2>
       <div class="demo">
         <div class="box r16">Card</div>
         <button type="button" class="rbtn r16">Pay now</button>
@@ -33,7 +33,7 @@
       <p class="note">A larger curve for cards.</p>
     </section>
     <section class="cell">
-      <h2 class="state">9999 px</h2>
+      <h2 class="state">9999&nbsp;px</h2>
       <div class="demo">
         <div class="box r9999">Card</div>
         <button type="button" class="rbtn r9999">Pay now</button>
@@ -45,10 +45,15 @@
     </section>
     <section class="cell">
       <h2 class="state">Inner corners</h2>
-      <div class="nest"><div class="in bad">Inner 16 px: pinched</div></div>
-      <div class="nest"><div class="in good">Inner 8 px: follows</div></div>
+      <div class="nest">
+        <div class="in bad">Inner 16&nbsp;px: pinched</div>
+      </div>
+      <div class="nest">
+        <div class="in good">Inner 8&nbsp;px: follows</div>
+      </div>
       <p class="note">
-        Outer 16 px, padding 8 px. The inner radius is 16 minus 8 = 8 px.
+        Outer 16&nbsp;px, padding 8&nbsp;px. The inner radius is 16 minus 8 =
+        8&nbsp;px.
       </p>
     </section>
     <section class="cell">
@@ -63,17 +68,17 @@
           >
           <label class="opt"
             ><input class="vh" type="radio" name="rr" id="rr-8" checked /><span
-              >8 px</span
+              >8&nbsp;px</span
             ></label
           >
           <label class="opt"
             ><input class="vh" type="radio" name="rr" id="rr-16" /><span
-              >16 px</span
+              >16&nbsp;px</span
             ></label
           >
           <label class="opt"
             ><input class="vh" type="radio" name="rr" id="rr-9999" /><span
-              >9999 px</span
+              >9999&nbsp;px</span
             ></label
           >
         </div>
@@ -126,6 +131,7 @@
   }
   .sp .grid {
     display: grid;
+    align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   }
@@ -398,5 +404,12 @@
   .sp button.rbtn.r9999:active:not(:disabled, [aria-disabled='true']),
   .sp button.rbtn.tbtn:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
+  }
+
+  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
+     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+  .sp .opts > label.opt {
+    flex: 0 1 calc((353px - 100%) * 999);
+    min-width: max-content;
   }
 </style>

@@ -10,7 +10,7 @@
       ><input type="checkbox" id="sp-move" />Move all dots</label
     >
     <p class="note">
-      Every dot takes 600 ms. Each curve is drawn beside its dot.
+      Every dot takes 600&nbsp;ms. Each curve is drawn beside its dot.
     </p>
   </section>
   <section class="cell">
@@ -323,5 +323,15 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  /* Equal cards stand in one row where their grid holds each at its own width, and in one column below that, never two
+     and one: the basis is huge under that width and nothing from it on. */
+  .sp .grid {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .sp .grid > section.cell {
+    flex: 1 1 calc((800px - 100%) * 999);
   }
 </style>

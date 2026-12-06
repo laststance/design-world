@@ -1,6 +1,4 @@
 - main:
-  - heading "Close button" [level=1]
-  - paragraph: The small X that puts a surface away. It sits in the corner furthest from the content, means close and nothing else, and has a 44 px target around a 16 px cross.
   - heading "Rest and target" [level=2]
   - paragraph: The cross is 16 px. The dashed box is the 44 by 44 px that a finger can press. The name is Close, never X.
   - button "Close"

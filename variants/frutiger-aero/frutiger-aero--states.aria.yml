@@ -1,6 +1,4 @@
 - main:
-  - heading "Glossy sky and grass interface" [level=1]
-  - paragraph: Wet-looking glossy controls and rounded glass panels float on a bright sky with a strip of grass, in friendly sky-dark type.
   - heading "Rest" [level=2]
   - paragraph: "One work screen on a sky: a glass card, a glossy button, a green bar."
   - text: Invoice 1041 Draft Client

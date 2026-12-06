@@ -1,6 +1,4 @@
 - main:
-  - heading "CSS Grid layout" [level=1]
-  - paragraph: Grid lays out boxes in rows and columns at once, with named areas. The amber lines are the gap between the tracks. The same five areas take three forms.
   - heading "At 1280 px" [level=2]
   - paragraph:
     - code: "grid-template-columns: 12rem 1fr 10rem"

@@ -48,7 +48,7 @@ function MiniSheet({
       <div className={SAMPLE_GROUP_CLASS}>
         {/* A sheet whose opener is its title leaves the title line out */}
         {title === undefined ? null : (
-          <p className="px-2 py-1 text-center text-[11px] text-neutral-300">
+          <p className="px-2 py-1 text-center text-[13px] text-neutral-300">
             {title}
           </p>
         )}

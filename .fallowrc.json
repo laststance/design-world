@@ -255,7 +255,13 @@
       },
       {
         "name": "specimen-guards",
-        "patterns": ["specimens/real-names.test.ts"]
+        "patterns": [
+          "specimens/code-samples.test.ts",
+          "specimens/machine-measures.test.ts",
+          "specimens/real-names.test.ts",
+          "specimens/shown-words.ts",
+          "specimens/specimen-spelling.test.ts"
+        ]
       },
       {
         "name": "specimens",

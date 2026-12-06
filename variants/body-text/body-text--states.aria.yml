@@ -1,6 +1,4 @@
 - main:
-  - heading "Body text" [level=1]
-  - paragraph: The main reading text of a page. Size, line height and line length decide how easy it is to read.
   - heading "16px / 1.5" [level=2]
   - paragraph: "font-size: 1rem; line-height: 1.5"
   - paragraph: Open invoices are listed by due date. Overdue rows move to the top, so the team can send a reminder early.

@@ -1,6 +1,4 @@
 - main:
-  - heading "Footer" [level=1]
-  - paragraph: "The closing region of a page: the second tier of links, the legal line and the settings that must exist but should not compete with the content. The links stand as rows with 44 px targets and each group of links is a named navigation. The site and its words are made up."
   - heading "Full footer" [level=2]
   - paragraph: Northquay Ferries
   - paragraph: Crossings, quays and timetables (made up).

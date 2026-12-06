@@ -1,5 +1,7 @@
 import type { ReactElement } from 'react'
 
+import { ArrowIcon } from '../shared/popup-icons.tsx'
+
 import {
   CELL_CLASS,
   CELL_HEADING_CLASS,
@@ -37,7 +39,10 @@ export function Poses(): ReactElement {
           <Track>
             <span className={GHOST_CLASS} />
             <Icon name="wind-up-pose" placeClass={POSE_PLACE_CLASS.windUp} />
-            <span className={MARK_CLASS}>← 14 px</span>
+            <span className={MARK_CLASS}>
+              <ArrowIcon className="size-3.5" direction="left" />
+              14 px
+            </span>
           </Track>
           <figcaption className={POSE_CAPTION_CLASS}>
             <strong className={POSE_NAME_CLASS}>1 Wind-up.</strong> A small move

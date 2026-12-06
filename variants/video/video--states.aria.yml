@@ -1,6 +1,4 @@
 - main:
-  - heading "Video player in nine states" [level=1]
-  - paragraph: "A drawn player: picture, one main button, a bar and a time. Each state names itself in words."
   - checkbox "Play"
   - text: Play
   - paragraph: Check Play to turn the ring and the bar. If your device asks for less motion, they stay still.

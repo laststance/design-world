@@ -1,6 +1,4 @@
 - main:
-  - heading "Check your answers before you send your application" [level=1]
-  - paragraph: "The last page of a made-up form. Every answer stands under its question with a Change link. Press a Change link to see where it would take the reader: the answer stays where it is, and a panel at the foot of the window says where the link leads."
   - region "Applicant":
     - heading "Applicant" [level=2]
     - term: Full name

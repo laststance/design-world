@@ -1,6 +1,4 @@
 - main:
-  - heading "Dividers" [level=1]
-  - paragraph: Four kinds of rule between real controls.
   - heading "Horizontal" [level=2]
   - button "Account"
   - separator

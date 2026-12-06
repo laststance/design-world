@@ -1,6 +1,6 @@
 import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
-import { useId } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
 
 import {
@@ -34,6 +34,35 @@ interface RadioRowProps<Value extends string> {
 }
 
 /**
+ * The classes that stack the choices of a {@link RadioRow} in one column while the group is `data-stacked`: the choices
+ * keep their own width, and the track takes the corner of a row of 54px (27px) so that a column of pills is a rounded box and
+ * no oval.
+ */
+const STACKED_GROUP_CLASS =
+  'data-stacked:flex-col data-stacked:items-start data-stacked:rounded-[27px]'
+
+/**
+ * Tells how wide the choices of a group are in one row: the width of each choice, the gaps between them, and the group's own
+ * padding and edge.
+ *
+ * @param group - The element of the group, whatever way its choices stand now.
+ * @returns The width in px of the one row that would hold every choice, 0 where the page has no layout (a test's document).
+ */
+function widthOfOneRow(group: HTMLElement): number {
+  const choices = Array.from(
+    group.querySelectorAll<HTMLElement>('[role="radio"]'),
+  )
+  const style = getComputedStyle(group)
+  const gaps = (Number.parseFloat(style.columnGap) || 0) * (choices.length - 1)
+  const frame =
+    (Number.parseFloat(style.paddingLeft) || 0) +
+    (Number.parseFloat(style.paddingRight) || 0) +
+    (Number.parseFloat(style.borderLeftWidth) || 0) +
+    (Number.parseFloat(style.borderRightWidth) || 0)
+  return choices.reduce((sum, choice) => sum + choice.offsetWidth, frame + gaps)
+}
+
+/**
  * A setting with a few choices, one of them on: the setting's name and a pill of radio buttons. It is a Base UI radio
  * group, so the arrow keys move between the choices and a Tab stops once on it.
  *
@@ -55,15 +84,42 @@ export function RadioRow<Value extends string>({
   isCompact = false,
 }: RadioRowProps<Value>): ReactElement {
   const labelId = useId()
+  const rowRef = useRef<HTMLDivElement>(null)
+  const groupRef = useRef<HTMLDivElement>(null)
+  const [isStacked, setIsStacked] = useState(false)
+  // A set of choices stands in one row or in one column, never two and one: the group stacks where the row cannot hold it
+  useLayoutEffect(() => {
+    const row = rowRef.current
+    const group = groupRef.current
+    // Nothing to measure before the elements stand
+    if (row === null || group === null) {
+      return undefined
+    }
+    const measure = (): void => {
+      setIsStacked(widthOfOneRow(group) > row.clientWidth)
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(row)
+    // A choice that changes width (a face that loads) asks again
+    for (const choice of group.querySelectorAll('[role="radio"]')) {
+      observer.observe(choice)
+    }
+    return (): void => {
+      observer.disconnect()
+    }
+  }, [choices])
   return (
-    <div className={RADIO_ROW_CLASS}>
+    <div className={RADIO_ROW_CLASS} ref={rowRef}>
       <span className={RADIO_LABEL_CLASS} id={labelId}>
         {label}
       </span>
       <RadioGroup
         aria-labelledby={labelId}
-        className={RADIO_GROUP_CLASS}
+        className={`${RADIO_GROUP_CLASS} ${STACKED_GROUP_CLASS}`}
+        data-stacked={isStacked ? '' : undefined}
         onValueChange={onChange}
+        ref={groupRef}
         value={value}
       >
         {choices.map((choice) => (

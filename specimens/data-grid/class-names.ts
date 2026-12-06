@@ -23,7 +23,7 @@ export const FILTER_CLASS =
 
 /** A toolbar button that stays pressed while its setting is on (`aria-pressed`, `aria-expanded`). */
 export const TOGGLE_BUTTON_CLASS =
-  'relative inline-flex h-9 shrink-0 any-pointer-coarse:h-11 items-center justify-center gap-2 rounded-md border border-white/15 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:bg-white/20 disabled:cursor-default disabled:border-dashed disabled:text-neutral-400 disabled:hover:bg-white/5 disabled:active:bg-white/5 aria-pressed:border-white/60 aria-pressed:bg-white/20 aria-pressed:hover:bg-white/25 aria-pressed:active:bg-white/30 aria-expanded:border-white/60 aria-expanded:bg-white/20 aria-expanded:hover:bg-white/25 aria-expanded:active:bg-white/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'relative inline-flex h-10 shrink-0 any-pointer-coarse:h-11 items-center justify-center gap-2 rounded-md border border-white/15 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:bg-white/20 disabled:cursor-default disabled:border-dashed disabled:text-neutral-400 disabled:hover:bg-white/5 disabled:active:bg-white/5 aria-pressed:border-white/60 aria-pressed:bg-white/20 aria-pressed:hover:bg-white/25 aria-pressed:active:bg-white/30 aria-expanded:border-white/60 aria-expanded:bg-white/20 aria-expanded:hover:bg-white/25 aria-expanded:active:bg-white/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The list of columns that can be hidden: a panel of rows, each a label of a check box. */
 export const COLUMNS_PANEL_CLASS =
@@ -105,7 +105,7 @@ export const EDITOR_BOX_CLASS =
 
 /** The mark beside a refused value: a word that stands in for the rose of the line, so that colour is never alone. */
 export const ERROR_MARK_CLASS =
-  'pointer-events-none absolute top-1 right-1.5 rounded-sm bg-rose-400 px-1 text-[0.625rem] leading-4 font-bold text-neutral-950'
+  'pointer-events-none absolute top-1 right-1.5 rounded-sm bg-rose-400 px-1 text-[13px] leading-4 font-bold text-neutral-950'
 
 /** The drawn box of a check box: 20 px, filled and marked when checked or mixed. */
 export const BOX_CLASS =

@@ -1,6 +1,4 @@
 - main:
-  - heading "Audio description" [level=1]
-  - paragraph: Some of a video is only ever shown. Audio description is a second narration, fitted into the silences, that says it out loud. Choose an alternative to see what it gives a viewer for the same moment.
   - heading "One moment, three alternatives" [level=2]
   - paragraph: "On screen: a bar chart that rises to eighty percent. The presenter says only that this is the first result."
   - group "Alternative":

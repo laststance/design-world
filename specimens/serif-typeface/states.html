@@ -1,4 +1,8 @@
-<main class="sp" id="sp-top">
+<main
+  class="sp"
+  id="sp-top"
+  data-machine-face="the page is about serif faces, which the page does not serve: it shows the machine's own serif"
+>
   <h1>Serif typeface</h1>
   <p class="lead">
     Letters with small finishing strokes, called serifs, at the ends of their
@@ -56,17 +60,17 @@
         <div class="opts">
           <label class="opt"
             ><input type="radio" name="sr" id="sr-16" checked /><span
-              >16 px</span
+              >16&nbsp;px</span
             ></label
           >
           <label class="opt"
             ><input type="radio" name="sr" id="sr-18" /><span
-              >18 px</span
+              >18&nbsp;px</span
             ></label
           >
           <label class="opt"
             ><input type="radio" name="sr" id="sr-20" /><span
-              >20 px</span
+              >20&nbsp;px</span
             ></label
           >
         </div>
@@ -76,7 +80,7 @@
         later, and the file moved to the archive. Each task in the project now
         shows a clear owner and a due date.
       </p>
-      <p class="note">Body text set in a serif stays at 16 px or more.</p>
+      <p class="note">Body text set in a serif stays at 16&nbsp;px or more.</p>
     </section>
   </div>
 </main>
@@ -327,5 +331,12 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
+     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+  .sp .opts > label.opt {
+    flex: 0 1 calc((311px - 100%) * 999);
+    min-width: max-content;
   }
 </style>

@@ -2,8 +2,13 @@ import { readdirSync, readFileSync } from 'node:fs'
 
 import { VARIANT } from '../../lib/schemas.ts'
 import type { VariantData } from '../../lib/schemas.ts'
-import { narrowWindowOf, specimenWindowOf } from '../../lib/specimen-window.ts'
-import type { SpecimenWindow } from '../../lib/specimen-window.ts'
+import {
+  narrowStillContextOf,
+  narrowWindowOf,
+  ownStillContextOf,
+  specimenWindowOf,
+} from '../../lib/specimen-window.ts'
+import type { SpecimenWindow, StillContext } from '../../lib/specimen-window.ts'
 
 /** The folder of the variants' files. */
 const VARIANTS_ROOT = new URL('../../variants/', import.meta.url)
@@ -15,6 +20,8 @@ export interface CommittedRecording {
   /** The specimen page's address in the state the recording shows. */
   readonly address: string
   readonly window: SpecimenWindow
+  /** What the browser is when the recording is taken or read: a mouse for a variant's own window, a phone's touch screen for a phone's stage. */
+  readonly context: StillContext
 }
 
 /**
@@ -55,8 +62,9 @@ export function recordedVariants(): VariantData[] {
 export function recordingAtOwnWindow(variant: VariantData): CommittedRecording {
   return {
     path: `variants/${variant.entry}/${variant.id}`,
-    address: `/specimens/${variant.id}?state=${variant.stillState}`,
+    address: `/specimens/${variant.id}?state=${variant.stillState}&framed=1`,
     window: specimenWindowOf(variant.platform),
+    context: ownStillContextOf(variant.platform),
   }
 }
 
@@ -79,6 +87,7 @@ export function stillRecordings(variant: VariantData): CommittedRecording[] {
       ...own,
       path: `${own.path}.narrow`,
       window: narrowWindowOf(variant.platform),
+      context: narrowStillContextOf(variant.platform),
     },
   ]
 }

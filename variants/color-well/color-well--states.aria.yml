@@ -1,20 +1,18 @@
 - main:
-  - heading "Color well" [level=1]
-  - paragraph: A small control painted with the color it holds. Pressing it opens a color picker, and it repaints as the color changes.
   - heading "Rest" [level=2]
-  - paragraph: A real color well. Press the square to open your browser's picker and change the paint.
-  - textbox "Fill color": "#7cb7ff"
-  - text: Fill color
+  - paragraph: A real colour well. Press the square to open your browser's picker and change the paint.
+  - textbox "Fill colour": "#7cb7ff"
+  - text: Fill colour
   - heading "Hover" [level=2]
   - paragraph: The frame brightens under the pointer. The second well holds it on.
-  - textbox "Fill color": "#7cb7ff"
-  - text: Fill color
+  - textbox "Fill colour": "#7cb7ff"
+  - text: Fill colour
   - textbox "Hover held on": "#ffcf70"
   - text: Hover held on
   - heading "Focus" [level=2]
   - paragraph: Tab to the first well for the real ring. The second holds it on.
-  - textbox "Text color": "#7ee2a8"
-  - text: Text color
+  - textbox "Text colour": "#7ee2a8"
+  - text: Text colour
   - textbox "Focus held on": "#7ee2a8"
   - text: Focus held on
   - heading "Pressed" [level=2]
@@ -31,5 +29,5 @@
   - paragraph: The same control drawn three ways.
   - heading "Disabled" [level=2]
   - paragraph: Dimmed and dashed. It takes no focus and opens nothing.
-  - textbox "Fill color" [disabled]: "#7cb7ff"
-  - text: Fill color
+  - textbox "Fill colour" [disabled]: "#7cb7ff"
+  - text: Fill colour

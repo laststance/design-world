@@ -4,7 +4,7 @@
     The short last line of a paragraph, often a single word, stranded at the top
     of the next column or page. Other books swap this word with orphan; this
     page follows its sources. The column samples are drawn by hand, because
-    browsers differ in how far they honour <code>widows</code>.
+    browsers differ in how far they honour <code class="whole">widows</code>.
   </p>
   <div class="grid">
     <section class="cell">
@@ -105,14 +105,16 @@
     </section>
     <section class="cell">
       <h2 class="state">The fixes, cheapest first</h2>
-      <code class="markup"
-        >of&amp;nbsp;toast. text-wrap: pretty; text-wrap: balance; widows:
-        2;</code
-      >
+      <pre class="markup"><code>of&amp;nbsp;toast.
+text-wrap: pretty;
+text-wrap: balance;
+widows: 2;</code></pre>
       <p class="note">
-        A no-break space binds the last words. <code>text-wrap: pretty</code>
+        A no-break space binds the last words.
+        <code class="whole">text-wrap: pretty</code>
         asks the browser to avoid a short last line and
-        <code>balance</code> evens out a short heading. <code>widows</code>
+        <code class="whole">balance</code> evens out a short heading.
+        <code class="whole">widows</code>
         sets the minimum for columns and pages. Do not distort the paragraph to
         save one word.
       </p>
@@ -154,6 +156,7 @@
   }
   .sp .grid {
     display: grid;
+    align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   }
@@ -208,7 +211,7 @@
     column-gap: 16px;
     height: 120px;
     overflow: hidden;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 20px;
     white-space: nowrap;
   }
@@ -236,7 +239,7 @@
     grid-template-columns: 1fr 1fr;
     gap: 16px;
     padding: 0 8px;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1.3;
     color: #b3b3b3;
   }
@@ -252,5 +255,13 @@
     max-width: 100%;
     font-size: 0.875rem;
     line-height: 1.4;
+  }
+
+  /* A short piece of code stays whole: it moves to the next line before it breaks in the middle of a name, and breaks
+     only where it is wider than the line itself. */
+  .sp code.whole {
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 </style>

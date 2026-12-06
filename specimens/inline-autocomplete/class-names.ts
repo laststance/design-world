@@ -19,6 +19,14 @@ export const LEAD_CLASS = 'text-sm text-neutral-300'
 export const FIELD_BOX_CLASS = 'relative w-full max-w-xl'
 
 /**
+ * The room round the field box: it keeps the height of the longest list under the field (the field's 46px, the 4px gap,
+ * then eight rows of 40px with a mouse or 46px under a finger, the list's 4px padding and 1px edge on each side and its
+ * 22px note), so that the list the page arrives with covers nothing of the States key under it and the key does not move
+ * when the list grows or shuts (the visual scan of production, `v1-scan-P03-4`).
+ */
+export const LIST_ROOM_CLASS = 'min-h-[402px] any-pointer-coarse:min-h-[450px]'
+
+/**
  * The field's ground and border. The text of the field stays the browser's own; behind it the mirror paints the
  * selection, so the guess shows even while the field has no focus.
  */

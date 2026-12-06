@@ -189,7 +189,6 @@ export function NoticeKey(): ReactElement {
   return (
     <StateKeyList
       intro="The window above is the real thing. Each look of the bell and its panel is held still here and named."
-      layout="samples-above"
       states={NAMED_STATES}
     />
   )

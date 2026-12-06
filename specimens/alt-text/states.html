@@ -274,7 +274,7 @@
     border-radius: 4px 4px 0 0;
     background: #7cb7ff;
     color: #0a0a0a;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 700;
     line-height: 1.2;
   }
@@ -336,5 +336,12 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
+     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+  .sp .row > label.pick {
+    flex: 0 1 calc((419px - 100%) * 999);
+    min-width: max-content;
   }
 </style>

@@ -1,6 +1,4 @@
 - main:
-  - heading "Accessible name" [level=1]
-  - paragraph: The name a screen reader says for a control. It comes from the control’s text, its label or an aria-label, and it must hold the words people see.
   - heading "Icon button (no name)" [level=2]
   - paragraph: A drawn X with no name. A screen reader says only “button”, so nobody learns what it does. This one is a drawing, not a live control.
   - paragraph: "Says: “button”"

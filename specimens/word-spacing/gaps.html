@@ -2,8 +2,8 @@
   <h1>Word spacing</h1>
   <p class="lead">
     The width of the gaps between words. A font draws its own word space, and
-    <code>word-spacing</code> adds to it. In the samples every gap is tinted
-    amber, so that its width can be seen.
+    <code class="whole">word-spacing</code> adds to it. In the samples every gap
+    is tinted amber, so that its width can be seen.
   </p>
   <div class="grid">
     <section class="cell">
@@ -291,6 +291,7 @@
   }
   .sp .grid {
     display: grid;
+    align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   }
@@ -320,7 +321,7 @@
     overflow-wrap: anywhere;
   }
   .sp .val {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1.3;
     color: #b3b3b3;
     overflow-wrap: anywhere;
@@ -437,5 +438,13 @@
   .sp .fit.clip .t {
     height: 4.2em;
     overflow: hidden;
+  }
+
+  /* A short piece of code stays whole: it moves to the next line before it breaks in the middle of a name, and breaks
+     only where it is wider than the line itself. */
+  .sp code.whole {
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 </style>

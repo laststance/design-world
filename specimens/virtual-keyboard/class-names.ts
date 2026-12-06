@@ -27,7 +27,7 @@ export const ATTRIBUTE_LINE_CLASS = 'text-xs text-neutral-300'
 
 /** One attribute as code: a quiet chip. */
 export const ATTRIBUTE_CODE_CLASS =
-  'rounded bg-white/10 px-1.5 py-0.5 font-mono text-[0.75rem] text-neutral-100'
+  'rounded bg-white/10 px-1.5 py-0.5 font-mono text-[13px] text-neutral-100'
 
 /** The place the keyboard is raised in: under the fields, on a darker panel. It keeps its height whether raised or put away. */
 export const KEYBOARD_ZONE_CLASS =

@@ -1,6 +1,4 @@
 - main:
-  - heading "Chart description" [level=1]
-  - paragraph: The same bar chart three ways. A person who cannot see it needs the main point in words and the figures in a table. Open the table with Enter or Space.
   - heading "Picture only" [level=2]
   - paragraph: "This is what a screen reader meets: nothing it can say. There is no name and no figure, so the chart is lost to the reader."
   - heading "With a summary" [level=2]

@@ -105,7 +105,7 @@
     <section class="cell">
       <h2 class="state">Small, in a file row</h2>
       <p class="note">
-        A 24 px ring leads each row; the percentage stays in text.
+        A 24&nbsp;px ring leads each row; the percentage stays in text.
       </p>
       <ul class="files">
         <li>
@@ -445,12 +445,11 @@
     gap: 8px;
   }
   .sp .rows {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 8px;
   }
   .sp .rows .opt {
-    justify-self: stretch;
     gap: 8px;
     padding: 0 8px;
     white-space: nowrap;

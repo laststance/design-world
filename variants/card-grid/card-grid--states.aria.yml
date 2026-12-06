@@ -1,6 +1,4 @@
 - main:
-  - heading "Card grid" [level=1]
-  - paragraph: Cards of equal width sit in rows and columns. The amber lines are the gap, the same in both directions. The grid drops to fewer columns as the width shrinks.
   - heading "At 1280 px" [level=2]
   - paragraph: "3 columns · gap: 16px"
   - heading "At 768 px" [level=2]

@@ -1,6 +1,4 @@
 - main:
-  - heading "Curves named by their job" [level=1]
-  - paragraph: "An easing token gives a curve a role: arriving, leaving, moving in place or answering a press. Each curve is drawn with time across and distance up, and one dot runs it. The names and numbers are this page's own."
   - heading "Run all curves" [level=2]
   - checkbox "Run all dots"
   - text: Run all dots

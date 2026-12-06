@@ -1,6 +1,4 @@
 - main:
-  - heading "APCA" [level=1]
-  - paragraph: A perceptual contrast algorithm proposed for WCAG 3. It scores a text and background pair as one signed number, Lc, and reads that number against the size and weight of the text. Every value below is computed from the colours shown beside it.
   - heading "The ratio is symmetric, Lc is not" [level=2]
   - paragraph: Aa Field notes
   - paragraph:

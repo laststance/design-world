@@ -1,6 +1,4 @@
 - main:
-  - heading "Spring animation" [level=1]
-  - paragraph: Motion set by stiffness, damping and mass instead of a duration, so the element can overshoot and settle. Nothing moves until you press Release.
   - heading "Rest" [level=2]
   - paragraph: "The ball waits at the left. Pick a setting, then tick Release: the ball is let go toward the dashed target and settles. Untick to pull it back."
   - group "Setting":

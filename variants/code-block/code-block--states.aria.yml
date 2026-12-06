@@ -1,6 +1,4 @@
 - main:
-  - heading "Code block" [level=1]
-  - paragraph: Seven forms of one box of fixed-width code. Press Tab to reach the boxes that scroll.
   - heading "Default" [level=2]
   - paragraph: Fixed-width text; spaces and line breaks are kept.
   - region "Default sample":

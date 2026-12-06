@@ -1,12 +1,10 @@
 - main:
-  - heading "Blog post" [level=1]
-  - paragraph: The usual regions of a blog post, drawn as a wireframe at three widths. Each region has its name written in it.
   - heading "at 1280 px" [level=2]
   - text: "Headline Byline: author, date Picture Body text Related post Related post Related post"
   - paragraph: Body keeps one reading column. Related posts sit three across at the end.
   - heading "at 768 px" [level=2]
   - text: "Headline Byline: author, date Picture Body text Related post Related post Related post"
-  - paragraph: The body column widens. Related posts sit two across, and the third wraps.
+  - paragraph: The body column widens. Related posts stay three across, narrower.
   - heading "at 390 px" [level=2]
   - text: "Headline Byline: author, date Picture Body text Related post Related post Related post"
   - paragraph: Everything stacks in reading order. Related posts sit one under the other.

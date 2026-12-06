@@ -1,6 +1,4 @@
 - main:
-  - heading "Cap height" [level=1]
-  - paragraph: The height of a capital letter above the baseline, and the edge that designers mean when they ask for text to line up flush. It is shorter than the box that CSS draws around a line, which is why boxes that look aligned are not.
   - heading "Measured on a flat capital" [level=2]
   - img "The capitals H and E drawn large, with ruler lines at the cap height and at the baseline": HE cap height baseline
   - paragraph: "The measurement is taken from flat capitals such as H and E: from the baseline to their top edge, 0.7 em in this face. Round capitals like O are drawn a few units taller so that they do not look short, so they are not the ones measured."

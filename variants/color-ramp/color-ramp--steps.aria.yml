@@ -1,6 +1,4 @@
 - main:
-  - heading "Color ramp" [level=1]
-  - paragraph: One hue drawn at a fixed series of lightness steps, numbered so that the same step has the same job in every hue. Pick a hue and use the same step numbers for the same jobs.
   - group "Hue of the ramp":
     - text: Hue of the ramp
     - radio "Slate" [checked]

@@ -1,6 +1,4 @@
 - main:
-  - 'heading "HUD panel: a settings column beside the content" [level=1]'
-  - paragraph: The larger transcript window keeps its settings in a column beside the content, so a change can be judged on the content itself.
   - heading "Rest" [level=2]
   - paragraph: "The transcript window has its own settings button. Press it: a column of settings opens beside the conversation, so a change can be judged against the text it changes. Press it again, and the column folds away."
   - group "Transcript window":

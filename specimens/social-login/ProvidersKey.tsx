@@ -159,7 +159,6 @@ export const ProvidersKey = memo(function ProvidersKey(): ReactElement {
   return (
     <StateKeyList
       intro="Every look of the dialog, held still and named. Press Log in to open it, press a provider to watch the hand-off, and choose Refuses first to see the refusal."
-      layout="stacked"
       states={NAMED_STATES}
     />
   )

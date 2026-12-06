@@ -1,6 +1,4 @@
 - main:
-  - heading "Baseline" [level=1]
-  - paragraph: The invisible line that most letters sit on, and the line every other vertical measure of a typeface is counted from. The eye judges whether two pieces of text share a line by their baselines, not by their boxes.
   - heading "The line the letters stand on" [level=2]
   - 'img "The letters H, g and y drawn large, with a thick ruler line at the baseline: the H stands on it and the tails of g and y hang below it down to the descender line"': Hgy x-height baseline descender
   - paragraph: Almost every letter stands on the amber line. The tails of g, p, y and j hang below it, and round letters such as o dip a hair under it so that they do not look as if they float.

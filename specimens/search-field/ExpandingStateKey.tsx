@@ -96,9 +96,12 @@ const NAMED_STATES: readonly NamedState[] = [
  */
 export function ExpandingStateKey(): ReactElement {
   return (
-    <StateKeyList
-      intro="Each look the header takes, held still. The live header above is the real thing."
-      states={NAMED_STATES}
-    />
+    // Four states stand two and two from 1024 px, never three and one (the shared key stands three in a row there)
+    <div className="lg:[&_ul]:grid-cols-2">
+      <StateKeyList
+        intro="Each look the header takes, held still. The live header above is the real thing."
+        states={NAMED_STATES}
+      />
+    </div>
   )
 }

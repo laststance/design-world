@@ -1,6 +1,4 @@
 - main:
-  - heading "Card flip" [level=1]
-  - paragraph: One card, two faces, turned about its own middle. Press the card, or use the switch under it, to see the back. The face that is turned away is not drawn, and once the turn is over it is not read either.
   - heading "Flashcard" [level=2]
   - text: Question At what temperature does water boil at sea level?
   - checkbox "Question At what temperature does water boil at sea level? Show the back"

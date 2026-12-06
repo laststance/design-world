@@ -1,6 +1,4 @@
 - main:
-  - heading "Visibility of system status" [level=1]
-  - paragraph: The page says what it is doing, right after a press. The same upload in four states.
   - checkbox "Play"
   - text: Play
   - heading "Idle" [level=2]

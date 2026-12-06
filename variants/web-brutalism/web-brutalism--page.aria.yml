@@ -1,6 +1,4 @@
 - main:
-  - heading "Web brutalism" [level=1]
-  - paragraph: "A page left raw: system type, plain blue links, bare borders, no radii and no decoration, with the content in source order. A made-up notebook page wears it, and each state of its link, button and field is named below."
   - heading "The page" [level=2]
   - paragraph: "Nothing here is drawn to look raw: the page is only headings, lists, a table and a form. Focus, hover and links all behave as the browser's defaults would."
   - heading "Odd Jobs Notebook" [level=3]

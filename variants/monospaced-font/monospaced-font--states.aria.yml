@@ -1,6 +1,4 @@
 - main:
-  - heading "Monospaced font" [level=1]
-  - paragraph: Every character takes the same width, so columns of text line up. A row of "iiii" ends where a row of "mmmm" ends.
   - heading "Monospace" [level=2]
   - paragraph:
     - code: "font-family: ui-monospace, monospace"

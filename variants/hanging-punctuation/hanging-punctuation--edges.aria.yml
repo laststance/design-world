@@ -1,6 +1,4 @@
 - main:
-  - heading "Hanging punctuation" [level=1]
-  - paragraph: Quotes, hyphens and other light marks sit outside the text column so that the edge of the text reads as straight. The orange line marks the edge of the column in each sample.
   - 'heading "Not hung: the quote dents the edge" [level=2]'
   - paragraph: “Nobody told us the lamp was broken until the evening, and by then the whole house had learned to read by the window,” she wrote in the margin of the ledger.
   - paragraph: The mark takes the first spot in the line, so the first letter starts a few points to the right of every other first letter.
@@ -11,7 +9,7 @@
     - text: on the paragraph that starts with the mark pushes it into the margin. The first letter lands on the edge, and it works in every browser.
   - heading "The property, with the same result everywhere" [level=2]
   - paragraph: “Nobody told us the lamp was broken until the evening, and by then the whole house had learned to read by the window,” she wrote in the margin of the ledger.
-  - code: "hanging-punctuation: first; @supports not (hanging-punctuation: first) { text-indent: -0.4em; }"
+  - code: "hanging-punctuation: first; /* where it is missing: */ text-indent: -0.4em;"
   - paragraph: The property is only in one browser today. Where it is missing, the negative indent draws the same hang, so this cell looks the same in every browser.
   - heading "Bullets hang the same way" [level=2]
   - paragraph: Marker inside the text

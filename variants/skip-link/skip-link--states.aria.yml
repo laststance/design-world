@@ -1,6 +1,4 @@
 - main:
-  - 'heading "Skip link: hidden, then focused" [level=1]'
-  - paragraph: The link is the first stop for Tab. It stays out of sight until it has focus, then it jumps past the menu.
   - heading "Hidden (press Tab here)" [level=2]
   - link "Skip to main content":
     - /url: "#sp-main"

@@ -1,6 +1,4 @@
 - main:
-  - heading "App icons" [level=1]
-  - paragraph: One made-up icon for a made-up tide table app, Kelpwick. The maker draws square layers; the system applies the mask and the look. Change the look and the mask, and turn the guides on.
   - 'heading "Try it: look, mask and guides" [level=2]'
   - group "Look":
     - text: Look

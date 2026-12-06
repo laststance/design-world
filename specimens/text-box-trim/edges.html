@@ -13,9 +13,10 @@
         <p class="line">Quarterly summary</p>
       </div>
       <p class="note">
-        A 1.5 line height leaves 0.4 em of empty box above the capitals (blue
-        line) and 0.4 em below the baseline (amber line): 0.15 em of leading
-        plus 0.25 em that the face reserves above and below its letters.
+        A 1.5 line height leaves 0.4&nbsp;em of empty box above the capitals
+        (blue line) and 0.4&nbsp;em below the baseline (amber line):
+        0.15&nbsp;em of leading plus 0.25&nbsp;em that the face reserves above
+        and below its letters.
       </p>
     </section>
     <section class="cell">
@@ -24,9 +25,9 @@
         <p class="line">Quarterly summary</p>
       </div>
       <p class="note">
-        The older way: a negative margin of 0.4 em at each end, worked out from
-        the font's metrics, so the box is exactly the height of the capitals.
-        The tail of the y hangs below the box, as it should.
+        The older way: a negative margin of 0.4&nbsp;em at each end, worked out
+        from the font's metrics, so the box is exactly the height of the
+        capitals. The tail of the y hangs below the box, as it should.
       </p>
     </section>
     <section class="cell wide">
@@ -36,36 +37,39 @@
       </div>
       <p class="which">
         <span class="no"
-          >This browser does not know <code>text-box</code> yet, so the block
-          above is the drawn one from the cell before.</span
+          >This browser does not know <code class="whole">text-box</code> yet,
+          so the block above is the drawn one from the cell before.</span
         >
         <span class="yes"
-          >This browser reads <code>text-box</code>: the block above is trimmed
-          by the property itself, with no margin at all.</span
+          >This browser reads <code class="whole">text-box</code>: the block
+          above is trimmed by the property itself, with no margin at all.</span
         >
       </p>
       <p class="note">
         Where it is supported,
-        <code>text-box: trim-both cap alphabetic</code> does the same cut.
-        <code>text-box-trim</code> says which ends to cut
-        (<code>trim-start</code>, <code>trim-end</code>, <code>trim-both</code>)
-        and <code>text-box-edge</code> says where to cut to. The result is the
-        same box, and it follows the font without any number written by hand.
+        <code class="whole">text-box: trim-both cap alphabetic</code> does the
+        same cut. <code class="whole">text-box-trim</code> says which ends to
+        cut (<code class="whole">trim-start</code>,
+        <code class="whole">trim-end</code>,
+        <code class="whole">trim-both</code>) and
+        <code class="whole">text-box-edge</code> says where to cut to. The
+        result is the same box, and it follows the font without any number
+        written by hand.
       </p>
     </section>
     <section class="cell wide">
       <h2 class="state">Where to cut to: three values of text-box-edge</h2>
       <div class="edges">
         <div class="edge">
-          <code>text alphabetic</code>
+          <code class="whole">text alphabetic</code>
           <div class="trim e-text"><p class="line">Hand</p></div>
         </div>
         <div class="edge">
-          <code>cap alphabetic</code>
+          <code class="whole">cap alphabetic</code>
           <div class="trim e-cap"><p class="line">Hand</p></div>
         </div>
         <div class="edge">
-          <code>ex alphabetic</code>
+          <code class="whole">ex alphabetic</code>
           <div class="trim e-ex"><p class="line">Hand</p></div>
         </div>
       </div>
@@ -95,10 +99,10 @@
         </div>
       </div>
       <p class="note">
-        Both buttons have 16 px of padding. On the left the label's box adds 0.4
-        em, so the letters sit 24 px from the top edge and 16 px from the sides.
-        On the right the box hugs the letters and the padding is the space that
-        is seen.
+        Both buttons have 16&nbsp;px of padding. On the left the label's box
+        adds 0.4&nbsp;em, so the letters sit 24&nbsp;px from the top edge and
+        16&nbsp;px from the sides. On the right the box hugs the letters and the
+        padding is the space that is seen.
       </p>
     </section>
     <section class="cell">
@@ -337,7 +341,7 @@
     max-width: 15rem;
   }
   .sp .mini {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1.3;
     color: #b3b3b3;
   }
@@ -352,5 +356,13 @@
   }
   .sp .trim .body {
     margin-block: -0.4em;
+  }
+
+  /* A short piece of code stays whole: it moves to the next line before it breaks in the middle of a name, and breaks
+     only where it is wider than the line itself. */
+  .sp code.whole {
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 </style>

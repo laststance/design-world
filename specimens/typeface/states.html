@@ -1,4 +1,8 @@
-<main class="sp" id="sp-top">
+<main
+  class="sp"
+  id="sp-top"
+  data-machine-face="the page is about the serif, sans-serif and monospace families of a machine, and shows each as the machine draws it"
+>
   <h1>Typeface</h1>
   <p class="lead">
     The overall look of the letters. The same words take a different voice in
@@ -278,5 +282,12 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
+     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+  .sp .opts > label.opt {
+    flex: 0 1 calc((377px - 100%) * 999);
+    min-width: max-content;
   }
 </style>

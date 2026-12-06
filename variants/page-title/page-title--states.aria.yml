@@ -1,6 +1,4 @@
 - main:
-  - heading "Page title" [level=1]
-  - paragraph: The page title is the name in the browser tab. The first tab changes with the page you pick. Then one kept case and two broken cases.
   - group "Open a page":
     - text: Open a page
     - radio "Invoices" [checked]

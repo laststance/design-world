@@ -22,7 +22,7 @@ export const LINE_CLASS =
 
 /** The same line on a sample of the state key. */
 export const SAMPLE_LINE_CLASS =
-  'font-mono text-sm leading-tight font-semibold text-neutral-50'
+  'font-mono text-[13px] leading-tight font-semibold text-neutral-50'
 
 /** The letters of the line, side by side, wrapping where the line is too long for the screen. */
 export const CELLS_CLASS = 'flex flex-wrap'
@@ -32,7 +32,7 @@ export const CELLS_CLASS = 'flex flex-wrap'
  * settled one is bright, so that the churn that is still going is told from the text that is already there.
  */
 export const CELL_CLASS =
-  'inline-block w-[1ch] text-center whitespace-pre data-[settled=false]:text-neutral-500'
+  'inline-block w-[0.6em] text-center whitespace-pre data-[settled=false]:text-neutral-500'
 
 /** The group of phrases the reader picks one from. */
 export const PICKER_CLASS = 'flex flex-wrap items-center gap-2'

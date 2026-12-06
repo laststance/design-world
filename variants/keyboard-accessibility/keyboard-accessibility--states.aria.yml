@@ -1,6 +1,4 @@
 - main:
-  - heading "Keyboard accessibility" [level=1]
-  - paragraph: Every control works with keys alone. Each key below has a real control to try it on.
   - heading "Tab" [level=2]
   - paragraph: Tab moves focus to the next control. Press it and watch the ring.
   - button "Projects"

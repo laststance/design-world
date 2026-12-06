@@ -1,6 +1,4 @@
 - main:
-  - heading "Text columns with rules" [level=1]
-  - paragraph: "One run of text poured into several columns by CSS: it fills the first column, continues at the top of the next, and a heading or a picture can cross or avoid the breaks. The number of columns, the rule between them and the gap are all set on one box."
   - 'heading "Try it: count, rule and gap" [level=2]'
   - group "Columns":
     - text: Columns

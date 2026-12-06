@@ -158,7 +158,6 @@ export const CredentialKey = memo(function CredentialKey(): ReactElement {
   return (
     <StateKeyList
       intro="Every look of a credential block, held still and named. Press Sign in with the boxes empty to see the last of the errors, and open a keypad to see the keys."
-      layout="stacked"
       states={NAMED_STATES}
     />
   )

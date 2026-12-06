@@ -43,7 +43,9 @@ import { PaletteStateKey } from './PaletteStateKey.tsx'
  * chart says in words which palette is in force.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of
- * `donut-chart--palette-menu-with-ramps`. It starts with the menu open on the colourful palette, or shut.
+ * `donut-chart--palette-menu-with-ramps`. It starts with the menu shut over the colourful palette, so that the chart and its
+ * legend are the first thing a reader sees (the visual scan of production, finding `v1-scan-P01-2`: the open menu lay over
+ * the whole ring on a phone); the address `?state=open` starts it with the menu open.
  *
  * @param props - The state the specimen starts in.
  * @returns The page with the chart, the menu and the key of states.

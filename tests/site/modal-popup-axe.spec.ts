@@ -12,7 +12,7 @@ import { axeResultsOf } from './axe-results.ts'
  * point), and `found-search.spec.ts` on the iPhone and the iPad.
  */
 
-/** The page whose menu is open on arrival and whose trigger stood at the first of the five points. */
+/** The page whose menu was open on arrival and whose trigger stood at the first of the five points: it arrives shut now (`?state=open` asks for the open menu). */
 const DONUT_PAGE = '/specimens/donut-chart--palette-menu-with-ramps'
 
 /** The windows a page is read in: the stage's phone, a phone, a tablet and a laptop. */
@@ -47,12 +47,12 @@ async function violationsOf(page: Page): Promise<string[]> {
 
 // Each window in turn, in every project: a mouse in the desktop engines, a finger in the iPhone and the iPad
 for (const size of WINDOWS) {
-  test(`the palette menu of the donut chart has no accessibility violation on arrival with its menu open, and after the palette button is pressed, at ${String(size.width)}px`, async ({
+  test(`the palette menu of the donut chart has no accessibility violation with its menu open from the address (?state=open), and after the palette button is pressed, at ${String(size.width)}px`, async ({
     page,
   }) => {
     // Arrange
     await page.setViewportSize(size)
-    await openDonut(page, '')
+    await openDonut(page, '?state=open')
 
     // Act
     const onArrival = await violationsOf(page)
@@ -68,7 +68,7 @@ for (const size of WINDOWS) {
 }
 
 test(
-  'the palette menu of the donut chart has no accessibility violation on a phone with a touch screen, as the production QA opens it, on arrival and after a tap on the palette button',
+  'the palette menu of the donut chart has no accessibility violation on a phone with a touch screen, as the production QA opens it, with the menu open from the address and after a tap on the palette button',
   { tag: '@chromium' },
   async ({ browser }) => {
     // Arrange
@@ -79,7 +79,7 @@ test(
       deviceScaleFactor: 3,
     })
     const page = await context.newPage()
-    await openDonut(page, '')
+    await openDonut(page, '?state=open')
 
     // Act
     const onArrival = await violationsOf(page)

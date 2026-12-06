@@ -61,6 +61,41 @@ export function builtAddresses(ending: '.html' | '.json' | '.md'): string[] {
 }
 
 /**
+ * The specimens whose own address arrives with nothing open (the variant file says `stillState: "closed"`) but whose
+ * open state holds controls and words that a rule of every page must also measure: the menu of the donut chart, whose
+ * rows are 44px under a finger, which a reader never meets when only the page that arrives shut is opened. Its
+ * `?state=open` address joins the pages of the rules of every page ({@link withOpenStates}).
+ */
+const PAGES_WITH_AN_OPEN_STATE: readonly string[] = [
+  '/specimens/donut-chart--palette-menu-with-ramps',
+]
+
+/**
+ * Adds the open states of {@link PAGES_WITH_AN_OPEN_STATE} to the pages a rule of every page reads: each of those pages
+ * that the rule reads is read again as its `?state=open` address, in the same part order after the pages themselves.
+ *
+ * The specs of the rules that stand on every page (a finger's targets, overflow on a phone, feedback, the Tab walk, the
+ * floor of text and a mouse's targets) call it on the pages they take from {@link builtAddresses}.
+ *
+ * @param addresses - The pages the rule reads, as {@link builtAddresses} lists them (a filtered list is fine).
+ * @returns The same pages, then the open state of each page of them that has one.
+ *
+ * @example
+ * ```ts
+ * withOpenStates(['/specimens/button--states', '/specimens/donut-chart--palette-menu-with-ramps'])
+ * // => ['/specimens/button--states', '/specimens/donut-chart--palette-menu-with-ramps', '/specimens/donut-chart--palette-menu-with-ramps?state=open']
+ * ```
+ */
+export function withOpenStates(addresses: readonly string[]): string[] {
+  return [
+    ...addresses,
+    ...PAGES_WITH_AN_OPEN_STATE.filter((address) =>
+      addresses.includes(address),
+    ).map((address) => `${address}?state=open`),
+  ]
+}
+
+/**
  * Splits the build's pages into the parts that the tests of a rule of every page take: one test opens one part, so a
  * rule of every page is as many tests as the build has parts, and they run side by side.
  *

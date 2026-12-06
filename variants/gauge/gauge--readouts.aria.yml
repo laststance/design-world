@@ -1,6 +1,4 @@
 - main:
-  - heading "Gauge" [level=1]
-  - paragraph: One value on a scale, between the lowest it can be and the highest. The value is also written in words, and the bands are told by a word, not only by a colour.
   - heading "Semicircle with a needle" [level=2]
   - paragraph: "Server room temperature on a scale of 10 to 40 °C, with three bands: cool, comfortable and hot."
   - figure:

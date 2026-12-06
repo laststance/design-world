@@ -6,7 +6,7 @@
   - switch "English Every day" [checked]
   - text: English Every day
   - switch "Work Weekdays"
-  - text: Work Weekdays ＋ New routine
+  - text: Work Weekdays New routine
   - radiogroup "Sections":
     - radio "Today"
     - text: Today
@@ -27,5 +27,7 @@
     - definition: On the Today tab a task that a routine added carries an "auto" tag, so it is plain which tasks came by themselves.
     - term: Switch off
     - definition: A routine whose switch is off stays in the list.
+    - term: Press on the switch
+    - definition: The knob stretches while the switch is held, as it does in the task’s own edit screen.
     - term: Hover, press and focus
     - definition: A tab brightens under the pointer and darkens while it is pressed; a blue ring runs round it while the keyboard is on it. Arrow keys move between tabs.

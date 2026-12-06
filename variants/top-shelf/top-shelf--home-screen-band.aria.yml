@@ -1,6 +1,4 @@
 - main:
-  - heading "Top shelf" [level=1]
-  - paragraph: The band across the top of a television home screen. Whichever app has the focus fills it with its own content, so an app speaks before anyone opens it. Every name and picture here is invented.
   - heading "The focused app fills the band" [level=2]
   - figure "Focus on Films":
     - group "Home screen with the Films app in focus": New this week Play Films Music Cook Sport Kids

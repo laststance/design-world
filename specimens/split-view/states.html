@@ -134,14 +134,14 @@
         <div class="pane dp">
           <div class="d"><b>Website</b><span>12 tasks</span></div>
         </div>
-        <span class="tip">168 px</span>
+        <span class="tip">168&nbsp;px</span>
       </div>
     </section>
     <section class="cell">
       <h2 class="state">At the limit</h2>
       <p class="note">
-        The list stops at its minimum width, 112 px, however far the divider is
-        pulled.
+        The list stops at its minimum width, 112&nbsp;px, however far the
+        divider is pulled.
       </p>
       <div class="sv mini min" aria-hidden="true">
         <div class="pane">
@@ -151,7 +151,7 @@
         <div class="pane dp">
           <div class="d"><b>Website</b><span>12 tasks</span></div>
         </div>
-        <span class="tip">112 px, minimum</span>
+        <span class="tip">112&nbsp;px, minimum</span>
       </div>
     </section>
     <section class="cell">
@@ -626,5 +626,12 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
+     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+  .sp .segs > label.seg {
+    flex: 0 1 calc((278px - 100%) * 999);
+    min-width: max-content;
   }
 </style>

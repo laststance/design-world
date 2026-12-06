@@ -1,6 +1,4 @@
 - main:
-  - heading "Underline style" [level=1]
-  - paragraph: "Four looks for the line under text. Each look has its own job: link, hint, soft link and mistake."
   - heading "Solid" [level=2]
   - link "Open invoice 1042":
     - /url: "#sp-top"

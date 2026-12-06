@@ -1,4 +1,8 @@
-<main class="sp" id="sp-top">
+<main
+  class="sp"
+  id="sp-top"
+  data-machine-face="the page compares a true italic with a slanted roman in the machine's own serif face"
+>
   <h1>Italic</h1>
   <p class="lead">
     Three slants of one serif line. Italic has its own letter shapes; oblique
@@ -253,7 +257,7 @@
 
   .sp .val {
     font-family: 'Geist Mono', ui-monospace, monospace;
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     line-height: 1.4;
     color: #b3b3b3;
   }
@@ -321,5 +325,12 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
+     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+  .sp .choices > label.choice {
+    flex: 0 1 calc((316px - 100%) * 999);
+    min-width: max-content;
   }
 </style>

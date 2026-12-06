@@ -1,6 +1,4 @@
 - main:
-  - heading "Checkbox" [level=1]
-  - paragraph: A square box that is checked, unchecked or mixed. Click a label or press Space to toggle a real box. Hover and Tab to any real box to see its live states.
   - heading "Unchecked" [level=2]
   - checkbox "Email me weekly summaries"
   - text: Email me weekly summaries

@@ -78,7 +78,7 @@ export const SAMPLE_WIDE_FRAME_CLASS =
 
 /** The narrow sheet inside {@link SAMPLE_WIDE_FRAME_CLASS}. */
 export const SAMPLE_WIDE_SHEET_CLASS =
-  'absolute inset-x-0 bottom-2 mx-auto flex w-24 flex-col gap-0.5 rounded-md bg-neutral-800 p-1 text-center text-[10px] text-neutral-100'
+  'absolute inset-x-0 bottom-2 mx-auto flex w-24 flex-col gap-0.5 rounded-md bg-neutral-800 p-1 text-center text-[13px] text-neutral-100'
 
 /** The shape of a row in a sample: small, since the key's cell is narrow. */
 export const SAMPLE_ROW_CLASS =

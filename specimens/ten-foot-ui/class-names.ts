@@ -4,7 +4,7 @@
  *
  * The TV screen is drawn in `em`: its frame sets `font-size` to a 192nd of the window's width (one unit of the 192 by 108
  * screen, which is ten pixels of a 1920 by 1080 TV), so every size inside it scales with the screen, and a ring written as
- * `0.5em` is the same share of the screen at every width. A unit is never under 5 px, so that the smallest word is 12 px:
+ * `0.5em` is the same share of the screen at every width. A unit is never under 5 px, so that the smallest word is 13 px:
  * where the window is narrower than the 960 px that this takes, the frame keeps its size and the window scrolls. The look
  * of a tile in each state is written once, whole, in a record: the live tile and the pinned sample of the state key draw
  * from the same record.
@@ -80,10 +80,10 @@ export const ACTION_SECONDARY_CLASS =
 const SELECTED_TAG_SHAPE_CLASS =
   'absolute top-[1.2em] left-[1.2em] rounded-[0.8em] bg-emerald-300 px-[1.2em] py-[0.4em] leading-none font-bold text-neutral-950'
 
-/** The small tag on a tile that was selected: 2.4 units, which is 12 px at the smallest unit the screen is drawn at. */
-export const SELECTED_TAG_CLASS = `${SELECTED_TAG_SHAPE_CLASS} text-[2.4em]`
+/** The small tag on a tile that was selected: 2.6 units, which is 13 px at the smallest unit the screen is drawn at. */
+export const SELECTED_TAG_CLASS = `${SELECTED_TAG_SHAPE_CLASS} text-[2.6em]`
 
-/** The same tag on a sample of the state key, kept at the 2.2 units it was drawn at, so that the sample's look stays as it was. */
+/** The same tag on a sample of the state key: 2.2 units of the sample's 6 px unit, which is 13 px. */
 export const SAMPLE_SELECTED_TAG_CLASS = `${SELECTED_TAG_SHAPE_CLASS} text-[2.2em]`
 
 /** The line along the safe margin. */
@@ -92,7 +92,7 @@ export const SAFE_AREA_CLASS =
 
 /** The caption on the safe margin's line. */
 export const SAFE_AREA_CAPTION_CLASS =
-  'absolute -top-[0.2em] right-[1em] -translate-y-full rounded-[0.5em] bg-amber-300 px-[0.8em] py-[0.3em] text-[2.4em] font-semibold text-neutral-950'
+  'absolute -top-[0.2em] right-[1em] -translate-y-full rounded-[0.5em] bg-amber-300 px-[0.8em] py-[0.3em] text-[2.6em] font-semibold text-neutral-950'
 
 /** The screen that the selected tile opens, over the home screen. */
 export const NOW_SHOWING_CLASS =

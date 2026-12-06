@@ -1,6 +1,4 @@
 - main:
-  - heading "Segmented control" [level=1]
-  - paragraph: One connected bar with exactly one segment selected. Choosing a segment reshapes the content below at once.
   - heading "Rest and selected" [level=2]
   - paragraph: Press a segment, or Tab in and use the arrow keys. The filled segment with a check mark is the one in force.
   - group "Task range":

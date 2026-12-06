@@ -1,6 +1,4 @@
 - main:
-  - heading "Masonry layout" [level=1]
-  - paragraph: Cards keep their own heights and pack into columns of equal width, with no row lines. Numbers show the reading order.
   - heading "Masonry, CSS columns" [level=2]
   - paragraph: Nine cards in CSS columns. Items run down each column, so 1 2 3 stand in the first column. Native masonry, called grid lanes, is still arriving.
   - text: 1 2 3 4 5 6 7 8 9

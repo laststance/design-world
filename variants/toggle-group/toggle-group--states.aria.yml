@@ -1,6 +1,4 @@
 - main:
-  - heading "Toggle group" [level=1]
-  - paragraph: A row of toggle buttons under one label. Each button stays pressed or unpressed, one at a time or any number at once.
   - heading "Unpressed and pressed, pick any" [level=2]
   - paragraph: Press Bold, Italic or Underline in any mix. Each stays on until you press it again, and the sample follows.
   - group "Text style":

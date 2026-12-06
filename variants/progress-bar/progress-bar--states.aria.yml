@@ -1,6 +1,4 @@
 - main:
-  - heading "Progress bar" [level=1]
-  - paragraph: A bar whose filled part shows how much of a task is done. Each bar is a real progress element with a name, a value and a range.
   - checkbox "Play the unknown-length bar"
   - text: Play the unknown-length bar
   - heading "Determinate" [level=2]

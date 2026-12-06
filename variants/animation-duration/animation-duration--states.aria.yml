@@ -1,6 +1,4 @@
 - main:
-  - heading "Animation duration" [level=1]
-  - paragraph: "One dot, four durations. Check Move: the four dots leave together and arrive one after another."
   - heading "Move" [level=2]
   - checkbox "Move all dots"
   - text: Move all dots

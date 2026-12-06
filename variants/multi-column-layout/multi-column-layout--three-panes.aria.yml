@@ -1,6 +1,4 @@
 - main:
-  - heading "Multi column layout" [level=1]
-  - paragraph: "Three panes side by side, as in a mail window: folders, a list of messages and the open message. Each choice narrows what the next pane shows. A pane can fold to a narrow rail, and a phone shows one pane at a time."
   - 'heading "Try it: choose a folder, a message and a layout" [level=2]'
   - group "Layout":
     - text: Layout

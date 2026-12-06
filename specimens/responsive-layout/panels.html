@@ -8,7 +8,7 @@
   </p>
   <div class="trio">
     <section class="cell">
-      <h2 class="state">At 1280 px</h2>
+      <h2 class="state">At 1280&nbsp;px</h2>
       <div class="dr d" aria-hidden="true">
         <span class="n">N</span><span class="m">M</span><span class="a">A</span>
       </div>
@@ -17,7 +17,7 @@
       </p>
     </section>
     <section class="cell">
-      <h2 class="state">At 768 px</h2>
+      <h2 class="state">At 768&nbsp;px</h2>
       <div class="dr t" aria-hidden="true">
         <span class="n">N</span><span class="m">M</span><span class="a">A</span>
       </div>
@@ -26,7 +26,7 @@
       </p>
     </section>
     <section class="cell">
-      <h2 class="state">At 390 px</h2>
+      <h2 class="state">At 390&nbsp;px</h2>
       <div class="dr p" aria-hidden="true">
         <span class="m">M</span><span class="n">N</span>
       </div>
@@ -40,15 +40,18 @@
     <p class="note">
       On screen now:
       <b class="f-p"
-        >phone (under 640 px): Main, then Navigation; Aside hidden</b
+        >phone (under 640&nbsp;px): Main, then Navigation; Aside hidden</b
       ><b class="f-t"
-        >tablet (640 to 1023 px): Navigation beside Main, Aside below</b
+        >tablet (640 to 1023&nbsp;px): Navigation beside Main, Aside below</b
       ><b class="f-d"
-        >laptop and up (1024 px and up): Navigation, Main and Aside</b
+        >laptop and up (1024&nbsp;px and up): Navigation, Main and Aside</b
       >
     </p>
     <div class="live">
-      <div class="p-main">
+      <div
+        class="p-main"
+        data-reaches-out="a panel fills the height of its row, which is what a layout does"
+      >
         <h3>Main</h3>
         <p>Today's tides and the notes from the harbour walk.</p>
         <p class="note nest-now">
@@ -65,13 +68,20 @@
           <li>Pier 4 closed</li>
         </ul>
       </div>
-      <nav class="p-nav" aria-label="Harbour sections">
+      <nav
+        class="p-nav"
+        aria-label="Harbour sections"
+        data-reaches-out="a panel fills the height of its row, which is what a layout does"
+      >
         <h3>Navigation</h3>
         <a href="#sp-top">Tides</a>
         <a href="#sp-top">Moorings</a>
         <a href="#sp-top">Weather</a>
       </nav>
-      <div class="p-aside">
+      <div
+        class="p-aside"
+        data-reaches-out="a panel fills the height of its row, which is what a layout does"
+      >
         <h3>Aside</h3>
         <p>Notices for the week. The fuel price board is updated on Friday.</p>
       </div>
@@ -82,7 +92,7 @@
     <dl class="rules">
       <div>
         <dt>Hide</dt>
-        <dd>Aside leaves the page under 640 px.</dd>
+        <dd>Aside leaves the page under 640&nbsp;px.</dd>
       </div>
       <div>
         <dt>Reorder</dt>
@@ -93,7 +103,7 @@
       </div>
       <div>
         <dt>Stack</dt>
-        <dd>Aside drops under Main and Navigation from 640 to 1023 px.</dd>
+        <dd>Aside drops under Main and Navigation from 640 to 1023&nbsp;px.</dd>
       </div>
       <div>
         <dt>Nest</dt>
@@ -314,7 +324,7 @@
     display: grid;
     place-items: center;
     border-radius: 3px;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 600;
   }
   .sp .dr .n {
@@ -516,5 +526,15 @@
 
   .sp nav.p-nav a:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
+  }
+
+  /* Equal cards stand in one row where their grid holds each at its own width, and in one column below that, never two
+     and one: the basis is huge under that width and nothing from it on. */
+  .sp .rules {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .sp .rules > div {
+    flex: 1 1 calc((856px - 100%) * 999);
   }
 </style>

@@ -16,9 +16,9 @@ export const TOOLBAR_CLASS =
 /** The thin line between the marks of text and the lists. */
 export const SEPARATOR_CLASS = 'mx-1 h-6 w-px bg-white/20'
 
-/** The shape every toolbar button shares: 36 px square, 44 px on a device with a touch screen. */
+/** The shape every toolbar button shares: 40 px square with a mouse, 44 px on a device with a touch screen. */
 const FORMAT_BUTTON_SHAPE_CLASS =
-  'relative inline-flex size-9 any-pointer-coarse:size-11 items-center justify-center rounded-md text-sm text-neutral-100'
+  'relative inline-flex size-10 any-pointer-coarse:size-11 items-center justify-center rounded-md text-sm text-neutral-100'
 
 /**
  * The look a toolbar button takes from its own state: switched on (`data-pressed`) it fills light with a dark glyph and

@@ -98,7 +98,7 @@ interface TableCheckboxProps {
 }
 
 /**
- * A checkbox of the table: the header's "select all" and each row's. It is Base UI's `Checkbox`, whose hit area is 32 px
+ * A checkbox of the table: the header's "select all" and each row's. It is Base UI's `Checkbox`, whose hit area is 40 px
  * with a mouse and 44 px on a touch screen, around the 20 px box. The dash comes from `indeterminate`, which Base UI
  * also gives as `aria-checked="mixed"`.
  *

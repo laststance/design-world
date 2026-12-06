@@ -1,6 +1,4 @@
 - main:
-  - heading "Star rating" [level=1]
-  - paragraph: Five native radios drawn as stars, with a No rating option. Click a star, or Tab in once and use the arrow keys. A rating shown as a picture is a separate thing, at the bottom. A made-up recipe page, nothing is sent.
   - heading "Unrated" [level=2]
   - paragraph: Nothing is chosen. Tab enters the row once, and the arrow keys move the choice.
   - group "Rate this recipe":

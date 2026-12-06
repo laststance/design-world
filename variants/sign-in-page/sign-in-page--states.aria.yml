@@ -1,6 +1,4 @@
 - main:
-  - heading "Sign-in page" [level=1]
-  - paragraph: A sign-in page asks a returning person who they are. The same small form is drawn in its empty, held-on, error and loading states.
   - checkbox "Play"
   - text: Play
   - heading "Empty" [level=2]

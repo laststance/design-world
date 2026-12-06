@@ -3,8 +3,8 @@
   <p class="lead">
     A ruled field of evenly spaced horizontal lines that every line of text
     rests on, so that type in neighbouring columns lines up across the page. The
-    lines here are drawn behind the text, 24 px apart, and the body text has a
-    line height of 24 px.
+    lines here are drawn behind the text, 24&nbsp;px apart, and the body text
+    has a line height of 24&nbsp;px.
   </p>
   <div class="grid">
     <section class="cell wide">
@@ -36,9 +36,9 @@
       </div>
       <p class="note">
         The ruler is drawn, but the heading of the second column has a line
-        height and a margin of its own, 22 and 9 px. Every line after it sits 7
-        px below a line of the first column, so the two columns read as stacks
-        that merely stand side by side.
+        height and a margin of its own, 22 and 9&nbsp;px. Every line after it
+        sits 7&nbsp;px below a line of the first column, so the two columns read
+        as stacks that merely stand side by side.
       </p>
     </section>
     <section class="cell wide">
@@ -67,7 +67,7 @@
         </div>
       </div>
       <p class="note">
-        The heading takes exactly one unit, 24 px, and no margin, so both
+        The heading takes exactly one unit, 24&nbsp;px, and no margin, so both
         columns come back to the same lines. The eye crossing the gutter lands
         on a line and not between two.
       </p>
@@ -88,9 +88,9 @@
         </div>
       </div>
       <p class="note">
-        A 28 px heading gets a line height of 48 px, two units, and not 1.2 of
-        itself. Its baseline is nudged onto the second line, and the text under
-        it is back on the lines.
+        A 28&nbsp;px heading gets a line height of 48&nbsp;px, two units, and
+        not 1.2 of itself. Its baseline is nudged onto the second line, and the
+        text under it is back on the lines.
       </p>
     </section>
     <section class="cell">
@@ -115,7 +115,7 @@
               </div>
             </div>
           </div>
-          <figcaption>border + 24 px</figcaption>
+          <figcaption>border + 24&nbsp;px</figcaption>
         </figure>
         <figure class="mini">
           <div class="sheet">
@@ -136,11 +136,11 @@
               </div>
             </div>
           </div>
-          <figcaption>border + 23 px</figcaption>
+          <figcaption>border + 23&nbsp;px</figcaption>
         </figure>
       </div>
       <p class="note">
-        A 1 px rule pushes everything under it down by one pixel, and three
+        A 1&nbsp;px rule pushes everything under it down by one pixel, and three
         rules make three. Taking the pixel back from the padding beside it keeps
         the run on the lines.
       </p>
@@ -149,22 +149,22 @@
       <h2 class="state">Line box, not baseline</h2>
       <div class="sizes">
         <div class="sizes-row s14">
-          <span class="word">Quarterly summary</span><code>14 px</code>
+          <span class="word">Quarterly summary</span><code>14&nbsp;px</code>
         </div>
         <div class="sizes-row s18">
-          <span class="word">Quarterly summary</span><code>18 px</code>
+          <span class="word">Quarterly summary</span><code>18&nbsp;px</code>
         </div>
         <div class="sizes-row s20">
-          <span class="word">Quarterly summary</span><code>20 px</code>
+          <span class="word">Quarterly summary</span><code>20&nbsp;px</code>
         </div>
       </div>
       <code class="decl">text-box: trim-both cap alphabetic</code>
       <p class="note">
         On the web the lines align line boxes. The leading is split half above
         and half below the text, so the baseline lands where the font puts it:
-        the 14 px text rests on the red line and the larger sizes sit lower in
-        the same 24 px box. The newer property above trims the half-leading
-        away.
+        the 14&nbsp;px text rests on the red line and the larger sizes sit lower
+        in the same 24&nbsp;px box. The newer property above trims the
+        half-leading away.
       </p>
     </section>
     <section class="cell">
@@ -177,7 +177,9 @@
               role="group"
               aria-label="A figure of 100 pixels: the text under it is four pixels off the lines"
             >
-              <div class="fig" style="height: 100px"><code>100 px</code></div>
+              <div class="fig" style="height: 100px">
+                <code>100&nbsp;px</code>
+              </div>
               <p>Quiet pier at low tide.</p>
             </div>
           </div>
@@ -190,7 +192,9 @@
               role="group"
               aria-label="A figure of 96 pixels: the text under it stays on the lines"
             >
-              <div class="fig" style="height: 96px"><code>96 px</code></div>
+              <div class="fig" style="height: 96px">
+                <code>96&nbsp;px</code>
+              </div>
               <p>Quiet pier at low tide.</p>
             </div>
           </div>
@@ -241,6 +245,7 @@
   }
   .sp .grid {
     display: grid;
+    align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   }

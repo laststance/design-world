@@ -1,6 +1,4 @@
 - main:
-  - heading "Named breakpoints" [level=1]
-  - paragraph: One list gives each width range a name and a minimum. Pick a window width and see which range it falls in, which queries apply and how a small page changes. Names and numbers here are this site's own.
   - heading "The list, and the range a width falls in" [level=2]
   - group "Window width":
     - text: Window width

@@ -1,6 +1,4 @@
 - main:
-  - heading "Type scale" [level=1]
-  - paragraph: A short set of named text styles. Each step has a size, a weight, a line height and a tracking.
   - heading "Screen" [level=2]
   - group "Screen size":
     - text: Screen size

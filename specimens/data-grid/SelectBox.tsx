@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react'
-import type { ChangeEvent, ReactElement } from 'react'
+import type { ChangeEvent, ReactElement, ReactNode } from 'react'
+
+import { CheckIcon } from '../shared/popup-icons.tsx'
 
 import { BOX_CLASS, BOX_INPUT_CLASS } from './class-names.ts'
 import { focusCellOf } from './grid-dom.ts'
@@ -34,12 +36,12 @@ function isShiftPress(event: ChangeEvent<HTMLInputElement>): boolean {
  * @param isMixed - Whether the box is mixed.
  * @returns A dash for mixed, a tick for checked, and nothing for the others.
  */
-function markOf(isChecked: boolean, isMixed: boolean): string {
+function markOf(isChecked: boolean, isMixed: boolean): ReactNode {
   // A mixed box says so with a dash, whatever its checked state
   if (isMixed) {
     return '–'
   }
-  return isChecked ? '✓' : ''
+  return isChecked ? <CheckIcon className="size-3.5" /> : ''
 }
 
 /**

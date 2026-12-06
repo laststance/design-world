@@ -1,6 +1,4 @@
 - main:
-  - 'heading "HUD panel: settings in a card over the bar" [level=1]'
-  - paragraph: A settings button on a floating bar opens a card above it. Every setting is in view, grouped by section, and each change applies at once.
   - heading "Rest" [level=2]
   - paragraph: "Press the settings button: a card floats above the bar with every setting in one view, as switches, sliders and buttons by section. Changes apply as they are made, and the card stays open for the next one. Press the button again to fold it. Stop ends the session and becomes Start; the transcript button shows the last lines under the bar."
   - group "Cueboard bar, card open":

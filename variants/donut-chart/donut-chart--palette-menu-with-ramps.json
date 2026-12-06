@@ -8,7 +8,7 @@
   "keptBecause": "Every row of the palette menu previews the ramp of colours the segments will take, with an Auto row, a multi-hue row and one-hue rows, so the reader sees the result before choosing and learns what each kind of palette does.",
   "platform": "web",
   "movesByItself": false,
-  "stillState": "open",
+  "stillState": "closed",
   "specimen": "donut-chart/PaletteDonut.tsx",
   "sourceHash": "536a713b40eed3844ec796770c12088f7839b278efcccc3c34a44ec7ca7ba00e"
 }

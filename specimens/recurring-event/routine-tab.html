@@ -62,7 +62,7 @@
             ></label>
           </div>
         </div>
-        <span class="add">＋ New routine</span>
+        <span class="add">New routine</span>
       </div>
       <div class="pane p-sta">
         <div class="card">
@@ -125,6 +125,13 @@
       <div class="s">
         <dt>Switch off</dt>
         <dd>A routine whose switch is off stays in the list.</dd>
+      </div>
+      <div class="s">
+        <dt>Press on the switch</dt>
+        <dd>
+          The knob stretches while the switch is held, as it does in the task’s
+          own edit screen.
+        </dd>
       </div>
       <div class="s">
         <dt>Hover, press and focus</dt>
@@ -467,7 +474,7 @@
     border-radius: 8px;
     background: #112437;
     color: #a9d0ff;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
   }
   .sp .sub {
     font-size: 0.8125rem;
@@ -574,10 +581,21 @@
   .sp .add {
     display: inline-flex;
     align-items: center;
+    gap: 8px;
     min-height: 44px;
-    padding: 0 16px;
+    padding: 0 16px 0 14px;
     border: 1px dashed #3b6fb3;
     border-radius: 22px;
     color: #a9d0ff;
+  }
+  /* The plus is drawn, not a character: two bars of the label's own colour. */
+  .sp .add::before {
+    content: '';
+    flex: none;
+    width: 14px;
+    height: 14px;
+    background:
+      linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+      linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
   }
 </style>

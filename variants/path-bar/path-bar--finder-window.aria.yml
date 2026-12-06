@@ -1,6 +1,4 @@
 - main:
-  - heading "Path bar" [level=1]
-  - paragraph: The strip at the bottom of a file window that shows where the selected item lives, one folder icon after another. Pick a file and watch it.
   - heading "Live bar in a file window" [level=2]
   - paragraph: Choose a file in the list and the bar shows its folders from the disk down, with the file as the current item. With nothing chosen it shows the folder of the window. Each folder is a link; the bar sits under the list, outside the title bar.
   - text: Drafts

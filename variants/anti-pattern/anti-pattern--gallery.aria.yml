@@ -1,6 +1,4 @@
 - main:
-  - heading "Anti-pattern" [level=1]
-  - paragraph: An anti-pattern is a fix that people keep reaching for, that seems sensible and fails. Four made-up examples follow. Switch each between the tempting version and a better one.
   - heading "Disabled button with no reason" [level=2]
   - group "Show":
     - text: Show

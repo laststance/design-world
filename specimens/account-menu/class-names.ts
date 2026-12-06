@@ -8,9 +8,9 @@
  * plain classes on the sample, because a Tailwind class has to appear whole in a source file.
  */
 
-/** The shape of the avatar button: a circle, 36 px across, 44 px on a device with a touch screen. */
+/** The shape of the avatar button: a circle, 40 px across with a mouse, 44 px on a device with a touch screen. */
 export const AVATAR_SHAPE_CLASS =
-  'relative inline-flex size-9 any-pointer-coarse:size-11 shrink-0 select-none items-center justify-center rounded-full border text-xs font-semibold'
+  'relative inline-flex size-10 any-pointer-coarse:size-11 shrink-0 select-none items-center justify-center rounded-full border text-xs font-semibold'
 
 /**
  * The avatar button's looks: a grey disc with the initials, a brighter edge under the pointer, a white outline for the
@@ -32,7 +32,7 @@ export const PINNED_AVATAR_CLASS = {
 
 /** The Sign in button that stands where the avatar was after Sign out: a pill-less quiet button, 44 px on touch. */
 export const SIGN_IN_CLASS =
-  'inline-flex h-9 any-pointer-coarse:h-11 items-center justify-center rounded-md border border-white/15 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-10 any-pointer-coarse:h-11 items-center justify-center rounded-md border border-white/15 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The top bar of the sample app: the name of the app on the left, the avatar at the right end. */
 export const TOP_BAR_CLASS =

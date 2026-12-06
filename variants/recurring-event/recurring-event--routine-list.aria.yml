@@ -15,6 +15,8 @@
     - definition: Pressing a row opens its switch; it is the same control as in the task’s own edit screen.
     - term: "Off"
     - definition: Switching a routine off keeps its row, now saying "Off", so it can be turned on again.
+    - term: Press
+    - definition: The knob of the switch stretches while the switch is held, as it does in the task’s own edit screen.
     - term: Add from existing tasks
     - definition: The last row opens a list of tasks that are not routines yet, each with a check box.
     - term: Hover, press and focus

@@ -167,7 +167,7 @@
         <div class="strip">
           <span class="seg"><small>Name</small>Budget</span>
           <span class="seg dsc"><small>Trait</small>adjustable</span>
-          <span class="seg dsc"><small>Value</small>40 percent</span>
+          <span class="seg dsc"><small>Value</small>40&nbsp;percent</span>
           <span class="seg"><small>Hint</small>swipe up or down to adjust</span>
         </div>
       </div>
@@ -261,6 +261,7 @@
   }
   .sp .grid {
     display: grid;
+    align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   }
@@ -460,7 +461,7 @@
     line-height: 1.35;
   }
   .sp .seg small {
-    font-size: 0.6875rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -679,5 +680,12 @@
 
   .sp label.opt:active:not(:has(input:disabled, input[aria-disabled='true'])) {
     filter: brightness(0.82);
+  }
+
+  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
+     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+  .sp .opts > label.opt {
+    flex: 0 1 calc((688px - 100%) * 999);
+    min-width: max-content;
   }
 </style>

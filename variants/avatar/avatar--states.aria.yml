@@ -1,6 +1,4 @@
 - main:
-  - heading "Avatar" [level=1]
-  - paragraph: A small picture that stands for a person, next to their name. All faces here are drawn for this page.
   - heading "Photo" [level=2]
   - img "Sam Park"
   - text: Sam Park

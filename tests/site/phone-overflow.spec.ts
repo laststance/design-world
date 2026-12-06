@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test'
 
 import { readPageOverflow } from '../../lib/page-overflow.ts'
 
-import { builtAddresses, pagesInParts } from './built-pages.ts'
+import { builtAddresses, pagesInParts, withOpenStates } from './built-pages.ts'
 
 // A phone is a window 390 px wide with a touch screen. A desktop window of the same width has a fine pointer, which hid
 // the first cause of the fault this file holds (a source title made an `inline-flex` 44 px target on a coarse pointer,
@@ -131,7 +131,7 @@ async function openWhole(page: Page, address: string): Promise<void> {
 // Every page of the build, the specimens' pages too, in parts of ten pages, each a test of its own so that the part that
 // fails names itself. The pages come from the build's own files, so a page is under the rule from the build that first
 // writes it.
-for (const part of pagesInParts(builtAddresses('.html'))) {
+for (const part of pagesInParts(withOpenStates(builtAddresses('.html')))) {
   test(`on a phone no page of ${part.name} is wider than its window`, async ({
     page,
   }) => {

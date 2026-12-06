@@ -86,7 +86,7 @@ export const MINI_BAR_CLASS =
 
 /** The menu button of a sample, drawn as three lines in a small square. */
 export const MINI_BUTTON_CLASS =
-  'grid size-4 place-items-center rounded-sm border border-white/30 text-[8px] leading-none text-neutral-200'
+  'grid size-4 place-items-center rounded-sm border border-white/30 text-[13px] leading-none text-neutral-200'
 
 /** The ring of a sample whose menu button has focus again. */
 export const MINI_FOCUS_CLASS = 'outline-2 outline-offset-1 outline-white'

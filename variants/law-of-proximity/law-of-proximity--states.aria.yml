@@ -1,6 +1,4 @@
 - main:
-  - heading "Law of proximity" [level=1]
-  - paragraph: Things that sit close together read as one group. Same fields at two spacings, then set the gap yourself.
   - heading "Far" [level=2]
   - paragraph: Every gap is the same, so nothing groups. Six dots, equal gaps; a label could belong to the field above or below.
   - text: Project name

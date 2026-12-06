@@ -127,9 +127,12 @@ delegates are `pstack:poteto-agent` subagents.
   specimen under `@media (hover: hover)`; a held-on copy of the focus `inert`; no layout property animated (a specimen
   that is about one names it with `data-layout-motion`); every control answers a mouse with a hover, a press unlike it
   and an ease; an icon beside words with 2px less on its side; no class of a static specimen that a Tailwind utility
-  draws. `specimen-rules.test.ts`, `tests/site/specimen-feedback.spec.ts`, `tests/site/specimen-controls.spec.ts`,
-  `tests/site/specimen-utilities.spec.ts` and `specimen-keyboard.spec.ts` fail on a specimen that repeats one of these
-  faults.
+  draws; a static specimen's title and lead stand directly under its `.sp` (the title first, the `.lead` right after it), so
+  that the stage can leave them out, and inline `code`, `kbd` and `samp` take no `vertical-align` of their own; no text a
+  reader is meant to read is drawn under 13px (a picture whose subject is small text says so, `data-small-text="<why>"`).
+  `specimen-rules.test.ts`, `tests/site/specimen-feedback.spec.ts`, `tests/site/specimen-controls.spec.ts`,
+  `tests/site/specimen-utilities.spec.ts`, `tests/site/specimen-document.spec.ts`, `tests/site/specimen-text.spec.ts` and
+  `specimen-keyboard.spec.ts` fail on a specimen that repeats one of these faults.
 - Every page: axe 0, every action by keyboard, a visible focus, 44 by 44 px touch targets, no link inside a sentence,
   motion only under `prefers-reduced-motion: no-preference`, no horizontal overflow at 390, 768 and 1280.
 - `lib/inventory.json` holds a row that names the entry (`lib/inventory.test.ts`). If none does, add a row made from
@@ -138,8 +141,9 @@ delegates are `pstack:poteto-agent` subagents.
   machine and compared on another): a field and a select have a `width`, no length is in `ch` or `ex`, no font family
   starts with a face the page does not serve, no character is one that the served faces lack (`← → ↑ ↓ ▾ › ‹ ✓`: draw
   an icon), no text sets a `text-rendering` of its own, no `line-height` is 0 on a block, and a row of different sizes
-  does not stand on its baseline. `specimens/machine-measures.test.ts` reads the specimens added from 7 December on for
-  the first five; the daily Linux run of `tests/site/stills.spec.ts` measures the rest.
+  does not stand on its baseline. `specimens/machine-measures.test.ts` reads every specimen for the first five; the daily
+  Linux run of `tests/site/stills.spec.ts` measures the rest. A page whose subject is a machine's own face or the `ch`
+  unit says so in its markup (`data-machine-face`, `data-machine-length`, with its reason).
 - After adding or changing a specimen: `pnpm specimens:record`, look at the stills, commit what it writes.
 
 ### Before you push

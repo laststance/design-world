@@ -1,6 +1,4 @@
 - main:
-  - 'heading "Adaptive layout: compact window" [level=1]'
-  - paragraph: The same made-up notes app, Bench Notes, drawn for a compact window, a phone held upright. It shows one pane at a time and a bottom bar for navigation. Open a note and the note replaces the list.
   - 'heading "Try it: open a note" [level=2]'
   - group "Open note":
     - text: Open note

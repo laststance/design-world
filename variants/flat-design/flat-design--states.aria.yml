@@ -1,6 +1,4 @@
 - main:
-  - heading "Flat design" [level=1]
-  - paragraph: Solid colour fills, simple icons and no shadow. Rank comes from colour, size and weight, not from depth.
   - heading "Card" [level=2]
   - article:
     - heading "Team invoices" [level=3]

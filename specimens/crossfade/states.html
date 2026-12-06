@@ -52,7 +52,7 @@
           </div>
         </div>
       </div>
-      <p class="val">out and in together, 600 ms, linear</p>
+      <p class="val">out and in together, 600&nbsp;ms, linear</p>
       <p class="note">
         Midway both panels show at half strength. It reads as one thing turning
         into another.
@@ -107,7 +107,7 @@
           </div>
         </div>
       </div>
-      <p class="val">out 300 ms, then in 300 ms</p>
+      <p class="val">out 300&nbsp;ms, then in 300&nbsp;ms</p>
       <p class="note">
         For a moment nothing is shown. It reads as two separate events.
       </p>
@@ -396,7 +396,7 @@
     background: #1c1c1c;
   }
   .sp .ptitle {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1.3;
     color: #d4d4d4;
   }
@@ -468,7 +468,7 @@
     padding: 6px;
   }
   .sp .frame figcaption {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1.35;
     color: #b3b3b3;
   }
@@ -528,5 +528,15 @@
 
   .sp label.opt:active:not(:has(input:disabled, input[aria-disabled='true'])) {
     filter: brightness(0.82);
+  }
+
+  /* Equal cards stand in one row where their grid holds each at its own width, and in one column below that, never two
+     and one: the basis is huge under that width and nothing from it on. */
+  .sp .grid {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .sp .grid > section.cell.m-cross {
+    flex: 1 1 calc((656px - 100%) * 999);
   }
 </style>

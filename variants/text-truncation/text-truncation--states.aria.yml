@@ -1,6 +1,4 @@
 - main:
-  - heading "Text truncation" [level=1]
-  - paragraph: Text that does not fit is cut and the cut is marked with an ellipsis. The whole text stays one press away.
   - heading "Box width" [level=2]
   - group "Width of the three boxes below":
     - text: Width of the three boxes below

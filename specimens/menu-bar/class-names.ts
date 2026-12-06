@@ -19,9 +19,9 @@ export const TITLE_STRIP_CLASS =
 export const MENU_BAR_CLASS =
   'flex flex-wrap items-center gap-1 border-b border-white/10 bg-neutral-900/70 p-1'
 
-/** The shape of a top-level trigger: 36 px tall, 44 px on a device with a touch screen. */
+/** The shape of a top-level trigger: 40 px tall with a mouse, 44 px on a device with a touch screen. */
 export const BAR_TRIGGER_SHAPE_CLASS =
-  'relative inline-flex h-9 any-pointer-coarse:h-11 min-w-11 items-center justify-center rounded-md px-3 text-sm font-medium'
+  'relative inline-flex h-10 any-pointer-coarse:h-11 min-w-11 items-center justify-center rounded-md px-3 text-sm font-medium'
 
 /**
  * A top-level trigger: quiet at rest, lighter under the pointer, held lit while its menu is open (`data-popup-open`),
@@ -61,9 +61,9 @@ export const SAMPLE_BAR_CLASS =
  */
 export const BAR_POPUP_CLASS = `group/menu ${MENU_POPUP_CLASS} motion-safe:data-ending-style:duration-100 data-[instant=group]:transition-none data-[instant=group]:data-starting-style:scale-100 data-[instant=group]:data-starting-style:opacity-100`
 
-/** The shape of an item of the bar's menus: 36 px tall, 44 px on a device with a touch screen. */
+/** The shape of an item of the bar's menus: 40 px tall with a mouse, 44 px on a device with a touch screen. */
 const BAR_ITEM_SHAPE_CLASS =
-  'flex min-h-9 any-pointer-coarse:min-h-11 cursor-default select-none items-center gap-2 rounded-lg px-3 py-1.5 outline-0 data-disabled:pointer-events-none data-disabled:text-neutral-500 active:brightness-75'
+  'flex min-h-10 any-pointer-coarse:min-h-11 cursor-default select-none items-center gap-2 rounded-lg px-3 py-1.5 outline-0 data-disabled:pointer-events-none data-disabled:text-neutral-500 active:brightness-75'
 
 /**
  * What the highlight of an item draws, by who lit it (`data-lit-by` on the popup, set from the reason of Base UI's

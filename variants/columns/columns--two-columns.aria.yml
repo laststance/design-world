@@ -1,6 +1,4 @@
 - main:
-  - heading "Two columns" [level=1]
-  - paragraph: A page split into two side-by-side columns, a main text and its companion. The split can be equal or lopsided, the gap can grow, and on a narrow window the two can stack in the order of the source.
   - 'heading "Try it: ratio, gap and narrow window" [level=2]'
   - group "Ratio":
     - text: Ratio

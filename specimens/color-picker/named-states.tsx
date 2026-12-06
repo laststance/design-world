@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from 'react'
 
-import { CheckIcon } from '../shared/popup-icons.tsx'
+import { ArrowIcon, CheckIcon } from '../shared/popup-icons.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
 import {
@@ -161,7 +161,9 @@ export const NAMED_STATES: readonly NamedState[] = [
       <span className="flex flex-wrap items-center gap-1">
         <Key>Shift</Key>
         <span className="text-neutral-300">+</span>
-        <Key>{'→'}</Key>
+        <Key>
+          <ArrowIcon className="size-3.5" direction="right" />
+        </Key>
       </span>
     ),
   },

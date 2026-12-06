@@ -1,6 +1,4 @@
 - main:
-  - heading "Breakout" [level=1]
-  - paragraph: A track wider than the reading column and narrower than the viewport, for the figure, the table or the code that needs more room than prose. The drawings are real grids with named lines; their faint bands are the tracks.
   - 'heading "Without it: the figure starves" [level=2]'
   - group "A table kept at the width of the text": Region Units Revenue Share North 120 4.1k 31% South 96 3.3k 25%
   - paragraph: "A table is no text, and the width that suits prose squeezes it: the words in its headings break in the middle."

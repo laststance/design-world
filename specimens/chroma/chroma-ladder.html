@@ -356,7 +356,7 @@
   .sp .tag {
     color: #d4d4d4;
     font-family: 'Geist Mono', monospace;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     white-space: nowrap;
   }
   .sp .what {
@@ -421,5 +421,12 @@
   }
   .sp .hsl-e {
     background: hsl(210 70% 85%);
+  }
+
+  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
+     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+  .sp .chips > label.chip {
+    flex: 0 1 calc((420px - 100%) * 999);
+    min-width: max-content;
   }
 </style>

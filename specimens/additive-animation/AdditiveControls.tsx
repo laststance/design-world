@@ -1,6 +1,7 @@
 import { Button } from '@base-ui/react/button'
 import type { ReactElement } from 'react'
 
+import { ArrowIcon } from '../shared/popup-icons.tsx'
 import {
   CONTROL_BASE_CLASS,
   CONTROL_CLASS,
@@ -10,14 +11,6 @@ import {
 import { DIRECTION_NAMES, canMove } from './additive-model.ts'
 import type { Direction, Point } from './additive-model.ts'
 import { CONTROL_GROUP_CLASS, CONTROL_LABEL_CLASS } from './class-names.ts'
-
-/** The arrow written before each direction's name. */
-const ARROWS: Readonly<Record<Direction, string>> = {
-  left: '←',
-  right: '→',
-  up: '↑',
-  down: '↓',
-}
 
 /** The directions, in the order the buttons stand. */
 const DIRECTIONS: readonly Direction[] = ['left', 'up', 'down', 'right']
@@ -73,7 +66,7 @@ export function AdditiveControls({
               onPress(direction)
             }}
           >
-            <span aria-hidden="true">{ARROWS[direction]}</span>
+            <ArrowIcon className="size-4" direction={direction} />
             {DIRECTION_NAMES[direction]}
           </Button>
         ))}

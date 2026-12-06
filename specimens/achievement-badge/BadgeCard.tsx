@@ -109,7 +109,7 @@ export function BadgeFace({
           <span className="text-sm text-neutral-300">{line}</span>
         )}
         <span
-          className={`${STATUS_PILL_BASE_CLASS} ${STATUS_PILL_CLASS[status]} ${isCompact ? 'text-[11px] whitespace-nowrap' : 'text-xs'}`}
+          className={`${STATUS_PILL_BASE_CLASS} ${STATUS_PILL_CLASS[status]} ${isCompact ? 'text-[13px] whitespace-nowrap' : 'text-xs'}`}
         >
           {statusWords(status, progress)}
         </span>

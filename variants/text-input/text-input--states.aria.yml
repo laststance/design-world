@@ -1,6 +1,4 @@
 - main:
-  - heading "Text input" [level=1]
-  - paragraph: "One box for one line of typed text, in nine looks. Hover and focus are shown twice: try them, then held on."
   - heading "Rest" [level=2]
   - paragraph: Empty, waiting. A grey edge and a label above.
   - text: Project name

@@ -1,6 +1,4 @@
 - main:
-  - heading "Durations named by their job" [level=1]
-  - paragraph: "A duration scale gives each time a name, so a screen asks for \"enter\", not for 225. Bars below are drawn in proportion to their time, on one scale: a narrow window shrinks it so that the longest bar still fits its row. The names and numbers are this page's own."
   - heading "The tokens" [level=2]
   - list:
     - listitem: instant 100 ms press feedback, a toggle

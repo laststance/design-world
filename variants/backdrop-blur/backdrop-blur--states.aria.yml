@@ -1,6 +1,4 @@
 - main:
-  - heading "Backdrop blur" [level=1]
-  - paragraph: A see-through panel blurs what lies behind it. The shapes behind are drawn with CSS; the panel text stays sharp.
   - heading "No blur" [level=2]
   - paragraph: Quarterly invoices
   - paragraph: blur(0)
@@ -12,7 +10,7 @@
   - heading "20 px" [level=2]
   - paragraph: Quarterly invoices
   - paragraph: blur(20px)
-  - paragraph: Only broad patches of color stay.
+  - paragraph: Only broad patches of colour stay.
   - heading "Solid fallback" [level=2]
   - paragraph: Quarterly invoices
   - paragraph: "solid #1f1f1f"

@@ -1,6 +1,4 @@
 - main:
-  - heading "Which use takes which step" [level=1]
-  - paragraph: "An elevation scale is a short list of numbered steps. Each kind of surface takes one step by the job it does: the higher it floats above the page, the higher the step. The steps and the shadows are this page's own."
   - heading "The ladder" [level=2]
   - group "Ground":
     - text: Ground

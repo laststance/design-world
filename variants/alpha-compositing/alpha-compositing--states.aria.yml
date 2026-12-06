@@ -1,6 +1,4 @@
 - main:
-  - heading "Alpha compositing" [level=1]
-  - paragraph: "The per-pixel sum that lays a see-through layer over whatever is under it. Alphas do not simply add: two layers at 50 percent do not make 100 percent."
   - heading "1, 2 and 3 stacked layers at 50 percent" [level=2]
   - figure "1 layer alpha 0.5":
     - 'img "One blue layer at 50 percent over a checkerboard: the checkerboard shows clearly"'

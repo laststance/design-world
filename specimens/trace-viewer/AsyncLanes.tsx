@@ -311,6 +311,7 @@ export default function AsyncLanes(): ReactElement {
               aria-label="Boxes by lane and step. The arrow keys, Home and End move between them."
               className={LANES_GRID_CLASS}
               {...ROWS_SUBJECT}
+              data-placed-by-hand="the boxes are the spans of a trace, set by hand in a lane and a row of their own, so that no row of them is a set of equal choices"
               data-zoom={state.zoom}
               role="group"
               style={{

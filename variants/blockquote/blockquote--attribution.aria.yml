@@ -1,6 +1,4 @@
 - main:
-  - heading "Blockquote" [level=1]
-  - paragraph: A passage quoted from another source, set off from the running text as a block of its own and carrying its attribution with it. The quotations below are invented for this page.
   - heading "Long quote set inline" [level=2]
   - paragraph: Maren Oakhollow notes that “a good chair does not announce itself, you notice it only at the end of a long day, when the back still feels like yours, and by then the room has already learned to leave the chair alone” and that is why the chairs in our reading room are plain.
   - paragraph: Past a few lines the marks are too far apart to hold the borrowed words together. The reader cannot tell where the quotation stops and the sentence carries on.
@@ -21,7 +19,7 @@
   - paragraph: Marks and an indent
   - figure:
     - blockquote:
-      - paragraph: "\"The plain room asks nothing of the people in it.\""
+      - paragraph: “The plain room asks nothing of the people in it.”
   - paragraph: The block alone
   - figure:
     - blockquote:

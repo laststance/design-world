@@ -1078,13 +1078,22 @@
     white-space: nowrap;
   }
 
-  @media (max-width: 30rem) {
+  /* Each list is the container that its rows answer to: the stage's window is no measure of the card (the card holds
+     260px in a 342px window and in a 656px one), and a name beside two 72px columns had no room for its own word */
+  .sp .tree,
+  .sp .mini {
+    container-type: inline-size;
+  }
+  /* A narrow list gives the name what the dates gave up: tighter columns and a smaller step of indent, so that
+     "Commands" and "Concepts" keep their letters together */
+  @container (max-width: 22rem) {
     .sp .head,
     .sp .row {
-      grid-template-columns: minmax(0, 1fr) 3.5rem 3.5rem;
+      grid-template-columns: minmax(0, 1fr) 3.5rem 3rem;
       column-gap: 4px;
     }
     .sp .row {
+      padding-left: calc(12px + (var(--d, 1) - 1) * 12px);
       padding-right: 8px;
     }
   }
@@ -1101,5 +1110,12 @@
   .sp summary.row:active:not(:disabled, [aria-disabled='true']),
   .sp a.row.leaf:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
+  }
+
+  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
+     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+  .sp .row-ctl > label.pick {
+    flex: 0 1 calc((436px - 100%) * 999);
+    min-width: max-content;
   }
 </style>

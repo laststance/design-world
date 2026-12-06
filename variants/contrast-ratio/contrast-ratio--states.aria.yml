@@ -1,6 +1,4 @@
 - main:
-  - heading "Contrast ratio" [level=1]
-  - paragraph: Four grey texts on white, each with its measured ratio. A number alone does not tell you the result, so each line says passes or fails.
   - group "Sample text size":
     - text: Sample text size
     - radio "Body 16 px" [checked]

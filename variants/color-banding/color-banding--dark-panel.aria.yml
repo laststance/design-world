@@ -1,6 +1,4 @@
 - main:
-  - heading "Color banding" [level=1]
-  - paragraph: The visible stripes across a gradient when a display or a file cannot render enough in-between steps to keep the transition smooth. It is arithmetic and not a bug. Your own screen is part of the system, so this page simulates a coarse one. Pick what the dark panel is drawn with.
   - group "The dark gradient is drawn with":
     - text: The dark gradient is drawn with
     - radio "Smooth, the screen's own levels" [checked]

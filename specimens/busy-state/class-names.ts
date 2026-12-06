@@ -72,7 +72,7 @@ export const SPOKEN_CLASS =
 
 /** The numbered list of what was said. */
 export const SPOKEN_LIST_CLASS =
-  'list-decimal pl-6 font-mono text-sm text-neutral-50'
+  'list-decimal pl-6 font-mono text-[13px] leading-5 text-neutral-50'
 
 /** The sentence in the strip that explains what the marking does. */
 export const EXPLAIN_CLASS = 'mt-2 text-sm text-neutral-200'
@@ -93,4 +93,4 @@ export const SAMPLE_LINE_CLASS =
 
 /** The line under a sample: what tells the state apart. */
 export const SAMPLE_CODE_CLASS =
-  'font-mono text-[0.6875rem] whitespace-pre-line text-neutral-300 [overflow-wrap:anywhere]'
+  'font-mono text-[13px] whitespace-pre-line text-neutral-300 [overflow-wrap:anywhere]'

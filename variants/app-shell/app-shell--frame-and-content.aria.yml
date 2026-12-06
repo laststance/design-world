@@ -1,6 +1,4 @@
 - main:
-  - heading "App shell" [level=1]
-  - paragraph: "The frame of an application that is built once and kept: the header, the navigation and the footer. When the reader opens another destination, only the content region is swapped, so the frame is never drawn again."
   - 'heading "Without a shell: the whole page is replaced" [level=2]'
   - group "Invoices page, first page of the pair, nothing kept":
     - text: Header · drawn again

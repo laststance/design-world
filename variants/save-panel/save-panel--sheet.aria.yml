@@ -1,13 +1,11 @@
 - main:
-  - heading "Save Panel" [level=1]
-  - paragraph: "The sheet a desktop app slides down when you save a new file: a name, tags, a place and a format. The chevron beside the name opens a file browser."
   - heading "Collapsed" [level=2]
   - paragraph: Only the four fields and the two buttons show. Press the chevron to expand it. In this sample the name is always taken, so Save opens the Replace alert.
   - group "Save As, collapsed":
     - text: "Save As:"
     - textbox "Save As:":
       - /placeholder: Untitled
-      - text: Seed catalog
+      - text: Seed catalogue
     - checkbox "Show file browser"
     - text: "Show file browser Tags:"
     - textbox "Tags:":
@@ -25,12 +23,12 @@
     - button "Cancel"
     - button "Save"
   - heading "Expanded" [level=2]
-  - paragraph: "The browser opens under the name: Favorites on the left, the folder's contents on the right. Folders can be opened; files are dimmed because a Save panel only picks a place. Desktop shows an empty folder."
+  - paragraph: "The browser opens under the name: Favourites on the left, the folder's contents on the right. Folders can be opened; files are dimmed because a Save panel only picks a place. Desktop shows an empty folder."
   - group "Save As, expanded":
     - text: "Save As:"
     - textbox "Save As:":
       - /placeholder: Untitled
-      - text: Seed catalog
+      - text: Seed catalogue
     - checkbox "Show file browser" [checked]
     - text: "Show file browser Tags:"
     - textbox "Tags:":
@@ -40,8 +38,8 @@
       - option "Table (.csv)" [selected]
       - option "Plain text (.txt)"
       - option "Web page (.html)"
-    - radiogroup "Favorites":
-      - paragraph: Favorites
+    - radiogroup "Favourites":
+      - paragraph: Favourites
       - radio "Documents" [checked]
       - text: Documents
       - radio "Desktop"
@@ -55,7 +53,7 @@
       - listitem: Garden plans
       - listitem: Receipts 2026
       - listitem: Seed notes
-      - listitem: Seed catalog .csv
+      - listitem: Seed catalogue .csv
       - listitem: Swap dates .csv
     - checkbox "Hide extension"
     - text: Hide extension

@@ -1,6 +1,4 @@
 - main:
-  - heading "Input group" [level=1]
-  - paragraph: A field welded to text, an icon, a button or a select at its ends. One outline holds the parts, and the focus ring is drawn round the whole group. Tab through the groups and press Clear. A made-up lending desk, nothing is sent.
   - heading "Text addons" [level=2]
   - paragraph: "A prefix or a suffix is part of the answer: it says what the number is."
   - text: Deposit $

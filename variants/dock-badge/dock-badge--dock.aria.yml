@@ -1,6 +1,4 @@
 - main:
-  - heading "Dock badge" [level=1]
-  - paragraph: A made-up Dock strip. The app sets one short string on its icon and the system draws it at the icon's corner. The string is shown exactly as written.
   - heading "No badge" [level=2]
   - button "Chat"
   - paragraph: Nothing is waiting, so nothing is drawn.

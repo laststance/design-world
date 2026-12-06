@@ -50,11 +50,11 @@ export const PART_HEADING_CLASS = 'text-sm font-semibold text-neutral-50'
 
 /** The box that shows the colour as it is, large. */
 export const PREVIEW_CLASS =
-  'flex h-16 items-end justify-between rounded-lg border border-white/20 px-3 py-2 font-mono text-sm'
+  'flex h-16 items-end justify-between rounded-lg border border-white/20 px-3 py-2 font-mono text-[13px] leading-5'
 
 /** The hex text box: 40 px tall, 44 on a touch screen, and an outline for the keyboard; an invalid text turns its edge. */
 export const HEX_INPUT_CLASS =
-  'h-10 any-pointer-coarse:h-11 min-w-0 flex-1 rounded-md border border-white/25 bg-neutral-950 px-3 font-mono text-sm text-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-invalid:border-rose-400 aria-invalid:bg-rose-950/40'
+  'h-10 any-pointer-coarse:h-11 min-w-0 flex-1 rounded-md border border-white/25 bg-neutral-950 px-3 font-mono text-[13px] leading-5 text-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-invalid:border-rose-400 aria-invalid:bg-rose-950/40'
 
 /** The sentence under the hex box that says what is wrong with the text. */
 export const HEX_ERROR_CLASS = 'flex items-start gap-2 text-sm text-rose-200'
@@ -92,7 +92,7 @@ export const PINNED_INVALID_HEX_CLASS = 'border-rose-400 bg-rose-950/40'
 
 /** The shape of a pinned sample that stands in for the hex box. */
 export const SAMPLE_HEX_CLASS =
-  'flex h-10 w-full items-center rounded-md border border-white/25 bg-neutral-950 px-3 font-mono text-sm text-neutral-50'
+  'flex h-10 w-full items-center rounded-md border border-white/25 bg-neutral-950 px-3 font-mono text-[13px] leading-5 text-neutral-50'
 
 /** A key cap, as the state key draws the keys of the field. */
 export const KEY_CAP_CLASS =

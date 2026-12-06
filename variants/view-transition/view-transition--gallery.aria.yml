@@ -24,7 +24,7 @@
     - listitem:
       - button "Birch Row"
     - listitem:
-      - button "Harbor Mist"
+      - button "Harbour Mist"
   - region "States":
     - heading "States" [level=2]
     - paragraph: Every state of the gallery, held still and named. Press a postcard above to see each one as it happens.

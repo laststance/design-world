@@ -42,8 +42,9 @@ const PORT = 8823
 const READY = 'html[data-specimen-ready]'
 
 /**
- * Records one job: opens the specimen's page in its still state, in the job's window, and takes its picture, its look
- * and its tree.
+ * Records one job: opens the specimen's page in its still state, in the job's window and with the job's pointer (a
+ * mouse for a variant's own still, a phone's touch screen for the still of a phone's stage), and takes its picture, its
+ * look and its tree.
  *
  * @param browser - The browser.
  * @param origin - Where the script's own server hands out the build.
@@ -56,8 +57,9 @@ async function take(
   origin: string,
   job: RecordingJob,
 ): Promise<Recording> {
+  // The still of a phone's stage is taken as a phone, so that its controls have the 44px of a finger, as the live frame's
   const page = await browser.newPage({
-    viewport: { width: job.window.widthPx, height: job.window.heightPx },
+    ...job.context,
     reducedMotion: 'reduce',
   })
   await page.goto(`${origin}${job.address}`)

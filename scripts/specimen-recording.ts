@@ -15,8 +15,13 @@ import {
   stillFile,
 } from '../lib/catalog.ts'
 import type { Catalog } from '../lib/catalog.ts'
-import { narrowWindowOf, specimenWindowOf } from '../lib/specimen-window.ts'
-import type { SpecimenWindow } from '../lib/specimen-window.ts'
+import {
+  narrowStillContextOf,
+  narrowWindowOf,
+  ownStillContextOf,
+  specimenWindowOf,
+} from '../lib/specimen-window.ts'
+import type { SpecimenWindow, StillContext } from '../lib/specimen-window.ts'
 
 /** One recording of a specimen: where it runs, the window it runs in, and the files the recording writes. */
 export interface RecordingJob {
@@ -25,6 +30,11 @@ export interface RecordingJob {
   readonly address: string
   /** The window the still is taken at. */
   readonly window: SpecimenWindow
+  /**
+   * What the browser is while the still is taken: a laptop's window with a mouse for a variant's own still, a phone with
+   * a touch screen for the still of a phone's stage ({@link narrowStillContextOf}).
+   */
+  readonly context: StillContext
   /** Where the still goes, from the project root. */
   readonly stillPath: string
   /** Where the accessibility tree goes, from the project root; `null` for a narrow still, which has none of its own. */
@@ -44,24 +54,26 @@ export interface RecordingJob {
  * @example
  * ```ts
  * recordingJobs(catalog)[0]
- * // => { variantId: 'drawer--overlay', address: '/specimens/drawer--overlay?state=open', window: { widthPx: 1024, heightPx: 576 }, stillPath: 'variants/drawer/drawer--overlay.png', treePath: 'variants/drawer/drawer--overlay.aria.yml' }
+ * // => { variantId: 'drawer--overlay', address: '/specimens/drawer--overlay?state=open', window: { widthPx: 1024, heightPx: 576 }, context: { viewport: { width: 1024, height: 576 } }, stillPath: 'variants/drawer/drawer--overlay.png', treePath: 'variants/drawer/drawer--overlay.aria.yml' }
  * ```
  */
 export function recordingJobs(catalog: Catalog): RecordingJob[] {
   return shownVariants(catalog).flatMap(({ variant }) => {
     const job = {
       variantId: variant.id,
-      address: `${specimenAddress(variant.id)}?${new URLSearchParams({ state: variant.stillState }).toString()}`,
+      address: `${specimenAddress(variant.id)}?${new URLSearchParams({ state: variant.stillState, framed: '1' }).toString()}`,
       window: specimenWindowOf(variant.platform),
+      context: ownStillContextOf(variant.platform),
       stillPath: stillFile(variant),
       treePath: accessibilityTreeFile(variant),
     }
-    // Every variant has its own window's still and the still of a phone's stage
+    // Every variant has its own window's still and the still of a phone's stage, which a phone takes with its touch screen
     return [
       job,
       {
         ...job,
         window: narrowWindowOf(variant.platform),
+        context: narrowStillContextOf(variant.platform),
         stillPath: stillFile(variant, 'narrow'),
         treePath: null,
       },

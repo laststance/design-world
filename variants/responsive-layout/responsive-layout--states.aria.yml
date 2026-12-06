@@ -1,6 +1,4 @@
 - main:
-  - heading "Responsive layout" [level=1]
-  - paragraph: One page, three forms. The amber tiles are the parts that reflow when the window changes. Below the drawings, a live page follows the real window width.
   - heading "At 1280 px" [level=2]
   - paragraph: Desktop · 3 columns Links sit in the header.
   - heading "At 768 px" [level=2]

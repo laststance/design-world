@@ -1,6 +1,4 @@
 - main:
-  - 'heading "Adaptive layout: medium window" [level=1]'
-  - paragraph: The same Bench Notes app drawn for a medium window, a tablet held upright. The bottom bar becomes a navigation rail, and the list and the note stand side by side, so opening a note no longer hides the list.
   - 'heading "Try it: open a note" [level=2]'
   - group "Open note":
     - text: Open note

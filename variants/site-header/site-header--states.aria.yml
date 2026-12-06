@@ -1,6 +1,4 @@
 - main:
-  - heading "Site header" [level=1]
-  - paragraph: One strip across the top of a page, drawn in a wide form and a narrow form. It is a bar with a labelled navigation, not a second page banner.
   - heading "Rest (wide)" [level=2]
   - paragraph: "Logo, labelled navigation, search and sign-in. The current page is marked. At a phone's width the strip scrolls sideways. Press Tab: the first stop is the skip link."
   - link "Skip to content":

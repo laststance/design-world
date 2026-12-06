@@ -31,10 +31,34 @@
       <section class="cell">
         <h2 class="state">Every part a stop: the card</h2>
         <div class="card" aria-hidden="true">
-          <div class="pt photo"><span class="num bd">1</span></div>
-          <div class="pt">Moss mug<span class="num bd">2</span></div>
-          <div class="pt">$18<span class="num bd">3</span></div>
-          <div class="pt cbtn">Add to basket<span class="num bd">4</span></div>
+          <div class="pt photo">
+            <span
+              class="num bd"
+              data-reaches-out="the number marker sits on the corner of the stop it numbers"
+              >1</span
+            >
+          </div>
+          <div class="pt">
+            Moss mug<span
+              class="num bd"
+              data-reaches-out="the number marker sits on the corner of the stop it numbers"
+              >2</span
+            >
+          </div>
+          <div class="pt">
+            $18<span
+              class="num bd"
+              data-reaches-out="the number marker sits on the corner of the stop it numbers"
+              >3</span
+            >
+          </div>
+          <div class="pt cbtn">
+            Add to basket<span
+              class="num bd"
+              data-reaches-out="the number marker sits on the corner of the stop it numbers"
+              >4</span
+            >
+          </div>
         </div>
         <p class="note">Numbers are the order of the stops, as a swipe goes.</p>
       </section>
@@ -92,12 +116,22 @@ Column {
         <h2 class="state">Info grouped, button apart: the card</h2>
         <div class="card" aria-hidden="true">
           <div class="grp">
-            <span class="num bd">1</span>
+            <span
+              class="num bd"
+              data-reaches-out="the number marker sits on the corner of the stop it numbers"
+              >1</span
+            >
             <div class="photo"></div>
             <div>Moss mug</div>
             <div>$18</div>
           </div>
-          <div class="pt cbtn">Add to basket<span class="num bd">2</span></div>
+          <div class="pt cbtn">
+            Add to basket<span
+              class="num bd"
+              data-reaches-out="the number marker sits on the corner of the stop it numbers"
+              >2</span
+            >
+          </div>
         </div>
         <p class="note">
           The dashed frame is one stop. The button keeps a stop of its own.
@@ -157,7 +191,11 @@ Column {
         <h2 class="state">Whole card one stop: the card</h2>
         <div class="card" aria-hidden="true">
           <div class="grp">
-            <span class="num bd">1</span>
+            <span
+              class="num bd"
+              data-reaches-out="the number marker sits on the corner of the stop it numbers"
+              >1</span
+            >
             <div class="photo"></div>
             <div>Moss mug</div>
             <div>$18</div>
@@ -281,6 +319,7 @@ Column {
   }
   .sp .grid {
     display: grid;
+    align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   }
@@ -480,7 +519,7 @@ Column {
     line-height: 1.35;
   }
   .sp .seg small {
-    font-size: 0.6875rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;

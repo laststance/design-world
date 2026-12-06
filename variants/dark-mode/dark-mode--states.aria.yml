@@ -1,6 +1,4 @@
 - main:
-  - heading "Dark mode" [level=1]
-  - paragraph: One small panel on a light ground and on a dark ground. The third panel follows the switch.
   - heading "Light" [level=2]
   - paragraph: Invoice 1042
   - paragraph: "Ground #f5f5f5, text #171717"
@@ -14,14 +12,14 @@
   - paragraph: ✓ Paid
   - button "Send receipt"
   - heading "Switch" [level=2]
-  - group "Color scheme":
-    - text: Color scheme
+  - group "Colour scheme":
+    - text: Colour scheme
     - radio "Light" [checked]
     - text: Light
     - radio "Dark"
     - text: Dark
   - paragraph: Invoice 1042
-  - paragraph: Same panel, same words, new colors
+  - paragraph: Same panel, same words, new colours
   - paragraph: $1,280.00
   - paragraph: ✓ Paid
   - button "Send receipt"

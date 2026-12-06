@@ -1,6 +1,4 @@
 - main:
-  - heading "Whitespace" [level=1]
-  - paragraph: The same block with three amounts of empty space. Only the gaps change. Check Show space to colour the empty area.
   - heading "Show space" [level=2]
   - checkbox "Show space"
   - text: Show space

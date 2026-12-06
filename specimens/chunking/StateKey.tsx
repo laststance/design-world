@@ -16,6 +16,7 @@ import {
   SAMPLE_MARK_ROW_CLASS,
   SAMPLE_PLACEHOLDER_CLASS,
 } from './class-names.ts'
+import { VerdictIcon } from './Marks.tsx'
 
 /** What {@link SampleBox} draws. */
 interface SampleBoxProps {
@@ -70,10 +71,10 @@ const SAMPLE_GROUPS: readonly string[] = ['4072', '8193', '6524']
 
 /** The digits of the sample of the marked state: what the code had, what was typed, and whether each was right. */
 const SAMPLE_MARKS = [
-  { expected: '4', typed: '4', verdict: 'right', glyph: '✓' },
-  { expected: '0', typed: '0', verdict: 'right', glyph: '✓' },
-  { expected: '7', typed: '1', verdict: 'wrong', glyph: '✗' },
-  { expected: '2', typed: '2', verdict: 'right', glyph: '✓' },
+  { expected: '4', typed: '4', verdict: 'right' },
+  { expected: '0', typed: '0', verdict: 'right' },
+  { expected: '7', typed: '1', verdict: 'wrong' },
+  { expected: '2', typed: '2', verdict: 'right' },
 ] as const
 
 /**
@@ -146,7 +147,7 @@ const NAMED_STATES: readonly NamedState[] = [
               key={position}
             >
               <span>{mark.typed}</span>
-              <span>{mark.glyph}</span>
+              <VerdictIcon verdict={mark.verdict} />
             </span>
           ))}
         </span>

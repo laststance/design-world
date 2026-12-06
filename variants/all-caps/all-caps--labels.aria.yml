@@ -1,6 +1,4 @@
 - main:
-  - heading "All caps" [level=1]
-  - paragraph: Text set entirely in capitals. It reads slower than mixed case because the outline of each word flattens into a rectangle, so it suits a short label and fails a sentence.
   - heading "A sentence, two ways" [level=2]
   - text: Mixed case
   - paragraph: Your quarterly summary is ready. Read it before Friday and send your notes to the whole team.

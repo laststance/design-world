@@ -1,6 +1,4 @@
 - main:
-  - heading "Captions on a video" [level=1]
-  - paragraph: Captions turn speech and key sounds into text under the picture. Try the switch in the fourth cell.
   - heading "Off" [level=2]
   - paragraph: "Captions: off"
   - paragraph: With the sound off, nothing tells the viewer what is said.

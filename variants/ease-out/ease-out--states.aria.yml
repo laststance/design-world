@@ -1,6 +1,4 @@
 - main:
-  - heading "Ease-out" [level=1]
-  - paragraph: Fast at the start, slow at the end. Check Move to compare it with a constant speed.
   - heading "Move" [level=2]
   - checkbox "Move all dots"
   - text: Move all dots

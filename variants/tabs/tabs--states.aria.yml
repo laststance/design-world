@@ -1,6 +1,4 @@
 - main:
-  - heading "Tabs" [level=1]
-  - paragraph: A row of labels over one shared panel. One tab is selected, and only its panel is shown.
   - heading "Rest and selected" [level=2]
   - paragraph: Press a label, or Tab in and use the arrow keys. The underline and the heavier weight mark the selected tab.
   - group "Project sections":

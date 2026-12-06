@@ -1,6 +1,4 @@
 - main:
-  - heading "Orders overview" [level=1]
-  - paragraph: "An admin dashboard: independent panels on one grid, each with one readout, its unit and its period. Change the period and the density, and look at the three panels that cannot show their data. The shop and every number are made up."
   - group "Period":
     - text: Period
     - radio "Today" [checked]

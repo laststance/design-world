@@ -6,8 +6,6 @@ import { StateKeyList } from '../shared/StateKeyList.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
 import {
-  DRAWER_KEY_ITEM_CLASS,
-  DRAWER_KEY_LIST_CLASS,
   MINI_LINE_CLASS,
   MINI_LIST_CLASS,
   MINI_NARROW_SCREEN_CLASS,
@@ -299,8 +297,6 @@ export const StateKey = memo(function StateKey({
   return (
     <div className="px-6 pt-2 pb-8">
       <StateKeyList
-        itemClass={DRAWER_KEY_ITEM_CLASS}
-        listClass={DRAWER_KEY_LIST_CLASS}
         intro="Every state of the drawer and of its rows, held still and named. Use the drawer above to see each one as it happens."
         states={NAMED_STATES[kind]}
       />

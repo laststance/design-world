@@ -1,6 +1,4 @@
 - main:
-  - heading "Additive colour" [level=1]
-  - paragraph: "A screen has no ink: each pixel glows in three primaries and the eye sums them. More light mixed in means brighter, where more ink means darker. Both arrangements are drawn side by side below."
   - 'heading "Lights add: red, green and blue" [level=2]'
   - img "Three overlapping circles of light on black, red, green and blue. Where two meet they make yellow, cyan or magenta, and where all three meet they make white."
   - paragraph:

@@ -1,6 +1,4 @@
 - main:
-  - heading "Y2K digital aesthetic" [level=1]
-  - paragraph: "The look of the turn of the millennium: chrome type, glossy gel buttons, translucent plastic panels and a blue-silver palette, with orbs and stars drawn in CSS. A made-up web radio page wears it, and each control state is named below."
   - heading "The page" [level=2]
   - paragraph: "Gloss is the control's affordance here: only things you can press have the bright top highlight. Hover, press and focus change that gloss."
   - paragraph: Zephyrion

@@ -1,6 +1,4 @@
 - main:
-  - heading "Comment" [level=1]
-  - paragraph: One message that a person leaves on a task, with who wrote it, when, whether it was edited and what can be done with it. The people and the words are made up. Reply, Edit and Delete are native buttons with 44 px targets; each state of a comment is named in the heading above it.
   - heading "Resting comment" [level=2]
   - article:
     - heading "Noor Haddad" [level=3]

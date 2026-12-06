@@ -196,6 +196,7 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   }
   .sp .cell {
+    container-type: inline-size;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
@@ -254,11 +255,18 @@
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
   }
+  /* Four equal choices stand two by two, or in one row of four where the card is wide enough for the row. */
   .sp .row {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    justify-content: start;
     align-items: center;
     gap: 8px;
+  }
+  @container (min-width: 28rem) {
+    .sp .row {
+      grid-template-columns: repeat(4, max-content);
+    }
   }
   .sp .pick {
     display: inline-flex;
@@ -316,11 +324,13 @@
     top: 0;
     z-index: 1;
     display: flex;
+    flex-wrap: wrap;
     gap: 4px;
     padding: 8px 0;
     background: #0f0f0f;
   }
   .sp .rail .lk {
+    flex: none;
     padding: 0 8px;
     font-size: 0.8125rem;
   }

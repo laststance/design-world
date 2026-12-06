@@ -1,6 +1,4 @@
 - main:
-  - heading "Accessibility grouping" [level=1]
-  - paragraph: A screen reader user moves from stop to stop, not from pixel to pixel. Grouping decides which parts of a card share one stop. The same made-up product card is drawn three ways, with its stop numbers.
   - group "How the card is exposed":
     - text: How the card is exposed
     - radio "Every part a stop" [checked]
