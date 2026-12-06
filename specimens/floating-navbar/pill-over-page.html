@@ -400,9 +400,11 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active {
     background: #3a3a3a;
@@ -676,10 +678,15 @@
     font-weight: 500;
     white-space: nowrap;
   }
-  .sp .fn .lk:hover,
   .sp .fn .lk.is-hover {
     background: rgba(255, 255, 255, 0.14);
     color: #fff;
+  }
+  @media (hover: hover) {
+    .sp .fn .lk:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
   }
   .sp .fn .lk:active,
   .sp .fn .lk.is-pressed {
@@ -710,8 +717,10 @@
     color: #0a0a0a;
     font-weight: 600;
   }
-  .sp .fn .lk.cta:hover {
-    background: #ffffff;
+  @media (hover: hover) {
+    .sp .fn .lk.cta:hover {
+      background: #ffffff;
+    }
   }
   .sp .fn .lk.cta:active {
     background: #cfcfcf;
@@ -740,8 +749,10 @@
   .sp .fn .menu summary::-webkit-details-marker {
     display: none;
   }
-  .sp .fn .menu summary:hover {
-    background: rgba(255, 255, 255, 0.2);
+  @media (hover: hover) {
+    .sp .fn .menu summary:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
   }
   .sp .fn .menu summary i,
   .sp .fn .mbtn i {
@@ -770,15 +781,14 @@
   .sp .fn .mbtn i::after {
     bottom: 2px;
   }
+  /* Each bar moves 3 px to the middle (to where top: 5px and bottom: 5px would put it) and turns */
   .sp .fn .menu[open] summary i::before,
   .sp .fn .mbtn.open i::before {
-    top: 5px;
-    transform: rotate(45deg);
+    transform: translateY(3px) rotate(45deg);
   }
   .sp .fn .menu[open] summary i::after,
   .sp .fn .mbtn.open i::after {
-    bottom: 5px;
-    transform: rotate(-45deg);
+    transform: translateY(-3px) rotate(-45deg);
   }
   .sp .fn .sheet {
     position: absolute;
@@ -848,10 +858,7 @@
     }
     .sp .fn .menu summary i::before,
     .sp .fn .menu summary i::after {
-      transition:
-        top 0.18s ease,
-        bottom 0.18s ease,
-        transform 0.18s ease;
+      transition: transform 0.18s ease;
     }
     .sp .fn .menu[open] .sheet {
       animation: fn-sheet-in 0.18s ease-out;
@@ -862,26 +869,96 @@
         transform: translateY(-6px) scale(0.98);
       }
     }
-    .sp .stage .fn > *,
+    .sp .stage .fn > :not(.menu),
+    .sp .stage .fn .menu > summary {
+      transition:
+        translate 0.18s ease,
+        background-color 0.15s ease,
+        color 0.15s ease;
+    }
+    .sp .stage .fn .sheet {
+      transition: translate 0.18s ease;
+    }
+    .sp .stage .fn::before {
+      transition: scale 0.18s ease;
+    }
     .sp .stage .fn::after {
       transition:
-        margin 0.18s ease,
+        scale 0.18s ease,
         opacity 0.18s ease,
         box-shadow 0.18s ease;
     }
   }
 
-  /* Once the page has moved under the bar it is stuck to the top: the bar tightens, darkens and casts a deeper shadow */
+  /*
+   * Once the page has moved under the bar it is stuck to the top: the bar tightens, darkens and casts a deeper shadow.
+   * It tightens by 6 px (its 56 px height to 50) without a layout: its two layers scale from the top edge (the corner
+   * radius is 25 px across and 28 px down, which the scale makes a circle of 25 px) and its links move 3 px up, to the
+   * middle of the layers. The Menu's panel hangs from the bar's full height, so it moves 6 px up. The Menu itself stays
+   * where it is: a transform would make it the box that its panel is placed in.
+   */
   .sp .stage .fn {
     container-type: scroll-state;
   }
+  .sp .stage .fn::before,
+  .sp .stage .fn::after {
+    transform-origin: 50% 0;
+  }
   @container scroll-state(stuck: top) {
-    .sp .stage .fn > * {
-      margin-block: -3px;
+    .sp .stage .fn > :not(.menu),
+    .sp .stage .fn .menu > summary {
+      translate: 0 -3px;
+    }
+    .sp .stage .fn .sheet {
+      translate: 0 -6px;
+    }
+    .sp .stage .fn::before,
+    .sp .stage .fn::after {
+      scale: 1 calc(50 / 56);
+      border-radius: 25px / 28px;
     }
     .sp .stage .fn::after {
       opacity: 0.55;
       box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6);
     }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp a.brand:hover:not(:disabled, [aria-disabled='true']) {
+      filter: brightness(1.12);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp a.brand {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp a.lk:hover:not(:disabled, [aria-disabled='true']) {
+      filter: brightness(1.12);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp a.lk {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp a.brand:active:not(:disabled, [aria-disabled='true']),
+  .sp details.menu summary:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

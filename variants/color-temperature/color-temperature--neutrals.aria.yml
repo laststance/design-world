@@ -3,14 +3,14 @@
   - paragraph: Whether a colour leans warm, toward red and orange, or cool, toward blue. Designers use the axis mostly to bias a grey without moving its lightness. Pick a bias for every grey of the card below.
   - group "Bias of the neutrals":
     - text: Bias of the neutrals
-    - radio "● Warm" [checked]
-    - text: ● Warm
-    - radio "○ Neutral"
-    - text: ○ Neutral
-    - radio "○ Cool"
-    - text: ○ Cool
-    - radio "○ Warm with one cool border"
-    - text: ○ Warm with one cool border
+    - radio "Warm" [checked]
+    - text: Warm
+    - radio "Neutral"
+    - text: Neutral
+    - radio "Cool"
+    - text: Cool
+    - radio "Warm with one cool border"
+    - text: Warm with one cool border
   - heading "The same card, one bias" [level=2]
   - paragraph: Storage plan
   - paragraph: 12 GB of 50 GB used

@@ -281,8 +281,10 @@ export function TvScreen({ state, dispatch }: TvScreenProps): ReactElement {
                 key={tile.id}
                 look={lookOf(tile, state)}
                 role="gridcell"
+                // The tile stands at its place in its row, and the row's scroll slides it (`translate`, which eases without a layout)
                 style={{
-                  left: `${String(tile.x - state.scrolls[tile.row])}em`,
+                  left: `${String(tile.x)}em`,
+                  translate: `${String(-state.scrolls[tile.row])}em 0`,
                   top: `${String(tile.y)}em`,
                   width: `${String(tile.width)}em`,
                   height: `${String(tile.height)}em`,

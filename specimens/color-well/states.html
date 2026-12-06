@@ -43,7 +43,7 @@
           >Text color</span
         ></label
       ><label class="cw"
-        ><input type="color" value="#7ee2a8" class="is-focus" /><span
+        ><input inert type="color" value="#7ee2a8" class="is-focus" /><span
           class="lab"
           >Focus held on</span
         ></label
@@ -268,18 +268,31 @@
     border: 2px solid #d4d4d4;
     border-radius: 10px;
   }
-  .sp input[type='color']:hover,
   .sp input[type='color'].is-hover {
     transform: scale(1.12);
   }
-  .sp input[type='color']:hover::-webkit-color-swatch,
+  @media (hover: hover) {
+    .sp input[type='color']:hover {
+      transform: scale(1.12);
+    }
+  }
   .sp input[type='color'].is-hover::-webkit-color-swatch {
     border-color: #fff;
     box-shadow: 0 0 0 3px rgba(124, 183, 255, 0.5);
   }
-  .sp input[type='color']:hover::-moz-color-swatch,
+  @media (hover: hover) {
+    .sp input[type='color']:hover::-webkit-color-swatch {
+      border-color: #fff;
+      box-shadow: 0 0 0 3px rgba(124, 183, 255, 0.5);
+    }
+  }
   .sp input[type='color'].is-hover::-moz-color-swatch {
     border-color: #fff;
+  }
+  @media (hover: hover) {
+    .sp input[type='color']:hover::-moz-color-swatch {
+      border-color: #fff;
+    }
   }
   .sp input[type='color']:active::-webkit-color-swatch,
   .sp input[type='color'].is-pressed::-webkit-color-swatch {

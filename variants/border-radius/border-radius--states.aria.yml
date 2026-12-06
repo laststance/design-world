@@ -27,14 +27,14 @@
   - heading "Try a radius" [level=2]
   - group "Radius":
     - text: Radius
-    - radio "○ 0"
-    - text: ○ 0
-    - radio "● 8 px" [checked]
-    - text: ● 8 px
-    - radio "○ 16 px"
-    - text: ○ 16 px
-    - radio "○ 9999 px"
-    - text: ○ 9999 px
+    - radio "0"
+    - text: "0"
+    - radio "8 px" [checked]
+    - text: 8 px
+    - radio "16 px"
+    - text: 16 px
+    - radio "9999 px"
+    - text: 9999 px
   - paragraph: Invoice 1042
   - button "Pay now"
   - paragraph: The image is clipped to the curve of the card.

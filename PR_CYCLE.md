@@ -119,6 +119,13 @@ delegates are `pstack:poteto-agent` subagents.
   it is, and leaves a redirect from each of its old addresses.
 - A static specimen (`.html`, markup and style, no script) fits a thing that is only looked at. A thing whose defining
   behaviour needs script gets a React specimen (`.tsx`).
+- A specimen keeps the rules of `DESIGN.md`, "Specimens: feedback, motion and states": every `:hover` of a static
+  specimen under `@media (hover: hover)`; a held-on copy of the focus `inert`; no layout property animated (a specimen
+  that is about one names it with `data-layout-motion`); every control answers a mouse with a hover, a press unlike it
+  and an ease; an icon beside words with 2px less on its side; no class of a static specimen that a Tailwind utility
+  draws. `specimen-rules.test.ts`, `tests/site/specimen-feedback.spec.ts`, `tests/site/specimen-controls.spec.ts`,
+  `tests/site/specimen-utilities.spec.ts` and `specimen-keyboard.spec.ts` fail on a specimen that repeats one of these
+  faults.
 - Every page: axe 0, every action by keyboard, a visible focus, 44 by 44 px touch targets, no link inside a sentence,
   motion only under `prefers-reduced-motion: no-preference`, no horizontal overflow at 390, 768 and 1280.
 - `lib/inventory.json` holds a row that names the entry (`lib/inventory.test.ts`). If none does, add a row made from

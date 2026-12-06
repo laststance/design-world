@@ -142,11 +142,11 @@
       </ul>
       <ul class="ov">
         <li class="ro">
-          <label class="tri is-focus"
+          <label inert class="tri is-focus"
             ><input class="vh" type="checkbox" /><span class="vh"
               >Invoices branch</span
             ><i></i></label
-          ><label class="sl is-focus"
+          ><label inert class="sl is-focus"
             ><input class="vh" type="radio" name="ov-f2" checked /><span
               >Invoices</span
             ></label
@@ -362,10 +362,15 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover:not(:disabled),
   .sp .btn.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover:not(:disabled) {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:disabled {
     opacity: 0.5;
@@ -428,10 +433,15 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .seg:hover,
   .sp .seg.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .seg:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .seg:has(input:checked) {
     border-color: #7cb7ff;
@@ -492,8 +502,10 @@
   .sp .tri i.open {
     transform: rotate(90deg);
   }
-  .sp label.tri:hover {
-    background: #2a2a2a;
+  @media (hover: hover) {
+    .sp label.tri:hover {
+      background: #2a2a2a;
+    }
   }
   .sp label.tri:has(input:focus-visible) {
     outline: 3px solid #7cb7ff;
@@ -525,9 +537,13 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .sp label.sl:hover,
   .sp .sl.is-hover {
     background: #2a2a2a;
+  }
+  @media (hover: hover) {
+    .sp label.sl:hover {
+      background: #2a2a2a;
+    }
   }
   .sp .sl:has(input:checked),
   .sp .sl.on {

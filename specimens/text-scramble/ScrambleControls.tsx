@@ -7,6 +7,7 @@ import { canHover, isKeyboardFocus } from '../shared/pointer-kind.ts'
 import {
   CONTROL_BASE_CLASS,
   CONTROL_CLASS,
+  CONTROL_ICON_FIRST_CLASS,
   CONTROLS_CLASS,
 } from '../shared/transport-class-names.ts'
 import { TransportIcon } from '../shared/transport-icons.tsx'
@@ -54,7 +55,8 @@ export function ScrambleControls({
     <div className="flex flex-col gap-4">
       <div className={CONTROLS_CLASS}>
         <Button
-          className={`${CONTROL_BASE_CLASS} ${CONTROL_CLASS}`}
+          // The icon comes before the words, so its side gives up 2px
+          className={`${CONTROL_BASE_CLASS} ${CONTROL_CLASS} ${CONTROL_ICON_FIRST_CLASS}`}
           disabled={isReducedMotion}
           focusableWhenDisabled
           onClick={() => {

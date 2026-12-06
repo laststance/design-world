@@ -19,10 +19,10 @@ export const MENU_POPUP_CLASS =
  * (`data-disabled`) dims and cannot be chosen, though the keys still stop on it.
  */
 const ITEM_BASE_CLASS =
-  'flex min-h-9 any-pointer-coarse:min-h-11 cursor-default select-none items-center gap-2 rounded-lg px-3 py-1.5 outline-0 data-disabled:pointer-events-none data-disabled:text-neutral-500 data-highlighted:bg-white/10 data-highlighted:outline-2 data-highlighted:-outline-offset-2 data-highlighted:outline-white/70'
+  'flex min-h-9 any-pointer-coarse:min-h-11 cursor-default select-none items-center gap-2 rounded-lg px-3 py-1.5 outline-0 data-disabled:pointer-events-none data-disabled:text-neutral-500 data-highlighted:bg-white/10 data-highlighted:outline-2 data-highlighted:-outline-offset-2 data-highlighted:outline-white/70 motion-safe:transition-colors motion-safe:duration-150'
 
 /** A menu item that does something: neutral text. */
-export const MENU_ITEM_CLASS = `${ITEM_BASE_CLASS} text-neutral-100 data-highlighted:text-white`
+export const MENU_ITEM_CLASS = `${ITEM_BASE_CLASS} text-neutral-100 data-highlighted:text-white data-highlighted:active:bg-white/20`
 
 /** A menu item that cannot be undone: rose text and a rose highlight, set apart by a separator above it. */
 export const MENU_DESTRUCTIVE_ITEM_CLASS = `${ITEM_BASE_CLASS} text-rose-300 data-highlighted:bg-rose-500/20 data-highlighted:text-rose-200`
@@ -47,10 +47,11 @@ export const MENU_TRIGGER_SHAPE_CLASS =
   'relative inline-flex h-9 shrink-0 any-pointer-coarse:h-11 items-center justify-center gap-2 rounded-md border px-3 text-sm font-medium'
 
 /**
- * The button that opens a menu: the site's quiet button, a step lighter while its menu is open (`data-popup-open`),
- * with the focus ring the site's controls share. Only a look the menu itself marks is added here.
+ * The button that opens a menu: the site's quiet button, a step lighter while its menu is open (`data-popup-open`, and
+ * lighter again under the pointer, darker while pressed), with the focus ring the site's controls share. Only a look the
+ * menu itself marks is added here.
  */
-export const MENU_TRIGGER_CLASS = `${MENU_TRIGGER_SHAPE_CLASS} border-white/15 bg-white/5 text-neutral-100 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-popup-open:border-white/60 data-popup-open:bg-white/20 motion-safe:transition-colors motion-safe:duration-150`
+export const MENU_TRIGGER_CLASS = `${MENU_TRIGGER_SHAPE_CLASS} border-white/15 bg-white/5 text-neutral-100 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-popup-open:border-white/60 data-popup-open:bg-white/20 data-popup-open:hover:bg-white/25 data-popup-open:active:bg-white/30 motion-safe:transition-colors motion-safe:duration-150`
 
 /** The line under the live controls that says in words what the last action did (a live region). */
 export const STATUS_LINE_CLASS =
@@ -76,3 +77,10 @@ export const PINNED_MENU_TRIGGER_CLASS = {
 /** A menu's popup as the state key holds it still: the surface without a position, as wide as its sample's column. */
 export const PINNED_MENU_POPUP_CLASS =
   'w-full rounded-xl border border-white/10 bg-neutral-900 p-1 text-sm text-neutral-100 shadow-[0_16px_48px_rgb(0_0_0/0.55)]'
+
+/**
+ * The room a menu's button gives up on its icon's side when the chevron comes after the words (Options, Edit): 2px
+ * less than the words' side, because an icon is a mark and not text (`pr-2.5` is 10px against
+ * {@link MENU_TRIGGER_SHAPE_CLASS}'s `px-3`, 12px). It goes beside the shape on the real button and on its samples.
+ */
+export const MENU_TRIGGER_ICON_LAST_CLASS = 'pr-2.5'

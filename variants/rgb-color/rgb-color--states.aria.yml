@@ -32,12 +32,12 @@
   - heading "Mix the lights" [level=2]
   - group "Channels at 255":
     - text: Channels at 255
-    - checkbox "■ Red" [checked]
-    - text: ■ Red
-    - checkbox "□ Green"
-    - text: □ Green
-    - checkbox "□ Blue"
-    - text: □ Blue
+    - checkbox "Red" [checked]
+    - text: Red
+    - checkbox "Green"
+    - text: Green
+    - checkbox "Blue"
+    - text: Blue
   - paragraph: rgb(255 0 0)
   - paragraph: "Result: red"
   - paragraph: A channel that is off is 0. Red and green make yellow. All three make white.
