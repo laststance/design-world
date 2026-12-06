@@ -1771,3 +1771,117 @@ for (const screen of [
     })
   })
 }
+
+test.describe(
+  'the search dialog with a mouse and a keyboard: one current row, a whole preview and the areas of a miss in even rows',
+  { tag: '@desktop' },
+  () => {
+    test.use({ viewport: { width: 1280, height: 800 } })
+
+    test('after the arrows choose the third row and the Tab key leaves the field, the row with the focus is the one filled and previewed, and Enter would open it', async ({
+      page,
+    }) => {
+      // Arrange
+      await page.goto('/')
+      await page
+        .locator('[data-blume-header]')
+        .getByRole('button', { name: 'Search' })
+        .click()
+      const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+      await dialog.getByRole('combobox').fill('drawer')
+      // The results of the word, not the list of areas that stands before a word is typed
+      await expect(dialog.getByRole('option').first()).toHaveText(
+        /^\s*Drawer\s/u,
+      )
+      await page.keyboard.press('ArrowDown')
+      await page.keyboard.press('ArrowDown')
+      await expect(dialog.getByRole('option').nth(2)).toHaveAttribute(
+        'aria-selected',
+        'true',
+      )
+
+      // Act
+      await pressTab(page)
+
+      // Assert
+      const current = dialog.locator('[role="option"][aria-selected="true"]')
+      await expect(current).toHaveCount(1)
+      const focusedId = await page.evaluate(() => document.activeElement?.id)
+      expect(focusedId).toBeTruthy()
+      await expect(current).toHaveAttribute('id', focusedId ?? '')
+      // The pane shows the page of the row that has the focus
+      const rowTitle = await current.locator('.truncate').first().textContent()
+      await expect(
+        dialog.locator('[data-blume-search-preview] h3'),
+      ).toContainText((rowTitle ?? '').trim().slice(0, 12))
+    })
+
+    test('the preview of every result under "drawer" opens on the first word of its definition, never on the tail of a line ("…shows.", "…usually opened from…")', async ({
+      page,
+    }) => {
+      // Arrange
+      await page.goto('/')
+      await page
+        .locator('[data-blume-header]')
+        .getByRole('button', { name: 'Search' })
+        .click()
+      const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+      await dialog.getByRole('combobox').fill('drawer')
+      await expect(dialog.getByRole('option').first()).toHaveText(
+        /^\s*Drawer\s/u,
+      )
+      const rows = dialog.getByRole('option')
+      const firstLines: string[] = []
+
+      // Act
+      // Each result in turn: the pane shows its page, and its first line is read
+      for (let index = 0; index < (await rows.count()); index += 1) {
+        await rows.nth(index).hover()
+        firstLines.push(
+          (await dialog
+            .locator('[data-blume-search-preview] [data-preview-line]')
+            .first()
+            .textContent()) ?? '',
+        )
+      }
+
+      // Assert
+      expect(firstLines.length).toBeGreaterThan(8)
+      expect(firstLines.filter((line) => line.startsWith('…'))).toEqual([])
+    })
+  },
+)
+
+// One test for each of the two windows where the areas of a miss stand in more than one column
+for (const width of [768, 1280] as const) {
+  test(`at ${String(width)}px the areas of a search that finds nothing stand in rows where none is alone, though thirteen areas do not divide by the columns`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/')
+    await page
+      .locator('[data-blume-header]')
+      .getByRole('button', { name: 'Search' })
+      .click()
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+
+    // Act
+    await dialog.getByRole('combobox').fill(MISS_QUERY)
+    await expect(dialog.locator('[data-blume-search-miss]')).toBeVisible()
+    const tops = await dialog
+      .locator('.miss-areas a')
+      .evaluateAll((tiles) =>
+        tiles.map((tile) => Math.round(tile.getBoundingClientRect().top)),
+      )
+    const perRow = [...Map.groupBy(tops, (top) => top).values()].map(
+      (row) => row.length,
+    )
+
+    // Assert
+    expect(tops).toHaveLength(LIVE_AREA_ADDRESSES.length)
+    // More than one tile to a row, and no row of one
+    expect(Math.max(...perRow)).toBeGreaterThan(1)
+    expect(perRow.filter((count) => count === 1)).toEqual([])
+  })
+}

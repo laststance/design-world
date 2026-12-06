@@ -436,3 +436,292 @@ test('on a phone the address of a file on "For agents" breaks between folders an
   // Assert
   expect(lines).toEqual({ file: 'drawer.json', lines: 1 })
 })
+
+test('on a phone a section track that holds pills out of sight marks that side and draws its fade there, and where every pill fits it marks and draws none', async ({
+  browser,
+}) => {
+  // Arrange
+  const readTrack = async (
+    page: Page,
+  ): Promise<{
+    before: { isMarked: boolean; fade: string }
+    after: { isMarked: boolean; fade: string }
+  }> =>
+    page.evaluate(() => {
+      const track = document.querySelector('.section-track')
+      // Every page of this test has a track
+      if (!track) {
+        throw new Error('no section track')
+      }
+      return {
+        before: {
+          isMarked: track.hasAttribute('data-more-before'),
+          fade: getComputedStyle(track, '::before').opacity,
+        },
+        after: {
+          isMarked: track.hasAttribute('data-more-after'),
+          fade: getComputedStyle(track, '::after').opacity,
+        },
+      }
+    })
+  const phone = await pageAt(browser, PHONE.width)
+  const faults: string[] = []
+
+  // Act
+  // Each page whose track is wider than a phone
+  for (const address of [
+    '/systems/material-design',
+    '/exhibitions/easing-twelve-curves',
+  ]) {
+    await phone.goto(address)
+    await expect(phone.locator('.section-track')).toHaveAttribute(
+      'data-more-after',
+      '',
+    )
+    const atStart = await readTrack(phone)
+    await phone
+      .locator('.section-track')
+      .evaluate((track) => track.scrollTo({ left: track.scrollWidth }))
+    await expect(phone.locator('.section-track')).toHaveAttribute(
+      'data-more-before',
+      '',
+    )
+    const atEnd = await readTrack(phone)
+    // At the start only the end holds more, and at the end only the start does
+    faults.push(
+      ...(JSON.stringify(atStart) ===
+      JSON.stringify({
+        before: { isMarked: false, fade: '0' },
+        after: { isMarked: true, fade: '1' },
+      })
+        ? []
+        : [`${address} at the start: ${JSON.stringify(atStart)}`]),
+      ...(JSON.stringify(atEnd) ===
+      JSON.stringify({
+        before: { isMarked: true, fade: '1' },
+        after: { isMarked: false, fade: '0' },
+      })
+        ? []
+        : [`${address} at the end: ${JSON.stringify(atEnd)}`]),
+    )
+  }
+  await phone.context().close()
+  const desktop = await pageAt(browser, 1280)
+  await desktop.goto('/exhibitions/easing-twelve-curves')
+  await expect(desktop.locator('.section-track')).toBeVisible()
+  const wide = await readTrack(desktop)
+  await desktop.context().close()
+
+  // Assert
+  expect(faults).toEqual([])
+  expect(wide).toEqual({
+    before: { isMarked: false, fade: '0' },
+    after: { isMarked: false, fade: '0' },
+  })
+})
+
+// One test for each of the two windows
+for (const width of [PHONE.width, 1280] as const) {
+  test(`at ${String(width)}px the link pills of a system page keep a space before their arrow, where "Material Design 3↗" touched it`, async ({
+    browser,
+  }) => {
+    // Arrange
+    const page = await pageAt(browser, width)
+    await page.goto('/systems/material-design')
+
+    // Act
+    const pills = await page.evaluate(() =>
+      [...document.querySelectorAll('.system-opening-links a.pill')].map(
+        (pill) => {
+          const arrow = pill.querySelector('span[aria-hidden="true"]')
+          const words = [...pill.childNodes].find(
+            (node): node is Text =>
+              node instanceof Text && node.data.trim() !== '',
+          )
+          const glyph = arrow?.firstChild
+          // A pill has words and an arrow
+          if (!arrow || !words || !(glyph instanceof Text)) {
+            return null
+          }
+          const lastLetter = document.createRange()
+          lastLetter.setStart(words, words.data.trimEnd().length - 1)
+          lastLetter.setEnd(words, words.data.trimEnd().length)
+          const arrowGlyph = document.createRange()
+          arrowGlyph.setStart(glyph, glyph.data.length - 1)
+          arrowGlyph.setEnd(glyph, glyph.data.length)
+          return {
+            words: words.data.trim(),
+            gap: Math.round(
+              arrowGlyph.getBoundingClientRect().left -
+                lastLetter.getBoundingClientRect().right,
+            ),
+          }
+        },
+      ),
+    )
+    await page.context().close()
+
+    // Assert
+    expect(pills).toHaveLength(3)
+    expect(
+      pills.filter((pill) => pill === null || pill.gap < 3 || pill.gap > 12),
+    ).toEqual([])
+  })
+}
+
+// One test for each of the two windows
+for (const width of [PHONE.width, 1280] as const) {
+  test(`at ${String(width)}px the rule under each row of a section's list ends where the section's own rule ends: a pick's "In the Atlas" and an entry's Decisions`, async ({
+    browser,
+  }) => {
+    // Arrange
+    const page = await pageAt(browser, width)
+    const faults: string[] = []
+
+    // Act
+    // A pick's list of parts, and the decisions of an entry
+    for (const [address, section, row] of [
+      ['/galleries/picks/command-palettes', '#in-the-atlas', '.link-rows > li'],
+      ['/atlas/components/drawer', '#decisions', '.entry-decision'],
+    ] as const) {
+      await page.goto(address)
+      const edges = await page.evaluate(
+        ({ sectionSelector, rowSelector }) => {
+          const head = document
+            .querySelector(sectionSelector)
+            ?.closest('section')
+            ?.querySelector('.entry-section-head')
+          // The page has the section
+          if (!head) {
+            return null
+          }
+          const headBox = head.getBoundingClientRect()
+          return {
+            head: [Math.round(headBox.left), Math.round(headBox.right)],
+            // The last row above the pager has no rule of its own: the pager draws one
+            rules: [
+              ...(head.closest('section')?.querySelectorAll(rowSelector) ?? []),
+            ]
+              .filter(
+                (item) => getComputedStyle(item, '::before').content !== 'none',
+              )
+              .map((item) => {
+                const box = item.getBoundingClientRect()
+                const rule = getComputedStyle(item, '::before')
+                const left = box.left + Number.parseFloat(rule.left)
+                return [
+                  Math.round(left),
+                  Math.round(left + Number.parseFloat(rule.width)),
+                ]
+              }),
+          }
+        },
+        { sectionSelector: section, rowSelector: row },
+      )
+      // A page with no such section is a fault of its own
+      if (edges === null) {
+        faults.push(`${address}: no ${section}`)
+        continue
+      }
+      faults.push(
+        ...edges.rules
+          .filter(
+            ([left, right]) =>
+              left !== edges.head[0] || right !== edges.head[1],
+          )
+          .map(
+            (rule) =>
+              `${address}: a rule from ${String(rule[0])} to ${String(rule[1])} against the head's ${edges.head.join(' to ')}`,
+          ),
+      )
+      // A list with no row would pass on nothing
+      if (edges.rules.length === 0) {
+        faults.push(`${address}: no row in ${section}`)
+      }
+    }
+    await page.context().close()
+
+    // Assert
+    expect(faults).toEqual([])
+  })
+}
+
+// One test for each of the two windows where the cards of the twelve curves stand in rows
+for (const width of [768, 1280] as const) {
+  test(`at ${String(width)}px the Play buttons of the twelve curves stand at one height in each row of cards, whatever their words take`, async ({
+    browser,
+  }) => {
+    // Arrange
+    const page = await pageAt(browser, width)
+    await page.goto('/exhibitions/easing-twelve-curves')
+    await expect(page.locator('[data-curve]')).toHaveCount(12)
+
+    // Act
+    const cards = await page.evaluate(() =>
+      [...document.querySelectorAll('[data-curve]')].map((card) => ({
+        top: Math.round(card.getBoundingClientRect().top),
+        bottom: Math.round(card.getBoundingClientRect().bottom),
+        play: Math.round(
+          card.querySelector('button')?.getBoundingClientRect().bottom ?? 0,
+        ),
+      })),
+    )
+    await page.context().close()
+    // Each row is the cards that share a top
+    const rows = Map.groupBy(cards, ({ top }) => top)
+
+    // Assert
+    expect(rows.size).toBeGreaterThan(1)
+    expect(
+      [...rows.values()].filter(
+        (row) => new Set(row.map(({ play, bottom }) => bottom - play)).size > 1,
+      ),
+    ).toEqual([])
+  })
+}
+
+test('on a phone a CSS name in the exhibition and the model id on the Licence stay whole on one line, where "cubic-" stood over "bezier(…)" and "potion-" over "multilingual-128M"', async ({
+  browser,
+}) => {
+  // Arrange
+  const page = await pageAt(browser, PHONE.width)
+  const namesOn = async (
+    address: string,
+  ): Promise<{ name: string | null; lines: number }[]> => {
+    await page.goto(address)
+    return page.evaluate(() =>
+      [
+        ...document.querySelectorAll(
+          'article code, .entry-look-for code, .exhibition-piece-try code',
+        ),
+      ].map((name) => {
+        const range = document.createRange()
+        range.selectNodeContents(name)
+        return {
+          name: name.textContent,
+          lines: new Set(
+            [...range.getClientRects()].map((box) => Math.round(box.top)),
+          ).size,
+        }
+      }),
+    )
+  }
+
+  // Act
+  const exhibition = await namesOn('/exhibitions/easing-twelve-curves')
+  const licence = await namesOn('/licence')
+  await page.context().close()
+
+  // Assert
+  expect(exhibition.map(({ name }) => name)).toEqual(
+    expect.arrayContaining([
+      'ease-in',
+      'ease-out',
+      'cubic-bezier(0.16, 1, 0.3, 1)',
+    ]),
+  )
+  expect(licence.map(({ name }) => name)).toContain('potion-multilingual-128M')
+  expect(
+    [...exhibition, ...licence].filter(({ lines }) => lines !== 1),
+  ).toEqual([])
+})
