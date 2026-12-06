@@ -36,10 +36,10 @@ export const DANGER_ITEM_CLASS = `${ITEM_SHAPE_CLASS} cursor-default select-none
 export const ITEM_TEXT_CLASS = 'flex min-w-0 flex-1 flex-col gap-0.5'
 
 /** The line under a label that says more. */
-export const DESCRIPTION_CLASS = 'text-xs text-neutral-400'
+export const DESCRIPTION_CLASS = 'text-xs text-neutral-300'
 
 /** The words at the end of an item: a shortcut, a count, a note. */
-export const TRAILING_CLASS = 'ms-auto ps-2 text-xs text-neutral-400'
+export const TRAILING_CLASS = 'ms-auto ps-2 text-xs text-neutral-300'
 
 /** The ring of an item that is at work: a spinner while motion is allowed, a still ring otherwise. */
 export const SPINNER_CLASS =

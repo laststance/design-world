@@ -474,6 +474,10 @@
   .sp .mc p {
     margin: 0 0 10px;
     color: #d4d4d4;
+    /* A plain wrap: the document's `pretty` makes WebKit break a short paragraph again so that no last line is short,
+       which takes words from the lines before it (18 characters in a column of 192px), and this specimen is about the
+       length of a column's lines */
+    text-wrap-style: auto;
   }
   .sp .fig {
     break-inside: avoid;
