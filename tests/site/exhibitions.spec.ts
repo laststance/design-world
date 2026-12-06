@@ -912,7 +912,7 @@ test.describe('Five ways to wait', () => {
     const piece = await openPiece(page, WAITING, 'five')
     await piece.getByRole('slider').fill(SHORTEST_WAIT_SECONDS)
     const card = piece.locator('[data-wait="optimistic-update"]')
-    await card.getByLabel('Make the save fail').check()
+    await card.getByRole('switch', { name: 'Make the save fail' }).click()
 
     // Act
     await card.getByRole('button', { name: 'Add a task' }).click()

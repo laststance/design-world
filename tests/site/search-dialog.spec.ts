@@ -12,8 +12,11 @@ const MISS_QUERY = 'zxqvj kwpf'
 /** A question typed as a sentence, with little words, a plural-free list of the words that matter, and a word still being typed. */
 const LONG_QUESTION = 'little dot on an icon showing a number'
 
-/** The words of {@link LONG_QUESTION} that the index keeps; a mark begins one of them, and none begins a little word. */
-const QUESTION_WORDS = ['little', 'dot', 'on', 'icon', 'showing', 'number']
+/**
+ * The words of {@link LONG_QUESTION} that the index keeps, with "show" for "showing" (a verb form is marked in the
+ * other forms of its verb, "shows"); a mark begins one of them, and none begins a little word.
+ */
+const QUESTION_WORDS = ['little', 'dot', 'on', 'icon', 'show', 'number']
 
 /** The addresses of the areas with an entry, in the Atlas's order of their folders' names, as the build links them. */
 const LIVE_AREA_ADDRESSES = [
