@@ -1,0 +1,54 @@
+- main:
+  - heading "Orchard dashboard" [level=1]
+  - button "Pause overrides"
+  - button "Flag overrides" [expanded]
+  - dialog "Flag overrides":
+    - heading "Flag overrides" [level=2]
+    - button "Close the overrides panel"
+    - searchbox "Search flags"
+    - button "Filter"
+    - text: Scope
+    - combobox "Scope":
+      - option "main" [selected]
+      - option "staging"
+      - option "release-2"
+    - list "Flags":
+      - listitem:
+        - text: new-sidebar Draft
+        - button "Override new-sidebar"
+      - listitem:
+        - text: faster-search Recently created
+        - button "Override faster-search"
+      - listitem:
+        - text: compact-rows
+        - button "Override compact-rows"
+      - listitem:
+        - text: export-csv Draft
+        - button "Override export-csv"
+    - status: 4 of 4 flags on main.
+    - button "Share" [disabled]
+    - button "Apply" [disabled]
+    - text: Nothing to apply yet.
+    - button "More ways to apply"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Each look the panel takes, held still. The live panel above is the real thing.
+    - list:
+      - listitem:
+        - heading "Search focused" [level=3]
+        - paragraph: The field takes the white ring and the list narrows as letters are typed. A line says how many flags show.
+      - listitem:
+        - heading "Scope select" [level=3]
+        - paragraph: The blue select names where the overrides apply. Each scope keeps overrides of its own.
+      - listitem:
+        - heading "Filter menu open" [level=3]
+        - paragraph: The Filter button opens a menu of radio rows over the panel, with a check on the one in force.
+      - listitem:
+        - heading "Override added" [level=3]
+        - paragraph: The dashed ring means nothing is set. A press turns it solid blue with a check; once applied it turns green.
+      - listitem:
+        - heading "Apply dim, ready and pressed" [level=3]
+        - paragraph: Apply stays dim, and says why when pressed, until a flag is chosen. Then it is the one light control; a press darkens it.
+      - listitem:
+        - heading "Share dim, then a line of words" [level=3]
+        - paragraph: Share is dim until something is applied. Every action leaves a sentence in the live line above the buttons.
