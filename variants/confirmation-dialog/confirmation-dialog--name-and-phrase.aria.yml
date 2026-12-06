@@ -1,0 +1,17 @@
+- alertdialog "Delete ledger-notes?":
+  - heading "Delete ledger-notes?" [level=2]
+  - paragraph: The project goes with its 14 builds, its 3 environments and its settings.
+  - paragraph:
+    - strong: "Warning:"
+    - text: this cannot be undone.
+  - text: Type
+  - strong: ledger-notes
+  - text: to name the project
+  - textbox "Type ledger-notes to name the project"
+  - text: Type
+  - strong: delete my project
+  - text: to verify
+  - textbox "Type delete my project to verify"
+  - status: Delete stays off until the name and the phrase are both typed exactly.
+  - button "Cancel"
+  - button "Delete project" [disabled]

@@ -1,0 +1,15 @@
+{
+  "id": "social-login--providers-above-email",
+  "entry": "social-login",
+  "title": "Providers above email",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "The provider buttons are the loudest things in the dialog and the email form is the fallback under a labelled divider, so a person who wants the provider never meets a form.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "social-login/ProvidersAboveEmail.tsx",
+  "position": 2,
+  "sourceHash": "7dffd9334196a3848939acfe4a07c911d2cbb4e83b60aceb2756b7b2de954617"
+}

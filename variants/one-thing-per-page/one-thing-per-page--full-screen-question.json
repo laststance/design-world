@@ -1,0 +1,15 @@
+{
+  "id": "one-thing-per-page--full-screen-question",
+  "entry": "one-thing-per-page",
+  "title": "Full-screen question",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "One question owns the screen: its number, the question as the label of one bare field, whether it is required in words, an OK button with an Enter hint, and two corner arrows to go back and on, with a live line that says which question it is.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "one-thing-per-page/FullScreenQuestion.tsx",
+  "position": 1,
+  "sourceHash": "4b3a4324806e3550a595323b3299360e52cb4876cbc2f3a63bd81e9db05aa6ec"
+}

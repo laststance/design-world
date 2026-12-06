@@ -970,6 +970,11 @@ and its classes (`state-key-class-names.ts`).
   with one item for each state of the thing: a pinned sample beside its name (an `h3`) and one sentence about how the
   state looks. The list is one column on a phone, two from 768px and three from 1024px; an item puts the sample above
   its words on a phone and beside them (a 9.5rem column) from 640px.
+- A key whose samples are wider than the 9.5rem column (a button with a line under it, a block with its box, a bar), or
+  that stands in a page narrower than three samples side by side, asks for `layout="stacked"`: one column at every
+  width, each sample above its words, so that no sample is squeezed into 152px and no word breaks inside itself (the
+  review of #143 named such samples, V16). The sign-in blocks, the order button, the one card, the providers dialog and
+  the save bar use it.
 - The live specimen is the real thing, and the key is the page naming what each look is. A sample is held in its state
   by plain classes, not by the pointer, the keyboard or the board.
 - A sample is a picture: `aria-hidden`, with nothing in it that takes focus, so that it is never a Tab stop

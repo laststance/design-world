@@ -1,0 +1,37 @@
+- main:
+  - region "Sign in to Brindlewick":
+    - heading "Sign in to Brindlewick" [level=1]
+    - paragraph: Welcome back. Use the account you made your notebook with.
+    - button "Continue with Quillon"
+    - status
+    - text: New to Brindlewick?
+    - button "Sign up"
+  - text: Provider
+  - radiogroup "Provider":
+    - radio "Agrees" [checked]
+    - radio "Refuses"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every look of the card, held still and named. Press the footer to switch modes, press the button to watch the hand-off, and choose Refuses first to see the last state.
+    - list:
+      - listitem:
+        - heading "Sign in" [level=3]
+        - paragraph: The card of a returning person. Its footer offers Sign up, and nothing else on the card is special to this mode.
+      - listitem:
+        - heading "Sign up" [level=3]
+        - paragraph: Only the heading, the sentence and the footer change. The button, the line under it and the card keep their size, so the card does not jump.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: Under a pointer the button takes a light grey face.
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: A ring stands off the button for the keyboard.
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: The button darkens and its words give a little while held.
+      - listitem:
+        - heading "Loading" [level=3]
+        - paragraph: The mark gives way to a ring and the label dims, with the same words. The button takes no press, and a line says what is waited for.
+      - listitem:
+        - heading "Refused" [level=3]
+        - paragraph: The provider said no. The button is lit again, and the line says in words that nothing was created, with a cross.
