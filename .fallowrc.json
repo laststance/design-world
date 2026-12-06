@@ -200,7 +200,15 @@
     "specimens/sign-in-page/CredentialBlocks.tsx",
     "specimens/social-login/OneCard.tsx",
     "specimens/social-login/ProvidersAboveEmail.tsx",
-    "specimens/unsaved-changes-guard/SaveBar.tsx"
+    "specimens/unsaved-changes-guard/SaveBar.tsx",
+    "specimens/inline-autocomplete/CaretList.tsx",
+    "specimens/search-field/CenteredField.tsx",
+    "specimens/search-field/ExpandingField.tsx",
+    "specimens/combobox/UpwardPanel.tsx",
+    "specimens/popover/OverridesPopover.tsx",
+    "specimens/donut-chart/PaletteDonut.tsx",
+    "specimens/choice-cards/StylePicker.tsx",
+    "specimens/choice-cards/BillingBar.tsx"
   ],
   "boundaries": {
     "zones": [

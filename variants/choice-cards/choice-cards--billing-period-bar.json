@@ -1,0 +1,14 @@
+{
+  "id": "choice-cards--billing-period-bar",
+  "entry": "choice-cards",
+  "title": "Billing period bar",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "The two plan cards and the pay button stay in a bar at the foot while the benefits scroll; the yearly card is chosen first with a saving badge, each card states the other way's total so no arithmetic is needed, and the terms stand under the button.",
+  "platform": "mobile",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "choice-cards/BillingBar.tsx",
+  "sourceHash": "6d8c8b753ec17c4d4e6b9a5168999e89a666c482c31f545ff73c27553dbe8a7e"
+}
