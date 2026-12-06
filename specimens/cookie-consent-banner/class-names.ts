@@ -1,3 +1,5 @@
+import { BACKDROP_CLASS } from '../shared/modal-class-names.ts'
+
 /**
  * The Tailwind classes of the cookie notices and of the shop page behind them. Only those specimens load this file, so
  * a build that shows none of them holds no rule of these classes (`../shared/class-names.ts` says why).
@@ -17,6 +19,13 @@ export const CONTENT_CLASS = 'mx-auto w-full max-w-5xl px-4 md:px-6'
 /** The sample bar above the shop: what the reader has answered and what an answer costs. It belongs to the sample, not to the shop. */
 export const SAMPLE_BAR_CLASS =
   'mt-4 grid gap-1 rounded-lg border border-white/15 bg-neutral-900 px-3 py-2 text-[13px] leading-snug text-neutral-200'
+
+/**
+ * What the sample bar adds while a modal layer holds the page back: it stands at layer 30, over the scrim (20) and under
+ * the dialog (40), so that the words that say what an answer costs are read at their own colours and not through the
+ * scrim, which would leave them at 3.4 to 1. It is no part of the shop that the scrim dims.
+ */
+export const SAMPLE_BAR_LIFTED_CLASS = 'relative z-30'
 
 /** The words of the answer in the sample bar. */
 export const SAMPLE_ANSWER_CLASS = 'text-neutral-100'
@@ -67,8 +76,20 @@ export const POLICY_LIST_CLASS = 'grid gap-3'
 /** The row of the footer that holds the control which brings the notice back. */
 export const FOOTER_ACTIONS_CLASS = 'flex flex-wrap items-center gap-3'
 
-/** The notice that stays at the foot of the window while the page scrolls under it, and rests above the footer at the end. */
-export const DOCKED_CLASS = 'sticky z-10'
+/**
+ * The notice that stays at the foot of the window while the page scrolls under it, and rests above the footer at the
+ * end. It comes in and goes out as a card does: it fades and rises 8px over 200ms where motion is welcome, from the
+ * slot's `data-closed` ({@link NOTICE_SLOT_CLASS}), which the slot sets while the notice is on its way out and for the
+ * frame before it comes back. It stands at layer 10, under the scrim and the dialog that its own button opens.
+ */
+export const DOCKED_CLASS =
+  'sticky z-10 motion-safe:transition-[opacity,translate] motion-safe:duration-200 group-data-closed/notice:translate-y-2 group-data-closed/notice:opacity-0'
+
+/**
+ * The slot the page puts the first layer in: a box of no size of its own, so that the docked notice inside it still
+ * sticks to the page's scroll and stands in the page's column. {@link DOCKED_CLASS} reads its `data-closed` as a group.
+ */
+export const NOTICE_SLOT_CLASS = 'group/notice contents'
 
 /** The close icon of a card: a 44px target in the card's corner. */
 export const CLOSE_ICON_CLASS =
@@ -102,9 +123,15 @@ export const DARK_CARD_CLASS =
 export const LIGHT_CARD_CLASS =
   'rounded-[22px] border border-neutral-300 bg-neutral-50 p-4 text-neutral-900 shadow-[0_16px_48px_rgb(0_0_0/0.55)]'
 
-/** The popup of a dialog on a light surface: it keeps its height inside the window, and fades where motion is welcome. */
+/**
+ * The scrim behind a dialog of the cookie notices: the shared scrim at layer 20, over the first layer (10), which it
+ * dims with the rest of the page, and under the dialog (40).
+ */
+export const DIALOG_BACKDROP_CLASS = `${BACKDROP_CLASS} z-20`
+
+/** The popup of a dialog on a light surface: it stands at layer 40, over the scrim, the first layer and the sample bar, keeps its height inside the window, and fades where motion is welcome. */
 export const DIALOG_POPUP_CLASS =
-  'fixed top-1/2 left-1/2 flex max-h-[calc(100dvh-2rem)] w-[min(40rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col rounded-[24px] bg-white text-neutral-900 shadow-[0_24px_64px_rgb(0_0_0/0.6)] outline-none data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:transition-opacity motion-safe:duration-200'
+  'fixed z-40 top-1/2 left-1/2 flex max-h-[calc(100dvh-2rem)] w-[min(40rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col rounded-[24px] bg-white text-neutral-900 shadow-[0_24px_64px_rgb(0_0_0/0.6)] outline-none data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:transition-opacity motion-safe:duration-200'
 
 /** The part of a dialog that scrolls when the words are taller than the window; a focused control scrolls clear of its edges. */
 export const DIALOG_BODY_CLASS =

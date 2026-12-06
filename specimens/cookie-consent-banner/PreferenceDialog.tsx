@@ -1,10 +1,9 @@
 import { Dialog } from '@base-ui/react/dialog'
 import type { ReactElement } from 'react'
 
-import { BACKDROP_CLASS } from '../shared/modal-class-names.ts'
-
 import { AnswerPair } from './AnswerPair.tsx'
 import {
+  DIALOG_BACKDROP_CLASS,
   DIALOG_BODY_CLASS,
   DIALOG_FOOT_CLASS,
   DIALOG_POPUP_CLASS,
@@ -59,7 +58,7 @@ export function PreferenceDialog({
       open={state.layer === 'preferences'}
     >
       <Dialog.Portal>
-        <Dialog.Backdrop className={BACKDROP_CLASS} />
+        <Dialog.Backdrop className={DIALOG_BACKDROP_CLASS} />
         <Dialog.Popup className={DIALOG_POPUP_CLASS} data-specimen-overlay="">
           <div className={DIALOG_BODY_CLASS}>
             <div className="flex items-start justify-between gap-3">

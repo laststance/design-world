@@ -2,43 +2,47 @@
   <div class="vm-controls">
     <fieldset class="vm-set">
       <legend class="vm-legend">Window</legend>
-      <label class="vm-opt"
-        ><input
-          class="vm-radio"
-          id="vm-focused"
-          type="radio"
-          name="vm-window"
-          checked
-        /><span>Focused</span></label
-      >
-      <label class="vm-opt"
-        ><input
-          class="vm-radio"
-          id="vm-unfocused"
-          type="radio"
-          name="vm-window"
-        /><span>Unfocused</span></label
-      >
+      <div class="vm-chips">
+        <label class="vm-opt"
+          ><input
+            class="vm-radio"
+            id="vm-focused"
+            type="radio"
+            name="vm-window"
+            checked
+          /><span>Focused</span></label
+        >
+        <label class="vm-opt"
+          ><input
+            class="vm-radio"
+            id="vm-unfocused"
+            type="radio"
+            name="vm-window"
+          /><span>Unfocused</span></label
+        >
+      </div>
     </fieldset>
     <fieldset class="vm-set">
       <legend class="vm-legend">Desktop picture</legend>
-      <label class="vm-opt"
-        ><input
-          class="vm-radio"
-          id="vm-teal"
-          type="radio"
-          name="vm-picture"
-          checked
-        /><span>Teal</span></label
-      >
-      <label class="vm-opt"
-        ><input
-          class="vm-radio"
-          id="vm-plum"
-          type="radio"
-          name="vm-picture"
-        /><span>Plum</span></label
-      >
+      <div class="vm-chips">
+        <label class="vm-opt"
+          ><input
+            class="vm-radio"
+            id="vm-teal"
+            type="radio"
+            name="vm-picture"
+            checked
+          /><span>Teal</span></label
+        >
+        <label class="vm-opt"
+          ><input
+            class="vm-radio"
+            id="vm-plum"
+            type="radio"
+            name="vm-picture"
+          /><span>Plum</span></label
+        >
+      </div>
     </fieldset>
   </div>
   <div class="vm-desktop">
@@ -304,24 +308,25 @@
   .vm-controls {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px 24px;
+    gap: 12px 24px;
   }
   .vm-set {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
     min-width: 0;
     margin: 0;
     padding: 0;
     border: 0;
   }
   .vm-legend {
-    float: left;
     padding: 0;
-    margin-right: 4px;
+    margin-bottom: 4px;
     color: #b3b3b3;
     font-size: 0.875rem;
+  }
+  /* The two choices of a group stand in two equal columns under their legend, so that neither is alone on a row */
+  .vm-chips {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
   .vm-opt {
     position: relative;
@@ -813,7 +818,8 @@
     align-items: center;
     min-height: 6rem;
     padding: 12px;
-    border-radius: 8px;
+    /* The sheet's 10px corners and the 12px of padding round the strip's: 22px, concentric with the sheet's */
+    border-radius: 22px;
     background:
       radial-gradient(
         circle at 18% 60%,
