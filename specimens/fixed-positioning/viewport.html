@@ -9,9 +9,10 @@
     <section class="cell wide">
       <h2 class="state">Fixed to the viewport</h2>
       <p class="plain">
-        The bar at the bottom edge has <code>position: fixed</code> and
-        <code>bottom: 0</code>. Its place is measured from the window, not from
-        any box on the page.
+        The bar at the bottom edge has
+        <code class="whole">position: fixed</code> and
+        <code class="whole">bottom: 0</code>. Its place is measured from the
+        window, not from any box on the page.
       </p>
       <p class="note">
         It keeps no room in the layout, so the page ends with a space as tall as
@@ -424,5 +425,13 @@
   .sp button.btn:active:not(:disabled, [aria-disabled='true']),
   .sp a.act:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
+  }
+
+  /* A short piece of code stays whole: it moves to the next line before it breaks in the middle of a name, and breaks
+     only where it is wider than the line itself. */
+  .sp code.whole {
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 </style>

@@ -1,0 +1,245 @@
+import { expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
+
+import { readPageOverflow } from '../../lib/page-overflow.ts'
+
+import { builtAddresses, pagesInParts } from './built-pages.ts'
+import {
+  readBrokenFigures,
+  readFitFaults,
+  readStretchedCells,
+} from './specimen-fit.ts'
+
+/**
+ * A specimen fits the window it runs in (`DESIGN.md`, "Specimens: feedback, motion and states", the rule "A specimen
+ * fits its card"). The stage lays a specimen out at 342px on a phone (390px less the page's sides and the stage's own
+ * padding), and a specimen that fits at 390 and at 1280 let its labels, its lines and its controls leave their card at
+ * 342 (the visual review of #128, finding Y2: ascender, z-index, bidirectional-text, columns, baseline, orphan). This
+ * file opens every specimen page at 342, 390, 768 and 1280px and fails on a line of text that a box cuts or that lies
+ * past its card, on a control that leaves its card, on a page that scrolls sideways, on a number cut from its unit, on a
+ * short piece of code that breaks in the middle, and (at 768 and 1280px, where cards stand side by side) on a card that a
+ * neighbour stretches past its words.
+ */
+
+/** The specimens' pages, from the review build's own files, so that a specimen is under the rule from the build that first writes it. */
+const SPECIMEN_PAGES = builtAddresses('.html').filter((address) =>
+  address.startsWith('/specimens/'),
+)
+
+/** The time a test that opens a part of the specimens allows for each page: its load, and its measures at two widths. */
+const MS_PER_PAGE = 20_000
+
+/** The time a specimen has to start running: its script comes from the build, and a loaded machine is slow to run it. */
+const SPECIMEN_READY_MS = 15_000
+
+/** The height of every window: tall enough for a phone held upright, which is what a page's width is judged in. */
+const WINDOW_HEIGHT_PX = 844
+
+/**
+ * Opens a specimen page and measures it at each width: the page's own overflow, the lines and controls that do not fit
+ * their card, the broken figures and, where cards stand side by side, the stretched cards.
+ *
+ * @param page - The browser's page, in a window of the kind the widths are of.
+ * @param address - The specimen's page, from the build's own files.
+ * @param widths - The window widths to measure at, in px.
+ * @returns One line for each fault, with the address and the width, none for a specimen that fits.
+ */
+async function faultsOfSpecimen(
+  page: Page,
+  address: string,
+  widths: readonly number[],
+): Promise<string[]> {
+  await page.goto(address)
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-specimen-ready',
+    '',
+    { timeout: SPECIMEN_READY_MS },
+  )
+  const faults: string[] = []
+  // Each width: the window is resized and the page lays out again
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: WINDOW_HEIGHT_PX })
+    // Two frames, so that a container query and a grid have settled
+    await page.evaluate(
+      async () =>
+        new Promise<void>((resolve) => {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              resolve()
+            })
+          })
+        }),
+    )
+    const overflow = await page.evaluate(readPageOverflow)
+    const found = [
+      ...(overflow.overflowPx > 0
+        ? [
+            `the page is ${String(overflow.overflowPx)}px wider than its window, at ${overflow.furthest ?? 'nothing'}`,
+          ]
+        : []),
+      ...(await page.evaluate(readFitFaults)),
+      ...(await page.evaluate(readBrokenFigures)),
+      // Cards stand side by side from a tablet's width
+      ...(width >= 768 ? await page.evaluate(readStretchedCells) : []),
+    ]
+    faults.push(
+      ...found.map((fault) => `${address} at ${String(width)}px: ${fault}`),
+    )
+  }
+  return faults
+}
+
+// The stage's window on a phone and a phone's own, with a touch screen: a desktop window of that width has a fine
+// pointer, and hides what a coarse one shows (a link made a 44px target is a flex box, which does not break a long word)
+test.describe('in a phone window', () => {
+  test.use({
+    viewport: { width: 342, height: WINDOW_HEIGHT_PX },
+    hasTouch: true,
+    isMobile: true,
+  })
+  // One test for each part of the specimens, so that the parts run side by side
+  for (const part of pagesInParts(SPECIMEN_PAGES)) {
+    test(
+      `no line, control or figure of a specimen leaves its card at 342 and 390 px (${part.name})`,
+      { tag: '@desktop' },
+      async ({ page }) => {
+        // Arrange
+        test.setTimeout(part.addresses.length * MS_PER_PAGE)
+        const found: string[] = []
+
+        // Act
+        for (const address of part.addresses) {
+          found.push(...(await faultsOfSpecimen(page, address, [342, 390])))
+        }
+
+        // Assert
+        expect(SPECIMEN_PAGES.length).toBeGreaterThan(300)
+        // The full list is kept with the run, since an assertion's own message is cut short
+        await test.info().attach('problems', { body: found.join('\n') })
+        expect(found).toEqual([])
+      },
+    )
+  }
+})
+
+// A tablet's and a laptop's window, with a mouse
+test.describe('in a desktop window', () => {
+  // One test for each part of the specimens, so that the parts run side by side
+  for (const part of pagesInParts(SPECIMEN_PAGES)) {
+    test(
+      `no line, control, figure or card of a specimen leaves its card or its words at 768 and 1280 px (${part.name})`,
+      { tag: '@desktop' },
+      async ({ page }) => {
+        // Arrange
+        test.setTimeout(part.addresses.length * MS_PER_PAGE)
+        const found: string[] = []
+
+        // Act
+        for (const address of part.addresses) {
+          found.push(...(await faultsOfSpecimen(page, address, [768, 1280])))
+        }
+
+        // Assert
+        expect(SPECIMEN_PAGES.length).toBeGreaterThan(300)
+        // The full list is kept with the run, since an assertion's own message is cut short
+        await test.info().attach('problems', { body: found.join('\n') })
+        expect(found).toEqual([])
+      },
+    )
+  }
+})
+
+// The measures are tried here on pages that are wrong in one way each, so that a measure that finds nothing can be told
+// from a page that has nothing to find (as `phone-overflow.spec.ts` does for the overflow)
+
+/** A card 300px wide, drawn, holding `inner`; the page's body takes no margin. */
+function cardAround(inner: string): string {
+  return `<body style="margin: 0"><div class="static-specimen"><section style="box-sizing: border-box; width: 300px; padding: 16px; border: 1px solid #888; background: #141414; color: #eee; font: 16px/1.4 sans-serif">${inner}</section></div></body>`
+}
+
+test(
+  'the fit measure names a line that lies past its card, a line that a box cuts and a control that leaves its card, and passes a badge on a corner, a cut with an ellipsis, a crop by a picture and a thing that says it reaches out',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 800, height: 600 })
+    await page.setContent(
+      cardAround(`
+        <p id="past" style="margin: 0; white-space: nowrap">Labels that run past the card because they cannot break</p>
+        <div id="cut" style="width: 120px; overflow: hidden; white-space: nowrap">Words that a box cuts without a mark</div>
+        <button id="wide" type="button" style="display: block; width: 360px">A control wider than its card</button>
+        <div style="position: relative; width: 60px; height: 24px; background: #333">
+          <span id="badge" style="position: absolute; top: -8px; right: -12px; padding: 2px 8px; background: #c33; white-space: nowrap">3 new</span>
+        </div>
+        <div style="width: 120px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis">An ellipsis says the words go on</div>
+        <div aria-hidden="true" style="width: 120px; overflow: hidden; white-space: nowrap">A picture crops what it draws</div>
+        <div data-reaches-out="a marquee shows a window onto longer text" style="width: 120px; overflow: hidden; white-space: nowrap">A strip that says it is longer than its window</div>
+      `),
+    )
+
+    // Act
+    const faults = await page.evaluate(readFitFaults)
+
+    // Assert
+    expect(faults).toEqual([
+      expect.stringMatching(
+        /^"Labels that run past the card be" lies \d+px past section$/u,
+      ),
+      expect.stringMatching(
+        /^"Words that a box cuts without a " is cut by div: \d+px of it is hidden$/u,
+      ),
+      expect.stringMatching(/^button lies \d+px past section$/u),
+    ])
+  },
+)
+
+test(
+  'the stretch measure names a card that a taller neighbour stretches past its words, and passes cards that start at the top of their row',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 800, height: 600 })
+    const cards = `<section style="padding: 8px; border: 1px solid #888; background: #222">Short</section>
+      <section style="padding: 8px; border: 1px solid #888; background: #222; height: 300px">Tall</section>`
+    const stretchedGrid = `<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">${cards}</div>`
+    const startedGrid = `<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start">${cards}</div>`
+
+    // Act
+    await page.setContent(stretchedGrid)
+    const stretched = await page.evaluate(readStretchedCells)
+    await page.setContent(startedGrid)
+    const started = await page.evaluate(readStretchedCells)
+
+    // Assert
+    expect(stretched).toEqual([
+      expect.stringMatching(
+        /^section in div is \d+px taller than its words: a neighbour stretches it$/u,
+      ),
+    ])
+    expect(started).toEqual([])
+  },
+)
+
+test(
+  'the figure measure names a number cut from its unit and a short code that breaks in the middle, and passes a number that holds its unit with a no-break space and a code that does not wrap',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 800, height: 600 })
+    await page.setContent(`<body style="margin: 0">
+      <p id="split" style="width: 150px; font: 16px monospace">The grid sits 7 px low</p>
+      <p id="held" style="width: 150px; font: 16px monospace">The grid sits 7&nbsp;px low</p>
+      <p id="broken" style="width: 130px; font: 16px monospace">Set <code style="font: 13px monospace">outline-variant</code> here</p>
+      <p id="whole" style="width: 130px; font: 16px monospace">Set <code style="font: 13px monospace; white-space: nowrap">outline-variant</code> here</p>
+    </body>`)
+
+    // Act
+    const faults = await page.evaluate(readBrokenFigures)
+
+    // Assert
+    expect(faults).toEqual([
+      '"7 px" breaks across two lines',
+      '"outline-variant" breaks across two lines though it fits one',
+    ])
+  },
+)

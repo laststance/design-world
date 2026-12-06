@@ -2,8 +2,8 @@
   <h1>CSS box model</h1>
   <p class="lead">
     Every element is a box: content, padding, border and margin. The same rule
-    <code>width: 200px</code> gives two different sizes, depending on
-    <code>box-sizing</code>. Drawings are at 80% scale.
+    <code class="whole">width: 200px</code> gives two different sizes, depending
+    on <code class="whole">box-sizing</code>. Drawings are at 80% scale.
   </p>
   <div class="grid">
     <section class="cell">
@@ -20,18 +20,18 @@
               </div>
             </div>
           </div>
-          <div class="dim">box on screen: 252 px</div>
+          <div class="dim">box on screen: 252&nbsp;px</div>
         </div>
       </div>
       <ul class="sum">
-        <li><span>width (content)</span><span>200 px</span></li>
-        <li><span>+ padding 20 × 2</span><span>40 px</span></li>
-        <li><span>+ border 6 × 2</span><span>12 px</span></li>
+        <li><span>width (content)</span><span>200&nbsp;px</span></li>
+        <li><span>+ padding 20 × 2</span><span>40&nbsp;px</span></li>
+        <li><span>+ border 6 × 2</span><span>12&nbsp;px</span></li>
         <li class="tot">
-          <span>= box on screen</span><span class="val">252 px</span>
+          <span>= box on screen</span><span class="val">252&nbsp;px</span>
         </li>
-        <li><span>+ margin 16 × 2</span><span>32 px</span></li>
-        <li><span>= room taken</span><span>284 px</span></li>
+        <li><span>+ margin 16 × 2</span><span>32&nbsp;px</span></li>
+        <li><span>= room taken</span><span>284&nbsp;px</span></li>
       </ul>
     </section>
     <section class="cell">
@@ -48,18 +48,20 @@
               </div>
             </div>
           </div>
-          <div class="dim">box on screen: 200 px</div>
+          <div class="dim">box on screen: 200&nbsp;px</div>
         </div>
       </div>
       <ul class="sum">
-        <li><span>width (border box)</span><span>200 px</span></li>
-        <li><span>− padding 20 × 2</span><span>40 px</span></li>
-        <li><span>− border 6 × 2</span><span>12 px</span></li>
+        <li><span>width (border box)</span><span>200&nbsp;px</span></li>
+        <li><span>− padding 20 × 2</span><span>40&nbsp;px</span></li>
+        <li><span>− border 6 × 2</span><span>12&nbsp;px</span></li>
         <li class="tot">
-          <span>= content left</span><span class="val">148 px</span>
+          <span>= content left</span><span class="val">148&nbsp;px</span>
         </li>
-        <li><span>box on screen</span><span>200 px</span></li>
-        <li><span>+ margin 16 × 2 = room taken</span><span>232 px</span></li>
+        <li><span>box on screen</span><span>200&nbsp;px</span></li>
+        <li>
+          <span>+ margin 16 × 2 = room taken</span><span>232&nbsp;px</span>
+        </li>
       </ul>
     </section>
     <section class="cell wide">
@@ -79,13 +81,13 @@
         </div>
       </fieldset>
       <div class="ruler"></div>
-      <p class="note">The grey bar is a ruler, 200 px wide.</p>
+      <p class="note">The grey bar is a ruler, 200&nbsp;px wide.</p>
       <div class="rb">width: 200px; padding: 20px; border: 6px</div>
       <p class="note">
         <b class="r-c"
-          >content-box: the box is 252 px wide, wider than the ruler.</b
+          >content-box: the box is 252&nbsp;px wide, wider than the ruler.</b
         ><b class="r-b"
-          >border-box: the box is 200 px wide, the same as the ruler.</b
+          >border-box: the box is 200&nbsp;px wide, the same as the ruler.</b
         >
       </p>
     </section>
@@ -373,5 +375,13 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  /* A short piece of code stays whole: it moves to the next line before it breaks in the middle of a name, and breaks
+     only where it is wider than the line itself. */
+  .sp code.whole {
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 </style>

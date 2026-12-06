@@ -138,8 +138,9 @@ delegates are `pstack:poteto-agent` subagents.
   machine and compared on another): a field and a select have a `width`, no length is in `ch` or `ex`, no font family
   starts with a face the page does not serve, no character is one that the served faces lack (`← → ↑ ↓ ▾ › ‹ ✓`: draw
   an icon), no text sets a `text-rendering` of its own, no `line-height` is 0 on a block, and a row of different sizes
-  does not stand on its baseline. `specimens/machine-measures.test.ts` reads the specimens added from 7 December on for
-  the first five; the daily Linux run of `tests/site/stills.spec.ts` measures the rest.
+  does not stand on its baseline. `specimens/machine-measures.test.ts` reads every specimen for the first five; the daily
+  Linux run of `tests/site/stills.spec.ts` measures the rest. A page whose subject is a machine's own face or the `ch`
+  unit says so in its markup (`data-machine-face`, `data-machine-length`, with its reason).
 - After adding or changing a specimen: `pnpm specimens:record`, look at the stills, commit what it writes.
 
 ### Before you push

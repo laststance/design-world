@@ -45,9 +45,8 @@
         </p>
       </div>
       <pre class="markup"><code>hanging-punctuation: first;
-@supports not (hanging-punctuation: first) {
-  text-indent: -0.4em;
-}</code></pre>
+/* where it is missing: */
+text-indent: -0.4em;</code></pre>
       <p class="note">
         The property is only in one browser today. Where it is missing, the
         negative indent draws the same hang, so this cell looks the same in
@@ -172,6 +171,8 @@
   }
   .sp .cell {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    container-type: inline-size;
     gap: 12px;
     align-content: start;
     min-width: 0;
@@ -213,7 +214,7 @@
     border: 1px solid #2e2e2e;
     border-radius: 8px;
     background: #0a0a0a;
-    white-space: pre;
+    white-space: pre-wrap;
     line-height: 1.5;
   }
 

@@ -37,7 +37,7 @@ export const MODE_CARD_CLASS = `rounded-xl border p-4 ${MODE_FADE_CLASS}`
 
 /** The code in the article: two lines, each on one line. */
 export const MODE_CODE_CLASS =
-  'mt-3 flex flex-col rounded-lg border px-3 py-2 font-mono text-sm'
+  'mt-3 flex flex-col rounded-lg border px-3 py-2 font-mono text-[13px] leading-5'
 
 /** The pill that holds the three options of the switch. */
 export const MODE_SWITCH_CLASS = `m-0 inline-flex min-w-0 gap-1 rounded-full border p-1 ${MODE_FADE_CLASS}`
@@ -62,7 +62,7 @@ export const MODE_ROOT_PANEL_CLASS =
 
 /** The lines of CSS of the root's rule: each on one line, in Geist Mono. */
 export const MODE_RULE_CLASS =
-  'flex min-w-0 flex-col font-mono text-sm text-neutral-100'
+  'flex min-w-0 flex-col font-mono text-[13px] leading-5 text-neutral-100'
 
 /** One line of the rule: never broken inside a CSS name. */
 export const MODE_RULE_LINE_CLASS = 'whitespace-nowrap'

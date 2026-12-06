@@ -2,7 +2,7 @@
   <h1>Window buttons</h1>
   <p class="lead">
     Three round buttons at the start of a title bar: close, minimise and zoom.
-    Each dot is a 44 px button with a name.
+    Each dot is a 44&nbsp;px button with a name.
   </p>
   <div class="grid">
     <section class="cell">
@@ -226,11 +226,13 @@
   }
   .sp .grid {
     display: grid;
+    align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   }
   .sp .cell {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
     align-content: start;
     min-width: 0;

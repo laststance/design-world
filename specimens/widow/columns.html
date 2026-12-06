@@ -4,7 +4,7 @@
     The short last line of a paragraph, often a single word, stranded at the top
     of the next column or page. Other books swap this word with orphan; this
     page follows its sources. The column samples are drawn by hand, because
-    browsers differ in how far they honour <code>widows</code>.
+    browsers differ in how far they honour <code class="whole">widows</code>.
   </p>
   <div class="grid">
     <section class="cell">
@@ -110,9 +110,11 @@ text-wrap: pretty;
 text-wrap: balance;
 widows: 2;</code></pre>
       <p class="note">
-        A no-break space binds the last words. <code>text-wrap: pretty</code>
+        A no-break space binds the last words.
+        <code class="whole">text-wrap: pretty</code>
         asks the browser to avoid a short last line and
-        <code>balance</code> evens out a short heading. <code>widows</code>
+        <code class="whole">balance</code> evens out a short heading.
+        <code class="whole">widows</code>
         sets the minimum for columns and pages. Do not distort the paragraph to
         save one word.
       </p>
@@ -154,6 +156,7 @@ widows: 2;</code></pre>
   }
   .sp .grid {
     display: grid;
+    align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   }
@@ -191,7 +194,7 @@ widows: 2;</code></pre>
     border: 1px solid #2e2e2e;
     border-radius: 8px;
     background: #0a0a0a;
-    white-space: pre;
+    white-space: pre-wrap;
     line-height: 1.5;
   }
 
@@ -252,5 +255,13 @@ widows: 2;</code></pre>
     max-width: 100%;
     font-size: 0.875rem;
     line-height: 1.4;
+  }
+
+  /* A short piece of code stays whole: it moves to the next line before it breaks in the middle of a name, and breaks
+     only where it is wider than the line itself. */
+  .sp code.whole {
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 </style>

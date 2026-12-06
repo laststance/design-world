@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef } from 'react'
 import type { ReactElement } from 'react'
 
+import { ChevronDownIcon } from '../shared/popup-icons.tsx'
+
 import {
   DISCLOSURE_BUTTON_CLASS,
   TASK_CARD_CLASS,
@@ -51,7 +53,14 @@ export function TaskCard({ isOpen, onToggle }: TaskCardProps): ReactElement {
         type="button"
       >
         <span>Show the task</span>
-        <span aria-hidden="true">{isOpen ? '▾' : '▸'}</span>
+        <span
+          aria-hidden="true"
+          className={
+            isOpen ? '' : '-rotate-90 motion-safe:transition-transform'
+          }
+        >
+          <ChevronDownIcon className="size-4" />
+        </span>
       </button>
       <div
         className={TASK_PANEL_CLASS}

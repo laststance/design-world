@@ -1,6 +1,7 @@
 import { memo } from 'react'
-import type { ReactElement } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 
+import { ArrowIcon } from '../shared/popup-icons.tsx'
 import { StateKeyList } from '../shared/StateKeyList.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 import { TransportIcon } from '../shared/transport-icons.tsx'
@@ -31,7 +32,7 @@ interface SampleFrameProps {
   /** The blocks the sample holds, top to bottom. */
   readonly blocks: readonly SampleBlock[]
   /** The arrow or the words in the sample's corner, or none. */
-  readonly corner?: string
+  readonly corner?: ReactNode
 }
 
 /**
@@ -106,7 +107,7 @@ const NAMED_STATES: readonly NamedState[] = [
           { top: 'rest', look: 'outline' },
           { top: 'lowered', look: 'ghost' },
         ]}
-        corner="↑"
+        corner={<ArrowIcon className="size-3.5" direction="up" />}
         id="waiting"
       />
     ),
@@ -123,7 +124,7 @@ const NAMED_STATES: readonly NamedState[] = [
           { top: 'rest', look: 'outline' },
           { top: 'halfway', look: 'fading' },
         ]}
-        corner="↑"
+        corner={<ArrowIcon className="size-3.5" direction="up" />}
         id="revealing"
       />
     ),
