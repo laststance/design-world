@@ -511,6 +511,10 @@ no-preference`.
   box, which does not break a long word), so a width is never judged in a desktop window alone. The same spec puts a word
   of 90 characters into each kind of text and eight long tabs into the stage's row, and builds pages that are wrong in
   one way each to prove the measure. The production QA opens its 390px width the same way (`contextOptionsOf`).
+- A test of `tests/site/` that starts a browser by name (`chromium.launch(...)` for a touch screen's Blink settings) carries
+  `{ tag: '@chromium' }`, because each project's job installs its own browser alone and the test would fail in the other four
+  (`Executable doesn't exist`); no tag keeps a test to Firefox or WebKit, so a test never launches those. A new tag also goes
+  into the list of `ci-workflows.test.ts`, and `browser-launch-tags.test.ts` fails on a test that lacks it.
 - Use `test`, never `it`. Name each test by observable behaviour. Arrange, Act, Assert, with those three comments.
   Hard-code expected values. Prefer descriptive, repeated setup over shared helpers. Use `toBeVisible()` for what is
   on screen.

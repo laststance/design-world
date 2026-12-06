@@ -3,6 +3,7 @@
     "allow": [
       ".gstack",
       "astro-components.d.ts",
+      "browser-launch-tags.test.ts",
       "component-registry.test.ts",
       "components.ts",
       "content.test.ts",
