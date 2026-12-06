@@ -159,7 +159,7 @@ A reference site about interface design for developers who build UI with a codin
   it, `SearchMissPanel.astro` and `SearchClose.astro` fill the two slots the patch gives it.
   - The page tree is Blume's navigation with every group a `<details>` (`navigation.sidebar.display: 'group'` in
     `blume.config.ts`; DESIGN.md, "The page tree"): `page-tree.css` draws its rows, `menu-toggle.ts` opens the menu at its
-    top, and `content/atlas/meta.ts` hands Blume the areas in `AREA_IDS` order and keeps the Atlas open. A page names the
+    top, and `content/atlas/meta.ts` hands Blume the areas in `AREA_IDS` order (the Atlas is open only where the page is in it, as every group is). A page names the
     base of the group fragments (`navFragmentBaseOf`, in `SiteLayout.astro` too), or Blume's shared cache of rendered
     groups would fill with the whole tree. `PageContents.astro` and `PageActionsMount.astro` (`layout.TableOfContents` and
     `layout.PageFooter` in `components.ts`) leave out the empty "On this page" disclosure of a page with no headings and

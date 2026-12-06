@@ -63,6 +63,13 @@ const CONTROLS: readonly {
     shaded: 'self',
   },
   {
+    kind: 'a link of the footer',
+    address: '/atlas/components/drawer',
+    find: (page) =>
+      page.locator('[data-blume-footer] a', { hasText: 'Variants' }),
+    shaded: 'self',
+  },
+  {
     kind: 'a row of an index',
     address: '/atlas',
     find: (page) => page.locator('.link-rows li a').first(),
@@ -143,6 +150,81 @@ for (const motion of ['no-preference', 'reduce'] as const) {
     })
   }
 }
+
+// A card: protects = a link of the footer answers the pointer in three steps a reader can tell apart, rest, hover and press (the
+// review's FD5: hover and press were the same pixels in the three engines), and its line under the words arrives as a
+// transition where motion is welcome and at once where it is not; fails_when = a press looks like a hover, a hover looks like
+// rest, or the line is drawn in one frame under `no-preference`; no_claim = the shade's value, which `feedback-rules.test.ts`
+// and the loop above hold.
+test(
+  'a link of the footer looks different at rest, under the pointer and pressed, and its line under the words fades in over a hint only for a reader who welcomes motion',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/about')
+    await waitForArrivalToEnd(page)
+    const link = page.locator('[data-blume-footer] a', { hasText: 'Variants' })
+    await link.scrollIntoViewIfNeeded()
+    // A link that the pointer leaves with the button down is dragged by the browser: the press is of the link itself
+    await link.evaluate((element) => {
+      element.setAttribute('draggable', 'false')
+    })
+    const box = await link.boundingBox()
+    // A link the page does not show cannot be pressed
+    if (box === null) {
+      throw new Error('The footer link has no box')
+    }
+    const clip = {
+      x: box.x - 4,
+      y: box.y - 4,
+      width: box.width + 8,
+      height: box.height + 8,
+    }
+    /** Names the transitions that a link starts in the frame after the pointer comes onto it. */
+    const transitionsAfterHover = async (): Promise<string[]> => {
+      await page.mouse.move(2, 2)
+      await page.waitForTimeout(400)
+      await page.mouse.move(box.x + 30, box.y + box.height / 2)
+      return link.evaluate(async (element) => {
+        await new Promise((done) => {
+          requestAnimationFrame(done)
+        })
+        return element
+          .getAnimations()
+          .flatMap((animation) =>
+            animation instanceof CSSTransition
+              ? [animation.transitionProperty]
+              : [],
+          )
+      })
+    }
+
+    // Act
+    await page.mouse.move(2, 2)
+    await page.waitForTimeout(400)
+    const rest = await page.screenshot({ clip })
+    await page.mouse.move(box.x + 30, box.y + box.height / 2)
+    await page.waitForTimeout(400)
+    const hover = await page.screenshot({ clip })
+    await page.mouse.down()
+    await page.waitForTimeout(400)
+    const press = await page.screenshot({ clip })
+    await page.mouse.move(2, 2)
+    await page.mouse.up()
+    const transitionsUnderReducedMotion = await transitionsAfterHover()
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    const transitionsWithMotion = await transitionsAfterHover()
+
+    // Assert
+    expect(hover.equals(rest)).toBe(false)
+    expect(press.equals(hover)).toBe(false)
+    expect(transitionsUnderReducedMotion).toEqual([])
+    expect(transitionsWithMotion).toContain('text-decoration-color')
+    expect(transitionsWithMotion).toContain('color')
+  },
+)
 
 test('the give of a press, what is on the control drawn at 0.96 of its size, moves only for a reader who welcomes motion, and the control keeps its size', async ({
   browser,

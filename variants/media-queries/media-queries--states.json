@@ -9,5 +9,11 @@
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",
-  "specimen": "media-queries/states.html"
+  "specimen": "media-queries/states.html",
+  "areaCover": true,
+  "areaCrop": {
+    "x": 32,
+    "y": 184,
+    "width": 480
+  }
 }

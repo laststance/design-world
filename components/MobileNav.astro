@@ -67,6 +67,28 @@ const sectionLinks = liveSectionLinks(loadCatalog(), currentRoute)
     border-bottom: 1px solid var(--line);
   }
 
+  /* A window short and too narrow for two columns has the whole menu scroll (theme.css): the menu's box holds no padding
+     there, so that no row shows above the stuck names, and the room above the sections is theirs and scrolls away. */
+  @media (width < 36rem) and (height < 30rem) {
+    .menu-top {
+      padding-block-start: var(--space-24);
+    }
+  }
+
+  /* A phone on its side: the sections are the menu's first column, still while the tree scrolls beside them. They take
+     their own scroll, for a window lower than their seven rows, and a line ends them where the tree begins. */
+  @media (36rem <= width < 64rem) and (height < 30rem) {
+    .menu-top {
+      flex: 0 0 13rem;
+      padding-block: var(--space-8);
+      padding-inline-end: var(--space-12);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      border-block-end: 0;
+      border-inline-end: 1px solid var(--line);
+    }
+  }
+
   /* Only where the top bar has dropped its "GitHub" pill (below 360px) does the menu carry the link. */
   .menu-github {
     display: none;
