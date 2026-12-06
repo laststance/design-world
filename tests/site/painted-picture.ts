@@ -1,0 +1,208 @@
+import type { Locator, Page } from '@playwright/test'
+
+/** The three channels of a pixel, each from 0 to 255: red, green and blue. */
+export type RgbTriple = readonly [number, number, number]
+
+/**
+ * A picture of what the browser drew for one element, one pixel to each CSS px, with its pixels read back so that a test
+ * can judge the colours that reached the screen and not the styles that asked for them.
+ */
+export interface PaintedPicture {
+  /** How many pixels wide the picture is. */
+  readonly width: number
+  /** How many pixels high the picture is. */
+  readonly height: number
+  /** The pixels, four numbers (red, green, blue, alpha) for each, row by row from the top left. */
+  readonly channels: readonly number[]
+}
+
+/**
+ * Takes a picture of an element as the browser paints it and reads its pixels back.
+ *
+ * The element is photographed as the engine draws it (its own background, its border and what lies behind it), at one
+ * pixel to each CSS px whatever the screen's density, with the transitions that the last change started brought to
+ * their end first. The picture is decoded in the page, which every engine can do, so no image library is needed.
+ *
+ * The specs of the static specimens that judge a painted value call it: the frosting of a glass panel, the foot of a
+ * scroll box, the lines of a chart, the fill under a button's label.
+ *
+ * @param page - The page that holds the element.
+ * @param target - The element to photograph; it is scrolled into view first.
+ * @param style - Optional style rules that apply only while the picture is taken, such as a label made transparent so
+ * that only the fill behind it is read.
+ * @returns The picture, with its width, its height and its pixels.
+ * @throws When the page cannot decode the picture or has no canvas to read it with.
+ *
+ * @example
+ * ```ts
+ * const picture = await paintedPictureOf(page, page.locator('.btn'), '.btn { color: transparent !important }')
+ * const fill = colourAt(picture, 8, 8)
+ * ```
+ */
+export async function paintedPictureOf(
+  page: Page,
+  target: Locator,
+  style?: string,
+): Promise<PaintedPicture> {
+  const buffer = await target.screenshot({
+    scale: 'css',
+    animations: 'disabled',
+    ...(style === undefined ? {} : { style }),
+  })
+  return page.evaluate(async (encoded: string): Promise<PaintedPicture> => {
+    // The browser decodes the picture itself, and an off-screen canvas hands its pixels back
+    const bitmap = await createImageBitmap(
+      await (await fetch(`data:image/png;base64,${encoded}`)).blob(),
+    )
+    const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext(
+      '2d',
+    )
+    // A page that cannot draw a canvas cannot be read
+    if (context === null) {
+      throw new Error('no canvas context')
+    }
+    context.drawImage(bitmap, 0, 0)
+    return {
+      width: bitmap.width,
+      height: bitmap.height,
+      channels: Array.from(
+        context.getImageData(0, 0, bitmap.width, bitmap.height).data,
+      ),
+    }
+  }, buffer.toString('base64'))
+}
+
+/**
+ * Reads one pixel of a picture.
+ *
+ * @param picture - The picture.
+ * @param x - The pixel's column, from the left.
+ * @param y - The pixel's row, from the top.
+ * @returns Its red, green and blue; black for a place outside the picture.
+ *
+ * @example
+ * ```ts
+ * colourAt(picture, 0, 0) // => [20, 20, 20]
+ * ```
+ */
+export function colourAt(
+  picture: PaintedPicture,
+  x: number,
+  y: number,
+): RgbTriple {
+  const at = (y * picture.width + x) * 4
+  return [
+    picture.channels[at] ?? 0,
+    picture.channels[at + 1] ?? 0,
+    picture.channels[at + 2] ?? 0,
+  ]
+}
+
+/**
+ * Computes the relative luminance WCAG's contrast ratio is made of.
+ *
+ * @param colour - A colour in sRGB, each channel from 0 to 255.
+ * @returns 0 for black and 1 for white.
+ *
+ * @example
+ * ```ts
+ * luminanceOf([255, 255, 255]) // => 1
+ * ```
+ */
+export function luminanceOf(colour: RgbTriple): number {
+  const [red, green, blue] = colour.map((channel) => {
+    const value = channel / 255
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * (red ?? 0) + 0.7152 * (green ?? 0) + 0.0722 * (blue ?? 0)
+}
+
+/**
+ * Computes the contrast ratio of two luminances, as WCAG writes it.
+ *
+ * @param one - The luminance of one colour.
+ * @param other - The luminance of the other, in either order.
+ * @returns The ratio, from 1 for two equal colours to 21 for black and white.
+ *
+ * @example
+ * ```ts
+ * contrastBetween(1, 0) // => 21
+ * ```
+ */
+export function contrastBetween(one: number, other: number): number {
+  return (Math.max(one, other) + 0.05) / (Math.min(one, other) + 0.05)
+}
+
+/**
+ * Lists the colours of a rectangle of a picture, row by row.
+ *
+ * @param picture - The picture.
+ * @param rectangle - The rectangle, in pixels from the picture's top left.
+ * @param rectangle.left - The first column.
+ * @param rectangle.top - The first row.
+ * @param rectangle.right - The column after the last one.
+ * @param rectangle.bottom - The row after the last one.
+ * @returns The colour of each pixel inside the rectangle.
+ *
+ * @example
+ * ```ts
+ * coloursIn(picture, { left: 4, top: 4, right: picture.width - 4, bottom: picture.height - 4 })
+ * ```
+ */
+export function coloursIn(
+  picture: PaintedPicture,
+  rectangle: {
+    readonly left: number
+    readonly top: number
+    readonly right: number
+    readonly bottom: number
+  },
+): RgbTriple[] {
+  const found: RgbTriple[] = []
+  // Each row of the rectangle
+  for (let y = rectangle.top; y < rectangle.bottom; y += 1) {
+    // Each pixel of the row
+    for (let x = rectangle.left; x < rectangle.right; x += 1) {
+      found.push(colourAt(picture, x, y))
+    }
+  }
+  return found
+}
+
+/**
+ * Measures how far apart two pictures of the same size are.
+ *
+ * @param one - The first picture.
+ * @param other - The second picture, of the same width and height.
+ * @returns The mean of the absolute differences of every red, green and blue value, from 0 (the same picture) to 255.
+ * @throws When the two pictures differ in size, since a difference of two sizes means nothing.
+ *
+ * @example
+ * ```ts
+ * meanAbsoluteDifference(blurred, sharp) // => 30.6
+ * ```
+ */
+export function meanAbsoluteDifference(
+  one: PaintedPicture,
+  other: PaintedPicture,
+): number {
+  // Two sizes cannot be laid over each other
+  if (one.width !== other.width || one.height !== other.height) {
+    throw new Error(
+      `the pictures differ in size: ${String(one.width)}x${String(one.height)} and ${String(other.width)}x${String(other.height)}`,
+    )
+  }
+  let total = 0
+  let counted = 0
+  // Each pixel, three channels of its four (the alpha is always full in a picture of a page)
+  for (let at = 0; at < one.channels.length; at += 4) {
+    // Each of red, green and blue
+    for (let channel = 0; channel < 3; channel += 1) {
+      total += Math.abs(
+        (one.channels[at + channel] ?? 0) - (other.channels[at + channel] ?? 0),
+      )
+      counted += 1
+    }
+  }
+  return counted === 0 ? 0 : total / counted
+}

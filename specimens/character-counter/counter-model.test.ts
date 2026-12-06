@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 
 import {
   announcementFor,
+  charactersWords,
   counterReducer,
   counterWords,
   countCharacters,
@@ -106,6 +107,17 @@ test('says "1 character", not "1 characters", where the count is one', () => {
     '1 character left.',
     'Back within the limit. 1 character left.',
   ])
+})
+
+test('counts characters in words: "1 character" for one, "0 characters" for none, "26 characters" for more', () => {
+  // Arrange
+  const counts = [1, 0, 26]
+
+  // Act
+  const words = counts.map((count) => charactersWords(count))
+
+  // Assert
+  expect(words).toEqual(['1 character', '0 characters', '26 characters'])
 })
 
 test('keeps the sentence of the status line while typing stays inside one status, so that a key says nothing', () => {

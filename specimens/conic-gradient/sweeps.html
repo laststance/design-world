@@ -29,7 +29,7 @@
       >
     </div>
   </fieldset>
-  <div class="grid">
+  <div class="cells">
     <section class="cell">
       <h2 class="state">A smooth sweep</h2>
       <div
@@ -118,11 +118,11 @@ background: conic-gradient(
     <section class="cell">
       <h2 class="state">A ring: the same hard stop with the middle cut out</h2>
       <div
-        class="ring"
+        class="progress-dial"
         role="img"
         aria-label="A progress ring, 72 percent complete"
       >
-        <span class="ring-text" aria-hidden="true">72%</span>
+        <span class="progress-dial-text" aria-hidden="true">72%</span>
       </div>
       <p class="note">
         One hard stop at 72% and a radial mask that cuts out the middle. The
@@ -165,7 +165,7 @@ background: conic-gradient(
     max-width: 37.75rem;
     color: #b3b3b3;
   }
-  .sp .grid {
+  .sp .cells {
     display: grid;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
@@ -436,13 +436,13 @@ background: conic-gradient(
   }
 
   /* A progress ring: a hard stop and a mask that cuts out the middle. */
-  .sp .ring {
+  .sp .progress-dial {
     position: relative;
     width: 8rem;
     height: 8rem;
     margin: 4px auto;
   }
-  .sp .ring::before {
+  .sp .progress-dial::before {
     content: '';
     position: absolute;
     inset: 0;
@@ -455,7 +455,7 @@ background: conic-gradient(
     );
     mask: radial-gradient(circle closest-side, transparent 66%, #000 67%);
   }
-  .sp .ring-text {
+  .sp .progress-dial-text {
     position: absolute;
     inset: 0;
     display: flex;

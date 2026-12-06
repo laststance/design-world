@@ -66,6 +66,11 @@ interface DeleteQuestionProps {
   readonly onCancel: () => void
   /** Called when the reader answers Delete. */
   readonly onConfirm: () => void
+  /**
+   * Whether the words (the question and the note) are drawn by the caller, in a place of their own, and only the two
+   * buttons are drawn here; not by default.
+   */
+  readonly isTextApart?: boolean
 }
 
 /**
@@ -73,7 +78,8 @@ interface DeleteQuestionProps {
  *
  * The parcel list's bar and every bulk-selection variant's actions draw it.
  *
- * @param props - The question, the label of Delete, the note, the Cancel ref and the two answers.
+ * @param props - The question, the label of Delete, the note, the Cancel ref, the two answers and whether the words are
+ *   drawn elsewhere.
  * @returns The question's parts, for a row that wraps.
  *
  * @example
@@ -88,10 +94,11 @@ export function DeleteQuestion({
   cancelRef,
   onCancel,
   onConfirm,
+  isTextApart = false,
 }: DeleteQuestionProps): ReactElement {
   return (
     <>
-      <p className={COUNT_CLASS}>{question}</p>
+      {isTextApart ? null : <p className={COUNT_CLASS}>{question}</p>}
       <button
         className={ACTION_CLASS}
         onClick={onCancel}
@@ -107,7 +114,7 @@ export function DeleteQuestion({
       >
         {confirmLabel}
       </button>
-      <p className={BAR_NOTE_CLASS}>{note}</p>
+      {isTextApart ? null : <p className={BAR_NOTE_CLASS}>{note}</p>}
     </>
   )
 }

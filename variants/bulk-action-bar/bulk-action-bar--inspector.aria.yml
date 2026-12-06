@@ -44,32 +44,35 @@
     - paragraph: Every state of the list, its check boxes and its actions, held still and named. Use the list above to see each one as it happens.
     - list:
       - listitem:
+        - heading "Row under the pointer" [level=3]
+        - paragraph: "The pointer is over a row: it turns a little lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Row focus" [level=3]
+        - paragraph: "The keyboard is on a row: a white outline runs inside it. The arrows move it, and Space adds or removes the row."
+      - listitem:
         - heading "Selected row" [level=3]
-        - paragraph: "The list has no check boxes: a selected row is lighter and has a white edge. A click selects it alone."
+        - paragraph: A selected row is lighter and has a white edge, so that the state is never colour alone. A click selects it alone.
       - listitem:
-        - heading "Inspector with several" [level=3]
-        - paragraph: With two or more packs selected, the panel says how many, lists them with a cross each, and holds the actions.
-      - listitem:
-        - heading "Context menu" [level=3]
-        - paragraph: A right-click, a long press or Shift+F10 on a row opens the actions at that row; a row that was not selected is selected first.
+        - heading "Click with a modifier" [level=3]
+        - paragraph: Ctrl or Command with a click adds or removes one pack, and Shift with a click extends a range from the last pack.
       - listitem:
         - heading "Tap adds to the selection" [level=3]
         - paragraph: A switch under the list makes a plain tap add or remove one pack, for a screen with no Ctrl, Command or Shift key.
       - listitem:
-        - heading "Check box at rest" [level=3]
-        - paragraph: "An empty box: the pack is not ticked."
+        - heading "Panel with nothing selected" [level=3]
+        - paragraph: The panel says Nothing selected and how to select. It stands beside the list from 768 px and under the list, as a sheet at the foot of the window, below.
       - listitem:
-        - heading "Check box hover" [level=3]
-        - paragraph: "The pointer is over the box: its border turns white. A touch screen has no hover."
+        - heading "Panel with one pack" [level=3]
+        - paragraph: "The panel shows the pack: its name, its shelf and its link, with Copy to… and Delete 1 pack under them."
       - listitem:
-        - heading "Check box focus" [level=3]
-        - paragraph: "The keyboard is on the box: a white outline stands off it, and Space ticks it."
+        - heading "Panel with several" [level=3]
+        - paragraph: With two or more packs selected, the panel says how many, lists them with a cross each, and holds the actions.
       - listitem:
-        - heading "Ticked pack" [level=3]
-        - paragraph: A ticked box is white with a tick, and its row is lighter with a white edge, so that the state is never colour alone.
+        - heading "Panel as a sheet on a phone" [level=3]
+        - paragraph: Below 768 px the panel stays at the foot of the window, over the list, so that the result of a tap is where the finger is. It is at most half the window high.
       - listitem:
-        - heading "Mixed master box" [level=3]
-        - paragraph: The master box shows a dash while only some of the shown packs are ticked, and ticks every shown pack when it is pressed.
+        - heading "Context menu" [level=3]
+        - paragraph: A right-click, a long press or Shift+F10 on a row opens the actions at that row; a row that was not selected is selected first.
       - listitem:
         - heading "Action hover" [level=3]
         - paragraph: "The pointer is over an action: it turns lighter."
@@ -84,7 +87,7 @@
         - paragraph: Delete turns the bar into a question with Cancel and Delete, and the focus goes to Cancel, the safe answer.
       - listitem:
         - heading "Locked pack skipped" [level=3]
-        - paragraph: A locked pack can be ticked, and Delete says in words that it will be left alone; the count on the button is of the packs that go.
+        - paragraph: A locked pack can be selected, and Delete says in words that it will be left alone; the count on the button is of the packs that go.
       - listitem:
         - heading "Empty list" [level=3]
         - paragraph: A search that matches nothing, or a list every pack of which was deleted, gives way to a dashed box that says so.

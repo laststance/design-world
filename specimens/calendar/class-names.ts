@@ -50,9 +50,22 @@ export const EVENT_DOT_CLASS =
 export const NAV_BUTTON_CLASS =
   'relative inline-flex h-9 any-pointer-coarse:h-11 min-w-11 shrink-0 items-center justify-center rounded-md border border-white/15 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
-/** The month and year above the grid. */
+/**
+ * The row above the grid: the arrows, the month and Today. It wraps where the panel cannot hold them in one row: the
+ * widest month ("September 2026", 125 px) between the two arrows (44 px each) and Today (65 px), with 8 px between them,
+ * needs 302 px, so that below it the month takes the row above and the arrows and Today stand on one row under it.
+ */
+export const HEADER_ROW_CLASS = 'flex flex-wrap items-center gap-2'
+
+/**
+ * The month and year above the grid. Below 302 px of panel it is the whole first row (`order-first`, `basis-full`), so
+ * that the month's name never wraps onto two lines between the arrows.
+ */
 export const MONTH_HEADING_CLASS =
-  'min-w-0 flex-1 text-center text-base font-semibold text-neutral-50'
+  'min-w-0 flex-1 text-center text-base font-semibold text-neutral-50 @max-[302px]:order-first @max-[302px]:basis-full'
+
+/** The Today button: at the end of its row, whichever row it stands on. */
+export const TODAY_BUTTON_CLASS = `${NAV_BUTTON_CLASS} @max-[302px]:ml-auto`
 
 /** The grid's table: seven equal columns and no gap that a finger could fall into. */
 export const GRID_CLASS = 'w-full table-fixed border-separate border-spacing-0'
@@ -61,9 +74,13 @@ export const GRID_CLASS = 'w-full table-fixed border-separate border-spacing-0'
 export const WEEKDAY_CLASS =
   'pb-1 text-center text-xs font-medium text-neutral-300'
 
-/** The panel that holds the calendar: a bordered surface with room around the grid. */
+/**
+ * The panel that holds the calendar: a bordered surface with room around the grid. It is a container, so that the row
+ * above the grid wraps by the width of the panel and not by the window's. A container of inline size has no width of its
+ * own, so the page gives it one: a column of 24rem (`max-w-sm`) from 768 px, the whole width below.
+ */
 export const CALENDAR_PANEL_CLASS =
-  'flex w-full max-w-sm flex-col gap-3 rounded-xl border border-white/10 bg-neutral-950 p-1.5'
+  '@container flex w-full max-w-sm flex-col gap-3 rounded-xl border border-white/10 bg-neutral-950 p-1.5'
 
 /** The list of the events of the day last stood on, the words that the dots stand for. */
 export const EVENT_LIST_CLASS =

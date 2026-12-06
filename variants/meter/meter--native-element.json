@@ -5,7 +5,7 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "added": "2026-12-06",
-  "keptBecause": "Six real meter elements with low, high and optimum set, so that the browser colours each bar by the part of the range its value is in, with the attributes written under each one.",
+  "keptBecause": "Six real meter elements with low, high and optimum set, so that the browser colours each bar by the part of the range its value is in, with the whole start tag of each written under it, so that copying the text gives the same bar.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",
