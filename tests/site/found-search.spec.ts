@@ -22,6 +22,8 @@ const ALL_PAGES = [
   UPWARD_PAGE,
   OVERRIDES_PAGE,
   PALETTE_PAGE,
+  // The palette menu asked open: the page arrives shut, and its rows are measured here
+  `${PALETTE_PAGE}?state=open`,
   STYLE_PAGE,
   BILLING_PAGE,
 ] as const

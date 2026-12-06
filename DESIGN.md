@@ -2347,9 +2347,12 @@ no list of exceptions kept in a test.
   wraps the row and keeps its own width, `flex: none`), and a set of three or more equal choices (radios, check boxes,
   tabs, buttons that hold a state) stands in one row, in one column, or in a count of columns that divides it, never two
   and one (the 12-column grid's gutter choices). A specimen whose subject is a box that
-  reaches out (a marquee's window onto longer text, a number marker on the corner of the stop it numbers, a tile that fills
-  its row, a half of a split screen) says so in its
-  markup, `data-reaches-out="<why>"`, and a rule keeps no list of such specimens in a test. Test:
+  reaches out (a marquee's window onto longer text, a number marker on the corner of the stop it numbers, a tooltip drawn
+  beyond its box, a tile that fills its row, a half of a split screen) says so in its markup, `data-reaches-out="<why>"`,
+  and a rule keeps no list of such specimens in a test. The attribute stands on the element a fault names and a read
+  honours it there and nowhere above: on the line or the control that reaches out, on the box that cuts a line (a
+  marquee's window), on the card that fills its row. A box that carries it hides nothing that stands inside it (the
+  review of #356 found a column of a product page hiding its three size chips, which stood two and one). Test:
   `tests/site/specimen-fit.spec.ts` opens every specimen page at the four widths and is proved on a page that is wrong
   in one way each (`tests/site/specimen-fit.ts`).
 - **A card is as tall as its words** (the visual review of #128, finding Y7). In a grid whose cards differ in height, the
@@ -2371,7 +2374,9 @@ min-width: max-content`: the basis is huge under the row's own width, so that ea
   (`data-stacked`, the track's corner at 27px) where the row that holds it is narrower. A word of a control never breaks
   inside itself to make a row fit (`overflow-wrap: anywhere` on a card let a shrunk label break "Delivered" and "Week").
   The boxes of a diagram, set by hand in a lane and a row of their own (the spans of the trace viewer), are no set of
-  equal choices: their grid says so, `data-placed-by-hand="<why>"`. A grid of five cards or more is the page's own layout
+  equal choices: their grid says so, `data-placed-by-hand="<why>"`, on the grid that places them and on nothing above it.
+  A drawing of a page at a width is no diagram: the three cards of its wireframe stand in one row or one column like any
+  other three cards, and a grid broken on purpose lays out its cards as the page says, which the read passes as it is. A grid of five cards or more is the page's own layout
   of its parts and is no set, so the card read counts three or four. Test: `tests/site/specimen-fit.spec.ts` reads
   `readLoneChoices` and `readLoneCards` at 342, 390, 656, 736 (the two widths of the stage's frame read the sets alone),
   768 and 1280px on every specimen page, and proves each on a page that is wrong in one way; `specimens/shared/RadioRow.test.tsx`

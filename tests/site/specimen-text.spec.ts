@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
-import { builtAddresses, pagesInParts } from './built-pages.ts'
+import { builtAddresses, pagesInParts, withOpenStates } from './built-pages.ts'
 import { fromPage } from './specimen-text.ts'
 
 /**
@@ -56,8 +56,8 @@ async function resizeTo(page: Page, widthPx: number): Promise<void> {
 
 // Every specimen's page, in parts of ten, each a test of its own so that the part that fails names itself. The pages come
 // from the build's own files, so a specimen is under the rule from the build that first writes it.
-const SPECIMEN_ADDRESSES = builtAddresses('.html').filter((address) =>
-  SPECIMEN_PAGE.test(address),
+const SPECIMEN_ADDRESSES = withOpenStates(
+  builtAddresses('.html').filter((address) => SPECIMEN_PAGE.test(address)),
 )
 
 // Each part of ten pages gets a test of its own

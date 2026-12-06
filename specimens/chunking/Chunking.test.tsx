@@ -308,10 +308,17 @@ test('submitting the answer marks every digit right or wrong in place, with a gl
     'wrong',
     'wrong',
   ])
-  const lastCell = container.querySelectorAll('[data-chunking-mark]')[11]
-  // The mark of a wrong digit is a drawn cross, and the word is for a screen reader
-  expect(lastCell?.querySelector('svg')).not.toBeNull()
-  expect(lastCell?.textContent).toContain('0, wrong')
+  const cells = container.querySelectorAll('[data-chunking-mark]')
+  // The mark of a right digit is a drawn tick (two strokes that meet in a corner), the mark of a wrong one a drawn cross
+  // (two strokes that cross): the drawing is the verdict, so a cell that draws the other one fails
+  expect(cells[0]?.querySelector('svg path')?.getAttribute('d')).toBe(
+    'm5 12.5 4.5 4.5L19 7.5',
+  )
+  expect(cells[11]?.querySelector('svg path')?.getAttribute('d')).toBe(
+    'm6 6 12 12M18 6 6 18',
+  )
+  // The word is for a screen reader
+  expect(cells[11]?.textContent).toContain('0, wrong')
 })
 
 test('a digit the reader did not type is marked missing and wrong, never skipped', async () => {

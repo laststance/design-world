@@ -17,7 +17,6 @@
       <h2 class="state">No silhouette chosen: every bar added</h2>
       <div
         class="win piled"
-        data-reaches-out="the page draws windows whose content area fills what the bars leave"
         role="group"
         aria-label="A window with every kind of bar"
       >
@@ -27,7 +26,12 @@
         <div class="bar-tabs"><span class="on">Tab</span><span>Tab</span></div>
         <div class="bar-nav band">Navigation band</div>
         <div class="bar-nav pane">Pane</div>
-        <div class="area">Content, what is left</div>
+        <div
+          class="area"
+          data-reaches-out="the content area fills what the bars of its window leave"
+        >
+          Content, what is left
+        </div>
       </div>
       <p class="note">
         Each control was added where there was room. Five bars share the top and
@@ -37,17 +41,15 @@
     </section>
     <section class="cell">
       <h2 class="state">Top navigation</h2>
-      <div
-        class="win top"
-        data-reaches-out="the page draws windows whose content area fills what the bars leave"
-        role="group"
-        aria-label="Top navigation silhouette"
-      >
+      <div class="win top" role="group" aria-label="Top navigation silhouette">
         <div class="bar-title">Title bar</div>
         <div class="bar-nav">
           <span class="on">Library</span><span>Albums</span><span>People</span>
         </div>
-        <div class="area">
+        <div
+          class="area"
+          data-reaches-out="the content area fills what the bars of its window leave"
+        >
           <i class="tile" aria-hidden="true"></i>
           <i class="tile" aria-hidden="true"></i>
           <i class="tile" aria-hidden="true"></i>
@@ -61,16 +63,14 @@
     </section>
     <section class="cell">
       <h2 class="state">Menu bar</h2>
-      <div
-        class="win menubar"
-        data-reaches-out="the page draws windows whose content area fills what the bars leave"
-        role="group"
-        aria-label="Menu bar silhouette"
-      >
+      <div class="win menubar" role="group" aria-label="Menu bar silhouette">
         <div class="bar-title">Title bar</div>
         <div class="bar-cmd">File · Edit · View</div>
         <div class="bar-cmd alt">Bold · Italic · Link</div>
-        <div class="area">
+        <div
+          class="area"
+          data-reaches-out="the content area fills what the bars of its window leave"
+        >
           <i class="line" aria-hidden="true"></i>
           <i class="line short" aria-hidden="true"></i>
           <i class="line" aria-hidden="true"></i>
@@ -85,7 +85,6 @@
       <h2 class="state">Left navigation</h2>
       <div
         class="win left"
-        data-reaches-out="the page draws windows whose content area fills what the bars leave"
         role="group"
         aria-label="Left navigation silhouette"
       >
@@ -94,7 +93,10 @@
           ><span>Account</span>
         </div>
         <div class="bar-title">Title bar</div>
-        <div class="area">
+        <div
+          class="area"
+          data-reaches-out="the content area fills what the bars of its window leave"
+        >
           <i class="line" aria-hidden="true"></i>
           <i class="line short" aria-hidden="true"></i>
           <i class="line" aria-hidden="true"></i>
@@ -107,17 +109,15 @@
     </section>
     <section class="cell">
       <h2 class="state">Tab view</h2>
-      <div
-        class="win tabview"
-        data-reaches-out="the page draws windows whose content area fills what the bars leave"
-        role="group"
-        aria-label="Tab view silhouette"
-      >
+      <div class="win tabview" role="group" aria-label="Tab view silhouette">
         <div class="bar-tabs">
           <span class="on">Draft</span><span>Plan</span><span>Log</span
           ><span>+</span>
         </div>
-        <div class="area">
+        <div
+          class="area"
+          data-reaches-out="the content area fills what the bars of its window leave"
+        >
           <i class="line" aria-hidden="true"></i>
           <i class="line short" aria-hidden="true"></i>
           <i class="line" aria-hidden="true"></i>
@@ -140,13 +140,15 @@
         <p class="arrow" aria-hidden="true">arranged as</p>
         <div
           class="win left small"
-          data-reaches-out="the page draws windows whose content area fills what the bars leave"
           role="group"
           aria-label="The pieces arranged as a left navigation silhouette"
         >
           <div class="bar-nav"><span class="on">One</span><span>Two</span></div>
           <div class="bar-title">Title bar</div>
-          <div class="area">
+          <div
+            class="area"
+            data-reaches-out="the content area fills what the bars of its window leave"
+          >
             <i class="line" aria-hidden="true"></i>
           </div>
         </div>
