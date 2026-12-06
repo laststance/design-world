@@ -57,9 +57,9 @@ export const ITEM_REST_CLASS = 'text-neutral-300 hover:text-neutral-50'
 /** The look of the current item: bright, bold words, so that it is marked by more than the colour of its pill. */
 export const ITEM_CURRENT_CLASS = 'font-bold text-neutral-50'
 
-/** What a real item adds: a press darkens it, its ring is drawn inside it, and its colours ease where motion is welcome. */
+/** What a real item adds: a hover lightens it and a press darkens it a shade (the current item too, whose pill and words are already at their brightest), its ring is drawn inside it, and its colours ease where motion is welcome. */
 export const ITEM_LIVE_CLASS =
-  'cursor-pointer active:brightness-[0.82] focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-sky-300 motion-safe:transition-[filter,color]'
+  'cursor-pointer hover:brightness-[1.12] active:brightness-[0.82] focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-sky-300 motion-safe:transition-[filter,color]'
 
 /** The pill behind an icon, 48 by 28px, which is also what holds the badge. */
 export const PILL_CLASS =

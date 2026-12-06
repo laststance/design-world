@@ -596,10 +596,10 @@
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
   }
-  .sp .pick .col:has(input:checked) .bar {
+  .sp :where(.pick) .col:has(input:checked) .bar {
     background: #ffffff;
   }
-  .sp .pick .col:has(input:checked) .cat::before {
+  .sp :where(.pick) .col:has(input:checked) .cat::before {
     content: '' / '';
     display: inline-block;
     box-sizing: border-box;
