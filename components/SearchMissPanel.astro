@@ -30,7 +30,7 @@ const miss = searchMiss(loadCatalog())
       <p class="miss-label">{miss.areasLabel}</p>
       <ul class="miss-areas">
         {miss.areas.map((area) => (
-          <li>
+          <li style={area.tileStyle}>
             <a href={area.address}>
               <span class="area-name">{area.label}</span>
               <span class="area-count">{area.entryCount}</span>
@@ -43,7 +43,9 @@ const miss = searchMiss(loadCatalog())
 </div>
 
 <style>
+  /* The panel is the container its tiles' widths follow: the dialog is as wide as the window, or 1000px */
   .search-miss {
+    container-type: inline-size;
     padding: var(--space-24);
   }
 
@@ -74,13 +76,38 @@ const miss = searchMiss(loadCatalog())
     line-height: 1.5;
   }
 
+  /* Twelve columns, so that rows of 1, 2, 3 and 4 tiles each fill the row. The rows are as even as the count lets them
+     be (`area-tiles.ts`): thirteen areas stand 4, 3, 3 and 3 where four fit, and none stands alone on the last row, as
+     four, four, four and one did. A tile is at least 13rem wide (the longest, "Components 182 entries", needs 203px). */
   .miss-areas {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: var(--space-8);
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  .miss-areas li {
+    grid-column: span 12;
+  }
+
+  @container (min-width: 27rem) {
+    .miss-areas li {
+      grid-column: span var(--span-2);
+    }
+  }
+
+  @container (min-width: 40rem) {
+    .miss-areas li {
+      grid-column: span var(--span-3);
+    }
+  }
+
+  @container (min-width: 53.5rem) {
+    .miss-areas li {
+      grid-column: span var(--span-4);
+    }
   }
 
   /* An area is a link of 44px at least, with its name and the number of its entries, on a card's corners. */

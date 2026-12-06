@@ -4,6 +4,7 @@ import { liveAreas } from '../lib/catalog.ts'
 import type { Catalog } from '../lib/catalog.ts'
 import { countWords } from '../lib/count-words.ts'
 import { SEARCH_PROMPT, SITE_NAME } from '../lib/site.ts'
+import { areaTileStyle } from './area-tiles.ts'
 
 /**
  * The words of the search dialog that Blume words for documentation ("Search docs", "Search documentation…",
@@ -21,11 +22,11 @@ const MISS_HEADING = '0 results for'
 
 /** What the dialog advises when a search finds nothing and there are areas to browse. */
 const MISS_ADVICE =
-  'Nothing in the atlas is described with these words yet. Try other words, or browse instead.'
+  'Nothing in the Atlas is described with these words yet. Try other words, or browse instead.'
 
 /** What the dialog advises when a search finds nothing and no area is published: nothing invites the reader to browse. */
 const MISS_ADVICE_WITHOUT_AREAS =
-  'Nothing in the atlas is described with these words yet. Try other words.'
+  'Nothing in the Atlas is described with these words yet. Try other words.'
 
 /** The label over the areas a reader can browse. */
 const MISS_AREAS_LABEL = DIALOG_WORDS.popular
@@ -39,6 +40,8 @@ interface DialogAreaLink {
   readonly address: string
   /** "94 entries". */
   readonly entryCount: string
+  /** The tile's share of the grid at each width the panel steps at (`area-tiles.ts`), as an inline style. */
+  readonly tileStyle: string
 }
 
 /** What the dialog shows when a search finds nothing, as words and links; the query is written in by Blume's script. */
@@ -112,15 +115,17 @@ export function searchPopularLinks(
  * @example
  * ```ts
  * searchMiss(catalog).areas[0]
- * // => { label: 'Components', address: '/atlas/components', entryCount: '94 entries' }
+ * // => { label: 'Components', address: '/atlas/components', entryCount: '94 entries', tileStyle: '--span-2: 6; --span-3: 4; --span-4: 3' }
  * searchMiss(catalogWithoutEntries).areasLabel // => null
  * ```
  */
 export function searchMiss(catalog: Catalog): SearchMiss {
-  const areas = liveAreas(catalog).map((area) => ({
+  const live = liveAreas(catalog)
+  const areas = live.map((area, position) => ({
     label: area.label,
     address: area.address,
     entryCount: countWords(area.entryCount, 'entry', 'entries'),
+    tileStyle: areaTileStyle(position, live.length),
   }))
   // With no area to browse the advice and the label that point to one are left out
   return {

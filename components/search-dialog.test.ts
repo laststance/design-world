@@ -189,13 +189,14 @@ test('the miss state says how many results there were, what to try, and links ea
   expect(miss).toEqual({
     heading: '0 results for',
     advice:
-      'Nothing in the atlas is described with these words yet. Try other words, or browse instead.',
+      'Nothing in the Atlas is described with these words yet. Try other words, or browse instead.',
     areasLabel: 'Browse by area',
     areas: [
       {
         label: 'Components',
         address: '/atlas/components',
         entryCount: '2 entries',
+        tileStyle: '--span-2: 12; --span-3: 12; --span-4: 12',
       },
     ],
   })
@@ -215,7 +216,7 @@ test('the miss state sends the reader to no area while the site has no entry: it
   expect(miss).toEqual({
     heading: '0 results for',
     advice:
-      'Nothing in the atlas is described with these words yet. Try other words.',
+      'Nothing in the Atlas is described with these words yet. Try other words.',
     areasLabel: null,
     areas: [],
   })

@@ -181,7 +181,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     )
     await expect(
       miss.getByText(
-        'Nothing in the atlas is described with these words yet. Try other words, or browse instead.',
+        'Nothing in the Atlas is described with these words yet. Try other words, or browse instead.',
       ),
     ).toBeVisible()
     await expect(miss.getByText('Browse by area')).toBeVisible()
