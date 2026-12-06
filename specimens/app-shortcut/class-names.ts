@@ -86,9 +86,12 @@ export const QUICK_ACTION_SUBTITLE_CLASS = 'text-xs text-neutral-400'
 export const SCREEN_CARD_CLASS =
   'flex flex-col gap-3 rounded-xl border border-white/10 bg-neutral-950 p-4'
 
-/** The two columns from 768 px: the home screen and the card; one above the other below it. */
+/**
+ * The two columns from 768 px: the home screen and the card; one above the other below it. The card is as tall as its own
+ * words (`items-start`), so that it is not stretched to the height of the home screen.
+ */
 export const HOME_LAYOUT_CLASS =
-  'grid gap-4 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]'
+  'grid items-start gap-4 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]'
 
 /** The label above a card's words. */
 export const CARD_LABEL_CLASS =

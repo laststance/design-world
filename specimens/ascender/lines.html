@@ -100,10 +100,10 @@
         <span class="clipword">Kind hall</span>
       </div>
       <p class="note">
-        A fixed height with <code>overflow: hidden</code> that is smaller than
-        the letters takes the tops of the ascenders first, and the capital K
-        goes with them. The x-height letters look fine, so a test string of
-        short letters passes.
+        A fixed height with <code class="whole">overflow: hidden</code> that is
+        smaller than the letters takes the tops of the ascenders first, and the
+        capital K goes with them. The x-height letters look fine, so a test
+        string of short letters passes.
       </p>
     </section>
     <section class="cell">
@@ -118,7 +118,8 @@
       <p class="note">
         The same word and the same overflow rule in a box that reaches the
         ascender line. Nothing is cut. The fix is an honest box, and the
-        leftover air can be cropped with <code>text-box-trim</code>, not hidden.
+        leftover air can be cropped with
+        <code class="whole">text-box-trim</code>, not hidden.
       </p>
     </section>
   </div>
@@ -160,6 +161,7 @@
     display: grid;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: start;
   }
   .sp .cell {
     display: grid;
@@ -374,5 +376,12 @@
   }
   .sp .clipbox.fit .clipword {
     margin-top: -0.07em;
+  }
+  /* A short piece of code stays whole: it moves to the next line before it breaks in the middle of a name, and breaks
+     only where it is wider than the line itself. */
+  .sp code.whole {
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 </style>
