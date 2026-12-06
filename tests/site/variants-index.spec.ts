@@ -501,7 +501,13 @@ test('the list of areas keeps the double ring of the focus mark when the keyboar
 }) => {
   // Arrange
   await openVariants(page)
-  await page.getByRole('button', { name: /^Mobile/u }).focus()
+  // The last toggle of the Platform group, whichever platform a build ends it with (Mobile, then Terminal): the list of
+  // areas is the next stop after it
+  await page
+    .getByRole('group', { name: 'Platform' })
+    .getByRole('button')
+    .last()
+    .focus()
 
   // Act
   await pressTab(page)

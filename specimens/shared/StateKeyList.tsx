@@ -2,9 +2,9 @@ import type { ReactElement } from 'react'
 
 import {
   STATE_ITEM_CLASS,
-  STATE_ITEM_WIDE_CLASS,
   STATE_LIST_CLASS,
-  STATE_LIST_WIDE_CLASS,
+  STATE_STACKED_ITEM_CLASS,
+  STATE_STACKED_LIST_CLASS,
 } from './state-key-class-names.ts'
 
 /** One named state: its name, one sentence about it and a pinned sample of it. */
@@ -25,8 +25,12 @@ interface StateKeyListProps {
   readonly intro: string
   /** The states, in the order the page names them. */
   readonly states: readonly NamedState[]
-  /** Whether each sample needs the width of a column (a pill, a line of a terminal): one state to a row, the sample above its words. */
-  readonly isWide?: boolean
+  /**
+   * How the list stands: `columns` (the default) puts the states in one column on a phone, two from 768 px and three
+   * from 1024 px, each sample beside its words from 640 px; `stacked` keeps one column at every width and each sample
+   * above its words, for a page whose column is narrower than that and whose samples are wider than 9.5rem.
+   */
+  readonly layout?: 'columns' | 'stacked'
 }
 
 /**
@@ -35,7 +39,7 @@ interface StateKeyListProps {
  *
  * The Kanban board's key and the file upload's key both draw it from their own states.
  *
- * @param props - The sentence under the heading, the states, and whether the samples are wide.
+ * @param props - The sentence under the heading, the states and how the list stands.
  * @returns The key's section.
  *
  * @example
@@ -46,8 +50,9 @@ interface StateKeyListProps {
 export function StateKeyList({
   intro,
   states,
-  isWide = false,
+  layout = 'columns',
 }: StateKeyListProps): ReactElement {
+  const isStacked = layout === 'stacked'
   return (
     <section aria-labelledby="states-heading">
       <h2
@@ -57,10 +62,10 @@ export function StateKeyList({
         States
       </h2>
       <p className="mt-1 mb-3 text-sm text-neutral-300">{intro}</p>
-      <ul className={isWide ? STATE_LIST_WIDE_CLASS : STATE_LIST_CLASS}>
+      <ul className={isStacked ? STATE_STACKED_LIST_CLASS : STATE_LIST_CLASS}>
         {states.map((state) => (
           <li
-            className={isWide ? STATE_ITEM_WIDE_CLASS : STATE_ITEM_CLASS}
+            className={isStacked ? STATE_STACKED_ITEM_CLASS : STATE_ITEM_CLASS}
             key={state.id}
           >
             <div aria-hidden="true">{state.sample}</div>

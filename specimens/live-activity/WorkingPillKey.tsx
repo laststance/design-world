@@ -121,7 +121,7 @@ export function WorkingPillKey(): ReactElement {
   return (
     <StateKeyList
       intro="Every look of the pill above, held still and named."
-      isWide
+      layout="stacked"
       states={states}
     />
   )

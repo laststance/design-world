@@ -4,6 +4,7 @@ import type { KeyboardEvent, ReactElement } from 'react'
 import type { FirstScreenView, StageVariantView } from './first-screen-view.ts'
 import { useScrollingTabs } from './stage-hooks.ts'
 import { tabIndexAfterKey } from './tab-keys.ts'
+import type { TabSide } from './tab-scroll.ts'
 
 /** What {@link StageBar} shows and does. */
 interface StageBarProps {
@@ -19,7 +20,9 @@ interface StageBarProps {
  * The stage's bar: the switch between the variants (a tab list that the arrow keys, Home and End move; a single
  * variant is named instead), the "Accessibility tree" button that swaps the picture for the variant's recorded
  * tree, and "Open in a new tab" to the variant's own page. Each variant's button and link are in the server's HTML;
- * the page's CSS shows those of the variant on the stage, and a variant with no recorded tree has no such button.
+ * the page's CSS shows those of the variant on the stage, and a variant with no recorded tree has no such button. The
+ * tools keep one place whatever the number of tabs: at the bar's right from a stage 640px wide, in a row of their own
+ * under the tabs below it (`entry-page.css`).
  *
  * {@link Stage} renders it.
  *
@@ -98,7 +101,7 @@ function VariantTabs({
   onSelect,
 }: Pick<StageBarProps, 'view' | 'selected' | 'onSelect'>): ReactElement {
   const tabList = useRef<HTMLDivElement>(null)
-  useScrollingTabs(tabList, selected.id)
+  const { counts, step } = useScrollingTabs(tabList, selected.id)
 
   const onKeyDown = (
     event: KeyboardEvent<HTMLButtonElement>,
@@ -122,35 +125,94 @@ function VariantTabs({
   }
 
   return (
-    <div
-      aria-label={`Variants of ${view.subjectTitle}`}
-      className="stage-tabs"
-      ref={tabList}
-      role="tablist"
-    >
-      {view.variants.map((variant, index) => (
-        <button
-          aria-controls={`${view.subjectId}-stage-view`}
-          aria-selected={variant.id === selected.id}
-          className="stage-tab pill"
-          data-variant-tab={variant.id}
-          id={`${view.subjectId}-stage-tab-${variant.id}`}
-          key={variant.id}
-          onClick={() => {
-            onSelect(variant.id)
-          }}
-          onKeyDown={(event) => {
-            onKeyDown(event, index)
-          }}
-          role="tab"
-          // The inline head line selects the address's tab before this renders in the browser for the first time
-          suppressHydrationWarning
-          tabIndex={variant.id === selected.id ? 0 : -1}
-          type="button"
-        >
-          {variant.title}
-        </button>
-      ))}
+    <div className="stage-tabs-frame">
+      <div
+        aria-label={`Variants of ${view.subjectTitle}`}
+        className="stage-tabs"
+        ref={tabList}
+        role="tablist"
+      >
+        {view.variants.map((variant, index) => (
+          <button
+            aria-controls={`${view.subjectId}-stage-view`}
+            aria-selected={variant.id === selected.id}
+            className="stage-tab pill"
+            data-variant-tab={variant.id}
+            id={`${view.subjectId}-stage-tab-${variant.id}`}
+            key={variant.id}
+            onClick={() => {
+              onSelect(variant.id)
+            }}
+            onKeyDown={(event) => {
+              onKeyDown(event, index)
+            }}
+            role="tab"
+            // The inline head line selects the address's tab before this renders in the browser for the first time
+            suppressHydrationWarning
+            tabIndex={variant.id === selected.id ? 0 : -1}
+            type="button"
+          >
+            {variant.title}
+          </button>
+        ))}
+      </div>
+      <TabStep count={counts.before} onPress={step} side="before" />
+      <TabStep count={counts.after} onPress={step} side="after" />
     </div>
+  )
+}
+
+/**
+ * The step at one end of the tab track: a button, drawn only while that side holds tabs out of sight, that says how many
+ * and takes the row a page towards them, so that a mouse, a finger and the keyboard can look at the other tabs without
+ * switching the stage (the arrow keys of the tab list select as they move). It follows the tab list in the tab order.
+ * The page's CSS shows it from the track's marks (`data-more-before`, `data-more-after`) and fades it in and out.
+ *
+ * {@link VariantTabs} renders one for each end.
+ *
+ * @param props - The side, the number of tabs out of sight on it and what a press does.
+ * @returns The button.
+ */
+function TabStep({
+  side,
+  count,
+  onPress,
+}: {
+  readonly side: TabSide
+  readonly count: number
+  readonly onPress: (side: TabSide) => void
+}): ReactElement {
+  const chevron = (
+    <svg
+      aria-hidden="true"
+      fill="none"
+      focusable="false"
+      height="12"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.5"
+      viewBox="0 0 12 12"
+      width="12"
+    >
+      <path
+        d={side === 'before' ? 'M7.5 2 3.5 6 7.5 10' : 'M4.5 2 8.5 6 4.5 10'}
+      />
+    </svg>
+  )
+  return (
+    <button
+      aria-label={`Show ${String(count)} ${side === 'before' ? 'earlier' : 'later'} ${count === 1 ? 'variant' : 'variants'}`}
+      className="stage-tabs-step pill"
+      data-tab-step={side}
+      onClick={() => {
+        onPress(side)
+      }}
+      type="button"
+    >
+      {side === 'before' && chevron}
+      <span data-numerals="">{count}</span>
+      {side === 'after' && chevron}
+    </button>
   )
 }

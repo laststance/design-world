@@ -122,7 +122,7 @@ export function PinnedBarKey(): ReactElement {
   return (
     <StateKeyList
       intro="Every look of the terminal above, held still and named."
-      isWide
+      layout="stacked"
       states={NAMED_STATES}
     />
   )

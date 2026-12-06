@@ -135,7 +135,7 @@ export function GlyphStatusKey(): ReactElement {
   return (
     <StateKeyList
       intro="Every look of the status block above, held still and named."
-      isWide
+      layout="stacked"
       states={NAMED_STATES}
     />
   )

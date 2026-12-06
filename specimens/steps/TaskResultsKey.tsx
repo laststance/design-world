@@ -122,7 +122,7 @@ export function TaskResultsKey(): ReactElement {
   return (
     <StateKeyList
       intro="Every look of the card above, held still and named."
-      isWide
+      layout="stacked"
       states={NAMED_STATES}
     />
   )

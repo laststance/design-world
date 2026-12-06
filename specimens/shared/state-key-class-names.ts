@@ -11,9 +11,9 @@ export const STATE_LIST_CLASS = 'grid gap-3 md:grid-cols-2 lg:grid-cols-3'
 export const STATE_ITEM_CLASS =
   'grid gap-2 rounded-lg border border-white/10 bg-neutral-900/50 p-3 sm:grid-cols-[9.5rem_1fr] sm:items-start'
 
-/** The key of a specimen whose samples need the width of a column (a pill, a terminal line): one state to a row. */
-export const STATE_LIST_WIDE_CLASS = 'grid gap-3'
+/** The key of states in one column, for a page that is narrower than three samples side by side. */
+export const STATE_STACKED_LIST_CLASS = 'grid gap-3'
 
-/** One state of a wide key: its sample above its words, whatever the width. */
-export const STATE_ITEM_WIDE_CLASS =
-  'grid gap-3 rounded-lg border border-white/10 bg-neutral-900/50 p-3'
+/** One state of a stacked key: its sample above its words at every width, so that a sample may be as wide as the column. */
+export const STATE_STACKED_ITEM_CLASS =
+  'grid gap-2 rounded-lg border border-white/10 bg-neutral-900/50 p-3'
