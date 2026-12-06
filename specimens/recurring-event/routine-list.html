@@ -39,7 +39,7 @@
       </div>
       <div class="card">
         <details class="add">
-          <summary>＋ Add from existing tasks</summary>
+          <summary>Add from existing tasks</summary>
           <div class="addlist inner">
             <label class="chk"
               ><input class="vh" type="checkbox" id="m1" /><span
@@ -97,10 +97,10 @@
         </dd>
       </div>
       <div class="s">
-        <dt>Hover and focus</dt>
+        <dt>Hover, press and focus</dt>
         <dd>
-          A row brightens under the pointer; a blue ring runs round it while the
-          keyboard is on it.
+          A row brightens under the pointer and darkens while it is pressed; a
+          blue ring runs round it while the keyboard is on it.
         </dd>
       </div>
     </dl>
@@ -285,22 +285,31 @@
     height: 20px;
     border-radius: 50%;
     background: #d4d7de;
+    transform-origin: 0 50%;
   }
   .sp .sw:has(input:checked) .track {
     border-color: #6ee7b7;
     background: #14532d;
   }
   .sp .sw:has(input:checked) .track::after {
-    left: 24px;
+    transform: translateX(20px);
     background: #6ee7b7;
+  }
+  .sp .sw:active .track::after {
+    transform: scaleX(1.2);
+  }
+  .sp .sw:has(input:checked):active .track::after {
+    transform: translateX(16px) scaleX(1.2);
   }
   .sp .sw:has(input:focus-visible) .track,
   .sp .chk:has(input:focus-visible) .box {
     outline: 3px solid #7cb7ff;
     outline-offset: 3px;
   }
-  .sp .sw:hover .track {
-    border-color: #b8bdc9;
+  @media (hover: hover) {
+    .sp .sw:hover .track {
+      border-color: #b8bdc9;
+    }
   }
   .sp .chk {
     position: relative;
@@ -332,11 +341,29 @@
     border-color: #6ee7b7;
     background: #6ee7b7;
   }
-  .sp .chk:has(input:checked) .box::after {
-    content: '✓';
+  .sp .box::after {
+    content: '';
+    width: 6px;
+    height: 12px;
+    margin-top: -3px;
+    border: solid currentColor;
+    border-width: 0 3px 3px 0;
+    transform: rotate(45deg);
+    opacity: 0;
   }
-  .sp .chk:hover .box {
-    border-color: #d4d7de;
+  .sp .chk:has(input:checked) .box::after {
+    opacity: 1;
+  }
+  @media (hover: hover) {
+    .sp .chk:hover .box {
+      border-color: #d4d7de;
+    }
+  }
+  .sp .chk:active .box {
+    background: #3a3f4b;
+  }
+  .sp .chk:has(input:checked):active .box {
+    background: #4cc79a;
   }
   .sp .on,
   .sp .sel-only {
@@ -390,8 +417,13 @@
   .sp .primary::-webkit-details-marker {
     display: none;
   }
-  .sp .primary:hover {
-    background: #1b6b3a;
+  @media (hover: hover) {
+    .sp .primary:hover {
+      background: #1b6b3a;
+    }
+  }
+  .sp .primary:active {
+    background: #0f3d21;
   }
   .sp .primary:focus-visible {
     outline: 3px solid #7cb7ff;
@@ -410,6 +442,34 @@
     font-size: 0.8125rem;
     color: #b8bdc9;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes sp-in {
+      from {
+        opacity: 0;
+      }
+    }
+    .sp .track {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out;
+    }
+    .sp .track::after {
+      transition:
+        transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+        background-color 150ms ease-out;
+    }
+    .sp .box {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out;
+    }
+    .sp .box::after {
+      transition: opacity 150ms ease-out;
+    }
+    .sp .primary {
+      transition: background-color 150ms ease-out;
+    }
+  }
 
   .sp details.item > summary {
     display: flex;
@@ -424,16 +484,27 @@
   .sp details.item > summary::-webkit-details-marker {
     display: none;
   }
+  /* The arrow is drawn, not a character, so that no machine's font decides how it looks, and it turns as the row opens. */
   .sp details.item > summary::after {
-    content: '›';
-    color: #b8bdc9;
-    font-size: 1.25rem;
+    content: '';
+    flex: none;
+    width: 9px;
+    height: 9px;
+    margin-right: 4px;
+    border-right: 2px solid #b8bdc9;
+    border-bottom: 2px solid #b8bdc9;
+    transform: rotate(-45deg);
   }
   .sp details.item[open] > summary::after {
-    content: '⌄';
+    transform: rotate(45deg);
   }
-  .sp details.item > summary:hover {
-    background: #1d212a;
+  @media (hover: hover) {
+    .sp details.item > summary:hover {
+      background: #1d212a;
+    }
+  }
+  .sp details.item > summary:active {
+    background: #232833;
   }
   .sp details.item > summary:focus-visible {
     outline: 3px solid #7cb7ff;
@@ -475,8 +546,43 @@
   .sp details.add > summary::-webkit-details-marker {
     display: none;
   }
-  .sp details.add > summary:hover {
-    background: #1d212a;
+  /* The plus is drawn, not a character: two bars of the summary's own colour. */
+  .sp details.add > summary::before {
+    content: '';
+    flex: none;
+    width: 14px;
+    height: 14px;
+    background:
+      linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+      linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+  }
+  @media (hover: hover) {
+    .sp details.add > summary:hover {
+      background: #1d212a;
+    }
+  }
+  .sp details.add > summary:active {
+    background: #232833;
+  }
+  /* A row's contents fade in as it opens and fade out as it closes; a browser without the pseudo-element opens at once. */
+  .sp details::details-content {
+    opacity: 0;
+  }
+  .sp details[open]::details-content {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp details > summary {
+      transition: background-color 150ms ease-out;
+    }
+    .sp details.item > summary::after {
+      transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .sp details::details-content {
+      transition:
+        opacity 200ms ease-out,
+        content-visibility 200ms allow-discrete;
+    }
   }
   .sp details.add > summary:focus-visible {
     outline: 3px solid #7cb7ff;

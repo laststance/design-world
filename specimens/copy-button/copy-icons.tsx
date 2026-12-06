@@ -16,9 +16,13 @@ const GLYPH_PROPS = {
   viewBox: '0 0 24 24',
 } as const
 
-/** The wrapper of a glyph: the way a glyph that has just arrived settles into its place. */
+/**
+ * The wrapper of a glyph: the way a glyph that has just arrived settles into its place. A contextual icon swap starts at a
+ * quarter of its size, with no opacity and 4 px of blur, and settles in 300 ms (`make-interfaces-feel-better`,
+ * "Contextual Icon Animations": never a start at 0.5).
+ */
 const GLYPH_SWAP_CLASS =
-  'inline-flex shrink-0 motion-safe:transition-[opacity,scale,filter] motion-safe:duration-150 starting:scale-50 starting:opacity-0 starting:blur-[4px]'
+  'inline-flex shrink-0 motion-safe:transition-[opacity,scale,filter] motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.2,0,0,1)] starting:scale-25 starting:opacity-0 starting:blur-[4px]'
 
 /**
  * The copy glyph: two rounded squares, one behind the other. It stands for the idle button and is hidden from
@@ -108,7 +112,7 @@ interface PhaseIconProps {
  */
 export function PhaseIcon({ phase }: PhaseIconProps): ReactElement {
   return (
-    // A new glyph arrives small, faint and blurred and settles in 150 ms, as the tint of the button changes, so that the
+    // A new glyph arrives small, faint and blurred and settles in 300 ms while the tint of the button changes, so that the
     // change reads as one move and not as a cut (nothing moves for a reader who asks for less)
     <span className={GLYPH_SWAP_CLASS} key={phase}>
       {glyphOf(phase)}

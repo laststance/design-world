@@ -5,7 +5,7 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "added": "2026-12-06",
-  "keptBecause": "Six real scroll containers: one that overflows, one that fits, one with its bar hidden, a snapping strip, one that contains its scroll and one with the keyboard focus held on.",
+  "keptBecause": "Six real scroll containers: one that overflows and draws its own sign of it (half a row and a light edge at its foot, whatever the platform does with its bar), one that fits, one with its bar hidden and no sign, a snapping strip, one that contains its scroll and one with the keyboard focus held on.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

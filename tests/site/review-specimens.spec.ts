@@ -182,7 +182,7 @@ test('the app shortcut keeps three icons to a row where its panel shares the wid
   expect(columns).toBe(3)
 })
 
-test('the navigation rail leaves its width to the page: it changes in one step and never through squeezed frames', async ({
+test('the navigation rail itself never changes width through a transition, so that its icons and labels are never squeezed: only the window in front of it moves', async ({
   page,
 }) => {
   // Arrange

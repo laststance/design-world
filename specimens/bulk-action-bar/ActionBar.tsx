@@ -17,6 +17,8 @@ interface ActionBarProps {
   readonly state: ParcelState
   /** Moves the list on. */
   readonly dispatch: ActionDispatch<[action: ParcelAction]>
+  /** Whether the bar has been asked to go and is leaving: it is out of reach until it is gone; not by default. */
+  readonly isLeaving?: boolean
 }
 
 /**
@@ -26,9 +28,9 @@ interface ActionBarProps {
  * a second question in the bar itself, with the focus on the safe answer, Cancel. Escape, in the bar or in the list,
  * puts away the question first and the selection next.
  *
- * The specimen renders it only while something is ticked.
+ * The specimen renders it only while something is ticked, and while it leaves afterwards.
  *
- * @param props - The list's state and its dispatcher.
+ * @param props - The list's state, its dispatcher and whether the bar is leaving.
  * @returns The bar.
  *
  * @example
@@ -36,7 +38,11 @@ interface ActionBarProps {
  * <ActionBar dispatch={dispatch} state={state} />
  * ```
  */
-export function ActionBar({ state, dispatch }: ActionBarProps): ReactElement {
+export function ActionBar({
+  state,
+  dispatch,
+  isLeaving = false,
+}: ActionBarProps): ReactElement {
   const count = state.selectedIds.length
   const blockedReason = moveBlockedReason(state)
   const { isConfirmingDelete } = state
@@ -45,6 +51,8 @@ export function ActionBar({ state, dispatch }: ActionBarProps): ReactElement {
     <div
       aria-label="Actions for the ticked parcels"
       className={BAR_CLASS}
+      data-leaving={isLeaving ? '' : undefined}
+      inert={isLeaving}
       role="region"
     >
       {isConfirmingDelete ? (

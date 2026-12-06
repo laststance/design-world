@@ -56,5 +56,33 @@
       - checkbox "Mark “Summary” as read"
       - text: Mark “Summary” as read
       - paragraph: Read the stations in order. A book that stopped early is found by the station before the one that never saw it.
-  - text: Page 2 of 2
+  - text: Page 1 of 2
   - group: Next page
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every look of the circles, the bar and the finish band, held still and named. The page above is the real thing.
+    - list:
+      - listitem:
+        - heading "Unread" [level=3]
+        - paragraph: "An empty circle with a grey line under it: the block is not marked."
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over the circle: its edge turns light. A touch screen has no hover."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on the circle: a blue ring stands off it, and Space marks the block."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "A button or a finger is down on the circle: it turns darker, and gives a little when motion is allowed."
+      - listitem:
+        - heading "Marked" [level=3]
+        - paragraph: A green disc with a tick. The line under it turns green, and the counter and the bar step on.
+      - listitem:
+        - heading "Counter and bar" [level=3]
+        - paragraph: "One segment of the bar for each block: green when it is read, grey when it is not. The counter says \"2 / 5 read\"."
+      - listitem:
+        - heading "Next page, not all read" [level=3]
+        - paragraph: An amber band says how many blocks are still unread. It never says "Page complete".
+      - listitem:
+        - heading "Next page, all read" [level=3]
+        - paragraph: A green band says the page is complete. With motion allowed, the Next page button also glows.

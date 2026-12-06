@@ -33,11 +33,18 @@
         class="diagram"
         viewBox="0 0 160 180"
         role="img"
-        aria-label="A chromaticity diagram: a rounded shape of every colour a person can see, with three triangles inside it, sRGB the smallest, Display P3 larger and Rec. 2020 the largest"
+        aria-label="A chromaticity diagram: a horseshoe-shaped outline of every colour a person can see, with three triangles inside it, sRGB the smallest, Display P3 larger and Rec. 2020 the largest"
       >
-        <polygon
+        <path
           class="locus"
-          points="34.8,179 34.5,179 33.8,178.6 32.9,177.8 31.3,176.5 28.8,174.1 24.8,168.4 18.3,153.5 9.1,121 1.6,72.3 2.8,30 14.9,13.2 30.9,18.8 45.9,29.1 60.3,41.5 74.6,55.1 88.8,69.1 102.5,82.7 115,95.2 125.4,105.5 133.2,113.2 138.3,118.3 146.9,126.9"
+          d="M34.668 179.04C34.647 179.041 34.627 179.044 34.604 179.044C34.577 179.044 34.546 179.042 34.516 179.04C34.484 179.038 34.453 179.042 34.418 179.034C34.376 179.025 34.332 179.005 34.282 178.98C34.216 178.947 34.137 178.896 34.06 178.842C33.97 178.779 33.878 178.702 33.776 178.62C33.654 178.521 33.518 178.409 33.38 178.288C33.222 178.149 33.061 177.99 32.882 177.828C32.678 177.643 32.457 177.451 32.22 177.242C31.945 177 31.642 176.738 31.328 176.46C30.973 176.146 30.59 175.821 30.198 175.452C29.75 175.031 29.269 174.581 28.792 174.06C28.24 173.457 27.679 172.819 27.1 172.024C26.366 171.017 25.594 169.8 24.824 168.44C23.872 166.757 22.896 164.811 21.918 162.632C20.712 159.945 19.491 156.838 18.258 153.46C16.772 149.39 15.169 144.79 13.742 139.856C12.081 134.113 10.52 127.659 9.078 121.004C7.477 113.614 5.922 105.457 4.692 97.46C3.427 89.236 2.286 80.549 1.634 72.316C1.009 64.42 0.523 56.401 0.772 49.036C0.998 42.353 1.382 35.548 2.774 29.962C3.935 25.303 5.363 20.442 7.77 17.596C9.671 15.348 12.332 13.704 14.86 13.24C17.357 12.782 20.223 13.874 22.832 14.758C25.591 15.692 28.318 17.34 30.944 18.828C33.565 20.313 36.087 21.962 38.576 23.674C41.081 25.396 43.509 27.237 45.924 29.134C48.37 31.056 50.77 33.081 53.156 35.136C55.569 37.214 57.945 39.367 60.32 41.538C62.718 43.73 65.096 45.975 67.472 48.23C69.863 50.499 72.243 52.805 74.62 55.11C77.002 57.421 79.38 59.751 81.748 62.078C84.111 64.4 86.469 66.736 88.812 69.058C91.138 71.363 93.457 73.674 95.754 75.96C98.019 78.215 100.274 80.466 102.498 82.682C104.674 84.85 106.838 87.004 108.958 89.114C111.013 91.159 113.052 93.183 115.03 95.154C116.924 97.041 118.799 98.918 120.586 100.7C122.25 102.359 123.853 103.953 125.408 105.502C126.866 106.954 128.3 108.384 129.646 109.722C130.869 110.938 132.043 112.096 133.152 113.198C134.155 114.195 135.116 115.152 136.016 116.05C136.821 116.853 137.581 117.616 138.3 118.332C138.941 118.97 139.548 119.57 140.122 120.14C140.636 120.651 141.119 121.13 141.584 121.594C142.01 122.018 142.419 122.427 142.806 122.814C143.156 123.164 143.491 123.5 143.806 123.814C144.087 124.095 144.359 124.365 144.606 124.61C144.818 124.821 145.014 125.014 145.198 125.198C145.36 125.36 145.513 125.513 145.654 125.654C145.776 125.776 145.892 125.892 145.994 125.994C146.076 126.076 146.147 126.147 146.218 126.218C146.281 126.281 146.341 126.341 146.398 126.398C146.449 126.449 146.496 126.496 146.544 126.544C146.591 126.591 146.639 126.639 146.684 126.684C146.727 126.727 146.774 126.774 146.81 126.81C146.836 126.836 146.858 126.858 146.878 126.878C146.893 126.893 146.907 126.907 146.918 126.918C146.926 126.926 146.931 126.931 146.938 126.938"
+        />
+        <line
+          class="purples"
+          x1="146.938"
+          y1="126.938"
+          x2="34.668"
+          y2="179.04"
         />
         <polygon class="tri t-rec" points="141.6,121.6 34,20.6 26.2,170.8" />
         <polygon class="tri t-p3" points="136,116 53,42 30,168" />
@@ -47,6 +54,7 @@
         <li><span class="key k-srgb"></span>sRGB</li>
         <li><span class="key k-p3"></span>Display P3</li>
         <li><span class="key k-rec"></span>Rec. 2020</li>
+        <li><span class="key k-locus"></span>All visible colours</li>
       </ul>
       <p class="note mode m-srgb">
         sRGB is the triangle the web assumed for about twenty years: the
@@ -64,18 +72,49 @@
     </section>
     <section class="cell">
       <h2 class="state">Asking for more than the screen can show</h2>
-      <div class="pair" aria-hidden="true">
-        <span class="chip asked"></span><span class="chip inside"></span>
-      </div>
-      <pre class="code">
-asked   oklch(0.7 0.3 150)
-inside  oklch(0.7 0.15 150)</pre>
+      <ul class="trio">
+        <li>
+          <span class="chip asked" aria-hidden="true"></span>
+          <span class="what"
+            ><strong>Asked</strong>, as this browser paints it</span
+          >
+          <code>oklch(0.7 0.3 150)</code>
+        </li>
+        <li>
+          <span class="chip mapped" aria-hidden="true"></span>
+          <span class="what"
+            ><strong>Mapped</strong> into sRGB by the CSS Color 4 method</span
+          >
+          <code>rgb(0 194 72)</code>
+        </li>
+        <li>
+          <span class="chip inside" aria-hidden="true"></span>
+          <span class="what"><strong>Inside</strong> sRGB, nothing to map</span>
+          <code>oklch(0.7 0.15 150)</code>
+        </li>
+      </ul>
       <p class="note">
         A chroma of 0.3 is beyond every common display, because
-        <code>oklch()</code> is bounded by no device. The browser does not fail:
-        it brings the colour back inside the range, keeping hue and lightness as
-        far as it can and giving up chroma first. Two screens can draw the asked
-        colour differently.
+        <code>oklch()</code> is bounded by no device. CSS Color 4 asks the
+        browser to gamut map such a colour into the range of the screen, and
+        allows three methods that all lower the chroma and keep the lightness
+        and the hue. The one computed here stops where clipping what is left
+        would move the colour by less than one just noticeable difference (0.02
+        in Oklab), and gives <code data-mapped-rgb>rgb(0 194 72)</code>, chroma
+        <span data-mapped-chroma>0.21</span> at hue
+        <span data-mapped-hue>147.1</span>.
+      </p>
+      <p class="note">
+        Chromium, Firefox and WebKit do not do that today. Measured in December
+        2026 on a screen that reports sRGB, each clips every channel and paints
+        <code data-asked-paints>rgb(0 203 0)</code>, chroma
+        <span data-asked-chroma>0.25</span> at hue
+        <span data-asked-hue>142.5</span>: more vivid than the mapped colour,
+        and <span data-asked-hue-shift>7.5</span> degrees from the hue asked
+        where the mapped colour is <span data-mapped-hue-shift>2.9</span>. A
+        screen with a wider range has more room, and CSS Color 4 maps into the
+        range of the screen in use. The mapped chip is a plain sRGB value, so it
+        looks the same everywhere.
       </p>
     </section>
     <section class="cell wide">
@@ -87,7 +126,9 @@ inside  oklch(0.7 0.15 150)</pre>
 }
 @media (color-gamut: p3) {
   .accent {
-    color: color(display-p3 0.95 0.16 0.2);
+    color: color(
+      display-p3 0.95 0.16 0.2
+    );
   }
 }</pre>
         <div class="fig">
@@ -95,14 +136,31 @@ inside  oklch(0.7 0.15 150)</pre>
             <span class="chip plain"></span><span class="chip broad"></span>
           </div>
           <p class="cap">
-            The plain value, then the P3 value. A screen that cannot show P3
-            keeps the first.
+            The plain value, then the same rule with the P3 value layered over
+            it. A screen that cannot show P3 keeps the first.
+          </p>
+          <p class="cap report">
+            <span class="on-srgb"
+              >This screen does not report P3, so both chips are the same
+              colour.</span
+            ><span class="on-p3"
+              >This screen reports P3 or wider, so the second chip uses the wide
+              value.</span
+            >
           </p>
         </div>
       </div>
       <div class="status-row">
         <span class="badge"
-          ><span aria-hidden="true">&#x2715;</span> Failed</span
+          ><svg
+            class="cross"
+            viewBox="0 0 12 12"
+            width="12"
+            height="12"
+            aria-hidden="true"
+          >
+            <path d="M2 2L10 10M10 2L2 10" /></svg
+          >Failed</span
         >
         <p class="cap">
           Wide gamut is decoration, never information: the meaning is in the
@@ -184,10 +242,17 @@ inside  oklch(0.7 0.15 150)</pre>
     color: #b3b3b3;
     overflow-wrap: anywhere;
   }
+  /* A value of code stays whole: it takes the next line before it breaks inside */
   .sp code {
-    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-family: 'Geist Mono', monospace;
     font-size: 0.8125rem;
     color: #d4d4d4;
+    overflow-wrap: normal;
+    white-space: nowrap;
+  }
+  .sp strong {
+    font-weight: 600;
+    color: #f5f5f5;
   }
   .sp .vh {
     position: absolute;
@@ -212,7 +277,7 @@ inside  oklch(0.7 0.15 150)</pre>
     outline-offset: 2px;
   }
 
-  /* The toggle: a fieldset of radio buttons or check boxes drawn as pills */
+  /* The choice of a triangle: a fieldset of radio buttons drawn as pills */
   .sp .choice {
     min-width: 0;
     margin: 0;
@@ -245,22 +310,17 @@ inside  oklch(0.7 0.15 150)</pre>
     font-size: 0.875rem;
     cursor: pointer;
   }
-  .sp .opt:hover,
-  .sp .opt.is-hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
-  }
   .sp .opt:has(input:checked) {
     border-color: #7cb7ff;
     background: #14243a;
   }
-  .sp .opt:has(input:focus-visible),
-  .sp .opt.is-focus {
+  .sp .opt:has(input:focus-visible) {
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
   }
+  /* The mark of the choice: a ring, filled once the triangle is the one lit, so that no state rests on colour alone */
   .sp .opt span::before {
-    content: '' / '\25CB  ';
+    content: '';
     display: inline-block;
     width: 12px;
     height: 12px;
@@ -270,19 +330,41 @@ inside  oklch(0.7 0.15 150)</pre>
     vertical-align: -1px;
   }
   .sp .opt input:checked + span::before {
-    content: '' / '\25CF  ';
     background: currentColor;
   }
-  .sp .opt.chk span::before {
-    content: '' / '\25A1  ';
-    border-radius: 2px;
+  /* A hover lights only where a pointer hovers: a tap leaves nothing lit */
+  @media (hover: hover) {
+    .sp .opt:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
+    .sp .opt:hover:has(input:checked) {
+      border-color: #7cb7ff;
+      background: #1b3050;
+    }
   }
-  .sp .opt.chk input:checked + span::before {
-    content: '' / '\25A0  ';
-    background: currentColor;
+  /* A press shows as a shade for every reader */
+  .sp .opt:active {
+    filter: brightness(0.82);
+  }
+  /* The give of a press and the fade of a hover only where motion is welcome */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .opt {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        filter 150ms ease-out;
+    }
+    .sp .opt span {
+      display: inline-block;
+      transition: scale 150ms ease-out;
+    }
+    .sp .opt:active span {
+      scale: 0.96;
+    }
   }
 
-  /* A listing of made-up markup or values */
+  /* A listing of made-up code: Geist Mono, never broken inside a value */
   .sp .code {
     margin: 0;
     padding: 12px;
@@ -290,14 +372,14 @@ inside  oklch(0.7 0.15 150)</pre>
     border-radius: 8px;
     background: #0f0f0f;
     color: #d4d4d4;
-    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-family: 'Geist Mono', monospace;
     font-size: 0.8125rem;
     line-height: 1.55;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+    white-space: pre;
+    overflow-wrap: normal;
   }
 
-  /* The chromaticity diagram: the shape of visible colour and three triangles. */
+  /* The chromaticity diagram: the outline of visible colour and three triangles, on one scale. */
   .sp .diagram {
     display: block;
     width: 100%;
@@ -309,6 +391,12 @@ inside  oklch(0.7 0.15 150)</pre>
     fill: #1f1f1f;
     stroke: #767676;
     stroke-width: 1;
+    stroke-linejoin: round;
+  }
+  .sp .purples {
+    stroke: #767676;
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
   }
   .sp .tri {
     fill: none;
@@ -373,6 +461,10 @@ inside  oklch(0.7 0.15 150)</pre>
   .sp .key.k-rec {
     background: #e879b9;
   }
+  .sp .key.k-locus {
+    border: 1px solid #767676;
+    background: #1f1f1f;
+  }
   .sp .mode {
     display: none;
   }
@@ -382,7 +474,30 @@ inside  oklch(0.7 0.15 150)</pre>
     display: block;
   }
 
-  /* A colour asked beyond the screen next to one inside it, and the plain and wide values. */
+  /* The colour asked beyond the screen, the colour the method maps it to and one inside, each in a row of its own */
+  .sp .trio {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sp .trio li {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    column-gap: 12px;
+    row-gap: 2px;
+    align-items: center;
+    min-width: 0;
+  }
+  .sp .trio .chip {
+    grid-row: 1 / span 2;
+  }
+  .sp .trio .what {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+  }
   .sp .rows {
     display: grid;
     gap: 14px;
@@ -399,23 +514,42 @@ inside  oklch(0.7 0.15 150)</pre>
     gap: 6px;
   }
   .sp .chip {
+    display: block;
     height: 3.5rem;
     border-radius: 8px;
   }
   .sp .chip.asked {
-    background: #3bb54a;
     background: oklch(0.7 0.3 150);
   }
+  .sp .chip.mapped {
+    background: rgb(0 194 72);
+  }
   .sp .chip.inside {
-    background: #3bb54a;
     background: oklch(0.7 0.15 150);
   }
   .sp .chip.plain {
     background: #d6283a;
   }
+  /* The same rule as the listing: the plain value, and the wide one layered over it where the screen reports P3 */
   .sp .chip.broad {
     background: #d6283a;
-    background: color(display-p3 0.95 0.16 0.2);
+  }
+  @media (color-gamut: p3) {
+    .sp .chip.broad {
+      background: color(display-p3 0.95 0.16 0.2);
+    }
+  }
+  /* What this screen reports: one of two sentences */
+  .sp .on-p3 {
+    display: none;
+  }
+  @media (color-gamut: p3) {
+    .sp .on-srgb {
+      display: none;
+    }
+    .sp .on-p3 {
+      display: inline;
+    }
   }
   .sp .status-row {
     display: flex;
@@ -424,12 +558,22 @@ inside  oklch(0.7 0.15 150)</pre>
     align-items: center;
   }
   .sp .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     padding: 6px 14px;
     border-radius: 999px;
     background: #d6283a;
     color: #ffffff;
     font-size: 0.875rem;
     font-weight: 700;
+  }
+  .sp .cross {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
   }
   .sp .status-row .cap {
     flex: 1 1 14rem;

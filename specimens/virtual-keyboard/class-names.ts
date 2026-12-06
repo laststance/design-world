@@ -37,16 +37,23 @@ export const KEYBOARD_ZONE_CLASS =
 export const KEYBOARD_PLACEHOLDER_CLASS =
   'grid min-h-[17.5rem] place-items-center px-6 text-center text-sm text-neutral-300'
 
-/** The strip above the keys: which field the keyboard is for, and the key that puts it away. */
+/**
+ * The strip above the keys: which field the keyboard is for, and the key that puts it away. It wraps: where the hint and
+ * the key do not fit one row (a 342 px stage), the key takes a row of its own at the end, and the hint, whose code chip
+ * is one word, is never squeezed under it.
+ */
 export const KEYBOARD_BAR_CLASS =
-  'flex items-center justify-between gap-2 border-b border-white/10 px-3'
+  'flex flex-wrap items-center justify-between gap-x-2 border-b border-white/10 px-3'
 
-/** What the bar says of the field. */
-export const KEYBOARD_BAR_TEXT_CLASS = 'min-w-0 text-xs text-neutral-300'
+/**
+ * What the bar says of the field. It keeps the width of its longest word (`inputmode="numeric"` is one), so that the chip
+ * cannot run out of its box under the key; the vertical padding is room above the words when the key wraps under them.
+ */
+export const KEYBOARD_BAR_TEXT_CLASS = 'py-1 text-xs text-neutral-300'
 
 /** The key that puts the keyboard away: a quiet 44 px button. */
 export const HIDE_BUTTON_CLASS =
-  'inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg px-3 text-sm font-medium whitespace-nowrap text-neutral-100 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'ml-auto inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg px-3 text-sm font-medium whitespace-nowrap text-neutral-100 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The rows of keys. */
 export const KEY_ROWS_CLASS = 'grid pt-1 pb-2'

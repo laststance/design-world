@@ -7,6 +7,8 @@ import { AppScreen } from '../shared/AppScreen.tsx'
 import { activePresetIdOf, PRESETS } from './background-model.ts'
 import { useWell } from './use-well.ts'
 import {
+  WELL_CUSTOM_LOOK_CLASS,
+  WELL_CUSTOM_LOOK_EMPTY_THUMB_CLASS,
   WELL_PRESET_CLASS,
   WELL_PRESET_THUMB_CLASS,
 } from './well-class-names.ts'
@@ -21,13 +23,17 @@ import {
   WellStatus,
 } from './WellParts.tsx'
 
+/** The value of the fourth card of the looks: the one that the settings below make, which no press chooses. */
+const CUSTOM_LOOK_ID = 'custom'
+
 /**
  * Image well, Presets: three looks, each a card with a thumbnail, a name and what it sets (the colours and the opacity of
  * the panes). One press changes the picture, the colours and the opacity together, and the preview follows. The cards are
  * one radio group, and the one whose picture, colours and opacity all match the settings is the one in use; changing the
- * picture or the opacity by hand leaves the look custom, which a line under the cards says. Under them, in
- * Customize, stand the image well (a press, a drop or a paste takes a new picture), Choose image…, Remove image, the
- * image layout and the opacity.
+ * picture or the opacity by hand leaves the look custom, which a fourth card, "Custom look", says: it is dashed and empty
+ * while a preset is in use, and solid and checked, with the picture in use, once the settings match none. It is never
+ * pressed, so it is off for the keyboard and the pointer. Under the four cards, in Customize, stand the image well (a
+ * press, a drop or a paste takes a new picture), Choose image…, Remove image, the image layout and the opacity.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of `image-well--presets`. The state a
  * specimen starts in makes no difference to the settings, so it takes no props.
@@ -42,6 +48,7 @@ import {
 export default function Presets(): ReactElement {
   const { state, dispatch, intake, hintId } = useWell()
   const activeId = activePresetIdOf(state)
+  const imageInUse = state.images.find((image) => image.id === state.imageId)
   return (
     <AppScreen>
       <WellPage
@@ -59,7 +66,7 @@ export default function Presets(): ReactElement {
               onValueChange={(id) => {
                 dispatch({ type: 'preset', id })
               }}
-              value={activeId ?? ''}
+              value={activeId ?? CUSTOM_LOOK_ID}
             >
               {PRESETS.map((preset) => (
                 <Radio.Root
@@ -86,10 +93,36 @@ export default function Presets(): ReactElement {
                   </span>
                 </Radio.Root>
               ))}
+              <Radio.Root
+                className={WELL_CUSTOM_LOOK_CLASS}
+                disabled
+                value={CUSTOM_LOOK_ID}
+              >
+                <span
+                  className={
+                    activeId === null
+                      ? WELL_PRESET_THUMB_CLASS
+                      : WELL_CUSTOM_LOOK_EMPTY_THUMB_CLASS
+                  }
+                  style={
+                    activeId === null
+                      ? {
+                          backgroundImage: imageInUse?.css ?? 'none',
+                          backgroundSize: 'cover',
+                        }
+                      : undefined
+                  }
+                />
+                <span className="flex flex-col">
+                  <span className="font-medium">Custom look</span>
+                  <span className="text-xs text-neutral-300">
+                    {activeId === null
+                      ? 'Made by the settings below'
+                      : 'Change a setting below'}
+                  </span>
+                </span>
+              </Radio.Root>
             </RadioGroup>
-            {activeId === null ? (
-              <p className="text-sm text-neutral-300">Custom look</p>
-            ) : null}
             <h3 className="text-sm font-medium text-neutral-100">Customize</h3>
             <ThumbnailRow
               dispatch={dispatch}

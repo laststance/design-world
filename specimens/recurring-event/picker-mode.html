@@ -83,10 +83,11 @@
         </dd>
       </div>
       <div class="s">
-        <dt>Hover and focus</dt>
+        <dt>Hover, press and focus</dt>
         <dd>
-          A row brightens its box under the pointer; a blue ring stands off the
-          box while the keyboard is on it.
+          A row brightens its box under the pointer and darkens it while the row
+          is pressed; a blue ring stands off the box while the keyboard is on
+          it.
         </dd>
       </div>
     </dl>
@@ -271,22 +272,31 @@
     height: 20px;
     border-radius: 50%;
     background: #d4d7de;
+    transform-origin: 0 50%;
   }
   .sp .sw:has(input:checked) .track {
     border-color: #6ee7b7;
     background: #14532d;
   }
   .sp .sw:has(input:checked) .track::after {
-    left: 24px;
+    transform: translateX(20px);
     background: #6ee7b7;
+  }
+  .sp .sw:active .track::after {
+    transform: scaleX(1.2);
+  }
+  .sp .sw:has(input:checked):active .track::after {
+    transform: translateX(16px) scaleX(1.2);
   }
   .sp .sw:has(input:focus-visible) .track,
   .sp .chk:has(input:focus-visible) .box {
     outline: 3px solid #7cb7ff;
     outline-offset: 3px;
   }
-  .sp .sw:hover .track {
-    border-color: #b8bdc9;
+  @media (hover: hover) {
+    .sp .sw:hover .track {
+      border-color: #b8bdc9;
+    }
   }
   .sp .chk {
     position: relative;
@@ -318,11 +328,29 @@
     border-color: #6ee7b7;
     background: #6ee7b7;
   }
-  .sp .chk:has(input:checked) .box::after {
-    content: '✓';
+  .sp .box::after {
+    content: '';
+    width: 6px;
+    height: 12px;
+    margin-top: -3px;
+    border: solid currentColor;
+    border-width: 0 3px 3px 0;
+    transform: rotate(45deg);
+    opacity: 0;
   }
-  .sp .chk:hover .box {
-    border-color: #d4d7de;
+  .sp .chk:has(input:checked) .box::after {
+    opacity: 1;
+  }
+  @media (hover: hover) {
+    .sp .chk:hover .box {
+      border-color: #d4d7de;
+    }
+  }
+  .sp .chk:active .box {
+    background: #3a3f4b;
+  }
+  .sp .chk:has(input:checked):active .box {
+    background: #4cc79a;
   }
   .sp .on,
   .sp .sel-only {
@@ -376,8 +404,13 @@
   .sp .primary::-webkit-details-marker {
     display: none;
   }
-  .sp .primary:hover {
-    background: #1b6b3a;
+  @media (hover: hover) {
+    .sp .primary:hover {
+      background: #1b6b3a;
+    }
+  }
+  .sp .primary:active {
+    background: #0f3d21;
   }
   .sp .primary:focus-visible {
     outline: 3px solid #7cb7ff;
@@ -395,6 +428,34 @@
   .sp .sub {
     font-size: 0.8125rem;
     color: #b8bdc9;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes sp-in {
+      from {
+        opacity: 0;
+      }
+    }
+    .sp .track {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out;
+    }
+    .sp .track::after {
+      transition:
+        transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+        background-color 150ms ease-out;
+    }
+    .sp .box {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out;
+    }
+    .sp .box::after {
+      transition: opacity 150ms ease-out;
+    }
+    .sp .primary {
+      transition: background-color 150ms ease-out;
+    }
   }
 
   .sp .pick {
@@ -432,5 +493,12 @@
   }
   .sp .done .n::after {
     content: counter(n) ' tasks will be added every day from tomorrow.';
+  }
+  /* The note and the saved message fade in as they come. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .pick:not(:has(input:checked)) .empty,
+    .sp .saved[open] .done {
+      animation: sp-in 180ms ease-out;
+    }
   }
 </style>
