@@ -1,0 +1,14 @@
+{
+  "id": "popover--overrides-panel-with-apply",
+  "entry": "popover",
+  "title": "Overrides panel with Apply",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Changes are held until the footer's Apply, which stays dim until there is one, Share stays dim until something is applied, and a dashed ring on each row means that nothing is set yet.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "popover/OverridesPopover.tsx",
+  "sourceHash": "0397ddab41e3c7cb94fdce61853ddfc34cdecb20d8f329d145ff68525f975c04"
+}

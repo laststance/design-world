@@ -89,6 +89,13 @@
       }
     },
     {
+      "hash": "0255a3bbda8a1cb95083db94b9fef968a118c4898f9670a25c109653063e37fe",
+      "to": {
+        "kind": "variant",
+        "variant": "spinner--breathing-arc"
+      }
+    },
+    {
       "hash": "028580c16accff8d7592cc3901a1afb1709c6d7e1a9007ef9006bb4c59eec2d2",
       "to": {
         "kind": "variant",
@@ -100,6 +107,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "test-output"
+      }
+    },
+    {
+      "hash": "0397ddab41e3c7cb94fdce61853ddfc34cdecb20d8f329d145ff68525f975c04",
+      "to": {
+        "kind": "variant",
+        "variant": "popover--overrides-panel-with-apply"
       }
     },
     {
@@ -222,6 +236,13 @@
       }
     },
     {
+      "hash": "0b0301033e87a6e17554ab67993ea98f616d9c9f85e234a482b4b4cdd6916ce8",
+      "to": {
+        "kind": "variant",
+        "variant": "card-grid--catalogue-with-category-rail"
+      }
+    },
+    {
       "hash": "0bca0dfa3b3b195bf208ac398e65a8c36cbcda02d9a79a4887360faf19607460",
       "to": {
         "kind": "variant",
@@ -318,6 +339,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "107538f1c1d69495fb403b73f4479076cc5811e5f7e8281f348bed2b9a324a66",
+      "to": {
+        "kind": "variant",
+        "variant": "choice-cards--style-picker-with-previews"
       }
     },
     {
@@ -690,6 +718,13 @@
       "to": {
         "kind": "variant",
         "variant": "notification-center--bell-rail-panel"
+      }
+    },
+    {
+      "hash": "239fe2ee6682300eb128d4556f1bbba9859bbc1f280e60c2808ade82a3a3521a",
+      "to": {
+        "kind": "variant",
+        "variant": "search-field--expanding-header-field"
       }
     },
     {
@@ -1260,6 +1295,13 @@
       }
     },
     {
+      "hash": "4739dafc1b2c7bcf145a16de783e8b20cb9c3fbba570fd8ae24abc8041cc12fe",
+      "to": {
+        "kind": "variant",
+        "variant": "spinner--breathing-glyph-status"
+      }
+    },
+    {
       "hash": "48dc8b9acbedb0b7de6579f89e873e9434ca389b8c6ed986f705c86fd2819599",
       "to": {
         "kind": "not-brought-in",
@@ -1348,6 +1390,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "4dff2d3235a8af1d4929053bfcfb4abbe6620a309b188c2d4de265cf0ca52ac9",
+      "to": {
+        "kind": "variant",
+        "variant": "holy-grail-layout--docs-three-column"
       }
     },
     {
@@ -1453,6 +1502,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "log"
+      }
+    },
+    {
+      "hash": "536a713b40eed3844ec796770c12088f7839b278efcccc3c34a44ec7ca7ba00e",
+      "to": {
+        "kind": "variant",
+        "variant": "donut-chart--palette-menu-with-ramps"
       }
     },
     {
@@ -1590,6 +1646,13 @@
       }
     },
     {
+      "hash": "5accb05b4a9ffcf2cf0ecf1d971c4529fe494bf792bf44b0327ad23fe729c6b3",
+      "to": {
+        "kind": "variant",
+        "variant": "sidebar-layout--tinted-tab-sidebar"
+      }
+    },
+    {
       "hash": "5acf94804d35fc4b304b9c8b2a30f89bd83a6889f033b98a404fbe42665869d4",
       "to": {
         "kind": "check",
@@ -1661,6 +1724,13 @@
       }
     },
     {
+      "hash": "5e33116b3f68216917d964fab4af5dd524b45cb6922722bef54e506773398f5b",
+      "to": {
+        "kind": "variant",
+        "variant": "combobox--upward-list-add-chip"
+      }
+    },
+    {
       "hash": "5f15721dd17dc44eeaaf63c94158df4a65cbcbaee009b4d98651efad48c76e32",
       "to": {
         "kind": "variant",
@@ -1672,6 +1742,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "6111836d88f8fb1cfa70b7a6f721db73bfd362a5b8556192f41a64136a4fd8c8",
+      "to": {
+        "kind": "variant",
+        "variant": "inline-autocomplete--completion-list-caret"
       }
     },
     {
@@ -1871,6 +1948,13 @@
       }
     },
     {
+      "hash": "6b2100667e5dedd03e008e0fc775259a5ad8f12c2483b03aa197716fe0019dea",
+      "to": {
+        "kind": "variant",
+        "variant": "progress-bar--pinned-terminal-bar"
+      }
+    },
+    {
       "hash": "6b6b7e1bde476a3576db8e99907cd5c0fee0758f78f8f2cb8c9975fdd20c0935",
       "to": {
         "kind": "not-brought-in",
@@ -1931,6 +2015,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "plumbing"
+      }
+    },
+    {
+      "hash": "6d8c8b753ec17c4d4e6b9a5168999e89a666c482c31f545ff73c27553dbe8a7e",
+      "to": {
+        "kind": "variant",
+        "variant": "choice-cards--billing-period-bar"
       }
     },
     {
@@ -2236,6 +2327,20 @@
       }
     },
     {
+      "hash": "8575f259fab0c666f27ba37267749aa991725a23f45df9754c9a06006f2c9668",
+      "to": {
+        "kind": "variant",
+        "variant": "list--resource-list-with-undo"
+      }
+    },
+    {
+      "hash": "864441cca2194879e96ee00de246fb5a4e61c3208e429f1af1e2ac3f0a2b6db4",
+      "to": {
+        "kind": "variant",
+        "variant": "progress-bar--setup-wait-with-tip"
+      }
+    },
+    {
       "hash": "8666d49c797ede36d413e3315f262ff849765f574993b9ba25cf673278c4a6b0",
       "to": {
         "kind": "variant",
@@ -2532,6 +2637,13 @@
       "to": {
         "kind": "variant",
         "variant": "reading-progress--combo-gems"
+      }
+    },
+    {
+      "hash": "9738fd92dd7a42a08728334bb57b609f793ed81d03ca3381d8ac1da8bd7adde0",
+      "to": {
+        "kind": "variant",
+        "variant": "sidebar-layout--source-list-hero-action"
       }
     },
     {
@@ -2858,6 +2970,13 @@
       }
     },
     {
+      "hash": "a8a530b3f83bb975cf1cc512cfd1f23533e8cf56052f1959e7de4fdbed1fd10e",
+      "to": {
+        "kind": "variant",
+        "variant": "data-table--tabbed-selectable-table"
+      }
+    },
+    {
       "hash": "a8c33b8f9bc00b2bb7100c9f5f183f20213632b1d2c50a31097e755e6b6e3447",
       "to": {
         "kind": "variant",
@@ -3100,6 +3219,13 @@
       "to": {
         "kind": "variant",
         "variant": "dashboard--decay-timeline"
+      }
+    },
+    {
+      "hash": "b3ac886da547ec9b68fb24438cbd09a413c9bd98937b8e4a6961995a598f903b",
+      "to": {
+        "kind": "variant",
+        "variant": "sidebar-layout--grouped-collapsible-sidebar"
       }
     },
     {
@@ -3762,6 +3888,13 @@
       }
     },
     {
+      "hash": "d97c03d4f620da2b1c10a5046025f1af491a354f13f4c1f81aff255d2e8eb84d",
+      "to": {
+        "kind": "variant",
+        "variant": "steps--setup-step-log"
+      }
+    },
+    {
       "hash": "d97fd99e4fcaca2334c17bfb8eaefa986ff8fb2dc89e440d9a232731bbe9a5a9",
       "to": {
         "kind": "not-brought-in",
@@ -3794,6 +3927,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "daf3a5ab65a6bd85f962b143b253d5426a751321a167a8a52afe91381d670e6d",
+      "to": {
+        "kind": "variant",
+        "variant": "visibility-of-system-status--agent-takeover-cues"
       }
     },
     {
@@ -3885,6 +4025,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "test-output"
+      }
+    },
+    {
+      "hash": "e0a149e8ade88b3eb89913d9d6f47faf642c99cb310106f1f7b525b656d742db",
+      "to": {
+        "kind": "variant",
+        "variant": "dashboard--launcher-home"
       }
     },
     {
@@ -4183,6 +4330,13 @@
       }
     },
     {
+      "hash": "ef55a0c9f8c5fe6cc04d1308f53dd1010152fc72bc6d235bd7b0176bce92727c",
+      "to": {
+        "kind": "variant",
+        "variant": "search-field--centered-enter-hint"
+      }
+    },
+    {
       "hash": "ef7af5fb39b174c2f250ad3c730659367b8291ffaed1943a6ab7079a334ca8b7",
       "to": {
         "kind": "not-brought-in",
@@ -4260,6 +4414,13 @@
       }
     },
     {
+      "hash": "f2e139bd0c6e2ead0677fab5ba55e78066dc728c54ab13f13d17d04ad24921fb",
+      "to": {
+        "kind": "variant",
+        "variant": "steps--task-steps-with-results"
+      }
+    },
+    {
       "hash": "f2fabf515bb3700f42eeb05dd810ce0116e719c4597b756af9a686a6f040e32b",
       "to": {
         "kind": "not-brought-in",
@@ -4292,6 +4453,13 @@
       "to": {
         "kind": "variant",
         "variant": "menu-bar-extra--overflow-fold"
+      }
+    },
+    {
+      "hash": "f4915910106cd3c3a34e7d1327e57dc73bf83a7d5ceeab4f3d1be20058850dfa",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--agent-working-pill"
       }
     },
     {

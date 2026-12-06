@@ -44,18 +44,30 @@ export const CHROMIUM_ONLY_SPECS: readonly {
 const CHROMIUM_ONLY_FILES = CHROMIUM_ONLY_SPECS.map(({ spec }) => `**/${spec}`)
 
 /**
- * Leaves out of Firefox and WebKit the tests tagged `@chromium`: such a test drives the browser through Chromium's
+ * Leaves out of Firefox the tests tagged `@chromium` (WebKit, the iPhone and the iPad leave them out too, below): such a test
+ * drives the browser through Chromium's
  * DevTools protocol (the browser's default letter size, a slower processor, a finger's drag), which the others lack.
  * The guard test in `ci-workflows.test.ts` holds every tagged test by its file.
  */
 const NEEDS_CHROMIUM = /@chromium/u
 
 /**
- * Leaves out of the iPhone and the iPad the tests tagged `@chromium` or `@desktop`. A test tagged `@desktop` is of
- * the layout for a mouse and a keyboard in a desktop's window; a device with a touch screen gets the touch layout in
- * that window too, which `touch.spec.ts` and `touch-tablet.spec.ts` hold.
+ * Leaves out of Chromium, WebKit, the iPhone and the iPad the tests tagged `@firefox`: such a test starts the
+ * project's own browser anew with a preference of Firefox's (`playwright[browserName].launch({ firefoxUserPrefs })`),
+ * which only Firefox reads. A test never starts a browser by name: each project's job installs its own browser alone,
+ * and `browser-launch-tags.test.ts` holds that.
  */
-const NEEDS_CHROMIUM_OR_A_DESKTOP = /@chromium|@desktop/u
+const NEEDS_FIREFOX = /@firefox/u
+
+/** Leaves out of WebKit the tests tagged `@chromium` or `@firefox`: the two others' own. */
+const NEEDS_ANOTHER_BROWSER = /@chromium|@firefox/u
+
+/**
+ * Leaves out of the iPhone and the iPad the tests tagged `@chromium`, `@firefox` or `@desktop`. A test tagged `@desktop`
+ * is of the layout for a mouse and a keyboard in a desktop's window; a device with a touch screen gets the touch layout
+ * in that window too, which `touch.spec.ts` and `touch-tablet.spec.ts` hold.
+ */
+const NEEDS_ANOTHER_BROWSER_OR_A_DESKTOP = /@chromium|@firefox|@desktop/u
 
 /** Where the suite's own server answers. */
 const SITE_URL = `http://127.0.0.1:${SITE_PORT}`
@@ -111,6 +123,7 @@ export default defineConfig({
         ...devices['Desktop Chrome'],
         permissions: ['clipboard-read', 'clipboard-write'],
       },
+      grepInvert: NEEDS_FIREFOX,
     },
     {
       name: 'firefox',
@@ -135,7 +148,7 @@ export default defineConfig({
         permissions: ['clipboard-read'],
       },
       testIgnore: CHROMIUM_ONLY_FILES,
-      grepInvert: NEEDS_CHROMIUM,
+      grepInvert: NEEDS_ANOTHER_BROWSER,
     },
     {
       name: 'iphone',
@@ -145,7 +158,7 @@ export default defineConfig({
         permissions: ['clipboard-read'],
       },
       testIgnore: CHROMIUM_ONLY_FILES,
-      grepInvert: NEEDS_CHROMIUM_OR_A_DESKTOP,
+      grepInvert: NEEDS_ANOTHER_BROWSER_OR_A_DESKTOP,
     },
     {
       name: 'ipad',
@@ -155,7 +168,7 @@ export default defineConfig({
         permissions: ['clipboard-read'],
       },
       testIgnore: CHROMIUM_ONLY_FILES,
-      grepInvert: NEEDS_CHROMIUM_OR_A_DESKTOP,
+      grepInvert: NEEDS_ANOTHER_BROWSER_OR_A_DESKTOP,
     },
   ],
   webServer: {

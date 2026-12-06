@@ -1,0 +1,14 @@
+{
+  "id": "card-grid--catalogue-with-category-rail",
+  "entry": "card-grid",
+  "title": "Catalogue with category rail and pager",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Heading, search and pager stay fixed while only the card grid scrolls between them, every card is the same height because its description is clamped, and each icon tile is tinted differently so the cards tell apart without pictures.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "card-grid/CatalogueGrid.tsx",
+  "sourceHash": "0b0301033e87a6e17554ab67993ea98f616d9c9f85e234a482b4b4cdd6916ce8"
+}

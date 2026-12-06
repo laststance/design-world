@@ -104,6 +104,6 @@
     - text: .
   - heading "What the sources say" [level=2]
   - list:
-    - listitem: "Material Design 3 Three classes of token: reference, system and component. Theming happens at the system class, which can point to different reference tokens in a dark or a dense context."
-    - listitem: Atlassian Design System Tokens are the single source of truth for naming and storing design decisions.
+    - listitem: "A system with three classes Three classes of token: reference, system and component. Theming happens at the system class, which can point to different reference tokens in a dark or a dense context."
+    - listitem: A system for work tools Tokens are the single source of truth for naming and storing design decisions.
     - listitem: Design Tokens Community Group format A token is a name with at least a value, and a value can be the name of another token, which makes it an alias.
