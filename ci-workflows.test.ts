@@ -1369,6 +1369,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'data-grid.spec.ts': ['@desktop', '@chromium'],
     'data-table.spec.ts': ['@desktop'],
     'dialogs-specimens.spec.ts': Array.from({ length: 7 }, () => '@chromium'),
+    'drag-and-drop.spec.ts': ['@chromium', '@chromium', '@chromium'],
     'drawer-specimens.spec.ts': ['@desktop'],
     'entry-decisions.spec.ts': ['@desktop'],
     'entry-layout.spec.ts': ['@desktop'],
