@@ -159,6 +159,39 @@ function readCodeOffsets(): string[] {
 }
 
 /**
+ * Finds the elements that say they stay on one line (`truncate`, `whitespace-nowrap`, `text-nowrap`) and are not drawn
+ * so. A utility of Tailwind is in a layer, and a rule of no layer beats it whatever the rule's specificity: the
+ * document's `text-wrap: pretty` on `p`, `li`, `dd`, `figcaption`, `blockquote` and `td` also set the mode of wrapping
+ * to `wrap`, and a status line made to end in an ellipsis wrapped to three lines (`DESIGN.md`, "The document sets the
+ * style of wrapping and never the mode").
+ *
+ * It runs in the page.
+ *
+ * @returns One line for each element whose computed `white-space` is not `nowrap` although its classes say it is.
+ *
+ * @example
+ * ```ts
+ * await page.evaluate(readNoWrapIgnored) // => ['p.truncate draws white-space: normal ("Step 3 of 8 · Which fol")']
+ * ```
+ */
+function readNoWrapIgnored(): string[] {
+  const classesOfNoWrap = ['truncate', 'whitespace-nowrap', 'text-nowrap']
+  return [...document.body.querySelectorAll('*')]
+    .filter((element) =>
+      classesOfNoWrap.some((name) => element.classList.contains(name)),
+    )
+    .map((element) => ({
+      element,
+      whiteSpace: getComputedStyle(element).whiteSpace,
+    }))
+    .filter(({ whiteSpace }) => whiteSpace !== 'nowrap')
+    .map(
+      ({ element, whiteSpace }) =>
+        `${element.localName}.${[...element.classList].join('.')} draws white-space: ${whiteSpace} ("${(element.textContent ?? '').trim().slice(0, 24)}")`,
+    )
+}
+
+/**
  * Opens a specimen page and waits until its specimen runs: a rule read before that would pass on an empty page.
  *
  * @param page - The browser's page.
@@ -247,6 +280,29 @@ for (const part of pagesInParts(SPECIMEN_PAGES)) {
         await openSpecimen(page, address)
         found.push(
           ...(await page.evaluate(readCodeOffsets)).map(
+            (line) => `${address}: ${line}`,
+          ),
+        )
+      }
+
+      // Assert
+      expect(found).toEqual([])
+    },
+  )
+
+  test(
+    `an element that says truncate, whitespace-nowrap or text-nowrap is drawn on one line in the document of every specimen (${part.name})`,
+    { tag: '@chromium' },
+    async ({ page }) => {
+      // Arrange
+      test.setTimeout(part.addresses.length * MS_PER_PAGE)
+      const found: string[] = []
+
+      // Act
+      for (const address of part.addresses) {
+        await openSpecimen(page, address)
+        found.push(
+          ...(await page.evaluate(readNoWrapIgnored)).map(
             (line) => `${address}: ${line}`,
           ),
         )
@@ -364,5 +420,38 @@ test(
     expect(raised).toHaveLength(1)
     expect(raised[0]).toContain('code "reading-flow" stands')
     expect(raised[0]).toContain('above the words beside it')
+  },
+)
+
+test(
+  'the no-wrap scan names a truncate and a whitespace-nowrap that a rule of no layer beats, and passes the same page when the rule writes the style of wrapping alone',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    // Tailwind's utilities stand in a layer; the document's rule for text stands in none
+    const markup = (rule: string): string => `
+      <style>
+        @layer utilities {
+          .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+          .whitespace-nowrap { white-space: nowrap; }
+        }
+        :where(p, li, dd, figcaption, blockquote, td) { ${rule} }
+      </style>
+      <p class="truncate">Step 3 of 8</p>
+      <ul><li class="whitespace-nowrap">16.90 to 1</li></ul>
+      <p>Plain words</p>`
+    await page.setContent(markup('text-wrap-style: pretty;'))
+    const right = await page.evaluate(readNoWrapIgnored)
+    await page.setContent(markup('text-wrap: pretty;'))
+
+    // Act
+    const wrong = await page.evaluate(readNoWrapIgnored)
+
+    // Assert
+    expect(right).toEqual([])
+    expect(wrong).toEqual([
+      'p.truncate draws white-space: normal ("Step 3 of 8")',
+      'li.whitespace-nowrap draws white-space: normal ("16.90 to 1")',
+    ])
   },
 )
