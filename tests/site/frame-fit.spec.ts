@@ -66,20 +66,28 @@ test('the pills of an exhibition and of a system stand in one capsule on one row
           return null
         }
         const pills = [...element.querySelectorAll('a.pill')]
+        const boxes = pills.map((pill) => pill.getBoundingClientRect())
         return {
-          rows: new Set(
-            pills.map((pill) => Math.round(pill.getBoundingClientRect().top)),
-          ).size,
+          rows: new Set(boxes.map((box) => Math.round(box.top))).size,
           ground: getComputedStyle(element).backgroundColor,
           pills: pills.length,
+          // A pill that begins before the pill before it ends stands over it
+          overlaps: boxes.filter(
+            (box, index) =>
+              index > 0 && box.left < (boxes[index - 1]?.right ?? 0) - 0.5,
+          ).length,
         }
       })
       // A page with no track is a fault of its own
       if (track === null) {
         faults.push(`${address} at ${width}: no track`)
-      } else if (track.rows !== 1 || track.ground === 'rgba(0, 0, 0, 0)') {
+      } else if (
+        track.rows !== 1 ||
+        track.overlaps !== 0 ||
+        track.ground === 'rgba(0, 0, 0, 0)'
+      ) {
         faults.push(
-          `${address} at ${width}: ${track.rows} rows, ground ${track.ground}`,
+          `${address} at ${width}: ${track.rows} rows, ${track.overlaps} overlaps, ground ${track.ground}`,
         )
       }
     }

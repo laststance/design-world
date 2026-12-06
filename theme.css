@@ -373,6 +373,11 @@ input[type='range'].drawn-range {
   pointer-events: auto;
 }
 
+/* A pill keeps its own width: a row item that shrank would stand under the pill beside it, and the track scrolls instead. */
+.section-track > li {
+  flex: none;
+}
+
 .section-track a.pill {
   background: transparent;
   color: var(--fg-2);
