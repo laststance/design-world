@@ -1,0 +1,242 @@
+import { expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
+
+import { builtAddresses, pagesInParts } from './built-pages.ts'
+
+/**
+ * The parts that every React specimen shares: the key of named states and the row of choices
+ * (`DESIGN.md`, "Specimens: feedback, motion and states", "State key"). A rule of a shared part holds on every page that
+ * draws it, so the key is read on every specimen page, in parts of ten pages, at the windows a reader has: 342 (a phone's
+ * stage), 390, 768 and 1280.
+ */
+
+/** The specimens' pages, from the review build's own files, so that a specimen is under the rule from the build that first writes it. */
+const SPECIMEN_PAGES = builtAddresses('.html').filter((address) =>
+  address.startsWith('/specimens/'),
+)
+
+/** The time a test that opens a part of the specimens allows for each page: its load, four widths and its measures. */
+const MS_PER_PAGE = 12_000
+
+/** The windows a specimen is read at, in CSS px: a phone's stage, a phone, a tablet and a laptop. */
+const WIDTHS_PX = [342, 390, 768, 1280] as const
+
+/** What the measure of a key judges by: the column the list gives at the least (18rem) and the empty room a state may show. */
+const KEY_LIMITS = {
+  /** The width the key's list gives a column at the least, in px, unless the list itself is narrower. */
+  columnPx: 288,
+  /** The room under a state's words that a stretched card must not show, in px (`DESIGN.md`, "State key"). */
+  emptyRoomPx: 80,
+} as const
+
+/**
+ * Lists what a key of named states gets wrong, in the page it runs in: a sample beside its words (not over them), a
+ * sample squeezed under its column, words narrower than a column, a sample that spills out of its state, a state drawn as
+ * a card (a radius, a fill), and a state with more than 80 px of empty room under its words. A key is a `section` named by
+ * `#states-heading` whose list holds one `li` for each state: the sample, then the words.
+ *
+ * It runs in the page, so it takes no closure: Playwright sends its source.
+ *
+ * @param limits - {@link KEY_LIMITS}, which the page cannot read from the test.
+ * @returns One line for each fault, naming the state; none for a key that is right or a page with no key.
+ *
+ * @example
+ * ```ts
+ * await page.evaluate(keyFaults, KEY_LIMITS) // => ['Stepper: the sample stands beside its words']
+ * ```
+ */
+function keyFaults(limits: typeof KEY_LIMITS): string[] {
+  const faults: string[] = []
+  const items = document.querySelectorAll(
+    'section[aria-labelledby="states-heading"] > ul > li',
+  )
+  // Each state of each key on the page
+  for (const item of items) {
+    const sample = item.children[0]
+    const words = item.children[1]
+    const name = item.querySelector('h3')?.textContent ?? 'a state'
+    // A state without its two parts is not the shared key's
+    if (sample === undefined || words === undefined) {
+      continue
+    }
+    const itemBox = item.getBoundingClientRect()
+    const sampleBox = sample.getBoundingClientRect()
+    const wordsBox = words.getBoundingClientRect()
+    const style = getComputedStyle(item)
+    // The words stand under the sample, never beside it
+    if (wordsBox.top < sampleBox.bottom - 0.5) {
+      faults.push(`${name}: the sample stands beside its words`)
+    }
+    // A sample takes its column's whole width, so that it is never squeezed into a part of it
+    if (sampleBox.width < itemBox.width - 1) {
+      faults.push(
+        `${name}: the sample is ${String(Math.round(sampleBox.width))}px in a column of ${String(Math.round(itemBox.width))}px`,
+      )
+    }
+    // The words have a column's width, or the list's if it is narrower than a column
+    if (wordsBox.width < Math.min(itemBox.width, limits.columnPx) - 1) {
+      faults.push(
+        `${name}: the words are ${String(Math.round(wordsBox.width))}px wide`,
+      )
+    }
+    // A sample that is wider than its state spills out of it
+    if (sample.scrollWidth > sample.clientWidth + 1) {
+      faults.push(`${name}: the sample is wider than its state`)
+    }
+    // A state is a hairline and no card: no radius, no fill, no border but the line over it
+    if (
+      style.borderTopLeftRadius !== '0px' ||
+      style.backgroundColor !== 'rgba(0, 0, 0, 0)' ||
+      style.borderBottomWidth !== '0px'
+    ) {
+      faults.push(`${name}: the state is drawn as a card`)
+    }
+    // A state is as tall as its own words
+    if (itemBox.bottom - wordsBox.bottom > limits.emptyRoomPx) {
+      faults.push(
+        `${name}: ${String(Math.round(itemBox.bottom - wordsBox.bottom))}px of empty room under the words`,
+      )
+    }
+  }
+  return faults
+}
+
+/**
+ * Opens a specimen's page and waits until its specimen runs. A measure made before that would read a page that is not
+ * there yet.
+ *
+ * @param page - The browser's page.
+ * @param address - The specimen page to open.
+ */
+async function openWhole(page: Page, address: string): Promise<void> {
+  await page.goto(address)
+  await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
+}
+
+// The key of every page that has one, at each window, in parts of ten pages so that the part that fails names itself
+for (const part of pagesInParts(SPECIMEN_PAGES)) {
+  test(
+    `the States key of the specimens ${part.name} puts each sample over its words, in a column of 18rem or more, with no card round it`,
+    { tag: '@desktop' },
+    async ({ page }) => {
+      // Arrange
+      test.setTimeout(MS_PER_PAGE * part.addresses.length)
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      const faults: string[] = []
+
+      // Act
+      // Each page, each width: the key as it lies at that window
+      for (const address of part.addresses) {
+        await page.setViewportSize({ width: WIDTHS_PX[3], height: 800 })
+        await openWhole(page, address)
+        for (const width of WIDTHS_PX) {
+          await page.setViewportSize({ width, height: 800 })
+          faults.push(
+            ...(await page.evaluate(keyFaults, KEY_LIMITS)).map(
+              (fault) => `${address} at ${String(width)}: ${fault}`,
+            ),
+          )
+        }
+      }
+
+      // Assert
+      expect(faults).toEqual([])
+    },
+  )
+}
+
+test(
+  'the key of the period navigator is found by the measure: its states stand in columns of 18rem or more at 1280',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await openWhole(page, '/specimens/applied-filters--period-navigator')
+
+    // Act
+    const stateCount = await page
+      .locator('section[aria-labelledby="states-heading"] > ul > li')
+      .count()
+    const faults = await page.evaluate(keyFaults, KEY_LIMITS)
+
+    // Assert
+    expect(stateCount).toBe(7)
+    expect(faults).toEqual([])
+  },
+)
+
+test(
+  'a key drawn the old way (a card with its sample beside its words in 152px) is found by the measure',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.setContent(`
+    <section aria-labelledby="states-heading">
+      <h2 id="states-heading">States</h2>
+      <ul style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;list-style:none;padding:0">
+        <li style="display:grid;grid-template-columns:9.5rem 1fr;gap:8px;border:1px solid #555;border-radius:8px;padding:12px;align-items:start;background:#222">
+          <div aria-hidden="true"><button>Previous</button><button>Next</button></div>
+          <div><h3>Stepper</h3><p>Two arrows step the week before or after the one named between them.</p></div>
+        </li>
+        <li style="display:grid;grid-template-columns:9.5rem 1fr;gap:8px;border:1px solid #555;border-radius:8px;padding:12px;background:#222">
+          <div aria-hidden="true">x</div>
+          <div><h3>Long</h3><p>${'A long sentence of words that makes the card tall. '.repeat(12)}</p></div>
+        </li>
+      </ul>
+    </section>`)
+
+    // Act
+    const faults = await page.evaluate(keyFaults, KEY_LIMITS)
+
+    // Assert
+    expect(faults.join('\n')).toContain(
+      'Stepper: the sample stands beside its words',
+    )
+    expect(faults.join('\n')).toContain('Stepper: the state is drawn as a card')
+    expect(faults.join('\n')).toContain('Stepper: the words are')
+  },
+)
+
+/**
+ * The pages whose shared choice switch (`RADIO_GROUP_CLASS`) wrapped its last choice inside a fully round capsule: a
+ * 358 by 102 px oval at 390 (the review of #133, `K1`).
+ */
+const SWITCH_PAGES = [
+  '/specimens/action-button--phone',
+  '/specimens/view-transition--gallery',
+]
+
+// Each page, each window: the track of the choices is a rounded box of 27 px corners, never an oval
+for (const address of SWITCH_PAGES) {
+  for (const width of WIDTHS_PX) {
+    test(
+      `the choice switch of ${address} keeps 27px corners at ${String(width)} px, so that a second row of choices makes a rounded box and never an oval`,
+      { tag: '@desktop' },
+      async ({ page }) => {
+        // Arrange
+        await page.emulateMedia({ reducedMotion: 'reduce' })
+        await page.setViewportSize({ width, height: 844 })
+        await openWhole(page, address)
+
+        // Act
+        const track = await page
+          .locator('[role="radiogroup"]')
+          .first()
+          .evaluate((element) => {
+            const box = element.getBoundingClientRect()
+            const style = getComputedStyle(element)
+            return {
+              radius: style.borderTopLeftRadius,
+              height: Math.round(box.height),
+            }
+          })
+
+        // Assert
+        expect(track.radius).toBe('27px')
+        // A track of one row is 54px tall and a capsule; a wrapped one is taller and its corners stay 27px
+        expect(track.height).toBeGreaterThanOrEqual(54)
+      },
+    )
+  }
+}

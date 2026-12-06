@@ -934,6 +934,14 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   old entry's page names an id that is gone, and an unknown id shows the entry's first variant: the reader lands on the
   page they asked for, at its first variant.
 - A specimen's overlay animates under `motion-safe` only, as the pattern would in a product.
+- **A phone's stage has a still of its own width, for every variant** (the review of #133, `pr133-dr-3`, and #143, `V9`).
+  The stage of an entry lays a specimen out at its own width on a 390px screen (342px) and never scales the window down,
+  so a still taken at the variant's window (1024 by 576, or 390 by 844 for a mobile variant) would be drawn smaller than
+  the specimen that replaces it, which then grows and changes its line breaks: the stage jumps. Every variant has
+  `<variant-id>.narrow.png` beside its still, taken at `narrowWindowOf(platform)` (342 by 576, 342 by 844 for a mobile
+  variant: `lib/specimen-window.ts`) and written by `pnpm specimens:record`. Tests: `specimen-files.test.ts` (a narrow
+  still beside every variant file, a mobile variant's too), `lib/specimen-window.test.ts` (the window each platform
+  gets) and `scripts/specimen-recording.test.ts` (the recorder takes both pictures of a variant).
 - **A Tab stop lies whole inside the window.** The specimen's document keeps a band of 240px above and below the middle
   of its window (`SpecimenDocument.astro`: `scroll-padding-block: min(240px, 35vh)`), so that a control at an edge is
   revealed whole; a stop up to 224px high comes in whole, and a taller one (a table's scrolling region of 553px, a
@@ -1288,23 +1296,27 @@ decision page (Read, Used for and Check): `features/entry/EntrySection.astro`, `
 
 ### State key
 
-Used by: the specimens that show states a reader can only reach by acting: the Kanban board, the file upload, the
-property filter and the three drawers (`specimens/<entry>/StateKey.tsx`). All of them draw their key with
-`specimens/shared/StateKeyList.tsx` and its classes (`state-key-class-names.ts`); a key that stands beside a panel
-(the push and inline drawers) sizes its columns by the room it has, not by the window's width, through the list's
-`listClass` and `itemClass`.
+Used by: the specimens that show states a reader can only reach by acting (`specimens/<entry>/StateKey.tsx`, and the keys
+that stand under a live part). All of them draw their key with `specimens/shared/StateKeyList.tsx` and its classes
+(`state-key-class-names.ts`); the list takes its columns from its own width, so a key that stands beside a panel (the push
+and inline drawers) or in a narrow column needs nothing of its own: the list has no `layout`, `listClass` or `itemClass`.
 
 - A section headed "States", a sentence under it that says what the key is of and where the live thing is, then a list
-  with one item for each state of the thing: a pinned sample beside its name (an `h3`) and one sentence about how the
-  state looks. The list is one column on a phone, two from 768px and three from 1024px; an item puts the sample above
-  its words on a phone and beside them (a 9.5rem column) from 640px.
-- A key whose samples are wider than the 9.5rem column (a button with a line under it, a block with its box, a bar), or
-  that stands in a page narrower than three samples side by side, asks for `layout="stacked"`: one column at every
-  width, each sample above its words, so that no sample is squeezed into 152px and no word breaks inside itself (the
-  review of #143 named such samples, V16). The sign-in blocks, the order button, the one card, the providers dialog and
-  the save bar use it. A key whose samples are that wide but whose page is wide enough for the columns (a form with
-  its rules or its messages) asks for `layout="samples-above"`: the columns of the default, each sample above its words
-  at the item's whole width.
+  with one item for each state of the thing: a pinned sample over its name (an `h3`) and one sentence about how the state
+  looks.
+- **The list has as many columns of 18rem or more as its own width holds** (`repeat(auto-fill, minmax(min(100%, 18rem),
+1fr))`, 16px between columns and 24px between rows): one column at 342 and 390px, two at 768px and three at 1280px on
+  a page that has the whole width, fewer where a panel shares it. A sample stands over its words in the whole width of
+  its column, never beside them: a 9.5rem column squeezed a stepper's second arrow under its first, a select's caret
+  onto a line of its own and a pack's name under its badge, and left the words 126 to 140px wide and up to nine lines
+  tall (the reviews of #185, `P1`, of #187, `pr187-mi-15`, and of #143, `V16`). The words stop at 32rem.
+- **A state is a hairline and no card.** A line over it, no fill and no radius: a sample keeps the radius of the thing it
+  shows (4px to 16px), and no outer radius is concentric with all of them (the review of #143, `W8`: a card of 8px and 13px
+  of inset held samples of 8px). A state is as tall as its own words (`content-start`), so that a short one beside a long
+  one leaves no empty room under it (`Y7`). Proof: `tests/site/specimen-shared-parts.spec.ts` reads every key of every
+  specimen page at 342, 390, 768 and 1280px (the words under the sample, the sample as wide as its column and no wider
+  than its state, the words a column wide, no radius, fill or border but the line over, no more than 80px of empty room
+  under the words) and builds one key drawn the old way to prove the measure.
 - The live specimen is the real thing, and the key is the page naming what each look is. A sample is held in its state
   by plain classes, not by the pointer, the keyboard or the board.
 - A sample is a picture: `aria-hidden`, with nothing in it that takes focus, so that it is never a Tab stop
@@ -1992,3 +2004,26 @@ no list of exceptions kept in a test.
   only when none of it lies inside the padded scroller) stands under `@supports (-moz-appearance: none)` and so is
   Firefox's alone: elsewhere it made Tab scroll the page for a stop that was in view already. Test: the walk of
   `tests/site/specimen-keyboard.spec.ts` names a Tab that scrolled the page for a stop that lay in view.
+- **The choice switch has a rounded track, never an oval.** The group of choices that a reader switches a setting with
+  (`RADIO_GROUP_CLASS`, `specimens/shared/radio-row-class-names.ts`) has 27px corners, half of the 54px of one row (a
+  choice of 44px, 4px of padding and 1px of border each side): a single row is a capsule, and a second row, where a phone's
+  stage of 342px has no room for the choices side by side, makes a rounded box. A fully round track drew a 358 by 102px
+  oval with "Start timer" alone on its row (the review of #133, `K1`). The choices' own 22px corners are concentric with it
+  (22 + 4 + 1). Proof: `tests/site/specimen-shared-parts.spec.ts` reads the track's radius on both pages that showed it
+  at 342, 390, 768 and 1280px.
+- **The fake application's rail is drawn, not blank.** The rail of `AppScreen` (56px from 768px) holds four marks, a house,
+  a folder, a speech bubble and a gear, drawn on a 16px grid with a 1.6px stroke, the section the application shows (the
+  files) lit; four grey squares read as a placeholder on every specimen (the review of #185, `P3`). It is a picture:
+  `aria-hidden`, no control, so that it is never a Tab stop, and `main` keeps `tabIndex={-1}`. Proof:
+  `specimens/shared/AppScreen.test.tsx`.
+- **The shared popup icons are drawn at a stroke of 2 on their 24 grid** (`ICON_STROKE_WIDTH` of
+  `specimens/shared/popup-icons.tsx`: 1.2 to 1.3px at 14 to 16px, beside text of weight 400 and 500), where the method asks for
+  1.5 to 2 and the icons had 2.5 (the review of #187, `pr187-mi-16`). Proof: `specimens/shared/popup-icons.test.tsx`.
+- **Every control of every specimen takes a press of 40px each way with a mouse** (issue #290; the 44px of a finger stays
+  with `tests/site/touch.spec.ts`). A control that the shared class lists size `h-9` (36px) with a mouse and
+  `any-pointer-coarse:h-11` with a finger is `h-10` (40px) with a mouse; a control that is smaller to look at (a switch's
+  24px track, a slider's 24px thumb) reaches 40px through a stretched `::after` that lies over no other target; a row that
+  holds a target is as high as the target. A grid's cells (`role="gridcell"`, a spreadsheet's rows of 36px) are no target
+  of the scan and keep the grid's own rows. Measured where a press lands (`measureHitAreas` with `minimum: 40`,
+  `tests/site/hit-area.ts`) on every specimen page at 1280 by 800 with a mouse and reduced motion, in parts of ten pages:
+  `tests/site/specimen-mouse-targets.spec.ts`. **SWEEP**
