@@ -8,108 +8,46 @@
       <h2 class="state">Closed</h2>
       <p class="note">
         The button shows the current value. The two small arrows say it opens a
-        list. Press it to open.
+        list. Press it to open the list, pick a value and the button follows.
+        Escape closes the list and leaves the value as it was.
       </p>
-      <details class="pu">
-        <summary class="pb">
-          <span class="v v0">Choose status</span
-          ><span class="v v1">Not started</span
-          ><span class="v v2">In progress</span><span class="v v3">Blocked</span
-          ><span class="v v4">Done</span
-          ><span class="ud" aria-hidden="true"><i></i><i></i></span>
-        </summary>
-        <ul class="mn lst">
-          <li>
-            <label class="mi"
-              ><input class="vh" type="radio" name="st-a" value="1" /><span
-                class="ck"
-              ></span
-              >Not started</label
-            >
-          </li>
-          <li>
-            <label class="mi"
-              ><input
-                class="vh"
-                type="radio"
-                name="st-a"
-                value="2"
-                checked
-              /><span class="ck"></span>In progress</label
-            >
-          </li>
-          <li>
-            <label class="mi"
-              ><input class="vh" type="radio" name="st-a" value="3" /><span
-                class="ck"
-              ></span
-              >Blocked</label
-            >
-          </li>
-          <li>
-            <label class="mi"
-              ><input class="vh" type="radio" name="st-a" value="4" /><span
-                class="ck"
-              ></span
-              >Done</label
-            >
-          </li>
-        </ul>
-      </details>
-      <span class="gh" aria-hidden="true">The list opens here</span>
+      <label class="pbx"
+        ><span class="vh">Status</span
+        ><select class="pb" name="st-a">
+          <option value="1">Not started</option>
+          <option value="2" selected>In progress</option>
+          <option value="3">Blocked</option>
+          <option value="4">Done</option></select
+        ><span class="ud" aria-hidden="true"><i></i><i></i></span
+      ></label>
     </section>
     <section class="cell">
       <h2 class="state">Open</h2>
       <p class="note">
-        The checked row is the current value. Pick another one and the button
-        label follows. Press the button again to close.
+        The list as it stands open, drawn here as a picture. The checked row is
+        the current value, and the button shows the row picked.
       </p>
-      <details class="pu" open>
-        <summary class="pb">
-          <span class="v v0">Choose status</span
-          ><span class="v v1">Not started</span
-          ><span class="v v2">In progress</span><span class="v v3">Blocked</span
-          ><span class="v v4">Done</span
-          ><span class="ud" aria-hidden="true"><i></i><i></i></span>
-        </summary>
+      <div class="pu" inert aria-hidden="true">
+        <span class="pb is-open"
+          >In progress<span class="ud"><i></i><i></i></span
+        ></span>
         <ul class="mn lst">
           <li>
-            <label class="mi"
-              ><input class="vh" type="radio" name="st-b" value="1" /><span
-                class="ck"
-              ></span
-              >Not started</label
+            <span class="mi"><span class="ck"></span>Not started</span>
+          </li>
+          <li>
+            <span class="mi is-checked"
+              ><span class="ck"></span>In progress</span
             >
           </li>
           <li>
-            <label class="mi"
-              ><input
-                class="vh"
-                type="radio"
-                name="st-b"
-                value="2"
-                checked
-              /><span class="ck"></span>In progress</label
-            >
+            <span class="mi"><span class="ck"></span>Blocked</span>
           </li>
           <li>
-            <label class="mi"
-              ><input class="vh" type="radio" name="st-b" value="3" /><span
-                class="ck"
-              ></span
-              >Blocked</label
-            >
-          </li>
-          <li>
-            <label class="mi"
-              ><input class="vh" type="radio" name="st-b" value="4" /><span
-                class="ck"
-              ></span
-              >Done</label
-            >
+            <span class="mi"><span class="ck"></span>Done</span>
           </li>
         </ul>
-      </details>
+      </div>
     </section>
     <section class="cell">
       <h2 class="state">Hover</h2>
@@ -173,49 +111,16 @@
         Before anything is picked the button shows a prompt in place of a value,
         and no row is checked.
       </p>
-      <details class="pu">
-        <summary class="pb">
-          <span class="v v0">Choose status</span
-          ><span class="v v1">Not started</span
-          ><span class="v v2">In progress</span><span class="v v3">Blocked</span
-          ><span class="v v4">Done</span
-          ><span class="ud" aria-hidden="true"><i></i><i></i></span>
-        </summary>
-        <ul class="mn lst">
-          <li>
-            <label class="mi"
-              ><input class="vh" type="radio" name="st-c" value="1" /><span
-                class="ck"
-              ></span
-              >Not started</label
-            >
-          </li>
-          <li>
-            <label class="mi"
-              ><input class="vh" type="radio" name="st-c" value="2" /><span
-                class="ck"
-              ></span
-              >In progress</label
-            >
-          </li>
-          <li>
-            <label class="mi"
-              ><input class="vh" type="radio" name="st-c" value="3" /><span
-                class="ck"
-              ></span
-              >Blocked</label
-            >
-          </li>
-          <li>
-            <label class="mi"
-              ><input class="vh" type="radio" name="st-c" value="4" /><span
-                class="ck"
-              ></span
-              >Done</label
-            >
-          </li>
-        </ul>
-      </details>
+      <label class="pbx"
+        ><span class="vh">Status</span
+        ><select class="pb" name="st-c">
+          <option value="" selected disabled hidden>Choose status</option>
+          <option value="1">Not started</option>
+          <option value="2">In progress</option>
+          <option value="3">Blocked</option>
+          <option value="4">Done</option></select
+        ><span class="ud" aria-hidden="true"><i></i><i></i></span
+      ></label>
     </section>
     <section class="cell">
       <h2 class="state">Disabled</h2>
@@ -272,6 +177,7 @@
   }
   .sp .grid {
     display: grid;
+    align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
     align-items: start;
@@ -436,23 +342,6 @@
   .sp .sk.s {
     width: 60%;
   }
-  .sp .gh {
-    display: grid;
-    place-items: center;
-    width: 100%;
-    max-width: 18rem;
-    padding: 12px;
-    border: 1px dashed #5a5a5a;
-    border-radius: 12px;
-    color: #b3b3b3;
-    font-size: 0.8125rem;
-    line-height: 1.3;
-    text-align: center;
-  }
-  .sp details[open] ~ .gh {
-    display: none;
-  }
-
   .sp .mn {
     display: grid;
     gap: 2px;
@@ -562,13 +451,10 @@
     margin: -3px 0 0;
     visibility: hidden;
   }
-  .sp .mi input:checked ~ .ck {
+  .sp .mi.is-checked .ck {
     visibility: visible;
   }
 
-  .sp .pu > summary {
-    list-style: none;
-  }
   .sp .pb {
     display: flex;
     align-items: center;
@@ -587,9 +473,6 @@
     text-align: left;
     cursor: pointer;
   }
-  .sp .pb::-webkit-details-marker {
-    display: none;
-  }
   .sp .pb.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
@@ -602,7 +485,7 @@
   }
   .sp .pb:active,
   .sp .pb.is-pressed,
-  .sp .pu[open] > .pb {
+  .sp .pb.is-open {
     background: #3a3a3a;
   }
   .sp .pb:active,
@@ -632,27 +515,34 @@
   .sp .ud i:first-child {
     transform: rotate(225deg);
   }
-  .sp .v {
-    display: none;
+  /* The live buttons are the browser's own select, so that the keyboard, a mouse and a finger open, move through and close the list as they do in a product: Escape closes it, a pick closes it, and a phone shows its own picker. The arrows stand over it. */
+  .sp .pbx {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: 14rem;
   }
-  .sp .pu:not(:has(input:checked)) .v0,
-  .sp .pu:has(input[value='1']:checked) .v1,
-  .sp .pu:has(input[value='2']:checked) .v2,
-  .sp .pu:has(input[value='3']:checked) .v3,
-  .sp .pu:has(input[value='4']:checked) .v4 {
-    display: inline;
+  .sp select.pb {
+    display: block;
+    appearance: none;
+    padding-right: 36px;
+    color-scheme: dark;
   }
-  .sp .v0 {
+  .sp select.pb:has(option[value='']:checked) {
     color: #b3b3b3;
     font-weight: 400;
+  }
+  .sp .pbx .ud {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    margin: 0;
+    transform: translateY(-50%);
+    pointer-events: none;
   }
   .sp .lst {
     max-width: 14rem;
     margin-top: 4px;
-  }
-  .sp .gh {
-    max-width: 14rem;
-    height: 12rem;
   }
   @media (prefers-reduced-motion: no-preference) {
     .sp .btn,

@@ -168,7 +168,8 @@ function textOfNode(node: ts.Node): string | undefined {
 
 /**
  * Tells whether a string of a module is a sentence or a label that a reader reads: it begins with a capital, holds a
- * space and no mark of code. A list of class names, a CSS rule, a path and a single word of the code are no prose.
+ * space and no brace (a semicolon is a sentence's mark too: "Left pushes it to the edge; Centre puts it in the middle.").
+ * A list of class names, a CSS rule, a path and a single word of the code are no prose.
  *
  * @param words - A string of a module.
  * @returns Whether it is prose.
@@ -180,7 +181,7 @@ function textOfNode(node: ts.Node): string | undefined {
  * ```
  */
 function isProseString(words: string): boolean {
-  return /^[A-Z][^{};]*\s[^{};]*$/u.test(words.trim()) && !words.includes('=>')
+  return /^[A-Z][^{}]*\s[^{}]*$/u.test(words.trim()) && !words.includes('=>')
 }
 
 /**
@@ -221,6 +222,13 @@ function isProseNode(node: ts.Node, words: string): boolean {
   if (ts.isJsxAttribute(node.parent)) {
     const name = node.parent.name.getText()
     return SHOWN_ATTRIBUTES.has(name) && !DATA_ATTRIBUTES.has(name)
+  }
+  // The `label` of a choice in a list of data (`{ value: 'centre', label: 'Centre' }`) is one word that a reader reads
+  if (
+    ts.isPropertyAssignment(node.parent) &&
+    node.parent.name.getText() === 'label'
+  ) {
+    return !isInsideCodeElement(node)
   }
   return !isInsideCodeElement(node) && isProseString(words)
 }

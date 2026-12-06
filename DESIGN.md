@@ -2506,7 +2506,10 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   Notes", the label of an option named after the CSS keyword `center`). A sentence that says one of these names quotes it or
   sets it in `code`. Test: `specimens/specimen-spelling.test.ts` reads every specimen through `specimens/shown-words.ts`, the
   one reader of the words of a specimen (`real-names.test.ts` reads through it too) and applies the rule of the pages
-  (`americanSpellingsIn`).
+  (`americanSpellingsIn`). The reader takes a sentence that holds a semicolon and the `label` of a choice in a list of data
+  as well (the visual scan of production, finding `v1-scan-S03-11`: the image well's "Center" choice and the sentence that
+  names it passed because a lone word and a `;` were taken for code); a new spot where words hide from the reader widens
+  `specimens/shown-words.ts` with a proof in the test.
 - **A mark that decorates is drawn, and a CSS escape of a character the faces lack is that character** (the visual scan of
   production, finding `v1-scan-P01-9`). The tick of the selected choice card read "✓Archive": the space after
   `content: '\2713 '` is the end of the escape and no space of the text, and the tick itself is a character that the
@@ -2569,3 +2572,22 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   jumps, Enter chooses, the right arrow opens a submenu, Escape closes it and the focus goes back to the row. An unavailable
   entry stays in the list with its reason on a line of its own. Test: `tests/site/context-menu.spec.ts` (every way to open it, the
   walk, the focus back, the checked entry, and a tap on a phone) and `specimens/context-menu/ContextMenuStates.test.tsx`.
+- **A chart's value is read by a finger as well as by a pointer** (the visual scan of production, finding
+  `v1-scan-S03-1`). The five points of the line chart showed their value on `:hover` and on `:focus-visible`, and a tap sets
+  neither (and a button in some engines takes no focus at all from a tap), so a phone could focus a point and never read its
+  value. A mark of a chart that shows a value for a pointer or for the keyboard is a choice of one group, a radio drawn by its
+  label (`input.vh` inside the mark's `label`, as in the pie chart and the bar chart's "Selected bar"): a tap, a click and
+  the arrow keys each choose it, a chosen mark keeps its value, and the look a hover gives it also stands on the chosen one.
+  A mark that a link or a button draws, and whose only answer is a hover, is a mark no finger reads. A card that holds a
+  state held on shows its marks as a picture, with no link in it. A hover that repeats numbers the chart prints (the bars'
+  own labels, a table of the figures in plain text) says so on the control with `data-values-elsewhere` and a reason of 20
+  characters or more, and is not read. Test: `tests/site/chart-reading.spec.ts` opens every variant of the five chart entries
+  twice, with a mouse and as a phone (390px, `isMobile`, `hasTouch`), hovers each control on a fresh load, and fails on a
+  control whose hover shows words in its card that its tap on a phone does not; its proof builds a page wrong in that one
+  way. The tooltips of the chart specimen's two plots carry the attribute: their numbers stand in its table.
+- **A pop-up button that a reader opens is the browser's own select** (the visual scan of production, finding
+  `v1-scan-S03-5`). The list of a `details` element could not be left but by going back to the button: Escape did not close
+  it and a pick left it open, and a page with no script cannot close a `details` on Escape. The live samples of the pop-up button are a `select`
+  drawn as the button, so that Escape closes the list, a pick closes it, a keyboard opens and moves through it, and a phone
+  shows its own picker; the open list is shown as a picture (`inert`, `aria-hidden`), the way a held-on state is. Test:
+  `tests/site/pop-up-button.spec.ts`.

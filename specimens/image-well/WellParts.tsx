@@ -234,7 +234,7 @@ const POSITION_CHOICES: readonly {
   readonly label: string
 }[] = [
   { value: 'left', label: 'Left' },
-  { value: 'center', label: 'Center' },
+  { value: 'center', label: 'Centre' },
   { value: 'right', label: 'Right' },
   { value: 'top', label: 'Top' },
   { value: 'bottom', label: 'Bottom' },

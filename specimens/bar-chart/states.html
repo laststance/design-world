@@ -204,22 +204,30 @@
     <section class="cell">
       <h2 class="state">Hover bar (held on)</h2>
       <div class="chart tip">
-        <a href="#sp-top" class="col"
+        <span class="col"
           ><span class="val" aria-hidden="true">12</span
           ><span class="bar v12"></span
-          ><span class="cat">Jan<span class="vh">: 12 invoices</span></span></a
-        ><a href="#sp-top" class="col is-hover"
+          ><span class="cat"
+            >Jan<span class="vh">: 12 invoices</span></span
+          ></span
+        ><span class="col is-hover"
           ><span class="val" aria-hidden="true">18</span
           ><span class="bar v18"></span
-          ><span class="cat">Feb<span class="vh">: 18 invoices</span></span></a
-        ><a href="#sp-top" class="col"
+          ><span class="cat"
+            >Feb<span class="vh">: 18 invoices</span></span
+          ></span
+        ><span class="col"
           ><span class="val" aria-hidden="true">9</span
           ><span class="bar v9"></span
-          ><span class="cat">Mar<span class="vh">: 9 invoices</span></span></a
-        ><a href="#sp-top" class="col"
+          ><span class="cat"
+            >Mar<span class="vh">: 9 invoices</span></span
+          ></span
+        ><span class="col"
           ><span class="val" aria-hidden="true">15</span
           ><span class="bar v15"></span
-          ><span class="cat">Apr<span class="vh">: 15 invoices</span></span></a
+          ><span class="cat"
+            >Apr<span class="vh">: 15 invoices</span></span
+          ></span
         >
       </div>
       <p class="note">Feb held in the hover state: lighter bar, value shown.</p>
@@ -227,22 +235,30 @@
     <section class="cell">
       <h2 class="state">Focus (held on)</h2>
       <div class="chart tip">
-        <a href="#sp-top" class="col"
+        <span class="col"
           ><span class="val" aria-hidden="true">12</span
           ><span class="bar v12"></span
-          ><span class="cat">Jan<span class="vh">: 12 invoices</span></span></a
-        ><a inert href="#sp-top" class="col is-focus"
+          ><span class="cat"
+            >Jan<span class="vh">: 12 invoices</span></span
+          ></span
+        ><span class="col is-focus"
           ><span class="val" aria-hidden="true">18</span
           ><span class="bar v18"></span
-          ><span class="cat">Feb<span class="vh">: 18 invoices</span></span></a
-        ><a href="#sp-top" class="col"
+          ><span class="cat"
+            >Feb<span class="vh">: 18 invoices</span></span
+          ></span
+        ><span class="col"
           ><span class="val" aria-hidden="true">9</span
           ><span class="bar v9"></span
-          ><span class="cat">Mar<span class="vh">: 9 invoices</span></span></a
-        ><a href="#sp-top" class="col"
+          ><span class="cat"
+            >Mar<span class="vh">: 9 invoices</span></span
+          ></span
+        ><span class="col"
           ><span class="val" aria-hidden="true">15</span
           ><span class="bar v15"></span
-          ><span class="cat">Apr<span class="vh">: 15 invoices</span></span></a
+          ><span class="cat"
+            >Apr<span class="vh">: 15 invoices</span></span
+          ></span
         >
       </div>
       <p class="note">Feb held in the focus state: ring and value shown.</p>
@@ -657,7 +673,6 @@
 
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
   @media (prefers-reduced-motion: no-preference) {
-    .sp a.col,
     .sp label.col {
       transition:
         filter 150ms ease-out,
@@ -668,7 +683,6 @@
     }
   }
 
-  .sp a.col:active:not(:disabled, [aria-disabled='true']),
   .sp label.col:active:not(:has(input:disabled, input[aria-disabled='true'])) {
     filter: brightness(0.82);
   }
