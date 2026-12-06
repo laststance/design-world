@@ -23,7 +23,7 @@ export const FIELD_BOX_CLASS = 'relative w-full max-w-xl'
  * selection, so the guess shows even while the field has no focus.
  */
 export const FIELD_SURFACE_CLASS =
-  'relative h-11 w-full rounded-md border border-white/25 bg-neutral-950'
+  'relative h-[46px] w-full rounded-md border border-white/25 bg-neutral-950'
 
 /** The real field: transparent over the mirror, in the face whose letters are all 9 px wide. */
 export const INPUT_CLASS =
@@ -45,10 +45,10 @@ export const LIST_BOX_CLASS =
 
 /** One row of the list: 40 px with a mouse, 44 px under a finger, and a line round the highlighted one. */
 export const ROW_CLASS =
-  'flex min-h-10 any-pointer-coarse:min-h-11 cursor-default items-center rounded px-2 [font-family:Geist_Mono,monospace] leading-6 text-[15px] text-neutral-50 select-none hover:bg-white/10 active:brightness-[0.82] aria-selected:bg-white/15 aria-selected:outline-2 aria-selected:-outline-offset-2 aria-selected:outline-white/70 motion-safe:transition-[filter,background-color]'
+  'flex min-h-10 any-pointer-coarse:min-h-[46px] cursor-default items-center rounded px-2 [font-family:Geist_Mono,monospace] leading-6 text-[15px] text-neutral-50 select-none hover:bg-white/10 active:brightness-[0.82] aria-selected:bg-white/15 aria-selected:outline-2 aria-selected:-outline-offset-2 aria-selected:outline-white/70 motion-safe:transition-[filter,background-color]'
 
 /** The part of a row that the reader typed: quieter than the part the list adds. */
-export const TYPED_PART_CLASS = 'text-neutral-400'
+export const TYPED_PART_CLASS = 'text-neutral-300'
 
 /** The small line under the list that says which rows show. */
 export const WINDOW_NOTE_CLASS = 'px-2 pt-1 pb-0.5 text-xs text-neutral-300'

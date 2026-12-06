@@ -20,7 +20,7 @@ export const IN_FORCE_CLASS = 'text-sm text-neutral-200'
 
 /** The box that holds the preview of the style in force. */
 export const PREVIEW_CLASS =
-  'flex items-start gap-4 rounded-xl border border-white/10 bg-neutral-900/60 p-4'
+  'flex flex-wrap items-start gap-4 rounded-xl border border-white/10 bg-neutral-900/60 p-4'
 
 /** A thumbnail scaled up for the preview: a 128 by 80 drawing at twice its size. */
 export const PREVIEW_WIDE_CLASS =

@@ -102,10 +102,10 @@ export const CHIP_RECENT_CLASS =
 
 /**
  * The override button: a dashed ring with a plus while nothing is set, a solid blue disc with a check while chosen and a
- * solid green one once applied. It is 32 px drawn and 44 px pressed, through a stretched `::after`.
+ * solid green one once applied. It is 32 px drawn and 48 px pressed, through a stretched `::after`.
  */
 export const OVERRIDE_BUTTON_CLASS =
-  'relative inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-dashed border-white/60 text-neutral-100 after:absolute after:-inset-1.5 after:content-[""] hover:bg-white/10 active:brightness-[0.82] aria-pressed:border-solid aria-pressed:border-sky-300 aria-pressed:bg-sky-300 aria-pressed:text-neutral-950 data-applied:border-emerald-300 data-applied:bg-emerald-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
+  'relative inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-dashed border-white/60 text-neutral-100 after:absolute after:-inset-2 after:content-[""] hover:bg-white/10 active:brightness-[0.82] aria-pressed:border-solid aria-pressed:border-sky-300 aria-pressed:bg-sky-300 aria-pressed:text-neutral-950 data-applied:border-emerald-300 data-applied:bg-emerald-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
 
 /** The words of the list when no flag matches. */
 export const EMPTY_CLASS = 'px-1 py-4 text-sm text-neutral-300'

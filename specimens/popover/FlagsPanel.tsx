@@ -158,6 +158,7 @@ export function FlagsPanel({
                     {FILTERS.map((filter) => (
                       <Menu.RadioItem
                         className={MENU_ITEM_CLASS}
+                        closeOnClick
                         key={filter.id}
                         value={filter.id}
                       >

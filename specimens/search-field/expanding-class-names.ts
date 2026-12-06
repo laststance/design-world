@@ -55,7 +55,7 @@ export const RESULTS_CLASS =
 
 /** One result: a button over the panel's whole width, with its section at the right. */
 export const RESULT_CLASS =
-  'flex min-h-10 any-pointer-coarse:min-h-11 w-full items-center justify-between gap-3 px-4 text-left text-sm text-neutral-950 hover:bg-neutral-950/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-neutral-950 motion-safe:transition-[filter,background-color]'
+  'flex min-h-10 any-pointer-coarse:min-h-[46px] w-full items-center justify-between gap-3 px-4 text-left text-sm text-neutral-950 hover:bg-neutral-950/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-neutral-950 motion-safe:transition-[filter,background-color]'
 
 /** The section of a result. */
 export const RESULT_SECTION_CLASS = 'text-xs text-neutral-700'

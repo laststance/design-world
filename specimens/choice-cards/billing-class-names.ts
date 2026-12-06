@@ -73,8 +73,8 @@ export const PAY_FACE_CLASS =
 /** The renewal terms, in plain text under the button: no link inside the sentence. */
 export const TERMS_CLASS = 'mt-3 text-xs text-neutral-300'
 
-/** The line that says what the payment did (a live region). */
-export const STATUS_CLASS = 'mt-2 min-h-5 text-center text-sm text-neutral-200'
+/** The line that says what the payment did: a live region that only a screen reader reads, since the button's own words say it to everyone else. */
+export const STATUS_CLASS = 'sr-only'
 
 /** A sample card of the key, in the width of its sample's column. */
 const SAMPLE_CARD_CLASS =

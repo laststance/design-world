@@ -199,10 +199,12 @@ export default function CaretList({
                       }}
                       role="option"
                     >
-                      <span className={TYPED_PART_CLASS}>
-                        {candidate.slice(0, view.word.length)}
+                      <span>
+                        <span className={TYPED_PART_CLASS}>
+                          {candidate.slice(0, view.word.length)}
+                        </span>
+                        {candidate.slice(view.word.length)}
                       </span>
-                      {candidate.slice(view.word.length)}
                     </li>
                   )
                 })}

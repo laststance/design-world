@@ -92,6 +92,7 @@ export function PaletteMenu({
                   ) : null}
                   <Menu.RadioItem
                     className={MENU_ITEM_CLASS}
+                    closeOnClick
                     value={palette.id}
                   >
                     <span className={MENU_MARK_CLASS}>

@@ -29,7 +29,7 @@ export const CHIP_CLASS =
 
 /** The chip's check box and name: the whole of it is the target. */
 export const CHIP_TOGGLE_CLASS =
-  'group inline-flex h-10 any-pointer-coarse:h-11 cursor-default items-center gap-2 rounded-l-lg pr-2 pl-3 [font-family:Geist_Mono,monospace] leading-5 text-sm select-none hover:bg-white/10 active:brightness-[0.82] data-unchecked:text-neutral-400 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
+  'group inline-flex h-10 any-pointer-coarse:h-11 cursor-default items-center gap-2 rounded-l-lg pr-2 pl-3 [font-family:Geist_Mono,monospace] leading-5 text-sm select-none hover:bg-white/10 active:brightness-[0.82] data-unchecked:text-neutral-300 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
 
 /** The drawn box of a chip: it holds a check mark while the item is on. */
 export const CHIP_MARK_CLASS =
@@ -69,7 +69,7 @@ export const LIST_CLASS =
 
 /** One row: an icon, the name in mono and what it does at the right. */
 export const ROW_CLASS =
-  'flex min-h-10 any-pointer-coarse:min-h-11 cursor-default items-center gap-2 rounded px-2 text-sm text-neutral-50 select-none hover:bg-white/10 active:brightness-[0.82] aria-selected:bg-white/15 aria-selected:outline-2 aria-selected:-outline-offset-2 aria-selected:outline-white/70 motion-safe:transition-[filter,background-color]'
+  'flex min-h-10 any-pointer-coarse:min-h-[46px] cursor-default items-center gap-2 rounded px-2 text-sm text-neutral-50 select-none hover:bg-white/10 active:brightness-[0.82] aria-selected:bg-white/15 aria-selected:outline-2 aria-selected:-outline-offset-2 aria-selected:outline-white/70 motion-safe:transition-[filter,background-color]'
 
 /** The name in a row. */
 export const ROW_NAME_CLASS = '[font-family:Geist_Mono,monospace] leading-5'
@@ -112,7 +112,7 @@ export const SAMPLE_CHIP_CLASS =
   'inline-flex h-10 items-center gap-2 rounded-lg border border-white/15 bg-neutral-800 px-3 [font-family:Geist_Mono,monospace] leading-5 text-sm text-neutral-50'
 
 /** A sample chip that is off. */
-export const SAMPLE_CHIP_OFF_CLASS = `${SAMPLE_CHIP_CLASS} text-neutral-400`
+export const SAMPLE_CHIP_OFF_CLASS = `${SAMPLE_CHIP_CLASS} text-neutral-300`
 
 /** A sample box of a chip. */
 export const SAMPLE_MARK_CLASS =
