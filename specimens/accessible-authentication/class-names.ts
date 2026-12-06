@@ -13,8 +13,11 @@
 const FOCUS_RING_CLASS =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
-/** The grid of the three forms: one column on a phone and a tablet, three side by side from 1280 px. */
-export const FORMS_GRID_CLASS = 'grid gap-4 xl:grid-cols-3'
+/**
+ * The grid of the three forms: one column on a phone and a tablet, three side by side from 1280 px. Each card is as tall
+ * as its own words (`items-start`), so that the shortest form is not stretched to the tallest.
+ */
+export const FORMS_GRID_CLASS = 'grid items-start gap-4 xl:grid-cols-3'
 
 /** One form's card. It may shrink below its content, so that a long word never widens the page. */
 export const CARD_CLASS =

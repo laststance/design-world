@@ -258,11 +258,12 @@ export default function OnScreenKeyboard({
           </section>
         </div>
         <p className={SIZE_NOTE_CLASS}>
-          Smallest honest size: on a 390 px phone ten letter keys share about
-          324 px, so a letter key is about 32 px wide and 48 px tall, under the
-          44 px of a lone button. The keys touch, so no press falls between two
-          of them, and the key under a finger is magnified above it. The number
-          pad and the phone pad have keys more than 90 px wide.
+          Smallest honest size: on a 390&nbsp;px phone ten letter keys share
+          about 324&nbsp;px, so a letter key is about 32&nbsp;px wide and
+          48&nbsp;px tall, under the 44&nbsp;px of a lone button. The keys
+          touch, so no press falls between two of them, and the key under a
+          finger is magnified above it. The number pad and the phone pad have
+          keys more than 90&nbsp;px wide.
         </p>
         <p className={LAST_KEY_CLASS}>
           <span className={STATUS_LABEL_CLASS}>Last key: </span>

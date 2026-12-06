@@ -15,7 +15,11 @@
         >&lt;meta name="viewport" content="width=device-width,
         initial-scale=1"&gt;</code
       >
-      <div class="ph2" aria-hidden="true">
+      <div
+        class="ph2"
+        aria-hidden="true"
+        data-small-text="the page is about a phone shrinking a wide page to fit, so its words look about 6 pixels"
+      >
         <p class="tt">Invoices</p>
         <p class="tx">Invoice 1041 is paid.</p>
         <p class="tx">Invoice 1042 is due soon.</p>
@@ -168,6 +172,7 @@
     display: grid;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: start;
   }
   .sp .cell {
     display: grid;
