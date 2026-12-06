@@ -2411,11 +2411,22 @@ min-width: max-content`: the basis is huge under the row's own width, so that ea
   on a lit control; the entry's checks name both ("Exactly one control is the subject of each step", "the words of the
   step stand with that control"), so that a variant of either form passes them (pr245-wd-3).
 - **The document sets its type as the site does.** The specimen's document draws letters in grey (`-webkit-font-smoothing:
-antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance (`text-wrap: balance` on `h1`, `h2`
-  and `h3`) and a block of words with `pretty` (`p`, `li`, `dd`, `figcaption`, `blockquote`, `td`), at no specificity,
-  so that a specimen that sets its own wrap keeps it. Without them a Mac drew the specimen's light text on dark in the
-  heavier subpixel weight and a heading broke its last line on one word. Test: `tests/site/specimen-document.spec.ts`
-  reads the computed values on a static and on a React specimen.
+antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance (`text-wrap-style: balance` on `h1`,
+  `h2` and `h3`) and a block of words with `pretty` (`p`, `li`, `dd`, `figcaption`, `blockquote`, `td`), at no
+  specificity, so that a specimen that sets its own wrap keeps it. Without them a Mac drew the specimen's light text on
+  dark in the heavier subpixel weight and a heading broke its last line on one word. Test:
+  `tests/site/specimen-document.spec.ts` reads the computed values on a static and on a React specimen.
+- **The document sets the style of wrapping and never the mode.** `text-wrap` is a shorthand of `text-wrap-mode` and
+  `text-wrap-style`, and `white-space: nowrap` (the `truncate` and `whitespace-nowrap` of Tailwind) is
+  `text-wrap-mode: nowrap`. A rule of the document that wrote `text-wrap: pretty` for `p`, `li`, `dd`, `figcaption`,
+  `blockquote` and `td` set the mode to `wrap` as well, and a rule with no layer beats a layered utility whatever its
+  specificity, so every `truncate` and every `whitespace-nowrap` on such an element was undone: the status line of the
+  five menu-bar-extra bars, made to end in an ellipsis on one line, took two and three lines at 342 and 390px, and the
+  numbers and units that a specimen keeps on one line broke. The document writes `text-wrap-style` alone, and never a
+  `white-space`, a `text-wrap` or a `text-wrap-mode` on a text element; a specimen that wants a plain wrap on its own
+  text writes `text-wrap-style: auto`. Test: `specimens/specimen-document.test.ts` reads the document's rules, and
+  `tests/site/specimen-document.spec.ts` computes `white-space` of a `truncate` and a `whitespace-nowrap` on each of
+  those elements in the document, on a real specimen page, and on a page that is wrong in this way.
 - **A specimen drawn in the stage starts at its sample.** The entry page above the stage says what the thing is, so a
   static specimen's title and the lead directly after it (`.sp > h1` and `.sp > h1 + .lead`: the pair that nearly every
   static page opens with, and that restates the entry's definition) are hidden where the stage frames it (`html[data-framed]`, set
