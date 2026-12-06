@@ -29,7 +29,9 @@ const VARIANTS = [
 /** The windows a mouse is held in: a tablet and a laptop (a phone has a finger, which `touch.spec.ts` holds). */
 const WIDTHS_PX = [768, 1280] as const
 
+// One page after the other
 for (const variantId of VARIANTS) {
+  // Each window gets a test of its own
   for (const widthPx of WIDTHS_PX) {
     // protects=every button of a dialog specimen and of the bulk action bar is a 40 by 40px target with a mouse; fails_when=a button of the dialogs' shared shape or a list button of the bulk action bar is 36px high again; no_claim=a finger's 44px, which touch.spec.ts holds
     test(`${variantId} at ${String(widthPx)}px: every control is a 40 by 40px target for a mouse`, async ({

@@ -112,7 +112,9 @@ async function keyTopOf(page: Page): Promise<number> {
   })
 }
 
+// One case for each variant whose first press used to insert a line
 for (const { id, presses } of KEY_CASES) {
+  // Each window gets a test of its own
   for (const widthPx of WIDTHS_PX) {
     // protects=the States key of a specimen stays where it is when a press writes its status line or moves a row between two lists; fails_when=a press inserts a line that was not there at rest, or a row that comes back from the trash pushes what lies below it; no_claim=what is above the key
     test(`${id} at ${String(widthPx)}px: no press moves the States key`, async ({
@@ -174,7 +176,9 @@ const ERROR_FORMS = [
   },
 ] as const
 
+// One case for each form whose press brings error lines
 for (const { id, fills, pressed } of ERROR_FORMS) {
+  // Each window gets a test of its own
   for (const widthPx of WIDTHS_PX) {
     // protects=the button that sends a form stays under the pointer when the error lines appear, in a table form (284px before) and in a sign-in card (28px before); fails_when=the error lines are inserted above the pressed button and push it down; no_claim=the Said aloud line, which stands under the button
     test(`${id} at ${String(widthPx)}px: the pressed ${pressed} button keeps its place when the error lines appear`, async ({

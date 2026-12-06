@@ -158,7 +158,7 @@ export interface FactParts {
  * Splits a file's size for its row: kilobytes under a thousand, megabytes with one decimal above.
  *
  * The row draws the figure in a box of its own, right aligned, so that the last digits of every size stand in one
- * column, and joins the two again with a no-break space (`FileFact`).
+ * column, and joins the two again with a no-break space ({@link FileFact}).
  *
  * @param sizeKb - The size in kilobytes.
  * @returns The figure and its unit.

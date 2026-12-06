@@ -822,6 +822,7 @@ const SPLASH_ANSWERED_WORDS =
 /** The three ways a reader presses the arrow: a mouse click, Enter on the focused arrow and Space on it. */
 const SPLASH_PRESSES = ['mouse', 'Enter', 'Space'] as const
 
+// One test for each way of pressing the arrow
 for (const press of SPLASH_PRESSES) {
   test(`splash: pressing Next by ${press} swaps the words of the status line, moves nothing and leaves axe nothing to report`, async ({
     page,
@@ -941,6 +942,7 @@ async function sortFactColumns(
       })
     })
   const [sizes, ages] = columns
+  // A page that holds no size or no age cell has nothing to measure, and a test that went on would pass on nothing
   if (sizes === undefined || ages === undefined) {
     throw new Error('The list has no size column or no age column.')
   }

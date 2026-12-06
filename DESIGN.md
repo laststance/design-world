@@ -1060,6 +1060,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   variants arrived open, 23 of them with an overlay, 3 of those a menu. A menu that is the entry's own subject and
   covers no other control (`menu--edit`) may start open. Measured as the controls whose middle lies under a
   `role="menu"` on arrival, for every variant that arrives open: `tests/site/review-186-specimens.spec.ts`.
+- **A page whose key says "press this to watch it" arrives waiting for the press.** A run that arrives already running
+  (`stillState: "open"`) takes the press away from the reader: `spinner--sending-line-under-button` sent its own order
+  on arrival and its key said "Press Place order above to watch the send" while the button was dimmed and then gone
+  (`pr245-wd-2`). It arrives with the button lit and the status line empty (`stillState: "closed"`), the run is one press
+  away and a named, pinned state of the key, and `?state=open` still gives the run. Proof: `tests/site/found-forms-b.spec.ts`.
 - **A phone's stage is 342px, not 390px.** The stage of an entry frames a mobile specimen at 342px (390 less the page's
   sides and the stage's own padding), and the specimen is laid out for that width: nothing runs under a control, no name
   breaks word by word, and no title of one line wraps. A row that cannot hold its parts at 342px wraps by the width of
@@ -1167,7 +1172,8 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   whatever is chosen (`align-self: start`, or the room of the tallest choice reserved). A code listing is set so that no
   value breaks inside (`nowrap`), at 342px too. A class name that a Tailwind utility owns (`ring`, `grid`, `container`,
   `table`) is never a specimen's own. Proof: `tests/site/glass-scroll-chart-specimens.spec.ts`,
-  `tests/site/palette-banding-specimens.spec.ts`, `tests/site/chroma-gamut-specimens.spec.ts`.
+  `tests/site/palette-banding-specimens.spec.ts`, `tests/site/chroma-gamut-specimens.spec.ts`,
+  `tests/site/found-onboarding.spec.ts` (the one-sentence splash's arrow says what it did).
 - **A specimen that plays once has a Replay button, and a motion under a second has a Speed choice.** Replay is a button
   (Enter and Space work, its name never changes) that plays the thing again from its start in one press, and
   "Four times slower" is a choice that every duration and every caption of the page follows. A caption that names a

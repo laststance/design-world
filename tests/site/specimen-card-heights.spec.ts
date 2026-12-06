@@ -78,6 +78,7 @@ async function cardsWithEmptyFoot(page: Page): Promise<string[]> {
       let lowest = -Infinity
       // Each child of the card: a box in the flow, or a line of text
       for (const child of card.childNodes) {
+        // Only an element has a box to read
         if (child instanceof Element) {
           const placed = getComputedStyle(child).position
           // A box that is not drawn, or is taken out of the flow, ends nothing
@@ -105,9 +106,11 @@ async function cardsWithEmptyFoot(page: Page): Promise<string[]> {
     // Each element that is a grid, and each child of it that is a card
     for (const grid of document.body.querySelectorAll('*')) {
       const kind = getComputedStyle(grid).display
+      // Only a grid has cards that a row could stretch
       if (kind !== 'grid' && kind !== 'inline-grid') {
         continue
       }
+      // Each direct child of the grid is a card to judge
       for (const card of grid.children) {
         const style = getComputedStyle(card)
         const lowest = lowestEdgeOf(card)

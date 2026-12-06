@@ -52,6 +52,7 @@ async function nameStarts(
   )
 }
 
+// One test for each window the file list is read in
 for (const width of [390, 1280]) {
   test(`the names of every row of the file window start at one x, whichever icon the row has, in a window ${String(width)}px wide`, async ({
     page,
