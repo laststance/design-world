@@ -150,30 +150,80 @@ test('nothing below the headline moves while it types: the room for the tallest 
   expect(whileTyping).toBe(before)
 })
 
+/** How long the typewriter takes for one typed character, which its model waits (`TYPING_MS`), in ms. */
+const TYPING_TICK_MS = 70
+
+/** The most turns of the clock that {@link typeUntil} makes: the first character comes after a rest of 450 ms. */
+const MOST_TURNS = 100
+
+/**
+ * Lets the page draw what its last timer brought: its next timer is set once it has drawn the one before, so a turn of
+ * the clock must not come before the page has settled. A message through a channel of the page runs after the page's own
+ * queue of work, and the page's clock does not stop it.
+ *
+ * @param page - The page.
+ */
+async function settle(page: Page): Promise<void> {
+  await page.evaluate(
+    async () =>
+      new Promise<void>((resolve) => {
+        const channel = new MessageChannel()
+        channel.port1.onmessage = (): void => {
+          resolve()
+        }
+        channel.port2.postMessage(null)
+      }),
+  )
+}
+
+/**
+ * Turns the page's held clock one typed character at a time until the headline shows at least `length` characters.
+ *
+ * @param page - The page, opened on a clock held by `page.clock.pauseAt`.
+ * @param length - How many characters to type at least.
+ * @throws When the headline does not show that many within {@link MOST_TURNS} turns.
+ */
+async function typeUntil(page: Page, length: number): Promise<void> {
+  // Each turn of the clock is one tick of the typewriter
+  for (let turn = 0; turn < MOST_TURNS; turn += 1) {
+    await settle(page)
+    // The headline shows enough
+    if (((await typedText(page).textContent())?.length ?? 0) >= length) {
+      return
+    }
+    await page.clock.runFor(TYPING_TICK_MS)
+  }
+  throw new Error(`The headline did not type ${String(length)} characters`)
+}
+
 test('Pause holds the text where it is with a solid caret and says so, and Play goes on from there', async ({
   page,
 }) => {
   // Arrange
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.setViewportSize({ width: 1280, height: 800 })
+  // The typing is the page's timers' to do: the clock is held and turned by the test, since a pause that the machine's
+  // own speed put at the end of the first line (27 characters, on a phone's engine) is followed by a deleting and not by
+  // more text
+  await page.clock.install()
   await openTypewriter(page)
-  await expect
-    .poll(async () => (await typedText(page).textContent())?.length ?? 0)
-    .toBeGreaterThan(3)
+  await page.clock.pauseAt(Date.now() + 1_000)
+  await typeUntil(page, 4)
 
   // Act
   await page.getByRole('button', { name: 'Pause' }).click()
   const atPause = await typedText(page).textContent()
-  await page.waitForTimeout(600)
+  await page.clock.runFor(600)
   const later = await typedText(page).textContent()
   await page.getByRole('button', { name: 'Play', exact: true }).click()
+  await typeUntil(page, (atPause?.length ?? 0) + 1)
 
   // Assert
   expect(later).toBe(atPause)
   await expect(stateName(page)).not.toHaveText('Paused')
-  await expect
-    .poll(async () => (await typedText(page).textContent())?.length ?? 0)
-    .toBeGreaterThan(atPause?.length ?? 0)
+  expect((await typedText(page).textContent())?.length).toBeGreaterThan(
+    atPause?.length ?? 0,
+  )
   await expect(page.getByRole('status')).toHaveText('Playing.')
 })
 

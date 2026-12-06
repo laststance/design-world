@@ -1292,7 +1292,9 @@ test.describe('Card flip', () => {
 
     // Assert
     expect(turn).toEqual([2400])
-    expect(text).toContain('the card turns over in 2400 ms')
+    // The note holds its figure whole with a no-break space between the number and the unit (`DESIGN.md`, "A number stays
+    // with its unit, and a short name stays whole"), which `innerText` keeps
+    expect(text).toContain('the card turns over in 2400\u00A0ms')
   })
 
   // protects=the keyboard and a finger turn the card; fails_when=Space on the switch or a tap on the card turns nothing; no_claim=none
