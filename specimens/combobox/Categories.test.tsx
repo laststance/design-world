@@ -103,9 +103,11 @@ async function press(target: HTMLElement, key: string): Promise<void> {
  * @returns The rows' text, or an empty list while the list is shut.
  */
 function rows(): string[] {
-  return Array.from(document.body.querySelectorAll('[role="option"]')).map(
-    (row) => row.textContent ?? '',
-  )
+  return Array.from(
+    document.body.querySelectorAll(
+      '[role="listbox"][data-open] [role="option"]',
+    ),
+  ).map((row) => row.textContent ?? '')
 }
 
 /**
@@ -144,7 +146,7 @@ test('create inline: a name that exists, in any case, shows that category and no
   const offered = rows()
 
   // Assert
-  expect(offered).toEqual(['Studio✓'])
+  expect(offered).toEqual(['Studio'])
 })
 
 test('create inline: the Create row stands beside categories that match, and the arrows move the highlight before Enter takes a row', async () => {
@@ -185,7 +187,7 @@ test('create inline: a press on a row chooses that category, Escape closes the l
   })
 
   // Assert
-  expect(opened).toEqual(['General', 'Studio✓', 'Errands'])
+  expect(opened).toEqual(['General', 'Studio', 'Errands'])
   expect(closed).toEqual([])
   expect(message()).toBe('Category: Errands.')
   expect(field).toHaveProperty('value', 'Errands')

@@ -84,7 +84,10 @@ function PeriodChoices({ value, onChange }: PeriodChoicesProps): ReactElement {
 }
 
 /**
- * The categories as one radio group in a popup: All categories and the four categories, each with its dot and its name.
+ * The categories as one radio group in a popup: All categories and the four categories, each with its dot and its name, two
+ * to a row as the periods are, so that the popup with its title, both groups and its Done button is 460 to 500 px high
+ * and needs no scroll in a window 720 px high (stacked, the group made it 548 to 588 px in the 510 px the window leaves,
+ * and the scroll cut the Done button).
  *
  * The filter-chips popover and the view menu draw it.
  *
@@ -108,7 +111,7 @@ function CategoryChoices({
       </p>
       <RadioGroup
         aria-labelledby={headingId}
-        className="flex flex-col gap-1"
+        className={CHOICE_GRID_CLASS}
         onValueChange={(next) => {
           const choice = CATEGORIES.find((category) => category.id === next)
           onChange(choice?.id ?? 'all')

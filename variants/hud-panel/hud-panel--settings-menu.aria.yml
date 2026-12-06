@@ -2,39 +2,39 @@
   - 'heading "HUD panel: settings in a sectioned menu" [level=1]'
   - paragraph: A settings button on a floating bar opens a menu split into labelled sections. Sliders sit inside the menu, with no submenu.
   - heading "Rest" [level=2]
-  - paragraph: "Press the settings button: a menu opens above the bar, in sections, with check items and sliders in it. A real menu would close after each choice; here it stays open so each item can be seen."
+  - paragraph: "Press the settings button: a menu opens above the bar, in sections, with check items and sliders in it. A real menu would close after each choice; here it stays open so each item can be seen. Stop ends the session and becomes Start; the transcript button shows the last lines under the bar."
   - group "Cueboard bar, menu open":
     - text: Running
     - button "Show transcript"
-    - group:
-      - group "Settings menu":
-        - text: Transcript
-        - checkbox "Show transcript" [checked]
-        - text: Show transcript
-        - checkbox "Fold long lines" [checked]
-        - text: Fold long lines Text size
-        - slider "Text size": "40"
-        - text: Background opacity
-        - slider "Background opacity": "90"
-        - button "Reset position"
-        - text: Bar
-        - checkbox "Flash on update" [checked]
-        - text: Flash on update Background opacity
-        - slider "Background opacity": "45"
-        - button "Reset position"
-        - text: Confirm
-        - checkbox "Sound on confirm" [checked]
-        - text: Sound on confirm General
-        - checkbox "Stop shortcut ⌃⌥⌘." [checked]
-        - text: Stop shortcut ⌃⌥⌘.
-        - button "Quit Cueboard"
+    - group
     - button "Stop"
+  - group "Settings menu":
+    - text: Transcript
+    - checkbox "Show transcript" [checked]
+    - text: Show transcript
+    - checkbox "Fold long lines" [checked]
+    - text: Fold long lines Text size
+    - slider "Text size": "40"
+    - text: Background opacity
+    - slider "Background opacity": "90"
+    - button "Reset position"
+    - text: Bar
+    - checkbox "Flash on update" [checked]
+    - text: Flash on update Background opacity
+    - slider "Background opacity": "45"
+    - button "Reset position"
+    - text: Confirm
+    - checkbox "Sound on confirm" [checked]
+    - text: Sound on confirm General
+    - checkbox "Stop shortcut Ctrl+Opt+Cmd+S" [checked]
+    - text: Stop shortcut Ctrl+Opt+Cmd+S
+    - button "Quit Cueboard"
   - heading "Folded" [level=2]
   - paragraph: "With the settings folded away the bar holds only what a running session needs: its state, the transcript and one red Stop."
   - group "Cueboard bar, menu folded":
     - text: Running
     - button "Show transcript"
-    - group
+    - button "Settings"
     - button "Stop"
   - heading "Hover" [level=2]
   - paragraph: The control under the pointer brightens. The second bar holds the settings button hovered.

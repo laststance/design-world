@@ -1,4 +1,9 @@
 import { expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
+
+import { waitForArrivalToEnd } from './arrival-settled.ts'
+import { axeResultsOf } from './axe-results.ts'
+import { measureHitAreas } from './hit-area.ts'
 
 test('the Drawer page shows the stage running the Overlay drawer, styled, inside its frame', async ({
   page,
@@ -113,9 +118,11 @@ test('a link to the Drawer on Push shows Push from the first paint, before any s
     .evaluateAll((tabs) =>
       tabs.map((tab) => getComputedStyle(tab, '::before').backgroundColor),
     )
+  // The Drawer has four variants (Overlay, Push, Inline, Edge handle): only Push has its mark drawn
   expect(markColours).toEqual([
     'rgba(0, 0, 0, 0)',
     'rgb(46, 46, 46)',
+    'rgba(0, 0, 0, 0)',
     'rgba(0, 0, 0, 0)',
   ])
 })
@@ -445,8 +452,23 @@ test(
       'data-entered',
       '',
     )
-    const view = await page.locator('.stage-view').boundingBox()
-    const specimen = await page.locator('iframe.stage-frame').boundingBox()
+    // Both boxes in one turn of the page, at one scroll position: entering puts the focus inside the frame, and WebKit
+    // scrolls the page to the focused control (32px) between two separate reads (issue #237)
+    const boxes = await page.evaluate(() => {
+      const view = document
+        .querySelector('.stage-view')
+        ?.getBoundingClientRect()
+      const specimen = document
+        .querySelector('iframe.stage-frame')
+        ?.getBoundingClientRect()
+      return view && specimen
+        ? {
+            specimenOffsetPx: Math.round(specimen.y - view.y),
+            // The view is 526.5 px high (0.914 of 576): rounded down, so that a hair of drift cannot tip a half
+            viewHeightPx: Math.floor(view.height),
+          }
+        : null
+    })
 
     // Assert
     // The strip is in the page, hidden, and a role finds no button in it
@@ -455,12 +477,8 @@ test(
     await expect(
       page.getByRole('button', { name: 'Leave the specimen' }),
     ).toHaveCount(0)
-    // The view is 526.5 px high (0.914 of 576): rounded down, so that a hair of drift cannot tip a half
-    expect(
-      view && specimen
-        ? [Math.round(specimen.y - view.y), Math.floor(view.height)]
-        : null,
-    ).toEqual([0, 526])
+    // The specimen starts at the view's top edge and the view is 526px high
+    expect(boxes).toEqual({ specimenOffsetPx: 0, viewHeightPx: 526 })
   },
 )
 
@@ -790,3 +808,481 @@ for (const edge of ['left', 'right'] as const) {
     },
   )
 }
+
+/** An entry with nine variants: the tabs of its stage do not fit a track at any of the three widths. */
+const NINE_TABS_ENTRY = '/atlas/pages/confirmation-page'
+
+/**
+ * Opens an entry and waits until the stage's tab list has run its effects, which mark the side that holds tabs out of
+ * sight.
+ *
+ * @param page - The browser's page.
+ * @param address - The entry's address.
+ */
+async function openNineTabs(page: Page, address: string): Promise<void> {
+  await page.goto(address)
+  await expect(page.getByRole('tablist')).toHaveAttribute('data-more-after', '')
+}
+
+/**
+ * Counts the tabs of the list that are not whole in the part of the track that no step covers, as a reader sees them:
+ * cut by an edge or past it, or under the step's room (56 px) where a step stands.
+ *
+ * @param page - The browser's page, with a tab list that holds tabs out of sight.
+ * @returns How many tabs lie out of sight before the first clear one and after the last.
+ */
+async function tabsOutOfSightOnPage(
+  page: Page,
+): Promise<{ readonly before: number; readonly after: number }> {
+  return page.evaluate(() => {
+    const list = document.querySelector('[role="tablist"]')
+    const boxes = [...(list?.querySelectorAll('[role="tab"]') ?? [])].map(
+      (tab) => tab.getBoundingClientRect(),
+    )
+    const track = list?.getBoundingClientRect()
+    const trackLeft = track?.left ?? 0
+    const trackRight = track?.right ?? 0
+    const isCutBefore = boxes.some((box) => box.left < trackLeft - 1)
+    const isCutAfter = boxes.some((box) => box.right > trackRight + 1)
+    const clearLeft = trackLeft + (isCutBefore ? 56 : 0)
+    const clearRight = trackRight - (isCutAfter ? 56 : 0)
+    return {
+      before: boxes.filter((box) => box.left < clearLeft - 1).length,
+      after: boxes.filter((box) => box.right > clearRight + 1).length,
+    }
+  })
+}
+
+/** A box on the page: where its four edges stand, from the top left of the window. */
+interface Box {
+  readonly left: number
+  readonly top: number
+  readonly right: number
+  readonly bottom: number
+}
+
+/**
+ * Reads where the stage's bar, the switch in it (its tabs, or the one variant's name) and its tools that show stand.
+ *
+ * @param page - The browser's page, with a stage.
+ * @returns The three, each as the box it takes in the window.
+ */
+async function readBarBoxes(page: Page): Promise<{
+  readonly bar: Box
+  readonly switcher: Box
+  readonly tools: readonly Box[]
+}> {
+  return page.evaluate(() => {
+    const boxOf = (element: Element | null): Box => {
+      const rect = element?.getBoundingClientRect() ?? new DOMRect()
+      return {
+        left: rect.left,
+        top: rect.top,
+        right: rect.right,
+        bottom: rect.bottom,
+      }
+    }
+    return {
+      bar: boxOf(document.querySelector('.stage-bar')),
+      switcher: boxOf(
+        document.querySelector('.stage-tabs-frame, .stage-single'),
+      ),
+      tools: [...document.querySelectorAll('.stage-tool')]
+        .filter((tool) => tool.checkVisibility())
+        .map((tool) => boxOf(tool)),
+    }
+  })
+}
+
+test.describe(
+  'a stage whose tabs do not fit, at a laptop',
+  // A mouse's wheel, the keyboard's order and a mouse's 40 px are a desktop's: a phone and a tablet have their own tests
+  { tag: '@desktop' },
+  () => {
+    test.use({ viewport: { width: 1280, height: 800 } })
+
+    test('a wheel over the tabs moves them sideways and not the page, until their end, where the next wheel scrolls the page', async ({
+      page,
+    }) => {
+      // Arrange
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await openNineTabs(page, NINE_TABS_ENTRY)
+      const track = (await page.getByRole('tablist').boundingBox()) ?? {
+        x: 0,
+        y: 0,
+        width: 0,
+        height: 0,
+      }
+      await page.mouse.move(track.x + 300, track.y + track.height / 2)
+      const positions = async (): Promise<{
+        readonly sideways: number
+        readonly page: number
+        readonly isAtTheEnd: boolean
+      }> =>
+        page.evaluate(() => {
+          const list = document.querySelector('[role="tablist"]')
+          return {
+            sideways: Math.round(list?.scrollLeft ?? 0),
+            page: Math.round(scrollY),
+            isAtTheEnd:
+              (list?.scrollLeft ?? 0) + (list?.clientWidth ?? 0) >=
+              (list?.scrollWidth ?? 0) - 1,
+          }
+        })
+
+      // Act
+      await page.mouse.wheel(0, 120)
+      await expect.poll(async () => (await positions()).sideways).toBe(120)
+      const afterOneNotch = await positions()
+      // A long wheel goes as far as the end and no further
+      await page.mouse.wheel(0, 5000)
+      await expect.poll(async () => (await positions()).isAtTheEnd).toBe(true)
+      const atTheEnd = await positions()
+      await page.mouse.wheel(0, 300)
+      await expect.poll(async () => (await positions()).page).toBeGreaterThan(0)
+
+      // Assert
+      expect(afterOneNotch.page).toBe(0)
+      expect(atTheEnd.page).toBe(0)
+    })
+
+    test('a wheel that goes up over tabs at their start is the page’s: a reader scrolled down the page is not held by the row', async ({
+      page,
+    }) => {
+      // Arrange
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await openNineTabs(page, NINE_TABS_ENTRY)
+      await page.evaluate(() => {
+        scrollTo(0, 120)
+      })
+      await expect.poll(async () => page.evaluate(() => scrollY)).toBe(120)
+      const track = (await page.getByRole('tablist').boundingBox()) ?? {
+        x: 0,
+        y: 0,
+        width: 0,
+        height: 0,
+      }
+      await page.mouse.move(track.x + 300, track.y + track.height / 2)
+
+      // Act
+      await page.mouse.wheel(0, -60)
+
+      // Assert
+      await expect.poll(async () => page.evaluate(() => scrollY)).toBe(60)
+      expect(
+        await page.getByRole('tablist').evaluate((list) => list.scrollLeft),
+      ).toBe(0)
+    })
+
+    test('the later step names and counts the tabs out of sight, and a press takes the tabs a page on with the earlier step now there', async ({
+      page,
+    }) => {
+      // Arrange
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await openNineTabs(page, NINE_TABS_ENTRY)
+      const later = page.locator('[data-tab-step="after"]')
+      const earlier = page.locator('[data-tab-step="before"]')
+      const outAtTheStart = await tabsOutOfSightOnPage(page)
+
+      // Act
+      const nameAtTheStart = await later.getAttribute('aria-label')
+      const numberAtTheStart = await later.textContent()
+      const isEarlierHiddenAtTheStart = await earlier.isHidden()
+      await later.click()
+      await expect(earlier).toBeVisible()
+      await expect
+        .poll(async () =>
+          page.getByRole('tablist').evaluate((l) => l.scrollLeft),
+        )
+        .toBeGreaterThan(100)
+      const outAfterAPress = await tabsOutOfSightOnPage(page)
+
+      // Assert
+      // The number on each step and in its name is the number of tabs a reader cannot read whole
+      expect(outAtTheStart.before).toBe(0)
+      expect(nameAtTheStart).toBe(
+        `Show ${String(outAtTheStart.after)} later ${outAtTheStart.after === 1 ? 'variant' : 'variants'}`,
+      )
+      expect(numberAtTheStart).toBe(String(outAtTheStart.after))
+      expect(isEarlierHiddenAtTheStart).toBe(true)
+      expect(await earlier.getAttribute('aria-label')).toBe(
+        `Show ${String(outAfterAPress.before)} earlier ${outAfterAPress.before === 1 ? 'variant' : 'variants'}`,
+      )
+      // A press looks at the other tabs and never switches the stage
+      await expect(page.getByRole('tab', { selected: true })).toHaveText(
+        'Order confirmation with share',
+      )
+    })
+
+    test('the later step follows the tabs in the Tab order, goes through every page of tabs with Enter, and never loses its focus at the end', async ({
+      page,
+    }) => {
+      // Arrange
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await openNineTabs(page, NINE_TABS_ENTRY)
+      const selectedTab = page.getByRole('tab', { selected: true })
+      const later = page.locator('[data-tab-step="after"]')
+
+      // Act
+      // The stops of the bar in the order a Tab key goes through them (each engine decides for itself whether a button is
+      // reached by Tab at all, so the order is read where the page holds it: the tab index and the document)
+      const stops = await page.locator('.stage-bar').evaluate((bar) =>
+        [...bar.querySelectorAll('button, a[href]')]
+          .filter((stop) => stop.checkVisibility({ visibilityProperty: true }))
+          .filter((stop) => stop instanceof HTMLElement && stop.tabIndex >= 0)
+          .map((stop) => stop.getAttribute('aria-label') ?? stop.textContent),
+      )
+      await later.focus()
+      // Each Enter takes the row a page on: a bounded number of them reaches its end
+      for (let press = 0; press < 12 && (await later.isVisible()); press += 1) {
+        await page.keyboard.press('Enter')
+        await page.waitForTimeout(50)
+      }
+
+      // Assert
+      expect(stops).toHaveLength(4)
+      expect(stops[0]).toBe('Order confirmation with share')
+      expect(stops[1]).toMatch(/^Show \d+ later variants$/u)
+      expect(stops.slice(2)).toEqual([
+        'Accessibility tree',
+        'Open in a new tab',
+      ])
+      await expect(later).toBeHidden()
+      // The step has gone with the end of the row: the focus is on the tab on the stage, not lost on the page
+      await expect(selectedTab).toBeFocused()
+      await expect(selectedTab).toHaveText('Order confirmation with share')
+    })
+
+    test('the steps are 40 px targets with a mouse, a name each and the double focus ring', async ({
+      page,
+    }) => {
+      // Arrange
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await openNineTabs(page, NINE_TABS_ENTRY)
+      const later = page.locator('[data-tab-step="after"]')
+
+      // Act
+      // The keyboard is the last thing used (Home on the first tab changes nothing), so the focus mark shows
+      await page.getByRole('tab', { selected: true }).focus()
+      await page.keyboard.press('Home')
+      await later.focus()
+      await expect(later).toBeFocused()
+      const ring = await later.evaluate((element) => {
+        const style = getComputedStyle(element)
+        return [style.outlineStyle, style.outlineWidth, style.boxShadow]
+      })
+      // The scan brings each target to the middle of the screen, which scrolls the row: it is the last thing done
+      const areas = await measureHitAreas(later, { minimum: 40 })
+
+      // Assert
+      expect(areas.map(({ isEnough }) => isEnough)).toEqual([true])
+      expect(ring[0]).toBe('solid')
+      expect(ring[1]).toBe('2px')
+      expect(ring[2]).toContain('0px 0px 0px 2px')
+    })
+
+    test('the edge fades and the steps ease in and out over a hint’s 150 ms where motion is welcome, and are states where it is not', async ({
+      browser,
+    }) => {
+      // Arrange
+      const readTransitions = async (
+        reducedMotion: 'no-preference' | 'reduce',
+      ): Promise<{
+        readonly started: string[]
+        readonly durations: string[]
+      }> => {
+        const context = await browser.newContext({
+          viewport: { width: 1280, height: 800 },
+          reducedMotion,
+        })
+        const page = await context.newPage()
+        await openNineTabs(page, NINE_TABS_ENTRY)
+        const result = await page.evaluate(async () => {
+          const list = document.querySelector('[role="tablist"]')
+          const frame = list?.parentElement
+          const started: string[] = []
+          // A transition that starts on the capsule (its two fades) or on a step is told here, at its start
+          frame?.addEventListener('transitionrun', (event) => {
+            const where = event.target instanceof Element ? event.target : null
+            started.push(
+              `${where?.className.split(' ')[0] ?? ''}${event.pseudoElement} ${event.propertyName}`,
+            )
+          })
+          const durations = [
+            getComputedStyle(frame ?? document.body, '::before')
+              .transitionDuration,
+            getComputedStyle(frame ?? document.body, '::after')
+              .transitionDuration,
+            getComputedStyle(
+              document.querySelector('[data-tab-step="before"]') ??
+                document.body,
+            ).transitionDuration.split(', ')[0] ?? '',
+          ]
+          // The row scrolls to its middle: the earlier step and its fade come in
+          list?.scrollTo({ left: 400, behavior: 'instant' })
+          await new Promise((resolve) => setTimeout(resolve, 400))
+          return { started, durations }
+        })
+        await context.close()
+        return {
+          started: result.started.toSorted(),
+          durations: result.durations,
+        }
+      }
+
+      // Act
+      const withMotion = await readTransitions('no-preference')
+      const withoutMotion = await readTransitions('reduce')
+
+      // Assert
+      expect(withMotion.durations).toEqual(['0.15s', '0.15s', '0.15s'])
+      expect(withMotion.started).toContain('stage-tabs-frame::before opacity')
+      expect(withMotion.started).toContain('stage-tabs-step opacity')
+      expect(withoutMotion.durations).toEqual(['0s', '0s', '0s'])
+      expect(withoutMotion.started).toEqual([])
+    })
+  },
+)
+
+// Each screen the steps are read at, a test of its own so that the width that fails names itself
+for (const width of [1280, 390]) {
+  test(`at ${String(width)} px a stage whose tabs scroll, with a step at each end, has no accessibility violations that axe finds`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width, height: 900 })
+    await openNineTabs(page, NINE_TABS_ENTRY)
+    await expect(page.locator('.stage-view')).toHaveAttribute(
+      'data-phase',
+      'ready',
+    )
+    // A step at each end: the row is in its middle
+    await page
+      .getByRole('tablist')
+      .evaluate((list) => list.scrollTo({ left: 400, behavior: 'instant' }))
+    await expect(page.locator('[data-tab-step="before"]')).toBeVisible()
+    await expect(page.locator('[data-tab-step="after"]')).toBeVisible()
+    // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
+    await waitForArrivalToEnd(page)
+
+    // Act
+    const results = await axeResultsOf(page)
+
+    // Assert
+    expect(results.violations).toEqual([])
+  })
+}
+
+/** Entries whose stages have 1, 3, 6 and 9 variants: the number of tabs must change nothing about where the tools stand. */
+const ENTRIES_BY_TABS = [
+  '/atlas/components/modal',
+  '/atlas/components/drawer',
+  '/atlas/components/hud-panel',
+  NINE_TABS_ENTRY,
+]
+
+// Each width a test of its own, so that the one that fails names itself
+for (const width of [1280, 768]) {
+  test(
+    `at ${String(width)} px the two tools stand at the bar's right edge, in the tabs' row, for an entry of one, three, six and nine variants`,
+    { tag: '@desktop' },
+    async ({ page }) => {
+      // Arrange
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.setViewportSize({ width, height: 900 })
+      const places: { toolsRightGap: number; toolsCentreOffset: number }[] = []
+
+      // Act
+      for (const address of ENTRIES_BY_TABS) {
+        await page.goto(address)
+        await expect(page.locator('.stage-view')).toHaveAttribute(
+          'data-phase',
+          'ready',
+        )
+        const { bar, tools } = await readBarBoxes(page)
+        const first = tools[0] ?? bar
+        const last = tools.at(-1) ?? bar
+        places.push({
+          toolsRightGap: Math.round(bar.right - last.right),
+          // The tools are centred in the bar's row, whatever its height (a pill is 44 px high on a touch screen)
+          toolsCentreOffset: Math.round(
+            (first.top + first.bottom) / 2 - (bar.top + bar.bottom) / 2,
+          ),
+        })
+      }
+
+      // Assert
+      // Each entry: the last tool ends at the bar's right edge and the tools start at the bar's top, whatever the tabs
+      expect(places).toEqual([
+        { toolsRightGap: 0, toolsCentreOffset: 0 },
+        { toolsRightGap: 0, toolsCentreOffset: 0 },
+        { toolsRightGap: 0, toolsCentreOffset: 0 },
+        { toolsRightGap: 0, toolsCentreOffset: 0 },
+      ])
+    },
+  )
+}
+
+test.describe('on a phone', () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  })
+
+  test('the two tools stand in one row under the tabs, at the left, for an entry of one, three, six and nine variants', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const places: { toolsLeftOffset: number; isUnderTheTabs: boolean }[] = []
+
+    // Act
+    for (const address of ENTRIES_BY_TABS) {
+      await page.goto(address)
+      await expect(page.locator('.stage-view')).toHaveAttribute(
+        'data-phase',
+        'ready',
+      )
+      const { bar, switcher, tools } = await readBarBoxes(page)
+      const first = tools[0] ?? bar
+      places.push({
+        toolsLeftOffset: Math.round(first.left - bar.left),
+        isUnderTheTabs: first.top >= switcher.bottom,
+      })
+    }
+
+    // Assert
+    expect(places).toEqual([
+      { toolsLeftOffset: 0, isUnderTheTabs: true },
+      { toolsLeftOffset: 0, isUnderTheTabs: true },
+      { toolsLeftOffset: 0, isUnderTheTabs: true },
+      { toolsLeftOffset: 0, isUnderTheTabs: true },
+    ])
+  })
+
+  test('the later step is a 44 px target with a finger, and says how many tabs are out of sight', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await openNineTabs(page, NINE_TABS_ENTRY)
+    const later = page.locator('[data-tab-step="after"]')
+
+    // Act
+    const box = await later.boundingBox()
+    const out = await tabsOutOfSightOnPage(page)
+    const name = await later.getAttribute('aria-label')
+    // The scan brings each target to the middle of the screen, which scrolls the row: it is the last thing done
+    const areas = await measureHitAreas(later)
+
+    // Assert
+    expect([Math.round(box?.width ?? 0), Math.round(box?.height ?? 0)]).toEqual(
+      [44, 44],
+    )
+    expect(areas.map(({ isEnough }) => isEnough)).toEqual([true])
+    expect(name).toBe(
+      `Show ${String(out.after)} later ${out.after === 1 ? 'variant' : 'variants'}`,
+    )
+  })
+})
