@@ -1,0 +1,36 @@
+- main:
+  - heading "Leading chip" [level=1]
+  - paragraph: The state is read first, in a chip at the start of the menu bar's status line. The right end keeps the panel buttons and the stop.
+  - region "A screen with a menu bar along its top":
+    - text: Playing
+    - paragraph: Step 3 of 8 · Renaming invoices
+    - button "Steps panel"
+    - button "Log panel"
+    - button "Settings panel"
+    - button "Stop the macro"
+  - group "Put the macro in a phase":
+    - text: Put the macro in a phase
+    - radio "Playing" [checked]
+    - text: Playing
+    - radio "Waiting for you"
+    - text: Waiting for you
+    - radio "Stopped"
+    - text: Stopped
+    - radio "Idle"
+    - text: Idle
+  - status: "Macro state: Playing"
+  - paragraph: "Open panels: none"
+  - region "States":
+    - heading "States" [level=2]
+    - term: Playing
+    - definition: The chip at the start of the status line says "Playing" with a turning ring. The red stop stands at the far end of the bar.
+    - term: Waiting for you
+    - definition: The chip says it in words with a pause mark, and a small Answer button follows it.
+    - term: Stopped
+    - definition: The chip says "Stopped"; the stop slot becomes a clear-stop disc.
+    - term: Idle
+    - definition: The chip says "Idle"; the stop slot stays, empty, so nothing moves when it fills again.
+    - term: Hover and focus
+    - definition: The stop shows its name under it ("Stop the macro") while the pointer rests on it or the keyboard is on it.
+    - term: Same width
+    - definition: The chip has one width, so the status line beside it never jumps when the state changes.

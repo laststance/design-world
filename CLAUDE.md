@@ -70,8 +70,9 @@ A reference site about interface design for developers who build UI with a codin
   made anew; `lib/blume-search.test.ts` and `scripts/blume-search-patch.test.ts` fail without it.
 - The same patch also changes what a reader sees of a search, and none of how it ranks (the little words, the plural
   fold and the separator moved from `orama-index.ts` to `src/search/words.ts`, which the dialog's marks read too):
-  the dialog's `highlight` marks whole words the way the index matches them, and its windows of text begin and end
-  between words (`components/layout/search/types.ts`); `Search.astro` gets a `close` slot, a `miss` slot (shown in
+  the dialog's `highlight` marks whole words the way the index matches them, its windows of text begin and end
+  between words, and a row's excerpt is cut from the one line of the page's text that holds the match, never across
+  the end of a part of the entry (`excerptFor`; `components/layout/search/types.ts`); `Search.astro` gets a `close` slot, a `miss` slot (shown in
   place of the results, the query written into `data-blume-search-miss-query`) and `data-blume-search-hints` on the
   key hints; the plain text of a page (`dist/cli/chunk-mpx8er7q.js`) ends each block with a line break, which the
   preview shows. The site fills the slots in `components/SiteHeader.astro` (`SearchClose.astro`,
