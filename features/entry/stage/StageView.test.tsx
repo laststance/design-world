@@ -120,6 +120,32 @@ test('marks the view as a part of the specimen while more of it lies below, and 
   ]).toEqual([true, false])
 })
 
+test('says how to see the rest at the cut while more lies below: words that "Operate the specimen" has as its description, and no second control', () => {
+  // Arrange
+  const state: FrameState = {
+    phase: 'ready',
+    variantId: 'drawer--overlay',
+    token: 'a1',
+  }
+
+  // Act
+  const withMore = viewHtml(state, { hasMoreBelow: true })
+  const without = viewHtml(state, { hasMoreBelow: false })
+
+  // Assert
+  // The words stand in the page either way (the page's CSS shows them with the fade), but only the fade's state makes
+  // them the button's description, and they are a picture: no button, link or tab stop of their own
+  expect([
+    withMore.includes(
+      '<span aria-hidden="true" class="stage-more" id="drawer-stage-more">',
+    ),
+    withMore.includes('Press the stage to scroll it'),
+    withMore.includes('aria-describedby="drawer-stage-more"'),
+    without.includes('aria-describedby'),
+    withMore.match(/<button/gu)?.length,
+  ]).toEqual([true, true, true, false, 1])
+})
+
 test('loads the frame inert, scaled to the stage, with a title naming the variant', () => {
   // Arrange
   const state: FrameState = {

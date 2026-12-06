@@ -723,6 +723,32 @@ characters (`DW1112`).
   white line under its name, as the top bar marks the current section. Tabs that do not fit the stage's width stay in
   one row that scrolls sideways inside its own track, and never wrap or widen the page ("Text and controls fit a
   phone"). The stage has no caption: the variant's credit and why it was kept are in its row of Variants, once.
+- **A track of tabs that do not fit says that it scrolls, and how far.** Each end of the track that holds tabs out of
+  sight has a step: a small pill in the capsule, over the track's end, with a chevron towards those tabs and their
+  number on it, named after it (`Show 3 later variants`, `Show 1 earlier variant`: the digit is in the name). The number
+  counts the tabs a reader cannot read whole: the one the edge cuts, those past it and those under the step. A step is
+  as high as a tab (32px, with a 40px press through its `::after` under a mouse; 44px each way on a touch screen), and
+  draws only on a side that holds tabs. A press on it takes the row a page on (the first tab out of sight becomes the
+  first clear one), and never switches the stage. The steps follow the tab list in the Tab order, so that a keyboard
+  reader can look at the other tabs without switching the stage (the arrow keys of the tab list select as they move); a
+  step that goes, because the end of the row is reached, hands its focus to the selected tab, so that the focus is never
+  lost to the page. The row fades into the capsule's ground at an end that holds tabs, over `--space-56`, the room a step
+  takes: a tab brought into view stops that far from the edge (`TAB_REVEAL_MARGIN_PX`), and so does the track's
+  `scroll-padding`. A count alone could not be pressed and an arrow alone does not say how far, so the step is both. It
+  stands over the track and takes no width from it: a step that took width as it appeared would change which tabs are out
+  of sight, and flicker at the boundary. A wheel over the track that runs up and down moves it sideways while it can still
+  move that way, so that a mouse with no sideways wheel reaches the tabs; at its ends, for a wheel that runs along the
+  row (the browser moves that by itself) and for a pinch it is the page's, so that a reader is never held by the row.
+  The fades and the steps ease in and out over `--dur-hint`, only under `prefers-reduced-motion: no-preference`; under
+  reduced motion they are states. `tests/site/stage.spec.ts` reads the number against the tabs, a wheel in the middle and
+  at the end, the keyboard through every page of tabs to the end, the 40px and 44px targets and the easing;
+  `features/entry/stage/tab-scroll.test.ts` holds the arithmetic.
+- **The two tools keep one place.** "Accessibility tree" and "Open in a new tab" stand at the bar's right edge, in the
+  tabs' row, from a stage 640px wide (the width where Used for stands beside the checks); the tabs shrink and scroll in
+  what is left. Under 640px they are one row of their own under the tabs, at the left. The rule asks the stage's width
+  and never the number of tabs: a bar that set the tools beside the tabs while they fit and under them when they did not
+  moved the stage's start by 76px from one entry to the next (the review's `pr184-wd-2`: three tabs at the right, six
+  under). `tests/site/stage.spec.ts` stands entries of one, three, six and nine variants at 1280, 768 and 390px.
 - The stage shows the variant's window: 1024 by 576 for web and desktop, 390 by 844 for mobile. Under a fine primary
   pointer (a mouse or a trackpad, also on a laptop with a touch screen) the window is scaled to the stage's width (never
   above 1, never below 0.85) and the stage takes the scaled height; otherwise, and where the stage is narrower than
@@ -743,10 +769,22 @@ characters (`DW1112`).
   window onto something taller does (`data-more-below` on the view). The fade is a picture, over the frame and under the
   buttons, and takes no press. It is gone for a specimen that fits its window (an app screen that scrolls inside itself:
   about one variant in six), once a reader inside has scrolled the specimen to its end, and under the accessibility
-  tree, and it is not drawn before the frame is ready, since the still does not know the specimen's height. A count of
-  what lies below is not used: it is a number that changes with every state of the specimen, set over a picture. Nor is
-  "Operate the specimen" moved to the cut: its place is the stage's keyboard stop and its strip. `tests/site/stage-more-below.spec.ts`
-  holds the mark against the frame's own document at 390, 768 and 1280px, the fade's size, and End and Home inside the
+  tree, and it is not drawn before the frame is ready, since the still does not know the specimen's height. It eases in
+  as the running specimen fades in over its still (`--dur-fade`, the same time) and out when the reader has scrolled to
+  the end, where motion is welcome, and is a state under reduced motion. Its lowest 24px are the ground itself, so that
+  words stand on it. A count of what lies below is not used: it is a number that changes with every state of the
+  specimen, set over a picture. Nor is "Operate the specimen" moved to the cut: its place is the stage's keyboard stop
+  and its strip. What stands at the cut is a sentence that is the same at every state of every specimen: a chevron and
+  "Press the stage to scroll it", in the second grey at the label step, centred 8px above the view's foot, for a wheel
+  over the stage scrolls the page until a press has let the reader in. It is a picture: no press, no focus, no stop of
+  its own, and no screen reader reads it where it stands (`aria-hidden`); it is the description of "Operate the
+  specimen" (`aria-describedby`) while the fade shows, so that the button's name stays what it was. It shows with the
+  fade, gives its place to the label of "Operate the specimen" where that shows at the same place (under a pointer, and
+  on the keyboard's focus), and is gone once the reader is inside, under the accessibility tree, and for a specimen that
+  fits. On a touch screen the label stands in its strip at the top, so the two never meet. A fade that said "more" with
+  nothing to say how to see it was the review's `pr189-wd-1`.
+  `tests/site/stage-more-below.spec.ts` holds the mark against the frame's own document at 390, 768 and 1280px, the
+  fade's size and its easing, the sentence (its place, its description, its one stop), and End and Home inside the
   specimen.
 - From the page the stage is one keyboard stop, "Operate the specimen", preceded by a "Skip the specimen" link, whose
   target (the side column) shows the focus mark when the link takes the reader there; the
@@ -981,6 +1019,11 @@ and its classes (`state-key-class-names.ts`).
   with one item for each state of the thing: a pinned sample beside its name (an `h3`) and one sentence about how the
   state looks. The list is one column on a phone, two from 768px and three from 1024px; an item puts the sample above
   its words on a phone and beside them (a 9.5rem column) from 640px.
+- A key whose samples are wider than the 9.5rem column (a button with a line under it, a block with its box, a bar), or
+  that stands in a page narrower than three samples side by side, asks for `layout="stacked"`: one column at every
+  width, each sample above its words, so that no sample is squeezed into 152px and no word breaks inside itself (the
+  review of #143 named such samples, V16). The sign-in blocks, the order button, the one card, the providers dialog and
+  the save bar use it.
 - The live specimen is the real thing, and the key is the page naming what each look is. A sample is held in its state
   by plain classes, not by the pointer, the keyboard or the board.
 - A sample is a picture: `aria-hidden`, with nothing in it that takes focus, so that it is never a Tab stop
@@ -1334,7 +1377,8 @@ rules stand under `@media not (any-pointer: coarse)`, so that a laptop with a to
   or more), as wide as its words or 40px, over no other target. A heading's own link takes `::before`, since Blume draws its "#"
   with the `::after`. The path above a title, the footer's links, a heading's link and the links of an entry's rows
   (`entry-report`, `entry-source-title`, the name of a variant) are such links. A tab of the stage is 32px in a track of
-  4px that holds it, and its `::after` reaches the track's edge: 40px.
+  4px that holds it, and its `::after` reaches the track's edge: 40px. A step at the end of the track is as high as a
+  tab and 32px wide at the least, and its `::after` reaches 40px each way as well.
 - A control inside a box of the site's own, a filter chip or the field of the search dialog, is a pill or a field of 40px
   as well, and the box shows whole rows of them with a fade, never a row cut ("Search", "Mouse").
 - The sidebar, the page's rail (its contents and actions) and every pill are 40px. The top bar's sections reach the bar's
@@ -1472,10 +1516,10 @@ the movement is; the stage's switch, which a script runs, keeps its own time (24
 
 | Token            | Value    | Use                                                                                                                |
 | ---------------- | -------- | ------------------------------------------------------------------------------------------------------------------ |
-| `--dur-hint`     | `150ms`  | A label that fades in under the pointer or the focus; a control's hover, shade and give; the arrow of an index row |
+| `--dur-hint`     | `150ms`  | A label under the pointer or focus; a control's hover, shade and give; an index row's arrow; the tab track's fades |
 | `--dur-leave`    | `160ms`  | What goes: the page the reader leaves, the menu as it closes                                                       |
 | `--dur-answer`   | `180ms`  | What answers the reader: the menu as it opens, the next page's column fading in                                    |
-| `--dur-fade`     | `200ms`  | The running specimen fading in over its still                                                                      |
+| `--dur-fade`     | `200ms`  | The running specimen fading in over its still, and the stage's lower fade with it                                  |
 | `--dur-switch`   | `240ms`  | The stage's strip moving from one variant to the next                                                              |
 | `--dur-move`     | `480ms`  | What two pages share, moving from its place to its place                                                           |
 | `--dur-arrive`   | `620ms`  | A block of a page rising into place                                                                                |
@@ -1494,6 +1538,15 @@ the movement is; the stage's switch, which a script runs, keeps its own time (24
   itself, or stands still. The pictures lie below the top bar and take no press themselves: the page under them
   does, from the first frame it is there, however slowly a machine draws them (`tests/site/motion.spec.ts` runs a
   change of page at a sixth of the processor's speed, and notes what it cost).
+- **A part that comes and goes with a state eases over a token, and never shows or hides in one frame.** The stage's fades
+  and steps are drawn by a state (a side of the tab track holds tabs, more of the specimen lies below): they are always
+  there and shown by their `opacity`, which goes over `--dur-hint` (the tab track, its steps and the sentence at the cut)
+  or `--dur-fade` (the lower fade), only under `prefers-reduced-motion: no-preference`; a part that is a control keeps
+  `visibility` in step with the opacity (`visibility var(--dur-hint)`), so that it is out of the Tab order and the
+  accessibility tree once it is gone, and in them while it fades. Under reduced motion each is its state with no
+  movement. `style-tokens.test.ts` holds the times and the place of every transition, and `tests/site/stage.spec.ts`
+  and `tests/site/stage-more-below.spec.ts` read that a transition starts where motion is welcome and none where it is
+  not (the review's `pr184-mi-1` and `pr189-mi-1`: the fades switched in one frame).
 - A change of page (`theme.css`, under `no-preference`): the page the reader leaves goes first, upwards, fading in
   160ms; the next page's column fades in behind it (180ms) while its blocks rise 28px into place one after the
   other, 45ms apart, each over 620ms (words that lead into a list come after the heading above them, and its rows

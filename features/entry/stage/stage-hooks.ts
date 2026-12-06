@@ -3,7 +3,13 @@ import type { RefObject } from 'react'
 
 import { pagePath } from '../../../lib/page-moves.ts'
 
-import { scrollLeftToReveal, tabTrackEdges } from './tab-scroll.ts'
+import {
+  scrollLeftAfterWheel,
+  scrollLeftForStep,
+  scrollLeftToReveal,
+  tabsOutOfSight,
+} from './tab-scroll.ts'
+import type { TabBox, TabSide, TabsOutOfSight } from './tab-scroll.ts'
 import {
   askedVariantId,
   keepSamePageHistoryInPlace,
@@ -138,27 +144,56 @@ export function useElementWidth(): readonly [
 }
 
 /**
- * Keeps a track of tabs that scrolls sideways honest about it: it marks on the track which sides hold more tabs than
- * are in view (`data-more-before`, `data-more-after`, which the page's CSS draws as a fade), and it brings the tab of the
- * variant on the stage into view whenever that variant changes, whether by the address, a press or a key.
+ * The tabs of a track, each by its place from the start of the track's content (scrolled or not). A tab with no box
+ * (one the page does not draw) is neither in sight nor out of it, so it is left out.
+ */
+function tabBoxesOf(track: HTMLElement): TabBox[] {
+  const trackLeft = track.getBoundingClientRect().left
+  return [...track.querySelectorAll<HTMLElement>('[role="tab"]')]
+    .map((tab) => tab.getBoundingClientRect())
+    .filter((box) => box.width > 0)
+    .map((box) => ({
+      left: box.left - trackLeft + track.scrollLeft,
+      width: box.width,
+    }))
+}
+
+/** What {@link useScrollingTabs} gives the tab list. */
+interface ScrollingTabs {
+  /** The number each step shows: the last count above 0 of its side, so that a step that is going keeps its number. */
+  readonly counts: TabsOutOfSight
+  /** Takes the track one page towards a side, as a press on that side's step does. */
+  readonly step: (side: TabSide) => void
+}
+
+/**
+ * Keeps a track of tabs that scrolls sideways honest about it: it marks on the track which sides hold tabs out of sight
+ * (`data-more-before`, `data-more-after`, which the page's CSS draws as a fade and a step), counts them for the steps,
+ * lets a wheel that runs up and down move the row, and brings the tab of the variant on the stage into view whenever
+ * that variant changes, whether by the address, a press or a key.
  *
  * The stage's tab list calls it while it renders. The marks are set on the element itself and not held in state: they
- * follow the scroll position, which changes many times a second, and nothing React draws depends on them. A track whose
- * tabs all fit is marked on neither side.
+ * follow the scroll position, which changes many times a second, and nothing React draws depends on them. The counts
+ * are state that changes only when a count does. A track whose tabs all fit is marked on neither side.
  *
  * @param track - The ref of the track, a scroll box whose children are the tabs.
  * @param selectedId - The id of the variant on the stage, whose tab is `[data-variant-tab]`.
+ * @returns The counts the steps show, and what a press on a step does.
  *
  * @example
  * ```tsx
  * const tabList = useRef<HTMLDivElement>(null)
- * useScrollingTabs(tabList, selected.id)
+ * const { counts, step } = useScrollingTabs(tabList, selected.id)
  * ```
  */
 export function useScrollingTabs(
   track: RefObject<HTMLElement | null>,
   selectedId: string,
-): void {
+): ScrollingTabs {
+  const [counts, setCounts] = useState<TabsOutOfSight>({
+    before: 0,
+    after: 0,
+  })
   // The marks follow the scroll position and the track's own width, which a turn of the phone changes
   useEffect(() => {
     const element = track.current
@@ -167,16 +202,53 @@ export function useScrollingTabs(
       return undefined
     }
     const mark = (): void => {
-      const edges = tabTrackEdges(element)
-      element.toggleAttribute('data-more-before', edges.hasMoreBefore)
-      element.toggleAttribute('data-more-after', edges.hasMoreAfter)
+      const outOfSight = tabsOutOfSight(element, tabBoxesOf(element))
+      element.toggleAttribute('data-more-before', outOfSight.before > 0)
+      element.toggleAttribute('data-more-after', outOfSight.after > 0)
+      setCounts((shown) => {
+        const before = outOfSight.before > 0 ? outOfSight.before : shown.before
+        const after = outOfSight.after > 0 ? outOfSight.after : shown.after
+        // A count that says what was shown changes nothing: not even a render
+        return before === shown.before && after === shown.after
+          ? shown
+          : { before, after }
+      })
+      // A step that has just gone (the end was reached) takes no focus with it: the selected tab has it
+      const stepWithFocus =
+        document.activeElement?.getAttribute('data-tab-step')
+      const isStepWithFocusGone =
+        (stepWithFocus === 'before' && outOfSight.before === 0) ||
+        (stepWithFocus === 'after' && outOfSight.after === 0)
+      // The focus goes to the tab the reader is on
+      if (isStepWithFocusGone) {
+        element
+          .querySelector<HTMLElement>('[aria-selected="true"]')
+          ?.focus({ preventScroll: true })
+      }
+    }
+    // A wheel that runs up and down moves the row sideways while it can; at an end the page scrolls on
+    const onWheel = (event: WheelEvent): void => {
+      // A pinch (the browser sends it as a wheel with the control key) is the page's zoom
+      if (event.ctrlKey) {
+        return
+      }
+      const left = scrollLeftAfterWheel(element, event)
+      // The row cannot move that way, or the wheel runs along it: the browser does what it does
+      if (left === null) {
+        return
+      }
+      event.preventDefault()
+      element.scrollTo({ left, behavior: 'instant' })
     }
     mark()
     element.addEventListener('scroll', mark, { passive: true })
+    // Not passive: a wheel that moves the row must keep the page from moving too
+    element.addEventListener('wheel', onWheel, { passive: false })
     const observer = new ResizeObserver(mark)
     observer.observe(element)
     return (): void => {
       element.removeEventListener('scroll', mark)
+      element.removeEventListener('wheel', onWheel)
       observer.disconnect()
     }
   }, [track])
@@ -201,4 +273,15 @@ export function useScrollingTabs(
       element.scrollTo({ left })
     }
   }, [track, selectedId])
+  const step = (side: TabSide): void => {
+    const element = track.current
+    // The ref is empty before the tab list is on the page
+    if (element === null) {
+      return
+    }
+    element.scrollTo({
+      left: scrollLeftForStep(element, tabBoxesOf(element), side),
+    })
+  }
+  return { counts, step }
 }

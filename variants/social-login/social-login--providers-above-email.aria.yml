@@ -1,0 +1,13 @@
+- dialog "Welcome back":
+  - button "Close"
+  - paragraph: Hazelmoor
+  - heading "Welcome back" [level=2]
+  - button "Continue with Quillon"
+  - button "Continue with single sign-on"
+  - paragraph: Or log in with email
+  - text: Email
+  - textbox "Email"
+  - text: Password
+  - textbox "Password"
+  - button "Forgot password?"
+  - button "Log in"
