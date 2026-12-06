@@ -323,6 +323,9 @@
     line-height: 1.3;
     color: #b3b3b3;
     overflow-wrap: anywhere;
+    /* The plain rule: under the document's `pretty` the line that a name ends is judged again when the baseline read
+       (`tests/site/specimen-document.spec.ts`) puts a marker beside the name, and the marker lands a line lower. */
+    text-wrap: wrap;
   }
   .sp .well.light .cap,
   .sp .well.light .m {
@@ -434,10 +437,6 @@
     font-size: 0.8125rem;
     line-height: 1.3;
     overflow-wrap: anywhere;
-  }
-  /* A name stays on one line inside its own box: a code that wraps inside itself has its baseline on its last line. */
-  .sp .cap code {
-    white-space: nowrap;
   }
   .sp .bar {
     display: block;
