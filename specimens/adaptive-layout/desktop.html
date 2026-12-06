@@ -537,15 +537,18 @@
   .sp .tablet .detail {
     flex: 1;
   }
+  /* The list pane holds no word, so it is the one that gives way when the drawing is narrow: the note pane and the related pane keep room for their words whole */
   .sp .desktop .list {
-    flex: 0 0 24%;
+    flex: 0 1 24%;
   }
+  /* "Pick a note" whole: "note" is 29px at 13px, with the box's padding and border and the pane's padding it needs 3.3rem */
   .sp .desktop .detail {
-    flex: 1;
+    flex: 1 0 3.3rem;
+    min-width: 3.3rem;
   }
-  /* The related pane keeps room for "Nothing related" whole ("Nothing" is 51px at 13px): 21% of a narrow drawing was 54px */
+  /* "Nothing related" whole: "Nothing" is 51px at 13px, with the box's padding and border and the pane's padding it needs 4.75rem; 21% of a narrow drawing was 54px */
   .sp .desktop .support {
-    flex: 0 0 max(21%, 5.5rem);
+    flex: 0 0 max(21%, 4.75rem);
   }
 
   /* The open note: one set of rules for the live picture and for the held ones */

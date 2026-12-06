@@ -466,8 +466,10 @@
     backdrop-filter: blur(6px);
     color: var(--navy);
   }
+  /* The song's words stand whole: where the disc and 8.5rem of words do not fit side by side, the words go under the disc ("Aluminium" broke into two lines in a phone's stage) */
   .sp .y2-now {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 14px;
   }
@@ -502,6 +504,7 @@
   }
   .sp .y2-meta {
     display: grid;
+    flex: 1 1 8.5rem;
     gap: 2px;
     min-width: 0;
   }
