@@ -923,11 +923,12 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   `tests/site/activity-feed.spec.ts` and `tests/site/aesthetic-usability.spec.ts`.
 - **A menu that a press or a gesture opens starts closed over a page of other controls.** A variant whose menu would lie
   open on arrival over the controls it acts on starts closed (`stillState: "closed"`): the first screen is the page, and
-  the menu is one gesture away and a named state of the key (`app-shortcut--home-screen`, whose menu covered four icon
-  names, and `the-three-dots--overflow-menu`, whose menu covered four "More actions" buttons; 80 of 573 variants arrive
-  open, 23 of them with an overlay, 3 of those a menu). A menu that is the entry's own subject and covers no other
-  control (`menu--edit`) may start open. Measured as the controls whose middle lies under a `role="menu"` on arrival, for
-  every variant that arrives open: `tests/site/review-186-specimens.spec.ts`.
+  the menu is one gesture away and a named state of the key. Three variants had it open over other controls:
+  `app-shortcut--home-screen` (four icon names), `the-three-dots--overflow-menu` (four "More actions" buttons) and
+  `combo-button--option-with-consequence` (a switch). On 2026-12-06, before the last of them was added, 80 of 573
+  variants arrived open, 23 of them with an overlay, 3 of those a menu. A menu that is the entry's own subject and
+  covers no other control (`menu--edit`) may start open. Measured as the controls whose middle lies under a
+  `role="menu"` on arrival, for every variant that arrives open: `tests/site/review-186-specimens.spec.ts`.
 - **A phone's stage is 342px, not 390px.** The stage of an entry frames a mobile specimen at 342px (390 less the page's
   sides and the stage's own padding), and the specimen is laid out for that width: nothing runs under a control, no name
   breaks word by word, and no title of one line wraps. A row that cannot hold its parts at 342px wraps by the width of
@@ -940,7 +941,7 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   region's focus ring lies under a fade (a `mask` on the region would clip both). For a reader who allows motion, in a
   browser that can drive an animation by a scroll (`animation-timeline: scroll(nearest inline)`), the left fade comes in
   over the first 40px and the right one leaves over the last 40px; elsewhere the right one stays and the left one stays
-  out. The pattern is `specimens/blame-view/file.html` (`.track`, `.edge`). 24 of 573 variants have
+  out. The pattern is `specimens/blame-view/file.html` (`.track`, `.edge`). On 2026-12-06 24 of 573 variants had
   a sideways region at 390px, none of the other 23 with a sign of this kind: they are listed in issue #249.
   Measured: `tests/site/review-186-specimens.spec.ts`.
 - **A state change that moves a box is a transition, and what is inside never changes width on the way.** A rail that
