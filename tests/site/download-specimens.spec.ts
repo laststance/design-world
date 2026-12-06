@@ -44,6 +44,7 @@ async function linesOf(box: Locator): Promise<number> {
     ) {
       const range = document.createRange()
       range.selectNodeContents(node)
+      // Each row the run takes: a run that breaks has a rectangle for each line
       for (const rectangle of range.getClientRects()) {
         tops.add(Math.round(rectangle.top / 4))
       }
