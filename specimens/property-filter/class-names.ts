@@ -43,9 +43,9 @@ export const HINT_CLASS = 'text-xs text-neutral-300'
 /** The sentence next to a field that says what is wrong with it: the colour only adds to the words. */
 export const ERROR_CLASS = 'text-sm font-medium text-rose-300'
 
-/** The shape every look of a button of the specimen shares: 36 px tall, and 44 px on a device with a touch screen. */
+/** The shape every look of a button of the specimen shares: 40 px tall with a mouse, and 44 px on a device with a touch screen. */
 export const ACTION_BASE_CLASS =
-  'relative inline-flex h-9 any-pointer-coarse:h-11 shrink-0 cursor-pointer select-none items-center justify-center rounded-md border px-3 text-sm font-medium text-neutral-100'
+  'relative inline-flex h-10 any-pointer-coarse:h-11 shrink-0 cursor-pointer select-none items-center justify-center rounded-md border px-3 text-sm font-medium text-neutral-100'
 
 /**
  * The real buttons (Clear all, Try an example): a quiet surface that lightens under the pointer and darkens under a
@@ -71,9 +71,9 @@ export const CHIP_CLASS =
 /** The words of a chip: they break anywhere, so that a long word never widens the chip past the screen. */
 export const CHIP_WORDS_CLASS = 'min-w-0 break-all'
 
-/** A chip's Remove button: a round target, 32 px, and 44 px on a device with a touch screen. */
+/** A chip's Remove button: a round target, 40 px with a mouse, and 44 px on a device with a touch screen. */
 export const CHIP_REMOVE_CLASS =
-  'relative inline-flex size-8 any-pointer-coarse:size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-base text-neutral-100 hover:bg-white/15 active:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'relative inline-flex size-10 any-pointer-coarse:size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-base text-neutral-100 hover:bg-white/15 active:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The cross inside a chip's Remove button, drawn as text so that it has no picture to load. */
 export const CHIP_CROSS_CLASS = 'size-4'

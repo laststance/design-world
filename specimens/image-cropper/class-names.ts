@@ -104,11 +104,11 @@ export const BUTTON_ROW_CLASS = 'flex flex-wrap gap-2'
 
 /** One ratio of the radio group: a pill that the checked one fills. */
 export const RATIO_CLASS =
-  'relative inline-flex h-9 any-pointer-coarse:h-11 min-w-12 any-pointer-coarse:min-w-12 cursor-pointer select-none items-center justify-center rounded-md border border-white/20 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:bg-white/20 data-checked:border-white data-checked:bg-white data-checked:text-neutral-950 data-checked:hover:bg-neutral-200 data-checked:active:bg-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-disabled:cursor-not-allowed data-disabled:opacity-40 motion-safe:transition-colors motion-safe:duration-150'
+  'relative inline-flex h-10 any-pointer-coarse:h-11 min-w-12 any-pointer-coarse:min-w-12 cursor-pointer select-none items-center justify-center rounded-md border border-white/20 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:bg-white/20 data-checked:border-white data-checked:bg-white data-checked:text-neutral-950 data-checked:hover:bg-neutral-200 data-checked:active:bg-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-disabled:cursor-not-allowed data-disabled:opacity-40 motion-safe:transition-colors motion-safe:duration-150'
 
 /** The main action of the page: a white button, Apply. */
 export const PRIMARY_BUTTON_CLASS =
-  'relative inline-flex h-9 any-pointer-coarse:h-11 shrink-0 items-center justify-center rounded-md border border-white bg-white px-4 text-sm font-semibold text-neutral-950 hover:bg-neutral-200 active:bg-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-colors motion-safe:duration-150'
+  'relative inline-flex h-10 any-pointer-coarse:h-11 shrink-0 items-center justify-center rounded-md border border-white bg-white px-4 text-sm font-semibold text-neutral-950 hover:bg-neutral-200 active:bg-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-colors motion-safe:duration-150'
 
 /** A button that cannot be pressed now: dimmed, with no pointer. Reset has it while the crop is the starting crop. */
 export const DISABLED_BUTTON_CLASS =
@@ -130,7 +130,7 @@ export const SLIDER_HEAD_CLASS =
 
 /** The area a slider takes a press in: as tall as a finger. */
 export const SLIDER_CONTROL_CLASS =
-  'flex h-9 any-pointer-coarse:h-11 w-full touch-none items-center select-none data-disabled:cursor-not-allowed data-disabled:opacity-40'
+  'flex h-10 any-pointer-coarse:h-11 w-full touch-none items-center select-none data-disabled:cursor-not-allowed data-disabled:opacity-40'
 
 /** The line a slider's thumb runs along. */
 export const SLIDER_TRACK_CLASS =
@@ -140,13 +140,14 @@ export const SLIDER_TRACK_CLASS =
 export const SLIDER_INDICATOR_CLASS = 'rounded-full bg-neutral-100'
 
 /**
- * A slider's thumb: a 44 px square for a finger on a touch screen and 24 px for a mouse, with the drawn mark inside it
+ * A slider's thumb: a 44 px square for a finger on a touch screen and 24 px for a mouse, with a stretched `::after` that
+ * gives a mouse 40 px each way, and the drawn mark inside it
  * (the thumb's own fill is clear, so the mark is what is seen). Base UI's input stands in the thumb, hidden: it is made a
  * pixel square and placed in the thumb (its own style fills the window), so that it is a hidden stop that the thumb, which
  * the cropper renders as a `<label>`, draws.
  */
 export const SLIDER_THUMB_CLASS =
-  'group flex size-6 any-pointer-coarse:size-11 items-center justify-center outline-none select-none [&>input]:absolute! [&>input]:size-px!'
+  'group relative flex size-6 any-pointer-coarse:size-11 items-center justify-center outline-none select-none after:absolute after:-inset-2 any-pointer-coarse:after:inset-0 [&>input]:absolute! [&>input]:size-px!'
 
 /** The drawn mark of a slider's thumb, which the focus outlines. */
 export const SLIDER_MARK_CLASS =
@@ -154,11 +155,11 @@ export const SLIDER_MARK_CLASS =
 
 /** The picture's own controls: Reload image and the switch that makes the next load fail. */
 export const SWITCH_ROW_CLASS =
-  'flex min-h-9 any-pointer-coarse:min-h-11 cursor-pointer items-center gap-3 text-sm text-neutral-100'
+  'flex min-h-10 any-pointer-coarse:min-h-11 cursor-pointer items-center gap-3 text-sm text-neutral-100'
 
-/** The switch's track: 24 px tall to look at, with a stretched `::after` that gives a finger 44 px. */
+/** The switch's track: 24 px tall to look at, with a stretched `::after` that gives a mouse 40 px and a finger 44 px. */
 export const SWITCH_CLASS =
-  'relative flex h-6 w-11 shrink-0 items-center rounded-full after:absolute after:inset-x-0 any-pointer-coarse:after:-inset-y-3 border border-white/30 bg-white/10 p-0.5 hover:bg-white/20 active:bg-white/30 data-checked:bg-white data-checked:hover:bg-neutral-200 data-checked:active:bg-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 motion-safe:transition-colors motion-safe:duration-150'
+  'relative flex h-6 w-11 shrink-0 items-center rounded-full after:absolute after:inset-x-0 after:-inset-y-2 any-pointer-coarse:after:-inset-y-3 border border-white/30 bg-white/10 p-0.5 hover:bg-white/20 active:bg-white/30 data-checked:bg-white data-checked:hover:bg-neutral-200 data-checked:active:bg-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 motion-safe:transition-colors motion-safe:duration-150'
 
 /** The switch's knob. */
 export const SWITCH_KNOB_CLASS =

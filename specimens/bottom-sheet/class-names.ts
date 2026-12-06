@@ -50,11 +50,11 @@ export const HANDLE_ZONE_CLASS =
   'group mx-auto flex h-11 w-24 shrink-0 cursor-grab items-center justify-center active:cursor-grabbing'
 
 /**
- * The Expand button: a square quiet button, 36 px and 44 px on a device with a touch screen, with a chevron that points
+ * The Expand button: a square quiet button, 40 px with a mouse and 44 px on a device with a touch screen, with a chevron that points
  * the way a press moves the sheet.
  */
 export const EXPAND_BUTTON_CLASS =
-  'relative inline-flex size-9 any-pointer-coarse:size-11 shrink-0 items-center justify-center rounded-md border border-white/15 bg-white/5 text-neutral-100 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'relative inline-flex size-10 any-pointer-coarse:size-11 shrink-0 items-center justify-center rounded-md border border-white/15 bg-white/5 text-neutral-100 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The bar of the handle: 40 by 6 px, a step lighter under the pointer and at its lightest while pressed. */
 export const HANDLE_BAR_CLASS =

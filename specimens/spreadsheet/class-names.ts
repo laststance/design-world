@@ -59,11 +59,11 @@ export const FORMULA_ROW_CLASS = 'flex items-center gap-2'
 
 /** The name box: the address of the selection, which can also be typed into to go to a cell or a block. */
 export const NAME_BOX_CLASS =
-  'h-9 w-28 shrink-0 rounded-md border border-white/15 bg-neutral-900 px-2 text-center text-sm font-medium text-neutral-50 any-pointer-coarse:h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+  'h-10 w-28 shrink-0 rounded-md border border-white/15 bg-neutral-900 px-2 text-center text-sm font-medium text-neutral-50 any-pointer-coarse:h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
 /** The formula bar: it shows what the active cell holds, formula included, and takes typing into that cell. */
 export const FORMULA_BAR_CLASS =
-  'h-9 min-w-0 flex-1 rounded-md border border-white/15 bg-neutral-900 px-2 text-sm text-neutral-50 any-pointer-coarse:h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-editing:border-white data-editing:bg-neutral-800'
+  'h-10 min-w-0 flex-1 rounded-md border border-white/15 bg-neutral-900 px-2 text-sm text-neutral-50 any-pointer-coarse:h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-editing:border-white data-editing:bg-neutral-800'
 
 /** The `fx` before the formula bar, a label for the eye only. */
 export const FORMULA_LABEL_CLASS = 'text-sm font-medium text-neutral-300'

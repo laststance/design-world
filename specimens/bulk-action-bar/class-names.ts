@@ -57,13 +57,13 @@ export const STATUS_CLASS = 'text-neutral-100'
 
 /**
  * A control of the list that is not a check box: the row's Details, the Reset button. It is the site's quiet button
- * (36 px, 44 on a touch screen, with its hover, its press and the ease between them) and a disabled one is dim.
+ * (40 px with a mouse, 44 on a touch screen, with its hover, its press and the ease between them) and a disabled one is dim.
  */
 export const LIST_BUTTON_CLASS = `${QUIET_BUTTON_CLASS} disabled:cursor-not-allowed disabled:border-white/10 disabled:bg-transparent disabled:text-neutral-400`
 
 /** The face of a row's Details button while it is off, for the state key. */
 export const SAMPLE_QUIET_OFF_CLASS =
-  'inline-flex h-9 shrink-0 items-center justify-center rounded-md border border-white/10 px-3 text-sm font-medium text-neutral-400'
+  'inline-flex h-10 shrink-0 items-center justify-center rounded-md border border-white/10 px-3 text-sm font-medium text-neutral-400'
 
 /**
  * The bar: it floats at the bottom centre of the window, over the end of the page, which keeps room for it. It rises in

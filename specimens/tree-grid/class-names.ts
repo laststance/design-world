@@ -50,9 +50,9 @@ export const LEVEL_INDENT_CLASS: Readonly<Record<number, string>> = {
   3: 'ms-6 sm:ms-10',
 }
 
-/** The chevron button: 36 px, 44 px on a touch screen, the size of the space a leaf row keeps so that the names line up. */
+/** The chevron button: 40 px with a mouse, 44 px on a touch screen, the size of the space a leaf row keeps so that the names line up. */
 export const CHEVRON_BOX_CLASS =
-  'inline-flex size-9 any-pointer-coarse:size-11 shrink-0 items-center justify-center'
+  'inline-flex size-10 any-pointer-coarse:size-11 shrink-0 items-center justify-center'
 
 /** The chevron button's look: a quiet round surface under the pointer and a white outline for the keyboard. */
 export const CHEVRON_BUTTON_CLASS = `${CHEVRON_BOX_CLASS} rounded-full text-neutral-300 hover:bg-white/10 hover:text-white active:bg-white/20 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white`

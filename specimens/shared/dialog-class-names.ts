@@ -48,11 +48,11 @@ export const DIALOG_NUDGED_CLASS =
   'data-nudged:ring-2 data-nudged:ring-white/70'
 
 /**
- * The shape every button of these dialogs shares: 36 px tall, 44 px on a device with a touch screen, with room for a
+ * The shape every button of these dialogs shares: 40 px tall with a mouse, 44 px on a device with a touch screen, with room for a
  * label of two lines.
  */
 const DIALOG_BUTTON_SHAPE_CLASS =
-  'relative inline-flex min-h-9 any-pointer-coarse:min-h-11 shrink-0 items-center justify-center rounded-md border px-3 py-1.5 text-center text-sm font-medium select-none aria-disabled:cursor-default'
+  'relative inline-flex min-h-10 any-pointer-coarse:min-h-11 shrink-0 items-center justify-center rounded-md border px-3 py-1.5 text-center text-sm font-medium select-none aria-disabled:cursor-default'
 
 /** The ring the keyboard draws on every button of these dialogs. */
 const DIALOG_FOCUS_RING_CLASS =

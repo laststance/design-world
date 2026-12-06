@@ -20,10 +20,10 @@ export const SUMMARY_TITLE_CLASS =
 
 /**
  * One row of the error summary: a button that takes the focus to the field it names. It is a row, never a link inside
- * a sentence, so that its target is the whole row, 36 px tall and 44 px on a touch screen.
+ * a sentence, so that its target is the whole row, 40 px tall with a mouse and 44 px on a touch screen.
  */
 export const SUMMARY_ROW_CLASS =
-  'relative flex min-h-9 any-pointer-coarse:min-h-11 w-full items-center rounded-md px-2 text-left text-sm text-rose-100 underline decoration-rose-300/60 underline-offset-4 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+  'relative flex min-h-10 any-pointer-coarse:min-h-11 w-full items-center rounded-md px-2 text-left text-sm text-rose-100 underline decoration-rose-300/60 underline-offset-4 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
 /** One row of the error summary as the state key pins it: the same words and underline, with no button to press. */
 export const SUMMARY_SAMPLE_ROW_CLASS =
