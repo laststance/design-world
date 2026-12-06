@@ -171,6 +171,53 @@ test('a long paste goes in whole, marks the box invalid, shows an error line and
   expect(buttonNamed('Send note').disabled).toBe(true)
 })
 
+test('a note one character over the limit says "1 character too long", never "1 characters"', async () => {
+  // Arrange
+  await drawSpecimen()
+
+  // Act
+  await typeIntoNote('a'.repeat(121))
+
+  // Assert
+  expect(container.textContent).toContain(
+    'Error: the note is 1 character too long to send.',
+  )
+  expect(container.textContent).not.toContain('1 characters')
+})
+
+test('a note two characters over the limit says "2 characters too long"', async () => {
+  // Arrange
+  await drawSpecimen()
+
+  // Act
+  await typeIntoNote('a'.repeat(122))
+
+  // Assert
+  expect(container.textContent).toContain(
+    'Error: the note is 2 characters too long to send.',
+  )
+})
+
+test('a paste of one character says "Pasted 1 character", never "1 characters"', async () => {
+  // Arrange
+  await drawSpecimen()
+  const pasteEvent = new Event('paste', { bubbles: true, cancelable: true })
+  Object.defineProperty(pasteEvent, 'clipboardData', {
+    value: { getData: () => 'x' },
+  })
+
+  // Act
+  await act(async () => {
+    noteBox().dispatchEvent(pasteEvent)
+  })
+  await typeIntoNote('x')
+
+  // Assert
+  expect(container.querySelector('[data-paste-note]')?.textContent).toBe(
+    'Pasted 1 character. Nothing was cut.',
+  )
+})
+
 test('cutting a note back under the limit takes the error away and says it is back within the limit', async () => {
   // Arrange
   await drawSpecimen()

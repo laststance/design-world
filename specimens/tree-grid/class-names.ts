@@ -8,11 +8,13 @@
  */
 
 /**
- * The columns every row shares: the task takes what is left, the owner and the due date a fixed width each, a little
- * narrower on a phone so that a task name has room.
+ * The columns every row shares: the task takes what is left, the owner and the due date a fixed width each. On a phone
+ * (a stage of 342 px leaves the grid 276) they are 3rem each, set in `text-xs`, so that the task has 180 px: the
+ * deepest name of the eight rows ("Design the page", 106 px, under a level's indent of 0.75rem and a 44 px chevron)
+ * needs 174 and stands on one line.
  */
 const COLUMNS_CLASS =
-  'grid grid-cols-[minmax(0,1fr)_4rem_4rem] sm:grid-cols-[minmax(0,1fr)_4.5rem_4.5rem]'
+  'grid grid-cols-[minmax(0,1fr)_3rem_3rem] sm:grid-cols-[minmax(0,1fr)_4.5rem_4.5rem]'
 
 /** The box of the grid: a bordered table that holds the three columns at every width, with no sideways scroll. */
 export const GRID_CLASS =
@@ -22,7 +24,7 @@ export const GRID_CLASS =
 export const HEADER_ROW_CLASS = `${COLUMNS_CLASS} border-b border-white/15 bg-white/5 text-xs font-medium tracking-wide text-neutral-400`
 
 /** A column name. */
-export const HEADER_CELL_CLASS = 'px-2 sm:px-3 py-2'
+export const HEADER_CELL_CLASS = 'px-1 sm:px-3 py-2'
 
 /**
  * A row of the body: 44 px tall at least, a line under it, a lighter surface under the pointer, a white bar and a
@@ -32,17 +34,20 @@ export const ROW_CLASS = `${COLUMNS_CLASS} min-h-11 items-center border-b border
 
 /** A cell of a row: tall enough for a finger, with an inset outline when the cell has the keyboard. */
 export const CELL_CLASS =
-  'flex min-h-11 min-w-0 items-center whitespace-nowrap px-2 sm:px-3 py-1.5 outline-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white'
+  'flex min-h-11 min-w-0 items-center whitespace-nowrap px-1 sm:px-3 py-1.5 text-xs sm:text-sm outline-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white'
 
 /** The first cell: the chevron, the name and the badge side by side, and less padding on the left for the chevron. */
 export const TITLE_CELL_CLASS =
-  'flex min-h-11 min-w-0 items-center gap-1 ps-1 pe-2 outline-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white'
+  'flex min-h-11 min-w-0 items-center gap-1 ps-1 pe-1 sm:pe-2 outline-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white'
 
-/** How far the first cell is pushed in for each level of depth: whole class names, one for each level the tasks reach. */
+/**
+ * How far the first cell is pushed in for each level of depth: whole class names, one for each level the tasks reach.
+ * A level steps in 0.75rem on a phone, where the name has no room to spare, and 1.25rem from 640 px.
+ */
 export const LEVEL_INDENT_CLASS: Readonly<Record<number, string>> = {
   1: 'ms-0',
-  2: 'ms-5',
-  3: 'ms-10',
+  2: 'ms-3 sm:ms-5',
+  3: 'ms-6 sm:ms-10',
 }
 
 /** The chevron button: 36 px, 44 px on a touch screen, the size of the space a leaf row keeps so that the names line up. */
