@@ -183,11 +183,12 @@
     </section>
     <section class="cell wide">
       <h2 class="state">Both declarations</h2>
-      <code class="markup"
-        >display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp:
-        3; overflow: hidden; /* the newer property, for when support is safe */
-        line-clamp: 3;</code
-      >
+      <pre class="markup"><code>display: -webkit-box;
+-webkit-box-orient: vertical;
+-webkit-line-clamp: 3;
+overflow: hidden;
+/* the newer property */
+line-clamp: 3;</code></pre>
       <p class="note">
         The prefixed form works in every current engine and is what the samples
         above use. The unprefixed <code>line-clamp</code> is newer and does not
@@ -277,7 +278,7 @@
     border: 1px solid #2e2e2e;
     border-radius: 8px;
     background: #0a0a0a;
-    white-space: pre-wrap;
+    white-space: pre;
     line-height: 1.5;
   }
 

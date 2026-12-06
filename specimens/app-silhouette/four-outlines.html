@@ -185,6 +185,8 @@
   }
   .sp .cell {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    container-type: inline-size;
     gap: 12px;
     align-content: start;
     min-width: 0;
@@ -396,21 +398,23 @@
     padding: 4px 10px;
   }
 
-  /* Furniture beside the arrangement. */
+  /* Furniture, then the words "arranged as", then the arrangement: one under the other, and in a row where the card is
+     wide enough to hold the three, so that the words always stand between what they point from and what they point to. */
   .sp .split {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 16px;
-  }
-  .sp .split .parts {
-    flex: 0 1 12rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
   }
   .sp .arrow {
     color: #b3b3b3;
     font-size: 0.75rem;
   }
-  .sp .split .win {
-    flex: 1 1 12rem;
+  @container (min-width: 36rem) {
+    .sp .split {
+      grid-template-columns: minmax(0, 12rem) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 16px;
+    }
   }
 </style>
