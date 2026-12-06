@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 
 import {
+  PROMO_SENTENCES,
   initialPromoState,
   promoNoteWords,
   promoReducer,
@@ -42,4 +43,16 @@ test('the closed state starts dismissed with nothing to say', () => {
   // Assert
   expect(state.isDismissed).toBe(true)
   expect(words).toBe('')
+})
+
+test('the room of the note line is kept for the three sentences the page can say', () => {
+  // Arrange
+  const expectedCount = 3
+
+  // Act
+  const sentences = PROMO_SENTENCES
+
+  // Assert
+  expect(sentences).toHaveLength(expectedCount)
+  expect(sentences).toContain('The card is back, and the choice is forgotten.')
 })

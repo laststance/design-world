@@ -7,12 +7,12 @@ import { AppScreen } from '../shared/AppScreen.tsx'
 import {
   BUTTON_WORDS_CLASS,
   CLOSE_ON_DARK_CLASS,
-  NOTE_LINE_CLASS,
   PAGE_CLASS,
   PAGE_HEADING_CLASS,
   QUIET_BUTTON_CLASS,
 } from '../shared/overlay-class-names.ts'
 import { CloseIcon } from '../shared/overlay-icons.tsx'
+import { ReservedNote } from '../shared/ReservedNote.tsx'
 import type { SpecimenProps } from '../specimen-state.ts'
 
 import { Sparkle } from './Sparkle.tsx'
@@ -28,6 +28,7 @@ import {
   TILES_CLASS,
 } from './suggestion-class-names.ts'
 import {
+  OUTCOME_SENTENCES,
   initialSuggestionState,
   outcomeWords,
   suggestionReducer,
@@ -111,9 +112,11 @@ export default function YesNoSuggestion({
               <span className={BUTTON_WORDS_CLASS}>Ask me again</span>
             </Button>
           </div>
-          <p className={NOTE_LINE_CLASS} role="status">
-            {outcomeWords(state.answer)}
-          </p>
+          {/* The line keeps the room of its longest outcome, so that an answer moves nothing under it */}
+          <ReservedNote
+            sentences={OUTCOME_SENTENCES}
+            words={outcomeWords(state.answer)}
+          />
           <SuggestionKey />
         </div>
       </AppScreen>

@@ -138,7 +138,7 @@ test('one list of controls answers the press: the shade, the ease and the give o
   // Assert
   // The list stands once, with the shade, the ease (of the controls and of what is on them) and the give inside it
   const list =
-    "button, [role='button'], [role='tab'], summary, .pill:not(button *), select.drawn-select, input.drawn-range, [data-blume-search-open], body > a[href='#blume-content'], [data-blume-nav-tree] a, .entry-report, [data-blume-search-dialog] [role='option'], [data-blume-search-miss] a"
+    "button, [role='button'], [role='tab'], summary, .pill:not(button *), select.drawn-select, input.drawn-range, [data-blume-search-open], body > a[href='#blume-content'], [data-blume-nav-tree] a, .entry-report, [data-blume-search-dialog] [role='option'], [data-blume-search-miss] a, [data-home-parts] .home-part-name"
   expect(listsAndRules).toEqual([
     `${list} => &:active`,
     `${list} => &, > *`,

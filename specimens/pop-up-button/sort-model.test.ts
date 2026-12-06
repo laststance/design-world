@@ -1,12 +1,12 @@
 import { expect, test } from 'vitest'
 
 import {
-  editedLabelOf,
+  editedPartsOf,
   initialSortState,
   isSortDirection,
   isSortKeyId,
   keyLabelOf,
-  sizeLabelOf,
+  sizePartsOf,
   sortReducer,
   sortedRows,
 } from './sort-model.ts'
@@ -104,30 +104,33 @@ test('knows the ids of the keys and the directions and no other word', () => {
   expect(directions).toEqual(['ascending', 'descending'])
 })
 
-test('writes sizes under a thousand in kilobytes and above in megabytes, and keeps the number with its unit', () => {
+test('splits a size into its figure and its unit, so that the figures of a column of sizes can be set in boxes of one width', () => {
   // Arrange
-  const small = 420
-  const large = 5200
+  const sizes = [7, 420, 2300, 12400]
 
   // Act
-  const smallLabel = sizeLabelOf(small)
-  const largeLabel = sizeLabelOf(large)
+  const parts = sizes.map((size) => sizePartsOf(size))
 
   // Assert
-  expect(smallLabel).toBe('420\u00a0KB')
-  expect(largeLabel).toBe('5.2\u00a0MB')
+  expect(parts).toEqual([
+    { figure: '7', unit: 'KB' },
+    { figure: '420', unit: 'KB' },
+    { figure: '2.3', unit: 'MB' },
+    { figure: '12.4', unit: 'MB' },
+  ])
 })
 
-test('writes one day in the singular and several in the plural', () => {
+test('splits an age into its figure and its unit, with the singular unit one letter shorter, so that the figure stays in the column of the others', () => {
   // Arrange
-  const one = 1
-  const several = 3
+  const days = [1, 3, 30]
 
   // Act
-  const oneLabel = editedLabelOf(one)
-  const severalLabel = editedLabelOf(several)
+  const parts = days.map((count) => editedPartsOf(count))
 
   // Assert
-  expect(oneLabel).toBe('1\u00a0day ago')
-  expect(severalLabel).toBe('3\u00a0days ago')
+  expect(parts).toEqual([
+    { figure: '1', unit: 'day ago' },
+    { figure: '3', unit: 'days ago' },
+    { figure: '30', unit: 'days ago' },
+  ])
 })

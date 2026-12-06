@@ -146,37 +146,48 @@ export function isSortDirection(value: unknown): value is SortDirection {
   return DIRECTIONS.some((choice) => choice.id === value)
 }
 
-/**
- * Writes a file's size for its row: kilobytes under a thousand, megabytes with one decimal above. A no-break space
- * keeps the number and its unit on one line.
- *
- * @param sizeKb - The size in kilobytes.
- * @returns For example `420 KB` or `5.2 MB`.
- *
- * @example
- * ```ts
- * sizeLabelOf(5200) // => '5.2 MB'
- * ```
- */
-export function sizeLabelOf(sizeKb: number): string {
-  return sizeKb >= 1000
-    ? `${(sizeKb / 1000).toFixed(1)}\u00a0MB`
-    : `${String(sizeKb)}\u00a0KB`
+/** A fact of a row split where a column needs it: the figure that the digits of every row stand under, and its unit. */
+export interface FactParts {
+  /** The figure alone: `420`, `5.2`, `3`. */
+  readonly figure: string
+  /** The unit and what follows it: `KB`, `MB`, `days ago`. */
+  readonly unit: string
 }
 
 /**
- * Writes when a file was last edited, for its row.
+ * Splits a file's size for its row: kilobytes under a thousand, megabytes with one decimal above.
  *
- * @param days - How many days ago.
- * @returns `1 day ago` or `n days ago`, with a no-break space between the number and its unit.
+ * The row draws the figure in a box of its own, right aligned, so that the last digits of every size stand in one
+ * column, and joins the two again with a no-break space (`FileFact`).
+ *
+ * @param sizeKb - The size in kilobytes.
+ * @returns The figure and its unit.
  *
  * @example
  * ```ts
- * editedLabelOf(3) // => '3 days ago'
+ * sizePartsOf(5200) // => { figure: '5.2', unit: 'MB' }
  * ```
  */
-export function editedLabelOf(days: number): string {
-  return `${String(days)}\u00a0${days === 1 ? 'day' : 'days'} ago`
+export function sizePartsOf(sizeKb: number): FactParts {
+  return sizeKb >= 1000
+    ? { figure: (sizeKb / 1000).toFixed(1), unit: 'MB' }
+    : { figure: String(sizeKb), unit: 'KB' }
+}
+
+/**
+ * Splits the time since a file was last edited for its row, so that the row can set the figure in a box of its own
+ * (`1 day ago` and `3 days ago` then keep their figures in one column although the unit is a letter shorter).
+ *
+ * @param days - How many days ago.
+ * @returns The figure and its unit: `day ago` for one, `days ago` for the rest.
+ *
+ * @example
+ * ```ts
+ * editedPartsOf(3) // => { figure: '3', unit: 'days ago' }
+ * ```
+ */
+export function editedPartsOf(days: number): FactParts {
+  return { figure: String(days), unit: days === 1 ? 'day ago' : 'days ago' }
 }
 
 /**

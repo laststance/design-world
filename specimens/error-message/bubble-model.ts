@@ -76,6 +76,32 @@ export function problemWords(value: string, flags: ValidityFlags): string {
 }
 
 /**
+ * Lists every sentence the page's own line can say about an address, for the room the line keeps. The longest of them
+ * holds what the reader typed, so the list is read for the address the fill button types.
+ *
+ * {@link BrowserBubble} reserves the room of them, so that the press on Log in that brings the line moves nothing under it.
+ *
+ * @param typedExample - An address with no @, as the specimen's own fill button types it.
+ * @returns Each sentence of {@link problemWords}, once.
+ *
+ * @example
+ * ```ts
+ * reservedProblemWords('alder.brindle')[0] // => 'Enter your email address.'
+ * ```
+ */
+export function reservedProblemWords(typedExample: string): string[] {
+  const missing = { valueMissing: true, typeMismatch: false }
+  const mismatch = { valueMissing: false, typeMismatch: true }
+  return [
+    problemWords('', missing),
+    problemWords(typedExample, mismatch),
+    problemWords(`${typedExample}@`, mismatch),
+    problemWords(`@${typedExample}`, mismatch),
+    problemWords(`${typedExample}@@${typedExample}`, mismatch),
+  ]
+}
+
+/**
  * Gives the state the specimen starts in.
  *
  * @returns An empty box, nothing asked and nothing said.

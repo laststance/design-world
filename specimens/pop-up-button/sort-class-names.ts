@@ -36,7 +36,33 @@ export const FILE_KEY_CLASS = 'text-neutral-50'
 export const FILE_OTHER_CLASS = 'text-neutral-400'
 
 /** The group of a row's two facts, which stays on one line while the name wraps. */
-export const FILE_FACTS_CLASS = 'flex shrink-0 items-center gap-4 text-right'
+export const FILE_FACTS_CLASS = 'flex shrink-0 items-center gap-4'
+
+/**
+ * The size cell of a row: Geist Mono at 12 px, whose digits all have one width (`tabular-nums`; the document's Albert
+ * Sans has no such feature, so the mono face is what makes the figures of a column line up), in a box of one fixed
+ * width, so that the cell ends at the same place in every row. Its figure is right aligned inside it
+ * ({@link FILE_SIZE_FIGURE_CLASS}). The face is named by `font-family`, not by Tailwind's mono-face utility: in a specimen's
+ * document that utility reads Blume's `--blume-font-mono`, which is the machine's own face (`ui-monospace`).
+ */
+export const FILE_SIZE_CELL_CLASS =
+  'w-16 shrink-0 [font-family:Geist_Mono,ui-monospace,monospace] text-xs whitespace-nowrap tabular-nums'
+
+/** The age cell of a row: the size cell's look in a wider box, for `30 days ago`. */
+export const FILE_AGE_CELL_CLASS =
+  'w-22 shrink-0 [font-family:Geist_Mono,ui-monospace,monospace] text-xs whitespace-nowrap tabular-nums'
+
+/**
+ * The figure of a size, in a box wide enough for `12.4`, right aligned: the last digits of every row stand in one
+ * column, and the unit after it starts at one place.
+ */
+export const FILE_SIZE_FIGURE_CLASS = 'inline-block w-8 text-right'
+
+/**
+ * The figure of an age, in a box wide enough for two digits, right aligned. `1 day ago` has a shorter unit than
+ * `3 days ago`, so the figure and not the whole cell is what is right aligned: its digit stays in the column.
+ */
+export const FILE_AGE_FIGURE_CLASS = 'inline-block w-5 text-right'
 
 /** The pinned look of an item of a sample menu in the state key. */
 export const SAMPLE_ITEM_CLASS =

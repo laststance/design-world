@@ -14,7 +14,10 @@ import { PINNED_SIZED_BUTTON_CLASS } from '../shared/sized-button-class-names.ts
 import { StateKeyList } from '../shared/StateKeyList.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
+import { FileFact } from './FileFact.tsx'
 import {
+  FILE_SIZE_CELL_CLASS,
+  FILE_SIZE_FIGURE_CLASS,
   SAMPLE_BUTTON_CLASS,
   SAMPLE_ITEM_CLASS,
   SAMPLE_ITEM_HIGHLIGHTED_CLASS,
@@ -25,7 +28,7 @@ import {
   DIRECTIONS,
   SORT_KEYS,
   keyLabelOf,
-  sizeLabelOf,
+  sizePartsOf,
   sortedRows,
 } from './sort-model.ts'
 import type { SortDirection, SortKeyId } from './sort-model.ts'
@@ -165,7 +168,11 @@ function SampleRows({
         .map((row) => (
           <p className={SAMPLE_ROW_CLASS} key={row.id}>
             <span>{row.name}</span>
-            <span>{sizeLabelOf(row.sizeKb)}</span>
+            <FileFact
+              cellClass={FILE_SIZE_CELL_CLASS}
+              figureClass={FILE_SIZE_FIGURE_CLASS}
+              parts={sizePartsOf(row.sizeKb)}
+            />
           </p>
         ))}
     </div>

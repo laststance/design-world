@@ -18,11 +18,7 @@ import {
   LIVE_BOX_CLASS,
   TOAST_HOST_CLASS,
 } from './toast-class-names.ts'
-import {
-  EMPTY_LINE_CLASS,
-  ROW_CLASS,
-  TRASH_HEADING_CLASS,
-} from './undo-class-names.ts'
+import { ROW_CLASS, TRASH_HEADING_CLASS } from './undo-class-names.ts'
 import {
   initialUndoState,
   MOVED_DURATION_MS,
@@ -32,6 +28,7 @@ import {
   visibleWorkspaces,
 } from './undo-model.ts'
 import { UndoKey } from './UndoKey.tsx'
+import { UndoRooms } from './UndoRooms.tsx'
 import { UndoToastCard } from './UndoToastCard.tsx'
 import { useToastLifetime } from './use-toast-lifetime.ts'
 
@@ -112,37 +109,38 @@ export default function UndoLinks({
         >
           Workspaces
         </h1>
-        {visible.length === 0 ? (
-          <p className={EMPTY_LINE_CLASS}>Every workspace is in the trash.</p>
-        ) : (
-          <ul className="flex flex-col gap-2">
-            {visible.map((workspace) => (
-              <li className={ROW_CLASS} key={workspace.id}>
-                <span className="font-medium">{workspace.name}</span>
-                <Button
-                  aria-label={`Move to trash: ${workspace.name}`}
-                  className={QUIET_BUTTON_CLASS}
-                  data-specimen-start={
-                    workspace.id === visible[0]?.id ? '' : undefined
-                  }
-                  id={`move-${workspace.id}`}
-                  onClick={() => {
-                    // The row is leaving: the focus goes to its neighbour, or to the heading when none is left
-                    const next = neighbourOf(
-                      visible.map((item) => item.id),
-                      workspace.id,
-                    )
-                    pendingFocusId.current =
-                      next === null ? 'workspaces-heading' : `move-${next}`
-                    dispatch({ type: 'trash', id: workspace.id })
-                  }}
-                >
-                  <span className={BUTTON_WORDS_CLASS}>Move to trash</span>
-                </Button>
-              </li>
-            ))}
-          </ul>
-        )}
+        {/* Each workspace not in the list leaves a dashed room, so that a move to the trash or back moves nothing below */}
+        <ul className="flex flex-col gap-2">
+          {visible.map((workspace) => (
+            <li className={ROW_CLASS} key={workspace.id}>
+              <span className="font-medium">{workspace.name}</span>
+              <Button
+                aria-label={`Move to trash: ${workspace.name}`}
+                className={QUIET_BUTTON_CLASS}
+                data-specimen-start={
+                  workspace.id === visible[0]?.id ? '' : undefined
+                }
+                id={`move-${workspace.id}`}
+                onClick={() => {
+                  // The row is leaving: the focus goes to its neighbour, or to the heading when none is left
+                  const next = neighbourOf(
+                    visible.map((item) => item.id),
+                    workspace.id,
+                  )
+                  pendingFocusId.current =
+                    next === null ? 'workspaces-heading' : `move-${next}`
+                  dispatch({ type: 'trash', id: workspace.id })
+                }}
+              >
+                <span className={BUTTON_WORDS_CLASS}>Move to trash</span>
+              </Button>
+            </li>
+          ))}
+          <UndoRooms
+            count={visible.length}
+            emptyWords="Every workspace is in the trash."
+          />
+        </ul>
         <label className={HOLD_ROW_CLASS}>
           <input
             checked={state.isHeld}
@@ -166,26 +164,26 @@ export default function UndoLinks({
           >
             Trash ({trashed.length})
           </h2>
-          {trashed.length === 0 ? (
-            <p className={EMPTY_LINE_CLASS}>The trash is empty.</p>
-          ) : (
-            <ul className="flex flex-col gap-2">
-              {trashed.map((workspace) => (
-                <li className={ROW_CLASS} key={workspace.id}>
-                  <span className="font-medium">{workspace.name}</span>
-                  <Button
-                    aria-label={`Put back: ${workspace.name}`}
-                    className={QUIET_BUTTON_CLASS}
-                    onClick={() => {
-                      restore(workspace.id)
-                    }}
-                  >
-                    <span className={BUTTON_WORDS_CLASS}>Put back</span>
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          )}
+          <ul className="flex flex-col gap-2">
+            {trashed.map((workspace) => (
+              <li className={ROW_CLASS} key={workspace.id}>
+                <span className="font-medium">{workspace.name}</span>
+                <Button
+                  aria-label={`Put back: ${workspace.name}`}
+                  className={QUIET_BUTTON_CLASS}
+                  onClick={() => {
+                    restore(workspace.id)
+                  }}
+                >
+                  <span className={BUTTON_WORDS_CLASS}>Put back</span>
+                </Button>
+              </li>
+            ))}
+            <UndoRooms
+              count={trashed.length}
+              emptyWords="The trash is empty."
+            />
+          </ul>
         </section>
         <UndoKey />
         <div className={TOAST_HOST_CLASS}>

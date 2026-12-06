@@ -1,7 +1,13 @@
 <main class="os" id="os-top">
   <section class="os-screen" aria-label="Welcome">
     <h1 class="os-line">Make room for your week.</h1>
-    <button class="os-go" type="button" aria-label="Next">
+    <button
+      class="os-go"
+      type="button"
+      aria-label="Next"
+      popovertarget="os-flag"
+      popovertargetaction="show"
+    >
       <svg
         class="os-arrow"
         viewBox="0 0 24 24"
@@ -19,12 +25,23 @@
       </svg>
     </button>
   </section>
+  <p class="os-status" role="status">
+    <span class="os-unanswered"
+      >The arrow is the way on. Press it to hear where it would lead.</span
+    >
+    <span class="os-answered"
+      >A real welcome moves on to its second screen here, and that screen
+      carries a Skip of its own. This page stays on its first screen so that the
+      key below stays in view.</span
+    >
+  </p>
+  <div id="os-flag" popover="manual" aria-hidden="true"></div>
   <section class="os-key" aria-labelledby="os-key-heading">
     <h2 class="os-key-heading" id="os-key-heading">States</h2>
     <p class="os-note">
       Each look of the arrow, held still and named. The arrow above is the live
-      one, and here it does nothing: a real welcome would take the reader on to
-      its next screen.
+      one: press it and the line under the screen answers in words, in place of
+      the second screen that a real welcome would show.
     </p>
     <ul class="os-states">
       <li class="os-state">
@@ -49,8 +66,9 @@
         <div>
           <h3 class="os-state-name">Rest</h3>
           <p class="os-note">
-            One sentence and one arrow. There is no form, no choice and no Skip:
-            the way on is the only control.
+            One sentence and one arrow, with no form and no choice. This first
+            screen has no Skip of its own: once the arrow is pressed, the line
+            under the screen says where a real welcome puts it.
           </p>
         </div>
       </li>
@@ -132,6 +150,38 @@
           <p class="os-note">
             While it is held down the disc is darker than it is under a mouse,
             with or without reduced motion.
+          </p>
+        </div>
+      </li>
+      <li class="os-state">
+        <div class="os-pic is-answered" aria-hidden="true">
+          <span class="os-go">
+            <svg
+              class="os-arrow"
+              viewBox="0 0 24 24"
+              width="22"
+              height="22"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.25"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M4 12h15" />
+              <path d="m13 6 6 6-6 6" />
+            </svg>
+          </span>
+          <span class="os-pic-line"
+            >A real welcome moves on to its second screen here.</span
+          >
+        </div>
+        <div>
+          <h3 class="os-state-name">Press answered</h3>
+          <p class="os-note">
+            After a press the line under the screen swaps its words: a real
+            welcome moves on to its second screen, which carries a Skip of its
+            own, and this page stays on its first so that this key stays in
+            view.
           </p>
         </div>
       </li>
@@ -248,6 +298,40 @@
     flex: none;
   }
 
+  /* The status line: the words that say what the arrow did. It sits under the screen and always keeps its room: both
+     sentences stand in one grid cell and the one that is not read is hidden, so that the page never jumps. The state is
+     held by an invisible popover that the arrow opens (no script). */
+  .os-status {
+    display: grid;
+    padding: 12px 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #e5e5e5;
+  }
+  .os-status > span {
+    grid-area: 1 / 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .os-answered {
+    visibility: hidden;
+  }
+  .os #os-flag {
+    display: none;
+  }
+  .os:has(#os-flag:popover-open) .os-unanswered {
+    visibility: hidden;
+  }
+  .os:has(#os-flag:popover-open) .os-answered {
+    visibility: visible;
+  }
+  .os:has(#os-flag:popover-open) .os-status {
+    border-color: #b99bf0;
+  }
+
   /* The key: each look of the arrow held still, in a card of its own */
   .os-key {
     display: grid;
@@ -293,6 +377,19 @@
     min-height: 5.5rem;
     border-radius: 4px;
     background: #5a2a86;
+  }
+  .os-pic.is-answered {
+    align-content: center;
+    gap: 12px;
+    padding: 12px;
+  }
+  .os-pic-line {
+    max-width: 16rem;
+    text-align: center;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #ffffff;
+    overflow-wrap: anywhere;
   }
 
   @media (prefers-reduced-motion: no-preference) {

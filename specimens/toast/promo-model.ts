@@ -64,6 +64,11 @@ const NOTE_WORDS: Readonly<Record<PromoNote, string>> = {
   back: 'The card is back, and the choice is forgotten.',
 }
 
+/** Every sentence the note line can say, so that the line keeps the room of the longest at the width the page has. */
+export const PROMO_SENTENCES: readonly string[] = Object.values(
+  NOTE_WORDS,
+).filter((words) => words !== '')
+
 /**
  * Says a note in words.
  *

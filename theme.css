@@ -358,7 +358,8 @@ input[type='range'].drawn-range {
    a press eases back and never snaps. The control itself keeps its size, because one that shrank would slip away from
    a press near its edge. The quarter turn of the page tree's chevron (a child of the summary, which Blume turns with
    `rotate`) runs over the same time. A button that takes no focus ("Leave the specimen") is one by its role. A row of
-   the search dialog (a result, an area of its miss state) is one by its place. A row of an index or a tile takes the
+   the search dialog (a result, an area of its miss state) is one by its place, and so is the name of a part on the home
+   page's stage (a link to its entry, which answered a hover and nothing more while it was pressed). A row of an index or a tile takes the
    same shade (their own style sheets). The list of controls stands here once, and the three rules nest in it. A drawn
    range's thumb is no child of the range, so its give is a rule of its own (above). */
 :is(
@@ -374,7 +375,8 @@ input[type='range'].drawn-range {
   [data-blume-nav-tree] a,
   .entry-report,
   [data-blume-search-dialog] [role='option'],
-  [data-blume-search-miss] a
+  [data-blume-search-miss] a,
+  [data-home-parts] .home-part-name
 ) {
   &:active {
     filter: brightness(var(--press-brightness));

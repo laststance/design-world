@@ -136,6 +136,38 @@ for (const part of CHANGEABLE_PARTS) {
   )
 }
 
+// protects=the name of each part (a link to its entry) answers a held press with a look of its own, unlike its hover, for
+// every reader; fails_when=a pressed name looks the same as a hovered one (the review's pr251-mi-1: 0 pixels differed
+// between hover and held press); no_claim=the shade's strength, which the theme's token holds
+for (const part of CHANGEABLE_PARTS) {
+  test(
+    `by mouse a held press on the name of the ${part.name} part looks unlike its hover, under reduced motion too`,
+    { tag: '@desktop' },
+    async ({ page }) => {
+      // Arrange
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      const stage = await openStage(page, 1280)
+      const name = stage.getByRole('link', { name: part.name, exact: true })
+      const box = await name.boundingBox()
+      // A name that is not drawn has no box to press
+      if (box === null) {
+        throw new Error(`The name of the ${part.name} part has no box.`)
+      }
+      const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+      await page.mouse.move(centre.x, centre.y)
+      const hovered = await page.screenshot({ clip: box })
+
+      // Act
+      await page.mouse.down()
+      const pressed = await page.screenshot({ clip: box })
+      await page.mouse.up()
+
+      // Assert
+      expect(pressed.equals(hovered)).toBe(false)
+    },
+  )
+}
+
 // protects=a mouse that leaves a part leaves its caption in place, so that the caption never blanks between two parts;
 // fails_when=the caption goes back to the intro, or to nothing, when the pointer leaves the part; no_claim=only the
 // caption is read, not the pointer's path

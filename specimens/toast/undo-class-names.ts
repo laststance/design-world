@@ -42,9 +42,12 @@ export const ROW_CLASS =
 export const TRASH_HEADING_CLASS =
   'text-base font-semibold text-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white'
 
-/** A line that says a list is empty: dashed, quiet. */
-export const EMPTY_LINE_CLASS =
-  'rounded-lg border border-dashed border-white/20 px-4 py-3 text-sm text-neutral-300'
+/**
+ * The room of a workspace that is not in this list: a dashed box as high as a row (a button of 36 px, or 44 px with a
+ * finger, between a padding of 8 px and a border of 1 px), which holds the words of an empty list in the first one.
+ */
+export const ROOM_CLASS =
+  'flex min-h-[3.625rem] any-pointer-coarse:min-h-[3.875rem] items-center rounded-lg border border-dashed border-white/20 px-4 text-sm text-neutral-300'
 
 /** The sample card of the state key: the same card, smaller. */
 export const SAMPLE_CARD_CLASS =

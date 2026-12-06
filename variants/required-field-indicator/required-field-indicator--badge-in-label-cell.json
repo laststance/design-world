@@ -5,7 +5,7 @@
   "origin": "found",
   "credit": "Made for this site, December 2026, from a design seen in a product",
   "added": "2026-12-06",
-  "keptBecause": "Only the rows that must be filled carry a red Required badge at the edge of the grey label cell, so a column of badges is scannable at a glance, and the optional rows say nothing.",
+  "keptBecause": "Only the rows that must be filled carry a red Required badge in the grey label cell, at its edge beside the box and right after the label when the rows stack on a phone, so a column of badges is scannable at a glance, and the optional rows say nothing.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

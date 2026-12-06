@@ -214,12 +214,42 @@ for (const address of PAGES) {
 test.describe('the sending line under the button', () => {
   const ADDRESS = REACT_PAGES[0]
 
-  test('with reduced motion the sending state shows a dimmed button with its words and says what is being sent, and axe finds nothing in it', async ({
+  test('the plain address arrives waiting for a press: an enabled Place order button and an empty status line, and a click on the button shows Sending your order', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, ADDRESS)
+    const button = page.getByRole('button', { name: 'Place order' })
+    const status = page.getByRole('status')
+
+    // Act
+    const violationsWhileWaiting = await violationsOf(page)
+    const waitingBefore = {
+      isBusy: await button.getAttribute('aria-busy'),
+      isDisabled: await button.getAttribute('aria-disabled'),
+      line: await status.innerText(),
+      isEnabled: await button.isEnabled(),
+    }
+    await button.click()
+
+    // Assert
+    expect(waitingBefore).toEqual({
+      isBusy: null,
+      isDisabled: 'false',
+      line: '',
+      isEnabled: true,
+    })
+    expect(violationsWhileWaiting).toEqual([])
+    await expect(status).toHaveText('Sending your order…')
+    await expect(button).toHaveAttribute('aria-busy', 'true')
+  })
+
+  test('with reduced motion the sending state, which the address asks for with ?state=open, shows a dimmed button with its words and says what is being sent, and axe finds nothing in it', async ({
     page,
   }) => {
     // Arrange
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await openSpecimen(page, ADDRESS)
+    await openSpecimen(page, `${ADDRESS}?state=open`)
 
     // Act
     const button = page.getByRole('button', { name: 'Place order' })

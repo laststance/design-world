@@ -805,3 +805,78 @@ test.describe('all errors at once, per part', () => {
     await phone.close()
   })
 })
+
+/** The two required rows of the badge page, by the id of their box: "Order name" and "Pick-up person". */
+const BADGE_ROW_BOXES = ['rb-order', 'rb-person'] as const
+
+/**
+ * Measures where the Required badge of a row stands against its label: the gap between the label's words and the badge,
+ * and the gap between the badge's right edge and the label cell's right edge.
+ *
+ * @param page - The page with the badge specimen.
+ * @param boxId - The id of the row's box, which its label points at.
+ * @returns `gap`: pixels from the end of the words to the start of the badge; `edge`: pixels from the end of the badge to
+ * the end of the label cell.
+ */
+async function badgeAgainstLabel(
+  page: Page,
+  boxId: string,
+): Promise<{ gap: number; edge: number }> {
+  return page.locator(`label[for="${boxId}"]`).evaluate((cell) => {
+    const words = cell.firstElementChild
+    const badge = cell.querySelector('.rb-badge')
+    // A row without its words or its badge is a fault of the page, not a number to compare
+    if (words === null || badge === null) {
+      throw new Error('The label has no words or no badge.')
+    }
+    return {
+      gap:
+        badge.getBoundingClientRect().left -
+        words.getBoundingClientRect().right,
+      edge:
+        cell.getBoundingClientRect().right -
+        badge.getBoundingClientRect().right,
+    }
+  })
+}
+
+// Under 40rem the rows stack, and the badge follows its label
+for (const width of [342, 390]) {
+  test(`the Required badge stays within 16 px of its label when the rows stack at ${String(width)} px`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width, height: 844 })
+    await openSpecimen(page, BADGE_PAGE)
+
+    // Act
+    const measures = await Promise.all(
+      BADGE_ROW_BOXES.map(async (boxId) => badgeAgainstLabel(page, boxId)),
+    )
+
+    // Assert
+    for (const { gap } of measures) {
+      expect(gap).toBeGreaterThan(0)
+      expect(gap).toBeLessThanOrEqual(16)
+    }
+  })
+}
+
+// From 40rem the label cell is a column beside the box, and the badge stands at the cell's edge
+for (const width of [768, 1280]) {
+  test(`the Required badge stands at the right edge of the label cell beside the box at ${String(width)} px`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width, height: 720 })
+    await openSpecimen(page, BADGE_PAGE)
+
+    // Act
+    const { edge } = await badgeAgainstLabel(page, 'rb-order')
+
+    // Assert
+    // The cell's 16 px of padding and its 1 px rule stand between the badge and the cell's edge
+    expect(edge).toBeGreaterThan(16.5)
+    expect(edge).toBeLessThan(17.5)
+  })
+}

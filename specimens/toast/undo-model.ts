@@ -14,6 +14,9 @@ const WORKSPACES: readonly Workspace[] = [
   { id: 'meadow', name: 'Meadow' },
 ]
 
+/** How many workspaces the page has: the rows of the list and of the trash together, and the rooms that stand for the rest. */
+export const WORKSPACE_COUNT = WORKSPACES.length
+
 /** How long the toast of a move stays, in milliseconds: long enough to reach its two follow-ups. */
 export const MOVED_DURATION_MS = 10_000
 
