@@ -432,19 +432,12 @@ oklch(0.524 0.185 259.8)</pre>
   .sp label.opt:active:not(:has(input:disabled, input[aria-disabled='true'])) {
     filter: brightness(0.82);
   }
-  /* A short piece of code stays whole: it moves to the next line before it breaks in the middle of a name, and breaks
-     only where it is wider than the line itself. */
+  /* A short piece of code stays whole: nowrap, so that it moves to the next line before it breaks in the middle of a name. It is
+     an inline box, not an inline-block: an inline-block set by the words' baseline stood a pixel apart on each machine,
+     and at the top of its line it stood a pixel off the words' baseline on the runner. Its line height is `1`, under the
+     line's (`DESIGN.md`). */
   .sp code.whole {
-    display: inline-block;
-    max-width: 100%;
-    overflow-wrap: anywhere;
-    vertical-align: top;
-    line-height: inherit;
-  }
-  /* A code that stands whole hangs from the top of its line, so that no machine sets its box by the words' baseline; in a
-     note (14px on 19.6px) it stands 1px lower, where the baseline put it. */
-  .sp .note code.whole {
-    position: relative;
-    top: 1px;
+    white-space: nowrap;
+    line-height: 1;
   }
 </style>

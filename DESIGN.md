@@ -1371,12 +1371,15 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
     descent rounds down), and the line was a pixel taller than on the Mac: 14 variants (anchor positioning, APCA,
     aspect ratio box, asymmetric easing, blame view, breakout, colour wheel, counter, em, linear gradient, object fit,
     path bar, picture-in-picture, accessible authentication) failed `tests/site/stills.spec.ts` on the runner for this
-    alone. A short code that stands whole (`code.whole`, an inline-block, a rule of its specimen) that is a box set
-    by the words' baseline stood a pixel apart on each machine: where that failed, the specimen's rule hangs it from the top of
-    its line (`vertical-align: top`, `line-height: inherit`) and moves it down by what the baseline had given
-    (`position: relative; top: 1px` in a note of 14px on 19.6px, 3px in a lead of 16px on 24px). A rule for every
-    `code.whole` in the document put each of them 1 to 3px above the words on 20 pages, which the baseline test of
-    `tests/site/specimen-document.spec.ts` (`readCodeOffsets`) measures. A specimen that sets a line height of its own on a `code` sets one under its line's. Test:
+    alone. A short code that stands whole (`code.whole`, a rule of its specimen) is an inline-block set by the words'
+    baseline in most specimens, and a box set by the baseline stood a pixel apart on each machine. Where that failed
+    (eight specimens: all caps, bidirectional text, outline colour, scrollbar colour, floating navbar, flexbox layout,
+    colour space and path bar) the specimen's rule is an inline box that does not wrap (`white-space: nowrap`,
+    `line-height: 1`): it moves to the next line whole, has no box of its own for the still to read, and stands on the
+    baseline. A code hung from the top of its line (`vertical-align: top`, with the offset the baseline had given) stood
+    1px off the words' baseline on the runner, which the baseline test of `tests/site/specimen-document.spec.ts`
+    (`readCodeOffsets`) measures; a rule for every `code.whole` in the document put each 1 to 3px above the words on 20
+    pages. A specimen that sets a line height of its own on a `code` sets one under its line's. Test:
     `specimens/specimen-document.test.ts` holds the rule of the document and the list of every rule of it that sets a line
     height (a new one fails the test), and
     `tests/site/specimen-document.spec.ts` reads every specimen page for a `code` in a line of words whose line height is
