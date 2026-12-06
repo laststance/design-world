@@ -60,8 +60,19 @@ async function askInDialog(page: Page, question: string): Promise<Locator> {
   await page.keyboard.press('Control+k')
   const dialog = page.getByRole('dialog', { name: 'Search Design World' })
   await dialog.getByRole('combobox').fill(question)
-  await expect(dialog.getByRole('option').first()).toBeVisible()
+  await answerIsShown(dialog)
   return dialog
+}
+
+/**
+ * Waits until the dialog lists the answer to the question typed and no longer the pages it lists for an empty field
+ * ("Popular"): the answer is the group "Results", which stands once the index is built and has ranked the question.
+ *
+ * @param dialog - The search dialog, with a question typed into its field.
+ */
+async function answerIsShown(dialog: Locator): Promise<void> {
+  await expect(dialog.getByRole('group', { name: 'Results' })).toBeVisible()
+  await expect(dialog.getByRole('option').first()).toBeVisible()
 }
 
 /** Waits until the dialog's client has read the meaning file, which it marks in the page's timeline. */
@@ -216,39 +227,36 @@ test.describe('the meaning layer of the search', { tag: '@desktop' }, () => {
     await expect(page).toHaveURL(new RegExp(`${FIRST_BY_MEANING}$`, 'u'))
   })
 
-  test('says "Close in meaning" under a row that no word of the question found and under no other, and that row holds no mark', async ({
+  test('keeps the pages the words found when the file arrives, so that a name typed alone does not list parts that only sound close to it', async ({
     page,
   }) => {
     // Arrange
+    const release = await holdMeaningFile(page)
     await page.goto('/')
-    await page.keyboard.press('Control+k')
-    await meaningIsRead(page)
-    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    const dialog = await askInDialog(page, 'drawer')
+    const wordsRows = await rowsOf(dialog)
 
     // Act
-    await dialog
-      .getByRole('combobox')
-      .fill('grey boxes that shimmer where the content will appear')
-    await expect(dialog.getByRole('option').first()).toBeVisible()
-    const rows = await dialog.getByRole('option').evaluateAll((options) =>
-      options.map((option) => ({
-        marks: option.querySelectorAll('mark').length,
-        reason:
-          option.querySelector('[data-blume-search-meaning]')?.textContent ??
-          '',
-      })),
+    release()
+    await meaningIsRead(page)
+    // The fused list, if it differs, replaces the words' list in the frame after the file is read
+    await page.evaluate(
+      async () => new Promise((resolve) => requestAnimationFrame(resolve)),
     )
+    const fusedRows = await rowsOf(dialog)
 
     // Assert
-    const withReason = rows.filter(({ reason }) => reason !== '')
-    expect(withReason.length).toBeGreaterThan(0)
-    expect(new Set(withReason.map(({ reason }) => reason))).toEqual(
-      new Set(['Close in meaning']),
+    const kept = fusedRows.filter((route) => wordsRows.includes(route))
+    expect(wordsRows).toHaveLength(12)
+    expect(fusedRows).toHaveLength(12)
+    expect(kept.length).toBeGreaterThanOrEqual(10)
+    await expect(dialog.getByRole('option').first()).toHaveAttribute(
+      'href',
+      '/atlas/components/drawer',
     )
-    expect(withReason.every(({ marks }) => marks === 0)).toBe(true)
   })
 
-  test('has no accessibility violation in the dialog with the fused list, rows that say why they are there included', async ({
+  test('has no accessibility violation in the dialog with the fused list, with every row it lists', async ({
     page,
   }) => {
     // Arrange
@@ -259,7 +267,7 @@ test.describe('the meaning layer of the search', { tag: '@desktop' }, () => {
     await dialog
       .getByRole('combobox')
       .fill('grey boxes that shimmer where the content will appear')
-    await expect(dialog.getByRole('option').first()).toBeVisible()
+    await answerIsShown(dialog)
 
     // Act
     const results = await axeResultsOf(page)
@@ -285,3 +293,47 @@ test.describe('the meaning layer of the search', { tag: '@desktop' }, () => {
     await expect(dialog.getByRole('option')).toHaveCount(0)
   })
 })
+
+// The screens that a finger is the reader's pointer on: a phone, which is a mobile browser, and a tablet
+for (const screen of [
+  { name: 'a phone', width: 390, height: 844, isPhone: true },
+  { name: 'a tablet 768 px wide', width: 768, height: 1024, isPhone: false },
+]) {
+  test.describe(`the meaning layer of the search on ${screen.name}`, () => {
+    test.use({
+      viewport: { width: screen.width, height: screen.height },
+      hasTouch: true,
+      isMobile: screen.isPhone,
+    })
+
+    test(`on ${screen.name} a dialog opened by a tap puts the same rows in the fused order when the file arrives, without its box changing`, async ({
+      page,
+    }) => {
+      // Arrange
+      const release = await holdMeaningFile(page)
+      await page.goto('/')
+      await page
+        .locator('[data-blume-header]')
+        .getByRole('button', { name: 'Search' })
+        .tap()
+      const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+      await dialog.getByRole('combobox').fill(SWITCH_QUESTION)
+      await answerIsShown(dialog)
+      const wordsRows = await rowsOf(dialog)
+      const dialogBefore = await dialog.boundingBox()
+
+      // Act
+      release()
+      await expect(dialog.getByRole('option').first()).toHaveAttribute(
+        'href',
+        FIRST_BY_MEANING,
+      )
+      const fusedRows = await rowsOf(dialog)
+
+      // Assert
+      expect(wordsRows[0]).toBe(FIRST_BY_WORDS)
+      expect(fusedRows).toHaveLength(wordsRows.length)
+      expect(await dialog.boundingBox()).toEqual(dialogBefore)
+    })
+  })
+}

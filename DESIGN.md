@@ -339,16 +339,17 @@ field keeps its name, "Search".
   miss is first a word that no field of the entry holds, so a miss is answered by a phrase and not by a rule.
 - **Meaning.** The words answer first and at once. The dialog fetches `search-meaning.bin.gz` beside the index when it
   first opens, once the index is built (no page loads any of it before: a page weighs what it weighed), and when the file
-  has arrived it puts the pages the words found and the entries that are close in meaning in one order: a page's value is
+  has arrived it puts the pages the words found in an order that counts their closeness in meaning too: a page's value is
   0.6 of its words' value (divided by the largest of the question) and 0.4 of the entry's closeness in meaning (the
   mean and the best of the cosines of the question's vector with the entry's three vectors, scaled from 0 at the 20th
-  best entry to 1 at the best). The pages the question names stay first. A question that no word found finds nothing
-  ("the a of an" is still a miss: the layer never answers alone). The list on screen is answered again only if the
+  best entry to 1 at the best). The pages the question names stay first. The layer lists no page that no word of the
+  question found, so every row holds a word of the question and carries a mark: of the 1,835 questions read while
+  tuning, none had its entry in the first twelve by the meaning alone, and the rows that the first design brought in
+  were noise ("drawer" listed a window, a data table and a tree grid below the pages that hold the word). A question
+  that no word found finds nothing ("the a of an" is still a miss: the layer never answers alone). The list on screen is answered again only if the
   reader has not moved in it (an arrow or page key, the wheel, a finger, a press, a pointer that moved onto a row; a row
   that slid under a pointer at rest is no move), and the new list replaces the old in one step, with no empty frame between,
-  so that no row blinks or moves; a query typed after the file has arrived is answered in the fused order at once. A row
-  that no word of the question found, which the meaning put in the list, says so under its title: "Close in meaning"
-  (`[data-blume-search-meaning]`, the excerpt's small grey type), so that no row stands in the list with no reason. The
+  so that no row blinks or moves; a query typed after the file has arrived is answered in the fused order at once. The
   file is 3.3 MB over the wire (the table of word vectors of `potion-multilingual-128M`, cut to the pieces the catalog's
   text uses, in int8, and the entries' vectors; `features/search-meaning/meaning-budget.test.ts` holds the budget at
   4.6 MB), and the model's licence stands beside it and on `/licence`.

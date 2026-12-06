@@ -133,7 +133,7 @@ test('puts the entry that is close in meaning above an entry the words rank high
   const fused = fuseMeaning(words, scores, routes, 12)
 
   // Assert
-  expect(fused.map(({ route }) => route)).toEqual(['/atlas/b', '/atlas/a'])
+  expect(fused).toEqual(['/atlas/b', '/atlas/a'])
 })
 
 test('keeps the page the question names above an entry that is closer in meaning', () => {
@@ -149,13 +149,10 @@ test('keeps the page the question names above an entry that is closer in meaning
   const fused = fuseMeaning(words, scores, routes, 12)
 
   // Assert
-  expect(fused.map(({ route }) => route)).toEqual([
-    '/atlas/named',
-    '/atlas/close',
-  ])
+  expect(fused).toEqual(['/atlas/named', '/atlas/close'])
 })
 
-test('brings in an entry no word found when it is close in meaning, and says that the meaning put it there', () => {
+test('lists no entry that no word found, however close in meaning it is, so that every row holds a word of the question', () => {
   // Arrange
   const routes = ['/atlas/found', '/atlas/unfound']
   const words = [{ route: '/atlas/found', tier: 0, value: 4 }]
@@ -165,10 +162,7 @@ test('brings in an entry no word found when it is close in meaning, and says tha
   const fused = fuseMeaning(words, scores, routes, 12)
 
   // Assert
-  expect(fused).toEqual([
-    { route: '/atlas/found', viaMeaning: false },
-    { route: '/atlas/unfound', viaMeaning: true },
-  ])
+  expect(fused).toEqual(['/atlas/found'])
 })
 
 test('finds nothing for a question that no word found, so that a sentence of little words still meets the miss', () => {
@@ -195,5 +189,5 @@ test('gives back no more pages than the limit', () => {
   const fused = fuseMeaning(words, new Float32Array([0, 0, 0]), routes, 2)
 
   // Assert
-  expect(fused.map(({ route }) => route)).toEqual(['/a', '/b'])
+  expect(fused).toEqual(['/a', '/b'])
 })

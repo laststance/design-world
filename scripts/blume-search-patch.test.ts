@@ -650,10 +650,9 @@ test("Blume's search fuses the words' order with the entries' closeness in meani
   })
 })
 
-test("Blume's search dialog puts the open list in the fused order when the layer arrives only if the reader has not moved in it, replaces it in one step, and says on a row that the meaning put it there", () => {
+test("Blume's search dialog puts the open list in the fused order when the layer arrives only if the reader has not moved in it, and replaces it in one step", () => {
   // Arrange
   const dialog = readFileSync(BLUME_SEARCH_DIALOG, 'utf8')
-  const marks = readFileSync(BLUME_SEARCH_MARKS, 'utf8')
 
   // Act
   const reading = {
@@ -678,10 +677,6 @@ test("Blume's search dialog puts the open list in the fused order when the layer
     refineReplacesTheListInOneStep: dialog.includes(
       '        if (refine) {\n          clearList();\n        }',
     ),
-    rowsSayWhyTheyAreThere: dialog.includes('data-blume-search-meaning>'),
-    hitsCarryTheMark: marks.includes(
-      'viaMeaning: viaMeaning?.has(doc.route) === true,',
-    ),
   }
 
   // Assert
@@ -693,8 +688,6 @@ test("Blume's search dialog puts the open list in the fused order when the layer
     wheelFingerAndPressAreAMove: true,
     aRowSlidingUnderThePointerIsNoMove: true,
     refineReplacesTheListInOneStep: true,
-    rowsSayWhyTheyAreThere: true,
-    hitsCarryTheMark: true,
   })
 })
 

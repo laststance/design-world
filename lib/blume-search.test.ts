@@ -655,7 +655,7 @@ test('puts the entry close in meaning ahead of an entry that the words rank firs
   expect(byMeaning).toEqual(['/things/cat', '/things/dog'])
 })
 
-test('brings in an entry that no word of the question found when its vectors are close to the question', async () => {
+test('lists no entry that no word of the question found, however close its vectors are to the question', async () => {
   // Arrange
   const documents = [
     pageOf('/things/pet-shop', 'Pet shop', ['pet']),
@@ -672,7 +672,7 @@ test('brings in an entry that no word of the question found when its vectors are
   const [routes] = await searchRoutes(documents, ['feline pet'], meaning)
 
   // Assert
-  expect(routes).toEqual(['/things/pet-shop', '/things/tabby'])
+  expect(routes).toEqual(['/things/pet-shop'])
 })
 
 test('finds nothing for a sentence of little words even with the meaning layer, so that the site still says there is no match', async () => {

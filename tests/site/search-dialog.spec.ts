@@ -117,6 +117,14 @@ function cutChipsOf(box: Element): string[] {
     .map((chip) => chip.textContent ?? '')
 }
 
+// The meaning layer arrives some moments after the dialog first opens and puts the list on screen in another order, in
+// one step. The tests below read, measure and press the rows of the answer they have just seen, and a list replaced
+// in the middle of a measure is no fault of the dialog, so the file is held back from all of them. The dialog with the
+// layer, its late arrival included, is held by `search-meaning.spec.ts`, which waits for the file.
+test.beforeEach(async ({ page }) => {
+  await page.route('**/search-meaning.bin.gz', async (route) => route.abort())
+})
+
 test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
   test.use({ viewport: { width: 1280, height: 800 } })
 
