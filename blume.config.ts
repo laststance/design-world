@@ -29,6 +29,7 @@ import {
 } from './features/indexes/index-markdown.ts'
 import { licenceLinksMarkdown } from './features/licence/licence-links.ts'
 import { MEANING_FILE_NAME } from './features/search-meaning/meaning-file.ts'
+import { MEANING_LICENCE_FILE_NAME } from './features/search-meaning/meaning-licence.ts'
 import {
   systemPageMarkdown,
   systemsIndexMarkdown,
@@ -257,6 +258,14 @@ const buildSteps: AstroIntegration = {
         pattern: `/${MEANING_FILE_NAME}`,
         entrypoint: projectFile(
           './features/search-meaning/meaning-endpoint.ts',
+        ),
+        prerender: true,
+      })
+      // The notices of the model that table is cut from, which the licence page links
+      injectRoute({
+        pattern: `/${MEANING_LICENCE_FILE_NAME}`,
+        entrypoint: projectFile(
+          './features/search-meaning/meaning-licence-endpoint.ts',
         ),
         prerender: true,
       })

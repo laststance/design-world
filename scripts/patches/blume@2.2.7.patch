@@ -153,7 +153,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
      import type { SearchFn, SearchHit } from "./search/types.ts";
  
      interface Selectable {
-@@ -268,6 +286,12 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -268,6 +286,15 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
      }
  
      const GRID_COLS = "md:grid-cols-[22rem_minmax(0,1fr)]";
@@ -163,10 +163,13 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
 +    const SETTLE_MS = 150;
 +    // What `search/orama.ts` tells the window once the meaning layer has been read
 +    const MEANING_READY_EVENT = "blume:search-meaning";
++    // How long after a query was asked the meaning layer may still put its list in another order. Later, the reader
++    // (or a screen reader's cursor) is already in the list, and a slow line must not move the rows under them.
++    const REFINE_WINDOW_MS = 1000;
      const ROW_CLASS =
        "flex w-full cursor-pointer items-start gap-2.5 rounded-blume border border-transparent px-2.5 py-2 text-start text-inherit transition-colors hover:no-underline";
      // A transparent border sits on every row so selecting one only recolors it
-@@ -333,6 +357,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -333,6 +360,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        results!: HTMLElement;
        message!: HTMLElement;
        preview!: HTMLElement;
@@ -174,7 +177,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
        searchFn: SearchFn | null = null;
        /** Records settled queries and picked results (search/analytics.ts). */
        tracker!: SearchTracker;
-@@ -348,6 +373,16 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -348,6 +376,18 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        /** The section pill for `activeSection` in the current filter row. */
        activePill: HTMLElement | undefined;
        renderGeneration = 0;
@@ -184,24 +187,30 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
 +      answer: Promise<void> | undefined;
 +      /**
 +       * Whether the reader has moved in the list on screen (a key, the wheel, a
-+       * finger, a pointer that moved onto a row): such a list is never put in
++       * finger, a press, a pointer that moved): such a list is never put in
 +       * another order under them when the meaning layer arrives.
 +       */
 +      didMove = false;
++      /** When the query on screen was asked (`performance.now()`), which starts {@link REFINE_WINDOW_MS}. */
++      askedAt = Number.NEGATIVE_INFINITY;
        /** Monotonic id source for option rows (aria-activedescendant). */
        optionSeq = 0;
        previewOn = true;
-@@ -370,6 +405,19 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -370,6 +410,23 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        version = "";
        allVersions = false;
  
 +      // The meaning layer has been read (`search/orama.ts` tells the window): the list on screen is
-+      // answered again, in the fused order, unless the reader has moved in it, or a newer query waits.
++      // answered again, in the fused order, only while the reader is still in the field (a Tab to a row or a pill
++      // would lose the focus when the rows are replaced), has not moved in the list, asked the query less than
++      // REFINE_WINDOW_MS ago, and no newer query waits.
 +      #onMeaningReady = () => {
 +        if (
 +          this.dialog.open &&
 +          this.input.value.trim() &&
++          document.activeElement === this.input &&
 +          !this.didMove &&
++          performance.now() - this.askedAt <= REFINE_WINDOW_MS &&
 +          this.settleTimer === undefined
 +        ) {
 +          void this.search(true);
@@ -211,7 +220,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
        // Document-level, so it outlives this element unless removed: each
        // client-router swap rebuilds the header (and this element with it), and
        // an orphaned copy would keep toggling a dialog that is no longer in the
-@@ -428,6 +476,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -428,6 +485,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          this.results = this.querySelector("[data-blume-search-results]")!;
          this.message = this.querySelector("[data-blume-search-message]")!;
          this.preview = this.querySelector("[data-blume-search-preview]")!;
@@ -219,7 +228,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
          this.assistantEnabled = this.hasAttribute("data-ask");
          // `search.analytics.queries: false` keeps query text off providers.
          this.tracker = createSearchTracker(track, {
-@@ -505,12 +554,21 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -505,12 +563,32 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          );
  
          document.addEventListener("keydown", this.#onDocumentKeydown);
@@ -230,6 +239,17 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
 +            passive: true,
 +          });
 +        }
++        // So is a pointer that moves over it. A row that slides under a pointer at rest fires mouseenter with no
++        // movement (movementX and movementY are 0 there), and no pointermove that moved.
++        this.grid.addEventListener(
++          "pointermove",
++          (event) => {
++            if (event.movementX !== 0 || event.movementY !== 0) {
++              this.didMove = true;
++            }
++          },
++          { passive: true }
++        );
  
 -        this.input.addEventListener("input", () => this.render());
 +        this.input.addEventListener("input", () => this.settle());
@@ -242,7 +262,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
            this.unlockPageScroll();
            this.tracker.closed();
          });
-@@ -523,6 +581,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -523,6 +601,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
  
        disconnectedCallback() {
          document.removeEventListener("keydown", this.#onDocumentKeydown);
@@ -250,7 +270,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
          this.unlockPageScroll();
        }
  
-@@ -548,6 +607,10 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -548,6 +627,10 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          this.input.select();
          if (!this.loaded) {
            this.loading = true;
@@ -261,7 +281,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
            try {
              this.searchFn = await loadSearchClient();
              // Only latch on success — a transient failure (flaky network
-@@ -564,6 +627,12 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -564,6 +647,12 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            } finally {
              this.loading = false;
            }
@@ -274,7 +294,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
          }
          this.render();
        }
-@@ -576,20 +645,59 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -576,20 +665,59 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          document.documentElement.removeAttribute("data-blume-search-dialog-open");
        }
  
@@ -339,7 +359,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
            }
          } else if (
            (event.key === "j" || event.key === "J") &&
-@@ -605,14 +713,62 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -605,14 +733,63 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          this.message.hidden = !text;
        }
  
@@ -402,12 +422,13 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
 +        };
 +        if (!refine) {
 +          this.didMove = false;
++          this.askedAt = performance.now();
 +          clearList();
 +        }
  
          if (!query) {
            this.renderFilters([]);
-@@ -664,6 +820,10 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -664,6 +841,10 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            return;
          }
  
@@ -418,7 +439,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
          // A section picked for an earlier query can be missing from the new
          // pool — and when the pool has fewer than two sections the pills that
          // would clear it are hidden too, so the stale filter would silently
-@@ -694,7 +854,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -694,7 +875,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
              this.selectables.push(item);
            }
          } else if (!this.assistantEnabled) {
@@ -427,20 +448,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
          }
  
          this.tracker.settled(query, result.hits.length);
-@@ -847,7 +1007,11 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
-         item.el.setAttribute("aria-selected", "false");
-         this.optionSeq += 1;
-         item.el.id = `blume-search-option-${this.optionSeq}`;
--        item.el.addEventListener("mouseenter", () => {
-+        item.el.addEventListener("mouseenter", (event) => {
-+          // A row that slid under a pointer at rest is no move of the reader's
-+          if (event.movementX !== 0 || event.movementY !== 0) {
-+            this.didMove = true;
-+          }
-           this.selectIndex(this.selectables.indexOf(item));
-         });
-         if (item.kind === "ask") {
-@@ -953,7 +1117,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -953,7 +1134,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          const hit = item.hit;
          const query = this.input.value.trim();
          const body = hit.content

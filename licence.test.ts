@@ -62,7 +62,7 @@ test('the licence page gives the text CC BY 4.0 and the code MIT, and lists the 
   expect(page).toContain('\n<LicenceLinks />\n')
 })
 
-test('the licence page names the model of the search’s table and its MIT licence, and the notices of its makers stand beside the table', () => {
+test('the licence page names the model of the search’s table and its MIT licence, and the notices of its makers and the corpus its card names are the text file that the page links', () => {
   // Arrange
   const page = readFileSync('content/licence.mdx', 'utf8')
   const notice = readFileSync(
@@ -75,6 +75,9 @@ test('the licence page names the model of the search’s table and its MIT licen
     pageNamesTheModel: page.includes('potion-multilingual-128M of MinishLab'),
     pageNamesTheMakers: page.includes('BGE-M3 of BAAI'),
     pageNamesTheLicence: page.includes('both are under the MIT licence'),
+    pageSaysWhereTheNoticesAre: page.includes(
+      'are in the text file that the list at the foot of this page links',
+    ),
     noticeHoldsModel2Vec: notice.includes(
       'Copyright (c) 2024 Thomas van Dongen',
     ),
@@ -82,6 +85,8 @@ test('the licence page names the model of the search’s table and its MIT licen
     noticeHoldsTheGrant: notice.includes(
       'Permission is hereby granted, free of charge, to any person obtaining a copy',
     ),
+    noticeNamesTheCorpus:
+      notice.includes('allenai/c4') && notice.includes('ODC-BY 1.0'),
   }
 
   // Assert
@@ -89,9 +94,11 @@ test('the licence page names the model of the search’s table and its MIT licen
     pageNamesTheModel: true,
     pageNamesTheMakers: true,
     pageNamesTheLicence: true,
+    pageSaysWhereTheNoticesAre: true,
     noticeHoldsModel2Vec: true,
     noticeHoldsBgeM3: true,
     noticeHoldsTheGrant: true,
+    noticeNamesTheCorpus: true,
   })
 })
 

@@ -650,7 +650,7 @@ test("Blume's search fuses the words' order with the entries' closeness in meani
   })
 })
 
-test("Blume's search dialog puts the open list in the fused order when the layer arrives only if the reader has not moved in it, and replaces it in one step", () => {
+test("Blume's search dialog puts the open list in the fused order when the layer arrives only while the focus is in the field, the reader has not moved in the list and the query was asked less than a second ago, and replaces it in one step", () => {
   // Arrange
   const dialog = readFileSync(BLUME_SEARCH_DIALOG, 'utf8')
 
@@ -662,8 +662,17 @@ test("Blume's search dialog puts the open list in the fused order when the layer
     namesTheEventAsTheClientDoes: dialog.includes(
       'const MEANING_READY_EVENT = "blume:search-meaning";',
     ),
+    answersAgainOnlyIfTheFocusIsInTheField: dialog.includes(
+      '          document.activeElement === this.input &&\n          !this.didMove &&',
+    ),
     answersAgainOnlyIfNotMoved: dialog.includes(
-      '          !this.didMove &&\n          this.settleTimer === undefined\n        ) {\n          void this.search(true);',
+      '          !this.didMove &&\n          performance.now() - this.askedAt <= REFINE_WINDOW_MS &&\n          this.settleTimer === undefined\n        ) {\n          void this.search(true);',
+    ),
+    theWindowIsASecondFromTheQueryAsked: dialog.includes(
+      'const REFINE_WINDOW_MS = 1000;',
+    ),
+    theQueryAskedIsTimedWhenItIsNotARefine: dialog.includes(
+      '          this.didMove = false;\n          this.askedAt = performance.now();',
     ),
     arrowsAreAMove: dialog.includes(
       '["ArrowDown", "ArrowUp", "PageDown", "PageUp"].includes(event.key)',
@@ -671,8 +680,11 @@ test("Blume's search dialog puts the open list in the fused order when the layer
     wheelFingerAndPressAreAMove: dialog.includes(
       '["wheel", "touchmove", "pointerdown"]',
     ),
-    aRowSlidingUnderThePointerIsNoMove: dialog.includes(
-      'event.movementX !== 0 || event.movementY !== 0',
+    aPointerThatMovedIsAMove: dialog.includes(
+      '"pointermove",\n          (event) => {\n            if (event.movementX !== 0 || event.movementY !== 0) {\n              this.didMove = true;',
+    ),
+    aRowSlidingUnderThePointerIsNoMove: !dialog.includes(
+      '"mouseenter", (event) =>',
     ),
     refineReplacesTheListInOneStep: dialog.includes(
       '        if (refine) {\n          clearList();\n        }',
@@ -683,9 +695,13 @@ test("Blume's search dialog puts the open list in the fused order when the layer
   expect(reading).toEqual({
     listensForTheLayer: true,
     namesTheEventAsTheClientDoes: true,
+    answersAgainOnlyIfTheFocusIsInTheField: true,
     answersAgainOnlyIfNotMoved: true,
+    theWindowIsASecondFromTheQueryAsked: true,
+    theQueryAskedIsTimedWhenItIsNotARefine: true,
     arrowsAreAMove: true,
     wheelFingerAndPressAreAMove: true,
+    aPointerThatMovedIsAMove: true,
     aRowSlidingUnderThePointerIsNoMove: true,
     refineReplacesTheListInOneStep: true,
   })

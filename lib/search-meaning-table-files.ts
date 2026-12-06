@@ -92,3 +92,26 @@ export function readTableFiles(folder: URL = TABLE_FOLDER): MeaningTable {
     ),
   }
 }
+
+/** The file of the notices of the model the table is cut from, which the site serves beside the table's file. */
+const NOTICE_FILE = 'LICENSE-MODEL.txt'
+
+/**
+ * Reads the notices of the model the table is cut from: the MIT licence of the model and of the model it is distilled
+ * from, and the corpus the model's card names.
+ *
+ * The route that serves the notices on the site (`features/search-meaning/meaning-licence-endpoint.ts`) calls it, and
+ * the licence test reads the same text.
+ *
+ * @param folder - Where the table's files stand.
+ * @returns The text of the notice file.
+ * @throws When the file is missing.
+ *
+ * @example
+ * ```ts
+ * readModelNotice().includes('Copyright (c) 2024 Thomas van Dongen') // => true
+ * ```
+ */
+export function readModelNotice(folder: URL = TABLE_FOLDER): string {
+  return readFileSync(new URL(NOTICE_FILE, folder), 'utf8')
+}

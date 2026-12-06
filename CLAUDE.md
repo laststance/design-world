@@ -91,17 +91,22 @@ A reference site about interface design for developers who build UI with a codin
   when the dialog first opens, and it grows with each entry. An upgrade of Blume needs it made anew;
   `lib/blume-search.test.ts` and `scripts/blume-search-patch.test.ts` fail without it.
 - Round 7 (2026-12-06, issues #204 and #304) adds a meaning layer beside the words: a static table of word vectors
-  (`minishlab/potion-multilingual-128M`, Model2Vec, MIT, distilled from BAAI/bge-m3, MIT; its licence stands beside the
-  table and on `/licence`), cut to the 12,641 pieces that the catalog's text uses, in int8 (`features/search-meaning/data/`,
+  (`minishlab/potion-multilingual-128M`, Model2Vec, MIT, distilled from BAAI/bge-m3, MIT; its notices, with the corpus its card names
+  (allenai/c4, ODC-BY), are served at `/search-meaning-licence.txt` and linked as a row of `/licence`), cut to the 12,641 pieces that the catalog's text uses, in int8 (`features/search-meaning/data/`,
   3.5 MB; `pnpm meaning:make` makes it, in 7 s and 1 GB, the same bytes on every run, from a model fetched once into a
-  cache outside the repository and checked against the hash in `lib/search-meaning-model-files.ts`). The build, not
+  cache outside the repository, from one fixed revision of the model's repository and checked against the hash in
+  `lib/search-meaning-model-files.ts`). The committed table is made from the catalog of its day: a remake today keeps
+  12,642 pieces and not 12,641 (#306 added "pictured"), and only the entries' vectors, which the build makes, follow the
+  catalog at once. The build, not
   the maker, embeds each entry from that table and the catalog into three vectors (names, definition and Used for; title
   and English phrases; Japanese phrases: `lib/search-meaning-entry-texts.ts`), so that a change of an entry needs no run
   of the maker, and writes the file `search-meaning.bin.gz` (3,345,214 bytes over the wire, gzipped by the build because
   Vercel's CDN compresses text types only; `features/search-meaning/`, the route injected by `blume.config.ts`). The
   dialog fetches it when it first opens, once the index is built, and no page asks for it before (`tests/site/search-meaning.spec.ts`
   counts the requests): the words answer at once, and when the file is in the list on screen is answered again in one step
-  only if the reader has not moved in it. The patch holds the tokenizer (a Unigram Viterbi, equal to the model's own on 142
+  only while the focus is in the field, the reader has not moved in it (a `pointermove` that moved counts; the `mouseenter`
+  of a row that slid under a pointer at rest does not, since its `movementX` is 0) and the question was asked less than a
+  second ago (`REFINE_WINDOW_MS`), the four guards of `DESIGN.md` "Search". The patch holds the tokenizer (a Unigram Viterbi, equal to the model's own on 142
   sentences of the catalog, English and Japanese: `features/search-meaning/tokenizer.test.ts`), the mean, and the fusion
   (`src/search/meaning.ts`): a page's value is 0.6 of its words' value (over the largest of the question) and 0.4 of the
   entry's closeness in meaning (the mean and the best of its three cosines, from 0 at the 20th best entry to 1 at the
@@ -109,7 +114,9 @@ A reference site about interface design for developers who build UI with a codin
   and lists no other: the first design also brought in the entries that no word found, and none of the 1,835 read
   questions had its entry in the first twelve that way, while 824 such rows stood in the first twelve ("drawer" listed a
   window and a data table below the pages that hold the word), so they were taken out, which moved no read question and
-  gained one in the first twelve. A question the words find nothing for finds nothing ("the a of an" stays a miss). The
+  gained one in the first twelve. A page that is no entry (a decision, a pick, a system, an exhibition) has no vector, so the
+  fusion can only move it down: asked by its own description, 3 of 22 such pages fell by one or two places (1 to 2, 1 to 2,
+  1 to 3) and none rose, and no question set measures them (a review of #350 counted 3 of 29; #353). A question the words find nothing for finds nothing ("the a of an" stays a miss). The
   file is read by Node as by the browser (`lib/search-meaning.ts`), so `pnpm search:dev` ranks as a reader's browser does
   (`--words` ranks by the words alone). Read sets, first three, on the content of 2026-12-06 (461 entries): 1634 to 1678 of
   1835 (89.0 % to 91.4 %), English 806 to 835 of 902, Japanese 828 to 843 of 933, no group lower (dev 453 to 464, fresh 322

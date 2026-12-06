@@ -342,17 +342,29 @@ field keeps its name, "Search".
   has arrived it puts the pages the words found in an order that counts their closeness in meaning too: a page's value is
   0.6 of its words' value (divided by the largest of the question) and 0.4 of the entry's closeness in meaning (the
   mean and the best of the cosines of the question's vector with the entry's three vectors, scaled from 0 at the 20th
-  best entry to 1 at the best). The pages the question names stay first. The layer lists no page that no word of the
-  question found, so every row holds a word of the question and carries a mark: of the 1,835 questions read while
-  tuning, none had its entry in the first twelve by the meaning alone, and the rows that the first design brought in
-  were noise ("drawer" listed a window, a data table and a tree grid below the pages that hold the word). A question
-  that no word found finds nothing ("the a of an" is still a miss: the layer never answers alone). The list on screen is answered again only if the
-  reader has not moved in it (an arrow or page key, the wheel, a finger, a press, a pointer that moved onto a row; a row
-  that slid under a pointer at rest is no move), and the new list replaces the old in one step, with no empty frame between,
-  so that no row blinks or moves; a query typed after the file has arrived is answered in the fused order at once. The
-  file is 3.3 MB over the wire (the table of word vectors of `potion-multilingual-128M`, cut to the pieces the catalog's
-  text uses, in int8, and the entries' vectors; `features/search-meaning/meaning-budget.test.ts` holds the budget at
-  4.6 MB), and the model's licence stands beside it and on `/licence`.
+  best entry to 1 at the best; a page that is no entry has no vector and scores 0, so the fusion can only move it
+  down). The pages the question names stay first. The layer lists no page that no word of the question found: of the
+  1,835 questions read while tuning, none had its entry in the first twelve by the meaning alone, and the rows that the
+  first design brought in were noise ("drawer" listed a window, a data table and a tree grid below the pages that hold
+  the word). A question that no word found finds nothing ("the a of an" is still a miss: the layer never answers
+  alone). The list on screen is put in the fused order when the file arrives only while all four guards hold, and the
+  new list replaces the old in one step, with no empty frame between, so that no row blinks or moves:
+  1. the focus is in the field (`document.activeElement` is the input): a Tab to a row or to a pill puts the focus
+     inside the list, and replacing the rows would drop it to the page;
+  2. the reader has not moved in the list: an arrow or page key, the wheel, a finger, a press, or a `pointermove` over
+     the list that moved (`movementX` or `movementY` is not 0). A row that slides under a pointer at rest fires
+     `mouseenter` with no movement and no such `pointermove`, so it is no move, and a pointer that moved onto a row
+     before the file arrived keeps that row under it;
+  3. the question was asked less than a second ago (`REFINE_WINDOW_MS`, 1000, read from `performance.now()`): later the
+     reader, or a screen reader's cursor, is already in the list, and a slow line must not move the rows under them;
+  4. no newer query waits for the field to rest.
+
+  A list that one guard keeps stays as the words made it, and a question typed after the file has arrived is answered in
+  the fused order at once. The file is 3.3 MB over the wire (the table of word vectors of `potion-multilingual-128M`,
+  cut to the pieces the catalog's text uses, in int8, and the entries' vectors; `features/search-meaning/meaning-budget.test.ts`
+  holds the budget at 4.6 MB). The notices that the model's licence asks for, and the corpus its card names, are served
+  at `/search-meaning-licence.txt` and linked as a row of `/licence`.
+
 - **Marks.** A mark stands on a whole word that the index matched, in white (`--fg`) on `--line-2` (11.4:1): never on
   a little word of a question ("the", "a", "in", "that"), never on a direction or a joining word the index reads
   ("on", "off", "up", "out", "over", "to", "one", "something", "between", "after"; a word still being typed that

@@ -1,8 +1,14 @@
-The table in this folder (`table.i8`, `scales.f32`, `pieces.tsv`) is cut from the static embedding model
-potion-multilingual-128M of MinishLab (https://huggingface.co/minishlab/potion-multilingual-128M), made with Model2Vec
-(https://github.com/MinishLab/model2vec) and distilled from BAAI/bge-m3 (https://huggingface.co/BAAI/bge-m3). The model
-keeps only the pieces of the site's own text, and its vectors are taken to int8 (`pnpm meaning:make`). Model2Vec and
-BGE-M3 are published under the MIT licence; their notices follow, as the licence asks.
+The table of the search's meaning layer (`table.i8`, `scales.f32` and `pieces.tsv` in the repository, and the vectors
+of the file `/search-meaning.bin.gz` that the site serves) is cut from the static embedding model
+potion-multilingual-128M of MinishLab (https://huggingface.co/minishlab/potion-multilingual-128M, revision
+73908c3438cf03b6a01bcb9611d62b23d0726f08), made with Model2Vec (https://github.com/MinishLab/model2vec) and distilled
+from BAAI/bge-m3 (https://huggingface.co/BAAI/bge-m3). The cut keeps only the pieces of the site's own text, and its
+vectors are taken to int8 (`pnpm meaning:make`). Model2Vec and BGE-M3 are published under the MIT licence; their notices
+follow, as the licence asks.
+
+The model's card says that it was trained on all the languages of the C4 dataset (allenai/c4,
+https://huggingface.co/datasets/allenai/c4), which is published under ODC-BY 1.0 (the Open Data Commons Attribution
+License). The table holds the model's numbers and the pieces of its vocabulary, and no document of that corpus.
 
 The site's own licences are not changed by this: the code stays under the MIT licence of `LICENSE`, the content under
 `LICENSE-CONTENT`.
