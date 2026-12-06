@@ -249,6 +249,7 @@ test('an older release opens over 200 ms: its height rises through more than two
   // and read on its timeline: it is read on the frames the machine draws, and a reading in which the machine itself stalled
   // (a gap of more than 50 ms between two frames) says nothing of the page, and is made again with the release closed
   let reading = await readOpeningFold(page)
+  // Another reading, with the release closed again, for as long as the last one has a stall in it
   for (
     let attempt = 1;
     attempt < FOLD_READINGS && reading.widestGapMs > MOST_STALL_MS;
