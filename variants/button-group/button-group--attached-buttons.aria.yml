@@ -1,6 +1,4 @@
 - main:
-  - heading "Button group" [level=1]
-  - paragraph: "Related buttons set flush against each other: shared edges, rounded outer corners only. Nothing stays pressed, and each button keeps its own Tab stop."
   - heading "Rest, horizontal" [level=2]
   - paragraph: Three actions on one file. The group has a name and every member is a native button.
   - group "File actions":

@@ -1,6 +1,4 @@
 - main:
-  - heading "Scroll view" [level=1]
-  - paragraph: "A scroll view is a box that shows part of content that is larger than the box. Scroll each one with a wheel, a finger or the arrow keys: Tab to a box first, then press the Up, Down, Page Down, Home or End key."
   - heading "Overflowing" [level=2]
   - region "Packing notes, overflowing":
     - paragraph: 1. Tent and sleeping bags

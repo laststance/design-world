@@ -1,9 +1,4 @@
 - main:
-  - heading "Color harmonization" [level=1]
-  - paragraph:
-    - text: Nudging an outside colour's hue a short way toward the scheme's own hue, so that a fixed brand, partner or status colour sits inside a generated palette without looking imported. Only hue moves, by half the gap and never more than 15 degrees. This page rotates an
-    - code: oklch
-    - text: hue. Pick the hue the scheme was generated from.
   - group "The scheme's seed hue":
     - text: The scheme's seed hue
     - radio "Blue, 260" [checked]

@@ -1,6 +1,4 @@
 - main:
-  - 'heading "Adaptive layout: expanded window" [level=1]'
-  - paragraph: The same Bench Notes app drawn for an expanded window, a desktop or a tablet held wide. The rail becomes a sidebar with labels, and a third pane shows related notes next to the list and the note.
   - 'heading "Try it: open a note" [level=2]'
   - group "Open note":
     - text: Open note

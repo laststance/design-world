@@ -1,6 +1,4 @@
 - main:
-  - heading "Ornament" [level=1]
-  - paragraph: "A bar or panel of controls that floats just outside the edge of a window, slightly in front of it and attached to it. It moves with the window and leaves the content area whole. It is drawn here as a flat picture: the window, and the ornament standing off its edge."
   - heading "Bottom edge" [level=2]
   - paragraph: The controls hang under the window, not inside it. A gap and a soft shadow show that the bar floats in front.
   - paragraph: Evening set

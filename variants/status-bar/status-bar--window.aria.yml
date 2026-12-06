@@ -1,6 +1,4 @@
 - main:
-  - 'heading "Status bar: a window''s bottom strip" [level=1]'
-  - paragraph: "A thin strip under the file list that only reports: how many items, how many are selected, how much room is left. The path bar above it is the part that moves you."
   - heading "Nothing selected" [level=2]
   - paragraph: Projects
   - list:

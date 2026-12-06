@@ -1,6 +1,4 @@
 - main:
-  - heading "Glass window frame" [level=1]
-  - paragraph: A see-through glass frame with a diagonal shine and glowing caption buttons, around solid content.
   - heading "Rest" [level=2]
   - paragraph: "One work window: glass frame, solid content."
   - text: Invoice 1041 Draft Client

@@ -1,6 +1,4 @@
 - main:
-  - heading "Pop-up button" [level=1]
-  - paragraph: A button that shows the current choice. Press it to open the list of values.
   - heading "Closed" [level=2]
   - paragraph: The button shows the current value. The two small arrows say it opens a list. Press it to open.
   - group: In progress

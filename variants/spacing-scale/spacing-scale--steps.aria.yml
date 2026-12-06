@@ -1,6 +1,4 @@
 - main:
-  - heading "Spacing scale" [level=1]
-  - paragraph: A short list of named gaps, each a whole multiple of one base unit. Pick the base unit and read every step as a bar and as pixels, then spend the steps on a card.
   - heading "The scale, bars drawn at true size" [level=2]
   - group "Base unit":
     - text: Base unit

@@ -1,6 +1,4 @@
 - main:
-  - heading "Linear gradient angles" [level=1]
-  - paragraph: The same two colors at three angles. Choose an angle below to see it large.
   - heading "0deg" [level=2]
   - img "Gradient at 0 degrees, from dark blue to light blue"
   - paragraph: 0deg runs from the bottom to the top.

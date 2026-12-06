@@ -1,6 +1,4 @@
 - main:
-  - heading "Padding" [level=1]
-  - paragraph: Padding is the space between a box's content and its border. It takes the box's own background. The amber ring is the padding.
   - heading "0" [level=2]
   - paragraph:
     - code: "padding: 0"

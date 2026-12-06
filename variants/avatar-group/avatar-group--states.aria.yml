@@ -1,6 +1,4 @@
 - main:
-  - heading "Avatar group" [level=1]
-  - paragraph: Overlapping faces show who is on something in a few pixels of width. The last circle counts the rest.
   - heading "Rest" [level=2]
   - paragraph: Project Apollo, 7 collaborators. Four faces and a +3 chip. Press the chip to open the names.
   - group "7 collaborators":
@@ -30,7 +28,7 @@
         - listitem: Sol P. Design
         - listitem: Tam R. Finance
   - heading "Separation ring" [level=2]
-  - paragraph: A ring in the surface color keeps same-colored faces apart. Without it they merge.
+  - paragraph: A ring in the surface colour keeps same-coloured faces apart. Without it they merge.
   - list:
     - listitem: With ring
     - listitem: No ring

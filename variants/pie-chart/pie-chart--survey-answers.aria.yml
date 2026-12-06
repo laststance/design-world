@@ -1,6 +1,4 @@
 - main:
-  - heading "Pie chart" [level=1]
-  - paragraph: One circle cut into slices, each slice the share of one answer. Point at a slice or a row, press one to pull it out, and read the same numbers in the table.
   - heading "Live pie with a legend table" [level=2]
   - paragraph: "Survey of 100 people: how did you get to the library today? Press a slice, or a row of the table, or Tab to the table and use the arrow keys. The values are also in the table, so the colours are never the only way to read it."
   - group "Pick a slice to pull it out of the pie":

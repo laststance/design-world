@@ -1,6 +1,4 @@
 - main:
-  - heading "Ascender" [level=1]
-  - paragraph: The part of a lowercase letter such as b, d or h that rises above the x-height. Every vertical measure of a typeface is counted from the baseline, and the ascender line is the one that the tallest lowercase strokes reach.
   - heading "Where the ascender line stands" [level=2]
   - img "The letters b, h and p drawn large, with ruler lines at the ascender line, the cap height, the x-height, the baseline and the descender line": bhp ascender cap height x-height baseline descender
   - paragraph: "The stems of b and h climb past the x-height line to the ascender line. The p has no ascender: its bowl stops at the x-height and its stem hangs below the baseline as a descender. In this face the ascender line stands at 0.72 em above the baseline."

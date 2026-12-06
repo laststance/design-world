@@ -1,9 +1,4 @@
 - main:
-  - heading "Scrollbar color" [level=1]
-  - paragraph:
-    - text: The thumb and track colours of a scrollbar. A page can set the pair itself with
-    - code: scrollbar-color
-    - text: ", or declare a colour scheme and let the browser draw a bar to match. Each scroller below is a live region; the strip beside it is a drawing of the colours that apply to it."
   - heading "Light scheme on a dark panel" [level=2]
   - region "Notes list with a light platform bar":
     - paragraph: Morning notes

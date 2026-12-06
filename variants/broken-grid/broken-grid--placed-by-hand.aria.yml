@@ -1,6 +1,4 @@
 - main:
-  - heading "Placed by hand" [level=1]
-  - paragraph: "No grid: each element has its own position, turn, size and layer, like pieces pinned to a board. The source order stays the reading order."
   - heading "A board of pinned pieces" [level=2]
   - paragraph: "Mixed shapes, turned and overlapping. Switch on the numbers to see the order a screen reader and the Tab key follow: it is the order of the source, not of the picture."
   - group "Reading order":

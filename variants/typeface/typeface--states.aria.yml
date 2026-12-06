@@ -1,6 +1,4 @@
 - main:
-  - heading "Typeface" [level=1]
-  - paragraph: The overall look of the letters. The same words take a different voice in each family.
   - heading "Serif" [level=2]
   - paragraph:
     - code: "font-family: ui-serif, Georgia, serif"

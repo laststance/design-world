@@ -1,6 +1,4 @@
 - main:
-  - heading "Window" [level=1]
-  - paragraph: A frame with a title bar, three window buttons and content, shown in five states.
   - heading "Active and inactive" [level=2]
   - paragraph: The front window has coloured dots and the word Active. The one behind is quieter. Pick which is in front.
   - group "Window in front":

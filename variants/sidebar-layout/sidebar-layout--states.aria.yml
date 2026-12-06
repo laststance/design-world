@@ -1,6 +1,4 @@
 - main:
-  - heading "Sidebar layout" [level=1]
-  - paragraph: A narrow column of navigation beside the main content. The amber part is the sidebar. On a small window it turns into a menu. Below the drawings, a live page follows the real window width.
   - heading "At 1280 px" [level=2]
   - paragraph: 12rem sidebar Full names beside the content.
   - heading "At 768 px" [level=2]

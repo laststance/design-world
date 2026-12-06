@@ -1,6 +1,4 @@
 - main:
-  - heading "Bottom navigation bar" [level=1]
-  - paragraph: A row of three to five top-level places at the bottom of a phone screen, in reach of the thumb. Each phone below is a drawing with a real, working bar.
   - heading "3 items" [level=2]
   - paragraph: Three top-level places. The current one has a filled pill, a bold label and aria-current.
   - navigation "Main, 3 items":

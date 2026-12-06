@@ -1,6 +1,4 @@
 - main:
-  - 'heading "HUD panel: settings in a sectioned menu" [level=1]'
-  - paragraph: A settings button on a floating bar opens a menu split into labelled sections. Sliders sit inside the menu, with no submenu.
   - heading "Rest" [level=2]
   - paragraph: "Press the settings button: a menu opens above the bar, in sections, with check items and sliders in it. A real menu would close after each choice; here it stays open so each item can be seen. Stop ends the session and becomes Start; the transcript button shows the last lines under the bar."
   - group "Cueboard bar, menu open":

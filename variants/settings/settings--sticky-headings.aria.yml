@@ -1,6 +1,4 @@
 - main:
-  - 'heading "Settings: one list with sticky headings" [level=1]'
-  - paragraph: All sections of a small settings window stand in one scrolling list. Each section heading sticks to the top while its rows pass under it.
   - heading "Rest" [level=2]
   - paragraph: "Every section stands in one list. Scroll it: the heading of the section in view stays at the top, so the reader always knows where they are. Tab through the switches to see the list follow."
   - group "Fernbook settings, one list":

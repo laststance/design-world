@@ -1,6 +1,4 @@
 - main:
-  - heading "Scrim" [level=1]
-  - paragraph: A see-through dark layer laid over what is behind. It lowers the background so the layer above stays easy to read.
   - heading "Rest, behind a dialog" [level=2]
   - paragraph: The scrim dims the page and blocks the pointer. Click the dark area or Cancel to close, or untick the box. It dims and blocks; it does not trap the keyboard.
   - checkbox "Dialog open Close the dialog Cancel" [checked]

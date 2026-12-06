@@ -1,6 +1,4 @@
 - main:
-  - heading "Banner" [level=1]
-  - paragraph: A full-width strip at the top of a page or section. It sits in the page flow, so it pushes the content down. Each cell shows a small page under its banner.
   - heading "Information" [level=2]
   - paragraph:
     - strong: Information

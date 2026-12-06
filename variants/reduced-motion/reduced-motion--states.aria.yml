@@ -1,6 +1,4 @@
 - main:
-  - heading "Reduced motion" [level=1]
-  - paragraph: Some people ask their system for less movement. A page reads that and shows the end state at once. Both versions are drawn here, side by side.
   - heading "Your setting" [level=2]
   - paragraph: If your system allows motion, the first dot below slides.
   - paragraph: If your system asks for reduced motion, the first dot below jumps.

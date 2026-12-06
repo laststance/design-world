@@ -1,6 +1,4 @@
 - main:
-  - heading "Insertion caret" [level=1]
-  - paragraph: The thin line where the next typed letter goes. Click into a real field to see the browser's own caret. The drawn lines show the same states on a phone.
   - checkbox "Play the drawn blinking caret"
   - text: Play the drawn blinking caret
   - heading "Blinking" [level=2]

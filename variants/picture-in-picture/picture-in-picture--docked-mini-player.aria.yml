@@ -1,6 +1,4 @@
 - main:
-  - heading "Picture in picture" [level=1]
-  - paragraph: A small window that stays on top in a corner and keeps a video visible while the reader works somewhere else. The drawings here use a gradient and a play glyph in place of a real video.
   - 'heading "Without it: the video scrolls away" [level=2]'
   - group "An article scrolled past its video"
   - paragraph: The reader scrolled down to the text. Only the bottom edge of the video is left on screen, and the picture is lost.

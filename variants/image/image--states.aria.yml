@@ -1,6 +1,4 @@
 - main:
-  - heading "Image" [level=1]
-  - paragraph: "One picture in six states: loaded, loading, broken, with a caption, rounded and zoomable. The pictures are drawn with CSS."
   - checkbox "Play"
   - text: Play
   - heading "Loaded" [level=2]

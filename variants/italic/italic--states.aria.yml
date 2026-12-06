@@ -1,6 +1,4 @@
 - main:
-  - heading "Italic" [level=1]
-  - paragraph: Three slants of one serif line. Italic has its own letter shapes; oblique only leans the upright ones.
   - heading "Upright" [level=2]
   - paragraph: "font-style: normal"
   - paragraph: Send the final draft today.

@@ -1,6 +1,4 @@
 - main:
-  - heading "Keyframe animation" [level=1]
-  - paragraph: A keyframe animation sets styles at named points in time, then plays them. Three points are shown, then you can play them.
   - heading "0%" [level=2]
   - paragraph: x 0% scale 1 opacity 1
   - paragraph: The first keyframe. Where the dot rests.

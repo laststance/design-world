@@ -1,6 +1,4 @@
 - main:
-  - heading "Soft extruded surface" [level=1]
-  - paragraph: Every control is pushed up out of one matte surface or pressed into it. Only a pair of soft shadows shows the shape.
   - heading "Rest" [level=2]
   - paragraph: "One work screen: card, field, switch, progress bar, button, all one colour."
   - text: Invoice 1041 Draft Client

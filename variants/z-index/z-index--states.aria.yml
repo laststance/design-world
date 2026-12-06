@@ -1,6 +1,4 @@
 - main:
-  - heading "Z-index" [level=1]
-  - paragraph: Which of two overlapping boxes is drawn on top. A bigger number wins, but only against boxes in the same stacking context, and that is where most of the surprises come from.
   - 'heading "Without z-index: the later box wins" [level=2]'
   - 'group "Three overlapping boxes with no z-index: the Header covers the Menu and the Menu covers the Overlay"': Overlay z auto Menu z auto Header z auto
   - paragraph: Three positioned boxes overlap, written in the order Overlay, Menu, Header. With no z-index the order of the source decides, so the Header ends up on top and the Menu is half hidden under it.

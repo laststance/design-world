@@ -1,18 +1,16 @@
 - main:
-  - heading "Profile page" [level=1]
-  - paragraph: The same made-up profile at three widths, with each region named. Press Follow to flip it.
   - heading "At 390 px" [level=2]
-  - paragraph: "One centered column: photo, name and bio, counts, Follow, then one column of posts."
+  - paragraph: "One centred column: photo, name and bio, counts, Follow, then one column of posts."
   - text: Photo Name and short bio 12 posts 8 following 30 followers
-  - checkbox "Following"
-  - text: Following Post 1 Post 2 Post 3
+  - checkbox "Follow"
+  - text: Follow Post 1 Post 2 Post 3
   - heading "At 768 px" [level=2]
   - paragraph: Photo beside the name, counts below, then two columns of posts.
   - text: Photo Name and short bio 12 posts 8 following 30 followers
-  - checkbox "Following"
-  - text: Following Post 1 Post 2 Post 3 Post 4
+  - checkbox "Follow"
+  - text: Follow Post 1 Post 2 Post 3 Post 4
   - heading "At 1280 px" [level=2]
   - paragraph: Identity in a side column, three columns of posts beside it.
   - text: Photo Name and short bio 12 posts 8 following 30 followers
-  - checkbox "Following"
-  - text: Following Post 1 Post 2 Post 3 Post 4 Post 5 Post 6
+  - checkbox "Follow"
+  - text: Follow Post 1 Post 2 Post 3 Post 4 Post 5 Post 6

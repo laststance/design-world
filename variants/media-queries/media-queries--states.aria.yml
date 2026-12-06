@@ -1,6 +1,4 @@
 - main:
-  - heading "Media queries" [level=1]
-  - paragraph: The same page in three frames. Under each frame is the rule that picks its layout. A real media query marks the frame that matches your window.
   - paragraph:
     - text: "Your window now:"
     - strong: wide, 1024 px or more

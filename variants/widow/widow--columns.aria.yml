@@ -1,9 +1,4 @@
 - main:
-  - heading "Widow" [level=1]
-  - paragraph:
-    - text: The short last line of a paragraph, often a single word, stranded at the top of the next column or page. Other books swap this word with orphan; this page follows its sources. The column samples are drawn by hand, because browsers differ in how far they honour
-    - code: widows
-    - text: .
   - 'heading "widows: 1, a lone last line" [level=2]'
   - paragraph: Rain stopped at six and the street slept.
   - paragraph: The kettle clicked off and the whole kitchen smelled of

@@ -1,6 +1,4 @@
 - main:
-  - heading "Combo button" [level=1]
-  - paragraph: "A button in two parts: the main part runs the default action, and the arrow part opens a menu of variants."
   - checkbox "Play"
   - text: Play
   - heading "Rest" [level=2]

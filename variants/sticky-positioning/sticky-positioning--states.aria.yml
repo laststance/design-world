@@ -1,6 +1,4 @@
 - main:
-  - heading "Sticky positioning" [level=1]
-  - paragraph: A sticky heading scrolls with its box until it reaches the top edge, then stays there. Scroll the boxes at the end to see it.
   - heading "Before threshold" [level=2]
   - paragraph: Scrolled 0 px. The heading sits in its normal place and moves with the rows.
   - heading "Stuck" [level=2]

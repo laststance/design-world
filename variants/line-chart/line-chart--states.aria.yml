@@ -1,6 +1,4 @@
 - main:
-  - heading "Line chart" [level=1]
-  - paragraph: One made-up series of paid invoices over five weeks, drawn eight ways. Hover a point or Tab to it to read its value.
   - heading "Default" [level=2]
   - paragraph: One line through five weekly values, with a baseline.
   - 'img "Line chart of invoices paid per week: 4, 6, 5, 9, 10"'

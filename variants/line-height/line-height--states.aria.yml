@@ -1,6 +1,4 @@
 - main:
-  - heading "Line height" [level=1]
-  - paragraph: The gap from one line of text to the next. One sentence is set four times; each blue band is one line box.
   - heading "1.0 tight" [level=2]
   - paragraph:
     - code: "line-height: 1.0"

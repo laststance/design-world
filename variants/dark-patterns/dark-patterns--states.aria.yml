@@ -1,6 +1,4 @@
 - main:
-  - heading "Dark patterns in a cancel screen" [level=1]
-  - paragraph: The same plan, the same moment. One screen is honest. The other pushes you to the answer it wants.
   - heading "Honest" [level=2]
   - paragraph: Cancel your plan?
   - paragraph: Your Team plan ends at the end of the month. You keep access until then.

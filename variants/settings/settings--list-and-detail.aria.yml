@@ -1,6 +1,4 @@
 - main:
-  - 'heading "Settings: a section list, then a detail screen" [level=1]'
-  - paragraph: A small settings window opens on a list of sections. Choosing one moves to a second screen with its rows and a way back.
   - heading "Rest" [level=2]
   - paragraph: "A list of sections. Press a row, or Tab to it and press Space: its settings replace the list, with a back button that returns to the list."
   - group "Fernbook settings, list then detail":

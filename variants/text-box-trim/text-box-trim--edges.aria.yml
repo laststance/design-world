@@ -1,6 +1,4 @@
 - main:
-  - heading "Text box trim" [level=1]
-  - paragraph: Cutting the leftover space above and below a line of text so that its box hugs the capitals and the baseline instead of the font's full ascent and descent. The tinted blocks below are the boxes of the text, so the space that is cut shows.
   - heading "The line box as it comes" [level=2]
   - paragraph: Quarterly summary
   - paragraph: "A 1.5 line height leaves 0.4 em of empty box above the capitals (blue line) and 0.4 em below the baseline (amber line): 0.15 em of leading plus 0.25 em that the face reserves above and below its letters."

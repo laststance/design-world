@@ -1,6 +1,4 @@
 - main:
-  - heading "Stack with dividers" [level=1]
-  - paragraph: "Sections piled one above the other at full width. The parent sets the space between them in one step, and a divider can sit in the middle of that space: none, a hairline, dots, a thick line or a line with a label."
   - 'heading "Try it: spacing, divider and width" [level=2]'
   - group "Spacing step":
     - text: Spacing step

@@ -1,6 +1,4 @@
 - main:
-  - heading "A documentation tree with details" [level=1]
-  - paragraph: Folders and pages of a made-up manual, indented by level, with the date and the size of each at the right. Choose how the branches start, how deep the tree shows, or see the same documents as an org chart.
   - heading "The tree" [level=2]
   - paragraph: "Each folder is a native disclosure: press it, or press Enter or Space on it, to open or close it. The first row of each page is a link."
   - group "Branches":

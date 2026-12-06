@@ -1,6 +1,4 @@
 - main:
-  - heading "Product page" [level=1]
-  - paragraph: The usual regions of a product page, drawn as a wireframe at three widths. Each region has its name written in it.
   - heading "at 1280 px" [level=2]
   - text: Photos Name Price Size choices S M L Add to cart Description
   - paragraph: Photos on the left. Name, price, size choices, Add to cart and the description stack on the right.

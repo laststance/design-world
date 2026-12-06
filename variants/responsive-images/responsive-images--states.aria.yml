@@ -1,6 +1,4 @@
 - main:
-  - heading "Responsive images" [level=1]
-  - paragraph: One picture is offered as three files. The browser multiplies the slot width by the screen density and takes the smallest file that is wide enough.
   - heading "Try it" [level=2]
   - group "Slot width on the page and screen density":
     - text: Slot width on the page and screen density

@@ -1,6 +1,4 @@
 - main:
-  - heading "Design tokens" [level=1]
-  - paragraph: A made-up pantry app, Larder, is styled only by named values. Switch the token set, or change one brand value, and every use of it restyles. The table lists the names and what each points to.
   - 'heading "Try it: a token set and one brand value" [level=2]'
   - group "Token set":
     - text: Token set
@@ -34,47 +32,47 @@
   - list:
     - listitem:
       - code: lw.ref.brand-40
-      - text: "→ #2b7a4b The brand colour at a deep tone."
+      - text: "#2b7a4b The brand colour at a deep tone."
     - listitem:
       - code: lw.ref.brand-80
-      - text: "→ #9ad7a9 The same brand colour at a pale tone."
+      - text: "#9ad7a9 The same brand colour at a pale tone."
     - listitem:
       - code: lw.ref.neutral-98
-      - text: "→ #f7f6f1 A near-white warm grey."
+      - text: "#f7f6f1 A near-white warm grey."
     - listitem:
       - code: lw.ref.neutral-10
-      - text: "→ #1b1c19 A near-black warm grey."
+      - text: "#1b1c19 A near-black warm grey."
   - 'heading "System tokens: what a value is for" [level=3]'
   - list:
     - listitem:
       - code: lw.sys.color.primary
-      - text: → lw.ref.brand-40 The colour of the main action.
+      - text: lw.ref.brand-40 The colour of the main action.
     - listitem:
       - code: lw.sys.color.surface
-      - text: → lw.ref.neutral-98 The face of a card.
+      - text: lw.ref.neutral-98 The face of a card.
     - listitem:
       - code: lw.sys.color.on-surface
-      - text: → lw.ref.neutral-10 Text and icons that sit on a surface.
+      - text: lw.ref.neutral-10 Text and icons that sit on a surface.
     - listitem:
       - code: lw.sys.size.control
-      - text: → 52 px The height of a button or a field.
+      - text: 52 px The height of a button or a field.
     - listitem:
       - code: lw.sys.space.gap
-      - text: → 16 px The space between parts of a card.
+      - text: 16 px The space between parts of a card.
   - 'heading "Component tokens: the parts of a component" [level=3]'
   - list:
     - listitem:
       - code: lw.comp.button.container
-      - text: → lw.sys.color.primary The fill of the Add to list button.
+      - text: lw.sys.color.primary The fill of the Add to list button.
     - listitem:
       - code: lw.comp.button.height
-      - text: → lw.sys.size.control The height of the same button.
+      - text: lw.sys.size.control The height of the same button.
     - listitem:
       - code: lw.comp.card.container
-      - text: → lw.sys.color.surface The fill of the card.
+      - text: lw.sys.color.surface The fill of the card.
     - listitem:
       - code: lw.comp.field.border
-      - text: → lw.sys.color.outline The edge of the Bags to add field.
+      - text: lw.sys.color.outline The edge of the Bags to add field.
   - heading "Parts of a token name" [level=2]
   - paragraph: The name goes from the most general part to the most specific. A value can change without the name changing, so a design file and the code can keep using the same name.
   - heading "Default" [level=2]

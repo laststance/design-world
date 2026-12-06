@@ -1,9 +1,4 @@
 - main:
-  - heading "Color interpolation" [level=1]
-  - paragraph:
-    - text: Between two colours there is a route, and where it goes depends on the colour space it is walked in. Every bar below joins the same two colours, pure blue and pure yellow. Only the method after
-    - code: in
-    - text: changes.
   - 'heading "in srgb: through the grey dead zone" [level=2]'
   - img "A bar from blue to yellow that passes through a flat mid grey in the middle"
   - paragraph:

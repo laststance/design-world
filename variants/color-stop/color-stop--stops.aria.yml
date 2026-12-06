@@ -1,6 +1,4 @@
 - main:
-  - heading "Color stop" [level=1]
-  - paragraph: A colour pinned at a position along a gradient. Everything between two stops is blended, and everything before the first or after the last is flat. A bare percentage between two stops is a hint that moves where they mix half and half. Pick a gradient and read where its stops sit.
   - group "Gradient":
     - text: Gradient
     - radio "Two stops" [checked]

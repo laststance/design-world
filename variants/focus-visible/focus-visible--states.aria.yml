@@ -1,6 +1,4 @@
 - main:
-  - heading "Focus visible" [level=1]
-  - paragraph: One button, one link and one field in four situations. Press Tab to see the real ring on the first cell. The other cells hold the state on, so a phone shows it too.
   - heading "No focus" [level=2]
   - paragraph: The keyboard is elsewhere, so no ring is drawn. Press Tab to bring it here.
   - button "Save"

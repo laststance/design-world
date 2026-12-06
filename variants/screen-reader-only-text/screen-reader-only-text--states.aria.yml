@@ -1,6 +1,4 @@
 - main:
-  - heading "Screen reader only text" [level=1]
-  - paragraph: Text can leave the screen and stay in the page. Turn on the check box to see the words that are hidden.
   - checkbox "Show the hidden text"
   - text: Show the hidden text
   - heading "Visible" [level=2]

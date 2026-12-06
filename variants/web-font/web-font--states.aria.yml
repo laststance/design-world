@@ -1,6 +1,4 @@
 - main:
-  - heading "Web font" [level=1]
-  - paragraph: A font file that the page loads. Until it arrives, the reader sees a fallback font or nothing. Nothing is loaded here.
   - heading "Web font loaded" [level=2]
   - paragraph: web font (a serif stands in)
   - paragraph: Send the March invoice today.
@@ -21,7 +19,7 @@
     - code: the file arrives
   - paragraph: 1. fallback text
   - paragraph: Send the March invoice today.
-  - paragraph: ↓ then the text swaps
+  - paragraph: then the text swaps
   - paragraph: 2. web font
   - paragraph: Send the March invoice today.
   - heading "Invisible text while loading" [level=2]

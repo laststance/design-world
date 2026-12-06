@@ -1,6 +1,4 @@
 - main:
-  - heading "A social timeline" [level=1]
-  - paragraph: "One column of posts in one order, with a box to write in, two feeds to switch between, and the states a feed has: new posts waiting, loading more, all caught up. The app and every post are made up."
   - heading "The timeline" [level=2]
   - group "Feed":
     - text: Feed

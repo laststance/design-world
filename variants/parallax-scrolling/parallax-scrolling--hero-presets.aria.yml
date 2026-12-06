@@ -1,6 +1,4 @@
 - main:
-  - heading "Hero presets in CSS depth" [level=1]
-  - paragraph: "Three hero scenes that move at different speeds inside a scrolling box, made with CSS perspective and depth alone: no script and no scroll timeline. The flat form stands still."
   - heading "A preset, in a box you scroll" [level=2]
   - paragraph: Pick a preset, then scroll the box. The farther a layer sits, the more slowly it moves. A window that asks for reduced motion always gets the flat form.
   - group "Preset":

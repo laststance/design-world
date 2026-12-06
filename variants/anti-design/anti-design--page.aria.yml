@@ -1,6 +1,4 @@
 - main:
-  - heading "Anti-design" [level=1]
-  - paragraph: "Polish broken on purpose: clashing type, fully saturated blocks, tilted and overlapping parts, the browser's own controls left as they come. A made-up tape label page wears the style, and a list below says how it stays usable."
   - heading "The page" [level=2]
   - paragraph: The mess is on the surface. The source order, the contrast, the target sizes and the focus rings are kept. Try Tab, the select and the big button.
   - navigation "Label pages":

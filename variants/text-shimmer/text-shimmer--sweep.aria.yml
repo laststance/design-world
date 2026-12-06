@@ -1,6 +1,4 @@
 - main:
-  - heading "Text shimmer" [level=1]
-  - paragraph: A band of light that sweeps across a line of grey text while something is on its way. The words stay real text; only the paint moves.
   - checkbox "Play"
   - text: Play
   - checkbox "Pause"

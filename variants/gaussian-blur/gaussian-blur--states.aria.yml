@@ -1,6 +1,4 @@
 - main:
-  - heading "Blur filter" [level=1]
-  - paragraph: One drawn picture at three blur radii. The caption sits outside the filter, so it stays sharp.
   - heading "0 px" [level=2]
   - paragraph: "filter: blur(0)"
   - paragraph: Sharp. Every edge is clear.
@@ -9,7 +7,7 @@
   - paragraph: A gentle softening. Shapes are still easy to see.
   - heading "16 px" [level=2]
   - paragraph: "filter: blur(16px)"
-  - paragraph: Only broad patches of color stay. Good for a loading preview.
+  - paragraph: Only broad patches of colour stay. Good for a loading preview.
   - heading "Edges" [level=2]
   - paragraph: "scale: none"
   - paragraph: "scale: 1.2"

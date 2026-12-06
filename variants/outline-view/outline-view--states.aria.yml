@@ -1,6 +1,4 @@
 - main:
-  - heading "Outline view" [level=1]
-  - paragraph: A list that nests. Indentation shows depth, and a triangle beside a row opens or closes the rows beneath it.
   - heading "Rest" [level=2]
   - paragraph: The triangle opens or closes a branch. The row itself selects, branch or not. Invoices starts closed; open it to see its children.
   - radiogroup "Workspace outline":

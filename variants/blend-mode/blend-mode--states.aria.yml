@@ -1,6 +1,4 @@
 - main:
-  - heading "Blend mode" [level=1]
-  - paragraph: Where one layer sits on another, the browser can cover the lower one or run arithmetic on the two colours. Every sample below uses the same orange circle and the same blue circle on one slate surface; only the blue circle's mode changes.
   - heading "Normal" [level=2]
   - 'img "An orange circle with a blue circle laid over it: the blue circle covers the orange one where they meet"'
   - paragraph:

@@ -1,6 +1,4 @@
 - main:
-  - heading "Resize handle" [level=1]
-  - paragraph: A small ribbed corner or edge that you drag to change the size of one box. It changes that box and nothing around it.
   - heading "Rest" [level=2]
   - paragraph: "A real text box with its own corner grip. Drag the grip: the box grows and shrinks, and stops at a minimum and a maximum size."
   - text: Message to the team

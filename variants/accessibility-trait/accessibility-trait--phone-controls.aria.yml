@@ -1,6 +1,4 @@
 - main:
-  - heading "Accessibility trait" [level=1]
-  - paragraph: A trait tells assistive technology what kind of thing a control is and what state it is in. Pick a control on the made-up phone screen to see its trait and what a screen reader says for it.
   - group "Control on the screen":
     - text: Control on the screen
     - radio "Header" [checked]

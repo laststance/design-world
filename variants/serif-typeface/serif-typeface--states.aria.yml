@@ -1,6 +1,4 @@
 - main:
-  - heading "Serif typeface" [level=1]
-  - paragraph: Letters with small finishing strokes, called serifs, at the ends of their stems. The blue marks are the serifs.
   - heading "Text sample" [level=2]
   - paragraph:
     - code: "font-family: ui-serif, Georgia, serif"

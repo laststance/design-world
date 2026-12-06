@@ -1,6 +1,4 @@
 - main:
-  - heading "Blame view" [level=1]
-  - paragraph: Each line of a file labelled with the change that last touched it. The gutter holds who, a short message, how long ago and an abbreviated hash; lines of one commit share one cell, and the cell is shaded by age. The file, the people and the commits are made up.
   - heading "The file with its gutter" [level=2]
   - 'region "Blame view of timetable.js: scroll to read every line"':
     - table "timetable.js":

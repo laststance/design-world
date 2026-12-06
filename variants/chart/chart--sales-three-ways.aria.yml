@@ -1,6 +1,4 @@
 - main:
-  - 'heading "Chart: loaves sold" [level=1]'
-  - paragraph: Chart is the umbrella name for a drawing of data in which position, length, angle or colour carries the numbers. Here one made-up data set is drawn as a bar chart, as a line chart and as a table, with a title, axis names, a legend, direct labels and the finding in words.
   - region "Bar chart":
     - heading "Bar chart" [level=2]
     - paragraph: "Length along one baseline: the easiest comparison. Point at a day, or Tab to the plot, to see its numbers. Each bar also carries its number."

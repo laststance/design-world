@@ -1,6 +1,4 @@
 - main:
-  - heading "The meter element" [level=1]
-  - paragraph: The browser's own meter element. Its low, high and optimum attributes cut the range in three, and the browser colours the bar by the part the value is in. A meter is read, not pressed, so it takes no focus.
   - heading "Optimum" [level=2]
   - text: Drive used
   - meter "Drive used": 30 percent

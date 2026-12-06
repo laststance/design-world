@@ -1,6 +1,4 @@
 - main:
-  - heading "Logo" [level=1]
-  - paragraph: A logo is the sign or the name-shape of a product. It is drawn here in its full, mark-only and wordmark-only forms, on light and dark grounds, and as a link home.
   - heading "Full" [level=2]
   - paragraph: Mark and wordmark together. The default lockup for a header.
   - img "Tallybox logo": Tallybox

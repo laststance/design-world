@@ -1,6 +1,4 @@
 - main:
-  - heading "Scroll-edge fade" [level=1]
-  - paragraph: The edge of a scrolling area dissolves, hinting that more lies beyond it, and the hint leaves when that end is reached.
   - heading "Scroll-edge fade" [level=2]
   - paragraph: Scroll the list with the wheel, a swipe or the arrow keys. The top fade appears once you leave the start; the bottom one leaves at the end.
   - region "Invoices, list with edge fade":
@@ -52,7 +50,7 @@
     - listitem: 16 px
     - listitem: 32 px
     - listitem: 64 px
-  - heading "Over a colored ground" [level=2]
+  - heading "Over a coloured ground" [level=2]
   - paragraph: A flat overlay paints a band. A mask lets the ground show through.
   - list:
     - listitem: Flat overlay

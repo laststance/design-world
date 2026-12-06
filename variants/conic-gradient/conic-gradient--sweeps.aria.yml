@@ -1,6 +1,4 @@
 - main:
-  - heading "Conic gradient" [level=1]
-  - paragraph: A gradient whose colours sweep around a centre point like a clock hand, where a linear one runs along a line and a radial one runs outward. The colour at a pixel depends on its angle from the centre.
   - group "Where the sweep starts":
     - text: Where the sweep starts
     - radio "From the top" [checked]

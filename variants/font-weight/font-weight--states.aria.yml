@@ -1,6 +1,4 @@
 - main:
-  - heading "Font weight" [level=1]
-  - paragraph: The same line at four weights. The number is the thickness of the strokes.
   - heading "300 Light" [level=2]
   - paragraph: "font-weight: 300"
   - paragraph: Twelve invoices are open.

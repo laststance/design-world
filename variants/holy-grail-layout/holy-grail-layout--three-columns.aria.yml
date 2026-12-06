@@ -1,6 +1,4 @@
 - main:
-  - heading "Holy grail layout" [level=1]
-  - paragraph: "A header on top, a footer at the bottom and three columns between them: a navigation on the left, the main text in the middle and a side column on the right. The main text comes first in the source, so it is read first."
   - 'heading "Try it: widths and a narrow window" [level=2]'
   - group "Width of the three columns":
     - text: Width of the three columns

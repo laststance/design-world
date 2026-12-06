@@ -1,6 +1,4 @@
 - main:
-  - heading "Stack" [level=1]
-  - paragraph: One run of items with one gap between each pair. The gap belongs to the parent that holds the items, not to the items, so a stack never leaves a stray space under its last item.
   - heading "Margin on every item" [level=2]
   - group "Items that each bring a bottom margin": Title Text Button
   - paragraph: "Each item brings its own bottom margin. The last one pushes the box open: the frame has a gap under Button that nobody asked for."

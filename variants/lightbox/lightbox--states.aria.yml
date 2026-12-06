@@ -1,6 +1,4 @@
 - main:
-  - heading "Lightbox" [level=1]
-  - paragraph: One image lifted out of a grid and shown large over a darkened page, with arrows to step through the set and a way out.
   - heading "Rest, open" [level=2]
   - paragraph: Choose a number to open that photo, or Closed to go back to the grid. In the picture, press a thumbnail, an arrow or the dark area. The counter always says where you are.
   - radiogroup "Showing":

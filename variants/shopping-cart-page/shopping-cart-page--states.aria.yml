@@ -1,6 +1,4 @@
 - main:
-  - heading "A cart page at three widths" [level=1]
-  - paragraph: The items, the totals and the way to pay, laid out for 1280, 768 and 390 px. Each frame is narrower than the one before.
   - group "Mark a region":
     - text: Mark a region
     - radio "None" [checked]

@@ -1,6 +1,4 @@
 - main:
-  - heading "Comparison slider" [level=1]
-  - paragraph: Two pictures stacked in the same place, with a divider that wipes one away to show the other. Here the divider has five stops.
   - heading "Rest" [level=2]
   - paragraph: Click a number or press an arrow key. Click either side of the picture to move the line there.
   - radiogroup "Divider position":

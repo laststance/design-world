@@ -1,6 +1,4 @@
 - main:
-  - heading "Pointer" [level=1]
-  - paragraph: The shape that follows the mouse and changes to show what a click will do. Move the pointer over each box to see the real cursor. The small picture shows the same shape on a phone, which has no pointer.
   - heading "Arrow" [level=2]
   - code: "cursor: default"
   - text: Move the pointer here

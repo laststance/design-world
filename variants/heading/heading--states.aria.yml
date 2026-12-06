@@ -1,6 +1,4 @@
 - main:
-  - heading "Heading" [level=1]
-  - paragraph: A heading is a line set larger than the body text. It names the section below it and gives the page its outline.
   - checkbox "Show full text"
   - text: Show full text
   - heading "Level 1" [level=2]

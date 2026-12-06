@@ -1,6 +1,4 @@
 - main:
-  - heading "Layered surfaces" [level=1]
-  - paragraph: Surfaces sit at named heights and cast shadows. One bold colour marks the main action. A press shows a ripple.
   - heading "Card" [level=2]
   - article:
     - heading "Team invoices" [level=3]

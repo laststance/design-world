@@ -1,6 +1,4 @@
 - main:
-  - heading "Microcopy" [level=1]
-  - paragraph: The same five small texts of a made-up work tool, written twice. The layout is the same; only the words change.
   - heading "Vague" [level=2]
   - paragraph: The words name no action, hide the rule and the fix, and leave the reader to guess.
   - paragraph: Button label

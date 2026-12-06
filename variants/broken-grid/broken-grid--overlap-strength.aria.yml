@@ -1,6 +1,4 @@
 - main:
-  - heading "Overlap strength" [level=1]
-  - paragraph: A portfolio page whose blocks overlap by a chosen amount, then the same page with the overlap taken out. The words always stay on top of the pictures and the reading order is the source order.
   - heading "Overlap chosen by radio" [level=2]
   - paragraph: Pick how far one block slides over the next. Point at or Tab to a work tile and it comes to the front.
   - group "Overlap":

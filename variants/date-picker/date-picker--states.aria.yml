@@ -1,6 +1,4 @@
 - main:
-  - heading "Date picker" [level=1]
-  - paragraph: A date field paired with a calendar of days. The month grid shows the weekday, today, the chosen day and the days that are not on offer.
   - checkbox "Play"
   - text: Play
   - heading "Open, selected and today" [level=2]

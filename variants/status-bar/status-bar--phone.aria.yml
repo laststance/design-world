@@ -1,6 +1,4 @@
 - main:
-  - 'heading "Status bar: a phone''s top strip" [level=1]'
-  - paragraph: "The system draws this strip: the time on one side, the signal and the battery on the other. An app cannot edit it. It only leaves room for it."
   - heading "Normal" [level=2]
   - paragraph: 10:08
   - paragraph: Signal 4 of 4 bars. Battery 80 percent.
