@@ -50,12 +50,6 @@ const ALLOWED_SPELLINGS: readonly AllowedSpelling[] = [
     reason: 'The title of the W3C specification of the gamut map.',
   },
   {
-    scope: 'specimens/color-palette/',
-    phrase: 'Project Harbor',
-    reason:
-      "The name of the made-up project that the palette's swatches stand in.",
-  },
-  {
     scope: 'specimens/confirmation-dialog/',
     phrase: 'Harbor',
     reason:
