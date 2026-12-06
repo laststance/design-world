@@ -3,7 +3,7 @@ import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
 
-import { BAR_ROW_CLASS } from './class-names.ts'
+import { BAR_ROW_CLASS, OVERLAY_BUTTON_CLASS } from './class-names.ts'
 import { Desk } from './Desk.tsx'
 import type { BarControls, DeskState } from './Desk.tsx'
 import { FadeStack } from './FadeStack.tsx'
@@ -102,12 +102,13 @@ const RING_LAYERS_OF: Readonly<Record<MacroPhase, readonly string[]>> = {
 /**
  * The disc of the ring in each phase, as classes: a red ground while the macro plays, an amber line while it waits, a
  * red line once it is stopped and a faint line while it is idle. Every phase has a line (clear where the disc is
- * filled), and the disc is one box in all of them, so the ground and the line fade into the next phase's.
+ * filled), and the disc is one box in all of them, so the ground and the line fade into the next phase's. The shade under
+ * the pointer and the one while pressed belong to the button laid over the disc ({@link OVERLAY_BUTTON_CLASS}).
  */
 const RING_LOOK: Readonly<Record<MacroPhase, string>> = {
-  playing: 'border-transparent bg-red-600 text-white hover:bg-red-700',
-  waiting: 'border-amber-300 bg-transparent text-neutral-100 hover:bg-white/15',
-  stopped: 'border-red-300 bg-transparent text-neutral-100 hover:bg-white/15',
+  playing: 'border-transparent bg-red-600 text-white',
+  waiting: 'border-amber-300 bg-transparent text-neutral-100',
+  stopped: 'border-red-300 bg-transparent text-neutral-100',
   idle: 'border-white/20 bg-transparent text-neutral-100',
 }
 
@@ -196,7 +197,7 @@ function Ring({ bar }: { readonly bar: BarControls }): ReactElement {
         ) : (
           <button
             aria-label={action.label}
-            className="absolute -inset-px cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className={OVERLAY_BUTTON_CLASS}
             onClick={action.onPress}
             type="button"
           />

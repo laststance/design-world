@@ -569,6 +569,10 @@
     .sp .os-send:hover {
       background: rgba(255, 255, 255, 0.26);
     }
+    /* The open chat's row already stands on that fill, so its hover is a shade lighter than it */
+    .sp .os-row[aria-current='true']:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
   }
   /* A press darkens the control for every reader, motion or not; the give of its words is motion */
   .sp .os-btn:active,

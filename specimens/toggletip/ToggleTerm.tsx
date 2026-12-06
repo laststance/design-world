@@ -66,8 +66,8 @@ function Tip({ triggerRef, containerRef, words }: TipProps): ReactElement {
   const [placement, setPlacement] = useState<TipPlacement | null>(null)
   const [isEntered, setIsEntered] = useState(false)
 
-  // The tip is measured and placed once every ref of the page is set, and again when the window changes size; it stays
-  // at nothing until then, so that no picture of it is drawn unplaced
+  // The tip is measured and placed once every ref of the page is set, and again when the window changes size or the
+  // faces of the page arrive; it stays at nothing until then, so that no picture of it is drawn unplaced
   useEffect(() => {
     /** Measures the boxes and places the tip. */
     function measure(): void {
@@ -96,8 +96,14 @@ function Tip({ triggerRef, containerRef, words }: TipProps): ReactElement {
     }
     measure()
     window.addEventListener('resize', measure)
+    // The web faces arrive after the first paint and re-wrap the sentence, which moves the term: the tip is placed again
+    // once they are in, so that it never stands where the term was (over the term's corner, on a phone)
+    const fonts = 'fonts' in document ? document.fonts : null
+    fonts?.addEventListener('loadingdone', measure)
+    void fonts?.ready.then(measure)
     return (): void => {
       window.removeEventListener('resize', measure)
+      fonts?.removeEventListener('loadingdone', measure)
     }
   }, [triggerRef, containerRef])
 

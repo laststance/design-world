@@ -44,7 +44,7 @@ export const SWITCH_ROW_CLASS =
 
 /** The switch's track: it turns light when test mode is on, and a stretched `::after` makes its hit area 66 by 46 px. */
 export const SWITCH_CLASS =
-  'relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full after:absolute after:-inset-2.5 border border-white/25 bg-neutral-800 p-0.5 data-checked:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full after:absolute after:-inset-2.5 border border-white/25 bg-neutral-800 p-0.5 hover:bg-neutral-700 data-checked:bg-neutral-100 data-checked:hover:bg-white active:brightness-[.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,filter] motion-safe:duration-150'
 
 /** The switch's thumb: it slides, which moves a transform and not a margin. */
 export const THUMB_CLASS =
@@ -74,13 +74,17 @@ export const BAR_WORDS_CLASS = 'flex min-w-0 flex-1 items-center gap-2'
 
 /** The shape every button of the bar shares: 44 px tall, as wide as its words need and no less than 4rem. */
 const BAR_BUTTON_SHAPE_CLASS =
-  'inline-flex h-11 min-w-16 shrink-0 cursor-pointer select-none items-center justify-center rounded-full px-3 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,filter] motion-safe:duration-150'
+  'inline-flex h-11 min-w-16 shrink-0 cursor-pointer select-none items-center justify-center rounded-full px-3 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,color,filter] motion-safe:duration-150'
 
-/** Reset: red, the answer that throws the edits away. While a save runs it is dimmed and takes no press. */
-export const RESET_BUTTON_CLASS = `${BAR_BUTTON_SHAPE_CLASS} bg-red-700 hover:bg-red-600 active:brightness-[.82] data-disabled:cursor-not-allowed data-disabled:opacity-50 data-disabled:hover:bg-red-700 data-disabled:active:brightness-100`
+/**
+ * Reset: red, the answer that throws the edits away. While a save runs it is dimmed and takes no press: the ground is
+ * half as strong and the words stay light (8 to 1), where `opacity-50` dimmed the words too (3 to 1, and a sample of it
+ * is no disabled control, so axe reads it).
+ */
+export const RESET_BUTTON_CLASS = `${BAR_BUTTON_SHAPE_CLASS} bg-red-700 hover:bg-red-600 active:brightness-[.82] data-disabled:cursor-not-allowed data-disabled:bg-red-700/50 data-disabled:text-neutral-200 data-disabled:hover:bg-red-700/50 data-disabled:active:brightness-100`
 
 /** Save: green, the answer that keeps them. While a save runs, or the name is empty, it is dimmed and takes no press. */
-export const SAVE_BUTTON_CLASS = `${BAR_BUTTON_SHAPE_CLASS} bg-emerald-700 hover:bg-emerald-600 active:brightness-[.82] data-disabled:cursor-not-allowed data-disabled:opacity-50 data-disabled:hover:bg-emerald-700 data-disabled:active:brightness-100`
+export const SAVE_BUTTON_CLASS = `${BAR_BUTTON_SHAPE_CLASS} bg-emerald-700 hover:bg-emerald-600 active:brightness-[.82] data-disabled:cursor-not-allowed data-disabled:bg-emerald-700/50 data-disabled:text-neutral-200 data-disabled:hover:bg-emerald-700/50 data-disabled:active:brightness-100`
 
 /** The mark in front of the words: a dot for unsaved, a tick for saved. */
 export const BAR_MARK_CLASS = 'size-4 shrink-0'
@@ -103,9 +107,9 @@ export const PINNED_BUTTON_CLASS = {
     'inline-flex h-11 min-w-16 shrink-0 items-center justify-center rounded-full bg-red-700 px-3 text-sm font-semibold text-white brightness-[.82]',
   save: 'inline-flex h-11 min-w-16 shrink-0 items-center justify-center rounded-full bg-emerald-700 px-3 text-sm font-semibold text-white',
   dimmed:
-    'inline-flex h-11 min-w-16 shrink-0 items-center justify-center rounded-full bg-emerald-700 px-3 text-sm font-semibold text-white opacity-50',
+    'inline-flex h-11 min-w-16 shrink-0 items-center justify-center rounded-full bg-emerald-700/50 px-3 text-sm font-semibold text-neutral-200',
   resetDimmed:
-    'inline-flex h-11 min-w-16 shrink-0 items-center justify-center rounded-full bg-red-700 px-3 text-sm font-semibold text-white opacity-50',
+    'inline-flex h-11 min-w-16 shrink-0 items-center justify-center rounded-full bg-red-700/50 px-3 text-sm font-semibold text-neutral-200',
 } as const
 
 /** The error under the name box. */
