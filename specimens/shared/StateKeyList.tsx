@@ -1,6 +1,11 @@
 import type { ReactElement } from 'react'
 
-import { STATE_ITEM_CLASS, STATE_LIST_CLASS } from './state-key-class-names.ts'
+import {
+  STATE_ITEM_CLASS,
+  STATE_LIST_CLASS,
+  STATE_STACKED_ITEM_CLASS,
+  STATE_STACKED_LIST_CLASS,
+} from './state-key-class-names.ts'
 
 /** One named state: its name, one sentence about it and a pinned sample of it. */
 export interface NamedState {
@@ -21,11 +26,17 @@ interface StateKeyListProps {
   /** The states, in the order the page names them. */
   readonly states: readonly NamedState[]
   /**
-   * The classes of the list; {@link STATE_LIST_CLASS} by default, which counts its columns by the window's width. A key
-   * that shares the window with another column (the drawers') lays itself out by the room it has.
+   * How the list stands: `columns` (the default) puts the states in one column on a phone, two from 768 px and three
+   * from 1024 px, each sample beside its words from 640 px; `stacked` keeps one column at every width and each sample
+   * above its words, for a page whose column is narrower than that and whose samples are wider than 9.5rem.
+   */
+  readonly layout?: 'columns' | 'stacked'
+  /**
+   * The classes of the list where neither layout fits; the layout's own by default. A key that shares the window with
+   * another column (the drawers') lays itself out by the room it has.
    */
   readonly listClass?: string
-  /** The classes of one state; {@link STATE_ITEM_CLASS} by default. */
+  /** The classes of one state where the layout's own do not fit; the layout's own by default. */
   readonly itemClass?: string
 }
 
@@ -33,10 +44,10 @@ interface StateKeyListProps {
  * The key of a specimen's states: a heading, a sentence, and a list with a pinned sample of each state beside its name
  * and a sentence. The specimen's live part is the real thing; this is the page naming what each look is.
  *
- * The Kanban board's key, the file upload's key and the drawers' keys draw it from their own states.
+ * The Kanban board's key and the file upload's key both draw it from their own states.
  *
- * @param props - The sentence under the heading, the states, and the classes of the list and of a state where the
- *   defaults do not fit.
+ * @param props - The sentence under the heading, the states, how the list stands, and the classes of the list and of a
+ *   state where the layout's own do not fit.
  * @returns The key's section.
  *
  * @example
@@ -47,9 +58,11 @@ interface StateKeyListProps {
 export function StateKeyList({
   intro,
   states,
-  listClass = STATE_LIST_CLASS,
-  itemClass = STATE_ITEM_CLASS,
+  layout = 'columns',
+  listClass,
+  itemClass,
 }: StateKeyListProps): ReactElement {
+  const isStacked = layout === 'stacked'
   return (
     <section aria-labelledby="states-heading">
       <h2
@@ -59,9 +72,19 @@ export function StateKeyList({
         States
       </h2>
       <p className="mt-1 mb-3 text-sm text-neutral-300">{intro}</p>
-      <ul className={listClass}>
+      <ul
+        className={
+          listClass ?? (isStacked ? STATE_STACKED_LIST_CLASS : STATE_LIST_CLASS)
+        }
+      >
         {states.map((state) => (
-          <li className={itemClass} key={state.id}>
+          <li
+            className={
+              itemClass ??
+              (isStacked ? STATE_STACKED_ITEM_CLASS : STATE_ITEM_CLASS)
+            }
+            key={state.id}
+          >
             <div aria-hidden="true">{state.sample}</div>
             <div>
               <h3 className="text-sm font-semibold text-neutral-50">

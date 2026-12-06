@@ -1,0 +1,42 @@
+- main:
+  - region "Brindle waitlist":
+    - paragraph: Question 1 of 3
+    - paragraph: "1"
+    - heading "What should we call you?" [level=1]
+    - paragraph: Brindle is a pretend scheduling tool. A first name is enough.
+    - paragraph: Required
+    - textbox "What should we call you?":
+      - /placeholder: Your first name
+    - button "OK"
+    - text: press Enter
+    - button "Previous question" [disabled]
+    - button "Next question"
+    - status
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: "Each look of the screen above, held still and named. The screen above is the live one: answer it with Enter, or with the two arrows in its corner."
+    - list:
+      - listitem:
+        - heading "Question at rest" [level=3]
+        - paragraph: One question, one bare field and the OK button. Nothing else on the screen asks for an answer.
+      - listitem:
+        - heading "OK hovered" [level=3]
+        - paragraph: Under a mouse the OK button turns a step darker. A touch screen has no hover.
+      - listitem:
+        - heading "Field focused" [level=3]
+        - paragraph: "The keyboard is in the field: its line turns white and a ring stands off it. The focus is a shape, not a colour alone."
+      - listitem:
+        - heading "OK pressed" [level=3]
+        - paragraph: While the button is held down it is darker than it is under a mouse, with or without reduced motion.
+      - listitem:
+        - heading "Wrong answer" [level=3]
+        - paragraph: An address with no domain stays on its question. The line turns rose and a message under it says what to change.
+      - listitem:
+        - heading "Sending the last answer" [level=3]
+        - paragraph: The field is read-only, the button says Sending and cannot be pressed again, and the form is marked busy.
+      - listitem:
+        - heading "Going back" [level=3]
+        - paragraph: The up arrow returns to the question before. Nothing is asked of the answer that is on screen, and the answer given earlier is still in the field.
+      - listitem:
+        - heading "Done" [level=3]
+        - paragraph: After the last answer the screen says so and offers Answer again, so that the form never ends on a blank page.

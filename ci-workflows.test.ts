@@ -1389,7 +1389,8 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'site-rules.spec.ts': ['@desktop'],
     'still-pictures.spec.ts': ['@desktop', '@desktop', '@desktop', '@desktop'],
     'stage-keyboard.spec.ts': ['@desktop'],
-    'stage.spec.ts': ['@desktop', '@desktop'],
+    'stage-more-below.spec.ts': ['@desktop'],
+    'stage.spec.ts': Array.from({ length: 4 }, () => '@desktop'),
     'systems.spec.ts': ['@desktop'],
     'ten-foot-ui.spec.ts': [
       '@desktop',
