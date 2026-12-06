@@ -251,6 +251,10 @@
         ]
       },
       {
+        "name": "specimen-guards",
+        "patterns": ["specimens/real-names.test.ts"]
+      },
+      {
         "name": "specimens",
         "patterns": ["specimens/**"],
         "publicFiles": [
@@ -284,6 +288,10 @@
         ]
       },
       { "from": "specimen-registry", "allow": ["specimen-registry", "lib"] },
+      {
+        "from": "specimen-guards",
+        "allow": ["specimen-guards", "specimens", "lib", "root"]
+      },
       {
         "from": "specimens",
         "allow": ["specimens", "lib", "specimen-registry"]
