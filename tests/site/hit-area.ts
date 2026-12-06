@@ -605,12 +605,11 @@ function measureInPage(
     return areas
   }
 
-  /** Measures one target, or answers `null` when no finger can press it. */
-  const measure = (target: Element): HitArea | null => {
-    // A target that no finger can press is no target
-    if (isDead(target)) {
-      return null
-    }
+  /**
+   * Brings a target to the middle of the screen, as the finger's scan does, and sends the `scroll` event of each area round
+   * it that moved: the browser would send it with the next frame, and this function runs in one task.
+   */
+  const bringToMiddle = (target: Element): void => {
     const areasBefore = scrollAreasAround(target)
     target.scrollIntoView({
       block: 'center',
@@ -624,6 +623,15 @@ function measureInPage(
         area.dispatchEvent(new Event('scroll'))
       }
     }
+  }
+
+  /** Measures one target, or answers `null` when no finger can press it. */
+  const measure = (target: Element): HitArea | null => {
+    // A target that no finger can press is no target
+    if (isDead(target)) {
+      return null
+    }
+    bringToMiddle(target)
     const labels = labelsOf(target)
     // The places the target is drawn in: one for a box, one for each line of a link that breaks, and its labels'
     const shapes = [target, ...labels].flatMap((element) =>
