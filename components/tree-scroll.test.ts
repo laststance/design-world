@@ -4,6 +4,7 @@ import { expect, onTestFinished, test } from 'vitest'
 import {
   installTreeScroll,
   revealCurrentRow,
+  scrollTopToKeepRows,
   scrollTopToReveal,
 } from './tree-scroll.ts'
 
@@ -166,4 +167,111 @@ test('brings the name of an area that has just closed back under the Atlas’s n
   // Assert
   // The names under which a row stands start 200 and take 40 for the Atlas's name: 100 up to 240 is 140 more
   expect(scroller.scrollTop).toBe(760)
+})
+
+test('scrolls the tree by as much as its box came down when the footer had pushed it up on the page that left', () => {
+  // Arrange
+  // The pager of Drawer: the footer had pushed the box 289px above its place under the top bar
+  const before = { top: -225, scrollTop: 2453 }
+
+  // Act
+  const scrollTop = scrollTopToKeepRows(before, 64)
+
+  // Assert
+  expect(scrollTop).toBe(2742)
+})
+
+test('leaves the tree’s scroll as it was when its box stands where it stood on the page that left', () => {
+  // Arrange
+  const before = { top: 64, scrollTop: 2453 }
+
+  // Act
+  const scrollTop = scrollTopToKeepRows(before, 64)
+
+  // Assert
+  expect(scrollTop).toBe(2453)
+})
+
+test('scrolls the tree back by as much as its box went up when the next page is short and the footer pushes the box up', () => {
+  // Arrange
+  const before = { top: 64, scrollTop: 900 }
+
+  // Act
+  const scrollTop = scrollTopToKeepRows(before, -40)
+
+  // Assert
+  expect(scrollTop).toBe(796)
+})
+
+/**
+ * Plays the router's change of page on a tree: the page that leaves has the box of the tree at `leavingTop` and scrolled
+ * to 2453, Blume's script gives the box that scroll position again on the new page, whose box stands at 64, and the
+ * page's row is drawn at `rowTopAfter`.
+ *
+ * @param leavingTop - Where the box of the tree stands in the window as the page leaves.
+ * @param rowTopAfter - Where the new page's row stands in the window once it has arrived.
+ * @param isTreeDrawnWhileLeaving - Whether the page that leaves has its tree on screen.
+ * @returns The box that scrolls the tree, with the scroll position it has after the change.
+ */
+function changePage(
+  leavingTop: number,
+  rowTopAfter: number,
+  isTreeDrawnWhileLeaving: boolean,
+): number {
+  const { scroller, row } = buildMenuTree(0)
+  onTestFinished(installTreeScroll(window))
+  scroller.scrollTop = 2453
+  placeBox(scroller, { top: leavingTop, height: 736 })
+  // A page with no tree on screen has no row that is drawn
+  if (!isTreeDrawnWhileLeaving) {
+    Object.defineProperty(row, 'getClientRects', {
+      configurable: true,
+      value: () => [],
+    })
+  }
+  document.dispatchEvent(new Event('astro:before-swap'))
+  // The router has scrolled the window to the top, so the box is in its place; Blume's script has set the old scroll again
+  placeBox(scroller, { top: 64, height: 736 })
+  placeBox(row, { top: rowTopAfter, height: 40 })
+  scroller.scrollTop = 2453
+  document.dispatchEvent(new Event('astro:after-swap'))
+  return scroller.scrollTop
+}
+
+test('keeps each row of the tree where it stood in the window when the footer had pushed its box up and the next page has it back in its place', () => {
+  // Arrange
+  // Drawer's page with the footer under the pager: the box stood 289px above its place; the row of the next page is in view
+  const leavingTop = -225
+  const rowTopAfter = 164
+
+  // Act
+  const scrollTop = changePage(leavingTop, rowTopAfter, true)
+
+  // Assert
+  expect(scrollTop).toBe(2742)
+})
+
+test('scrolls the tree to the new page’s row once, in the middle of what the names leave, when that row is out of view after the rows were kept', () => {
+  // Arrange
+  const leavingTop = -225
+  const rowTopAfter = 4000
+
+  // Act
+  const scrollTop = changePage(leavingTop, rowTopAfter, true)
+
+  // Assert
+  // 2742 kept, then the middle of the space the names leave (144 to 800: 472) to the row's middle (4020): 3548 more
+  expect(scrollTop).toBe(6290)
+})
+
+test('leaves the scroll Blume’s script gave the tree when the page that left had no tree on screen', () => {
+  // Arrange
+  const leavingTop = -225
+  const rowTopAfter = 164
+
+  // Act
+  const scrollTop = changePage(leavingTop, rowTopAfter, false)
+
+  // Assert
+  expect(scrollTop).toBe(2453)
 })
