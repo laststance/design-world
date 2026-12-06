@@ -32,33 +32,59 @@ function nameOf(element: Element): string {
 }
 
 /**
- * Tells which way a box scrolls, if it does: a box whose content is wider or taller than it and whose overflow lets a
- * reader move it. The window's own scroller, the specimen's `main` that fills the window, a picture and what is inert are
- * no scroll area of the page: the stage says "more below" of the window, and a picture is not operated.
+ * Tells whether a box is an area that a reader operates as a part of the page: it is drawn, no picture or inert box holds it,
+ * and it is not the specimen's `main` that fills the window (the stage says "more below" of the window, and a picture is not
+ * operated).
+ *
+ * @param element - An element of the page.
+ * @returns Whether the box is drawn and operated, and not the window's own scroller.
+ */
+function isOperatedArea(element: Element): boolean {
+  const box = element.getBoundingClientRect()
+  const isWindowHigh =
+    element.localName === 'main' && box.height >= window.innerHeight - 2
+  return (
+    box.width > 0 &&
+    !isWindowHigh &&
+    element.checkVisibility() &&
+    element.closest('[aria-hidden="true"], [inert]') === null
+  )
+}
+
+/**
+ * Tells whether a box lets a reader move its content along an axis: its content is wider or taller than it and its
+ * overflow is `auto` or `scroll`.
+ *
+ * @param element - An element of the page.
+ * @param axis - The axis to ask about.
+ * @returns Whether the box scrolls along the axis.
+ */
+function scrollsAlong(element: Element, axis: 'x' | 'y'): boolean {
+  const style = getComputedStyle(element)
+  const overflow = axis === 'x' ? style.overflowX : style.overflowY
+  const isMore =
+    axis === 'x'
+      ? element.scrollWidth > element.clientWidth + 1
+      : element.scrollHeight > element.clientHeight + 1
+  return /auto|scroll/u.test(overflow) && isMore
+}
+
+/**
+ * Tells which way an area scrolls, if it is one: a box that a reader operates and whose content is wider or taller than it.
  *
  * @param element - An element of the page.
  * @returns `x` or `y` for the axis it scrolls on, `null` for a box that does not scroll as an area of the page.
  */
 function axisOfScrollArea(element: Element): 'x' | 'y' | null {
-  const style = getComputedStyle(element)
-  const box = element.getBoundingClientRect()
-  const isWindowHigh =
-    element.localName === 'main' && box.height >= window.innerHeight - 2
-  const isOperated =
-    box.width > 0 &&
-    element.checkVisibility() &&
-    element.closest('[aria-hidden="true"], [inert]') === null
-  const scrollsX =
-    /auto|scroll/u.test(style.overflowX) &&
-    element.scrollWidth > element.clientWidth + 1
-  const scrollsY =
-    /auto|scroll/u.test(style.overflowY) &&
-    element.scrollHeight > element.clientHeight + 1
   // A box a reader cannot move, the window's own and a picture are no area of the page
-  if (!isOperated || isWindowHigh) {
+  if (!isOperatedArea(element)) {
     return null
   }
-  return scrollsX ? 'x' : scrollsY ? 'y' : null
+  // A box that moves sideways is an area of that axis, else one that moves downwards is
+  if (scrollsAlong(element, 'x')) {
+    return 'x'
+  }
+  return scrollsAlong(element, 'y') ? 'y' : null
 }
 
 /**
@@ -202,6 +228,8 @@ export function readAreasWithNoCue(): string[] {
 /** Every function that the read needs in the page: {@link fromPage} sends the source of each. */
 const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   nameOf,
+  isOperatedArea,
+  scrollsAlong,
   axisOfScrollArea,
   hasItemCutByEdge,
   hasFadeAtEdge,
