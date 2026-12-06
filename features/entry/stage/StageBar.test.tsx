@@ -63,9 +63,13 @@ const VIEW: FirstScreenView = {
  * Mounts the bar on the page and returns its tab list.
  *
  * @param selected - The variant on the stage.
+ * @param onSelect - What a press on a tab does.
  * @returns The root to render again with another variant, and the tab list.
  */
-function mountBar(selected: StageVariantView): {
+function mountBar(
+  selected: StageVariantView,
+  onSelect: () => void = vi.fn(),
+): {
   render: (selected: StageVariantView) => void
   list: HTMLElement
 } {
@@ -78,7 +82,7 @@ function mountBar(selected: StageVariantView): {
       root.render(
         <StageBar
           isTreeShown={false}
-          onSelect={vi.fn()}
+          onSelect={onSelect}
           onToggleTree={vi.fn()}
           selected={variant}
           view={VIEW}
@@ -96,14 +100,20 @@ function mountBar(selected: StageVariantView): {
 }
 
 /**
- * Gives a track the sizes that a phone's layout would: happy-dom lays nothing out.
+ * Gives a track the sizes that a phone's layout would: happy-dom lays nothing out. Each tab keeps its place in the
+ * track's content, and the box it reports follows the scroll position, as a browser's does.
  *
  * @param list - The tab list.
- * @param sizes - How wide the track and its content are, and how far it is scrolled.
+ * @param sizes - How wide the track and its content are, how far it is scrolled, and where each tab starts.
  */
 function sizeTrack(
   list: HTMLElement,
-  sizes: { clientWidth: number; scrollWidth: number; scrollLeft: number },
+  sizes: {
+    clientWidth: number
+    scrollWidth: number
+    scrollLeft: number
+    tabLefts: readonly number[]
+  },
 ): void {
   Object.defineProperty(list, 'clientWidth', {
     configurable: true,
@@ -118,12 +128,51 @@ function sizeTrack(
     writable: true,
     value: sizes.scrollLeft,
   })
+  vi.spyOn(list, 'getBoundingClientRect').mockReturnValue(
+    new DOMRect(0, 0, sizes.clientWidth, 52),
+  )
+  list.querySelectorAll('[role="tab"]').forEach((tab, index) => {
+    vi.spyOn(tab, 'getBoundingClientRect').mockImplementation(
+      () =>
+        new DOMRect(
+          (sizes.tabLefts[index] ?? 0) - Number(list.scrollLeft),
+          4,
+          120,
+          44,
+        ),
+    )
+  })
 }
 
-test('marks the tab list on the side that holds more tabs as it scrolls, so that its fade says the row scrolls', () => {
+/** Where three tabs of 120 px start in a track of 342 px: the last is cut by the edge, and 30 px are left to scroll. */
+const THREE_TABS = {
+  clientWidth: 342,
+  scrollWidth: 372,
+  tabLefts: [4, 126, 248],
+}
+
+/**
+ * Gives the step at one end of the track.
+ *
+ * @param list - The tab list, whose frame holds the steps.
+ * @param side - Which end.
+ * @returns The step's button.
+ */
+function stepAt(list: HTMLElement, side: 'before' | 'after'): HTMLElement {
+  const step = list.parentElement?.querySelector<HTMLElement>(
+    `[data-tab-step="${side}"]`,
+  )
+  // The bar of an entry with three variants has a step at each end
+  if (!step) {
+    throw new Error(`The bar has no ${side} step.`)
+  }
+  return step
+}
+
+test('marks the tab list on the side that holds tabs out of sight as it scrolls, so that its fade and its step say the row scrolls', () => {
   // Arrange
   const { list } = mountBar(COMPACT)
-  sizeTrack(list, { clientWidth: 342, scrollWidth: 426, scrollLeft: 0 })
+  sizeTrack(list, { ...THREE_TABS, scrollLeft: 0 })
 
   // Act
   act(() => {
@@ -133,7 +182,7 @@ test('marks the tab list on the side that holds more tabs as it scrolls, so that
     list.hasAttribute('data-more-before'),
     list.hasAttribute('data-more-after'),
   ]
-  sizeTrack(list, { clientWidth: 342, scrollWidth: 426, scrollLeft: 84 })
+  sizeTrack(list, { ...THREE_TABS, scrollLeft: 30 })
   act(() => {
     list.dispatchEvent(new Event('scroll'))
   })
@@ -152,7 +201,12 @@ test('marks the tab list on the side that holds more tabs as it scrolls, so that
 test('marks neither side of a tab list whose tabs all fit', () => {
   // Arrange
   const { list } = mountBar(COMPACT)
-  sizeTrack(list, { clientWidth: 342, scrollWidth: 342, scrollLeft: 0 })
+  sizeTrack(list, {
+    clientWidth: 420,
+    scrollWidth: 380,
+    scrollLeft: 0,
+    tabLefts: [4, 126, 248],
+  })
 
   // Act
   act(() => {
@@ -166,27 +220,193 @@ test('marks neither side of a tab list whose tabs all fit', () => {
   ]).toEqual([false, false])
 })
 
+test('leaves a tab that the page does not draw out of the count: it is neither in sight nor out of it, so no step stands for it', () => {
+  // Arrange
+  const { list } = mountBar(COMPACT)
+  sizeTrack(list, {
+    clientWidth: 342,
+    scrollWidth: 380,
+    scrollLeft: 0,
+    tabLefts: [4, 126, 248],
+  })
+  // The track stands 100 px from the window's left, and its last tab has no box at all: a tab with `display: none`
+  // reports every edge as 0 from the window's left, which is left of the track
+  vi.spyOn(list, 'getBoundingClientRect').mockReturnValue(
+    new DOMRect(100, 0, 342, 52),
+  )
+  const boxes = [new DOMRect(104, 4, 120, 44), new DOMRect(226, 4, 120, 44)]
+  const tabs = [...list.querySelectorAll('[role="tab"]')]
+  tabs.forEach((tab, index) => {
+    vi.spyOn(tab, 'getBoundingClientRect').mockReturnValue(
+      boxes[index] ?? new DOMRect(0, 0, 0, 0),
+    )
+  })
+
+  // Act
+  act(() => {
+    list.dispatchEvent(new Event('scroll'))
+  })
+
+  // Assert
+  expect([
+    list.hasAttribute('data-more-before'),
+    list.hasAttribute('data-more-after'),
+  ]).toEqual([false, false])
+})
+
+test('names each step after the tabs it says are out of sight, with their number on it', () => {
+  // Arrange
+  const { list } = mountBar(COMPACT)
+  sizeTrack(list, { ...THREE_TABS, scrollLeft: 0 })
+
+  // Act
+  act(() => {
+    list.dispatchEvent(new Event('scroll'))
+  })
+  const atTheStart = stepAt(list, 'after')
+  const nameAtTheStart = atTheStart.getAttribute('aria-label')
+  const numberAtTheStart = atTheStart.textContent
+  sizeTrack(list, { ...THREE_TABS, scrollLeft: 30 })
+  act(() => {
+    list.dispatchEvent(new Event('scroll'))
+  })
+  const atTheEnd = stepAt(list, 'before')
+
+  // Assert
+  expect([
+    nameAtTheStart,
+    numberAtTheStart,
+    atTheEnd.getAttribute('aria-label'),
+    atTheEnd.textContent,
+  ]).toEqual(['Show 1 later variant', '1', 'Show 1 earlier variant', '1'])
+})
+
+test('takes the tab list a page on when the later step is pressed, without switching the stage', () => {
+  // Arrange
+  const onSelect = vi.fn()
+  const { list } = mountBar(COMPACT, onSelect)
+  const scrollTo = vi.fn()
+  list.scrollTo = scrollTo
+  sizeTrack(list, { ...THREE_TABS, scrollLeft: 0 })
+  act(() => {
+    list.dispatchEvent(new Event('scroll'))
+  })
+
+  // Act
+  act(() => {
+    stepAt(list, 'after').click()
+  })
+
+  // Assert
+  expect(scrollTo).toHaveBeenCalledWith({ left: 30 })
+  expect(onSelect).not.toHaveBeenCalled()
+})
+
+test('hands the focus to the selected tab when the step that has it goes at the end of the row, so that the keyboard is never lost', () => {
+  // Arrange
+  const { list } = mountBar(COMPACT)
+  sizeTrack(list, { ...THREE_TABS, scrollLeft: 0 })
+  act(() => {
+    list.dispatchEvent(new Event('scroll'))
+  })
+  act(() => {
+    stepAt(list, 'after').focus()
+  })
+  const focusedBefore = document.activeElement?.getAttribute('data-tab-step')
+
+  // Act
+  sizeTrack(list, { ...THREE_TABS, scrollLeft: 30 })
+  act(() => {
+    list.dispatchEvent(new Event('scroll'))
+  })
+
+  // Assert
+  expect(focusedBefore).toBe('after')
+  expect(document.activeElement?.getAttribute('data-variant-tab')).toBe(
+    'layout--compact',
+  )
+})
+
+test('moves the tab list sideways for a wheel that runs up and down, and keeps the page from scrolling with it', () => {
+  // Arrange
+  const { list } = mountBar(COMPACT)
+  const scrollTo = vi.fn()
+  list.scrollTo = scrollTo
+  sizeTrack(list, { ...THREE_TABS, scrollLeft: 0 })
+  const wheel = new WheelEvent('wheel', {
+    deltaY: 20,
+    cancelable: true,
+    bubbles: true,
+  })
+
+  // Act
+  list.dispatchEvent(wheel)
+
+  // Assert
+  expect(wheel.defaultPrevented).toBe(true)
+  expect(scrollTo).toHaveBeenCalledWith({ left: 20, behavior: 'instant' })
+})
+
+test('leaves a wheel to the page once the tab list is at the end it was going to, so that a reader is never held by the row', () => {
+  // Arrange
+  const { list } = mountBar(COMPACT)
+  const scrollTo = vi.fn()
+  list.scrollTo = scrollTo
+  sizeTrack(list, { ...THREE_TABS, scrollLeft: 30 })
+  const wheel = new WheelEvent('wheel', {
+    deltaY: 20,
+    cancelable: true,
+    bubbles: true,
+  })
+
+  // Act
+  list.dispatchEvent(wheel)
+
+  // Assert
+  expect(wheel.defaultPrevented).toBe(false)
+  expect(scrollTo).not.toHaveBeenCalled()
+})
+
+test('leaves a pinch to the browser: a wheel with the control key is the page’s zoom, not the row’s', () => {
+  // Arrange
+  const { list } = mountBar(COMPACT)
+  const scrollTo = vi.fn()
+  list.scrollTo = scrollTo
+  sizeTrack(list, { ...THREE_TABS, scrollLeft: 0 })
+  const pinch = new WheelEvent('wheel', {
+    deltaY: 20,
+    cancelable: true,
+    bubbles: true,
+  })
+  // happy-dom's wheel event has no modifier keys of its own: a browser's has them
+  Object.defineProperty(pinch, 'ctrlKey', { value: true })
+
+  // Act
+  list.dispatchEvent(pinch)
+
+  // Assert
+  expect(pinch.defaultPrevented).toBe(false)
+  expect(scrollTo).not.toHaveBeenCalled()
+})
+
 test('scrolls the tab list to the tab of the variant that comes on the stage when it lies past the right edge', () => {
   // Arrange
   const { render, list } = mountBar(COMPACT)
   const scrollTo = vi.fn()
   list.scrollTo = scrollTo
-  sizeTrack(list, { clientWidth: 342, scrollWidth: 426, scrollLeft: 0 })
-  vi.spyOn(list, 'getBoundingClientRect').mockReturnValue(
-    new DOMRect(0, 0, 342, 52),
-  )
-  const expandedTab = list.querySelector<HTMLElement>(
-    '[data-variant-tab="layout--expanded"]',
-  )
-  vi.spyOn(expandedTab ?? list, 'getBoundingClientRect').mockReturnValue(
-    new DOMRect(300, 4, 143, 44),
-  )
+  sizeTrack(list, {
+    clientWidth: 342,
+    scrollWidth: 450,
+    scrollLeft: 0,
+    tabLefts: [4, 126, 300],
+  })
 
   // Act
   render(EXPANDED)
 
   // Assert
-  expect(scrollTo).toHaveBeenCalledWith({ left: 133 })
+  // The tab's box is 120 wide here: its end (420) comes 56 px clear of the track's end
+  expect(scrollTo).toHaveBeenCalledWith({ left: 134 })
 })
 
 test('leaves the tab list where it is when the tab of the variant on the stage is in view', () => {
@@ -194,16 +414,12 @@ test('leaves the tab list where it is when the tab of the variant on the stage i
   const { render, list } = mountBar(COMPACT)
   const scrollTo = vi.fn()
   list.scrollTo = scrollTo
-  sizeTrack(list, { clientWidth: 342, scrollWidth: 426, scrollLeft: 0 })
-  vi.spyOn(list, 'getBoundingClientRect').mockReturnValue(
-    new DOMRect(0, 0, 342, 52),
-  )
-  const mediumTab = list.querySelector<HTMLElement>(
-    '[data-variant-tab="layout--medium"]',
-  )
-  vi.spyOn(mediumTab ?? list, 'getBoundingClientRect').mockReturnValue(
-    new DOMRect(50, 4, 132, 44),
-  )
+  sizeTrack(list, {
+    clientWidth: 342,
+    scrollWidth: 450,
+    scrollLeft: 0,
+    tabLefts: [4, 80, 300],
+  })
 
   // Act
   render(MEDIUM)
