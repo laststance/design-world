@@ -41,34 +41,22 @@
     - listitem: Paid
   - paragraph: Two bars side by side for each month, to compare them.
   - heading "Hover bar" [level=2]
-  - 'link "Jan : 12 invoices"':
-    - /url: "#sp-top"
-  - 'link "Feb : 18 invoices"':
-    - /url: "#sp-top"
-  - 'link "Mar : 9 invoices"':
-    - /url: "#sp-top"
-  - 'link "Apr : 15 invoices"':
-    - /url: "#sp-top"
-  - paragraph: "Point at a bar, or Tab to it: its value appears."
+  - group "Inspect a month":
+    - text: Inspect a month
+    - 'radio "Jan : 12 invoices"'
+    - text: "Jan : 12 invoices"
+    - 'radio "Feb : 18 invoices"'
+    - text: "Feb : 18 invoices"
+    - 'radio "Mar : 9 invoices"'
+    - text: "Mar : 9 invoices"
+    - 'radio "Apr : 15 invoices"'
+    - text: "Apr : 15 invoices"
+  - paragraph: "Point at a bar, touch it, or use the arrow keys: its value appears."
   - heading "Hover bar (held on)" [level=2]
-  - 'link "Jan : 12 invoices"':
-    - /url: "#sp-top"
-  - 'link "Feb : 18 invoices"':
-    - /url: "#sp-top"
-  - 'link "Mar : 9 invoices"':
-    - /url: "#sp-top"
-  - 'link "Apr : 15 invoices"':
-    - /url: "#sp-top"
+  - text: "Jan : 12 invoices Feb : 18 invoices Mar : 9 invoices Apr : 15 invoices"
   - paragraph: "Feb held in the hover state: lighter bar, value shown."
   - heading "Focus (held on)" [level=2]
-  - 'link "Jan : 12 invoices"':
-    - /url: "#sp-top"
-  - 'link "Feb : 18 invoices"':
-    - /url: "#sp-top"
-  - 'link "Mar : 9 invoices"':
-    - /url: "#sp-top"
-  - 'link "Apr : 15 invoices"':
-    - /url: "#sp-top"
+  - text: "Jan : 12 invoices Feb : 18 invoices Mar : 9 invoices Apr : 15 invoices"
   - paragraph: "Feb held in the focus state: ring and value shown."
   - heading "Selected bar" [level=2]
   - group "Pick a month":

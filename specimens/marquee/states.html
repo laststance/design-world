@@ -513,11 +513,15 @@
     border-radius: 50%;
     background: #7cb7ff;
   }
+  /* Room above each strip for its badge, which stands on the strip's top edge and never over the pills in it */
+  .sp .m3 {
+    margin-top: 16px;
+  }
   .sp .bd {
     display: none;
     position: absolute;
     z-index: 1;
-    top: -12px;
+    bottom: calc(100% - 1px);
     right: 12px;
     align-items: center;
     gap: 6px;

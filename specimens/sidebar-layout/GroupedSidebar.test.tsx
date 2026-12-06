@@ -179,3 +179,36 @@ test('leaves a sidebar that stands beside the page open when Escape is pressed i
   // Assert
   expect(toggle.getAttribute('aria-expanded')).toBe('true')
 })
+
+test('tells a reader on a narrow screen where the shut sidebar is, and stops telling once it is open', async () => {
+  // Arrange
+  await showInNarrowWindow()
+  const hint =
+    'The sidebar is shut on a narrow screen. Press the button at the top left to open it.'
+  const shownWhenShut = container.textContent?.includes(hint)
+
+  // Act
+  await press(find('button', 'Show sidebar'))
+
+  // Assert
+  expect(shownWhenShut).toBe(true)
+  expect(container.textContent).not.toContain(hint)
+})
+
+test('shows a page with figures and recent changes under the heading, never empty blocks', async () => {
+  // Arrange
+  const hint = 'The sidebar is shut on a narrow screen.'
+
+  // Act
+  const figures = Array.from(container.querySelectorAll('dt')).map(
+    (term) => term.textContent,
+  )
+  const changes = container.querySelectorAll(
+    'section[aria-labelledby="recent-changes"] li',
+  ).length
+
+  // Assert
+  expect(figures).toEqual(['Open items', 'Changed today', 'Waiting for review'])
+  expect(changes).toBe(4)
+  expect(container.textContent).not.toContain(hint)
+})

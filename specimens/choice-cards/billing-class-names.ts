@@ -35,8 +35,8 @@ export const FEATURE_CHECK_CLASS = 'size-4 shrink-0 text-emerald-300'
 export const BAR_CLASS =
   'sticky bottom-0 z-10 border-t border-white/15 bg-neutral-950 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]'
 
-/** The two cards side by side. */
-export const CARDS_CLASS = 'grid grid-cols-2 items-start gap-2'
+/** The two cards side by side, as tall as the taller one: they are two answers to one question, so they stand level whichever of their lines wraps. */
+export const CARDS_CLASS = 'grid grid-cols-2 gap-2'
 
 /** One plan card: its whole face is the target, and the chosen one has a sky border, a tint and a drawn check. */
 export const CARD_CLASS =

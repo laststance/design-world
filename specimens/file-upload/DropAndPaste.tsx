@@ -83,7 +83,11 @@ export default function DropAndPaste(): ReactElement {
 
   return (
     <AppScreen>
-      <div className="flex flex-col gap-5 px-4 py-5 md:px-6" ref={rootRef}>
+      {/* `relative`: the hidden words of the rows (`sr-only` is absolute) lie against this box inside the scrolling area, not against the page, whose height they would grow past the window */}
+      <div
+        className="relative flex flex-col gap-5 px-4 py-5 md:px-6"
+        ref={rootRef}
+      >
         <UploadHeader
           message={state.message}
           phaseName={PHASE_NAMES[phaseOf(state)]}

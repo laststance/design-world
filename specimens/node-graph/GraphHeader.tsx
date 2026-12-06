@@ -61,7 +61,8 @@ export function GraphStatus({
           {message}
         </p>
       </div>
-      <section aria-labelledby="how-heading">
+      {/* `relative`: the hidden hints below (`sr-only` is absolute) lie against this section inside the scrolling area, and never grow the page past the window */}
+      <section aria-labelledby="how-heading" className="relative">
         <h2
           className="text-base font-semibold text-neutral-50"
           id="how-heading"

@@ -212,6 +212,10 @@
     min-width: 0;
     min-height: 24px;
   }
+  /* The document's reset gives every element a border (0 solid), and a browser that finds an authored border on a progress bar drops the native bar, the one that takes accent-color, for its flat green and grey one: put the browser's own border back */
+  .opt progress {
+    border: revert;
+  }
   /* WebKit paints no ring on a native slider, so the ring is drawn here, like the one of every control of the page. */
   .opt input[type='range']:focus-visible {
     outline: 3px solid #7cb7ff;

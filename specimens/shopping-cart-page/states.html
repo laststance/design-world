@@ -377,6 +377,8 @@
     font-size: 0.8125rem;
     line-height: 1.2;
     color: #f5f5f5;
+    /* A drawn button keeps its word whole: the frame's `overflow-wrap: anywhere` broke "Checkout" in the narrow column */
+    white-space: nowrap;
   }
   .sp .mb.main {
     border-color: #7cb7ff;
@@ -400,8 +402,9 @@
     gap: 8px;
     min-width: 0;
   }
+  /* The summary column keeps the room of its button (80px) and the frame's padding, and the items take what is left */
   .sp .w1280 .body {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 2fr) minmax(6.25rem, 1fr);
     align-items: start;
   }
   .sp .li {
