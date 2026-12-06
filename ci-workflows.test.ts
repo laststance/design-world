@@ -1441,6 +1441,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'mui-tokens-pages.spec.ts': ['@chromium', '@chromium', '@chromium'],
     'native-controls.spec.ts': ['@desktop', '@desktop', '@desktop'],
     'node-graph.spec.ts': ['@desktop', '@chromium', '@chromium', '@chromium'],
+    'page-tree-move.spec.ts': ['@desktop'],
     'page-tree.spec.ts': Array.from({ length: 13 }, () => '@desktop'),
     'palette-banding-specimens.spec.ts': ['@desktop'],
     'pointer-targets.spec.ts': ['@desktop', '@desktop'],

@@ -208,6 +208,16 @@ and not a list of every row on every page (the review's C1: 788 links in a page,
   under the names. A long area is read by its current row, with its siblings (alphabetical, as every list of entries
   is) around it: it has no letter headings, since a closed area's rows come from Blume's fragments and would carry
   none, and finding an entry by its name is the search's work (the bar's field, ⌘K) and A to Z's.
+- **A change of page leaves every row of the tree where it stood in the window.** "You are here" slides from the row the
+  reader left to the row they opened, and the rest of the tree stands still. The sidebar is sticky, and at the pager the
+  footer pushes it up out of its place (289px at the pager's first sight); the router scrolls the window to the top as the
+  next page is swapped in, so the sidebar is back in its place, and Blume's script gave it the scroll position it had:
+  every row jumped by as much as the sidebar had been pushed up, and "you are here" crossed eight rows instead of one
+  (330px against 41; the review's `pr339-wd-108`). `installTreeScroll` takes where the sidebar stands as the page leaves
+  and, as the new page is swapped in (before the browser takes the picture of it), scrolls the sidebar by as much as its
+  place changed (`scrollTopToKeepRows`); a row that is then out of view is brought in once, as above. A move that has no
+  tree to keep (a front door, a closed menu) changes nothing. `tests/site/page-tree-move.spec.ts` reads the rows' places
+  at the swap, in three engines, with and without motion, and the picture's place at five moments of its 480ms.
 - **The menu's order** is where the reader is, then where they can go: the sections stand still at the top (the
   section the page is in marked; at the side of the tree on a phone on its side), and the tree under them opens with the
   Atlas and the page's area stuck at its top,
