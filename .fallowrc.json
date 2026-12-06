@@ -203,6 +203,7 @@
     "specimens/action-list/WorkspaceActions.tsx",
     "specimens/menu/EditMenu.tsx",
     "specimens/app-shortcut/HomeScreen.tsx",
+    "specimens/context-menu/ContextMenuStates.tsx",
     "specimens/calendar/BookingCalendar.tsx",
     "specimens/color-picker/AccentPicker.tsx",
     "specimens/image-well/ProfilePictureWell.tsx",
