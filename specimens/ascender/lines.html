@@ -163,6 +163,8 @@
   }
   .sp .cell {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    container-type: inline-size;
     gap: 12px;
     align-content: start;
     min-width: 0;
@@ -322,6 +324,28 @@
   }
   .sp .metric.air .rule.base .tag {
     transform: translateY(-50%);
+  }
+
+  /* A card narrower than 18.5rem (the stage's 342px window gives 16.25rem) draws each diagram smaller, so that the
+     word and the column of labels beside it stay inside the card. */
+  @container (max-width: 18.5rem) {
+    .sp .metric {
+      font-size: 5rem;
+      padding-right: 5.5rem;
+    }
+    .sp .metric.small {
+      font-size: 2.5rem;
+      padding-right: 5.25rem;
+    }
+    .sp .metric.big {
+      font-size: 8rem;
+    }
+    .sp .metric.air {
+      font-size: 4.5rem;
+    }
+    .sp .clipbox {
+      font-size: 3rem;
+    }
   }
 
   /* A fixed-height box that crops what overflows, with the baseline on its bottom edge. */
