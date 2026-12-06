@@ -157,21 +157,31 @@ for (const width of [342, 390, 768, 816, 1280]) {
   })
 }
 
-// FB6: an older release folds as a transition, over the time its arrow turns
-test('an older release opens over 200 ms: its height rises through more than two frames, the rows below move with it and the arrow turns over the same time', async ({
-  page,
-}) => {
-  // Arrange
-  await openSpecimen(
-    page,
-    'timeline--release-notes-by-kind',
-    { width: 1280, height: 900 },
-    'no-preference',
-  )
-  await page.waitForTimeout(300)
+/** What a read of the opening fold holds: a sample for each frame, and the longest time between two frames. */
+interface FoldReading {
+  readonly samples: {
+    readonly milliseconds: number
+    readonly height: number
+    readonly below: number
+    readonly arrow: string
+  }[]
+  readonly widestGapMs: number
+}
 
-  // Act
-  const frames = await page.evaluate(async () => {
+/** The longest time between two frames that a reading of the fold may hold: a stall of the machine is no reading of the page. */
+const MOST_STALL_MS = 50
+
+/** How many times the fold is read before a machine that keeps stalling is said to be too loaded to read it. */
+const FOLD_READINGS = 5
+
+/**
+ * Opens the older release and reads its height, the row below it and its arrow on every frame for half a second.
+ *
+ * @param page - The page that has the release notes open, with the release closed.
+ * @returns The samples, and the widest gap between two of their frames.
+ */
+async function readOpeningFold(page: Page): Promise<FoldReading> {
+  return page.evaluate(async () => {
     const release = document.querySelector('#rn-3-1')
     const below = document.querySelector('#rn-3-0')
     const arrow = release?.querySelector('.rn-fold')
@@ -190,7 +200,7 @@ test('an older release opens over 200 ms: its height rises through more than two
       arrow === null ||
       arrow === undefined
     ) {
-      return samples
+      return { samples, widestGapMs: 0 }
     }
     const start = performance.now()
     summary.click()
@@ -211,8 +221,46 @@ test('an older release opens over 200 ms: its height rises through more than two
       }
       requestAnimationFrame(read)
     })
-    return samples
+    const gaps = samples
+      .slice(1)
+      .map(
+        (sample, index) =>
+          sample.milliseconds - (samples[index]?.milliseconds ?? 0),
+      )
+    return { samples, widestGapMs: Math.max(0, ...gaps) }
   })
+}
+
+// FB6: an older release folds as a transition, over the time its arrow turns
+test('an older release opens over 200 ms: its height rises through more than two frames, the rows below move with it and the arrow turns over the same time', async ({
+  page,
+}) => {
+  // Arrange
+  await openSpecimen(
+    page,
+    'timeline--release-notes-by-kind',
+    { width: 1280, height: 900 },
+    'no-preference',
+  )
+  await page.waitForTimeout(300)
+
+  // Act
+  // The fold's own transition is not on the list of the page's animations in any of the three engines, so it cannot be held
+  // and read on its timeline: it is read on the frames the machine draws, and a reading in which the machine itself stalled
+  // (a gap of more than 50 ms between two frames) says nothing of the page, and is made again with the release closed
+  let reading = await readOpeningFold(page)
+  for (
+    let attempt = 1;
+    attempt < FOLD_READINGS && reading.widestGapMs > MOST_STALL_MS;
+    attempt += 1
+  ) {
+    await page.evaluate(() => {
+      document.querySelector('#rn-3-1')?.removeAttribute('open')
+    })
+    await page.waitForTimeout(500)
+    reading = await readOpeningFold(page)
+  }
+  const frames = reading.samples
 
   // Assert
   const first = frames[0]
