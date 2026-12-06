@@ -64,6 +64,7 @@ async function openSpecimen(page: Page, address: string): Promise<void> {
   await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
 }
 
+// Each page in turn, a test of its own so that the one that fails names itself
 for (const { address, subject, words } of PAGES) {
   test(`${address} shows ${words} whole in the first screen of a phone`, async ({
     page,

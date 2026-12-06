@@ -27,6 +27,7 @@ interface BacklogListProps {
  * @returns The task's status.
  */
 function statusOf(state: ListState, id: string): RowStatus {
+  // The task in hand is in the middle of a drag or a pick up
   if (state.held?.id === id) {
     return 'held'
   }
@@ -90,9 +91,11 @@ export function BacklogList({
    * @returns Above the slot, under it, or nowhere.
    */
   const lineAt = (id: string): 'before' | 'after' | null => {
+    // With nothing in hand there is no line
     if (held === null) {
       return null
     }
+    // The item in hand would land just before this task
     if (landsBeforeId === id) {
       return 'before'
     }

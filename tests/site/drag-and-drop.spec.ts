@@ -127,6 +127,7 @@ test('Undo puts the order before a drag back', async ({ page }) => {
   const end = await belowMiddleOf(page, 'demo')
   await page.mouse.move(grip.x, grip.y)
   await page.mouse.down()
+  // The pointer travels in small steps, as a hand does
   for (let step = 1; step <= 10; step += 1) {
     await page.mouse.move(grip.x, grip.y + ((end.y - grip.y) * step) / 10)
   }
@@ -150,6 +151,7 @@ test('Escape in the middle of a mouse drag puts the task back where it was', asy
   const top = await centerOf(page.locator('[data-item-id="brief"]'))
   await page.mouse.move(grip.x, grip.y)
   await page.mouse.down()
+  // The pointer travels in small steps, as a hand does
   for (let step = 1; step <= 6; step += 1) {
     await page.mouse.move(grip.x, grip.y + ((top.y - 20 - grip.y) * step) / 6)
   }
@@ -339,6 +341,7 @@ test.describe('with a touch screen', () => {
 
       // Act
       await touch.down(words.x, words.y)
+      // The pointer travels in small steps, as a hand does
       for (let step = 1; step <= 6; step += 1) {
         await touch.move(words.x, words.y - step * 20)
       }

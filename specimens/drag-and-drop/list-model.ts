@@ -140,6 +140,7 @@ export function placeWords(index: number, total: number): string {
   if (index === 0) {
     return `${place}, the first place`
   }
+  // The last place is named too
   if (index === total - 1) {
     return `${place}, the last place`
   }
@@ -293,9 +294,11 @@ function undo(state: ListState): ListState {
  * ```
  */
 export function listReducer(state: ListState, action: ListAction): ListState {
+  // Lifting needs no item in hand
   if (action.type === 'grab') {
     return lift(state, action.id, action.by)
   }
+  // Undo needs no item in hand either
   if (action.type === 'undo') {
     return undo(state)
   }
@@ -304,9 +307,11 @@ export function listReducer(state: ListState, action: ListAction): ListState {
   if (held === null) {
     return state
   }
+  // Aiming moves the line of the item in hand
   if (action.type === 'aim') {
     return aim(state, held, action.targetIndex)
   }
+  // Putting back ends the hold without a drop
   if (action.type === 'cancel') {
     return putBack(state, held)
   }
@@ -358,6 +363,7 @@ export function keyActionFor(
   if (aimed !== undefined) {
     return { type: 'aim', targetIndex: aimed }
   }
+  // Space and Enter drop the item in hand
   if (isPress) {
     return { type: 'drop' }
   }
@@ -380,6 +386,7 @@ export function possibleMessages(): string[] {
   // Each item at each place: lifted, aimed, put back, stayed and moved
   for (const item of ITEMS) {
     sentences.add(`${item.title} picked up.`)
+    // Each place of the list
     for (let index = 0; index < total; index += 1) {
       const place = placeWords(index, total)
       sentences.add(

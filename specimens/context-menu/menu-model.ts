@@ -163,6 +163,7 @@ export function possibleMessages(): string[] {
   ]
   // Each file: every entry that can be chosen on it, and the two sentences of the pin
   for (const file of FILES) {
+    // Each entry that can be chosen on the file
     for (const label of fileLabels) {
       sentences.add(`Chose ${label} on ${file.name}. Nothing is changed.`)
     }

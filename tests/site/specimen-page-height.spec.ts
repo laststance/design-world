@@ -97,6 +97,7 @@ async function openShellWithHiddenWord(
   </main></div></body></html>`)
 }
 
+// A laptop's window and a phone's, each with its own tests
 for (const size of [
   { name: 'a laptop', width: 1280, height: 800, isPhone: false },
   { name: 'a phone', width: 390, height: 844, isPhone: true },
