@@ -46,40 +46,50 @@ interface ControlFound {
 export function markReadingControls(limit: number): ControlFound[] {
   const pictures =
     '[inert], [aria-hidden="true"], .is-hover, .is-focus, .is-active, .is-pressed, .is-drag'
-  const candidates = [
+  /**
+   * Says whether a reader can press a control and its hover is worth reading: no picture, not disabled, and no
+   * reason that says where its values stand.
+   *
+   * @param control - The element.
+   * @returns Whether the read marks it.
+   */
+  const isRead = (control: Element): boolean =>
+    control.closest(pictures) === null &&
+    !control.matches(':disabled') &&
+    (
+      control
+        .closest('[data-values-elsewhere]')
+        ?.getAttribute('data-values-elsewhere') ?? ''
+    ).length < 20
+  /**
+   * Names a control by its tag, first classes and the start of its words.
+   *
+   * @param control - The element.
+   * @returns The name.
+   */
+  const nameOf = (control: Element): string => {
+    const words = (control.getAttribute('aria-label') ?? control.textContent)
+      .replaceAll(/\s+/gu, ' ')
+      .trim()
+      .slice(0, 28)
+    const classes = String(control.getAttribute('class') ?? '')
+      .trim()
+      .split(/\s+/u)
+      .slice(0, 2)
+      .join('.')
+    return `${control.localName}${classes === '' ? '' : `.${classes}`} "${words}"`
+  }
+  return [
     ...document.querySelectorAll(
       'button, a[href], summary, [tabindex="0"], label:has(> input[type="radio"]), label:has(> input[type="checkbox"])',
     ),
   ]
-  const found: ControlFound[] = []
-  // Each candidate in the order of the page
-  for (const control of candidates) {
-    // A picture, a disabled control and a control that names where its values stand are no reading control
-    const reason = control
-      .closest('[data-values-elsewhere]')
-      ?.getAttribute('data-values-elsewhere')
-    const isLeftOut =
-      control.closest(pictures) !== null ||
-      control.matches(':disabled') ||
-      (reason ?? '').length >= 20
-    // Only the controls a reader can press are marked
-    if (!isLeftOut && found.length < limit) {
-      control.setAttribute('data-probe', String(found.length))
-      const words = (control.getAttribute('aria-label') ?? control.textContent)
-        .replaceAll(/\s+/gu, ' ')
-        .trim()
-        .slice(0, 28)
-      const classes =
-        typeof control.className === 'string'
-          ? control.className.trim().split(/\s+/u).slice(0, 2).join('.')
-          : ''
-      found.push({
-        index: found.length,
-        name: `${control.localName}${classes === '' ? '' : `.${classes}`} "${words}"`,
-      })
-    }
-  }
-  return found
+    .filter(isRead)
+    .slice(0, limit)
+    .map((control, index) => {
+      control.setAttribute('data-probe', String(index))
+      return { index, name: nameOf(control) }
+    })
 }
 
 /**
@@ -101,24 +111,33 @@ export function markReadingControls(limit: number): ControlFound[] {
 export function wordsAroundControl(index: number): string[] {
   const control = document.querySelector(`[data-probe="${String(index)}"]`)
   const card = control?.closest('section') ?? document.body
+  /**
+   * Says whether the element that holds a run of text is drawn: no code, not hidden by `display`, `visibility` or
+   * `opacity`, and a box of more than a pixel (a pixel is the screen reader's text, which no eye reads).
+   *
+   * @param element - The run's parent.
+   * @returns Whether a reader sees the run.
+   */
+  const isDrawn = (element: Element | null): boolean => {
+    // A run with no parent, and the text of code, are not read
+    if (element === null || element.closest('style, script') !== null) {
+      return false
+    }
+    const { width, height } = element.getBoundingClientRect()
+    return (
+      width >= 2 &&
+      height >= 2 &&
+      element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
+    )
+  }
   const words = new Set<string>()
   const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT)
   // Each run of text of the card
   for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
     const text = (node.textContent ?? '').replaceAll(/\s+/gu, ' ').trim()
-    const parent = node.parentElement
-    // A run is drawn when it has words, is no code and its box can be seen
-    if (
-      text !== '' &&
-      parent !== null &&
-      parent.closest('style, script') === null &&
-      parent.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
-    ) {
-      const { width, height } = parent.getBoundingClientRect()
-      // A box of a pixel is the screen reader's text, which no eye reads
-      if (width >= 2 && height >= 2) {
-        words.add(text)
-      }
+    // A run with words that is drawn is read
+    if (text !== '' && isDrawn(node.parentElement)) {
+      words.add(text)
     }
   }
   return [...words]
