@@ -78,6 +78,14 @@ export const KEYPAD_SLOT_CLASS = 'relative'
 export const KEYPAD_CLASS =
   'absolute inset-x-0 top-full z-20 mt-3 grid grid-cols-3 gap-2 rounded-xl border border-white/15 bg-neutral-900 p-3 shadow-[0_16px_48px_rgb(0_0_0/0.55)]'
 
+/**
+ * The keypad as the key holds it still: the same panel in the flow of the page. It is no layer over a block, so it
+ * carries no position: an absolute sample with no positioned parent lay against the window's foot, below the page, and
+ * grew the document past the window.
+ */
+export const SAMPLE_KEYPAD_CLASS =
+  'grid grid-cols-3 gap-2 rounded-xl border border-white/15 bg-neutral-900 p-3 shadow-[0_16px_48px_rgb(0_0_0/0.55)]'
+
 /** One key of the keypad: 44 px high, the shade of a press stands outside the motion block. */
 export const KEY_CLASS =
   'inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg bg-white/10 px-2 text-lg font-medium text-neutral-50 hover:bg-white/20 active:brightness-[.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,filter] motion-safe:duration-150'

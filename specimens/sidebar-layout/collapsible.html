@@ -304,6 +304,11 @@
     flex-wrap: wrap;
     gap: 16px 24px;
   }
+  /* The two groups stand side by side where each holds 15rem, and else each takes the card's whole width, so that the
+     choices of both end at one edge where they stand in a column (245px and 288px before) */
+  .sp .controls > fieldset {
+    flex: 1 1 15rem;
+  }
   .sp .pick {
     display: inline-flex;
     align-items: center;

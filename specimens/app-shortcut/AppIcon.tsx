@@ -3,6 +3,11 @@ import { useEffect, useRef } from 'react'
 import type { ReactElement } from 'react'
 
 import {
+  isQuickActionKey,
+  requestContextMenu,
+} from '../shared/request-context-menu.ts'
+
+import {
   GLYPH_CLASS,
   ICON_BUTTON_CLASS,
   ICON_TONE_CLASS,
@@ -14,7 +19,6 @@ import {
   UPDATING_NOTE_CLASS,
 } from './class-names.ts'
 import type { HomeApp, QuickAction } from './home-screen-model.ts'
-import { isQuickActionKey, requestContextMenu } from './request-context-menu.ts'
 import { ShortcutIcon } from './shortcut-icons.tsx'
 
 /** What {@link IconFace} draws. */
