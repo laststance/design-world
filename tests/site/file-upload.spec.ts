@@ -1076,9 +1076,9 @@ for (const { width, height, isPhone } of [
       expect(chooseArea?.hit.height).toBeGreaterThanOrEqual(44)
       expect(chooseArea?.isEnough).toBe(true)
       expect(areas.map((area) => area.target)).toEqual([
-        'button.relative.inline-flex.h-9 "Remove wireframe.png"',
-        'button.relative.inline-flex.h-9 "Remove floor-plan.png"',
-        'button.relative.inline-flex.h-9 "Remove budget.pdf"',
+        'button.relative.inline-flex.h-10 "Remove wireframe.png"',
+        'button.relative.inline-flex.h-10 "Remove floor-plan.png"',
+        'button.relative.inline-flex.h-10 "Remove budget.pdf"',
       ])
       expect(
         areas.map((area) => [area.hit.width >= 44, area.hit.height >= 44]),
