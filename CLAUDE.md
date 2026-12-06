@@ -549,6 +549,13 @@ no-preference`.
   (`Executable doesn't exist`); no tag keeps a test to Firefox or WebKit by name, so a test never launches those: one that
   needs Firefox's preferences starts the project's own browser (`playwright[browserName].launch(...)`) under `@firefox`. A new
   tag also goes into the list of `ci-workflows.test.ts`, and `browser-launch-tags.test.ts` fails on a test that lacks it.
+- A test of a move reads the move's own timeline, never the frames a machine drew, and never waits on the wall's clock for
+  a moment of a timer or a fade: a runner stalls for a second around an action, and a state that lasts 500 ms falls
+  between two frames. `tests/site/transition-film.ts` holds each CSS transition at its first frame and reads it at every
+  40 ms (`isClockHeld` where the test holds the page's clock); a test of a timer holds the clock and turns it a tick at a
+  time (`page.clock.pauseAt`, `runFor`); a press that must fall in a run that is going holds the run part way in the task of
+  its first press; `tests/site/animation-end.ts` judges an animation by its own timing. A test of the layout for a mouse
+  (a tooltip that a hover brings) carries `@desktop`, and what a touch screen must hold stays in a test of its own.
 - Use `test`, never `it`. Name each test by observable behaviour. Arrange, Act, Assert, with those three comments.
   Hard-code expected values. Prefer descriptive, repeated setup over shared helpers. Use `toBeVisible()` for what is
   on screen.

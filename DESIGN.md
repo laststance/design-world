@@ -960,8 +960,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   scheduler's suggestion, the bulk action bar) lies over the part of the window that scrolls, and a control that the Tab
   key brought into view under it stands in plain sight and covered. The controls that can come to its place keep room
   under them when the browser scrolls them into view, as much as the card's height and its distance from the window's
-  foot (`scroll-mb-48`, 12rem, for the 162px card; `scroll-mb-44` for the bulk action bar). `tests/site/specimen-keyboard.spec.ts`
-  holds it ("is not covered").
+  foot (`scroll-mb-48`, 12rem, for the 162px card; `scroll-mb-44` for the bulk action bar; `scroll-mb-56` for the
+  inspector's sheet, which is at most half the window high, on its rows and on the button of its status line: WebKit
+  scrolls a control to the nearest edge of its scroller, and the button came to rest at the sheet's top edge, with its
+  centre under the sheet, where Chromium puts it in the middle). `tests/site/specimen-keyboard.spec.ts` holds it ("is
+  not covered").
 - **A modal layer is the top layer of what the page draws.** The scrim and the popup of a dialog stand over every layer
   of the page behind them: a first layer that stays on the page under its dialog (the cookie notices' card or bar,
   `returnTo: 'first'`) is dimmed with the page and never painted over the dialog. The layers are numbered in

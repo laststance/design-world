@@ -6,6 +6,7 @@ import {
   readFirstLayerButtonsOnTop,
   readSampleBarUnderScrim,
 } from './painted-layers.ts'
+import { filmOfTransitionsWhile } from './transition-film.ts'
 
 /**
  * The variants of the cookie consent banner that open a dialog of choices: four from their first layer (Customise,
@@ -198,7 +199,51 @@ async function framesOfLayerAfterPress(
   )
 }
 
-// A first layer leaves as it comes: it fades over about 200 ms and is then taken away, and it fades back in
+/**
+ * Presses a button of the page from inside the page, in the task of the caller's choosing.
+ *
+ * @param page - The page.
+ * @param pattern - The accessible name of the button, as a pattern of its words.
+ * @throws When the page has no such button, which is a mistake of the test.
+ */
+async function pressButtonNamed(page: Page, pattern: string): Promise<void> {
+  await page.evaluate((words) => {
+    const matcher = new RegExp(words, 'u')
+    const button = Array.from(document.querySelectorAll('button')).find(
+      (candidate) =>
+        matcher.test(
+          (
+            candidate.getAttribute('aria-label') ??
+            candidate.textContent ??
+            ''
+          ).trim(),
+        ),
+    )
+    // A button the page does not have is a mistake of the test
+    if (button === undefined) {
+      throw new Error(`The page has no button named ${words}.`)
+    }
+    button.click()
+  }, pattern)
+}
+
+/**
+ * Counts the looks, across the pictures of a film, in which a layer is part way between gone and whole.
+ *
+ * @param pictures - The pictures of a film of the layer's transitions.
+ * @returns How many looks have an opacity strictly between 0.02 and 0.98.
+ */
+function partwayLooksOf(
+  pictures: readonly (readonly { readonly opacity: number }[])[],
+): number {
+  return pictures
+    .flat()
+    .filter((look) => look.opacity > 0.02 && look.opacity < 0.98).length
+}
+
+// A first layer leaves as it comes: it fades over about 200 ms and is then taken away, and it fades back in. The page's clock
+// is held and turned by the test, and each fade is read on its own timeline ({@link filmOfTransitionsWhile}): a loaded runner
+// stalls for a few hundred milliseconds around a press, and a count of the frames it drew is a count of the stall.
 for (const slug of NOTICE_SLUGS) {
   test(`${slug} fades its first layer out over about 200 ms after an answer and in again when Cookie settings brings it back, never in one frame`, async ({
     page,
@@ -206,51 +251,56 @@ for (const slug of NOTICE_SLUGS) {
     // Arrange
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await page.setViewportSize({ width: 1280, height: 720 })
+    await page.clock.install()
     await page.goto(`/specimens/cookie-consent-banner--${slug}?state=open`)
     await expect(page.locator('html')).toHaveAttribute(
       'data-specimen-ready',
       '',
     )
-    await expect(
-      page.getByRole('region', { name: 'Cookie notice' }),
-    ).toBeVisible()
+    const layer = page.getByRole('region', { name: 'Cookie notice' })
+    await expect(layer).toBeVisible()
+    await page.clock.pauseAt(Date.now() + 1_000)
     const region = '[aria-label="Cookie notice"]'
 
     // Act
-    const leaving = await framesOfLayerAfterPress(
+    // The answer: the layer fades, and its timer (200 ms) has not run, so the layer still stands when the film is taken
+    const leaving = await filmOfTransitionsWhile(
       page,
-      { pattern: '^(Accept|Accept all|Accept all cookies|OK)$' },
       region,
+      async () => {
+        await pressButtonNamed(
+          page,
+          '^(Accept|Accept all|Accept all cookies|OK)$',
+        )
+      },
+      { isClockHeld: true },
     )
-    const returning = await framesOfLayerAfterPress(
+    const standsBeforeItsTime = await layer.count()
+    await page.clock.runFor(150)
+    const standsAt150 = await layer.count()
+    await page.clock.runFor(170)
+    // By 320 ms the timer has run and the layer is gone
+    await expect(layer).toHaveCount(0)
+    // Cookie settings brings it back: it is drawn out of its place for one frame, and the frame comes with the next turn
+    const returning = await filmOfTransitionsWhile(
       page,
-      { pattern: '^Cookie settings$' },
       region,
+      async () => {
+        await pressButtonNamed(page, '^Cookie settings$')
+        await page.clock.runFor(16)
+      },
+      { isClockHeld: true },
     )
 
     // Assert
-    const goneFrame = leaving.find((frame) => frame.opacity === null)
-    expect(leaving[0]?.opacity).toBeGreaterThan(0.9)
-    expect(
-      leaving.filter(
-        (frame) =>
-          frame.opacity !== null &&
-          frame.opacity > 0.02 &&
-          frame.opacity < 0.98,
-      ).length,
-    ).toBeGreaterThanOrEqual(2)
-    expect(goneFrame?.milliseconds).toBeGreaterThanOrEqual(150)
-    expect(goneFrame?.milliseconds).toBeLessThanOrEqual(320)
-    expect(returning[0]?.opacity).toBeLessThan(0.5)
-    expect(
-      returning.filter(
-        (frame) =>
-          frame.opacity !== null &&
-          frame.opacity > 0.02 &&
-          frame.opacity < 0.98,
-      ).length,
-    ).toBeGreaterThanOrEqual(2)
-    expect(returning.at(-1)?.opacity).toBe(1)
+    expect(leaving[0]?.[0]?.opacity).toBeGreaterThan(0.9)
+    expect(partwayLooksOf(leaving)).toBeGreaterThanOrEqual(2)
+    // The layer is taken away when its timer has run: not before 150 ms, and by 320 ms
+    expect(standsBeforeItsTime).toBe(1)
+    expect(standsAt150).toBe(1)
+    expect(returning.flat()[0]?.opacity).toBeLessThan(0.5)
+    expect(partwayLooksOf(returning)).toBeGreaterThanOrEqual(2)
+    expect(returning.at(-1)?.[0]?.opacity).toBe(1)
   })
 }
 
@@ -298,19 +348,17 @@ test('the modal fades out over about 200 ms after Decline and is then taken away
   await page.waitForTimeout(400)
 
   // Act
-  const leaving = await framesOfLayerAfterPress(
+  // The dialog is taken away once its fade has ended: the film holds the fade, and lets it end when it has been read
+  const leaving = await filmOfTransitionsWhile(
     page,
-    { pattern: '^Decline$' },
     '[role="dialog"]',
+    async () => {
+      await pressButtonNamed(page, '^Decline$')
+    },
   )
 
   // Assert
-  const goneFrame = leaving.find((frame) => frame.opacity === null)
-  expect(
-    leaving.filter(
-      (frame) =>
-        frame.opacity !== null && frame.opacity > 0.02 && frame.opacity < 0.98,
-    ).length,
-  ).toBeGreaterThanOrEqual(2)
-  expect(goneFrame?.milliseconds).toBeGreaterThanOrEqual(150)
+  // A fade of about 200 ms has three pictures part way between whole and gone at 40 ms steps, where one of 120 ms or less has two
+  expect(partwayLooksOf(leaving)).toBeGreaterThanOrEqual(3)
+  await expect(page.getByRole('dialog')).toBeHidden()
 })

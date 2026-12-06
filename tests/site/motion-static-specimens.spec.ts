@@ -1657,20 +1657,37 @@ test.describe('Asymmetric easing', () => {
     await openSpecimen(page, EASING, 1280)
     await chooseOption(page, 'Four times slower')
     await chooseOption(page, 'Hidden')
-    await page.waitForTimeout(450)
-    const opacityOf = async (): Promise<number> =>
-      page.evaluate(() =>
+    // The way out is held half way along its own timeline, so that a machine that stalls for a second cannot run it out
+    // before the press (a wait of 450 ms of the clock left the panel at its end on a loaded iPhone)
+    await page.evaluate(() => {
+      const panel = document.querySelector('.stage.sym .panel')
+      // Each animation of the panel: only the fade of its opacity is held
+      for (const animation of panel?.getAnimations() ?? []) {
+        // A transition of another property (the slide) goes on by itself
+        if (
+          animation instanceof CSSTransition &&
+          animation.transitionProperty === 'opacity'
+        ) {
+          animation.pause()
+          animation.currentTime =
+            Number(animation.effect?.getComputedTiming().duration) / 2
+        }
+      }
+    })
+
+    // Act
+    // The press and the two readings stand in one task of the page, so that no stall lies between them
+    const { before, after } = await page.evaluate(() => {
+      const opacityOf = (): number =>
         Number(
           getComputedStyle(
             document.querySelector('.stage.sym .panel') ?? document.body,
           ).opacity,
-        ),
-      )
-    const before = await opacityOf()
-
-    // Act
-    await chooseOption(page, 'Shown')
-    const after = await opacityOf()
+        )
+      const beforePress = opacityOf()
+      document.querySelector<HTMLElement>('label.opt:has(#as-show)')?.click()
+      return { before: beforePress, after: opacityOf() }
+    })
 
     // Assert
     expect(before).toBeGreaterThan(0.1)
