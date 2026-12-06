@@ -1041,3 +1041,46 @@ test('in a window that is short and too narrow for two columns (390 by 420) the 
   expect(atlasBox.y).toBeCloseTo(menuBox.y, 0)
   expect(band).toEqual([ATLAS, ATLAS, ATLAS])
 })
+
+// A card: protects = a row that the keyboard brings into view in the menu stops under the two stuck names and not behind
+// them, in portrait and on a phone's side (the tree's box, and not the drawer, is the scroller there); fails_when = the
+// focused row stays at 10px under the box's top, where the names cover it; no_claim = the sidebar's own case, which the test
+// above reads.
+for (const { width, height } of [
+  { width: 390, height: 844 },
+  { width: 844, height: 390 },
+]) {
+  test(`at ${String(width)} by ${String(height)} a row that the keyboard reaches under the stuck names of the menu is scrolled out from under them`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width, height })
+    await page.goto('/atlas/components/drawer')
+    await page.getByRole('button', { name: 'Menu' }).click()
+    const tree = page.locator('#blume-nav-drawer [data-menu-tree]')
+    const modal = visibleTreeOf(page).getByRole('link', {
+      name: 'Modal',
+      exact: true,
+    })
+    // Scrolled so that the row lies 10px under the box's top, where the two names are
+    const treeTop = (await boxOf(tree)).y
+    const rowTop = (await boxOf(modal)).y
+    await tree.evaluate(
+      (element, offset) => {
+        element.scrollBy(0, offset)
+      },
+      rowTop - treeTop - 10,
+    )
+
+    // Act
+    await modal.focus()
+    const areaName = await boxOf(
+      groupLabelled(page, 'Components').locator('> summary'),
+    )
+    const modalBox = await boxOf(modal)
+
+    // Assert
+    expect(modalBox.y).toBeGreaterThanOrEqual(areaName.y + areaName.height)
+  })
+}

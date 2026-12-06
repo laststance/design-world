@@ -186,7 +186,8 @@ and not a list of every row on every page (the review's C1: 788 links in a page,
   ground (`--bg`), so that the rows scroll under them. Deep in a list of 178 entries the reader still reads which area
   they are in, and a press on its name closes the area (the name then stays in view, `components/tree-scroll.ts`) and
   shows the other areas. Two names stack and no more: the tree has no group of a third level. A row that the keyboard
-  or a script brings into view stops below them (`scroll-padding-block-start`), and the box has no padding above
+  or a script brings into view stops below them (`scroll-padding-block-start`, on the sidebar's panel and on the menu's tree
+  box, whichever is the scroller), and the box has no padding above
   them, where rows would show as they scroll: the menu's tree box has none, and the menu on a short window (above, "The
   frame") puts the padding on the sections and not on the box that holds the names. The height of a name is `--tree-row`
   (`--hit-mouse`, 48px on a touch screen), the one length the names stack by.

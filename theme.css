@@ -566,12 +566,15 @@ body {
     min-height: 0;
   }
 
+  /* The tree's box is the one that scrolls in the menu, so a row that the keyboard brings into view stops below the two stuck
+     names here too: the drawer's own scroll padding (page-tree.css) is another scroller's. */
   [data-menu-tree] {
     flex: 1 1 auto;
     min-height: 0;
     padding-block-end: var(--space-48);
     overflow-y: auto;
     overscroll-behavior: contain;
+    scroll-padding-block-start: calc(2 * var(--tree-row));
   }
 
   /* The menu covers the whole page under the bar, so the cover Blume lays over the page to take a press outside its
