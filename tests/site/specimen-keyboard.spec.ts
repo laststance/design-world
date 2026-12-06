@@ -183,8 +183,13 @@ function readIdentity(control: Element, label: Element | null): StopIdentity {
  */
 function readPlace(control: Element, label: Element | null): StopPlace {
   const own = control.getBoundingClientRect()
+  const style = getComputedStyle(control)
+  // A control clipped away (`clip: rect(0 0 0 0)`) draws nothing whatever its box measures: its label draws it
+  const isClipped = /^rect\(0(px)?,? 0(px)?,? 0(px)?,? 0(px)?\)$/u.test(
+    style.clip,
+  )
   const isHidden =
-    own.width < 4 || own.height < 4 || getComputedStyle(control).opacity === '0'
+    own.width < 4 || own.height < 4 || style.opacity === '0' || isClipped
   const standIn = isHidden && label !== null ? label : control
   const { left, top, right, bottom } = standIn.getBoundingClientRect()
   const hits = [...standIn.getClientRects()]

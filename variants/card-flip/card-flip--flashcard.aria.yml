@@ -7,10 +7,10 @@
   - text: Show the back
   - group "Speed":
     - text: Speed
-    - radio "● Normal" [checked]
-    - text: ● Normal
-    - radio "○ Four times slower"
-    - text: ○ Four times slower
+    - radio "Normal" [checked]
+    - text: Normal
+    - radio "Four times slower"
+    - text: Four times slower
   - paragraph: "Your system asks for reduced motion: the card shows the other face at once, with no turn."
   - heading "The turn, held still" [level=2]
   - figure "0°. The front faces you.":
