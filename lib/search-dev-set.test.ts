@@ -336,7 +336,7 @@ function questionsOf(
   )
 }
 
-test('the first set has 243 English and 243 Japanese questions, the fresh set 183 and 183, the spent set 206 and 206, the meaning set 216 and 216, the held-aside set 188 and 188, the reviewers group 53 and 58, the names group 0 and 25, each about an entry that exists', () => {
+test('the first set has 243 English and 243 Japanese questions, the fresh set 183 and 183, the spent set 206 and 206, the meaning set 216 and 216, the held-aside set 188 and 188, the reviewers group 54 and 59, the names group 0 and 26, each about an entry that exists', () => {
   // Arrange
   const catalog = loadCatalog()
 
@@ -362,8 +362,8 @@ test('the first set has 243 English and 243 Japanese questions, the fresh set 18
     { name: 'spent', english: 206, japanese: 206, withoutEntry: [] },
     { name: 'meaning', english: 216, japanese: 216, withoutEntry: [] },
     { name: 'held', english: 188, japanese: 188, withoutEntry: [] },
-    { name: 'reviewers', english: 53, japanese: 58, withoutEntry: [] },
-    { name: 'names', english: 0, japanese: 25, withoutEntry: [] },
+    { name: 'reviewers', english: 54, japanese: 59, withoutEntry: [] },
+    { name: 'names', english: 0, japanese: 26, withoutEntry: [] },
   ])
 })
 

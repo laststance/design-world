@@ -66,4 +66,4 @@
         - paragraph: Only its version and day show, with an arrow that points right.
       - listitem:
         - heading "Older release, open" [level=3]
-        - paragraph: The arrow turns down and the release's groups appear under it.
+        - paragraph: The arrow turns down and the release's groups open under it over 200ms, in one step for a reader who asked for less motion.

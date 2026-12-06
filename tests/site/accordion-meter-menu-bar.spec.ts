@@ -342,6 +342,71 @@ async function stopMenuSampler(page: Page): Promise<MenuSample[]> {
 }
 
 /**
+ * Waits until the menu on the page has finished the transitions that opened it, so that every fade seen after this is
+ * the close's own. Two frames after the press (as {@link settle} waits) the opening's 150 ms are still running.
+ *
+ * @param page - The page, with a menu open.
+ */
+async function waitForMenuToHaveEntered(page: Page): Promise<void> {
+  await page.getByRole('menu').evaluate(async (menu) => {
+    // A transition that is replaced settles as cancelled, which is as ended as one that finished
+    await Promise.allSettled(
+      menu.getAnimations().map(async (animation) => animation.finished),
+    )
+  })
+}
+
+/**
+ * Starts a recorder of the fades of the menus: each opacity transition that begins on a menu is noted with its length
+ * in milliseconds, read from the transition's own timeline. The note is made when the browser starts the transition, so
+ * it does not depend on how many frames a slow machine draws while the fade runs.
+ *
+ * @param page - The page.
+ */
+async function startMenuFadeRecorder(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const fades: number[] = []
+    Reflect.set(window, 'menuFades', fades)
+    addEventListener(
+      'transitionrun',
+      (event) => {
+        const menu = event.target
+        // Only the opacity of a menu is a fade of a menu
+        if (
+          !(menu instanceof Element) ||
+          menu.getAttribute('role') !== 'menu' ||
+          event.propertyName !== 'opacity'
+        ) {
+          return
+        }
+        const fade = menu
+          .getAnimations()
+          .find(
+            (animation) =>
+              animation instanceof CSSTransition &&
+              animation.transitionProperty === 'opacity',
+          )
+        fades.push(Number(fade?.effect?.getTiming().duration))
+      },
+      { capture: true },
+    )
+  })
+}
+
+/**
+ * Gives the fades that {@link startMenuFadeRecorder} noted.
+ *
+ * @param page - The page.
+ * @returns The length of each opacity transition that began on a menu, in milliseconds.
+ */
+async function stopMenuFadeRecorder(page: Page): Promise<number[]> {
+  return page.evaluate(() => {
+    const fades: number[] = Reflect.get(window, 'menuFades')
+    return fades
+  })
+}
+
+/**
  * Reads how an item of the open menu is drawn: its outline and whether it has a fill.
  *
  * @param page - The page.
@@ -572,27 +637,29 @@ test(
   },
 )
 
-// protects=a close still fades, and quickly: the menu's opacity passes through the values between 0 and 1 and the
-// transition lasts 150 ms at most (an opening takes 150 ms); fails_when=a close is abrupt (no frame between) or slower
-// than an opening; no_claim=the exact curve
+// protects=a close still fades, and quickly: the menu's opacity runs a transition that lasts 150 ms at most (an opening
+// takes 150 ms), read from the transition's own timeline and not from the frames a machine happens to draw while it
+// runs; fails_when=a close is abrupt (no transition on the menu's opacity) or slower than an opening; no_claim=the exact
+// curve
 test('closing a menu with Escape fades it out over 150 ms or less', async ({
   page,
 }) => {
   // Arrange
   await openSpecimen(page, MENU_BAR_PAGE)
   await openMenu(page, 'File')
-  await startMenuSampler(page)
+  // The opening's fade has ended, so that the fade the recorder notes is the close's
+  await waitForMenuToHaveEntered(page)
+  await startMenuFadeRecorder(page)
 
   // Act
   await page.keyboard.press('Escape')
   await waitForNoMenu(page)
-  const samples = await stopMenuSampler(page)
+  const fades = await stopMenuFadeRecorder(page)
 
   // Assert
-  expect(samples.some((sample) => sample.fading > 0)).toBe(true)
-  expect(
-    Math.max(...samples.map((sample) => sample.longestMs)),
-  ).toBeLessThanOrEqual(150)
+  expect(fades).toHaveLength(1)
+  expect(fades[0]).toBeGreaterThan(0)
+  expect(fades[0]).toBeLessThanOrEqual(150)
 })
 
 test.describe('with reduced motion', () => {
@@ -870,7 +937,7 @@ interface MeterSample {
   readonly dotColour: string
   /** The words of the region chip. */
   readonly chip: string
-  /** How many width transitions run on the fill, and the longest of them in milliseconds. */
+  /** How many transitions run on the fill, and the longest of them in milliseconds. */
   readonly easing: { readonly count: number; readonly longestMs: number }
 }
 
@@ -901,12 +968,17 @@ async function startMeterSampler(page: Page): Promise<void> {
         const widths = fill
           .getAnimations()
           .map((animation) => Number(animation.effect?.getTiming().duration))
+        const fillBox = fill.getBoundingClientRect()
+        const trackBox = track.getBoundingClientRect()
+        // The fill is as wide as its track and slides in from the left (`translate`), so the box of the fill is always
+        // the track's width: what it paints is what its right edge leaves inside the track
+        const paintedPx = Math.min(
+          Math.max(fillBox.right - trackBox.left, 0),
+          trackBox.width,
+        )
         samples.push({
           value: Number(slider.value),
-          fillPercent:
-            (fill.getBoundingClientRect().width /
-              track.getBoundingClientRect().width) *
-            100,
+          fillPercent: (paintedPx / trackBox.width) * 100,
           fillColour: getComputedStyle(fill).backgroundColor,
           dotColour: getComputedStyle(dot).backgroundColor,
           chip: chip.textContent,
@@ -976,7 +1048,7 @@ function followingOf(samples: readonly MeterSample[]): {
 
 // protects=the meter's fill is where the slider is while it is held: dragged from 30 % to 90 % of its length in steps of
 // 17 ms, the fill's width is the value within one percentage point at every frame, and the chip, the dot and the fill
-// change region together; fails_when=a width transition that restarts at each input leaves the fill behind (it stayed at
+// change region together; fails_when=a transition that restarts at each input leaves the fill behind (it stayed at
 // 62 % for 240 ms and reached 91 % at 423 ms); no_claim=a touch drag, which makes the same input events
 test(
   'dragging the slider keeps the fill within one point of the value at every frame, and the chip and the dot change region with it',
