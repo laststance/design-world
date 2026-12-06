@@ -1312,11 +1312,13 @@ and inline drawers) or in a narrow column needs nothing of its own: the list has
   tall (the reviews of #185, `P1`, of #187, `pr187-mi-15`, and of #143, `V16`). The words stop at 32rem.
 - **A state is a hairline and no card.** A line over it, no fill and no radius: a sample keeps the radius of the thing it
   shows (4px to 16px), and no outer radius is concentric with all of them (the review of #143, `W8`: a card of 8px and 13px
-  of inset held samples of 8px). A state is as tall as its own words (`content-start`), so that a short one beside a long
+  of inset held samples of 8px). A state is as tall as its own sample and words (`items-start` on the list, `content-start`
+  on the state), never stretched to the tallest state of its row, so that a short one beside a long
   one leaves no empty room under it (`Y7`). Proof: `tests/site/specimen-shared-parts.spec.ts` reads every key of every
-  specimen page at 342, 390, 768 and 1280px (the words under the sample, the sample as wide as its column and no wider
-  than its state, the words a column wide, no radius, fill or border but the line over, no more than 80px of empty room
-  under the words) and builds one key drawn the old way to prove the measure.
+  specimen page at 342, 390, 768 and 1280px (the words under the sample, the sample as wide as its column and no more than
+  8px wider than its state, which is the overhang of a badge on a card's corner into the gap between columns, the words a
+  column wide, no radius, fill or border but the line over, no more than 80px of empty room under the words) and builds one
+  key drawn the old way to prove the measure.
 - The live specimen is the real thing, and the key is the page naming what each look is. A sample is held in its state
   by plain classes, not by the pointer, the keyboard or the board.
 - A sample is a picture: `aria-hidden`, with nothing in it that takes focus, so that it is never a Tab stop

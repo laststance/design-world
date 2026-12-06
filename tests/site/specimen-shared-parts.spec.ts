@@ -27,78 +27,138 @@ const KEY_LIMITS = {
   columnPx: 288,
   /** The room under a state's words that a stretched card must not show, in px (`DESIGN.md`, "State key"). */
   emptyRoomPx: 80,
+  /** How far a sample may reach past its state, in px: a badge on a card's corner overhangs by 8, into the 16px between columns. */
+  overhangPx: 8,
 } as const
 
+/** What the page measured of one state of a key: the boxes of its parts and the look of its box. */
+interface KeyState {
+  /** The state's name, the text of its `h3`. */
+  readonly name: string
+  /** The width and the bottom edge of the state's own box. */
+  readonly item: { readonly width: number; readonly bottom: number }
+  /** The width, the bottom edge and the overhang (how far its content reaches past it) of the sample. */
+  readonly sample: {
+    readonly width: number
+    readonly bottom: number
+    readonly overhang: number
+  }
+  /** The top edge, the width and the bottom edge of the words. */
+  readonly words: {
+    readonly top: number
+    readonly width: number
+    readonly bottom: number
+  }
+  /** Whether the state is drawn as a card: a radius, a fill, or a border under it. */
+  readonly isCard: boolean
+}
+
 /**
- * Lists what a key of named states gets wrong, in the page it runs in: a sample beside its words (not over them), a
- * sample squeezed under its column, words narrower than a column, a sample that spills out of its state, a state drawn as
- * a card (a radius, a fill), and a state with more than 80 px of empty room under its words. A key is a `section` named by
- * `#states-heading` whose list holds one `li` for each state: the sample, then the words.
+ * Reads every state of every key on the page: a key is a `section` named by `#states-heading` whose list holds one `li`
+ * for each state, the sample first and the words second.
  *
- * It runs in the page, so it takes no closure: Playwright sends its source.
+ * It runs in the page, so it takes no closure: Playwright sends its source. It only measures; {@link faultsOfState}
+ * judges.
  *
- * @param limits - {@link KEY_LIMITS}, which the page cannot read from the test.
- * @returns One line for each fault, naming the state; none for a key that is right or a page with no key.
+ * @returns One measurement for each state; none for a page with no key.
  *
  * @example
  * ```ts
- * await page.evaluate(keyFaults, KEY_LIMITS) // => ['Stepper: the sample stands beside its words']
+ * await page.evaluate(readKeyStates) // => [{ name: 'Stepper', item: { width: 390, bottom: 912 }, … }]
  * ```
  */
-function keyFaults(limits: typeof KEY_LIMITS): string[] {
-  const faults: string[] = []
-  const items = document.querySelectorAll(
-    'section[aria-labelledby="states-heading"] > ul > li',
-  )
-  // Each state of each key on the page
-  for (const item of items) {
+function readKeyStates(): KeyState[] {
+  const items = [
+    ...document.querySelectorAll(
+      'section[aria-labelledby="states-heading"] > ul > li',
+    ),
+  ]
+  return items.flatMap((item) => {
     const sample = item.children[0]
     const words = item.children[1]
-    const name = item.querySelector('h3')?.textContent ?? 'a state'
     // A state without its two parts is not the shared key's
     if (sample === undefined || words === undefined) {
-      continue
+      return []
     }
     const itemBox = item.getBoundingClientRect()
     const sampleBox = sample.getBoundingClientRect()
     const wordsBox = words.getBoundingClientRect()
     const style = getComputedStyle(item)
-    // The words stand under the sample, never beside it
-    if (wordsBox.top < sampleBox.bottom - 0.5) {
-      faults.push(`${name}: the sample stands beside its words`)
-    }
-    // A sample takes its column's whole width, so that it is never squeezed into a part of it
-    if (sampleBox.width < itemBox.width - 1) {
-      faults.push(
-        `${name}: the sample is ${String(Math.round(sampleBox.width))}px in a column of ${String(Math.round(itemBox.width))}px`,
-      )
-    }
-    // The words have a column's width, or the list's if it is narrower than a column
-    if (wordsBox.width < Math.min(itemBox.width, limits.columnPx) - 1) {
-      faults.push(
-        `${name}: the words are ${String(Math.round(wordsBox.width))}px wide`,
-      )
-    }
-    // A sample that is wider than its state spills out of it
-    if (sample.scrollWidth > sample.clientWidth + 1) {
-      faults.push(`${name}: the sample is wider than its state`)
-    }
-    // A state is a hairline and no card: no radius, no fill, no border but the line over it
-    if (
-      style.borderTopLeftRadius !== '0px' ||
-      style.backgroundColor !== 'rgba(0, 0, 0, 0)' ||
-      style.borderBottomWidth !== '0px'
-    ) {
-      faults.push(`${name}: the state is drawn as a card`)
-    }
-    // A state is as tall as its own words
-    if (itemBox.bottom - wordsBox.bottom > limits.emptyRoomPx) {
-      faults.push(
-        `${name}: ${String(Math.round(itemBox.bottom - wordsBox.bottom))}px of empty room under the words`,
-      )
-    }
-  }
-  return faults
+    return [
+      {
+        name: item.querySelector('h3')?.textContent ?? 'a state',
+        item: { width: itemBox.width, bottom: itemBox.bottom },
+        sample: {
+          width: sampleBox.width,
+          bottom: sampleBox.bottom,
+          overhang: sample.scrollWidth - sample.clientWidth,
+        },
+        words: {
+          top: wordsBox.top,
+          width: wordsBox.width,
+          bottom: wordsBox.bottom,
+        },
+        isCard:
+          style.borderTopLeftRadius !== '0px' ||
+          style.backgroundColor !== 'rgba(0, 0, 0, 0)' ||
+          style.borderBottomWidth !== '0px',
+      },
+    ]
+  })
+}
+
+/**
+ * Judges one state of a key: a sample beside its words (not over them), a sample squeezed under its column, words
+ * narrower than a column, a sample that spills out of its state, a state drawn as a card, and a state with more than 80 px
+ * of empty room under its words.
+ *
+ * @param state - What the page measured of the state.
+ * @param limits - {@link KEY_LIMITS}.
+ * @returns One line for each fault, naming the state; none for a state that is right.
+ *
+ * @example
+ * ```ts
+ * faultsOfState(stepperBesideItsWords, KEY_LIMITS) // => ['Stepper: the sample stands beside its words']
+ * ```
+ */
+function faultsOfState(state: KeyState, limits: typeof KEY_LIMITS): string[] {
+  const checks: readonly (readonly [isFault: boolean, what: string])[] = [
+    [
+      state.words.top < state.sample.bottom - 0.5,
+      'the sample stands beside its words',
+    ],
+    [
+      state.sample.width < state.item.width - 1,
+      `the sample is ${String(Math.round(state.sample.width))}px in a column of ${String(Math.round(state.item.width))}px`,
+    ],
+    [
+      state.words.width < Math.min(state.item.width, limits.columnPx) - 1,
+      `the words are ${String(Math.round(state.words.width))}px wide`,
+    ],
+    [
+      state.sample.overhang > limits.overhangPx + 1,
+      'the sample is wider than its state',
+    ],
+    [state.isCard, 'the state is drawn as a card'],
+    [
+      state.item.bottom - state.words.bottom > limits.emptyRoomPx,
+      `${String(Math.round(state.item.bottom - state.words.bottom))}px of empty room under the words`,
+    ],
+  ]
+  return checks
+    .filter(([isFault]) => isFault)
+    .map(([, what]) => `${state.name}: ${what}`)
+}
+
+/**
+ * Lists what every key on the page gets wrong, as it lies at the window the page has now.
+ *
+ * @param page - The specimen's page.
+ * @returns One line for each fault; none for a page that is right or has no key.
+ */
+async function keyFaultsOf(page: Page): Promise<string[]> {
+  const states = await page.evaluate(readKeyStates)
+  return states.flatMap((state) => faultsOfState(state, KEY_LIMITS))
 }
 
 /**
@@ -129,10 +189,11 @@ for (const part of pagesInParts(SPECIMEN_PAGES)) {
       for (const address of part.addresses) {
         await page.setViewportSize({ width: WIDTHS_PX[3], height: 800 })
         await openWhole(page, address)
+        // The key is read again at each window, with no reload: the page lays itself out again
         for (const width of WIDTHS_PX) {
           await page.setViewportSize({ width, height: 800 })
           faults.push(
-            ...(await page.evaluate(keyFaults, KEY_LIMITS)).map(
+            ...(await keyFaultsOf(page)).map(
               (fault) => `${address} at ${String(width)}: ${fault}`,
             ),
           )
@@ -157,7 +218,7 @@ test(
     const stateCount = await page
       .locator('section[aria-labelledby="states-heading"] > ul > li')
       .count()
-    const faults = await page.evaluate(keyFaults, KEY_LIMITS)
+    const faults = await keyFaultsOf(page)
 
     // Assert
     expect(stateCount).toBe(7)
@@ -187,7 +248,7 @@ test(
     </section>`)
 
     // Act
-    const faults = await page.evaluate(keyFaults, KEY_LIMITS)
+    const faults = await keyFaultsOf(page)
 
     // Assert
     expect(faults.join('\n')).toContain(
@@ -199,7 +260,7 @@ test(
 )
 
 /**
- * The pages whose shared choice switch (`RADIO_GROUP_CLASS`) wrapped its last choice inside a fully round capsule: a
+ * The pages whose shared choice switch (the track of the row of choices) wrapped its last choice inside a fully round capsule: a
  * 358 by 102 px oval at 390 (the review of #133, `K1`).
  */
 const SWITCH_PAGES = [
@@ -209,6 +270,7 @@ const SWITCH_PAGES = [
 
 // Each page, each window: the track of the choices is a rounded box of 27 px corners, never an oval
 for (const address of SWITCH_PAGES) {
+  // Each window the page is shown at
   for (const width of WIDTHS_PX) {
     test(
       `the choice switch of ${address} keeps 27px corners at ${String(width)} px, so that a second row of choices makes a rounded box and never an oval`,

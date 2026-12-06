@@ -168,10 +168,7 @@ export default function BrowserBubble(): ReactElement {
             <span role="status">{spokenWords(state.phase)}</span>
           </p>
         </form>
-        <StateKeyList
-          intro={BUBBLE_STATES_INTRO}
-          states={BUBBLE_STATES}
-        />
+        <StateKeyList intro={BUBBLE_STATES_INTRO} states={BUBBLE_STATES} />
       </div>
     </AppScreen>
   )

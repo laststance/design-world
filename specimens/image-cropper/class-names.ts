@@ -159,7 +159,7 @@ export const SWITCH_ROW_CLASS =
 
 /** The switch's track: 24 px tall to look at, with a stretched `::after` that gives a mouse 40 px and a finger 44 px. */
 export const SWITCH_CLASS =
-  'relative flex h-6 w-11 shrink-0 items-center rounded-full after:absolute after:inset-x-0 after:-inset-y-2 any-pointer-coarse:after:-inset-y-3 border border-white/30 bg-white/10 p-0.5 hover:bg-white/20 active:bg-white/30 data-checked:bg-white data-checked:hover:bg-neutral-200 data-checked:active:bg-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 motion-safe:transition-colors motion-safe:duration-150'
+  'relative flex h-6 w-11 shrink-0 items-center rounded-full after:absolute after:inset-x-0 after:-inset-y-[9px] any-pointer-coarse:after:-inset-y-3 border border-white/30 bg-white/10 p-0.5 hover:bg-white/20 active:bg-white/30 data-checked:bg-white data-checked:hover:bg-neutral-200 data-checked:active:bg-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 motion-safe:transition-colors motion-safe:duration-150'
 
 /** The switch's knob. */
 export const SWITCH_KNOB_CLASS =

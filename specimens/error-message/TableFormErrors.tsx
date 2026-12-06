@@ -120,10 +120,7 @@ export default function TableFormErrors(): ReactElement {
             <span role="status">{state.announcement}</span>
           </p>
         </form>
-        <StateKeyList
-          intro={TABLE_STATES_INTRO}
-          states={TABLE_STATES}
-        />
+        <StateKeyList intro={TABLE_STATES_INTRO} states={TABLE_STATES} />
       </div>
     </AppScreen>
   )
