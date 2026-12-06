@@ -1,0 +1,14 @@
+{
+  "id": "modal--yes-no-suggestion-card",
+  "entry": "modal",
+  "title": "Suggestion card with yes and no",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A question the app raises itself, worded so that Yes, No and the cross are each a full reply, and the page says what each one led to.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "modal/YesNoSuggestion.tsx",
+  "sourceHash": "abea3a3d6bb102293598b4910e96d7f30e93fa7e817d528775ed02fca413fdf3"
+}
