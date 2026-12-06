@@ -1802,7 +1802,7 @@ test.describe(
 
       // Act
       // Firefox stops once on the list's own box, which scrolls, before the first row: the Tab key goes on to a row
-      const isOnARow = (): Promise<boolean> =>
+      const isOnARow = async (): Promise<boolean> =>
         page.evaluate(
           () => document.activeElement?.getAttribute('role') === 'option',
         )
