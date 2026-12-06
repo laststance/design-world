@@ -1,7 +1,8 @@
 import { expect, onTestFinished, test, vi } from 'vitest'
 
 import { buildCatalog } from '../../lib/catalog.ts'
-import type { ContentFile } from '../../lib/catalog.ts'
+import type * as CatalogModule from '../../lib/catalog.ts'
+import type { Catalog, ContentFile } from '../../lib/catalog.ts'
 import { homePageMarkdown } from '../home/home-markdown.ts'
 
 import {
@@ -11,6 +12,21 @@ import {
   atlasAreasMarkdown,
   liveContentsList,
 } from './index-markdown.ts'
+
+// The checkout's own catalog, read once for this file. Outside a build each call of `loadCatalog` reads every file of the
+// content again (a test may have changed one), and each of the three lists that Blume writes calls it: three reads of
+// the whole content in one test took 5.8 s on a runner of CI, over the test's five. Nothing here changes a file.
+vi.mock('../../lib/catalog.ts', async (importOriginal) => {
+  const catalog = await importOriginal<typeof CatalogModule>()
+  let read: Catalog | undefined
+  return {
+    ...catalog,
+    loadCatalog: (): Catalog => {
+      read ??= catalog.loadCatalog()
+      return read
+    },
+  }
+})
 
 /** What Drawer is used for, as its file writes it. */
 const DRAWER_USED_FOR =
