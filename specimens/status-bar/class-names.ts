@@ -29,7 +29,7 @@ export const SWITCH_LABEL_CLASS =
 
 /** The switch's track: lit white while it is on, and ringed while the keyboard is on it. */
 export const SWITCH_TRACK_CLASS =
-  'relative inline-flex h-7 w-12 shrink-0 cursor-pointer after:absolute after:-inset-x-1 after:-inset-y-2.5 items-center rounded-full border border-white/30 bg-white/10 p-0.5 hover:border-white/60 data-checked:border-white data-checked:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'relative inline-flex h-7 w-12 shrink-0 cursor-pointer after:absolute after:-inset-x-1 after:-inset-y-2.5 items-center rounded-full border border-white/30 bg-white/10 p-0.5 hover:border-white/60 hover:bg-white/20 active:bg-white/30 data-checked:border-white data-checked:bg-white data-checked:hover:bg-neutral-200 data-checked:active:bg-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The switch's thumb, which moves to the right while the switch is on. */
 export const SWITCH_THUMB_CLASS =
@@ -54,8 +54,8 @@ export const CELL_CLASS = 'px-2 py-1.5 text-left align-middle'
 /** A column that a phone leaves out. */
 export const WIDE_CELL_CLASS = 'max-sm:hidden'
 
-/** A figure of the table, with every digit one width. */
-export const FIGURE_CLASS = 'font-mono tabular-nums'
+/** A figure of the table, with every digit one width, and kept on one line: a reading never parts a figure from its unit ("40 / GB"). */
+export const FIGURE_CLASS = 'font-mono tabular-nums whitespace-nowrap'
 
 /** The row that says no service is running. */
 export const EMPTY_CLASS = 'px-2 py-4 text-sm text-neutral-300'

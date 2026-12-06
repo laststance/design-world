@@ -119,11 +119,9 @@ test('Log in with empty boxes keeps the dialog open and shows an error for each 
 
   // Assert
   expect(openDialog()).not.toBeNull()
+  expect(openDialog()?.textContent).toContain('Error: Enter an email address.')
   expect(openDialog()?.textContent).toContain(
-    'Error: Enter your email address, like name@example.com.',
-  )
-  expect(openDialog()?.textContent).toContain(
-    'Error: Enter your password, at least 8 characters.',
+    'Error: Use at least 8 characters.',
   )
 })
 

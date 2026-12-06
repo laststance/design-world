@@ -367,21 +367,22 @@ export function rangeOf(event: SchedulerEvent): string {
 }
 
 /**
- * Tells how many lines of title a block can hold: an event of an hour and a half or more has the height of two lines of
- * title and its time, and a shorter one holds a single line and cuts what does not fit.
+ * Tells how many lines of title a block can hold: an event of an hour or more is as tall as two lines of title and its
+ * time (82px of the mouse's 84px hour), and a half hour holds a single line and cuts what does not fit. The review of
+ * #223 found "Choir prac..." cut in a block with room for two lines, when an hour held one.
  *
  * {@link DayColumn} sets the title of each block with it.
  *
  * @param event - The event.
- * @returns 2 for an event of 90 minutes or more, else 1.
+ * @returns 2 for an event of 60 minutes or more, else 1.
  *
  * @example
  * ```ts
- * titleLinesOf({ id: 'a', title: 'A', calendar: 'home', day: 0, start: 600, end: 690 }) // => 2
+ * titleLinesOf({ id: 'a', title: 'A', calendar: 'home', day: 0, start: 600, end: 660 }) // => 2
  * ```
  */
 export function titleLinesOf(event: SchedulerEvent): 1 | 2 {
-  return event.end - event.start >= 90 ? 2 : 1
+  return event.end - event.start >= 60 ? 2 : 1
 }
 
 /**

@@ -249,8 +249,10 @@ no-preference`.
   adds ten tabular digits and a `tnum` feature to each, and writes them again, the same bytes on every run.
   `lib/tabular-figures.test.ts` fails when a face loses `tnum` (its reader is `lib/woff2-font.ts`), and
   `tests/site/numerals.spec.ts` measures the digits in a browser. The `@fontsource/albert-sans` package stays: the
-  specimens' documents import its CSS, and the script reads it. A new face goes through the script, never in as
-  Fontsource has it (`site-assets.test.ts` names the four files).
+  script reads it. The specimens' documents serve these four files as well (`SpecimenDocument.astro`, one `@font-face`
+  each), so that `tabular-nums` draws digits of one width in a specimen (`tests/site/specimen-faces.spec.ts` measures it
+  on every specimen page). A new face goes through the script, never in as Fontsource has it (`site-assets.test.ts` names
+  the four files).
 - `pages/`: `404.astro` (the "Page not found" page, in `SiteLayout`), `decisions/index.astro` (the Decisions index),
   `variants/index.astro` (the Variants index), `atlas/a-z.astro` (the A to Z index), `decisions/[slug].astro` (the
   decision route, one page for each decision) and `_specimens/[id].astro` (the specimen page of each variant, mounted by the integration in
