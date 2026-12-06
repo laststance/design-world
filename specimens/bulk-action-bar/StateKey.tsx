@@ -1,6 +1,7 @@
 import { memo } from 'react'
 import type { ReactElement } from 'react'
 
+import { CheckIcon } from '../shared/popup-icons.tsx'
 import { StateKeyList } from '../shared/StateKeyList.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
@@ -17,13 +18,14 @@ import {
   SAMPLE_CHECKBOX_CLASS,
   SAMPLE_QUIET_OFF_CLASS,
 } from './class-names.ts'
+import { DashIcon } from './pack-icons.tsx'
 
 /** What {@link SampleCheckbox} draws. */
 interface SampleCheckboxProps {
   /** The pinned look: a key of {@link PINNED_CHECKBOX_CLASS}. */
   readonly pinned: keyof typeof PINNED_CHECKBOX_CLASS
-  /** The mark inside, or nothing for an empty box. */
-  readonly mark?: string
+  /** The mark inside: a tick, a dash for a mixed selection, or nothing for an empty box. */
+  readonly mark?: 'tick' | 'dash'
 }
 
 /**
@@ -35,7 +37,7 @@ interface SampleCheckboxProps {
  *
  * @example
  * ```tsx
- * <SampleCheckbox mark="✓" pinned="checked" />
+ * <SampleCheckbox mark="tick" pinned="checked" />
  * ```
  */
 export function SampleCheckbox({
@@ -46,7 +48,11 @@ export function SampleCheckbox({
     <span
       className={`${SAMPLE_CHECKBOX_CLASS} ${PINNED_CHECKBOX_CLASS[pinned]}`}
     >
-      {mark === undefined ? null : <span className={MARK_CLASS}>{mark}</span>}
+      {mark === undefined ? null : (
+        <span className={MARK_CLASS}>
+          {mark === 'dash' ? <DashIcon /> : <CheckIcon className="size-3.5" />}
+        </span>
+      )}
     </span>
   )
 }
@@ -117,14 +123,14 @@ const NAMED_STATES: readonly NamedState[] = [
     name: 'Ticked row',
     description:
       'A ticked box is white with a tick, and its row turns lighter. The bar says how many rows are ticked.',
-    sample: <SampleCheckbox mark="✓" pinned="checked" />,
+    sample: <SampleCheckbox mark="tick" pinned="checked" />,
   },
   {
     id: 'checkbox-mixed',
     name: 'Mixed header box',
     description:
       'The check box of the header shows a dash while only some rows are ticked, and ticks every row when it is pressed.',
-    sample: <SampleCheckbox mark="–" pinned="checked" />,
+    sample: <SampleCheckbox mark="dash" pinned="checked" />,
   },
   {
     id: 'bar-actions',

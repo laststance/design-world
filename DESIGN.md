@@ -724,6 +724,26 @@ characters (`DW1112`).
   scripts, and for an unknown id, the page shows the first variant. Switching keeps the address in step without adding
   history.
 
+### Rows, headings and rings in a specimen
+
+What a specimen's rows, headings and introductions do when the window is narrow or a control is pressed. Held by
+`tests/site/settings.spec.ts`, `dashboard.spec.ts`, `recurring-event.spec.ts`, `bulk-action-bar.spec.ts` and
+`reading-progress.spec.ts`, with the measures of `tests/site/static-specimen-measures.ts`.
+
+- **A row that cuts an item says so.** A row of tabs, chips or segments that does not fit scrolls inside its own box,
+  fades its end edge (with end padding as wide as the fade) and shows one item half seen; a state card that shows "too
+  many" shows that cut.
+- **A heading that is pressed stays under the pointer.** Sections fold open independently, and an opened section changes
+  only what lies below its heading.
+- **A focus ring is never cut by a clipping ancestor.** A control that runs to an `overflow: hidden` edge draws its ring
+  inside it (`outline-offset: -3px`), or the edge has the room.
+- **A specimen's introduction is at most 38rem wide and at least 8px under its title.** A column of tracks ends at one
+  x: the last column of the grid is as wide as its widest label, tabular.
+- **A toolbar that swaps its content keeps its height:** the row is the same height in each of its states at 342, 390,
+  768 and 1280px, and what stands under it moves by at most 1px when something is ticked, ticked more or cleared.
+- **A band that says a page is finished reads the count:** it says "complete" only when every block is read, and
+  otherwise says how many are unread.
+
 ### The stage
 
 - A bar on top: the variants as tabs (Left, Right, Home and End move between them, once while a key is held; with a
@@ -1122,6 +1142,10 @@ and its classes (`state-key-class-names.ts`).
   by plain classes, not by the pointer, the keyboard or the board.
 - A sample is a picture: `aria-hidden`, with nothing in it that takes focus, so that it is never a Tab stop
   (`tests/site/specimen-keyboard.spec.ts`).
+- A specimen that has states (hover, focus, press, off, open, a chosen item) carries a key that names each of them, and
+  only them: a state it does not have is not in the key (a page with no check box names no check-box state), and the key
+  stands under the stage, not in a sentence (`tests/site/reading-progress.spec.ts`, `bulk-action-bar.spec.ts`,
+  `mui-layouts-b.spec.ts`).
 
 ### Check cards
 

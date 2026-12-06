@@ -1,8 +1,8 @@
 - main:
   - 'heading "Settings: collapsible sections" [level=1]'
-  - paragraph: The sections of a small settings window are headings that fold. Opening one folds the one that was open.
+  - paragraph: The sections of a small settings window are headings that fold. Each one opens and closes on its own.
   - heading "Rest" [level=2]
-  - paragraph: "Each section is a heading with an arrow. Press a heading, or Tab to it and press Enter or Space: it opens and the one that was open closes."
+  - paragraph: "Each section is a heading with an arrow. Press a heading, or Tab to it and press Enter or Space: it opens or closes and no other section changes, so the heading stays under the pointer."
   - group "Fernbook settings, collapsible sections":
     - text: Settings
     - group:
