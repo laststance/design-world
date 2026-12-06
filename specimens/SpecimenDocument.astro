@@ -63,6 +63,19 @@ const { title } = Astro.props
        worked out on `:root` from its own `--font-mono`. The body is below the root, so both are set here. */
     --font-mono: 'Geist Mono', ui-monospace, monospace;
     --default-mono-font-family: var(--font-mono);
+    /* Letters are drawn in grey, as on the site, not in the heavier subpixel weight a Mac gives light text on dark. */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* A heading breaks its lines in balance, and a block of words with no line that ends on one word alone, as the
+     site's own do (`DESIGN.md`, "Specimens: feedback, motion and states", "The document sets its type as the site
+     does"). No specificity: a specimen that sets its own wrap keeps it. */
+  :where(h1, h2, h3) {
+    text-wrap: balance;
+  }
+  :where(p, li, dd, figcaption, blockquote, td) {
+    text-wrap: pretty;
   }
 
   /* A button, a field and the rest of the controls take `text-rendering: auto` from the browser's own sheet, not the

@@ -1861,3 +1861,14 @@ no list of exceptions kept in a test.
   only when none of it lies inside the padded scroller) stands under `@supports (-moz-appearance: none)` and so is
   Firefox's alone: elsewhere it made Tab scroll the page for a stop that was in view already. Test: the walk of
   `tests/site/specimen-keyboard.spec.ts` names a Tab that scrolled the page for a stop that lay in view.
+- **The document sets its type as the site does.** The specimen's document draws letters in grey (`-webkit-font-smoothing:
+antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance (`text-wrap: balance` on `h1`, `h2`
+  and `h3`) and a block of words with `pretty` (`p`, `li`, `dd`, `figcaption`, `blockquote`, `td`), at no specificity,
+  so that a specimen that sets its own wrap keeps it. Without them a Mac drew the specimen's light text on dark in the
+  heavier subpixel weight and a heading broke its last line on one word. Test: `tests/site/specimen-document.spec.ts`
+  reads the computed values on a static and on a React specimen.
+- **A specimen drawn in the stage starts at its sample.** The entry page above the stage says what the thing is, so the
+  title and the lead of a static specimen are hidden where the stage frames it (`html[data-framed]`, set from the
+  specimen's address: the token `framed` or `?framed`), and the page opened on its own keeps both. The still is taken so
+  (`&framed=1`). Test: `tests/site/specimen-document.spec.ts` opens every specimen page both ways and fails on a head
+  that the frame still draws or a page of its own that lost half of it.
