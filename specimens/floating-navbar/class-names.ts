@@ -14,8 +14,14 @@ const FOCUS_RING =
 /** The bar's frame: it sticks 12px under the window's top and floats 12px in from its sides. */
 export const BAR_FRAME_CLASS = 'sticky top-3 z-30 mx-3 mt-3'
 
-/** The bar itself: a landmark whose ground is a layer of its own, behind its row, so that the panel can blur the page itself. */
-export const BAR_NAV_CLASS = 'relative isolate mx-auto max-w-5xl'
+/**
+ * The bar itself: a landmark whose ground is a layer of its own, behind its row, so that the panel can blur the page itself.
+ * It is the container (`bar`) that the bar's own parts ask how wide they may be: the window is wider than the bar, since
+ * the screen's rail and the frame's sides come off it, so a window's breakpoint would fold the bar too late. The links,
+ * the dropdown and "Contact us" stand in the row from a bar of 46rem (736px; the row needs about 700px), and fold into the
+ * Menu button and its sheet below it.
+ */
+export const BAR_NAV_CLASS = '@container/bar relative isolate mx-auto max-w-5xl'
 
 /** The bar's row of controls. */
 export const BAR_ROW_CLASS = 'flex items-center gap-1 px-2 py-1.5'
@@ -35,17 +41,20 @@ export const PINNED_GROUND_CLASS = {
 } as const
 
 /** A link or a button of the bar: 40px high with a mouse, 44px on a touch screen. */
-export const BAR_ITEM_CLASS = `group inline-flex h-10 any-pointer-coarse:h-11 min-w-11 cursor-pointer items-center justify-center gap-1 rounded-lg px-3 text-sm font-medium text-neutral-200 hover:bg-white/10 hover:text-white active:brightness-[.82] data-popup-open:bg-white/10 data-popup-open:text-white motion-safe:transition-[background-color,filter] motion-safe:duration-150 ${FOCUS_RING}`
+export const BAR_ITEM_CLASS = `group inline-flex h-10 whitespace-nowrap any-pointer-coarse:h-11 min-w-11 cursor-pointer items-center justify-center gap-1 rounded-lg px-3 text-sm font-medium text-neutral-200 hover:bg-white/10 hover:text-white active:brightness-[.82] data-popup-open:bg-white/10 data-popup-open:text-white motion-safe:transition-[background-color,filter] motion-safe:duration-150 ${FOCUS_RING}`
+
+/** The dropdown's own button: the chevron after its words takes 2px less room on its side (10px) than the words (12px). */
+export const BAR_DROPDOWN_ITEM_CLASS = `${BAR_ITEM_CLASS} pr-2.5`
 
 /** What is inside a control, which gives a little under a press (never the control itself). */
 export const GIVE_CLASS =
   'inline-flex items-center gap-1 motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-active:scale-[.96]'
 
 /** The bar's one light control. */
-export const BAR_MAIN_CLASS = `group inline-flex h-10 any-pointer-coarse:h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg bg-neutral-100 px-4 text-sm font-semibold text-neutral-950 hover:bg-white active:brightness-[.82] motion-safe:transition-[background-color,filter] motion-safe:duration-150 ${FOCUS_RING}`
+export const BAR_MAIN_CLASS = `group inline-flex h-10 whitespace-nowrap any-pointer-coarse:h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg bg-neutral-100 px-4 text-sm font-semibold text-neutral-950 hover:bg-white active:brightness-[.82] motion-safe:transition-[background-color,filter] motion-safe:duration-150 ${FOCUS_RING}`
 
-/** The brand's link: the bar's first stop. */
-export const BRAND_CLASS = `group inline-flex h-10 any-pointer-coarse:h-11 min-w-11 items-center gap-2 rounded-lg px-2 text-base font-semibold tracking-tight text-white active:brightness-[.82] ${FOCUS_RING}`
+/** The brand's link: the bar's first stop. Its mark takes 2px less room on its own side (6px) than its words (8px). */
+export const BRAND_CLASS = `group inline-flex h-10 whitespace-nowrap any-pointer-coarse:h-11 min-w-11 items-center gap-2 rounded-lg pr-2 pl-1.5 text-base font-semibold tracking-tight text-white hover:bg-white/10 active:brightness-[.82] motion-safe:transition-[background-color,filter] motion-safe:duration-150 ${FOCUS_RING}`
 
 /** The panel's frame: it hangs from the trigger, with a 12px bridge of its own so that a pointer crossing the gap never leaves it. */
 export const PANEL_FRAME_CLASS =
@@ -73,9 +82,9 @@ export const PINNED_OPEN_CLASS = 'bg-white/10 text-white'
 /** The page's reading column. */
 export const COLUMN_CLASS = 'mx-auto w-full max-w-2xl px-4'
 
-/** The sheet that the Menu button opens below 768px: the bar's material, under the bar, holding every destination. */
+/** The sheet that the Menu button opens where the bar is narrower than 46rem: the bar's material, under the bar, holding every destination. */
 export const SHEET_CLASS =
-  'invisible absolute inset-x-0 top-full mt-2 grid gap-1 rounded-2xl border border-white/15 bg-neutral-900 p-2 opacity-0 shadow-2xl shadow-black/50 data-open:visible data-open:opacity-100 supports-[backdrop-filter]:bg-neutral-950/85 supports-[backdrop-filter]:backdrop-blur-xl motion-safe:transition-[opacity,visibility] motion-safe:duration-150 motion-safe:data-open:transition-opacity md:hidden'
+  'invisible absolute inset-x-0 top-full mt-2 grid gap-1 rounded-2xl border border-white/15 bg-neutral-900 p-2 opacity-0 shadow-2xl shadow-black/50 data-open:visible data-open:opacity-100 supports-[backdrop-filter]:bg-neutral-950/85 supports-[backdrop-filter]:backdrop-blur-xl motion-safe:transition-[opacity,visibility] motion-safe:duration-150 motion-safe:data-open:transition-opacity @min-[46rem]/bar:hidden'
 
 /** A link in the sheet: a row at least 44px high. */
 export const SHEET_LINK_CLASS =

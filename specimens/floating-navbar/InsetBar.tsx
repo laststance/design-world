@@ -29,7 +29,9 @@ import { StateKey } from './StateKey.tsx'
  * sides, on a blurred, see-through ground, while a made-up article scrolls under it. Its "Product" dropdown opens on
  * hover, focus and press and stays open while the pointer moves into it; Escape closes it with the focus back on its
  * button. Once content lies under the bar its ground turns denser, so that text keeps its contrast over a bright
- * picture. Below 768px the links fold into one Menu button that opens a sheet of the same material.
+ * picture. Where the bar itself is narrower than 46rem (736px; the screen's rail and the frame's sides come off the
+ * window, so the window's own width would fold it too late) the links fold into one Menu button that opens a sheet of
+ * the same material.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of
  * `floating-navbar--inset-blurred-bar`.
@@ -103,7 +105,7 @@ export default function InsetBar({
                   Cindermoth
                 </span>
               </a>
-              <ul className="ml-2 hidden items-center gap-0.5 md:flex">
+              <ul className="ml-2 hidden items-center gap-0.5 @min-[46rem]/bar:flex">
                 <li>
                   <BarDropdown initialState={initialState} />
                 </li>
@@ -116,17 +118,17 @@ export default function InsetBar({
                 ))}
               </ul>
               <div className="ml-auto flex items-center gap-1">
-                <span className="hidden md:block">
+                <span className="hidden @min-[46rem]/bar:block">
                   <a className={BAR_ITEM_CLASS} href="#article">
                     <span className={GIVE_CLASS}>Contact us</span>
                   </a>
                 </span>
-                <span className="hidden min-[30rem]:block">
+                <span className="hidden @min-[30rem]/bar:block">
                   <a className={BAR_MAIN_CLASS} href="#article">
                     <span className={GIVE_CLASS}>Get Cindermoth</span>
                   </a>
                 </span>
-                <span className="md:hidden">
+                <span className="@min-[46rem]/bar:hidden">
                   <Button
                     aria-controls={sheetId}
                     aria-expanded={isSheetOpen}
