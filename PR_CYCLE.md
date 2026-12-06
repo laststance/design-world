@@ -127,7 +127,8 @@ delegates are `pstack:poteto-agent` subagents.
   specimen under `@media (hover: hover)`; a held-on copy of the focus `inert`; no layout property animated (a specimen
   that is about one names it with `data-layout-motion`); every control answers a mouse with a hover, a press unlike it
   and an ease; an icon beside words with 2px less on its side; no class of a static specimen that a Tailwind utility
-  draws; a static specimen's title and lead stand directly under its `.sp`, so that the stage can leave them out.
+  draws; a static specimen's title and lead stand directly under its `.sp` (the title first, the `.lead` right after it), so
+  that the stage can leave them out, and inline `code`, `kbd` and `samp` take no `vertical-align` of their own.
   `specimen-rules.test.ts`, `tests/site/specimen-feedback.spec.ts`, `tests/site/specimen-controls.spec.ts`,
   `tests/site/specimen-utilities.spec.ts`, `tests/site/specimen-document.spec.ts` and `specimen-keyboard.spec.ts` fail on
   a specimen that repeats one of these faults.

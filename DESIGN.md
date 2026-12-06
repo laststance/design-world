@@ -2161,8 +2161,19 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   so that a specimen that sets its own wrap keeps it. Without them a Mac drew the specimen's light text on dark in the
   heavier subpixel weight and a heading broke its last line on one word. Test: `tests/site/specimen-document.spec.ts`
   reads the computed values on a static and on a React specimen.
-- **A specimen drawn in the stage starts at its sample.** The entry page above the stage says what the thing is, so the
-  title and the lead of a static specimen are hidden where the stage frames it (`html[data-framed]`, set from the
-  specimen's address: the token `framed` or `?framed`), and the page opened on its own keeps both. The still is taken so
-  (`&framed=1`). Test: `tests/site/specimen-document.spec.ts` opens every specimen page both ways and fails on a head
-  that the frame still draws or a page of its own that lost half of it.
+- **A specimen drawn in the stage starts at its sample.** The entry page above the stage says what the thing is, so a
+  static specimen's title and the lead directly after it (`.sp > h1` and `.sp > h1 + .lead`: the pair that nearly every
+  static page opens with, and that restates the entry's definition) are hidden where the stage frames it (`html[data-framed]`, set
+  from the specimen's address: the token the stage gives its frame, or `?framed`). The page opened on its own keeps both,
+  as a page of its own needs a title. A title that no lead follows (a file's name, a chat's name) is part of the
+  sample and stays. A React specimen draws its own head in its component, which the stage does not hide yet (#334). The still
+  and the tree are taken framed (`&framed=1`). A new static specimen puts its title and lead directly under `.sp`. Test:
+  `tests/site/specimen-document.spec.ts` opens every specimen page both ways and fails on a head that the frame still
+  draws, a page of its own that lost half of its head, and a lone title that the frame took.
+- **Inline code stands on the baseline of the words beside it.** `code`, `kbd` and `samp` of a static specimen take
+  `vertical-align: baseline`. They were `top`, which raised a 13px `code` 3px above the words of a 16px line and 1px in a
+  14px note (v1-scan-P01-5: "oklch" and "reading-flow" floated above their sentences on eight pages); the face is served
+  with the page, so its ascent and descent are the same on every machine and nothing is lost by sitting on the baseline.
+  A specimen never sets `vertical-align` on inline code to another value to lift it. Test:
+  `tests/site/specimen-document.spec.ts` puts a marker with no size on the baseline inside every inline code and right
+  after it, on every static specimen page, and fails on a difference of half a pixel.

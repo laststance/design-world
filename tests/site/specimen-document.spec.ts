@@ -5,9 +5,10 @@ import { builtAddresses, pagesInParts } from './built-pages.ts'
 
 /**
  * What the document of a specimen (`specimens/SpecimenDocument.astro`) sets for every specimen (`DESIGN.md`,
- * "Specimens: feedback, motion and states"): how its type is drawn, and that a specimen drawn as the stage frames it
- * starts at its sample. The document is one file, so a test of the type needs few pages; the head of a static specimen
- * is its own markup, so that test opens every specimen page.
+ * "Specimens: feedback, motion and states"): how its type is drawn, that a specimen drawn as the stage frames it starts
+ * at its sample, and that inline code stands on the baseline of the words beside it. The document is one file, so a test
+ * of the type needs few pages; the head and the code of a static specimen are its own markup, so those tests open every
+ * specimen page.
  */
 
 /** The specimens' pages, from the review build's own files, so that a specimen is under the rule from the build that first writes it. */
@@ -37,7 +38,7 @@ const TYPE_PAGES = [
  *
  * @example
  * ```ts
- * await page.evaluate(typeRendering) // => ['h2 breaks its lines by wrap, not balance']
+ * await page.evaluate(typeRendering) // => ['h2 breaks its lines by auto, not balance']
  * ```
  */
 function typeRendering(): string[] {
@@ -74,34 +75,90 @@ function typeRendering(): string[] {
 }
 
 /**
- * Lists the parts of a static specimen's head that are drawn: its title and the paragraph under it. A page drawn as
- * the stage frames it has none; the page opened on its own has both.
+ * Reads a static specimen's head: its title and the lead that follows it, the two that restate what the entry page above
+ * the stage says. A title with no lead after it (a chat's name, a file's name) is part of the sample, no head.
  *
  * It runs in the page.
  *
- * @returns The head's parts that are drawn: `h1`, `lead`.
+ * @returns `hasHead`: whether the page has a title with a lead directly after it; `drawn`: the parts of it that are
+ * drawn (`h1`, `lead`). A page drawn as the stage frames it has none drawn; the page opened on its own has both.
  *
  * @example
  * ```ts
- * await page.evaluate(headParts) // => ['h1', 'lead']
+ * await page.evaluate(readHead) // => { hasHead: true, drawn: ['h1', 'lead'] }
  * ```
  */
-function headParts(): string[] {
-  const root = document.querySelector('.static-specimen .sp')
-  // A React specimen has no head of this kind
-  if (root === null) {
-    return []
+function readHead(): { hasHead: boolean; drawn: string[] } {
+  const title = document.querySelector('.static-specimen .sp > h1')
+  const lead = title?.nextElementSibling
+  // A React specimen, or a title that no lead follows, has no head of this kind
+  if (!title || !lead?.matches('.lead')) {
+    return { hasHead: false, drawn: [] }
   }
-  const parts: [string, string][] = [
-    ['h1', ':scope > h1'],
-    ['lead', ':scope > .lead'],
+  const parts: [string, Element][] = [
+    ['h1', title],
+    ['lead', lead],
   ]
-  return parts
-    .filter(([, selector]) => {
-      const part = root.querySelector(selector)
-      return part !== null && part.checkVisibility()
-    })
-    .map(([name]) => name)
+  return {
+    hasHead: true,
+    drawn: parts
+      .filter(([, part]) => part.checkVisibility())
+      .map(([name]) => name),
+  }
+}
+
+/**
+ * Finds the inline code, keys and samples of a static specimen that do not stand on the baseline of the words beside
+ * them, or that lift their line. A marker with no size is put on the baseline inside the code, at its end, and another
+ * right after it: the two stand on one line when the code is on the baseline. A block of code (a sample of lines, a flex
+ * item) has no words beside it and is left out.
+ *
+ * It runs in the page.
+ *
+ * @returns One line for each code that stands off the baseline by half a pixel or more.
+ *
+ * @example
+ * ```ts
+ * await page.evaluate(readCodeOffsets) // => ['code "oklch" stands 3px above the words beside it']
+ * ```
+ */
+function readCodeOffsets(): string[] {
+  const found: string[] = []
+  // Each code, key and sample that runs inside a line of words
+  for (const code of document.querySelectorAll(
+    '.static-specimen :is(code, kbd, samp)',
+  )) {
+    const display = getComputedStyle(code).display
+    // Block code and a code sample of lines have no words beside them
+    if (
+      (display !== 'inline' && display !== 'inline-block') ||
+      code.closest('pre') !== null ||
+      !code.checkVisibility()
+    ) {
+      continue
+    }
+    const inside = document.createElement('span')
+    const beside = document.createElement('span')
+    // A box with no size, on the baseline of whatever it stands in
+    for (const marker of [inside, beside]) {
+      marker.style.cssText =
+        'display: inline-block; width: 0; height: 0; vertical-align: baseline'
+    }
+    code.append(inside)
+    code.after(beside)
+    const offset =
+      inside.getBoundingClientRect().top - beside.getBoundingClientRect().top
+    inside.remove()
+    beside.remove()
+    // The code's own baseline is the line's
+    if (Math.abs(offset) >= 0.5) {
+      const words = (code.textContent ?? '').slice(0, 24)
+      found.push(
+        `${code.localName} "${words}" stands ${String(Math.abs(Math.round(offset * 10) / 10))}px ${offset < 0 ? 'above' : 'below'} the words beside it`,
+      )
+    }
+  }
+  return found
 }
 
 /**
@@ -149,7 +206,7 @@ test(
 // One test for each part of the specimens, so that the parts run side by side
 for (const part of pagesInParts(SPECIMEN_PAGES)) {
   test(
-    `a static specimen drawn as the stage frames it starts at its sample, and the page opened on its own keeps its title (${part.name})`,
+    `a static specimen drawn as the stage frames it starts at its sample, and the page opened on its own keeps its title and lead (${part.name})`,
     { tag: '@chromium' },
     async ({ page }) => {
       // Arrange
@@ -159,16 +216,18 @@ for (const part of pagesInParts(SPECIMEN_PAGES)) {
       // Act
       for (const address of part.addresses) {
         await openSpecimen(page, address)
-        const alone = await page.evaluate(headParts)
+        const alone = await page.evaluate(readHead)
         await openSpecimen(page, `${address}?framed=1`)
-        const framed = await page.evaluate(headParts)
-        // A page of its own that has a head has the whole of it
-        if (alone.length > 0 && alone.length !== 2) {
-          found.push(`${address} alone draws only ${alone.join(' and ')}`)
+        const framed = await page.evaluate(readHead)
+        // A page of its own that has a head draws the whole of it
+        if (alone.hasHead && alone.drawn.length !== 2) {
+          found.push(`${address} alone draws only ${alone.drawn.join(' and ')}`)
         }
-        // The framed page has none of it
-        if (framed.length > 0) {
-          found.push(`${address} framed still draws ${framed.join(' and ')}`)
+        // The framed page draws none of it
+        if (framed.drawn.length > 0) {
+          found.push(
+            `${address} framed still draws ${framed.drawn.join(' and ')}`,
+          )
         }
       }
 
@@ -177,10 +236,60 @@ for (const part of pagesInParts(SPECIMEN_PAGES)) {
       expect(found).toEqual([])
     },
   )
+
+  test(
+    `inline code in a static specimen stands on the baseline of the words beside it (${part.name})`,
+    { tag: '@chromium' },
+    async ({ page }) => {
+      // Arrange
+      test.setTimeout(part.addresses.length * MS_PER_PAGE)
+      const found: string[] = []
+
+      // Act
+      for (const address of part.addresses) {
+        await openSpecimen(page, address)
+        found.push(
+          ...(await page.evaluate(readCodeOffsets)).map(
+            (line) => `${address}: ${line}`,
+          ),
+        )
+      }
+
+      // Assert
+      expect(found).toEqual([])
+    },
+  )
 }
 
 test(
-  'the type scan names letters with no smoothing and a heading and a paragraph that break their lines by wrap, and passes a page that sets them as the document does',
+  'a title that stands alone is part of the sample and stays when the stage frames the page, while a title with a lead is left to the entry page',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    // A file's name that no lead follows, and an entry's title with the lead that restates it
+    await openSpecimen(
+      page,
+      '/specimens/diff-viewer--unified-diff-gutters?framed=1',
+    )
+    const lone = await page.evaluate(() =>
+      document.querySelector('.static-specimen .sp > h1')?.checkVisibility(),
+    )
+    await openSpecimen(page, '/specimens/abbreviation--first-use')
+
+    // Act
+    const alone = await page.evaluate(readHead)
+    await openSpecimen(page, '/specimens/abbreviation--first-use?framed=1')
+    const framed = await page.evaluate(readHead)
+
+    // Assert
+    expect(lone).toBe(true)
+    expect(alone).toEqual({ hasHead: true, drawn: ['h1', 'lead'] })
+    expect(framed).toEqual({ hasHead: true, drawn: [] })
+  },
+)
+
+test(
+  "the type scan names letters with no smoothing and a heading and a paragraph that break their lines by the browser's default, and passes a page that sets them as the document does",
   { tag: '@chromium' },
   async ({ page }) => {
     // Arrange
@@ -202,30 +311,61 @@ test(
     expect(right).toEqual([])
     expect(wrong).toEqual([
       'the letters are smoothed by auto',
-      'h2 breaks its lines by wrap, not balance',
-      'p breaks its lines by wrap, not pretty',
+      'h2 breaks its lines by auto, not balance',
+      'p breaks its lines by auto, not pretty',
     ])
   },
 )
 
 test(
-  'the head scan names a title and a lead that are drawn and passes a page whose head the framed rule hides',
+  'the head scan names a title and a lead that are drawn, ignores a title with no lead, and passes a page whose head the framed rule hides',
   { tag: '@chromium' },
   async ({ page }) => {
     // Arrange
     const markup = `
       <div class="static-specimen"><main class="sp"><h1>Title</h1><p class="lead">Lead</p><p>Sample</p></main></div>`
     await page.setContent(markup)
-    const shown = await page.evaluate(headParts)
+    const shown = await page.evaluate(readHead)
     await page.setContent(
-      `<style>.static-specimen .sp > :is(h1, .lead) { display: none; }</style>${markup}`,
+      `<style>.static-specimen .sp > h1:has(+ .lead), .static-specimen .sp > h1 + .lead { display: none; }</style>${markup}`,
+    )
+    const hidden = await page.evaluate(readHead)
+    await page.setContent(
+      '<div class="static-specimen"><main class="sp"><h1>retry-delay.ts</h1><p>Sample</p></main></div>',
     )
 
     // Act
-    const hidden = await page.evaluate(headParts)
+    const lone = await page.evaluate(readHead)
 
     // Assert
-    expect(shown).toEqual(['h1', 'lead'])
-    expect(hidden).toEqual([])
+    expect(shown).toEqual({ hasHead: true, drawn: ['h1', 'lead'] })
+    expect(hidden).toEqual({ hasHead: true, drawn: [] })
+    expect(lone).toEqual({ hasHead: false, drawn: [] })
+  },
+)
+
+test(
+  'the code scan names code that stands above the words beside it and passes code on the baseline',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    const markup = (verticalAlign: string): string => `
+      <style>
+        .static-specimen { font: 16px/1.5 sans-serif; }
+        .static-specimen code { font: 13px/1.5 monospace; vertical-align: ${verticalAlign}; }
+      </style>
+      <div class="static-specimen"><p>The property <code>reading-flow</code> sets the order.</p></div>`
+    await page.setContent(markup('baseline'))
+    const onBaseline = await page.evaluate(readCodeOffsets)
+    await page.setContent(markup('top'))
+
+    // Act
+    const raised = await page.evaluate(readCodeOffsets)
+
+    // Assert
+    expect(onBaseline).toEqual([])
+    expect(raised).toHaveLength(1)
+    expect(raised[0]).toContain('code "reading-flow" stands')
+    expect(raised[0]).toContain('above the words beside it')
   },
 )
