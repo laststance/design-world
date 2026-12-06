@@ -142,7 +142,7 @@
         ><span class="cn">Real focus</span>
       </div>
       <div class="it">
-        <button type="button" class="pb is-focus">
+        <button inert type="button" class="pb is-focus">
           In progress<span class="ud" aria-hidden="true"
             ><i></i><i></i
           ></span></button
@@ -371,10 +371,15 @@
   .sp .btn::-webkit-details-marker {
     display: none;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active,
   .sp .btn.is-pressed {
@@ -473,10 +478,15 @@
     text-align: left;
     cursor: pointer;
   }
-  .sp .mi:hover,
   .sp .mi.is-hover {
     background: #7cb7ff;
     color: #0a0a0a;
+  }
+  @media (hover: hover) {
+    .sp .mi:hover {
+      background: #7cb7ff;
+      color: #0a0a0a;
+    }
   }
   .sp .mi:focus-visible,
   .sp .mi.is-focus,
@@ -489,14 +499,22 @@
   .sp .mi.bad {
     color: #ff9b9b;
   }
-  .sp .mi.bad:hover {
-    color: #0a0a0a;
+  @media (hover: hover) {
+    .sp .mi.bad:hover {
+      color: #0a0a0a;
+    }
   }
-  .sp .mi:disabled,
-  .sp .mi:disabled:hover {
+  .sp .mi:disabled {
     background: none;
     color: #8a8a8a;
     cursor: not-allowed;
+  }
+  @media (hover: hover) {
+    .sp .mi:disabled:hover {
+      background: none;
+      color: #8a8a8a;
+      cursor: not-allowed;
+    }
   }
   .sp .mi.two {
     flex-wrap: wrap;
@@ -516,9 +534,13 @@
       monospace;
     color: #b3b3b3;
   }
-  .sp .mi:hover kbd,
   .sp .mi.is-hover kbd {
     color: #0a0a0a;
+  }
+  @media (hover: hover) {
+    .sp .mi:hover kbd {
+      color: #0a0a0a;
+    }
   }
   .sp .sep {
     height: 1px;
@@ -567,10 +589,15 @@
   .sp .pb::-webkit-details-marker {
     display: none;
   }
-  .sp .pb:hover,
   .sp .pb.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .pb:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .pb:active,
   .sp .pb.is-pressed,
@@ -635,6 +662,19 @@
     }
     .sp .dn {
       transition: transform 0.15s ease;
+    }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp summary.pb,
+    .sp button.pb {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
     }
   }
 </style>

@@ -168,3 +168,28 @@ export function reportOf(
 export function steppedValue(value: number, step: number): number {
   return Math.min(METER_MAX, Math.max(METER_MIN, value + step))
 }
+
+/** What moved the value: the slider the reader holds, or one of the buttons that jump it. */
+export type ValueSource = 'slider' | 'button'
+
+/**
+ * Says whether the fill eases to a new value or stands on it at once.
+ *
+ * A value that follows a control the reader is holding must never lag behind it: a transition would restart at every
+ * input event of a drag and leave the fill where it was until the pointer stopped. A jump of a button has no such
+ * control to follow, so the fill may ease to it.
+ *
+ * The specimen asks it each time the value changes, and writes the answer on the fill.
+ *
+ * @param source - What moved the value.
+ * @returns `true` for a button's jump, `false` while the slider drives the value.
+ *
+ * @example
+ * ```ts
+ * easesFill('button') // => true
+ * easesFill('slider') // => false
+ * ```
+ */
+export function easesFill(source: ValueSource): boolean {
+  return source === 'button'
+}

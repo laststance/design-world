@@ -1019,9 +1019,11 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active {
     background: #3a3a3a;
@@ -1213,18 +1215,26 @@
     fill: #ffc94d;
     stroke: #ffc94d;
   }
-  .sp .st.is-hover,
-  .sp .rate:not(:disabled) .st:hover {
+  .sp .st.is-hover {
     background: rgba(255, 255, 255, 0.1);
   }
-  .sp .rate:not(:disabled) .stars:has(.st:hover) .st svg {
-    fill: none;
-    stroke: #9a9a9a;
+  @media (hover: hover) {
+    .sp .rate:not(:disabled) .st:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
   }
-  .sp .rate:not(:disabled) .stars:has(.st:hover) .st:hover svg,
-  .sp .rate:not(:disabled) .stars:has(.st:hover) .st:has(~ .st:hover) svg {
-    fill: #ffc94d;
-    stroke: #ffc94d;
+  @media (hover: hover) {
+    .sp .rate:not(:disabled) .stars:has(.st:hover) .st svg {
+      fill: none;
+      stroke: #9a9a9a;
+    }
+  }
+  @media (hover: hover) {
+    .sp .rate:not(:disabled) .stars:has(.st:hover) .st:hover svg,
+    .sp .rate:not(:disabled) .stars:has(.st:hover) .st:has(~ .st:hover) svg {
+      fill: #ffc94d;
+      stroke: #ffc94d;
+    }
   }
   .sp .rate:disabled .st,
   .sp .rate:disabled .clr {
@@ -1249,9 +1259,11 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .rate:not(:disabled) .clr:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .rate:not(:disabled) .clr:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .clr:has(input:checked) {
     background: #333333;

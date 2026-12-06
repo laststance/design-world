@@ -1,0 +1,14 @@
+{
+  "id": "banner--legal-strip-dismiss",
+  "entry": "banner",
+  "title": "Legal strip with a dismiss",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A tinted band for the terms and the data notice, with its links in a row of their own and a close that is remembered, so that closing moves nothing below it.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "banner/LegalStrip.tsx",
+  "sourceHash": "4e5b0a9fab3f9f1a72e007adc29182199d61c4b7aaa8d32341ad32e6e1879dea"
+}

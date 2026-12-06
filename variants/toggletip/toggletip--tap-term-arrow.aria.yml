@@ -1,0 +1,42 @@
+- main:
+  - heading "Skerry" [level=1]
+  - paragraph: A small library for setting one box next to another.
+  - paragraph:
+    - text: A small library that sets a box beside its
+    - button "anchor" [expanded]
+    - status: The anchor is the element a small box is attached to. The box follows it when the page scrolls.
+    - text: and keeps it on the screen. When a
+    - button "collision"
+    - status
+    - text: would hide the box, it slides away from the edge.
+  - heading "Smart placement" [level=2]
+  - paragraph:
+    - text: The box keeps a
+    - button "gutter"
+    - status
+    - text: from every edge, flips to the other side when it has no room, and never covers the term it explains.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: The page above is the real thing. Each look of a term and its tip is held still here and named.
+    - list:
+      - listitem:
+        - heading "Closed" [level=3]
+        - paragraph: The term is a button inside the sentence with a dotted underline. It says it is closed by aria-expanded, and the live region beside it is empty.
+      - listitem:
+        - heading "Open" [level=3]
+        - paragraph: A press opens the tip above the term, centred on it, with an arrow that points down at the term. The tip fades in where motion is welcome and its words are read out.
+      - listitem:
+        - heading "Term focus" [level=3]
+        - paragraph: A white ring stands off the term for the keyboard. The focus stays on the term when the tip opens, and Enter or Space opens and closes it.
+      - listitem:
+        - heading "Near an edge" [level=3]
+        - paragraph: The tip slides along the edge to keep an 8 px gutter, and its arrow keeps pointing at the term, which is no longer in the middle of it.
+      - listitem:
+        - heading "No room above" [level=3]
+        - paragraph: Where the term is too near the top of the window for a tip above it, the tip stands below the term and the arrow points up.
+      - listitem:
+        - heading "Closed again" [level=3]
+        - paragraph: A second press on the term, Escape and a press anywhere else all close the tip. Opening another term closes this one first.
+      - listitem:
+        - heading "Narrow window" [level=3]
+        - paragraph: In a window of 342 px the tip is as wide as the window less the two gutters and wraps its words onto more lines.

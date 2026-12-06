@@ -3,12 +3,12 @@
   - paragraph: A named job in the interface, such as surface, outline or on-primary. A component styles itself against roles and never reaches for a palette value, so the one card below is written once and drawn in three schemes.
   - group "Scheme the roles resolve in":
     - text: Scheme the roles resolve in
-    - radio "● Light" [checked]
-    - text: ● Light
-    - radio "○ Dark"
-    - text: ○ Dark
-    - radio "○ High contrast"
-    - text: ○ High contrast
+    - radio "Light" [checked]
+    - text: Light
+    - radio "Dark"
+    - text: Dark
+    - radio "High contrast"
+    - text: High contrast
   - heading "One card, written with roles only" [level=2]
   - paragraph: Reset your password
   - paragraph: name@example.test
@@ -29,38 +29,25 @@
     - code: on-primary
     - text: . It holds no colour value, so no one edits it to make a dark or a high contrast version.
   - heading "What each role resolves to" [level=2]
-  - table "Light scheme":
-    - caption: Light scheme
-    - rowgroup:
-      - row "Role Value Contrast":
-        - columnheader "Role"
-        - columnheader "Value"
-        - columnheader "Contrast"
-    - rowgroup:
-      - 'row "surface #f7f5ef background"':
-        - rowheader "surface"
-        - cell "#f7f5ef"
-        - cell "background"
-      - 'row "on-surface #1d1b16 15.78 to 1 on surface"':
-        - rowheader "on-surface"
-        - cell "#1d1b16"
-        - cell "15.78 to 1 on surface"
-      - 'row "outline #6b6a64 4.98 to 1 on surface"':
-        - rowheader "outline"
-        - cell "#6b6a64"
-        - cell "4.98 to 1 on surface"
-      - 'row "error #b42318 6.03 to 1 on surface"':
-        - rowheader "error"
-        - cell "#b42318"
-        - cell "6.03 to 1 on surface"
-      - 'row "primary #1f5fd1 5.33 to 1 on surface"':
-        - rowheader "primary"
-        - cell "#1f5fd1"
-        - cell "5.33 to 1 on surface"
-      - 'row "on-primary #ffffff 5.81 to 1 on primary"':
-        - rowheader "on-primary"
-        - cell "#ffffff"
-        - cell "5.81 to 1 on primary"
+  - heading "Light scheme" [level=3]
+  - term: surface
+  - definition: "#f7f5ef"
+  - definition: background
+  - term: on-surface
+  - definition: "#1d1b16"
+  - definition: 15.78 to 1 on surface
+  - term: outline
+  - definition: "#6b6a64"
+  - definition: 4.98 to 1 on surface
+  - term: error
+  - definition: "#b42318"
+  - definition: 6.03 to 1 on surface
+  - term: primary
+  - definition: "#1f5fd1"
+  - definition: 5.33 to 1 on surface
+  - term: on-primary
+  - definition: "#ffffff"
+  - definition: 5.81 to 1 on primary
   - heading "A role against a palette wearing a costume" [level=2]
   - paragraph: "Roles: a name states a job"
   - list:

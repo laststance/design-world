@@ -4,6 +4,7 @@ import type { ActionDispatch, ReactElement } from 'react'
 import {
   CONTROL_BASE_CLASS,
   CONTROL_CLASS,
+  CONTROL_ICON_FIRST_CLASS,
   CONTROLS_CLASS,
 } from '../shared/transport-class-names.ts'
 import { TransportIcon } from '../shared/transport-icons.tsx'
@@ -44,7 +45,8 @@ export function TypewriterControls({
   available,
   dispatch,
 }: TypewriterControlsProps): ReactElement {
-  const buttonClass = `${CONTROL_BASE_CLASS} ${CONTROL_CLASS}`
+  // Every button holds its icon before its words: the icon's side gives up 2px
+  const buttonClass = `${CONTROL_BASE_CLASS} ${CONTROL_CLASS} ${CONTROL_ICON_FIRST_CLASS}`
   return (
     <div className={CONTROLS_CLASS}>
       <Button

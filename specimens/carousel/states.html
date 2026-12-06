@@ -157,13 +157,15 @@
       </div>
       <div class="kit">
         <button
+          inert
           type="button"
           class="arw prv is-focus"
           aria-label="Previous slide"
         ></button
-        ><button type="button" class="dot is-focus" aria-label="Slide 2">
+        ><button inert type="button" class="dot is-focus" aria-label="Slide 2">
           <span></span></button
         ><button
+          inert
           type="button"
           class="arw nxt is-focus"
           aria-label="Next slide"
@@ -617,10 +619,15 @@
     transform: rotate(-135deg);
     margin: 0 4px 0 0;
   }
-  .sp .arw:hover,
   .sp .arw.is-hover {
     border-color: #fff;
     background: #333;
+  }
+  @media (hover: hover) {
+    .sp .arw:hover {
+      border-color: #fff;
+      background: #333;
+    }
   }
   .sp .arw:active,
   .sp .arw.is-pressed {
@@ -659,10 +666,15 @@
     border: 2px solid #b3b3b3;
     border-radius: 6px;
   }
-  .sp .dot:hover span,
   .sp .dot.is-hover span {
     border-color: #fff;
     background: #4a4a4a;
+  }
+  @media (hover: hover) {
+    .sp .dot:hover span {
+      border-color: #fff;
+      background: #4a4a4a;
+    }
   }
   .sp .dot:active span,
   .sp .dot.is-pressed span {
@@ -731,10 +743,14 @@
     .sp:has(#sp-play:checked) .cr2 .track {
       animation: sp-rot 9s infinite;
     }
-    .sp .cr2:hover .track,
     .sp .cr2:focus-within .track,
     .sp:has(#sp-pause:checked) .cr2 .track {
       animation-play-state: paused;
+    }
+    @media (hover: hover) {
+      .sp .cr2:hover .track {
+        animation-play-state: paused;
+      }
     }
     .sp:has(#sp-play:checked) .s-off {
       display: none;
@@ -764,6 +780,21 @@
       100% {
         transform: translateX(0);
       }
+    }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.opt,
+    .sp button.arw.prv,
+    .sp button.dot,
+    .sp button.arw.nxt {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
     }
   }
 </style>

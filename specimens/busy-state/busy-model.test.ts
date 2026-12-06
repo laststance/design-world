@@ -5,6 +5,7 @@ import {
   initialBusyModel,
   isRegionBusy,
   shouldFinish,
+  skeletonRowCount,
   stateOf,
 } from './busy-model.ts'
 import type { BusyAction, BusyModel } from './busy-model.ts'
@@ -172,4 +173,36 @@ test('a new load starts again from no rows and nothing said', () => {
   expect(state).toBe('busy')
   expect(model.arrived).toBe(0)
   expect(model.spoken).toEqual([])
+})
+
+test('while a request runs there is one skeleton row for each row still to come, and none before, after or on failure', () => {
+  // Arrange
+  const loadedTwice = run([{ type: 'load' }, { type: 'row' }, { type: 'row' }])
+
+  // Act
+  const counts = {
+    beforeLoad: skeletonRowCount(initialBusyModel()),
+    justStarted: skeletonRowCount(run([{ type: 'load' }])),
+    afterTwoRows: skeletonRowCount(loadedTwice),
+    afterWholeLoad: skeletonRowCount(run(WHOLE_LOAD)),
+    afterFailure: skeletonRowCount(
+      run([
+        { type: 'outcome', outcome: 'fails' },
+        { type: 'load' },
+        { type: 'row' },
+        { type: 'row' },
+        { type: 'row' },
+        { type: 'finish' },
+      ]),
+    ),
+  }
+
+  // Assert
+  expect(counts).toEqual({
+    beforeLoad: 0,
+    justStarted: 5,
+    afterTwoRows: 3,
+    afterWholeLoad: 0,
+    afterFailure: 0,
+  })
 })

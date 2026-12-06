@@ -113,7 +113,7 @@
             >Overview</span
           ></label
         >
-        <label class="tb is-focus"
+        <label inert class="tb is-focus"
           ><input class="vh" type="radio" name="tf2" checked /><span
             >Activity</span
           ></label
@@ -345,10 +345,15 @@
   .sp .tb:has(input:checked)::after {
     background: #7cb7ff;
   }
-  .sp .tb:hover,
   .sp .tb.is-hover {
     background: #2a2a2a;
     color: #fff;
+  }
+  @media (hover: hover) {
+    .sp .tb:hover {
+      background: #2a2a2a;
+      color: #fff;
+    }
   }
   .sp .tb:active,
   .sp .tb.is-pressed {
@@ -360,11 +365,17 @@
     outline: 3px solid #7cb7ff;
     outline-offset: -3px;
   }
-  .sp .tb:has(input:disabled),
-  .sp .tb:has(input:disabled):hover {
+  .sp .tb:has(input:disabled) {
     background: transparent;
     color: #999;
     cursor: not-allowed;
+  }
+  @media (hover: hover) {
+    .sp .tb:has(input:disabled):hover {
+      background: transparent;
+      color: #999;
+      cursor: not-allowed;
+    }
   }
   .sp .tb:has(input:disabled)::after {
     height: 0;

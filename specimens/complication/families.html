@@ -477,7 +477,7 @@
           ><span class="note">Hover held</span>
         </div>
         <div class="held">
-          <a class="cp circ is-focus" href="#sp-top"
+          <a inert class="cp circ is-focus" href="#sp-top"
             ><span class="vh">Plants: water level 68 percent, focus held</span
             ><svg
               class="gauge"
@@ -895,7 +895,8 @@
     gap: 6px;
     min-height: 44px;
     max-width: 100%;
-    padding: 0 14px;
+    /* The icon comes first: its side has 2px less room than the words' side */
+    padding: 0 14px 0 12px;
     border-radius: 22px;
     background: var(--inl);
     font-size: 0.9375rem;
@@ -910,19 +911,28 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .sp .cp:hover,
   .sp .cp.is-hover {
     background: var(--hov);
+  }
+  @media (hover: hover) {
+    .sp .cp:hover {
+      background: var(--hov);
+    }
   }
   .sp .cp:active,
   .sp .cp.is-active {
     background: var(--prs);
   }
-  .sp .cp.corner:hover,
   .sp .cp.corner.is-hover,
   .sp .cp.corner:active {
     background: transparent;
     filter: brightness(1.35);
+  }
+  @media (hover: hover) {
+    .sp .cp.corner:hover {
+      background: transparent;
+      filter: brightness(1.35);
+    }
   }
   .sp .cp.is-focus {
     outline: 3px solid #7cb7ff;
@@ -967,5 +977,12 @@
     .sp .cp.is-active {
       transform: scale(0.96);
     }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+
+  .sp a.cp.corner.tl:active:not(:disabled, [aria-disabled='true']),
+  .sp a.cp.corner.tr:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

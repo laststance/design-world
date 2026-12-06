@@ -1,0 +1,14 @@
+{
+  "id": "toast--promo-card-corner-close",
+  "entry": "toast",
+  "title": "Promo card with a corner close",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A promotional card with one call to action and a close disc on its corner, outside the content, that stays until it is dismissed and remembers it.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "toast/PromoCorner.tsx",
+  "sourceHash": "8666d49c797ede36d413e3315f262ff849765f574993b9ba25cf673278c4a6b0"
+}

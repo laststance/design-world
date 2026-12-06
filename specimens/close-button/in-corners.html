@@ -129,6 +129,7 @@
         </li>
         <li>
           <button
+            inert
             type="button"
             class="cb is-focus"
             aria-label="Close, focus held"
@@ -286,10 +287,15 @@
     stroke-width: 2;
     stroke-linecap: round;
   }
-  .sp .cb:hover:not(:disabled),
   .sp .cb.is-hover {
     background: #333;
     color: #fff;
+  }
+  @media (hover: hover) {
+    .sp .cb:hover:not(:disabled) {
+      background: #333;
+      color: #fff;
+    }
   }
   .sp .cb:active:not(:disabled),
   .sp .cb.is-active {
@@ -378,8 +384,10 @@
     font-weight: 600;
     cursor: pointer;
   }
-  .sp .btn:hover {
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .btn:hover {
+      background: #2c2c2c;
+    }
   }
   .sp .btn.danger {
     border-color: #c25d55;
@@ -456,5 +464,23 @@
         background-color 0.15s ease,
         color 0.15s ease;
     }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp button.btn,
+    .sp button.btn.danger {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp button.btn:active:not(:disabled, [aria-disabled='true']),
+  .sp button.btn.danger:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

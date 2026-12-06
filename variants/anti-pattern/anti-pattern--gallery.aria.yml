@@ -4,37 +4,37 @@
   - heading "Disabled button with no reason" [level=2]
   - group "Show":
     - text: Show
-    - radio "● Anti-pattern" [checked]
-    - text: ● Anti-pattern
-    - radio "○ Better version"
-    - text: ○ Better version
+    - radio "Anti-pattern" [checked]
+    - text: Anti-pattern
+    - radio "Better version"
+    - text: Better version
   - heading "Anti-pattern" [level=3]
   - paragraph: The button is off and nothing says why. A person cannot tell which field it waits for, and a button that cannot be focused is out of reach for a keyboard.
   - heading "Carousel that hides the only action" [level=2]
   - group "Show":
     - text: Show
-    - radio "● Anti-pattern" [checked]
-    - text: ● Anti-pattern
-    - radio "○ Better version"
-    - text: ○ Better version
+    - radio "Anti-pattern" [checked]
+    - text: Anti-pattern
+    - radio "Better version"
+    - text: Better version
   - heading "Anti-pattern" [level=3]
   - paragraph: The only Book now is on slide 3. Most people never move past the first slide, so most never find it.
   - heading "A setting for every disagreement" [level=2]
   - group "Show":
     - text: Show
-    - radio "● Anti-pattern" [checked]
-    - text: ● Anti-pattern
-    - radio "○ Better version"
-    - text: ○ Better version
+    - radio "Anti-pattern" [checked]
+    - text: Anti-pattern
+    - radio "Better version"
+    - text: Better version
   - heading "Anti-pattern" [level=3]
   - paragraph: Each option settles an argument cheaply. Together they multiply the states of the app and bury the few that people want.
   - heading "Link that says \"click here\"" [level=2]
   - group "Show":
     - text: Show
-    - radio "● Anti-pattern" [checked]
-    - text: ● Anti-pattern
-    - radio "○ Better version"
-    - text: ○ Better version
+    - radio "Anti-pattern" [checked]
+    - text: Anti-pattern
+    - radio "Better version"
+    - text: Better version
   - heading "Anti-pattern" [level=3]
   - paragraph: The link's words say nothing on their own, and a list of the page's links reads the same word again and again.
   - heading "Not the same as a dark pattern" [level=2]

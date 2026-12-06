@@ -113,6 +113,32 @@ export function isRegionBusy(model: BusyModel): boolean {
   return model.phase === 'loading'
 }
 
+/** What the frame says before the first load, so that the box is never bare: the name of the list and what fills it. */
+export const EMPTY_LINE =
+  'Search results appear here after you press Load results.'
+
+/**
+ * Counts the rows of the region that are still to come: one for each of the rows the request has not brought yet while
+ * it runs, none before a load, after it ends well and after it ends badly (the failure line stands where they were).
+ *
+ * The component draws one skeleton row for each, so that a list that is still arriving does not look like a finished one.
+ *
+ * @param model - The state.
+ * @returns How many skeleton rows to draw.
+ *
+ * @example
+ * ```ts
+ * skeletonRowCount({ ...initialBusyModel(), phase: 'loading', arrived: 2 }) // => 3
+ * ```
+ */
+export function skeletonRowCount(model: BusyModel): number {
+  // Only a request that is running has rows still to come
+  if (model.phase !== 'loading') {
+    return 0
+  }
+  return ROWS.length - model.arrived
+}
+
 /**
  * Tells whether the loading request should end now rather than bring another row: it ends after the last row, or after
  * the third when it is going to fail.

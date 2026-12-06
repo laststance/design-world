@@ -1,0 +1,14 @@
+{
+  "id": "error-message--table-form-all-errors",
+  "entry": "error-message",
+  "title": "All errors at once, per part",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Every failed field is reported at once and exactly: the box tints and one sentence per missing part says which part is wrong, so a value split over several boxes gets a message for each box.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "error-message/TableFormErrors.tsx",
+  "sourceHash": "a97cf5d15e07c4ee4fbfede118b1c6a2a6f3ab9ec278469271da4f2b1481170b"
+}

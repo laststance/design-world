@@ -76,21 +76,21 @@ export const MENU_POPUP_CLASS =
 
 /** The shape of every menu item: 44 px tall so that a finger has a target, with its words and its reason at the two ends. */
 export const MENU_ITEM_CLASS =
-  'flex min-h-11 w-full cursor-default items-center justify-between gap-3 rounded-lg px-3 text-sm outline-none select-none'
+  'flex min-h-11 w-full cursor-default items-center justify-between gap-3 rounded-lg px-3 text-sm outline-none select-none motion-safe:transition-colors motion-safe:duration-150'
 
 /**
  * The colours of an ordinary item. The keyboard and the pointer highlight it (`data-highlighted`); a disabled item is
  * dimmer, keeps no highlight wash and says why in words.
  */
 export const NEUTRAL_ITEM_CLASS =
-  'text-neutral-100 data-highlighted:bg-white/10 data-highlighted:text-white data-disabled:text-neutral-400 data-disabled:data-highlighted:bg-transparent'
+  'text-neutral-100 data-highlighted:bg-white/10 data-highlighted:text-white data-highlighted:active:bg-white/20 data-disabled:text-neutral-400 data-disabled:data-highlighted:bg-transparent data-disabled:data-highlighted:active:bg-transparent'
 
 /**
  * The colours of the danger item: red, and a red wash when highlighted. It does not carry the ordinary colours, whose
  * highlighted text would fight its own.
  */
 export const DANGER_ITEM_CLASS =
-  'text-red-300 data-highlighted:bg-red-500/20 data-highlighted:text-red-200'
+  'text-red-300 data-highlighted:bg-red-500/20 data-highlighted:text-red-200 data-highlighted:active:bg-red-500/30'
 
 /** The word beside a disabled item that says why it cannot be chosen. */
 export const REASON_CLASS = 'text-xs text-neutral-400'

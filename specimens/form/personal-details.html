@@ -1,0 +1,714 @@
+<main class="pd-root" id="pd-top">
+  <div class="pd-card" role="group" aria-labelledby="pd-title">
+    <h1 class="pd-title" id="pd-title">Library card: your details</h1>
+
+    <fieldset class="pd-set">
+      <legend class="pd-legend">Your name</legend>
+      <div class="pd-pairs">
+        <div class="pd-field">
+          <label class="pd-label" for="pd-family">Family name</label>
+          <input
+            class="pd-input"
+            id="pd-family"
+            type="text"
+            value="Brindle"
+            autocomplete="family-name"
+          />
+        </div>
+        <div class="pd-field">
+          <label class="pd-label" for="pd-given">Given name</label>
+          <input
+            class="pd-input"
+            id="pd-given"
+            type="text"
+            value="Alder"
+            autocomplete="given-name"
+          />
+        </div>
+        <div class="pd-field">
+          <label class="pd-label" for="pd-family-said"
+            >Family name, as it is said</label
+          >
+          <input
+            class="pd-input"
+            id="pd-family-said"
+            type="text"
+            value="Brin-dul"
+            autocomplete="off"
+          />
+        </div>
+        <div class="pd-field">
+          <label class="pd-label" for="pd-given-said"
+            >Given name, as it is said</label
+          >
+          <input
+            class="pd-input"
+            id="pd-given-said"
+            type="text"
+            value="Awl-der"
+            autocomplete="off"
+          />
+        </div>
+        <div class="pd-field">
+          <label class="pd-label" for="pd-family-print"
+            >Family name, in capitals</label
+          >
+          <input
+            class="pd-input"
+            id="pd-family-print"
+            type="text"
+            value="BRINDLE"
+            autocomplete="off"
+            aria-describedby="pd-print-note"
+          />
+        </div>
+        <div class="pd-field">
+          <label class="pd-label" for="pd-given-print"
+            >Given name, in capitals</label
+          >
+          <input
+            class="pd-input"
+            id="pd-given-print"
+            type="text"
+            value="ALDER"
+            autocomplete="off"
+            aria-describedby="pd-print-note"
+          />
+        </div>
+      </div>
+      <p class="pd-warning" id="pd-print-note">
+        <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+          <path d="M10 2.5 18.5 17h-17z" />
+          <path d="M10 8v4.5M10 14.6v.4" />
+        </svg>
+        <span
+          >We made the capitals from your name. Check them: this is how your
+          name is printed on the card.</span
+        >
+      </p>
+    </fieldset>
+
+    <fieldset class="pd-set">
+      <legend class="pd-legend">Date of birth</legend>
+      <div class="pd-date">
+        <div class="pd-unit">
+          <label class="pd-label pd-vh" for="pd-year">Year</label>
+          <input
+            class="pd-input pd-year"
+            id="pd-year"
+            type="text"
+            inputmode="numeric"
+            value="2004"
+            autocomplete="bday-year"
+            aria-describedby="pd-date-hint"
+          />
+          <span class="pd-unit-word" aria-hidden="true">Year</span>
+        </div>
+        <div class="pd-unit">
+          <label class="pd-label pd-vh" for="pd-month">Month</label>
+          <input
+            class="pd-input pd-short"
+            id="pd-month"
+            type="text"
+            inputmode="numeric"
+            value="9"
+            autocomplete="bday-month"
+            aria-describedby="pd-date-hint"
+          />
+          <span class="pd-unit-word" aria-hidden="true">Month</span>
+        </div>
+        <div class="pd-unit">
+          <label class="pd-label pd-vh" for="pd-day">Day</label>
+          <input
+            class="pd-input pd-short"
+            id="pd-day"
+            type="text"
+            inputmode="numeric"
+            value="14"
+            autocomplete="bday-day"
+            aria-describedby="pd-date-hint"
+          />
+          <span class="pd-unit-word" aria-hidden="true">Day</span>
+        </div>
+      </div>
+      <p class="pd-hint" id="pd-date-hint">
+        Members must be 8 or older on the day the card is made.
+      </p>
+    </fieldset>
+
+    <fieldset class="pd-set">
+      <legend class="pd-legend">Card type</legend>
+      <div class="pd-choices">
+        <label class="pd-choice"
+          ><input
+            class="pd-radio"
+            type="radio"
+            name="pd-card"
+            value="standard"
+            checked
+            aria-describedby="pd-card-hint"
+          /><span class="pd-tick" aria-hidden="true"></span
+          ><span class="pd-choice-words">Standard</span></label
+        >
+        <label class="pd-choice"
+          ><input
+            class="pd-radio"
+            type="radio"
+            name="pd-card"
+            value="large"
+            aria-describedby="pd-card-hint"
+          /><span class="pd-tick" aria-hidden="true"></span
+          ><span class="pd-choice-words">Large print</span></label
+        >
+      </div>
+      <p class="pd-hint" id="pd-card-hint">
+        Both cards open every branch. Large print costs the same.
+      </p>
+    </fieldset>
+
+    <div class="pd-field">
+      <label class="pd-label" for="pd-branch">Home branch</label>
+      <div class="pd-select-wrap">
+        <select class="pd-input pd-select" id="pd-branch">
+          <option>Alder Row</option>
+          <option>Brindle Lane</option>
+          <option>Cinder Hall</option>
+        </select>
+      </div>
+    </div>
+
+    <p class="pd-consent">
+      By pressing the button below you agree that the library keeps these
+      details to make your card and to send it to you.
+    </p>
+    <a class="pd-button" href="#pd-next"
+      ><span class="pd-inside">Agree and continue</span></a
+    >
+    <p class="pd-result" id="pd-next" role="status">
+      A real page moves to step 3 here. Nothing is saved in this specimen.
+    </p>
+  </div>
+
+  <section class="pd-key" aria-labelledby="pd-key-title">
+    <h2 id="pd-key-title">States</h2>
+    <p class="pd-key-intro">
+      The form asks for what the card will print and says so: the capitals are
+      made for the reader and a warning asks them to check, and the consent sits
+      right above the one button that gives it. Each look is held still here and
+      named.
+    </p>
+    <ul class="pd-states">
+      <li class="pd-state">
+        <div class="pd-sample" aria-hidden="true">
+          <span class="pd-label">Given name, in capitals</span>
+          <span class="pd-input">ALDER</span>
+          <span class="pd-warning">
+            <svg viewBox="0 0 20 20" width="20" height="20">
+              <path d="M10 2.5 18.5 17h-17z" />
+              <path d="M10 8v4.5M10 14.6v.4" />
+            </svg>
+            <span>We made the capitals from your name. Check them.</span>
+          </span>
+        </div>
+        <div class="pd-state-words">
+          <h3>Made for the reader</h3>
+          <p>
+            A form that fills a box by itself says so, with an icon and words,
+            because the value ends up on the card.
+          </p>
+        </div>
+      </li>
+      <li class="pd-state">
+        <div class="pd-sample" aria-hidden="true">
+          <span class="pd-label">Given name</span>
+          <span class="pd-input is-focus">Alder</span>
+        </div>
+        <div class="pd-state-words">
+          <h3>Focus</h3>
+          <p>A double ring stands off the box for the keyboard.</p>
+        </div>
+      </li>
+      <li class="pd-state">
+        <div class="pd-sample" aria-hidden="true">
+          <span class="pd-date">
+            <span class="pd-unit"
+              ><span class="pd-input pd-year">2004</span
+              ><span class="pd-unit-word">Year</span></span
+            >
+            <span class="pd-unit"
+              ><span class="pd-input pd-short">9</span
+              ><span class="pd-unit-word">Month</span></span
+            >
+            <span class="pd-unit"
+              ><span class="pd-input pd-short">14</span
+              ><span class="pd-unit-word">Day</span></span
+            >
+          </span>
+        </div>
+        <div class="pd-state-words">
+          <h3>Date in three boxes</h3>
+          <p>
+            Each box is as wide as its digits and is followed by its unit word,
+            so nobody guesses the order.
+          </p>
+        </div>
+      </li>
+      <li class="pd-state">
+        <div class="pd-sample" aria-hidden="true">
+          <span class="pd-choices">
+            <span class="pd-choice is-selected"
+              ><span class="pd-tick"></span
+              ><span class="pd-choice-words">Standard</span></span
+            >
+            <span class="pd-choice"
+              ><span class="pd-tick"></span
+              ><span class="pd-choice-words">Large print</span></span
+            >
+          </span>
+        </div>
+        <div class="pd-state-words">
+          <h3>Choice selected</h3>
+          <p>
+            The chosen button has a tick, a lighter edge and a fill, so colour
+            is not the only sign.
+          </p>
+        </div>
+      </li>
+      <li class="pd-state">
+        <div class="pd-sample" aria-hidden="true">
+          <span class="pd-choices">
+            <span class="pd-choice is-selected is-focus"
+              ><span class="pd-tick"></span
+              ><span class="pd-choice-words">Standard</span></span
+            >
+            <span class="pd-choice"
+              ><span class="pd-tick"></span
+              ><span class="pd-choice-words">Large print</span></span
+            >
+          </span>
+        </div>
+        <div class="pd-state-words">
+          <h3>Choice focused</h3>
+          <p>The ring goes round the whole button, not the hidden radio.</p>
+        </div>
+      </li>
+      <li class="pd-state">
+        <div class="pd-sample" aria-hidden="true">
+          <span class="pd-consent">
+            By pressing the button below you agree that the library keeps these
+            details.
+          </span>
+          <span class="pd-button is-press"
+            ><span class="pd-inside">Agree and continue</span></span
+          >
+        </div>
+        <div class="pd-state-words">
+          <h3>Consent and press</h3>
+          <p>
+            The one button gives the consent. Held down, it darkens and its
+            words give a little.
+          </p>
+        </div>
+      </li>
+    </ul>
+  </section>
+</main>
+<style>
+  .pd-root,
+  .pd-root *,
+  .pd-root *::before,
+  .pd-root *::after {
+    box-sizing: border-box;
+  }
+  .pd-root {
+    display: grid;
+    gap: 32px;
+    align-self: start;
+    width: 100%;
+    max-width: 52rem;
+    min-width: 0;
+    text-align: left;
+    color: #f5f5f5;
+  }
+  :where(.pd-root) :is(h1, h2, h3, p, ul, fieldset, legend) {
+    margin: 0;
+    padding: 0;
+  }
+  :where(.pd-root) ul {
+    list-style: none;
+  }
+  :where(.pd-root) fieldset {
+    min-width: 0;
+    border: 0;
+  }
+
+  .pd-card {
+    display: grid;
+    gap: 24px;
+    justify-self: center;
+    width: 100%;
+    max-width: 40rem;
+    min-width: 0;
+    padding: 24px;
+    border: 1px solid #2e2e2e;
+    border-radius: 18px;
+    background: #141414;
+  }
+  .pd-title {
+    font-size: 1.375rem;
+    line-height: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .pd-set {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+  }
+  .pd-legend {
+    margin-bottom: 12px;
+    font-size: 1.0625rem;
+    line-height: 1.375rem;
+    font-weight: 600;
+  }
+
+  /* Pairs of boxes: two columns from 40rem, one column below */
+  .pd-pairs {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 40rem) {
+    .pd-pairs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .pd-field {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+    min-width: 0;
+  }
+  .pd-label {
+    color: #f5f5f5;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .pd-vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .pd-input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #8a8a8a;
+    border-radius: 8px;
+    background: #0a0a0a;
+    color: #f5f5f5;
+    font: inherit;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  span.pd-input {
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .pd-hint {
+    color: #b3b3b3;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    text-wrap: pretty;
+  }
+
+  /* The note that says a box was made for the reader: an icon, then words, in an amber that holds 9:1 on the card */
+  .pd-warning {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    color: #ffd479;
+    font-size: 0.9375rem;
+    line-height: 1.375rem;
+    text-wrap: pretty;
+  }
+  .pd-warning svg {
+    flex: none;
+    margin-top: 1px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* A date in three boxes, each as wide as its digits and followed by its unit word */
+  .pd-date {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+  }
+  .pd-unit {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pd-year {
+    width: 5.5rem;
+  }
+  .pd-short {
+    width: 4rem;
+  }
+  .pd-unit-word {
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  /* Two choices drawn as buttons from native radios: the radio fills its button and is see-through */
+  .pd-choices {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pd-choice {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #8a8a8a;
+    border-radius: 10px;
+    background: #0a0a0a;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .pd-radio {
+    position: absolute;
+    top: -1px;
+    left: -1px;
+    width: calc(100% + 2px);
+    height: calc(100% + 2px);
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .pd-tick {
+    display: none;
+    flex: none;
+    width: 12px;
+    height: 7px;
+    margin-top: -3px;
+    border-left: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg);
+  }
+  .pd-choice:has(:checked),
+  .pd-choice.is-selected {
+    border-color: #9cc4ff;
+    background: #1d3558;
+    box-shadow: inset 0 -3px 0 #9cc4ff;
+  }
+  .pd-choice:has(:checked) .pd-tick,
+  .pd-choice.is-selected .pd-tick {
+    display: block;
+  }
+  .pd-choice-words {
+    overflow-wrap: anywhere;
+  }
+
+  /* The select keeps its own list and gets a chevron drawn by the wrapper */
+  .pd-select-wrap {
+    position: relative;
+  }
+  .pd-select {
+    appearance: none;
+    padding-right: 40px;
+  }
+  .pd-select-wrap::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 16px;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid #f5f5f5;
+    border-bottom: 2px solid #f5f5f5;
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+  }
+
+  .pd-consent {
+    max-width: 36rem;
+    margin-bottom: -8px;
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+    text-wrap: pretty;
+  }
+  .pd-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 24px;
+    border-radius: 10px;
+    background: #9cc4ff;
+    color: #0b1b33;
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .pd-inside {
+    display: block;
+  }
+  .pd-result {
+    display: none;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: #1f2b26;
+    color: #b9ecd1;
+    font-size: 0.9375rem;
+    line-height: 1.375rem;
+    text-wrap: pretty;
+  }
+  .pd-result:target {
+    display: block;
+  }
+
+  /* Hover answers only where a pointer hovers; a tap leaves nothing lit */
+  @media (hover: hover) {
+    .pd-input:hover {
+      border-color: #d4d4d4;
+    }
+    .pd-choice:hover {
+      border-color: #d4d4d4;
+    }
+    .pd-choice:has(:checked):hover {
+      border-color: #c8defd;
+    }
+    .pd-button:hover {
+      background: #c8defd;
+    }
+  }
+  /* The press is a shade that every reader sees, and it differs from the hover */
+  .pd-button:active,
+  .pd-button.is-press {
+    filter: brightness(0.82);
+  }
+  /* The double ring: black against the control, then white. some engines drop :focus-visible from a radio after an arrow key, so a choice that is checked and holds the focus keeps its ring by :focus */
+  .pd-input:focus-visible,
+  .pd-input.is-focus,
+  .pd-choice:has(:focus-visible),
+  .pd-choice:has(:checked:focus),
+  .pd-choice.is-focus,
+  .pd-button:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px #000;
+  }
+  .pd-choice:has(:checked):has(:focus-visible),
+  .pd-choice:has(:checked:focus),
+  .pd-choice.is-selected.is-focus {
+    box-shadow:
+      0 0 0 2px #000,
+      inset 0 -3px 0 #9cc4ff;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .pd-button {
+      transition:
+        background-color 0.15s ease,
+        filter 0.15s ease;
+    }
+    .pd-inside {
+      transition: scale 0.15s ease;
+    }
+    .pd-button:active .pd-inside,
+    .pd-button.is-press .pd-inside {
+      scale: 0.96;
+    }
+  }
+
+  /* The key of states: held-still pictures beside their names */
+  .pd-key {
+    display: grid;
+    gap: 12px;
+  }
+  .pd-key h2 {
+    font-size: 1.125rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .pd-key-intro {
+    max-width: 40rem;
+    color: #b3b3b3;
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+    text-wrap: pretty;
+  }
+  .pd-states {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: start;
+  }
+  .pd-state {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+    padding: 8px;
+    border: 1px solid #2e2e2e;
+    border-radius: 14px;
+    background: #141414;
+  }
+  .pd-sample {
+    display: grid;
+    gap: 8px;
+    align-content: center;
+    min-width: 0;
+    min-height: 88px;
+    padding: 16px;
+    border-radius: 6px;
+    background: #0e0e0e;
+  }
+  .pd-sample .pd-consent {
+    margin-bottom: 0;
+  }
+  /* A sample is narrower than the card: its two choices stand one above the other, each as wide as the sample */
+  .pd-sample .pd-choices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pd-sample .pd-date {
+    gap: 8px 12px;
+  }
+  .pd-state-words {
+    display: grid;
+    gap: 2px;
+    padding: 4px 4px 6px;
+  }
+  .pd-state h3 {
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .pd-state-words p {
+    color: #b3b3b3;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+</style>

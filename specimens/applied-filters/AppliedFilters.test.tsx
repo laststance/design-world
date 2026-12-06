@@ -2,7 +2,7 @@
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
-import { afterEach, beforeEach, expect, test } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import AppliedFilters from './AppliedFilters.tsx'
 
@@ -115,6 +115,43 @@ async function press(control: HTMLElement | null): Promise<void> {
 }
 
 /**
+ * Presses a chip as a mouse or a finger does (a click that carries a count of presses), where `press` clicks as the
+ * keyboard's Enter does.
+ *
+ * @param name - The chip's name, such as `Remove filter: Oak`.
+ * @param pointerType - The pointer that pressed it: `mouse` or `touch`.
+ */
+async function pressChipWithPointer(
+  name: string,
+  pointerType: 'mouse' | 'touch',
+): Promise<void> {
+  const chip = buttonNamed(name)
+  // A chip the page does not have is a mistake of the test
+  if (chip === null) {
+    throw new Error(`The page has no chip named ${name}.`)
+  }
+  await act(async () => {
+    chip.dispatchEvent(
+      new PointerEvent('pointerdown', { bubbles: true, pointerType }),
+    )
+    chip.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }))
+  })
+}
+
+/**
+ * Finds the empty rooms that removed chips left in the row.
+ *
+ * @returns The rooms, in the row's order.
+ */
+function rooms(): HTMLElement[] {
+  return Array.from(
+    container.querySelectorAll<HTMLElement>(
+      'ul[aria-label="Applied filters"] [data-room]',
+    ),
+  )
+}
+
+/**
  * Reads the count line, the live region that says how many items show.
  *
  * @returns The words of the line.
@@ -176,6 +213,105 @@ test('removing the first of two chips puts the focus on the chip that is left', 
 
   // Assert
   expect(document.activeElement).toBe(buttonNamed('Remove filter: White'))
+})
+
+test('a chip that a mouse press removed leaves its room, an empty slot with no button, so that no chip slides under the pointer', async () => {
+  // Arrange
+  await drawSpecimen()
+  await press(checkboxOf('Lamps'))
+  await press(checkboxOf('Oak'))
+  await press(checkboxOf('White'))
+
+  // Act
+  await pressChipWithPointer('Remove filter: Oak', 'mouse')
+
+  // Assert
+  expect(rooms().map((room) => room.getAttribute('data-room'))).toEqual([
+    'colour:Oak',
+  ])
+  expect(rooms()[0]?.querySelector('button')).toBeNull()
+  expect(rooms()[0]?.getAttribute('aria-hidden')).toBe('true')
+  expect(buttonNamed('Remove filter: Oak')).toBeNull()
+  expect(buttonNamed('Remove filter: White')).not.toBeNull()
+})
+
+test('a chip that the keyboard removed leaves no room, since the focus has moved to the next chip', async () => {
+  // Arrange
+  await drawSpecimen()
+  await press(checkboxOf('Lamps'))
+  await press(checkboxOf('White'))
+
+  // Act
+  await press(buttonNamed('Remove filter: Lamps'))
+
+  // Assert
+  expect(rooms()).toHaveLength(0)
+})
+
+test('the rooms are let go when the pointer leaves the row of chips', async () => {
+  // Arrange
+  await drawSpecimen()
+  await press(checkboxOf('Lamps'))
+  await press(checkboxOf('White'))
+  await pressChipWithPointer('Remove filter: Lamps', 'mouse')
+  const row = container.querySelector(
+    'ul[aria-label="Applied filters"]',
+  )?.parentElement
+
+  // Act
+  await act(async () => {
+    row?.dispatchEvent(
+      new PointerEvent('pointerout', {
+        bubbles: true,
+        pointerType: 'mouse',
+        relatedTarget: null,
+      }),
+    )
+  })
+
+  // Assert
+  expect(rooms()).toHaveLength(0)
+})
+
+test("a finger's removal keeps the room for a second and a half and then lets it go", async () => {
+  // Arrange
+  vi.useFakeTimers()
+  try {
+    await drawSpecimen()
+    await press(checkboxOf('Lamps'))
+    await press(checkboxOf('White'))
+
+    // Act
+    await pressChipWithPointer('Remove filter: Lamps', 'touch')
+    const justAfter = rooms().length
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1_499)
+    })
+    const almostLater = rooms().length
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2)
+    })
+
+    // Assert
+    expect([justAfter, almostLater, rooms().length]).toEqual([1, 1, 0])
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+test('Clear all stands in a row of its own under the chips', async () => {
+  // Arrange
+  await drawSpecimen()
+  await press(checkboxOf('Lamps'))
+  await press(checkboxOf('White'))
+
+  // Act
+  const list = container.querySelector('ul[aria-label="Applied filters"]')
+  const clearAll = buttonNamed('Clear all')
+
+  // Assert
+  expect(clearAll?.parentElement).toBe(list?.nextElementSibling)
+  expect(list?.contains(clearAll)).toBe(false)
 })
 
 test('Clear all takes every chip away, and the focus lands on the count line', async () => {

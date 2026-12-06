@@ -13,12 +13,14 @@ test('the items travel for the time the closed wheel stays drawn, so that none i
   expect(classes).toContain('motion-safe:duration-200')
 })
 
-test('the items move their place and fade only where motion is welcome, never with an `all` transition', () => {
+test('the items move their place, fade and ease their hover and press colours only where motion is welcome, never with an `all` transition', () => {
   // Arrange
   // Act
   const classes = ITEM_CLASS.split(' ')
 
   // Assert
-  expect(classes).toContain('motion-safe:transition-[translate,opacity]')
+  expect(classes).toContain(
+    'motion-safe:transition-[translate,opacity,border-color,background-color]',
+  )
   expect(classes.filter((name) => name.startsWith('transition'))).toEqual([])
 })

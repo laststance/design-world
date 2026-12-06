@@ -1,0 +1,14 @@
+{
+  "id": "modal--frosted-newsletter-dialog",
+  "entry": "modal",
+  "title": "Frosted dialog with an email field",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A translucent dialog over a blurred page that keeps its button dim, dashed and explained until the field holds a whole address.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "modal/FrostedNewsletter.tsx",
+  "sourceHash": "378118d8eab76f7d89ac00685bf47d7f1a53b8be1d97415d0e625e21e69959bb"
+}

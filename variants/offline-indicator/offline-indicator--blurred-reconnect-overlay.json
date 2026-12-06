@@ -1,0 +1,15 @@
+{
+  "id": "offline-indicator--blurred-reconnect-overlay",
+  "entry": "offline-indicator",
+  "title": "Blurred overlay while reconnecting",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "One centred state over a dashboard blurred past reading, whose icon and word swap between disconnected and connecting as the page retries by itself.",
+  "platform": "web",
+  "movesByItself": true,
+  "stillState": "open",
+  "specimen": "offline-indicator/ReconnectOverlay.tsx",
+  "position": 1,
+  "sourceHash": "28e7dc31c6f8de31435621071454d6a7f9230dfdcdb69c6a21a31c4c2f58a277"
+}

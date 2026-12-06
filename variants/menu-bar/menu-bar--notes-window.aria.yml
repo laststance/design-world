@@ -1,7 +1,8 @@
 - main:
   - heading "Notes window" [level=1]
-  - paragraph: "Open a menu with the mouse, a finger or the keyboard. Nothing is saved or closed: the line under the window says what a choice would have done."
+  - paragraph: "Open a menu with the mouse, a finger or the keyboard. Nothing is saved or closed: the line above the window says what a choice would have done."
   - region "Try it":
+    - status: "Last choice: Nothing chosen yet."
     - menubar "Notes":
       - menuitem "File"
       - menuitem "Edit"
@@ -9,7 +10,6 @@
     - heading "Packing list" [level=2]
     - paragraph: Tent, two sleeping bags, a small stove and enough water.
     - paragraph: Check the weather on the morning of the trip.
-    - status: "Last choice: Nothing chosen yet."
   - region "States":
     - heading "States" [level=2]
     - paragraph: Every state of the menu bar, held still and named. Use the bar above to see each one as it happens.
@@ -28,10 +28,10 @@
         - paragraph: The word stays lit while its menu is open, and the first item has the focus.
       - listitem:
         - heading "Neighbour hovered" [level=3]
-        - paragraph: While one menu is open, moving the pointer to the next word, or pressing the Right arrow, switches to the menu of that word without another click.
+        - paragraph: While one menu is open, moving the pointer to the next word, or pressing the Left or Right arrow, switches to the menu of that word without another click. The new menu is there at once and the old one is gone in the same frame, and the Left or Right arrow puts the focus on the first item.
       - listitem:
         - heading "Item highlighted" [level=3]
-        - paragraph: The arrow keys, a typed letter or the pointer move the highlight. It lightens the row and draws an outline inside it.
+        - paragraph: "The arrow keys, a typed letter or the opening of a menu light a row: it lightens and draws an outline inside it (the first row). A pointer lights a row with the fill alone and no outline (the second row), and a tap leaves nothing lit."
       - listitem:
         - heading "Item disabled" [level=3]
         - paragraph: An item that cannot be used yet is dim and cannot be chosen. The arrow keys still stop on it, so a keyboard reader learns that it exists and is off.

@@ -153,6 +153,7 @@
         </li>
         <li>
           <a
+            inert
             class="row-link is-focus"
             href="#ft-top"
             aria-label="Fares, focus held"
@@ -171,6 +172,7 @@
         </li>
         <li>
           <select
+            inert
             class="held-select is-focus"
             aria-label="Language, focus held"
           >
@@ -400,12 +402,18 @@
     margin: 0;
     padding: 0 12px;
   }
-  .sp .ft a:hover,
-  .sp .row-link:hover,
   .sp .row-link.is-hover {
     background: #262626;
     color: #ffffff;
     text-decoration-color: #ffffff;
+  }
+  @media (hover: hover) {
+    .sp .ft a:hover,
+    .sp .row-link:hover {
+      background: #262626;
+      color: #ffffff;
+      text-decoration-color: #ffffff;
+    }
   }
   .sp .ft a:active,
   .sp .row-link.is-active {
@@ -553,5 +561,26 @@
         background-color 0.15s ease,
         color 0.15s ease;
     }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp details.group summary:hover:not(:disabled, [aria-disabled='true']) {
+      filter: brightness(1.12);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp details.group summary {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp details.group summary:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>
