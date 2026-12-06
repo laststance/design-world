@@ -187,7 +187,12 @@ function showsThereIsMore(area: Element, axis: 'x' | 'y'): boolean {
 export function readAreasWithNoCue(): string[] {
   return Array.from(document.body.querySelectorAll('*'))
     .map((area) => ({ area, axis: axisOfScrollArea(area) }))
-    .filter(({ area, axis }) => axis !== null && !showsThereIsMore(area, axis))
+    .filter(
+      ({ area, axis }) =>
+        axis !== null &&
+        !saysItShowsNoCue(area) &&
+        !showsThereIsMore(area, axis),
+    )
     .map(
       ({ area, axis }) =>
         `${nameOf(area)} scrolls ${axis === 'x' ? 'sideways' : 'downwards'} and shows no sign of more`,

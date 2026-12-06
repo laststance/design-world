@@ -135,6 +135,7 @@ export default function EdgeHandle({
         <section
           aria-labelledby={headingId}
           className={DRAWER_CLASS}
+          data-covers-by-design="the entry is the drawer itself, and its open panel lies over the hub it slides over"
           data-open={drawer.isOpen ? '' : undefined}
           data-specimen-overlay=""
           id={drawerId}

@@ -10,7 +10,8 @@
  */
 
 /** The row of the controls above the form: the fill, the clear and the phone toggle. */
-export const TOOLBAR_CLASS = 'flex flex-wrap items-center gap-2'
+export const TOOLBAR_CLASS =
+  'flex flex-wrap items-center gap-2 max-[30rem]:[&>*]:grow'
 
 /** The primary button, which stands for the browser's own fill: white on the dark screen, 44 px tall. */
 export const FILL_BUTTON_CLASS =
