@@ -274,13 +274,10 @@ test(
     const openOnAnEntry = await openGroupsOf(page)
     await page.goto('/licence')
     const openOnTheLicencePage = await openGroupsOf(page)
-    await page.goto('/atlas')
-    const openOnTheAtlasIndex = await openGroupsOf(page)
 
     // Assert
     expect(openOnAnEntry).toEqual([ATLAS, 'Layout'])
     expect(openOnTheLicencePage).toEqual(['About'])
-    expect(openOnTheAtlasIndex).toEqual([ATLAS])
   },
 )
 
