@@ -48,6 +48,72 @@ function pressTargetsOf(element: Element): {
 /** The screens the dialog is judged on: a phone, a tablet and a laptop. */
 const WIDTHS = [390, 768, 1280]
 
+/** What a mouse's pointer needs each way, in CSS px (`--hit-mouse` in theme.css; DESIGN.md, "Hit areas"). */
+const MOUSE_TARGET_PX = 40
+
+/** The windows a mouse can open the dialog in: a tablet's width, a laptop, and a laptop's short window. */
+const MOUSE_WINDOWS = [
+  { width: 768, height: 1024 },
+  { width: 1280, height: 800 },
+  { width: 1280, height: 600 },
+]
+
+/**
+ * Measures how far a box stands inside a window.
+ *
+ * @param box - The box a locator reports, `null` when the element is not drawn.
+ * @param screen - The window's size.
+ * @returns The box's height, and the room between each of its edges and the window's: negative where the box leaves it.
+ * @throws When the element has no box, which means the dialog is not open.
+ */
+function roomInside(
+  box: { x: number; y: number; width: number; height: number } | null,
+  screen: { width: number; height: number },
+): {
+  height: number
+  left: number
+  top: number
+  right: number
+  bottom: number
+} {
+  // A dialog that is not open has no box to measure
+  if (box === null) {
+    throw new Error('the dialog has no box')
+  }
+  return {
+    height: box.height,
+    left: box.x,
+    top: box.y,
+    right: screen.width - (box.x + box.width),
+    bottom: screen.height - (box.y + box.height),
+  }
+}
+
+/**
+ * Lists the chips of the dialog that a box of filter chips shows cut: a chip that the box's top edge crosses, or that
+ * the start of the box's fade crosses. A chip that lies wholly above the fade is whole, one that lies wholly inside
+ * the fade is the faded top of the next row, and one scrolled out of the box is not shown.
+ *
+ * @param box - The box of filter chips.
+ * @returns The labels of the cut chips; none when every row the box shows is whole.
+ */
+function cutChipsOf(box: Element): string[] {
+  const style = getComputedStyle(box)
+  const edge = box.getBoundingClientRect()
+  const top = edge.top + Number.parseFloat(style.borderTopWidth)
+  const fadeStart =
+    edge.bottom - Number.parseFloat(style.getPropertyValue('--search-fade'))
+  return [...box.querySelectorAll('button')]
+    .filter((chip) => {
+      const { top: chipTop, bottom: chipBottom } = chip.getBoundingClientRect()
+      const crossesTheTop = chipTop < top - 0.5 && chipBottom > top + 0.5
+      const crossesTheFade =
+        chipTop < fadeStart - 0.5 && chipBottom > fadeStart + 0.5
+      return crossesTheTop || crossesTheFade
+    })
+    .map((chip) => chip.textContent ?? '')
+}
+
 test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
   test.use({ viewport: { width: 1280, height: 800 } })
 
@@ -432,6 +498,8 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     page,
   }) => {
     // Arrange
+    // A short window: in a tall one the dialog holds every area and the list has nothing to scroll
+    await page.setViewportSize({ width: 1280, height: 600 })
     await page.goto('/')
     await page.keyboard.press('Control+k')
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
@@ -623,6 +691,280 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
 
     // Assert
     expect(row).toEqual({ wrap: 'wrap', overflowX: 'hidden' })
+  })
+
+  // Each window of a mouse, and in it each state of the dialog, as a test of its own so that the one that fails names itself
+  for (const { width, height } of MOUSE_WINDOWS.filter(
+    ({ height: windowHeight }) => windowHeight !== 600,
+  )) {
+    // Each state of the dialog
+    for (const [name, query] of [
+      ['before a word is typed', ''],
+      ['with a word that has results', 'drawer'],
+      ['with a long question', LONG_QUESTION],
+      ['with a query that finds nothing', MISS_QUERY],
+    ] as const) {
+      test(`with a mouse at ${String(width)} px every control of the open dialog ${name} takes a press over 40 by 40 px`, async ({
+        page,
+      }) => {
+        // Arrange
+        await page.setViewportSize({ width, height })
+        await page.goto('/')
+        await page.keyboard.press('Control+k')
+        const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+        await dialog.getByRole('combobox').fill(query)
+        // The answer to the query is on the screen: the areas, the results, or the miss state
+        await expect(
+          dialog
+            .getByRole('option')
+            .first()
+            .or(dialog.locator('[data-blume-search-miss]:not([hidden])')),
+        ).toBeVisible()
+        // An answer with results has its chips on the screen before they are measured
+        if (query !== '' && query !== MISS_QUERY) {
+          await expect(
+            dialog.locator('[data-blume-search-filters]').getByRole('button'),
+          ).not.toHaveCount(0)
+        }
+
+        // Act
+        const areas = await measureHitAreas(dialog, {
+          minimum: MOUSE_TARGET_PX,
+        })
+
+        // Assert
+        // The field and the rows, the chips or the areas are all there to be judged
+        expect(areas.length).toBeGreaterThan(LIVE_AREA_ADDRESSES.length - 1)
+        expect(
+          areas
+            .filter((area) => !area.isEnough)
+            .map(
+              (area) =>
+                `${area.target}: ${String(area.hit.width)}x${String(area.hit.height)}`,
+            ),
+        ).toEqual([])
+      })
+    }
+  }
+
+  test('with a mouse the rows of the areas listed before a word is typed are 40px high', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+
+    // Act
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    await expect(dialog.getByRole('option').first()).toBeVisible()
+    const heights = await dialog
+      .getByRole('option')
+      .evaluateAll((rows) => [
+        ...new Set(rows.map((row) => row.getBoundingClientRect().height)),
+      ])
+
+    // Assert
+    expect(heights).toEqual([40])
+  })
+
+  test('with a mouse the filter chips are 40px, and their box shows whole rows only: none is cut at its top or at the start of its fade, at rest, after the wheel and at its end', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+
+    // Act
+    // "a" is in nearly every page, so that its chips fill more rows than the box shows
+    await dialog.getByRole('combobox').fill('a')
+    const chips = dialog.locator('[data-blume-search-filters]')
+    await expect(chips.getByRole('button').first()).toBeVisible()
+    const atRest = await chips.evaluate((box) => ({
+      heights: [
+        ...new Set(
+          [...box.querySelectorAll('button')].map(
+            (chip) => chip.getBoundingClientRect().height,
+          ),
+        ),
+      ],
+      rows: new Set(
+        [...box.querySelectorAll('button')].map((chip) =>
+          Math.round(chip.getBoundingClientRect().top - box.scrollTop),
+        ),
+      ).size,
+      scrolls: box.scrollHeight > box.clientHeight,
+      mask: getComputedStyle(box).maskImage,
+      // The first row stands 8px under the box's rule, and the box is two rows, the room under them and the fade high
+      firstChipFromTheRule: Math.round(
+        (box.querySelector('button')?.getBoundingClientRect().top ?? 0) -
+          box.getBoundingClientRect().top -
+          Number.parseFloat(getComputedStyle(box).borderTopWidth),
+      ),
+      boxHeight: Math.round(box.getBoundingClientRect().height),
+    }))
+    const cutAtRest = await chips.evaluate(cutChipsOf)
+    await chips.hover()
+    await page.mouse.wheel(0, 60)
+    // The box rests on a row after the wheel, never between two
+    await expect
+      .poll(async () => chips.evaluate((box) => box.scrollTop))
+      .toBeGreaterThan(0)
+    await expect.poll(async () => chips.evaluate(cutChipsOf)).toEqual([])
+    await page.mouse.wheel(0, 2000)
+    await expect
+      .poll(async () =>
+        chips.evaluate(
+          (box) => box.scrollHeight - box.clientHeight - box.scrollTop,
+        ),
+      )
+      .toBeLessThan(1)
+    const cutAtTheEnd = await chips.evaluate(cutChipsOf)
+    const lastChipEndsAboveTheFade = await chips.evaluate((box) => {
+      const fadeStart =
+        box.getBoundingClientRect().bottom -
+        Number.parseFloat(
+          getComputedStyle(box).getPropertyValue('--search-fade'),
+        )
+      const last = [...box.querySelectorAll('button')].at(-1)
+      return (
+        (last?.getBoundingClientRect().bottom ?? Infinity) <= fadeStart + 0.5
+      )
+    })
+
+    // Assert
+    expect(atRest.heights).toEqual([40])
+    expect(atRest.firstChipFromTheRule).toBe(8)
+    expect(atRest.boxHeight).toBe(117)
+    // More rows of chips than the box shows: it scrolls, and it ends in a fade
+    expect(atRest.rows).toBeGreaterThan(2)
+    expect(atRest.scrolls).toBe(true)
+    expect(atRest.mask).toContain('linear-gradient')
+    expect(cutAtRest).toEqual([])
+    expect(cutAtTheEnd).toEqual([])
+    expect(lastChipEndsAboveTheFade).toBe(true)
+  })
+
+  test('with a mouse a word with results shows at least six whole rows above the fade of the list in a window of 1280 by 800', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+
+    // Act
+    await dialog.getByRole('combobox').fill('drawer')
+    await expect(dialog.getByRole('option').first()).toHaveText(/^\s*Drawer\s/u)
+    const wholeRows = await dialog
+      .locator('[data-blume-search-results]')
+      .evaluate((list) => {
+        const fade = Number.parseFloat(getComputedStyle(list, '::after').height)
+        const foot = list.getBoundingClientRect().bottom - fade
+        return [...list.querySelectorAll('[role="option"]')].filter(
+          (row) => row.getBoundingClientRect().bottom <= foot + 0.5,
+        ).length
+      })
+
+    // Assert
+    expect(wholeRows).toBeGreaterThanOrEqual(6)
+  })
+
+  // Each window of a mouse, with the tallest answer the dialog gives and with the shortest
+  for (const { width, height } of MOUSE_WINDOWS) {
+    test(`with a mouse the dialog stays inside a window of ${String(width)} by ${String(height)} with results and before a word is typed`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.setViewportSize({ width, height })
+      await page.goto('/')
+      await page.keyboard.press('Control+k')
+      const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+      await expect(dialog.getByRole('option').first()).toBeVisible()
+
+      // Act
+      const beforeAWord = await dialog.boundingBox()
+      await dialog.getByRole('combobox').fill('a')
+      await expect(dialog.locator('[data-blume-search-filters]')).toBeVisible()
+      const withResults = await dialog.boundingBox()
+
+      // Assert
+      const roomBefore = roomInside(beforeAWord, { width, height })
+      const roomWith = roomInside(withResults, { width, height })
+      expect(
+        Math.min(
+          roomBefore.left,
+          roomBefore.top,
+          roomBefore.right,
+          roomBefore.bottom,
+          roomWith.left,
+          roomWith.top,
+          roomWith.right,
+          roomWith.bottom,
+        ),
+      ).toBeGreaterThanOrEqual(0)
+    })
+  }
+
+  test('no excerpt of a row runs two parts of an entry together: each is cut from one line of the page’s text, or from a label and the line under it', async ({
+    page,
+  }) => {
+    // Arrange
+    const index = await (await page.request.get('/blume-search.json')).json()
+    const linesByRoute = new Map<string, string[]>(
+      index.map(
+        (document: { route: string; content: string; description: string }) => [
+          document.route,
+          [document.description, ...document.content.split('\n')],
+        ],
+      ),
+    )
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    const crossings: string[] = []
+    let checked = 0
+
+    // Act
+    // Words that match in the first line of an entry, in a label and in the lines under it
+    for (const query of ['drawer', 'dismiss', 'used', 'overlay', 'checks']) {
+      await dialog.getByRole('combobox').fill(query)
+      await expect(dialog.getByRole('option').first()).toBeVisible()
+      const rows = await dialog.getByRole('option').evaluateAll((options) =>
+        options.map((option) => ({
+          route: new URL(option.getAttribute('href') ?? '', 'http://x')
+            .pathname,
+          excerpt: option.querySelector('.line-clamp-2')?.textContent ?? '',
+        })),
+      )
+      // Each row the query found
+      for (const { route, excerpt } of rows) {
+        // The fences of a window are no text of the page
+        const words = excerpt.replace(/^…/u, '').replace(/…$/u, '').trim()
+        const lines = linesByRoute.get(route) ?? []
+        // A row with no excerpt has nothing to read
+        if (words === '') {
+          continue
+        }
+        checked += 1
+        // A label of a few words with no stop in it heads the line under it, and a row may show both
+        const isInOnePart = lines.some(
+          (line, position) =>
+            line.includes(words) ||
+            (/^[^.!?:;…]{1,40}$/u.test(line.trim()) &&
+              `${line.trim()} ${lines[position + 1] ?? ''}`.includes(words)),
+        )
+        // An excerpt that no one part holds ran two parts together
+        if (!isInOnePart) {
+          crossings.push(`${query}: ${route}: ${words}`)
+        }
+      }
+    }
+
+    // Assert
+    // A run that checked no row would pass on nothing
+    expect(checked).toBeGreaterThan(20)
+    expect(crossings).toEqual([])
   })
 
   test('the filter chips name the site’s own sections: none says "Docs", and the pages that sit in no group stand under "About"', async ({
@@ -1019,6 +1361,8 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     page,
   }) => {
     // Arrange
+    // A short window: in a tall one the dialog holds every area and the list has nothing to scroll
+    await page.setViewportSize({ width: 1280, height: 600 })
     await page.goto('/')
     await page.keyboard.press('Control+k')
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
@@ -1369,6 +1713,31 @@ for (const screen of [
         movesSideways: true,
         fade: 'sticky',
       })
+    })
+
+    test(`on ${screen.name} the dialog stays inside the window and keeps its 480px with results, since a soft keyboard covers the lower part of a touch window`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.goto('/')
+      await page
+        .locator('[data-blume-header]')
+        .getByRole('button', { name: 'Search' })
+        .tap()
+      const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+
+      // Act
+      await dialog.getByRole('combobox').fill('a')
+      await expect(dialog.getByRole('option').first()).toBeVisible()
+      const box = await dialog.boundingBox()
+
+      // Assert
+      const room = roomInside(box, screen)
+      // Firefox lays the 480px out as 479.99999
+      expect(Math.round(room.height)).toBe(480)
+      expect(
+        Math.min(room.left, room.top, room.right, room.bottom),
+      ).toBeGreaterThanOrEqual(0)
     })
 
     test(`on ${screen.name} the dialog shows no key cap or key hint, which name keys that a finger has not`, async ({
