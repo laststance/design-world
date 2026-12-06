@@ -180,8 +180,8 @@ test('the live region speaks once for every ten percent and says the end in one 
 
   // Assert
   expect(announcedPercentOf(68)).toBe(60)
-  expect(words[0]).toBe('Upgrade at 60 percent.')
-  expect(words[1]).toBe('Upgrade at 60 percent.')
+  expect(words[0]).toBe('Upgrade at 60\u00a0percent.')
+  expect(words[1]).toBe('Upgrade at 60\u00a0percent.')
   expect(words[2]).toBe(
     'Upgrade finished with two warnings. A restart is needed.',
   )

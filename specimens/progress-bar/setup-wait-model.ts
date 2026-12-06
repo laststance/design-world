@@ -1,3 +1,5 @@
+import { holdFigures } from '../shared/hold-figures.ts'
+
 /** How long the clock waits between two small steps of the bar, in milliseconds. */
 const TICK_MS = 300
 
@@ -188,11 +190,11 @@ export const WAIT_WORDS: Readonly<Record<WaitPhase, WaitWords>> = {
  * Says what the live region holds: the share in whole tens while the bar creeps, and a sentence at the end.
  *
  * @param state - The wait's state.
- * @returns The sentence for a screen reader.
+ * @returns The sentence for a screen reader, with a no-break space between the share and its unit ({@link holdFigures}).
  *
  * @example
  * ```ts
- * statusOf(initialWaitState(false)) // => 'Saving setup, 30 percent.'
+ * statusOf(initialWaitState(false)) // => 'Saving setup, 30\u00a0percent.'
  * ```
  */
 export function statusOf(state: WaitState): string {
@@ -204,5 +206,7 @@ export function statusOf(state: WaitState): string {
   if (state.phase === 'failed') {
     return 'Setup could not be saved. Try again.'
   }
-  return `Saving setup, ${String(announcedShareOf(shareOf(state)))} percent.`
+  return holdFigures(
+    `Saving setup, ${String(announcedShareOf(shareOf(state)))} percent.`,
+  )
 }

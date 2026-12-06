@@ -23,7 +23,9 @@ import {
  * past its card, on a control that leaves its card, on a page that scrolls sideways, on a number cut from its unit, on a
  * short piece of code that breaks in the middle, on a word of a control or a link that breaks inside itself, on one of a
  * set of equal choices or equal cards that stands alone on a row, and (at 768 and 1280px, where cards stand side by side)
- * on a card that a neighbour stretches past its words.
+ * on a card that a neighbour stretches past its words. Each page opens in the window the page before it left (390px), so
+ * the window narrows to 342px under it: a popup that is open on arrival and is positioned absolutely stands past the narrow
+ * window for a frame, and a phone's browser zooms the page out to hold it.
  */
 
 /** The specimens' pages, from the review build's own files, so that a specimen is under the rule from the build that first writes it. */
@@ -224,6 +226,30 @@ test(
       ),
       expect.stringMatching(/^button lies \d+px past section$/u),
     ])
+  },
+)
+
+test(
+  'the overflow measure names a popup that an absolute position leaves past the window when the window narrows, and passes the same popup fixed to the window',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    const popupWith = (position: string): string =>
+      `<!doctype html><body style="margin: 0"><div role="menu" style="position: ${position}; top: 10px; left: 166px; width: 208px; height: 40px; background: #333">A menu opened for a 390px window</div></body>`
+    await page.setViewportSize({ width: 390, height: 600 })
+
+    // Act
+    await page.setContent(popupWith('absolute'))
+    await page.setViewportSize({ width: 342, height: 600 })
+    const absolute = await page.evaluate(readPageOverflow)
+    await page.setViewportSize({ width: 390, height: 600 })
+    await page.setContent(popupWith('fixed'))
+    await page.setViewportSize({ width: 342, height: 600 })
+    const fixed = await page.evaluate(readPageOverflow)
+
+    // Assert
+    expect(absolute.overflowPx).toBe(32)
+    expect(fixed.overflowPx).toBe(0)
   },
 )
 

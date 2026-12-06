@@ -122,7 +122,7 @@ test('the live region speaks once for every ten percent and says each ending in 
   // Assert
   expect(announcedShareOf(47.6)).toBe(40)
   expect(words).toEqual([
-    'Saving setup, 30 percent.',
+    'Saving setup, 30\u00a0percent.',
     'Setup saved.',
     'Setup could not be saved. Try again.',
   ])

@@ -184,7 +184,8 @@ test('the live region says the share once for every ten percent, and the bar sta
   // Assert
   expect(duringSlowStep.startsWith('Upgrade: [ 90%]')).toBe(true)
   expect(laterInSlowStep.startsWith('Upgrade: [ 90%]')).toBe(true)
-  expect(status).toBe('Upgrade at 90 percent.')
+  // The number stays with its unit: a no-break space stands between them
+  expect(status).toBe('Upgrade at 90\u00a0percent.')
 })
 
 test('when the job ends the bar row is erased, the summary prints, the prompt returns and the same control runs it again', async () => {

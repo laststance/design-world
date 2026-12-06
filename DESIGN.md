@@ -2310,7 +2310,12 @@ no list of exceptions kept in a test.
   the scrollspy's contents links shrank to their letters and broke "Overvie" and "w"; a link that cannot fit its row
   wraps the row and keeps its own width, `flex: none`), and a set of three or more equal choices (radios, check boxes,
   tabs, buttons that hold a state) stands in one row, in one column, or in a count of columns that divides it, never two
-  and one (the 12-column grid's gutter choices). A specimen whose subject is a box that
+  and one (the 12-column grid's gutter choices). A popup that is open on arrival is fixed to the window
+  (`positionMethod="fixed"` on its `Positioner`, as the palette menu of the donut chart has it): an absolute one stood where
+  the wider window had put it for a frame after the window narrowed from 390 to 342px, and a phone's browser zooms a page
+  out to hold what is past its window and never zooms it back (the sort menu 32px and the edit menu 2px past the window,
+  at nothing: a box fixed to the window is no overflow the measure can name). The spec opens each page in the window the
+  page before it left (342, then 390), so the window narrows under every page but the first of a part. A specimen whose subject is a box that
   reaches out (a marquee's window onto longer text, a number marker on the corner of the stop it numbers, a tile that fills
   its row, a half of a split screen) says so in its
   markup, `data-reaches-out="<why>"`, and a rule keeps no list of such specimens in a test. Test:
@@ -2318,7 +2323,17 @@ no list of exceptions kept in a test.
   in one way each (`tests/site/specimen-fit.ts`).
 - **A card is as tall as its words** (the visual review of #128, finding Y7). In a grid whose cards differ in height, the
   cards start at the top of their row (`align-items: start`): a neighbour never stretches one by more than 80px, which
-  left 260px of empty room under the text of a short card. Test: `tests/site/specimen-fit.spec.ts` sets `align-self:
+  left 260px of empty room under the text of a short card. A React specimen's grid of cards says it in its class list
+  (`items-start` on `FORMS_GRID_CLASS`, `HOME_LAYOUT_CLASS` and the replay specimens' `GRID_CLASS`), a static one in its `.grid`
+  (`.sp .grid`, `.sp .cells`, `.sp .trio`: 134 files carry the line; the survey of 2026-12-06 at a limit of 24px, issue #303,
+  found 145 pages with a card stretched by 24px or more, 123 of them `section.cell` in a grid of the shared template, and
+  what is left are drawn stages, windows and tiles with a height of their own): the fit spec's first run of
+  2026-12-06 found 15 pages with a stretched card, 10 of them static grids with no `align-items`, and an `align-items:
+stretch` written on purpose ("the cards of a row are one height") that left 118px under the text of a card. A cell
+  that is as tall as its neighbour because it is a table's cell or a window's pane (the grey label cell of a table row,
+  the content pane of an app window) says so with `data-reaches-out="<why>"` on that cell alone: the mark leaves out every
+  line and control inside the element that holds it, so it stands on the smallest box that reaches out, never on the
+  table or the window. Test: `tests/site/specimen-fit.spec.ts` sets `align-self:
 start` on each card for the moment of a measure and reads how much shorter it is.
 - **A set of equal choices or equal cards stands in one row or in one column, at every width a reader gives it** (the
   visual scan of production, findings `v1-scan-P01-1` and `v1-scan-P01-10`, the class of `pr235-mi-3`). The stage frames a
@@ -2344,7 +2359,16 @@ min-width: max-content`: the basis is huge under the row's own width, so that ea
   its unit stand on one line (`7&nbsp;px`, `16.90&nbsp;to&nbsp;1`), and a short piece of code in a line of text (48
   characters or fewer) moves to the next line before it breaks in the middle of a name (`code.whole`:
   `display: inline-block; max-width: 100%; overflow-wrap: anywhere`, which breaks it only where it is wider than the line
-  itself). Test: `tests/site/specimen-fit.spec.ts` reads the boxes of every number with its unit and every short code.
+  itself). A sentence that a component writes as one string goes through `holdFigures`
+  (`specimens/shared/hold-figures.ts`), which puts the no-break space inside each figure (`14 px`, `900 ms`, `16.9 to 1`):
+  `StateKeyList` draws the intro and the sentence of each state through it, so that every specimen's key holds its
+  figures (the fit spec's first run of 2026-12-06 found 10 React pages whose key broke "44 px" or "100 percent" at the
+  end of a line, 2 static pages that broke a number from its unit in their own sentences, and 3 short codes that broke in
+  the middle). A short code in a React specimen takes
+  `inline-block max-w-full wrap-anywhere` from its class (`INLINE_CODE_CLASS` of the holy-grail docs), as a static one
+  takes `code.whole`. Test: `tests/site/specimen-fit.spec.ts` reads the boxes of every number with its unit and every
+  short code; `specimens/shared/hold-figures.test.ts` and `specimens/shared/StateKeyList.test.tsx` hold the helper and the
+  key.
 - **A code sample prints the lines it means** (the visual review of #128, finding Y4). A sample that needs lines is a
   `<pre>` whose lines are written as they are read, with no template indentation. A `code` in a line of text that keeps
   white space (`pre-wrap`) printed the source's own line breaks and the eight spaces of its indentation in five

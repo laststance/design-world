@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
 
+import { holdFigures } from './hold-figures.ts'
 import {
   STATE_ITEM_CLASS,
   STATE_LIST_CLASS,
@@ -33,6 +34,7 @@ interface StateKeyListProps {
  * The list has as many columns as its own width holds (each 18rem or more), so one component serves a key beside a
  * panel, a key in a narrow column and a key that has the page; a sample stands over its words in the whole width of its
  * column and never beside them (`DESIGN.md`, "State key"). Every key of the site's specimens draws it from its own states.
+ * Each sentence goes through {@link holdFigures}, so that a number never leaves its unit at the end of a line.
  *
  * @param props - The sentence under the heading and the states.
  * @returns The key's section.
@@ -54,7 +56,7 @@ export function StateKeyList({
       >
         States
       </h2>
-      <p className="mt-1 mb-3 text-sm text-neutral-300">{intro}</p>
+      <p className="mt-1 mb-3 text-sm text-neutral-300">{holdFigures(intro)}</p>
       <ul className={STATE_LIST_CLASS}>
         {states.map((state) => (
           <li className={STATE_ITEM_CLASS} key={state.id}>
@@ -64,7 +66,7 @@ export function StateKeyList({
                 {state.name}
               </h3>
               <p className="mt-1 text-sm text-neutral-300">
-                {state.description}
+                {holdFigures(state.description)}
               </p>
             </div>
           </li>
