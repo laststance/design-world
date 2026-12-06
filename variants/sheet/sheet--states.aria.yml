@@ -1,6 +1,4 @@
 - main:
-  - heading "Sheet" [level=1]
-  - paragraph: A panel that hangs from the title bar of one window and blocks only that window until it is answered.
   - checkbox "Play"
   - text: Play
   - heading "Closed" [level=2]

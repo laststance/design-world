@@ -1,6 +1,4 @@
 - main:
-  - heading "Collapsible sidebar" [level=1]
-  - paragraph: "A file-manager screen: a sidebar of folders beside a list of files. The sidebar can be wide, narrow, or folded to a rail of marks by a control, and the main list takes whatever width is left."
   - 'heading "Try it: width, rail and gap" [level=2]'
   - group "Sidebar width":
     - text: Sidebar width

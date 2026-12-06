@@ -1,6 +1,4 @@
 - main:
-  - heading "A catalogue, grid or list" [level=1]
-  - paragraph: A listing of made-up household goods with a grid and a list view, filter chips, pagination, goods with no picture and a compact grid. The loading rows keep the room the cards will take.
   - heading "The catalogue" [level=2]
   - paragraph: Switch the view and the density, narrow the list with the chips and turn a page. A chip that is on is an active filter, and pressing it again removes it.
   - form "Filters":

@@ -1,9 +1,4 @@
 - main:
-  - heading "Orphan" [level=1]
-  - paragraph:
-    - text: "The first line of a paragraph left alone at the bottom of a column or a page, with the rest carried over. Other books swap this word with widow; this page follows its sources. Each sample is a two-column page of fixed height, drawn by hand: browsers differ in how far they honour"
-    - code: orphans
-    - text: ", and the picture must be the same in all of them."
   - 'heading "orphans: 1, a lone first line" [level=2]'
   - paragraph: Rain stopped at six and the street went quiet for a while. Nobody was about.
   - paragraph: Then the baker came

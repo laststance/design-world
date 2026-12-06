@@ -1,6 +1,4 @@
 - main:
-  - heading "Elevation" [level=1]
-  - paragraph: How high a surface sits above the one behind it, shown with a shadow, a lighter tint or both, and held to a few named steps so that height means something. The steps below are numbered 0 to 5; a component takes one and never writes a shadow of its own.
   - 'heading "Without a scale: a shadow in every component" [level=2]'
   - group "Three components with unrelated shadows":
     - paragraph: Card

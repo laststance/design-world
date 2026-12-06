@@ -1,6 +1,4 @@
 - main:
-  - heading "Timeline" [level=1]
-  - paragraph: Dated events along a line, read in order. This one follows an invoice.
   - heading "Rest" [level=2]
   - paragraph: Each entry owns the line below its marker, and the line stops at the last one. The date sits across the line from the event.
   - list:
@@ -20,7 +18,7 @@
       - time: Mar 21
       - text: Paid Expected by this date Upcoming
   - heading "Marker states" [level=2]
-  - paragraph: Shape and a word tell the states apart, not color alone.
+  - paragraph: Shape and a word tell the states apart, not colour alone.
   - list:
     - listitem: "Done: a solid disc"
     - listitem: "In progress: a ring with a dot"

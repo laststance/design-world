@@ -1,6 +1,4 @@
 - main:
-  - heading "Level indicators" [level=1]
-  - paragraph: A bar, a row of segments, a row of stars or a strip of ticks that shows a value inside a known range. Capacity bars turn amber and red past their warning and critical marks. Only the rating can be changed.
   - heading "Continuous capacity" [level=2]
   - paragraph: "One smooth bar for how much of a space is used. Each row says its zone in words as well as in colour: green below the warning mark at 60, amber up to the critical mark at 85, red above it."
   - text: Empty 0 of 100 GB used

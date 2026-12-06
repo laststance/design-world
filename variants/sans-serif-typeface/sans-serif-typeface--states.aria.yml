@@ -1,6 +1,4 @@
 - main:
-  - heading "Sans-serif typeface" [level=1]
-  - paragraph: Letters whose strokes end plainly, with no small feet. The circles mark the plain ends.
   - heading "Text sample" [level=2]
   - paragraph:
     - code: "font-family: system-ui, sans-serif"

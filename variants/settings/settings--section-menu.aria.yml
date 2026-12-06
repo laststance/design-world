@@ -1,6 +1,4 @@
 - main:
-  - 'heading "Settings: a section menu in the header" [level=1]'
-  - paragraph: The settings title carries a menu of sections. One section shows at a time, and the menu says which.
   - heading "Rest" [level=2]
   - paragraph: The title is a menu. Choose a section from it and only that section's rows show. Press the menu, or Tab to it and use the arrow keys.
   - group "Fernbook settings, section menu":

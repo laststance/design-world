@@ -1,6 +1,4 @@
 - main:
-  - heading "Affordance" [level=1]
-  - paragraph: An affordance is what a person can do with a thing. A sign can match that, lie about it, or be missing. Four made-up cases follow; each says which one it is.
   - heading "Visible affordance" [level=2]
   - paragraph: Looks pressable and is. Press it, or Tab to it and press Space. It is a check box drawn as a button.
   - checkbox "Pin note"

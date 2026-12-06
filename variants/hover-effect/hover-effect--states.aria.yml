@@ -1,6 +1,4 @@
 - main:
-  - heading "Hover effect" [level=1]
-  - paragraph: A change while the pointer rests on something you can press. Each state is held on by a class, then you can try the real thing.
   - heading "Rest" [level=2]
   - button "Open project"
   - paragraph: "background #1f1f1f border #8a8a8a y 0 px"

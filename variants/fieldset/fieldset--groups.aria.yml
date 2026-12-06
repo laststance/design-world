@@ -1,6 +1,4 @@
 - main:
-  - heading "Fieldset and legend" [level=1]
-  - paragraph: A native fieldset groups controls that answer one question, and its legend names the group. Tab enters a radio group once and the arrow keys move the choice. Space ticks a checkbox. A made-up lending desk, nothing is sent.
   - heading "Radio group" [level=2]
   - paragraph: One question, one answer. The legend is read before each option.
   - group "Collect the book":

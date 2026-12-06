@@ -1,6 +1,4 @@
 - main:
-  - heading "Heading structure" [level=1]
-  - paragraph: Heading levels h1 to h6 make the outline of a page. Here the same page is drawn with its levels in order and with one level skipped.
   - heading "h1" [level=2]
   - paragraph: One for the whole page. It names the page.
   - paragraph: h1 Invoices overview

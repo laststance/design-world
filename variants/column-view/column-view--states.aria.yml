@@ -1,6 +1,4 @@
 - main:
-  - heading "Column view" [level=1]
-  - paragraph: A hierarchy laid out sideways. Choosing a row opens its children in the next column, so every level of the path stays on screen.
   - heading "Rest" [level=2]
   - paragraph: Pick a row in the first column, then in the second. The chosen row stays marked in each column, and the last column previews what you reached.
   - radiogroup "Folders":

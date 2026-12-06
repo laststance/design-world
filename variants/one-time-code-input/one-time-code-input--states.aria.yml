@@ -1,6 +1,4 @@
 - main:
-  - heading "One-time code input" [level=1]
-  - paragraph: Six boxes are drawn; one real input behind them takes the typing, the paste and the phone's suggestion.
   - checkbox "Play motion (still when reduced motion is on)"
   - text: Play motion (still when reduced motion is on)
   - heading "Rest" [level=2]
@@ -40,7 +38,7 @@
     - text: "428193"
   - paragraph: Checking code…
   - heading "Wrong code" [level=2]
-  - paragraph: Red boxes plus a sentence and a cross, never color alone.
+  - paragraph: Red boxes plus a sentence and a cross, never colour alone.
   - textbox "Verification code, wrong" [invalid]:
     - /placeholder: " "
     - text: "428193"

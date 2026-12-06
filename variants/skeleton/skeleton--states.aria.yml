@@ -1,6 +1,4 @@
 - main:
-  - heading "Skeleton placeholders" [level=1]
-  - paragraph: Grey blocks hold the place of content that is still loading. Nothing moves until you tick Play.
   - checkbox "Play"
   - text: Play
   - heading "Loading (still blocks)" [level=2]

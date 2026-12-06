@@ -1,9 +1,4 @@
 - main:
-  - heading "Analogous colors" [level=1]
-  - paragraph:
-    - text: A palette built from hues that neighbour each other on the colour wheel, usually inside about sixty degrees. No member sits opposite another, so the set reads as one climate. All colours below are written in
-    - code: oklch
-    - text: .
   - heading "A 60-degree arc of the wheel" [level=2]
   - img "A colour wheel with the arc from hue 200 to hue 260 marked and three dots on it"
   - paragraph:

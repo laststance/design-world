@@ -1,6 +1,4 @@
 - main:
-  - heading "Complication" [level=1]
-  - paragraph: A slot on a watch face that one app fills with a single live figure, read in the second a wrist is raised. The face picks the shape of each slot; the app supplies the figure in every shape. Each slot below is a real link that opens the app.
   - heading "Full-colour face" [level=2]
   - paragraph: Two corners, an inline line, a rectangle and three circles, each filled by the same made-up plants app.
   - 'link "Plants: fern water level 68 percent"':

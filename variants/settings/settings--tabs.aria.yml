@@ -1,6 +1,4 @@
 - main:
-  - 'heading "Settings: tabs under the title" [level=1]'
-  - paragraph: The sections of a small settings window are a row of tabs under its title. One tab is open, and its rows fill the window.
   - heading "Rest" [level=2]
   - paragraph: The sections are tabs under the title. Press a tab, or Tab to the row and use the arrow keys. The underline marks the open section.
   - group "Fernbook settings, tabs":

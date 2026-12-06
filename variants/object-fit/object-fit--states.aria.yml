@@ -1,6 +1,4 @@
 - main:
-  - heading "Object fit" [level=1]
-  - paragraph: "What a picture does inside a box whose shape it does not match: stretch, show whole with empty bands, or fill the box and lose its edges. Most drawings here are a 3 : 2 landscape put into a square box, so each choice can be seen."
   - 'heading "Without it: fill, the default" [level=2]'
   - img "A drawn landscape with a sun, two hills, a hut on the left edge and a flag on the right edge"
   - img "The picture itself, drawn in its own 3 to 2 shape"

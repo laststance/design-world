@@ -1,8 +1,6 @@
 - main:
-  - heading "Font size" [level=1]
-  - paragraph: One line of text at four sizes. The value is written as px and as rem, so it grows with the reader's own text size.
-  - heading "12px / 0.75rem" [level=2]
-  - paragraph: "font-size: 0.75rem"
+  - heading "13px / 0.8125rem" [level=2]
+  - paragraph: "font-size: 0.8125rem"
   - paragraph: Due Friday
   - paragraph: The smallest size allowed, for captions only.
   - heading "16px / 1rem" [level=2]
@@ -20,8 +18,8 @@
   - heading "Switch the larger sample" [level=2]
   - group "Size":
     - text: Size
-    - radio "12px / 0.75rem"
-    - text: 12px / 0.75rem
+    - radio "13px / 0.8125rem"
+    - text: 13px / 0.8125rem
     - radio "16px / 1rem" [checked]
     - text: 16px / 1rem
     - radio "24px / 1.5rem"

@@ -1,6 +1,4 @@
 - main:
-  - heading "Product listing page at three widths" [level=1]
-  - paragraph: One common layout, drawn at one quarter size. The numbers match the list beside each drawing.
   - heading "At 1280 px" [level=2]
   - list:
     - listitem: "1 Header: logo, search, cart"

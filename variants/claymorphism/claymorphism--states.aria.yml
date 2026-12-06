@@ -1,6 +1,4 @@
 - main:
-  - heading "Puffy clay surface" [level=1]
-  - paragraph: "Each control looks moulded from soft clay: fat rounded corners, a pastel fill of its own and a soft shadow that lifts it off the page."
   - heading "Rest" [level=2]
   - paragraph: "One work screen: card, field, switch, progress bar, button, each its own colour."
   - text: Invoice 1041 Draft Client

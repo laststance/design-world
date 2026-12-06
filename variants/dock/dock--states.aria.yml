@@ -1,6 +1,4 @@
 - main:
-  - heading "Dock" [level=1]
-  - paragraph: The system's own strip of app icons, kept on one edge of the screen. It holds pinned apps, running apps and folders in one row.
   - heading "Rest" [level=2]
   - paragraph: Pinned apps first, then a thin line, then apps that are open but not pinned, then another line, then folders and the bin. Hover or focus a tile to read its name.
   - button "Projects"

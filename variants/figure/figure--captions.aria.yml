@@ -1,6 +1,4 @@
 - main:
-  - heading "Figure" [level=1]
-  - paragraph: "A picture, chart, table or listing bound to its caption, so the two move together and the text can point at them. A figure is content, not a control: it has no hover, press or disabled state of its own. Its states are where the caption stands, what the content is, and what is left when the picture does not come."
   - heading "Caption below" [level=2]
   - figure "Figure 1. Gannet Point lighthouse from the south jetty, taken at low tide on the evening the survey began.":
     - img "A white lighthouse with a red band on a rock, under an orange evening sky"

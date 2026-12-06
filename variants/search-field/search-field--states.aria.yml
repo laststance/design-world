@@ -1,6 +1,4 @@
 - main:
-  - heading "Search field states" [level=1]
-  - paragraph: One single-line search field in each of its states. The clear control shows only while the field holds text.
   - heading "Empty" [level=2]
   - paragraph: "Type here: the clear control appears. Press Down for the native suggestion list."
   - search "Search, empty":

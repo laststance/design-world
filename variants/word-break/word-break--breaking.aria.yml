@@ -1,6 +1,4 @@
 - main:
-  - heading "Word break" [level=1]
-  - paragraph: Whether a long unbroken string may split inside a word instead of running past the edge of its box, and where the split may happen. The strings below are invented. The dashed outline is the box.
   - 'heading "Nothing may break: the string overflows" [level=2]'
   - text: Send quarterly_summary_final_export to the front desk.
   - paragraph: A name with no space or hyphen has no place to break, so the browser lets it run out of the box, over whatever sits beside it.

@@ -1,6 +1,4 @@
 - main:
-  - heading "Chat bubble" [level=1]
-  - paragraph: One rounded box holds one message. Side, fill, tail and a name all say who spoke.
   - checkbox "Play motion (still when reduced motion is on)"
   - text: Play motion (still when reduced motion is on)
   - heading "Rest" [level=2]
@@ -54,8 +52,8 @@
   - heading "Empty" [level=2]
   - paragraph: "No messages yet: the thread says so and points to the box below it."
   - paragraph: No messages yet. Write the first one below.
-  - heading "Without color" [level=2]
-  - paragraph: In grayscale the side, the name and the tail still show who spoke.
+  - heading "Without colour" [level=2]
+  - paragraph: In greyscale the side, the name and the tail still show who spoke.
   - text: Rae K.
   - paragraph: "Rae: Did it arrive?"
   - paragraph: "You: Yes, thank you."

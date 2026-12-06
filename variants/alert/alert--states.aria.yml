@@ -1,6 +1,4 @@
 - main:
-  - heading "Alert" [level=1]
-  - paragraph: A coloured box that tells the reader about a result. Every level has its own icon and its own word, so colour is never the only sign.
   - heading "Information" [level=2]
   - heading "Information" [level=3]
   - paragraph: Invoice 204 is waiting for review.

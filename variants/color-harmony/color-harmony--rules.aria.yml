@@ -1,9 +1,4 @@
 - main:
-  - heading "Color harmony" [level=1]
-  - paragraph:
-    - text: A harmony is a rule that picks colours by where they sit on the wheel, so a palette holds together by construction. Take a blue lead at hue 250, pick a rule, and see which hues it adds. The wheel here is drawn from
-    - code: oklch
-    - text: hue angles.
   - group "Rule":
     - text: Rule
     - radio "Complementary" [checked]

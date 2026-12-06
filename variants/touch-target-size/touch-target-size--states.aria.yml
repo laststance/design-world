@@ -1,6 +1,4 @@
 - main:
-  - heading "Touch targets at three sizes" [level=1]
-  - paragraph: The same page numbers drawn at 24, 44 and 48 px. The dashed circle is a fingertip about 44 px wide.
   - checkbox "Show the fingertip" [checked]
   - text: Show the fingertip
   - heading "24 px" [level=2]

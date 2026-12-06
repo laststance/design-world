@@ -1,6 +1,4 @@
 - main:
-  - heading "Columns and gap" [level=1]
-  - paragraph: "One grid, two settings: how many columns and how much gap. The same eighteen tiles are poured into the grid in source order, row after row. Below it a filter row and a page row choose which tiles are shown."
   - 'heading "Try it: columns, gap, filter and page" [level=2]'
   - group "Columns":
     - text: Columns

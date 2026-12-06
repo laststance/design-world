@@ -1,6 +1,4 @@
 - main:
-  - heading "Error identification" [level=1]
-  - paragraph: A wrong entry must be found, named and explained in words. Colour may help, but it cannot be the only sign.
   - heading "Valid" [level=2]
   - paragraph: The entry is accepted, so no error shows.
   - text: Contact email

@@ -1,6 +1,4 @@
 - main:
-  - 'heading "Donut chart: visits by source" [level=1]'
-  - paragraph: One ring, four slices, thin gaps between them. The total sits in the hole, and every slice is named and valued in text, so colour never carries the meaning alone.
   - heading "Four slices, total in the hole" [level=2]
   - 'img "Visits by source, 1,240 in total: Search 42 percent, Direct 28 percent, Referral 18 percent, Social 12 percent."': 1,240 visits
   - list:

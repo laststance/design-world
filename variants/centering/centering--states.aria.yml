@@ -1,6 +1,4 @@
 - main:
-  - heading "Centering" [level=1]
-  - paragraph: Place a box in the middle of its container across, down or both. The amber box is the one that is centred.
   - heading "Horizontal" [level=2]
   - paragraph:
     - code: "margin-inline: auto"

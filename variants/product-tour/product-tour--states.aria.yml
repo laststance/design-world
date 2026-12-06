@@ -1,6 +1,4 @@
 - main:
-  - heading "Product tour" [level=1]
-  - paragraph: A dim layer, one lit control and a bubble that explains it, one step at a time. The first cell steps through a four-step tour.
   - checkbox "Play motion"
   - text: Play motion
   - heading "Rest" [level=2]

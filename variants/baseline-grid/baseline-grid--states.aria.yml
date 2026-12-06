@@ -1,6 +1,4 @@
 - main:
-  - heading "Baseline grid" [level=1]
-  - paragraph: A ruled field of evenly spaced horizontal lines that every line of text rests on, so that type in neighbouring columns lines up across the page. The lines here are drawn behind the text, 24 px apart, and the body text has a line height of 24 px.
   - 'heading "Without a grid: the second column drifts off the lines" [level=2]'
   - group "Two columns of text over a ruler; the lines of the second column sit between the lines of the ruler":
     - paragraph: The ferry crosses the bay twice an hour. On the upper deck a woman sorts postcards into small piles, one for each island, while a boy counts the gulls that follow the wake.

@@ -1,6 +1,4 @@
 - main:
-  - heading "Stepper" [level=1]
-  - paragraph: "Buttons that nudge a number by one fixed step. The ends are honest: at the limit the button is unavailable."
   - heading "Rest and changed" [level=2]
   - paragraph: Press minus or plus, or Tab in and use the arrow keys. It runs from 1 to 4 guests.
   - group "Guests":

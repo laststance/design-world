@@ -1,6 +1,4 @@
 - main:
-  - heading "Page layout" [level=1]
-  - paragraph: "A page split into four named areas in a CSS grid: header, content, pane and footer. The pane may sit at the start or the end, stack above or below the content on a narrow window, go away, or stay in view while the content scrolls. Each area is labelled in the picture. A layout has no hover or press state of its own; the controls below change which state it shows."
   - heading "Try the states" [level=2]
   - group "Pane":
     - text: Pane

@@ -1,6 +1,4 @@
 - main:
-  - heading "Typographic hierarchy" [level=1]
-  - paragraph: Size, weight and colour rank text by importance. Four levels, each clearly different from the next.
   - heading "Display" [level=2]
   - paragraph:
     - code: size 2.5rem, weight 700, bright text

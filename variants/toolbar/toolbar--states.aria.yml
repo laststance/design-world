@@ -1,6 +1,4 @@
 - main:
-  - heading "Toolbar" [level=1]
-  - paragraph: One strip of controls that act on the content below it. Related controls sit together, and thin rules separate the groups.
   - heading "Rest" [level=2]
   - paragraph: Undo and redo, three text toggles and an alignment group. A real toolbar is one Tab stop with the arrow keys between items; here every item takes Tab so each ring can be seen.
   - toolbar "Invoice notes":

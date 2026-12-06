@@ -1,6 +1,4 @@
 - main:
-  - heading "Split view" [level=1]
-  - paragraph: One window area cut into panes with a divider. A choice in the list pane decides what the detail pane shows.
   - heading "Rest" [level=2]
   - paragraph: "Pick a row: the chosen row stays marked while the detail changes. The three options set the list width between a minimum and a maximum."
   - radiogroup "Projects":

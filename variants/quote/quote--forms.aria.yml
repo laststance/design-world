@@ -1,6 +1,4 @@
 - main:
-  - heading "Quote" [level=1]
-  - paragraph: "A passage set apart from the running text, with a name for who said it. Four forms follow: a block quotation of someone else, a pull quote that repeats a line of the page, a testimonial card and a short quote inside a sentence. The speaker is always written text, never only an attribute."
   - heading "Block quotation" [level=2]
   - figure "Mina Okafor, Notes on Quiet Interfaces":
     - blockquote:

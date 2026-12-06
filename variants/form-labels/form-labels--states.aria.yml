@@ -1,6 +1,4 @@
 - main:
-  - heading "Form labels in three places" [level=1]
-  - paragraph: Every box has visible text that names it. Click the text and the cursor moves into the box.
   - heading "Label above" [level=2]
   - text: Project name
   - textbox "Project name": Spring launch

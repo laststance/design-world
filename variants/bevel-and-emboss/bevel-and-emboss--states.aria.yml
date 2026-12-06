@@ -1,6 +1,4 @@
 - main:
-  - heading "Bevel and emboss" [level=1]
-  - paragraph: Shading the edges of a shape makes it read as raised or carved. The light is imagined to come from the top left, so the edges on that side are paler than the face and the opposite edges are darker. Every button below is a drawing made of borders and inset shadows, not a control.
   - heading "Flat" [level=2]
   - paragraph: No edges at all. The label sits on the surface, and nothing says that it can be pressed.
   - heading "Raised" [level=2]

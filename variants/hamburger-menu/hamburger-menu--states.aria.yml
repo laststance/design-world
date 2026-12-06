@@ -1,6 +1,4 @@
 - main:
-  - heading "Hamburger menu" [level=1]
-  - paragraph: A button of three stacked lines that opens the site navigation, usually as a panel over the page.
   - heading "Closed" [level=2]
   - paragraph: Only the button and the page title show. Press Menu to open the drawer.
   - checkbox "Menu"

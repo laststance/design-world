@@ -1,6 +1,4 @@
 - main:
-  - heading "Flexbox layout" [level=1]
-  - paragraph: Flexbox lays children out along one axis. The amber edge is the flex container. The numbered boxes are its items.
   - heading "Row" [level=2]
   - paragraph:
     - code: "flex-direction: row"
@@ -36,5 +34,8 @@
   - paragraph:
     - text: "Now:"
     - code: "flex-direction: row"
+    - code: "flex-direction: column"
     - text: ;
     - code: "justify-content: flex-start"
+    - code: "justify-content: center"
+    - code: "justify-content: space-between"

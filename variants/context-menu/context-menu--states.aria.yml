@@ -1,6 +1,4 @@
 - main:
-  - heading "Context menu" [level=1]
-  - paragraph: A short list of actions for the one object you point at, opened right there by a secondary click.
   - heading "Closed" [level=2]
   - paragraph: A real one opens on a right-click, a long press or the menu key. Here, press the row to stand in for that.
   - group: Invoice-1041.pdf 84 KB

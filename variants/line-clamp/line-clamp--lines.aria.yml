@@ -1,6 +1,4 @@
 - main:
-  - heading "Line clamp" [level=1]
-  - paragraph: Text cut off after a fixed number of lines, with an ellipsis at the end of the last one. It counts lines, not characters, so a block keeps the same height at any width. The whole text stays in the page.
   - 'heading "No clamp: the whole text" [level=2]'
   - paragraph: "Field notes from a week of small repairs: a hinge that no longer squeaks, a drawer that closes on the first push, and a window latch rebuilt from parts that were already in the box. Nothing here is dramatic, which is the point, and most of it took less than an hour."
   - paragraph: The block is as tall as its text, so in a list or a grid every item has its own height.
@@ -47,7 +45,7 @@
   - paragraph: "Field notes from a week of small repairs: a hinge that no longer squeaks, a drawer that closes on the first push, and a window latch rebuilt from parts that were already in the box. Nothing here is dramatic, which is the point."
   - paragraph: "The cut is only visual. The whole string stays in the page for find-in-page, a screen reader and copying, but a sighted reader needs a way to see it: a button that toggles the clamp. It is drawn here, not operable, so the two states can be shown side by side."
   - heading "Both declarations" [level=2]
-  - code: "display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; /* the newer property, for when support is safe */ line-clamp: 3;"
+  - code: "display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; /* the newer property */ line-clamp: 3;"
   - paragraph:
     - text: The prefixed form works in every current engine and is what the samples above use. The unprefixed
     - code: line-clamp

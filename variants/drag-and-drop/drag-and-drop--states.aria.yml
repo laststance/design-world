@@ -1,6 +1,4 @@
 - main:
-  - heading "Drag & drop" [level=1]
-  - paragraph: Pick an item up, move it, and drop it where it is accepted. Each cell holds one moment of the gesture, and the last list can be reordered without dragging.
   - heading "Rest" [level=2]
   - paragraph: Each row has a grip of dots that says it can be picked up. The pointer turns into an open hand over it.
   - heading "Grab handle hover" [level=2]

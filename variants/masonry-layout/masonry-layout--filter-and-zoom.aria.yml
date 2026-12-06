@@ -1,6 +1,4 @@
 - main:
-  - heading "Masonry wall with a filter" [level=1]
-  - paragraph: A wall of drawn pictures that narrows by category, changes its column count and opens one picture larger. A plain gallery sits beside it for contrast.
   - heading "Filter, columns and zoom" [level=2]
   - paragraph: Pick a category or a column count. Press a picture to open it larger; Escape, the Close control or a press outside puts it away and focus returns to the picture.
   - group "Category":

@@ -1,6 +1,4 @@
 - main:
-  - heading "Table" [level=1]
-  - paragraph: The same small table in seven forms. Each one has a header row, and each form is named.
   - heading "Default" [level=2]
   - paragraph: Header row on top, one thin rule under each row.
   - table:

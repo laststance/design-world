@@ -1,6 +1,4 @@
 - main:
-  - heading "HUD panel" [level=1]
-  - paragraph: A small, dark, see-through window of controls that floats over the content instead of taking space beside it.
   - heading "Rest" [level=2]
   - paragraph: The photo keeps its full size. The panel floats above it, has a strip to drag it by, and holds only the few controls needed while looking.
   - group "Adjust photo":

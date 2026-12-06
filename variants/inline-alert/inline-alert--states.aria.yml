@@ -1,6 +1,4 @@
 - main:
-  - heading "Inline alert" [level=1]
-  - paragraph: A short message set in the page, right under the field it is about. It does not float. Every level has its own icon and its own word.
   - heading "Information" [level=2]
   - text: Team name
   - textbox "Team name": Studio East

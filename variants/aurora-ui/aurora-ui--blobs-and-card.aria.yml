@@ -1,6 +1,4 @@
 - main:
-  - heading "Aurora UI" [level=1]
-  - paragraph: A backdrop of a few big, soft blobs of colour that overlap and glow. Switch the base, the drift and the grain, and notice that the words always sit on a surface of their own.
   - group "Base":
     - text: Base
     - radio "Dark" [checked]

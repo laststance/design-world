@@ -1,6 +1,4 @@
 - main:
-  - heading "Breadcrumbs" [level=1]
-  - paragraph: A labelled trail of links to the levels above the current page. Press Tab to walk it.
   - heading "Full" [level=2]
   - navigation "Breadcrumb, full":
     - list:

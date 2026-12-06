@@ -1,6 +1,4 @@
 - main:
-  - heading "Minimalism" [level=1]
-  - paragraph: Only what earns its place stays. Empty space, one accent and strong type do the work.
   - heading "Card" [level=2]
   - group "Show the card with":
     - text: Show the card with

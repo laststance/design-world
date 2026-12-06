@@ -1,6 +1,4 @@
 - main:
-  - heading "Badges on buttons" [level=1]
-  - paragraph: Each badge sits on a real button. The count is part of the button's name, so a screen reader hears it too.
   - heading "Dot" [level=2]
   - button "Messages new activity"
   - heading "Count" [level=2]

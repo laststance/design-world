@@ -1,6 +1,4 @@
 - main:
-  - heading "Bidirectional text" [level=1]
-  - paragraph: Text that mixes a right-to-left script with left-to-right runs such as numbers or Latin words, where each run keeps its own direction. The sample sentences are short Hebrew phrases invented for this page; the notes describe them in English.
   - heading "Base direction left to right" [level=2]
   - paragraph: ההזמנה 482 של Tavi הגיעה
   - paragraph:

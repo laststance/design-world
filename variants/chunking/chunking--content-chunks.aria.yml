@@ -1,6 +1,4 @@
 - main:
-  - heading "Chunking content" [level=1]
-  - paragraph: The same help text three ways, and the same key two ways. Pick one and read it as if you had to find one fact fast.
   - heading "Help text" [level=2]
   - group "How the text is cut":
     - text: How the text is cut

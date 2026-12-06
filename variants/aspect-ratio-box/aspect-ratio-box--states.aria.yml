@@ -1,6 +1,4 @@
 - main:
-  - heading "Aspect ratio box" [level=1]
-  - paragraph: A container that keeps one width to height proportion at every size, so the space for a picture or a video is reserved before the media arrives and nothing below it has to jump.
   - 'heading "Without a ratio: the text jumps" [level=2]'
   - figure "before":
     - 'group "Before the picture arrives: the slot has no height and the caption sits at the top"':

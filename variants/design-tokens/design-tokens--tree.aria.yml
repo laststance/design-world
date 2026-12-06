@@ -1,9 +1,4 @@
 - main:
-  - heading "A tree of tokens" [level=1]
-  - paragraph:
-    - text: "Tokens live in groups that follow their names:"
-    - code: color.action.primary
-    - text: sits in colour, in action. Open a group to read its tokens, and follow an arrow from a token to the one it points at. The names and values are made up for this page.
   - heading "Show" [level=2]
   - group "Group":
     - text: Group

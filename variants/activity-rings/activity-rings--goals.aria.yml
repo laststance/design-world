@@ -1,6 +1,4 @@
 - main:
-  - heading "Activity rings" [level=1]
-  - paragraph: Concentric rings, one for each daily goal of one person. Each ring fills clockwise from the top as its goal is reached, closes at 100 percent and keeps going past it. The goals below are made up. The numbers are always written out beside the drawing.
   - heading "Under goal" [level=2]
   - paragraph: Each ring is as full as its share of the goal. The three goals differ, so the three arcs differ.
   - figure "Steps 6,200 of 10,000 steps, 62% Active minutes 12 of 30 min, 40% Floors 5 of 20 floors, 25% Ring percent is the value divided by the goal.":

@@ -1,6 +1,4 @@
 - main:
-  - heading "Categorical palette" [level=1]
-  - paragraph: Six groups with no order between them, drawn with two palettes. Look at them the way a reader with another way of seeing would, and check that every group can still be told from every other.
   - group "View":
     - text: View
     - radio "Colour" [checked]

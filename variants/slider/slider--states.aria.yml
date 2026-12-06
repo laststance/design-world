@@ -1,6 +1,4 @@
 - main:
-  - heading "Range slider" [level=1]
-  - paragraph: A native range input on a track. Drag the thumb, click the track, or use the arrow keys, Page Up, Page Down, Home and End.
   - heading "Rest" [level=2]
   - paragraph: Starts at 40 of 100. The filled part runs from the minimum to the thumb.
   - text: Alert level (%)

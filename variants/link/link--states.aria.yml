@@ -1,6 +1,4 @@
 - main:
-  - heading "Link" [level=1]
-  - paragraph: "One link in six states. The first cell is real: hover it, press Tab onto it, and click it. The others hold their state on, so a phone shows it too."
   - heading "Rest" [level=2]
   - paragraph: Blue text with a thin underline. Hover or Tab to see the real states.
   - link "Open the invoice":

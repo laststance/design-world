@@ -1,6 +1,4 @@
 - main:
-  - heading "Loading spinner" [level=1]
-  - paragraph: A ring that shows work of unknown length. Nothing turns until you tick Play.
   - checkbox "Play"
   - text: Play
   - heading "Spinning" [level=2]

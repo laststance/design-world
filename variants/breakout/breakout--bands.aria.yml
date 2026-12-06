@@ -1,6 +1,4 @@
 - main:
-  - heading "Full-width bands" [level=1]
-  - paragraph: A page made of horizontal stripes. Each band's background runs from edge to edge, while its content sits in a centred column. Alternating the background tells the bands apart, and the padding sets how much air each band has above and below.
   - 'heading "Try it: padding, background and content width" [level=2]'
   - group "Padding above and below":
     - text: Padding above and below

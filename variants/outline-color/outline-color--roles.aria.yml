@@ -1,6 +1,4 @@
 - main:
-  - heading "Outline color" [level=1]
-  - paragraph: "The colour that draws boundaries, named as a role and split in two: a strong value for edges that must be seen and a weak value for dividers that only hint at structure. Every card below sits on the same dark surface and has the same fill."
   - 'heading "No outline: fill only" [level=2]'
   - group "Cards with no outline":
     - paragraph: Quarterly summary

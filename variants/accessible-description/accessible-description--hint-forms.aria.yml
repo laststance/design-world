@@ -1,6 +1,4 @@
 - main:
-  - heading "Accessible description" [level=1]
-  - paragraph: A description is extra text that a screen reader says after the name and the role. It tells how to fill the field, not what the field is. The same Username field is drawn three ways.
   - group "Where the hint for the field lives":
     - text: Where the hint for the field lives
     - radio "No description" [checked]

@@ -1,6 +1,4 @@
 - main:
-  - heading "60-30-10 rule" [level=1]
-  - paragraph: "A guideline for how much of a layout each colour takes: about sixty percent for a dominant colour, thirty for a secondary one and ten for an accent. It says how much to spend, not which colours are allowed. Every colour below is made for this page."
   - heading "The three shares" [level=2]
   - img "A bar split into sixty, thirty and ten percent": 60 30 10
   - paragraph:

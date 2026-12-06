@@ -1,6 +1,4 @@
 - main:
-  - heading "Alt text" [level=1]
-  - paragraph: The words that stand in for a picture. A screen reader says them aloud, and they show where the picture fails to load.
   - heading "Informative" [level=2]
   - paragraph:
     - code: "alt=\"Bar chart: paid invoices rose from 12 in May to 31 in July\""

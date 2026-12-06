@@ -1,6 +1,4 @@
 - main:
-  - heading "Scrollspy" [level=1]
-  - paragraph: A contents list that marks the section being read. The first cell scrolls for real; the cells below hold each state still.
   - heading "Rest" [level=2]
   - paragraph: Scroll the article, or press a link. The marked link follows the section on screen where the browser supports scroll-driven animation.
   - region "Sample article":

@@ -1,6 +1,4 @@
 - main:
-  - heading "Marquee" [level=1]
-  - paragraph: Logos or words that glide past a fixed window in a loop. Nothing moves until you tick Play motion.
   - checkbox "Play motion"
   - text: Play motion
   - heading "Rest" [level=2]

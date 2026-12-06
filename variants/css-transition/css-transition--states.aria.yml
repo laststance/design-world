@@ -1,6 +1,4 @@
 - main:
-  - heading "CSS transition" [level=1]
-  - paragraph: A transition plays the change from a start value to an end value over a set time. The same button is shown at start, mid and end.
   - heading "Start" [level=2]
   - button "Open project"
   - paragraph: "background #1f1f1f border #8a8a8a y 0 px"

@@ -1,6 +1,4 @@
 - main:
-  - heading "Color gamut" [level=1]
-  - paragraph: The set of colours a space or a screen can actually produce. A value can be legal CSS and still be impossible on the screen in front of you. The diagram draws the three common triangles inside the area of all colours a person can see. Pick one to see how it sits.
   - group "Triangle to light up":
     - text: Triangle to light up
     - radio "sRGB" [checked]

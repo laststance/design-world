@@ -1,6 +1,4 @@
 - main:
-  - 'heading "HUD panel: a settings panel with a section list" [level=1]'
-  - paragraph: The settings button opens a small panel with its own list of sections. Settings added later become one more section.
   - heading "Rest" [level=2]
   - paragraph: "Press the settings button: a small panel opens with a list of sections on the left and the chosen section on the right. A new group of settings is a new row in the list, not a longer card. In a narrow window the list moves above the chosen section. Stop ends the session and becomes Start; the transcript button shows the last lines under the bar."
   - group "Cueboard bar, panel open":

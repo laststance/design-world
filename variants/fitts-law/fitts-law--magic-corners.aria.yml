@@ -1,6 +1,4 @@
 - main:
-  - heading "Magic corners" [level=1]
-  - paragraph: A mouse pointer stops at the edge of the screen. A target that stands on an edge, or in a corner, cannot be overshot, so it acts as if it were far larger. Move the target and read what changes.
   - group "Where the target stands":
     - text: Where the target stands
     - radio "Middle of the screen" [checked]

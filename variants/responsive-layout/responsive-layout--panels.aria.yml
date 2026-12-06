@@ -1,6 +1,4 @@
 - main:
-  - heading "Panels by window width" [level=1]
-  - paragraph: "One page of three panels: Navigation (N), Main (M) and Aside (A). As the window narrows, a panel can move, drop below another or disappear. Below the drawings, a live page follows the real window width, and a layout nested inside Main follows the width of Main itself."
   - heading "At 1280 px" [level=2]
   - paragraph: N M A Three columns side by side.
   - heading "At 768 px" [level=2]

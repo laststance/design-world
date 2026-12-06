@@ -1,6 +1,4 @@
 - main:
-  - heading "App silhouette" [level=1]
-  - paragraph: "What is left of an application window when its contents are taken out: which bars and panes it has and where each one sits. The same content looks like a different app in each outline."
   - list "Colour key of the drawings":
     - listitem: Title bar
     - listitem: Navigation

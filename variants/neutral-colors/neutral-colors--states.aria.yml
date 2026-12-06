@@ -1,6 +1,4 @@
 - main:
-  - heading "Neutral colors" [level=1]
-  - paragraph: "A ramp of quiet greys, tinted a little toward blue. Three steps do most of the work: 50, 500 and 900."
   - heading "Ramp" [level=2]
   - paragraph: Ten steps from light to dark. Each has a number, a value and one job.
   - list:

@@ -1,6 +1,4 @@
 - main:
-  - heading "Color temperature" [level=1]
-  - paragraph: Whether a colour leans warm, toward red and orange, or cool, toward blue. Designers use the axis mostly to bias a grey without moving its lightness. Pick a bias for every grey of the card below.
   - group "Bias of the neutrals":
     - text: Bias of the neutrals
     - radio "Warm" [checked]

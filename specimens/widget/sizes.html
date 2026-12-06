@@ -548,6 +548,8 @@
     width: 100%;
     max-width: 21rem;
     aspect-ratio: 2.1 / 1;
+    /* The 13px words of the figure and the tides need their height: a box that clips has no automatic minimum, so say it */
+    min-height: min-content;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 12px;
   }
@@ -633,6 +635,9 @@
   }
   .sp .wd .rows li:first-child {
     border-top: 0;
+  }
+  .sp .wd .rows li span {
+    white-space: nowrap;
   }
   .sp .wd .rows.four li span:nth-child(2) {
     font-weight: 700;

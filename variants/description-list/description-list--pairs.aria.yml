@@ -1,6 +1,4 @@
 - main:
-  - heading "Description list" [level=1]
-  - paragraph: "Labels paired with values, as a list of facts about one thing. It is a dl element: each dt is a name and each dd is its value. The same markup is set stacked, side by side and in groups. The booking, the people and the numbers are made up."
   - heading "Side by side, and stacked in a narrow box" [level=2]
   - term: Reference
   - definition: NQ-4821

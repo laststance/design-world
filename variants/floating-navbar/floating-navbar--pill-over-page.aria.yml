@@ -1,6 +1,4 @@
 - main:
-  - heading "Floating navbar" [level=1]
-  - paragraph: A pill of links set in from the top edge, floating over the page. Scroll the sample page, Tab through the bar, or switch Reduce transparency.
   - heading "Live bar over a scrolling page" [level=2]
   - paragraph: Scroll inside the frame and the page slides under the bar. The bar stays 12 px from the top, blurs what is behind it and tightens once the page has moved. Tab into the frame to scroll it with the arrow keys.
   - checkbox "Reduce transparency"

@@ -1,6 +1,4 @@
 - main:
-  - heading "Track" [level=1]
-  - paragraph: "The groove a thumb, a fill or a knob travels along. It states the whole range at once: filled up to the value, empty beyond it. The paint can be thin, but the part a finger presses is 44 px tall."
   - heading "Native groove" [level=2]
   - paragraph: A range input with no styling but its accent colour. The browser draws the filled part, the empty part and the round thumb. The dashed box is the 44 px hit area.
   - slider "Volume, native groove": "40"
@@ -52,7 +50,7 @@
   - text: Bluetooth, on
   - switch "Focus held"
   - text: Focus held
-  - switch "Airplane mode, off and locked" [disabled]
-  - text: Airplane mode, off and locked
+  - switch "Aeroplane mode, off and locked" [disabled]
+  - text: Aeroplane mode, off and locked
   - switch "Hotspot, on and locked" [checked] [disabled]
   - text: Hotspot, on and locked

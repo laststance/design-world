@@ -1,6 +1,4 @@
 - main:
-  - heading "Easing" [level=1]
-  - paragraph: Easing is how the speed changes during a move. The same dot, the same distance, four curves.
   - heading "Move" [level=2]
   - checkbox "Move all dots"
   - text: Move all dots

@@ -1,6 +1,4 @@
 - main:
-  - heading "Focus order" [level=1]
-  - paragraph: The order in which Tab visits controls. The numbers show the stops. Press Tab from the top of this page to follow them.
   - heading "First stop" [level=2]
   - button "Back to projects"
   - paragraph: The first control in the page order gets focus first.

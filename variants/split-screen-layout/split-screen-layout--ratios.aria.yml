@@ -1,6 +1,4 @@
 - main:
-  - heading "Split screen layout" [level=1]
-  - paragraph: The window is cut into two halves, and each half carries a message and an action of its own. The cut can be even or lopsided, vertical or horizontal, and on a phone the halves stack in the order of the source.
   - 'heading "Try it: ratio and direction" [level=2]'
   - group "Ratio":
     - text: Ratio

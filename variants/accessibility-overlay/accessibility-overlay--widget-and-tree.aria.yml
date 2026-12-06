@@ -1,6 +1,4 @@
 - main:
-  - heading "Accessibility overlay" [level=1]
-  - paragraph: "An overlay is a script that a site adds to its pages to show a widget. Try the made-up widget, then read the accessibility tree of the page under it: the widget changes how the page looks, not what the tree holds."
   - heading "Widget panel (made up)" [level=2]
   - group "Text size":
     - text: Text size

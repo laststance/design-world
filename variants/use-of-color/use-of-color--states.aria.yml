@@ -1,13 +1,11 @@
 - main:
-  - heading "Use of color" [level=1]
-  - paragraph: Color must never be the only way to say something. Tick greyscale to see which parts survive without hue.
   - checkbox "View in greyscale"
   - text: View in greyscale
-  - heading "Color only" [level=2]
+  - heading "Colour only" [level=2]
   - paragraph: A red edge, three dots and two lines differ by hue alone. Tick greyscale and the difference is gone.
   - img "Two lines on a chart, both solid, one green and one red"
   - paragraph: "Fails: grey leaves nothing to tell them apart"
-  - heading "Color and icon" [level=2]
+  - heading "Colour and icon" [level=2]
   - paragraph: The same parts again, each with an icon, words or a line pattern as well as colour.
   - text: Invoice number
   - textbox "Invoice number" [invalid]: INV-10x

@@ -1,6 +1,4 @@
 - main:
-  - heading "Opacity" [level=1]
-  - paragraph: One number says how much of the backdrop shows through an element, and the browser applies it to the element together with all of its contents. Every sample is drawn on a checkerboard so that the see-through shows.
   - heading "Opacity on the whole card" [level=2]
   - img "A card with a title, a line of text and a badge, all faded together so that the checkerboard shows through every part of it":
     - paragraph: Field notes
@@ -38,16 +36,16 @@
   - list:
     - listitem:
       - code: "opacity: 1"
-      - text: 16.90 to 1, passes AA (4.5 to 1)
+      - text: 16.90 to 1 passes AA (4.5 to 1)
     - listitem:
       - code: "opacity: 0.75"
-      - text: 9.78 to 1, passes AA
+      - text: 9.78 to 1 passes AA
     - listitem:
       - code: "opacity: 0.5"
-      - text: 4.96 to 1, passes AA by a hair
+      - text: 4.96 to 1 passes AA by a hair
     - listitem:
       - code: "opacity: 0.25"
-      - text: 2.15 to 1, fails AA
+      - text: 2.15 to 1 fails AA
   - paragraph:
     - text: Light grey text (
     - code: "#f5f5f5"

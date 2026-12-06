@@ -1,6 +1,4 @@
 - main:
-  - heading "Shades and contrast" [level=1]
-  - paragraph: "A palette role is more than one colour: a light shade, a base, a dark shade and a text colour that reads on the base. Pick a role and check every pair against the contrast minimum. The four roles are made up for this page."
   - heading "Role and text size" [level=2]
   - group "Role":
     - text: Role

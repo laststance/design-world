@@ -1,6 +1,4 @@
 - main:
-  - heading "Anchor positioning" [level=1]
-  - paragraph: A CSS mechanism that ties one element to another by name. The browser places the tethered element against its anchor, keeps the two together when the anchor moves, and tries other places when the first one would overflow.
   - paragraph: "This browser runs anchor positioning: every tooltip below is placed by the browser from its anchor."
   - 'heading "By hand: the tooltip stays behind" [level=2]'
   - figure "before":

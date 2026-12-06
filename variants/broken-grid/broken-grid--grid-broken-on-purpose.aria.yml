@@ -1,6 +1,4 @@
 - main:
-  - heading "Broken grid" [level=1]
-  - paragraph: A composition that sets up a grid and then breaks it on purpose, by overlapping and offsetting. The faint bands are the six tracks of the grid underneath. Only shapes overlap here, never two pieces of text.
   - heading "A plain grid" [level=2]
   - group "A picture and a text card, each on its own tracks": Field notes
   - paragraph: Each block sits on its own tracks and nothing touches. Tidy, and the starting point for the next case.

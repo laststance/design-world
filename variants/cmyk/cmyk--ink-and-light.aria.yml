@@ -1,6 +1,4 @@
 - main:
-  - heading "CMYK" [level=1]
-  - paragraph: CMYK mixes inks on white paper, so every ink takes light away. RGB mixes light on a dark screen, so every colour adds light. Pick a sample to see how much of each of the four inks it needs.
   - heading "Light adds (RGB)" [level=2]
   - paragraph: Red, green and blue light overlap into yellow, cyan and magenta, and all three make white.
   - heading "Ink subtracts (CMY)" [level=2]

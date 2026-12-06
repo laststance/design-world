@@ -1,6 +1,4 @@
 - main:
-  - heading "Progress ring" [level=1]
-  - paragraph: An arc fills around a track from the top, clockwise, in step with a known value.
   - checkbox "Play motion (still when reduced motion is on)"
   - text: Play motion (still when reduced motion is on)
   - heading "Determinate" [level=2]
