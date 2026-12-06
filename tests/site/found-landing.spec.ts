@@ -171,30 +171,32 @@ test('the drawer with its two sections open, Install pressed and a search that f
 
 // On a touch screen every link and control of every specimen takes a press of a finger over 44 by 44 px
 for (const size of WIDTHS.slice(1)) {
-  test(`every control of the eight specimens offers a hit area of 44 by 44 px on a touch screen in a ${String(size.width)} px window`, async ({
-    baseURL,
-  }) => {
-    // Arrange
-    const touchScreen = await startTouchScreen(baseURL, size)
-    const tooSmall: string[] = []
+  test(
+    `every control of the eight specimens offers a hit area of 44 by 44 px on a touch screen in a ${String(size.width)} px window`,
+    { tag: '@chromium' },
+    async ({ baseURL }) => {
+      // Arrange
+      const touchScreen = await startTouchScreen(baseURL, size)
+      const tooSmall: string[] = []
 
-    // Act
-    // One browser for every page of the group
-    for (const address of GROUP_PAGES) {
-      const page = await touchScreen.open(address)
-      const areas = await measureHitAreas(page.locator('html'))
-      tooSmall.push(
-        ...areas
-          .filter(({ isEnough }) => !isEnough)
-          .map(({ target }) => `${address}: ${target}`),
-      )
-      await page.close()
-    }
-    await touchScreen.browser.close()
+      // Act
+      // One browser for every page of the group
+      for (const address of GROUP_PAGES) {
+        const page = await touchScreen.open(address)
+        const areas = await measureHitAreas(page.locator('html'))
+        tooSmall.push(
+          ...areas
+            .filter(({ isEnough }) => !isEnough)
+            .map(({ target }) => `${address}: ${target}`),
+        )
+        await page.close()
+      }
+      await touchScreen.browser.close()
 
-    // Assert
-    expect(tooSmall).toEqual([])
-  })
+      // Assert
+      expect(tooSmall).toEqual([])
+    },
+  )
 }
 
 test('the bar opens its Product dropdown on Enter, Tab walks the four destinations, and Escape closes it with the focus back on Product', async ({
@@ -379,31 +381,35 @@ test('the bar stays in view 12 px under the top while the article scrolls under 
   expect(box?.y).toBeLessThanOrEqual(13)
 })
 
-test('on a phone the links fold into a Menu button whose sheet opens on a tap and closes on a choice', async ({
-  baseURL,
-}) => {
-  // Arrange
-  const touchScreen = await startTouchScreen(baseURL, {
-    width: 390,
-    height: 844,
-  })
-  const page = await touchScreen.open(`${BAR_PAGE}?state=closed`)
-  const menu = page.getByRole('button', { name: 'Menu' })
-  const product = page.getByRole('button', { name: 'Product' })
+test(
+  'on a phone the links fold into a Menu button whose sheet opens on a tap and closes on a choice',
+  { tag: '@chromium' },
+  async ({ baseURL }) => {
+    // Arrange
+    const touchScreen = await startTouchScreen(baseURL, {
+      width: 390,
+      height: 844,
+    })
+    const page = await touchScreen.open(`${BAR_PAGE}?state=closed`)
+    const menu = page.getByRole('button', { name: 'Menu' })
+    const product = page.getByRole('button', { name: 'Product' })
 
-  // Act
-  const productShown = await product.isVisible()
-  await menu.tap()
-  const expandedAfterTap = await menu.getAttribute('aria-expanded')
-  await expect(page.getByRole('link', { name: 'Pricing' }).last()).toBeVisible()
-  await page.getByRole('link', { name: 'Pricing' }).last().tap()
+    // Act
+    const productShown = await product.isVisible()
+    await menu.tap()
+    const expandedAfterTap = await menu.getAttribute('aria-expanded')
+    await expect(
+      page.getByRole('link', { name: 'Pricing' }).last(),
+    ).toBeVisible()
+    await page.getByRole('link', { name: 'Pricing' }).last().tap()
 
-  // Assert
-  expect(productShown).toBe(false)
-  expect(expandedAfterTap).toBe('true')
-  await expect(menu).toHaveAttribute('aria-expanded', 'false')
-  await touchScreen.browser.close()
-})
+    // Assert
+    expect(productShown).toBe(false)
+    expect(expandedAfterTap).toBe('true')
+    await expect(menu).toHaveAttribute('aria-expanded', 'false')
+    await touchScreen.browser.close()
+  },
+)
 
 test('the hub opens its drawer from the edge handle by the keyboard, and Escape puts it back with the focus on the handle', async ({
   page,
@@ -521,32 +527,36 @@ test('the search and the genre chips narrow the hub, say so when nothing is left
   ).toHaveValue('')
 })
 
-test('on a phone the drawer is a sheet over the whole hub, the hub is out of reach under it, and Close puts it back with the focus on the handle', async ({
-  baseURL,
-}) => {
-  // Arrange
-  const touchScreen = await startTouchScreen(baseURL, {
-    width: 390,
-    height: 844,
-  })
-  const page = await touchScreen.open(`${DRAWER_PAGE}?state=closed`)
-  const handle = page.getByRole('button', { name: 'Game details' })
-  // Found by its mark: while the sheet is out the hub is inert, and out of the accessibility tree too
-  const hub = page.locator('section[aria-labelledby="hub-title"]')
+test(
+  'on a phone the drawer is a sheet over the whole hub, the hub is out of reach under it, and Close puts it back with the focus on the handle',
+  { tag: '@chromium' },
+  async ({ baseURL }) => {
+    // Arrange
+    const touchScreen = await startTouchScreen(baseURL, {
+      width: 390,
+      height: 844,
+    })
+    const page = await touchScreen.open(`${DRAWER_PAGE}?state=closed`)
+    const handle = page.getByRole('button', { name: 'Game details' })
+    // Found by its mark: while the sheet is out the hub is inert, and out of the accessibility tree too
+    const hub = page.locator('section[aria-labelledby="hub-title"]')
 
-  // Act
-  await handle.tap()
-  await expect(page.getByRole('region', { name: 'Marble Mill' })).toBeVisible()
-  const hubInertWhileOut = await hub.evaluate((element) =>
-    element.hasAttribute('inert'),
-  )
-  const handleBox = await handle.boundingBox()
-  await page.getByRole('button', { name: 'Close' }).tap()
+    // Act
+    await handle.tap()
+    await expect(
+      page.getByRole('region', { name: 'Marble Mill' }),
+    ).toBeVisible()
+    const hubInertWhileOut = await hub.evaluate((element) =>
+      element.hasAttribute('inert'),
+    )
+    const handleBox = await handle.boundingBox()
+    await page.getByRole('button', { name: 'Close' }).tap()
 
-  // Assert
-  expect(hubInertWhileOut).toBe(true)
-  expect(handleBox?.width).toBeGreaterThanOrEqual(32)
-  await expect(handle).toHaveAttribute('aria-expanded', 'false')
-  await expect(hub).not.toHaveAttribute('inert', '')
-  await touchScreen.browser.close()
-})
+    // Assert
+    expect(hubInertWhileOut).toBe(true)
+    expect(handleBox?.width).toBeGreaterThanOrEqual(32)
+    await expect(handle).toHaveAttribute('aria-expanded', 'false')
+    await expect(hub).not.toHaveAttribute('inert', '')
+    await touchScreen.browser.close()
+  },
+)

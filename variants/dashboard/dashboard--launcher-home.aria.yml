@@ -1,0 +1,112 @@
+- navigation "Main":
+  - text: Foldwork Studio suite
+  - searchbox "Search the suite"
+  - list:
+    - listitem:
+      - link "Home":
+        - /url: "#home"
+    - listitem:
+      - button "Apps 3"
+    - listitem:
+      - button "Files"
+    - listitem:
+      - button "Projects 4"
+    - listitem:
+      - button "Learn"
+    - listitem:
+      - button "Community"
+    - listitem:
+      - button "Resources"
+  - link "Settings":
+    - /url: "#settings"
+  - text: Wren Plus
+- main:
+  - button "Hide sidebar" [expanded]
+  - heading "Foldwork Studio" [level=1]
+  - button "Sync status"
+  - button "Messages"
+  - button "Notifications, 5 new"
+  - tablist "Home sections":
+    - tab "Home" [selected]
+    - tab "Apps"
+    - tab "Files"
+    - tab "Projects"
+    - tab "Learn"
+  - button "Install app"
+  - button "New project"
+  - status
+  - tabpanel "Home":
+    - region "Welcome to Foldwork Studio":
+      - paragraph: New season
+      - heading "Welcome to Foldwork Studio" [level=2]
+      - paragraph: One home for the layout, drawing and film tools you use, and for the files they make.
+      - button "Explore plans"
+      - button "Take a tour"
+    - region "Recent apps":
+      - heading "Recent apps" [level=2]
+      - button "View all of Recent apps": View all
+      - list:
+        - listitem:
+          - button "Star Pressroom"
+          - heading "Pressroom" [level=3]
+          - paragraph: Page layout and print proofs
+          - button "Open Pressroom": Open
+        - listitem:
+          - button "Star Inkwell"
+          - heading "Inkwell" [level=3]
+          - paragraph: Drawing and hand lettering
+          - button "Open Inkwell": Open
+        - listitem:
+          - button "Star Reelcut"
+          - heading "Reelcut" [level=3]
+          - paragraph: Cutting short films
+          - button "Open Reelcut": Open
+    - region "Recent files":
+      - heading "Recent files" [level=2]
+      - button "View all of Recent files": View all
+      - list:
+        - listitem:
+          - text: Autumn catalogue Pressroom, 2 hours ago 3
+          - button "Open Autumn catalogue": Open
+        - listitem:
+          - text: Shopfront lettering Inkwell, yesterday 1
+          - button "Open Shopfront lettering": Open
+        - listitem:
+          - text: Harbour teaser Reelcut, 3 days ago 2
+          - button "Open Harbour teaser": Open
+    - region "Active projects":
+      - heading "Active projects" [level=2]
+      - button "View all of Active projects": View all
+      - list:
+        - listitem:
+          - heading "Shopfront redesign" [level=3]
+          - text: Due 15 Jan
+          - paragraph: New signs, windows and lettering for the high street shop
+          - paragraph: 62 per cent done
+        - listitem:
+          - heading "Winter zine" [level=3]
+          - text: Due 2 Feb
+          - paragraph: Sixteen pages of short stories and drawings
+          - paragraph: 28 per cent done
+- region "States":
+  - heading "States" [level=2]
+  - paragraph: "Every look of the launcher home, held still and named. The live screen above is the real thing: star an app, open a group of the navigation, choose a tab or hide the sidebar."
+  - list:
+    - listitem:
+      - heading "Card at rest" [level=3]
+      - paragraph: A tinted tile, a star, the name and a full-width Open button.
+    - listitem:
+      - heading "Card under the pointer" [level=3]
+      - paragraph: A darker edge and a grey ring round the whole card; a touch screen shows none of it.
+    - listitem:
+      - heading "Keyboard focus in the card" [level=3]
+      - paragraph: A near-black ring round the whole card while its star or its Open button has the focus.
+    - listitem:
+      - heading "Star pressed" [level=3]
+      - paragraph: The star is filled and amber, and the toggle says it is pressed.
+    - listitem:
+      - heading "Navigation group open" [level=3]
+      - paragraph: A down chevron and the group's rows on a thin rule under it; the count chip stays at the end.
+    - listitem:
+      - heading "Tab chosen" [level=3]
+      - paragraph: The chosen segment is a raised white tab on the grey track; the others are plain words.

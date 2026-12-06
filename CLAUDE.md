@@ -428,8 +428,9 @@ no-preference`.
   padding is `min(240px, 35vh)` in Firefox alone (`@supports (-moz-appearance: none)`): Firefox reveals a control only
   when none of it lies inside the padded scroller, so the padding must clear the tallest stop (a 224 px scroll area);
   Chromium and WebKit scrolled the page on a Tab for a stop in view with it. A taller stop (a table's region, a phone's
-  screen) sets `html { scroll-padding-block: 64px }` in its own style (`DESIGN.md`, "Specimens"). `AppScreen`'s `main`
-  draws a focus ring, because Firefox makes a scrolling `main` a Tab stop of its own.
+  screen) sets `html { scroll-padding-block: 64px }` in its own style (`DESIGN.md`, "Specimens"). `AppScreen`'s `main` is
+  `tabIndex={-1}`: Firefox makes a scrolling box a Tab stop of its own, which a positioned child of a specimen lies over
+  (the stop shows nothing and is covered), and every control inside the area takes the focus and scrolls into view.
 - The rules of the specimens (`DESIGN.md`, "Specimens: feedback, motion and states") each have a test.
   `specimen-rules.test.ts` reads every static specimen and every specimen source: `:hover` under `(hover: hover)`, a
   held-on `.is-focus` copy that is `inert`, no layout property animated unless the specimen says it is its subject
@@ -519,6 +520,11 @@ no-preference`.
   box, which does not break a long word), so a width is never judged in a desktop window alone. The same spec puts a word
   of 90 characters into each kind of text and eight long tabs into the stage's row, and builds pages that are wrong in
   one way each to prove the measure. The production QA opens its 390px width the same way (`contextOptionsOf`).
+- A test of `tests/site/` that starts a browser by name (`chromium.launch(...)` for a touch screen's Blink settings) carries
+  `{ tag: '@chromium' }`, because each project's job installs its own browser alone and the test would fail in the other four
+  (`Executable doesn't exist`); no tag keeps a test to Firefox or WebKit by name, so a test never launches those: one that
+  needs Firefox's preferences starts the project's own browser (`playwright[browserName].launch(...)`) under `@firefox`. A new
+  tag also goes into the list of `ci-workflows.test.ts`, and `browser-launch-tags.test.ts` fails on a test that lacks it.
 - Use `test`, never `it`. Name each test by observable behaviour. Arrange, Act, Assert, with those three comments.
   Hard-code expected values. Prefer descriptive, repeated setup over shared helpers. Use `toBeVisible()` for what is
   on screen.

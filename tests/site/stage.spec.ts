@@ -298,9 +298,10 @@ test('the stage of an entry with one variant is named after that variant', async
   await page.setViewportSize({ width: 1280, height: 720 })
 
   // Act
-  await page.goto('/atlas/components/modal')
+  // Modal had one variant until #266 gave it three: the Abbreviation entry has the one
+  await page.goto('/atlas/typography/abbreviation')
   const stageView = page.getByRole('group', {
-    name: 'Confirmation',
+    name: 'The short form after the full phrase',
     exact: true,
   })
 
@@ -506,12 +507,13 @@ test('on a phone the accessibility tree fills the stage from its top: the strip 
   await phone.close()
 
   // Assert
-  // How far below the view's top the tree starts, and how much of the view's height it leaves to something else
+  // How far below the view's top the tree starts, and how much of the view's height it leaves to something else; a box
+  // 0.3px off rounds to -0, which `toEqual` tells from 0, so `+ 0` makes it 0
   expect(
     view && treeBox
       ? [
-          Math.round(treeBox.y - view.y),
-          Math.round(view.height - treeBox.height),
+          Math.round(treeBox.y - view.y) + 0,
+          Math.round(view.height - treeBox.height) + 0,
         ]
       : null,
   ).toEqual([0, 0])
