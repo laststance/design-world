@@ -2516,8 +2516,8 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   that leave a member out: a control out of the flow (the pins of a map), in the columns of a masonry wall, in a line of text, or
   in a picture; a box that says it is placed by hand (`data-placed-by-hand`: a remote's pad, a calendar's days, the boxes of a drawing
   with a hole in it, a page drawn with its grid broken on purpose). A grid of five cards or more is the page's own layout of its
-  parts and no set (issue #341 keeps it). The fit spec reads the sets at 342 and 390px as a phone, and at 656, 736, 768 and
-  1280px with a mouse. Test: `tests/site/specimen-fit.spec.ts` (`readLoneChoices`, `readLoneCards`, proved on a page that is wrong
+  parts and no set (issue #341 keeps it). The fit spec reads the sets at 342 and 390px as a phone and with a mouse (the sets alone: a window narrowed to a phone's
+  width has the same page), at 656 and 736px (the stage's frame in a tablet's and a laptop's window) and at 768 and 1280px. Test: `tests/site/specimen-fit.spec.ts` (`readLoneChoices`, `readLoneCards`, proved on a page that is wrong
   in one way each).
 - **A layer that a press opens starts closed over a page that has words, controls or figures of its own** (the visual scan of
   production, `v1-scan-S01-11`, `v1-scan-S02-3`, `v1-scan-S03-4` and `v1-scan-S04-1`; the rule of the menu above, for every layer).
@@ -2548,11 +2548,15 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
 - **A scroll area shows that more lies beyond its edge** (the visual scan of production, `v1-scan-S04-11` and issue #249: 24 regions at
   390px, none with the fade of the blame view). A phone draws no scroll bar until the reader scrolls, so a table that ends flush at a
   column, a box that shows three whole rows and a code block that stops mid-line say nothing of what lies past them. An area gives
-  one of three signs: an item of its own cut by the edge (a column, a row, a card, a tab or a line of a list seen half; a word or a
-  line of code cut through its letters is none), a fade over the edge (a gradient on a box that takes no press, in the area, in
-  its parent or on a pseudo-element of either; `specimens/blame-view/file.html` is the pattern), or a mask. The window's own scroller
-  and a picture are no area. Test: `tests/site/specimen-scroll-cues.spec.ts` opens every specimen page as a phone at 342 and 390px and
-  reads every scroll area (`tests/site/scroll-cues.ts`), proved on a page that is wrong in one way each.
+  one of four signs: an item of its own cut by the edge (a column, a row, a card, a tab or a line of a list seen half; a word or a
+  line of code cut through its letters is none), a scroll shadow (a gradient background that moves with the content,
+  `background-attachment: local`, over gradients that stay with the box: the pattern of the scroll view's `pane-cue`, which shows
+  an edge while more waits past it and covers it once the reader has reached it), a fade over the edge (a gradient on a box that
+  takes no press, in the area, in its parent or on a pseudo-element of either, with end padding as wide as the fade where it
+  covers the last item: `specimens/blame-view/file.html` is the pattern), or a mask. The window's own scroller and a picture are no
+  area. A box whose subject is the lack of a sign (a bar that is hidden, shown beside the box that gives the cue) says so,
+  `data-no-scroll-cue="<why, in 20 characters or more>"`. Test: `tests/site/specimen-scroll-cues.spec.ts` opens every specimen page as a
+  phone at 342 and 390px and reads every scroll area (`tests/site/scroll-cues.ts`), proved on a page that is wrong in one way each.
 - **A specimen's own sentences and labels write the straight marks** (the visual scan of production, finding
   `v1-scan-S04-14`). `DW3102` judges the pages and the variants' files and `site-marks.test.ts` the chrome's code, and a
   specimen is none of them: 45 files wrote "No results for “invoce”", "window’s title bar", "Archive project “Brand
