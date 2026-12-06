@@ -203,7 +203,7 @@ export function CropControls({
         <RadioGroup
           aria-labelledby="ratio-label"
           // Five equal choices stand in one row from their own width (282px) and in one column below, never four and one
-          className={`${BUTTON_ROW_CLASS} [&>*]:basis-[calc((290px_-_100%)*999)] [&>*]:min-w-max [&>*]:shrink`}
+          className={`${BUTTON_ROW_CLASS} [&>*]:basis-[calc((290px_-_100%)*999)] [&>*]:shrink`}
           disabled={isDisabled}
           onValueChange={(next) => {
             // Only a ratio of the list is a choice
