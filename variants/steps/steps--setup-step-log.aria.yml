@@ -1,0 +1,43 @@
+- main:
+  - heading "Setup script step log" [level=1]
+  - region "A run that stops at step three":
+    - heading "A run that stops at step three" [level=2]
+    - paragraph: "Every phase tells itself in the same three lines: a bright start line, a dim line with the reason and the command, and a result line. The dim lines make the bright ones a skeleton to scan while the log scrolls."
+    - group "Setup output":
+      - paragraph: $ alder setup
+      - list:
+        - listitem:
+          - paragraph: "Starting: Checking tools"
+          - paragraph: Making sure the right tool versions are installed.
+          - paragraph: "Running: alder check"
+          - paragraph: "Success: Checking tools"
+        - listitem:
+          - paragraph: "Starting: Installing packages"
+          - paragraph: Fetching the code the project builds on.
+          - paragraph: "Running: alder install"
+          - paragraph: "Success: Installing packages"
+        - listitem:
+          - paragraph: "Starting: Preparing sample data"
+          - paragraph: Loading a small set of made-up records.
+          - paragraph: "Running: alder seed"
+          - paragraph: "Failed: Preparing sample data"
+          - paragraph: The sample server did not answer after 3 tries.
+      - paragraph: Setup stopped at step 3 of 4. Step 4 did not run.
+  - region "While a phase runs":
+    - heading "While a phase runs" [level=2]
+    - paragraph: Between its start line and its result the phase shows a running line, so a long command never looks stuck. It is a still here.
+    - group "A phase that is running":
+      - list:
+        - listitem:
+          - paragraph: "Starting: Building assets"
+          - paragraph: Turning the sources into files to serve.
+          - paragraph: "Running: alder build"
+          - paragraph: "Running: Building assets"
+  - region "Four kinds of line":
+    - heading "Four kinds of line" [level=2]
+    - paragraph: Each line pairs its glyph with a word, so colour is never the only cue.
+    - list:
+      - listitem: Starting A phase begins. Cyan, with a play mark.
+      - listitem: Running The command is working. Amber, with an open ring.
+      - listitem: Success The phase ended well. Green, with a check mark.
+      - listitem: Failed The phase stopped the run. Red, with a cross.

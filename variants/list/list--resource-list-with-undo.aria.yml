@@ -1,0 +1,83 @@
+- navigation "Boards":
+  - list:
+    - listitem:
+      - button "Studio"
+    - listitem:
+      - button "Garden"
+- main:
+  - heading "Studio" [level=1]
+  - button "Add resource"
+  - region "Resources":
+    - region "Reading":
+      - heading "Reading" [level=2]
+      - button "Actions for the section Reading"
+      - list:
+        - listitem:
+          - link "Notes on tide tables Web page":
+            - /url: "#r1"
+          - button "Send Notes on tide tables from Reading to another board"
+          - button "Edit Notes on tide tables in Reading"
+          - button "Remove Notes on tide tables from Reading"
+        - listitem:
+          - link "A short history of signage Document":
+            - /url: "#r2"
+          - button "Send A short history of signage from Reading to another board"
+          - button "Edit A short history of signage in Reading"
+          - button "Remove A short history of signage from Reading"
+        - listitem:
+          - link "Paper weights compared Spreadsheet":
+            - /url: "#r3"
+          - button "Send Paper weights compared from Reading to another board"
+          - button "Edit Paper weights compared in Reading"
+          - button "Remove Paper weights compared from Reading"
+        - listitem:
+          - link "Lettering practice sheet Drawing":
+            - /url: "#r4"
+          - button "Send Lettering practice sheet from Reading to another board"
+          - button "Edit Lettering practice sheet in Reading"
+          - button "Remove Lettering practice sheet from Reading"
+    - region "Tools":
+      - heading "Tools" [level=2]
+      - button "Actions for the section Tools"
+      - list:
+        - listitem:
+          - link "Colour contrast checker Web page":
+            - /url: "#t1"
+          - button "Send Colour contrast checker from Tools to another board"
+          - button "Edit Colour contrast checker in Tools"
+          - button "Remove Colour contrast checker from Tools"
+        - listitem:
+          - link "Print order form Document":
+            - /url: "#t2"
+          - button "Send Print order form from Tools to another board"
+          - button "Edit Print order form in Tools"
+          - button "Remove Print order form from Tools"
+    - region "Archive":
+      - heading "Archive" [level=2]
+      - button "Actions for the section Archive"
+      - paragraph: Nothing in Archive yet. Add a resource, or use the section menu to add a note.
+  - status:
+    - paragraph: A removed row waits here, with Undo, for a few seconds.
+  - status
+- region "States":
+  - heading "States" [level=2]
+  - paragraph: "Every look of the resource list, held still and named. The live screen above is the real thing: point at a row or Tab to it, remove one and press Undo, edit one, open a section's menu or Add resource."
+  - list:
+    - listitem:
+      - heading "Row at rest" [level=3]
+      - paragraph: A tile for its kind, the name and the kind in grey; the three buttons are not drawn until the row is reached.
+    - listitem:
+      - heading "Row under the pointer" [level=3]
+      - paragraph: A faint ground, the three buttons, and a tooltip on the one pointed at that names the list it acts on.
+    - listitem:
+      - heading "Keyboard focus in the row" [level=3]
+      - paragraph: The buttons show as soon as any of them has the focus, and a white ring marks the one that does.
+    - listitem:
+      - heading "Removed, with Undo" [level=3]
+      - paragraph: "No question was asked: the row went at once and a message with Undo stands under the list for eight seconds, longer while it is hovered or focused."
+    - listitem:
+      - heading "Empty section" [level=3]
+      - paragraph: A dashed zone with a sentence, so that a section with nothing in it is still a place.
+    - listitem:
+      - heading "Add resource popover" [level=3]
+      - paragraph: A list of sources at the start and what the chosen one offers at the end, each with its own Add button.

@@ -1306,7 +1306,7 @@ test('once a day the Rebuild workflow asks Vercel for a new production build thr
   expect(scripts['rebuild:daily']).toBe('jiti scripts/daily-rebuild.ts')
 })
 
-test('leaves a tagged test out of the projects that cannot run it, and no test is tagged without a change to this list: only chromium runs a test that needs its DevTools protocol, and neither iphone nor ipad one of the layout for a mouse and a keyboard', () => {
+test('leaves a tagged test out of the projects that cannot run it, and no test is tagged without a change to this list: only chromium runs a test that needs its DevTools protocol, only firefox one that needs its preferences, and neither iphone nor ipad one of the layout for a mouse and a keyboard', () => {
   // Arrange
   const projects = playwrightConfig.projects ?? []
   const specFolder = new URL('./tests/site/', import.meta.url)
@@ -1331,11 +1331,11 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
 
   // Assert
   expect(leftOutBy).toEqual({
-    chromium: '',
+    chromium: '/@firefox/u',
     firefox: '/@chromium/u',
-    webkit: '/@chromium/u',
-    iphone: '/@chromium|@desktop/u',
-    ipad: '/@chromium|@desktop/u',
+    webkit: '/@chromium|@firefox/u',
+    iphone: '/@chromium|@firefox|@desktop/u',
+    ipad: '/@chromium|@firefox|@desktop/u',
   })
   expect(taggedIn).toEqual({
     'accordion-meter-menu-bar.spec.ts': ['@desktop', '@desktop', '@desktop'],
@@ -1365,8 +1365,10 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
       '@desktop',
       '@desktop',
     ],
+    'buttons-specimens.spec.ts': Array.from({ length: 2 }, () => '@chromium'),
     'data-grid.spec.ts': ['@desktop', '@chromium'],
     'data-table.spec.ts': ['@desktop'],
+    'dialogs-specimens.spec.ts': Array.from({ length: 7 }, () => '@chromium'),
     'drawer-specimens.spec.ts': ['@desktop'],
     'entry-decisions.spec.ts': ['@desktop'],
     'entry-layout.spec.ts': ['@desktop'],
@@ -1379,7 +1381,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
       '@desktop',
       '@chromium',
       '@chromium',
-      '@chromium',
+      '@firefox',
       '@desktop',
       '@desktop',
       '@chromium',
@@ -1391,6 +1393,11 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
       '@desktop',
       '@chromium',
     ],
+    'forms-specimens.spec.ts': Array.from({ length: 3 }, () => '@chromium'),
+    'found-confirmation.spec.ts': Array.from({ length: 3 }, () => '@chromium'),
+    'found-cookie.spec.ts': Array.from({ length: 2 }, () => '@chromium'),
+    'found-devtools.spec.ts': Array.from({ length: 3 }, () => '@chromium'),
+    'found-landing.spec.ts': Array.from({ length: 3 }, () => '@chromium'),
     'header-clearance.spec.ts': ['@desktop', '@desktop'],
     'header.spec.ts': ['@chromium', '@desktop', '@desktop'],
     'hide-on-scroll-header.spec.ts': ['@chromium', '@chromium'],
@@ -1409,6 +1416,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
       '@chromium',
     ],
     'kanban-board.spec.ts': ['@desktop', '@chromium', '@chromium', '@chromium'],
+    'lists-specimens.spec.ts': Array.from({ length: 7 }, () => '@chromium'),
     'menus-specimens.spec.ts': Array.from({ length: 5 }, () => '@chromium'),
     'motion.spec.ts': ['@chromium'],
     'mui-layouts-columns.spec.ts': ['@chromium', '@chromium'],

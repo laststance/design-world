@@ -118,25 +118,27 @@ for (const address of PAGES) {
     })
   }
 
-  test(`${address} gives every control a 44 px target on a touch screen`, async ({
-    baseURL,
-  }) => {
-    // Arrange
-    const phone = await openOnPhone(baseURL, address)
+  test(
+    `${address} gives every control a 44 px target on a touch screen`,
+    { tag: '@chromium' },
+    async ({ baseURL }) => {
+      // Arrange
+      const phone = await openOnPhone(baseURL, address)
 
-    // Act
-    const areas = await measureHitAreas(phone.page.locator('html'))
+      // Act
+      const areas = await measureHitAreas(phone.page.locator('html'))
 
-    // Assert
-    expect(areas.filter(({ isEnough }) => !isEnough)).toEqual([])
-    expect(
-      Math.min(
-        FINGER_PX,
-        ...areas.map(({ hit }) => Math.min(hit.width, hit.height)),
-      ),
-    ).toBe(FINGER_PX)
-    await phone.close()
-  })
+      // Assert
+      expect(areas.filter(({ isEnough }) => !isEnough)).toEqual([])
+      expect(
+        Math.min(
+          FINGER_PX,
+          ...areas.map(({ hit }) => Math.min(hit.width, hit.height)),
+        ),
+      ).toBe(FINGER_PX)
+      await phone.close()
+    },
+  )
 
   test(`${address} draws a focus mark on every control the keyboard reaches`, async ({
     page,
@@ -251,22 +253,24 @@ test.describe('the receipt step, Paid next step pending', () => {
     ).toBeFocused()
   })
 
-  test('on a touch screen a tap on the ready button opens the receipt', async ({
-    baseURL,
-  }) => {
-    // Arrange
-    const phone = await openOnPhone(baseURL, `${PENDING_PAGE}?state=closed`)
-    const { page } = phone
+  test(
+    'on a touch screen a tap on the ready button opens the receipt',
+    { tag: '@chromium' },
+    async ({ baseURL }) => {
+      // Arrange
+      const phone = await openOnPhone(baseURL, `${PENDING_PAGE}?state=closed`)
+      const { page } = phone
 
-    // Act
-    await page.getByRole('button', { name: 'Open your receipt' }).tap()
+      // Act
+      await page.getByRole('button', { name: 'Open your receipt' }).tap()
 
-    // Assert
-    await expect(page.getByRole('status').last()).toHaveText(
-      'A real page opens the receipt here.',
-    )
-    await phone.close()
-  })
+      // Assert
+      await expect(page.getByRole('status').last()).toHaveText(
+        'A real page opens the receipt here.',
+      )
+      await phone.close()
+    },
+  )
 })
 
 test.describe('the download page with a demo loop', () => {
@@ -350,20 +354,22 @@ test.describe('the download page with a demo loop', () => {
     expect(new URL(page.url()).hash).toBe('')
   })
 
-  test('on a touch screen a tap on the control pauses the demo', async ({
-    baseURL,
-  }) => {
-    // Arrange
-    const phone = await openOnPhone(baseURL, DEMO_PAGE)
-    const { page } = phone
+  test(
+    'on a touch screen a tap on the control pauses the demo',
+    { tag: '@chromium' },
+    async ({ baseURL }) => {
+      // Arrange
+      const phone = await openOnPhone(baseURL, DEMO_PAGE)
+      const { page } = phone
 
-    // Act
-    await page.getByRole('button', { name: 'Pause the demo' }).tap()
+      // Act
+      await page.getByRole('button', { name: 'Pause the demo' }).tap()
 
-    // Assert
-    await expect(
-      page.getByRole('button', { name: 'Play the demo' }),
-    ).toBeVisible()
-    await phone.close()
-  })
+      // Assert
+      await expect(
+        page.getByRole('button', { name: 'Play the demo' }),
+      ).toBeVisible()
+      await phone.close()
+    },
+  )
 })

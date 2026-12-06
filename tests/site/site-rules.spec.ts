@@ -845,22 +845,36 @@ for (const part of pagesInParts(SITE_PAGES)) {
     // The test opens the home page for the list to hold each page to, and then each page of its part
     test.setTimeout(MS_PER_PAGE * (part.addresses.length + 1))
     await openWhole(page, '/')
-    // The links of the tree, in order, and not the entries of an open group: every group of the tree is a disclosure, which
-    // holds the page on screen and so shows its entries, while its own page ("Overview of ...") stands in every page
-    const treeLinksOf = async (): Promise<string[]> =>
-      page
-        .locator(`${PAGE_TREE_SELECTOR} a[href]`)
-        .evaluateAll((links) =>
-          links
-            .filter(
-              (link) =>
-                link.closest('details[open]') === null ||
-                (link.getAttribute('aria-label') ?? '').startsWith(
-                  'Overview of ',
-                ),
-            )
-            .map((link) => link.getAttribute('href') ?? ''),
-        )
+    // The links of the tree, in order, each with the group it stands in, and told apart by whether it is an entry of an
+    // open group: every group of the tree is a disclosure, which holds the page on screen and so shows its entries, while
+    // its own page ("Overview of ...") stands in every page. A group with no page of its own (About) has all its links in
+    // home's tree, where it is closed
+    const treeLinksOf = async (): Promise<
+      {
+        href: string
+        group: string
+        isOverview: boolean
+        isEntryOfOpenGroup: boolean
+      }[]
+    > =>
+      page.locator(`${PAGE_TREE_SELECTOR} a[href]`).evaluateAll((links) =>
+        links.map((link) => {
+          const isOverview = (link.getAttribute('aria-label') ?? '').startsWith(
+            'Overview of ',
+          )
+          return {
+            href: link.getAttribute('href') ?? '',
+            group:
+              link
+                .closest('details')
+                ?.querySelector('summary')
+                ?.textContent?.trim() ?? '',
+            isOverview,
+            isEntryOfOpenGroup:
+              link.closest('details[open]') !== null && !isOverview,
+          }
+        }),
+      )
     const homeTree = await treeLinksOf()
     const pagesWithAnotherTree: string[] = []
 
@@ -868,16 +882,31 @@ for (const part of pagesInParts(SITE_PAGES)) {
     for (const address of part.addresses) {
       await openWhole(page, address)
       const tree = await treeLinksOf()
+      const openGroups = new Set(
+        tree
+          .filter(({ isEntryOfOpenGroup }) => isEntryOfOpenGroup)
+          .map(({ group }) => group),
+      )
+      const linksOfPage = tree
+        .filter(({ isEntryOfOpenGroup }) => !isEntryOfOpenGroup)
+        .map(({ href }) => href)
+      // Home's links, but the entries of the group the page is in, which home shows where that group is closed
+      const linksOfHome = homeTree
+        .filter(
+          ({ group, isOverview, isEntryOfOpenGroup }) =>
+            !isEntryOfOpenGroup && (isOverview || !openGroups.has(group)),
+        )
+        .map(({ href }) => href)
       // The links of a page's tree, in order, are the home page's
-      if (tree.join(' ') !== homeTree.join(' ')) {
+      if (linksOfPage.join(' ') !== linksOfHome.join(' ')) {
         pagesWithAnotherTree.push(address)
       }
     }
 
     // Assert
     // The areas' own pages are in the home page's tree though no area is open there
-    expect(homeTree).toContain('/atlas/components')
-    expect(homeTree).toContain('/licence')
+    expect(homeTree.map(({ href }) => href)).toContain('/atlas/components')
+    expect(homeTree.map(({ href }) => href)).toContain('/licence')
     expect(pagesWithAnotherTree).toEqual([])
   })
 }

@@ -1,0 +1,35 @@
+- main:
+  - navigation "Sections":
+    - list:
+      - listitem:
+        - button "Guides"
+      - listitem:
+        - button "Journal"
+      - listitem:
+        - button "Plots"
+  - search:
+    - searchbox "Search the guides": se
+    - button "Close search"
+  - list "Results":
+    - listitem:
+      - button "Seed storage Guides"
+    - listitem:
+      - button "Seasonal checklist Guides"
+  - heading "Guides" [level=1]
+  - status: 2 pages match se.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Each look the header takes, held still. The live header above is the real thing.
+    - list:
+      - listitem:
+        - heading "Collapsed pill" [level=3]
+        - paragraph: The field rests as a small grey pill at the right end of the header. On a phone it is an icon.
+      - listitem:
+        - heading "Grown with the caret" [level=3]
+        - paragraph: A press grows the pill leftwards over the tabs in 200 ms and turns it white and raised. Reduced motion skips the movement.
+      - listitem:
+        - heading "Typing, results start below" [level=3]
+        - paragraph: Matches hang under the bar from a rule at its foot. They cover the page, so nothing under the pointer moves.
+      - listitem:
+        - heading "Collapsed again" [level=3]
+        - paragraph: Escape, the Close button, a chosen result, or the focus leaving an empty bar, shrinks it back. Focus returns to the pill.

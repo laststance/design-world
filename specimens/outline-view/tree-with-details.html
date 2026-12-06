@@ -982,6 +982,14 @@
     border-radius: 10px;
     background: #101010;
   }
+  /* The first and the last row take the corners that the list clips (its 10px less its 1px edge), so that a corner the
+     list cuts away is the row's own: a press at it is the row's, where Firefox gives the clipped corner to the list */
+  .sp .mini li:first-child > .row {
+    border-radius: 9px 9px 0 0;
+  }
+  .sp .mini li:last-child > .row {
+    border-radius: 0 0 9px 9px;
+  }
 
   /* The org chart: boxes joined by lines, in a region that scrolls sideways */
   .sp .orgwrap {

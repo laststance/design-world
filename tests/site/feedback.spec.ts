@@ -112,6 +112,17 @@ for (const motion of ['no-preference', 'reduce'] as const) {
       await waitForArrivalToEnd(page)
       const control = find(page)
       await control.scrollIntoViewIfNeeded()
+      // Firefox sends the click of a press that ends away from a row of the page tree to that row, which would take the page
+      // to the row's address: the test lets go of a press and clicks nothing, so a click is called off whichever control gets it
+      await page.evaluate(() => {
+        document.addEventListener(
+          'click',
+          (event) => {
+            event.preventDefault()
+          },
+          true,
+        )
+      })
       // A link that the pointer leaves with the button down is dragged by the browser, and Firefox keeps its press (`:active`)
       // until the drag ends, which a script's release does not do: the test lets go of a press, not of a drag
       await control.evaluate((element) => {

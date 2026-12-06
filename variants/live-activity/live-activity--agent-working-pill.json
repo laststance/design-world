@@ -1,0 +1,14 @@
+{
+  "id": "live-activity--agent-working-pill",
+  "entry": "live-activity",
+  "title": "Agent working pill",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A band of light and a growing run of dots make a pill look alive without changing its width, while the stop button stays on the pill in one place.",
+  "platform": "desktop",
+  "movesByItself": true,
+  "stillState": "closed",
+  "specimen": "live-activity/WorkingPill.tsx",
+  "sourceHash": "f4915910106cd3c3a34e7d1327e57dc73bf83a7d5ceeab4f3d1be20058850dfa"
+}

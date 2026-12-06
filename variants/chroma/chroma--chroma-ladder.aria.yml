@@ -19,7 +19,7 @@
     - listitem: C 0.12 Clear
     - listitem: C 0.16 Vivid
     - listitem: "C 0.37 Beyond sRGB: paints C 0.20"
-  - paragraph: "Every swatch has the same lightness (0.7) and hue, and only chroma changes. Up to 0.16 each swatch is painted at the chroma it names. The last asks for 0.37, more than an sRGB screen can show at this lightness and hue, so the browser paints another colour: Chromium, Firefox and WebKit clip each channel, which lowers the chroma (the number under the swatch is what it paints) and also moves the hue."
+  - paragraph: "Every swatch has the same lightness (0.7) and hue, and only chroma changes. Up to 0.16 each swatch is painted at the chroma it names. The last asks for 0.37, more than an sRGB screen can show at this lightness and hue, so the browser paints another colour: all three browser engines measured clip each channel, which lowers the chroma (the number under the swatch is what it paints) and also moves the hue."
   - heading "Fixed chroma" [level=2]
   - list:
     - listitem: L 0.40 C 0.10

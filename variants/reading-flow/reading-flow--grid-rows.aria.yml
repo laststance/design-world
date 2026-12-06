@@ -23,7 +23,7 @@
     - text: . With the box ticked, Tab follows the picture row by row.
   - heading "Support and limits" [level=2]
   - paragraph:
-    - text: "Support differs by browser: Chromium-based browsers had it first, and the table on MDN says where else it works. Write the source in a sensible order first, and treat"
+    - text: "Support differs by browser: one family of browsers had it first, and the support table in the web documentation says where else it works. Write the source in a sensible order first, and treat"
     - code: reading-flow
     - text: as an addition.
   - list:

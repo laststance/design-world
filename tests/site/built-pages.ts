@@ -64,27 +64,39 @@ export function builtAddresses(ending: '.html' | '.json' | '.md'): string[] {
  * Splits the build's pages into the parts that the tests of a rule of every page take: one test opens one part, so a
  * rule of every page is as many tests as the build has parts, and they run side by side.
  *
+ * The parts hold the same number of pages, give or take one, and ten at the most. A part that took ten pages and left the
+ * rest to the last one made a part of one page whenever the build had 1071 pages: its test had the time of one page
+ * (`MS_PER_PAGE`), which the load of a page and the rule's own work in Firefox did not fit, though the same pages fit in a
+ * part of ten, where one slow page gives its time to the others.
+ *
  * The specs of the rules that stand on every page call it as they are read, once for each rule.
  *
  * @param addresses - The pages the rule reads, in the build's order.
- * @returns The parts in that order, each with the name its test bears and its ten pages (the last part has the rest).
+ * @returns The parts in that order, each with the name its test bears and its pages.
  *
  * @example
  * ```ts
  * pagesInParts(builtAddresses('.html'))[1] // => { name: 'pages 11 to 20 of 284', addresses: ['/atlas/…', …] }
+ * pagesInParts(oneAndTenPages).map(({ addresses }) => addresses.length) // => [6, 5] and no part of one page
  * ```
  */
 export function pagesInParts(
   addresses: readonly string[],
 ): { readonly name: string; readonly addresses: readonly string[] }[] {
+  const partCount = Math.ceil(addresses.length / PAGES_PER_PART)
+  const smallestPart = Math.floor(addresses.length / partCount)
+  const partsOfOneMore = addresses.length % partCount
   const parts: { name: string; addresses: readonly string[] }[] = []
-  // Each part takes the next ten pages; the last one takes what is left
-  for (let first = 0; first < addresses.length; first += PAGES_PER_PART) {
-    const part = addresses.slice(first, first + PAGES_PER_PART)
+  let first = 0
+  // Each part takes the smallest size, and the first ones one page more, until the pages are dealt
+  for (let index = 0; index < partCount; index += 1) {
+    const size = smallestPart + (index < partsOfOneMore ? 1 : 0)
+    const part = addresses.slice(first, first + size)
     parts.push({
       name: `pages ${String(first + 1)} to ${String(first + part.length)} of ${String(addresses.length)}`,
       addresses: part,
     })
+    first += size
   }
   return parts
 }
