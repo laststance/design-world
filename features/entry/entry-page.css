@@ -210,6 +210,13 @@
   max-width: var(--measure);
 }
 
+/* A list of link rows inside a section (a pick's "In the Atlas") has no rule above it: the section's head draws one under
+   its heading, and a second 24px under it was a double rule. The list still reaches 12px past the text at each side. */
+.entry-page[data-entry-page] .link-rows {
+  margin-top: 0;
+  border-top: 0;
+}
+
 /* The last row above the pager has no rule of its own: the pager draws one. */
 [data-entry-page] > section:last-child li:last-child {
   border-bottom: 0;
@@ -1041,13 +1048,25 @@
 /* On a touch screen a pill is a 44px target by the pill's own rule (theme.css); these links are made one here (the
    near entries are rows, each a target by its stretched link). */
 @media (any-pointer: coarse) {
-  .entry-page[data-entry-page] .entry-variant h3 a,
-  .entry-page[data-entry-page] .entry-source-title {
+  .entry-page[data-entry-page] .entry-variant h3 a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
     /* A link of one short word ("1 more", "Serif") is as wide as it is high */
     min-width: 44px;
+  }
+
+  /* A source's title is words that wrap, with its arrow after the last of them, so it is a block of text and no flex box:
+     a flex box makes the arrow a second item, which stood alone at the row's end between two lines of a wrapped title and
+     touched the last letter of a short one. Its padding and its minimum height make it 44px high; it is as wide as its words, or
+     as the column when they wrap. */
+  .entry-page[data-entry-page] .entry-source-title {
+    display: block;
+    width: fit-content;
+    min-width: 44px;
+    max-width: 100%;
+    min-height: 44px;
+    padding-block: var(--space-10);
   }
 }
 

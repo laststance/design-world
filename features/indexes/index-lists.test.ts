@@ -4,6 +4,7 @@ import { buildCatalog } from '../../lib/catalog.ts'
 import type { ContentFile } from '../../lib/catalog.ts'
 
 import {
+  addressParts,
   areaEntryLinks,
   areaListLead,
   areaNamed,
@@ -382,4 +383,34 @@ test('links no A to Z index while the site has no entry, so that the Atlas never
 
   // Assert
   expect(link).toBeNull()
+})
+
+test('cuts an address after each slash, so that a line breaks between folders and keeps the file name whole', () => {
+  // Arrange
+  const address = '/api/docs/pages/atlas/components/drawer.json'
+
+  // Act
+  const parts = addressParts(address)
+
+  // Assert
+  expect(parts).toEqual([
+    '/',
+    'api/',
+    'docs/',
+    'pages/',
+    'atlas/',
+    'components/',
+    'drawer.json',
+  ])
+})
+
+test('an address with no slash is one part, and an address that ends in a slash has no empty part', () => {
+  // Arrange
+  const addresses = ['llms.txt', '/atlas/']
+
+  // Act
+  const parts = addresses.map(addressParts)
+
+  // Assert
+  expect(parts).toEqual([['llms.txt'], ['/', 'atlas/']])
 })

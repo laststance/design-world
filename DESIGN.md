@@ -198,6 +198,10 @@ and not a list of every row on every page (the review's C1: 788 links in a page,
   FD2). A name answers a hovering pointer with the shade of a row (`--s2`, opaque), and the row or name that has the
   keyboard stands above the names (`z-index` 3 over their 2 and 1), so that its double ring, which reaches 6px past the
   row, is whole above and below even where the row is the first under a name and the last above the next.
+- **The reader's row shows its name whole.** The row of the page on screen is heavier (600), a pixel or two wider than the
+  same name at the regular weight of the rows around it, and Blume's `truncate` ended "Recognition rather than recall"
+  in an ellipsis on its own page, where every other page shows it whole. The reader's own row is never cut: a name wider
+  than the row goes on to a second line (`components/page-tree.css`; `tests/site/frame-fit.spec.ts`).
 - **The reader's row is in view.** When a page loads, after a change of page and each time the menu opens, the tree
   scrolls to the page's own row and puts it in the middle of what the stuck names leave, unless it is in view already
   (`scrollTopToReveal`). In the sidebar Blume's own script centres the row first; this moves it only where it lies
@@ -216,7 +220,7 @@ and not a list of every row on every page (the review's C1: 788 links in a page,
   that stand loose at the root and belong to the About section (Principles, For agents, the Changelog and the Licence,
   in the footer's order) are filed in a group "About", the last section, closed unless the page is in it; the home
   page has no row (the top bar's name is its link, and it is no About page). A page that is none of those stays above
-  the groups, where Blume puts it. Blume's pager and breadcrumbs keep Blume's own tree. The tree is rendered through
+  the groups, where Blume puts it. Blume's breadcrumbs keep Blume's own tree; the pager does not ("The pager", below). The tree is rendered through
   `components/SiteNavTree.astro`, the one import of Blume's `NavTree`, as the layout's `Sidebar` part and inside the
   menu.
 - **Proof.** `tests/site/page-tree.spec.ts` reads the built tree: the rows a page carries, the order of the sections and of
@@ -455,10 +459,16 @@ text on it) over its title and one meta line (kind, day, number of pieces); the 
   (the doc title step, the heading 2 step from 64rem), the sentence (17px, at most 640px wide), the day and the number of
   pieces, entries and sources in one line (14px, the third grey), then "Copy page" and "Report a problem".
 - **The pills** are the site's pills (`pill`), one for each section of the article and one each for "In the Atlas" and
-  "Read". From 40rem the row floats 12px under the top bar; below it the row stands where it is.
+  "Read", in the section track ("Patterns", "Section track"): one capsule on the third surface, which never wraps. From
+  40rem the track floats 12px under the top bar; below it the track stands where it is. A window too narrow for every
+  pill scrolls the track inside itself.
 - **The article** is one column 680px wide in the middle of the body. A piece is as wide as the body: a panel (the stage's
   corners, the second surface) with the piece in it, and under it the piece's number, its title (the sub-heading step)
   and "Try:" with the sentence that asks the reader to try it. A second-level heading comes before every piece.
+- **What comes after the article stands in its column.** "In the Atlas" and "Read" (their headings, rules and rows) are
+  680px wide in the middle of the body, where the article's words are: at 1280px they started at the body's edge, 250px
+  to the left of the words they follow (the scan's `v1-scan-P03-13`). "Keep looking" is a grid of tiles, as wide as the
+  body, as a piece is.
 - **A piece** is made of the site's own parts: the pill for a button, the focus mark of the page, 16px for a sentence, 13px
   or more for a label, a 44px target on a touch screen. A state that is on or pressed shows a check and a ring, never the
   shade alone. A piece that moves does it only for a reader who has not asked for less motion, and for one who has it
@@ -526,7 +536,9 @@ same tag (`<HomePage />`, `<AtlasAreas />`), so that the copy and the page canno
 - **The opening** holds, from the top: where the page has a section to name, the eyebrow ("Atlas"; 14px, the second grey);
   the page's one headline (the doc title step, the display step from 64rem, at most 880px wide); one sentence (17px, the
   second grey, at the measure, balanced with `text-wrap: balance` so that no last line is a word or two: a centred lead is
-  always balanced); a line of facts (14px, the third grey, a dot between facts); the search field, where the page has
+  always balanced); a line of facts (14px, the third grey, a dot between facts, and no dot at either end of a line: four
+  facts or more stand one to a line below 40rem and have no dot, since a centred line that wraps would start its second
+  line with one; `tests/site/frame-fit.spec.ts`); the search field, where the page has
   one; and the page's actions, pills 12px apart in a row in the middle, **one white pill at most**.
 - **The search field** (`features/page-opening/SearchField.astro`, shared by the home page and the "Page not found" page):
   a button in the shape of a field that says what the search dialog's own field says and opens that dialog, by the mouse,
@@ -1398,12 +1410,88 @@ press, and keeps the page's double ring on its title's words, so that focus and 
   apart: the list's rule stands above each column's first row, and every row keeps the rule under it. A phone has one.
 - Under the pointer or the keyboard the row lifts, as "Focus and motion" says: a lighter shade with a ring, an arrow at
   its end, a rise of 3px. All of it only under `prefers-reduced-motion: no-preference`.
+- A list that stands inside a section of an entry-page kind (a pick's "In the Atlas") has no rule above it and no margin:
+  the section's head draws the one rule under its heading, and a second 24px under it was a double (the scan's
+  `v1-scan-P03-9`). The list still reaches 12px past the text.
+- A row's title that is an address ("/api/docs/pages/atlas/components/drawer.json", on "For agents") is cut after each
+  slash (`addressParts` of `features/indexes/index-lists.ts`, `titleParts` of a row, a `<wbr>` after each part), so that a
+  line breaks between folders and keeps the file name whole, where it broke "drawer.j" over "son".
+- A row gives each kind of fact a line of its own (a gallery's kind is its note, its site the line of meta under it),
+  never two joined by a dot in one line: a dot that a phone's line began or ended with was a fault.
 - Words that lead into the list carry the class `list-lead`, which has them arrive before the rows, and show only while
   the list has rows; they are one paragraph, never two blocks (the home page's: "Choose an area to find a pattern. On an
   entry page, read what the thing is used for and its checks."). An empty list reads "Nothing is published yet." (see "Rules").
 - Only the words of the title carry the name that the page they open shares (`lib/shared-transitions.ts`), never the
   link, which takes a press while they move. A row whose page takes no title from it carries none: the home page's rows
   of areas ("Focus and motion").
+
+### The pager
+
+Used by: every documentation page, an entry, a decision, a pick, an exhibition, a system and the pages of About
+(`components/SitePagination.astro`, `components/site-pagination.ts`, `theme.css`). Blume draws it; the site gives it the
+two pages and the rules below.
+
+- **It follows the page tree.** Next is the row under the one the reader is on, in the order of the tree the reader sees
+  ("The page tree": the sections in the top bar's order, a group's own page before its rows, About last: Principles, For
+  agents, the Changelog, the Licence). Blume's own order lists the pages that stand loose at the root above every group
+  and sorts the groups by name, so that Next on the Licence led back up to Principles and Previous on the Galleries page
+  led to the last exhibition (the scan's `v1-scan-P03-2`, `v1-scan-P01-7`). The home page, which the tree has no row for,
+  stands first. A page the tree does not hold keeps what Blume found for it. `components/site-pagination.test.ts` holds
+  the order; `tests/site/pager.spec.ts` walks Next through the built About group.
+- **A title is read whole.** It is 17px, wraps in as many lines as it needs, and is never ended in an ellipsis (Blume's
+  `truncate` from 48rem cut "Liquid Glass, taken apart layer …") and never broken inside a word: below 40rem the two
+  cards stand one above the other, each the whole row, the page before above the page after, where two half-width cards
+  left a title 105px at 390 and broke "Complement" over "ary colors" (the scan's `v1-scan-P01-3`, `v1-scan-P03-1`). A
+  word wider than the whole card breaks where it must. A pager with one card has no empty half.
+- **The arrows keep their 16px.** A long title never squeezes them.
+- Proof: `tests/site/pager.spec.ts` reads every title's lines at 390, 768 and 1280px; `tests/site/entry-layout.spec.ts`
+  holds the arrows and the right edge.
+
+### Section track
+
+Used by: the system page's navigation (`features/system/SystemPage.astro`) and an exhibition's pills
+(`features/exhibition/ExhibitionPage.astro`), through the classes `section-nav` (the wrapper, as wide as the page, which
+takes no press where the track is not) and `section-track` (`theme.css`).
+
+- The pills of a page's sections stand in one capsule: a 1px `--line-2` border, the panel radius (`--r-panel`), the third
+  surface (`--s3`), 6px of padding, the pills 2px apart. While the track floats over the page nothing of the page shows
+  between the pills: loose pills 8px apart let the article's words and drawings show through (the scan's
+  `v1-scan-P03-3`).
+- It is one row at every width. A window too narrow for every pill scrolls the track inside itself, as the stage's tabs
+  scroll: a row of pills that wrapped took a second row from 640 to 1023px and left "Read" alone on it.
+- A pill of the track has no ground until the pointer is on it (`--s4`), and its words are the second grey.
+- The page says where the track sticks (`top` under the top bar and `z-index`); the track says nothing of it.
+- Proof: `tests/site/frame-fit.spec.ts` counts the rows of the pills of the three exhibitions and the eight systems at
+  390, 640, 768, 1023 and 1280px, and reads the track's ground.
+
+### Equal cards
+
+Used by: the principles and the tokens of a system page (`features/system/card-columns.ts`, `system-page.css`).
+
+- A set of cards that are equal in size never leaves one card alone on the last row (liquid-glass's five principles
+  stood four and one at 1280px, and two, two and one at 768px). The columns come from the number of cards (`columnsFor`,
+  `cardColumnsStyle`), with one column below 40rem and the most columns that the window holds from 40, 48, 64 and 78rem
+  (2, 3, 4 and 5): a count that divides the number of cards where there is one (four cards: two by two, or four across;
+  eight: two or four), else the largest count that leaves at least two cards in the last row (five cards: three and two,
+  or five across), else one column (three cards where only two fit).
+- Proof: `features/system/card-columns.test.ts` holds the counts, `tests/site/frame-fit.spec.ts` measures the rows of every
+  system page at 390, 768 and 1280px.
+
+### The foot of a page
+
+Used by: every page that a list of rows ends (an area's index, the licence, the Galleries page, the Changelog) and every
+page that has no headings.
+
+- **One rule stands between the page and the pager, and it is the pager's.** The last row of a list that ends the page
+  has no rule under it, as the last row of an entry page's last section has none (`theme.css`, the Changelog's own
+  rule for the last version that is not hidden by its filter). Before, a list's last rule and the pager's stood 48px
+  apart (the scan's `v1-scan-P03-8`, `v1-scan-P02-3`, "A12" again).
+- **The actions at the end of a page that has no headings** (below 1280px, in the mount at the page's end:
+  `components/PageActionsMount.astro`) stand as the rail's do, in the page's own column: a row of "Copy page" with no
+  rule above it. Blume draws a rule and padding round that block for the dropdown it usually rides in, which made three
+  rules in a row with a full-width row between them and 56px of nothing (the scan's `v1-scan-P02-3`).
+- Proof: `tests/site/page-foot.spec.ts` counts the rules between the last row and the pager of the five area indexes,
+  the licence, the Galleries page and the Changelog at 390, 768 and 1280px.
 
 ### Section head with its count
 
@@ -1556,9 +1644,16 @@ second size for reading (16px next to 17px read as a mistake, not as a rank): th
 13, 14, 17, 20, 22, 26 and 40px, and `tests/site/entry-layout.spec.ts` fails on another. The compact 16px step is
 for Geist Mono: the accessibility tree and code.
 Code inside a sentence is text to read as well: Geist Mono at the compact 16px step, never the 0.875em of the words
-around it that Blume gives it.
+around it that Blume gives it. It is one unit too: a name in code moves to the next line whole and breaks inside only where
+it is wider than the line (`display: inline-block`, with the tighter line height of code so that its box does not make
+the line higher), where a name with hyphens broke at one ("/make-interfaces-feel-" over "better" on the Changelog at
+1280px, the scan's `v1-scan-P03-12`). A table's cell is left out: an auto-sized column would shrink to one letter.
 The 14px step is for labels, controls and meta lines only; nothing goes below 13px.
-Words break into lines the way `text-wrap` says: a heading is balanced, and a block of words (a paragraph, a list item
+Words break into lines the way `text-wrap` says: a heading is balanced, except the page's headline (`h1`), which is set
+with the plain `wrap`: balancing the lines of a name with a hyphen in it broke it at the hyphen ("Hide-on-" over "scroll
+header", the scan's `v1-scan-P03-12`), and WebKit's `pretty` does the same, where the plain wrap keeps "Hide-on-scroll"
+whole whenever it fits, in the three engines. A name never breaks at a hyphen while it fits (`tests/site/frame-fit.spec.ts`:
+the headlines of Hide-on-scroll header and Aesthetic-usability effect, and the Changelog's command names). A block of words (a paragraph, a list item
 of an entry page, a definition, a table cell, a caption) is set with `pretty`, so that none ends on one word alone
 (`feedback-rules.test.ts` fails when a documentation page or an entry page leaves one of them out). A short note of
 two or three lines in a panel (the advice of the search dialog's miss state) is balanced instead, which Firefox draws
@@ -1722,8 +1817,12 @@ narrower than the measure.
 
 No page is wider than its window on a phone, measured as a phone: a window 390px wide with a touch screen (`isMobile`
 and `hasTouch`, which gives a coarse pointer). A desktop window of the same width has a fine pointer and hides a fault
-that only a coarse one shows: under `any-pointer: coarse` the links that are made 44px targets (a source's title, a
-variant's name) are `display: inline-flex`, and a flex box does not break a long word that a line of text would.
+that only a coarse one shows: under `any-pointer: coarse` the links that are made 44px targets (a variant's name) are
+`display: inline-flex`, and a flex box does not break a long word that a line of text would. A source's title is no flex
+box: it is a block of text as wide as its words (or as the column when they wrap), 44px high by its padding and its
+minimum height, with its arrow after the last word (a no-break space holds the two together). As a flex box it made the
+arrow a second item, which stood at the row's end between two lines of a wrapped title and touched the last letter of a
+short one (the scan's `v1-scan-P02-2`, 66 pages; `tests/site/frame-fit.spec.ts`).
 
 - **A long word breaks where it must.** The text that sources, entries and writers give a page (a source's title, a
   publisher, a name, an other name, a near entry, a variant's name, a check, what a thing is used for, a page's title,

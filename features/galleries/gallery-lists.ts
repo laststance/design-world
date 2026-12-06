@@ -9,6 +9,8 @@ interface GalleryListRow {
   readonly address: string
   /** The line under the title. */
   readonly note: string
+  /** The fact that stands under the note in the third grey, such as the site a gallery is on; none for a pick. */
+  readonly meta?: string
   /** No name is shared with another page's title: a gallery's row leads out of the site, and a pick's page names no row. */
   readonly titleStyle: ''
   /** Further lines, each led by its label; none for a pick. */
@@ -29,8 +31,9 @@ export const OPEN_A_GALLERY =
 export const CHOOSE_A_PICK = 'Choose a kind of screen to see what to look for.'
 
 /**
- * Lists the galleries as the rows of the Galleries page: each gallery's name as the link out, what it holds and the
- * site it is on, then what it is good for and when to open it.
+ * Lists the galleries as the rows of the Galleries page: each gallery's name as the link out, what it holds and, on a
+ * line of its own, the site it is on (a line that joined the two with a dot began or ended a line on a phone), then what
+ * it is good for and when to open it.
  *
  * `GalleryRows.astro` calls it while the Galleries page renders at build time, and the page's Markdown copy lists the
  * same galleries ({@link galleryListMarkdown}).
@@ -41,14 +44,15 @@ export const CHOOSE_A_PICK = 'Choose a kind of screen to see what to look for.'
  * @example
  * ```ts
  * galleryListRows(catalog)[0]
- * // => { title: 'mui-storybook', address: 'https://github.com/laststance/mui-storybook', note: 'Running component stories · github.com', titleStyle: '', details: [{ label: 'Good for', text: '…' }, { label: 'Open it when', text: '…' }] }
+ * // => { title: 'mui-storybook', address: 'https://github.com/laststance/mui-storybook', note: 'Running component stories', meta: 'github.com', titleStyle: '', details: [{ label: 'Good for', text: '…' }, { label: 'Open it when', text: '…' }] }
  * ```
  */
 export function galleryListRows(catalog: Catalog): GalleryListRow[] {
   return shownGalleries(catalog).map((gallery) => ({
     title: gallery.name,
     address: gallery.url,
-    note: `${gallery.kind} · ${siteOf(gallery.url)}`,
+    note: gallery.kind,
+    meta: siteOf(gallery.url),
     titleStyle: '',
     details: [
       { label: 'Good for', text: gallery.goodFor },

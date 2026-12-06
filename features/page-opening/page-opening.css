@@ -78,6 +78,20 @@
   content: '·';
 }
 
+/* A centred line that wraps would start its second line with a dot, and a dot that cannot be clipped there (the lines
+   are centred, so no line starts at an edge to clip it at) is a fault. A phone cannot hold four facts on a line, so
+   they stand one to a line below 40rem, each with no dot to lead it; three or fewer still fit, and keep theirs. */
+@media (width < 40rem) {
+  [data-page-opening] .page-facts:has(> li:nth-child(4)) {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  [data-page-opening] .page-facts:has(> li:nth-child(4)) li::before {
+    content: none;
+  }
+}
+
 /* The page's actions under its facts, in the middle: the pills that lead on from the opening. A page has one white
    pill at most, its main action (DESIGN.md, "The pill"). */
 [data-page-opening] .page-actions {
