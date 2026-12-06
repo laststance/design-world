@@ -139,7 +139,9 @@ function americanSpellingsOfSpecimen(
   names: ReadonlySet<string>,
 ): string[] {
   // A text that holds no American word is never parsed
-  if (!mayHold(text, AMERICAN_SPELLINGS_ANYWHERE)) {
+  if (
+    !mayHold(wordsThatMayHoldASpelling(file, text), AMERICAN_SPELLINGS_ANYWHERE)
+  ) {
     return []
   }
   return shownIn(file, text, { isProse: true }).flatMap((raw) => {
@@ -159,14 +161,45 @@ function americanSpellingsOfSpecimen(
 }
 
 /**
- * Every American spelling of the rule's own table, as the text of a file writes it: a file whose text holds none of them
- * shows none, so it is never parsed (the parser is the cost of the test). The words are sound because the rule finds a
- * spelling only as a whole word of the table.
+ * Every American spelling of the rule's own table, as a whole word that no hyphen joins to another (`accent-color` and
+ * `items-center` are names of the code): a file whose text holds none of them shows none, so it is never parsed (the
+ * parser is the cost of the test, several times higher under coverage, and a test of the unit suite may not take over 2 s
+ * in CI). The words are sound because the rule finds a spelling only as a whole word of the table.
  */
 const AMERICAN_SPELLINGS_ANYWHERE = new RegExp(
-  [...BRITISH_OF.keys()].join('|'),
+  `(?<![\\p{L}\\p{N}_-])(?:${[...BRITISH_OF.keys()].join('|')})(?![\\p{L}\\p{N}_-])`,
   'iu',
 )
+
+/** A style sheet of a fragment of markup, whose words are its `content` strings and whose property names are code. */
+const STYLE_BLOCK = /<style[\s\S]*?<\/style>/gu
+
+/** A `content` declaration of a style sheet with a string, which a rule paints as words. */
+const PAINTED_STRING = /content\s*:\s*(?:"[^"]*"|'[^']*')/gu
+
+/**
+ * Takes the code out of a file's text before the cheap look for a spelling: a style sheet keeps only the strings it paints
+ * with `content`, since its property names (`color`, `center`) are no words a reader reads.
+ *
+ * @param file - The file's path.
+ * @param text - The file's text.
+ * @returns The text that can hold a spelling a reader sees.
+ *
+ * @example
+ * ```ts
+ * wordsThatMayHoldASpelling('x.html', '<p>Go</p><style>.a { color: red; content: "Colour" }</style>')
+ * // => '<p>Go</p>content: "Colour"'
+ * ```
+ */
+function wordsThatMayHoldASpelling(file: string, text: string): string {
+  // Only markup holds a style sheet that is no words
+  if (!file.endsWith('.html')) {
+    return text
+  }
+  return text.replaceAll(STYLE_BLOCK, (block) =>
+    (block.match(PAINTED_STRING) ?? []).join(' '),
+  )
+}
 
 test('writes every sentence and label of a specimen in British spelling, so that a specimen reads as the pages that hold it', () => {
   // Arrange
