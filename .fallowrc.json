@@ -33,6 +33,7 @@
         "scripts/qa-release.ts",
         "scripts/qa-report.ts",
         "scripts/record-specimens.ts",
+        "scripts/search-proof.ts",
         "scripts/review.ts",
         "scripts/spec-status.ts"
       ],
