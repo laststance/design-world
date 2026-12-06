@@ -332,6 +332,15 @@ const PRESSES = [
   { page: RETURN_PAGE, name: 'Return to Tillow' },
 ] as const
 
+/**
+ * The most that a word's place on the page, read as a rectangle's top plus the scroll, differs between two reads of a word
+ * that did not move, in px. Firefox hands both numbers out in single precision, which is spaced at most 2^-12 px (0.00024)
+ * between 1024 and 4096 px, so their sum is off by under 0.001. Measured on "View order details" at 390px: a word at
+ * 1790.5 read 1790.5 at rest and 1343.5999755859375 + 446.8999938964844 = 1790.4999694824219 once the page had scrolled to
+ * the link, which a rounding to whole pixels made 1791 and 1790.
+ */
+const SAME_PLACE_PX = 0.001
+
 // Each of the presses, in each window
 for (const press of PRESSES) {
   // Each window gets a test of its own
@@ -342,7 +351,7 @@ for (const press of PRESSES) {
       // Arrange
       await page.setViewportSize({ width, height: 844 })
       await openSpecimen(page, press.page)
-      // The page's own words, in document order, that are drawn and are no status line: their tops are kept as they are
+      // The page's own words, in document order, that are drawn and are no status line: their tops are kept as they are, to the thousandth of a pixel
       await page.evaluate(() => {
         const words = [
           ...document.querySelectorAll(
@@ -372,8 +381,8 @@ for (const press of PRESSES) {
       const topsOfWords = async (): Promise<number[]> =>
         page.evaluate(() => {
           const probe = window as unknown as { __words: Element[] }
-          return probe.__words.map((word) =>
-            Math.round(word.getBoundingClientRect().top + window.scrollY),
+          return probe.__words.map(
+            (word) => word.getBoundingClientRect().top + window.scrollY,
           )
         })
       const before = await topsOfWords()
@@ -384,8 +393,14 @@ for (const press of PRESSES) {
       const after = await topsOfWords()
 
       // Assert
+      const moved = before.flatMap((top, index) =>
+        Math.abs((after[index] ?? Number.NaN) - top) > SAME_PLACE_PX
+          ? [{ index, before: top, after: after[index] }]
+          : [],
+      )
       expect(before.length).toBeGreaterThan(5)
-      expect(after).toEqual(before)
+      expect(after).toHaveLength(before.length)
+      expect(moved).toEqual([])
     })
   }
 }
