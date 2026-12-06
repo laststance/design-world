@@ -84,7 +84,7 @@
       </p>
       <fieldset class="grp">
         <legend>Loan length</legend>
-        <label class="opt is-focus"
+        <label inert class="opt is-focus"
           ><input type="radio" name="fs-loan-focus" checked /><span
             >1 week, focus held</span
           ></label
@@ -318,10 +318,15 @@
     cursor: pointer;
     overflow-wrap: anywhere;
   }
-  .sp .opt:hover,
   .sp .opt.is-hover {
     border-color: #8a8a8a;
     background: #202020;
+  }
+  @media (hover: hover) {
+    .sp .opt:hover {
+      border-color: #8a8a8a;
+      background: #202020;
+    }
   }
   .sp .opt input {
     flex: none;
@@ -370,8 +375,10 @@
     color: #8f8f8f;
     opacity: 1;
   }
-  .sp .field input:hover {
-    border-color: #9a9a9a;
+  @media (hover: hover) {
+    .sp .field input:hover {
+      border-color: #9a9a9a;
+    }
   }
   .sp .field input:focus-visible {
     outline: 3px solid #7cb7ff;

@@ -1,0 +1,94 @@
+import { expect, test } from '@playwright/test'
+
+import { builtAddresses, pagesInParts } from './built-pages.ts'
+import { feedbackProblemsOf, openSpecimen } from './specimen-feedback.ts'
+
+/**
+ * A specimen's controls answer a reader the way the site's own do (`DESIGN.md`, "Specimens: feedback, motion and
+ * states"): with a mouse every operable control shows a hover, a press unlike its hover and unlike rest, and eases
+ * between them for a reader who welcomes motion. This file moves a mouse over every control of every specimen page,
+ * takes a picture of the control at rest, hovered and pressed, and reads the transitions it computes.
+ */
+
+/** The specimens' pages, from the review build's own files, so that a specimen is under the rule from the build that first writes it. */
+const SPECIMEN_PAGES = builtAddresses('.html').filter((address) =>
+  address.startsWith('/specimens/'),
+)
+
+/** The time a test that opens a part of the specimens allows for each page: its load, its controls and their pictures. */
+const MS_PER_PAGE = 60_000
+
+// One test for each part of the specimens, so that the parts run side by side
+for (const part of pagesInParts(SPECIMEN_PAGES)) {
+  test(
+    `every operable control of a specimen shows a hover, a press unlike it and an ease, with a mouse (${part.name})`,
+    { tag: '@chromium' },
+    async ({ page }) => {
+      // Arrange
+      test.setTimeout(part.addresses.length * MS_PER_PAGE)
+      await page.setViewportSize({ width: 1280, height: 800 })
+      const found: string[] = []
+
+      // Act
+      for (const address of part.addresses) {
+        await openSpecimen(page, address)
+        found.push(
+          ...(await feedbackProblemsOf(page)).map(
+            (problem) => `${address}, ${problem}`,
+          ),
+        )
+      }
+
+      // Assert
+      expect(SPECIMEN_PAGES).toEqual(
+        expect.arrayContaining([
+          '/specimens/button--states',
+          '/specimens/drawer--overlay',
+          '/specimens/modal--confirm',
+        ]),
+      )
+      // The full list is kept with the run, since an assertion's own message is cut short
+      await test.info().attach('problems', { body: found.join('\n') })
+      expect(found).toEqual([])
+    },
+  )
+}
+
+test(
+  'the feedback walk reports a control with no hover, a press that looks like its hover and a hover that snaps, and passes one that answers in all three',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 800, height: 600 })
+    await page.setContent(`
+    <style>
+      body { margin: 24px; font: 16px sans-serif; background: #111; color: #eee; }
+      button { margin: 8px; padding: 12px 20px; border: 1px solid #555; background: #222; color: #eee; }
+      @media (prefers-reduced-motion: no-preference) {
+        #answers, #nopress { transition: background-color 150ms, filter 150ms; }
+      }
+      @media (hover: hover) {
+        #answers:hover, #nopress:hover, #snaps:hover { background: #444; }
+      }
+      #answers:active { filter: brightness(0.7); }
+    </style>
+    <button id="answers">Answers</button>
+    <button id="mute">Mute</button>
+    <button id="nopress">No press</button>
+    <button id="snaps">Snaps</button>
+    <button class="is-focus" inert id="held">Held on</button>
+  `)
+
+    // Act
+    const problems = await feedbackProblemsOf(page)
+
+    // Assert
+    expect(problems).toEqual([
+      'button#mute "Mute": it shows no hover',
+      'button#mute "Mute": its press looks like its hover or like rest',
+      'button#nopress "No press": its press looks like its hover or like rest',
+      'button#snaps "Snaps": its press looks like its hover or like rest',
+      'button#snaps "Snaps": its hover snaps, with no transition for a reader who welcomes motion',
+    ])
+  },
+)

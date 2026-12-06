@@ -64,7 +64,14 @@ export function RowFace({ item }: RowProps): ReactElement {
             Upload of {item.name}
           </Progress.Label>
           <Progress.Track className={TRACK_CLASS}>
-            <Progress.Indicator className={INDICATOR_CLASS} />
+            <Progress.Indicator
+              className={INDICATOR_CLASS}
+              // Base UI sets a width from the value; the fill is as wide as its track and slides in instead
+              style={{
+                translate: `${String(item.progress - 100)}% 0`,
+                width: '100%',
+              }}
+            />
           </Progress.Track>
         </Progress.Root>
       )}

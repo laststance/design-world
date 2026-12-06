@@ -91,6 +91,7 @@
         <div class="field">
           <svg class="mag" aria-hidden="true"><use href="#sp-mag" /></svg>
           <input
+            inert
             id="sf-focus"
             type="search"
             placeholder="Invoice, client or number"
@@ -113,6 +114,7 @@
         <div class="field">
           <svg class="mag" aria-hidden="true"><use href="#sp-mag" /></svg>
           <input
+            inert
             id="sf-recent"
             type="search"
             placeholder="Invoice, client or number"
@@ -139,6 +141,7 @@
         <div class="field">
           <svg class="mag" aria-hidden="true"><use href="#sp-mag" /></svg>
           <input
+            inert
             id="sf-sug"
             type="search"
             placeholder="Invoice, client or number"
@@ -333,9 +336,11 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .cap {
     font-size: 0.875rem;
@@ -380,8 +385,10 @@
   .sp .field input::-webkit-search-cancel-button {
     display: none;
   }
-  .sp .field input:hover {
-    border-color: #e5e5e5;
+  @media (hover: hover) {
+    .sp .field input:hover {
+      border-color: #e5e5e5;
+    }
   }
   .sp .field input:focus,
   .sp .field input.is-focus {
@@ -425,8 +432,10 @@
     color: #f5f5f5;
     cursor: pointer;
   }
-  .sp .clear:hover {
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .clear:hover {
+      background: #2c2c2c;
+    }
   }
   .sp .field input:not(:placeholder-shown) ~ .clear {
     display: inline-flex;
@@ -452,8 +461,10 @@
     text-align: left;
     cursor: pointer;
   }
-  .sp .sug button:hover {
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .sug button:hover {
+      background: #2c2c2c;
+    }
   }
   .sp .sug strong {
     color: #7cb7ff;
@@ -465,5 +476,23 @@
     background: #2a2208;
     font-size: 0.875rem;
     line-height: 1.4;
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp button.clear,
+    .sp ul.sug button {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp button.clear:active:not(:disabled, [aria-disabled='true']),
+  .sp ul.sug button:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

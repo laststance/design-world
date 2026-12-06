@@ -25,9 +25,11 @@ export const ICON_COPY_CLASS = `${COPY_SHAPE_CLASS} w-11 ${COPY_PHASE_CLASS}`
 
 /**
  * The labelled copy button: a fixed width wide enough for its longest words ("Copy failed"), so that it keeps its
- * size while the words change and the row under a pointer does not move.
+ * size while the words change and the row under a pointer does not move. The glyph comes before the words, so its side
+ * (`pl-2.5`) has 2px less room than the words' side (`pr-3`). The width is fixed, so the button does not grow: the glyph
+ * and the words stand 1px nearer the glyph's side.
  */
-export const LABEL_COPY_CLASS = `${COPY_SHAPE_CLASS} w-40 px-3 ${COPY_PHASE_CLASS}`
+export const LABEL_COPY_CLASS = `${COPY_SHAPE_CLASS} w-40 pl-2.5 pr-3 ${COPY_PHASE_CLASS}`
 
 /** The pinned look of each state, for the samples of the state key: the whole look of the state, beside the shape. */
 export const PINNED_COPY_CLASS = {
@@ -44,7 +46,7 @@ export const PINNED_COPY_CLASS = {
 
 /** A button on a sample of the state key: the shape of the real one at the width of its words, for looking at. */
 export const SAMPLE_COPY_CLASS =
-  'inline-flex h-11 select-none items-center justify-center gap-2 rounded-lg border px-3 text-sm font-medium'
+  'inline-flex h-11 select-none items-center justify-center gap-2 rounded-lg border pl-2.5 pr-3 text-sm font-medium'
 
 /** The code block: the command in a quiet box, with room at its end for the corner button. */
 export const CODE_BLOCK_CLASS =
@@ -84,7 +86,7 @@ export const SWITCH_CLASS =
 
 /** The switch's track: grey while it is off, white while it is on. */
 export const SWITCH_TRACK_CLASS =
-  'flex h-7 w-12 items-center rounded-full border border-white/30 bg-neutral-800 px-0.5 group-hover:border-white/60 group-data-checked:border-white group-data-checked:bg-white motion-safe:transition-colors motion-safe:duration-150'
+  'flex h-7 w-12 items-center rounded-full border border-white/30 bg-neutral-800 px-0.5 group-hover:border-white/60 group-active:bg-neutral-700 group-data-checked:border-white group-data-checked:bg-white group-data-checked:group-hover:bg-neutral-100 group-data-checked:group-active:bg-neutral-300 motion-safe:transition-colors motion-safe:duration-150'
 
 /** The switch's thumb: slides to the right while the switch is on. */
 export const SWITCH_THUMB_CLASS =

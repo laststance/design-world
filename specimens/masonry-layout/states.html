@@ -102,7 +102,7 @@
       <p class="note">Tab to the first card. The second holds focus on.</p>
       <div class="two">
         <a class="c h2" href="#sp-top">1</a
-        ><a class="c h2 is-focus" href="#sp-top">2</a>
+        ><a inert class="c h2 is-focus" href="#sp-top">2</a>
       </div>
     </section>
     <section class="cell">
@@ -262,9 +262,11 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .pick:hover {
-    box-shadow: inset 0 0 0 1px #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .pick:hover {
+      box-shadow: inset 0 0 0 1px #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .pick:has(input:checked) {
     box-shadow: inset 0 0 0 1px #7cb7ff;
@@ -338,11 +340,17 @@
     display: grid;
     gap: 8px;
   }
-  .sp a.c:hover,
   .sp .c.is-hover {
     border-color: #fff;
     background: #333;
     text-decoration: underline;
+  }
+  @media (hover: hover) {
+    .sp a.c:hover {
+      border-color: #fff;
+      background: #333;
+      text-decoration: underline;
+    }
   }
   .sp .two3 {
     column-count: 2;
@@ -368,5 +376,21 @@
   }
   .sp:has(#n4:checked) {
     --n: 4;
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp a.c.h2 {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp a.c.h2:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

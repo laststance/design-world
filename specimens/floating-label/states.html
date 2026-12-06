@@ -43,7 +43,7 @@
         />
         <label for="fl-focus-real">Library card number</label>
       </div>
-      <div class="fl is-focus">
+      <div inert class="fl is-focus">
         <input
           id="fl-focus-held"
           type="text"
@@ -256,11 +256,15 @@
   .sp .fl textarea::placeholder {
     color: transparent;
   }
-  .sp .fl input:hover,
-  .sp .fl select:hover,
-  .sp .fl textarea:hover,
   .sp .fl.is-hover input {
     border-color: #b3b3b3;
+  }
+  @media (hover: hover) {
+    .sp .fl input:hover,
+    .sp .fl select:hover,
+    .sp .fl textarea:hover {
+      border-color: #b3b3b3;
+    }
   }
   .sp .fl input:focus-visible,
   .sp .fl select:focus-visible,
@@ -282,6 +286,8 @@
     font-size: 1rem;
     line-height: 1.25;
     pointer-events: none;
+    /* The label rises by scale and translate, never by top and font-size: it keeps its resting box and shrinks toward its top left corner */
+    transform-origin: left top;
   }
   .sp .fl input:focus ~ label,
   .sp .fl input:not(:placeholder-shown) ~ label,
@@ -289,8 +295,10 @@
   .sp .fl textarea:not(:placeholder-shown) ~ label,
   .sp .fl select ~ label,
   .sp .fl.is-focus label {
-    top: 6px;
-    font-size: 0.8125rem;
+    /* 13px of 16px, lifted 10px (16px to 6px from the top); the box is wider by the share it shrinks, so that the room for the text stays what it was */
+    translate: 0 -10px;
+    scale: 0.8125;
+    max-width: calc((100% - 26px) / 0.8125);
   }
   .sp .fl input:focus ~ label,
   .sp .fl textarea:focus ~ label,
@@ -301,14 +309,25 @@
     right: 13px;
     max-width: none;
   }
+  /* The risen label of a textarea sits 5px lower, in a strip that the text under it scrolls beneath: the strip is the container's own layer, since a scale would shrink it with the label */
   .sp .fl textarea:focus ~ label,
   .sp .fl textarea:not(:placeholder-shown) ~ label {
+    right: auto;
+    width: calc((100% - 42px) / 0.8125);
+    max-width: none;
+    translate: 0 -5px;
+  }
+  .sp .fl.is-area:has(textarea:focus)::before,
+  .sp .fl.is-area:has(textarea:not(:placeholder-shown))::before {
+    content: '';
+    position: absolute;
+    top: 6px;
     right: 17px;
     left: 1px;
-    max-width: none;
-    padding: 5px 12px 3px;
+    height: calc(0.8125rem * 1.25 + 8px);
     border-radius: 9px 0 0;
     background: #0f0f0f;
+    pointer-events: none;
   }
   .sp .fl.is-error input {
     border-color: #ff8a80;
@@ -347,8 +366,8 @@
   @media (prefers-reduced-motion: no-preference) {
     .sp .fl label {
       transition:
-        top 0.15s ease,
-        font-size 0.15s ease,
+        translate 0.15s ease,
+        scale 0.15s ease,
         color 0.15s ease;
     }
     .sp .fl input,

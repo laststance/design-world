@@ -492,6 +492,47 @@ test.describe('Liquid Glass: where glass belongs', () => {
     // Assert
     await expect(region).toBeFocused()
   })
+
+  // One test for each width the piece has to hold at
+  for (const width of [390, 768, 1280]) {
+    test(`at ${String(width)} px the sample page's corners are concentric with its frame: 19 px, the frame's 28 px less the 9 px between their edges, so that the focus ring and the scrolled cards follow the frame's arc`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.setViewportSize({ width, height: 900 })
+      const piece = await openPiece(page, GLASS, 'belongs')
+      const region = piece.getByRole('region', { name: /Sample page/u })
+
+      // Act
+      const corners = await region.evaluate((element) => {
+        const frame = element.parentElement
+        // The sample page stands in its frame
+        if (!frame) {
+          throw new Error('The sample page has no frame.')
+        }
+        const style = getComputedStyle(element)
+        return {
+          region: [
+            style.borderTopLeftRadius,
+            style.borderTopRightRadius,
+            style.borderBottomRightRadius,
+            style.borderBottomLeftRadius,
+          ],
+          frame: getComputedStyle(frame).borderTopLeftRadius,
+          between:
+            element.getBoundingClientRect().left -
+            frame.getBoundingClientRect().left,
+        }
+      })
+
+      // Assert
+      expect(corners).toEqual({
+        region: ['19px', '19px', '19px', '19px'],
+        frame: '28px',
+        between: 9,
+      })
+    })
+  }
 })
 
 test.describe('Easing: twelve curves', () => {

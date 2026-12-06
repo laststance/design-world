@@ -95,9 +95,9 @@
             <p>Opened twice on Mar 6, from two devices.</p>
           </details>
         </li>
-        <li class="done is-focus">
+        <li inert class="done is-focus">
           <span class="mk" aria-hidden="true"></span>
-          <details class="dt is-focus">
+          <details inert class="dt is-focus">
             <summary>Paid, focus held on</summary>
             <p>Receipt 5521 was issued on Mar 21.</p>
           </details>
@@ -381,9 +381,13 @@
   .sp .dt[open] summary::after {
     transform: rotate(-135deg);
   }
-  .sp .dt summary:hover,
   .sp .dt.is-hover summary {
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .dt summary:hover {
+      background: #2c2c2c;
+    }
   }
   .sp .dt summary:focus-visible,
   .sp .dt.is-focus summary {
@@ -399,5 +403,21 @@
     .sp .dt summary::after {
       transition: transform 0.15s ease;
     }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp details.dt summary {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp details.dt summary:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

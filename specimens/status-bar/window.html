@@ -72,7 +72,7 @@
           <nav class="path" aria-label="Path to this folder">
             <a href="#sp-top">Disk</a><span aria-hidden="true">›</span
             ><a href="#sp-top">Work</a><span aria-hidden="true">›</span
-            ><a href="#sp-top" class="is-focus">Projects</a>
+            ><a inert href="#sp-top" class="is-focus">Projects</a>
           </nav>
         </div>
         <div class="tagged">
@@ -193,6 +193,7 @@
         </div>
         <div class="held">
           <button
+            inert
             type="button"
             class="sq boxed is-focus"
             aria-label="Larger icons, focus held"
@@ -423,9 +424,13 @@
     border-radius: 10px;
     background: #1f1f1f;
   }
-  .sp .sq:hover,
   .sp .sq.is-hover {
     background: #3a3a3a;
+  }
+  @media (hover: hover) {
+    .sp .sq:hover {
+      background: #3a3a3a;
+    }
   }
   .sp .sq:focus-visible,
   .sp .sq.is-focus {
@@ -476,8 +481,10 @@
     font-size: 0.8125rem;
     text-decoration: none;
   }
-  .sp .path a:hover {
-    background: #3a3a3a;
+  @media (hover: hover) {
+    .sp .path a:hover {
+      background: #3a3a3a;
+    }
   }
   .sp .path a:focus-visible,
   .sp .path a.is-focus {
@@ -489,5 +496,12 @@
     .sp .path a {
       transition: background-color 0.15s ease;
     }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+
+  .sp nav.path a:active:not(:disabled, [aria-disabled='true']),
+  .sp button.sq:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

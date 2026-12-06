@@ -149,7 +149,7 @@
       <div class="pair">
         <div class="held">
           <div class="ph">
-            <div class="ab medium">
+            <div class="ab medium" data-layout-motion="min-height">
               <div class="nv">
                 <button
                   type="button"
@@ -200,7 +200,7 @@
         </div>
         <div class="held">
           <div class="ph">
-            <div class="ab large">
+            <div class="ab large" data-layout-motion="min-height">
               <div class="nv">
                 <button
                   type="button"
@@ -512,6 +512,7 @@
         <div class="held">
           <div class="strip">
             <button
+              inert
               type="button"
               class="ib is-focus"
               aria-label="Share, focus held"
@@ -851,6 +852,8 @@
     line-height: 1.3;
     font-weight: 500;
     color: #f5f5f5;
+    /* The title keeps its small size and is drawn larger by scale, from the left edge of its text, while the bar is open */
+    transform-origin: 8px 50%;
   }
   .sp .ab.medium,
   .sp .ab.large {
@@ -862,8 +865,9 @@
   .sp .ab.medium .ttl,
   .sp .ab.large .ttl {
     padding: 0 12px 12px;
-    font-size: 1.5rem;
     line-height: 1.35;
+    transform-origin: 12px 0;
+    scale: calc(24 / 22);
   }
   .sp .ab.medium {
     min-height: 112px;
@@ -874,8 +878,8 @@
   .sp .ab.large .ttl {
     align-self: end;
     padding-bottom: 20px;
-    font-size: 2rem;
     line-height: 1.25;
+    scale: calc(32 / 22);
   }
   .sp .coll:has(#sp-ab-scrolled:checked) .ab.medium,
   .sp .coll:has(#sp-ab-scrolled:checked) .ab.large {
@@ -889,9 +893,10 @@
   .sp .coll:has(#sp-ab-scrolled:checked) .ab.medium .ttl,
   .sp .coll:has(#sp-ab-scrolled:checked) .ab.large .ttl {
     padding: 0 8px;
-    font-size: 1.375rem;
     line-height: 1.3;
     align-self: center;
+    transform-origin: 8px 50%;
+    scale: 1;
   }
   .sp .pair {
     display: grid;
@@ -915,9 +920,13 @@
     color: #e6e6ea;
     cursor: pointer;
   }
-  .sp .ib:hover,
   .sp .ib.is-hover {
     background: #34323d;
+  }
+  @media (hover: hover) {
+    .sp .ib:hover {
+      background: #34323d;
+    }
   }
   .sp .ib:active,
   .sp .ib.is-active {
@@ -934,8 +943,10 @@
     opacity: 0.4;
     cursor: not-allowed;
   }
-  .sp .ib:disabled:hover {
-    background: transparent;
+  @media (hover: hover) {
+    .sp .ib:disabled:hover {
+      background: transparent;
+    }
   }
   @container (max-width: 24rem) {
     .sp .ab .ib.a3 {
@@ -1038,7 +1049,40 @@
         box-shadow 0.25s ease;
     }
     .sp .ab .ttl {
-      transition: font-size 0.25s ease;
+      transition: scale 0.25s ease;
     }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.opt {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp button.ib:hover:not(:disabled, [aria-disabled='true']) {
+      filter: brightness(1.12);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp button.ib {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp button.ib:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

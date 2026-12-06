@@ -36,12 +36,22 @@ export const CONTROL_BASE_CLASS =
   'inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border px-4 text-sm font-medium select-none'
 
 /**
+ * The room a control gives up on its icon's side when the icon comes first: 2px less than the words' side
+ * (`px-4` is 16px, `pl-3.5` 14px), because an icon is a mark and not text, so equal insets push it too far in. It
+ * follows {@link CONTROL_BASE_CLASS} in a control's classes and takes the control's width down by the same 2px.
+ */
+export const CONTROL_ICON_FIRST_CLASS = 'pl-3.5'
+
+/** The same room taken from the right when the icon comes after the words (`pr-3.5` against `px-4`). */
+export const CONTROL_ICON_LAST_CLASS = 'pr-3.5'
+
+/**
  * A control (Previous word, Pause, Decode, Skip to end, a switch): hover and press answer the pointer, a white outline
  * stands off it while the keyboard is on it, a disabled one (`data-disabled`) is dashed and dim, and a switch that is on
- * (`data-pressed`) is white.
+ * (`data-pressed`) is white, a shade darker under the pointer and darker again while pressed.
  */
 export const CONTROL_CLASS =
-  'border-white/20 bg-white/5 text-neutral-100 hover:border-white/50 hover:bg-white/15 active:border-white/70 active:bg-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-disabled:cursor-not-allowed data-disabled:border-dashed data-disabled:border-white/15 data-disabled:bg-transparent data-disabled:text-neutral-400 data-disabled:hover:border-white/15 data-disabled:hover:bg-transparent data-disabled:active:border-white/15 data-disabled:active:bg-transparent data-pressed:border-white data-pressed:bg-white data-pressed:text-neutral-950 data-pressed:hover:bg-neutral-200 motion-safe:transition-colors motion-safe:duration-150'
+  'border-white/20 bg-white/5 text-neutral-100 hover:border-white/50 hover:bg-white/15 active:border-white/70 active:bg-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-disabled:cursor-not-allowed data-disabled:border-dashed data-disabled:border-white/15 data-disabled:bg-transparent data-disabled:text-neutral-400 data-disabled:hover:border-white/15 data-disabled:hover:bg-transparent data-disabled:active:border-white/15 data-disabled:active:bg-transparent data-pressed:border-white data-pressed:bg-white data-pressed:text-neutral-950 data-pressed:hover:bg-neutral-200 data-pressed:active:border-white data-pressed:active:bg-neutral-400 motion-safe:transition-colors motion-safe:duration-150'
 
 /** The pinned look of each state of a control, for the samples of the state key. */
 export const PINNED_CONTROL_CLASS = {

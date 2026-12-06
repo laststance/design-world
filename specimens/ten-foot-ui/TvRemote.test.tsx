@@ -185,7 +185,10 @@ test('a poster past the safe margin scrolls its row so that the focused poster s
   expect(readout('focus')).toBe(
     'Focus: Quiet Harbour, Continue watching, 6 of 7',
   )
-  expect(Number.parseFloat(sixth?.style.left ?? '')).toBeCloseTo(150.4, 3)
+  // The tile stands at its place in the row and the row's scroll slides it left
+  const standsAt = Number.parseFloat(sixth?.style.left ?? '')
+  const slidBy = Number.parseFloat(sixth?.style.translate ?? '')
+  expect(standsAt + slidBy).toBeCloseTo(150.4, 3)
 })
 
 test('pressing right at the end of a row says the focus is at an edge and nudges the ring once', async () => {

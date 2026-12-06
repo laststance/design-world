@@ -225,6 +225,7 @@
         </div>
         <div class="held">
           <button
+            inert
             class="btn is-focus"
             type="button"
             aria-label="Change departure, focus held"
@@ -494,11 +495,17 @@
     font-weight: 600;
     cursor: pointer;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #7cb7ff;
     background: #10243a;
     color: #a3cdff;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #7cb7ff;
+      background: #10243a;
+      color: #a3cdff;
+    }
   }
   .sp .btn:active,
   .sp .btn.is-active {

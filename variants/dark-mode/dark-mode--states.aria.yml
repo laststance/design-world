@@ -16,10 +16,10 @@
   - heading "Switch" [level=2]
   - group "Color scheme":
     - text: Color scheme
-    - radio "● Light" [checked]
-    - text: ● Light
-    - radio "○ Dark"
-    - text: ○ Dark
+    - radio "Light" [checked]
+    - text: Light
+    - radio "Dark"
+    - text: Dark
   - paragraph: Invoice 1042
   - paragraph: Same panel, same words, new colors
   - paragraph: $1,280.00

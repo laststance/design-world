@@ -273,6 +273,7 @@
             </svg>
           </span>
           <button
+            inert
             type="button"
             class="app chat is-focus"
             aria-label="Chat, 3 unread, focus held"
@@ -450,9 +451,13 @@
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  .sp .app.chat:hover,
   .sp .app.chat.is-hover {
     transform: translateY(-6px) scale(1.12);
+  }
+  @media (hover: hover) {
+    .sp .app.chat:hover {
+      transform: translateY(-6px) scale(1.12);
+    }
   }
   .sp .app.chat:focus-visible,
   .sp .app.chat.is-focus {
@@ -504,9 +509,13 @@
     white-space: nowrap;
     transform: translateX(-50%) scale(0.9);
   }
-  .sp .app.is-hover + .lbl,
-  .sp .app.chat:hover + .lbl {
+  .sp .app.is-hover + .lbl {
     display: block;
+  }
+  @media (hover: hover) {
+    .sp .app.chat:hover + .lbl {
+      display: block;
+    }
   }
   @media (prefers-reduced-motion: no-preference) {
     .sp .app {
@@ -514,5 +523,27 @@
         transform 0.15s ease,
         box-shadow 0.15s ease;
     }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp button.app.tasks:hover:not(:disabled, [aria-disabled='true']) {
+      filter: brightness(1.12);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp button.app.tasks {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp button.app.chat:active:not(:disabled, [aria-disabled='true']),
+  .sp button.app.tasks:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

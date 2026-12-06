@@ -111,7 +111,7 @@
           aria-label="Guests, real focus"
         />
       </div>
-      <div class="ns is-focus">
+      <div inert class="ns is-focus">
         <input
           type="number"
           min="1"
@@ -349,9 +349,13 @@
   .sp .pic .b {
     display: block;
   }
-  .sp .b:hover,
   .sp .b.is-hover {
     background: #333;
+  }
+  @media (hover: hover) {
+    .sp .b:hover {
+      background: #333;
+    }
   }
   .sp .b:active,
   .sp .b.is-pressed {
@@ -368,8 +372,10 @@
   .sp .b.dis::after {
     background: #777;
   }
-  .sp .b.dis:hover {
-    background: transparent;
+  @media (hover: hover) {
+    .sp .b.dis:hover {
+      background: transparent;
+    }
   }
   .sp .m {
     border-right: 1px solid #5a5a5a;
@@ -401,8 +407,10 @@
   .sp .ns input:focus-visible {
     outline: none;
   }
-  .sp .ns:hover {
-    border-color: #e5e5e5;
+  @media (hover: hover) {
+    .sp .ns:hover {
+      border-color: #e5e5e5;
+    }
   }
   .sp .ns:has(input:focus-visible),
   .sp .ns.is-focus {

@@ -52,9 +52,13 @@ export const STATUS_PILL_BASE_CLASS =
 export const PROGRESS_TRACK_CLASS =
   'h-2 w-full overflow-hidden rounded-full bg-white/10'
 
-/** The fill of a badge's progress: its width is set from the count, and it eases only when motion is allowed. */
+/**
+ * The fill of a badge's progress: a pill as wide as the groove that slides in from the left by the share still to come
+ * (`translate` is set from the count, and the groove clips what has not arrived), so that its round end stays round
+ * and the page is never laid out again. It eases only when motion is allowed.
+ */
 export const PROGRESS_FILL_CLASS =
-  'h-full rounded-full motion-safe:transition-[width] motion-safe:duration-300'
+  'h-full w-full rounded-full motion-safe:transition-[translate] motion-safe:duration-300'
 
 /** The colour of the fill of a badge that is still filling. */
 export const PROGRESS_ACTIVE_CLASS = 'bg-sky-300'

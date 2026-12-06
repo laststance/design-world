@@ -241,10 +241,15 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #f5f5f5;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #f5f5f5;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:focus-visible,
   .sp .btn.is-focus {
@@ -343,8 +348,10 @@
     color: #f5f5f5;
     cursor: pointer;
   }
-  .sp .x:hover {
-    background: rgba(255, 255, 255, 0.18);
+  @media (hover: hover) {
+    .sp .x:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
   }
   .sp .again {
     display: none;

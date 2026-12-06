@@ -172,6 +172,7 @@
         </li>
         <li>
           <button
+            inert
             type="button"
             class="rb is-focus"
             aria-label="Cancel upload, focus held on"
@@ -510,9 +511,13 @@
     border-radius: 3px;
     background: currentColor;
   }
-  .sp .rb:hover,
   .sp .rb.is-hover {
     background: #262626;
+  }
+  @media (hover: hover) {
+    .sp .rb:hover {
+      background: #262626;
+    }
   }
   .sp .rb:active,
   .sp .rb.is-pressed {
@@ -547,6 +552,18 @@
     }
     .sp:has(#sp-play:checked) .rg.spin::before {
       animation: sp-turn 1s linear infinite;
+    }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.opt {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
     }
   }
 </style>

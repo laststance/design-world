@@ -192,6 +192,7 @@
         </li>
         <li>
           <button
+            inert
             type="button"
             class="ib fill is-focus"
             aria-label="Edit note, focus held"
@@ -479,21 +480,35 @@
   .sp .ib.out {
     border-color: #7a7a7a;
   }
-  .sp .ib.std:hover:not(:disabled),
   .sp .ib.std.is-hover,
-  .sp .ib.out:hover:not(:disabled),
   .sp .ib.out.is-hover {
     background: #2c2c2c;
   }
-  .sp .ib.fill:hover:not(:disabled):not([aria-disabled]),
+  @media (hover: hover) {
+    .sp .ib.std:hover:not(:disabled),
+    .sp .ib.out:hover:not(:disabled) {
+      background: #2c2c2c;
+    }
+  }
   .sp .ib.fill.is-hover {
     border-color: #a9d0ff;
     background: #a9d0ff;
   }
-  .sp .ib.tonal:hover:not(:disabled),
+  @media (hover: hover) {
+    .sp .ib.fill:hover:not(:disabled):not([aria-disabled]) {
+      border-color: #a9d0ff;
+      background: #a9d0ff;
+    }
+  }
   .sp .ib.tonal.is-hover {
     border-color: #36516f;
     background: #36516f;
+  }
+  @media (hover: hover) {
+    .sp .ib.tonal:hover:not(:disabled) {
+      border-color: #36516f;
+      background: #36516f;
+    }
   }
   .sp .ib:active:not(:disabled):not([aria-disabled]),
   .sp .ib.is-active {
@@ -567,11 +582,16 @@
     opacity: 0;
     pointer-events: none;
   }
-  .sp .tipwrap:hover .tip,
   .sp .tipwrap:focus-within .tip,
   .sp .tipwrap.is-tip .tip {
     visibility: visible;
     opacity: 1;
+  }
+  @media (hover: hover) {
+    .sp .tipwrap:hover .tip {
+      visibility: visible;
+      opacity: 1;
+    }
   }
 
   /* The checkbox drawn as an icon button: outlined glyph when off, filled when on. */
@@ -594,11 +614,15 @@
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
   }
-  .sp .togglebox:hover {
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .togglebox:hover {
+      background: #2c2c2c;
+    }
   }
-  .sp .togglebox:has(input:checked):hover {
-    background: #36516f;
+  @media (hover: hover) {
+    .sp .togglebox:has(input:checked):hover {
+      background: #36516f;
+    }
   }
 
   /* A button with a word, for contrast. */
@@ -607,7 +631,8 @@
     align-items: center;
     gap: 8px;
     min-height: 44px;
-    padding: 0 16px;
+    /* The icon comes first: its side has 2px less room than the words' side */
+    padding: 0 16px 0 14px;
     border: 1px solid #7a7a7a;
     border-radius: 12px;
     background: transparent;
@@ -616,8 +641,10 @@
     font-weight: 600;
     cursor: pointer;
   }
-  .sp .btn:hover {
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .btn:hover {
+      background: #2c2c2c;
+    }
   }
 
   /* The loading ring: still by default, turning only when Play is ticked and motion is allowed. */
@@ -643,5 +670,22 @@
     .sp:has(#sp-ib-play:checked) .spin {
       animation: sp-ib-turn 0.9s linear infinite;
     }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.opt,
+    .sp button.btn {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp button.btn:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

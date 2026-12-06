@@ -27,6 +27,28 @@
         - button "Launch checklist"
         - paragraph: Checklist · Edited in March
         - text: Published
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the drawer and of its rows, held still and named. Use the drawer above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Closed" [level=3]
+        - paragraph: The panel has no width and the list fills the window, as the live list above does before a row is pressed and after Close.
+      - listitem:
+        - heading "Open" [level=3]
+        - paragraph: The panel takes 360px at the right and the list gets narrower beside it, and another row of the live list above shows that file in it.
+      - listitem:
+        - heading "Row hover" [level=3]
+        - paragraph: A pointer over a row lightens it across its whole width and turns into a hand, as the rows of the live list above do; a touch screen has no hover.
+      - listitem:
+        - heading "Row focus" [level=3]
+        - paragraph: A white outline runs round the whole row that the keyboard is on, as Tab shows in the live list above.
+      - listitem:
+        - heading "Row press" [level=3]
+        - paragraph: A mouse button or a finger is down on a row, which takes a stronger shade than its hover across its whole width, as a press on the live list above shows.
+      - listitem:
+        - heading "Narrow window" [level=3]
+        - paragraph: Below 768px the panel opens under the list at the full width instead of beside it, which the live drawer above shows in a narrow window.
 - dialog "Release notes":
   - heading "Release notes" [level=2]
   - paragraph: Document · Edited Tuesday
