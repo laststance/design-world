@@ -2,13 +2,14 @@
   - region "Welcome":
     - heading "Make room for your week." [level=1]
     - button "Next"
+  - status: The arrow is the way on. Press it to hear where it would lead.
   - region "States":
     - heading "States" [level=2]
-    - paragraph: "Each look of the arrow, held still and named. The arrow above is the live one, and here it does nothing: a real welcome would take the reader on to its next screen."
+    - paragraph: "Each look of the arrow, held still and named. The arrow above is the live one: press it and the line under the screen answers in words, in place of the second screen that a real welcome would show."
     - list:
       - listitem:
         - heading "Rest" [level=3]
-        - paragraph: "One sentence and one arrow. There is no form, no choice and no Skip: the way on is the only control."
+        - paragraph: "One sentence and one arrow, with no form and no choice. This first screen has no Skip of its own: once the arrow is pressed, the line under the screen says where a real welcome puts it."
       - listitem:
         - heading "Arrow hovered" [level=3]
         - paragraph: Under a mouse the disc turns solid white and the arrow moves 4px to the right. A touch screen has no hover.
@@ -18,3 +19,6 @@
       - listitem:
         - heading "Arrow pressed" [level=3]
         - paragraph: While it is held down the disc is darker than it is under a mouse, with or without reduced motion.
+      - listitem:
+        - heading "Press answered" [level=3]
+        - paragraph: "After a press the line under the screen swaps its words: a real welcome moves on to its second screen, which carries a Skip of its own, and this page stays on its first so that this key stays in view."

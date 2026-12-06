@@ -189,9 +189,11 @@ a stripe differs from the next by
     max-width: 37.75rem;
     color: #b3b3b3;
   }
+  /* A card beside a taller one is as tall as its own words: no card is stretched to the row and left with an empty foot */
   .sp .grid {
     display: grid;
     gap: 16px;
+    align-items: start;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   }
   .sp .cell {

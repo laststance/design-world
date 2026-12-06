@@ -31,9 +31,15 @@
     <section class="cell wide">
       <h2 class="state">The key plate (K)</h2>
       <div class="key-body">
-        <div class="pair" aria-hidden="true">
-          <span class="chip-swatch mud"></span>
-          <span class="chip-swatch key"></span>
+        <div class="pair">
+          <div class="half">
+            <span class="chip-swatch mud" aria-hidden="true"></span>
+            <span class="label">Three inks</span>
+          </div>
+          <div class="half">
+            <span class="chip-swatch key" aria-hidden="true"></span>
+            <span class="label">Three inks and the key</span>
+          </div>
         </div>
         <p class="note">
           Three inks printed on top of each other give a muddy dark brown. A
@@ -90,8 +96,15 @@
     </section>
     <section class="cell wide">
       <h2 class="state">Out of print gamut</h2>
-      <div class="gamut" aria-hidden="true">
-        <span class="gamut-screen"></span><span class="gamut-print"></span>
+      <div class="gamut">
+        <div class="half">
+          <span class="gamut-screen" aria-hidden="true"></span>
+          <span class="label">On screen</span>
+        </div>
+        <div class="half">
+          <span class="gamut-print" aria-hidden="true"></span>
+          <span class="label">In print</span>
+        </div>
       </div>
       <p class="note">
         A neon green that a screen can glow has no match in four inks. Printed,
@@ -259,6 +272,18 @@
       grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
       gap: 16px;
     }
+  }
+  /* A picture carries its own key: each swatch of a pair has the words that say what it is under it, at 12px or more */
+  .sp .half {
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    min-width: 0;
+  }
+  .sp .label {
+    color: #d4d4d4;
+    font-size: 0.8125rem;
+    line-height: 1.3;
   }
   .sp .chip-swatch {
     display: block;

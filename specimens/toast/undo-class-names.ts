@@ -45,9 +45,19 @@ export const ROW_CLASS =
 export const TRASH_HEADING_CLASS =
   'text-base font-semibold text-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white'
 
-/** A line that says a list is empty: dashed, quiet. */
-export const EMPTY_LINE_CLASS =
-  'rounded-lg border border-dashed border-white/20 px-4 py-3 text-sm text-neutral-300'
+/**
+ * A list of workspaces (the page's and the trash's): a column of rows 8 px apart. An empty one lets go of the 8 px that
+ * a row's neighbour would have had (`empty:-mb-2`), so that the page's two lists together are as tall as four rows and
+ * their gaps whichever way the four are shared: a workspace that goes to the trash or comes back moves nothing under it
+ * (`DESIGN.md`, "A press moves nothing under the pointer").
+ */
+export const LIST_CLASS = 'flex flex-col gap-2 empty:-mb-2'
+
+/** A heading and, beside it, the words of an empty list: the heading's own line, so that the empty list adds no height. */
+export const HEADING_ROW_CLASS = 'flex items-baseline gap-3'
+
+/** The words that say a list is empty: quiet, in the line of the heading they stand beside. */
+export const EMPTY_NOTE_CLASS = 'text-sm text-neutral-300'
 
 /** The sample card of the state key: the same card, smaller. */
 export const SAMPLE_CARD_CLASS =

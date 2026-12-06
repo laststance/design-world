@@ -54,15 +54,16 @@ const ORDER_LINES = [
  * next send ends.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of
- * `spinner--sending-line-under-button`. Started open, the send is already on its way (which the still shows); started
- * closed, the form waits for a press.
+ * `spinner--sending-line-under-button`. The variant arrives closed: the form waits for a press, so that the first
+ * screen is the page and the sending look is one press away, and a named state of the key. Started open
+ * (`?state=open`), the send is already on its way.
  *
- * @param props - The state the specimen starts in.
+ * @param props - The state the specimen starts in: `closed` waits for a press, `open` is already sending.
  * @returns The fake shop's page with the order, the button, its line and the key of states.
  *
  * @example
  * ```tsx
- * <SendingLine initialState="open" />
+ * <SendingLine initialState="closed" />
  * ```
  */
 export default function SendingLine({

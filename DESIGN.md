@@ -51,7 +51,9 @@ time out instead of taking its token.
 - Text contrast is at least 4.5:1; marks of state are at least 3:1 and never colour alone.
 - Controls are at least 44px high and 44px wide on a device with a touch screen (`any-pointer: coarse`, so a laptop
   with a touch screen counts), and at least 40px each way with a mouse ("Hit areas", below): the site's own, Blume's
-  rows and links, and the buttons inside a specimen (a specimen has no mouse rule of its own). A specimen
+  rows and links, and the buttons inside a specimen (a specimen has no mouse rule of its own; the buttons of the
+  specimens' dialogs, `DIALOG_BUTTON_SHAPE_CLASS`, and the bulk action bar's list buttons are 40px since the review's
+  `pr218-vl-3`, the shared 36px of the other lists waits for #299). A specimen
   keeps that size in its own window; where the stage scales the window (a fine primary pointer, as on such a laptop)
   its controls are drawn scaled with it, never under 0.85 of their size (37px), and "Open in a new tab" shows them at
   full size.
@@ -614,7 +616,8 @@ on the page of its own entry ("Each page loads the code of its own specimen only
   pill's. Every margin, padding and gap is a step of the spacing scale, every size of type a step of the type scale and every
   time a duration of the theme.
 - **Feedback.** A hover shows only under `@media (hover: hover)`; the press shade, `filter: brightness(var(--press-brightness))`,
-  stands outside the motion block, and the stepper's buttons take it from the theme's list of controls. The knob's
+  stands outside the motion block, and the stepper's buttons and the six part names (links to their entries, which
+  answered a hover and nothing more while they were pressed, `pr251-mi-1`) take it from the theme's list of controls. The knob's
   slide, the caption's fade and the bar's fill stand under `prefers-reduced-motion: no-preference`; under reduced motion
   every state still shows.
 - **Script.** One module, `features/home/home-parts.ts`, bundled for the home page alone, with its listeners on the
@@ -785,8 +788,11 @@ What a specimen's rows, headings and introductions do when the window is narrow 
   draws only on a side that holds tabs. A press on it takes the row a page on (the first tab out of sight becomes the
   first clear one), and never switches the stage. The steps follow the tab list in the Tab order, so that a keyboard
   reader can look at the other tabs without switching the stage (the arrow keys of the tab list select as they move); a
-  step that goes, because the end of the row is reached, hands its focus to the selected tab, so that the focus is never
-  lost to the page. The row fades into the capsule's ground at an end that holds tabs, over `--space-56`, the room a step
+  step that goes, because the end of the row is reached, hands its focus to the selected tab when that tab lies whole
+  in the track and clear of the step that remains, and else to the step at the other end of the track, which is in sight
+  and takes the reader back (`focusAfterStepGone`), so that the focus is never lost to the page and never left on a tab
+  that nobody can see (the review of #244, `pr244-mi-1`: after three presses of "Show 7 later variants" the selected tab
+  lay 1331px left of the track and the row did not move). The row fades into the capsule's ground at an end that holds tabs, over `--space-56`, the room a step
   takes: a tab brought into view stops that far from the edge (`TAB_REVEAL_MARGIN_PX`), and so does the track's
   `scroll-padding`. A count alone could not be pressed and an arrow alone does not say how far, so the step is both. It
   stands over the track and takes no width from it: a step that took width as it appeared would change which tabs are out
@@ -1031,8 +1037,14 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   its two sides ("As given", "Harmonized"); a ramp's columns carry their step numbers and its rows their hue names, 12px or
   more. The cards of each row reach from the grid's left edge to its right edge with the grid's gap, a card that would stand
   alone in half a row takes the whole row and lays its parts out by the grid's own width (a container query), and a card
-  beside a taller one is as tall as its own words. A bar that shows a share moves by `transform`, never by `width`. Proof:
-  `tests/site/colour-layout-specimens.spec.ts`.
+  beside a taller one is as tall as its own words: a grid of cards sets `align-items: start`, so that no card has more
+  than 24px of empty ground between its last line and its padding, at 342, 390, 768 and 1280px, in every state of the
+  page's choice (the review of #235, `pr235-mi-2`, `pr235-vl-1`, `pr235-wd-2`: 140 to 230px of empty card; the survey of
+  the other static specimens is #303). A table that cannot hold its columns in the stage's 342px lays each row out as a
+  stack by the width of its own card (a container query), keeps its roles in the markup and its head row (clipped,
+  never `display: none`), and says in words in front of each value what it is (`pr218-mi-1`, `pr218-wd-1`). A bar that
+  shows a share moves by `transform`, never by `width`. Proof: `tests/site/colour-layout-specimens.spec.ts` ("color
+  alias") and `tests/site/specimen-card-heights.spec.ts`.
 - A specimen that cannot load says so on its page. What a reader writes in one stays with the file it was written on.
 - **A press moves nothing under the pointer.** A press that opens, adds or inserts something (a menu, a banner of new
   items, a form) leaves in place what the reader is on and what lies below it: the room is reserved (a slot of its own
@@ -1049,6 +1061,25 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   frame and comes by `opacity` and `visibility` (a hidden one is out of the page's tree); it never goes from
   `display: none` to `block`, which pushed the text below it 26 to 91px down on four confirmation pages, and, on a card
   that the window centres, moved the pressed pill itself.
+- **A line that a press writes, and a row that a press moves, keep their room from the start** (the review of #266 and
+  #218, `pr266-mi-1`, `pr266-mi-2`). A status line that is empty at rest and takes a sentence at the first press, an error
+  line that appears under a box, and a row that leaves one list for another (a workspace to the trash and back) all push
+  what lies below them, and the button just pressed with it. The line lies in one cell of a grid over an invisible copy of
+  each sentence it can ever say (the words painted by `content: attr(data-sentence)`, so that the page holds no second
+  copy of a sentence for a reader or a test to find), so that its box is as tall as the tallest sentence at the width the
+  page has now (`specimens/shared/ReservedNote.tsx`; `specimens/shared/ReservedLines.tsx`, which keeps an icon's width in
+  front, for an error line under a box); two lists that exchange rows (a workspace to the trash and back) are as tall
+  together whichever way the rows are shared: an empty list says so beside its heading, where it adds no row, and lets go
+  of the gap a row's neighbour would have had (`empty:-mb-2`, `specimens/toast/undo-class-names.ts`). The sentences are
+  read from the model, never typed a second time.
+  What a reader types into the line is the one thing that cannot be reserved. The States key, and the
+  button that was pressed, are measured against the page's heading before and after every press, at 342, 390, 768 and
+  1280px: `tests/site/press-keeps-place.spec.ts`.
+- **A part that arrives and a part that leaves cross-fade.** A strip that a press closes and the slot that takes its
+  place (`banner--legal-strip-dismiss`) fade over 200ms on `opacity` and `visibility` under `no-preference` (the
+  strip stays drawn while it fades and is `inert` from the first frame) and swap in one frame under `reduce`; the
+  strip's close control stands at the end of its first line on a phone, as the key's sample has it, never alone on a
+  third row. Proof: `tests/site/press-keeps-place.spec.ts`.
 - **A menu that a press or a gesture opens starts closed over a page of other controls.** A variant whose menu would lie
   open on arrival over the controls it acts on starts closed (`stillState: "closed"`): the first screen is the page, and
   the menu is one gesture away and a named state of the key. Three variants had it open over other controls:
@@ -1057,6 +1088,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   variants arrived open, 23 of them with an overlay, 3 of those a menu. A menu that is the entry's own subject and
   covers no other control (`menu--edit`) may start open. Measured as the controls whose middle lies under a
   `role="menu"` on arrival, for every variant that arrives open: `tests/site/review-186-specimens.spec.ts`.
+- **A page whose key says "press this to watch it" arrives waiting for the press.** A run that arrives already running
+  (`stillState: "open"`) takes the press away from the reader: `spinner--sending-line-under-button` sent its own order
+  on arrival and its key said "Press Place order above to watch the send" while the button was dimmed and then gone
+  (`pr245-wd-2`). It arrives with the button lit and the status line empty (`stillState: "closed"`), the run is one press
+  away and a named, pinned state of the key, and `?state=open` still gives the run. Proof: `tests/site/found-forms-b.spec.ts`.
 - **The trigger of a modal popup stands off the five points that axe reads, and the popup is positioned fixed** (the
   production QA of `donut-chart--palette-menu-with-ramps`). A modal Base UI popup has focus guards that are `aria-hidden`
   and focusable by design; axe excuses them while a modal is open (`isModalOpen`: an element at least 75 per cent of the
@@ -1129,6 +1165,12 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
 - **A count in a sentence takes its noun in the singular at one.** "1 character", never "1 characters", in the status
   line, the error line and the note of a paste alike: the sentences of one specimen take their count through one
   function (`charactersWords` in `specimens/character-counter/counter-model.ts`).
+- **A column of figures is set in a face with tabular digits, in cells of one fixed width.** The sort menu's sizes and
+  ages (`pr245-mi-4`) were Albert Sans in cells that took the width of their own words, so that the digits of one row
+  stood a character off those of the next (a spread of 19.5px at 342). They are Geist Mono at 12px (`font-mono`, which a
+  specimen's document makes Geist Mono, "Typefaces") with `tabular-nums`, each in a cell of one width, the figure in a
+  right-aligned box of its own so that a unit of another length (`1 day ago`, `3 days ago`) keeps its digit in the
+  column. Proof: the sort menu's tests in `tests/site/found-onboarding.spec.ts`.
 - **Focus never falls to the page body.** A control that takes itself away or goes inactive when it is pressed (a Close
   that empties a strip) hands the focus to the control that opened the thing, or to the heading that takes its place. A
   control with nothing to do stays on the Tab path as `aria-disabled`, not `disabled`, which would drop the focus.
@@ -1157,7 +1199,9 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   code under unit test, and a test holds the literals a static specimen prints to that code's output. The page says how a
   chosen number was chosen, and a row that cannot paint a number says what it paints instead. What a specimen says an
   engine does (how a browser paints a colour outside the screen's range) is measured in Chromium, Firefox and WebKit and
-  dated on the page, and what a standard asks is said apart from what the engines do. A comparison of two rows differs
+  dated on the page, where the page says "three engines" or "one browser and another" and never names a maker
+  (`specimens/real-names.test.ts`; the review of #235 found the two rules at odds, `pr235-mi-1`), and what a standard
+  asks is said apart from what the engines do. A comparison of two rows differs
   in what it compares alone (the same hue, the same lightness). Code a specimen prints is what it shows: copying the
   printed text paints the same pixels. Proof: `tests/site/chroma-gamut-specimens.spec.ts`,
   `tests/site/palette-banding-specimens.spec.ts` and `tests/site/glass-scroll-chart-specimens.spec.ts`.
@@ -1191,7 +1235,8 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   whatever is chosen (`align-self: start`, or the room of the tallest choice reserved). A code listing is set so that no
   value breaks inside (`nowrap`), at 342px too. A class name that a Tailwind utility owns (`ring`, `grid`, `container`,
   `table`) is never a specimen's own. Proof: `tests/site/glass-scroll-chart-specimens.spec.ts`,
-  `tests/site/palette-banding-specimens.spec.ts`, `tests/site/chroma-gamut-specimens.spec.ts`.
+  `tests/site/palette-banding-specimens.spec.ts`, `tests/site/chroma-gamut-specimens.spec.ts`,
+  `tests/site/found-onboarding.spec.ts` (the one-sentence splash's arrow says what it did).
 - **A specimen that plays once has a Replay button, and a motion under a second has a Speed choice.** Replay is a button
   (Enter and Space work, its name never changes) that plays the thing again from its start in one press, and
   "Four times slower" is a choice that every duration and every caption of the page follows. A caption that names a
@@ -1838,7 +1883,7 @@ What the browser draws itself takes the palette too (`theme.css`):
 How a control answers the reader: one rule for every control, whatever draws it: a button, a tab, a pill, a link drawn
 as a pill ("GitHub", "Open in a new tab", "Skip the specimen", "Report a problem"), Blume's search button and "Skip to
 content", a row of the page tree, a link of the footer, a row of an index, a row of the search dialog (a result, an area of
-its miss state). Its values are tokens of `theme.css`:
+its miss state), the name of a part on the home page's stage. Its values are tokens of `theme.css`:
 
 | Token                | Value  | Use                                                                       |
 | -------------------- | ------ | ------------------------------------------------------------------------- |

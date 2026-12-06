@@ -323,6 +323,17 @@
     flex-wrap: wrap;
     gap: 16px 32px;
   }
+  /* Three choices need about 21rem in one row; in a window narrower than 28rem the choices of a group stand one under
+     another in rows of one width, never two and one with the last alone */
+  @media (max-width: 28rem) {
+    .sp .seg .row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .sp .seg .row > .pick {
+      justify-self: stretch;
+    }
+  }
 
   /* The looks and masks, switched by the radios */
   .sp:has(#look-dark:checked) {
