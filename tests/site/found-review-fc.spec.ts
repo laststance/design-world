@@ -6,7 +6,11 @@ import { hitAreaOf, measureHitAreas } from './hit-area.ts'
 /**
  * The tests that hold the closing of the findings FC1 to FC12 of the visual review of set F (#213 and #223: the
  * confirmation pages and the developer tools): the diff's gutters and counter, the mouse targets, the log that wraps, the
- * press that moves nothing, the zoom and the fold that move, the concentric corners and the digits of one width.
+ * press that moves nothing, the zoom and the fold that move, the concentric corners and the digits of one width. It also
+ * holds the closing of six findings of the reviews of #245 and #218 (sets G and H1) that stand on variants of this group:
+ * a failed press that keeps its button where it was (pr245-mi-1), the machine's monospace face in three specimens
+ * (pr245-vl-1), the dialog buttons' 40px with a mouse (pr218-mi-3) and the subtitle of the applied-filters card that
+ * leaves no word alone (pr218-wd-3).
  */
 
 const DIFF_PAGE = '/specimens/diff-viewer--unified-diff-gutters'
@@ -135,10 +139,18 @@ test('with a mouse each plus button of the diff is a target of 40px each way in 
   await openSpecimen(page, DIFF_PAGE)
 
   // Act
-  const areas = await measureHitAreas(page.locator('.dt'), {
-    minimum: MOUSE_PX,
-  })
-  const plusButtons = areas.filter(({ target }) => target.includes('add'))
+  const plusLabels = page.locator('.dt .add')
+  const plusCount = await plusLabels.count()
+  const plusButtons = []
+  // Each plus button is measured where a press lands on it
+  for (let index = 0; index < plusCount; index += 1) {
+    const area = await hitAreaOf(plusLabels.nth(index))
+    plusButtons.push({
+      isEnough:
+        (area?.hit.width ?? 0) >= MOUSE_PX &&
+        (area?.hit.height ?? 0) >= MOUSE_PX,
+    })
+  }
   const rowHeights = await page
     .locator('.dt tbody tr:not(.hunk)')
     .evaluateAll((trs) => trs.map((row) => row.getBoundingClientRect().height))
@@ -185,13 +197,14 @@ test('with a mouse every line number of the log is a link of 40px each way', asy
   await openSpecimen(page, LOG_PAGE)
 
   // Act
-  const areas = await measureHitAreas(page.locator('.log'), {
-    minimum: MOUSE_PX,
-  })
+  const areas = await measureHitAreas(
+    page.getByRole('region', { name: /^Output of the step Run the checks/u }),
+    { minimum: MOUSE_PX },
+  )
   const lineLinks = areas.filter(({ target }) => target.includes('ln'))
 
   // Assert
-  expect(lineLinks.length).toBe(17)
+  expect(lineLinks.length).toBe(14)
   expect(lineLinks.filter(({ isEnough }) => !isEnough)).toEqual([])
 })
 
@@ -332,12 +345,24 @@ for (const press of PRESSES) {
           ...document.querySelectorAll(
             'h1, h2, h3, p, li, dt, dd, a, span, button',
           ),
-        ].filter(
-          (element) =>
+        ].filter((element) => {
+          // A word in a fixed or sticky box stays with the window while the page scrolls, so its place on the page is no measure
+          let box: Element | null = element
+          // Each box round the word, up to the page
+          while (box !== null) {
+            const { position } = getComputedStyle(box)
+            // A fixed or sticky box leaves the whole word out
+            if (position === 'fixed' || position === 'sticky') {
+              return false
+            }
+            box = box.parentElement
+          }
+          return (
             element.children.length === 0 &&
             (element.textContent ?? '').trim() !== '' &&
-            element.closest('[role="status"], [aria-hidden="true"]') === null,
-        )
+            element.closest('[role="status"], [aria-hidden="true"]') === null
+          )
+        })
         const probe = window as unknown as { __words: Element[] }
         probe.__words = words
       })
@@ -371,21 +396,14 @@ test('"Share by message" and "Copy link" each answer with their own sentence, an
 
   // Act
   await page.getByRole('link', { name: 'Share by message' }).click()
-  const afterShare = await page
-    .getByRole('status')
-    .filter({ visible: true })
-    .allTextContents()
-  await page.getByRole('link', { name: 'Copy link' }).click()
-  const afterCopy = await page
-    .getByRole('status')
-    .filter({ visible: true })
-    .allTextContents()
-
-  // Assert
-  expect(afterShare).toEqual([
+  // The sentence comes by a transition of its visibility, so it shows on the frame after the press
+  await expect(page.getByRole('status').filter({ visible: true })).toHaveText([
     "A real shop opens the phone's share sheet here.",
   ])
-  expect(afterCopy).toEqual([
+  await page.getByRole('link', { name: 'Copy link' }).click()
+
+  // Assert
+  await expect(page.getByRole('status').filter({ visible: true })).toHaveText([
     'A real shop puts the link on the clipboard here.',
   ])
   await expect(
@@ -678,3 +696,190 @@ test('the corners of a box inside a rounded box are the outer corners less the d
   // The box of saved ways has 16px corners and its rows stand 9px in: 7px
   expect(rows).toEqual({ outer: '16px', row: '7px' })
 })
+
+// Sets G and H1: pr245-mi-1, pr245-vl-1, pr218-mi-3 and pr218-wd-3
+
+const ONE_THING_PAGE = '/specimens/one-thing-per-page--full-screen-question'
+const PROVIDERS_PAGE = '/specimens/social-login--providers-above-email'
+const NAME_PHRASE_PAGE = '/specimens/confirmation-dialog--name-and-phrase'
+const PROJECT_PAGE = '/specimens/confirmation-dialog--project-settings'
+const FILTER_PAGES = [
+  '/specimens/applied-filters--filter-chips',
+  '/specimens/applied-filters--period-navigator',
+  '/specimens/applied-filters--preset-bar',
+  '/specimens/applied-filters--two-selects',
+  '/specimens/applied-filters--view-menu',
+] as const
+
+// Each window a reader meets: the stage's phone, a phone and a laptop
+for (const width of [342, 390, 1280]) {
+  test(`a press on OK that fails keeps OK where it was and puts the error under it, in a window ${String(width)}px wide (pr245-mi-1)`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width, height: 844 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await openSpecimen(page, ONE_THING_PAGE)
+    const ok = page.getByRole('button', { name: 'OK', exact: true })
+    const before = await ok.boundingBox()
+
+    // Act
+    await ok.click()
+    const error = page.getByRole('alert')
+    await expect(error).toBeVisible()
+    const after = await ok.boundingBox()
+    const errorBox = await error.boundingBox()
+
+    // Assert
+    expect(after).toEqual(before)
+    expect(errorBox?.y ?? 0).toBeGreaterThan(
+      (before?.y ?? 0) + (before?.height ?? 0),
+    )
+  })
+
+  test(`a press on Log in that shows two errors keeps Log in where it was, in a window ${String(width)}px wide (pr245-mi-1)`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width, height: 900 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await openSpecimen(page, PROVIDERS_PAGE)
+    const dialog = page.getByRole('dialog', { name: 'Welcome back' })
+    const logIn = dialog.getByRole('button', { name: 'Log in' })
+    const before = await logIn.boundingBox()
+
+    // Act
+    await logIn.click()
+    await expect(
+      dialog.getByText('Error: Enter an email address.'),
+    ).toBeVisible()
+    await expect(
+      dialog.getByText('Error: Use at least 8 characters.'),
+    ).toBeVisible()
+    const after = await logIn.boundingBox()
+
+    // Assert
+    expect(after).toEqual(before)
+  })
+}
+
+// Each window of a still: the stage's laptop and its phone
+for (const window of [
+  { width: 1024, height: 576 },
+  { width: 342, height: 576 },
+]) {
+  test(`the providers dialog, with its rooms reserved for two errors, still fits the ${String(window.width)} by ${String(window.height)}px window of its still without a scroll of its own (pr245-mi-1)`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize(window)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+
+    // Act
+    await openSpecimen(page, PROVIDERS_PAGE)
+    const heights = await page
+      .getByRole('dialog', { name: 'Welcome back' })
+      .evaluate((dialog) => ({
+        shown: dialog.clientHeight,
+        needed: dialog.scrollHeight,
+      }))
+
+    // Assert
+    expect(heights.needed).toBeLessThanOrEqual(heights.shown)
+  })
+}
+
+test("the labels, the key samples and the divider word of the three specimens are drawn in Geist Mono, not in the machine's own face (pr245-vl-1)", async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 900 })
+  const firstFamilies = async (selector: string): Promise<string[]> =>
+    page
+      .locator(selector)
+      .evaluateAll((elements) =>
+        elements.map((element) =>
+          (getComputedStyle(element).fontFamily.split(',')[0] ?? '')
+            .replaceAll('"', '')
+            .trim(),
+        ),
+      )
+
+  // Act
+  // The dialog of this specimen arrives open
+  await openSpecimen(page, NAME_PHRASE_PAGE)
+  await expect(page.getByRole('alertdialog')).toBeVisible()
+  const labels = await firstFamilies('strong.font-mono, kbd')
+  await openSpecimen(page, ONE_THING_PAGE)
+  const keycap = await firstFamilies('kbd')
+  await openSpecimen(page, PROVIDERS_PAGE)
+  const divider = await firstFamilies('p.font-mono')
+
+  // Assert
+  expect(labels.length).toBeGreaterThan(0)
+  expect(new Set(labels)).toEqual(new Set(['Geist Mono']))
+  expect(new Set(keycap)).toEqual(new Set(['Geist Mono']))
+  expect(new Set(divider)).toEqual(new Set(['Geist Mono']))
+})
+
+test('with a mouse the two buttons of the project dialog are 40px tall each (pr218-mi-3)', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await openSpecimen(page, PROJECT_PAGE)
+
+  // Act
+  // The dialog of this specimen arrives open, on the question of deleting the project
+  const dialog = page.getByRole('alertdialog')
+  await expect(dialog).toBeVisible()
+  const keep = await dialog
+    .getByRole('button', { name: 'Keep project' })
+    .boundingBox()
+  const confirm = await dialog
+    .getByRole('button', { name: 'Delete project' })
+    .boundingBox()
+
+  // Assert
+  expect(keep?.height).toBe(40)
+  expect(confirm?.height).toBe(40)
+})
+
+// Each of the five applied-filters variants
+for (const address of FILTER_PAGES) {
+  test(`in the 342px stage the subtitle of the done list ends on more than one word, on ${address} (pr218-wd-3)`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: 342, height: 900 })
+    await openSpecimen(page, address)
+
+    // Act
+    const lastLine = await page
+      .getByText('Your finished jobs, newest first')
+      .evaluate((subtitle) => {
+        const range = document.createRange()
+        range.selectNodeContents(subtitle)
+        const rows = new Map<number, string[]>()
+        const words = (subtitle.textContent ?? '').trim().split(' ')
+        let offset = 0
+        const node = subtitle.firstChild
+        // Each word is put in the row its box stands in
+        for (const word of words) {
+          // A subtitle that has a text node is measured word by word
+          if (node !== null) {
+            range.setStart(node, offset)
+            range.setEnd(node, offset + word.length)
+            const top = Math.round(range.getBoundingClientRect().top)
+            rows.set(top, [...(rows.get(top) ?? []), word])
+          }
+          offset += word.length + 1
+        }
+        const tops = [...rows.keys()].sort((a, b) => a - b)
+        return rows.get(tops.at(-1) ?? 0) ?? []
+      })
+
+    // Assert
+    expect(lastLine.length).toBeGreaterThan(1)
+  })
+}

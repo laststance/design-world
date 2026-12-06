@@ -60,8 +60,8 @@ export const CHECKOUT_MORE_PANEL_SUBJECT = {
   'data-layout-motion': 'height',
 } as const
 
-/** The "See more" control: words and a chevron, in a blue that reads on white. */
-export const CHECKOUT_MORE_CLASS = `mx-auto flex min-h-11 min-w-28 cursor-pointer items-center justify-center gap-1 rounded-lg px-3 text-sm font-medium text-blue-700 hover:underline active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 ${PRESS_GIVE_CLASS}`
+/** The "See more" control: words and a chevron after them, in a blue that reads on white. The chevron's side (the right) has 2px less room than the words' side (`pr-2.5`, `pl-3`). */
+export const CHECKOUT_MORE_CLASS = `mx-auto flex min-h-11 min-w-28 cursor-pointer items-center justify-center gap-1 rounded-lg pr-2.5 pl-3 text-sm font-medium text-blue-700 hover:underline active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 ${PRESS_GIVE_CLASS}`
 
 /** The divider with its words: a line, "Pay with", a line. */
 export const CHECKOUT_DIVIDER_CLASS =

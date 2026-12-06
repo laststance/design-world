@@ -36,11 +36,11 @@ export const LAYER_LIST_CLASS = 'flex flex-col gap-1'
 
 /** A frame's row in the list: 40px with a mouse, 44px under a finger, ringed while chosen. */
 export const LAYER_ROW_CLASS =
-  'flex min-h-10 any-pointer-coarse:min-h-11 w-full items-center gap-2 rounded-md px-2 text-left text-sm font-medium text-neutral-50 hover:bg-white/10 active:brightness-[0.82] aria-pressed:bg-sky-400/20 aria-pressed:ring-2 aria-pressed:ring-sky-300 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
+  'flex min-h-10 any-pointer-coarse:min-h-11 w-full items-center gap-2 rounded-md px-2 text-left text-sm font-medium text-neutral-50 hover:bg-white/10 active:brightness-[0.82] aria-pressed:bg-sky-400/20 aria-pressed:hover:bg-sky-400/30 aria-pressed:ring-2 aria-pressed:ring-sky-300 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
 
 /** A shape's row in the list: indented under its frame. */
 export const SHAPE_ROW_CLASS =
-  'ml-4 flex min-h-10 any-pointer-coarse:min-h-11 w-[calc(100%-1rem)] items-center gap-2 rounded-md px-2 text-left text-sm text-neutral-100 hover:bg-white/10 active:brightness-[0.82] aria-pressed:bg-sky-400/20 aria-pressed:ring-2 aria-pressed:ring-sky-300 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
+  'ml-4 flex min-h-10 any-pointer-coarse:min-h-11 w-[calc(100%-1rem)] items-center gap-2 rounded-md px-2 text-left text-sm text-neutral-100 hover:bg-white/10 active:brightness-[0.82] aria-pressed:bg-sky-400/20 aria-pressed:hover:bg-sky-400/30 aria-pressed:ring-2 aria-pressed:ring-sky-300 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
 
 /** The small word that says a row is a frame or a shape. */
 export const KIND_WORD_CLASS = 'ml-auto text-xs font-normal text-neutral-300'

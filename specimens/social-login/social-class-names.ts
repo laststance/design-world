@@ -100,13 +100,14 @@ export const BACKDROP_PAGE_CLASS =
 export const OPENER_CLASS =
   'inline-flex h-10 any-pointer-coarse:h-11 w-fit cursor-pointer items-center justify-center rounded-lg bg-neutral-100 px-5 text-sm font-semibold text-neutral-950 hover:bg-white active:brightness-[.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,filter] motion-safe:duration-150'
 
+/** The fade of the providers dialog: its scrim and its card take one duration and one curve, so that they arrive and leave together. */
+const DIALOG_FADE_CLASS = 'motion-safe:duration-200 motion-safe:ease-out'
+
 /** The dimmed layer behind the dialog, fading where motion is welcome. */
-export const DIALOG_BACKDROP_CLASS =
-  'fixed inset-0 bg-black/70 motion-safe:transition-opacity motion-safe:duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0'
+export const DIALOG_BACKDROP_CLASS = `fixed inset-0 bg-black/70 motion-safe:transition-opacity ${DIALOG_FADE_CLASS} data-ending-style:opacity-0 data-starting-style:opacity-0`
 
 /** The dialog: black, rounded, in the middle of the window, and as tall as the window lets it be. */
-export const DIALOG_POPUP_CLASS =
-  'fixed top-1/2 left-1/2 max-h-[calc(100dvh-1.5rem)] w-[min(28rem,calc(100vw-1.5rem))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-white/10 bg-black p-6 text-neutral-50 shadow-[0_24px_64px_rgb(0_0_0/0.7)] outline-none data-ending-style:translate-y-[calc(-50%+0.75rem)] data-ending-style:opacity-0 data-starting-style:translate-y-[calc(-50%+0.75rem)] data-starting-style:opacity-0 motion-safe:transition-[translate,opacity] motion-safe:duration-200 motion-safe:ease-out'
+export const DIALOG_POPUP_CLASS = `fixed top-1/2 left-1/2 max-h-[calc(100dvh-1.5rem)] w-[min(28rem,calc(100vw-1.5rem))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-white/10 bg-black p-6 text-neutral-50 shadow-[0_24px_64px_rgb(0_0_0/0.7)] outline-none data-ending-style:translate-y-[calc(-50%+0.75rem)] data-ending-style:opacity-0 data-starting-style:translate-y-[calc(-50%+0.75rem)] data-starting-style:opacity-0 motion-safe:transition-[translate,opacity] ${DIALOG_FADE_CLASS}`
 
 /** The close control at the corner: a 44 px target round a drawn cross. */
 export const DIALOG_CLOSE_CLASS =
@@ -114,7 +115,7 @@ export const DIALOG_CLOSE_CLASS =
 
 /** The dialog's heading. */
 export const DIALOG_HEADING_CLASS =
-  'mt-4 mb-6 text-center text-xl font-semibold text-neutral-50'
+  'mt-4 mb-5 text-center text-xl font-semibold text-neutral-50'
 
 /** The row of the product's mark and name. */
 export const DIALOG_BRAND_CLASS =
@@ -128,7 +129,7 @@ export const DIALOG_LINE_CLASS =
   'mt-3 flex items-start gap-2 text-sm text-neutral-200 empty:hidden'
 
 /** The divider: a rule, a caption in spaced mono capitals, a rule. */
-export const DIVIDER_CLASS = 'my-6 flex items-center gap-3'
+export const DIVIDER_CLASS = 'my-4 flex items-center gap-3'
 
 /** One rule of the divider. */
 export const DIVIDER_RULE_CLASS = 'h-px flex-1 bg-white/20'
@@ -138,7 +139,15 @@ export const DIVIDER_CAPTION_CLASS =
   'font-mono text-xs tracking-[0.12em] text-neutral-300 uppercase'
 
 /** A field of the email form: its label is hidden and its words are the placeholder's, as the boxes are few. */
-export const DIALOG_FIELD_CLASS = 'mb-3 grid gap-1'
+export const DIALOG_FIELD_CLASS = 'grid gap-1'
+
+/**
+ * The room of a box's error line, reserved before the line comes: one line of `text-sm` (20 px), which the two sentences
+ * of the form ("Error: Enter an email address.", "Error: Use at least 8 characters.") fill at no window of 320px or more.
+ * It stands where the boxes' margin stood, so that the dialog is no taller than a 576px window holds, and a press of Log
+ * in that shows the errors moves nothing under the pointer (`DESIGN.md`, "A press moves nothing under the pointer").
+ */
+export const DIALOG_ERROR_ROOM_CLASS = 'min-h-5'
 
 /** A box of the email form: dark, rounded, 48 px tall. */
 export const DIALOG_BOX_CLASS =
@@ -154,11 +163,11 @@ export const PINNED_DIALOG_BOX_CLASS = {
 } as const
 
 /** The row that holds the forgotten-password button at the end. */
-export const FORGOT_ROW_CLASS = 'mb-3 flex justify-end'
+export const FORGOT_ROW_CLASS = 'mb-2 flex justify-end'
 
 /** The forgotten-password button: lime words in a row 44 px high. */
 export const FORGOT_BUTTON_CLASS =
-  'inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md px-2 text-sm text-lime-300 underline underline-offset-4 hover:text-lime-200 active:brightness-[.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+  'inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md px-2 text-sm text-lime-300 underline underline-offset-4 hover:text-lime-200 active:brightness-[.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[color,filter] motion-safe:duration-150'
 
 /** The email route's one button: lime, the only colour in the dialog. */
 export const LOG_IN_BUTTON_CLASS =

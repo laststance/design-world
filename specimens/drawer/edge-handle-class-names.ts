@@ -35,8 +35,8 @@ export const HANDLE_CLASS = `group absolute top-44 left-0 z-50 grid h-16 w-8 cur
 export const HANDLE_CHEVRON_CLASS =
   'size-4 fill-none stroke-current stroke-2 motion-safe:transition-transform motion-safe:duration-300 group-aria-expanded:rotate-180'
 
-/** A tile of the hub: a drawn picture over the game's title, the whole tile one button. */
-export const TILE_CLASS = `group flex min-h-11 w-full cursor-pointer flex-col gap-1.5 rounded-xl p-1 text-left hover:bg-white/10 active:brightness-[.82] aria-expanded:bg-white/10 motion-safe:transition-[background-color,filter] motion-safe:duration-150 ${FOCUS_RING}`
+/** A tile of the hub: a drawn picture over the game's title, the whole tile one button. The tile that the drawer shows is lit (`aria-expanded`), so its hover is one step brighter than its lit look. */
+export const TILE_CLASS = `group flex min-h-11 w-full cursor-pointer flex-col gap-1.5 rounded-xl p-1 text-left hover:bg-white/10 active:brightness-[.82] aria-expanded:bg-white/10 aria-expanded:hover:bg-white/20 motion-safe:transition-[background-color,filter] motion-safe:duration-150 ${FOCUS_RING}`
 
 /** What is inside a tile or a button, which gives a little under a press (never the control itself). */
 export const GIVE_CLASS =

@@ -50,7 +50,7 @@ export const CHAIN_ROW_CLASS =
 
 /** A row of the tree that is a span: indented under its chain, and ringed while it is the choice. */
 export const SPAN_ROW_CLASS =
-  'ml-4 flex min-h-10 any-pointer-coarse:min-h-11 w-[calc(100%-1rem)] items-center gap-2 rounded-md px-2 text-left font-mono text-xs text-neutral-100 hover:bg-white/10 active:brightness-[0.82] aria-pressed:bg-yellow-300/20 aria-pressed:ring-2 aria-pressed:ring-yellow-300 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
+  'ml-4 flex min-h-10 any-pointer-coarse:min-h-11 w-[calc(100%-1rem)] items-center gap-2 rounded-md px-2 text-left font-mono text-xs text-neutral-100 hover:bg-white/10 active:brightness-[0.82] aria-pressed:bg-yellow-300/20 aria-pressed:hover:bg-yellow-300/30 aria-pressed:ring-2 aria-pressed:ring-yellow-300 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
 
 /** The box that scrolls the source: it takes focus, so that its lines can be reached with the arrow keys. */
 export const CODE_SCROLLER_CLASS =

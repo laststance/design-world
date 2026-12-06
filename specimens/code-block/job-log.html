@@ -509,9 +509,17 @@
       background: #262d38;
     }
     .sp .ln:hover {
+      background: #1a222d;
       color: #fff;
       text-decoration: underline;
     }
+    .sp .lines li:target .ln:hover {
+      background: #1d3550;
+    }
+  }
+  /* The press is a shade, after the hover so that a pressed number held under the pointer is not read as hovered */
+  .sp .ln:active {
+    filter: brightness(0.82);
   }
   @media (any-pointer: coarse) {
     .sp .ln {
@@ -540,6 +548,12 @@
     }
     .sp .head .in {
       transition: scale 0.15s ease;
+    }
+    .sp .ln {
+      transition:
+        background-color 0.15s ease,
+        color 0.15s ease,
+        filter 0.15s ease;
     }
   }
 </style>

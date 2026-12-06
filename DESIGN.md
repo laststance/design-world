@@ -992,7 +992,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   items, a form) leaves in place what the reader is on and what lies below it: the room is reserved (a slot of its own
   height that holds a quiet dashed line while nothing is there, a document as tall as the tallest menu) or the new thing
   lies over what is under it (a menu over a document). A press that starts a run puts what the run brings under the
-  control, never above it, so that the button just pressed is still in its window. Measured as the top of what lies
+  control, never above it, so that the button just pressed is still in its window. A form whose press shows an error
+  for a box (the providers dialog's Log in) reserves each box's error line before it comes: one line of 20px (`DIALOG_ERROR_ROOM_CLASS`; the two sentences are
+  short enough for one line at 320px, and the room takes the place of the boxes' margin so that the dialog still fits a
+  576px window); a single answer's message (the OK of `one-thing-per-page`) stands under the button's row, never between
+  the field and the button. Closed as pr245-mi-1. Measured as the top of what lies
   below, before and after the press, at 342, 390, 768 and 1280px: `tests/site/access-key.spec.ts`,
   `tests/site/activity-feed.spec.ts`, `tests/site/aesthetic-usability.spec.ts` and `tests/site/found-review-fc.spec.ts`.
   A sentence that a press only shows ("In a real page the file starts downloading here") has its room from the first
@@ -1893,3 +1897,22 @@ no list of exceptions kept in a test.
   only when none of it lies inside the padded scroller) stands under `@supports (-moz-appearance: none)` and so is
   Firefox's alone: elsewhere it made Tab scroll the page for a stop that was in view already. Test: the walk of
   `tests/site/specimen-keyboard.spec.ts` names a Tab that scrolled the page for a stop that lay in view.
+- **A scrim and the card it dims fade as one.** The layer behind a modal and the card (or the layer that holds the card)
+  take one duration and one curve in both directions: the shared scrim's 300ms in and 150ms out on `--ease-out`
+  (`SCRIM_FADE_CLASS`, `specimens/shared/modal-class-names.ts`), or the dialog's 200ms on `ease-out`
+  (`DIALOG_FADE_CLASS`, `specimens/social-login/social-class-names.ts`). On two curves the scrim is gone while the card is
+  still half there on leaving, and the card shows over an undimmed page on arriving (pr245-mi-3: the tour at 0.54 and the
+  scrim at 0.04 at 73ms). Test: `specimens/product-tour/pager-class-names.test.ts` and
+  `specimens/social-login/social-class-names.test.ts` read the two class lists and want the same words in both.
+- **A dialog's buttons are 40px with a mouse.** A button of a specimen's dialog is 40px tall with a mouse and 44px under a
+  finger (`DIALOG_BUTTON_SHAPE_CLASS`, `specimens/shared/dialog-class-names.ts`: the four variants that load it);
+  36px was a size under the least a dense desktop control has (`--hit-mouse`, "Hit areas"). Test:
+  `specimens/shared/dialog-class-names.test.ts` and `tests/site/found-review-fc.spec.ts` (pr218-mi-3). The 36px of the
+  quiet button of `specimens/shared/class-names.ts` stands in many more specimens and is swept in #290.
+- **A subtitle beside a pill leaves no word alone.** In the 342px stage the title block of a card whose count or action
+  stands beside it balances its lines (`text-balance`), so that no last line is one word (pr218-wd-3: "first" beside
+  "3 wins" in five applied-filters variants). Test: `tests/site/found-review-fc.spec.ts` reads the last line of the
+  subtitle of each of the five.
+- **The tour's entry holds its modal form.** A product tour may be a card with a picture and a pager as well as a bubble
+  on a lit control; the entry's checks name both ("Exactly one control is the subject of each step", "the words of the
+  step stand with that control"), so that a variant of either form passes them (pr245-wd-3).
