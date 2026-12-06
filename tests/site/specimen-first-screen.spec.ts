@@ -91,7 +91,7 @@ test('the measure puts the picture of a page whose fifteen choices stand in full
       `<label style="display: block; height: 44px; margin-bottom: 8px; border: 1px solid #888">Choice ${String(index + 1)}</label>`,
   ).join('')
   await page.setContent(
-    `<!doctype html><body style="margin: 0">${rows}<div class="subject" style="height: 60px"></div></body>`,
+    `<!doctype html><meta name="viewport" content="width=device-width"><body style="margin: 0">${rows}<div class="subject" style="height: 60px"></div></body>`,
   )
 
   // Act

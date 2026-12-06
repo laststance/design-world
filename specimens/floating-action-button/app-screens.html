@@ -31,7 +31,7 @@
       </fieldset>
       <fieldset>
         <legend class="cap">Size</legend>
-        <div class="row">
+        <div class="row three">
           <label class="pick"
             ><input class="vh" type="radio" name="sp-size" id="s-s" /> Small
             40px</label
@@ -616,7 +616,10 @@
   /* The first screen of a phone holds the screens, not a column of choices: the two labels stand in one row, and the four
      corners stand two by two below the width that holds them in one row, never three and one. */
   .sp .row.two > label.pick {
-    flex: 0 1 calc((250px - 100%) * 999);
+    flex: 0 1 calc((208px - 100%) * 999);
+  }
+  .sp .row.three > label.pick {
+    flex: 0 1 calc((357px - 100%) * 999);
   }
   .sp .row.four > label.pick {
     flex: 0 1 min(calc((467px - 100%) * 999), calc(50% - 4px));
