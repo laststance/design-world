@@ -666,7 +666,9 @@
     display: block;
     margin: 3px 0 5px;
     color: #ffffff;
-    text-decoration: none;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
   }
   .sp .msg::after {
     content: '';
@@ -731,6 +733,13 @@
     .sp .grp:hover .code {
       background: #1b2a3a;
     }
+    /* The link stands for the whole gutter (its stretched ::after), so the pointer over it lights the gutter and underlines the message */
+    .sp .grp:hover .gutter {
+      filter: brightness(1.35);
+    }
+    .sp .msg:hover {
+      text-decoration-color: currentColor;
+    }
   }
   .sp .grp:target .ln,
   .sp .grp:target .code,
@@ -744,6 +753,10 @@
   }
   .sp .grp.is-hover .gutter {
     filter: brightness(1.35);
+  }
+  /* A press sinks the gutter to a shade below its rest, for every reader, whatever the hover did */
+  .sp .grp:has(.msg:active) .gutter {
+    filter: brightness(0.82);
   }
   .sp .msg:focus-visible,
   .sp .msg.is-focus {
@@ -816,6 +829,12 @@
     }
   }
   @media (prefers-reduced-motion: no-preference) {
+    .sp .gutter {
+      transition: filter 150ms ease-out;
+    }
+    .sp .msg {
+      transition: text-decoration-color 150ms ease-out;
+    }
     @supports (animation-timeline: scroll()) {
       .sp .edge-l {
         animation: bv-edge-in linear both;

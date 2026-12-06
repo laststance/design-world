@@ -51,7 +51,7 @@ export function CategoryRail({
         <div className={RAIL_LIST_CLASS}>
           {CATEGORIES.map((category) => (
             <label
-              className="relative block min-w-11 shrink-0 has-active:brightness-[0.82]"
+              className="group relative block min-w-11 shrink-0 has-active:brightness-[0.82]"
               key={category.id}
             >
               <input

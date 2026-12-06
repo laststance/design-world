@@ -248,8 +248,8 @@
         <div class="pd-state-words">
           <h3>Date in three boxes</h3>
           <p>
-            Each box is as wide as its digits and is followed by its unit word,
-            so nobody guesses the order.
+            Each box is as wide as its digits and has its unit word above it, so
+            nobody guesses the order.
           </p>
         </div>
       </li>
@@ -451,16 +451,16 @@
     stroke-linejoin: round;
   }
 
-  /* A date in three boxes, each as wide as its digits and followed by its unit word */
+  /* A date in three boxes, each as wide as its digits with its unit word above it, so that the three stand in one row at every width: the words beside the boxes needed 383px */
   .pd-date {
     display: flex;
-    flex-wrap: wrap;
-    gap: 12px 16px;
+    gap: 16px;
   }
   .pd-unit {
     display: flex;
-    align-items: center;
-    gap: 8px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
   }
   .pd-year {
     width: 5.5rem;
@@ -469,6 +469,7 @@
     width: 4rem;
   }
   .pd-unit-word {
+    order: -1;
     font-size: 0.9375rem;
     font-weight: 600;
   }
@@ -605,6 +606,7 @@
     }
   }
   /* The press is a shade that every reader sees, and it differs from the hover */
+  .pd-choice:active,
   .pd-button:active,
   .pd-button.is-press {
     filter: brightness(0.82);
@@ -628,6 +630,11 @@
       inset 0 -3px 0 #9cc4ff;
   }
   @media (prefers-reduced-motion: no-preference) {
+    .pd-choice {
+      transition:
+        border-color 0.15s ease,
+        filter 0.15s ease;
+    }
     .pd-button {
       transition:
         background-color 0.15s ease,
@@ -693,7 +700,14 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .pd-sample .pd-date {
-    gap: 8px 12px;
+    gap: 8px;
+  }
+  /* A sample is as narrow as 206px: its three boxes shrink so that they stand in one row there too */
+  .pd-sample .pd-year {
+    width: 4.5rem;
+  }
+  .pd-sample .pd-short {
+    width: 3.25rem;
   }
   .pd-state-words {
     display: grid;

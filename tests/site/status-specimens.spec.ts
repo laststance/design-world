@@ -1063,6 +1063,10 @@ test.describe('busy results, Results', () => {
     // failure row breaks an axe rule; no_claim=how a screen reader reads a live region
     test.setTimeout(180_000)
     // Arrange
+    // A row that arrives fades in over 200 ms and the next one comes 500 ms later, so a scan that takes longer than 300 ms
+    // (Firefox under load takes seconds) reads a row half way, whose text axe composes with the ground it fades from. Under
+    // reduced motion each row is there at once, in the colours a reader meets at rest, which is what the rule reads
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await openSpecimen(page, BUSY_PAGE)
     const found: string[] = []
     found.push(...(await violationsIn(page, 'before a load')))

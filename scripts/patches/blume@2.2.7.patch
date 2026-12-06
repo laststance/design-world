@@ -843,7 +843,7 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
  
  /** Databases holding a boosted page, which rank by boosted score. */
  const boostedDatabases = new WeakSet<AnyOrama>();
-@@ -184,24 +212,143 @@ const BIGRAM_SCRIPTS =
+@@ -184,24 +212,180 @@ const BIGRAM_SCRIPTS =
  const TERM =
    /[\p{L}\p{M}\p{N}]+(?:(?:['’](?=\p{L})|(?<=\p{N})[.,](?=\p{N}))[\p{L}\p{M}\p{N}]+)*/gu;
  
@@ -912,7 +912,13 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 +      }
 +      // Only a query (no property) has a word still being typed: its last
 +      const isTyped = property === undefined && position === pieces.length - 1;
-+      addWordTerms(tokens, foldSpelling(foldPlural(piece)), isTyped);
++      if (isTyped) {
++        addWordTerms(tokens, foldSpelling(foldPlural(piece)), true);
++      } else {
++        for (const term of termsOfWord(piece)) {
++          tokens.add(term);
++        }
++      }
 +    }
 +    const text = raw.normalize("NFC");
 +    for (const [run] of text.matchAll(CJK_RUN)) {
@@ -971,6 +977,37 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 +};
 +
 +/**
++ * The terms of a whole English word ({@link addWordTerms} with the word not
++ * being typed), by the word as it stands in a folded text. A text holds the
++ * same few thousand words again and again, and folding each (plural, spelling,
++ * verb form, the groups of words that stand for it) is the same work every
++ * time, so each distinct word is folded once. The terms keep the order
++ * {@link addWordTerms} adds them in, so the index is the one it was without
++ * the memo.
++ */
++const termsOfWord = (piece: string): readonly string[] => {
++  const known = wholeWordTerms.get(piece);
++  if (known) {
++    return known;
++  }
++  const terms = new Set<string>();
++  addWordTerms(terms, foldSpelling(foldPlural(piece)), false);
++  const list = [...terms];
++  // A session of queries never grows the memo past the words of a site
++  if (wholeWordTerms.size >= WHOLE_WORD_MEMO_LIMIT) {
++    wholeWordTerms.clear();
++  }
++  wholeWordTerms.set(piece, list);
++  return list;
++};
++
++/** The terms of each whole word met so far, by {@link termsOfWord}. */
++const wholeWordTerms = new Map<string, readonly string[]>();
++
++/** The most words {@link wholeWordTerms} holds before it starts again. */
++const WHOLE_WORD_MEMO_LIMIT = 100_000;
++
++/**
 + * Add the terms of one English word: the word, whole ({@link WORD_END}) unless
 + * it is still being typed, and the name of each group of words that stand for
 + * it ({@link synonymGroupsOf}), marked and ended the same way.
@@ -994,7 +1031,7 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
  /**
   * Emit every overlapping 2-character window of `run`, or the lone character.
   * Windows are cut by code point: an ideograph outside the basic plane is a
-@@ -352,11 +499,98 @@ const dispatchingTokenizer = (
+@@ -352,11 +536,102 @@ const dispatchingTokenizer = (
    return {
      language: standard.language,
      normalizationCache: standard.normalizationCache,
@@ -1056,9 +1093,9 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 +
 +/**
 + * The index terms of the fields the search reads, for each page: what the
-+ * page's own tokenizer makes of its title, description, keywords and text, or
-+ * of the first four alone (`withText` false: what its author chose to name it
-+ * by).
++ * page's own tokenizer makes of its title, description, keywords and text
++ * (`full`), and of the first four alone (`head`: what its author chose to name
++ * it by). Each text is tokenized once, for both.
 + */
 +const termsOfPages = (
 +  db: AnyOrama,
@@ -1070,32 +1107,36 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 +    keywords: string;
 +    keywordsCjk: string;
 +    content: string;
-+  }[],
-+  withText: boolean
-+): Map<string, Set<string>> => {
-+  const pages = new Map<string, Set<string>>();
++  }[]
++): { full: Map<string, Set<string>>; head: Map<string, Set<string>> } => {
++  const full = new Map<string, Set<string>>();
++  const head = new Map<string, Set<string>>();
 +  for (const row of rows) {
-+    const terms = new Set<string>();
++    const headTerms = new Set<string>();
 +    for (const text of [
 +      row.title,
 +      row.description,
 +      row.keywords,
 +      row.keywordsCjk,
-+      ...(withText ? [row.content] : []),
 +    ]) {
 +      for (const term of db.tokenizer.tokenize(text, row.locale, "terms")) {
-+        terms.add(term);
++        headTerms.add(term);
 +      }
 +    }
-+    pages.set(row.route, terms);
++    const fullTerms = new Set(headTerms);
++    for (const term of db.tokenizer.tokenize(row.content, row.locale, "terms")) {
++      fullTerms.add(term);
++    }
++    head.set(row.route, headTerms);
++    full.set(row.route, fullTerms);
 +  }
-+  return pages;
++  return { full, head };
 +};
 +
  /**
   * Build an in-memory Orama full-text index from search documents. Shared by the
   * Orama client loader (browser), the MCP server, and assistant grounding (Node),
-@@ -373,9 +607,10 @@ export const buildOramaIndex = async (
+@@ -373,9 +648,10 @@ export const buildOramaIndex = async (
    documents: OramaDoc[],
    locale?: string
  ): Promise<AnyOrama> => {
@@ -1109,12 +1150,13 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
    const tokenizer = segmentingTokenizer(locale);
    const translations = tokenizer ? undefined : localeTokenizers(documents);
    let db: AnyOrama;
-@@ -399,6 +634,17 @@ export const buildOramaIndex = async (
+@@ -399,6 +675,18 @@ export const buildOramaIndex = async (
    if (documents.some((doc) => (doc.boost ?? 1) !== 1)) {
      boostedDatabases.add(db);
    }
-+  pageTerms.set(db, termsOfPages(db, rows, true));
-+  pageHeadTerms.set(db, termsOfPages(db, rows, false));
++  const { full, head } = termsOfPages(db, rows);
++  pageTerms.set(db, full);
++  pageHeadTerms.set(db, head);
 +  pageJapaneseNames.set(
 +    db,
 +    new Map(
@@ -1127,7 +1169,7 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
    return db;
  };
  
-@@ -474,6 +720,175 @@ const rankedHits = async (
+@@ -474,6 +762,175 @@ const rankedHits = async (
  const boostedScore = (hit: Hit): number =>
    hit.score * (hit.document.boost ?? 1);
  
@@ -1303,7 +1345,7 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
  /**
   * Query the index, returning the matching documents (highest-ranked first).
   * `filters` narrows results by exact `where` matches on the enum fields:
-@@ -513,7 +928,8 @@ export const queryOramaIndex = async (
+@@ -513,7 +970,8 @@ export const queryOramaIndex = async (
    const unfiltered = {
      boost: BOOST,
      limit,
@@ -1313,7 +1355,7 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
      ...(boostedDatabases.has(db) && { sortBy: byBoostedScore }),
      term,
    };
-@@ -522,8 +938,15 @@ export const queryOramaIndex = async (
+@@ -522,8 +980,15 @@ export const queryOramaIndex = async (
    const translations = translationTokenizers.get(db);
    if (!translations) {
      const bigrammed = isBigramLanguage(db.tokenizer?.language ?? "");
@@ -4054,3 +4096,42 @@ diff --git a/src/core/i18n-ui.ts b/src/core/i18n-ui.ts
        error: z.string().default("Something went wrong. Please try again."),
        label: z.string().default("Search docs"),
        // The version tag on a result from the current docs in an all-versions
+diff --git a/src/search/fold.ts b/src/search/fold.ts
+--- a/src/search/fold.ts
++++ b/src/search/fold.ts
+@@ -36,6 +36,9 @@ const LATIN_FOLDS = new Map([
+  */
+ const SOFT_HYPHEN = /\u00AD/gu;
+ 
++/** Text of ASCII characters alone. */
++const ASCII_ONLY = /^[\x00-\x7F]*$/u;
++
+ /** `text` without its soft hyphens. */
+ export const stripSoftHyphens = (text: string): string =>
+   text.replace(SOFT_HYPHEN, "");
+@@ -49,14 +52,17 @@ export const stripSoftHyphens = (text: string): string =>
+  * (the keycap in 1️⃣), stay.
+  */
+ export const foldLatin = (lowered: string): string =>
+-  stripSoftHyphens(lowered)
+-    .normalize("NFD")
+-    .replace(
+-      NON_ASCII_LATIN,
+-      (letter) =>
+-        LATIN_FOLDS.get(letter) ?? letter.normalize("NFKD").toLowerCase()
+-    )
+-    .replace(LATIN_ACCENTS, "$<letter>");
++  // ASCII has no accent, no soft hyphen and no compatibility form to fold: most of the site's text is as it stands
++  ASCII_ONLY.test(lowered)
++    ? lowered
++    : stripSoftHyphens(lowered)
++        .normalize("NFD")
++        .replace(
++          NON_ASCII_LATIN,
++          (letter) =>
++            LATIN_FOLDS.get(letter) ?? letter.normalize("NFKD").toLowerCase()
++        )
++        .replace(LATIN_ACCENTS, "$<letter>");
+ 
+ /**
+  * A run of Latin letters and the marks on them (lowercase İ is i plus a
