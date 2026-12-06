@@ -7,11 +7,21 @@
 export const CONTROLS_CLASS = 'flex flex-wrap items-center gap-3'
 
 /**
- * A button: 44 px tall, with the ring of the site's controls on focus, a shade when pressed and a give of 4 per cent.
- * A control that carries `aria-pressed` also tints while it is on, beside the shape of its icon.
+ * What every button of the specimen shares: 44 px tall, with the ring of the site's controls on focus, a shade when
+ * pressed and a give of 4 per cent. A control that carries `aria-pressed` also tints while it is on, beside the shape of
+ * its icon. The padding is each button's own ({@link BUTTON_CLASS}, {@link ICON_BUTTON_CLASS}).
  */
-export const BUTTON_CLASS =
-  'inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-md border border-white/20 bg-white/5 px-4 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:border-white/70 active:bg-white/5 aria-pressed:border-sky-300 aria-pressed:bg-sky-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,border-color,scale] motion-safe:duration-150 motion-safe:active:scale-[0.96]'
+const BUTTON_BASE_CLASS =
+  'inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-md border border-white/20 bg-white/5 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:border-white/70 active:bg-white/5 aria-pressed:border-sky-300 aria-pressed:bg-sky-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,border-color,scale] motion-safe:duration-150 motion-safe:active:scale-[0.96]'
+
+/** A button of words alone (Pause and Play): the same room on both sides. */
+export const BUTTON_CLASS = `${BUTTON_BASE_CLASS} px-4`
+
+/**
+ * A button whose icon stands before its words (Sound): the icon's side has 2px less room than the words' side, as the
+ * site's own controls do (`DESIGN.md`, "Specimens: feedback, motion and states", an icon beside words).
+ */
+export const ICON_BUTTON_CLASS = `${BUTTON_BASE_CLASS} pr-4 pl-3.5`
 
 /** The clip: a 16 to 9 box that is a picture and nothing a reader can press. */
 export const CLIP_CLASS =

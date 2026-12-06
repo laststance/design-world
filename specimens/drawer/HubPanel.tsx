@@ -165,7 +165,7 @@ export function HubPanel({
         <Button
           aria-controls={drawerId}
           aria-expanded={isDrawerOpen && drawerGameId === pick.id}
-          className="group grid min-h-11 w-full cursor-pointer gap-2 rounded-xl p-1 text-left hover:bg-white/10 active:brightness-[.82] aria-expanded:bg-white/10 motion-safe:transition-[background-color,filter] motion-safe:duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="group grid min-h-11 w-full cursor-pointer gap-2 rounded-xl p-1 text-left hover:bg-white/10 active:brightness-[.82] aria-expanded:bg-white/10 aria-expanded:hover:bg-white/20 motion-safe:transition-[background-color,filter] motion-safe:duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           onClick={() => {
             onChoose(pick.id)
           }}

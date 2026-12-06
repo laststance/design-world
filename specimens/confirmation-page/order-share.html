@@ -56,12 +56,20 @@
             </svg>
             <p class="cp-item-name">Slate desk lamp, warm light</p>
           </div>
-          <button class="cp-btn" type="button">
-            <span class="cp-btn-in">Share by message</span>
-          </button>
-          <button class="cp-btn" type="button">
-            <span class="cp-btn-in">Copy link</span>
-          </button>
+          <a class="cp-btn" href="#cp-shared"
+            ><span class="cp-btn-in">Share by message</span></a
+          >
+          <a class="cp-btn" href="#cp-copied"
+            ><span class="cp-btn-in">Copy link</span></a
+          >
+          <div class="cp-slot">
+            <p class="cp-after" id="cp-shared" role="status">
+              A real shop opens the phone's share sheet here.
+            </p>
+            <p class="cp-after" id="cp-copied" role="status">
+              A real shop puts the link on the clipboard here.
+            </p>
+          </div>
         </div>
       </section>
     </div>
@@ -112,11 +120,16 @@
           <span class="cp-row is-hover"
             ><span>View order details</span><span class="cp-chev"></span
           ></span>
+          <span class="cp-after is-shown"
+            >A real shop opens the order page here.</span
+          >
         </div>
         <div class="cp-state-words">
-          <h3>Row link</h3>
+          <h3>After a press</h3>
           <p>
-            The whole row is the target, 44px high. Words underline on hover.
+            The row, Share by message and Copy link each answer with a sentence
+            in a place kept for it, so nothing moves. The row's words underline
+            on hover.
           </p>
         </div>
       </li>
@@ -318,17 +331,37 @@
     border-top: 2px solid currentColor;
     transform: rotate(45deg);
   }
+  /* The sentence is in its place from the start and a press only shows it, so that nothing under the pressed control
+     moves (a press moves nothing under the pointer). A hidden sentence is out of the page's tree until it shows. */
   .cp-after {
-    display: none;
     margin: 0 0 16px;
     padding: 8px 12px;
     border-radius: 8px;
     background: #e5efe8;
     color: #1d4f3a;
     font-size: 0.9375rem;
+    visibility: hidden;
+    opacity: 0;
   }
-  .cp-after:target {
-    display: block;
+  .cp-after:target,
+  .cp-after.is-shown {
+    visibility: visible;
+    opacity: 1;
+  }
+  /* The two sentences of the share buttons stand on one another in one place, as tall as the taller */
+  .cp-slot {
+    display: grid;
+  }
+  .cp-slot .cp-after {
+    grid-area: 1 / 1;
+    margin: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cp-after {
+      transition:
+        opacity 0.2s ease,
+        visibility 0.2s;
+    }
   }
 
   .cp-share {
@@ -375,6 +408,7 @@
     color: #231f1a;
     font: inherit;
     font-weight: 500;
+    text-decoration: none;
     cursor: pointer;
   }
   .cp-btn-in {
@@ -448,30 +482,38 @@
     display: grid;
     gap: 12px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-    align-items: start;
+    /* The cards of a row are one height */
+    align-items: stretch;
   }
   .cp-state {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
     align-content: start;
     min-width: 0;
     padding: 8px;
     border: 1px solid #2e2e2e;
-    border-radius: 14px;
+    /* The outer corner of the sample (26px) plus the card's padding and border (9px): the corners stand concentric */
+    border-radius: 35px;
     background: #141414;
   }
   .cp-sample {
     display: grid;
     align-items: center;
+    gap: 8px;
     min-height: 88px;
     padding: 16px;
-    border-radius: 6px;
+    /* The buttons and the row have 10px corners, 16px in from this box's edge: 10px plus 16px */
+    border-radius: 26px;
     background: #efe8dc;
     color: #231f1a;
   }
   .cp-sample .cp-row {
     margin: 0;
     background: #fffdf9;
+  }
+  .cp-sample .cp-after {
+    margin: 0;
   }
   .cp-state-words {
     display: grid;

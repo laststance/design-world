@@ -12,13 +12,20 @@ export const PAGE_CLASS = 'flex flex-col gap-4 p-3 md:p-4'
 /** The page's one headline. */
 export const TITLE_CLASS = 'text-base font-semibold text-neutral-50'
 
-/** The layers, the canvas and the inspector: one column on a phone, three from 768px. */
+/**
+ * The layers, the canvas and the inspector: one column on a phone, the layers beside the canvas with the inspector in a
+ * row of its own from 768px, and all three side by side from 1024px. The canvas was the smallest of the three at 768px
+ * (224 by 140, the frames drawn at a quarter of their size); it is the widest part at every width now.
+ */
 export const WORKSPACE_CLASS =
-  'grid items-start gap-3 md:grid-cols-[11rem_minmax(0,1fr)_16rem]'
+  'grid items-start gap-3 md:grid-cols-[11rem_minmax(0,1fr)] lg:grid-cols-[11rem_minmax(0,1fr)_16rem]'
 
 /** A part of the workspace. */
 export const PANEL_CLASS =
   'min-w-0 rounded-xl border border-white/10 bg-neutral-900/60 p-3'
+
+/** The inspector's part: the width of the two others from 768px, a column of its own from 1024px. */
+export const INSPECTOR_PANEL_CLASS = `${PANEL_CLASS} md:col-span-2 lg:col-span-1`
 
 /** The heading of a part. */
 export const PANEL_TITLE_CLASS =
@@ -29,11 +36,11 @@ export const LAYER_LIST_CLASS = 'flex flex-col gap-1'
 
 /** A frame's row in the list: 40px with a mouse, 44px under a finger, ringed while chosen. */
 export const LAYER_ROW_CLASS =
-  'flex min-h-10 any-pointer-coarse:min-h-11 w-full items-center gap-2 rounded-md px-2 text-left text-sm font-medium text-neutral-50 hover:bg-white/10 active:brightness-[0.82] aria-pressed:bg-sky-400/20 aria-pressed:ring-2 aria-pressed:ring-sky-300 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
+  'flex min-h-10 any-pointer-coarse:min-h-11 w-full items-center gap-2 rounded-md px-2 text-left text-sm font-medium text-neutral-50 hover:bg-white/10 active:brightness-[0.82] aria-pressed:bg-sky-400/20 aria-pressed:hover:bg-sky-400/30 aria-pressed:ring-2 aria-pressed:ring-sky-300 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
 
 /** A shape's row in the list: indented under its frame. */
 export const SHAPE_ROW_CLASS =
-  'ml-4 flex min-h-10 any-pointer-coarse:min-h-11 w-[calc(100%-1rem)] items-center gap-2 rounded-md px-2 text-left text-sm text-neutral-100 hover:bg-white/10 active:brightness-[0.82] aria-pressed:bg-sky-400/20 aria-pressed:ring-2 aria-pressed:ring-sky-300 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
+  'ml-4 flex min-h-10 any-pointer-coarse:min-h-11 w-[calc(100%-1rem)] items-center gap-2 rounded-md px-2 text-left text-sm text-neutral-100 hover:bg-white/10 active:brightness-[0.82] aria-pressed:bg-sky-400/20 aria-pressed:hover:bg-sky-400/30 aria-pressed:ring-2 aria-pressed:ring-sky-300 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
 
 /** The small word that says a row is a frame or a shape. */
 export const KIND_WORD_CLASS = 'ml-auto text-xs font-normal text-neutral-300'
@@ -94,7 +101,7 @@ export const SEGMENT_CLASS =
 export const FILL_ROW_CLASS = 'col-span-2 flex min-w-0 items-center gap-2'
 
 /** The swatch of a fill. */
-export const SWATCH_CLASS = 'size-6 shrink-0 rounded-sm border border-white/40'
+export const SWATCH_CLASS = 'size-6 shrink-0 rounded-xs border border-white/40'
 
 /** The name of a token: the point of the section, in the mono face. */
 export const TOKEN_NAME_CLASS =
@@ -112,11 +119,11 @@ export const SAMPLE_CLASS =
 
 /** A sample row of the list, pinned as chosen. */
 export const SAMPLE_CHOSEN_ROW_CLASS =
-  'flex min-h-10 items-center gap-2 rounded-sm bg-sky-400/20 px-2 text-sm font-medium text-neutral-50 ring-2 ring-sky-300'
+  'flex min-h-10 items-center gap-2 rounded-xs bg-sky-400/20 px-2 text-sm font-medium text-neutral-50 ring-2 ring-sky-300'
 
 /** A sample input, pinned as the keyboard's focus. */
 export const SAMPLE_FOCUSED_INPUT_CLASS =
-  'flex h-10 items-center rounded-sm border border-white/20 bg-neutral-950 px-2 font-mono text-sm text-neutral-50 outline-2 outline-offset-1 outline-white'
+  'flex h-10 items-center rounded-xs border border-white/20 bg-neutral-950 px-2 font-mono text-sm text-neutral-50 outline-2 outline-offset-1 outline-white'
 
 /** The arrow of a section header that is folded: a drawn chevron that points right. */
 export const CHEVRON_CLOSED_CLASS =

@@ -181,8 +181,10 @@
   .cp-pill-in {
     display: block;
   }
+  /* The sentence is in its place from the start and a press only shows it: the card is centred in the window, so a line
+     that came into the flow would move the pill under the pointer by half its height. It fades in, and a hidden one is
+     out of the page's tree until it shows. */
   .cp-after {
-    display: none;
     padding: 8px 14px;
     border-radius: 10px;
     background: #1f2b26;
@@ -190,10 +192,20 @@
     font-size: 0.9375rem;
     line-height: 1.45;
     text-wrap: balance;
+    visibility: hidden;
+    opacity: 0;
   }
   .cp-after:target,
   .cp-after.is-shown {
-    display: block;
+    visibility: visible;
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cp-after {
+      transition:
+        opacity 0.2s ease,
+        visibility 0.2s;
+    }
   }
 
   /* Hover answers only where a pointer hovers; a tap leaves nothing lit */
@@ -254,16 +266,21 @@
     display: grid;
     gap: 12px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-    align-items: start;
+    /* The cards of a row are one height: the fourth one's sentence is longer than the others' pills */
+    align-items: stretch;
   }
+  /* The card's one column is as wide as the card, not as wide as its widest content: the sample's pill (14rem at the
+     least) made the sample 18px wider than the card in four columns at 1280px. */
   .cp-state {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
     align-content: start;
     min-width: 0;
     padding: 8px;
     border: 1px solid #2e2e2e;
-    border-radius: 14px;
+    /* The outer corner of the sample (26px) plus the card's padding and border (9px): the corners stand concentric */
+    border-radius: 35px;
     background: #141414;
   }
   .cp-sample {
@@ -272,11 +289,14 @@
     justify-items: center;
     min-height: 88px;
     padding: 16px;
-    border-radius: 6px;
+    /* The tile that the fourth sample holds has 10px corners, 16px in from this box's edge: 10px plus 16px */
+    border-radius: 26px;
     background: #121316;
   }
   .cp-sample .cp-pill {
     margin-top: 0;
+    /* In a card of 247px the pill shrinks to what the sample leaves, instead of keeping its 14rem */
+    min-width: 0;
   }
   .cp-state-words {
     display: grid;

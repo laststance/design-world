@@ -895,7 +895,16 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
 - **A disclosure shows whether it is open or closed by a drawn marker** (an inline SVG or a CSS-drawn chevron, never a
   character) that differs between the two and turns only under `no-preference`; its whole name stays a 44px target.
 - **A box inside a rounded box takes the outer radius minus the distance between their edges** (padding plus border),
-  never under 2px.
+  never under 2px. Read the other way for a key's sample: the box that holds a control or a tile has the held thing's
+  corners plus its padding (a sample of 16px padding that holds a tile of 10px corners has 26px corners, and its card,
+  9px of padding and border further out, 35px; the pill of 999px is its own shape). Held for the confirmation pages'
+  keys, the saved ways to pay of the express checkout, the counts of the trace viewer, the swatch and the samples of
+  the inspector and the launcher's page by `tests/site/found-review-fc.spec.ts`.
+- **A target of a specimen is 40px each way with a mouse and 44px with a finger.** A row that holds the target is as high
+  as the target: a neighbour's target lies over the one beside it and takes its part away, so a log's line number, a
+  diff's plus button and a half hour of a week grid make their rows 40px (44px under a finger) and do not overlap.
+  Measured where a press lands (`tests/site/hit-area.ts`): `tests/site/found-review-fc.spec.ts` holds the diff viewer, the
+  job log and the week grid; the other specimens' mouse targets are not swept yet.
 - **In a picture of a state, the part that marks the state stands at 3:1 or more against what it stands on** (it never
   rests on colour alone), and the picture says its state in a word.
 - **One name per window width across specimens:** `responsive-layout` takes the names of `breakpoints` (phone, tablet,
@@ -1023,9 +1032,17 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   items, a form) leaves in place what the reader is on and what lies below it: the room is reserved (a slot of its own
   height that holds a quiet dashed line while nothing is there, a document as tall as the tallest menu) or the new thing
   lies over what is under it (a menu over a document). A press that starts a run puts what the run brings under the
-  control, never above it, so that the button just pressed is still in its window. Measured as the top of what lies
+  control, never above it, so that the button just pressed is still in its window. A form whose press shows an error
+  for a box (the providers dialog's Log in) reserves each box's error line before it comes: one line of 20px (`DIALOG_ERROR_ROOM_CLASS`; the two sentences are
+  short enough for one line at 320px, and the room takes the place of the boxes' margin so that the dialog still fits a
+  576px window); a single answer's message (the OK of `one-thing-per-page`) stands under the button's row, never between
+  the field and the button. Closed as pr245-mi-1. Measured as the top of what lies
   below, before and after the press, at 342, 390, 768 and 1280px: `tests/site/access-key.spec.ts`,
-  `tests/site/activity-feed.spec.ts` and `tests/site/aesthetic-usability.spec.ts`.
+  `tests/site/activity-feed.spec.ts`, `tests/site/aesthetic-usability.spec.ts` and `tests/site/found-review-fc.spec.ts`.
+  A sentence that a press only shows ("In a real page the file starts downloading here") has its room from the first
+  frame and comes by `opacity` and `visibility` (a hidden one is out of the page's tree); it never goes from
+  `display: none` to `block`, which pushed the text below it 26 to 91px down on four confirmation pages, and, on a card
+  that the window centres, moved the pressed pill itself.
 - **A menu that a press or a gesture opens starts closed over a page of other controls.** A variant whose menu would lie
   open on arrival over the controls it acts on starts closed (`stillState: "closed"`): the first screen is the page, and
   the menu is one gesture away and a named state of the key. Three variants had it open over other controls:
@@ -1157,6 +1174,17 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
     `›`, `✓`): the machine draws it in its own face, at its own width. Draw it as an icon
     (`specimens/shared/popup-icons.tsx`). A weight the page does not serve (Geist Mono has 400 and 500) is made by the
     machine as well, at its own width: a box that holds such words has a width of its own.
+  - **Code is set in Geist Mono by every way a specimen can ask for monospace.** `SpecimenDocument.astro` sets three
+    names on the body, because the theme sets its own on `:root`: `--font-mono` (what `var(--font-mono)` reads),
+    `--default-mono-font-family` (what the reset's `code`, `kbd`, `samp` and `pre` read) and `--blume-font-mono` (what
+    Tailwind's `font-mono` reads: Blume's theme is `@theme inline`, so the utility skips `--font-mono` and took Blume's
+    machine stack, `ui-monospace, "SF Mono", "Cascadia Code", Menlo, ...`; 50 of 588 variant pages drew text in it, and
+    the dated test below read none of them). `--blume-font-body` does the same for `font-sans`. A `font-family` that a
+    specimen's own style sheet, style attribute or style object writes never starts with `ui-monospace`, `monospace`,
+    `SF Mono`, `Menlo`, `Consolas` or the like. Tests: `specimens/machine-measures.test.ts` reads the declarations of
+    every specimen of the catalog, whatever day it was added (its other causes are read from 7 December on), and keeps
+    the document's variables; `tests/site/specimen-faces.spec.ts` reads the computed first family of every text of every
+    specimen page, in a browser, and fails on a machine's monospace face from a class or a declaration alike.
   - Geist Mono is set at 12px, 13px or 16px, where the runner's rounding of the face's descent (0.295 em) agrees with the
     Mac's. At 14px (4.13px of descent) and 15px (4.43px) the descent rounds down, and Blink on Linux then borrows a pixel
     from the ascent: every line of that size stands a pixel higher than in the still, 6% of the pixels of a page of
@@ -1459,8 +1487,16 @@ inert. The four faces the site serves are Fontsource's own with ten tabular digi
 the widest digit's width) and a `tnum` feature added, by `fonts/albert-sans/make-tabular-figures.py`; nothing else in
 them changes. The OFL allows a modified version (no Reserved Font Name is declared) and `fonts/albert-sans/OFL.txt` goes
 with the files. `lib/tabular-figures.test.ts` reads each served face's features and widths and fails when one loses
-`tnum`; `tests/site/numerals.spec.ts` measures the digits in a browser. A specimen's document keeps Fontsource's
-unmodified faces: a thing shown there carries its own rule.
+`tnum`; `tests/site/numerals.spec.ts` measures the digits in a browser.
+
+**A specimen's document serves the same four faces.** `SpecimenDocument.astro` declares the four files of
+`fonts/albert-sans/` (400, 400 italic, 500, 600) once each, as the site's pages do, and imports no Albert Sans of
+Fontsource's: with its build `font-variant-numeric: tabular-nums` did nothing in a specimen (in a specimen document ten
+1s were 61.2px and ten 0s 125.8px at 20px), and 38 of 588 variant pages ask for it on Albert Sans text with a digit. The
+italic face stands there too, so that an italic is the face's own and not a slant the browser makes (15 variant pages
+set Albert Sans in italic). Tests: `lib/tabular-figures.test.ts` (the document names the four files and no face of
+Fontsource's) and `tests/site/specimen-faces.spec.ts` (ten 1s and ten 0s are one width in every look of Albert Sans that
+asks for `tabular-nums`, on every specimen page, in the three engines).
 
 Licences, read from the installed packages on 2026-11-30 (the `license` field of each `package.json`, `pnpm view`,
 the package's `LICENSE` file and its `metadata.json`):
@@ -1995,3 +2031,22 @@ no list of exceptions kept in a test.
   only when none of it lies inside the padded scroller) stands under `@supports (-moz-appearance: none)` and so is
   Firefox's alone: elsewhere it made Tab scroll the page for a stop that was in view already. Test: the walk of
   `tests/site/specimen-keyboard.spec.ts` names a Tab that scrolled the page for a stop that lay in view.
+- **A scrim and the card it dims fade as one.** The layer behind a modal and the card (or the layer that holds the card)
+  take one duration and one curve in both directions: the shared scrim's 300ms in and 150ms out on `--ease-out`
+  (`SCRIM_FADE_CLASS`, `specimens/shared/modal-class-names.ts`), or the dialog's 200ms on `ease-out`
+  (`DIALOG_FADE_CLASS`, `specimens/social-login/social-class-names.ts`). On two curves the scrim is gone while the card is
+  still half there on leaving, and the card shows over an undimmed page on arriving (pr245-mi-3: the tour at 0.54 and the
+  scrim at 0.04 at 73ms). Test: `specimens/product-tour/pager-class-names.test.ts` and
+  `specimens/social-login/social-class-names.test.ts` read the two class lists and want the same words in both.
+- **A dialog's buttons are 40px with a mouse.** A button of a specimen's dialog is 40px tall with a mouse and 44px under a
+  finger (`DIALOG_BUTTON_SHAPE_CLASS`, `specimens/shared/dialog-class-names.ts`: the four variants that load it);
+  36px was a size under the least a dense desktop control has (`--hit-mouse`, "Hit areas"). Test:
+  `specimens/shared/dialog-class-names.test.ts` and `tests/site/found-review-fc.spec.ts` (pr218-mi-3). The 36px of the
+  quiet button of `specimens/shared/class-names.ts` stands in many more specimens and is swept in #290.
+- **A subtitle beside a pill leaves no word alone.** In the 342px stage the title block of a card whose count or action
+  stands beside it balances its lines (`text-balance`), so that no last line is one word (pr218-wd-3: "first" beside
+  "3 wins" in five applied-filters variants). Test: `tests/site/found-review-fc.spec.ts` reads the last line of the
+  subtitle of each of the five.
+- **The tour's entry holds its modal form.** A product tour may be a card with a picture and a pager as well as a bubble
+  on a lit control; the entry's checks name both ("Exactly one control is the subject of each step", "the words of the
+  step stand with that control"), so that a variant of either form passes them (pr245-wd-3).
