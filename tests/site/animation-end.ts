@@ -32,14 +32,27 @@ export async function unfinishedAnimationsOf(
   endMs: number,
 ): Promise<string[]> {
   return page.evaluate((limitMs) => {
+    /** Whether the animation is a keyframe effect on an element that is shown. */
+    const isOnAShownElement = (animation: Animation): boolean => {
+      const effect = animation.effect
+      return (
+        effect instanceof KeyframeEffect &&
+        effect.target?.checkVisibility() === true
+      )
+    }
+    /** Whether the animation stops after a number of turns, and no scroll or view timeline drives it. */
+    const endsOnTheClock = (animation: Animation): boolean => {
+      const turns = animation.effect?.getComputedTiming().iterations
+      return (
+        Number.isFinite(turns) &&
+        !(animation.timeline && 'source' in animation.timeline)
+      )
+    }
     const drawn = document
       .getAnimations()
       .filter(
         (animation) =>
-          animation.effect instanceof KeyframeEffect &&
-          animation.effect.target?.checkVisibility() === true &&
-          Number.isFinite(animation.effect.getComputedTiming().iterations) &&
-          !(animation.timeline && 'source' in animation.timeline),
+          isOnAShownElement(animation) && endsOnTheClock(animation),
       )
     const isTooLong = (animation: Animation): boolean =>
       animation.playState === 'paused' ||
