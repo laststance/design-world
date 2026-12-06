@@ -835,10 +835,13 @@ test("the edit dialog of a row starts with the focus in the note, saves a new no
   // Arrange
   await page.setViewportSize({ width: 1280, height: 720 })
   await openSpecimen(page, LIST)
-  const edit = page.getByRole('button', { name: 'Edit Paper weights compared' })
+  const edit = page.getByRole('button', {
+    name: 'Edit Paper weights compared in Reading',
+  })
 
   // Act
-  await edit.click()
+  await edit.focus()
+  await page.keyboard.press('Enter')
   const dialog = page.getByRole('dialog', { name: 'Edit resource' })
   await expect(dialog).toBeVisible()
   await expect(dialog.getByLabel('Note')).toBeFocused()

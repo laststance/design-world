@@ -33,34 +33,28 @@ import type {
 interface IconButtonProps {
   /** The drawing. */
   readonly icon: ScreenIconName
-  /** The button's accessible name: the job and the row it acts on. */
+  /** The button's accessible name and the words of its tooltip: the job, the row and the list it acts on. */
   readonly label: string
-  /** The words of the tooltip: the job and the list it acts on. */
-  readonly tip: string
   /** What a press does. */
   readonly onPress: () => void
 }
 
 /**
  * An icon button of a row with its tooltip: the tooltip is a picture of words that shows under the pointer and the
- * keyboard's focus and names the list the button acts on; the button's own name says the row as well.
+ * keyboard's focus and says the button's own name, which names the row and the list the button acts on, so that the words
+ * the button shows are in its name.
  *
  * Every row draws three of them.
  *
- * @param props - The drawing, the name, the tooltip's words and the press handler.
+ * @param props - The drawing, the name (which is also the tooltip's words) and the press handler.
  * @returns The button.
  *
  * @example
  * ```tsx
- * <IconButton icon="trash" label="Remove Notes from Reading" onPress={remove} tip="Remove from Reading" />
+ * <IconButton icon="trash" label="Remove Notes from Reading" onPress={remove} />
  * ```
  */
-function IconButton({
-  icon,
-  label,
-  tip,
-  onPress,
-}: IconButtonProps): ReactElement {
+function IconButton({ icon, label, onPress }: IconButtonProps): ReactElement {
   return (
     <button
       aria-label={label}
@@ -70,7 +64,7 @@ function IconButton({
     >
       <ScreenIcon className="size-5" name={icon} />
       <span aria-hidden="true" className={TOOLTIP_CLASS}>
-        {tip}
+        {label}
       </span>
     </button>
   )
@@ -139,22 +133,20 @@ function ResourceRow({
       <div className={ROW_ACTIONS_CLASS}>
         <IconButton
           icon="send"
-          label={`Send ${resource.title} to another board`}
+          label={`Send ${resource.title} from ${sectionTitle} to another board`}
           onPress={() => {
             dispatch({
               type: 'announce',
               message: `${resource.title} would be sent to another board.`,
             })
           }}
-          tip={`Send from ${sectionTitle}`}
         />
         <IconButton
           icon="pencil"
-          label={`Edit ${resource.title}`}
+          label={`Edit ${resource.title} in ${sectionTitle}`}
           onPress={() => {
             onEdit(resource.id)
           }}
-          tip={`Edit in ${sectionTitle}`}
         />
         <IconButton
           icon="trash"
@@ -162,7 +154,6 @@ function ResourceRow({
           onPress={() => {
             dispatch({ type: 'remove-resource', id: resource.id })
           }}
-          tip={`Remove from ${sectionTitle}`}
         />
       </div>
     </li>
