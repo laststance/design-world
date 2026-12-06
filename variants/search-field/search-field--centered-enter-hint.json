@@ -1,0 +1,14 @@
+{
+  "id": "search-field--centered-enter-hint",
+  "entry": "search-field",
+  "title": "Centred field with an Enter hint",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "The page behind is blurred so the one input is the only sharp thing, and a key cap inside the field names Enter and is also the submit button, so the keyboard path is written on the control.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "search-field/CenteredField.tsx",
+  "sourceHash": "ef55a0c9f8c5fe6cc04d1308f53dd1010152fc72bc6d235bd7b0176bce92727c"
+}

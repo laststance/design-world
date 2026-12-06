@@ -333,7 +333,7 @@ test.describe('in a laptop window, with a mouse', () => {
       await expect(page.getByText('Tinted look', { exact: true })).toBeVisible()
       await page.getByRole('radio', { name: 'Circle' }).click()
       await expect(
-        page.getByText('Mask: circle, as on Apple Watch and Vision.'),
+        page.getByText('Mask: circle, as on watches and headsets.'),
       ).toBeVisible()
       await page
         .getByRole('checkbox', { name: 'Show the grid and centre area' })
@@ -382,7 +382,7 @@ test.describe('with a keyboard in a laptop window', () => {
       ).toBeChecked()
       await expect(page.getByText('Tinted look', { exact: true })).toBeVisible()
       await expect(
-        page.getByText('Mask: circle, as on Apple Watch and Vision.'),
+        page.getByText('Mask: circle, as on watches and headsets.'),
       ).toBeVisible()
       await expect(page.getByText('Guides on:')).toBeVisible()
     },

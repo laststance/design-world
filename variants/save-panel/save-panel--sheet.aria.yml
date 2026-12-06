@@ -1,6 +1,6 @@
 - main:
   - heading "Save Panel" [level=1]
-  - paragraph: "The sheet a Mac app slides down when you save a new file: a name, tags, a place and a format. The chevron beside the name opens a file browser."
+  - paragraph: "The sheet a desktop app slides down when you save a new file: a name, tags, a place and a format. The chevron beside the name opens a file browser."
   - heading "Collapsed" [level=2]
   - paragraph: Only the four fields and the two buttons show. Press the chevron to expand it. In this sample the name is always taken, so Save opens the Replace alert.
   - group "Save As, collapsed":

@@ -1,0 +1,17 @@
+- main:
+  - heading "Breathing arc spinner" [level=1]
+  - region "Spinner, then the content once":
+    - heading "Spinner, then the content once" [level=2]
+    - paragraph: The panel is empty, so the arc stands alone in it. When the data arrives, the arc gives way to the layout and the layout stays. Where motion is welcome, tick the box to run the load again.
+    - status: Loading the chart
+  - 'region "The fault: the layout flashes in and out"':
+    - 'heading "The fault: the layout flashes in and out" [level=2]'
+    - paragraph: "Here the content shows for a frame or two every turn of the arc and vanishes again, so the panel jumps between two pictures while the reader waits. Never swap the layout in and out while the data is on its way: show one thing, then the other, once."
+    - paragraph: Fault
+  - region "Reduced motion":
+    - heading "Reduced motion" [level=2]
+    - paragraph: The arc stands still at three quarters of a turn, with its words beside it. It looks the same whether or not motion is allowed.
+    - status: Loading the chart
+  - region "Sizes":
+    - heading "Sizes" [level=2]
+    - paragraph: "The stroke is 2 px at every size: 16 px for a line of text, 24 px beside a label, 48 px in a panel."

@@ -1,0 +1,38 @@
+- main:
+  - heading "Agent at work, person can take over" [level=1]
+  - region "Browser window the assistant is working in":
+    - paragraph: Brindle is working in this window.
+    - button "Cancel"
+    - status: Entering the new name
+  - button "Play"
+  - button "Take control"
+  - button "Start again"
+  - paragraph: Move the mouse over the page to see the hint. A click or a tap on the page, or Take control, stops the assistant.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every look of the cues above, held still and named.
+    - list:
+      - listitem:
+        - heading "Agent working" [level=3]
+        - paragraph: "Four cues at once and none blocks the page: a bar with Cancel, a blue frame, the step named in the strip, and the hint."
+      - listitem:
+        - heading "Hint over the page" [level=3]
+        - paragraph: A mouse over the page brings a dark hint that trails the pointer and says a click takes control.
+      - listitem:
+        - heading "Hint on a touch screen" [level=3]
+        - paragraph: A finger has no pointer to follow, so the same hint stands still at the foot of the page and says Tap.
+      - listitem:
+        - heading "Paused" [level=3]
+        - paragraph: The frame turns to a dashed amber line, the strip says Paused and the step, and a take-over is still on offer.
+      - listitem:
+        - heading "Person took control" [level=3]
+        - paragraph: A click on the page, or Take control, stops the assistant where it is. The frame turns green and the bar says who is in charge.
+      - listitem:
+        - heading "Agent finished" [level=3]
+        - paragraph: The frame goes quiet, the strip says Finished, Cancel is dimmed and the page is the person's again.
+      - listitem:
+        - heading "Stopped" [level=3]
+        - paragraph: "Cancel ends the job for good: the bar says nothing else will run, and only Start again begins it anew."
+      - listitem:
+        - heading "Hover, press and focus on a control" [level=3]
+        - paragraph: A hovering pointer lightens the control, a press darkens it and its words give a little, and the keyboard draws a white ring.

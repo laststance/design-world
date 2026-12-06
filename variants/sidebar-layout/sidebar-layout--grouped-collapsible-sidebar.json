@@ -1,0 +1,14 @@
+{
+  "id": "sidebar-layout--grouped-collapsible-sidebar",
+  "entry": "sidebar-layout",
+  "title": "Grouped sidebar with workspace switcher",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "One sidebar groups its links under small section labels and opens a group in place on a guide line, while a workspace switcher heads it and the top strip pairs a hide toggle with a breadcrumb, so a deep app keeps its place without a second menu.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "sidebar-layout/GroupedSidebar.tsx",
+  "sourceHash": "b3ac886da547ec9b68fb24438cbd09a413c9bd98937b8e4a6961995a598f903b"
+}

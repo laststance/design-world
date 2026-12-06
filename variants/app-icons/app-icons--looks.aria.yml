@@ -21,7 +21,7 @@
   - text: Show the grid and centre area
   - paragraph: Default look
   - paragraph: "Full colour, as drawn: a teal background, a pale moon and two deep blue swells."
-  - paragraph: "Mask: rounded square, as on iPhone, iPad and Mac."
+  - paragraph: "Mask: rounded square, as on phones, tablets and laptops."
   - 'heading "Layers: what the maker hands over" [level=2]'
   - paragraph: "Square, unmasked layers with clean edges: a full-bleed opaque background and one or more foreground layers. The system stacks them and cuts the mask."
   - 'heading "Sizes: one picture, smaller everywhere else" [level=2]'
@@ -32,5 +32,5 @@
   - paragraph: Hair-thin lines, small dots and small words. At 24 px they blur into noise. Text in an icon also cannot be localised.
   - heading "What the sources give as numbers" [level=2]
   - list:
-    - listitem: Apple (iOS, iPadOS, macOS) layout size 1024 by 1024 px, a square the system masks
-    - listitem: Android adaptive icon layers 108 by 108 dp, the logo no larger than 66 by 66 dp; the outer 18 dp of each side is left for the mask and effects
+    - listitem: Rounded-square mask layout size 1024 by 1024 px, a square the system masks
+    - listitem: Adaptive icon in layers layers 108 by 108 dp, the logo no larger than 66 by 66 dp; the outer 18 dp of each side is left for the mask and effects

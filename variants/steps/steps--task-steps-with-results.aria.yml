@@ -1,0 +1,46 @@
+- main:
+  - region "Studio":
+    - heading "Studio" [level=1]
+    - paragraph: Fabric review
+    - paragraph: Running
+    - paragraph: Compare three fabric suppliers, fill the price sheet, build a short summary and send the highlights to the studio.
+    - list:
+      - listitem:
+        - paragraph: "Done: Compared 3 suppliers Web"
+        - paragraph: 41 sources
+      - listitem:
+        - paragraph: "Done: Filled the price sheet in Sheet"
+        - paragraph: 24 rows
+      - listitem:
+        - paragraph: "Running: Building the summary in Slides"
+        - paragraph: 7 of 12 slides
+      - listitem:
+        - paragraph: "Next: Send the highlights to #studio"
+        - paragraph: Next
+  - button "Advance"
+  - button "Fail this step"
+  - button "Start over"
+  - paragraph: Advance moves the task one step along. The right column names each state, and a screen reader hears it before each sentence.
+  - status: "Step 3 of 4 is running: Building the summary in Slides, 7 of 12 slides."
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every look of the card above, held still and named.
+    - list:
+      - listitem:
+        - heading "Queued" [level=3]
+        - paragraph: "A dashed empty circle and a plain word on the right: \"Next\" for the step that follows the running one, \"Queued\" for the rest."
+      - listitem:
+        - heading "Running with a fraction" [level=3]
+        - paragraph: A ring that turns (still under reduced motion) and a live fraction in the accent colour on the right.
+      - listitem:
+        - heading "Finished with a figure" [level=3]
+        - paragraph: A check in a tinted circle, the sentence in the past tense and a grey result figure instead of a time.
+      - listitem:
+        - heading "All done" [level=3]
+        - paragraph: Every row has its check and its figure, and the pill in the header changes from Running to Done.
+      - listitem:
+        - heading "A failed row" [level=3]
+        - paragraph: A cross in a red circle and "Stopped" in red. The steps after it say "Not run", and the pill says Stopped.
+      - listitem:
+        - heading "Hover, press and focus on a control" [level=3]
+        - paragraph: A hovering pointer lightens the control, a press darkens it and its words give a little, and the keyboard draws a white ring.

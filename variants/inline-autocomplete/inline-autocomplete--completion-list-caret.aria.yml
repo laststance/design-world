@@ -1,0 +1,37 @@
+- main:
+  - heading "Shelf notes" [level=1]
+  - paragraph: Type a letter and the guess fills in, selected. Keep typing to replace it.
+  - paragraph: Down and Up change the guess. Enter, Right arrow and End take it. Escape drops it.
+  - status: 16 completions for a. Down and Up change the guess.
+  - combobox "Note line" [expanded]: Bring the cards, and
+  - listbox "Completions":
+    - option "a"
+    - option "and" [selected]
+    - option "are"
+    - option "also"
+    - option "after"
+    - option "again"
+    - option "always"
+    - option "about"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Each look the field takes, held still. The live field above is the real thing.
+    - list:
+      - listitem:
+        - heading "Guess selected" [level=3]
+        - paragraph: The field holds the whole word. What the reader typed is plain and the rest is a selected range.
+      - listitem:
+        - heading "List under the caret" [level=3]
+        - paragraph: Other candidates hang under the start of the word, the guess highlighted with a line round it.
+      - listitem:
+        - heading "Arrow moves the guess" [level=3]
+        - paragraph: Down moves the highlight, and the selected remainder in the text changes to the new row at once.
+      - listitem:
+        - heading "Accepted" [level=3]
+        - paragraph: Enter, Right arrow, End or a press on a row makes the guess typed text. The selection and the list go.
+      - listitem:
+        - heading "Dropped with Escape" [level=3]
+        - paragraph: Escape takes the guess out of the text and shuts the list. Only what was typed stays.
+      - listitem:
+        - heading "No candidates" [level=3]
+        - paragraph: No word of the list begins with these letters, so there is no guess and no list, and the line says so.
