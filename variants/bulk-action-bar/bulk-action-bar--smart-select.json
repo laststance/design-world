@@ -4,7 +4,7 @@
   "title": "Smart select",
   "origin": "trial",
   "credit": "Made for this site, December 2026, from an idea tried in a product",
-  "keptBecause": "A menu beside the master check box selects by state or shelf with counts, and a banner offers every pack once a search has hidden some, so no one ticks fewer than they think.",
+  "keptBecause": "In a list of template packs: a menu beside the master check box selects by state or shelf with counts, and a banner offers every pack once a search has hidden some, so no one ticks fewer than they think.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

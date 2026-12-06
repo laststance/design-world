@@ -91,5 +91,107 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/specimens/live-activity--icon-ring",
+      "destination": "/specimens/menu-bar-extra--icon-ring",
+      "permanent": true
+    },
+    {
+      "source": "/variants/live-activity--icon-ring.json",
+      "destination": "/variants/menu-bar-extra--icon-ring.json",
+      "permanent": true
+    },
+    {
+      "source": "/stills/live-activity--icon-ring.png",
+      "destination": "/stills/menu-bar-extra--icon-ring.png",
+      "permanent": true
+    },
+    {
+      "source": "/stills/live-activity--icon-ring.narrow.png",
+      "destination": "/stills/menu-bar-extra--icon-ring.narrow.png",
+      "permanent": true
+    },
+    {
+      "source": "/specimens/live-activity--leading-chip",
+      "destination": "/specimens/menu-bar-extra--leading-chip",
+      "permanent": true
+    },
+    {
+      "source": "/variants/live-activity--leading-chip.json",
+      "destination": "/variants/menu-bar-extra--leading-chip.json",
+      "permanent": true
+    },
+    {
+      "source": "/stills/live-activity--leading-chip.png",
+      "destination": "/stills/menu-bar-extra--leading-chip.png",
+      "permanent": true
+    },
+    {
+      "source": "/stills/live-activity--leading-chip.narrow.png",
+      "destination": "/stills/menu-bar-extra--leading-chip.narrow.png",
+      "permanent": true
+    },
+    {
+      "source": "/specimens/live-activity--notch-island",
+      "destination": "/specimens/menu-bar-extra--notch-island",
+      "permanent": true
+    },
+    {
+      "source": "/variants/live-activity--notch-island.json",
+      "destination": "/variants/menu-bar-extra--notch-island.json",
+      "permanent": true
+    },
+    {
+      "source": "/stills/live-activity--notch-island.png",
+      "destination": "/stills/menu-bar-extra--notch-island.png",
+      "permanent": true
+    },
+    {
+      "source": "/stills/live-activity--notch-island.narrow.png",
+      "destination": "/stills/menu-bar-extra--notch-island.narrow.png",
+      "permanent": true
+    },
+    {
+      "source": "/specimens/live-activity--overflow-fold",
+      "destination": "/specimens/menu-bar-extra--overflow-fold",
+      "permanent": true
+    },
+    {
+      "source": "/variants/live-activity--overflow-fold.json",
+      "destination": "/variants/menu-bar-extra--overflow-fold.json",
+      "permanent": true
+    },
+    {
+      "source": "/stills/live-activity--overflow-fold.png",
+      "destination": "/stills/menu-bar-extra--overflow-fold.png",
+      "permanent": true
+    },
+    {
+      "source": "/stills/live-activity--overflow-fold.narrow.png",
+      "destination": "/stills/menu-bar-extra--overflow-fold.narrow.png",
+      "permanent": true
+    },
+    {
+      "source": "/specimens/live-activity--stop-pill",
+      "destination": "/specimens/menu-bar-extra--stop-pill",
+      "permanent": true
+    },
+    {
+      "source": "/variants/live-activity--stop-pill.json",
+      "destination": "/variants/menu-bar-extra--stop-pill.json",
+      "permanent": true
+    },
+    {
+      "source": "/stills/live-activity--stop-pill.png",
+      "destination": "/stills/menu-bar-extra--stop-pill.png",
+      "permanent": true
+    },
+    {
+      "source": "/stills/live-activity--stop-pill.narrow.png",
+      "destination": "/stills/menu-bar-extra--stop-pill.narrow.png",
+      "permanent": true
+    }
   ]
 }

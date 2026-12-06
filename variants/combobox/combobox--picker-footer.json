@@ -4,7 +4,7 @@
   "title": "Picker footer",
   "origin": "trial",
   "credit": "Made for this site, December 2026, from an idea tried in a product",
-  "keptBecause": "The picker stays a plain list and gains a last row that opens a manager for creating, renaming, recolouring and deleting, one extra step in return for every verb.",
+  "keptBecause": "In a journal's category field: the picker stays a plain list and gains a last row that opens a manager for creating, renaming, recolouring and deleting, one extra step in return for every verb.",
   "platform": "desktop",
   "movesByItself": false,
   "stillState": "closed",

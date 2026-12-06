@@ -263,6 +263,24 @@ field keeps its name, "Search".
   page's brightest text reaches 1.3:1 against its ground at most and no row of it can be read (at 0.72 it read at 2.2:1).
   The field is a field: `--r-card` corners (so the double focus ring has a field's corners, between the round "Close"
   pill and the panel's) and `--space-12` at its sides.
+- **Size.** The dialog's own sizes are four tokens of `components/search-dialog.css`, which `search-dialog-style.test.ts`
+  holds to this table:
+
+  | Token                    | Value             | Use                                                                        |
+  | ------------------------ | ----------------- | -------------------------------------------------------------------------- |
+  | `--search-dialog-height` | `48rem`           | The tallest the dialog grows where a mouse is the main pointer             |
+  | `--search-dialog-share`  | `94dvh`           | The share of the window it takes at most, so that it stays inside it       |
+  | `--search-chip-rows`     | `2`               | The rows of filter chips their box shows whole, with a mouse               |
+  | `--search-fade`          | `var(--space-12)` | The fade at the foot of the chips' box, and the padding under its last row |
+
+  Where a mouse is the main pointer (`pointer: fine`) and the window is 40rem wide or more, the dialog is as tall as
+  `min(--search-dialog-height, --search-dialog-share)` (752px in a window of 800px, 768px in one of 1024px), so that the
+  list shows at least six whole rows above its fade at 1280 by 800, with the chips and the strip of key hints under it.
+  In a window of 600px the browser's own limit for a modal dialog (the window less 38px) is reached first. Below 40rem
+  Blume's 8vh margin above the dialog and a taller box would leave the window, and a finger as the main pointer keeps
+  Blume's 480px: a soft keyboard covers the lower part of its window, and a foot under it would hide the chips. The
+  dialog stays inside the window at 390 by 844, 768 by 1024, 1280 by 800 and 1280 by 600 (`tests/site/search-dialog.spec.ts`).
+
 - **Appearance.** The dialog and its scrim open and close in one frame, with no fade, on purpose: it is a tool that a
   key opens many times in a session and that must answer at once, and the half-faded dialog of a fade is what axe, the
   walker and the touch measure would read. The menu (below 64rem) is a place the reader goes to, and it fades in and
@@ -289,6 +307,24 @@ field keeps its name, "Search".
   fences it stands only where the text goes on in the middle of a sentence: none after a full stop or before a line, and
   none before a sentence's first word. The count in a filter chip is `--fg-3` on an unselected chip and the chip's own black on the selected
   one, with no opacity: Blume's count, the chip's grey at 0.6 of its strength, was 4.05:1.
+- **Excerpt.** The excerpt under a result's title is cut from one part of the entry: the line of the page's plain text
+  that holds the match (its definition, its other names, a near entry, its used-for text, a variant's line), never across
+  the end of one part into the next ("…lets the reader dismiss it sooner Used for Dialogs…" ran two parts into one run of
+  words). A line that is a label standing alone ("Used for", "Variants") goes on into the line under it, so that no row
+  shows a bare label. The window follows the rules of "Marks": it begins and ends between words, opens on the part's
+  first word when the match is near it, closes on the part's last word when the part ends inside the window, and carries
+  `…` only where the part goes on in the middle of a sentence.
+- **Mouse.** With no touch screen (`@media not (any-pointer: coarse)`) every control of the dialog is a 40px target
+  (`--hit-mouse`, "Hit areas"): the field (the header has 8px above and below it), the filter chips, and the rows of
+  results and of areas (a row of one line centres it). The chips wrap in a box that shows `--search-chip-rows` whole rows
+  and the 12px top of the next, which fades out into the panel (`--search-fade`, a mask over the box's foot). A chip has
+  8px above it (`--space-8`: the first row's room under the box's rule, and every other row's gap) and no padding stands
+  above the first row, so that the box rests on a row's top (`scroll-snap-type: y mandatory`, each chip a snap point
+  with the same 8px) with the row before it wholly out of sight, never a sliver of it; the box is a whole number of rows
+  high, so that the end of the box is a resting place too. The padding under the last row is the fade and the 8px, so
+  that the next row's top lies in the fade and, at the end of the box, the last row stands above it. The wheel and the
+  Tab key bring the other rows in. A box of controls that scrolls shows whole rows and a fade, never a row cut with no
+  cue or a sliver of the row before.
 - **Preview.** The preview shows each part of an entry (its definition, its other names, its near entries, what it is
   used for, its variants) on a line of its own: the search index ends each heading, paragraph and list item with a
   line break. A label (a few words with no stop in them, alone or before a colon: "Also called", "Not the same as",
@@ -328,9 +364,15 @@ field keeps its name, "Search".
   px; it measures where a finger lands on every control of the dialog; and it reads the dialog's ground, its corners,
   its scrim and its marks. It also measures the page's brightest text under the scrim on a phone and on a tablet (at most
   1.3:1), that the first open has its list in the first frame with the index held back, that no fade stands on the
-  dialog, that a press shades a row, and what the dialog's boxes do at their foot. `lib/blume-search.test.ts` holds the
-  rules of the marks, the windows and the preview, `scripts/blume-search-patch.test.ts` what the patch gives the
-  dialog, and `search-dialog-style.test.ts` what the dialog's style sheet holds.
+  dialog, that a press shades a row, and what the dialog's boxes do at their foot. With a mouse at 768 and 1280 it asks
+  the browser where a press lands on every control of the dialog in each state (before a word is typed, a word with
+  results, a long question, a query that finds nothing) and wants 40px each way; it counts the rows of the areas (40px),
+  the chips (40px, and none cut at the top of their box, at the start of its fade, after the wheel or at its end), the
+  whole rows of the list above its fade at 1280 by 800 (six), and that the dialog stays inside the window at four
+  sizes; and it reads every row's excerpt against the page's text, so that none runs two parts together.
+  `lib/blume-search.test.ts` holds the rules of the marks, the windows, the excerpt and the preview,
+  `scripts/blume-search-patch.test.ts` what the patch gives the dialog, and `search-dialog-style.test.ts` what the
+  dialog's style sheet holds, tokens included.
 
 ## The decision page
 
@@ -743,7 +785,17 @@ characters (`DW1112`).
   is no security boundary (a specimen is the site's own code; nothing else may ever be put in the frame). It shows neutral sample content only: no real person, no e-mail address, phone number or street address,
   no real product's copy, no brand name, no outside picture.
 - Sibling variants share one fake application (`specimens/shared/`) and its sample data, so they differ only in the
-  pattern itself.
+  pattern itself. One exception: a set of ideas tried in a product (variants of `origin: trial`) that joins an entry
+  which already has a variant of another origin runs on its own made-up application, shared inside the set. A tab
+  change there changes the subject as well as the idea, so each such variant's `keptBecause` opens with where it runs
+  (`In a list of finished jobs: …`), which the entry's Variants row shows before the reader switches
+  (`lib/trial-variants.test.ts`). Its name stays two or three words that say the idea, never the product, so that the
+  stage's tab row stays short.
+- A variant that moves to another entry (a wrong home found after it was published) changes its id, since an id holds
+  its entry's id. Each address the old id had (its specimen page, its JSON file, its two stills) stays a permanent
+  redirect to the new id's in `vercel.json`, and `lib/trial-variants.test.ts` lists the move. A `?variant=` link on the
+  old entry's page names an id that is gone, and an unknown id shows the entry's first variant: the reader lands on the
+  page they asked for, at its first variant.
 - A specimen's overlay animates under `motion-safe` only, as the pattern would in a product.
 - **A Tab stop lies whole inside the window.** The specimen's document keeps a band of 240px above and below the middle
   of its window (`SpecimenDocument.astro`: `scroll-padding-block: min(240px, 35vh)`), so that a control at an edge is
@@ -812,6 +864,33 @@ characters (`DW1112`).
     drawing inside the container, which computes to pixels and inherits; the rest of the drawing takes shares of it
     (`calc(var(--u) * 3)`). Forty-nine `cqw` in eight containers took a third of a second to lay out on one machine and
     a second on another, and the page was not ready for two (`specimens/top-shelf/home-screen-band.html`).
+
+### Motion and place in a specimen
+
+The rules a specimen keeps in how it moves and where its controls stand. Each is held by the specs of the specimens that
+state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.spec.ts`, `applied-filters.spec.ts`).
+
+- **Every state change moves, and only under `prefers-reduced-motion: no-preference`:** a switch's knob and track, a tab,
+  a tile, a row, a check mark, a swapped word or glyph, and the entrance and the exit of a popup, card, tray or column.
+  Under `reduce` each shows at once. A transition names its properties (`transform`, `opacity`, a colour, a grid track),
+  never `all`, never `width`, `height` or `margin`, and takes 150 to 300ms so that a press can interrupt it.
+- **A popup leaves as it enters.** A popup that fades in from 95% over 150ms fades out the same way and is out of reach of
+  a press from its first leaving frame. A popup that is not Base UI's stays in the page, marked closed (`data-closed`),
+  and goes `invisible` through a transition on `visibility`, never through `display`. A list that fades out keeps the
+  rows it showed.
+- **A state glyph that is swapped cross-fades.** Every drawing a state can take stays in the page in one cell, and the
+  state's own is at full opacity; the box that carries it is one element in every state, so that its colour fades too.
+- **A control that is pressed again and again keeps its place.** A name that changes with each press (a month, a phase)
+  has one fixed width for every name it takes, centred, with tabular figures; a control that appears with a phase takes
+  free room at the end of a right-aligned row. A surface that opens above or beside a control is always laid out and
+  hidden with `visibility`, `opacity` and `pointer-events: none` while closed, so that opening it moves neither the
+  control nor the page.
+- **Hover stands under `@media (hover: hover)`, and a press state differs from hover.**
+- **A static specimen that must answer a press with no script** uses a `<button popovertarget>` that opens a hidden
+  `popover="manual"` element and reads `:popover-open` through `:has()`: it answers a mouse, a finger, Enter and Space
+  (a hidden check box answers no Enter).
+- **A bar keeps what it says on a phone.** Under 640px a bar's controls stand together on one row, and the status line
+  takes the row above and ends in an ellipsis: it is never hidden (`menu-bar-extra.spec.ts`).
 
 ## Patterns
 
@@ -1225,6 +1304,8 @@ rules stand under `@media not (any-pointer: coarse)`, so that a laptop with a to
   with the `::after`. The path above a title, the footer's links, a heading's link and the links of an entry's rows
   (`entry-report`, `entry-source-title`, the name of a variant) are such links. A tab of the stage is 32px in a track of
   4px that holds it, and its `::after` reaches the track's edge: 40px.
+- A control inside a box of the site's own, a filter chip or the field of the search dialog, is a pill or a field of 40px
+  as well, and the box shows whole rows of them with a fade, never a row cut ("Search", "Mouse").
 - The sidebar, the page's rail (its contents and actions) and every pill are 40px. The top bar's sections reach the bar's
   whole height (64px) through a part that draws nothing.
 - **The rail stands in three places and is one set of targets.** Blume puts the page's contents and actions in the aside
@@ -1237,7 +1318,8 @@ rules stand under `@media not (any-pointer: coarse)`, so that a laptop with a to
   of each kind at 1280 by 800 and wants 40px each way (`measureHitAreas` with `minimum: 40`), and on four pages at 768,
   1023, 1279 and 1280 with the disclosure open, where the rail changes places; `touch.spec.ts` wants 44px of a finger on
   every page, and `tests/site/page-rail-touch.spec.ts` on the rail's rows with the disclosure open, which a closed
-  disclosure hides from a scan.
+  disclosure hides from a scan. `tests/site/search-dialog.spec.ts` does the same for the search dialog in each of its
+  states at 768 and 1280.
 
 ## Radii
 
