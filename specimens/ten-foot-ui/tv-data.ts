@@ -13,11 +13,11 @@ export const SCREEN_WIDTH = 192
 export const SCREEN_HEIGHT = 108
 
 /**
- * The smallest a unit is drawn, in px: the smallest word of the screen is 2.4 units, so a unit of 5.5 px keeps every word at
+ * The smallest a unit is drawn, in px: the smallest word of the screen is 2.5 units, so a unit of 5.3125 px keeps every word at
  * 13 px or more (`DESIGN.md`, "Specimens: feedback, motion and states", the floor of text), and a window narrower than 192
- * of these (1056 px) scrolls sideways instead of shrinking the screen.
+ * of these (1020 px, which the 1022 px window of a laptop's stage holds) scrolls sideways instead of shrinking the screen.
  */
-export const MIN_UNIT_PX = 5.5
+export const MIN_UNIT_PX = 5.3125
 
 /** The share of each side that a TV may cut off, and that important things stay out of. */
 const SAFE_MARGIN_SHARE = 0.05

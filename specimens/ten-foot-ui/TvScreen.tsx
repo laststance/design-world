@@ -166,7 +166,7 @@ function ScreenWords({
  * `em`, so every size in it follows the frame; its tiles are placed by their units, a row of posters scrolls to keep the
  * focused poster in view, a dashed line marks the safe margin, and the focused tile gets a big white ring and a lift.
  *
- * A unit is a 192nd of the window's width but never under 5.5 px, so the smallest word is 13 px: below 1056 px the frame is
+ * A unit is a 192nd of the window's width but never under 5.3125 px, so the smallest word is 13 px: below 1020 px the frame is
  * wider than the window, which scrolls sideways (a swipe or a wheel moves it) and follows the ring ({@link usePanToFocus}). The
  * window is the grid: it takes one Tab stop and keeps the focus on itself, drawing the focus ring on its own edge so that
  * the ring is in view at every pan, and it names the focused tile through `aria-activedescendant`. The arrows move, Enter
@@ -238,7 +238,7 @@ export function TvScreen({ state, dispatch }: TvScreenProps): ReactElement {
         className={FRAME_CLASS}
         data-tv-frame=""
         style={{
-          // One unit is a 192nd of the window, and never under 5.5 px
+          // One unit is a 192nd of the window, and never under 5.3125 px
           fontSize: `max(calc(100cqw / ${String(SCREEN_WIDTH)}), ${String(MIN_UNIT_PX)}px)`,
           // The frame is as wide as the window, and never narrower than 192 of those units; a width written as 192em would fall
           // short of the window by a pixel where a browser rounds the font size down
