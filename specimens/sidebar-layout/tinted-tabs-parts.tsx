@@ -256,7 +256,7 @@ export function SpaceDots({ spaceId, dispatch }: SpaceDotsProps): ReactElement {
       <legend className="sr-only">Spaces</legend>
       {SPACES.map((space) => (
         <label
-          className="relative grid size-11 cursor-pointer place-items-center"
+          className="relative grid size-11 cursor-pointer place-items-center rounded-full hover:bg-white/15 active:bg-white/25 motion-safe:transition-colors motion-safe:duration-150"
           key={space.id}
         >
           <input
