@@ -44,10 +44,9 @@
           margin of the ledger.
         </p>
       </div>
-      <code class="markup"
-        >hanging-punctuation: first; @supports not (hanging-punctuation: first)
-        { text-indent: -0.4em; }</code
-      >
+      <pre class="markup"><code>hanging-punctuation: first;
+/* where it is missing: */
+text-indent: -0.4em;</code></pre>
       <p class="note">
         The property is only in one browser today. Where it is missing, the
         negative indent draws the same hang, so this cell looks the same in
@@ -172,6 +171,8 @@
   }
   .sp .cell {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    container-type: inline-size;
     gap: 12px;
     align-content: start;
     min-width: 0;

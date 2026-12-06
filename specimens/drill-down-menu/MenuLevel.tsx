@@ -1,5 +1,7 @@
 import type { ActionDispatch, KeyboardEvent, ReactElement } from 'react'
 
+import { NextLevelIcon, PreviousLevelIcon } from '../shared/popup-icons.tsx'
+
 import {
   ARROW_CLASS,
   BACK_BUTTON_CLASS,
@@ -90,7 +92,7 @@ export function MenuLevel({
           type="button"
         >
           <span aria-hidden="true" className={ARROW_CLASS}>
-            ‹
+            <PreviousLevelIcon className="size-4" />
           </span>
           Back to {panel.backTitle}
         </button>
@@ -127,7 +129,7 @@ export function MenuLevel({
               <span className={WORD_CLASS}>Chosen</span>
             ) : item.children === undefined ? null : (
               <span aria-hidden="true" className={ARROW_CLASS}>
-                ›
+                <NextLevelIcon className="size-4" />
               </span>
             )}
           </button>

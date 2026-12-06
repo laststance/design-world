@@ -93,7 +93,7 @@
     <ul class="tokens">
       <li>
         <span class="sw sw-b40" aria-hidden="true"></span>
-        <code class="tn">lw.ref.brand-40</code>
+        <code class="tn whole">lw.ref.brand-40</code>
         <span class="ptr"
           ><span class="b-g">#2b7a4b</span><span class="b-p">#8a3a7a</span
           ><span class="b-a">#8f5a00</span></span
@@ -102,7 +102,7 @@
       </li>
       <li>
         <span class="sw sw-b80" aria-hidden="true"></span>
-        <code class="tn">lw.ref.brand-80</code>
+        <code class="tn whole">lw.ref.brand-80</code>
         <span class="ptr"
           ><span class="b-g">#9ad7a9</span><span class="b-p">#e6b0dc</span
           ><span class="b-a">#ffc860</span></span
@@ -111,13 +111,13 @@
       </li>
       <li>
         <span class="sw sw-n98" aria-hidden="true"></span>
-        <code class="tn">lw.ref.neutral-98</code>
+        <code class="tn whole">lw.ref.neutral-98</code>
         <span class="ptr">#f7f6f1</span>
         <span class="role">A near-white warm grey.</span>
       </li>
       <li>
         <span class="sw sw-n10" aria-hidden="true"></span>
-        <code class="tn">lw.ref.neutral-10</code>
+        <code class="tn whole">lw.ref.neutral-10</code>
         <span class="ptr">#1b1c19</span>
         <span class="role">A near-black warm grey.</span>
       </li>
@@ -126,7 +126,7 @@
     <ul class="tokens">
       <li>
         <span class="sw sw-primary" aria-hidden="true"></span>
-        <code class="tn">lw.sys.color.primary</code>
+        <code class="tn whole">lw.sys.color.primary</code>
         <span class="ptr"
           ><span class="v-l">lw.ref.brand-40</span
           ><span class="v-d">lw.ref.brand-80</span
@@ -136,7 +136,7 @@
       </li>
       <li>
         <span class="sw sw-surface" aria-hidden="true"></span>
-        <code class="tn">lw.sys.color.surface</code>
+        <code class="tn whole">lw.sys.color.surface</code>
         <span class="ptr"
           ><span class="v-l">lw.ref.neutral-98</span
           ><span class="v-d">lw.ref.neutral-10</span
@@ -146,7 +146,7 @@
       </li>
       <li>
         <span class="sw sw-ons" aria-hidden="true"></span>
-        <code class="tn">lw.sys.color.on-surface</code>
+        <code class="tn whole">lw.sys.color.on-surface</code>
         <span class="ptr"
           ><span class="v-l">lw.ref.neutral-10</span
           ><span class="v-d">lw.ref.neutral-90</span
@@ -155,18 +155,18 @@
         <span class="role">Text and icons that sit on a surface.</span>
       </li>
       <li>
-        <code class="tn">lw.sys.size.control</code>
+        <code class="tn whole">lw.sys.size.control</code>
         <span class="ptr"
-          ><span class="v-l">52 px</span><span class="v-d">52 px</span
-          ><span class="v-n">44 px</span></span
+          ><span class="v-l">52&nbsp;px</span><span class="v-d">52&nbsp;px</span
+          ><span class="v-n">44&nbsp;px</span></span
         >
         <span class="role">The height of a button or a field.</span>
       </li>
       <li>
-        <code class="tn">lw.sys.space.gap</code>
+        <code class="tn whole">lw.sys.space.gap</code>
         <span class="ptr"
-          ><span class="v-l">16 px</span><span class="v-d">16 px</span
-          ><span class="v-n">8 px</span></span
+          ><span class="v-l">16&nbsp;px</span><span class="v-d">16&nbsp;px</span
+          ><span class="v-n">8&nbsp;px</span></span
         >
         <span class="role">The space between parts of a card.</span>
       </li>
@@ -175,24 +175,24 @@
     <ul class="tokens">
       <li>
         <span class="sw sw-primary" aria-hidden="true"></span>
-        <code class="tn">lw.comp.button.container</code>
+        <code class="tn whole">lw.comp.button.container</code>
         <span class="ptr">lw.sys.color.primary</span>
         <span class="role">The fill of the Add to list button.</span>
       </li>
       <li>
-        <code class="tn">lw.comp.button.height</code>
+        <code class="tn whole">lw.comp.button.height</code>
         <span class="ptr">lw.sys.size.control</span>
         <span class="role">The height of the same button.</span>
       </li>
       <li>
         <span class="sw sw-surface" aria-hidden="true"></span>
-        <code class="tn">lw.comp.card.container</code>
+        <code class="tn whole">lw.comp.card.container</code>
         <span class="ptr">lw.sys.color.surface</span>
         <span class="role">The fill of the card.</span>
       </li>
       <li>
         <span class="sw sw-outline" aria-hidden="true"></span>
-        <code class="tn">lw.comp.field.border</code>
+        <code class="tn whole">lw.comp.field.border</code>
         <span class="ptr">lw.sys.color.outline</span>
         <span class="role">The edge of the Bags to add field.</span>
       </li>
@@ -203,16 +203,18 @@
     <h2 class="state">Parts of a token name</h2>
     <div class="parts" aria-hidden="true">
       <span class="part"
-        ><code>lw</code><span class="cap">which system</span></span
+        ><code class="whole">lw</code
+        ><span class="cap">which system</span></span
       >
       <span class="dotsep">.</span>
       <span class="part"
-        ><code>sys</code
+        ><code class="whole">sys</code
         ><span class="cap">which tier: ref, sys or comp</span></span
       >
       <span class="dotsep">.</span>
       <span class="part"
-        ><code>color.primary</code><span class="cap">what it is for</span></span
+        ><code class="whole">color.primary</code
+        ><span class="cap">what it is for</span></span
       >
     </div>
     <p class="note">
@@ -237,7 +239,7 @@
       <h2 class="state">Hover (held on)</h2>
       <p class="note">
         The button container mixes in a little of the on-surface colour:
-        <code>lw.comp.button.container-hover</code>.
+        <code class="whole">lw.comp.button.container-hover</code>.
       </p>
       <div class="app mini" aria-hidden="true">
         <span class="btn primary is-hover">Add to list</span>
@@ -247,7 +249,7 @@
       <h2 class="state">Focus (held on)</h2>
       <p class="note">
         A ring in the primary colour, off the edge:
-        <code>lw.comp.field.focus-ring</code>.
+        <code class="whole">lw.comp.field.focus-ring</code>.
       </p>
       <div class="app mini" aria-hidden="true">
         <span class="btn primary is-focus">Add to list</span>
@@ -257,7 +259,8 @@
     <section class="cell">
       <h2 class="state">Pressed (held on)</h2>
       <p class="note">
-        A deeper mix than hover: <code>lw.comp.button.container-pressed</code>.
+        A deeper mix than hover:
+        <code class="whole">lw.comp.button.container-pressed</code>.
       </p>
       <div class="app mini" aria-hidden="true">
         <span class="btn primary is-pressed">Add to list</span>
@@ -276,7 +279,8 @@
     <section class="cell">
       <h2 class="state">Error (held on)</h2>
       <p class="note">
-        The field edge and the message take <code>lw.sys.color.error</code>.
+        The field edge and the message take
+        <code class="whole">lw.sys.color.error</code>.
       </p>
       <div class="app mini" aria-hidden="true">
         <span class="inp is-bad">-1</span>
@@ -741,8 +745,14 @@
     color: #cfd8e3;
   }
   .sp .ptr::before {
-    content: '→ ';
-    color: #8fb4de;
+    content: '';
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    margin-right: 0.4em;
+    vertical-align: -0.125em;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238fb4de' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 8h11M9 3.5L13.5 8 9 12.5'/%3E%3C/svg%3E")
+      center / contain no-repeat;
   }
   .sp .role {
     font-size: 0.875rem;
@@ -839,5 +849,13 @@
 
   .sp button.btn.quiet:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
+  }
+
+  /* A short piece of code stays whole: it moves to the next line before it breaks in the middle of a name, and breaks
+     only where it is wider than the line itself. */
+  .sp code.whole {
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 </style>

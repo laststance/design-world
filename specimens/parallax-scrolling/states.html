@@ -30,14 +30,29 @@
         <legend class="cap">Scroll position</legend>
         <div class="row">
           <label class="pick"
-            ><input class="vh" type="radio" name="sp-p" id="p1" checked />0
-            px</label
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-p"
+              id="p1"
+              checked
+            />0&nbsp;px</label
           >
           <label class="pick"
-            ><input class="vh" type="radio" name="sp-p" id="p2" />40 px</label
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-p"
+              id="p2"
+            />40&nbsp;px</label
           >
           <label class="pick"
-            ><input class="vh" type="radio" name="sp-p" id="p3" />80 px</label
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-p"
+              id="p3"
+            />80&nbsp;px</label
           >
         </div>
       </fieldset>
@@ -134,13 +149,17 @@
     <section class="cell">
       <h2 class="state">Layer speeds</h2>
       <p class="note">
-        Distance each layer travels when the page scrolls 80 px.
+        Distance each layer travels when the page scrolls 80&nbsp;px.
       </p>
       <ul class="sd">
-        <li><span>Far</span><span class="bar b1"></span><span>12 px</span></li>
-        <li><span>Mid</span><span class="bar b2"></span><span>36 px</span></li>
         <li>
-          <span>Front</span><span class="bar b3"></span><span>80 px</span>
+          <span>Far</span><span class="bar b1"></span><span>12&nbsp;px</span>
+        </li>
+        <li>
+          <span>Mid</span><span class="bar b2"></span><span>36&nbsp;px</span>
+        </li>
+        <li>
+          <span>Front</span><span class="bar b3"></span><span>80&nbsp;px</span>
         </li>
       </ul>
     </section>
@@ -221,6 +240,7 @@
   }
   .sp .grid {
     display: grid;
+    align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   }

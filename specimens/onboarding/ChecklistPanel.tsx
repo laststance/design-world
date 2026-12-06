@@ -1,5 +1,7 @@
 import type { Dispatch, ReactElement } from 'react'
 
+import { CheckIcon } from '../shared/popup-icons.tsx'
+
 import {
   ITEMS,
   countWordsOf,
@@ -59,7 +61,7 @@ function ItemRow({ item, isDone, onShowMe }: ItemRowProps): ReactElement {
   return (
     <li className={ITEM_CLASS} data-done={doneAttribute} data-item={item.id}>
       <span aria-hidden="true" className={MARK_CLASS} data-done={doneAttribute}>
-        ✓
+        <CheckIcon className="size-3.5" />
       </span>
       <div className={ITEM_TEXT_CLASS}>
         <p className={ITEM_TITLE_CLASS}>{item.title}</p>

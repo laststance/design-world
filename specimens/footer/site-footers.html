@@ -3,8 +3,8 @@
   <p class="lead">
     The closing region of a page: the second tier of links, the legal line and
     the settings that must exist but should not compete with the content. The
-    links stand as rows with 44 px targets and each group of links is a named
-    navigation. The site and its words are made up.
+    links stand as rows with 44&nbsp;px targets and each group of links is a
+    named navigation. The site and its words are made up.
   </p>
   <div class="grid">
     <section class="cell wide">
@@ -216,7 +216,9 @@
         <li class="l3">
           <span class="k">h3</span> one heading for each column
         </li>
-        <li class="l3"><span class="k">ul</span> links as rows, 44 px high</li>
+        <li class="l3">
+          <span class="k">ul</span> links as rows, 44&nbsp;px high
+        </li>
         <li class="l2">
           <span class="k">nav</span> named &ldquo;Footer: legal&rdquo;
         </li>
@@ -272,6 +274,7 @@
   }
   .sp .grid {
     display: grid;
+    align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   }
@@ -450,6 +453,8 @@
   /* Safari gives a native select its own height unless the look is the page's: the arrow is drawn as a background */
   .sp select {
     min-height: 44px;
+    width: 10rem;
+    max-width: 100%;
     min-width: 8rem;
     padding: 0 36px 0 12px;
     border: 1px solid #7a7a7a;

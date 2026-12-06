@@ -1,6 +1,7 @@
 import { memo } from 'react'
 import type { ReactElement } from 'react'
 
+import { NextLevelIcon, PreviousLevelIcon } from '../shared/popup-icons.tsx'
 import { StateKeyList } from '../shared/StateKeyList.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
@@ -49,7 +50,9 @@ function SampleRow({
       ) : stateLook === 'chosen' ? (
         <span className={WORD_CLASS}>Chosen</span>
       ) : hasArrow ? (
-        <span className={ARROW_CLASS}>›</span>
+        <span className={ARROW_CLASS}>
+          <NextLevelIcon className="size-4" />
+        </span>
       ) : null}
     </div>
   )
@@ -115,7 +118,9 @@ const NAMED_STATES: readonly NamedState[] = [
       'From the second level on, a Back button names the level it returns to. Left, Backspace and Escape do the same.',
     sample: (
       <div className={BACK_BUTTON_CLASS}>
-        <span className={ARROW_CLASS}>‹</span>
+        <span className={ARROW_CLASS}>
+          <PreviousLevelIcon className="size-4" />
+        </span>
         Back to Studio supplies
       </div>
     ),

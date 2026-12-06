@@ -55,7 +55,7 @@ export const REPORT_ROW_CLASS =
   'grid gap-1 rounded-lg border border-white/10 bg-neutral-900 px-3 py-2 sm:grid-cols-[12rem_6rem_1fr] sm:items-center sm:gap-3'
 
 /** The media query as code. */
-export const QUERY_CLASS = 'font-mono text-sm leading-5 text-neutral-50'
+export const QUERY_CLASS = 'font-mono text-[13px] leading-5 text-neutral-50'
 
 /** The value a feature gave, as a small pill. */
 export const VALUE_PILL_CLASS =

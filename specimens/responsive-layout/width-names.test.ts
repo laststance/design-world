@@ -35,7 +35,10 @@ function liveSentencesOfPanels(): string[] {
   const panels = markupOf('responsive-layout/panels.html')
   return Array.from(
     panels.matchAll(/<b class="f-[ptd]"\s*>([^<]+)<\/b\s*>/gu),
-  ).map((match) => (match[1] ?? '').replace(/\s+/gu, ' ').trim())
+  ).map((match) =>
+    // The markup writes a number and its unit with a no-break space, which a reader sees as a space
+    (match[1] ?? '').replaceAll('&nbsp;', ' ').replace(/\s+/gu, ' ').trim(),
+  )
 }
 
 test('the breakpoints specimen names its four ranges phone, tablet, laptop and desktop, from 0, 640, 1024 and 1360', () => {

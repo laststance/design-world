@@ -124,7 +124,7 @@ export function initialTypingState(isRaised: boolean): TypingState {
  * ```
  */
 export function autoShift(inputMode: InputMode, text: string): ShiftState {
-  // Only prose starts with a capital; an address or a code does not
+  // Only running text starts with a capital; an address or a code does not
   if (inputMode !== 'text') {
     return 'off'
   }

@@ -309,7 +309,8 @@ test('submitting the answer marks every digit right or wrong in place, with a gl
     'wrong',
   ])
   const lastCell = container.querySelectorAll('[data-chunking-mark]')[11]
-  expect(lastCell?.textContent).toContain('✗')
+  // The mark of a wrong digit is a drawn cross, and the word is for a screen reader
+  expect(lastCell?.querySelector('svg')).not.toBeNull()
   expect(lastCell?.textContent).toContain('0, wrong')
 })
 

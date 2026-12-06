@@ -62,7 +62,7 @@ export const KEEPSAKE_CLOUD_CLASS =
 
 /** The foot of the plate: the card's name at one end and its code at the other, in Geist Mono. */
 export const KEEPSAKE_FOOT_CLASS =
-  'flex items-baseline justify-between gap-2 font-mono text-sm'
+  'flex items-baseline justify-between gap-2 font-mono text-[13px] leading-5'
 
 /** The glare that lies over the plate and moves with the lean. */
 export const KEEPSAKE_GLARE_CLASS =

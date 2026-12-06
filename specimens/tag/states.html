@@ -88,7 +88,11 @@
         Each colour comes with an icon and a word, never colour alone.
       </p>
       <div class="tags">
-        <span class="tag ok"><span aria-hidden="true">✓</span>Paid</span>
+        <span class="tag ok"
+          ><svg class="ic" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3 8.5l3.2 3.2L13 4.8" /></svg
+          >Paid</span
+        >
         <span class="tag warn"><span aria-hidden="true">!</span>Due soon</span>
         <span class="tag bad"><span aria-hidden="true">×</span>Overdue</span>
         <span class="tag info"><span aria-hidden="true">i</span>Draft</span>
@@ -137,6 +141,7 @@
   }
   .sp .grid {
     display: grid;
+    align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   }
@@ -420,5 +425,19 @@
   .sp button.btn:active:not(:disabled, [aria-disabled='true']),
   .sp a.tl:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
+  }
+
+  /* Marks drawn as shapes, never as characters: a machine draws a character in its own face, at its own weight. */
+  .sp .ic {
+    display: inline-block;
+    flex: none;
+    width: 1em;
+    height: 1em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vertical-align: -0.125em;
   }
 </style>

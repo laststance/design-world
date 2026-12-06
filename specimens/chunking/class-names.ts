@@ -99,7 +99,7 @@ export const MARK_VERDICT_CLASS = {
 } as const
 
 /** The glyph under a typed digit: a check or a cross. */
-export const MARK_GLYPH_CLASS = 'text-base leading-none font-bold'
+export const MARK_GLYPH_CLASS = 'flex size-4 items-center justify-center'
 
 /** The gap that stands before the first cell of a group, so that the rows show the groups the reader studied. */
 export const MARK_GROUP_GAP_CLASS = 'ml-2 sm:ml-3'

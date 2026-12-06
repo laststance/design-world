@@ -9,13 +9,18 @@
     <fieldset class="choices">
       <legend class="note">Gutter between columns</legend>
       <label class="toggle" for="sp-g4"
-        ><input type="radio" name="sp-gutter" id="sp-g4" checked />4 px</label
+        ><input
+          type="radio"
+          name="sp-gutter"
+          id="sp-g4"
+          checked
+        />4&nbsp;px</label
       >
       <label class="toggle" for="sp-g8"
-        ><input type="radio" name="sp-gutter" id="sp-g8" />8 px</label
+        ><input type="radio" name="sp-gutter" id="sp-g8" />8&nbsp;px</label
       >
       <label class="toggle" for="sp-g12"
-        ><input type="radio" name="sp-gutter" id="sp-g12" />12 px</label
+        ><input type="radio" name="sp-gutter" id="sp-g12" />12&nbsp;px</label
       >
     </fieldset>
     <div class="g" aria-hidden="true">
@@ -61,7 +66,7 @@
   </section>
   <div class="grid3">
     <section class="cell">
-      <h2 class="state">at 1280 px</h2>
+      <h2 class="state">at 1280&nbsp;px</h2>
       <div class="spec">
         <div class="g">
           <div class="b s3">3</div>
@@ -86,7 +91,7 @@
       <p class="note">Spans 3, 4 or 6: each row adds up to 12.</p>
     </section>
     <section class="cell">
-      <h2 class="state">at 768 px</h2>
+      <h2 class="state">at 768&nbsp;px</h2>
       <div class="spec">
         <div class="g">
           <div class="b s6">6</div>
@@ -105,7 +110,7 @@
       <p class="note">Spans 6 or 12.</p>
     </section>
     <section class="cell">
-      <h2 class="state">at 390 px</h2>
+      <h2 class="state">at 390&nbsp;px</h2>
       <div class="spec">
         <div class="g"><div class="b s12">12</div></div>
       </div>
@@ -186,6 +191,8 @@
   }
   .sp .cell {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    container-type: inline-size;
     gap: 12px;
     align-content: start;
     min-width: 0;
@@ -218,13 +225,21 @@
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   }
+  /* Three equal choices stand in one column or in one row of three, never two and one: the card gives a row of three
+     the width of 20rem and more. */
   .sp .choices {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
     gap: 8px;
   }
+  @container (min-width: 20rem) {
+    .sp .choices {
+      grid-template-columns: repeat(3, max-content);
+      justify-content: start;
+    }
+  }
   .sp .choices legend {
-    width: 100%;
     margin-bottom: 4px;
   }
   .sp .toggle {
