@@ -1,0 +1,102 @@
+---
+title: Offline indicator
+description: An offline indicator is a persistent notice that a product has lost its connection, saying what still works, what is waiting to be sent and how old the data on screen is.
+type: term
+mode: wide
+area: patterns
+otherNames:
+  - Connection status bar
+  - Reconnecting banner
+  - Sync status
+  - Stale data indicator
+describedAs:
+  - a message on the screen that says my internet dropped
+  - the dimmed dashboard with a sign that it is trying to reconnect by itself
+  - a strip that tells me my last edits will be sent when I am back online
+  - an icon that swaps between a crossed-out signal and turning arrows
+  - a notice that stays until the connection returns and then leaves on its own
+describedAsJa:
+  - ネットワークが切れたことを知らせる画面の表示
+  - 自動で再接続を試みている間、画面全体がぼやけて暗くなる状態
+  - 書いた内容はつながったら送られます、と教えてくれる帯
+  - 電波が切れた印と、回る矢印の印が入れ替わる表示
+  - つながるまで出続けて、戻ると自分で消える知らせ
+notTheSameAs:
+  - entry: banner
+    difference: a banner is a standing message that a reader can close, where this notice follows the state of the connection and goes by itself
+  - entry: toast
+    difference: a toast leaves after a few seconds, where this notice stays as long as the condition does
+usedFor: Dashboards, editors and chat apps show it when the network or the server connection goes away, so that nobody trusts a screen that has quietly gone stale. It stays for as long as the condition lasts, says what still works and what will be sent later, and tries again on its own, with a way to try at once. It leaves by itself when the connection returns.
+checks:
+  - The notice stays on screen for as long as the connection is down and leaves by itself when it returns, and it is not a message that goes after a few seconds.
+  - Its words say what still works, what waits to be sent or how old the data is, and not only that something failed.
+  - The page tries again on its own, and a visible control starts a try at once.
+  - A change of state is said in a live region, and the focus stays where it was or goes to a control that remains, never to the page body.
+  - Under reduced motion the icon does not turn, and a loop of tries has a control that pauses it.
+read:
+  - title: Offline indicator
+    url: https://vocab.design/offline-indicator
+    publisher: vocab.design
+    kind: Reference
+    lookFor: why the notice is persistent and what a useful offline message says
+  - title: 'Window: online event'
+    url: https://developer.mozilla.org/en-US/docs/Web/API/Window/online_event
+    publisher: MDN
+    kind: Reference
+    lookFor: what the online and offline events report, and why they do not prove that a particular site can be reached
+  - title: 'Understanding Success Criterion 4.1.3: Status Messages'
+    url: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
+    publisher: W3C WAI
+    kind: Guidelines
+    lookFor: how a change of status reaches a screen reader without taking the focus
+see: []
+platform: web
+tier: 2
+search:
+  keywords:
+    - connection status bar
+    - reconnecting banner
+    - sync status
+    - stale data indicator
+    - message
+    - screen
+    - says
+    - my
+    - internet
+    - dropped
+    - dimmed
+    - dashboard
+    - sign
+    - trying
+    - reconnect
+    - itself
+    - strip
+    - tells
+    - me
+    - last
+    - edits
+    - will
+    - sent
+    - i
+    - am
+    - back
+    - online
+    - icon
+    - swaps
+    - crossed-out
+    - signal
+    - turning
+    - arrows
+    - notice
+    - stays
+    - returns
+    - leaves
+    - own
+    - ネットワークが切れたことを知らせる画面の表示
+    - 自動で再接続を試みている間、画面全体がぼやけて暗くなる状態
+    - 書いた内容はつながったら送られます、と教えてくれる帯
+    - 電波が切れた印と、回る矢印の印が入れ替わる表示
+    - つながるまで出続けて、戻ると自分で消える知らせ
+---
+
+<EntryPage />

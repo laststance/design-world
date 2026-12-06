@@ -21,25 +21,40 @@ export const OPTION_CLASS =
 export const CHECKBOX_CLASS =
   'relative grid size-6 shrink-0 place-items-center rounded border border-white/40 after:absolute after:-inset-[11px] after:content-[""] bg-neutral-950 text-neutral-950 data-checked:border-sky-300 data-checked:bg-sky-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
-/** The row of applied filters: it keeps the height of a chip, so that the results do not slide when it empties. */
-export const APPLIED_ROW_CLASS = 'flex min-h-11 flex-wrap items-center gap-2'
+/** The row of applied filters: the chips, and under them the Clear all button in a row of its own. */
+export const APPLIED_ROW_CLASS = 'grid gap-2'
 
-/** The list of chips. */
-export const CHIP_LIST_CLASS = 'flex flex-wrap items-center gap-2'
+/** The list of chips: as tall as a chip, also while it holds none of them. */
+export const CHIP_LIST_CLASS = 'flex min-h-11 flex-wrap items-center gap-2'
 
-/** One chip, which is also the button that removes its filter: 44 px tall, with the ring on focus. */
+/**
+ * One chip, which is also the button that removes its filter: 44 px tall, with the ring on focus. Hover stands under
+ * the hover media query (Tailwind's `hover:`), and a press darkens the chip whatever the pointer.
+ */
 export const CHIP_CLASS =
-  'inline-flex h-11 items-center gap-2 rounded-full border border-sky-300/60 bg-sky-950 pr-3 pl-4 text-sm text-sky-100 hover:border-sky-200 hover:bg-sky-900 active:bg-sky-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-11 items-center gap-2 rounded-full border border-sky-300/60 bg-sky-950 pr-3 pl-4 text-sm text-sky-100 hover:border-sky-200 hover:bg-sky-900 active:brightness-75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The cross on a chip: a picture, since the button's name says what it does. */
 export const CHIP_CROSS_CLASS = 'text-base leading-none text-sky-200'
 
-/** The Clear all button: a separate control at the end of the row, set apart from the chips. */
-export const CLEAR_ALL_CLASS =
-  'ml-2 inline-flex h-11 min-w-11 items-center justify-center rounded-md border border-white/20 px-4 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+/**
+ * The room of a chip that a press has just removed: the same height and shape as a chip, drawn as a faint dashed
+ * outline, with the chip's width as a style. It is no control, so the point that pressed the chip's cross holds nothing to
+ * press until the pointer has left the row.
+ */
+export const CHIP_ROOM_CLASS =
+  'h-11 shrink-0 rounded-full border border-dashed border-white/15'
 
-/** The words that stand in the row while no filter is in force. */
-export const NO_FILTERS_CLASS = 'text-sm text-neutral-300'
+/** The row of the Clear all button: its own row under the chips, at their left edge. */
+export const CLEAR_ROW_CLASS = 'flex'
+
+/** The Clear all button: a separate control in a row of its own, set apart from the chips. */
+export const CLEAR_ALL_CLASS =
+  'inline-flex h-11 min-w-11 items-center justify-center rounded-md border border-white/20 px-4 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:brightness-75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+
+/** The words that stand in the row while no filter is in force: as tall as a chip. */
+export const NO_FILTERS_CLASS =
+  'flex min-h-11 items-center text-sm text-neutral-300'
 
 /** The count line, which a polite live region carries and the focus can land on. */
 export const COUNT_CLASS =
@@ -66,6 +81,9 @@ export const EMPTY_CLASS =
 /** The sentence under the controls that says what the last press did. */
 export const MESSAGE_CLASS = 'text-sm text-neutral-300'
 
+/** The wrapper of the state key: its four states stand two by two from 1024 px, where the shared list would stand three and one. */
+export const SAMPLE_KEY_CLASS = 'lg:[&_ul]:grid-cols-2'
+
 /** The pinned samples of the state key: a small row of chips, a picture of the state. */
 export const SAMPLE_CLASS = 'grid gap-2 text-xs text-neutral-200'
 
@@ -75,6 +93,10 @@ export const SAMPLE_ROW_CLASS = 'flex min-h-8 flex-wrap items-center gap-1.5'
 /** One pinned chip in a sample. */
 export const SAMPLE_CHIP_CLASS =
   'rounded-full border border-sky-300/60 bg-sky-950 px-2.5 py-1 text-sky-100'
+
+/** The pinned room of a removed chip in a sample: the chip's shape, dashed and empty, 4 rem wide. */
+export const SAMPLE_ROOM_CLASS =
+  'h-[1.625rem] w-16 rounded-full border border-dashed border-white/15'
 
 /** The line under a sample: what tells the state apart. */
 export const SAMPLE_CODE_CLASS =

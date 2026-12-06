@@ -121,7 +121,7 @@ test('while rows arrive the region carries aria-busy true and the strip stays em
 
   // Assert
   expect(region().getAttribute('aria-busy')).toBe('true')
-  expect(region().querySelectorAll('li')).toHaveLength(2)
+  expect(region().querySelectorAll('li:not([data-skeleton])')).toHaveLength(2)
   expect(spoken()).toEqual([])
 })
 
@@ -194,7 +194,7 @@ test('a failing request puts its error in the region and says that the results a
     'Could not load the rest of the results.',
   )
   expect(container.querySelector('[data-busy-status]')?.textContent).toBe(
-    'Loading stopped. The results above are partial.',
+    'Loading stopped. The results below are partial.',
   )
 })
 
@@ -209,4 +209,51 @@ test('the key names the four states', async () => {
 
   // Assert
   expect(names).toEqual(['Not busy', 'Busy', 'Done', 'Stuck busy'])
+})
+
+test('before the first load the frame names itself in words, inside the box', async () => {
+  // Arrange
+  await drawSpecimen()
+
+  // Act
+  const words = region().textContent
+
+  // Assert
+  expect(words).toBe('Search results appear here after you press Load results.')
+  expect(region().getAttribute('aria-label')).toBe('Search results')
+})
+
+test('while rows arrive each row still to come is a skeleton row hidden from a screen reader, and none is left when the load ends', async () => {
+  // Arrange
+  await drawSpecimen()
+
+  // Act
+  await press('Load results')
+  await wait(1100)
+  const skeletons = Array.from(region().querySelectorAll('[data-skeleton]'))
+  await wait(2500)
+
+  // Assert
+  expect(skeletons).toHaveLength(3)
+  expect(skeletons.map((row) => row.getAttribute('aria-hidden'))).toEqual([
+    'true',
+    'true',
+    'true',
+  ])
+  expect(region().querySelectorAll('[data-skeleton]')).toHaveLength(0)
+  expect(region().querySelectorAll('li')).toHaveLength(5)
+})
+
+test('a failing request leaves no skeleton row behind: the failure line stands where the rows were to come', async () => {
+  // Arrange
+  await drawSpecimen()
+  await press('Fails')
+
+  // Act
+  await press('Load results')
+  await wait(2500)
+
+  // Assert
+  expect(region().querySelectorAll('[data-skeleton]')).toHaveLength(0)
+  expect(region().querySelectorAll('li')).toHaveLength(4)
 })

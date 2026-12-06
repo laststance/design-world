@@ -1,6 +1,12 @@
 import { expect, test } from 'vitest'
 
-import { initialNoteState, noteReducer, statusLine } from './autosave-model.ts'
+import {
+  initialNoteState,
+  noteReducer,
+  PHASE_NAMES,
+  SAVE_PHASES,
+  statusLine,
+} from './autosave-model.ts'
 import type { NoteAction, NoteState } from './autosave-model.ts'
 
 /**
@@ -148,4 +154,16 @@ test('Retry sends the words at once and a save online then succeeds', () => {
   // Assert
   expect(phase).toBe('saving')
   expect(statusLine(state)).toBe('Saving.')
+})
+
+test('the dot stacks one shape for each of the four named states, in the order the key names them', () => {
+  // Arrange
+  const namedStates = Object.keys(PHASE_NAMES)
+
+  // Act
+  const stackedShapes = [...SAVE_PHASES]
+
+  // Assert
+  expect(stackedShapes).toEqual(['saved', 'unsaved', 'saving', 'failed'])
+  expect(stackedShapes.toSorted()).toEqual(namedStates.toSorted())
 })

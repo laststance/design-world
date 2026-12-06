@@ -1,0 +1,14 @@
+{
+  "id": "character-counter--per-field-limits",
+  "entry": "character-counter",
+  "title": "Per-field limits",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Each box states its own limit as used over maximum, and the maximum differs from one field to the next, while a small example stays inside the box above the value.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "character-counter/PerFieldLimits.tsx",
+  "sourceHash": "86aec1f95623580e5aac6894165c581fadb65736cef72d89cd7fab9028cbf602"
+}

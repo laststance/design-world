@@ -1,0 +1,59 @@
+- main:
+  - form "Join the trail club":
+    - heading "Join the trail club" [level=1]
+    - group "Name":
+      - text: Name Required Given name
+      - textbox "Given name"
+      - text: Family name
+      - textbox "Family name"
+    - group "Club or company":
+      - text: Club or company Club or company
+      - textbox "Club or company"
+    - group "Postcode":
+      - text: Postcode Required Part 1, 2 digits
+      - textbox "Part 1, 2 digits"
+      - text: Part 2, 3 digits
+      - textbox "Part 2, 3 digits"
+      - button "Look up the address" [disabled]
+    - group "Address":
+      - text: Address Required Region
+      - combobox "Region":
+        - option "Choose a region" [selected]
+        - option "Northvale"
+        - option "Eastmere"
+        - option "Southfen"
+      - text: Town
+      - textbox "Town"
+      - text: Street and number
+      - textbox "Street and number"
+    - group "Phone number":
+      - text: Phone number Required Part 1, 3 digits
+      - textbox "Part 1, 3 digits"
+      - text: Part 2, 3 digits
+      - textbox "Part 2, 3 digits"
+      - text: Part 3, 4 digits
+      - textbox "Part 3, 4 digits"
+    - button "Send membership"
+    - button "Clear"
+    - paragraph:
+      - text: "Said aloud:"
+      - status
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the form, held still and named. Use the form above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Default" [level=3]
+        - paragraph: "Before any send nothing is wrong, whatever is empty: no tint and no sentence. A row that must be filled says so in its label cell."
+      - listitem:
+        - heading "Empty required boxes" [level=3]
+        - paragraph: "After a refused send each empty box takes the tint, and a sentence with an icon names the part under the row: one for the given name, one for the family name."
+      - listitem:
+        - heading "One part of a split value missing" [level=3]
+        - paragraph: The postcode is two boxes. The first is right and stays plain; only the second is tinted, and its sentence says which part to fill.
+      - listitem:
+        - heading "Lookup waiting" [level=3]
+        - paragraph: The button that fills the address from the postcode is dim, with a dashed edge, and takes no press while the postcode is incomplete. It lights once both parts are filled.
+      - listitem:
+        - heading "Fixed" [level=3]
+        - paragraph: As each part is put right its tint and its sentence go, and the focus is not moved. The parts still wrong keep theirs.

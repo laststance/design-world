@@ -1,0 +1,9 @@
+- dialog "One short note a week":
+  - button "Close"
+  - heading "One short note a week" [level=2]
+  - paragraph: Join the Brindle newsletter and each week we send a few lines about what changed and what is next.
+  - text: Email address
+  - textbox "Email address":
+    - /placeholder: Your email address
+  - button "Subscribe" [disabled]
+  - status: The button lights once the field holds a whole address.

@@ -28,17 +28,19 @@
         three go toward black.
       </p>
     </section>
-    <section class="cell">
+    <section class="cell wide">
       <h2 class="state">The key plate (K)</h2>
-      <div class="pair" aria-hidden="true">
-        <span class="chip-swatch mud"></span>
-        <span class="chip-swatch key"></span>
+      <div class="key-body">
+        <div class="pair" aria-hidden="true">
+          <span class="chip-swatch mud"></span>
+          <span class="chip-swatch key"></span>
+        </div>
+        <p class="note">
+          Three inks printed on top of each other give a muddy dark brown. A
+          fourth ink, black (the key), makes a clean black and sharp text. This
+          is an illustration, not a conversion.
+        </p>
       </div>
-      <p class="note">
-        Three inks printed on top of each other give a muddy dark brown. A
-        fourth ink, black (the key), makes a clean black and sharp text. This is
-        an illustration, not a conversion.
-      </p>
     </section>
     <section class="cell wide mixer">
       <h2 class="state">Four inks, as percent</h2>
@@ -64,13 +66,21 @@
         <span class="sample" aria-hidden="true"></span>
         <dl class="inks">
           <dt class="ink-c">C cyan</dt>
-          <dd class="bar c"><span></span><b></b></dd>
+          <dd class="bar c">
+            <span class="track"><i></i></span><b></b>
+          </dd>
           <dt class="ink-m">M magenta</dt>
-          <dd class="bar m"><span></span><b></b></dd>
+          <dd class="bar m">
+            <span class="track"><i></i></span><b></b>
+          </dd>
           <dt class="ink-y">Y yellow</dt>
-          <dd class="bar y"><span></span><b></b></dd>
+          <dd class="bar y">
+            <span class="track"><i></i></span><b></b>
+          </dd>
           <dt class="ink-k">K key (black)</dt>
-          <dd class="bar k"><span></span><b></b></dd>
+          <dd class="bar k">
+            <span class="track"><i></i></span><b></b>
+          </dd>
         </dl>
       </div>
       <p class="note">
@@ -134,6 +144,7 @@
     display: grid;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    container-type: inline-size;
   }
   .sp .cell {
     display: grid;
@@ -232,10 +243,22 @@
   .sp .yellow {
     background: #ffff00;
   }
+  .sp .key-body {
+    display: grid;
+    gap: 12px;
+    align-items: center;
+  }
   .sp .pair {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
+  }
+  /* The picture and its words stand side by side once the grid holds two columns of cards: the key plate takes the whole row, never half of it */
+  @container (min-width: 36rem) {
+    .sp .key-body {
+      grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+      gap: 16px;
+    }
   }
   .sp .chip-swatch {
     display: block;
@@ -281,19 +304,28 @@
     font-size: 0.875rem;
     font-weight: 500;
   }
-  @media (hover: hover) {
-    .sp .chip:hover span {
-      border-color: #8a8a8a;
-      background: #2c2c2c;
-    }
-  }
   .sp .chip input:checked + span {
     border-color: #7cb7ff;
     background: #1b2b40;
   }
+  /* A hover lights only where a pointer hovers: a tap leaves nothing lit */
+  @media (hover: hover) {
+    .sp .chip:hover span {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
+    .sp .chip:hover input:checked + span {
+      border-color: #7cb7ff;
+      background: #22364f;
+    }
+  }
   .sp .chip input:focus-visible + span {
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
+  }
+  /* A press shows as a shade for every reader */
+  .sp .chip:active span {
+    filter: brightness(0.82);
   }
   .sp .split {
     display: grid;
@@ -327,17 +359,28 @@
     align-items: center;
     gap: 10px;
   }
-  .sp .bar span {
+  .sp .bar .track {
     display: block;
+    flex: 1 1 0;
+    min-width: 0;
     height: 0.75rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #2a2a2a;
+  }
+  /* The fill is as wide as the track and slides left by what the ink leaves uncovered: a transform, never a width */
+  .sp .bar i {
+    display: block;
+    height: 100%;
     border-radius: 999px;
     background: var(--ink);
+    transform: translateX(calc(var(--p) * 1% - 100%));
   }
   .sp .bar b {
     flex: none;
     min-width: 2.75rem;
     color: #f5f5f5;
-    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-family: 'Geist Mono', monospace;
     font-size: 0.8125rem;
     font-weight: 500;
   }
@@ -352,13 +395,6 @@
   }
   .sp .bar.k {
     --ink: #9a9a9a;
-  }
-  .sp .bar span {
-    flex: none;
-    /* The bar is as long as it can be, and a clip shows the share of it that the ink covers: a fill that grows by its
-       width would lay the page out on every frame. */
-    width: calc(100% - 3.5rem);
-    clip-path: inset(0 calc(100% - var(--p) * 1%) 0 0 round 999px);
   }
   .sp .bar b {
     counter-reset: ink var(--p);
@@ -430,34 +466,23 @@
       min-height: 7rem;
     }
   }
+  /* The give of a press, the fade of a hover and the slide of a bar only where motion is welcome */
   @media (prefers-reduced-motion: no-preference) {
-    .sp .bar span {
-      transition: clip-path 0.2s ease;
-    }
-    .sp .sample {
-      transition: background-color 0.2s ease;
-    }
-  }
-
-  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
-  @media (hover: hover) {
-    .sp
-      label.chip:hover:not(:has(input:disabled, input[aria-disabled='true'])) {
-      filter: brightness(1.12);
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .sp label.chip {
+    .sp .chip span {
       transition:
-        filter 150ms ease-out,
         background-color 150ms ease-out,
         border-color 150ms ease-out,
-        color 150ms ease-out,
-        opacity 150ms ease-out;
+        filter 150ms ease-out,
+        scale 150ms ease-out;
     }
-  }
-
-  .sp label.chip:active:not(:has(input:disabled, input[aria-disabled='true'])) {
-    filter: brightness(0.82);
+    .sp .chip:active span {
+      scale: 0.96;
+    }
+    .sp .bar i {
+      transition: transform 200ms ease-out;
+    }
+    .sp .sample {
+      transition: background-color 200ms ease-out;
+    }
   }
 </style>

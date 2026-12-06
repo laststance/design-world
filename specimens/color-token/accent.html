@@ -45,20 +45,86 @@
         the coupling a token is meant to remove.
       </p>
     </section>
-    <section class="cell">
+    <section class="cell tiers-cell">
       <h2 class="state">The tiers behind the name</h2>
-      <pre class="code mode m-blue">
-primitive   blue.600 = #1f5fd1
-semantic    color.accent = {blue.600}
-component   button.background = {color.accent}</pre>
-      <pre class="code mode m-orange">
-primitive   orange.600 = #b84e00
-semantic    color.accent = {orange.600}
-component   button.background = {color.accent}</pre>
-      <pre class="code mode m-green">
-primitive   green.600 = #1a7a43
-semantic    color.accent = {green.600}
-component   button.background = {color.accent}</pre>
+      <dl class="tiers mode m-blue">
+        <div>
+          <dt>primitive</dt>
+          <dd>
+            <code class="name">blue.600</code>
+            <span class="eq">=</span>
+            <code class="value">#1f5fd1</code>
+          </dd>
+        </div>
+        <div>
+          <dt>semantic</dt>
+          <dd>
+            <code class="name">color.accent</code>
+            <span class="eq">=</span>
+            <code class="value">{blue.600}</code>
+          </dd>
+        </div>
+        <div>
+          <dt>component</dt>
+          <dd>
+            <code class="name">button.background</code>
+            <span class="eq">=</span>
+            <code class="value">{color.accent}</code>
+          </dd>
+        </div>
+      </dl>
+      <dl class="tiers mode m-orange">
+        <div>
+          <dt>primitive</dt>
+          <dd>
+            <code class="name">orange.600</code>
+            <span class="eq">=</span>
+            <code class="value">#b84e00</code>
+          </dd>
+        </div>
+        <div>
+          <dt>semantic</dt>
+          <dd>
+            <code class="name">color.accent</code>
+            <span class="eq">=</span>
+            <code class="value">{orange.600}</code>
+          </dd>
+        </div>
+        <div>
+          <dt>component</dt>
+          <dd>
+            <code class="name">button.background</code>
+            <span class="eq">=</span>
+            <code class="value">{color.accent}</code>
+          </dd>
+        </div>
+      </dl>
+      <dl class="tiers mode m-green">
+        <div>
+          <dt>primitive</dt>
+          <dd>
+            <code class="name">green.600</code>
+            <span class="eq">=</span>
+            <code class="value">#1a7a43</code>
+          </dd>
+        </div>
+        <div>
+          <dt>semantic</dt>
+          <dd>
+            <code class="name">color.accent</code>
+            <span class="eq">=</span>
+            <code class="value">{green.600}</code>
+          </dd>
+        </div>
+        <div>
+          <dt>component</dt>
+          <dd>
+            <code class="name">button.background</code>
+            <span class="eq">=</span>
+            <code class="value">{color.accent}</code>
+          </dd>
+        </div>
+      </dl>
       <p class="note">
         A primitive is named for what the colour is. A semantic token is named
         for the job and holds a reference to a primitive. A component asks for
@@ -146,6 +212,9 @@ component   button.background = {color.accent}</pre>
   .sp .wide {
     grid-column: 1 / -1;
   }
+  .sp .tiers-cell {
+    container-type: inline-size;
+  }
   .sp .state {
     font-size: 0.875rem;
     line-height: 1.3;
@@ -165,9 +234,10 @@ component   button.background = {color.accent}</pre>
     overflow-wrap: anywhere;
   }
   .sp code {
-    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-family: 'Geist Mono', monospace;
     font-size: 0.8125rem;
     color: #d4d4d4;
+    white-space: nowrap;
   }
   .sp .vh {
     position: absolute;
@@ -229,10 +299,15 @@ component   button.background = {color.accent}</pre>
     border-color: #b3b3b3;
     background: #2c2c2c;
   }
+  /* A hover lights only where a pointer hovers: a tap leaves nothing lit */
   @media (hover: hover) {
     .sp .opt:hover {
       border-color: #b3b3b3;
       background: #2c2c2c;
+    }
+    .sp .opt:hover:has(input:checked) {
+      border-color: #7cb7ff;
+      background: #1b3350;
     }
   }
   .sp .opt:has(input:checked) {
@@ -244,8 +319,27 @@ component   button.background = {color.accent}</pre>
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
   }
+  /* A press shows as a shade for every reader */
+  .sp .opt:active {
+    filter: brightness(0.82);
+  }
+  /* The give of a press and the fade of a hover only where motion is welcome */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .opt {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        filter 150ms ease-out;
+    }
+    .sp .opt span {
+      transition: scale 150ms ease-out;
+    }
+    .sp .opt:active span {
+      scale: 0.96;
+    }
+  }
   .sp .opt span::before {
-    content: '' / '';
+    content: '' / '\25CB  ';
     display: inline-block;
     width: 12px;
     height: 12px;
@@ -255,31 +349,60 @@ component   button.background = {color.accent}</pre>
     vertical-align: -1px;
   }
   .sp .opt input:checked + span::before {
-    content: '' / '';
+    content: '' / '\25CF  ';
     background: currentColor;
   }
   .sp .opt.chk span::before {
-    content: '' / '';
+    content: '' / '\25A1  ';
     border-radius: 2px;
   }
   .sp .opt.chk input:checked + span::before {
-    content: '' / '';
+    content: '' / '\25A0  ';
     background: currentColor;
   }
 
-  /* A listing of made-up markup or values */
-  .sp .code {
+  /* The tiers: a tier's name, then its token and the value it holds. A token keeps its line. Where the box has room the
+     token, the sign and the value stand in one row with the value in the same column for every tier; where it has not,
+     the value stands on the line below, under the token, and each token still keeps its own line. */
+  .sp .tiers {
+    gap: 0;
     margin: 0;
     padding: 12px;
     border: 1px solid #2e2e2e;
     border-radius: 8px;
     background: #0f0f0f;
-    color: #d4d4d4;
-    font-family: 'Geist Mono', ui-monospace, monospace;
+  }
+  .sp .tiers > div {
+    display: grid;
+    gap: 2px;
+    padding: 6px 0;
+  }
+  .sp .tiers dt {
+    color: #b3b3b3;
     font-size: 0.8125rem;
-    line-height: 1.55;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+    line-height: 1.3;
+  }
+  .sp .tiers dd {
+    display: grid;
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    margin: 0;
+  }
+  .sp .tiers .name {
+    grid-column: 1 / -1;
+    color: #f5f5f5;
+  }
+  .sp .tiers .eq {
+    color: #b3b3b3;
+    font-family: 'Geist Mono', monospace;
+    font-size: 0.8125rem;
+  }
+  @container (min-width: 18.75rem) {
+    .sp .tiers dd {
+      grid-template-columns: 9rem 1.25rem minmax(0, 1fr);
+    }
+    .sp .tiers .name {
+      grid-column: auto;
+    }
   }
 
   /* The primitive the accent token points at; every consumer asks for --color-accent only. */
@@ -301,7 +424,7 @@ component   button.background = {color.accent}</pre>
   .sp:has(#b-blue:checked) .m-blue,
   .sp:has(#b-orange:checked) .m-orange,
   .sp:has(#b-green:checked) .m-green {
-    display: block;
+    display: grid;
   }
 
   /* A made-up screen on white: the dark accents give text contrast against it. */
@@ -360,26 +483,5 @@ component   button.background = {color.accent}</pre>
     padding-left: 18px;
     font-size: 0.875rem;
     color: #d4d4d4;
-  }
-
-  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
-  @media (hover: hover) {
-    .sp label.opt:hover:not(:has(input:disabled, input[aria-disabled='true'])) {
-      filter: brightness(1.12);
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .sp label.opt {
-      transition:
-        filter 150ms ease-out,
-        background-color 150ms ease-out,
-        border-color 150ms ease-out,
-        color 150ms ease-out,
-        opacity 150ms ease-out;
-    }
-  }
-
-  .sp label.opt:active:not(:has(input:disabled, input[aria-disabled='true'])) {
-    filter: brightness(0.82);
   }
 </style>

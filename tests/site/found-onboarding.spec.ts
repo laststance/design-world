@@ -146,7 +146,7 @@ for (const id of SPECIMENS) {
 
 // Each variant offers a finger 44 by 44 px for every control on a phone with a touch screen
 for (const id of SPECIMENS) {
-  test(`${id} offers a hit area of 44 by 44 px for every control on a touch phone`, async ({
+  test(`${id} offers a hit area of 44 by 44 px for every control on a touch phone @chromium`, async ({
     baseURL,
   }) => {
     // Arrange

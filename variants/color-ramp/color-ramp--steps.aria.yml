@@ -20,5 +20,8 @@
     - code: "600"
     - text: and not for a hex value, so swapping the whole interface from one hue to another is one substitution.
   - heading "Three hues, one column per step" [level=2]
-  - img "Three colour ramps, slate, indigo and amber, stacked, then the same three ramps in greyscale"
-  - paragraph: "Holding lightness and chroma and varying only hue keeps step 600 at step 600 whatever colour it is made of: the greyscale rows below the colour rows line up column by column."
+  - img "Three colour ramps, slate, indigo and amber, stacked under the step numbers 50, 200, 400, 600, 800 and 950, then the same three ramps in greyscale":
+    - text: 50 200 400 600 800 950 Slate Indigo Amber
+    - paragraph: The same three rows in greyscale
+    - text: Slate Indigo Amber
+  - paragraph: "Each column holds one lightness in every hue, and only the hue and its chroma scale change, so step 600 stays step 600 whatever colour it is made of: the greyscale rows below the colour rows line up column by column."

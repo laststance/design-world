@@ -26,19 +26,32 @@
     </div>
   </fieldset>
   <div class="grid">
-    <section class="cell">
+    <section class="cell wheel-cell">
       <h2 class="state">Chosen relationship on the wheel</h2>
       <div
         class="wheel-box"
         role="img"
-        aria-label="A colour wheel with the base hue 25 marked and the colours of the chosen relationship marked around it"
+        aria-label="A colour wheel with the base hue 25 marked and named, and the colours of the chosen relationship marked around it, each with its degree"
       >
         <span class="wheel"></span>
-        <span class="pt base"></span>
-        <span class="pt d-n"></span>
-        <span class="pt d-t1"></span>
-        <span class="pt d-t2"></span>
-        <span class="pt d-o"></span>
+        <span class="pt base" style="--h: 25"
+          ><i class="dot"></i
+          ><b class="deg"
+            ><span class="ln">Base</span><span class="ln">25°</span></b
+          ></span
+        >
+        <span class="pt d-n" style="--h: 55"
+          ><i class="dot"></i><b class="deg">55°</b></span
+        >
+        <span class="pt d-t1" style="--h: 145"
+          ><i class="dot"></i><b class="deg">145°</b></span
+        >
+        <span class="pt d-t2" style="--h: 265"
+          ><i class="dot"></i><b class="deg">265°</b></span
+        >
+        <span class="pt d-o" style="--h: 205"
+          ><i class="dot"></i><b class="deg">205°</b></span
+        >
       </div>
       <p class="note mode m-n">
         Neighbour: hue 25 and hue 55, thirty degrees apart. They read as one
@@ -193,7 +206,7 @@
     overflow-wrap: anywhere;
   }
   .sp code {
-    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-family: 'Geist Mono', monospace;
     font-size: 0.8125rem;
     color: #d4d4d4;
   }
@@ -257,10 +270,15 @@
     border-color: #b3b3b3;
     background: #2c2c2c;
   }
+  /* A hover lights only where a pointer hovers: a tap leaves nothing lit */
   @media (hover: hover) {
     .sp .opt:hover {
       border-color: #b3b3b3;
       background: #2c2c2c;
+    }
+    .sp .opt:hover:has(input:checked) {
+      border-color: #7cb7ff;
+      background: #1b3350;
     }
   }
   .sp .opt:has(input:checked) {
@@ -272,8 +290,27 @@
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
   }
+  /* A press shows as a shade for every reader */
+  .sp .opt:active {
+    filter: brightness(0.82);
+  }
+  /* The give of a press and the fade of a hover only where motion is welcome */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .opt {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        filter 150ms ease-out;
+    }
+    .sp .opt span {
+      transition: scale 150ms ease-out;
+    }
+    .sp .opt:active span {
+      scale: 0.96;
+    }
+  }
   .sp .opt span::before {
-    content: '' / '';
+    content: '' / '\25CB  ';
     display: inline-block;
     width: 12px;
     height: 12px;
@@ -283,15 +320,15 @@
     vertical-align: -1px;
   }
   .sp .opt input:checked + span::before {
-    content: '' / '';
+    content: '' / '\25CF  ';
     background: currentColor;
   }
   .sp .opt.chk span::before {
-    content: '' / '';
+    content: '' / '\25A1  ';
     border-radius: 2px;
   }
   .sp .opt.chk input:checked + span::before {
-    content: '' / '';
+    content: '' / '\25A0  ';
     background: currentColor;
   }
 
@@ -303,23 +340,38 @@
     border-radius: 8px;
     background: #0f0f0f;
     color: #d4d4d4;
-    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-family: 'Geist Mono', monospace;
     font-size: 0.8125rem;
     line-height: 1.55;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
 
-  /* The hue wheel: a conic ring and dots on it at the hues of a relationship. */
+  /* The hue wheel and the markers of the chosen hues. A marker is an arm, as long as nothing, that turns about the wheel's
+     centre by the hue; its dot lies on the ring at the end of the arm's length --r, and its label lies outside the ring at --rl
+     and turns back, so that its words stand upright. The lead is a solid disc, larger than the dot of an added hue, and says
+     its name; an added hue is a ring that says its degree. The wheel is as wide as the card allows: 9.5rem, and 11rem where
+     the card holds the box that goes with it. */
+  .sp .wheel-cell {
+    container-type: inline-size;
+  }
   .sp .wheel-box {
+    --d: 9.5rem;
+    --r: calc(var(--d) * 0.3727);
+    --rl: calc(var(--d) / 2 + 1.65rem);
     position: relative;
-    width: 12rem;
-    height: 12rem;
+    width: calc(var(--d) + 5.5rem);
+    height: calc(var(--d) + 5.5rem);
     margin: 4px auto;
+  }
+  @container (min-width: 17.5rem) {
+    .sp .wheel-box {
+      --d: 11rem;
+    }
   }
   .sp .wheel {
     position: absolute;
-    inset: 0.5rem;
+    inset: 2.75rem;
     border-radius: 50%;
     background:
       radial-gradient(circle closest-side, #141414 0 52%, transparent 52.5%),
@@ -345,32 +397,59 @@
     left: 50%;
     top: 50%;
     display: none;
+    width: 0;
+    height: 0;
+    transform: rotate(var(--turn));
+  }
+  .sp .pt .dot {
+    position: absolute;
+    left: -0.625rem;
+    top: calc(-1 * var(--r) - 0.625rem);
+    display: block;
     width: 1.25rem;
     height: 1.25rem;
-    margin: -0.625rem 0 0 -0.625rem;
     border: 2px solid #f5f5f5;
     border-radius: 50%;
+    background: var(--tint);
+    box-shadow: 0 0 0 2px #141414;
+  }
+  .sp .pt .deg {
+    position: absolute;
+    left: -1.25rem;
+    top: calc(-1 * var(--rl) - 0.625rem);
+    width: 2.5rem;
+    color: #f5f5f5;
+    font-family: 'Geist Mono', monospace;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    line-height: 1.25rem;
+    text-align: center;
+    rotate: calc(-1 * var(--turn));
+  }
+  .sp .pt .deg .ln {
+    display: block;
+  }
+  .sp .pt.base .dot {
+    left: -0.875rem;
+    top: calc(-1 * var(--r) - 0.875rem);
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 3px solid #141414;
+    background: #f5f5f5;
+    box-shadow: 0 0 0 2px #f5f5f5;
+  }
+  .sp .pt.base .deg {
+    top: calc(-1 * var(--rl) - 1.25rem);
+    font-weight: 600;
+  }
+
+  .sp .pt {
+    --turn: calc(var(--h) * 1deg);
+    --tint: oklch(0.78 0.12 var(--h));
   }
   .sp .pt.base {
     display: block;
-    background: oklch(0.78 0.12 25);
-    transform: rotate(25deg) translateY(-4.1rem);
-  }
-  .sp .pt.d-n {
-    background: oklch(0.78 0.12 55);
-    transform: rotate(55deg) translateY(-4.1rem);
-  }
-  .sp .pt.d-t1 {
-    background: oklch(0.78 0.12 145);
-    transform: rotate(145deg) translateY(-4.1rem);
-  }
-  .sp .pt.d-t2 {
-    background: oklch(0.78 0.12 265);
-    transform: rotate(265deg) translateY(-4.1rem);
-  }
-  .sp .pt.d-o {
-    background: oklch(0.78 0.12 205);
-    transform: rotate(205deg) translateY(-4.1rem);
   }
 
   /* Only the relationship the radio group names is on the page. */
@@ -445,26 +524,5 @@
   }
   .sp .strip.s-ok span {
     background: oklch(0.72 0.14 var(--h));
-  }
-
-  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
-  @media (hover: hover) {
-    .sp label.opt:hover:not(:has(input:disabled, input[aria-disabled='true'])) {
-      filter: brightness(1.12);
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .sp label.opt {
-      transition:
-        filter 150ms ease-out,
-        background-color 150ms ease-out,
-        border-color 150ms ease-out,
-        color 150ms ease-out,
-        opacity 150ms ease-out;
-    }
-  }
-
-  .sp label.opt:active:not(:has(input:disabled, input[aria-disabled='true'])) {
-    filter: brightness(0.82);
   }
 </style>
