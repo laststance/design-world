@@ -734,6 +734,8 @@ test.describe('with a finger', () => {
     page,
   }) => {
     // Arrange
+    // A menu that is still growing into place (95 % of its size) would be measured 2 px short
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.setViewportSize({ width: 390, height: 844 })
     await openSpecimen(page, MENU_BAR_PAGE)
     const small: string[] = []
