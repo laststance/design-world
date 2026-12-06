@@ -1,10 +1,11 @@
 import { Popover } from '@base-ui/react/popover'
-import { useEffect, useReducer } from 'react'
+import { useEffect, useReducer, useRef } from 'react'
 import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
 import { INERT_RADIO_ROW_CLASS } from '../shared/radio-row-class-names.ts'
 import { RadioRow } from '../shared/RadioRow.tsx'
+import { returnFocusAfterClose } from '../shared/return-focus.ts'
 import type { SpecimenProps } from '../specimen-state.ts'
 
 import {
@@ -57,6 +58,7 @@ export default function WaffleMenu({
     initialWaffleState,
   )
   const { isOpen, status } = state
+  const buttonRef = useRef<HTMLButtonElement>(null)
 
   // On a slow network the apps arrive a moment after the panel opens, and not at all if the panel closes first
   useEffect(() => {
@@ -88,12 +90,15 @@ export default function WaffleMenu({
           onOpenChange={(open) => {
             dispatch({ type: 'open-change', isOpen: open })
           }}
+          // A press on empty space moves the focus to the screen's scrolling area: once the panel is gone the button gets it back
+          onOpenChangeComplete={returnFocusAfterClose(buttonRef)}
           open={isOpen}
         >
           <Popover.Trigger
             aria-label="Apps"
             className={WAFFLE_BUTTON_CLASS}
             data-specimen-start=""
+            ref={buttonRef}
           >
             <WaffleDots />
           </Popover.Trigger>

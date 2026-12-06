@@ -1088,6 +1088,16 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   `finalFocus`); "Cookie settings" hands it on to the notice's first control (`data-specimen-start`), scrolled into
   view, and a mouse answer draws no ring on the control it lands on. Measured in each of the nine cookie variants, with and without
   motion: `tests/site/cookie-focus.spec.ts`.
+- **A popup that a press outside closes gives the focus back to its button, unless the press chose a control.** The
+  fake application's scrolling area has `tabindex="-1"` (`AppScreen`), so a press on empty space moves the focus to it,
+  in Chromium, Firefox and WebKit alike. Base UI returns the focus only from inside the popup or from the page body,
+  and a popover not at all after a press outside, so the focus stayed on the screen's scrolling area: the reader's
+  place in the list was lost and the next Tab began at its top. A popup whose button must get the focus back (a menu,
+  a panel) gives its root `onOpenChangeComplete={returnFocusAfterClose(buttonRef)}` (`specimens/shared/return-focus.ts`),
+  which focuses the button once the popup is gone, from the page and from an element that takes no press of its own,
+  and leaves the focus on a control that the reader pressed or that a choice focused on purpose. Measured as
+  `document.activeElement` after a mouse press on empty space: `tests/site/the-three-dots.spec.ts` and
+  `tests/site/waffle-menu.spec.ts`.
 - Read without scripts, a specimen's page says that the specimen runs only as a script, and shows the variant's still
   in its place once the variant has one; until then it promises no picture.
 - **What a specimen says is what its pixels do** (the review of #187, groups Q and T2). A figure that a specimen states (a
