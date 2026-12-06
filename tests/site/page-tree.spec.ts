@@ -728,12 +728,15 @@ async function coloursAt(
 // (the review's FD2: the opaque grounds of the names painted over the ring's top and bottom, leaving two arcs); fails_when =
 // a name's ground covers an edge of the ring, so that the pixels 3px outside the row, where the ring's white lies, are the
 // ground's black; no_claim = the ring's width and gap, which `site-rules.spec.ts` holds on every Tab stop.
-for (const { label, rows } of [
+for (const { label, linkName } of [
   {
     label: 'Overview of the Atlas, between the Atlas’s name and Components’',
-    rows: 0,
+    linkName: 'Overview of Atlas',
   },
-  { label: 'Overview of Components, under its name', rows: 1 },
+  {
+    label: 'Overview of Components, under its name',
+    linkName: 'Overview of Components',
+  },
 ]) {
   test(
     `the keyboard’s ring on the row ${label} shows on all four sides, in pixels`,
@@ -745,9 +748,11 @@ for (const { label, rows } of [
       await page.goto('/atlas/components/drawer')
       // The keyboard is what has the focus last, so that the page draws the mark
       await pressTab(page)
-      const row = visibleTreeOf(page)
-        .getByRole('link', { name: 'Overview', exact: true })
-        .nth(rows)
+      // A group's own page is a link whose words are "Overview" and whose name says whose overview it is
+      const row = visibleTreeOf(page).getByRole('link', {
+        name: linkName,
+        exact: true,
+      })
       await row.focus()
       const box = await row.boundingBox()
       // A row that is not drawn has no ring
@@ -798,7 +803,8 @@ test(
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/atlas/layout/flexbox-layout')
-    const name = groupLabelled(page, 'Patterns').locator('> summary')
+    // The name of the group the page is in: its row is far down the group, so that the name stays at the top of the tree
+    const name = groupLabelled(page, 'Layout').locator('> summary')
     const box = await boxOf(name)
     const clip = { x: 0, y: box.y, width: 280, height: box.height }
     await page.mouse.move(2, 2)
