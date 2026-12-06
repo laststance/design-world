@@ -160,7 +160,7 @@ for (const address of ALL_PAGES) {
 for (const address of ALL_PAGES) {
   // The phone and the tablet each get a test of their own
   for (const size of [WIDTHS[1], WIDTHS[2]]) {
-    test(`${address} offers a hit area of 44 by 44 px for every control on a touch screen ${String(size.width)} px wide`, async ({
+    test(`${address} offers a hit area of 44 by 44 px for every control on a touch screen ${String(size.width)} px wide @chromium`, async ({
       baseURL,
     }) => {
       // Arrange
@@ -242,7 +242,7 @@ test('the list hangs under the start of the word being typed, shows eight of six
   await expect(field).toBeFocused()
 })
 
-test('a tap on a row of the inline list takes that word on a phone', async ({
+test('a tap on a row of the inline list takes that word on a phone @chromium', async ({
   baseURL,
 }) => {
   // Arrange
@@ -571,7 +571,7 @@ test('Escape shuts the overrides panel and gives the focus back to its pill, and
   ).toBeVisible()
 })
 
-test('a tap on a dashed button chooses the override and a tap on Apply makes it real on a phone', async ({
+test('a tap on a dashed button chooses the override and a tap on Apply makes it real on a phone @chromium', async ({
   baseURL,
 }) => {
   // Arrange
@@ -648,7 +648,7 @@ test('the palette menu by keyboard: Enter opens it, the arrow keys move through 
   await expect(trigger).toBeFocused()
 })
 
-test('a tap on the palette button and on a row recolours the donut on a phone', async ({
+test('a tap on the palette button and on a row recolours the donut on a phone @chromium', async ({
   baseURL,
 }) => {
   // Arrange
@@ -723,7 +723,7 @@ test('Escape shuts the style dialog and forgets the choice, and the grid scrolls
   )
 })
 
-test('a tap on a style card and on Use this style recolours the preview on a phone', async ({
+test('a tap on a style card and on Use this style recolours the preview on a phone @chromium', async ({
   baseURL,
 }) => {
   // Arrange
@@ -801,7 +801,7 @@ test('pressing pay shows Processing, keeps the button where it is and ends with 
   await expectNoViolations(page)
 })
 
-test('a tap on the monthly card and on pay upgrades on a phone', async ({
+test('a tap on the monthly card and on pay upgrades on a phone @chromium', async ({
   baseURL,
 }) => {
   // Arrange
