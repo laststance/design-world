@@ -14,7 +14,7 @@ import {
   nextBarMenuState,
 } from './bar-menu-model.ts'
 import {
-  BAR_ITEM_CLASS,
+  BAR_DROPDOWN_ITEM_CLASS,
   DESTINATION_CLASS,
   GIVE_CLASS,
   PANEL_FACE_CLASS,
@@ -152,7 +152,7 @@ export function BarDropdown({ initialState }: BarDropdownProps): ReactElement {
       <Button
         aria-controls={panelId}
         aria-expanded={state.isOpen}
-        className={BAR_ITEM_CLASS}
+        className={BAR_DROPDOWN_ITEM_CLASS}
         data-popup-open={state.isOpen ? '' : undefined}
         data-specimen-start=""
         onClick={() => {

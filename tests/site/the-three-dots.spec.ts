@@ -7,8 +7,8 @@ import { pressTab } from './tab-key.ts'
 /** The page of The Three Dots specimen, which the tests open on its own, with every menu closed. */
 const DOTS_PAGE = '/specimens/the-three-dots--overflow-menu?state=closed'
 
-/** The same page as a reader finds it from the start: the variant's still state, with a menu open. */
-const DOTS_PAGE_AS_STILL = '/specimens/the-three-dots--overflow-menu'
+/** The same page asked for its open state: the menu of the second row is out when the page appears. */
+const DOTS_PAGE_OPEN = '/specimens/the-three-dots--overflow-menu?state=open'
 
 /** The documents of the list, top to bottom, as the page starts. */
 const DOCUMENTS = [
@@ -554,14 +554,14 @@ test('the menu of the first row opens below its button', async ({ page }) => {
   expect(side).toBe('bottom')
 })
 
-test('the page as its still shows it starts with the menu of Release notes open, and Escape closes the menu and leaves the page', async ({
+test('the page asked for its open state starts with the menu of Release notes open, and Escape closes the menu and leaves the page', async ({
   page,
 }) => {
   // Arrange
   await page.setViewportSize({ width: 1280, height: 800 })
 
   // Act
-  await openPage(page, DOTS_PAGE_AS_STILL)
+  await openPage(page, DOTS_PAGE_OPEN)
 
   // Assert
   await expect(page.getByRole('menu')).toBeVisible()

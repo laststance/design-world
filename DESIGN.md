@@ -333,7 +333,8 @@ field keeps its name, "Search".
   so that a result found through them shows its reason in its row and in its preview. The last word of the
   query, still being typed, marks the word it begins, even when its letters spell a little word and it is the whole
   query ("an" marks "animation", never "an"); every other word marks that word alone, a plural folded to its
-  singular and an American spelling to the British one as the index folds them. A window of text shown under a result's title or in the preview begins and ends
+  singular, an American spelling to the British one and a verb form to its stem ("hovering" marks "hovered") as the
+  index folds them. A window of text shown under a result's title or in the preview begins and ends
   between words: never inside a word that its hyphen or apostrophe joins ("signed-in", "person's") or a token that a dot
   or colon joins ("4.5:1", "llms-full.txt"), and the `…` that
   fences it stands only where the text goes on in the middle of a sentence: none after a full stop or before a line, and
@@ -946,6 +947,18 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   under them when the browser scrolls them into view, as much as the card's height and its distance from the window's
   foot (`scroll-mb-48`, 12rem, for the 162px card; `scroll-mb-44` for the bulk action bar). `tests/site/specimen-keyboard.spec.ts`
   holds it ("is not covered").
+- **A modal layer is the top layer of what the page draws.** The scrim and the popup of a dialog stand over every layer
+  of the page behind them: a first layer that stays on the page under its dialog (the cookie notices' card or bar,
+  `returnTo: 'first'`) is dimmed with the page and never painted over the dialog. The layers are numbered in
+  `specimens/cookie-consent-banner/class-names.ts`: the first layer at 10, the scrim at 20, the sample bar at 30 and the
+  dialog at 40. The page behind is `inert`, which takes an element out of a press and not out of the picture, so a
+  first layer painted over a dialog still answers a press with the dialog's button under it: a reader sees one button
+  and presses another, in Chromium, Firefox and WebKit alike. A measure therefore asks `document.elementFromPoint` at the centre of
+  every control of the open dialog twice, as the page answers a press and with the page's `inert` lifted for the moment
+  of asking (what is drawn): the plain answer passed on the fault (four of nine cookie variants, at 390, 768 and
+  1280). What the specimen says of itself and not of the shop (the bar that says what an answer costs in presses) is
+  lifted over the scrim, since the scrim leaves its 13px words at 3.4 to 1, and the dialog covers it where they meet.
+  Proof: `tests/site/cookie-layers.spec.ts`, which reads the page through `tests/site/painted-layers.ts`.
 - **What scrolls into view never takes away the control that has the focus.** A specimen that loads or changes its
   content when something comes into view (an infinite list's end, a lazy region) lets a control that holds the focus
   decide: the Tab key brings a button at the list's end into view, and a load that started by itself would remove that
@@ -1024,6 +1037,30 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   its own panel (a container query, `specimens/calendar/class-names.ts`) or takes the key to a row of its own
   (`specimens/virtual-keyboard/class-names.ts`), and a phone's columns are narrower and set in `text-xs`
   (`specimens/tree-grid/class-names.ts`). Measured at 342px with a touch screen: `tests/site/review-186-specimens.spec.ts`.
+- **A specimen is the thing by its entry's own checks.** A specimen of a bento grid has a tile that spans more than one
+  column or row and leaves no hole (`bento-grid--mini-ui-tiles` had six equal tiles): from 960px three columns (the diff
+  and the log two wide, the connect tile two tall: nine cells), from 640px two (the diff and the log two wide: eight
+  cells), below that one, in the order of the markup, one gap between all. Measured as the tiles' boxes: the sum of
+  `(width + gap) * (height + gap)` of the tiles is the grid's. A picture inside a tile is cropped between its rows and
+  never through the letters of one, and no line of code runs past its panel at 342, 390, 768 and 1280px. A key's sample
+  of a tile holds the picture that its words name. Proof: `tests/site/review-set-f-found-designs.spec.ts`.
+- **A bar folds by the width of its own frame, never the window's.** The rail of the fake application (56px from 768px)
+  and the frame's sides come off the window, so a bar that folds at the window's `md` is 24 to 80px short of the room its
+  row needs between 768 and about 820px, and breaks its controls' words over two lines (`Contact us`,
+  `Get Cindermoth`). The bar is a container (`@container/bar`) and its parts ask `@min-[46rem]/bar:`; a control of a bar
+  never breaks inside (`whitespace-nowrap`). Measured: no control of the bar has two lines of words, at 342, 390, 768,
+  816 and 1280px. Proof: `tests/site/review-set-f-found-designs.spec.ts`.
+- **A group of choices keeps its choices on one row, or on rows of equal choices.** Two radio chips under their legend
+  stand in two equal columns, so that a narrow window (390, or a phone's 342px stage) never leaves one chip alone on a
+  row. Proof: `tests/site/review-set-f-found-designs.spec.ts`.
+- **A surface inside a surface has a smaller radius, and a concentric one where the gap is narrower than the outer
+  radius.** What is held takes a radius under the radius of what holds it, and where the gap between their edges is less
+  than the holder's radius, the holder's radius minus the gap. A holder that is rounder than its gap is wide gives the
+  held surface its corner: an 8px strip that held a 10px sheet 12px in is 22px; a 12px frame that held a 12px bar 8px in
+  is 20px; a 4px ground that held a 6px button 8px in is 14px; an 8px sample that held a 20px card 12px in is 32px. A
+  radius is never made smaller to fit: the sample is a picture of the real thing at the real radius. Measured as the
+  computed radius and the gap of the named pairs: `tests/site/review-set-f-found-designs.spec.ts`. The row of a key
+  (`rounded-lg`, 8px) that holds a sample 12px in is no part of the rule.
 - **A region that scrolls sideways shows that more lies beyond its edge.** A code column cut through a letter says
   nothing, and a sentence above it is read after the fact. The region fades at each edge that holds more: two sticky
   edges of no width inside the region, each drawing a gradient to the region's ground, so that neither a scroll bar nor the
@@ -1045,7 +1082,12 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
 - **Focus never falls to the page body.** A control that takes itself away or goes inactive when it is pressed (a Close
   that empties a strip) hands the focus to the control that opened the thing, or to the heading that takes its place. A
   control with nothing to do stays on the Tab path as `aria-disabled`, not `disabled`, which would drop the focus.
-  Measured as `document.activeElement` after the keyboard press: `tests/site/ten-foot-ui.spec.ts`.
+  Measured as `document.activeElement` after the keyboard press: `tests/site/ten-foot-ui.spec.ts`. A notice that is
+  answered (a cookie notice's card, bar or dialog) hands the focus to the control that brings it back ("Cookie
+  settings"), in the commit of the answer and without scrolling the page (`useNoticeFocus`; a dialog's own
+  `finalFocus`); "Cookie settings" hands it on to the notice's first control (`data-specimen-start`), scrolled into
+  view, and a mouse answer draws no ring on the control it lands on. Measured in each of the nine cookie variants, with and without
+  motion: `tests/site/cookie-focus.spec.ts`.
 - Read without scripts, a specimen's page says that the specimen runs only as a script, and shows the variant's still
   in its place once the variant has one; until then it promises no picture.
 - **What a specimen says is what its pixels do** (the review of #187, groups Q and T2). A figure that a specimen states (a
@@ -1124,7 +1166,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
     inside the line's is not seen by it. Never `line-height: 0` on a block or a flex item: it collapses the box (a chip
     was 4px high, a label 0px); only a word that stands inside a line, with no box of its own, can carry it
     (`specimen-files.test.ts` lists the files that have one). A chip that stands beside a label is as tall as the
-    label's line and centred with it (`items-center`), not on its baseline.
+    label's line and centred with it (`items-center`), not on its baseline. A class list that sets `font-mono` at
+    `text-sm` (14px) is the same fault as a rule that names the face at 14px, and `specimens/machine-measures.test.ts`
+    finds it from 7 December on (the code of `specimens/holy-grail-layout` and the symbols of
+    `specimens/inline-validation` stood at 14px on a 20px line: the line was two pixels taller on the Mac, and the
+    look of the still differed on the runner).
   - Words in a picture are HTML over the drawing, in a box of a set width at a place of whole pixels, never SVG
     `<text>` in a scaled `viewBox`, whose box is at a fraction of a pixel.
   - A length is in pixels or `em`, not `ch`, `max-w-prose` or `translate(-50%)` of words: a `ch` comes to a different
@@ -1133,6 +1179,10 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
     neighbours' words, which each machine measures its own way.
   - A row of items of different sizes or faces is not aligned on their baseline (`align-items: baseline`): each machine
     puts the baselines a pixel apart. Stand the items at the top (with the offset the baseline gave) or in the middle.
+  - A box that stands inside a sentence and is nearly as tall as its line (the 26px chip of a 28px line) hangs from the
+    top of the line (`align-top`), moved down to the middle by `relative top-px`, which moves what is drawn and no box.
+    `align-middle` stands it by the machine's own measure of the letters' x-height and the line came out a pixel taller
+    on the Mac than on the runner (`specimens/steps/task-results-class-names.ts`).
   - A size that a container decides (`cqw`) is written once, as a registered length (`@property --u`) set on the
     drawing inside the container, which computes to pixels and inherits; the rest of the drawing takes shares of it
     (`calc(var(--u) * 3)`). Forty-nine `cqw` in eight containers took a third of a second to lay out on one machine and
@@ -1143,6 +1193,13 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
 The rules a specimen keeps in how it moves and where its controls stand. Each is held by the specs of the specimens that
 state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.spec.ts`, `applied-filters.spec.ts`).
 
+- **What a specimen plays once on arrival ends within 2.5 seconds.** A specimen page is ready (`data-specimen-ready`, the
+  mark the stage and the tests wait for) once its fonts have loaded, it has painted and every animation that ends by
+  itself has ended, so a demonstration that plays once for 4.5 seconds kept its page unready for 5.3 seconds, over the
+  five that a test waits (`specimens/spinner/breathing-arc.html` plays its load in 2.1 seconds now, and "Replay the
+  load" runs it again). An animation that repeats for ever is not waited for. Proof: `tests/site/accessibility.spec.ts`
+  waits five seconds, hydration included, for each specimen page to be ready, and names the page that is not.
+
 - **Every state change moves, and only under `prefers-reduced-motion: no-preference`:** a switch's knob and track, a tab,
   a tile, a row, a check mark, a swapped word or glyph, and the entrance and the exit of a popup, card, tray or column.
   Under `reduce` each shows at once. A transition names its properties (`transform`, `opacity`, a colour, a grid track),
@@ -1151,6 +1208,22 @@ state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.
   a press from its first leaving frame. A popup that is not Base UI's stays in the page, marked closed (`data-closed`),
   and goes `invisible` through a transition on `visibility`, never through `display`. A list that fades out keeps the
   rows it showed.
+- **A card that takes room in the layout leaves as it comes, and is then taken away.** A first layer that is a card or a
+  bar in the flow of the page (the cookie notices, docked to the window's foot) cannot only be `invisible` while it is
+  away, since it would leave its room: it stays in the page `inert` and marked `data-closed` while it fades and sinks
+  8px over 200ms, and is taken out when the 200ms are over (`useNoticePresence`, as `useBarExit` does for the bulk
+  bar). It comes back drawn out of its place for one frame and then fades and rises in, so that the transition has a
+  start; a specimen that arrives with the card open draws it in place with no entrance, so that axe, the hit areas and
+  the stills read a settled page. A dialog is Base UI's and fades itself, so its `open` follows the state and is never
+  `{state ? <Dialog /> : null}`. Under `reduce` each is one step. Proof: `tests/site/cookie-layers.spec.ts` (the
+  opacity of the layer on every frame) and `specimens/cookie-consent-banner/NoticeMotion.test.tsx`.
+- **A `<details>` folds as a transition.** Its body is one box (`min-height: 0; overflow: hidden`) in a `::details-content`
+  that is a grid, and the track runs from `0fr` to `1fr` over 200ms with `content-visibility` allowed to change at the
+  end (`transition-behavior: allow-discrete`), so that the content stays drawn while it folds; the arrow turns over the
+  same 200ms and the rows below move with the body. A browser without `::details-content` keeps the instant fold. Under
+  `reduce` it is one step. Proof: `tests/site/review-set-f-found-designs.spec.ts` (the release notes: the height of an
+  opened release on every frame). The other specimens whose `<details>` still opens in one frame (45 files hold one with no
+  `::details-content` rule, some only as a picture in a key) are listed in issue #285.
 - **A state glyph that is swapped cross-fades.** Every drawing a state can take stays in the page in one cell, and the
   state's own is at full opacity; the box that carries it is one element in every state, so that its colour fades too.
 - **A control that is pressed again and again keeps its place.** A name that changes with each press (a month, a phase)
@@ -1713,7 +1786,11 @@ its miss state). Its values are tokens of `theme.css`:
   or a range, is `appearance: none` with a look of its own (`select.pill`, `select.drawn-select` and `input.drawn-range`
   of `theme.css`: a chevron; a 4px track and a 20px thumb on the control's 44px height), because WebKit sets a native
   one back to its own look and clears its `box-shadow`, which is the black inner ring: the ring would stand as a white
-  outline alone there. `tests/site/native-controls.spec.ts` reads the ring on each.
+  outline alone there. `tests/site/native-controls.spec.ts` reads the ring on each. A check box or a radio does the same
+  in WebKit, so none that a reader sees is a native one on a page of the site: home's unseen inputs take
+  `appearance: none` (`.home-choice > input`, with the face drawn beside them), and an exhibition's piece writes a choice
+  as a switch (`role="switch"` on a `pill`, with a `CheckMark`), as every other piece does. The focus-mark rule of
+  `tests/site/site-rules.spec.ts` reads the ring of every Tab stop of every page.
 - **A control the site draws itself answers as a pill does.** Drawing a native control with `appearance: none` takes
   from it what the browser drew for hover and press, so the site gives both back (the review's H2-9: a drawn select and
   range showed 0 differing pixels at rest, under the pointer and pressed, in three engines). A drawn select is a field,
@@ -1902,6 +1979,14 @@ no list of exceptions kept in a test.
   recorded accessibility tree (`variants/**/*.aria.yml`) and fails on a control whose name opens with one, and reads
   every static specimen and fails on an alternative text that opens with a pictograph or a space: a merge once gave
   nine specimens their glyphs back, which only the comparison of the trees in a browser showed.
+- **A group's focus is written as a selector, never as `group-focus-within:`.** Tailwind writes that utility as
+  `:is(:where(.group):focus-within .x)`, a form that WebKit keeps on its list of rules that depend on the focus: on every
+  focus change of every page that carries the style sheet (the site's one sheet holds the utilities of every specimen)
+  it pays for the rule, and the five such rules of the specimens took a Tab press on the Variants index from 7 to 16 ms
+  on a Mac and a stop of the focus mark's walk (a Tab press and the read of the ring) from 140 to 88 ms on the Linux
+  runner, so that the walk of the last pages of the site ran out of its time there. A variant with a selector,
+  `[.group:focus-within_&]:opacity-100`, comes out as `.group:focus-within .x`, which costs nothing. Test:
+  `specimen-rules.test.ts` reads every specimen file.
 - **A scroll never moves for a stop in view.** The specimen page's scroll padding is 64px (`scroll-padding` of every
   element), which reveals a focused control whole; the 240px that Firefox needs (it scrolls a focused control into view
   only when none of it lies inside the padded scroller) stands under `@supports (-moz-appearance: none)` and so is
