@@ -246,18 +246,6 @@
     "entry": "border-radius"
   },
   {
-    "id": "en-k042",
-    "language": "en",
-    "question": "tab-like icons stuck at the base of an iPhone view to hop between primary destinations",
-    "entry": "bottom-navigation"
-  },
-  {
-    "id": "en-k043",
-    "language": "en",
-    "question": "panels on a page look like they float slightly above the background with a soft blurry dark edge underneath",
-    "entry": "box-shadow"
-  },
-  {
     "id": "en-k044",
     "language": "en",
     "question": "visitors lose track of where they are deep in a site, so show a trail of links leading back up",
@@ -316,12 +304,6 @@
     "language": "en",
     "question": "each message sits in a rounded blob, mine aligned right in color, the other person's aligned left",
     "entry": "chat-bubble"
-  },
-  {
-    "id": "en-k054",
-    "language": "en",
-    "question": "little round button hovering at the bottom right of a website, click it and a support conversation opens",
-    "entry": "chat-launcher"
   },
   {
     "id": "en-k055",
@@ -426,22 +408,10 @@
     "entry": "design-tokens"
   },
   {
-    "id": "en-k072",
-    "language": "en",
-    "question": "click a heading to show extra text below it, click again to hide it, just one section",
-    "entry": "disclosure"
-  },
-  {
     "id": "en-k073",
     "language": "en",
     "question": "how to show each category's share of a total as a ring with the total number in the hole",
     "entry": "donut-chart"
-  },
-  {
-    "id": "en-k074",
-    "language": "en",
-    "question": "grab a card with the mouse, carry it to another column and let go to move it there",
-    "entry": "drag-and-drop"
   },
   {
     "id": "en-k075",
@@ -520,12 +490,6 @@
     "language": "en",
     "question": "each input needs its title, helper text and error message lined up, mine look different everywhere",
     "entry": "form-field"
-  },
-  {
-    "id": "en-k088",
-    "language": "en",
-    "question": "people can't tell what to type in the box once the grey hint text disappears",
-    "entry": "form-label"
   },
   {
     "id": "en-k089",
@@ -628,12 +592,6 @@
     "language": "en",
     "question": "the dollar sign and the kg label sit loose beside the text box instead of looking attached to it",
     "entry": "input-group"
-  },
-  {
-    "id": "en-k106",
-    "language": "en",
-    "question": "change the thin blinking vertical bar in a text area that shows where my next typed letter will land",
-    "entry": "insertion-caret"
   },
   {
     "id": "en-k107",
@@ -876,12 +834,6 @@
     "entry": "rotating-words"
   },
   {
-    "id": "en-k147",
-    "language": "en",
-    "question": "want a clean font with no little feet on the letter ends, for an app's body text",
-    "entry": "sans-serif-typeface"
-  },
-  {
     "id": "en-k148",
     "language": "en",
     "question": "need a pop-up where users type a file name and pick which folder to put the document in",
@@ -982,12 +934,6 @@
     "language": "en",
     "question": "tiny quantity box with minus and plus signs flanking the number so shoppers can bump it higher or lower",
     "entry": "stepper"
-  },
-  {
-    "id": "en-k165",
-    "language": "en",
-    "question": "numbered circles joined by a line showing the user is on stage 2 of 4 of a signup flow",
-    "entry": "steps"
   },
   {
     "id": "en-k166",
@@ -1096,12 +1042,6 @@
     "language": "en",
     "question": "page jumps abruptly when I click a link, want the old screen to smoothly morph into the new one",
     "entry": "view-transition"
-  },
-  {
-    "id": "en-k184",
-    "language": "en",
-    "question": "I want the app to always show people what it's doing now, like uploading or saving, without making them guess",
-    "entry": "visibility-of-system-status"
   },
   {
     "id": "en-k185",
@@ -1602,12 +1542,6 @@
     "entry": "fitts-law"
   },
   {
-    "id": "ja-k080",
-    "language": "ja",
-    "question": "ページを下に送っても右下に置いたボタンをその場に留めたいのに、本文と一緒に上へ流れる",
-    "entry": "fixed-positioning"
-  },
-  {
     "id": "ja-k081",
     "language": "ja",
     "question": "立体感のある装飾が古臭いので、立体表現を捨てて色面とシンプルな形だけの見た目にしたい",
@@ -1636,12 +1570,6 @@
     "language": "ja",
     "question": "見出しと本文の文字に読みやすい差をつけて、スマホでも読める数値を決めたい",
     "entry": "font-size"
-  },
-  {
-    "id": "ja-k086",
-    "language": "ja",
-    "question": "ページの一番下まで来たら、会社名や利用規約へのリンクが小さく並んでいる帯があった",
-    "entry": "footer"
   },
   {
     "id": "ja-k087",
@@ -1950,12 +1878,6 @@
     "entry": "product-page"
   },
   {
-    "id": "ja-k138",
-    "language": "ja",
-    "question": "ツールバーの項目を押すと真下に操作の一覧が開き、選ぶとその場で実行される仕組みを作りたい",
-    "entry": "pull-down-button"
-  },
-  {
     "id": "ja-k139",
     "language": "ja",
     "question": "記事の途中で、誰かの発言が本文より大きな字で、左に縦線をつけて目立つように置かれていた",
@@ -2100,12 +2022,6 @@
     "entry": "spring-animation"
   },
   {
-    "id": "ja-k163",
-    "language": "ja",
-    "question": "下へ進むと、前のパネルは動かず、新しいパネルがせり上がって上に重なっていくサイトを見た",
-    "entry": "stacking-cards"
-  },
-  {
     "id": "ja-k164",
     "language": "ja",
     "question": "数字の左右に「−」と「+」のボタンが付いていて、押すたびに1ずつ増減する入力があった",
@@ -2206,12 +2122,6 @@
     "language": "ja",
     "question": "アプリの雰囲気に合う文字の形のセットを選びたい。ゴシックや明朝をどう選べばいいか",
     "entry": "typeface"
-  },
-  {
-    "id": "ja-k181",
-    "language": "ja",
-    "question": "グラフの系列が赤と緑の違いだけで見分ける作りで、見分けにくい人には全く読めない画面を見た",
-    "entry": "use-of-color"
   },
   {
     "id": "ja-k182",

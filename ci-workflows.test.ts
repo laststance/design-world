@@ -34,6 +34,7 @@ interface Step {
 
 /** One job of a workflow file. */
 interface Job {
+  readonly name?: string
   readonly 'continue-on-error'?: boolean
   readonly if?: string
   readonly needs?: string | readonly string[]
@@ -1102,6 +1103,48 @@ test("builds the site in CI and runs blume check and blume validate: the build j
     /'node_modules\/blume\/bin\/blume\.mjs',\s*'check',\s*'--strict'/u,
   )
   expect(scripts.validate).toBe('blume validate --strict')
+})
+
+test('has every pull request run the search proof as a quick check after Build: the build job keeps the two search files, and the Search proof job fetches them and ranks the questions again with pnpm search:proof:check, which fails on a stale results file and on a rate under 95 in 100', () => {
+  // Arrange
+  const scripts = packageScripts()
+  const workflow = readWorkflow('build.yml')
+  const proofJob = workflow.jobs['search-proof']
+  const buildUses = workflow.jobs.build?.steps.flatMap(
+    (step) => step.uses ?? [],
+  )
+  const proofUses = proofJob?.steps.flatMap((step) => step.uses ?? [])
+  const keepStep = workflow.jobs.build?.steps.find((step) =>
+    step.uses?.startsWith('actions/upload-artifact@'),
+  )
+  const fetchStep = proofJob?.steps.find((step) =>
+    step.uses?.startsWith('actions/download-artifact@'),
+  )
+  const scriptSource = readFileSync('scripts/search-proof.ts', 'utf8')
+
+  // Act
+  const proofCommands = proofJob ? runCommandsOf(proofJob) : []
+
+  // Assert
+  expect(proofJob?.name).toBe('Search proof')
+  expect(proofJob?.needs).toBe('build')
+  expect(runsOnPushAndPullRequest(workflow)).toBe(true)
+  expect(proofCommands).toEqual(['pnpm search:proof:check'])
+  expect(buildUses).toContain('./.github/actions/prepare')
+  expect(proofUses).toContain('./.github/actions/prepare')
+  expect(keepStep?.with).toEqual({
+    name: 'search-files',
+    path: 'dist/blume-search.json\ndist/search-meaning.bin.gz\n',
+    'if-no-files-found': 'error',
+    'retention-days': 1,
+  })
+  expect(fetchStep?.with).toEqual({ name: 'search-files', path: 'dist' })
+  expect(scripts['search:proof:check']).toBe(
+    'jiti scripts/search-proof.ts --check',
+  )
+  expect(scriptSource).toContain("process.argv.includes('--check')")
+  // The job that ranks again keeps the check alone: nothing else of the build workflow depends on it
+  expect(workflow.jobs.build?.needs).toBeUndefined()
 })
 
 test('installs Node.js 24 from .node-version and the pnpm release package.json names, with the frozen pnpm lockfile, in every job of CI, and has pnpm as the package manager', () => {

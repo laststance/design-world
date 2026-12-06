@@ -22,9 +22,12 @@ pnpm preview          # serve the build at http://localhost:4321
 pnpm specimens:record # build, then record each variant's still and accessibility tree
 pnpm keywords:fix     # write each entry's derived search keywords
 pnpm search:proof     # build, ask the search every question of the search proof, write lib/search-results.json
+pnpm search:proof:check # after pnpm build: rank the proof again and fail when lib/search-results.json differs or the rate is under 95 in 100
+pnpm search:proof:flags # --out <folder>: write the ids the proof's checks flag, and a brief for their replacement, outside the repository
 pnpm names:check      # open the page of every Japanese name of an entry (`namesJa`) and check that it holds the name
 pnpm writing:fix      # write the sentence-case titles, the straight marks and the British spelling the catalog asks for (DW3101 to DW3103)
 pnpm changelog:draft  # print the next version's section for CHANGELOG.md, from the catalog and git
+pnpm search:dev:prune # take from the development sets the questions that nearly repeat a question of the search proof
 pnpm search:dev       # after pnpm build: rank the development questions with the search box's engine, print the top-3 rate
 pnpm sources:ledger   # on the owner's machine: walk the tried ideas, hash every file, and check each file and session has a row in the ledger
 pnpm live production  # ask the deployed site what it answers (the Live workflow runs it after each deployment)
@@ -393,9 +396,22 @@ text, and at least 95 in 100 of them with the right entry among the first three 
   its dialog has fetched the meaning layer (`readBuiltSearch` of `lib/blume-search.ts` reads `dist/blume-search.json` and
   `dist/search-meaning.bin.gz`, and `searchRoutes` builds the Orama index with Blume's `buildOramaIndex` and ranks with
   `queryOramaFused`: the same two calls, on the same files, as `pnpm search:dev`) and writes `lib/search-results.json`:
-  how the questions were ranked (`ranking`, which the unit test requires to be `words and meaning`), for each question
-  the rank of its entry and the first three pages, and the totals. Run it after a change of an entry, a question or the
-  search.
+  how the questions were ranked (`ranking`, which the unit test requires to be `words and meaning`), the SHA-256 of the
+  questions ranked, for each question its entry, its language, the rank of its entry and the first three pages, and the
+  totals. The file and the script's output hold ids, ranks and pages and no word of a question. Run it after a change of
+  an entry, a question or the search.
+- The questions are frozen: `lib/search-proof.test.ts` holds the SHA-256 of the file's questions, so that a question
+  reworded, added, removed or moved fails until the hash is changed on purpose, which takes a new measure and the reason
+  in the pull request (`readQuestions` of `lib/search-proof.ts` says so), and the results must carry that hash.
+- The pull-request check "Search proof" (the second job of `.github/workflows/build.yml`, after Build) runs
+  `pnpm search:proof:check`: it ranks the questions again from the build and fails when `lib/search-results.json` differs
+  from the fresh ranking, naming each difference by an id, a rank and the pages, or when the rate is under 95 in 100.
+- The copy check of the questions reads the texts the development sets read (an entry's page, its sources, its variants
+  and its Japanese names), and a name check flags a question that is a name of its entry, holds its title or another name
+  as whole words, holds a Japanese name (after the search's fold of width, spaces and marks), or holds Japanese words
+  that the site's vocabulary turns into a name (`lib/search-proof-guards.ts`). No question of the development sets may
+  nearly repeat a proof question; `pnpm search:dev:prune` takes such a question out of the development sets, never out of
+  the proof.
 - `tests/site/search-proof.spec.ts` types each active question into the search box of the build, in a browser, once the
   box has fetched the meaning layer, and fails when the rows differ from the file, so a results file that is out of date, or that the box would not give, fails the
   end-to-end run. The unit test of the file fails below 95 in 100.

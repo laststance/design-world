@@ -978,12 +978,6 @@
     "entry": "neumorphism"
   },
   {
-    "id": "en-f164",
-    "language": "en",
-    "question": "interface that imitates real objects, with leather texture, wooden shelves and realistic dial knobs",
-    "entry": "skeuomorphism"
-  },
-  {
     "id": "en-f165",
     "language": "en",
     "question": "can't name the amateur homemade look of corner shop sites, default fonts and clip art",
@@ -1006,12 +1000,6 @@
     "language": "en",
     "question": "arabic sentence with english words inside gets its punctuation jumbled and the order mixed up",
     "entry": "bidirectional-text"
-  },
-  {
-    "id": "en-f169",
-    "language": "en",
-    "question": "indented passage from another writer with a thin line down its left side in an article",
-    "entry": "blockquote"
   },
   {
     "id": "en-f170",
@@ -2070,12 +2058,6 @@
     "entry": "neobrutalism"
   },
   {
-    "id": "ja-f163",
-    "language": "ja",
-    "question": "背景と同じ色のボタンを、明暗2つの影で浮かせたり凹ませたりしたい",
-    "entry": "neumorphism"
-  },
-  {
     "id": "ja-f164",
     "language": "ja",
     "question": "高齢の人がアイコンの意味を分からない。実物の道具そっくりの見た目で直感的にしたい",
@@ -2122,12 +2104,6 @@
     "language": "ja",
     "question": "見出しは極太、注釈は細めにしたい。文字の線の太さを段階で指定するやり方",
     "entry": "font-weight"
-  },
-  {
-    "id": "ja-f172",
-    "language": "ja",
-    "question": "洋書のサイトで、本のタイトルだけ斜めに傾いた文字で書かれていた。あれは何？",
-    "entry": "italic"
   },
   {
     "id": "ja-f173",

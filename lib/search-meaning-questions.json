@@ -138,12 +138,6 @@
     "entry": "back-to-top"
   },
   {
-    "id": "en-m024",
-    "language": "en",
-    "question": "users miss new messages, I want a small red count sitting at the corner of the inbox icon",
-    "entry": "badge"
-  },
-  {
     "id": "en-m025",
     "language": "en",
     "question": "users keep missing our downtime announcement; need something full-width at the page top they can close",
@@ -250,12 +244,6 @@
     "language": "en",
     "question": "let people tick several options from a list, each with a small square they can turn on or off",
     "entry": "checkbox"
-  },
-  {
-    "id": "en-m043",
-    "language": "en",
-    "question": "shoppers abandon their cart at the final step where they type address and card, how to fix",
-    "entry": "checkout-page"
   },
   {
     "id": "en-m044",
@@ -420,12 +408,6 @@
     "entry": "data-table"
   },
   {
-    "id": "en-m071",
-    "language": "en",
-    "question": "small month view that pops open so users can click a day rather than keying it into a text field",
-    "entry": "date-picker"
-  },
-  {
     "id": "en-m072",
     "language": "en",
     "question": "small arrow beside a directory label in a sidebar that turns downward when you expand the list inside",
@@ -484,12 +466,6 @@
     "language": "en",
     "question": "cards and popups all look flat and same level, how to show which element sits above another",
     "entry": "elevation"
-  },
-  {
-    "id": "en-m082",
-    "language": "en",
-    "question": "screen with no content yet, just a small illustration and a button to add the first item",
-    "entry": "empty-state"
   },
   {
     "id": "en-m083",
@@ -730,12 +706,6 @@
     "language": "en",
     "question": "scrollable panel showing several choices at once so you click one, instead of a dropdown that hides them",
     "entry": "listbox"
-  },
-  {
-    "id": "en-m123",
-    "language": "en",
-    "question": "on my iPhone lock screen a small card keeps updating my food delivery progress in real time",
-    "entry": "live-activity"
   },
   {
     "id": "en-m124",
@@ -1134,12 +1104,6 @@
     "entry": "text-shimmer"
   },
   {
-    "id": "en-m190",
-    "language": "en",
-    "question": "long usernames wrap onto three lines and wreck my card, want them cut off with dots",
-    "entry": "text-truncation"
-  },
-  {
     "id": "en-m191",
     "language": "en",
     "question": "need a multi-line field where people write long comments, and it should grow taller as they keep typing",
@@ -1150,12 +1114,6 @@
     "language": "en",
     "question": "our product cards feel flat, want them to lean toward the cursor like a real object on hover",
     "entry": "three-d-tilt"
-  },
-  {
-    "id": "en-m193",
-    "language": "en",
-    "question": "after saving, a little message pops up in the corner for a few seconds then fades away",
-    "entry": "toast"
   },
   {
     "id": "en-m194",
@@ -1192,12 +1150,6 @@
     "language": "en",
     "question": "users get lost in my table of parent and child rows, need to expand and collapse sub-rows",
     "entry": "tree-grid"
-  },
-  {
-    "id": "en-m200",
-    "language": "en",
-    "question": "our pages have mismatched widths and gaps, want an invisible system that splits the width into a dozen equal parts",
-    "entry": "twelve-column-grid"
   },
   {
     "id": "en-m201",
@@ -1996,12 +1948,6 @@
     "language": "ja",
     "question": "商品一覧で、長い説明文が数行で途中までしか出ず、最後が「…」になっていた",
     "entry": "line-clamp"
-  },
-  {
-    "id": "ja-m118",
-    "language": "ja",
-    "question": "背景がのっぺりして寂しいので、左から右へ色が少しずつ変わっていくようにしたい",
-    "entry": "linear-gradient"
   },
   {
     "id": "ja-m119",

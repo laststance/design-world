@@ -1,10 +1,12 @@
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { z } from 'zod'
 
-import type { Entry } from './catalog.ts'
+import type { Entry, Variant } from './catalog.ts'
 import { ENTRY_ID } from './schemas.ts'
+import { textsOfEntry as developmentTextsOfEntry } from './search-dev-set.ts'
 import { RANKINGS, type Ranking } from './search-ranking.ts'
 
 /**
@@ -94,6 +96,14 @@ export function parseQuestions(text: string): SearchQuestion[] {
  *
  * The unit tests, the script that ranks the questions and the specs call it; nothing else reads the file.
  *
+ * The questions are frozen: `lib/search-proof.test.ts` holds the SHA-256 of the file's questions
+ * ({@link questionsHashOf}: entry, language and words, in the order of the file), and `lib/search-results.json` records
+ * the hash it was ranked from. A question reworded, added, removed or moved fails the two until the hash is changed on
+ * purpose, and changing it takes two things in the same pull request: a new measure (`pnpm search:proof`, whose count
+ * is the proof's, ranked once for the new questions and never tuned against), and the reason for the change written in
+ * the pull request, with the ids of the questions it touches. Whoever changes the hash has not read the questions
+ * while an entry's phrases or the search were tuned, and never writes a question's words into an entry.
+ *
  * @param projectRoot - The project's folder; the working directory unless given.
  * @returns The questions, in the order of the file.
  * @throws When the file is wrong ({@link parseQuestions}) or missing.
@@ -107,6 +117,36 @@ export function readQuestions(
   projectRoot: string = process.cwd(),
 ): SearchQuestion[] {
   return parseQuestions(readFileSync(join(projectRoot, QUESTIONS_FILE), 'utf8'))
+}
+
+/**
+ * Hashes the questions as they are frozen: the SHA-256 of their entry, language and words, in the order of the file, as
+ * JSON, so that a question reworded, added, removed or moved changes it and nothing else does.
+ *
+ * `lib/search-proof.test.ts` holds the hash of the frozen file, `scripts/search-proof.ts` records it in the results,
+ * and the check that ranks again compares the two. What a change of the hash requires is written at
+ * {@link readQuestions}.
+ *
+ * @param questions - The questions of the file, in its order.
+ * @returns The hash, as 64 hexadecimal digits.
+ *
+ * @example
+ * ```ts
+ * questionsHashOf(readQuestions()) // => 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
+ * ```
+ */
+export function questionsHashOf(questions: readonly SearchQuestion[]): string {
+  return createHash('sha256')
+    .update(
+      JSON.stringify(
+        questions.map(({ entry, language, text }) => ({
+          entry,
+          language,
+          text,
+        })),
+      ),
+    )
+    .digest('hex')
 }
 
 /** What the questions of the file come to once each is held against the entries on the site. */
@@ -235,7 +275,7 @@ function wordRuns(words: readonly string[], length: number): string[] {
  * for an English question and {@link COPIED_CHARACTERS} characters for a Japanese one, whatever the case and the signs.
  *
  * The unit test of the question file calls it for each question against the texts of its entry
- * ({@link textsOfEntry}).
+ * ({@link textsNotToCopy}).
  *
  * @param question - The question.
  * @param texts - The texts to hold it against.
@@ -287,10 +327,10 @@ export function sharedRun(
  *
  * @example
  * ```ts
- * isOnlyAName({ entry: 'drawer', language: 'en', text: 'Side panel' }, ['side panel']) // => true
+ * isQuestionOnlyAName({ entry: 'drawer', language: 'en', text: 'Side panel' }, ['side panel']) // => true
  * ```
  */
-export function isOnlyAName(
+export function isQuestionOnlyAName(
   question: SearchQuestion,
   names: readonly string[],
 ): boolean {
@@ -299,37 +339,27 @@ export function isOnlyAName(
 }
 
 /**
- * Lists the texts of an entry that a question must not copy: its name, its other names, the phrases people describe it
- * with in both languages, its definition, what it is used for and its checks.
+ * Lists the texts of an entry that a question must not copy: everything the development sets' copy check holds a
+ * question against ({@link developmentTextsOfEntry}: the entry's name, definition, other names, both kinds of phrase,
+ * Used for, checks, what it is not the same as, the titles of its sources and what to look for in each, and its
+ * variants' titles and the reason each is kept) and the Japanese names that Japanese pages write for it.
  *
  * @param entry - The entry.
- * @returns The texts, one for each name, phrase, sentence and check.
+ * @param variants - The entry's variants, as the entry's page shows them.
+ * @returns The texts, one for each name, phrase, sentence, check, source and variant line.
  *
  * @example
  * ```ts
- * textsOfEntry(drawer)[0] // => 'Drawer'
+ * textsNotToCopy(drawer, shownVariantsOf(catalog, drawer))[0] // => 'Drawer'
  * ```
  */
-export function textsOfEntry(
-  entry: Pick<
-    Entry,
-    | 'title'
-    | 'otherNames'
-    | 'describedAs'
-    | 'describedAsJa'
-    | 'definition'
-    | 'usedFor'
-    | 'checks'
-  >,
+export function textsNotToCopy(
+  entry: Parameters<typeof developmentTextsOfEntry>[0] & Pick<Entry, 'namesJa'>,
+  variants: readonly Pick<Variant, 'title' | 'keptBecause'>[],
 ): string[] {
   return [
-    entry.title,
-    ...entry.otherNames,
-    ...entry.describedAs,
-    ...entry.describedAsJa,
-    entry.definition,
-    entry.usedFor,
-    ...entry.checks,
+    ...developmentTextsOfEntry(entry, variants),
+    ...entry.namesJa.map(({ name }) => name),
   ]
 }
 
@@ -350,7 +380,6 @@ const REQUIRED_HIT_PERCENT = 95
 const QUESTION_RESULT = z.strictObject({
   entry: ENTRY_ID,
   language: z.enum(QUESTION_LANGUAGES),
-  text: z.string(),
   /** The route of the entry's page, which is what the search gives for a hit. */
   address: z.string(),
   /** The place of the entry's page in the search's list, from 1; none when the page is not among the ranked matches. */
@@ -374,6 +403,8 @@ const SEARCH_PROOF = z.strictObject({
   requiredHitPercent: z.literal(REQUIRED_HIT_PERCENT),
   /** How the questions were ranked: the proof counts for the box only when it was ranked as the box ranks. */
   ranking: z.enum(RANKINGS),
+  /** The SHA-256 of the frozen questions that were ranked ({@link questionsHashOf}): the results hold no word of them. */
+  questionsSha256: z.string().regex(/^[0-9a-f]{64}$/u),
   totals: z.strictObject({
     /** The entries on the site when the questions were asked. */
     liveEntries: z.number().int().nonnegative(),
@@ -424,6 +455,7 @@ function totalsOf(results: readonly QuestionResult[]): {
  * `scripts/search-proof.ts` calls it with the routes {@link searchRoutes} (`lib/blume-search.ts`) gives for the
  * questions; tests call it with routes written by hand.
  *
+ * @param options.questionsSha256 - The hash of the question file that was ranked ({@link questionsHashOf}).
  * @param options.ranking - How the search ranked the questions ({@link readBuiltSearch} says).
  * @param options.liveEntries - How many entries are on the site.
  * @param options.indexedPages - How many pages the search index holds.
@@ -436,11 +468,12 @@ function totalsOf(results: readonly QuestionResult[]): {
  *
  * @example
  * ```ts
- * proofOf({ ranking: 'words and meaning', liveEntries: 1, indexedPages: 2, pending: 0, questions: [badgeQuestion], addressOf: new Map([['badge', '/atlas/components/badge']]), routesOf: [['/atlas/components/badge']] }).totals.hitRate
+ * proofOf({ questionsSha256: hash, ranking: 'words and meaning', liveEntries: 1, indexedPages: 2, pending: 0, questions: [badgeQuestion], addressOf: new Map([['badge', '/atlas/components/badge']]), routesOf: [['/atlas/components/badge']] }).totals.hitRate
  * // => 1
  * ```
  */
 export function proofOf(options: {
+  readonly questionsSha256: string
   readonly ranking: Ranking
   readonly liveEntries: number
   readonly indexedPages: number
@@ -450,6 +483,7 @@ export function proofOf(options: {
   readonly routesOf: readonly (readonly string[])[]
 }): SearchProof {
   const {
+    questionsSha256,
     ranking,
     liveEntries,
     indexedPages,
@@ -476,7 +510,6 @@ export function proofOf(options: {
     return {
       entry: question.entry,
       language: question.language,
-      text: question.text,
       address,
       rank,
       top3: routes.slice(0, TOP_RANKS),
@@ -487,6 +520,7 @@ export function proofOf(options: {
     topRanks: TOP_RANKS,
     requiredHitPercent: REQUIRED_HIT_PERCENT,
     ranking,
+    questionsSha256,
     totals: {
       liveEntries,
       indexedPages,
@@ -497,6 +531,79 @@ export function proofOf(options: {
     },
     questions: results,
   }
+}
+
+/**
+ * Lists how a fresh proof differs from the committed one, as lines of ids, ranks and counts, and never a word of a
+ * question: the ranking of each question by its entry and language, the totals, the ranking used and the hash of the
+ * questions.
+ *
+ * `scripts/search-proof.ts --check` (the "Search proof" check of a pull request) fails on any line, so that a change of
+ * an entry or of the search that moves a rank cannot leave the committed results behind.
+ *
+ * @param committed - The proof in `lib/search-results.json`.
+ * @param fresh - The proof that the build's search gives now.
+ * @returns One line for each difference; none when the two are the same.
+ *
+ * @example
+ * ```ts
+ * differencesOf(proof, proof) // => []
+ * ```
+ */
+export function differencesOf(
+  committed: SearchProof,
+  fresh: SearchProof,
+): string[] {
+  const lines: string[] = []
+  // The scalars of the two proofs, each named by its place
+  const scalars = (proof: SearchProof): Record<string, string | number> => ({
+    ranking: proof.ranking,
+    questionsSha256: proof.questionsSha256,
+    'totals.liveEntries': proof.totals.liveEntries,
+    'totals.indexedPages': proof.totals.indexedPages,
+    'totals.pending': proof.totals.pending,
+    'totals.all.hits': proof.totals.all.hits,
+    'totals.all.active': proof.totals.all.active,
+    'totals.english.hits': proof.totals.english.hits,
+    'totals.japanese.hits': proof.totals.japanese.hits,
+  })
+  const before = scalars(committed)
+  const after = scalars(fresh)
+  // Each scalar that moved
+  for (const [place, value] of Object.entries(after)) {
+    // A scalar that is the same says nothing
+    if (before[place] !== value) {
+      lines.push(`${place}: ${before[place]} -> ${value}`)
+    }
+  }
+  const key = (result: QuestionResult): string =>
+    `${result.entry}:${result.language}`
+  const committedBy = new Map(committed.questions.map((r) => [key(r), r]))
+  const freshBy = new Map(fresh.questions.map((r) => [key(r), r]))
+  // Each question the fresh proof holds is held against the committed one
+  for (const [name, result] of freshBy) {
+    const was = committedBy.get(name)
+    // A question that the committed proof lacks is an addition
+    if (was === undefined) {
+      lines.push(`${name}: not in the committed results`)
+    } else if (
+      was.rank !== result.rank ||
+      was.address !== result.address ||
+      was.top3.join(' ') !== result.top3.join(' ')
+    ) {
+      lines.push(
+        `${name}: rank ${was.rank ?? 'none'} -> ${result.rank ?? 'none'}, first ${was.top3.join(', ') || 'nothing'} -> ${result.top3.join(', ') || 'nothing'}`,
+      )
+    }
+  }
+  // Each question the committed proof holds that the fresh one lacks is a removal
+  for (const name of committedBy.keys()) {
+    // A question the fresh ranking does not hold
+    if (!freshBy.has(name)) {
+      lines.push(`${name}: not in the fresh ranking`)
+    }
+  }
+  return lines
 }
 
 /**

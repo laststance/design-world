@@ -29,6 +29,7 @@ import { readFileSync } from 'node:fs'
 import { readBuiltSearch, searchRoutes } from '../lib/blume-search.ts'
 import { entryById, loadCatalog } from '../lib/catalog.ts'
 import {
+  DEVELOPMENT_QUESTION_FILES,
   formatReport,
   parseDevQuestions,
   rankQuestions,
@@ -38,18 +39,13 @@ import {
 /** The share of questions, in percent, that must find their entry in the first three results. */
 const GOAL_PERCENT = 95
 
-/** The files of the questions read while tuning: each is a group of the report. */
-const TUNED_FILES = [
-  'lib/search-dev-questions.json',
-  'lib/search-fresh-questions.json',
-  'lib/search-spent-questions.json',
-  'lib/search-meaning-questions.json',
-  'lib/search-reviewers-questions.json',
-  'lib/search-names-questions.json',
-]
-
-/** The file of the questions held aside. */
+/** The file of the questions held aside: the last of the development files. */
 const HELD_FILE = 'lib/search-held-questions.json'
+
+/** The files of the questions read while tuning: each is a group of the report. */
+const TUNED_FILES = DEVELOPMENT_QUESTION_FILES.filter(
+  (file) => file !== HELD_FILE,
+)
 
 const isHeld = process.argv.includes('--held')
 // The words alone, as the dialog ranks until the meaning layer has been fetched; otherwise the layer is read from the build

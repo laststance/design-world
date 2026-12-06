@@ -201,8 +201,10 @@ branch and opens the pull request. Read the file and follow it, and read each se
 ## 4. Merge
 
 1. The quick checks are green, and you have read the whole diff. The quick checks are the workflows that end in a few
-   minutes, from `.github/workflows/`: Build (`build.yml`), TypeCheck (`typecheck.yml`), Lint (`lint.yml`), Format
-   (`format.yml`), Test (`test.yml`, the unit tests) and Fallow (`fallow.yml`).
+   minutes, from `.github/workflows/`: Build (`build.yml`), Search proof (the second job of `build.yml`, after Build: it
+   ranks the search proof's questions again and fails when `lib/search-results.json` is not what the search gives now or
+   the rate is under 95 in 100), TypeCheck (`typecheck.yml`), Lint (`lint.yml`), Format (`format.yml`), Test (`test.yml`,
+   the unit tests) and Fallow (`fallow.yml`).
 2. The slow suites are no merge gate: E2E (`e2e.yml`, in shards) and Walk (`walk.yml`). They run on every pull request
    and on every push to `main`, and nobody waits for them to merge. What they find is fixed in a later pull request.
 3. No check is removed or weakened: only the waiting changes. `main` must be all green when a version is tagged

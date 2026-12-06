@@ -15,6 +15,22 @@ import type { Entry, Variant } from './catalog.ts'
  * misses; `lib/search-dev-set.test.ts` holds the rules of the questions themselves.
  */
 
+/**
+ * The files of the development questions, each from the project's root, the ones read while tuning and then the one held
+ * aside: `pnpm search:dev` asks them, `pnpm search:dev:prune` takes from them the questions that nearly repeat a proof
+ * question, and the tests that guard the sets read them. A group of the report is a file, by its name between
+ * `lib/search-` and `-questions.json`.
+ */
+export const DEVELOPMENT_QUESTION_FILES = [
+  'lib/search-dev-questions.json',
+  'lib/search-fresh-questions.json',
+  'lib/search-spent-questions.json',
+  'lib/search-meaning-questions.json',
+  'lib/search-reviewers-questions.json',
+  'lib/search-names-questions.json',
+  'lib/search-held-questions.json',
+] as const
+
 /** The languages a question is written in. */
 const LANGUAGES = ['en', 'ja'] as const
 

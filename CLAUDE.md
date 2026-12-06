@@ -178,7 +178,7 @@ A reference site about interface design for developers who build UI with a codin
   The procedure lives there, not here.
 - Production is this project's staging: a merge to `main` is the production deploy, and the production QA is the
   judgement. CI is a rough cutoff ahead of it, never a gate that lengthens the cycle. A pull request merges when its
-  quick checks (Build, TypeCheck, Lint, Format, Test and Fallow) are green and its diff is read. E2E and Walk run on
+  quick checks (Build, Search proof, TypeCheck, Lint, Format, Test and Fallow) are green and its diff is read. E2E and Walk run on
   every pull request and on `main`, and are no merge gate: what they find is fixed in a later pull request. No check is
   removed or weakened, and `main` must be all green when a version is tagged (`pnpm qa:release`).
 - Nobody answers a question in any of the three skills: take the recommended option, write the choice down, and never
@@ -339,10 +339,39 @@ no-preference`.
   while tuning; the next round needs a new held half). No question repeats four words or eight Japanese characters
   of any text of its entry, its sources and its variants, or is only a name of it (`lib/search-dev-set.test.ts`). The
   sets are read while tuning the ranking: never add a question's words to an entry, never let a rule name one entry, and
-  write the phrases of an entry (`describedAs`, up to twenty of each language) without opening any of the question files.
-  `check-live-site.ts` (`pnpm live production` or `pnpm live preview <branch>`; its rules in `live-site.ts`) asks the
-  deployed site what it answers. `daily-rebuild.ts` (`pnpm rebuild:daily`) asks Vercel for a new production build.
-  `.fallowrc.json` names each script as an entry point, one by one.
+  write the phrases of an entry (`describedAs`, up to twenty of each language) without opening any of the question files,
+  the seven above and `lib/search-questions.json`, the search proof's frozen questions (below), which nobody who tunes
+  the search or writes an entry's phrases ever opens. 75 questions that nearly repeated a proof question were taken out
+  of the sets on 2026-12-06 (#357): the first set is 223 English and 235 Japanese, the fresh set 181 and 181, the spent
+  set 197 and 201, the meaning set 208 and 215, the held set 178 and 183, the reviewers' group 50 and 58, so an entry no
+  longer has a question in each language in every set (the read sets are 1,775 questions, 1622 of them in the first three,
+  91.4 % as before).
+  - The search proof (`PRODUCT_GOAL.md`, "Proof"; `README.md`, "The search proof"): `lib/search-questions.json` holds the
+    questions (an entry, a language and the words), `lib/search-results.json` what the search gave (for each question
+    the rank of its entry and the three pages first, never a word of the question, and the SHA-256 of the questions that
+    were ranked), `pnpm search:proof` builds and writes it, and `lib/search-proof.test.ts` holds it: the questions are
+    frozen by a hash (a question reworded, added, removed or moved fails until the hash is changed on purpose, which
+    takes a new measure and the reason in the pull request; `readQuestions` says so), the results must carry that hash,
+    and the 95 % test reads the committed results. Because that test reads a file, the pull-request check "Search proof"
+    (the second job of `build.yml`, after Build: `pnpm search:proof:check`) ranks the questions again from the build's
+    files with the code the dialog runs (`readBuiltSearch` and `searchRoutes` of `lib/blume-search.ts`, also what
+    `pnpm search:dev` uses) and fails when the committed results differ from the fresh ranking, naming each difference
+    by an id, a rank and the pages, or when the rate is under 95 in 100; `tests/site/search-proof.spec.ts` still types
+    the questions into the real box, in Chromium, on `main`. The proof's copy check holds every question against the
+    texts the development sets read (and `namesJa`) and a name check flags a question that is a name of its entry, holds
+    its title or another name as whole words, holds a Japanese name after the search's own fold, or holds Japanese
+    words that the site's vocabulary turns into a name (`lib/search-proof-guards.ts`; `pnpm search:proof:flags --out
+<folder>` writes, outside the repository, the ids with the rule that flagged them and a brief of an entry's title,
+    its area's title and the language for a writer who has never seen the entry). The ids flagged today wait for their
+    replacement in `FLAGGED_AND_AWAITING_REPLACEMENT` of `lib/search-proof.test.ts`: a question flagged that is not
+    listed fails, and the list is emptied when the replacements are frozen. No development question may nearly repeat a
+    proof question (a run of four words or eight characters, or 0.6 of the shorter question's content words or
+    character pairs): `pnpm search:dev:prune` removes them from the development sets, never from the proof, and the
+    test fails on a pair. A script that runs the proof or its checks prints ids, ranks and pages, never a question's
+    words; whoever tunes the search never reads the proof's questions or writes one.
+    `check-live-site.ts` (`pnpm live production` or `pnpm live preview <branch>`; its rules in `live-site.ts`) asks the
+    deployed site what it answers. `daily-rebuild.ts` (`pnpm rebuild:daily`) asks Vercel for a new production build.
+    `.fallowrc.json` names each script as an entry point, one by one.
   - The PR cycle's scripts. `qa-production.ts` (`pnpm qa:production`; its rules in `production-qa.ts`) opens every
     address of the deployed sitemap and every specimen page in three engines at three widths; on a deploy the workflow
     gives it the plan of `qa-plan.ts` (the pages the merge changed and a fixed sample; rules in `production-plan.ts`),

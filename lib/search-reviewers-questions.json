@@ -462,12 +462,6 @@
     "entry": "scrim"
   },
   {
-    "id": "en-r040",
-    "language": "en",
-    "question": "a text box that shows a list of suggestions under it as you type",
-    "entry": "combobox"
-  },
-  {
     "id": "en-r041",
     "language": "en",
     "question": "three stacked lines button that opens the navigation on a phone",
@@ -484,12 +478,6 @@
     "language": "en",
     "question": "soft glow that follows the mouse across the page",
     "entry": "cursor-spotlight"
-  },
-  {
-    "id": "en-r044",
-    "language": "en",
-    "question": "press a shortcut and type to run any command from a list",
-    "entry": "command-palette"
   },
   {
     "id": "en-r045",
@@ -570,12 +558,6 @@
     "entry": "character-counter"
   },
   {
-    "id": "en-r047",
-    "language": "en",
-    "question": "the bar at the top that stays stuck while you scroll down",
-    "entry": "sticky-positioning"
-  },
-  {
     "id": "en-r048",
     "language": "en",
     "question": "numbers that count up quickly to a final value",
@@ -586,12 +568,6 @@
     "language": "en",
     "question": "a card that turns over to show its back side",
     "entry": "card-flip"
-  },
-  {
-    "id": "en-r050",
-    "language": "en",
-    "question": "the thin blinking line that shows where you will type",
-    "entry": "insertion-caret"
   },
   {
     "id": "en-r051",
@@ -628,12 +604,6 @@
     "language": "ja",
     "question": "写真をクリックして画面いっぱいに拡大表示する",
     "entry": "lightbox"
-  },
-  {
-    "id": "ja-r053",
-    "language": "ja",
-    "question": "文字が一文字ずつ打たれていくように表示される",
-    "entry": "typewriter"
   },
   {
     "id": "ja-r054",

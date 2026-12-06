@@ -83,7 +83,7 @@ test('PR_CYCLE.md says how the three skills of the start are used in this repo: 
     "Production is this project's staging.",
     'CI is a rough cutoff ahead of it, and never a gate that makes the cycle longer.',
     'The slow suites are no merge gate: E2E (`e2e.yml`, in shards) and Walk (`walk.yml`).',
-    'Build (`build.yml`), TypeCheck (`typecheck.yml`), Lint (`lint.yml`), Format (`format.yml`), Test (`test.yml`, the unit tests) and Fallow (`fallow.yml`)',
+    'Build (`build.yml`), Search proof (the second job of `build.yml`, after Build:',
     'No check is removed or weakened: only the waiting changes.',
     'Every workflow of `main` is green',
     'the whole sitemap on a schedule',
@@ -180,7 +180,7 @@ test('the pull request template asks for DESIGN.md read, the checks green, scree
     'opened with `/gstack-ship`',
     'I read `DESIGN.md`',
     '`pnpm exec vitest run`, `pnpm check`, `pnpm lint`, `pnpm exec fallow` and `pnpm format:check`',
-    'The quick checks (Build, TypeCheck, Lint, Format, Test, Fallow) are green.',
+    'The quick checks (Build, Search proof, TypeCheck, Lint, Format, Test, Fallow) are green.',
     'E2E and Walk are no merge gate',
     '390, 768 and 1280 px',
     'class of fault',
@@ -210,7 +210,7 @@ test('CLAUDE.md has a section on the PR cycle that points to PR_CYCLE.md, names 
   expect(section).toContain('`.gstack/pregate.json`')
   expect(section).toContain("Production is this project's staging")
   expect(section).toContain(
-    'quick checks (Build, TypeCheck, Lint, Format, Test and Fallow) are green and its diff is read',
+    'quick checks (Build, Search proof, TypeCheck, Lint, Format, Test and Fallow) are green and its diff is read',
   )
   expect(section).toContain(
     'E2E and Walk run on every pull request and on `main`, and are no merge gate',

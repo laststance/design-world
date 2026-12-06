@@ -356,7 +356,7 @@ function questionsOf(
   )
 }
 
-test('the first set has 243 English and 243 Japanese questions, the fresh set 183 and 183, the spent set 206 and 206, the meaning set 216 and 216, the held-aside set 188 and 188, the reviewers group 54 and 59, the names group 0 and 26, each about an entry that exists', () => {
+test('the first set has 223 English and 235 Japanese questions, the fresh set 181 and 181, the spent set 197 and 201, the meaning set 208 and 215, the held-aside set 178 and 183, the reviewers group 50 and 58, the names group 0 and 26 (75 questions that nearly repeated a proof question are taken out), each about an entry that exists', () => {
   // Arrange
   const catalog = catalogOnce()
 
@@ -377,17 +377,17 @@ test('the first set has 243 English and 243 Japanese questions, the fresh set 18
 
   // Assert
   expect(counts).toEqual([
-    { name: 'first', english: 243, japanese: 243, withoutEntry: [] },
-    { name: 'fresh', english: 183, japanese: 183, withoutEntry: [] },
-    { name: 'spent', english: 206, japanese: 206, withoutEntry: [] },
-    { name: 'meaning', english: 216, japanese: 216, withoutEntry: [] },
-    { name: 'held', english: 188, japanese: 188, withoutEntry: [] },
-    { name: 'reviewers', english: 54, japanese: 59, withoutEntry: [] },
+    { name: 'first', english: 223, japanese: 235, withoutEntry: [] },
+    { name: 'fresh', english: 181, japanese: 181, withoutEntry: [] },
+    { name: 'spent', english: 197, japanese: 201, withoutEntry: [] },
+    { name: 'meaning', english: 208, japanese: 215, withoutEntry: [] },
+    { name: 'held', english: 178, japanese: 183, withoutEntry: [] },
+    { name: 'reviewers', english: 50, japanese: 58, withoutEntry: [] },
     { name: 'names', english: 0, japanese: 26, withoutEntry: [] },
   ])
 })
 
-test('the fresh questions stand for every entry once in each language, split between the set read while tuning and the set round 3 held aside', () => {
+test('the fresh questions stand for at most one question of an entry in each language, split between the set read while tuning and the set round 3 held aside (every entry had one before the near-repeats of the proof’s questions were taken out)', () => {
   // Arrange
   const fresh = questionsOf(QUESTION_FILES.fresh)
   const held = questionsOf(QUESTION_FILES.spent)
@@ -411,15 +411,15 @@ test('the fresh questions stand for every entry once in each language, split bet
     japaneseRepeats: japanese.length - new Set(japanese).size,
     entriesInBothSets: entriesInBoth,
   }).toEqual({
-    englishEntries: 389,
+    englishEntries: 378,
     englishRepeats: 0,
-    japaneseEntries: 389,
+    japaneseEntries: 382,
     japaneseRepeats: 0,
     entriesInBothSets: [],
   })
 })
 
-test('round 4 questions stand for every entry of its 404 once in each language, split by a hash of the entry id between the set read while tuning and the set held aside', () => {
+test('round 4 questions stand for at most one question of each of its 404 entries in each language, split by a hash of the entry id between the set read while tuning and the set held aside (every entry had one before the near-repeats of the proof’s questions were taken out)', () => {
   // Arrange
   const meaning = questionsOf(QUESTION_FILES.meaning)
   const held = questionsOf(QUESTION_FILES.held)
@@ -456,9 +456,9 @@ test('round 4 questions stand for every entry of its 404 once in each language, 
     entriesInBothSets: entriesInBoth,
     questionsInTheWrongHalf: wrongHalf,
   }).toEqual({
-    englishEntries: 404,
+    englishEntries: 386,
     englishRepeats: 0,
-    japaneseEntries: 404,
+    japaneseEntries: 398,
     japaneseRepeats: 0,
     entriesInBothSets: [],
     questionsInTheWrongHalf: [],

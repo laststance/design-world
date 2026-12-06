@@ -19,6 +19,16 @@ import { z } from 'zod'
 import { readMeaningFile, type MeaningData } from './search-meaning.ts'
 import type { Ranking } from './search-ranking.ts'
 
+// The site's own folds of a word and of a Japanese name, and its vocabulary of Japanese words, which the proof's name
+// check reads (`lib/search-proof-guards.ts`): this is the one file that reaches Blume's words module
+export {
+  englishWordsOfJapanese,
+  foldPlural,
+  foldSpelling,
+  japaneseNameOf,
+  STOP_WORDS,
+} from 'blume/search/words.ts'
+
 /**
  * A document of Blume's search index as the search reads it. The keys the search ranks on are checked, and any other
  * key a build writes stays as it is, so that the index the search proof asks is the one the build wrote.

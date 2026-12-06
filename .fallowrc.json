@@ -27,6 +27,7 @@
         "scripts/check-source-ledger.ts",
         "scripts/daily-rebuild.ts",
         "scripts/make-search-meaning.ts",
+        "scripts/prune-near-repeats.ts",
         "scripts/qa-plan.ts",
         "scripts/qa-production.ts",
         "scripts/qa-record.ts",
@@ -34,6 +35,7 @@
         "scripts/qa-report.ts",
         "scripts/record-specimens.ts",
         "scripts/search-proof.ts",
+        "scripts/search-proof-flags.ts",
         "scripts/review.ts",
         "scripts/spec-status.ts"
       ],
