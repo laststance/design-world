@@ -184,8 +184,10 @@ const { title } = Astro.props
      line's: where its line height was the line's, the two faces' ascents and descents (which the machines round their
      own way) put the box a pixel outside the line's on the runner, and the line was a pixel taller than on the Mac
      (`DESIGN.md`, "An inline code has a line height under its line's"). No specificity, and no layer: it beats a
-     utility (`text-xs`), and a rule of the specimen's own (`.sp code`) beats it. A code inside a `pre` keeps its lines. */
-  :where(:not(pre) > code) {
+     utility (`text-xs`), and a rule of the specimen's own (`.sp code`) beats it. A code inside a `pre` keeps its lines, and
+     a code that is the item of a flex or grid box (a `div` or a `section` holds it) is a box of its own with the height
+     its parent gives it. */
+  :where(:not(pre, div, section) > code) {
     line-height: 1;
   }
 

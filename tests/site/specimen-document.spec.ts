@@ -192,6 +192,178 @@ function readNoWrapIgnored(): string[] {
 }
 
 /**
+ * The addresses of the specimen pages that still hold a box on the baseline of a line of words ({@link readMachineBoxes},
+ * `chip`). Each stands in a line of words in the page's own way and the runner measures it as the Mac does today; the
+ * list only shrinks: a page that no longer shows the cause fails the test below until it is taken off.
+ */
+
+const BASELINE_BOXES_LEFT: ReadonlySet<string> = new Set([
+  '/specimens/anti-design--page',
+  '/specimens/bento-grid--mini-ui-tiles',
+  '/specimens/bypassing-pattern--same-opening-lines',
+  '/specimens/color-coding--week',
+  '/specimens/conic-gradient--sweeps',
+  '/specimens/contrast-ratio--states',
+  '/specimens/dark-patterns--states',
+  '/specimens/dashboard--morning-delta',
+  '/specimens/diff-viewer--unified-diff-gutters',
+  '/specimens/focus-order--states',
+  '/specimens/hanging-punctuation--edges',
+  '/specimens/hex-color-code--states',
+  '/specimens/icon-button--looks-and-states',
+  '/specimens/keyboard-accessibility--states',
+  '/specimens/live-activity--agent-working-pill',
+  '/specimens/neutral-colors--states',
+  '/specimens/opacity--glow-behind-transparent-shell',
+  '/specimens/pop-up-button--sort-key-direction',
+  '/specimens/reading-order--states',
+  '/specimens/reading-progress--level-up',
+  '/specimens/rich-text-editor--trip-note',
+  '/specimens/select--states',
+  '/specimens/settings--disclosure',
+  '/specimens/settings--list-and-detail',
+  '/specimens/settings--section-menu',
+  '/specimens/settings--sticky-headings',
+  '/specimens/settings--tabs',
+  '/specimens/three-d-tilt--keepsake-card-tilt',
+  '/specimens/timeline--release-notes-by-kind',
+  '/specimens/toggletip--tap-term-arrow',
+  '/specimens/web-brutalism--page',
+])
+
+/**
+ * The addresses of the specimen pages that still hold a row aligned on its baseline whose items differ in size, face or
+ * line height ({@link readMachineBoxes}, `baselineRow`). Same rule as {@link BASELINE_BOXES_LEFT}: the list only shrinks.
+ */
+
+const BASELINE_ROWS_LEFT: ReadonlySet<string> = new Set([
+  '/specimens/baseline--alignment',
+  '/specimens/card-grid--catalogue-with-category-rail',
+  '/specimens/confirmation-page--order-confirmation-with-share',
+  '/specimens/drawer--inline',
+  '/specimens/drawer--overlay',
+  '/specimens/drawer--push',
+  '/specimens/elevation--scale-with-uses',
+  '/specimens/hex-color-code--states',
+  '/specimens/modal--confirm',
+  '/specimens/required-field-indicator--required-word-after-label',
+  '/specimens/the-three-dots--overflow-menu',
+])
+
+/** What {@link readMachineBoxes} found on one page, one line for each element. */
+interface MachineBoxes {
+  /** An inline `code` in a line of words whose line height is its line's or more. */
+  readonly code: string[]
+  /** An inline-block, inline-flex or inline-grid box in a line of words that stands on the words' baseline. */
+  readonly chip: string[]
+  /** A row aligned on its baseline whose items differ in size, face or line height. */
+  readonly baselineRow: string[]
+}
+
+/**
+ * Finds the three kinds of box whose place or height the runner measures its own way, by what the page computes (the
+ * Mac and the runner round a face's ascent and descent differently, so a box set by the words' baseline, or a box as tall
+ * as its line next to another face, differs by a pixel between them; `DESIGN.md`, "Specimens"). It needs no runner: the
+ * three are read from the computed styles of any machine.
+ *
+ * It runs in the page.
+ *
+ * @returns The elements of each kind, by their tag and class.
+ *
+ * @example
+ * ```ts
+ * await page.evaluate(readMachineBoxes) // => { code: [], chip: ['span.tag'], baselineRow: [] }
+ * ```
+ */
+function readMachineBoxes(): MachineBoxes {
+  const found: { code: string[]; chip: string[]; baselineRow: string[] } = {
+    code: [],
+    chip: [],
+    baselineRow: [],
+  }
+  const lineHeightOf = (element: Element): number => {
+    const style = getComputedStyle(element)
+    const lineHeight = Number.parseFloat(style.lineHeight)
+    return Number.isNaN(lineHeight)
+      ? Number.parseFloat(style.fontSize) * 1.2
+      : lineHeight
+  }
+  const nameOf = (element: Element): string =>
+    `${element.localName}${element.getAttribute('class') === null ? '' : `.${element.getAttribute('class')?.trim().split(/\s+/u).slice(0, 3).join('.') ?? ''}`}`
+  const atomicDisplays = ['inline-block', 'inline-flex', 'inline-grid']
+  // Every box that is drawn
+  for (const element of document.body.querySelectorAll('*')) {
+    const parent = element.parentElement
+    // A box that is not drawn has no place to measure
+    if (parent === null || !element.checkVisibility()) {
+      continue
+    }
+    const style = getComputedStyle(element)
+    const parentStyle = getComputedStyle(parent)
+    const isInBlock = [
+      'block',
+      'list-item',
+      'table-cell',
+      'flow-root',
+    ].includes(parentStyle.display)
+    // Whether the box shares a line with words or with another inline box
+    const sharesLine =
+      isInBlock &&
+      Array.from(parent.childNodes).some(
+        (node) =>
+          node !== element &&
+          ((node instanceof Text && node.textContent.trim() !== '') ||
+            (node instanceof Element &&
+              node.checkVisibility() &&
+              ['inline', ...atomicDisplays].includes(
+                getComputedStyle(node).display,
+              ))),
+      )
+    // An inline code whose line height is its line's or more
+    if (
+      element.localName === 'code' &&
+      element.closest('pre') === null &&
+      style.display === 'inline' &&
+      sharesLine &&
+      lineHeightOf(element) >= lineHeightOf(parent) - 0.01
+    ) {
+      found.code.push(nameOf(element))
+    }
+    // A box on the words' baseline
+    if (
+      atomicDisplays.includes(style.display) &&
+      sharesLine &&
+      !['top', 'bottom', 'text-top', 'text-bottom'].includes(
+        style.verticalAlign,
+      ) &&
+      element.getBoundingClientRect().height > 0
+    ) {
+      found.chip.push(nameOf(element))
+    }
+    // A row on its baseline whose items differ: read once, at its first child
+    if (
+      (parentStyle.display.includes('flex') ||
+        parentStyle.display.includes('grid')) &&
+      parentStyle.alignItems.includes('baseline') &&
+      parent.firstElementChild === element
+    ) {
+      const kinds = new Set(
+        Array.from(parent.children)
+          .filter((child) => child.checkVisibility())
+          .map((child) => {
+            const childStyle = getComputedStyle(child)
+            return `${childStyle.fontSize}|${childStyle.fontFamily}|${childStyle.lineHeight}`
+          }),
+      )
+      if (parent.children.length > 1 && kinds.size > 1) {
+        found.baselineRow.push(nameOf(parent))
+      }
+    }
+  }
+  return found
+}
+
+/**
  * Opens a specimen page and waits until its specimen runs: a rule read before that would pass on an empty page.
  *
  * @param page - The browser's page.
@@ -312,7 +484,73 @@ for (const part of pagesInParts(SPECIMEN_PAGES)) {
       expect(found).toEqual([])
     },
   )
+
+  test(
+    `no code in a line of words has its line's height, and no box stands on the baseline of a line of words or of a row of different sizes, except on the pages listed (${part.name})`,
+    { tag: '@chromium' },
+    async ({ page }) => {
+      // Arrange
+      test.setTimeout(part.addresses.length * MS_PER_PAGE)
+      const found: string[] = []
+
+      // Act
+      for (const address of part.addresses) {
+        await openSpecimen(page, address)
+        const boxes = await page.evaluate(readMachineBoxes)
+        // A code whose line height is its line's: the document gives every code one under it
+        if (boxes.code.length > 0) {
+          found.push(`${address}: code in a line of words: ${boxes.code[0]}`)
+        }
+        // A box on the baseline: only the pages that are listed may hold one, and each listed page must
+        if (boxes.chip.length > 0 !== BASELINE_BOXES_LEFT.has(address)) {
+          found.push(
+            `${address}: ${boxes.chip.length > 0 ? `a box on the baseline (${boxes.chip[0] ?? ''}) and not listed` : 'listed in BASELINE_BOXES_LEFT and no longer holds one'}`,
+          )
+        }
+        // A row on its baseline: the same
+        if (boxes.baselineRow.length > 0 !== BASELINE_ROWS_LEFT.has(address)) {
+          found.push(
+            `${address}: ${boxes.baselineRow.length > 0 ? `a row on the baseline (${boxes.baselineRow[0] ?? ''}) and not listed` : 'listed in BASELINE_ROWS_LEFT and no longer holds one'}`,
+          )
+        }
+      }
+
+      // Assert
+      expect(found).toEqual([])
+    },
+  )
 }
+
+test(
+  "the machine-box scan names a code with its line's height, a chip on the baseline and a row on its baseline of different sizes, and passes a code under its line, a chip at the top and a row in the middle",
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    const markup = (code: string, chip: string, row: string): string => `
+      <style>
+        p { font: 16px/24px sans-serif; }
+        code { font: 13px/${code} monospace; }
+        .chip { display: inline-block; vertical-align: ${chip}; padding: 0 8px; }
+        .row { display: flex; align-items: ${row}; }
+      </style>
+      <p>Words <code>mono</code> <span class="chip">chip</span></p>
+      <div class="row"><h2 style="font-size: 20px">Title</h2><span style="font-size: 13px">3 cards</span></div>`
+    await page.setContent(markup('24px', 'baseline', 'baseline'))
+    const wrong = await page.evaluate(readMachineBoxes)
+    await page.setContent(markup('1', 'top', 'center'))
+
+    // Act
+    const right = await page.evaluate(readMachineBoxes)
+
+    // Assert
+    expect(wrong).toEqual({
+      code: ['code'],
+      chip: ['span.chip'],
+      baselineRow: ['div.row'],
+    })
+    expect(right).toEqual({ code: [], chip: [], baselineRow: [] })
+  },
+)
 
 test(
   'a title that stands alone is part of the sample and stays when the stage frames the page, while a title with a lead is left to the entry page',
