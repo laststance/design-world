@@ -213,7 +213,10 @@ for (const width of WIDTHS_PX) {
     for (const address of ['/', '/atlas']) {
       await page.goto(address)
       linksInContent[address] = await page
-        .locator(`#blume-content a[href="${addressOfTheDecision}"]`)
+        // The pager at the foot of the page leads to the decision too: it is the page tree's order, not the page's content
+        .locator(
+          `#blume-content :not(nav[aria-label="Pagination"]) > a[href="${addressOfTheDecision}"]`,
+        )
         .count()
     }
 
