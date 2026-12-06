@@ -8,8 +8,8 @@ import { builtAddresses, pagesInParts, withOpenStates } from './built-pages.ts'
  * application is one window tall and scrolls inside itself, but an element that is `position: absolute` and has no
  * positioned parent lies against the page, not against the scrolling area, and takes the place it would have had in the
  * scrolling content: the hidden words of a row (`sr-only`) stood 1,597px down on `file-upload--drop-and-paste`, so the
- * document scrolled past the app into a black screen with nothing on it. Four pages had it (the file upload, the password
- * rules, the task steps and the sign-in keypad's sample).
+ * document scrolled past the app into a black screen with nothing on it. Five pages had it (the file upload, the password
+ * rules, the task steps, the node graph's hints and the sign-in keypad's sample).
  */
 
 /** The time a test that opens a part of the specimens allows for each page: its load, its island and its measure. */

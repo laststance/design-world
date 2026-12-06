@@ -2507,8 +2507,8 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   but an element that is `position: absolute` and has no positioned parent lies against the page, not against the scrolling
   area, and takes the place it would have had in the scrolling content: the hidden words of a row (`sr-only` is absolute)
   stood 1,597px down on `file-upload--drop-and-paste`, so the document scrolled past the app into a black screen (3,062px
-  against an 844px window at 390px). Four pages had it: the file upload, the password rules, the task steps and the sign-in
-  keypad's sample (an `absolute` panel in the key, with no parent to lie against). An absolute element of a specimen has a
+  against an 844px window at 390px). Five pages had it: the file upload, the password rules, the task steps, the node graph's hidden hints (at
+  390px) and the sign-in keypad's sample (an `absolute` panel in the key, with no parent to lie against). An absolute element of a specimen has a
   positioned parent (`relative`) inside the scrolling area, and a sample that is no layer over a block carries no position.
   The page below the app may hold content of its own (a key of states in the flow): the measure is how far the document
   reaches past the window and past its own body, not past the window alone. Test: `tests/site/specimen-page-height.spec.ts`
