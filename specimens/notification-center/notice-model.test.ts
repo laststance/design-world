@@ -4,7 +4,9 @@ import {
   bellName,
   canPanelTakeEscape,
   INITIAL_NOTICE_STATE,
+  listSlots,
   noticeReducer,
+  slotIndexOf,
   unreadCount,
   visibleNotices,
 } from './notice-model.ts'
@@ -108,4 +110,52 @@ test('Escape closes the panel only when no tooltip is showing and the settings d
 
   // Assert
   expect(answers).toEqual([true, false, false, false])
+})
+
+test('a row removed by a press leaves its room at the same place, so that the rows after it stay where they were', () => {
+  // Arrange
+  const rest = visibleNotices(INITIAL_NOTICE_STATE).slice(1)
+
+  // Act
+  const slots = listSlots(rest, [{ id: 'summary', index: 0, height: 56 }])
+
+  // Assert
+  expect(slots.slice(0, 3).map((slot) => slot.type)).toEqual([
+    'room',
+    'notice',
+    'notice',
+  ])
+  expect(slots).toHaveLength(8)
+})
+
+test('two rooms held in turn stand at the two places that were pressed, the upper one first', () => {
+  // Arrange
+  const rest = visibleNotices(INITIAL_NOTICE_STATE).slice(2)
+
+  // Act
+  const slots = listSlots(rest, [
+    { id: 'launch', index: 1, height: 56 },
+    { id: 'summary', index: 0, height: 56 },
+  ])
+
+  // Assert
+  expect(slots.slice(0, 3).map((slot) => slot.type)).toEqual([
+    'room',
+    'room',
+    'notice',
+  ])
+})
+
+test('the place of a row counts the rooms above it, so that a later removal leaves its room where the row stood', () => {
+  // Arrange
+  const slots = listSlots(visibleNotices(INITIAL_NOTICE_STATE).slice(1), [
+    { id: 'summary', index: 0, height: 56 },
+  ])
+
+  // Act
+  const index = slotIndexOf(slots, 'launch')
+
+  // Assert
+  expect(index).toBe(1)
+  expect(slotIndexOf(slots, 'summary')).toBe(-1)
 })

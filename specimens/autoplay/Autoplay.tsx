@@ -17,6 +17,7 @@ import {
   BAR_CLASS,
   BAR_LEVEL_CLASSES,
   BUTTON_CLASS,
+  ICON_BUTTON_CLASS,
   CLIP_CLASS,
   CONTROLS_CLASS,
   DISC_CLASS,
@@ -124,7 +125,7 @@ export default function Autoplay(): ReactElement {
             </button>
             <button
               aria-pressed={state.isSoundOn}
-              className={BUTTON_CLASS}
+              className={ICON_BUTTON_CLASS}
               onClick={() => {
                 dispatch({ type: 'sound' })
               }}
