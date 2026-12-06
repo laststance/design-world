@@ -1859,7 +1859,9 @@ no list of exceptions kept in a test.
   its `content` empty (`content: '' / ''`), never the glyph (`content: '' / '\25CF'`): a browser reads that text into
   the control's accessible name, and a screen reader says "black circle Header". The name of a control opens with a
   letter, a number or a sign of arithmetic, never with a pictograph. Test: `specimen-rules.test.ts` reads every
-  recorded accessibility tree (`variants/**/*.aria.yml`) and fails on a control whose name opens with one.
+  recorded accessibility tree (`variants/**/*.aria.yml`) and fails on a control whose name opens with one, and reads
+  every static specimen and fails on an alternative text that opens with a pictograph or a space: a merge once gave
+  nine specimens their glyphs back, which only the comparison of the trees in a browser showed.
 - **A group's focus is written as a selector, never as `group-focus-within:`.** Tailwind writes that utility as
   `:is(:where(.group):focus-within .x)`, a form that WebKit keeps on its list of rules that depend on the focus: on every
   focus change of every page that carries the style sheet (the site's one sheet holds the utilities of every specimen)

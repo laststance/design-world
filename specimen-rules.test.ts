@@ -302,6 +302,50 @@ function namesThatStartWithAGlyph(tree: string, file: string): Findings {
   })
 }
 
+/**
+ * Names the rules of a static specimen whose generated content has an alternative text that opens with a pictograph or
+ * a space (`content: '' / '\25CF  '`): a browser reads that text into the name of the control the marker stands in, so
+ * the running specimen's tree says "● Header" where its recorded tree says "Header". The tree is only compared in a
+ * browser, so the text of the specimen is read here, where a merge that brings a glyph back fails at once.
+ *
+ * @param rules - The rules of one specimen's style blocks.
+ * @param file - The specimen's path, which each finding names.
+ * @returns One line for each such rule: its selector and its `content`.
+ *
+ * @example
+ * ```ts
+ * glyphAlternativeTexts(readStaticSpecimen('a.html', "<style>.b::before { content: '' / '\\25CF  ' }</style>").rules, 'a.html')
+ * // => ["a.html: .b::before { content: '' / '\\25CF  ' }"]
+ * ```
+ */
+function glyphAlternativeTexts(
+  rules: readonly StyleRule[],
+  file: string,
+): Findings {
+  return rules.flatMap((rule) =>
+    rule.declarations
+      .filter(({ property }) => property === 'content')
+      .flatMap(({ value }) => {
+        // What stands before the slash is strings and words, so a slash inside a string (`'/'`) is no separator
+        const alternative =
+          /^(?:'[^']*'|"[^"]*"|[^'"/])*\/\s*(?<quote>['"])(?<text>(?:(?!\k<quote>).)*)\k<quote>\s*$/u.exec(
+            value,
+          )?.groups?.text
+        // Content with no alternative text, or with an empty one, adds nothing to a name
+        if (alternative === undefined || alternative === '') {
+          return []
+        }
+        // A CSS escape (`\25CF `) is the character of that code point
+        const said = alternative.replaceAll(/\\[0-9a-f]{1,6}\s?/giu, (escape) =>
+          String.fromCodePoint(Number.parseInt(escape.slice(1), 16)),
+        )
+        return /^(?:\p{So}|\s)/u.test(said)
+          ? [`${file}: ${rule.selector} { content: ${value} }`]
+          : []
+      }),
+  )
+}
+
 /** The source files of the React specimens: code under `specimens/` that is no test. */
 const SPECIMEN_SOURCE = /^specimens\/.+\.tsx?$/u
 
@@ -616,4 +660,46 @@ test('the scan of group-focus-within: names the utility among other classes and 
     'specimens/wrong/Wrong.tsx: group-focus-within:',
   ])
   expect(foundInRight).toEqual([])
+})
+
+test('no static specimen gives a drawn marker an alternative text that is a shape, so that the running specimen names its controls as its recorded tree does', () => {
+  // Arrange
+  const specimens = staticSpecimens()
+
+  // Act
+  const found = specimens.flatMap(({ file, rules }) =>
+    glyphAlternativeTexts(rules, file),
+  )
+
+  // Assert
+  // A scan that read no specimen would pass on nothing
+  expect(specimens.length).toBeGreaterThan(300)
+  expect(found).toEqual([])
+})
+
+test('the scan of alternative texts names a marker whose text is a shape, written as an escape or as itself, or a space, and passes an empty text, a word, content with no alternative text and a slash that is the content itself', () => {
+  // Arrange
+  const specimen = readStaticSpecimen(
+    'specimens/wrong/wrong.html',
+    `<style>
+  .a::before { content: '' / '\\25CF  '; }
+  .b::before { content: '' / "■ "; }
+  .c::before { content: '' / ' '; }
+  .d::before { content: '' / ''; }
+  .e::before { content: '\\2713 ' / ''; }
+  .f::before { content: '' / 'Selected'; }
+  .g::before { content: '\\25CF'; }
+  .h::before { content: '/' / ''; }
+</style>`,
+  )
+
+  // Act
+  const found = glyphAlternativeTexts(specimen.rules, specimen.file)
+
+  // Assert
+  expect(found).toEqual([
+    "specimens/wrong/wrong.html: .a::before { content: '' / '\\25CF ' }",
+    'specimens/wrong/wrong.html: .b::before { content: \'\' / "■ " }',
+    "specimens/wrong/wrong.html: .c::before { content: '' / ' ' }",
+  ])
 })
