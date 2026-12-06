@@ -229,7 +229,10 @@ export function FlagsPanel({
                     }}
                     type="button"
                   >
-                    <UiIcon name={override === 'none' ? 'plus' : 'check'} />
+                    {/* The drawn mark follows the state; it is no part of the name, which stays one text in both states */}
+                    <span aria-hidden="true" className="inline-flex">
+                      <UiIcon name={override === 'none' ? 'plus' : 'check'} />
+                    </span>
                   </button>
                 </li>
               )
