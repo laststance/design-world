@@ -1,0 +1,196 @@
+- navigation "Planner":
+  - paragraph: Pinewood
+  - button "Quick add"
+  - list:
+    - listitem:
+      - link "Overview":
+        - /url: "#overview"
+    - listitem:
+      - link "Plans":
+        - /url: "#plans"
+    - listitem:
+      - link "Reports":
+        - /url: "#reports"
+    - listitem:
+      - link "Projects":
+        - /url: "#projects"
+    - listitem:
+      - link "People":
+        - /url: "#people"
+  - paragraph: Library
+  - list:
+    - listitem:
+      - link "Files":
+        - /url: "#files"
+    - listitem:
+      - link "Templates":
+        - /url: "#templates"
+    - listitem:
+      - link "Help":
+        - /url: "#help"
+- main:
+  - heading "Launch plan" [level=1]
+  - button "Columns"
+  - button "Add task"
+  - tablist "Task views":
+    - tab "All tasks" [selected]
+    - tab "In progress 4"
+    - tab "Blocked 3"
+    - tab "Done 2"
+  - tabpanel "All tasks":
+    - region "Tasks":
+      - table "Tasks in the launch plan":
+        - caption: Tasks in the launch plan
+        - rowgroup:
+          - row "Reorder Select all tasks in this tab Task Kind Status Planned Spent Owner Actions":
+            - columnheader "Reorder"
+            - columnheader "Select all tasks in this tab":
+              - checkbox "Select all tasks in this tab"
+            - columnheader "Task"
+            - columnheader "Kind"
+            - columnheader "Status"
+            - columnheader "Planned"
+            - columnheader "Spent"
+            - columnheader "Owner"
+            - columnheader "Actions"
+        - rowgroup:
+          - row "Reorder Cover sheet Select Cover sheet Cover sheet Front matter In progress 6 2 Tavi Actions for Cover sheet":
+            - cell "Reorder Cover sheet":
+              - button "Reorder Cover sheet"
+            - cell "Select Cover sheet":
+              - checkbox "Select Cover sheet"
+            - rowheader "Cover sheet"
+            - cell "Front matter"
+            - cell "In progress"
+            - cell "6"
+            - cell "2"
+            - cell "Tavi"
+            - cell "Actions for Cover sheet":
+              - button "Actions for Cover sheet"
+          - row "Reorder Contents page Select Contents page Contents page Front matter Done 4 4 Tavi Actions for Contents page":
+            - cell "Reorder Contents page":
+              - button "Reorder Contents page"
+            - cell "Select Contents page":
+              - checkbox "Select Contents page"
+            - rowheader "Contents page"
+            - cell "Front matter"
+            - cell "Done"
+            - cell "4"
+            - cell "4"
+            - cell "Tavi"
+            - cell "Actions for Contents page":
+              - button "Actions for Contents page"
+          - row "Reorder One-page summary Select One-page summary One-page summary Writing Done 8 9 Tavi Actions for One-page summary":
+            - cell "Reorder One-page summary":
+              - button "Reorder One-page summary"
+            - cell "Select One-page summary":
+              - checkbox "Select One-page summary"
+            - rowheader "One-page summary"
+            - cell "Writing"
+            - cell "Done"
+            - cell "8"
+            - cell "9"
+            - cell "Tavi"
+            - cell "Actions for One-page summary":
+              - button "Actions for One-page summary"
+          - row "Reorder Method and sources Select Method and sources Method and sources Writing In progress 14 6 Oriel Actions for Method and sources":
+            - cell "Reorder Method and sources":
+              - button "Reorder Method and sources"
+            - cell "Select Method and sources":
+              - checkbox "Select Method and sources"
+            - rowheader "Method and sources"
+            - cell "Writing"
+            - cell "In progress"
+            - cell "14"
+            - cell "6"
+            - cell "Oriel"
+            - cell "Actions for Method and sources":
+              - button "Actions for Method and sources"
+          - row "Reorder Budget tables Select Budget tables Budget tables Numbers Blocked 10 1 Oriel Actions for Budget tables":
+            - cell "Reorder Budget tables":
+              - button "Reorder Budget tables"
+            - cell "Select Budget tables":
+              - checkbox "Select Budget tables"
+            - rowheader "Budget tables"
+            - cell "Numbers"
+            - cell "Blocked"
+            - cell "10"
+            - cell "1"
+            - cell "Oriel"
+            - cell "Actions for Budget tables":
+              - button "Actions for Budget tables"
+          - row "Reorder Delivery schedule Select Delivery schedule Delivery schedule Numbers In progress 5 3 Oriel Actions for Delivery schedule":
+            - cell "Reorder Delivery schedule":
+              - button "Reorder Delivery schedule"
+            - cell "Select Delivery schedule":
+              - checkbox "Select Delivery schedule"
+            - rowheader "Delivery schedule"
+            - cell "Numbers"
+            - cell "In progress"
+            - cell "5"
+            - cell "3"
+            - cell "Oriel"
+            - cell "Actions for Delivery schedule":
+              - button "Actions for Delivery schedule"
+          - row "Reorder Risks and answers Select Risks and answers Risks and answers Writing Blocked 7 0 Quill Actions for Risks and answers":
+            - cell "Reorder Risks and answers":
+              - button "Reorder Risks and answers"
+            - cell "Select Risks and answers":
+              - checkbox "Select Risks and answers"
+            - rowheader "Risks and answers"
+            - cell "Writing"
+            - cell "Blocked"
+            - cell "7"
+            - cell "0"
+            - cell "Quill"
+            - cell "Actions for Risks and answers":
+              - button "Actions for Risks and answers"
+          - row "Reorder People and roles Select People and roles People and roles Writing In progress 3 1 Quill Actions for People and roles":
+            - cell "Reorder People and roles":
+              - button "Reorder People and roles"
+            - cell "Select People and roles":
+              - checkbox "Select People and roles"
+            - rowheader "People and roles"
+            - cell "Writing"
+            - cell "In progress"
+            - cell "3"
+            - cell "1"
+            - cell "Quill"
+            - cell "Actions for People and roles":
+              - button "Actions for People and roles"
+          - row "Reorder Annex of drawings Select Annex of drawings Annex of drawings Attachments Blocked 12 2 Quill Actions for Annex of drawings":
+            - cell "Reorder Annex of drawings":
+              - button "Reorder Annex of drawings"
+            - cell "Select Annex of drawings":
+              - checkbox "Select Annex of drawings"
+            - rowheader "Annex of drawings"
+            - cell "Attachments"
+            - cell "Blocked"
+            - cell "12"
+            - cell "2"
+            - cell "Quill"
+            - cell "Actions for Annex of drawings":
+              - button "Actions for Annex of drawings"
+  - status: 0 of 9 rows ticked.
+- region "States":
+  - heading "States" [level=2]
+  - paragraph: "Every look of the table, held still and named. The live screen above is the real thing: choose a tab, tick rows, drag a handle or press Up and Down on it, open Columns or a row's menu."
+  - list:
+    - listitem:
+      - heading "Row under the pointer" [level=3]
+      - paragraph: A faint lighter band across the row; a touch screen shows none of it.
+    - listitem:
+      - heading "Row ticked" [level=3]
+      - paragraph: A white box with a tick and a stronger band, so that the choice is more than a shade.
+    - listitem:
+      - heading "Header box, some ticked" [level=3]
+      - paragraph: A dash in the header box while some rows of the tab are ticked, a tick when all are.
+    - listitem:
+      - heading "Keyboard focus on a box" [level=3]
+      - paragraph: A white ring round the box, drawn at once.
+    - listitem:
+      - heading "Row being dragged" [level=3]
+      - paragraph: The row is lifted with a shadow and a lighter ground, and the rows under it make way as it passes.
+    - listitem:
+      - heading "Status pills" [level=3]
+      - paragraph: "Three statuses, each a drawing and its words on its own ground: in progress, blocked and done."

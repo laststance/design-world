@@ -1,0 +1,14 @@
+{
+  "id": "holy-grail-layout--docs-three-column",
+  "entry": "holy-grail-layout",
+  "title": "Docs page with tree, article and outline",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A docs page gives three jobs to three columns: the tree shows where the page is in the whole manual, the middle is an article at reading width with callouts of two weights, and the outline lists only this page's headings and follows the scroll.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "holy-grail-layout/DocsThreeColumn.tsx",
+  "sourceHash": "4dff2d3235a8af1d4929053bfcfb4abbe6620a309b188c2d4de265cf0ca52ac9"
+}

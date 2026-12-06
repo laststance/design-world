@@ -314,44 +314,50 @@ test('Copy code is off and takes no Tab stop until Make a code fills the field, 
   expect(await clipboardText(page)).toBe('SPR-4821')
 })
 
-test('a tap on the icon copy button copies the command, and the target is at least 44 by 44 px', async ({
-  baseURL,
-}) => {
-  // Arrange
-  const phone = await openOnPhone(baseURL, COPY_PAGE)
-  const { page } = phone
-  const button = page.getByRole('button', { name: 'Copy install command' })
+test(
+  'a tap on the icon copy button copies the command, and the target is at least 44 by 44 px',
+  { tag: '@chromium' },
+  async ({ baseURL }) => {
+    // Arrange
+    const phone = await openOnPhone(baseURL, COPY_PAGE)
+    const { page } = phone
+    const button = page.getByRole('button', { name: 'Copy install command' })
 
-  // Act
-  const box = await button.boundingBox()
-  await button.tap()
+    // Act
+    const box = await button.boundingBox()
+    await button.tap()
 
-  // Assert
-  expect(box?.width).toBeGreaterThanOrEqual(44)
-  expect(box?.height).toBeGreaterThanOrEqual(44)
-  await expect(button).toHaveAttribute('data-phase', 'copied')
-  expect(await clipboardText(page)).toBe(INSTALL_COMMAND)
-  await phone.close()
-})
+    // Assert
+    expect(box?.width).toBeGreaterThanOrEqual(44)
+    expect(box?.height).toBeGreaterThanOrEqual(44)
+    await expect(button).toHaveAttribute('data-phase', 'copied')
+    expect(await clipboardText(page)).toBe(INSTALL_COMMAND)
+    await phone.close()
+  },
+)
 
-test('a tap on the switch makes a tap on a copy button fail on a phone', async ({
-  baseURL,
-}) => {
-  // Arrange
-  const phone = await openOnPhone(baseURL, COPY_PAGE)
-  const { page } = phone
+test(
+  'a tap on the switch makes a tap on a copy button fail on a phone',
+  { tag: '@chromium' },
+  async ({ baseURL }) => {
+    // Arrange
+    const phone = await openOnPhone(baseURL, COPY_PAGE)
+    const { page } = phone
 
-  // Act
-  await page.getByRole('switch').tap()
-  await page
-    .getByRole('region', { name: 'Link field, button with words' })
-    .getByRole('button')
-    .tap()
+    // Act
+    await page.getByRole('switch').tap()
+    await page
+      .getByRole('region', { name: 'Link field, button with words' })
+      .getByRole('button')
+      .tap()
 
-  // Assert
-  await expect(page.getByRole('button', { name: 'Copy failed' })).toBeVisible()
-  await phone.close()
-})
+    // Assert
+    await expect(
+      page.getByRole('button', { name: 'Copy failed' }),
+    ).toBeVisible()
+    await phone.close()
+  },
+)
 
 test('the members of a button group keep a Tab stop each, in order', async ({
   page,

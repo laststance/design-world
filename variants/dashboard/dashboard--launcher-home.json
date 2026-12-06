@@ -1,0 +1,14 @@
+{
+  "id": "dashboard--launcher-home",
+  "entry": "dashboard",
+  "title": "Launcher-style home",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "An app's home that behaves as a launcher: a banner with two actions on top, the user's recent apps as cards with a star and a full-width Open button, then recent files and projects side by side, all under a left navigation whose rows carry counts and open in place.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "dashboard/LauncherHome.tsx",
+  "sourceHash": "e0a149e8ade88b3eb89913d9d6f47faf642c99cb310106f1f7b525b656d742db"
+}

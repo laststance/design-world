@@ -1,0 +1,64 @@
+- navigation "Workspace":
+  - button "Brindle Labs Team plan"
+  - paragraph: Platform
+  - list "Platform":
+    - listitem:
+      - button "Pipelines" [expanded]
+      - list:
+        - listitem:
+          - link "Runs":
+            - /url: "#runs"
+        - listitem:
+          - link "Schedules":
+            - /url: "#schedules"
+        - listitem:
+          - link "Settings":
+            - /url: "#pipeline-settings"
+    - listitem:
+      - button "Registry"
+    - listitem:
+      - button "Guides"
+    - listitem:
+      - button "Workspace"
+  - paragraph: Projects
+  - list "Projects":
+    - listitem:
+      - link "Harbour redesign":
+        - /url: "#harbour"
+    - listitem:
+      - link "Quarterly review":
+        - /url: "#quarterly"
+    - listitem:
+      - link "Field trips":
+        - /url: "#field-trips"
+- main:
+  - button "Hide sidebar" [expanded]
+  - navigation "Breadcrumb":
+    - list:
+      - listitem:
+        - button "Pipelines"
+      - listitem: Schedules
+  - heading "Schedules" [level=1]
+  - status: Showing Schedules under Pipelines.
+- region "States":
+  - heading "States" [level=2]
+  - paragraph: "Every look of the sidebar, held still and named. The live screen above is the real thing: press a group, choose a page, hide the sidebar or open the switcher."
+  - list:
+    - listitem:
+      - heading "Group folded" [level=3]
+      - paragraph: A right chevron, and none of the group's pages in view.
+    - listitem:
+      - heading "Group open" [level=3]
+      - paragraph: A down chevron, and the pages in place under the row on a thin guide line.
+    - listitem:
+      - heading "Current page" [level=3]
+      - paragraph: A lighter ground, heavier white words and a bar at the start, so that colour is not the only mark.
+    - listitem:
+      - heading "Row under the pointer" [level=3]
+      - paragraph: A lighter ground on the row; a touch screen shows none of it.
+    - listitem:
+      - heading "Keyboard focus" [level=3]
+      - paragraph: A white ring round the row, drawn at once.
+    - listitem:
+      - heading "Sidebar hidden" [level=3]
+      - paragraph: The toggle and the breadcrumb stay, and the page takes the whole width.

@@ -61,7 +61,7 @@ test('"Not the same as" on the Drawer page names Modal with the difference, and 
   ).toBeVisible()
 })
 
-test('the Drawer page lists its three variants below the first screen, in its order, with their credit and reason', async ({
+test('the Drawer page lists its four variants below the first screen, in its order, with their credit and reason', async ({
   page,
 }) => {
   // Arrange
@@ -76,6 +76,7 @@ test('the Drawer page lists its three variants below the first screen, in its or
     'Overlay',
     'Push',
     'Inline',
+    'Secondary drawer on an edge handle',
   ])
   await expect(
     variants.getByText(
@@ -102,6 +103,7 @@ test('each row of the Variants section links the Drawer page on that variant', a
     '/atlas/components/drawer?variant=drawer--overlay',
     '/atlas/components/drawer?variant=drawer--push',
     '/atlas/components/drawer?variant=drawer--inline',
+    '/atlas/components/drawer?variant=drawer--edge-handle',
   ])
 })
 
