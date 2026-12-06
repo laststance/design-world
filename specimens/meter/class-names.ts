@@ -21,9 +21,13 @@ export const VALUE_CLASS = 'font-mono text-neutral-50 tabular-nums'
 export const TRACK_CLASS =
   'relative h-3 w-full overflow-hidden rounded-full bg-white/15'
 
-/** The filled part of the track. Its colour follows the region the value is in. */
+/**
+ * The filled part of the track. Its colour follows the region the value is in, at once, so that the fill, the chip and
+ * the dot change together. Its width stands on the value while the slider is held; it eases (200 ms, under
+ * `no-preference`) only to the jump of a button, which the specimen marks `data-eased`.
+ */
 export const INDICATOR_CLASS =
-  'h-full rounded-full data-[region=even-less-good]:bg-rose-400 data-[region=optimum]:bg-emerald-400 data-[region=suboptimal]:bg-amber-300 motion-safe:transition-[width,background-color] motion-safe:duration-200'
+  'h-full rounded-full data-[region=even-less-good]:bg-rose-400 data-[region=optimum]:bg-emerald-400 data-[region=suboptimal]:bg-amber-300 data-eased:motion-safe:transition-[width] data-eased:motion-safe:duration-200'
 
 /** The thin lines on the track that mark where the low and the high part of the range end. */
 export const TICK_CLASS = 'absolute inset-y-0 w-0.5 bg-neutral-950'

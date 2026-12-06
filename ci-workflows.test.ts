@@ -1338,12 +1338,14 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     ipad: '/@chromium|@desktop/u',
   })
   expect(taggedIn).toEqual({
+    'accordion-meter-menu-bar.spec.ts': ['@desktop', '@desktop', '@desktop'],
     'advanced-search.spec.ts': ['@desktop', '@desktop'],
     'access-key.spec.ts': Array.from({ length: 8 }, () => '@desktop'),
     'activity-feed.spec.ts': Array.from({ length: 6 }, () => '@desktop'),
     'aesthetic-usability.spec.ts': Array.from({ length: 3 }, () => '@desktop'),
     'anticipation.spec.ts': ['@desktop'],
     'app-icons.spec.ts': Array.from({ length: 5 }, () => '@desktop'),
+    'applied-filters.spec.ts': ['@desktop', '@desktop'],
     'data-grid.spec.ts': ['@desktop', '@chromium'],
     'data-table.spec.ts': ['@desktop'],
     'entry-decisions.spec.ts': ['@desktop'],
