@@ -23,6 +23,16 @@ describedAs:
   - slanting a fade slightly so the hard edges are less obvious
   - dimming layer whose gentle fade shows hard lines on a cheap laptop
   - gentle blend across a wide area runs out of distinct values
+  - visible steps in a smooth sky or gradient
+  - eight-bit limit on dark backgrounds
+  - dithering to hide stripes
+  - posterised look in a photo
+  - jpeg or video compression making bands
+  - hdr and ten-bit as fixes
+  - noise overlay trick
+  - contours in a vignette
+  - large soft gradient looking ringed
+  - too few shades between two close colours
 describedAsJa:
   - 'なめらかなはずのぼかしに、暗い空や暗い背景などで見える段々や縞'
   - 'ゆるやかな坂ではなく、棚田のように見えてしまうグラデーション'
@@ -34,6 +44,16 @@ describedAsJa:
   - 色の変化をほんの少し斜めに傾けると、境目が目立たなくなる小技
   - 安いノートパソコンで見ると、半透明の暗幕に何本もの線が走って見える
   - 表示できる色の段数が足りなくて、広い面の淡い変化が途切れてしまう
+  - なめらかな空やグラデーションに見える段
+  - 暗い背景での8ビットの限界
+  - 縞を隠すディザ
+  - 写真の階調が飛んだ見え方
+  - 帯を作るJPEGや動画の圧縮
+  - 解決としてのHDRと10ビット
+  - ノイズを重ねる小技
+  - ビネットの輪郭
+  - 輪ができたように見える大きなやわらかいグラデーション
+  - 近い二色の間の色が少なすぎる
 notTheSameAs:
   - entry: linear-gradient
     difference: 'the fill that can band, where banding is the fault of having too few steps to show it smoothly'
@@ -42,7 +62,7 @@ notTheSameAs:
 usedFor: 'Designers and developers meet banding in dark hero backgrounds, full-page overlays, blurred backdrops, mesh gradients and photographs of skies, wherever a shallow transition covers a lot of room. The fix is dithering, which adds fine noise so that neighbouring pixels fall on both sides of each step, helped by a slight drift of hue. Judge it on more than one display.'
 checks:
   - 'A shallow gradient over a large area is checked for stripes on more than one display and in a compressed export.'
-  - 'Banding is fixed with grain or dithering and not with a blur, which only smears the same stripes.'
+  - 'Banding is fixed with grain or dithering and not with a blur, which only smears the same stripes, and the grain averages to zero so that the area is as light as it was.'
   - 'A gradient that bands is given more values to spend, for example by a small drift of hue or a wider blending space.'
   - 'Where perfectly horizontal edges give the stripes away, the gradient is rotated a few degrees off the pixel grid.'
   - 'A screenshot is not taken as proof either way, because it can add or hide bands that the live page does not have.'
@@ -140,6 +160,32 @@ search:
     - runs
     - distinct
     - values
+    - eight-bit
+    - limit
+    - backgrounds
+    - dithering
+    - hide
+    - posterised
+    - jpeg
+    - video
+    - compression
+    - making
+    - bands
+    - hdr
+    - ten-bit
+    - fixes
+    - overlay
+    - trick
+    - contours
+    - vignette
+    - large
+    - looking
+    - ringed
+    - too
+    - few
+    - two
+    - close
+    - colours
     - なめらかなはずのぼかしに、暗い空や暗い背景などで見える段々や縞
     - ゆるやかな坂ではなく、棚田のように見えてしまうグラデーション
     - 控えめな暗い背景が、あるモニターでは普通なのに別のモニターでは縞に見える理由
@@ -150,6 +196,16 @@ search:
     - 色の変化をほんの少し斜めに傾けると、境目が目立たなくなる小技
     - 安いノートパソコンで見ると、半透明の暗幕に何本もの線が走って見える
     - 表示できる色の段数が足りなくて、広い面の淡い変化が途切れてしまう
+    - なめらかな空やグラデーションに見える段
+    - 暗い背景での8ビットの限界
+    - 縞を隠すディザ
+    - 写真の階調が飛んだ見え方
+    - 帯を作るJPEGや動画の圧縮
+    - 解決としてのHDRと10ビット
+    - ノイズを重ねる小技
+    - ビネットの輪郭
+    - 輪ができたように見える大きなやわらかいグラデーション
+    - 近い二色の間の色が少なすぎる
 ---
 
 <EntryPage />

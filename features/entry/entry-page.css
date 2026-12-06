@@ -405,6 +405,11 @@
   pointer-events: auto;
 }
 
+/* The bar has one layout for every entry, by the stage's width and never by the number of tabs. From a stage 640px wide
+   (the width where the entry page already sets Used for beside the checks) it is one row: the tabs at the left, which
+   shrink and scroll in their own track, and the two tools at the right. Under it the tools stand in a row of their own
+   under the tabs, at the left. A bar whose tools stood beside the tabs while they fit and under them when they did not
+   moved the stage's start by 76px from one entry to the next. */
 [data-entry-page] .stage-bar {
   display: flex;
   flex-wrap: wrap;
@@ -413,25 +418,56 @@
   gap: var(--space-8);
 }
 
-/* The variant switch: a segmented control. The selected segment's look comes from the rules that follow the
-   address (EntryFirstScreen.astro), so it is right from the first paint. Tabs that do not fit the stage (a phone, with
-   three tabs or one long name) stay in one row, which scrolls sideways inside the track: a bar of any number of rows
+/* Under a stage 640px wide the tools take a row of their own under the tabs; from it they keep their size at the right. */
+[data-entry-page] .stage-tools {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+@container entry-stage (width >= 640px) {
+  [data-entry-page] .stage-bar {
+    flex-wrap: nowrap;
+  }
+
+  [data-entry-page] .stage-tools {
+    flex: none;
+  }
+}
+
+/* The variant switch: a segmented control, a capsule that holds the track of tabs and, over its ends, the steps that
+   say tabs lie out of sight. The capsule has the ground, so that a tab that fades at an end fades into it. */
+[data-entry-page] .stage-tabs-frame {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  border-radius: var(--r-pill);
+  background: var(--s3);
+}
+
+/* The track: the selected segment's look comes from the rules that follow the address (EntryFirstScreen.astro), so it
+   is right from the first paint. Tabs that do not fit the stage (a phone, with three tabs or one long name; a stage
+   beside its tools, with six) stay in one row, which scrolls sideways inside the track: a bar of any number of rows
    would push the stage's view down the phone's first screen, and a round track holding two rows is a capsule. The tabs
    keep their order, their height and their keys. */
 [data-entry-page] .stage-tabs {
   display: inline-flex;
+  min-width: 0;
   max-width: 100%;
   gap: var(--space-2);
   padding: var(--space-4);
   overflow-x: auto;
-  border-radius: var(--r-pill);
-  background: var(--s3);
+  border-radius: inherit;
   /* The mark slides behind every tab's word, also another tab's: the list is what it is stacked in, not its own tab */
   isolation: isolate;
   /* A swipe along the row scrolls the row and never the page behind it; the room is for a focus mark to stay whole */
   overscroll-behavior-x: contain;
-  scroll-padding-inline: var(--space-32);
-  /* The sign that the row scrolls is the fade below, not a scrollbar inside a track as high as a tab */
+  /* The room a step takes: a tab brought into view stops short of it (`TAB_REVEAL_MARGIN_PX`) */
+  scroll-padding-inline: var(--space-56);
+  /* The sign that the row scrolls is the step and the fade below, not a scrollbar inside a track as high as a tab */
   scrollbar-width: none;
 }
 
@@ -439,32 +475,83 @@
   display: none;
 }
 
-/* The sign that more tabs lie beyond an edge: the row fades out there, as far as the margin that a tab brought into
-   view keeps (`TAB_REVEAL_MARGIN_PX`). `useScrollingTabs` marks each side that holds more. */
-[data-entry-page] .stage-tabs[data-more-after] {
-  mask-image: linear-gradient(
-    to right,
-    var(--bg) calc(100% - var(--space-32)),
-    transparent
-  );
+/* The sign that more tabs lie beyond an edge: the row fades into the capsule's ground there, over as much as a tab that
+   is brought into view keeps clear, and a step stands over the end. Both are drawn while `useScrollingTabs` marks the
+   side (`data-more-before`, `data-more-after`), the fade as a picture that takes no press. */
+[data-entry-page] .stage-tabs-frame::before,
+[data-entry-page] .stage-tabs-frame::after {
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  width: var(--space-56);
+  border-radius: inherit;
+  content: '';
+  opacity: 0;
+  pointer-events: none;
 }
 
-[data-entry-page] .stage-tabs[data-more-before] {
-  mask-image: linear-gradient(
-    to left,
-    var(--bg) calc(100% - var(--space-32)),
-    transparent
-  );
+[data-entry-page] .stage-tabs-frame::before {
+  inset-inline-start: 0;
+  background: linear-gradient(to left, transparent, var(--s3) var(--space-24));
 }
 
-[data-entry-page] .stage-tabs[data-more-before][data-more-after] {
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    var(--bg) var(--space-32),
-    var(--bg) calc(100% - var(--space-32)),
-    transparent
-  );
+[data-entry-page] .stage-tabs-frame::after {
+  inset-inline-end: 0;
+  background: linear-gradient(to right, transparent, var(--s3) var(--space-24));
+}
+
+[data-entry-page]
+  .stage-tabs-frame:has(> .stage-tabs[data-more-before])::before,
+[data-entry-page] .stage-tabs-frame:has(> .stage-tabs[data-more-after])::after {
+  opacity: 1;
+}
+
+/* A step: a small pill with the number of tabs out of sight on its side and a chevron towards them, inside the capsule
+   over the track's end. It is as high as a tab and, under a mouse, pressed over the track's 4px above and below it too
+   (40px); on a touch screen it is the 44px of every pill, and as wide. It is out of sight, out of the tab order and out
+   of the accessibility tree while its side holds nothing. */
+.entry-page[data-entry-page] .stage-tabs-step {
+  position: absolute;
+  z-index: 2;
+  top: var(--space-4);
+  height: calc(var(--hit-mouse) - 2 * var(--space-4));
+  min-width: calc(var(--hit-mouse) - 2 * var(--space-4));
+  gap: var(--space-4);
+  padding: 0 var(--space-8);
+  opacity: 0;
+  visibility: hidden;
+}
+
+.entry-page[data-entry-page] .stage-tabs-step[data-tab-step='before'] {
+  inset-inline-start: var(--space-4);
+}
+
+.entry-page[data-entry-page] .stage-tabs-step[data-tab-step='after'] {
+  inset-inline-end: var(--space-4);
+}
+
+[data-entry-page]
+  .stage-tabs-frame:has(> .stage-tabs[data-more-before])
+  > .stage-tabs-step[data-tab-step='before'],
+[data-entry-page]
+  .stage-tabs-frame:has(> .stage-tabs[data-more-after])
+  > .stage-tabs-step[data-tab-step='after'] {
+  opacity: 1;
+  visibility: visible;
+}
+
+@media not (any-pointer: coarse) {
+  [data-entry-page] .stage-tabs-step::after {
+    position: absolute;
+    inset: calc(-1 * var(--space-4));
+    content: '';
+  }
+}
+
+@media (any-pointer: coarse) {
+  .entry-page[data-entry-page] .stage-tabs-step {
+    min-width: 44px;
+  }
 }
 
 /* A tab is a pill with no ground of its own: the mark behind the selected one is its ground. */
@@ -507,13 +594,6 @@
   color: var(--fg);
   font-size: var(--type-ui);
   font-weight: 500;
-}
-
-[data-entry-page] .stage-tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-8);
 }
 
 /* The stage's dark pills (its tools, Play, Try again and the label of "Operate the specimen") sit a little closer
@@ -626,14 +706,73 @@
 
 /* The view is a part of the specimen while more of it lies below (`data-more-below`, set once the frame is ready): it
    fades into its own ground at its lower edge, as a window onto something taller does. The fade is a picture over the
-   frame and under the buttons (they stand at `z-index: 1`), and takes no press. */
-[data-entry-page] .stage-view[data-more-below]::after {
+   frame and under the buttons (they stand at `z-index: 1`), and takes no press. It is always there and shown by its
+   opacity, so that it can ease in and out. */
+[data-entry-page] .stage-view::after {
   position: absolute;
   inset: auto 0 0;
   height: var(--space-64);
-  background: linear-gradient(to bottom, transparent, var(--s2));
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--s2) calc(100% - var(--space-24))
+  );
   content: '';
+  opacity: 0;
   pointer-events: none;
+}
+
+[data-entry-page] .stage-view[data-more-below]::after {
+  opacity: 1;
+}
+
+/* What the cut says: how to see the rest. A press on the stage lets the reader in, and a wheel over it scrolls the page
+   until then. The words and a chevron stand at the foot of the fade, in its opaque lowest 24px and over it, the same
+   for every specimen, a picture that takes no press (a screen reader has it as the description of "Operate the
+   specimen"). It gives its place to that label where the label shows at the same place (under a pointer, and on the
+   keyboard's focus), and is gone once the reader is inside and under the accessibility tree. */
+[data-entry-page] .stage-more {
+  position: absolute;
+  inset: auto 0 var(--space-8);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  color: var(--fg-2);
+  font-size: var(--type-label);
+  font-weight: 500;
+  line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+[data-entry-page]
+  .stage-view[data-more-below]:not([data-entered], [data-tree])
+  .stage-more {
+  opacity: 1;
+  visibility: visible;
+}
+
+@media not (any-pointer: coarse) {
+  [data-entry-page]
+    .stage-view[data-more-below]
+    .stage-operate:focus-visible
+    ~ .stage-more {
+    opacity: 0;
+  }
+}
+
+@media (hover: hover) {
+  @media not (any-pointer: coarse) {
+    [data-entry-page]
+      .stage-view[data-more-below]
+      .stage-operate:hover
+      ~ .stage-more {
+      opacity: 0;
+    }
+  }
 }
 
 /* The lens: the committed accessibility tree replaces the picture. */
@@ -932,6 +1071,36 @@
   [data-entry-page] .stage-operate .stage-pill {
     transition:
       opacity var(--dur-hint) ease-out,
+      scale var(--dur-hint) var(--ease-out);
+  }
+
+  /* The fade at the view's lower edge eases in as the running specimen fades in over its still (the same time), and
+     out when the reader has scrolled to its end. Its words come and go over the time of the label that takes their
+     place. Under reduced motion both are states, which a change shows at once. */
+  [data-entry-page] .stage-view::after {
+    transition: opacity var(--dur-fade) ease-out;
+  }
+
+  [data-entry-page] .stage-more {
+    transition:
+      opacity var(--dur-hint) ease-out,
+      visibility var(--dur-hint);
+  }
+
+  /* The tab track's fades and its steps ease in and out as the track scrolls past the point where a side holds tabs
+     out of sight. A step keeps the shade and the ease of every control (theme.css) beside its opacity. */
+  [data-entry-page] .stage-tabs-frame::before,
+  [data-entry-page] .stage-tabs-frame::after {
+    transition: opacity var(--dur-hint) ease-out;
+  }
+
+  .entry-page[data-entry-page] .stage-tabs-step {
+    transition:
+      opacity var(--dur-hint) ease-out,
+      visibility var(--dur-hint),
+      background-color var(--dur-hint) ease-out,
+      color var(--dur-hint) ease-out,
+      filter var(--dur-hint) ease-out,
       scale var(--dur-hint) var(--ease-out);
   }
 

@@ -19,6 +19,16 @@ describedAs:
   - attribute pointing a field at the id of the chosen suggestion
   - highlighted suggestion invisible to blind users because focus never moved there
   - type-ahead dropdown keeping the highlighted entry visible while arrows are pressed
+  - arrow keys move a highlight inside a dropdown that is attached to a text box
+  - the highlighted option is read out although focus is in the input
+  - autocomplete menu you can steer without taking your hands off the typing
+  - pointing from one element to another by its id
+  - how a grid of choices stays navigable while a field keeps the caret
+  - selection moves around but the tab key has not moved anywhere
+  - wiring up a search suggestion popup for blind users
+  - attribute set again every time the highlight changes
+  - the keyboard hint that tells assistive tools which choice is current
+  - mouse hover and arrow keys both highlighting a result list item
 describedAsJa:
   - '入力欄にカーソルを残したまま、候補のどれが選ばれているかを示す仕組み'
   - '文字を打ち続けながら、矢印キーで候補を上下に選べるしくみ'
@@ -30,6 +40,15 @@ describedAsJa:
   - 候補の項目には実際のフォーカスがないのに、読み上げでは選択中と伝わる理由
   - 見えている強調表示を自前で描き、スクロールで見える位置に出す必要がある実装
   - 別の要素のidを指す属性で、いま選んでいる候補を支援技術に教える方法
+  - 入力欄にキャレットがあるまま、下の選択肢を矢印で選ぶ方法
+  - 入力欄の下に出る予測変換のような一覧を支援技術にも伝える
+  - 選択中の候補が変わるたびに書き換える属性
+  - 別の要素をidで指して、いま選ばれている項目を示す書き方
+  - タブキーは動いていないのに、選択だけが動いている状態
+  - 検索窓の候補ポップアップを目の見えない人にも使えるようにする
+  - 手を休めずに文字を打ち続けられる候補選択
+  - リストボックスの中身をキーボードだけで巡る仕組み
+  - 見た目の強調と読み上げが食い違ってしまう候補一覧
 notTheSameAs:
   - entry: combobox
     difference: 'the widget a text field and its list make together; active descendant is one way that widget keeps the focus in the field'
@@ -145,6 +164,49 @@ search:
     - entry
     - visible
     - pressed
+    - inside
+    - attached
+    - option
+    - read
+    - although
+    - autocomplete
+    - menu
+    - steer
+    - taking
+    - your
+    - hands
+    - element
+    - another
+    - grid
+    - choices
+    - navigable
+    - caret
+    - selection
+    - moves
+    - around
+    - tab
+    - key
+    - has
+    - anywhere
+    - wiring
+    - popup
+    - set
+    - again
+    - every
+    - time
+    - changes
+    - keyboard
+    - hint
+    - tells
+    - assistive
+    - tools
+    - choice
+    - current
+    - mouse
+    - hover
+    - both
+    - highlighting
+    - result
     - 入力欄にカーソルを残したまま、候補のどれが選ばれているかを示す仕組み
     - 文字を打ち続けながら、矢印キーで候補を上下に選べるしくみ
     - 入力欄から出ていないのに、候補の一つが光っている状態
@@ -155,6 +217,15 @@ search:
     - 候補の項目には実際のフォーカスがないのに、読み上げでは選択中と伝わる理由
     - 見えている強調表示を自前で描き、スクロールで見える位置に出す必要がある実装
     - 別の要素のidを指す属性で、いま選んでいる候補を支援技術に教える方法
+    - 入力欄にキャレットがあるまま、下の選択肢を矢印で選ぶ方法
+    - 入力欄の下に出る予測変換のような一覧を支援技術にも伝える
+    - 選択中の候補が変わるたびに書き換える属性
+    - 別の要素をidで指して、いま選ばれている項目を示す書き方
+    - タブキーは動いていないのに、選択だけが動いている状態
+    - 検索窓の候補ポップアップを目の見えない人にも使えるようにする
+    - 手を休めずに文字を打ち続けられる候補選択
+    - リストボックスの中身をキーボードだけで巡る仕組み
+    - 見た目の強調と読み上げが食い違ってしまう候補一覧
 ---
 
 <EntryPage />

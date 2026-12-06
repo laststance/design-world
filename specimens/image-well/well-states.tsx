@@ -331,8 +331,20 @@ export const PRESETS_STATES: readonly NamedState[] = [
     id: 'preset-custom',
     name: 'Custom look',
     description:
-      'Changing the picture or the opacity by hand leaves no preset in use, and the line under the presets says the look is custom.',
-    sample: <p className="text-sm text-neutral-300">Custom look</p>,
+      'The fourth card. Changing the picture or the opacity by hand leaves no preset in use, and this card takes the white border and the picture in use; while a preset is in use it is dashed and empty. It is never pressed.',
+    sample: (
+      <div className="flex w-full items-center gap-3 rounded-lg border border-white bg-white/10 p-2 text-sm text-neutral-100">
+        <span
+          className="block h-12 w-16 rounded"
+          style={{ backgroundImage: SAMPLE_DUNES, backgroundSize: 'cover' }}
+        />
+        <span>
+          Custom look
+          <br />
+          Made by the settings below
+        </span>
+      </div>
+    ),
   },
   ...SHARED_STATES,
 ]

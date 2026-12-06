@@ -293,6 +293,14 @@ field keeps its name, "Search".
   phrase of `describedAsJa` is a sentence. No page shows `namesJa`: the entry page, its Markdown copy and the dialog's
   preview say what they said before. A name is one that a Japanese page holds (its `url` is beside it): a name that is
   made up, a sentence or a name in Latin letters alone is no entry of the list (`DW3401` to `DW3403`).
+- **Phrases.** An entry's `describedAs` and `describedAsJa` hold two to twenty phrases each, the words a person says
+  before the name is known. The first ten are the vague descriptions of someone who does not know the name; each
+  phrase after the tenth brings words that no other field of the entry holds yet: another noun the person calls the
+  thing by, another verb for what it does, the moment one meets it, what one would say to a colleague or type into a
+  search box when the name is gone, in the same voice and, in Japanese, in plain spoken words. A phrase never names
+  another entry's thing as its own and never carries the words of a question of the development set: the writer sees
+  the entry's title, area, description and phrases only. `pnpm keywords:fix` writes the keywords from them. A search
+  miss is first a word that no field of the entry holds, so a miss is answered by a phrase and not by a rule.
 - **Marks.** A mark stands on a whole word that the index matched, in white (`--fg`) on `--line-2` (11.4:1): never on
   a little word of a question ("the", "a", "in", "that"), never on a direction or a joining word the index reads
   ("on", "off", "up", "out", "over", "to", "one", "something", "between", "after"; a word still being typed that
@@ -552,7 +560,8 @@ on the page of its own entry ("Each page loads the code of its own specimen only
   in one on a phone: a Segmented control (Packet size: Small, Medium, Large), a Stepper (How many, 1 to 9), a Slider
   (Water per week), a Switch (Reminders), a Checkbox (Gift note) and a Progress bar ("n of 5 parts tried"). Each part is
   a block: the form's own label at the left, the part's name in the Atlas at the right as a link to its entry (14px, the
-  third grey and underlined, white while the part is the one named), and the control under them.
+  third grey and underlined, white while the part is the one named; a target 40px high and wide with a mouse, 44px with a
+  finger, its words at the end), and the control under them.
 - **Names come from the entries.** A part's name, its one-sentence definition and its address are the entry's
   (`features/home/home-parts-view.ts` reads them from the catalog by entry id); the page writes out only the form's own
   words. A part whose entry is not published is not drawn, the Progress bar is not drawn while no other part is, and with
@@ -715,6 +724,26 @@ characters (`DW1112`).
   scripts, and for an unknown id, the page shows the first variant. Switching keeps the address in step without adding
   history.
 
+### Rows, headings and rings in a specimen
+
+What a specimen's rows, headings and introductions do when the window is narrow or a control is pressed. Held by
+`tests/site/settings.spec.ts`, `dashboard.spec.ts`, `recurring-event.spec.ts`, `bulk-action-bar.spec.ts` and
+`reading-progress.spec.ts`, with the measures of `tests/site/static-specimen-measures.ts`.
+
+- **A row that cuts an item says so.** A row of tabs, chips or segments that does not fit scrolls inside its own box,
+  fades its end edge (with end padding as wide as the fade) and shows one item half seen; a state card that shows "too
+  many" shows that cut.
+- **A heading that is pressed stays under the pointer.** Sections fold open independently, and an opened section changes
+  only what lies below its heading.
+- **A focus ring is never cut by a clipping ancestor.** A control that runs to an `overflow: hidden` edge draws its ring
+  inside it (`outline-offset: -3px`), or the edge has the room.
+- **A specimen's introduction is at most 38rem wide and at least 8px under its title.** A column of tracks ends at one
+  x: the last column of the grid is as wide as its widest label, tabular.
+- **A toolbar that swaps its content keeps its height:** the row is the same height in each of its states at 342, 390,
+  768 and 1280px, and what stands under it moves by at most 1px when something is ticked, ticked more or cleared.
+- **A band that says a page is finished reads the count:** it says "complete" only when every block is read, and
+  otherwise says how many are unread.
+
 ### The stage
 
 - A bar on top: the variants as tabs (Left, Right, Home and End move between them, once while a key is held; with a
@@ -723,6 +752,32 @@ characters (`DW1112`).
   white line under its name, as the top bar marks the current section. Tabs that do not fit the stage's width stay in
   one row that scrolls sideways inside its own track, and never wrap or widen the page ("Text and controls fit a
   phone"). The stage has no caption: the variant's credit and why it was kept are in its row of Variants, once.
+- **A track of tabs that do not fit says that it scrolls, and how far.** Each end of the track that holds tabs out of
+  sight has a step: a small pill in the capsule, over the track's end, with a chevron towards those tabs and their
+  number on it, named after it (`Show 3 later variants`, `Show 1 earlier variant`: the digit is in the name). The number
+  counts the tabs a reader cannot read whole: the one the edge cuts, those past it and those under the step. A step is
+  as high as a tab (32px, with a 40px press through its `::after` under a mouse; 44px each way on a touch screen), and
+  draws only on a side that holds tabs. A press on it takes the row a page on (the first tab out of sight becomes the
+  first clear one), and never switches the stage. The steps follow the tab list in the Tab order, so that a keyboard
+  reader can look at the other tabs without switching the stage (the arrow keys of the tab list select as they move); a
+  step that goes, because the end of the row is reached, hands its focus to the selected tab, so that the focus is never
+  lost to the page. The row fades into the capsule's ground at an end that holds tabs, over `--space-56`, the room a step
+  takes: a tab brought into view stops that far from the edge (`TAB_REVEAL_MARGIN_PX`), and so does the track's
+  `scroll-padding`. A count alone could not be pressed and an arrow alone does not say how far, so the step is both. It
+  stands over the track and takes no width from it: a step that took width as it appeared would change which tabs are out
+  of sight, and flicker at the boundary. A wheel over the track that runs up and down moves it sideways while it can still
+  move that way, so that a mouse with no sideways wheel reaches the tabs; at its ends, for a wheel that runs along the
+  row (the browser moves that by itself) and for a pinch it is the page's, so that a reader is never held by the row.
+  The fades and the steps ease in and out over `--dur-hint`, only under `prefers-reduced-motion: no-preference`; under
+  reduced motion they are states. `tests/site/stage.spec.ts` reads the number against the tabs, a wheel in the middle and
+  at the end, the keyboard through every page of tabs to the end, the 40px and 44px targets and the easing;
+  `features/entry/stage/tab-scroll.test.ts` holds the arithmetic.
+- **The two tools keep one place.** "Accessibility tree" and "Open in a new tab" stand at the bar's right edge, in the
+  tabs' row, from a stage 640px wide (the width where Used for stands beside the checks); the tabs shrink and scroll in
+  what is left. Under 640px they are one row of their own under the tabs, at the left. The rule asks the stage's width
+  and never the number of tabs: a bar that set the tools beside the tabs while they fit and under them when they did not
+  moved the stage's start by 76px from one entry to the next (the review's `pr184-wd-2`: three tabs at the right, six
+  under). `tests/site/stage.spec.ts` stands entries of one, three, six and nine variants at 1280, 768 and 390px.
 - The stage shows the variant's window: 1024 by 576 for web and desktop, 390 by 844 for mobile. Under a fine primary
   pointer (a mouse or a trackpad, also on a laptop with a touch screen) the window is scaled to the stage's width (never
   above 1, never below 0.85) and the stage takes the scaled height; otherwise, and where the stage is narrower than
@@ -743,10 +798,22 @@ characters (`DW1112`).
   window onto something taller does (`data-more-below` on the view). The fade is a picture, over the frame and under the
   buttons, and takes no press. It is gone for a specimen that fits its window (an app screen that scrolls inside itself:
   about one variant in six), once a reader inside has scrolled the specimen to its end, and under the accessibility
-  tree, and it is not drawn before the frame is ready, since the still does not know the specimen's height. A count of
-  what lies below is not used: it is a number that changes with every state of the specimen, set over a picture. Nor is
-  "Operate the specimen" moved to the cut: its place is the stage's keyboard stop and its strip. `tests/site/stage-more-below.spec.ts`
-  holds the mark against the frame's own document at 390, 768 and 1280px, the fade's size, and End and Home inside the
+  tree, and it is not drawn before the frame is ready, since the still does not know the specimen's height. It eases in
+  as the running specimen fades in over its still (`--dur-fade`, the same time) and out when the reader has scrolled to
+  the end, where motion is welcome, and is a state under reduced motion. Its lowest 24px are the ground itself, so that
+  words stand on it. A count of what lies below is not used: it is a number that changes with every state of the
+  specimen, set over a picture. Nor is "Operate the specimen" moved to the cut: its place is the stage's keyboard stop
+  and its strip. What stands at the cut is a sentence that is the same at every state of every specimen: a chevron and
+  "Press the stage to scroll it", in the second grey at the label step, centred 8px above the view's foot, for a wheel
+  over the stage scrolls the page until a press has let the reader in. It is a picture: no press, no focus, no stop of
+  its own, and no screen reader reads it where it stands (`aria-hidden`); it is the description of "Operate the
+  specimen" (`aria-describedby`) while the fade shows, so that the button's name stays what it was. It shows with the
+  fade, gives its place to the label of "Operate the specimen" where that shows at the same place (under a pointer, and
+  on the keyboard's focus), and is gone once the reader is inside, under the accessibility tree, and for a specimen that
+  fits. On a touch screen the label stands in its strip at the top, so the two never meet. A fade that said "more" with
+  nothing to say how to see it was the review's `pr189-wd-1`.
+  `tests/site/stage-more-below.spec.ts` holds the mark against the frame's own document at 390, 768 and 1280px, the
+  fade's size and its easing, the sentence (its place, its description, its one stop), and End and Home inside the
   specimen.
 - From the page the stage is one keyboard stop, "Operate the specimen", preceded by a "Skip the specimen" link, whose
   target (the side column) shows the focus mark when the link takes the reader there; the
@@ -778,6 +845,29 @@ characters (`DW1112`).
   hanging two characters further in than the line's own words, so that nothing is cut and nothing scrolls sideways
   (the box scrolls downwards only, and the keyboard reaches it).
 
+### Sizes, states and words in a specimen
+
+What a specimen draws, names and says agrees with what it is. Held by `tests/site/mui-tokens-pages.spec.ts`,
+`mui-layouts-columns.spec.ts`, `mui-layouts-b.spec.ts` and `specimens/responsive-layout/width-names.test.ts`.
+
+- **A drawn bar, column or frame never leaves its card.** A width that comes from a value is a share of the column
+  (`min()` against it), and the bars keep their proportions, which the words say where a narrow window shrinks the scale.
+- **A control and the state the page names agree.** A frame never draws another count than the checked choice; a box that
+  cannot hold the choice scrolls, as a labelled Tab stop. What a card tells the reader to do names the control that is
+  there: a check box is pressed or ticked, a button is pressed.
+- **A number in a specimen's words that names a measure of the specimen** (a width, a count) equals the measured one;
+  where the window changes the measure, the words change with it, in real text and never a character.
+- **A set of N equal items stands in a count of columns that divides N** (four contrast pairs: one row, two by two, or one
+  column, never three and one).
+- **A disclosure shows whether it is open or closed by a drawn marker** (an inline SVG or a CSS-drawn chevron, never a
+  character) that differs between the two and turns only under `no-preference`; its whole name stays a 44px target.
+- **A box inside a rounded box takes the outer radius minus the distance between their edges** (padding plus border),
+  never under 2px.
+- **In a picture of a state, the part that marks the state stands at 3:1 or more against what it stands on** (it never
+  rests on colour alone), and the picture says its state in a word.
+- **One name per window width across specimens:** `responsive-layout` takes the names of `breakpoints` (phone, tablet,
+  laptop from 1024px, desktop from 1360px), and a unit test reads both.
+
 ### Specimens
 
 - A specimen is a page of its own: no part of the site's frame, Blume's examples theme, React with Base UI and
@@ -804,6 +894,12 @@ characters (`DW1112`).
   specimen with such a stop sets `html { scroll-padding-block: 64px }` in its own style, the 64px every element has, which
   Chromium, Firefox and WebKit all honour. `tests/site/specimen-keyboard.spec.ts` holds it: every stop lies inside the
   window.
+- **A card or a bar fixed over the specimen never covers a control that the keyboard reaches.** A floating card (the
+  scheduler's suggestion, the bulk action bar) lies over the part of the window that scrolls, and a control that the Tab
+  key brought into view under it stands in plain sight and covered. The controls that can come to its place keep room
+  under them when the browser scrolls them into view, as much as the card's height and its distance from the window's
+  foot (`scroll-mb-48`, 12rem, for the 162px card; `scroll-mb-44` for the bulk action bar). `tests/site/specimen-keyboard.spec.ts`
+  holds it ("is not covered").
 - **What scrolls into view never takes away the control that has the focus.** A specimen that loads or changes its
   content when something comes into view (an infinite list's end, a lazy region) lets a control that holds the focus
   decide: the Tab key brings a button at the list's end into view, and a load that started by itself would remove that
@@ -825,12 +921,93 @@ characters (`DW1112`).
   control, never above it, so that the button just pressed is still in its window. Measured as the top of what lies
   below, before and after the press, at 342, 390, 768 and 1280px: `tests/site/access-key.spec.ts`,
   `tests/site/activity-feed.spec.ts` and `tests/site/aesthetic-usability.spec.ts`.
+- **A menu that a press or a gesture opens starts closed over a page of other controls.** A variant whose menu would lie
+  open on arrival over the controls it acts on starts closed (`stillState: "closed"`): the first screen is the page, and
+  the menu is one gesture away and a named state of the key (`app-shortcut--home-screen`, whose menu covered four icon
+  names, and `the-three-dots--overflow-menu`, whose menu covered four "More actions" buttons; 80 of 573 variants arrive
+  open, 23 of them with an overlay, 3 of those a menu). A menu that is the entry's own subject and covers no other
+  control (`menu--edit`) may start open. Measured as the controls whose middle lies under a `role="menu"` on arrival, for
+  every variant that arrives open: `tests/site/review-186-specimens.spec.ts`.
+- **A phone's stage is 342px, not 390px.** The stage of an entry frames a mobile specimen at 342px (390 less the page's
+  sides and the stage's own padding), and the specimen is laid out for that width: nothing runs under a control, no name
+  breaks word by word, and no title of one line wraps. A row that cannot hold its parts at 342px wraps by the width of
+  its own panel (a container query, `specimens/calendar/class-names.ts`) or takes the key to a row of its own
+  (`specimens/virtual-keyboard/class-names.ts`), and a phone's columns are narrower and set in `text-xs`
+  (`specimens/tree-grid/class-names.ts`). Measured at 342px with a touch screen: `tests/site/review-186-specimens.spec.ts`.
+- **A region that scrolls sideways shows that more lies beyond its edge.** A code column cut through a letter says
+  nothing, and a sentence above it is read after the fact. The region fades at each edge that holds more: two sticky
+  edges of no width inside the region, each drawing a gradient to the region's ground, so that neither a scroll bar nor the
+  region's focus ring lies under a fade (a `mask` on the region would clip both). For a reader who allows motion, in a
+  browser that can drive an animation by a scroll (`animation-timeline: scroll(nearest inline)`), the left fade comes in
+  over the first 40px and the right one leaves over the last 40px; elsewhere the right one stays and the left one stays
+  out. The pattern is `specimens/blame-view/file.html` (`.track`, `.edge`). 24 of 573 variants have
+  a sideways region at 390px, none of the other 23 with a sign of this kind: they are listed in issue #249.
+  Measured: `tests/site/review-186-specimens.spec.ts`.
+- **A state change that moves a box is a transition, and what is inside never changes width on the way.** A rail that
+  opens (`specimens/navigation-rail/class-names.ts`) moves the width of its window over 250ms under `no-preference`,
+  and draws each form at its own final width inside it, so that the window uncovers it and nothing is squeezed; it is a
+  CSS transition, so that a press in the middle turns the move round from where it is. Under `reduce` it is one step.
+  A glyph that swaps with a state starts at a quarter of its size, with no opacity and 4px of blur, and settles in 300ms
+  (`specimens/copy-button/copy-icons.tsx`).
+- **A count in a sentence takes its noun in the singular at one.** "1 character", never "1 characters", in the status
+  line, the error line and the note of a paste alike: the sentences of one specimen take their count through one
+  function (`charactersWords` in `specimens/character-counter/counter-model.ts`).
 - **Focus never falls to the page body.** A control that takes itself away or goes inactive when it is pressed (a Close
   that empties a strip) hands the focus to the control that opened the thing, or to the heading that takes its place. A
   control with nothing to do stays on the Tab path as `aria-disabled`, not `disabled`, which would drop the focus.
   Measured as `document.activeElement` after the keyboard press: `tests/site/ten-foot-ui.spec.ts`.
 - Read without scripts, a specimen's page says that the specimen runs only as a script, and shows the variant's still
   in its place once the variant has one; until then it promises no picture.
+- **What a specimen says is what its pixels do** (the review of #187, groups Q and T2). A figure that a specimen states (a
+  colour, a chroma, a hue, a lightness, a distance, a limit, an angle, a count, a height, a ratio, a curve, the markup
+  it prints) is what the painted page has, and the specimen's spec reads it back from what the browser draws (a decoded
+  screenshot, a computed style, `getAnimations()`, a box), never from the source. A figure that is computed comes from
+  code under unit test, and a test holds the literals a static specimen prints to that code's output. The page says how a
+  chosen number was chosen, and a row that cannot paint a number says what it paints instead. What a specimen says an
+  engine does (how a browser paints a colour outside the screen's range) is measured in Chromium, Firefox and WebKit and
+  dated on the page, and what a standard asks is said apart from what the engines do. A comparison of two rows differs
+  in what it compares alone (the same hue, the same lightness). Code a specimen prints is what it shows: copying the
+  printed text paints the same pixels. Proof: `tests/site/chroma-gamut-specimens.spec.ts`,
+  `tests/site/palette-banding-specimens.spec.ts` and `tests/site/glass-scroll-chart-specimens.spec.ts`.
+- **A palette is judged under colour-vision simulation and in greyscale.** A specimen that shows categories states the
+  method of its simulation (Machado, Oliveira and Fernandes 2009, severity 1.0, applied in linear sRGB) and, for normal
+  vision, deuteranopia and protanopia, the least pairwise OKLab distance (times 100; under 2 reads as one colour), and
+  offers each view beside greyscale. The colours are found by a search, never by eye, and every mark carries its name
+  beside it. A claim of equal lightness states the range that the painted bars measure.
+  Proof: `tests/site/palette-banding-specimens.spec.ts`, `lib/palette-search.test.ts`, `lib/colour-vision.test.ts`.
+- **A demonstration of a blur, a grain or a banding is drawn at the size its arithmetic names, over something that
+  shows it.** A panel has a fixed height in pixels and the arithmetic prints it; simulated steps are at least 8px wide
+  and at least 3 of 255 apart in every channel; grain adds noise of mean zero in whole 8-bit levels, so that no
+  engine's rounding moves the level (the mean of the grain panel equals the smooth one within 0.5 of 255); a blur is
+  shown over a backdrop with edges (shapes, stripes or text drawn for the site), where the same panel with the effect on
+  and off differs by at least 20 of 255 a pixel, and the words on it hold 4.5:1 against the brightest pixel behind them.
+  Proof: `tests/site/palette-banding-specimens.spec.ts`, `tests/site/glass-scroll-chart-specimens.spec.ts`.
+- **A state the platform draws or hides is also drawn by the specimen.** A box that overflows shows a cut row and an edge
+  of its own where the platform hides its scrollbar until the reader scrolls, and the page says so; a box with its bar
+  hidden shows neither. A chart's marks are proportional to the figures it names (each bar is its figure's share of one
+  baseline, within 1px), a number a sentence gives (the gridlines left, a count) equals the number painted, and a control
+  that opens and closes shows a drawn mark that differs in shape, not in colour alone. A smooth shape is read at its
+  joints: a curve a label calls smooth is drawn from 60 points or more through a spline, and its spec measures the turn at
+  every joint. A rising sequence of swatches stands in one row or in equal rows, never cut with half of the second row
+  empty. Proof: `tests/site/glass-scroll-chart-specimens.spec.ts`, `tests/site/chroma-gamut-specimens.spec.ts`.
+- **A link that leads inside a specimen does not scroll the page, and a button that does something says it.** The place
+  a link leads to stands in the window's own foot, and no link moves by more than 40px at 342, 390, 768 and 1280; a
+  button that acts changes the words of a `role="status"` line (a static specimen holds the state with a popover that a
+  button opens, no script). A short specimen page keeps its heading and the control just pressed where they are,
+  whatever is chosen (`align-self: start`, or the room of the tallest choice reserved). A code listing is set so that no
+  value breaks inside (`nowrap`), at 342px too. A class name that a Tailwind utility owns (`ring`, `grid`, `container`,
+  `table`) is never a specimen's own. Proof: `tests/site/glass-scroll-chart-specimens.spec.ts`,
+  `tests/site/palette-banding-specimens.spec.ts`, `tests/site/chroma-gamut-specimens.spec.ts`.
+- **A specimen that plays once has a Replay button, and a motion under a second has a Speed choice.** Replay is a button
+  (Enter and Space work, its name never changes) that plays the thing again from its start in one press, and
+  "Four times slower" is a choice that every duration and every caption of the page follows. A caption that names a
+  timing curve names the curve the animation runs, written as CSS writes it (`cubic-bezier(0, 0, 0.2, 1)`, never
+  `ease-out` for another curve), with the length in milliseconds in use; the spec reads the running animation back. A
+  mark that says where a thing is stands where the thing is, within 0.5px, and a thing held at its start stands inside
+  its frame. A swap of two faces (a flip) draws one of its faces in every frame except within 2 degrees of edge-on: a face
+  that arrives is visible from its first frame, a face that leaves stays until the turn is over, `backface-visibility`
+  stops the one pointing away, and no `visibility` change is timed against an angle. A frame that holds nothing while its
+  thing is away names itself with a word and keeps its size. Proof: `tests/site/motion-static-specimens.spec.ts`.
 - A specimen lays out so that no box depends on a machine's own measure. The stills are recorded on one machine and
   compared on another (`tests/site/stills.spec.ts` compares each element's styles, sizes and places exactly, and the
   daily run of CI reads it on a Linux runner: that is the measure of this rule), and a box that a machine measures its
@@ -845,6 +1022,12 @@ characters (`DW1112`).
     `›`, `✓`): the machine draws it in its own face, at its own width. Draw it as an icon
     (`specimens/shared/popup-icons.tsx`). A weight the page does not serve (Geist Mono has 400 and 500) is made by the
     machine as well, at its own width: a box that holds such words has a width of its own.
+  - Geist Mono is set at 12px, 13px or 16px, where the runner's rounding of the face's descent (0.295 em) agrees with the
+    Mac's. At 14px (4.13px of descent) and 15px (4.43px) the descent rounds down, and Blink on Linux then borrows a pixel
+    from the ascent: every line of that size stands a pixel higher than in the still, 6% of the pixels of a page of
+    mono text (the terminal transcript of the Chat bubble). A page of mono text sets its lines at whole pixels too
+    (`line-height: 22px`). `specimens/machine-measures.test.ts` finds a rule that names the face and sets one of these
+    sizes, in a specimen added from 7 December on.
   - An inline `code` (or `strong` in a mono face) in a line of text has a set line height smaller than the line's:
     `leading-4` (16px) in a `leading-5` (20px) line. Where its face stands at a different distance from the baseline
     than the text's and its box is as tall as the line's, the line is a pixel taller on one machine; a box that lies
@@ -961,6 +1144,10 @@ and its classes (`state-key-class-names.ts`).
   by plain classes, not by the pointer, the keyboard or the board.
 - A sample is a picture: `aria-hidden`, with nothing in it that takes focus, so that it is never a Tab stop
   (`tests/site/specimen-keyboard.spec.ts`).
+- A specimen that has states (hover, focus, press, off, open, a chosen item) carries a key that names each of them, and
+  only them: a state it does not have is not in the key (a page with no check box names no check-box state), and the key
+  stands under the stage, not in a sentence (`tests/site/reading-progress.spec.ts`, `bulk-action-bar.spec.ts`,
+  `mui-layouts-b.spec.ts`).
 
 ### Check cards
 
@@ -1310,7 +1497,8 @@ rules stand under `@media not (any-pointer: coarse)`, so that a laptop with a to
   or more), as wide as its words or 40px, over no other target. A heading's own link takes `::before`, since Blume draws its "#"
   with the `::after`. The path above a title, the footer's links, a heading's link and the links of an entry's rows
   (`entry-report`, `entry-source-title`, the name of a variant) are such links. A tab of the stage is 32px in a track of
-  4px that holds it, and its `::after` reaches the track's edge: 40px.
+  4px that holds it, and its `::after` reaches the track's edge: 40px. A step at the end of the track is as high as a
+  tab and 32px wide at the least, and its `::after` reaches 40px each way as well.
 - A control inside a box of the site's own, a filter chip or the field of the search dialog, is a pill or a field of 40px
   as well, and the box shows whole rows of them with a fade, never a row cut ("Search", "Mouse").
 - The sidebar, the page's rail (its contents and actions) and every pill are 40px. The top bar's sections reach the bar's
@@ -1448,10 +1636,10 @@ the movement is; the stage's switch, which a script runs, keeps its own time (24
 
 | Token            | Value    | Use                                                                                                                |
 | ---------------- | -------- | ------------------------------------------------------------------------------------------------------------------ |
-| `--dur-hint`     | `150ms`  | A label that fades in under the pointer or the focus; a control's hover, shade and give; the arrow of an index row |
+| `--dur-hint`     | `150ms`  | A label under the pointer or focus; a control's hover, shade and give; an index row's arrow; the tab track's fades |
 | `--dur-leave`    | `160ms`  | What goes: the page the reader leaves, the menu as it closes                                                       |
 | `--dur-answer`   | `180ms`  | What answers the reader: the menu as it opens, the next page's column fading in                                    |
-| `--dur-fade`     | `200ms`  | The running specimen fading in over its still                                                                      |
+| `--dur-fade`     | `200ms`  | The running specimen fading in over its still, and the stage's lower fade with it                                  |
 | `--dur-switch`   | `240ms`  | The stage's strip moving from one variant to the next                                                              |
 | `--dur-move`     | `480ms`  | What two pages share, moving from its place to its place                                                           |
 | `--dur-arrive`   | `620ms`  | A block of a page rising into place                                                                                |
@@ -1470,6 +1658,15 @@ the movement is; the stage's switch, which a script runs, keeps its own time (24
   itself, or stands still. The pictures lie below the top bar and take no press themselves: the page under them
   does, from the first frame it is there, however slowly a machine draws them (`tests/site/motion.spec.ts` runs a
   change of page at a sixth of the processor's speed, and notes what it cost).
+- **A part that comes and goes with a state eases over a token, and never shows or hides in one frame.** The stage's fades
+  and steps are drawn by a state (a side of the tab track holds tabs, more of the specimen lies below): they are always
+  there and shown by their `opacity`, which goes over `--dur-hint` (the tab track, its steps and the sentence at the cut)
+  or `--dur-fade` (the lower fade), only under `prefers-reduced-motion: no-preference`; a part that is a control keeps
+  `visibility` in step with the opacity (`visibility var(--dur-hint)`), so that it is out of the Tab order and the
+  accessibility tree once it is gone, and in them while it fades. Under reduced motion each is its state with no
+  movement. `style-tokens.test.ts` holds the times and the place of every transition, and `tests/site/stage.spec.ts`
+  and `tests/site/stage-more-below.spec.ts` read that a transition starts where motion is welcome and none where it is
+  not (the review's `pr184-mi-1` and `pr189-mi-1`: the fades switched in one frame).
 - A change of page (`theme.css`, under `no-preference`): the page the reader leaves goes first, upwards, fading in
   160ms; the next page's column fades in behind it (180ms) while its blocks rise 28px into place one after the
   other, 45ms apart, each over 620ms (words that lead into a list come after the heading above them, and its rows

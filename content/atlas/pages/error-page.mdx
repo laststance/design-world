@@ -21,12 +21,32 @@ describedAs:
   - 'a red box with a cross and a sentence that tells me to close the browser and start again'
   - 'a page that says it is taking too long to load, with a few help links under it'
   - 'the dead end I land on when the address does not exist'
+  - what a visitor sees when the request fails
+  - 404 not found screen with a link home
+  - server error 500 explanation
+  - friendly apology and search box
+  - offline screen in a progressive app
+  - broken link landing
+  - maintenance mode screen
+  - status code written for humans
+  - retry button for a timeout
+  - page that replaces the one I wanted
 describedAsJa:
   - 押したページの代わりに「問題が起きました」と出る画面
   - イラストと、ホームに戻るリンクだけが置かれた画面
   - '赤い枠に×印があって、ブラウザを閉じてやり直すよう書いてある画面'
   - 'ページの読み込みに時間がかかっています、と出てサポートへのリンクが並ぶ画面'
   - アドレスが存在しないときに出る行き止まりのページ
+  - 要求が失敗したときに訪問者が見るもの
+  - ホームへのリンクがある404の見つからない画面
+  - サーバーエラー500の説明
+  - 親しみのある謝りと検索ボックス
+  - 進歩的なアプリのオフラインの画面
+  - 壊れたリンクの着地
+  - 保守中の画面
+  - 人のために書いた状態コード
+  - 時間切れのための再試行のボタン
+  - 欲しかったページの代わりに出るページ
 usedFor: 'A site shows this page when an address has nothing behind it, when its server fails or when a request takes too long. It says what happened without blaming the reader, then hands over the shortest way on: a search, a link home, a refresh or a route to support. A tax portal keeps it plain and serious, while a studio site can afford a drawing.'
 checks:
   - The page says in plain words what happened and never blames the reader.
@@ -100,11 +120,46 @@ search:
     - address
     - does
     - exist
+    - what
+    - visitor
+    - sees
+    - request
+    - fails
+    - explanation
+    - friendly
+    - apology
+    - search
+    - offline
+    - progressive
+    - app
+    - broken
+    - landing
+    - maintenance
+    - mode
+    - status
+    - code
+    - written
+    - humans
+    - retry
+    - button
+    - timeout
+    - replaces
+    - wanted
     - 押したページの代わりに「問題が起きました」と出る画面
     - イラストと、ホームに戻るリンクだけが置かれた画面
     - 赤い枠に×印があって、ブラウザを閉じてやり直すよう書いてある画面
     - ページの読み込みに時間がかかっています、と出てサポートへのリンクが並ぶ画面
     - アドレスが存在しないときに出る行き止まりのページ
+    - 要求が失敗したときに訪問者が見るもの
+    - ホームへのリンクがある404の見つからない画面
+    - サーバーエラー500の説明
+    - 親しみのある謝りと検索ボックス
+    - 進歩的なアプリのオフラインの画面
+    - 壊れたリンクの着地
+    - 保守中の画面
+    - 人のために書いた状態コード
+    - 時間切れのための再試行のボタン
+    - 欲しかったページの代わりに出るページ
 ---
 
 <EntryPage />

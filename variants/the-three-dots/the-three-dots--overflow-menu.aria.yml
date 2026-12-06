@@ -4,8 +4,8 @@
   - paragraph: Each row has three dots at its end. Press them, or focus them and press Enter, to open the row's menu. The arrow keys move over the items and Escape closes it. An item that ends in an ellipsis, such as Rename…, will ask for more input before it finishes.
   - paragraph:
     - text: "State:"
-    - strong: Menu open
-  - status: Menu open for Release notes.
+    - strong: Rest
+  - status: Press the three dots of a document to see what you can do with it.
   - text: Dots
   - radiogroup "Dots":
     - radio "Horizontal" [checked]
@@ -20,14 +20,7 @@
       - paragraph: Release notes
       - paragraph: Document · Edited Tuesday
       - text: In review
-      - button "More actions for Release notes" [expanded]
-      - menu "More actions for Release notes":
-        - menuitem "Rename…"
-        - menuitem "Duplicate"
-        - menuitem "Move to…"
-        - menuitem "Publish Offline" [disabled]
-        - separator
-        - menuitem "Delete"
+      - button "More actions for Release notes"
     - listitem:
       - paragraph: Team handbook
       - paragraph: Document · Edited last week

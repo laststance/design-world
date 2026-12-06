@@ -47,8 +47,8 @@ export const PINNED_CHECKBOX_CLASS = {
 export const SAMPLE_CHECKBOX_CLASS =
   'inline-flex size-5 shrink-0 items-center justify-center rounded border text-neutral-950'
 
-/** The mark in a check box: a tick, or a dash for a mixed selection. */
-export const MARK_CLASS = 'text-sm leading-none font-bold'
+/** The mark in a check box: a drawn tick, or a drawn dash for a mixed selection. */
+export const MARK_CLASS = 'inline-flex items-center justify-center'
 
 /** A parcel's status: a word, never a colour alone. */
 export const STATUS_CLASS = 'text-neutral-100'
@@ -61,9 +61,13 @@ export const QUIET_BUTTON_CLASS =
 export const SAMPLE_QUIET_OFF_CLASS =
   'inline-flex h-9 shrink-0 items-center justify-center rounded-md border border-white/10 px-3 text-sm font-medium text-neutral-400'
 
-/** The bar: it floats at the bottom centre of the window, over the end of the page, which keeps room for it. */
+/**
+ * The bar: it floats at the bottom centre of the window, over the end of the page, which keeps room for it. It rises in
+ * and fades in (`starting:`), and sinks out and fades out while it leaves (`data-leaving`, which {@link useBarExit} sets), both
+ * over the same 150 ms and only when motion is allowed.
+ */
 export const BAR_CLASS =
-  'fixed inset-x-0 bottom-4 z-10 mx-auto flex w-[min(36rem,calc(100vw-1.5rem))] flex-wrap items-center gap-2 rounded-xl border border-white/20 bg-neutral-800 p-2 pl-4 shadow-[0_16px_48px_rgb(0_0_0/0.6)] motion-safe:transition-[opacity,translate] motion-safe:duration-150 starting:translate-y-2 starting:opacity-0'
+  'fixed inset-x-0 bottom-4 z-10 mx-auto flex w-[min(36rem,calc(100vw-1.5rem))] flex-wrap items-center gap-2 rounded-xl border border-white/20 bg-neutral-800 p-2 pl-4 shadow-[0_16px_48px_rgb(0_0_0/0.6)] motion-safe:transition-[opacity,translate] motion-safe:duration-150 starting:translate-y-2 starting:opacity-0 data-leaving:translate-y-2 data-leaving:opacity-0'
 
 /** The count in the bar. */
 export const COUNT_CLASS = 'mr-auto text-sm font-semibold text-neutral-50'

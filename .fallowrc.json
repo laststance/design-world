@@ -201,6 +201,8 @@
     "specimens/toast/UndoLinks.tsx",
     "specimens/toggletip/TapTerm.tsx",
     "specimens/offline-indicator/ReconnectOverlay.tsx",
+    "specimens/arc-motion/ArcMotion.tsx",
+    "specimens/bounce/Bounce.tsx",
     "specimens/dark-mode/AutoLightDark.tsx",
     "specimens/express-checkout/WalletFirstModal.tsx",
     "specimens/scheduler/WeekGrid.tsx",

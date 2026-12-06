@@ -58,3 +58,34 @@
       - paragraph: Read the stations in order. A book that stopped early is found by the station before the one that never saw it.
   - text: Lv 3
   - group: Next page
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every look of the boxes, the arrow, the bar and the Next page window, held still and named. The page above is the real thing.
+    - list:
+      - listitem:
+        - heading "Unread" [level=3]
+        - paragraph: "An empty box with a blue edge: the block has earned nothing yet."
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over the box: its edge turns light. A touch screen has no hover."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on the box: a blue ring stands off it, and Space marks the block."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "A button or a finger is down on the box: it turns darker, and gives a little when motion is allowed."
+      - listitem:
+        - heading "Marked" [level=3]
+        - paragraph: A gold box with a tick, and a tag that says what the block gave rises once, only when motion is allowed. Lists and tables give 15, the rest 10.
+      - listitem:
+        - heading "Next block" [level=3]
+        - paragraph: A gold arrow points at the block to read next, and moves down as blocks are marked.
+      - listitem:
+        - heading "EXP bar" [level=3]
+        - paragraph: "One segment for each block, longer for a list or a table: blue when its EXP is earned. The counter says \"35 / 60 EXP\"."
+      - listitem:
+        - heading "Next page, not enough" [level=3]
+        - paragraph: The window says there is no level up yet and how many EXP are still to earn. It never says LEVEL UP.
+      - listitem:
+        - heading "Next page, level up" [level=3]
+        - paragraph: With all 60 EXP earned the window says LEVEL UP and flashes once, only when motion is allowed.

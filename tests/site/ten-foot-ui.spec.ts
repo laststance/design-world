@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
+import { swipe } from './swipe.ts'
 import { pressTab } from './tab-key.ts'
 
 /**
@@ -689,21 +690,22 @@ test.describe('the remote in a 390px phone window, by swipe', () => {
     { tag: '@chromium' },
     async ({ page }) => {
       // protects=a touch reader can look along the screen by hand, as the note under it says; fails_when=the window does not move under a swipe;
-      // no_claim=a swipe in Safari, which this test cannot drive (Chromium's DevTools protocol does the swipe)
+      // no_claim=a swipe in Safari, which this test cannot drive (Chromium's DevTools protocol does the swipe, as touches:
+      // its synthesized scroll gesture scrolled nothing on the CI runner's Linux, `swipe.ts`)
       // Arrange
       await openSpecimen(page, REMOTE)
       const scroller = page.locator('[data-tv-window]')
       const box = await scroller.boundingBox()
-      const client = await page.context().newCDPSession(page)
 
       // Act
-      await client.send('Input.synthesizeScrollGesture', {
-        x: Math.round((box?.x ?? 0) + (box?.width ?? 0) / 2),
-        y: Math.round((box?.y ?? 0) + (box?.height ?? 0) / 2),
-        xDistance: -240,
-        yDistance: 0,
-        gestureSourceType: 'touch',
-      })
+      await swipe(
+        page,
+        {
+          x: Math.round((box?.x ?? 0) + (box?.width ?? 0) / 2),
+          y: Math.round((box?.y ?? 0) + (box?.height ?? 0) / 2),
+        },
+        { x: -240, y: 0 },
+      )
 
       // Assert
       await expect

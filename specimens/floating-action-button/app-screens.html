@@ -139,22 +139,34 @@
       and press on.
     </p>
     <div class="row sts">
-      <a class="fab fixed" href="#o-mail"
-        ><span class="ico" aria-hidden="true"></span
-        ><span class="vh">Normal</span></a
-      >
-      <a class="fab fixed is-hover" href="#o-mail"
-        ><span class="ico" aria-hidden="true"></span
-        ><span class="vh">Hover held on</span></a
-      >
-      <a class="fab fixed is-focus" href="#o-mail"
-        ><span class="ico" aria-hidden="true"></span
-        ><span class="vh">Focus held on</span></a
-      >
-      <a class="fab fixed is-press" href="#o-mail"
-        ><span class="ico" aria-hidden="true"></span
-        ><span class="vh">Press held on</span></a
-      >
+      <figure class="st">
+        <a class="fab fixed" href="#o-mail"
+          ><span class="ico" aria-hidden="true"></span
+          ><span class="vh">Rest</span></a
+        >
+        <figcaption class="cap">Rest</figcaption>
+      </figure>
+      <figure class="st">
+        <a class="fab fixed is-hover" href="#o-mail"
+          ><span class="ico" aria-hidden="true"></span
+          ><span class="vh">Hover held on</span></a
+        >
+        <figcaption class="cap">Hover</figcaption>
+      </figure>
+      <figure class="st">
+        <a class="fab fixed is-focus" href="#o-mail"
+          ><span class="ico" aria-hidden="true"></span
+          ><span class="vh">Focus held on</span></a
+        >
+        <figcaption class="cap">Focus</figcaption>
+      </figure>
+      <figure class="st">
+        <a class="fab fixed is-press" href="#o-mail"
+          ><span class="ico" aria-hidden="true"></span
+          ><span class="vh">Press held on</span></a
+        >
+        <figcaption class="cap">Press</figcaption>
+      </figure>
     </div>
   </section>
 </main>
@@ -556,6 +568,23 @@
   .sp .sts {
     gap: 24px;
     padding: 8px 4px;
+  }
+  .sp .st {
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    min-width: 56px;
+    margin: 0;
+  }
+  .sp .st .cap {
+    text-align: center;
+  }
+  @media (max-width: 24rem) {
+    .sp .sts {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      justify-items: center;
+    }
   }
   @media (prefers-reduced-motion: no-preference) {
     .sp .fab {

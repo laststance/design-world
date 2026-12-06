@@ -19,6 +19,16 @@ describedAs:
   - container property for flex and grid that syncs focus with display order
   - browser support check for the new keyboard sequencing setting
   - reordered dashboard tiles where the screen reader still reads the old arrangement
+  - making tab order follow the layout instead of the source
+  - css that reorders focus along with the grid
+  - visual order versus dom order mismatch
+  - screen readers reading a rearranged page in the old sequence
+  - 'order: property that breaks keyboard navigation'
+  - flex-direction reverse leaving focus going backwards
+  - masonry or grid auto-placement and focus
+  - container-level rule for focus navigation
+  - content that is shuffled for design but must stay usable by keyboard
+  - the newer css feature that fixes the mismatch
 describedAsJa:
   - '並べ替えたグリッドの上を、目で追うのと同じ順にTabの枠が進むようにする指定'
   - 'レイアウトの都合で並びが入れ替わったカードを、見たままの順に巡れるようにする設定'
@@ -30,6 +40,16 @@ describedAsJa:
   - フレックスやグリッドの親要素に付けて、フォーカスの移動を表示順と合わせる
   - ダッシュボードのタイルを入れ替えても、読み上げの順番がずれないようにする
   - 対応しているブラウザかどうか確かめてから使う、フォーカス順序の新しい機能
+  - タブの順をソースではなく見た目の配置に合わせること
+  - グリッドと一緒にフォーカスの順も並べ直すCSS
+  - 見た目の順とDOMの順が合わない
+  - 並べ替えたページを古い順に読む読み上げ
+  - キーボードの操作を壊すorderプロパティ
+  - flex-directionを逆にすると後ろ向きに進むフォーカス
+  - マソンリーやグリッドの自動配置とフォーカス
+  - フォーカスの移動のための、入れ物に付ける規則
+  - デザインのために入れ替えるがキーボードでも使えなければならない内容
+  - 食い違いを直す新しいCSSの機能
 notTheSameAs:
   - entry: reading-order
     difference: 'the problem of the source and the picture disagreeing, which exists with or without this CSS tool'
@@ -144,6 +164,33 @@ search:
     - reader
     - reads
     - arrangement
+    - making
+    - source
+    - reorders
+    - versus
+    - dom
+    - mismatch
+    - readers
+    - reading
+    - page
+    - sequence
+    - breaks
+    - navigation
+    - flex-direction
+    - reverse
+    - leaving
+    - going
+    - backwards
+    - masonry
+    - auto-placement
+    - container-level
+    - content
+    - design
+    - must
+    - stay
+    - usable
+    - feature
+    - fixes
     - 並べ替えたグリッドの上を、目で追うのと同じ順にTabの枠が進むようにする指定
     - レイアウトの都合で並びが入れ替わったカードを、見たままの順に巡れるようにする設定
     - 裏側のリストではなく、画面に見えている並びに従わせるようブラウザに伝えること
@@ -154,6 +201,16 @@ search:
     - フレックスやグリッドの親要素に付けて、フォーカスの移動を表示順と合わせる
     - ダッシュボードのタイルを入れ替えても、読み上げの順番がずれないようにする
     - 対応しているブラウザかどうか確かめてから使う、フォーカス順序の新しい機能
+    - タブの順をソースではなく見た目の配置に合わせること
+    - グリッドと一緒にフォーカスの順も並べ直すCSS
+    - 見た目の順とDOMの順が合わない
+    - 並べ替えたページを古い順に読む読み上げ
+    - キーボードの操作を壊すorderプロパティ
+    - flex-directionを逆にすると後ろ向きに進むフォーカス
+    - マソンリーやグリッドの自動配置とフォーカス
+    - フォーカスの移動のための、入れ物に付ける規則
+    - デザインのために入れ替えるがキーボードでも使えなければならない内容
+    - 食い違いを直す新しいCSSの機能
 ---
 
 <EntryPage />

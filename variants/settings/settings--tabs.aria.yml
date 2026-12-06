@@ -27,7 +27,7 @@
     - text: Window size Drag an edge to resize, or go back to the first size.
     - button "Restore default size"
   - heading "Too many tabs" [level=2]
-  - paragraph: When the tabs do not fit, the row scrolls sideways and the last tab is cut off, which hints there is more.
+  - paragraph: When the tabs do not fit, the row scrolls sideways. The tab at its edge is cut off and fades, which says there are more.
   - group "Tabs, too many for the width":
     - group "Settings sections, narrow":
       - text: Settings sections, narrow

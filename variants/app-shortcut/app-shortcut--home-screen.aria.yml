@@ -1,6 +1,66 @@
 - main:
-  - menu:
-    - menuitem "New note"
-    - menuitem "New checklist"
-    - menuitem "Scan a page"
-    - menuitem "Last note Pack list"
+  - 'heading "Phone: home screen" [level=1]'
+  - paragraph: "Right click an icon, hold a finger on it, or Tab to it and press Shift+F10. Nothing is installed: the card says which screen would show."
+  - region "Try it":
+    - button "Fernnote"
+    - button "Tidewatch"
+    - button "Pocketbook"
+    - button "Beacon"
+    - button "Orchard"
+    - button "Sprout Updating…" [disabled]
+    - region "Screen now":
+      - paragraph: Screen now
+      - paragraph: Home screen
+      - button "Back to the home screen" [disabled]
+    - status: "Last result: Nothing opened yet."
+    - region "Keys":
+      - heading "Keys" [level=2]
+      - term: Right click
+      - definition: "On an icon: the quick actions open beside the pointer."
+      - term: Long press
+      - definition: "On an icon with a finger: hold for half a second without moving, and they open under the finger."
+      - term: Shift + F10, Menu
+      - definition: "On a focused icon: the keyboard’s way to the quick actions, since Enter opens the app."
+      - term: Enter, Space
+      - definition: "On a focused icon: open the app itself, on its start screen."
+      - term: Up, Down, Home, End
+      - definition: "In the quick actions: move the highlight; a typed letter jumps."
+      - term: Enter, Escape
+      - definition: Choose a shortcut, or close the menu with the focus back on the icon.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the app shortcut, held still and named. Use the home screen above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Icon at rest" [level=3]
+        - paragraph: The icon sits on the home screen with its name under it. The shortcuts are not on the screen until they are asked for.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over the icon: a lighter surface stands behind it. A touch screen has no hover."
+      - listitem:
+        - heading "Keyboard focus" [level=3]
+        - paragraph: "Tab onto the icon: a white outline stands off its edge. Enter opens the app; Shift+F10 or the Menu key opens its shortcuts."
+      - listitem:
+        - heading "Press and hold" [level=3]
+        - paragraph: While a finger or a mouse button is down the icon shrinks a little and its surface darkens. Held for half a second without moving, the press becomes a long press and the menu opens.
+      - listitem:
+        - heading "Shortcuts open" [level=3]
+        - paragraph: The menu stands beside the pointer with three or four shortcuts, and the icon it belongs to stays lit. The first shortcut takes the focus when the keyboard opened it.
+      - listitem:
+        - heading "Shortcut highlighted" [level=3]
+        - paragraph: "The arrow keys, a typed letter or the pointer move the highlight: the row lightens and an outline stands inside it."
+      - listitem:
+        - heading "Shortcut with a line under it" [level=3]
+        - paragraph: "A shortcut may carry a quiet line that says where it will land: the last note, the days left."
+      - listitem:
+        - heading "After a shortcut" [level=3]
+        - paragraph: The app opens already inside the action, and the card beside the home screen names that screen. The start screen of the app was skipped.
+      - listitem:
+        - heading "App with no shortcuts" [level=3]
+        - paragraph: "An app that offers none has an icon and no menu: a right click or a long press opens nothing, and Enter still opens the app."
+      - listitem:
+        - heading "App updating" [level=3]
+        - paragraph: An app that is still updating is dim and says Updating. It takes the focus and says aria-disabled, but it opens nothing and offers no shortcuts.
+      - listitem:
+        - heading "Touch" [level=3]
+        - paragraph: Every shortcut is at least 44 px tall on a touch screen, and a tap outside the menu closes it.

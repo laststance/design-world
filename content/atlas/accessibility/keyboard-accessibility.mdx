@@ -19,6 +19,16 @@ describedAs:
   - dismissing an expanded section with Esc and returning to its trigger
   - accessibility audit requirement that no widget can trap the cursor
   - booking form that responds only to clicks and ignores Enter and arrows
+  - everything works without a mouse
+  - tab order and visible focus
+  - enter and space activate controls
+  - escape closes popups
+  - no keyboard trap
+  - skip link to main content
+  - arrow keys inside widgets
+  - custom controls need key handlers
+  - hover-only menus excluded people
+  - testing by unplugging the mouse
 describedAsJa:
   - 'マウスなしで、Tab、Enter、Space、矢印キーで全部の操作ができること'
   - 'Tabキーを押して、ページを順にたどる'
@@ -30,6 +40,16 @@ describedAsJa:
   - Escで開いた枠を閉じ、元のボタンに戻ってこられるかの確認
   - 予約フォームがクリックにしか反応せず、Enterや矢印キーが効かない
   - 支援技術の利用者が、ある部品から抜け出せなくなる罠が無いかの点検
+  - マウスなしですべてが働く
+  - タブの順と見えるフォーカス
+  - EnterとSpaceで操作が働く
+  - Escapeでポップアップが閉じる
+  - キーボードの罠がない
+  - 本文へ飛ぶスキップのリンク
+  - 部品の中の矢印キー
+  - 独自の部品にはキーの処理が要る
+  - ホバーだけのメニューは人を除外する
+  - マウスを外して試す
 notTheSameAs:
   - entry: focus-ring
     difference: 'the visible mark on the focused control, one part of keyboard use'
@@ -133,6 +153,31 @@ search:
     - clicks
     - ignores
     - arrows
+    - everything
+    - works
+    - order
+    - visible
+    - focus
+    - activate
+    - controls
+    - escape
+    - closes
+    - popups
+    - skip
+    - link
+    - main
+    - content
+    - widgets
+    - custom
+    - need
+    - key
+    - handlers
+    - hover-only
+    - menus
+    - excluded
+    - people
+    - testing
+    - unplugging
     - マウスなしで、Tab、Enter、Space、矢印キーで全部の操作ができること
     - Tabキーを押して、ページを順にたどる
     - マウスやトラックパッドに一度も触れずに、サイト全体を使い切ること
@@ -143,6 +188,16 @@ search:
     - Escで開いた枠を閉じ、元のボタンに戻ってこられるかの確認
     - 予約フォームがクリックにしか反応せず、Enterや矢印キーが効かない
     - 支援技術の利用者が、ある部品から抜け出せなくなる罠が無いかの点検
+    - マウスなしですべてが働く
+    - タブの順と見えるフォーカス
+    - EnterとSpaceで操作が働く
+    - Escapeでポップアップが閉じる
+    - キーボードの罠がない
+    - 本文へ飛ぶスキップのリンク
+    - 部品の中の矢印キー
+    - 独自の部品にはキーの処理が要る
+    - ホバーだけのメニューは人を除外する
+    - マウスを外して試す
 ---
 
 <EntryPage />

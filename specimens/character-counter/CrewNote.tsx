@@ -25,6 +25,7 @@ import {
   TEXTAREA_CLASS,
 } from './class-names.ts'
 import {
+  charactersWords,
   counterReducer,
   counterWords,
   countCharacters,
@@ -167,15 +168,14 @@ export default function CrewNote(): ReactElement {
             <Field.Error className={FIELD_ERROR_CLASS} match>
               <ErrorIcon className={ERROR_ICON_CLASS} />
               <span>
-                Error: the note is {String(count - NOTE_LIMIT)} characters too
-                long to send.
+                {`Error: the note is ${charactersWords(count - NOTE_LIMIT)} too long to send.`}
               </span>
             </Field.Error>
           ) : null}
         </Field.Root>
         {state.pastedCount === null ? null : (
           <p className={PASTE_NOTE_CLASS} data-paste-note="">
-            {`Pasted ${String(state.pastedCount)} characters. Nothing was cut.`}
+            {`Pasted ${charactersWords(state.pastedCount)}. Nothing was cut.`}
           </p>
         )}
         <div className="flex flex-wrap items-center gap-2">

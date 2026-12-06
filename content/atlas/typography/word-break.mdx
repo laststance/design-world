@@ -20,6 +20,16 @@ describedAs:
   - comment text bursting out of its container on small screens
   - flex child that will not shrink below its longest word
   - keeping Korean words whole instead of breaking between any two characters
+  - overflow-wrap anywhere
+  - break a long url across lines
+  - hyphens auto and wrap
+  - long string pushes the card wider
+  - word-break break-all
+  - table cell with a long token
+  - chat message with a huge word
+  - wrap code or file paths
+  - text spills past its container
+  - cjk text breaking rules
 describedAsJa:
   - '長いURLやコードが、枠からはみ出さずに途中で折り返される設定'
   - '切れ目のない文字列を途中で割って、チャットの吹き出しが画面より広がらないようにする指定'
@@ -31,6 +41,16 @@ describedAsJa:
   - コメントの文章が、枠の外に飛び出してしまう
   - flexの子要素が、一番長い語より狭くならず縮まない問題
   - 韓国語の単語を、どの文字の間でも切らずに保ったまま折り返したい
+  - overflow-wrapのanywhere
+  - 長いURLを行にまたいで切る
+  - hyphensのautoと折り返し
+  - 長い文字列がカードを広げる
+  - word-breakのbreak-all
+  - 長い語のある表のマス
+  - 巨大な語のあるチャットの発言
+  - コードやファイルの道筋を折り返す
+  - 文字が入れ物からはみ出す
+  - 日本語や中国語の折り返しの決まり
 notTheSameAs:
   - entry: text-truncation
     difference: 'cuts the text off and marks the cut, so characters are hidden; word break keeps every character and splits the string across lines'
@@ -145,6 +165,21 @@ search:
     - any
     - two
     - characters
+    - break
+    - url
+    - hyphens
+    - auto
+    - pushes
+    - card
+    - word-break
+    - break-all
+    - message
+    - huge
+    - paths
+    - spills
+    - past
+    - cjk
+    - rules
     - 長いURLやコードが、枠からはみ出さずに途中で折り返される設定
     - 切れ目のない文字列を途中で割って、チャットの吹き出しが画面より広がらないようにする指定
     - 長いファイル名がレイアウトを横に押し広げないようにする決まり
@@ -155,6 +190,16 @@ search:
     - コメントの文章が、枠の外に飛び出してしまう
     - flexの子要素が、一番長い語より狭くならず縮まない問題
     - 韓国語の単語を、どの文字の間でも切らずに保ったまま折り返したい
+    - overflow-wrapのanywhere
+    - 長いURLを行にまたいで切る
+    - hyphensのautoと折り返し
+    - 長い文字列がカードを広げる
+    - word-breakのbreak-all
+    - 長い語のある表のマス
+    - 巨大な語のあるチャットの発言
+    - コードやファイルの道筋を折り返す
+    - 文字が入れ物からはみ出す
+    - 日本語や中国語の折り返しの決まり
 ---
 
 <EntryPage />

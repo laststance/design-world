@@ -1,14 +1,18 @@
 /**
- * How far a tab is kept from the edge of its track, in px: the width of the fade that says there are more tabs
- * (`--space-32` in `entry-page.css`), so that a tab that is brought into view is not left under it.
+ * How far a tab is kept from the edge of its track, in px: the room that a step takes at an end of the track
+ * (`--space-56` in `entry-page.css`: the step's 4px inset, its width up to 48px, and 4px clear of it), so that a tab that
+ * is brought into view is not left under the step or its scrim.
  */
-const TAB_REVEAL_MARGIN_PX = 32
+const TAB_REVEAL_MARGIN_PX = 56
 
 /**
  * One pixel's worth of room: a scroll position is a fraction of a px on a screen with a device pixel ratio of 2 or 3,
  * so "at the end" is within this of the end, not exactly at it.
  */
 const SCROLL_POSITION_TOLERANCE_PX = 1
+
+/** How many px a wheel of lines (Firefox's notch) moves: the height of a line of the page's text, near enough. */
+const WHEEL_LINE_PX = 16
 
 /** The sizes of a track of tabs that scrolls sideways, as the browser reports them. */
 interface TabTrackSizes {
@@ -20,38 +24,75 @@ interface TabTrackSizes {
   readonly scrollWidth: number
 }
 
-/** The sides of a track of tabs that hold more tabs than are in view. */
-interface TabTrackEdges {
-  readonly hasMoreBefore: boolean
-  readonly hasMoreAfter: boolean
+/** One tab's place in the track: its left edge from the start of the track's content, and its width. */
+export interface TabBox {
+  readonly left: number
+  readonly width: number
+}
+
+/** How many tabs lie out of sight on each side of a track, which the steps at its ends say. */
+export interface TabsOutOfSight {
+  readonly before: number
+  readonly after: number
+}
+
+/** The two ends of a track of tabs, where a step stands. */
+export type TabSide = 'before' | 'after'
+
+/** What a wheel reports of one notch or one flick of a trackpad. */
+interface WheelMove {
+  readonly deltaX: number
+  readonly deltaY: number
+  /** `0` px, `1` lines, `2` pages: the unit of the two deltas (`WheelEvent.deltaMode`). */
+  readonly deltaMode: number
 }
 
 /**
- * Says on which sides a track of tabs holds more than shows, which the track's edge fades mark.
+ * Counts the tabs that lie out of sight on each side of a track of tabs, which the steps at its ends show and name.
  *
- * The stage's tab list calls it whenever the track scrolls or changes size. A track whose tabs all fit has no more on
- * either side.
+ * The stage's tab list calls it whenever the track scrolls or changes size. A tab is out of sight when the track's
+ * edge cuts it or lies past it; a side that holds one has a step standing over its end, which hides the tabs under it
+ * too, so those count as well. A track whose tabs all fit has none on either side.
  *
- * @param track - The track's sizes.
- * @returns Whether there are tabs before the first one shown and after the last one shown.
+ * @param track - The track's scroll position and width.
+ * @param tabs - Every tab's place, in order.
+ * @returns How many tabs are out of sight before the first one in view and after the last one.
  *
  * @example
  * ```ts
- * tabTrackEdges({ scrollLeft: 0, clientWidth: 342, scrollWidth: 426 }) // => { hasMoreBefore: false, hasMoreAfter: true }
- * tabTrackEdges({ scrollLeft: 84, clientWidth: 342, scrollWidth: 426 }) // => { hasMoreBefore: true, hasMoreAfter: false }
+ * const tabs = [{ left: 4, width: 120 }, { left: 126, width: 120 }, { left: 248, width: 120 }, { left: 370, width: 120 }]
+ * tabsOutOfSight({ scrollLeft: 0, clientWidth: 342 }, tabs) // => { before: 0, after: 2 }
+ * tabsOutOfSight({ scrollLeft: 150, clientWidth: 342 }, tabs) // => { before: 2, after: 0 }
  * ```
  */
-export function tabTrackEdges(track: TabTrackSizes): TabTrackEdges {
+export function tabsOutOfSight(
+  track: Pick<TabTrackSizes, 'scrollLeft' | 'clientWidth'>,
+  tabs: readonly TabBox[],
+): TabsOutOfSight {
+  const viewLeft = track.scrollLeft
+  const viewRight = track.scrollLeft + track.clientWidth
+  // A tab cut by an edge, or past it, says that the side holds more: a step stands over that end
+  const isCutBefore = tabs.some(
+    (tab) => tab.left < viewLeft - SCROLL_POSITION_TOLERANCE_PX,
+  )
+  const isCutAfter = tabs.some(
+    (tab) => tab.left + tab.width > viewRight + SCROLL_POSITION_TOLERANCE_PX,
+  )
+  // Where a step stands, it hides what is under it
+  const clearLeft = viewLeft + (isCutBefore ? TAB_REVEAL_MARGIN_PX : 0)
+  const clearRight = viewRight - (isCutAfter ? TAB_REVEAL_MARGIN_PX : 0)
   return {
-    hasMoreBefore: track.scrollLeft > SCROLL_POSITION_TOLERANCE_PX,
-    hasMoreAfter:
-      track.scrollLeft + track.clientWidth <
-      track.scrollWidth - SCROLL_POSITION_TOLERANCE_PX,
+    before: tabs.filter(
+      (tab) => tab.left < clearLeft - SCROLL_POSITION_TOLERANCE_PX,
+    ).length,
+    after: tabs.filter(
+      (tab) => tab.left + tab.width > clearRight + SCROLL_POSITION_TOLERANCE_PX,
+    ).length,
   }
 }
 
 /**
- * Works out how far to scroll a track of tabs so that one tab lies whole inside it, clear of the fades.
+ * Works out how far to scroll a track of tabs so that one tab lies whole inside it, clear of the steps.
  *
  * The stage's tab list calls it when the variant on the stage changes, so that the selected tab is in view whether it
  * was chosen by the address, a press or a key. A tab that is in view already needs no scroll.
@@ -62,14 +103,14 @@ export function tabTrackEdges(track: TabTrackSizes): TabTrackEdges {
  *
  * @example
  * ```ts
- * scrollLeftToReveal({ scrollLeft: 0, clientWidth: 342 }, { left: 300, width: 143 }) // => 133
+ * scrollLeftToReveal({ scrollLeft: 0, clientWidth: 342 }, { left: 300, width: 143 }) // => 157
  * scrollLeftToReveal({ scrollLeft: 0, clientWidth: 342 }, { left: 4, width: 139 }) // => 0
- * scrollLeftToReveal({ scrollLeft: 0, clientWidth: 342 }, { left: 150, width: 400 }) // => 118
+ * scrollLeftToReveal({ scrollLeft: 0, clientWidth: 342 }, { left: 150, width: 400 }) // => 94
  * ```
  */
 export function scrollLeftToReveal(
   track: Pick<TabTrackSizes, 'scrollLeft' | 'clientWidth'>,
-  tab: { readonly left: number; readonly width: number },
+  tab: TabBox,
 ): number {
   const tabRight = tab.left + tab.width
   const viewLeft = track.scrollLeft + TAB_REVEAL_MARGIN_PX
@@ -85,4 +126,102 @@ export function scrollLeftToReveal(
     return tabRight + TAB_REVEAL_MARGIN_PX - track.clientWidth
   }
   return track.scrollLeft
+}
+
+/**
+ * Works out where a press on a step takes a track of tabs: one page on, so that the first tab out of sight on that side
+ * becomes the first clear tab at the other end (the step of the side it came from stands over its start).
+ *
+ * The stage's tab list calls it when a reader presses a step. A track that has no such tab goes to its end.
+ *
+ * @param track - The track's scroll position and sizes.
+ * @param tabs - Every tab's place, in order.
+ * @param side - The step pressed: `after` goes on to later tabs, `before` back to earlier ones.
+ * @returns The scroll position to go to, never past an end of the track.
+ *
+ * @example
+ * ```ts
+ * const tabs = [{ left: 4, width: 120 }, { left: 126, width: 120 }, { left: 248, width: 120 }, { left: 370, width: 120 }]
+ * scrollLeftForStep({ scrollLeft: 0, clientWidth: 342, scrollWidth: 494 }, tabs, 'after') // => 152
+ * scrollLeftForStep({ scrollLeft: 152, clientWidth: 342, scrollWidth: 494 }, tabs, 'before') // => 0
+ * ```
+ */
+export function scrollLeftForStep(
+  track: TabTrackSizes,
+  tabs: readonly TabBox[],
+  side: TabSide,
+): number {
+  // Going on: the first tab that is out of sight and can be brought to the start's margin by moving on
+  if (side === 'after') {
+    const clearRight =
+      track.scrollLeft + track.clientWidth - TAB_REVEAL_MARGIN_PX
+    const next = tabs.find(
+      (tab) =>
+        tab.left + tab.width > clearRight + SCROLL_POSITION_TOLERANCE_PX &&
+        tab.left - TAB_REVEAL_MARGIN_PX >
+          track.scrollLeft + SCROLL_POSITION_TOLERANCE_PX,
+    )
+    const end = Math.max(0, track.scrollWidth - track.clientWidth)
+    return next === undefined
+      ? end
+      : Math.min(end, next.left - TAB_REVEAL_MARGIN_PX)
+  }
+  // Going back: the last tab that is out of sight and can be brought to the end's margin by moving back
+  const clearLeft = track.scrollLeft + TAB_REVEAL_MARGIN_PX
+  const earlier = tabs.findLast(
+    (tab) =>
+      tab.left < clearLeft - SCROLL_POSITION_TOLERANCE_PX &&
+      tab.left + tab.width + TAB_REVEAL_MARGIN_PX - track.clientWidth <
+        track.scrollLeft - SCROLL_POSITION_TOLERANCE_PX,
+  )
+  return earlier === undefined
+    ? 0
+    : Math.max(
+        0,
+        earlier.left + earlier.width + TAB_REVEAL_MARGIN_PX - track.clientWidth,
+      )
+}
+
+/**
+ * Works out where a wheel over a track of tabs takes it: a wheel that runs up and down moves the row sideways, so that
+ * a mouse with no sideways wheel reaches the tabs, for as long as the row can still move that way.
+ *
+ * The stage's tab list calls it for every wheel over the track. At an end of the row, and for a wheel that runs along
+ * the row (a trackpad's swipe, which the browser moves by itself), it answers `null` and the wheel is left alone, so
+ * that the page scrolls on and a reader is never held by the row.
+ *
+ * @param track - The track's scroll position and sizes.
+ * @param wheel - The wheel's two deltas and their unit.
+ * @returns The scroll position to go to, or `null` when the wheel is not the row's.
+ *
+ * @example
+ * ```ts
+ * scrollLeftAfterWheel({ scrollLeft: 0, clientWidth: 342, scrollWidth: 600 }, { deltaX: 0, deltaY: 100, deltaMode: 0 }) // => 100
+ * scrollLeftAfterWheel({ scrollLeft: 258, clientWidth: 342, scrollWidth: 600 }, { deltaX: 0, deltaY: 100, deltaMode: 0 }) // => null
+ * ```
+ */
+export function scrollLeftAfterWheel(
+  track: TabTrackSizes,
+  wheel: WheelMove,
+): number | null {
+  const unit =
+    wheel.deltaMode === 1
+      ? WHEEL_LINE_PX
+      : wheel.deltaMode === 2
+        ? track.clientWidth
+        : 1
+  const deltaX = wheel.deltaX * unit
+  const deltaY = wheel.deltaY * unit
+  // A wheel that runs along the row moves it by itself
+  if (Math.abs(deltaX) >= Math.abs(deltaY)) {
+    return null
+  }
+  const end = track.scrollWidth - track.clientWidth
+  const isAtStart = track.scrollLeft <= SCROLL_POSITION_TOLERANCE_PX
+  const isAtEnd = track.scrollLeft >= end - SCROLL_POSITION_TOLERANCE_PX
+  // At the end it was going towards, the row has nothing more to give: the page scrolls
+  if ((deltaY > 0 && isAtEnd) || (deltaY < 0 && isAtStart)) {
+    return null
+  }
+  return Math.min(end, Math.max(0, track.scrollLeft + deltaY))
 }

@@ -19,6 +19,16 @@ describedAs:
   - coloured band runs edge to edge, yet its text stays narrow
   - phone view fills the screen leaving only a thin inset each side
   - width cap with auto left and right margins on a div
+  - max-width wrapper with auto side margins
+  - the div that holds the whole page and keeps it narrow
+  - page gutter and width limit shared by every section
+  - content column that does not touch the screen edges
+  - centre column with breakpoints that change its limit
+  - outer holder of a site's layout
+  - fluid on a phone, fixed on a desktop
+  - keeping paragraphs at a readable measure
+  - wrapper class repeated on every section of a landing page
+  - invisible fence around the content
 describedAsJa:
   - '広い画面で文章が横に伸びきらないようにする見えない枠'
   - '左右の余白が同じになるよう中央に置かれた中身'
@@ -30,6 +40,16 @@ describedAsJa:
   - 背景色の帯は端まで届くのに、中の文字だけは狭い幅に収まっているページ
   - 最大幅と左右の余白autoを、全体を包むdivに指定する書き方
   - スマホでは左右にわずかな隙間だけ残して、画面いっぱいに広がる中身
+  - 左右の余白が自動で、最大幅が決まっている包み
+  - ページ全体を入れて、幅を狭く保つdiv
+  - すべてのセクションが共有する、ページの余白と幅の上限
+  - 画面の端に触れない内容の列
+  - 画面の幅に応じて上限が変わる中央の列
+  - サイトの配置を外側で支える入れ物
+  - スマホでは流動的、デスクトップでは固定
+  - 段落を読みやすい長さにとどめる
+  - トップページのどの区画にも繰り返し付ける包みのクラス
+  - 内容のまわりにある見えない柵
 notTheSameAs: []
 usedFor: 'A line of text that runs across a whole wide monitor is tiring to follow, which is why articles, documentation pages and marketing sections sit inside a container. It sets one comfortable line length and one shared left and right edge for every block on the page. Full-width backgrounds can still reach the screen edges, while the words stay in a column.'
 checks:
@@ -124,6 +144,30 @@ search:
     - cap
     - auto
     - div
+    - holds
+    - whole
+    - gutter
+    - every
+    - section
+    - does
+    - touch
+    - centre
+    - breakpoints
+    - change
+    - holder
+    - site's
+    - layout
+    - fluid
+    - desktop
+    - keeping
+    - paragraphs
+    - readable
+    - measure
+    - class
+    - repeated
+    - landing
+    - fence
+    - around
     - 広い画面で文章が横に伸びきらないようにする見えない枠
     - 左右の余白が同じになるよう中央に置かれた中身
     - 大きなモニターだと、サイトが真ん中の一本の帯になって両脇が空く理由
@@ -134,6 +178,16 @@ search:
     - 背景色の帯は端まで届くのに、中の文字だけは狭い幅に収まっているページ
     - 最大幅と左右の余白autoを、全体を包むdivに指定する書き方
     - スマホでは左右にわずかな隙間だけ残して、画面いっぱいに広がる中身
+    - 左右の余白が自動で、最大幅が決まっている包み
+    - ページ全体を入れて、幅を狭く保つdiv
+    - すべてのセクションが共有する、ページの余白と幅の上限
+    - 画面の端に触れない内容の列
+    - 画面の幅に応じて上限が変わる中央の列
+    - サイトの配置を外側で支える入れ物
+    - スマホでは流動的、デスクトップでは固定
+    - 段落を読みやすい長さにとどめる
+    - トップページのどの区画にも繰り返し付ける包みのクラス
+    - 内容のまわりにある見えない柵
 ---
 
 <EntryPage />

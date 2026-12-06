@@ -19,6 +19,16 @@ describedAs:
   - colour written with a smaller percentage than its neighbour jumps abruptly
   - making the end of a fade disappear without a dirty grey tinge
   - turning 'blue at 20, orange at 80' into CSS
+  - position and colour pair inside a gradient
+  - percentages 0, 40, 100 along the line
+  - hard edge by giving two stops the same position
+  - midpoint hint between stops
+  - multi-stop rainbow fills
+  - gradient editor with draggable handles
+  - transparent stop to fade out
+  - progress bars painted with two flat colours
+  - stripes made with repeated stops
+  - where one colour ends and the next begins
 describedAsJa:
   - '色が変わっていくリボンの上の、ここはこの色と決めて留めた点'
   - 'グラデーションの色の横に書かれた、0%、50%、100% といった数字'
@@ -30,6 +40,16 @@ describedAsJa:
   - 透明に消えていくとき、途中で灰色っぽく濁るのを避ける書き方
   - 前の色より小さい数字を書いてしまって、色がいきなり切り替わった不具合
   - バナー画像の下半分だけを黒っぽくして、白い見出しを浮かせる塗り方
+  - グラデーションの中の位置と色の組
+  - 線に沿った0、40、100のパーセント
+  - 同じ位置の二つの停止で作る硬い縁
+  - 停止点の間の中点の指定
+  - 停止がいくつもある虹の塗り
+  - つまみを動かせるグラデーションの編集
+  - 消えるための透明な停止
+  - 平らな二色で塗った進捗の棒
+  - 繰り返す停止で作る縞
+  - ある色が終わり次の色が始まる場所
 notTheSameAs:
   - entry: linear-gradient
     difference: 'the whole fill that runs along a line, where a colour stop is one pinned colour inside any gradient'
@@ -135,6 +155,28 @@ search:
     - '20'
     - orange
     - '80'
+    - pair
+    - inside
+    - percentages
+    - '40'
+    - edge
+    - giving
+    - stops
+    - midpoint
+    - multi-stop
+    - rainbow
+    - fills
+    - editor
+    - draggable
+    - handles
+    - transparent
+    - progress
+    - bars
+    - painted
+    - made
+    - repeated
+    - ends
+    - begins
     - 色が変わっていくリボンの上の、ここはこの色と決めて留めた点
     - グラデーションの色の横に書かれた、0%、50%、100% といった数字
     - 二つの色を同じ位置に置くと、縞模様のようにくっきりした線になる仕組み
@@ -145,6 +187,16 @@ search:
     - 透明に消えていくとき、途中で灰色っぽく濁るのを避ける書き方
     - 前の色より小さい数字を書いてしまって、色がいきなり切り替わった不具合
     - バナー画像の下半分だけを黒っぽくして、白い見出しを浮かせる塗り方
+    - グラデーションの中の位置と色の組
+    - 線に沿った0、40、100のパーセント
+    - 同じ位置の二つの停止で作る硬い縁
+    - 停止点の間の中点の指定
+    - 停止がいくつもある虹の塗り
+    - つまみを動かせるグラデーションの編集
+    - 消えるための透明な停止
+    - 平らな二色で塗った進捗の棒
+    - 繰り返す停止で作る縞
+    - ある色が終わり次の色が始まる場所
 ---
 
 <EntryPage />

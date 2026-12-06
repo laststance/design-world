@@ -3,7 +3,7 @@ import { act } from 'react'
 import type { ReactElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
-import { afterEach, expect, test } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import FloatingBar from './FloatingBar.tsx'
 import Inspector from './Inspector.tsx'
@@ -17,11 +17,33 @@ Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true)
 let root: Root | undefined
 let container: HTMLElement
 
+/**
+ * Makes the page answer that its reader asked for reduced motion, so that a bar that is no longer wanted goes at once, as
+ * the tests of the lists' own behaviour expect; the tests of the bar's exit say what it does otherwise.
+ */
+function askForReducedMotion(): void {
+  vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
+    matches: true,
+    media: query,
+    onchange: null,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+  }))
+}
+
+beforeEach(() => {
+  askForReducedMotion()
+})
+
 afterEach(() => {
   act(() => {
     root?.unmount()
   })
   document.body.replaceChildren()
+  vi.restoreAllMocks()
 })
 
 /**
@@ -168,7 +190,7 @@ test('toolbar swap: ticking a pack swaps the search for the count and the action
     '[role="group"][aria-label="Actions for the ticked packs"]',
   ).textContent
   const searchAfter = document.body.querySelector('input[type="search"]')
-  await click(button('✕'))
+  await click(find('button[aria-label="Clear selection"]'))
 
   // Assert
   expect(searchBefore).not.toBeNull()

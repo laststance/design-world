@@ -20,6 +20,15 @@ describedAs:
   - dashboard with one navigation and footer wrapped around every report
   - link past the permanent navigation on every destination
   - mail client whose folder list stays put while I open messages
+  - persistent header and navigation around changing content
+  - pwa skeleton cached by a service worker
+  - single page app frame
+  - layout component that wraps every route
+  - instant load of the chrome with content streaming in
+  - nested layouts in a framework
+  - first paint of the static frame
+  - outer template shared across pages
+  - the part you do not re-render when you move around
 describedAsJa:
   - 'どのページへ移っても動かずに残る、上の帯と横のメニューと下の帯でできた枠'
   - 'アプリを開いた瞬間に先に出てくる、中身がまだ届く前の外側の部分'
@@ -31,6 +40,16 @@ describedAsJa:
   - どのレポートを開いても、ナビゲーションとフッターが同じまま囲んでいる管理画面
   - どの行き先でも、繰り返し出るナビを飛ばして本文へ移れるリンク
   - メールソフトで別のメッセージを開いても、フォルダ一覧が入れ替わらない構成
+  - 変わる内容の周りの残るヘッダーとナビゲーション
+  - サービスワーカーが保存したPWAの骨組み
+  - シングルページのアプリの枠
+  - すべての経路を包むレイアウトの部品
+  - 枠はすぐ、内容はあとから流れ込む
+  - フレームワークの入れ子のレイアウト
+  - 再読み込みされない横の帯と上の帯
+  - 静的な枠の最初の描画
+  - ページの間で共有する外側の雛形
+  - 動き回っても描き直さない部分
 notTheSameAs:
   - entry: site-header
     difference: 'one strip at the top of a page; the shell is the whole persistent frame around the content, with the navigation and the footer as well, and it survives a move to another destination'
@@ -134,6 +153,30 @@ search:
     - list
     - put
     - messages
+    - persistent
+    - pwa
+    - skeleton
+    - service
+    - worker
+    - single
+    - component
+    - wraps
+    - route
+    - instant
+    - load
+    - streaming
+    - nested
+    - layouts
+    - framework
+    - first
+    - paint
+    - static
+    - template
+    - shared
+    - across
+    - pages
+    - do
+    - re-render
     - どのページへ移っても動かずに残る、上の帯と横のメニューと下の帯でできた枠
     - アプリを開いた瞬間に先に出てくる、中身がまだ届く前の外側の部分
     - 中央だけが入れ替わり、まわりのメニューや見出しはそのままの画面の作り
@@ -144,6 +187,16 @@ search:
     - どのレポートを開いても、ナビゲーションとフッターが同じまま囲んでいる管理画面
     - どの行き先でも、繰り返し出るナビを飛ばして本文へ移れるリンク
     - メールソフトで別のメッセージを開いても、フォルダ一覧が入れ替わらない構成
+    - 変わる内容の周りの残るヘッダーとナビゲーション
+    - サービスワーカーが保存したPWAの骨組み
+    - シングルページのアプリの枠
+    - すべての経路を包むレイアウトの部品
+    - 枠はすぐ、内容はあとから流れ込む
+    - フレームワークの入れ子のレイアウト
+    - 再読み込みされない横の帯と上の帯
+    - 静的な枠の最初の描画
+    - ページの間で共有する外側の雛形
+    - 動き回っても描き直さない部分
 ---
 
 <EntryPage />

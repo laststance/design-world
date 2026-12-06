@@ -17,6 +17,16 @@ describedAs:
   - stacked paragraphs sit closer than their two outer spaces combined
   - inspector view with coloured layers around the hovered element
   - how browsers work out the footprint of every rectangle on a page
+  - 'content, padding, border, margin: the four layers around every element'
+  - why width 100% plus padding overflows
+  - the box sizing switch that includes padding in the width
+  - the reason two boxes touching each other leave a gap
+  - rectangle diagram in dev tools showing the size breakdown
+  - margin collapse between stacked blocks
+  - how much room an element really takes
+  - measuring an element's outer size versus its inner size
+  - inline versus block boxes and how they stack
+  - each tag drawn as a rectangle by the browser
 describedAsJa:
   - 'どの要素も中身、内側の余白、枠線、外側の余白の順に入った四角になっている'
   - '入れ子の四角で、要素の本当の大きさを示す図'
@@ -28,6 +38,16 @@ describedAsJa:
   - 縦に並んだ段落の間隔が、両方の外側余白を足した値より狭くなる現象
   - 検査ツールで要素にカーソルを当てると、周りに色付きの層が現れる表示
   - ブラウザが一つ一つの四角の占める場所をどう計算しているかの仕組み
+  - 内容、内側の余白、枠線、外側の余白という要素を包む四層
+  - 幅100%に内側の余白を足すとはみ出す理由
+  - 余白を幅の中に含める、ボックスサイズの切り替え
+  - 隣り合う箱の間に隙間ができる理由
+  - 開発者ツールで大きさの内訳を示す四角の図
+  - 縦に積んだブロックの間で外側の余白が重なること
+  - 要素が実際に取る場所の大きさ
+  - 要素の外寸と内寸を測る
+  - インラインとブロックの箱の積み重なり方
+  - ブラウザがどのタグも四角として描く
 notTheSameAs:
   - entry: gutter
     difference: 'the space between columns, set on the parent grid'
@@ -125,6 +145,38 @@ search:
     - work
     - footprint
     - page
+    - content
+    - padding
+    - margin
+    - four
+    - overflows
+    - sizing
+    - switch
+    - includes
+    - reason
+    - boxes
+    - touching
+    - each
+    - other
+    - leave
+    - dev
+    - showing
+    - size
+    - breakdown
+    - collapse
+    - blocks
+    - much
+    - room
+    - takes
+    - measuring
+    - element's
+    - versus
+    - inner
+    - inline
+    - they
+    - stack
+    - tag
+    - drawn
     - どの要素も中身、内側の余白、枠線、外側の余白の順に入った四角になっている
     - 入れ子の四角で、要素の本当の大きさを示す図
     - ブラウザの開発者ツールに出る、青を中心にして色の違う四角が重なった図
@@ -135,6 +187,16 @@ search:
     - 縦に並んだ段落の間隔が、両方の外側余白を足した値より狭くなる現象
     - 検査ツールで要素にカーソルを当てると、周りに色付きの層が現れる表示
     - ブラウザが一つ一つの四角の占める場所をどう計算しているかの仕組み
+    - 内容、内側の余白、枠線、外側の余白という要素を包む四層
+    - 幅100%に内側の余白を足すとはみ出す理由
+    - 余白を幅の中に含める、ボックスサイズの切り替え
+    - 隣り合う箱の間に隙間ができる理由
+    - 開発者ツールで大きさの内訳を示す四角の図
+    - 縦に積んだブロックの間で外側の余白が重なること
+    - 要素が実際に取る場所の大きさ
+    - 要素の外寸と内寸を測る
+    - インラインとブロックの箱の積み重なり方
+    - ブラウザがどのタグも四角として描く
 ---
 
 <EntryPage />

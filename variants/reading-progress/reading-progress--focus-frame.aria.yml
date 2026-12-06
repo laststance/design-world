@@ -61,3 +61,37 @@
     - text: Finished reading
   - checkbox "Dim what is ahead" [checked]
   - text: Dim what is ahead
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every look of the circles, the frame, the dimmed blocks and the finish card, held still and named. The page above is the real thing.
+    - list:
+      - listitem:
+        - heading "Not reached" [level=3]
+        - paragraph: "An empty ring: the frame has not come to this block, and nothing is marked."
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over the ring: its edge turns light. Pressing it moves the frame without marking. A touch screen has no hover."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "A button or a finger is down on the ring: it turns darker."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on a block: a blue outline runs round the whole block. The arrow keys move the frame, and nothing is marked."
+      - listitem:
+        - heading "Frame on the block you read" [level=3]
+        - paragraph: A blue frame with a glow and a dot in the ring sits on the block you are reading, with a Read button under it that slides the frame on.
+      - listitem:
+        - heading "Passed" [level=3]
+        - paragraph: The blocks before the frame get a blue disc with a tick, and the counter counts them.
+      - listitem:
+        - heading "Dimmed ahead" [level=3]
+        - paragraph: With Dim what is ahead on, the blocks after the frame are fainter, so that the eye stays where you are reading.
+      - listitem:
+        - heading "Dim switch" [level=3]
+        - paragraph: A switch in the bar turns the dimming off and on. A bright track with the knob at the right is on.
+      - listitem:
+        - heading "Finish" [level=3]
+        - paragraph: "The last block has a Finish button, and \"Finished reading\" under the list does the same: it ends the page."
+      - listitem:
+        - heading "Finish card" [level=3]
+        - paragraph: A card says the page is finished and how many blocks the frame passed. The ring pops in only when motion is allowed.

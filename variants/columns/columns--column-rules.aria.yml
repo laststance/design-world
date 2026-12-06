@@ -25,14 +25,15 @@
     - radio "Wide 48px"
     - text: Wide 48px
   - paragraph: "column-count: 3 column-rule: 1px solid column-gap: 16px"
-  - heading "Notes from the weekly harbour walk" [level=3]
-  - paragraph: The walk starts at the east pier at seven. By then the first boats are out and the water is still.
-  - paragraph: We count the berths that are empty and write the number on the board by the gate.
-  - figure "A figure never splits across two columns."
-  - paragraph: Loose ropes are coiled and hung on the posts. A frayed one gets a red tag so that someone replaces it before the weekend.
-  - paragraph: The last stop is the fuel dock, where the log of the week is signed and handed in.
-  - paragraph: Anyone may join, and nobody needs to bring anything but a pair of dry shoes.
-  - paragraph: "Frame now: the chosen count of columns"
+  - region "The text in columns, scrolls sideways when the window is narrow":
+    - heading "Notes from the weekly harbour walk" [level=3]
+    - paragraph: The walk starts at the east pier at seven. By then the first boats are out and the water is still.
+    - paragraph: We count the berths that are empty and write the number on the board by the gate.
+    - figure "A figure never splits across two columns."
+    - paragraph: Loose ropes are coiled and hung on the posts. A frayed one gets a red tag so that someone replaces it before the weekend.
+    - paragraph: The last stop is the fuel dock, where the log of the week is signed and handed in.
+    - paragraph: Anyone may join, and nobody needs to bring anything but a pair of dry shoes.
+  - paragraph: "Frame now: 3 columns, each at least 12rem wide. A window too narrow for them scrolls the frame sideways."
   - 'heading "Fill order: balanced or in order" [level=2]'
   - group "Columns are filled":
     - text: Columns are filled
@@ -49,4 +50,4 @@
   - paragraph: 3 columns
   - heading "At 390 px" [level=3]
   - paragraph: 1 column
-  - paragraph: "With column-width: 11rem the browser fits as many columns of that width as the box holds, so a narrow window gets fewer."
+  - paragraph: "With column-width: 12rem the browser fits as many columns of that width as the box holds, so a narrow window gets fewer."

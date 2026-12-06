@@ -127,7 +127,7 @@
         - paragraph: Delete turns the bar into a question with Cancel and Delete, and the focus goes to Cancel, the safe answer.
       - listitem:
         - heading "Locked pack skipped" [level=3]
-        - paragraph: A locked pack can be ticked, and Delete says in words that it will be left alone; the count on the button is of the packs that go.
+        - paragraph: A locked pack can be selected, and Delete says in words that it will be left alone; the count on the button is of the packs that go.
       - listitem:
         - heading "Empty list" [level=3]
         - paragraph: A search that matches nothing, or a list every pack of which was deleted, gives way to a dashed box that says so.

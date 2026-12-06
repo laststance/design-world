@@ -21,7 +21,7 @@
   - figure "Sign-ups by month, in thousands.":
     - 'img "Bar chart of sign-ups by month: January 42, February 58, March 51, April 73."'
     - text: Sign-ups by month, in thousands.
-  - paragraph: Every number is as easy to read with all six marks erased as with none. That is what makes them junk. The axis labels, the value above each bar and one light gridline stay, because they make a position readable as a quantity.
+  - paragraph: Every number is as easy to read with all six marks erased as with none. That is what makes them junk. The month labels, the value above each bar, the axis and one light gridline stay, because they make a position readable as a quantity.
   - heading "Not all non-data ink is junk" [level=2]
   - list:
     - listitem:

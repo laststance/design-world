@@ -20,6 +20,16 @@ describedAs:
   - why some typefaces make a word look taller above the middle band
   - profile label where the top of a d looks sliced off
   - tight line box with hidden overflow shaving the upper parts of letters
+  - letter parts that poke up over the lowercase middle band
+  - the tall strokes at the top of b, d, f, h, k and l
+  - glyph tops sliced by a tight box
+  - the reason text needs a bit of headroom above the baseline
+  - the distance from the middle of a small letter to the top of a tall one
+  - top of tall letters bumping into the descenders above
+  - how line-height crops the heads of letters
+  - a font metric that decides how much space sits above the line
+  - the part of a letter reaching toward the line above
+  - cropped heads of letters in an input field with fixed height
 describedAsJa:
   - 'b や d や h の、a や e のような小さい文字より高く突き出ている縦の線'
   - '小文字の列の上に、ぎざぎざした輪郭を作る突き出した線'
@@ -31,6 +41,16 @@ describedAsJa:
   - プロフィール画像の下の小さな枠で、dやkの先端が切れて見える問題
   - 書体によって、小さな文字の上にそびえる部分の高さが違い雰囲気が変わる
   - 小文字のうち、天井に向かって細長く伸びている棒の部分
+  - 小文字の中ほどの帯より上に突き出す文字の部分
+  - b、d、f、h、k、l の上に伸びる縦の線
+  - 窮屈な箱で頭を切られた文字
+  - 文字の上に余白が必要になる理由
+  - 小さい文字の中央から背の高い文字の頂点までの距離
+  - 背の高い文字の頭が上の行の尾にぶつかる
+  - 行の高さの設定で文字の頭が切れる仕組み
+  - 行の上にどれだけ空きを取るかを決める書体の数値
+  - 一つ上の行に向かって伸びている文字の部分
+  - 高さ固定の入力欄で文字の頭が欠ける
 notTheSameAs:
   - entry: cap-height
     difference: 'the height of capitals; in most faces the ascender line sits a little above it, so a lowercase l is slightly taller than a capital L set beside it'
@@ -130,6 +150,35 @@ search:
     - shaving
     - upper
     - parts
+    - poke
+    - f
+    - glyph
+    - reason
+    - text
+    - needs
+    - bit
+    - headroom
+    - baseline
+    - distance
+    - one
+    - bumping
+    - descenders
+    - line-height
+    - crops
+    - heads
+    - font
+    - metric
+    - decides
+    - much
+    - space
+    - sits
+    - reaching
+    - toward
+    - cropped
+    - input
+    - field
+    - fixed
+    - height
     - b や d や h の、a や e のような小さい文字より高く突き出ている縦の線
     - 小文字の列の上に、ぎざぎざした輪郭を作る突き出した線
     - l や k の上端で、隣の大文字よりほんの少しだけ背が高いところ
@@ -140,6 +189,16 @@ search:
     - プロフィール画像の下の小さな枠で、dやkの先端が切れて見える問題
     - 書体によって、小さな文字の上にそびえる部分の高さが違い雰囲気が変わる
     - 小文字のうち、天井に向かって細長く伸びている棒の部分
+    - 小文字の中ほどの帯より上に突き出す文字の部分
+    - b、d、f、h、k、l の上に伸びる縦の線
+    - 窮屈な箱で頭を切られた文字
+    - 文字の上に余白が必要になる理由
+    - 小さい文字の中央から背の高い文字の頂点までの距離
+    - 背の高い文字の頭が上の行の尾にぶつかる
+    - 行の高さの設定で文字の頭が切れる仕組み
+    - 行の上にどれだけ空きを取るかを決める書体の数値
+    - 一つ上の行に向かって伸びている文字の部分
+    - 高さ固定の入力欄で文字の頭が欠ける
 ---
 
 <EntryPage />

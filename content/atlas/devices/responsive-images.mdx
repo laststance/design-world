@@ -19,6 +19,16 @@ describedAs:
   - photo galleries saving bandwidth by sending small handsets a lighter file
   - text jumping down once a photo finishes loading on a slow connection
   - portfolio photos blurry on a sharp monitor yet heavy on a phone
+  - srcset and sizes attributes
+  - picture element with sources
+  - serve a lighter file to small screens
+  - retina displays get double density
+  - art direction cropping per width
+  - stop loading desktop banners on phones
+  - different formats like webp
+  - lazy loading with the right width
+  - save bandwidth on mobile
+  - browser picks from a list of candidates
 describedAsJa:
   - '携帯では小さなファイル、大きな画面では大きなファイルを読む画像'
   - '複数の大きさを用意して、ブラウザが適切なものを選ぶ1枚の画像'
@@ -30,6 +40,16 @@ describedAsJa:
   - 同じ写真の小・中・大のファイルを並べて書き、ブラウザに選ばせる指定
   - 写真が読み込み終わると本文がガクッと下がるのを防ぐ、場所の確保
   - スマホでは軽く、高精細モニターではぼやけない写真の出し方
+  - srcsetとsizesの属性
+  - sourceを持つpicture要素
+  - 小さな画面に軽いファイルを送る
+  - レティナの画面には二倍の密度
+  - 幅ごとに切り取りを変える
+  - 携帯にデスクトップの大きな絵を読ませない
+  - webpのような別の形式
+  - 合った幅での遅延読み込み
+  - 携帯の通信量を節約する
+  - 候補の一覧から選ぶ
 notTheSameAs: []
 usedFor: 'Photo-heavy pages such as shops, news sites and portfolios show the same picture to a small phone and to a large sharp monitor. Offering several sizes lets each device fetch only what it needs, which saves data and speeds up loading while keeping the picture crisp. Reserving the space in advance also stops the text from jumping when the image appears.'
 checks:
@@ -126,6 +146,30 @@ search:
     - monitor
     - yet
     - heavy
+    - attributes
+    - element
+    - sources
+    - serve
+    - screens
+    - displays
+    - get
+    - double
+    - density
+    - art
+    - direction
+    - cropping
+    - per
+    - width
+    - stop
+    - desktop
+    - banners
+    - phones
+    - formats
+    - webp
+    - lazy
+    - save
+    - list
+    - candidates
     - 携帯では小さなファイル、大きな画面では大きなファイルを読む画像
     - 複数の大きさを用意して、ブラウザが適切なものを選ぶ1枚の画像
     - 巨大な写真のせいで、スマホが無駄に何メガバイトも読み込むこと
@@ -136,6 +180,16 @@ search:
     - 同じ写真の小・中・大のファイルを並べて書き、ブラウザに選ばせる指定
     - 写真が読み込み終わると本文がガクッと下がるのを防ぐ、場所の確保
     - スマホでは軽く、高精細モニターではぼやけない写真の出し方
+    - srcsetとsizesの属性
+    - sourceを持つpicture要素
+    - 小さな画面に軽いファイルを送る
+    - レティナの画面には二倍の密度
+    - 幅ごとに切り取りを変える
+    - 携帯にデスクトップの大きな絵を読ませない
+    - webpのような別の形式
+    - 合った幅での遅延読み込み
+    - 携帯の通信量を節約する
+    - 候補の一覧から選ぶ
 ---
 
 <EntryPage />

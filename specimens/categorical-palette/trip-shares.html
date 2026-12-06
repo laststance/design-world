@@ -1,27 +1,76 @@
 <main class="sp" id="sp-top">
+  <svg
+    class="filters"
+    width="0"
+    height="0"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <filter id="cvd-deuteranopia" color-interpolation-filters="linearRGB">
+      <feColorMatrix
+        type="matrix"
+        values="0.367322 0.860646 -0.227968 0 0 0.280085 0.672501 0.047413 0 0 -0.01182 0.04294 0.968881 0 0 0 0 0 1 0"
+      />
+    </filter>
+    <filter id="cvd-protanopia" color-interpolation-filters="linearRGB">
+      <feColorMatrix
+        type="matrix"
+        values="0.152286 1.052583 -0.204868 0 0 0.114503 0.786281 0.099216 0 0 -0.003882 -0.048116 1.051998 0 0 0 0 0 1 0"
+      />
+    </filter>
+  </svg>
   <h1>Categorical palette</h1>
   <p class="lead">
-    Six groups with no order between them, drawn with two palettes. Switch to
-    greyscale to check whether a reader could still tell the groups apart
-    without hue.
+    Six groups with no order between them, drawn with two palettes. Look at them
+    the way a reader with another way of seeing would, and check that every
+    group can still be told from every other.
   </p>
-  <fieldset class="chips">
-    <legend class="vh">View</legend>
-    <label class="chip"
-      ><input type="radio" name="view" id="v-colour" checked /><span
-        >Colour</span
-      ></label
-    >
-    <label class="chip"
-      ><input type="radio" name="view" id="v-grey" /><span
-        >Greyscale</span
-      ></label
-    >
+  <fieldset class="choice">
+    <legend>View</legend>
+    <div class="opts">
+      <label class="opt"
+        ><input
+          class="vh"
+          type="radio"
+          name="view"
+          id="v-colour"
+          checked
+        /><span>Colour</span></label
+      >
+      <label class="opt"
+        ><input class="vh" type="radio" name="view" id="v-grey" /><span
+          >Greyscale</span
+        ></label
+      >
+      <label class="opt"
+        ><input class="vh" type="radio" name="view" id="v-deut" /><span
+          >Deuteranopia</span
+        ></label
+      >
+      <label class="opt"
+        ><input class="vh" type="radio" name="view" id="v-prot" /><span
+          >Protanopia</span
+        ></label
+      >
+    </div>
   </fieldset>
+  <p class="note mode m-colour">The bars as they are drawn.</p>
+  <p class="note mode m-grey">
+    Greyscale: the bars differ little in lightness, which is what level weight
+    means. The name beside each bar, not its grey, says which group it is.
+  </p>
+  <p class="note mode m-deut">
+    Deuteranopia, simulated: a reader with no working M cones, who does not see
+    red and green apart.
+  </p>
+  <p class="note mode m-prot">
+    Protanopia, simulated: a reader with no working L cones, who does not see
+    red and green apart either, and sees red darker.
+  </p>
   <div class="grid">
     <section class="cell">
       <h2 class="state">Distinct hues, level weight</h2>
-      <ul class="chart">
+      <ul class="chart" data-palette="hues">
         <li>
           <span class="name">Bike</span
           ><span class="track"><span class="fill k1 v28"></span></span
@@ -54,14 +103,19 @@
         </li>
       </ul>
       <p class="note">
-        The hues are spread round the colour wheel at about the same lightness
-        and colourfulness, so no group looks more important. Each bar also has
-        its name written beside it.
+        The hues are spread round the colour wheel, at least 48 degrees apart,
+        and the lightness is level: L&nbsp;<span
+          class="fig"
+          data-fig="lightness"
+          >0.72 to 0.78</span
+        >
+        in OKLab, so no group looks heavier than another. Each bar also has its
+        name beside it, so colour is never the only sign.
       </p>
     </section>
     <section class="cell">
       <h2 class="state">One hue in six shades (wrong here)</h2>
-      <ul class="chart">
+      <ul class="chart" data-palette="shades">
         <li>
           <span class="name">Bike</span
           ><span class="track"><span class="fill s1 v28"></span></span
@@ -99,11 +153,47 @@
         true.
       </p>
     </section>
+    <section class="cell wide">
+      <h2 class="state">How far apart the six hues stand</h2>
+      <table class="figures" data-figures="distance">
+        <caption>
+          Least distance between any two of the six bars, in OKLab, times 100
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Way of seeing</th>
+            <th scope="col">Least distance</th>
+            <th scope="col">Closest pair</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Normal vision</th>
+            <td class="n" data-vision="normal">12.0</td>
+            <td>Walk and Ferry</td>
+          </tr>
+          <tr>
+            <th scope="row">Deuteranopia</th>
+            <td class="n" data-vision="deuteranopia">8.3</td>
+            <td>Bus and Walk</td>
+          </tr>
+          <tr>
+            <th scope="row">Protanopia</th>
+            <td class="n" data-vision="protanopia">9.8</td>
+            <td>Walk and Ferry</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="note">
+        Under 2, two colours read as one: that is the smallest difference CSS
+        Color 4 counts as noticeable. The two ways of seeing are simulated with
+        the matrices of Machado, Oliveira and Fernandes (2009) at full severity,
+        applied in linear sRGB. A search raised the least of the three distances
+        while it kept the lightness level, and tritanopia (blue and yellow) is
+        not simulated here.
+      </p>
+    </section>
   </div>
-  <p class="note">
-    Real hover and keyboard focus work on the view buttons: press Tab, then the
-    arrow keys.
-  </p>
 </main>
 <style>
   .sp {
@@ -123,6 +213,12 @@
   .sp *::before,
   .sp *::after {
     box-sizing: border-box;
+  }
+  .sp .filters {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
   }
   .sp h1 {
     margin: 0;
@@ -154,6 +250,10 @@
     border: 1px solid #2e2e2e;
     border-radius: 12px;
     background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
   }
   .sp .state {
     font-size: 0.875rem;
@@ -165,6 +265,7 @@
     font-size: 0.875rem;
     line-height: 1.4;
     color: #b3b3b3;
+    overflow-wrap: anywhere;
   }
   .sp .vh {
     position: absolute;
@@ -177,56 +278,107 @@
     white-space: nowrap;
     border: 0;
   }
-  .sp fieldset {
+  .sp input.vh {
+    top: 0;
+    left: 0;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  /* The view: radio buttons drawn as pills of 44 px, a ring that fills when chosen so colour is not the only sign */
+  .sp .choice {
     min-width: 0;
     margin: 0;
-    padding: 0;
     border: 0;
+    padding: 0;
   }
-  .sp .chips {
+  .sp .choice legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
   }
-  .sp .chip {
+  .sp .opt {
     position: relative;
-    display: block;
-  }
-  .sp .chip input {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    opacity: 0;
-    cursor: pointer;
-  }
-  .sp .chip span {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
     min-width: 44px;
     min-height: 44px;
-    padding: 0 16px;
-    border: 1px solid #4a4a4a;
+    padding: 0 14px;
+    border: 1px solid #767676;
     border-radius: 10px;
     background: #1f1f1f;
     color: #f5f5f5;
     font-size: 0.875rem;
-    font-weight: 500;
+    cursor: pointer;
   }
-  .sp .chip:hover span {
-    border-color: #8a8a8a;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .opt:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
-  .sp .chip input:checked + span {
+  .sp .opt:active {
+    filter: brightness(0.82);
+  }
+  .sp .opt:has(input:checked) {
     border-color: #7cb7ff;
-    background: #1b2b40;
+    background: #14243a;
   }
-  .sp .chip input:focus-visible + span {
+  .sp .opt:has(input:focus-visible) {
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
   }
+  .sp .opt span::before {
+    content: '';
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 8px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    vertical-align: -1px;
+  }
+  .sp .opt input:checked + span::before {
+    background: currentColor;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .opt {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out;
+    }
+    .sp .opt span {
+      transition: scale 150ms ease-out;
+    }
+    .sp .opt:active span {
+      scale: 0.96;
+    }
+  }
+
+  /* The note of the view in use */
+  .sp .mode {
+    display: none;
+  }
+  .sp:has(#v-colour:checked) .m-colour,
+  .sp:has(#v-grey:checked) .m-grey,
+  .sp:has(#v-deut:checked) .m-deut,
+  .sp:has(#v-prot:checked) .m-prot {
+    display: block;
+  }
+
   .sp .chart {
     display: grid;
     gap: 8px;
@@ -246,7 +398,7 @@
   }
   .sp .num {
     color: #b3b3b3;
-    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-family: 'Geist Mono', monospace;
     font-size: 0.8125rem;
     text-align: right;
   }
@@ -279,23 +431,25 @@
   .sp .v6 {
     width: 20%;
   }
+
+  /* Six hues at level lightness, found by a search over the colours (lib/palette-search.ts) */
   .sp .k1 {
-    background: #f7857d;
+    background: #e88764;
   }
   .sp .k2 {
-    background: #e4b750;
+    background: #55c6f4;
   }
   .sp .k3 {
-    background: #62c37a;
+    background: #deb127;
   }
   .sp .k4 {
-    background: #26b7d3;
+    background: #9199ff;
   }
   .sp .k5 {
-    background: #5283e0;
+    background: #7ccba3;
   }
   .sp .k6 {
-    background: #c76ac0;
+    background: #c492bb;
   }
   .sp .s1 {
     background: #0e5794;
@@ -315,12 +469,54 @@
   .sp .s6 {
     background: #d1e7ff;
   }
+
+  /* The views: the filters act on the bars as drawn, so the page shows what the reader would see */
   .sp:has(#v-grey:checked) .track {
     filter: grayscale(1);
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .sp .track {
-      transition: filter 0.2s ease;
-    }
+  .sp:has(#v-deut:checked) .track {
+    filter: url('#cvd-deuteranopia');
+  }
+  .sp:has(#v-prot:checked) .track {
+    filter: url('#cvd-protanopia');
+  }
+
+  .sp .fig {
+    font-family: 'Geist Mono', monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+    white-space: nowrap;
+  }
+  .sp .figures {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .sp .figures caption {
+    padding-bottom: 8px;
+    text-align: left;
+    color: #b3b3b3;
+  }
+  .sp .figures th,
+  .sp .figures td {
+    padding: 8px 12px 8px 0;
+    border-top: 1px solid #2e2e2e;
+    text-align: left;
+    vertical-align: top;
+    font-weight: 400;
+  }
+  .sp .figures thead th {
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .figures tbody th {
+    color: #e8e8e8;
+  }
+  .sp .figures .n {
+    font-family: 'Geist Mono', monospace;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    color: #f5f5f5;
   }
 </style>
