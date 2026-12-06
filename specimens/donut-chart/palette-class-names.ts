@@ -66,9 +66,15 @@ export const LEGEND_SHARE_CLASS = 'text-right text-neutral-300 tabular-nums'
 /** The line that says which palette is in force (a live region). */
 export const NOTE_CLASS = 'min-h-5 text-sm text-neutral-200'
 
-/** The palette button: 40 px with a mouse, 44 px under a finger. */
+/**
+ * The palette button: 40 px with a mouse, 44 px under a finger. On a phone it stands on its own row under the title, at the
+ * middle: a modal menu cuts a hole in its backdrop where the button is, and the check that axe makes for an open modal
+ * (`isModalOpen`) reads five points of the window (an eighth in from each corner, and the middle); a button that covers one
+ * of them takes the backdrop out of that stack, and the focus guards of the menu, which are `aria-hidden` and focusable
+ * by design, are then reported (`aria-hidden-focus`).
+ */
 export const TRIGGER_CLASS =
-  'inline-flex h-10 any-pointer-coarse:h-11 min-w-44 items-center justify-between gap-3 rounded-md border border-white/20 bg-white/5 px-3 text-sm text-neutral-100 hover:bg-white/10 active:brightness-[0.82] data-popup-open:border-white/60 data-popup-open:bg-white/15 data-popup-open:hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
+  'inline-flex h-10 any-pointer-coarse:h-11 min-w-44 max-[30rem]:mx-auto items-center justify-between gap-3 rounded-md border border-white/20 bg-white/5 px-3 text-sm text-neutral-100 hover:bg-white/10 active:brightness-[0.82] data-popup-open:border-white/60 data-popup-open:bg-white/15 data-popup-open:hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
 
 /** The menu's popup: the shared menu surface, 15 rem wide, as tall as the window leaves room for. */
 export const POPUP_CLASS = `${MENU_POPUP_CLASS} w-60 max-h-[min(30rem,var(--available-height))] overflow-y-auto`

@@ -77,7 +77,8 @@ export function RowCheckbox({
       <input
         aria-label={label}
         checked={isChecked}
-        className="peer absolute inset-0 size-full cursor-pointer opacity-0"
+        // The input stays over the drawn box while the box is pressed (a filter makes the box a layer of its own, which would take the press)
+        className="peer absolute inset-0 z-10 size-full cursor-pointer opacity-0"
         onChange={onToggle}
         ref={inputRef}
         type="checkbox"

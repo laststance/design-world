@@ -40,6 +40,7 @@ async function topsOf(page: Page, selector: string): Promise<number[]> {
     )
 }
 
+// Each width of a phone, a tablet and a laptop in turn
 for (const width of [342, 390, 768, 1280]) {
   test(`the day, month and year boxes of the personal details form stand in one row at ${String(width)}px, in the form and in the key's sample`, async ({
     page,
@@ -92,6 +93,7 @@ test('the state key of the combo button runs no animation that never ends, and t
   expect(whileWorking).toBe(1)
 })
 
+// Each width of a phone, a tablet and a laptop in turn
 for (const width of [342, 390, 768, 1280]) {
   test(`the three curves of asymmetric easing stand in one row or in one column at ${String(width)}px, never two and one`, async ({
     page,
