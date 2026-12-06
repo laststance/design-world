@@ -162,6 +162,8 @@ widows: 2;</code></pre>
   }
   .sp .cell {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    container-type: inline-size;
     gap: 12px;
     align-content: start;
     min-width: 0;
@@ -263,5 +265,24 @@ widows: 2;</code></pre>
     display: inline-block;
     max-width: 100%;
     overflow-wrap: anywhere;
+  }
+
+  /* The longest line is 119px wide at 13px and does not break. In a card narrower than 17rem (the stage's 342px window
+     gives 16.25rem, and a window with a scroll bar 15.75rem) the sheet gives up its padding and the gap between columns,
+     so that each column keeps 119px. */
+  @container (max-width: 17rem) {
+    .sp .sheet {
+      padding: 4px;
+    }
+    .sp .pages {
+      column-gap: 4px;
+    }
+    .sp .col + .col::before {
+      left: -2px;
+    }
+    .sp .labels {
+      gap: 4px;
+      padding: 0 4px;
+    }
   }
 </style>

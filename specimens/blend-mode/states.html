@@ -16,7 +16,7 @@
       >
         <div class="duo"><span class="a"></span><span class="b"></span></div>
       </div>
-      <p class="code-line"><code>mix-blend-mode: normal</code></p>
+      <p class="code-line"><code class="whole">mix-blend-mode: normal</code></p>
       <p class="note">
         The default. The top circle simply covers what is under it. The only way
         to let the backdrop through is to lower the opacity.
@@ -31,7 +31,9 @@
       >
         <div class="duo"><span class="a"></span><span class="b"></span></div>
       </div>
-      <p class="code-line"><code>mix-blend-mode: multiply</code></p>
+      <p class="code-line">
+        <code class="whole">mix-blend-mode: multiply</code>
+      </p>
       <p class="note">
         Each channel is multiplied by the one behind it, so the result is never
         lighter than either layer, and a white layer changes nothing. Where the
@@ -47,7 +49,7 @@
       >
         <div class="duo"><span class="a"></span><span class="b"></span></div>
       </div>
-      <p class="code-line"><code>mix-blend-mode: screen</code></p>
+      <p class="code-line"><code class="whole">mix-blend-mode: screen</code></p>
       <p class="note">
         Both layers are inverted, multiplied and inverted again, so the result
         is never darker than either layer, and a black layer changes nothing.
@@ -63,7 +65,9 @@
       >
         <div class="duo"><span class="a"></span><span class="b"></span></div>
       </div>
-      <p class="code-line"><code>mix-blend-mode: overlay</code></p>
+      <p class="code-line">
+        <code class="whole">mix-blend-mode: overlay</code>
+      </p>
       <p class="note">
         Dark parts of the backdrop get darker and light parts get lighter, which
         steepens contrast. Grain and texture layers are often laid on in this
@@ -79,7 +83,9 @@
       >
         <div class="duo"><span class="a"></span><span class="b"></span></div>
       </div>
-      <p class="code-line"><code>mix-blend-mode: difference</code></p>
+      <p class="code-line">
+        <code class="whole">mix-blend-mode: difference</code>
+      </p>
       <p class="note">
         Each channel becomes the gap between the two layers' values, so equal
         colours give black. The result is computed, not chosen, and can land on
@@ -95,7 +101,9 @@
       >
         <div class="duo"><span class="a"></span><span class="b"></span></div>
       </div>
-      <p class="code-line"><code>mix-blend-mode: luminosity</code></p>
+      <p class="code-line">
+        <code class="whole">mix-blend-mode: luminosity</code>
+      </p>
       <p class="note">
         A mode that works on the whole colour rather than channel by channel:
         the brightness comes from the top layer, and the hue and saturation from
@@ -117,7 +125,7 @@
           </div>
           <figcaption>
             <span class="count">Without isolation</span>
-            <code>mix-blend-mode: multiply</code>
+            <code class="whole">mix-blend-mode: multiply</code>
           </figcaption>
         </figure>
         <figure class="twin">
@@ -132,15 +140,16 @@
           </div>
           <figcaption>
             <span class="count">With isolation</span>
-            <code>isolation: isolate</code>
+            <code class="whole">isolation: isolate</code>
           </figcaption>
         </figure>
       </div>
       <p class="note">
         A blend reaches back as far as the nearest stacking context. The card on
         the left makes none, so its shape multiplies with the striped page
-        behind the card. <code>isolation: isolate</code> makes the card the
-        floor on purpose, and the shape blends only with what is inside it.
+        behind the card. <code class="whole">isolation: isolate</code> makes the
+        card the floor on purpose, and the shape blends only with what is inside
+        it.
       </p>
     </section>
     <section class="cell wide">
@@ -154,7 +163,7 @@
           ></div>
           <figcaption>
             <span class="count">Normal</span>
-            <code>background-blend-mode: normal</code>
+            <code class="whole">background-blend-mode: normal</code>
           </figcaption>
         </figure>
         <figure class="twin">
@@ -165,7 +174,7 @@
           ></div>
           <figcaption>
             <span class="count">Multiply</span>
-            <code>background-blend-mode: multiply</code>
+            <code class="whole">background-blend-mode: multiply</code>
           </figcaption>
         </figure>
       </div>
@@ -361,5 +370,12 @@
   }
   .sp .own.bg-multiply {
     background-blend-mode: multiply;
+  }
+  /* A short piece of code stays whole: it moves to the next line before it breaks in the middle of a name, and breaks
+     only where it is wider than the line itself. */
+  .sp code.whole {
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 </style>

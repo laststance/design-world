@@ -15,9 +15,9 @@ export const PAGE_CLASS =
 export const CELL_CLASS =
   'flex min-w-0 flex-col content-start gap-3 rounded-xl border border-white/10 bg-neutral-900/60 p-4'
 
-/** The grid of stages: columns at least 18rem wide that share the room. */
+/** The grid of stages: columns at least 18rem wide that share the room. A panel is as tall as its own words (`items-start`). */
 export const GRID_CLASS =
-  'grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-4'
+  'grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] items-start gap-4'
 
 /** A panel that takes the whole row of the grid. */
 export const WIDE_CLASS = 'col-span-full'

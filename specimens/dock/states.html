@@ -259,6 +259,7 @@
   .sp .cell {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
+    container-type: inline-size;
     gap: 12px;
     align-content: start;
     min-width: 0;
@@ -614,5 +615,21 @@
   .sp button.tl:active:not(:disabled, [aria-disabled='true']),
   .sp button.tl.run:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
+  }
+
+  /* The first dock holds five tiles of 44px, two lines and the gaps between them: 276px. In a card narrower than 17rem (the
+     stage's 342px window gives 16.25rem, and a window with a scroll bar 15.75rem) the screen gives up its side padding and the
+     dock its gaps, so that the dock is 248px and stands inside its screen. The tiles keep their 44px. */
+  @container (max-width: 17rem) {
+    .sp .desk {
+      padding-inline: 0;
+    }
+    .sp .dock {
+      gap: 2px;
+      padding-inline: 4px;
+    }
+    .sp .dvd {
+      margin-inline: 1px;
+    }
   }
 </style>

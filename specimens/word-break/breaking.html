@@ -48,8 +48,8 @@
       </div>
       <p class="note">
         A flex item will not shrink below its longest word, and
-        <code>break-word</code> does not count the split as a way to get
-        smaller. The bubble stays as wide as the string.
+        <code class="whole">break-word</code> does not count the split as a way
+        to get smaller. The bubble stays as wide as the string.
       </p>
     </section>
     <section class="cell">
@@ -63,8 +63,8 @@
         <p class="msg aw">quarterly_summary_final_export</p>
       </div>
       <p class="note">
-        <code>anywhere</code> also lowers the minimum width, so the bubble
-        shrinks to fit the row and the string breaks inside it.
+        <code class="whole">anywhere</code> also lowers the minimum width, so
+        the bubble shrinks to fit the row and the string breaks inside it.
       </p>
     </section>
     <section class="cell">
@@ -90,7 +90,8 @@
       </div>
       <p class="note">
         Korean text may break between syllables, even inside a word.
-        <code>keep-all</code> forbids those breaks, so lines end only at spaces.
+        <code class="whole">keep-all</code> forbids those breaks, so lines end
+        only at spaces.
       </p>
     </section>
   </div>
@@ -132,6 +133,7 @@
     display: grid;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: start;
   }
   .sp .cell {
     display: grid;
@@ -240,5 +242,12 @@
   }
   .sp .ka {
     word-break: keep-all;
+  }
+  /* A short piece of code stays whole: it moves to the next line before it breaks in the middle of a name, and breaks
+     only where it is wider than the line itself. */
+  .sp code.whole {
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 </style>
