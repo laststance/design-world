@@ -182,7 +182,12 @@ export default function LauncherHome(): ReactElement {
             {state.message}
           </p>
           {TABS.map((tab) => (
-            <Tabs.Panel className="min-w-0" key={tab.id} value={tab.id}>
+            <Tabs.Panel
+              className="min-w-0"
+              key={tab.id}
+              tabIndex={-1}
+              value={tab.id}
+            >
               {/* Base UI keeps the panels it does not show, so only the one on screen holds the page, and no id stands twice */}
               {tab.id === state.tabId ? (
                 <LauncherBody

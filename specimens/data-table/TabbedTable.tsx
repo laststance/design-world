@@ -117,7 +117,7 @@ export default function TabbedTable(): ReactElement {
                   </Tabs.Tab>
                 ))}
               </Tabs.List>
-              <Tabs.Panel className="min-w-0" value={state.tabId}>
+              <Tabs.Panel className="min-w-0" tabIndex={-1} value={state.tabId}>
                 <div
                   aria-label="Tasks"
                   className={TABLE_REGION_CLASS}
