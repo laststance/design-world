@@ -117,22 +117,24 @@ for (const address of [TRACE_PAGE, ENGINE_PAGE, INSPECTOR_PAGE]) {
 for (const address of [TRACE_PAGE, ENGINE_PAGE, INSPECTOR_PAGE]) {
   // The phone and the tablet each get a test of their own
   for (const size of [WIDTHS[1], WIDTHS[2]]) {
-    test(`${address} offers a hit area of 44 by 44 px for every control on a touch screen ${String(size.width)} px wide`, async ({
-      baseURL,
-    }) => {
-      // Arrange
-      const screen = await openOnTouchScreen(baseURL, address, size)
+    test(
+      `${address} offers a hit area of 44 by 44 px for every control on a touch screen ${String(size.width)} px wide`,
+      { tag: '@chromium' },
+      async ({ baseURL }) => {
+        // Arrange
+        const screen = await openOnTouchScreen(baseURL, address, size)
 
-      // Act
-      const areas = await measureHitAreas(screen.page.locator('html'))
-      await screen.close()
+        // Act
+        const areas = await measureHitAreas(screen.page.locator('html'))
+        await screen.close()
 
-      // Assert
-      expect(areas.length).toBeGreaterThan(0)
-      expect(
-        areas.filter(({ isEnough }) => !isEnough).map(({ target }) => target),
-      ).toEqual([])
-    })
+        // Assert
+        expect(areas.length).toBeGreaterThan(0)
+        expect(
+          areas.filter(({ isEnough }) => !isEnough).map(({ target }) => target),
+        ).toEqual([])
+      },
+    )
   }
 }
 
@@ -178,27 +180,29 @@ test('the lanes of the trace are one Tab stop, and the arrow keys move the choic
   await expect(lanes.locator('[aria-pressed="true"]')).toHaveCount(1)
 })
 
-test('a tap on a box of the trace moves the choice to it, and the source pane shows its boxed line on a phone', async ({
-  baseURL,
-}) => {
-  // Arrange
-  const screen = await openOnTouchScreen(baseURL, TRACE_PAGE, WIDTHS[1])
-  const { page } = screen
-  const getNotes = page.getByRole('button', { name: /^getNotes/u })
+test(
+  'a tap on a box of the trace moves the choice to it, and the source pane shows its boxed line on a phone',
+  { tag: '@chromium' },
+  async ({ baseURL }) => {
+    // Arrange
+    const screen = await openOnTouchScreen(baseURL, TRACE_PAGE, WIDTHS[1])
+    const { page } = screen
+    const getNotes = page.getByRole('button', { name: /^getNotes/u })
 
-  // Act
-  await getNotes.tap()
-  const status = await page.getByRole('status').first().textContent()
-  await page.getByRole('radio', { name: 'Source' }).tap()
-  const isLineShown = await page.locator('[data-chosen]').isVisible()
-  const boxed = await page.locator('[data-boxed]').textContent()
-  await screen.close()
+    // Act
+    await getNotes.tap()
+    const status = await page.getByRole('status').first().textContent()
+    await page.getByRole('radio', { name: 'Source' }).tap()
+    const isLineShown = await page.locator('[data-chosen]').isVisible()
+    const boxed = await page.locator('[data-boxed]').textContent()
+    await screen.close()
 
-  // Assert
-  expect(status).toBe('Chosen: getNotes, line 8, ran 1 time, lane 3.')
-  expect(isLineShown).toBe(true)
-  expect(boxed).toBe('getNotes')
-})
+    // Assert
+    expect(status).toBe('Chosen: getNotes, line 8, ran 1 time, lane 3.')
+    expect(isLineShown).toBe(true)
+    expect(boxed).toBe('getNotes')
+  },
+)
 
 test('stopping the engine by mouse says so in the bar and empties the figures, and starting it again passes through starting to running', async ({
   page,
@@ -289,23 +293,25 @@ test('choosing a layer by keyboard rebuilds the inspector, typing a position mov
     .toBe(2)
 })
 
-test('a tap on a layer of the inspector chooses it and a tap on a section header folds it on a phone', async ({
-  baseURL,
-}) => {
-  // Arrange
-  const screen = await openOnTouchScreen(baseURL, INSPECTOR_PAGE, WIDTHS[1])
-  const { page } = screen
-  const panel = page.locator('[aria-labelledby="inspector-title"]')
+test(
+  'a tap on a layer of the inspector chooses it and a tap on a section header folds it on a phone',
+  { tag: '@chromium' },
+  async ({ baseURL }) => {
+    // Arrange
+    const screen = await openOnTouchScreen(baseURL, INSPECTOR_PAGE, WIDTHS[1])
+    const { page } = screen
+    const panel = page.locator('[aria-labelledby="inspector-title"]')
 
-  // Act
-  await page.getByRole('button', { name: 'Closing frame' }).tap()
-  const heading = await panel.textContent()
-  const fill = panel.getByRole('button', { name: /^Fill/u })
-  await fill.tap()
-  const isExpanded = await fill.getAttribute('aria-expanded')
-  await screen.close()
+    // Act
+    await page.getByRole('button', { name: 'Closing frame' }).tap()
+    const heading = await panel.textContent()
+    const fill = panel.getByRole('button', { name: /^Fill/u })
+    await fill.tap()
+    const isExpanded = await fill.getAttribute('aria-expanded')
+    await screen.close()
 
-  // Assert
-  expect(heading).toContain('Closing, frame')
-  expect(isExpanded).toBe('false')
-})
+    // Assert
+    expect(heading).toContain('Closing, frame')
+    expect(isExpanded).toBe('false')
+  },
+)

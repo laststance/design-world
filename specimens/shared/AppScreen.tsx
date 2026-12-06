@@ -22,7 +22,7 @@ interface AppScreenProps {
 const ROOT_CLASS =
   'flex h-dvh w-full flex-col overflow-hidden bg-neutral-950 text-neutral-100'
 
-/** The main area: it scrolls on its own and draws a ring when the keyboard stops on it (Firefox does that for a scroller). */
+/** The main area: it scrolls on its own, and draws a ring when a script gives it the focus (it is no Tab stop: see below). */
 const MAIN_CLASS =
   'flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white'
 
@@ -31,6 +31,11 @@ const MAIN_CLASS =
  * from assistive technology), the main area, and an optional column at its right. It fills the window, which is
  * the frame on the stage and the whole page when the specimen opens in a tab of its own. Below 768 px the rail goes
  * and the column moves under the main area, so that a narrow frame keeps every control at its full size.
+ *
+ * The main area scrolls, and Firefox makes a scrolling box a Tab stop of its own, one that a positioned child of the
+ * specimen can lie over (its ring and its centre) and that no reader needs: every control inside the area takes the
+ * focus, and the page scrolls to it. So the area is left out of the Tab order (`tabIndex={-1}`); it still takes the
+ * focus from a script or a click.
  *
  * Every specimen renders it once, around its {@link FileList}; Push and Inline put their panel in `aside`, and the
  * modal ones (Overlay, Confirmation) make it inert while their drawer or dialog is open. A specimen that is a whole
@@ -71,7 +76,7 @@ export function AppScreen({
         </div>
       ) : null}
       {start}
-      <main className={`${MAIN_CLASS} ${mainClassName}`.trim()}>
+      <main tabIndex={-1} className={`${MAIN_CLASS} ${mainClassName}`.trim()}>
         {children}
       </main>
       {aside}

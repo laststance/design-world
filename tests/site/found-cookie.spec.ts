@@ -269,45 +269,49 @@ for (const slug of SLUGS) {
 
 // Each variant gets a phone of its own, a browser whose one pointer is a touch screen
 for (const slug of SLUGS) {
-  test(`${slug} offers 44 by 44 px to a finger for each control, in a 390 px phone window with a touch screen, with its preference layer open too`, async ({
-    baseURL,
-  }) => {
-    // Arrange
-    const browser: Browser = await chromium.launch(TOUCH_SCREEN)
-    const context = await browser.newContext({
-      baseURL,
-      viewport: { width: 390, height: 844 },
-      hasTouch: true,
-      isMobile: true,
-    })
-    const page = await context.newPage()
-    await openSpecimen(page, slug)
-    const tooSmall: string[] = []
+  test(
+    `${slug} offers 44 by 44 px to a finger for each control, in a 390 px phone window with a touch screen, with its preference layer open too`,
+    { tag: '@chromium' },
+    async ({ baseURL }) => {
+      // Arrange
+      const browser: Browser = await chromium.launch(TOUCH_SCREEN)
+      const context = await browser.newContext({
+        baseURL,
+        viewport: { width: 390, height: 844 },
+        hasTouch: true,
+        isMobile: true,
+      })
+      const page = await context.newPage()
+      await openSpecimen(page, slug)
+      const tooSmall: string[] = []
 
-    // Act
-    const areas = await measureHitAreas(page.locator('html'))
-    tooSmall.push(
-      ...areas.filter(({ isEnough }) => !isEnough).map(({ target }) => target),
-    )
-    const manage = page.getByRole('button', {
-      name: /^(Customise|Customise settings|More options|Manage cookies)$/u,
-    })
-    // Only a variant whose first layer opens the choices has the button
-    if ((await manage.count()) > 0) {
-      await manage.first().tap()
-      await expect(page.getByRole('dialog')).toBeVisible()
-      const dialogAreas = await measureHitAreas(page.getByRole('dialog'))
+      // Act
+      const areas = await measureHitAreas(page.locator('html'))
       tooSmall.push(
-        ...dialogAreas
+        ...areas
           .filter(({ isEnough }) => !isEnough)
-          .map(({ target }) => `dialog: ${target}`),
+          .map(({ target }) => target),
       )
-    }
-    await browser.close()
+      const manage = page.getByRole('button', {
+        name: /^(Customise|Customise settings|More options|Manage cookies)$/u,
+      })
+      // Only a variant whose first layer opens the choices has the button
+      if ((await manage.count()) > 0) {
+        await manage.first().tap()
+        await expect(page.getByRole('dialog')).toBeVisible()
+        const dialogAreas = await measureHitAreas(page.getByRole('dialog'))
+        tooSmall.push(
+          ...dialogAreas
+            .filter(({ isEnough }) => !isEnough)
+            .map(({ target }) => `dialog: ${target}`),
+        )
+      }
+      await browser.close()
 
-    // Assert
-    expect(tooSmall).toEqual([])
-  })
+      // Assert
+      expect(tooSmall).toEqual([])
+    },
+  )
 }
 
 test('the corner card is answered by the keyboard alone: Tab reaches Accept, Enter accepts, and the answer survives a reload', async ({
@@ -686,25 +690,27 @@ test('refusing on the bottom bar takes two presses and the cost line says so', a
   expect(await answerLine(page)).toContain('necessary only')
 })
 
-test('tapping Reject on a touch screen refuses and a tap leaves nothing lit', async ({
-  baseURL,
-}) => {
-  // Arrange
-  const browser: Browser = await chromium.launch(TOUCH_SCREEN)
-  const context = await browser.newContext({
-    baseURL,
-    viewport: { width: 390, height: 844 },
-    hasTouch: true,
-    isMobile: true,
-  })
-  const page = await context.newPage()
-  await openSpecimen(page, 'corner-accept-reject')
+test(
+  'tapping Reject on a touch screen refuses and a tap leaves nothing lit',
+  { tag: '@chromium' },
+  async ({ baseURL }) => {
+    // Arrange
+    const browser: Browser = await chromium.launch(TOUCH_SCREEN)
+    const context = await browser.newContext({
+      baseURL,
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    })
+    const page = await context.newPage()
+    await openSpecimen(page, 'corner-accept-reject')
 
-  // Act
-  await page.getByRole('button', { name: 'Reject' }).tap()
-  const line = await answerLine(page)
-  await browser.close()
+    // Act
+    await page.getByRole('button', { name: 'Reject' }).tap()
+    const line = await answerLine(page)
+    await browser.close()
 
-  // Assert
-  expect(line).toContain('necessary only')
-})
+    // Assert
+    expect(line).toContain('necessary only')
+  },
+)
