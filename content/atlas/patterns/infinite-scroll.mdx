@@ -24,6 +24,16 @@ describedAs:
   - button to request extra results for people who cannot scroll
   - flicking through photos or products with nothing to click to get more
   - closing line saying you have reached the very last result
+  - auto-loading list as you reach the bottom
+  - endless feed in a social app
+  - no pagination links at all
+  - load more triggered by position, not a click
+  - footer you can never reach
+  - sentinel element that fetches the next batch
+  - scroll position lost after going back
+  - thousands of items rendered in a growing list
+  - endless product grid on a shop
+  - lazy loading of the next set of results
 describedAsJa:
   - '一番下まで来ると次の投稿が足されて、いつまでも終わらないように見える一覧'
   - 'ページ番号がなく、下へ進むほど自分で長くなっていく一覧'
@@ -35,6 +45,16 @@ describedAsJa:
   - 読み込み中の行が場所を取っているので、下の内容がガクッとずれない
   - ニュースアプリで記事を探すというより、ぼんやり眺め続けるための並び
   - 読み込みに失敗しても、いままで出ていた行は残り、やり直しのリンクが出る
+  - 下に着くと自動で読み込まれる一覧
+  - SNSアプリの終わりのないフィード
+  - ページ送りのリンクが全くない
+  - クリックではなく位置で始まる続きの読み込み
+  - たどり着けないフッター
+  - 次のまとまりを取りにいく目印の要素
+  - 戻ったあとにスクロールの位置が失われる
+  - 長く伸びていく一覧に表示された何千もの項目
+  - 店のどこまでも続く商品の並び
+  - 次の結果の遅延読み込み
 notTheSameAs:
   - entry: pagination
     difference: 'pagination cuts results into numbered pages the reader moves between; infinite scroll adds to one list and has no page break'
@@ -136,6 +156,29 @@ search:
     - reached
     - very
     - result
+    - auto-loading
+    - social
+    - app
+    - pagination
+    - all
+    - triggered
+    - position
+    - can
+    - sentinel
+    - element
+    - fetches
+    - lost
+    - going
+    - back
+    - thousands
+    - rendered
+    - growing
+    - product
+    - grid
+    - shop
+    - lazy
+    - loading
+    - set
     - 一番下まで来ると次の投稿が足されて、いつまでも終わらないように見える一覧
     - ページ番号がなく、下へ進むほど自分で長くなっていく一覧
     - 最後の行に近づくと、次のまとまりが勝手に読み込まれる検索結果
@@ -146,6 +189,16 @@ search:
     - 読み込み中の行が場所を取っているので、下の内容がガクッとずれない
     - ニュースアプリで記事を探すというより、ぼんやり眺め続けるための並び
     - 読み込みに失敗しても、いままで出ていた行は残り、やり直しのリンクが出る
+    - 下に着くと自動で読み込まれる一覧
+    - SNSアプリの終わりのないフィード
+    - ページ送りのリンクが全くない
+    - クリックではなく位置で始まる続きの読み込み
+    - たどり着けないフッター
+    - 次のまとまりを取りにいく目印の要素
+    - 戻ったあとにスクロールの位置が失われる
+    - 長く伸びていく一覧に表示された何千もの項目
+    - 店のどこまでも続く商品の並び
+    - 次の結果の遅延読み込み
 ---
 
 <EntryPage />

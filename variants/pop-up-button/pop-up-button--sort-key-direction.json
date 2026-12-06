@@ -1,0 +1,14 @@
+{
+  "id": "pop-up-button--sort-key-direction",
+  "entry": "pop-up-button",
+  "title": "Sort menu with key and direction",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "One menu answers two questions, which key and which direction, as two groups of exclusive choices split by a thin line with a check on each; the button's label carries the key in force, so the current sort reads without opening it, and the list under it reorders at once.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "pop-up-button/SortMenu.tsx",
+  "sourceHash": "13f1c48d85c2d697ae033bf007ae023a5311418494f1b98edbdc9c769c7a9001"
+}

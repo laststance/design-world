@@ -61,12 +61,18 @@ A reference site about interface design for developers who build UI with a codin
   left out because it did not help: the best single phrase in place of the bag of words, leaving a page's
   Not-the-same-as, Read and See lines or its checks out of the index, weighing the fields of the entry's name above
   its text, dropping the words most entries hold from the keywords, 282 more synonym groups, other field weights and
-  lengths. The dialog's marks stay on the query's own words. An upgrade of Blume needs it made anew;
-  `lib/blume-search.test.ts` and `scripts/blume-search-patch.test.ts` fail without it.
+  lengths. The dialog's marks stay on the query's own words. Round 5 (2026-12-06) took the lever from the rules to
+  the words: an entry holds up to twenty phrases of each language, the second ten bringing words that neither the first
+  ten nor any other field of the entry hold (another noun, another verb, the moment one meets the thing, what one types
+  when the name is gone), and the read questions' top-three rate rose from 86.7% to 88.6% (the search file grew by
+  13.6%, 661,915 to 768,511 bytes gzipped). With the lists doubled, a field length of 0.10, 0.40, 0.55 or 0.75 and a
+  keyword weight of 2 or 4 each moved that rate by under 0.5 point, so none was changed. An upgrade of Blume needs it
+  made anew; `lib/blume-search.test.ts` and `scripts/blume-search-patch.test.ts` fail without it.
 - The same patch also changes what a reader sees of a search, and none of how it ranks (the little words, the plural
   fold and the separator moved from `orama-index.ts` to `src/search/words.ts`, which the dialog's marks read too):
-  the dialog's `highlight` marks whole words the way the index matches them, and its windows of text begin and end
-  between words (`components/layout/search/types.ts`); `Search.astro` gets a `close` slot, a `miss` slot (shown in
+  the dialog's `highlight` marks whole words the way the index matches them, its windows of text begin and end
+  between words, and a row's excerpt is cut from the one line of the page's text that holds the match, never across
+  the end of a part of the entry (`excerptFor`; `components/layout/search/types.ts`); `Search.astro` gets a `close` slot, a `miss` slot (shown in
   place of the results, the query written into `data-blume-search-miss-query`) and `data-blume-search-hints` on the
   key hints; the plain text of a page (`dist/cli/chunk-mpx8er7q.js`) ends each block with a line break, which the
   preview shows. The site fills the slots in `components/SiteHeader.astro` (`SearchClose.astro`,
@@ -257,7 +263,7 @@ no-preference`.
   while tuning; the next round needs a new held half). No question repeats four words or eight Japanese characters
   of any text of its entry, its sources and its variants, or is only a name of it (`lib/search-dev-set.test.ts`). The
   sets are read while tuning the ranking: never add a question's words to an entry, never let a rule name one entry, and
-  write the phrases of an entry (`describedAs`, up to ten of each language) without opening any of the question files.
+  write the phrases of an entry (`describedAs`, up to twenty of each language) without opening any of the question files.
   `check-live-site.ts` (`pnpm live production` or `pnpm live preview <branch>`; its rules in `live-site.ts`) asks the
   deployed site what it answers. `daily-rebuild.ts` (`pnpm rebuild:daily`) asks Vercel for a new production build.
   `.fallowrc.json` names each script as an entry point, one by one.
@@ -391,7 +397,7 @@ no-preference`.
   so the entry's copy finds the entry by its title, which the catalog keeps unique (DW1206).
 - Entry search keywords are the words `deriveSearchKeywords` gets from `otherNames`, `namesJa` (the names that Japanese
   pages write for the entry, each with the address of a page that holds it: DW3401 to DW3403), `describedAs` (two to
-  ten phrases) and `describedAsJa` (two to ten). The build fails when `search.keywords` differ (DW1204);
+  twenty phrases) and `describedAsJa` (two to twenty). The build fails when `search.keywords` differ (DW1204);
   `pnpm keywords:fix` writes them, and `pnpm format` keeps their quotes as the files hold them. A Japanese name is
   never made up: the page at its `url` holds it, and the page's own title or text says it is the name of the thing.
 - The words of the site follow three rules (`DESIGN.md`, "The site's words"), which the catalog holds every page and

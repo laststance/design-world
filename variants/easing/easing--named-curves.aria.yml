@@ -4,7 +4,7 @@
   - heading "Run all curves" [level=2]
   - checkbox "Run all dots"
   - text: Run all dots
-  - paragraph: Check it and the four dots travel at once. Uncheck it and they come back. Every dot takes the same 700 ms, so only the shape differs.
+  - paragraph: Press Run all dots and the four dots travel at once. Press it again and they come back. Every dot takes the same 700 ms, so only the shape differs.
   - heading "decelerate, for arriving" [level=2]
   - code: cubic-bezier(0.05, 0.7, 0.1, 1)
   - paragraph: Starts fast and settles. A thing that comes into view.

@@ -8,7 +8,7 @@
   - heading "At 390 px" [level=2]
   - paragraph: M / N One column; Aside is hidden.
   - 'heading "Live: follows the real window width" [level=2]'
-  - paragraph: "On screen now: desktop (1024 px and up): Navigation, Main and Aside"
+  - paragraph: "On screen now: laptop and up (1024 px and up): Navigation, Main and Aside"
   - heading "Main" [level=3]
   - paragraph: Today's tides and the notes from the harbour walk.
   - paragraph: "Nested layout, by the width of Main: two columns"

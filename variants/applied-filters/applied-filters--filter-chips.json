@@ -4,7 +4,7 @@
   "title": "Filter chips",
   "origin": "trial",
   "credit": "Made for this site, December 2026, from an idea tried in a product",
-  "keptBecause": "One Filter button with a count opens the choices, and each filter in force stays in sight as a removable chip, which makes the state explicit at the price of more chrome.",
+  "keptBecause": "In a list of finished jobs: one Filter button with a count opens the choices, and each filter in force stays in sight as a removable chip, which makes the state explicit at the price of more chrome.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

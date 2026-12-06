@@ -20,6 +20,16 @@ describedAs:
   - mouse-follow tilt stacked over the intro motion with neither cancelling the other
   - web animations option that sums values instead of replacing them
   - repeated key presses keep extending the travel instead of resetting it
+  - new motion added on top of the running one
+  - interrupting without a jump
+  - composite add in web animations
+  - stacking transforms from two triggers
+  - hover effect that continues from the current position
+  - fluid response to rapid taps
+  - blending offsets instead of replacing
+  - animation-composition property
+  - springs that retarget smoothly
+  - summed deltas on the same property
 describedAsJa:
   - '動いている途中でもう一度タップしても、箱がなめらかに動き続ける動き'
   - '二回起こしても最初に戻らず、動きが積み重なっていく仕組み'
@@ -31,6 +41,16 @@ describedAsJa:
   - 入場の演出の上にマウス追従の傾きを重ねても、互いに打ち消し合わない
   - Web Animations APIで、既存の値を置き換えずに足し合わせる指定
   - 連打すると、やり直しにならず移動距離が伸びていく矢印キーの箱
+  - 動いている上に足される新しい動き
+  - 飛びのない割り込み
+  - Web Animationsのcomposite add
+  - 二つのきっかけから積み上がる変換
+  - 現在の位置から続くホバーの効果
+  - 連打に対する流れるような反応
+  - 置き換えず、ずれを混ぜる
+  - animation-compositionのプロパティ
+  - なめらかに目標を変えるばね
+  - 同じ項目の差分の合計
 notTheSameAs:
   - entry: keyframe-animation
     difference: 'a keyframe animation is one sequence of steps; additive animation is how several animations on the same property combine'
@@ -142,6 +162,30 @@ search:
     - extending
     - travel
     - resetting
+    - added
+    - top
+    - interrupting
+    - without
+    - jump
+    - composite
+    - stacking
+    - transforms
+    - triggers
+    - hover
+    - continues
+    - current
+    - position
+    - fluid
+    - response
+    - rapid
+    - taps
+    - blending
+    - offsets
+    - property
+    - springs
+    - retarget
+    - summed
+    - deltas
     - 動いている途中でもう一度タップしても、箱がなめらかに動き続ける動き
     - 二回起こしても最初に戻らず、動きが積み重なっていく仕組み
     - 押すたびに前の動きの上に新しい動きが乗っていく効果
@@ -152,6 +196,16 @@ search:
     - 入場の演出の上にマウス追従の傾きを重ねても、互いに打ち消し合わない
     - Web Animations APIで、既存の値を置き換えずに足し合わせる指定
     - 連打すると、やり直しにならず移動距離が伸びていく矢印キーの箱
+    - 動いている上に足される新しい動き
+    - 飛びのない割り込み
+    - Web Animationsのcomposite add
+    - 二つのきっかけから積み上がる変換
+    - 現在の位置から続くホバーの効果
+    - 連打に対する流れるような反応
+    - 置き換えず、ずれを混ぜる
+    - animation-compositionのプロパティ
+    - なめらかに目標を変えるばね
+    - 同じ項目の差分の合計
 ---
 
 <EntryPage />

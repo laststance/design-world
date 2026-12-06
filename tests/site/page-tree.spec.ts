@@ -46,6 +46,24 @@ function visibleTreeOf(page: Page): Locator {
 }
 
 /**
+ * Reads where an element is in the window.
+ *
+ * @param target - A locator for one element that is drawn.
+ * @returns The element's top edge and height, in pixels.
+ * @throws When the element has no box (it is not drawn).
+ */
+async function boxOf(
+  target: Locator,
+): Promise<{ readonly y: number; readonly height: number }> {
+  const box = await target.boundingBox()
+  // An element that is not drawn has no place to compare
+  if (box === null) {
+    throw new Error('The element has no box: it is not drawn')
+  }
+  return { y: box.y, height: box.height }
+}
+
+/**
  * Finds the group of the page tree that a label names: its `<details>`, whose summary is the label and a chevron.
  *
  * @param page - The browser's page.
@@ -196,7 +214,48 @@ test(
 )
 
 test(
-  'the Atlas is open on every page and an area is open only where the page is in it: on an entry of Layout the Atlas and Layout are open, on the licence page the Atlas alone',
+  'the tree’s first level stands in the top bar’s order, with the pages of the About section in a group of their own and no loose row above it',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 800 })
+
+    // Act
+    await page.goto('/licence')
+    const tree = visibleTreeOf(page)
+    const groups = await tree
+      .locator('> ul > li > details > summary')
+      .evaluateAll((summaries) =>
+        summaries.map((summary) => summary.textContent.trim()),
+      )
+    const looseRows = await tree.locator('> ul > li > a').count()
+    const aboutPages = await groupLabelled(page, 'About')
+      .getByRole('link')
+      .allInnerTexts()
+
+    // Assert
+    // The top bar's order: Decisions, Atlas, (Variants has no group), Systems, Galleries, Exhibitions, About
+    expect(groups).toEqual([
+      'Decisions',
+      'Atlas',
+      'Systems',
+      'Galleries',
+      'Exhibitions',
+      'About',
+    ])
+    expect(looseRows).toBe(0)
+    // The footer's order of the section's pages, the licence among them
+    expect(aboutPages).toEqual([
+      'Principles',
+      'For agents',
+      'Changelog',
+      'Licence',
+    ])
+  },
+)
+
+test(
+  'the Atlas is open on every page and an area is open only where the page is in it: on an entry of Layout the Atlas and Layout are open, on the licence page the Atlas and the About group',
   { tag: '@desktop' },
   async ({ page }) => {
     // Arrange
@@ -210,7 +269,7 @@ test(
 
     // Assert
     expect(openOnAnEntry).toEqual([ATLAS, 'Layout'])
-    expect(openOnTheLicencePage).toEqual([ATLAS])
+    expect(openOnTheLicencePage).toEqual([ATLAS, 'About'])
   },
 )
 
@@ -346,70 +405,250 @@ test(
 )
 
 test(
-  'the chevron of a group turns over 150ms for a reader who has not asked for less motion, and does not move for one who has',
+  'the chevron of a group turns through the angles between its two ends over 150ms for a reader who has not asked for less motion, and is at its end in the first frame for one who has',
   { tag: '@desktop' },
   async ({ page }) => {
     // Arrange
     await page.setViewportSize({ width: 1280, height: 800 })
-    await page.goto('/licence')
-    const chevron = visibleTreeOf(page)
-      .locator('summary > span:last-child')
-      .first()
+    /** Presses a group's name and reads the chevron's `rotate` in each of the next frames. */
+    const turnsAfterAPress = async (): Promise<string[]> => {
+      await page.goto('/licence')
+      return groupLabelled(page, 'Patterns')
+        .locator('> summary')
+        .evaluate(async (summary) => {
+          const chevron = summary.querySelector(':scope > span:last-child')
+          const turns: string[] = []
+          // A summary is an HTML element: the guard tells the type so
+          if (summary instanceof HTMLElement) {
+            summary.click()
+          }
+          // Twenty frames are 330ms at 60 per second: past the end of the 150ms
+          for (let frame = 0; frame < 20; frame += 1) {
+            await new Promise((done) => {
+              requestAnimationFrame(done)
+            })
+            turns.push(chevron ? getComputedStyle(chevron).rotate : '')
+          }
+          return turns
+        })
+    }
 
     // Act
     await page.emulateMedia({ reducedMotion: 'no-preference' })
-    const timeWithMotion = await chevron.evaluate((element) =>
-      [
-        ...new Set(getComputedStyle(element).transitionDuration.split(', ')),
-      ].join(),
-    )
+    const withMotion = await turnsAfterAPress()
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    const timeWithoutMotion = await chevron.evaluate((element) =>
-      [
-        ...new Set(getComputedStyle(element).transitionDuration.split(', ')),
-      ].join(),
-    )
+    const withoutMotion = await turnsAfterAPress()
 
     // Assert
-    expect([timeWithMotion, timeWithoutMotion]).toEqual(['0.15s', '0s'])
+    const anglesWithMotion = withMotion.map((turn) => Number.parseFloat(turn))
+    // Some frame shows the chevron part of the way, and it ends a quarter turn round
+    expect(anglesWithMotion.some((angle) => angle > 0 && angle < 90)).toBe(true)
+    expect(withMotion.at(-1)).toBe('90deg')
+    // No frame shows it part of the way
+    expect(new Set(withoutMotion)).toEqual(new Set(['90deg']))
   },
 )
 
-// Each window the menu is for: a phone and a half-width window
+// Each window the menu is for, and an entry of two areas: the row stands in the first screen whatever the area's size
 for (const { width, height } of [
   { width: 390, height: 844 },
   { width: 768, height: 1024 },
 ]) {
-  test(`at ${String(width)}px the menu opens at its top, with the sections in view, though the page tree behind them was scrolled to the current row`, async ({
-    page,
-  }) => {
-    // Arrange
-    await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.setViewportSize({ width, height })
-    await page.goto('/atlas/layout/flexbox-layout')
+  // Each entry: one of a small area and one of the largest
+  for (const { address, area, entry } of [
+    {
+      address: '/atlas/layout/flexbox-layout',
+      area: 'Layout',
+      entry: 'Flexbox layout',
+    },
+    {
+      address: '/atlas/components/drawer',
+      area: 'Components',
+      entry: 'Drawer',
+    },
+  ]) {
+    test(`at ${String(width)}px the menu of ${entry} opens with every section in view and the page’s row in view under the names of the Atlas and ${area}`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.setViewportSize({ width, height })
+      await page.goto(address)
 
-    // Act
-    await page.getByRole('button', { name: 'Menu' }).click()
-    const menu = page.locator('#blume-nav-drawer')
-    await expect(
-      menu
-        .getByRole('navigation', { name: 'Sections' })
-        .getByRole('link', { name: 'Decisions' }),
-    ).toBeInViewport()
+      // Act
+      await page.getByRole('button', { name: 'Menu' }).click()
+      const menu = page.locator('#blume-nav-drawer')
+      const sections = menu.getByRole('navigation', { name: 'Sections' })
+      const row = visibleTreeOf(page).locator('a[aria-current="page"]', {
+        hasText: entry,
+      })
+      await expect(row).toHaveCount(1)
+      await expect(row).toBeInViewport({ ratio: 1 })
+      const treeBox = await boxOf(menu.locator('[data-menu-tree]'))
+      const atlasBox = await boxOf(
+        groupLabelled(page, ATLAS).locator('> summary'),
+      )
+      const areaBox = await boxOf(
+        groupLabelled(page, area).locator('> summary'),
+      )
+      const rowBox = await boxOf(row)
 
-    // Assert
-    expect(await menu.evaluate((element) => element.scrollTop)).toBe(0)
-    // The area of the page is open below the sections, with its row marked
-    await expect(
-      visibleTreeOf(page).locator('a[aria-current="page"]', {
-        hasText: 'Flexbox layout',
-      }),
-    ).toHaveCount(1)
-    expect(await openGroupsOf(page)).toEqual([ATLAS, 'Layout'])
-  })
+      // Assert
+      // Every section is a press away, whatever the tree has scrolled to
+      for (const name of [
+        'Decisions',
+        'Atlas',
+        'Variants',
+        'Systems',
+        'Galleries',
+        'Exhibitions',
+        'About',
+      ]) {
+        await expect(
+          sections.getByRole('link', { name, exact: true }),
+        ).toBeInViewport({ ratio: 1 })
+      }
+      // The Atlas's name is stuck at the tree box's top, the area's name under it, and the page's row under both
+      expect(atlasBox.y).toBeCloseTo(treeBox.y, 0)
+      expect(areaBox.y).toBeCloseTo(atlasBox.y + atlasBox.height, 0)
+      expect(rowBox.y).toBeGreaterThanOrEqual(areaBox.y + areaBox.height)
+      expect(await openGroupsOf(page)).toEqual([ATLAS, area])
+    })
+  }
 }
 
-test('the rows of the tree are targets of 40px each way where a mouse presses them: a page, a group’s row and an area’s own page', async ({
+test('at 390px the sections stand still and the Atlas’s name stays at the top of the tree while the tree scrolls under them', async ({
+  page,
+}) => {
+  // Arrange
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/atlas/components/drawer')
+  await page.getByRole('button', { name: 'Menu' }).click()
+  const menu = page.locator('#blume-nav-drawer')
+  const decisions = menu
+    .getByRole('navigation', { name: 'Sections' })
+    .getByRole('link', { name: 'Decisions', exact: true })
+  const atlasName = groupLabelled(page, ATLAS).locator('> summary')
+  const sectionBefore = await boxOf(decisions)
+  const atlasBefore = await boxOf(atlasName)
+
+  // Act
+  await menu
+    .locator('[data-menu-tree]')
+    .evaluate((tree) => tree.scrollBy(0, 2500))
+  const sectionAfter = await boxOf(decisions)
+  const atlasAfter = await boxOf(atlasName)
+
+  // Assert
+  expect(sectionAfter).toEqual(sectionBefore)
+  expect(atlasAfter.y).toBe(atlasBefore.y)
+  // The menu's own box does not scroll: only the tree does
+  expect(await menu.evaluate((element) => element.scrollTop)).toBe(0)
+})
+
+test(
+  'deep in a long area the sidebar keeps the names of the Atlas and Components at its top, with the page’s row in view under them, and keeps them after it scrolls on',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/atlas/components/ornament')
+    const panel = page.locator('#blume-nav-drawer')
+    const atlasName = groupLabelled(page, ATLAS).locator('> summary')
+    const componentsName = groupLabelled(page, 'Components').locator(
+      '> summary',
+    )
+    const row = visibleTreeOf(page).locator('a[aria-current="page"]')
+
+    // Act
+    const panelBox = await boxOf(panel)
+    const atlasBox = await boxOf(atlasName)
+    const componentsBox = await boxOf(componentsName)
+    const rowBox = await boxOf(row)
+    await panel.evaluate((element) => element.scrollBy(0, 1500))
+    const atlasAfter = await boxOf(atlasName)
+    const componentsAfter = await boxOf(componentsName)
+
+    // Assert
+    // The names stand at the panel's top edge, one under the other, and the row (the page's own, in the middle of a
+    // list of 178) is whole under them
+    expect(atlasBox.y).toBe(panelBox.y)
+    expect(componentsBox.y).toBe(panelBox.y + 40)
+    expect(rowBox.y).toBeGreaterThanOrEqual(componentsBox.y + 40)
+    expect(rowBox.y + rowBox.height).toBeLessThanOrEqual(
+      panelBox.y + panelBox.height,
+    )
+    // They stay while the rows go on scrolling under them
+    expect(atlasAfter.y).toBe(atlasBox.y)
+    expect(componentsAfter.y).toBe(componentsBox.y)
+  },
+)
+
+test(
+  'a press on the stuck name of an area deep in its list closes the area and leaves the name in view with the other areas under it',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/atlas/components/ornament')
+    const panel = page.locator('#blume-nav-drawer')
+    const components = groupLabelled(page, 'Components')
+
+    // Act
+    await components.locator('> summary').click()
+    await expect(components).not.toHaveAttribute('open', '')
+    const panelBox = await boxOf(panel)
+    const nameBox = await boxOf(components.locator('> summary'))
+    const patternsBox = await boxOf(
+      groupLabelled(page, 'Patterns').locator('> summary'),
+    )
+
+    // Assert
+    expect(nameBox.y).toBeGreaterThanOrEqual(panelBox.y)
+    expect(nameBox.y + nameBox.height).toBeLessThanOrEqual(
+      panelBox.y + panelBox.height,
+    )
+    // The next area is in view too, 2px under the name (the gap Blume puts between the rows of a list): the reader can go
+    // on to it at once
+    expect(patternsBox.y).toBe(nameBox.y + nameBox.height + 2)
+  },
+)
+
+test(
+  'a row that the keyboard reaches under the stuck names is scrolled out from under them',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/atlas/components/ornament')
+    const panel = page.locator('#blume-nav-drawer')
+    const modal = visibleTreeOf(page).getByRole('link', {
+      name: 'Modal',
+      exact: true,
+    })
+    // Scrolled so that the row lies under the names, 10px under the panel's top edge
+    const rowBeforeScroll = await boxOf(modal)
+    const panelTop = (await boxOf(panel)).y
+    await panel.evaluate(
+      (element, offset) => {
+        element.scrollBy(0, offset)
+      },
+      rowBeforeScroll.y - panelTop - 10,
+    )
+
+    // Act
+    await modal.focus()
+    const panelBox = await boxOf(panel)
+    const modalBox = await boxOf(modal)
+
+    // Assert
+    // Under the two names (80px), not behind them
+    expect(modalBox.y).toBeGreaterThanOrEqual(panelBox.y + 80)
+  },
+)
+
+test('the rows of the tree are targets of 40px each way where a mouse presses them: a section’s row, the Atlas’s row, an area’s row, an area’s own page and a page', async ({
   page,
 }) => {
   // Arrange
@@ -417,7 +656,7 @@ test('the rows of the tree are targets of 40px each way where a mouse presses th
   await page.goto('/atlas/layout/flexbox-layout')
   const tree = visibleTreeOf(page)
   const targets = [
-    tree.getByRole('link', { name: 'Licence', exact: true }),
+    groupLabelled(page, 'Decisions').locator('> summary'),
     groupLabelled(page, ATLAS).locator('> summary'),
     groupLabelled(page, 'Patterns').locator('> summary'),
     groupLabelled(page, 'Layout').getByRole('link', { name: 'Overview' }),

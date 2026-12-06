@@ -22,6 +22,16 @@ describedAs:
   - tap target too small for fingers beside neighbouring controls
   - favourite or mute switch whose drawing changes from outline to solid
   - short caption appears after hovering or keyboard focus on a symbol-only control
+  - button showing only a symbol
+  - aria-label because there is no text
+  - tooltip names it on hover
+  - edit pencil on a table row
+  - like heart toggle
+  - close x or kebab in a corner
+  - square or circular hit area of 44 pixels
+  - toolbar of glyph buttons
+  - svg inside a button element
+  - pressed state for toggle icons
 describedAsJa:
   - '文字がなく、絵だけが描かれた小さな四角いボタン'
   - '行ごとに並んでいて、押すと編集や削除ができる鉛筆やごみ箱のマーク'
@@ -33,6 +43,16 @@ describedAsJa:
   - 指で押すとき隣の部品に当たってしまう、小さすぎる絵のボタン
   - お気に入りやミュートの切り替えで、押すと線画から塗りつぶしに変わるもの
   - カーソルやフォーカスが来ると、名前が小さな吹き出しで出る絵だけの部品
+  - 記号だけを見せるボタン
+  - 文字がないのでaria-labelを付ける
+  - ホバーで名前が出る吹き出し
+  - 表の行の鉛筆の編集
+  - いいねのハートの切り替え
+  - 隅の×や縦の三点
+  - 44ピクセルの四角か円の押せる範囲
+  - 記号のボタンのツールバー
+  - button要素の中のSVG
+  - 切り替えの絵の押された状態
 notTheSameAs:
   - entry: button
     difference: 'carries a visible word, and perhaps a leading icon; an icon button has only the glyph, so its name must be supplied'
@@ -139,6 +159,29 @@ search:
     - keyboard
     - focus
     - symbol-only
+    - showing
+    - aria-label
+    - because
+    - there
+    - tooltip
+    - names
+    - hover
+    - table
+    - like
+    - toggle
+    - close
+    - x
+    - kebab
+    - circular
+    - hit
+    - area
+    - '44'
+    - pixels
+    - svg
+    - inside
+    - element
+    - state
+    - icons
     - 文字がなく、絵だけが描かれた小さな四角いボタン
     - 行ごとに並んでいて、押すと編集や削除ができる鉛筆やごみ箱のマーク
     - カードの上端に、それぞれ別の記号をつけて小さく並んだボタン
@@ -149,6 +192,16 @@ search:
     - 指で押すとき隣の部品に当たってしまう、小さすぎる絵のボタン
     - お気に入りやミュートの切り替えで、押すと線画から塗りつぶしに変わるもの
     - カーソルやフォーカスが来ると、名前が小さな吹き出しで出る絵だけの部品
+    - 記号だけを見せるボタン
+    - 文字がないのでaria-labelを付ける
+    - ホバーで名前が出る吹き出し
+    - 表の行の鉛筆の編集
+    - いいねのハートの切り替え
+    - 隅の×や縦の三点
+    - 44ピクセルの四角か円の押せる範囲
+    - 記号のボタンのツールバー
+    - button要素の中のSVG
+    - 切り替えの絵の押された状態
 ---
 
 <EntryPage />

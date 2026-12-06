@@ -221,13 +221,13 @@ const DESCRIBED_AS_MIN = 2
 
 /**
  * The most phrases an entry is described by. No page shows the phrases: they are the words the search matches, and a
- * person who does not know the name uses other words than the page does, so an entry holds up to ten of each language.
+ * person who does not know the name uses other words than the page does, so an entry holds up to twenty of each language.
  */
-const DESCRIBED_AS_MAX = 10
+const DESCRIBED_AS_MAX = 20
 
 /** What an entry with fewer or more phrases is told: the count, and what the phrases are. */
 const DESCRIBED_AS_COUNT =
-  'Write two to ten phrases: the ways people describe the thing before they know its name.'
+  'Write two to twenty phrases: the ways people describe the thing before they know its name.'
 
 /** What a Japanese phrase holds at least one of: hiragana, katakana or a kanji. */
 const JAPANESE_CHARACTER =

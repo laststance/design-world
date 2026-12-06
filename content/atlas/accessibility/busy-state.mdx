@@ -19,6 +19,16 @@ describedAs:
   - filter change announces the new results once, not piece by piece
   - attribute set while awaiting a response, cleared on success or failure
   - dashboard widgets that stream in while headphone users hear a jumble
+  - telling a screen reader a section is still filling up
+  - aria-busy on a table that is being refreshed
+  - stops the talking software from reading half-finished content
+  - list that is quiet until the last row arrives
+  - marking a panel as updating so announcements wait
+  - live region that should speak once, not during every update
+  - skeleton loading plus a signal for assistive tools
+  - the true or false switch on a region while data loads
+  - frozen announcements because the flag stayed on
+  - hold the speech until the results are final
 describedAsJa:
   - '読み込みが終わるまで待つようにスクリーンリーダーへ伝える、リストに付ける目印'
   - '検索結果が少しずつ届くとき、文の途中までを何度も読み上げてしまうのを止める仕組み'
@@ -30,6 +40,16 @@ describedAsJa:
   - 表にデータを流し込む前に付けて、通信が終わったら外す属性
   - 絞り込みを変えるたび、結果の一覧が頭から何度も読まれてうるさい
   - ダッシュボードの各枠が順に届く間、音声利用者が混乱しないようにする方法
+  - まだ中身が足されている最中だと読み上げに知らせること
+  - 更新中の表につける aria-busy
+  - 途中までの内容を読み上げソフトが読まないようにする
+  - 最後の行が届くまで静かな一覧
+  - 更新中の枠に印を付けて、通知を待たせる
+  - 更新のたびではなく、一度だけ話してほしいライブ領域
+  - 骨組み表示と一緒に、支援技術にも出す読み込み中の合図
+  - データを読み込むあいだ、領域に付けるはい・いいえの切り替え
+  - フラグが付いたままで、通知が止まってしまった
+  - 結果が確定するまで音声を待たせる
 notTheSameAs:
   - entry: atomic-live-region
     difference: 'atomic decides how much of a live region is read when something changes; busy decides whether it is read yet at all'
@@ -139,6 +159,38 @@ search:
     - users
     - hear
     - jumble
+    - telling
+    - section
+    - still
+    - filling
+    - refreshed
+    - talking
+    - half-finished
+    - content
+    - last
+    - arrives
+    - marking
+    - panel
+    - updating
+    - wait
+    - live
+    - should
+    - speak
+    - during
+    - every
+    - update
+    - skeleton
+    - plus
+    - signal
+    - tools
+    - 'true'
+    - 'false'
+    - switch
+    - loads
+    - frozen
+    - stayed
+    - speech
+    - final
     - 読み込みが終わるまで待つようにスクリーンリーダーへ伝える、リストに付ける目印
     - 検索結果が少しずつ届くとき、文の途中までを何度も読み上げてしまうのを止める仕組み
     - 書き換えている最中のあいだ、ページの一部を静かにしておく設定
@@ -149,6 +201,16 @@ search:
     - 表にデータを流し込む前に付けて、通信が終わったら外す属性
     - 絞り込みを変えるたび、結果の一覧が頭から何度も読まれてうるさい
     - ダッシュボードの各枠が順に届く間、音声利用者が混乱しないようにする方法
+    - まだ中身が足されている最中だと読み上げに知らせること
+    - 更新中の表につける aria-busy
+    - 途中までの内容を読み上げソフトが読まないようにする
+    - 最後の行が届くまで静かな一覧
+    - 更新中の枠に印を付けて、通知を待たせる
+    - 更新のたびではなく、一度だけ話してほしいライブ領域
+    - 骨組み表示と一緒に、支援技術にも出す読み込み中の合図
+    - データを読み込むあいだ、領域に付けるはい・いいえの切り替え
+    - フラグが付いたままで、通知が止まってしまった
+    - 結果が確定するまで音声を待たせる
 ---
 
 <EntryPage />

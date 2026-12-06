@@ -24,6 +24,16 @@ describedAs:
   - arrows at the bottom of a store listing to see more products
   - visitors complain they cannot return to the batch of results they remember
   - dots between the numbers once there are too many to list
+  - numbered page links under a list
+  - previous and next buttons
+  - page size selector
+  - current page marked
+  - ellipsis for hidden numbers
+  - go to page input
+  - url with a page parameter
+  - server side paging of results
+  - load a different slice of items
+  - aria-label pagination nav
 describedAsJa:
   - '長い検索結果の一番下にある、ページの番号と「前へ」「次へ」が並んだ帯'
   - '前へ次へと番号が並ぶ部分'
@@ -35,6 +45,16 @@ describedAsJa:
   - リロードや戻るで、見ていた続きのところにそのまま帰ってこられる
   - 数が多すぎるとき、真ん中が「…」で省略される番号の並び
   - 無限スクロールだと、前に見た位置に戻れなくて困る
+  - 一覧の下の番号付きのページのリンク
+  - 前へと次への押しボタン
+  - 一ページの件数の選択
+  - 印の付いた現在のページ
+  - 隠れた番号のための省略記号
+  - ページへ飛ぶ入力
+  - pageのパラメーターがあるURL
+  - サーバー側での結果のページ分け
+  - 別の一部の項目を読む
+  - aria-labelがpaginationのnav
 notTheSameAs: []
 usedFor: 'Search results, product lists, forum threads and admin tables are too long for one screen, so numbered controls below them split the set into pages. In a big collection it gives orientation and control: the person sees how many pages exist, which one is open, and can return to a page they remember. Each page gets its own address, so Back and reload bring the same page again.'
 checks:
@@ -128,6 +148,26 @@ search:
     - there
     - too
     - many
+    - numbered
+    - buttons
+    - size
+    - selector
+    - current
+    - marked
+    - ellipsis
+    - hidden
+    - go
+    - input
+    - url
+    - parameter
+    - server
+    - side
+    - load
+    - different
+    - items
+    - aria-label
+    - pagination
+    - nav
     - 長い検索結果の一番下にある、ページの番号と「前へ」「次へ」が並んだ帯
     - 前へ次へと番号が並ぶ部分
     - 長い一覧の下に並ぶ 1 2 3 … 10 と、その先を指す矢印
@@ -138,6 +178,16 @@ search:
     - リロードや戻るで、見ていた続きのところにそのまま帰ってこられる
     - 数が多すぎるとき、真ん中が「…」で省略される番号の並び
     - 無限スクロールだと、前に見た位置に戻れなくて困る
+    - 一覧の下の番号付きのページのリンク
+    - 前へと次への押しボタン
+    - 一ページの件数の選択
+    - 印の付いた現在のページ
+    - 隠れた番号のための省略記号
+    - ページへ飛ぶ入力
+    - pageのパラメーターがあるURL
+    - サーバー側での結果のページ分け
+    - 別の一部の項目を読む
+    - aria-labelがpaginationのnav
 ---
 
 <EntryPage />

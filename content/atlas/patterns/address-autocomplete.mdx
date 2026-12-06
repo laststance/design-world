@@ -20,6 +20,16 @@ describedAs:
   - one input filling separate city, road and number boxes after a match
   - options show only after a few characters, arrow keys to choose
   - "'enter manually' link for when my place is not in the database"
+  - type a few characters and pick the full postal address
+  - one search field replacing five address fields
+  - suggestions from a places service
+  - fewer typos in delivery details
+  - postcode lookup then choose a house
+  - fallback to manual entry
+  - fills street, city and country automatically
+  - verifying that the place exists
+  - checkout field with a dropdown of matches
+  - mobile friendly address entry
 describedAsJa:
   - '郵便番号の最初の数文字を打つと、自分の家が一覧で出てきて選べる入力欄'
   - '町名や番地を一つずつ打たずに、候補から自分の家を選ぶだけで、下の欄が全部埋まる仕組み'
@@ -31,6 +41,16 @@ describedAsJa:
   - 都道府県から番地まで、一回の選択で別々の入力欄が埋まるお届け先フォーム
   - 数文字打つまで候補は出ず、矢印キーで選んでEnterで決められる欄
   - 候補にない場所のために「手入力にする」のリンクが出る住所入力
+  - 数文字を打って完全な住所を選ぶ
+  - 五つの住所欄に替わる一つの検索欄
+  - 場所のサービスからの候補
+  - 配送先の打ち間違いが減る
+  - 郵便番号の検索のあとに家を選ぶ
+  - 手入力への代わりの道
+  - 通りと市と国が自動で入る
+  - その場所が実在すると確かめる
+  - 一致の候補のドロップダウンがある会計の欄
+  - 携帯向きの住所の入力
 notTheSameAs:
   - entry: autofill
     difference: 'reuses what the browser has stored for the person, where address autocomplete searches a database as they type'
@@ -143,6 +163,28 @@ search:
     - manually
     - link
     - my
+    - full
+    - postal
+    - field
+    - replacing
+    - five
+    - fields
+    - suggestions
+    - places
+    - service
+    - fewer
+    - typos
+    - fallback
+    - manual
+    - entry
+    - country
+    - automatically
+    - verifying
+    - exists
+    - dropdown
+    - matches
+    - mobile
+    - friendly
     - 郵便番号の最初の数文字を打つと、自分の家が一覧で出てきて選べる入力欄
     - 町名や番地を一つずつ打たずに、候補から自分の家を選ぶだけで、下の欄が全部埋まる仕組み
     - 配送先の入力で、ひとつの検索ボックスに打つと通りと番地の候補が下に出てくる
@@ -153,6 +195,16 @@ search:
     - 都道府県から番地まで、一回の選択で別々の入力欄が埋まるお届け先フォーム
     - 数文字打つまで候補は出ず、矢印キーで選んでEnterで決められる欄
     - 候補にない場所のために「手入力にする」のリンクが出る住所入力
+    - 数文字を打って完全な住所を選ぶ
+    - 五つの住所欄に替わる一つの検索欄
+    - 場所のサービスからの候補
+    - 配送先の打ち間違いが減る
+    - 郵便番号の検索のあとに家を選ぶ
+    - 手入力への代わりの道
+    - 通りと市と国が自動で入る
+    - その場所が実在すると確かめる
+    - 一致の候補のドロップダウンがある会計の欄
+    - 携帯向きの住所の入力
 ---
 
 <EntryPage />

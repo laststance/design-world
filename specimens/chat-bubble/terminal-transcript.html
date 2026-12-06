@@ -304,8 +304,11 @@
     padding: 14px 12px;
     color: #d7ddd9;
     font-family: 'Geist Mono', ui-monospace, monospace;
-    font-size: 0.875rem;
-    line-height: 1.65;
+    /* 13px, as the other specimens set Geist Mono: at 14px the face's descent (4.13px) is rounded down, and the Linux
+       runner then lifts every line of the transcript a pixel (`specimens/machine-measures.test.ts`). The line height is
+       whole pixels. */
+    font-size: 0.8125rem;
+    line-height: 22px;
   }
   .sp .turn {
     display: grid;

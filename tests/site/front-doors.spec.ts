@@ -23,6 +23,9 @@ for (const width of WIDTHS_PX) {
     page,
   }) => {
     // Arrange
+    // The gaps are those of a page at rest: while the blocks of an arriving page rise (28px, each from its own moment) a
+    // box is measured part of the way, which a slow machine did (the stage 52px and 57px under the pills, not 48)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.setViewportSize({ width, height: WINDOW_HEIGHT_PX })
 
     // Act

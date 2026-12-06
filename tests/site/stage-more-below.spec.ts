@@ -178,3 +178,237 @@ test.describe('on a phone', () => {
     expect(visibility).toBe('hidden')
   })
 })
+
+test.describe('the cut of the view, at a laptop with a mouse', () => {
+  test.use({ viewport: { width: 1280, height: 800 } })
+
+  test('the fade comes in and goes over the 200 ms of the running specimen’s own fade where motion is welcome, and is a state where it is not', async ({
+    browser,
+  }) => {
+    // Arrange
+    const fadeTransitions = async (
+      reducedMotion: 'no-preference' | 'reduce',
+    ): Promise<{
+      readonly afterOpening: number
+      readonly afterEnd: number
+      readonly duration: string
+    }> => {
+      const context = await browser.newContext({
+        viewport: { width: 1280, height: 800 },
+        reducedMotion,
+      })
+      const page = await context.newPage()
+      // The record starts before the page's own scripts, so that the first change of the fade is in it
+      await page.addInitScript(() => {
+        const started: string[] = []
+        Reflect.set(window, 'startedTransitions', started)
+        document.addEventListener(
+          'transitionrun',
+          (event) => {
+            const where = event.target
+            // Only the lower fade of the stage's view counts here
+            if (
+              where instanceof Element &&
+              where.classList.contains('stage-view') &&
+              event.pseudoElement === '::after'
+            ) {
+              started.push(event.propertyName)
+            }
+          },
+          true,
+        )
+      })
+      await page.goto('/atlas/layout/anchor-positioning')
+      const view = page.locator('.stage-view')
+      await expect(view).toHaveAttribute('data-more-below', '')
+      await page.waitForTimeout(300)
+      const afterOpening = await page.evaluate(
+        () => Reflect.get(window, 'startedTransitions').length,
+      )
+      await page.getByRole('button', { name: 'Operate the specimen' }).click()
+      await expect(view).toHaveAttribute('data-entered', '')
+      await page.keyboard.press('End')
+      await expect(view).not.toHaveAttribute('data-more-below')
+      await page.waitForTimeout(300)
+      const afterEnd = await page.evaluate(
+        () => Reflect.get(window, 'startedTransitions').length,
+      )
+      const duration = await view.evaluate(
+        (element) => getComputedStyle(element, '::after').transitionDuration,
+      )
+      await context.close()
+      return { afterOpening, afterEnd, duration }
+    }
+
+    // Act
+    const withMotion = await fadeTransitions('no-preference')
+    const withoutMotion = await fadeTransitions('reduce')
+
+    // Assert
+    // With motion the fade eases in as the specimen arrives (one change of opacity or more) and again as it leaves
+    expect(withMotion.afterOpening).toBeGreaterThan(0)
+    expect(withMotion.afterEnd).toBeGreaterThan(withMotion.afterOpening)
+    expect(withMotion.duration).toBe('0.2s')
+    // Under reduced motion it is the state alone: nothing starts
+    expect(withoutMotion).toEqual({
+      afterOpening: 0,
+      afterEnd: 0,
+      duration: '0s',
+    })
+  })
+
+  test('the cut says how to see the rest while the fade shows: words that take no press and are the description of "Operate the specimen", with no stop of their own', async ({
+    page,
+  }) => {
+    // Arrange
+    await openStage(page, '/atlas/layout/anchor-positioning')
+    const view = page.locator('.stage-view')
+    await expect(view).toHaveAttribute('data-more-below', '')
+    const hint = page.locator('.stage-more')
+
+    // Act
+    const geometry = await page.evaluate(() => {
+      const viewBox = document
+        .querySelector('.stage-view')
+        ?.getBoundingClientRect()
+      const hintElement = document.querySelector('.stage-more')
+      const box = hintElement?.getBoundingClientRect()
+      return {
+        pointerEvents: hintElement
+          ? getComputedStyle(hintElement).pointerEvents
+          : '',
+        isInTheFadesFoot:
+          box !== undefined &&
+          viewBox !== undefined &&
+          box.top >= viewBox.bottom - 64 &&
+          box.bottom <= viewBox.bottom,
+      }
+    })
+    const stops = await view.evaluate((element) =>
+      [
+        ...element.querySelectorAll(
+          'button, a[href], input, select, textarea, [tabindex], iframe',
+        ),
+      ]
+        .filter(
+          (stop) =>
+            stop.closest('[inert]') === null &&
+            !(stop instanceof HTMLElement && stop.tabIndex < 0) &&
+            stop.checkVisibility(),
+        )
+        .map((stop) => stop.textContent.trim() || stop.localName),
+    )
+
+    // Assert
+    await expect(hint).toBeVisible()
+    await expect(hint).toHaveText('Press the stage to scroll it')
+    expect(geometry).toEqual({ pointerEvents: 'none', isInTheFadesFoot: true })
+    await expect(
+      page.getByRole('button', { name: 'Operate the specimen' }),
+    ).toHaveAccessibleDescription('Press the stage to scroll it')
+    // The one keyboard stop of the view is the button that lets the reader in, as before
+    expect(stops).toEqual(['Operate the specimen'])
+  })
+
+  test(
+    'the words give their place to the label of "Operate the specimen" under the pointer, which stands at the same place',
+    { tag: '@desktop' },
+    async ({ page }) => {
+      // Arrange
+      await openStage(page, '/atlas/layout/anchor-positioning')
+      const view = page.locator('.stage-view')
+      await expect(view).toHaveAttribute('data-more-below', '')
+      const hint = page.locator('.stage-more')
+      const box = await view.boundingBox()
+
+      // Act
+      await page.mouse.move(
+        (box?.x ?? 0) + (box?.width ?? 0) / 2,
+        (box?.y ?? 0) + (box?.height ?? 0) / 2,
+      )
+
+      // Assert
+      await expect(hint).toHaveCSS('opacity', '0')
+      await expect(page.locator('.stage-operate .stage-pill')).toHaveCSS(
+        'opacity',
+        '1',
+      )
+    },
+  )
+
+  test('the words are gone once the reader is inside the specimen and under the accessibility tree, and a specimen that fits its window has none', async ({
+    page,
+  }) => {
+    // Arrange
+    await openStage(page, '/atlas/layout/anchor-positioning')
+    const view = page.locator('.stage-view')
+    await expect(view).toHaveAttribute('data-more-below', '')
+    const hint = page.locator('.stage-more')
+
+    // Act
+    await page.getByRole('button', { name: 'Operate the specimen' }).click()
+    await expect(view).toHaveAttribute('data-entered', '')
+    const isHiddenInside = await hint.evaluate(
+      (element) => getComputedStyle(element).visibility === 'hidden',
+    )
+    await page.keyboard.press('Escape')
+    await expect(view).not.toHaveAttribute('data-entered')
+    await page.getByRole('button', { name: 'Accessibility tree' }).click()
+    const isHiddenUnderTheTree = await hint.evaluate(
+      (element) => getComputedStyle(element).visibility === 'hidden',
+    )
+    await openStage(page, '/atlas/components/chip')
+    const isHiddenWhereTheSpecimenFits = await page
+      .locator('.stage-more')
+      .evaluate((element) => getComputedStyle(element).visibility === 'hidden')
+
+    // Assert
+    expect([
+      isHiddenInside,
+      isHiddenUnderTheTree,
+      isHiddenWhereTheSpecimenFits,
+    ]).toEqual([true, true, true])
+  })
+})
+
+test.describe('the cut of the view, on a phone', () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  })
+
+  test('the words stand at the foot of the fade while the label of "Operate the specimen" stands in its strip at the top, so that they never meet', async ({
+    page,
+  }) => {
+    // Arrange
+    await openStage(page, '/atlas/layout/anchor-positioning')
+    await expect(page.locator('.stage-view')).toHaveAttribute(
+      'data-more-below',
+      '',
+    )
+
+    // Act
+    const places = await page.evaluate(() => {
+      const viewBox = document
+        .querySelector('.stage-view')
+        ?.getBoundingClientRect()
+      const hintBox = document
+        .querySelector('.stage-more')
+        ?.getBoundingClientRect()
+      const labelBox = document
+        .querySelector('.stage-operate .stage-pill')
+        ?.getBoundingClientRect()
+      return {
+        hintFromBottom: Math.round(
+          (viewBox?.bottom ?? 0) - (hintBox?.bottom ?? 0),
+        ),
+        labelFromTop: Math.round((labelBox?.top ?? 0) - (viewBox?.top ?? 0)),
+      }
+    })
+
+    // Assert
+    await expect(page.locator('.stage-more')).toBeVisible()
+    expect(places).toEqual({ hintFromBottom: 8, labelFromTop: 8 })
+  })
+})

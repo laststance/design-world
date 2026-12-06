@@ -1,0 +1,793 @@
+import { expect, test } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
+
+import { axeResultsOf } from './axe-results.ts'
+
+/** The five HUD settings variants, after `hud-panel--settings-`. */
+type Variant = 'card' | 'menu' | 'panel' | 'tray' | 'column'
+
+/** The variants whose Rest cell draws the bar with Stop and the transcript button (the column draws a window). */
+const BAR_VARIANTS: readonly Variant[] = ['card', 'menu', 'panel', 'tray']
+
+/**
+ * The windows a specimen must hold in: the stage's 342 px window, a phone, a tablet and a laptop.
+ *
+ * Read by the layout tests below.
+ */
+const WINDOWS: readonly number[] = [342, 390, 768, 1280]
+
+/**
+ * Opens one HUD specimen on its own page, in a window of the given width, and waits until it has painted.
+ *
+ * @param page - The page.
+ * @param variant - The variant's name, after `hud-panel--settings-`.
+ * @param width - The window's width in px.
+ */
+async function openSpecimen(
+  page: Page,
+  variant: Variant,
+  width: number,
+): Promise<void> {
+  await page.setViewportSize({ width, height: 900 })
+  await page.goto(`/specimens/hud-panel--settings-${variant}`)
+  await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
+}
+
+/**
+ * The first cell of the page, Rest, which holds the live scene: the bar and what it opens.
+ *
+ * @param page - The page.
+ * @returns The Rest cell.
+ */
+function restCell(page: Page): Locator {
+  return page.locator('.cell.wide')
+}
+
+/**
+ * The control that opens and folds the settings in the Rest cell, whichever way the variant draws it.
+ *
+ * @param page - The page.
+ * @param variant - The variant.
+ * @returns The opener: the summary of the card, menu and panel, the labelled toggle of the tray and the column.
+ */
+function openerOf(page: Page, variant: Variant): Locator {
+  return variant === 'card' || variant === 'menu' || variant === 'panel'
+    ? restCell(page).locator('summary[aria-label="Settings"]')
+    : restCell(page).locator('label.tg')
+}
+
+/**
+ * Puts the focus on a control as a reader who works the keyboard does: after a press of Tab, so that the browser
+ * draws the focus ring (`:focus-visible`) on a control that a script focuses. Safari's own Tab skips buttons unless
+ * a setting is on, so the test does not count its presses.
+ *
+ * @param page - The page.
+ * @param control - The control to focus.
+ */
+async function focusByKeyboard(page: Page, control: Locator): Promise<void> {
+  await page.keyboard.press('Tab')
+  await control.focus()
+}
+
+/**
+ * Runs axe on the page as it stands and says what it finds, one line for each violated rule.
+ *
+ * @param page - The page, in the state to check.
+ * @param state - The name of the state, which every line starts with.
+ * @returns `<state>: <rule id>, <how many elements>` for each violation; none when axe finds nothing.
+ */
+async function violationsIn(page: Page, state: string): Promise<string[]> {
+  const results = await axeResultsOf(page)
+  return results.violations.map(
+    (violation) =>
+      `${state}: ${violation.id} (${String(violation.nodes.length)} elements)`,
+  )
+}
+
+/**
+ * Lists the words of the Rest cell's settings that a line break cuts inside: a word whose letters lie on two lines.
+ *
+ * @param page - The page.
+ * @param within - A selector of the part to read, inside the Rest cell.
+ * @returns Each broken word, with the width of the box that held its text.
+ */
+async function brokenWordsIn(page: Page, within: string): Promise<string[]> {
+  return restCell(page)
+    .locator(within)
+    .evaluateAll((parts) => {
+      const broken: string[] = []
+      // Each part of the settings that was asked for
+      for (const part of parts) {
+        const walker = document.createTreeWalker(part, NodeFilter.SHOW_TEXT)
+        // Each run of text inside the part
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          const element = node.parentElement
+          // A hidden section keeps its room but shows no words
+          if (!element || getComputedStyle(element).visibility === 'hidden') {
+            continue
+          }
+          const text = node.textContent ?? ''
+          // Each word of the run
+          for (const word of text.matchAll(/\S+/gu)) {
+            const range = document.createRange()
+            range.setStart(node, word.index)
+            range.setEnd(node, word.index + word[0].length)
+            const lines = new Set(
+              [...range.getClientRects()].map((rect) => Math.round(rect.top)),
+            )
+            // The letters of one word stand on more than one line: the word is cut
+            if (lines.size > 1) {
+              broken.push(word[0])
+            }
+          }
+        }
+      }
+      return broken
+    })
+}
+
+/**
+ * Reads the longest `transition-duration` of an element (or of one of its pseudo-elements) in ms.
+ *
+ * @param page - The page.
+ * @param selector - Selects the element; the first match is read.
+ * @param pseudo - A pseudo-element (`::before`), or none for the element itself.
+ * @returns The longest duration of the element's transitions, in ms; 0 when it has none.
+ */
+async function transitionMs(
+  page: Page,
+  selector: string,
+  pseudo?: string,
+): Promise<number> {
+  return page
+    .locator(selector)
+    .first()
+    .evaluate((element, pseudoName) => {
+      const durations = getComputedStyle(element, pseudoName)
+        .transitionDuration.split(',')
+        .map((part) => {
+          const value = parseFloat(part)
+          return part.trim().endsWith('ms') ? value : value * 1000
+        })
+      return Math.max(...durations)
+    }, pseudo)
+}
+
+/**
+ * Samples a drawn property of an element on each frame for a time while an action runs, and says how many different
+ * pictures a reader at 25 frames a second would see.
+ *
+ * @param page - The page.
+ * @param selector - Selects the element to watch.
+ * @param clickSelector - Selects the control that the page clicks, once the sampling is on, to start the change.
+ * @returns The number of different values among the samples taken every 40 ms.
+ */
+async function distinctFramesOf(
+  page: Page,
+  selector: string,
+  clickSelector: string,
+): Promise<number> {
+  return page.evaluate(
+    async ({ watch, click }) => {
+      const element = document.querySelector(watch)
+      const control = document.querySelector<HTMLElement>(click)
+      // A page without the element to watch or the control to click cannot be sampled
+      if (!element || !control) {
+        throw new Error(`No ${watch} or no ${click}`)
+      }
+      const samples: { at: number; picture: string }[] = []
+      const start = performance.now()
+      let running = true
+      const tick = (): void => {
+        const style = getComputedStyle(element)
+        samples.push({
+          at: performance.now() - start,
+          picture: `${style.opacity}|${style.transform}|${style.visibility}`,
+        })
+        // Another frame while the sampling lasts
+        if (running) {
+          requestAnimationFrame(tick)
+        }
+      }
+      requestAnimationFrame(tick)
+      // A moment of rest, then the action, then long enough for the longest transition
+      await new Promise((resolve) => setTimeout(resolve, 100))
+      control.click()
+      await new Promise((resolve) => setTimeout(resolve, 700))
+      running = false
+      const pictures = new Set<string>()
+      // One sample for each 40 ms: what a reader of a 25 frames a second film sees
+      for (let at = 40; at < 800; at += 40) {
+        const sample = samples.find((candidate) => candidate.at >= at)
+        // A sample was taken at or after this moment
+        if (sample) {
+          pictures.add(sample.picture)
+        }
+      }
+      return pictures.size
+    },
+    { watch: selector, click: clickSelector },
+  )
+}
+
+test('the settings card shows all of its settings with no inner scroll in a 342, 390, 768 and 1280 px window, so that "Every setting is in view" is true', async ({
+  page,
+}) => {
+  // Arrange
+  const found: string[] = []
+
+  // Both variants that float a surface above the bar
+  for (const variant of ['card', 'menu'] as const) {
+    // Each window the specimen must hold in
+    for (const width of WINDOWS) {
+      await openSpecimen(page, variant, width)
+
+      // Act
+      const surface = restCell(page).locator('.surface')
+      const measure = await surface.evaluate((element) => {
+        const box = element.getBoundingClientRect()
+        const rows = [...element.querySelectorAll('.row')].map((row) =>
+          row.getBoundingClientRect(),
+        )
+        return {
+          scrollHeight: element.scrollHeight,
+          clientHeight: element.clientHeight,
+          rows: rows.length,
+          // A row lying wholly inside the surface is in view: none is cut through by its edge
+          cut: rows.filter(
+            (rect) =>
+              rect.top < box.top - 0.5 || rect.bottom > box.bottom + 0.5,
+          ).length,
+        }
+      })
+
+      // Assert
+      await expect(surface).toBeVisible()
+      found.push(
+        `${variant} ${String(width)}: ${String(measure.rows)} rows, ${String(measure.cut)} cut, scrolls ${String(measure.scrollHeight > measure.clientHeight)}`,
+      )
+    }
+  }
+
+  // Assert
+  expect(found).toEqual(
+    ['card', 'menu'].flatMap((variant) =>
+      WINDOWS.map(
+        (width) => `${variant} ${String(width)}: 11 rows, 0 cut, scrolls false`,
+      ),
+    ),
+  )
+})
+
+test('the settings column shows all of its settings with no inner scroll in a 342, 390, 768 and 1280 px window, beside the transcript where the window is wide', async ({
+  page,
+}) => {
+  // Arrange
+  const found: string[] = []
+
+  // Each window the specimen must hold in
+  for (const width of WINDOWS) {
+    await openSpecimen(page, 'column', width)
+
+    // Act
+    const column = restCell(page).locator('.col')
+    const measure = await column.evaluate((element) => {
+      const box = element.getBoundingClientRect()
+      const lines = document.querySelector('.cell.wide .lines')
+      const linesBox = lines?.getBoundingClientRect()
+      const rows = [...element.querySelectorAll('.row')].map((row) =>
+        row.getBoundingClientRect(),
+      )
+      return {
+        scrolls: element.scrollHeight > element.clientHeight,
+        rows: rows.length,
+        cut: rows.filter(
+          (rect) => rect.top < box.top - 0.5 || rect.bottom > box.bottom + 0.5,
+        ).length,
+        // The column stands beside the text where the window is 768 px wide or more, below it otherwise
+        beside: linesBox ? box.left >= linesBox.right - 1 : false,
+      }
+    })
+
+    // Assert
+    await expect(column).toBeVisible()
+    found.push(
+      `${String(width)}: ${String(measure.rows)} rows, ${String(measure.cut)} cut, scrolls ${String(measure.scrolls)}, beside ${String(measure.beside)}`,
+    )
+  }
+
+  // Assert
+  expect(found).toEqual([
+    '342: 9 rows, 0 cut, scrolls false, beside false',
+    '390: 9 rows, 0 cut, scrolls false, beside false',
+    '768: 9 rows, 0 cut, scrolls false, beside true',
+    '1280: 9 rows, 0 cut, scrolls false, beside true',
+  ])
+})
+
+test('the settings panel never breaks a word of its labels in a 342 or 390 px window, where its sections stand in a row over the chosen one, and keeps its two panes in a 768 and a 1280 px window', async ({
+  page,
+}) => {
+  // Arrange
+  const found: string[] = []
+  const sections = ['Transcript', 'Bar', 'Confirm', 'General']
+
+  // Each window the specimen must hold in
+  for (const width of WINDOWS) {
+    await openSpecimen(page, 'panel', width)
+    const broken: string[] = []
+
+    // Act
+    for (const section of sections) {
+      await restCell(page).locator('.side', { hasText: section }).click()
+      broken.push(...(await brokenWordsIn(page, '.pbody')))
+    }
+    await restCell(page).locator('.side', { hasText: 'Transcript' }).click()
+    const label = restCell(page).locator('.p-transcript .row span').first()
+    const labelBox = await label.boundingBox()
+    const places = await restCell(page).evaluate((cell) => {
+      const list = cell.querySelector('.sidebar')?.getBoundingClientRect()
+      const panes = cell.querySelector('.panes')?.getBoundingClientRect()
+      return {
+        // The list lies over the chosen section when its bottom is above the section's top
+        over: Boolean(list && panes && list.bottom <= panes.top + 1),
+        // The list lies beside the section when its right edge is left of the section's left edge
+        beside: Boolean(list && panes && list.right <= panes.left + 1),
+      }
+    })
+    found.push(
+      `${String(width)}: broken [${broken.join(', ')}], "Show transcript" ${String(Math.round(labelBox?.width ?? 0) >= 120)} wide enough on ${String(Math.round((labelBox?.height ?? 0) / 21))} line(s), over ${String(places.over)}, beside ${String(places.beside)}`,
+    )
+  }
+
+  // Assert
+  expect(found).toEqual([
+    '342: broken [], "Show transcript" true wide enough on 1 line(s), over true, beside false',
+    '390: broken [], "Show transcript" true wide enough on 1 line(s), over true, beside false',
+    '768: broken [], "Show transcript" true wide enough on 1 line(s), over false, beside true',
+    '1280: broken [], "Show transcript" true wide enough on 1 line(s), over false, beside true',
+  ])
+})
+
+// One test for each variant that draws the bar in its Rest cell
+for (const variant of BAR_VARIANTS) {
+  test(`the ${variant} variant's Stop stops the session by mouse and by Enter, turns into Start, and Start brings the session back by Space`, async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, variant, 1280)
+    const rest = restCell(page)
+    const running = rest.getByText('Running', { exact: true })
+    const stopped = rest.getByText('Stopped', { exact: true })
+    await expect(running).toBeVisible()
+    await expect(stopped).toBeHidden()
+
+    // Act
+    await rest.getByRole('button', { name: 'Stop', exact: true }).click()
+
+    // Assert
+    await expect(stopped).toBeVisible()
+    await expect(running).toBeHidden()
+    await expect(rest.getByRole('button', { name: 'Start' })).toBeVisible()
+
+    // Act
+    const start = rest.getByRole('button', { name: 'Start' })
+    await start.focus()
+    await page.keyboard.press('Space')
+
+    // Assert
+    await expect(running).toBeVisible()
+    await expect(stopped).toBeHidden()
+
+    // Act
+    const stop = rest.getByRole('button', { name: 'Stop', exact: true })
+    await stop.focus()
+    await page.keyboard.press('Enter')
+
+    // Assert
+    await expect(stopped).toBeVisible()
+    await expect(running).toBeHidden()
+  })
+
+  test(`the ${variant} variant's transcript button shows a transcript under the bar and hides it again, by mouse and by Enter`, async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, variant, 1280)
+    const rest = restCell(page)
+    const transcript = rest.getByRole('group', { name: 'Transcript' })
+    await expect(transcript).toBeHidden()
+
+    // Act
+    await rest.getByRole('button', { name: 'Show transcript' }).click()
+
+    // Assert
+    await expect(transcript).toBeVisible()
+    await expect(transcript).toContainText('Opened the report')
+
+    // Act
+    const hide = rest.getByRole('button', { name: 'Hide transcript' })
+    await hide.focus()
+    await page.keyboard.press('Enter')
+
+    // Assert
+    await expect(transcript).toBeHidden()
+    await expect(
+      rest.getByRole('button', { name: 'Show transcript' }),
+    ).toBeVisible()
+  })
+}
+
+test('the live Stop of the column variant stops the session in its Press cell, and its focus ring is visible when the keyboard focuses it', async ({
+  page,
+}) => {
+  // Arrange
+  await openSpecimen(page, 'column', 1280)
+  const pressCell = page.locator('.cell', {
+    has: page.getByRole('heading', { name: 'Press' }),
+  })
+  const stop = pressCell
+    .getByRole('button', { name: 'Stop', exact: true })
+    .first()
+
+  // Act
+  await focusByKeyboard(page, stop)
+  const ring = await stop.evaluate(
+    (element) => getComputedStyle(element).outlineStyle,
+  )
+  await page.keyboard.press('Enter')
+
+  // Assert
+  expect(ring).toBe('solid')
+  await expect(pressCell.getByText('Stopped', { exact: true })).toBeVisible()
+})
+
+test.describe('on a phone with a touch screen', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })
+
+  // One test for each variant that draws the bar in its Rest cell
+  for (const variant of BAR_VARIANTS) {
+    test(`a tap on the ${variant} variant's Stop stops the session, and a tap on Start brings it back`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.goto(`/specimens/hud-panel--settings-${variant}`)
+      await expect(page.locator('html')).toHaveAttribute(
+        'data-specimen-ready',
+        '',
+      )
+      const rest = restCell(page)
+
+      // Act
+      await rest.getByRole('button', { name: 'Stop', exact: true }).tap()
+
+      // Assert
+      await expect(rest.getByText('Stopped', { exact: true })).toBeVisible()
+
+      // Act
+      await rest.getByRole('button', { name: 'Start' }).tap()
+
+      // Assert
+      await expect(rest.getByText('Running', { exact: true })).toBeVisible()
+    })
+
+    test(`a tap on the ${variant} variant's transcript button shows the transcript`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.goto(`/specimens/hud-panel--settings-${variant}`)
+      await expect(page.locator('html')).toHaveAttribute(
+        'data-specimen-ready',
+        '',
+      )
+      const rest = restCell(page)
+
+      // Act
+      await rest.getByRole('button', { name: 'Show transcript' }).tap()
+
+      // Assert
+      await expect(
+        rest.getByRole('group', { name: 'Transcript' }),
+      ).toBeVisible()
+    })
+  }
+})
+
+/** Where a page is scrolled and how tall it is. */
+interface PageScroll {
+  readonly y: number
+  readonly height: number
+}
+
+/**
+ * Reads where the page is scrolled and how tall it is.
+ *
+ * @param page - The page.
+ * @returns The scroll position and the height of the document.
+ */
+async function pageScrollOf(page: Page): Promise<PageScroll> {
+  return page.evaluate(() => ({
+    y: window.scrollY,
+    height: document.documentElement.scrollHeight,
+  }))
+}
+
+/**
+ * Says, in whole pixels, how far a measure moved: a move of 1 px or less reads as 0, the tolerance of a rounded box.
+ *
+ * @param distance - The signed distance.
+ * @returns The distance rounded, or 0 within 1 px.
+ */
+function wholePixels(distance: number): number {
+  return Math.abs(distance) <= 1 ? 0 : Math.round(distance)
+}
+
+/**
+ * Describes in words what a press on the settings button did to the button and to the page.
+ *
+ * @param opener - Where the button stood before and stands after.
+ * @param opener.before - The button's box before the press.
+ * @param opener.after - The button's box after the press.
+ * @param scroll - How the page's scroll and height stood before and after.
+ * @param scroll.before - The page before the press.
+ * @param scroll.after - The page after the press.
+ * @returns One sentence with the three distances.
+ */
+function describePress(
+  opener: { before: { y: number } | null; after: { y: number } | null },
+  scroll: { before: PageScroll; after: PageScroll },
+): string {
+  const moved = wholePixels((opener.after?.y ?? 0) - (opener.before?.y ?? 0))
+  const scrolled = wholePixels(scroll.after.y - scroll.before.y)
+  const grew = scroll.after.height - scroll.before.height
+  return `moved ${String(moved)} px, scrolled ${String(scrolled)} px, grew ${String(grew)} px`
+}
+
+// One test for each of the five variants
+for (const variant of ['card', 'menu', 'panel', 'tray', 'column'] as const) {
+  // A laptop's window and a phone's
+  for (const width of [1280, 390]) {
+    test(`the ${variant} variant's settings button stays under the pointer, and the page keeps its height and its scroll, when it opens and folds the settings in a ${String(width)} px window`, async ({
+      page,
+    }) => {
+      // Arrange
+      await openSpecimen(page, variant, width)
+      const opener = openerOf(page, variant)
+      await opener.scrollIntoViewIfNeeded()
+      const before = await opener.boundingBox()
+      const scrollBefore = await pageScrollOf(page)
+      const found: string[] = []
+
+      // Act
+      for (const press of ['folds', 'opens']) {
+        await opener.click()
+        // Longer than the longest transition of the surface
+        await page.waitForTimeout(400)
+        const description = describePress(
+          { before, after: await opener.boundingBox() },
+          { before: scrollBefore, after: await pageScrollOf(page) },
+        )
+        found.push(`${press}: ${description}`)
+      }
+
+      // Assert
+      expect(found).toEqual([
+        'folds: moved 0 px, scrolled 0 px, grew 0 px',
+        'opens: moved 0 px, scrolled 0 px, grew 0 px',
+      ])
+    })
+  }
+}
+
+test('a tap on the column variant and the tray variant settings button leaves the button where the finger is', async ({
+  browser,
+}) => {
+  // Arrange
+  const context = await browser.newContext({
+    hasTouch: true,
+    viewport: { width: 390, height: 844 },
+  })
+  const page = await context.newPage()
+  const found: string[] = []
+
+  // The two variants whose settings button moved under the finger
+  for (const variant of ['column', 'tray'] as const) {
+    await page.goto(`/specimens/hud-panel--settings-${variant}`)
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-specimen-ready',
+      '',
+    )
+    const opener = openerOf(page, variant)
+    await opener.scrollIntoViewIfNeeded()
+    const before = await opener.boundingBox()
+
+    // Act
+    await opener.tap()
+    await page.waitForTimeout(400)
+    const after = await opener.boundingBox()
+    found.push(
+      `${variant}: moved ${String(Math.round((after?.y ?? 0) - (before?.y ?? 0)))} px`,
+    )
+  }
+  await context.close()
+
+  // Assert
+  expect(found).toEqual(['column: moved 0 px', 'tray: moved 0 px'])
+})
+
+// A reader who allows motion, then one who asks for none
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+  test(`the tray opens and closes in ${reducedMotion === 'reduce' ? 'one frame' : 'at least four frames of a 25 frames a second film'} with motion ${reducedMotion === 'reduce' ? 'reduced' : 'allowed'}`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.emulateMedia({ reducedMotion })
+    await openSpecimen(page, 'tray', 1280)
+    const toggle = '.cell.wide label.tg'
+
+    // Act
+    const closing = await distinctFramesOf(page, '.cell.wide .tray', toggle)
+    const opening = await distinctFramesOf(page, '.cell.wide .tray', toggle)
+
+    // Assert
+    if (reducedMotion === 'reduce') {
+      expect([closing, opening]).toEqual([2, 2])
+    } else {
+      expect(closing).toBeGreaterThanOrEqual(4)
+      expect(opening).toBeGreaterThanOrEqual(4)
+    }
+  })
+}
+
+/** What each variant moves, as a name and the element (and pseudo-element) that carries the transition. */
+const MOVING_PARTS: Record<
+  Variant,
+  readonly { name: string; selector: string; pseudo?: string }[]
+> = {
+  card: [
+    { name: 'the switch track', selector: '.cell.wide .swt' },
+    {
+      name: 'the switch knob',
+      selector: '.cell.wide .swt',
+      pseudo: '::before',
+    },
+    { name: 'an icon button', selector: '.cell.wide .ib' },
+    { name: 'the card', selector: '.cell.wide .surface' },
+  ],
+  menu: [
+    { name: 'a check mark', selector: '.cell.wide .ck svg' },
+    { name: 'a row', selector: '.cell.wide .row' },
+    { name: 'the menu', selector: '.cell.wide .surface' },
+  ],
+  panel: [
+    { name: 'the switch track', selector: '.cell.wide .swt' },
+    {
+      name: 'the switch knob',
+      selector: '.cell.wide .swt',
+      pseudo: '::before',
+    },
+    { name: 'a section tab', selector: '.cell.wide .side' },
+    { name: 'a section', selector: '.cell.wide .pane' },
+    { name: 'the panel', selector: '.cell.wide .surface' },
+  ],
+  tray: [
+    { name: 'a tile', selector: '.cell.wide .tile' },
+    { name: 'the tray', selector: '.cell.wide .tray' },
+    { name: 'a button', selector: '.cell.wide .btn' },
+  ],
+  column: [
+    { name: 'the switch track', selector: '.cell.wide .swt' },
+    {
+      name: 'the switch knob',
+      selector: '.cell.wide .swt',
+      pseudo: '::before',
+    },
+    { name: 'the column', selector: '.cell.wide .col' },
+  ],
+}
+
+// One test for each of the five variants
+for (const variant of ['card', 'menu', 'panel', 'tray', 'column'] as const) {
+  test(`the ${variant} variant moves every state change over at least 100 ms when motion is allowed, and none when it is reduced`, async ({
+    page,
+  }) => {
+    // Arrange
+    const found: Record<string, number[]> = {}
+
+    // A reader who allows motion, then one who asks for none
+    for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+      await page.emulateMedia({ reducedMotion })
+      await openSpecimen(page, variant, 1280)
+
+      // Act
+      for (const part of MOVING_PARTS[variant]) {
+        const ms = await transitionMs(page, part.selector, part.pseudo)
+        found[part.name] = [...(found[part.name] ?? []), ms]
+      }
+    }
+
+    // Assert
+    for (const [name, [allowed = 0, reduced = 1]] of Object.entries(found)) {
+      expect(allowed, `${name} with motion allowed`).toBeGreaterThanOrEqual(100)
+      expect(reduced, `${name} with motion reduced`).toBe(0)
+    }
+  })
+
+  test(`the ${variant} variant lights a hover only under (hover: hover), so that a tap leaves nothing lit`, async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, variant, 1280)
+
+    // Act
+    const unguarded = await page.evaluate(() => {
+      const rules: string[] = []
+      const walk = (list: CSSRuleList, guarded: boolean): void => {
+        // Each rule of the list
+        for (const rule of list) {
+          // A media rule: read its rules, guarded when its condition is a hovering pointer
+          if (rule instanceof CSSMediaRule) {
+            walk(
+              rule.cssRules,
+              guarded || rule.conditionText.includes('hover: hover'),
+            )
+          } else if (rule instanceof CSSStyleRule) {
+            // A :hover rule that no media query keeps to a hovering pointer
+            if (rule.selectorText.includes(':hover') && !guarded) {
+              rules.push(rule.selectorText)
+            }
+          }
+        }
+      }
+      // Each style sheet of the page
+      for (const sheet of document.styleSheets) {
+        // A sheet of another origin can be unreadable
+        try {
+          walk(sheet.cssRules, false)
+        } catch {
+          continue
+        }
+      }
+      return rules
+    })
+
+    // Assert
+    expect(unguarded).toEqual([])
+  })
+}
+
+// One test for each of the five variants
+for (const variant of ['card', 'menu', 'panel', 'tray', 'column'] as const) {
+  test(`the ${variant} variant has no axe violation arrived, with Stop pressed, with the transcript shown and with its settings folded, in a 1280 and a 390 px window`, async ({
+    page,
+  }) => {
+    // Arrange
+    const found: string[] = []
+
+    // A laptop's window and a phone's
+    for (const width of [1280, 390]) {
+      await openSpecimen(page, variant, width)
+      const rest = restCell(page)
+
+      // Act
+      found.push(...(await violationsIn(page, `${String(width)} arrived`)))
+      // The column has no bar in its Rest cell, so it has no Stop to press
+      if (variant !== 'column') {
+        await rest.getByRole('button', { name: 'Stop', exact: true }).click()
+        await expect(rest.getByText('Stopped', { exact: true })).toBeVisible()
+        found.push(...(await violationsIn(page, `${String(width)} stopped`)))
+        await rest.getByRole('button', { name: 'Show transcript' }).click()
+        await expect(
+          rest.getByRole('group', { name: 'Transcript' }),
+        ).toBeVisible()
+        found.push(...(await violationsIn(page, `${String(width)} transcript`)))
+      }
+      await openerOf(page, variant).click()
+      await page.waitForTimeout(400)
+      found.push(...(await violationsIn(page, `${String(width)} folded`)))
+    }
+
+    // Assert
+    expect(found).toEqual([])
+  })
+}

@@ -1,0 +1,14 @@
+{
+  "id": "onboarding--stepped-welcome-dialog",
+  "entry": "onboarding",
+  "title": "Stepped welcome dialog",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A welcome that is one dialog shell and a list of steps: a trigger raises it, a count and bars say where it is, Next becomes Get started on the last step, focus follows to each heading, and Close keeps the step so that the trigger can Resume welcome.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "onboarding/SteppedWelcome.tsx",
+  "sourceHash": "ecaaa8406b89d2e898cd508507a2b4926e611b943501e403f61c4554e91e098f"
+}

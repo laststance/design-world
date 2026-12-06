@@ -4,6 +4,7 @@ import type { Page } from '@playwright/test'
 /** The controls a press is looked for at, wherever they are on the page. */
 const CONTROLS = [
   '.stage-tab',
+  '.stage-tabs-step',
   '.stage-tool',
   '.entry-top :is(a, button)',
   '.link-rows li',
@@ -27,7 +28,8 @@ const WATCH_MS = 900
  * words drawn in its stead, which no press can reach at all.
  *
  * A control that a panel which scrolls has scrolled past its own edge is not shown: the page tree of a site with many
- * entries scrolls, and a row it has scrolled above its top edge lies under the top bar, where no press reaches it.
+ * entries scrolls, and a row it has scrolled above its top edge lies under the top bar, where no press reaches it. Nor is
+ * a row that has scrolled under the name of its group or area, which the tree keeps stuck at its top.
  *
  * A look made while the browser takes its picture for a view transition does not count: from the moment a transition
  * is asked for until it is ready to move, the browser holds the rendering and gives every press to the root of the
@@ -93,17 +95,31 @@ async function watchPresses(
       }
       // Whether the window shows the middle of a control, and what a press there would reach instead of it, if it
       // would not reach it
+      // Whether a name that the page tree keeps stuck at its top lies over the point: a row of the tree that scrolled
+      // under the name of its group or area is out of the window's view as one scrolled past the panel's top edge is
+      const isUnderStuckName = (
+        control: Element,
+        hit: Element | null,
+      ): boolean => {
+        const name = hit?.closest('[data-blume-nav-tree] summary') ?? null
+        return (
+          name !== null &&
+          !name.contains(control) &&
+          getComputedStyle(name).position === 'sticky'
+        )
+      }
       const pressOn = (
         control: Element,
       ): { isShown: boolean; instead: string | null } => {
         const { left, top, width, height } = control.getBoundingClientRect()
         const [x, y] = [left + width / 2, top + height / 2]
+        const hit = document.elementFromPoint(x, y)
         const isShown =
-          control.checkVisibility() &&
+          control.checkVisibility({ visibilityProperty: true }) &&
           isBetween(x, innerWidth) &&
           isBetween(y, innerHeight) &&
-          !isScrolledOut(control, x, y)
-        const hit = document.elementFromPoint(x, y)
+          !isScrolledOut(control, x, y) &&
+          !isUnderStuckName(control, hit)
         // In a row of an index only its link takes a press, wherever the row is pressed
         const link = control.matches('.link-rows li')
           ? control.querySelector('a')
@@ -116,12 +132,13 @@ async function watchPresses(
               : null,
         }
       }
-      // Whether a control is drawn at all: in the page, visible, and of some size
+      // Whether a control is drawn at all: in the page, visible (`visibility` too: a step of the tabs that has faded out
+      // stays in the page, hidden), and of some size
       const hasBox = (control: Element): boolean => {
         const { width, height } = control.getBoundingClientRect()
         return (
           control.isConnected &&
-          control.checkVisibility() &&
+          control.checkVisibility({ visibilityProperty: true }) &&
           width > 0 &&
           height > 0
         )

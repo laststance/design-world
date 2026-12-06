@@ -16,6 +16,16 @@ describedAs:
   - navigation bar paints over my overlay panel instead of sitting beneath
   - named depth steps so teams stop escalating values for every new overlay
   - later elements in the markup paint over earlier ones by default
+  - stacking order of overlapping boxes
+  - bring to front with a bigger number
+  - stacking context traps children
+  - position needed for it to work
+  - modal above everything at 9999
+  - dropdown hidden behind another section
+  - layers on the depth axis
+  - negative values go behind
+  - isolation isolate
+  - element appears under its sibling
 describedAsJa:
   - '重なった二つの箱のうち、どちらが手前に来てどちらが後ろに隠れるかを決める数値'
   - 'ドロップダウンメニューが下のコンテンツに隠れてしまうときに大きくする値'
@@ -27,6 +37,16 @@ describedAsJa:
   - 固定したナビゲーションが、開いたパネルの上に被さってしまう描画順の不具合
   - 重なる層に名前付きの段階を用意して、数字の競り合いをやめるルール
   - マークアップで後に書いた要素が、何も指定しなくても手前に描かれる
+  - 重なった箱の積み上げの順
+  - 大きな数で手前に出す
+  - 積み上げの文脈が子を閉じ込める
+  - 効くために必要なposition
+  - 9999でどれよりも上のモーダル
+  - 別の区画の後ろに隠れた下に開く欄
+  - 奥行きの軸の層
+  - 負の値は後ろへ行く
+  - isolationのisolate
+  - 兄弟の下に出る要素
 notTheSameAs:
   - entry: fixed-positioning
     difference: 'pins an element to the viewport and takes it out of the flow; z-index only says which of the elements that overlap is in front'
@@ -147,6 +167,27 @@ search:
     - earlier
     - ones
     - default
+    - stacking
+    - overlapping
+    - bring
+    - bigger
+    - context
+    - traps
+    - children
+    - position
+    - needed
+    - work
+    - '9999'
+    - another
+    - section
+    - axis
+    - negative
+    - go
+    - isolation
+    - isolate
+    - element
+    - appears
+    - sibling
     - 重なった二つの箱のうち、どちらが手前に来てどちらが後ろに隠れるかを決める数値
     - ドロップダウンメニューが下のコンテンツに隠れてしまうときに大きくする値
     - 大きな数字を付けたポップアップが、小さな数字の要素の下に潜ってしまう理由
@@ -157,6 +198,16 @@ search:
     - 固定したナビゲーションが、開いたパネルの上に被さってしまう描画順の不具合
     - 重なる層に名前付きの段階を用意して、数字の競り合いをやめるルール
     - マークアップで後に書いた要素が、何も指定しなくても手前に描かれる
+    - 重なった箱の積み上げの順
+    - 大きな数で手前に出す
+    - 積み上げの文脈が子を閉じ込める
+    - 効くために必要なposition
+    - 9999でどれよりも上のモーダル
+    - 別の区画の後ろに隠れた下に開く欄
+    - 奥行きの軸の層
+    - 負の値は後ろへ行く
+    - isolationのisolate
+    - 兄弟の下に出る要素
 ---
 
 <EntryPage />

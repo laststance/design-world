@@ -483,7 +483,8 @@ test('on a phone "Kept because" stays on one line in its row of Variants', async
   await context.close()
 
   // Assert
-  expect(lines).toEqual([1, 1, 1])
+  // One entry for each variant of the Drawer as it is now: Edge handle, Inline, Overlay and Push (#229 added the first)
+  expect(lines).toEqual([1, 1, 1, 1])
 })
 
 test.describe('on a phone with a touch screen', () => {

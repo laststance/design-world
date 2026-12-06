@@ -1,0 +1,48 @@
+- main:
+  - heading "Post editor" [level=1]
+  - article "Spring planting notes":
+    - heading "Spring planting notes" [level=2]
+    - paragraph: Status Draft
+    - group "Publish the post":
+      - button "Publish now"
+      - button "Choose how to publish" [expanded]
+      - menu "Choose how to publish":
+        - group:
+          - menuitemradio "Publish now Readers see the post at once, and followers get an email about it." [checked]
+          - menuitemradio "Publish tomorrow The post stays hidden until 9:00 tomorrow, then goes live by itself."
+          - menuitemradio "Save as a draft Only you can see it. Nothing goes live and nothing is sent."
+    - status: The preview check passes.
+    - checkbox "Make the preview check fail, to see both halves off"
+    - text: Make the preview check fail, to see both halves off
+  - status: "Last event: Nothing yet."
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Each look of the combo button, held still and named. The button above is the live one, and the switch under it makes the preview check fail so that the off look can be reached.
+    - list:
+      - listitem:
+        - heading "Rest" [level=3]
+        - paragraph: The main half says what one press does. The arrow half has its own name and opens the options.
+      - listitem:
+        - heading "Menu open" [level=3]
+        - paragraph: Each option has a title and a line on what it will do to the post and to the readers. The one in force has a check.
+      - listitem:
+        - heading "Option highlighted" [level=3]
+        - paragraph: The arrow keys, a hovering mouse or a finger put the light on one option, with an inset ring so that it is not colour alone.
+      - listitem:
+        - heading "Choice made" [level=3]
+        - paragraph: "The menu closes and the main half takes the chosen title. Nothing is published by choosing: the next press does it."
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: Under a mouse each half turns a step lighter on its own. A touch screen has no hover.
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on a half: a white ring stands off it. The arrow half opens with Enter, Space or the Down arrow key."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: While a half is held down it is darker than it is under a mouse, with or without reduced motion.
+      - listitem:
+        - heading "Working" [level=3]
+        - paragraph: The main half takes the work’s word and a spinner, and both halves ignore a press until it ends.
+      - listitem:
+        - heading "Off by a failed check" [level=3]
+        - paragraph: Both halves go dim and flat together and stay on the keyboard path. A line beside them says why, and the switch above puts it right.

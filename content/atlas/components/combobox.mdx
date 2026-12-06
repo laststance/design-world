@@ -23,6 +23,16 @@ describedAs:
   - field that allows free text or insists on a listed value
   - pressing Down opens the suggestions while the cursor stays in the field
   - picked option gets a tick and its value stays afterwards
+  - input with a dropdown of filtered suggestions
+  - autocomplete field with arrow key selection
+  - type-ahead select
+  - aria role combobox with listbox popup
+  - free text or choose from list
+  - country picker with search
+  - user mention suggestions
+  - searchable select
+  - editable dropdown
+  - active descendant tracking inside the list
 describedAsJa:
   - '入力すると候補の一覧が下に出てくる入力欄'
   - '長い一覧から、文字を打って絞り込める選択欄'
@@ -34,6 +44,16 @@ describedAsJa:
   - リスト以外の文字も入れてよいのか、一覧からしか選べないのかを示す入力欄
   - 下矢印キーを押すと候補が開き、カーソルは入力欄に残ったまま
   - 二百行もある国の一覧をスクロールせず、数文字で目的の項目に着く
+  - 絞り込まれた候補のドロップダウンがある入力
+  - 矢印キーで選ぶ自動補完の欄
+  - 打ちながら選ぶ選択
+  - listboxのポップアップがあるaria role combobox
+  - 自由な文字か一覧からの選択
+  - 検索のある国の選択
+  - 利用者の言及の候補
+  - 探せる選択
+  - 書き込めるドロップダウン
+  - 一覧の中でのactive descendantの追跡
 notTheSameAs:
   - entry: select
     difference: 'cannot be typed into, where a combobox filters its list by typing'
@@ -142,6 +162,30 @@ search:
     - gets
     - tick
     - afterwards
+    - input
+    - dropdown
+    - filtered
+    - arrow
+    - key
+    - selection
+    - type-ahead
+    - select
+    - aria
+    - role
+    - combobox
+    - listbox
+    - popup
+    - choose
+    - picker
+    - search
+    - user
+    - mention
+    - searchable
+    - editable
+    - active
+    - descendant
+    - tracking
+    - inside
     - 入力すると候補の一覧が下に出てくる入力欄
     - 長い一覧から、文字を打って絞り込める選択欄
     - 住所や国名を入れるとき、頭の数文字を打つだけで選べるようになる欄
@@ -152,6 +196,16 @@ search:
     - リスト以外の文字も入れてよいのか、一覧からしか選べないのかを示す入力欄
     - 下矢印キーを押すと候補が開き、カーソルは入力欄に残ったまま
     - 二百行もある国の一覧をスクロールせず、数文字で目的の項目に着く
+    - 絞り込まれた候補のドロップダウンがある入力
+    - 矢印キーで選ぶ自動補完の欄
+    - 打ちながら選ぶ選択
+    - listboxのポップアップがあるaria role combobox
+    - 自由な文字か一覧からの選択
+    - 検索のある国の選択
+    - 利用者の言及の候補
+    - 探せる選択
+    - 書き込めるドロップダウン
+    - 一覧の中でのactive descendantの追跡
 ---
 
 <EntryPage />

@@ -20,6 +20,16 @@ describedAs:
   - keyboard route to change a cell that looks like plain text
   - pressing Escape throws away my typing and puts back the old words
   - empty required name rejected with a message while the box stays open
+  - edit a value in place without a form
+  - double-click the text to change it
+  - spreadsheet-like cell editing
+  - save on blur or Enter
+  - pencil icon revealing an input
+  - rename a file in the list
+  - click-to-edit profile field
+  - confirm and cancel buttons next to the field
+  - cell turns into a textbox
+  - text that becomes editable when focused
 describedAsJa:
   - 'クリックすると入力欄に変わる、ページの上のタイトル'
   - 'その場で直せて、確定と取り消しのボタンが出る名前'
@@ -31,6 +41,16 @@ describedAsJa:
   - Escapeで打ち直しを捨てて、元の言葉に戻せる一行の項目
   - 表のマスをクリックすると、同じ大きさのまま入力欄に変わって行がずれない
   - 空のまま確定しようとするとエラーが出て、入力欄が開いたままになる名前欄
+  - フォームを使わず、その場で値を直す
+  - 文字をダブルクリックして変える
+  - 表計算ソフトのようなマスの編集
+  - フォーカスが外れるかEnterで保存
+  - 押すと入力欄が現れる鉛筆のアイコン
+  - 一覧の中でファイルの名前を変える
+  - クリックして直せるプロフィールの項目
+  - 欄の横にある確定と取り消しのボタン
+  - マスが入力欄に変わる
+  - フォーカスすると編集できる文字
 notTheSameAs:
   - entry: text-input
     difference: 'always an input with its own edge; inline edit is plain text until it is clicked'
@@ -135,6 +155,25 @@ search:
     - message
     - stays
     - open
+    - value
+    - form
+    - double-click
+    - spreadsheet-like
+    - save
+    - blur
+    - icon
+    - revealing
+    - input
+    - file
+    - list
+    - click-to-edit
+    - profile
+    - cancel
+    - buttons
+    - next
+    - textbox
+    - becomes
+    - focused
     - クリックすると入力欄に変わる、ページの上のタイトル
     - その場で直せて、確定と取り消しのボタンが出る名前
     - 横に小さな鉛筆が付いた一行の文字
@@ -145,6 +184,16 @@ search:
     - Escapeで打ち直しを捨てて、元の言葉に戻せる一行の項目
     - 表のマスをクリックすると、同じ大きさのまま入力欄に変わって行がずれない
     - 空のまま確定しようとするとエラーが出て、入力欄が開いたままになる名前欄
+    - フォームを使わず、その場で値を直す
+    - 文字をダブルクリックして変える
+    - 表計算ソフトのようなマスの編集
+    - フォーカスが外れるかEnterで保存
+    - 押すと入力欄が現れる鉛筆のアイコン
+    - 一覧の中でファイルの名前を変える
+    - クリックして直せるプロフィールの項目
+    - 欄の横にある確定と取り消しのボタン
+    - マスが入力欄に変わる
+    - フォーカスすると編集できる文字
 ---
 
 <EntryPage />

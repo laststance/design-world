@@ -19,6 +19,16 @@ describedAs:
   - sentence beside a bad email entry explaining the missing @ sign
   - attribute marking a field as invalid so assistive software announces it
   - keeping typed values in place after the sign-up form rejects them
+  - wcag requirement to say which field is wrong
+  - text description not just red colour
+  - error summary linking to the first problem
+  - aria-invalid on the field
+  - message tied by aria-describedby
+  - focus moved to the first error
+  - suggestions for fixing included
+  - color alone is not enough
+  - inline messages after submit
+  - clear wording for failed validation
 describedAsJa:
   - 'どの欄が間違いかを、赤色だけでなく言葉で示すメッセージ'
   - '赤い枠と、直し方を伝える文字'
@@ -30,6 +40,15 @@ describedAsJa:
   - メール欄の横に、@が抜けているなどの具体的な指摘文を出す工夫
   - 入力が不正だと支援技術に知らせるために、欄へ付ける目印
   - 登録フォームに拒否されても、さっき打った値が消えずに残っていること
+  - どの欄が間違いか述べるWCAGの要件
+  - 最初の問題へのリンクがある誤りのまとめ
+  - 欄のaria-invalid
+  - aria-describedbyで結びつけたメッセージ
+  - 最初の誤りに移るフォーカス
+  - 直し方の提案を含める
+  - 色だけでは足りない
+  - 送信後の欄の中のメッセージ
+  - 検査の失敗のはっきりした言葉
 notTheSameAs:
   - entry: inline-alert
     difference: 'a message block placed in the page flow, not the rule that an input error is named in words'
@@ -136,6 +155,27 @@ search:
     - sign-up
     - rejects
     - them
+    - wcag
+    - requirement
+    - say
+    - description
+    - colour
+    - summary
+    - linking
+    - first
+    - problem
+    - aria-invalid
+    - tied
+    - aria-describedby
+    - focus
+    - moved
+    - suggestions
+    - included
+    - color
+    - alone
+    - enough
+    - clear
+    - wording
     - どの欄が間違いかを、赤色だけでなく言葉で示すメッセージ
     - 赤い枠と、直し方を伝える文字
     - 送信を押したあと、どの欄を直すのかを上にまとめて教えてくれる文
@@ -146,6 +186,15 @@ search:
     - メール欄の横に、@が抜けているなどの具体的な指摘文を出す工夫
     - 入力が不正だと支援技術に知らせるために、欄へ付ける目印
     - 登録フォームに拒否されても、さっき打った値が消えずに残っていること
+    - どの欄が間違いか述べるWCAGの要件
+    - 最初の問題へのリンクがある誤りのまとめ
+    - 欄のaria-invalid
+    - aria-describedbyで結びつけたメッセージ
+    - 最初の誤りに移るフォーカス
+    - 直し方の提案を含める
+    - 色だけでは足りない
+    - 送信後の欄の中のメッセージ
+    - 検査の失敗のはっきりした言葉
 ---
 
 <EntryPage />

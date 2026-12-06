@@ -1,0 +1,15 @@
+{
+  "id": "social-login--one-card-two-modes",
+  "entry": "social-login",
+  "title": "One card, sign in or sign up",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Sign in and sign up share one card and one provider button at one height, so switching the mode swaps only the words and nothing jumps, and a press turns the button's mark into a ring while its label stays.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "social-login/OneCard.tsx",
+  "position": 1,
+  "sourceHash": "1213b879f70447dfca121e92ea562f708b86766154e7123d777ef8a9367c6997"
+}
