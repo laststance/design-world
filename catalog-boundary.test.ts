@@ -409,6 +409,8 @@ test('the content comes from its files through the catalog alone: of the modules
     'code-rules.ts',
     // The real path of the command that runs, to tell which of Blume's commands it is
     'lib/blume-command.ts',
+    // The search index a build wrote (dist/blume-search.json), which the search proof asks of Blume's own search
+    'lib/blume-search.ts',
     // The content: every page, source and variant file, and whether a variant has its stills and its tree
     'lib/catalog.ts',
     // CHANGELOG.md, the versions of the site, which is no content of the pages: it checks the file with its own format
@@ -425,6 +427,8 @@ test('the content comes from its files through the catalog alone: of the modules
     'lib/search-meaning-table-files.ts',
     // The meaning layer's file that a build wrote (dist/search-meaning.bin.gz), which pnpm search:dev and the tests read; no content of the site
     'lib/search-meaning.ts',
+    // The search proof's own data, no content of the site: the questions and the results it keeps in lib/
+    'lib/search-proof.ts',
     // The Markdown twins a build has written, and the full file of each section it writes from them
     'lib/section-llms.ts',
     // The ledger of destinations (lib/source-ledger.json), which is no content of the site: it checks the file with its schema
@@ -445,6 +449,8 @@ test('the content comes from its files through the catalog alone: of the modules
     'scripts/qa-record.ts',
     // The search index a build writes (dist/blume-search.json) and the development questions (lib/search-dev-questions.json), neither of them content
     'scripts/search-dev-set.ts',
+    // The search proof's results, which it writes (pnpm search:proof)
+    'scripts/search-proof.ts',
     // The files of the owner's tried ideas, which the ledger of destinations counts by hash; no content of the site
     'scripts/source-ledger-walk.ts',
     // The stills and trees it writes beside the variants' files

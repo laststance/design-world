@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { JSHandle, Page } from '@playwright/test'
 
-import { builtAddresses, pagesInParts } from './built-pages.ts'
+import { builtAddresses, pagesInParts, withOpenStates } from './built-pages.ts'
 import { pressTab } from './tab-key.ts'
 
 /**
@@ -11,8 +11,10 @@ import { pressTab } from './tab-key.ts'
  */
 
 /** The specimens' pages, from the review build's own files, so that a specimen is under the rule from the build that first writes it. */
-const SPECIMEN_PAGES = builtAddresses('.html').filter((address) =>
-  address.startsWith('/specimens/'),
+const SPECIMEN_PAGES = withOpenStates(
+  builtAddresses('.html').filter((address) =>
+    address.startsWith('/specimens/'),
+  ),
 )
 
 /** The windows a reader opens a specimen in: a laptop's, and a phone's, where the stage wraps to one column. */

@@ -1,8 +1,14 @@
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { gzipSync } from 'node:zlib'
+
 import { expect, test } from 'vitest'
 
 import {
   markedWords,
   previewOf,
+  readBuiltSearch,
   searchRoutes,
   shownOf,
   snippetOf,
@@ -603,9 +609,11 @@ test('does not show a citation or a credit while a sentence about the thing hold
  * along the second, "pet" between them, and each entry has the one text for its three vectors.
  *
  * @param entries - Each entry's route and the one text of its vectors.
- * @returns The files, read as the dialog reads them.
+ * @returns The parts of the files, before they are packed.
  */
-function madeUpMeaning(entries: readonly { route: string; text: string }[]) {
+function madeUpMeaningParts(
+  entries: readonly { route: string; text: string }[],
+) {
   const base = {
     bagScales: new Float32Array(0),
     bags: new Int8Array(0),
@@ -625,14 +633,22 @@ function madeUpMeaning(entries: readonly { route: string; text: string }[]) {
     [text, text, text].map((bag) => embedMeaning(data, bag)),
   )
   const { rows, scales } = quantiseVectors(vectors)
-  return parseMeaning(
-    packMeaning({
-      ...base,
-      bagScales: scales,
-      bags: rows,
-      routes: entries.map(({ route }) => route),
-    }),
-  )
+  return {
+    ...base,
+    bagScales: scales,
+    bags: rows,
+    routes: entries.map(({ route }) => route),
+  }
+}
+
+/**
+ * Makes the meaning layer's files for a made-up site, read as the dialog reads them.
+ *
+ * @param entries - The entries, each with its route and the one word its three vectors are made of.
+ * @returns The files, read as the dialog reads them.
+ */
+function madeUpMeaning(entries: readonly { route: string; text: string }[]) {
+  return parseMeaning(packMeaning(madeUpMeaningParts(entries)))
 }
 
 test('puts the entry close in meaning ahead of an entry that the words rank first, when the words tell them apart by little', async () => {
@@ -1619,4 +1635,96 @@ test('asks a Japanese name written as a compound of loan words in English as wel
 
   // Assert
   expect(routes?.[0]).toBe('/things/sheet')
+})
+
+/**
+ * Writes the files a build leaves for the search into a new folder: the index and, when given, the meaning layer's file.
+ *
+ * @param documents - The pages of the index.
+ * @param meaningEntries - The entries of the meaning layer's file; none leaves the file out.
+ * @returns The project's folder, with its `dist/`.
+ */
+function builtSiteOf(
+  documents: readonly ReturnType<typeof pageOf>[],
+  meaningEntries?: readonly { route: string; text: string }[],
+): string {
+  const root = mkdtempSync(join(tmpdir(), 'built-search-'))
+  mkdirSync(join(root, 'dist'))
+  writeFileSync(
+    join(root, 'dist', 'blume-search.json'),
+    JSON.stringify(documents),
+  )
+  // A build that wrote the layer's file leaves it beside the index, gzipped
+  if (meaningEntries !== undefined) {
+    writeFileSync(
+      join(root, 'dist', 'search-meaning.bin.gz'),
+      gzipSync(packMeaning(madeUpMeaningParts(meaningEntries))),
+    )
+  }
+  return root
+}
+
+test('reads the index and the meaning layer of a build and ranks with both as the dialog does once the layer has arrived, the one path that the proof and the development set share', async () => {
+  // Arrange
+  const root = builtSiteOf(
+    [
+      pageOf('/things/dog', 'Dog', ['pet', 'pet']),
+      pageOf('/things/cat', 'Cat', ['pet']),
+    ],
+    [
+      { route: '/things/dog', text: 'dog' },
+      { route: '/things/cat', text: 'cat' },
+    ],
+  )
+
+  // Act
+  const built = readBuiltSearch(root)
+  const [routes] = await searchRoutes(
+    built.documents,
+    ['feline pet'],
+    built.meaning,
+  )
+
+  // Assert
+  expect(built.ranking).toBe('words and meaning')
+  expect(routes).toEqual(['/things/cat', '/things/dog'])
+})
+
+test('reads the index alone for the words, as the dialog ranks until the layer has arrived, and needs no file beside it', async () => {
+  // Arrange
+  const root = builtSiteOf([
+    pageOf('/things/dog', 'Dog', ['pet', 'pet']),
+    pageOf('/things/cat', 'Cat', ['pet']),
+  ])
+
+  // Act
+  const built = readBuiltSearch(root, 'words')
+  const [routes] = await searchRoutes(
+    built.documents,
+    ['feline pet'],
+    built.meaning,
+  )
+
+  // Assert
+  expect(built.ranking).toBe('words')
+  expect(built.meaning).toBeUndefined()
+  expect(routes).toEqual(['/things/dog', '/things/cat'])
+})
+
+test('says to build first when the build left no index, and when it left no meaning layer for a ranking that needs it', () => {
+  // Arrange
+  const empty = mkdtempSync(join(tmpdir(), 'built-search-'))
+  const withoutLayer = builtSiteOf([pageOf('/things/dog', 'Dog', ['pet'])])
+
+  // Act
+  const withoutIndex = () => readBuiltSearch(empty)
+  const withoutMeaning = () => readBuiltSearch(withoutLayer)
+
+  // Assert
+  expect(withoutIndex).toThrow(
+    'dist/blume-search.json is missing: run pnpm build first.',
+  )
+  expect(withoutMeaning).toThrow(
+    'dist/search-meaning.bin.gz is missing: run pnpm build first.',
+  )
 })

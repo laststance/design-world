@@ -120,7 +120,8 @@ function isHidden(element: Element): boolean {
 
 /**
  * Tells whether an element is left out of the fit measure: text kept for a screen reader, a picture, a hidden box, or
- * a thing that says it reaches out by design (`data-reaches-out`, on it or on an ancestor).
+ * a thing that says it reaches out by design (`data-reaches-out` on the element itself: a badge on a corner, a tooltip
+ * drawn beyond its box; what stands inside a box that carries it is measured).
  *
  * @param element - The element.
  * @returns Whether the measure leaves it out.
@@ -129,13 +130,14 @@ function isLeftOutOfFit(element: Element): boolean {
   return (
     isClippedToNothing(element) ||
     isHidden(element) ||
-    element.closest('[data-reaches-out]') !== null
+    element.hasAttribute('data-reaches-out')
   )
 }
 
 /**
- * Tells whether what a box clips is cut on purpose: with an ellipsis, which says so, or by the frame of a picture
- * (`aria-hidden`), which crops what it draws.
+ * Tells whether what a box clips is cut on purpose: with an ellipsis, which says so, by the frame of a picture
+ * (`aria-hidden`), which crops what it draws, or by a box that says it is a window onto more than it shows
+ * (`data-reaches-out` on the box that cuts: a marquee).
  *
  * @param clipper - The box that cuts the line.
  * @returns Whether the cut is no fault.
@@ -143,6 +145,7 @@ function isLeftOutOfFit(element: Element): boolean {
 function saysItIsCut(clipper: Element): boolean {
   return (
     getComputedStyle(clipper).textOverflow === 'ellipsis' ||
+    clipper.hasAttribute('data-reaches-out') ||
     clipper.closest('[aria-hidden="true"]') !== null
   )
 }
@@ -417,8 +420,10 @@ function readControlFaults(): string[] {
  * What it leaves out, each for the reason that no reader sees a fault there: a line that is wholly hidden by a box that
  * clips it, or by `opacity: 0` or `visibility: hidden`; a line cut with an ellipsis (`text-overflow: ellipsis`) or by the
  * frame of a picture (`aria-hidden`); what lies in a box that scrolls sideways or is fixed to the window; an element of
- * a picture (`svg`); and an element that says it reaches out by design (`data-reaches-out="<why>"`, on it or on an
- * ancestor), so that no list of exceptions is kept in a test.
+ * a picture (`svg`); an element that says it reaches out by design (`data-reaches-out="<why>"` on the element itself),
+ * and a line that a box cuts which says it is a window onto more (`data-reaches-out` on the box that cuts), so that no list
+ * of exceptions is kept in a test. The attribute is read on the element a fault names and nowhere above it: a box that
+ * carries it hides nothing that stands inside it.
  *
  * @returns One line for each fault, none for a specimen that fits.
  *
@@ -442,9 +447,8 @@ function isDrawnBoxInFlow(cell: Element): boolean {
   const style = getComputedStyle(cell)
   const isInFlow = style.position !== 'absolute' && style.position !== 'fixed'
   const isInPicture =
-    cell.closest(
-      'svg, [aria-hidden="true"], [role="img"], [data-reaches-out]',
-    ) !== null
+    cell.closest('svg, [aria-hidden="true"], [role="img"]') !== null ||
+    cell.hasAttribute('data-reaches-out')
   const isDrawnBox =
     isPainted(style.backgroundColor) || hasEdgesOnBothSides(style)
   return isInFlow && !isInPicture && isDrawnBox
@@ -729,9 +733,9 @@ export function readBrokenWords(): string[] {
 }
 
 /**
- * Lists the choices of the page, with the set each stands in: its parent. What says it is placed by hand
- * (`data-placed-by-hand`, on it or on an ancestor: the boxes of a diagram, set in a lane and a row of their own) is no
- * set of equal choices and joins none.
+ * Lists the choices of the page, with the set each stands in: its parent. A parent that says its choices are placed by
+ * hand (`data-placed-by-hand` on the parent itself: the boxes of a diagram, set in a lane and a row of their own) holds
+ * no set of equal choices.
  *
  * @returns The choices that are shown, by their parent.
  */
@@ -744,8 +748,8 @@ function choiceSets(): Map<Element, Element[]> {
     const parent = choice.parentElement
     const isShown =
       choice.getBoundingClientRect().width > 0 && !isHidden(choice)
-    const isPlacedByHand = choice.closest('[data-placed-by-hand]') !== null
-    // A choice that is not shown, or that is placed by hand, joins no set
+    const isPlacedByHand = parent?.hasAttribute('data-placed-by-hand') === true
+    // A choice that is not shown, or that its parent says is placed by hand, joins no set
     if (parent !== null && isShown && !isPlacedByHand) {
       sets.set(parent, [...(sets.get(parent) ?? []), choice])
     }
@@ -807,8 +811,7 @@ export function readLoneChoices(): string[] {
 /**
  * Tells whether an element is a card that a set may hold: a drawn box in the flow that a grid or a flex box places, no
  * control (a button, a link, a label, a choice: the sets of choices have their own read), not left out of the fit
- * measure, and not placed by hand (`data-placed-by-hand`, on it or on an ancestor: a drawing of a page at a width, a grid
- * broken on purpose).
+ * measure, and not placed by hand (`data-placed-by-hand` on the parent that places it: the boxes of a diagram).
  *
  * @param cell - An element of the page.
  * @returns Whether the element is a card of a set.
@@ -823,7 +826,7 @@ function isCardOfASet(cell: Element): boolean {
   return (
     isPlaced &&
     !cell.matches(controlSelector) &&
-    cell.closest('[data-placed-by-hand]') === null &&
+    parent?.hasAttribute('data-placed-by-hand') !== true &&
     !isLeftOutOfFit(cell) &&
     isDrawnBoxInFlow(cell)
   )

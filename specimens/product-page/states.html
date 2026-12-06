@@ -8,11 +8,11 @@
     <section class="cell wide">
       <h2 class="state">at 1280&nbsp;px</h2>
       <div class="wf w1280">
-        <div
-          class="cols"
-          data-reaches-out="the page draws a product page whose picture column fills the height of its text column"
-        >
-          <div class="blk pic">
+        <div class="cols">
+          <div
+            class="blk pic"
+            data-reaches-out="the picture column fills the height of the text column beside it"
+          >
             Photos<span class="thumbs"
               ><span class="th"></span><span class="th"></span
               ><span class="th"></span
@@ -43,11 +43,11 @@
     <section class="cell wide">
       <h2 class="state">at 768&nbsp;px</h2>
       <div class="wf w768">
-        <div
-          class="cols"
-          data-reaches-out="the page draws a product page whose picture column fills the height of its text column"
-        >
-          <div class="blk pic">
+        <div class="cols">
+          <div
+            class="blk pic"
+            data-reaches-out="the picture column fills the height of the text column beside it"
+          >
             Photos<span class="thumbs"
               ><span class="th"></span><span class="th"></span
               ><span class="th"></span
@@ -359,10 +359,16 @@
     border-radius: 3px;
     background: #2a2a2a;
   }
+  /* The three size choices stand in one row at every width: each shrinks from 20px before one of them wraps alone. */
+  .sp .chips {
+    flex-wrap: nowrap;
+  }
   .sp .chip {
     display: inline-flex;
+    flex: 0 1 20px;
     align-items: center;
     justify-content: center;
+    min-width: 0;
     width: 20px;
     height: 20px;
     border: 1px solid #7a7a7a;

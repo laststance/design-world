@@ -28,10 +28,7 @@
     </section>
     <section class="cell wide">
       <h2 class="state">at 768&nbsp;px</h2>
-      <div
-        class="wf w768"
-        data-placed-by-hand="a drawing of the page at 768 px, whose three cards stand two and one as that width lays them"
-      >
+      <div class="wf w768">
         <div class="blk h">Headline</div>
         <div class="blk">Byline: author, date</div>
         <div class="blk pic">Picture</div>
@@ -46,8 +43,7 @@
         </div>
       </div>
       <p class="note">
-        The body column widens. Related posts sit two across, and the third
-        wraps.
+        The body column widens. Related posts stay three across, narrower.
       </p>
     </section>
     <section class="cell wide">
@@ -305,6 +301,6 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .sp .w768 .rel {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 </style>

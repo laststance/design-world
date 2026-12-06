@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
-import { builtAddresses, pagesInParts } from './built-pages.ts'
+import { builtAddresses, pagesInParts, withOpenStates } from './built-pages.ts'
 import { measureHitAreas } from './hit-area.ts'
 
 /** What a mouse's pointer needs each way, in CSS px (`--hit-mouse` in theme.css; DESIGN.md, "Hit areas"). */
@@ -30,7 +30,9 @@ async function openWhole(page: Page, address: string): Promise<void> {
 // rule stands; a touch screen keeps the 44px of `touch.spec.ts`, which holds the same pages. The pages come from the
 // build's own files, so a specimen is under the rule from the build that first writes it.
 for (const part of pagesInParts(
-  builtAddresses('.html').filter((address) => SPECIMEN_PAGE.test(address)),
+  withOpenStates(
+    builtAddresses('.html').filter((address) => SPECIMEN_PAGE.test(address)),
+  ),
 )) {
   test(
     `with a mouse, every link and control of the specimens ${part.name} takes a press over 40 by 40 px at 1280 by 800`,

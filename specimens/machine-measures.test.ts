@@ -17,40 +17,118 @@ const FACE_IS_THE_SUBJECT = /data-machine-face="[^"]{20,}"/u
 const LENGTH_IS_THE_SUBJECT = /data-machine-length="[^"]{20,}"/u
 
 /**
- * The files that still show a cause because another pull request changes them for a finding of its own, with the
- * reason. A still is recorded on one machine and compared on another (`DESIGN.md`, "Specimens"), and every other
- * specimen has lost its cause or says in its markup that the cause is its subject. An entry here has to still show its
- * cause: a file that lost it fails the test below until the entry goes, so that the list only ever shrinks.
+ * The kind of a cause that {@link machineMeasuresIn} found: what stands before the first colon, so that the many
+ * fields with no width of a file (each named after its markup) are one kind.
+ *
+ * @param cause - A cause as {@link machineMeasuresIn} words it.
+ * @returns The kind.
+ *
+ * @example
+ * ```ts
+ * causeKindOf('a <select> with no width: <select class="sel" name="ds-writing-3">') // => 'a <select> with no width'
+ * ```
  */
-const LEFT_TO_ANOTHER_PULL_REQUEST: Readonly<Record<string, string>> = {
-  'specimens/blame-view/file.html':
-    'the review of the found designs of sets G and H1 changes this file for the hover and press of its commit links',
-  'specimens/chartjunk/erase-test.html':
-    'the review of the found designs of sets G and H1 changes this file for the hover of its check boxes',
-  'specimens/settings/disclosure.html':
-    'the review of the found designs of sets G and H1 changes the settings specimens',
-  'specimens/settings/list-and-detail.html':
-    'the review of the found designs of sets G and H1 changes the settings specimens',
-  'specimens/settings/section-menu.html':
-    'the review of the found designs of sets G and H1 changes the settings specimens',
-  'specimens/settings/sticky-headings.html':
-    'the review of the found designs of sets G and H1 changes the settings specimens',
-  'specimens/settings/tabs.html':
-    'the review of the found designs of sets G and H1 changes the settings specimens',
-  'specimens/applied-filters/FilterOption.tsx':
-    'the review of the found designs of sets G and H1 changes the applied-filters variants',
-  'specimens/applied-filters/filter-states.tsx':
-    'the review of the found designs of sets G and H1 changes the applied-filters variants',
-  'specimens/view-transition/PostcardViews.tsx':
-    'the review of the found designs of sets G and H1 changes the view-transition gallery',
-  'specimens/confirmation-dialog/class-names.ts':
-    'the review of set F (the confirmation dialogs) changes this file',
-  'specimens/express-checkout/WalletButton.tsx':
-    'the review of the found designs of sets G and H1 changes the express-checkout wallet-first modal',
-  'specimens/holy-grail-layout/docs-article.tsx':
-    'the review of the found designs of sets G and H1 changes the holy-grail docs variant',
-  'specimens/inspector/class-names.ts':
-    'the review of the found designs of sets G and H1 changes the inspector variant',
+function causeKindOf(cause: string): string {
+  return cause.split(': ')[0] ?? cause
+}
+
+/** What a file left to another pull request is listed for. */
+interface LeftFile {
+  /** Why another pull request has the file. */
+  readonly reason: string
+  /** The kinds of cause the file is listed for ({@link causeKindOf}): no other cause of the file is left out. */
+  readonly causes: readonly string[]
+}
+
+/**
+ * The files that still show a cause because another pull request changes them for a finding of its own, with the
+ * reason and the kinds of cause each is listed for. A still is recorded on one machine and compared on another
+ * (`DESIGN.md`, "Specimens"), and every other specimen has lost its cause or says in its markup that the cause is its
+ * subject. Only the listed kind of cause is left out: another cause that shows in a listed file fails the test below like
+ * the cause of a file that is not listed, and an entry has to still show each cause it names (a file that lost one fails
+ * the test after it until the entry says so), so that the list only ever shrinks and names what a file really still has.
+ */
+const LEFT_TO_ANOTHER_PULL_REQUEST: Readonly<Record<string, LeftFile>> = {
+  'specimens/blame-view/file.html': {
+    reason:
+      'the review of the found designs of sets G and H1 changes this file for the hover and press of its commit links',
+    causes: ['a length in ch or ex, or the prose measure'],
+  },
+  'specimens/chartjunk/erase-test.html': {
+    reason:
+      'the review of the found designs of sets G and H1 changes this file for the hover of its check boxes',
+    causes: ['Geist Mono at 15px, whose descent the runner rounds down'],
+  },
+  'specimens/settings/disclosure.html': {
+    reason:
+      'the review of the found designs of sets G and H1 changes the settings specimens',
+    causes: ['a <select> with no width'],
+  },
+  'specimens/settings/list-and-detail.html': {
+    reason:
+      'the review of the found designs of sets G and H1 changes the settings specimens',
+    causes: [
+      'a character that the served faces lack',
+      'a <select> with no width',
+    ],
+  },
+  'specimens/settings/section-menu.html': {
+    reason:
+      'the review of the found designs of sets G and H1 changes the settings specimens',
+    causes: ['a <select> with no width'],
+  },
+  'specimens/settings/sticky-headings.html': {
+    reason:
+      'the review of the found designs of sets G and H1 changes the settings specimens',
+    causes: ['a <select> with no width'],
+  },
+  'specimens/settings/tabs.html': {
+    reason:
+      'the review of the found designs of sets G and H1 changes the settings specimens',
+    causes: ['a <select> with no width'],
+  },
+  'specimens/applied-filters/FilterOption.tsx': {
+    reason:
+      'the review of the found designs of sets G and H1 changes the applied-filters variants',
+    causes: ['a character that the served faces lack'],
+  },
+  'specimens/applied-filters/filter-states.tsx': {
+    reason:
+      'the review of the found designs of sets G and H1 changes the applied-filters variants',
+    causes: ['a character that the served faces lack'],
+  },
+  'specimens/view-transition/PostcardViews.tsx': {
+    reason:
+      'the review of the found designs of sets G and H1 changes the view-transition gallery',
+    causes: ['a character that the served faces lack'],
+  },
+  'specimens/confirmation-dialog/class-names.ts': {
+    reason: 'the review of set F (the confirmation dialogs) changes this file',
+    causes: [
+      'font-mono with text-sm, 14px or 15px, whose descent the runner rounds down',
+    ],
+  },
+  'specimens/express-checkout/WalletButton.tsx': {
+    reason:
+      'the review of the found designs of sets G and H1 changes the express-checkout wallet-first modal',
+    causes: [
+      'font-mono with text-sm, 14px or 15px, whose descent the runner rounds down',
+    ],
+  },
+  'specimens/holy-grail-layout/docs-article.tsx': {
+    reason:
+      'the review of the found designs of sets G and H1 changes the holy-grail docs variant',
+    causes: [
+      'font-mono with text-sm, 14px or 15px, whose descent the runner rounds down',
+    ],
+  },
+  'specimens/inspector/class-names.ts': {
+    reason:
+      'the review of the found designs of sets G and H1 changes the inspector variant',
+    causes: [
+      'font-mono with text-sm, 14px or 15px, whose descent the runner rounds down',
+    ],
+  },
 }
 
 /** The faces the specimen document serves, which a family list may start with. */
@@ -561,25 +639,39 @@ test('has no specimen that shows a cause of a box that differs between machines 
   const causesByFile = causesOfEverySpecimen()
 
   // Act
-  const causes = [...causesByFile]
-    .filter(([path]) => !(path in LEFT_TO_ANOTHER_PULL_REQUEST))
-    .flatMap(([path, found]) => found.map((cause) => `${path}: ${cause}`))
+  const causes = [...causesByFile].flatMap(([path, found]) =>
+    found
+      // Only the kinds of cause a file is listed for are left out of it
+      .filter(
+        (cause) =>
+          !LEFT_TO_ANOTHER_PULL_REQUEST[path]?.causes.includes(
+            causeKindOf(cause),
+          ),
+      )
+      .map((cause) => `${path}: ${cause}`),
+  )
 
   // Assert
   expect(causes).toEqual([])
 })
 
-test('names only files that still show a cause, so that the list of files left to another pull request only shrinks', () => {
+test('names only the causes that a listed file still shows, so that the list of files left to another pull request only shrinks and says what each file really has', () => {
   // Arrange
   const causesByFile = causesOfEverySpecimen()
 
   // Act
-  const entriesWithoutCause = Object.keys(LEFT_TO_ANOTHER_PULL_REQUEST).filter(
-    (path) => !causesByFile.has(path),
+  const causesGone = Object.entries(LEFT_TO_ANOTHER_PULL_REQUEST).flatMap(
+    ([path, listed]) => {
+      const shown = (causesByFile.get(path) ?? []).map(causeKindOf)
+      // Each kind of cause the entry names has to show in the file
+      return listed.causes
+        .filter((kind) => !shown.includes(kind))
+        .map((kind) => `${path}: ${kind}`)
+    },
   )
 
   // Assert
-  expect(entriesWithoutCause).toEqual([])
+  expect(causesGone).toEqual([])
 })
 
 test('finds an input with no width in a fragment, and not one that its style sheet or its attribute sets', () => {

@@ -210,6 +210,7 @@ test(
         <div style="width: 120px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis">An ellipsis says the words go on</div>
         <div aria-hidden="true" style="width: 120px; overflow: hidden; white-space: nowrap">A picture crops what it draws</div>
         <div data-reaches-out="a marquee shows a window onto longer text" style="width: 120px; overflow: hidden; white-space: nowrap">A strip that says it is longer than its window</div>
+        <div data-reaches-out="a box that says it reaches out hides nothing that stands inside it"><p style="margin: 0; white-space: nowrap">Inside a box that carries the mark and runs past the card too</p></div>
       `),
     )
 
@@ -225,6 +226,9 @@ test(
         /^"Words that a box cuts without a " is cut by div: \d+px of it is hidden$/u,
       ),
       expect.stringMatching(/^button lies \d+px past section$/u),
+      expect.stringMatching(
+        /^"Inside a box that carries the mar" lies \d+px past section$/u,
+      ),
     ])
   },
 )
@@ -263,12 +267,21 @@ test(
       <section style="padding: 8px; border: 1px solid #888; background: #222; height: 300px">Tall</section>`
     const stretchedGrid = `<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">${cards}</div>`
     const startedGrid = `<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start">${cards}</div>`
+    // A card that says it fills its row by design is passed; a grid that says it hides none of its cards
+    const sayingCards = `<section data-reaches-out="a panel fills the height of its row" style="padding: 8px; border: 1px solid #888; background: #222">Short</section>
+      <section data-reaches-out="a panel fills the height of its row" style="padding: 8px; border: 1px solid #888; background: #222; height: 300px">Tall</section>`
+    const cardsSaying = `<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">${sayingCards}</div>`
+    const gridSaying = `<div data-reaches-out="a grid says it for all of its cards" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">${cards}</div>`
 
     // Act
     await page.setContent(stretchedGrid)
     const stretched = await fromPage(page, readStretchedCells)
     await page.setContent(startedGrid)
     const started = await fromPage(page, readStretchedCells)
+    await page.setContent(cardsSaying)
+    const cardsThatSay = await fromPage(page, readStretchedCells)
+    await page.setContent(gridSaying)
+    const gridThatSays = await fromPage(page, readStretchedCells)
 
     // Assert
     expect(stretched).toEqual([
@@ -277,6 +290,12 @@ test(
       ),
     ])
     expect(started).toEqual([])
+    expect(cardsThatSay).toEqual([])
+    expect(gridThatSays).toEqual([
+      expect.stringMatching(
+        /^section in div is \d+px taller than its words: a neighbour stretches it$/u,
+      ),
+    ])
   },
 )
 
@@ -337,8 +356,8 @@ test(
           `<label style="display: inline-flex; width: 90px; height: 44px"><input type="radio" name="g" value="${String(index)}">${words}</label>`,
       )
       .join('')
-    const setIn = (width: string): string =>
-      `<fieldset style="display: flex; flex-wrap: wrap; width: ${width}; border: 0; margin: 0; padding: 0">${choices}</fieldset>`
+    const setIn = (width: string, mark = ''): string =>
+      `<fieldset ${mark} style="display: flex; flex-wrap: wrap; width: ${width}; border: 0; margin: 0; padding: 0">${choices}</fieldset>`
 
     // Act
     await page.setContent(setIn('200px'))
@@ -348,20 +367,26 @@ test(
     await page.setContent(setIn('95px'))
     const oneColumn = await fromPage(page, readLoneChoices)
     await page.setContent(
-      `<div data-placed-by-hand="a diagram's boxes are set by hand">${setIn('200px')}</div>`,
+      setIn('200px', `data-placed-by-hand="a diagram's boxes are set by hand"`),
     )
     const placedByHand = await fromPage(page, readLoneChoices)
+    // The mark is read on the set alone: a box above it hides nothing
+    await page.setContent(
+      `<div data-placed-by-hand="a diagram's boxes are set by hand">${setIn('200px')}</div>`,
+    )
+    const markAbove = await fromPage(page, readLoneChoices)
 
     // Assert
     expect(twoAndOne).toEqual(['3 choices in fieldset stand 2 and 1 on 2 rows'])
     expect(oneRow).toEqual([])
     expect(oneColumn).toEqual([])
     expect(placedByHand).toEqual([])
+    expect(markAbove).toEqual(['3 choices in fieldset stand 2 and 1 on 2 rows'])
   },
 )
 
 test(
-  'the lone-card measure names a set of three equal cards that stand two and one, and passes a row of three, a column of three, cards of different heights centred in one row, cards that differ in width and a set that says it is placed by hand',
+  'the lone-card measure names a set of three equal cards that stand two and one, and passes a row of three, a column of three, cards of different heights centred in one row, cards that differ in width and a set that says it is placed by hand (on the set itself, and on it alone)',
   { tag: '@chromium' },
   async ({ page }) => {
     // Arrange
@@ -377,8 +402,9 @@ test(
       inner: string,
       width: string,
       align = 'flex-start',
+      mark = '',
     ): string =>
-      `<div style="display: flex; flex-wrap: wrap; align-items: ${align}; gap: 8px; width: ${width}">${inner}</div>`
+      `<div ${mark} style="display: flex; flex-wrap: wrap; align-items: ${align}; gap: 8px; width: ${width}">${inner}</div>`
 
     // Act
     await page.setContent(flexOf(cards([200, 200, 200]), '450px'))
@@ -392,9 +418,19 @@ test(
     await page.setContent(flexOf(cards([300, 120, 120]), '450px'))
     const unequal = await fromPage(page, readLoneCards)
     await page.setContent(
-      `<div data-placed-by-hand="a drawing of a page at 768px">${flexOf(cards([200, 200, 200]), '450px')}</div>`,
+      flexOf(
+        cards([200, 200, 200]),
+        '450px',
+        'flex-start',
+        `data-placed-by-hand="a diagram's boxes are set by hand"`,
+      ),
     )
     const placedByHand = await fromPage(page, readLoneCards)
+    // The mark is read on the set alone: a box above it, or a mark of the reach of its cards, hides nothing
+    await page.setContent(
+      `<div data-placed-by-hand="a diagram's boxes are set by hand" data-reaches-out="a box that reaches out">${flexOf(cards([200, 200, 200]), '450px')}</div>`,
+    )
+    const markAbove = await fromPage(page, readLoneCards)
 
     // Assert
     expect(twoAndOne).toEqual(['3 cards in div stand 2 and 1 on 2 rows'])
@@ -403,5 +439,6 @@ test(
     expect(centred).toEqual([])
     expect(unequal).toEqual([])
     expect(placedByHand).toEqual([])
+    expect(markAbove).toEqual(['3 cards in div stand 2 and 1 on 2 rows'])
   },
 )
