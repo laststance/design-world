@@ -1057,6 +1057,18 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   its own panel (a container query, `specimens/calendar/class-names.ts`) or takes the key to a row of its own
   (`specimens/virtual-keyboard/class-names.ts`), and a phone's columns are narrower and set in `text-xs`
   (`specimens/tree-grid/class-names.ts`). Measured at 342px with a touch screen: `tests/site/review-186-specimens.spec.ts`.
+- **A key's sample is the thing it names, whole** (the review of #266, `pr266-dr-1`, `pr266-mi-3`, `pr266-vl-1`, `pr266-wd-2`
+  and `pr266-wd-4`). A sample that stands beside its words in a cell of 9.5rem is 100 to 140px wide, and a toast's
+  follow-ups broke word by word ("Go / to / trash"), a card's last word left it and a notification's title was cut to
+  "Weekly su…": a picture of a thing that the thing is not. A key whose samples hold a row of words, a card or a list
+  row lays itself out with `layout="samples-above"` (`StateKeyList`), the sample at the item's whole width. At 342, 390,
+  768 and 1280px no text of a sample is cut (`scrollWidth` at most `clientWidth`), none reaches past the sample's right
+  edge, and a one-line follow-up stands on one line. Proof: `tests/site/set-g-specimens.spec.ts`.
+- **A message stands in a slot of its own, above the key** (`pr266-dr-3`). A toast that sticks to the window's foot lies
+  over the lower states of the key on arrival and hides their words. The toast of a page with a key stands in a slot
+  between the controls that raise it and the key (`TOAST_SLOT_CLASS`): as tall as the tallest toast, so that a message that
+  comes or goes moves nothing, with a quiet dashed line while nothing is in it. At 342, 390, 768 and 1280px the toast on
+  arrival overlaps no sample of the key. Proof: `tests/site/set-g-specimens.spec.ts`.
 - **A specimen is the thing by its entry's own checks.** A specimen of a bento grid has a tile that spans more than one
   column or row and leaves no hole (`bento-grid--mini-ui-tiles` had six equal tiles): from 960px three columns (the diff
   and the log two wide, the connect tile two tall: nine cells), from 640px two (the diff and the log two wide: eight
@@ -1108,6 +1120,16 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   `finalFocus`); "Cookie settings" hands it on to the notice's first control (`data-specimen-start`), scrolled into
   view, and a mouse answer draws no ring on the control it lands on. Measured in each of the nine cookie variants, with and without
   motion: `tests/site/cookie-focus.spec.ts`.
+- **A popup that a press outside closes gives the focus back to its button, unless the press chose a control.** The
+  fake application's scrolling area has `tabindex="-1"` (`AppScreen`), so a press on empty space moves the focus to it,
+  in Chromium, Firefox and WebKit alike. Base UI returns the focus only from inside the popup or from the page body,
+  and a popover not at all after a press outside, so the focus stayed on the screen's scrolling area: the reader's
+  place in the list was lost and the next Tab began at its top. A popup whose button must get the focus back (a menu,
+  a panel) gives its root `onOpenChangeComplete={returnFocusAfterClose(buttonRef)}` (`specimens/shared/return-focus.ts`),
+  which focuses the button once the popup is gone, from the page and from an element that takes no press of its own,
+  and leaves the focus on a control that the reader pressed or that a choice focused on purpose. Measured as
+  `document.activeElement` after a mouse press on empty space: `tests/site/the-three-dots.spec.ts` and
+  `tests/site/waffle-menu.spec.ts`.
 - Read without scripts, a specimen's page says that the specimen runs only as a script, and shows the variant's still
   in its place once the variant has one; until then it promises no picture.
 - **What a specimen says is what its pixels do** (the review of #187, groups Q and T2). A figure that a specimen states (a
@@ -1986,6 +2008,24 @@ no list of exceptions kept in a test.
   `tests/site/specimen-feedback.spec.ts` moves a mouse over every control of every specimen page and compares the pictures
   of the control at rest, hovered and pressed. A check box that the browser draws itself, with no label round it, answers
   a mouse in the browser's own way and is left to it.
+- **A control that stays lit shows a hover of its own, and a press stands after the hover.** The current page, the open
+  popup's trigger, a pressed toggle and a ready key cap already stand on a lit ground, and a hover that is the same
+  ground (`hover:bg-white/10` under `aria-[current=page]:bg-white/10`) shows nothing: eight specimens had it. The lit
+  state names its own hover, one shade lighter (`aria-[current=page]:hover:bg-white/20`). A control that is a transparent
+  button laid over a pill or a ring carries the shade itself (`OVERLAY_BUTTON_CLASS`, `specimens/menu-bar-extra/class-names.ts`):
+  the pointer is on the button, and the box under it eases nothing the button can be asked about. In a style sheet of a
+  static specimen the `:active` rule stands after the `:hover` rule, since a pressed control is hovered too and the later
+  rule of equal weight wins; `summary:hover` written last made the press look like the hover. Test:
+  `tests/site/specimen-feedback.spec.ts`.
+- **A dim control keeps its words at 4.5 to 1.** An `aria-disabled` control is no `disabled` one, so axe reads its words
+  (`color-contrast`), and a sample of the key is no control at all: the Apply button dimmed as 45% of a light ground with
+  grey words (`text-neutral-700`) held 2 to 1, the dim Share's `text-neutral-500` 4.1 to 1, and the save bar's dim Save
+  (`opacity-50`, which dims the words with the ground) 3 to 1 on a tablet. A control is dimmed by a darker ground or lighter
+  words that still measure 4.5 to 1 against what is really behind them (`bg-neutral-50/55` with `text-neutral-950`: 6 to 1;
+  `text-neutral-400` on the panel: 8 to 1; `bg-emerald-700/50` with `text-neutral-200`: 8 to 1), never by words alone sunk
+  toward the ground and never by `opacity` on a control that holds words. Test: `tests/site/set-g-specimens.spec.ts` runs
+  axe on the overrides panel closed and open at 390, 768 and 1280px, and on a touch screen at 768 and 1024px on the panel
+  and the save bar, unsaved and after Save.
 - **A movement is drawn by the graphics processor.** A specimen moves `transform` (`translate`, `scale`, `rotate`),
   `opacity`, `filter` and colours, and never a layout property: `top`, `right`, `bottom`, `left`, `inset`, `width`,
   `height`, `min-*` and `max-*`, `margin*`, `padding*`, `gap`, `font-size`, `line-height`, `letter-spacing`, `flex*`,

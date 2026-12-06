@@ -14,7 +14,7 @@ import {
   ROW_TITLE_CLASS,
   ROW_WORDS_CLASS,
 } from './class-names.ts'
-import type { Notice } from './notice-model.ts'
+import type { Notice, RowRemoval } from './notice-model.ts'
 import { NoticeIcon } from './NoticeIcons.tsx'
 
 /** What {@link NoticeRow} draws. */
@@ -23,8 +23,8 @@ interface NoticeRowProps {
   readonly notice: Notice
   /** What a press on the row does: open the notice. */
   readonly onOpen: () => void
-  /** What the removal control does. */
-  readonly onRemove: () => void
+  /** What the removal control does; it is told whether a pointer pressed it and how tall the row was. */
+  readonly onRemove: (removal: RowRemoval) => void
 }
 
 /**
@@ -79,7 +79,15 @@ export function NoticeRow({
       <Button
         aria-label={`Remove: ${notice.title}`}
         className={ROW_REMOVE_CLASS}
-        onClick={onRemove}
+        onClick={(event) => {
+          onRemove({
+            // A press (detail above 0) is a pointer's; the keyboard's has none
+            isPress: event.detail > 0,
+            height:
+              event.currentTarget.closest('li')?.getBoundingClientRect()
+                .height ?? 0,
+          })
+        }}
       >
         <CloseIcon className="size-4" />
       </Button>
