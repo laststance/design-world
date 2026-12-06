@@ -664,5 +664,17 @@
     "language": "ja",
     "question": "操作してもすぐ元に戻せる取り消しの表示",
     "entry": "toast"
+  },
+  {
+    "id": "en-r054",
+    "language": "en",
+    "question": "a bar at the bottom that appears when I edit something and have not saved",
+    "entry": "unsaved-changes-guard"
+  },
+  {
+    "id": "ja-r059",
+    "language": "ja",
+    "question": "ショートカットキーの一覧を表示するダイアログ",
+    "entry": "keyboard-shortcuts-dialog"
   }
 ]
