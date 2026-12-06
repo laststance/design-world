@@ -713,25 +713,45 @@ async function ringOf(face: Locator): Promise<string> {
 }
 
 /**
+ * How many times a press is tried before it is said to show nothing: see {@link pressedLookOf}.
+ */
+const PRESS_TRIES = 5
+
+/**
  * Reads what a press shows of an option: the shade of its face, and the give of its words.
+ *
+ * WebKit on the Linux runner lets go of `:active` a few tens of milliseconds after the mouse went down, on a label that holds
+ * a hidden radio button (a probe of run 47614976214: pressed at the first read, not pressed at the read 50 ms later, and
+ * sometimes not pressed at the first read, since the round trip of the read is as long as the press): a read that comes after
+ * the let-go says nothing about the page. So a press that shows nothing is tried again, up to {@link PRESS_TRIES} times; a
+ * page whose press shows nothing shows nothing every time, and fails.
  *
  * @param page - The page that has the specimen open.
  * @param option - The option's label.
  * @param face - The part that takes the shade.
- * @returns The face's `filter`, and the `scale` of the span inside the face.
+ * @returns The face's `filter`, and the `scale` of the span inside the face, of the first press that showed a shade, or of
+ *   the last press when none did.
  */
 async function pressedLookOf(
   page: Page,
   option: Locator,
   face: Locator,
 ): Promise<{ shade: string; give: string }> {
-  await option.hover()
-  await page.mouse.down()
-  const look = await face.evaluate((element) => ({
-    shade: getComputedStyle(element).filter,
-    give: getComputedStyle(element.querySelector('span') ?? element).scale,
-  }))
-  await page.mouse.up()
+  let look = { shade: 'none', give: 'none' }
+  // One press after another, until one is seen while it is held
+  for (
+    let attempt = 0;
+    attempt < PRESS_TRIES && look.shade === 'none';
+    attempt += 1
+  ) {
+    await option.hover()
+    await page.mouse.down()
+    look = await face.evaluate((element) => ({
+      shade: getComputedStyle(element).filter,
+      give: getComputedStyle(element.querySelector('span') ?? element).scale,
+    }))
+    await page.mouse.up()
+  }
   return look
 }
 
