@@ -3,6 +3,7 @@ import type { Catalog, Entry, Variant } from '../../lib/catalog.ts'
 import { variantTile } from '../variants-index/variants-index-view.ts'
 import type { VariantTile } from '../variants-index/variants-index-view.ts'
 
+import { cropStyleOf } from './cover-crop.ts'
 import {
   browseAllEntriesLink,
   entriesInAreasLine,
@@ -39,6 +40,11 @@ const EAGER_TILES = 3
 interface AtlasTile extends AreaLink {
   /** The tile of one of the area's variants, whose still is the area's picture; `null` while none of its entries has a variant with a still. */
   readonly cover: VariantTile | null
+  /**
+   * The `style` of the picture: the three numbers that show the part of the still that the cover's `areaCrop` boxes
+   * ({@link cropStyleOf}); empty where the cover has no crop and the still is shown whole, or where there is no cover.
+   */
+  readonly coverStyle: string
 }
 
 /** An entry of an area and the variant whose still stands for the area. */
@@ -170,16 +176,22 @@ export function coverOf(
 export function atlasTiles(catalog: Catalog): AtlasTile[] {
   return liveAreaLinks(catalog).map((link, index) => {
     const found = coverOf(catalog, shownEntries(catalog, link.id))
+    const cover =
+      found === undefined
+        ? null
+        : variantTile(
+            found.entry,
+            found.variant,
+            index < EAGER_TILES ? 'eager' : 'lazy',
+          )
     return {
       ...link,
-      cover:
-        found === undefined
-          ? null
-          : variantTile(
-              found.entry,
-              found.variant,
-              index < EAGER_TILES ? 'eager' : 'lazy',
-            ),
+      cover,
+      // A cover that is not marked, or has no crop, is shown whole
+      coverStyle:
+        found === undefined || cover === null
+          ? ''
+          : cropStyleOf(found.variant.areaCrop, cover.stillWidth),
     }
   })
 }

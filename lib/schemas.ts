@@ -524,12 +524,27 @@ export const VARIANT = z
     chosen: z.boolean().optional(),
     /**
      * Whether the variant's still stands for its area on the Atlas index: `true` marks the cover, the picture of the
-     * area's tile, which the Atlas shows as the centre of the still at 1.8 times (`DESIGN.md`, "A still in a tile").
-     * One variant of an area carries it, and the mark is chosen by looking at the stills; where none is marked the
-     * Atlas takes the first still of the entry with the most variants ({@link coverOf}). `lib/area-covers.test.ts` holds the
-     * marks of the real catalog: one for each live area, on a published variant of that area that has a still.
+     * area's tile, which the Atlas shows as the part of the still that `areaCrop` boxes (`DESIGN.md`, "A still in a
+     * tile"). One variant of an area carries it, and the mark is chosen by looking at the stills; where none is marked
+     * the Atlas takes the first still of the entry with the most variants, whole ({@link coverOf}).
+     * `lib/area-covers.test.ts` holds the marks of the real catalog: one for each live area, on a published variant of
+     * that area that has a still.
      */
     areaCover: z.boolean().optional(),
+    /**
+     * For a cover: the box of the still that the Atlas's tile shows, in the still's own pixels, from its top left
+     * corner (`x`, `y`) and as wide as `width`, which is a multiple of 16 so that its 16:9 height is whole. The box is
+     * a part of the still that stands between things: its four edges cross no word, shape or border. Chosen by looking;
+     * `features/indexes/area-cover-crops.test.ts` reads each still and fails on a box that is outside it or whose edge crosses anything.
+     * A cover with none is shown whole.
+     */
+    areaCrop: z
+      .strictObject({
+        x: z.int().min(0),
+        y: z.int().min(0),
+        width: z.int().min(16).multipleOf(16),
+      })
+      .optional(),
     /**
      * For a find or a trial: the SHA-256 of the capture or the session it came from, which is kept outside the
      * repository. The hash names it without a file name, a path or anything taken from it.

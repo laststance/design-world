@@ -108,9 +108,17 @@ time out instead of taking its token.
   menu is open the pill reads "Close" (its name is then "Close menu"), the page behind it is out of reach and does not
   scroll, and "Close" or Escape puts the menu away. It is Blume's navigation drawer, laid out anew in `theme.css`;
   nothing is left of the page for a press outside it to land on. Where the window keeps room for its scrollbar, that
-  room stays, empty, while the menu is open, so that nothing moves: the menu reaches as far as a page can draw. In a
-  window under 30rem high (a phone on its side) the sections would leave the tree no room, so the whole menu scrolls
-  and the sections with it.
+  room stays, empty, while the menu is open, so that nothing moves: the menu reaches as far as a page can draw.
+  **A phone on its side** (a window under 30rem high and from 36rem wide, 844 by 390) has the sections and the tree side
+  by side, since the sections above the tree would leave it two rows: the sections stand still in a column of 13rem at
+  the menu's start (seven rows of 44px, which a window of 390px holds whole; a lower one scrolls the column inside its own
+  box), a line ends them, and the tree is the one box that scrolls, as it is in portrait, with its names stuck at the
+  very top of the menu. The reader on a phone on its side needs two things, and has both without a scroll: the page's row
+  in view under the names of its group and area when the menu opens, and every section one press away. The menu's own box
+  does not scroll there. **A window that is short and narrower than 36rem** (two columns would leave the tree under 140px)
+  keeps the whole menu scrolling, the sections with it; its padding sits on the sections and not on the box, so that no
+  row shows above the stuck names there either (`tests/site/page-tree.spec.ts`: nothing shows between the menu's top and
+  the first stuck name, in both).
 - **Below 400px** the tools sit closer (8px apart, 16px from the edges under 375px), and no part is ever squeezed.
   **Below 360px** the "GitHub" pill leaves the bar and is the last row of the menu, so that the bar fits a 320px
   screen; where no script runs, and the menu cannot open, it stands in the bar in the Menu pill's place.
@@ -136,8 +144,11 @@ and not a list of every row on every page (the review's C1: 788 links in a page,
 - **A group opens and closes.** `navigation.sidebar.display` is `group` (`blume.config.ts`): each group is a native
   `<details>` with a `<summary>`, so its state is the element's own, named to a screen reader without an attribute of
   ours. Tab reaches the summary; Enter and Space open and close it. A group is open when it holds the page on screen, and
-  closed otherwise. The Atlas stays open on every page (`content/atlas/meta.ts`, `collapsed: false`), so that its areas
-  are one press from anywhere; an area is open only when the page is in it.
+  closed otherwise, the Atlas and an area as every other group (`content/atlas/meta.ts` hands Blume the order of the
+  areas and no `collapsed`). A page that is no part of the Atlas (About, a decision, an exhibition) so opens on its own
+  group and its own row, with the first level in view whole: an Atlas held open there put fourteen areas, about 650px,
+  between the top of the tree and the reader's row (the review's FD3: the tree opened in the middle of the Atlas). The
+  Atlas is one press away from anywhere by its own name in the tree, by "Atlas" in the top bar, by the search and by A to Z.
 - **A page carries the rows of the area it is in.** The rows of a closed group are not in the page: Blume fetches them
   from a prerendered fragment (`/blume-nav/current/default/<id>`) when the group opens, and when the pointer or the
   keyboard reaches its row. A closed group whose fragment cannot load closes again. Every page names the base of the
@@ -175,9 +186,16 @@ and not a list of every row on every page (the review's C1: 788 links in a page,
   ground (`--bg`), so that the rows scroll under them. Deep in a list of 178 entries the reader still reads which area
   they are in, and a press on its name closes the area (the name then stays in view, `components/tree-scroll.ts`) and
   shows the other areas. Two names stack and no more: the tree has no group of a third level. A row that the keyboard
-  or a script brings into view stops below them (`scroll-padding-block-start`), and the box has no padding above
-  them, where rows would show as they scroll. The height of a name is `--tree-row` (`--hit-mouse`, 48px on a touch
-  screen), the one length the names stack by.
+  or a script brings into view stops below them (`scroll-padding-block-start`, on the sidebar's panel and on the menu's tree
+  box, whichever is the scroller), and the box has no padding above
+  them, where rows would show as they scroll: the menu's tree box has none, and the menu on a short window (above, "The
+  frame") puts the padding on the sections and not on the box that holds the names. The height of a name is `--tree-row`
+  (`--hit-mouse`, 48px on a touch screen), the one length the names stack by.
+- **A name's opaque ground never takes away the answer of what stands under or beside it.** A stuck name paints an
+  opaque ground, so that rows can scroll under it, and an opaque ground over a hover or a focus mark hides it (the review's
+  FD2). A name answers a hovering pointer with the shade of a row (`--s2`, opaque), and the row or name that has the
+  keyboard stands above the names (`z-index` 3 over their 2 and 1), so that its double ring, which reaches 6px past the
+  row, is whole above and below even where the row is the first under a name and the last above the next.
 - **The reader's row is in view.** When a page loads, after a change of page and each time the menu opens, the tree
   scrolls to the page's own row and puts it in the middle of what the stuck names leave, unless it is in view already
   (`scrollTopToReveal`). In the sidebar Blume's own script centres the row first; this moves it only where it lies
@@ -185,7 +203,8 @@ and not a list of every row on every page (the review's C1: 788 links in a page,
   is) around it: it has no letter headings, since a closed area's rows come from Blume's fragments and would carry
   none, and finding an entry by its name is the search's work (the bar's field, ⌘K) and A to Z's.
 - **The menu's order** is where the reader is, then where they can go: the sections stand still at the top (the
-  section the page is in marked), and the tree under them opens with the Atlas and the page's area stuck at its top,
+  section the page is in marked; at the side of the tree on a phone on its side), and the tree under them opens with the
+  Atlas and the page's area stuck at its top,
   the page's row in view with its siblings around it, the other areas under the area's list (a press on its stuck
   name closes it), and the other groups after those. A menu that opened at the top of one scroller, as the first
   version did, put the row of an entry 4,000px below the window's foot; one that put the tree first would put the
@@ -200,8 +219,10 @@ and not a list of every row on every page (the review's C1: 788 links in a page,
   menu.
 - **Proof.** `tests/site/page-tree.spec.ts` reads the built tree: the rows a page carries, the order of the sections and of
   the areas against the Atlas index's, a press and the keys on a summary, the rank of each level, the chevron's turn
-  frame by frame, the menu's first screen (the sections in view, the page's row in view below the stuck names), the
-  names that stay in view in a long area and after it closes, and the rows' hit areas with a mouse (a finger's are
+  frame by frame, the menu's first screen (the sections in view, the page's row in view below the stuck names; on a phone
+  on its side, 844 by 390, 667 by 375 and a short narrow window, with nothing between the menu's top and the first stuck
+  name), the names that stay in view in a long area and after it closes, the keyboard's ring on the row under a name and
+  a name's answer to the pointer (pixels), the tree on an About page, and the rows' hit areas with a mouse (a finger's are
   `touch.spec.ts`'s). `components/site-tree.test.ts` holds the order of the first level and the About group,
   `components/tree-scroll.test.ts` the scroll that brings a row out from under the names, and
   `content/atlas/meta.test.ts` the order in the folder's meta.
@@ -229,7 +250,10 @@ text start ("The page's sides").
 - **Type.** A heading is 13px (the label step, `--type-label`) in `--fg-3`, weight 400, with 12px under it. A link is
   14px (the UI step, `--type-ui`) in `--fg-2` on a line of 1.5, each in a row as high as a mouse's target (`--hit-mouse`, 40px), one under another with no gap. Under a pointer that hovers
   (`@media (hover: hover)`) a link is white and underlined 3px under its words, never colour alone; the keyboard has the
-  page's double focus ring.
+  page's double focus ring. A link is a control of the press ("Feedback: hover, press and focus"): its colour fades over
+  `--dur-hint`, its line is drawn at rest and clear and arrives as a colour (a line that appears from `none` cannot be
+  faded), and a press darkens it, which a hover does not (the review's FD5: hover and press were the same pixels in the
+  three engines).
 - **Licence line.** "Design World · content CC BY 4.0 · code MIT" (`LICENCE_LINE`), 13px in `--fg-3`, 48px under the
   columns and 24px under a 1px `--line` rule that reaches from side to side; 32px of room under it. It says both
   licences in one line, whatever else changes.
@@ -528,9 +552,9 @@ same tag (`<HomePage />`, `<AtlasAreas />`), so that the copy and the page canno
     of what the parts do.
   - **The Atlas** shows one tile for each live area, in the Atlas's order: one across on a phone, two from 40rem, three from
     64rem. Its picture is the still of the variant that carries `areaCover` (one mark for each live area, chosen by
-    looking at the stills), shown as its centre enlarged by `--still-zoom` in the box with the image outline ("A still in a
+    looking at the stills), shown as the part of it that `areaCrop` boxes, in the box with the image outline ("A still in a
     tile"); where an area has no mark, the first wide still of the entry that has the most variants (a rule over the
-    catalog, never a list of names, so that a new entry is considered at once). The tile holds the picture, the area's
+    catalog, never a list of names, so that a new entry is considered at once), shown whole. The tile holds the picture, the area's
     name as the link (22px, weight 500), the number of entries (14px, the third grey) and the area's sentence (17px, the
     second grey, at the measure). The link's box is the whole tile, so that the keyboard's ring and the pointer's answer
     surround all of it ("Feedback: hover, press and focus").
@@ -1611,33 +1635,49 @@ rules stand under `@media not (any-pointer: coarse)`, so that a laptop with a to
 ### A still in a tile
 
 A tile's picture is a 16:9 box in the media corners (`--r-media`) that holds a recorded still of 1024 by 576px
-("The opening of a front door"). The Atlas's tile has to tell what an area is. A whole window at a third is a dark patch
-with print of 4 to 6px (10 of the 13 stills it showed had a mean luminance of 0.05 to 0.10), so the tile shows the part
-of the still that tells the area: the still's centre, enlarged from its middle.
+("The opening of a front door"). The Atlas's tile has to tell what an area is, and **shows a whole thing**. A whole window
+at a third is a dark patch with print of 4 to 6px (10 of the 13 stills it showed had a mean luminance of 0.05 to 0.10), so
+the tile shows a part of the still; but a part that starts or ends inside a sentence or a shape reads as scraps of words
+("m temperature on a scale of 10 to 40", the review's FD4: 10 of the 13 tiles opened on one). The part is a box that stands
+between things: a card with its border, a pair of rings with their words, a gauge with its needle and its reading.
 
-| Token          | Value | Use                                                                                         |
-| -------------- | ----- | ------------------------------------------------------------------------------------------- |
-| `--still-zoom` | `1.8` | How far the Atlas's tile enlarges a still, from its centre: 569 by 320px of the 1024 by 576 |
-
-- The crop is CSS only: the image is made `--still-zoom` times as wide and as high as its box and centred in it (a margin
-  of half the excess; never `scale`, which would make it a layer over the box's outline, "Image outline"), and keeps its
-  `width` and `height` attributes, so the box keeps its room before the picture arrives and nothing shifts. At 1280px the
-  still is drawn at 0.66 of its size, at 390px at 0.60, and never under 0.55, so that the 13px print of a specimen stays
-  at about 8px.
+- **The box is `areaCrop`**, a key of the cover's variant file (`lib/schemas.ts`): `{ "x": 156, "y": 192, "width": 320 }`, in
+  the still's own pixels from its top left corner, 16:9 (its height is 9/16 of `width`, so `width` is a multiple of 16). Its
+  four edges cross no word, shape or border, and stand clear of them: along each edge, in the 2 lines outside it (the
+  tile draws the crop smaller than the still, which mixes the lines next to its edge into the picture) and the 6 lines
+  inside it (air between the rim and the first word or shape), every pixel is the colour of the first within 4 of 255 in
+  each channel (`crossedEdgesOf` of `features/indexes/cover-crop.ts`). A box inside a card, or around a whole card, passes;
+  a box with a card's border or a letter across or within 6px of one of its edges does not. A cover that has
+  no `areaCrop`, and the fallback's still, are shown whole.
+- **The size.** A crop is 304 to 608px wide: a tile of 377px (1280px) enlarges the narrowest by a quarter at most (the
+  print stays crisp) and a tile of 342px (390px) draws the widest at 0.55 or more (the 13px print of a specimen stays at
+  about 7px). At 1280px the 13 crops are drawn at 0.81 to 1.18 of their size.
+- **The picture is CSS only.** The image is made `--crop-zoom` times as wide and as high as its box (the still's width
+  over the crop's) and moved left and up by `--crop-left` and `--crop-top`, which are where the crop starts in widths of the
+  crop (a margin given as a share is a share of the box's width, upwards too). The three come from the tile's `style`
+  (`cropStyleOf`), never from `scale`, which would make the picture a layer over the box's outline ("Image outline"). The
+  image keeps its `width` and `height` attributes, so the box keeps its room before the picture arrives and nothing shifts.
 - **Which still is a variant's choice, by looking.** A variant file may carry `areaCover: true`: "this still stands for
   its area on the Atlas" (`lib/schemas.ts`). `coverOf` takes the marked variant of an area first (a published variant
   with a still that is no phone's), and falls back to the first wide still of the entry with the most variants where
   none is marked. Two marks in one area give the first by entry title, then by the variant's `position`. A cover is
-  chosen with the crop in front of the eyes (`magick still.png -crop 569x320+228+128 +repage`): the specimen's subject,
-  not the page's small headline, fills it; it has colour or clear structure; it reads at 400px wide; its mean luminance is
-  at least 0.06; it tells what the area is (a gauge for Components, a card grid for Layout, big letterforms for Typography,
-  three circles of light for Colour); and it does not repeat the look of another area's picture. No two areas stand on one
-  entry.
+  chosen with its crop in front of the eyes (`magick still.png -crop 320x180+156+192 +repage`): slide a box of 304 to 608px
+  over the still and keep the places where `crossedEdgesOf` finds nothing; the specimen's subject, not the page's small
+  headline, fills it; it has colour or clear structure; it reads at 400px wide; its mean luminance is at least 0.06; it
+  tells what the area is (a gauge for Components, applied filters for Patterns, a card grid for Layout, big letterforms for
+  Typography, three circles of ink for Colour); and it does not repeat the look of another area's picture. No two areas
+  stand on one entry. A still where no box of that size stands between things (dense cards that fill the window, a dashed
+  box that nearly fills its card) is not a cover: the area's mark moves to another variant, as the four of Patterns,
+  Styles, Accessibility and Devices did.
 - `lib/area-covers.test.ts` reads the real catalog and fails when an area has two marks, when a live area has none, and
-  when a mark stands on a variant that is not published, has no still or is a phone's. `features/indexes/atlas-view.test.ts`
-  holds `coverOf` (the mark, the tie, the fallback), and `tests/site/still-pictures.spec.ts` measures what a reader sees
-  of each of the 13 tiles (mean luminance of the shown crop at least 0.06, no two covers one file, the still drawn at
-  0.55 or more).
+  when a mark stands on a variant that is not published, has no still or is a phone's.
+  `features/indexes/area-cover-crops.test.ts` reads the stills of the covers (`lib/png-pixels.ts` decodes them) and fails
+  when a cover has no `areaCrop`, when its crop reaches past the still or crosses something with an edge, and when it is
+  under 304 or over 608px wide. `features/indexes/cover-crop.test.ts` holds the measure (a card's border, a word, the
+  rim of a word, the still's own border), `features/indexes/atlas-view.test.ts` holds `coverOf` (the mark, the tie, the
+  fallback) and the tile's style, and `tests/site/still-pictures.spec.ts` measures what a reader sees of each of the 13
+  tiles (mean luminance of the shown crop at least 0.06, no two covers one file, the still drawn at 0.55 or more and
+  enlarged at most a quarter).
 
 ## The browser's own surfaces
 
@@ -1655,8 +1695,8 @@ What the browser draws itself takes the palette too (`theme.css`):
 
 How a control answers the reader: one rule for every control, whatever draws it: a button, a tab, a pill, a link drawn
 as a pill ("GitHub", "Open in a new tab", "Skip the specimen", "Report a problem"), Blume's search button and "Skip to
-content", a row of the page tree, a row of an index, a row of the search dialog (a result, an area of its miss state).
-Its values are tokens of `theme.css`:
+content", a row of the page tree, a link of the footer, a row of an index, a row of the search dialog (a result, an area of
+its miss state). Its values are tokens of `theme.css`:
 
 | Token                | Value  | Use                                                                       |
 | -------------------- | ------ | ------------------------------------------------------------------------- |
@@ -1690,13 +1730,17 @@ Its values are tokens of `theme.css`:
   from it what the browser drew for hover and press, so the site gives both back (the review's H2-9: a drawn select and
   range showed 0 differing pixels at rest, under the pointer and pressed, in three engines). A drawn select is a field,
   so it takes a field's corners (`--r-card`), a lighter ground under a hovering pointer (`--s4` over `--s3`, the colour
-  alone so that the chevron stays) and the press of every control: the shade, outside the motion block. A drawn range
+  alone so that the chevron stays) and the press of every control: the shade, outside the motion block, which it keeps
+  while its picker is open (`select.drawn-select:open`: a press on a select opens the browser's own picker, and Chromium
+  then ends the select's `:active` at once, where WebKit and Firefox hold it for as long as the button is down; the
+  review's FD6). A drawn range
   answers on its thumb, which is what a reader grips: it goes from `--fg-2` to `--fg` under a hovering pointer anywhere
   on the range, and gives `--press-scale` while pressed, under `no-preference` only, with the shade of the press
   on the whole range. Both fade over `--dur-hint`. A control drawn by the site joins the one list of controls of the
   press (`theme.css`, the list that `feedback-rules.test.ts` holds) the day it is drawn; it never gets a rule of its
   own. `tests/site/native-controls.spec.ts` compares the control's pixels at rest, under the pointer and pressed in
-  Chromium, Firefox and WebKit, and wants each different from the others.
+  Chromium, Firefox and WebKit, wants each different from the others, and reads that a held press on a select has the
+  shade in the three engines.
 - **A tile** (an Atlas tile, a tile of the Variants index) is one link whose box is the whole tile, and answers on all of
   it. Under a hovering pointer anywhere on the tile the name underlines and the picture's outline rises from
   `--image-outline` to `--image-outline-hover`, a fade over `--dur-hint` that stands under `no-preference`. Under the
@@ -1876,7 +1920,9 @@ no list of exceptions kept in a test.
   its `content` empty (`content: '' / ''`), never the glyph (`content: '' / '\25CF'`): a browser reads that text into
   the control's accessible name, and a screen reader says "black circle Header". The name of a control opens with a
   letter, a number or a sign of arithmetic, never with a pictograph. Test: `specimen-rules.test.ts` reads every
-  recorded accessibility tree (`variants/**/*.aria.yml`) and fails on a control whose name opens with one.
+  recorded accessibility tree (`variants/**/*.aria.yml`) and fails on a control whose name opens with one, and reads
+  every static specimen and fails on an alternative text that opens with a pictograph or a space: a merge once gave
+  nine specimens their glyphs back, which only the comparison of the trees in a browser showed.
 - **A scroll never moves for a stop in view.** The specimen page's scroll padding is 64px (`scroll-padding` of every
   element), which reveals a focused control whole; the 240px that Firefox needs (it scrolls a focused control into view
   only when none of it lies inside the padded scroller) stands under `@supports (-moz-appearance: none)` and so is

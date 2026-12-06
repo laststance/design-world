@@ -70,13 +70,14 @@ test('every folder of content/atlas that holds an entry is named by the folderâ€
   expect(foldersOutsideTheOrder).toEqual([])
 })
 
-test('keeps the Atlas open in the page tree on every page, so that its areas are one press away', () => {
+test('leaves the Atlas to the rule of every group of the tree, which is open where the page is in it and closed elsewhere, so that a page outside the Atlas opens on its own group', () => {
   // Arrange
-  const meta = atlasFolderMeta()
+  const meta: Record<string, unknown> = { ...atlasFolderMeta() }
 
   // Act
-  const isForcedOpen = meta.collapsed === false
+  const keys = Object.keys(meta)
 
   // Assert
-  expect(isForcedOpen).toBe(true)
+  // Only the order of the areas is handed over: a `collapsed` of any value would hold the Atlas open or shut on every page
+  expect(keys).toEqual(['pages'])
 })

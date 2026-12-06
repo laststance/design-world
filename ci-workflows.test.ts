@@ -1372,7 +1372,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'drawer-specimens.spec.ts': ['@desktop'],
     'entry-decisions.spec.ts': ['@desktop'],
     'entry-layout.spec.ts': ['@desktop'],
-    'feedback.spec.ts': ['@chromium'],
+    'feedback.spec.ts': ['@desktop', '@chromium'],
     'file-upload.spec.ts': ['@desktop'],
     'first-screen.spec.ts': ['@desktop', '@desktop'],
     'glass-scroll-chart-specimens.spec.ts': [
@@ -1428,9 +1428,9 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
       '@chromium',
     ],
     'mui-tokens-pages.spec.ts': ['@chromium', '@chromium', '@chromium'],
-    'native-controls.spec.ts': ['@desktop', '@desktop'],
+    'native-controls.spec.ts': ['@desktop', '@desktop', '@desktop'],
     'node-graph.spec.ts': ['@desktop', '@chromium', '@chromium', '@chromium'],
-    'page-tree.spec.ts': Array.from({ length: 10 }, () => '@desktop'),
+    'page-tree.spec.ts': Array.from({ length: 13 }, () => '@desktop'),
     'palette-banding-specimens.spec.ts': ['@desktop'],
     'pointer-targets.spec.ts': ['@desktop', '@desktop'],
     'reading-progress.spec.ts': [
