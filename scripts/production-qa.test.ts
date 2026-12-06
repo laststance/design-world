@@ -241,6 +241,83 @@ test('says that a page that never answered answered nothing', () => {
   expect(problems).toEqual(['The page answered nothing, not 200.'])
 })
 
+test("reads 304 at the second look as the page's own answer, so that a page Firefox asks for again is sound", () => {
+  // Arrange
+  const observation = {
+    status: 304,
+    axe: [],
+    overflowPx: 0,
+    furthest: null,
+    errors: [],
+  }
+
+  // Act
+  const problems = observationProblems(observation, 'second')
+
+  // Assert
+  expect(problems).toEqual([])
+})
+
+test('reads 304 at the first look as a fault: a browser that holds no copy of the page cannot be told it has not changed', () => {
+  // Arrange
+  const observation = {
+    status: 304,
+    axe: [],
+    overflowPx: 0,
+    furthest: null,
+    errors: [],
+  }
+
+  // Act
+  const problems = observationProblems(observation)
+
+  // Assert
+  expect(problems).toEqual(['The page answered 304, not 200.'])
+})
+
+test('still names the fault of a page that answers 304 at the second look and is wider than the window', () => {
+  // Arrange
+  const observation = {
+    status: 304,
+    axe: [],
+    overflowPx: 55,
+    furthest: 'a.entry-source-title "Ornament" right=445',
+    errors: [],
+  }
+
+  // Act
+  const problems = observationProblems(observation, 'second')
+
+  // Assert
+  expect(problems).toEqual([
+    'The page is 55px wider than the window, furthest a.entry-source-title "Ornament" right=445.',
+  ])
+})
+
+test('lists a page as flaky in Firefox too: a first look with a fault, and a second look that answers 304 with nothing else wrong', () => {
+  // Arrange
+  const first = observationProblems({
+    status: 200,
+    axe: [],
+    overflowPx: 0,
+    furthest: null,
+    errors: ['Failed to load resource: net::ERR_ABORTED'],
+  })
+  const second = observationProblems(
+    { status: 304, axe: [], overflowPx: 0, furthest: null, errors: [] },
+    'second',
+  )
+
+  // Act
+  const judged = judgeSecondLook(first, second)
+
+  // Assert
+  expect(judged).toEqual({
+    problems: [],
+    flaky: ['Error in the page: Failed to load resource: net::ERR_ABORTED'],
+  })
+})
+
 test('counts the loads of a result as its addresses in each engine at each width', () => {
   // Arrange
   const result = {
