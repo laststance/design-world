@@ -53,6 +53,7 @@ test("records every variant the review build shows, at its window size and at a 
       variantId: 'drawer--overlay',
       address: '/specimens/drawer--overlay?state=open&framed=1',
       window: { widthPx: 1024, heightPx: 576 },
+      context: { viewport: { width: 1024, height: 576 } },
       stillPath: 'variants/drawer/drawer--overlay.png',
       treePath: 'variants/drawer/drawer--overlay.aria.yml',
     },
@@ -60,6 +61,11 @@ test("records every variant the review build shows, at its window size and at a 
       variantId: 'drawer--overlay',
       address: '/specimens/drawer--overlay?state=open&framed=1',
       window: { widthPx: 342, heightPx: 576 },
+      context: {
+        viewport: { width: 342, height: 576 },
+        isMobile: true,
+        hasTouch: true,
+      },
       stillPath: 'variants/drawer/drawer--overlay.narrow.png',
       treePath: null,
     },
@@ -67,6 +73,7 @@ test("records every variant the review build shows, at its window size and at a 
       variantId: 'drawer--push',
       address: '/specimens/drawer--push?state=open&framed=1',
       window: { widthPx: 1024, heightPx: 576 },
+      context: { viewport: { width: 1024, height: 576 } },
       stillPath: 'variants/drawer/drawer--push.png',
       treePath: 'variants/drawer/drawer--push.aria.yml',
     },
@@ -74,6 +81,11 @@ test("records every variant the review build shows, at its window size and at a 
       variantId: 'drawer--push',
       address: '/specimens/drawer--push?state=open&framed=1',
       window: { widthPx: 342, heightPx: 576 },
+      context: {
+        viewport: { width: 342, height: 576 },
+        isMobile: true,
+        hasTouch: true,
+      },
       stillPath: 'variants/drawer/drawer--push.narrow.png',
       treePath: null,
     },
@@ -81,6 +93,7 @@ test("records every variant the review build shows, at its window size and at a 
       variantId: 'drawer--inline',
       address: '/specimens/drawer--inline?state=open&framed=1',
       window: { widthPx: 1024, heightPx: 576 },
+      context: { viewport: { width: 1024, height: 576 } },
       stillPath: 'variants/drawer/drawer--inline.png',
       treePath: 'variants/drawer/drawer--inline.aria.yml',
     },
@@ -88,6 +101,11 @@ test("records every variant the review build shows, at its window size and at a 
       variantId: 'drawer--inline',
       address: '/specimens/drawer--inline?state=open&framed=1',
       window: { widthPx: 342, heightPx: 576 },
+      context: {
+        viewport: { width: 342, height: 576 },
+        isMobile: true,
+        hasTouch: true,
+      },
       stillPath: 'variants/drawer/drawer--inline.narrow.png',
       treePath: null,
     },
@@ -95,6 +113,7 @@ test("records every variant the review build shows, at its window size and at a 
       variantId: 'modal--confirm',
       address: '/specimens/modal--confirm?state=open&framed=1',
       window: { widthPx: 1024, heightPx: 576 },
+      context: { viewport: { width: 1024, height: 576 } },
       stillPath: 'variants/modal/modal--confirm.png',
       treePath: 'variants/modal/modal--confirm.aria.yml',
     },
@@ -102,8 +121,63 @@ test("records every variant the review build shows, at its window size and at a 
       variantId: 'modal--confirm',
       address: '/specimens/modal--confirm?state=open&framed=1',
       window: { widthPx: 342, heightPx: 576 },
+      context: {
+        viewport: { width: 342, height: 576 },
+        isMobile: true,
+        hasTouch: true,
+      },
       stillPath: 'variants/modal/modal--confirm.narrow.png',
       treePath: null,
+    },
+  ])
+})
+
+test("records the still of a phone's stage as a phone, with a touch screen, and a variant's own still with a mouse, for a mobile variant as for a wide one", () => {
+  // Arrange
+  const reviewCatalog = loadCatalog({})
+
+  // Act
+  const jobs = recordingJobs(reviewCatalog).filter(
+    ({ variantId }) =>
+      variantId === 'action-sheet--note-actions' ||
+      variantId === 'modal--confirm',
+  )
+
+  // Assert
+  expect(
+    jobs.map(({ variantId, stillPath, context }) => ({
+      variantId,
+      stillPath,
+      context,
+    })),
+  ).toEqual([
+    {
+      variantId: 'action-sheet--note-actions',
+      stillPath: 'variants/action-sheet/action-sheet--note-actions.png',
+      context: { viewport: { width: 390, height: 844 } },
+    },
+    {
+      variantId: 'action-sheet--note-actions',
+      stillPath: 'variants/action-sheet/action-sheet--note-actions.narrow.png',
+      context: {
+        viewport: { width: 342, height: 844 },
+        isMobile: true,
+        hasTouch: true,
+      },
+    },
+    {
+      variantId: 'modal--confirm',
+      stillPath: 'variants/modal/modal--confirm.png',
+      context: { viewport: { width: 1024, height: 576 } },
+    },
+    {
+      variantId: 'modal--confirm',
+      stillPath: 'variants/modal/modal--confirm.narrow.png',
+      context: {
+        viewport: { width: 342, height: 576 },
+        isMobile: true,
+        hasTouch: true,
+      },
     },
   ])
 })
@@ -1197,6 +1271,7 @@ const TWO_JOBS: readonly RecordingJob[] = [
     variantId: 'drawer--push',
     address: '/specimens/drawer--push?state=open&framed=1',
     window: { widthPx: 1024, heightPx: 576 },
+    context: { viewport: { width: 1024, height: 576 } },
     stillPath: 'variants/drawer/drawer--push.png',
     treePath: 'variants/drawer/drawer--push.aria.yml',
   },
@@ -1204,6 +1279,11 @@ const TWO_JOBS: readonly RecordingJob[] = [
     variantId: 'drawer--push',
     address: '/specimens/drawer--push?state=open&framed=1',
     window: { widthPx: 342, heightPx: 576 },
+    context: {
+      viewport: { width: 342, height: 576 },
+      isMobile: true,
+      hasTouch: true,
+    },
     stillPath: 'variants/drawer/drawer--push.narrow.png',
     treePath: null,
   },
