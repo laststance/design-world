@@ -9,6 +9,9 @@ import { builtAddresses, pagesInParts } from './built-pages.ts'
  */
 const MS_PER_PAGE = 5_000
 
+/** The specimens' pages: bare documents whose island draws the specimen after the page has loaded. */
+const SPECIMEN_PAGE = /^\/specimens\//u
+
 /** One link of a page: where it stands, and where it leads. */
 interface Link {
   readonly from: string
@@ -36,6 +39,27 @@ async function linksOf(page: Page, from: string): Promise<Link[]> {
     path,
     place: hash.replace('#', ''),
   }))
+}
+
+/**
+ * Opens a page and waits until it holds every place it will hold.
+ *
+ * A specimen's page is drawn by a client-only island, so a read right after the load can come before the island has
+ * drawn the specimen: the specimen's own `#sp-top` was missing on one read and there on the next in WebKit, which made
+ * a link to it look dead. The page says it is whole with `data-specimen-ready`, which this waits for.
+ *
+ * @param page - The browser's page.
+ * @param address - The page's path.
+ */
+async function openWholePage(page: Page, address: string): Promise<void> {
+  await page.goto(address)
+  // A specimen's page is whole once its island has run and the page says so
+  if (SPECIMEN_PAGE.test(address)) {
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-specimen-ready',
+      '',
+    )
+  }
 }
 
 /**
@@ -134,7 +158,7 @@ async function readPlacesOnOtherPages(
       !placesOn.has(withoutFinalSlash(path))
     // Open the page once, for its places
     if (isUnread) {
-      await page.goto(path)
+      await openWholePage(page, path)
       placesOn.set(withoutFinalSlash(path), await placesOnOpenPage(page))
     }
   }
@@ -187,7 +211,7 @@ for (const part of pagesInParts(builtAddresses('.html'))) {
     // Act
     // Open each page of the part once, and read its links and the places on it
     for (const address of part.addresses) {
-      await page.goto(address)
+      await openWholePage(page, address)
       placesOn.set(withoutFinalSlash(address), await placesOnOpenPage(page))
       links.push(...(await linksOf(page, address)))
     }

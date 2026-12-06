@@ -831,7 +831,10 @@ for (const press of SPLASH_PRESSES) {
     await page.setViewportSize({ width: 390, height: 844 })
     await openSpecimen(page, SPECIMENS[1])
     const status = page.getByRole('status')
-    const key = page.getByRole('region', { name: 'States' })
+    // The key is found by its class: a role and name locator reads `ariaLabelledByElements` of the section in Playwright's own
+    // world each time it resolves, which crashes Playwright 1.65's Firefox ("Page crashed", Mozilla bug 2090055; the
+    // note of `axeResultsOf` says it), and this page resolves the key four times
+    const key = page.locator('section.os-key')
     await expect(status).toHaveText(SPLASH_RESTING_WORDS, {
       useInnerText: true,
     })
@@ -865,7 +868,10 @@ test('splash: the key shows the answered state as a picture that holds no contro
   // Arrange
   await page.setViewportSize({ width: 1280, height: 720 })
   await openSpecimen(page, SPECIMENS[1])
-  const key = page.getByRole('region', { name: 'States' })
+  // The key is found by its class: a role and name locator reads `ariaLabelledByElements` of the section in Playwright's own
+  // world each time it resolves, which crashes Playwright 1.65's Firefox ("Page crashed", Mozilla bug 2090055; the
+  // note of `axeResultsOf` says it), and this page resolves the key four times
+  const key = page.locator('section.os-key')
 
   // Act
   const stateNames = await key

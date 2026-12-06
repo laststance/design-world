@@ -1,11 +1,20 @@
 import { expect } from '@playwright/test'
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import axe from 'axe-core'
 import type { AxeResults } from 'axe-core'
 import { z } from 'zod'
 
 /** The longest that a scan waits for the animations of a page to end before it reads the colours as they stand. */
 const ANIMATION_END_MS = 1_500
+
+/** The time that a page whose clock is held is given to start the transitions of its last change, waited here (not by the page's timers). */
+const HELD_CLOCK_SETTLE_MS = 100
+
+/**
+ * How long a page whose clock is held waits between two turns of that clock while axe runs: each turn lets the 1 ms
+ * timers that axe sets run, and costs the page's own timers 1 ms of the time they wait.
+ */
+const HELD_CLOCK_TURN_EVERY_MS = 20
 
 /** The id of the element that the page's own script writes axe's answer into. */
 const ANSWER_ID = 'design-world-axe-answer'
@@ -107,6 +116,10 @@ const ANSWER = z.union([
  * Called by the accessibility tests of the site, for each page they cover.
  *
  * @param page - The page to check, in the state to check: arrived, and with the open menus and panels it shows.
+ * @param options - `isClockHeld`: the test holds the page's clock (`page.clock.pauseAt`), so that a state that the
+ *   page's own timers would leave (an autosave note that is "Saving." for 900 ms) is read as it stands: the waits
+ *   are made here, and the clock is turned a millisecond at a time while axe runs, so that axe's timers run and the
+ *   page's do not, to within a millisecond for each 20 ms that the scan takes.
  * @returns axe's results for the page.
  * @throws When axe rejects the run, when a frame cannot be reached by it, or when no answer comes in time.
  *
@@ -116,42 +129,16 @@ const ANSWER = z.union([
  * expect(results.violations).toEqual([])
  * ```
  */
-export async function axeResultsOf(page: Page): Promise<AxeResults> {
+export async function axeResultsOf(
+  page: Page,
+  options: { readonly isClockHeld?: boolean } = {},
+): Promise<AxeResults> {
+  const isClockHeld = options.isClockHeld === true
   // A frame that still loads would lose the script when its document arrives
   await Promise.all(
     page.frames().map(async (frame) => frame.waitForLoadState('load')),
   )
-  // A colour that is half way through a transition is no state of the page, and axe would judge it as one (a list's
-  // highlighted item, fading from white to black, read as 1.19 to 1): every animation of the clock that ends by itself
-  // ends first, for as long as ANIMATION_END_MS at the most
-  await Promise.all(
-    page.frames().map(async (frame) =>
-      frame.evaluate(async (waitMs) => {
-        // A moment first, so that a transition that the last change has to start (a popup's, from its starting style) is
-        // running when the animations are asked for (a timer, since a frame that is not drawn runs no animation frame)
-        await new Promise((resolve) => {
-          setTimeout(resolve, 100)
-        })
-        const ends = Promise.allSettled(
-          document
-            .getAnimations()
-            .filter(
-              (animation) =>
-                // The clock's own: an animation that follows a scroll ends when the reader scrolls, not by itself
-                animation.timeline === document.timeline &&
-                animation.effect?.getComputedTiming().endTime !== Infinity,
-            )
-            .map(async (animation) => animation.finished),
-        )
-        await Promise.race([
-          ends,
-          new Promise((resolve) => {
-            setTimeout(resolve, waitMs)
-          }),
-        ])
-      }, ANIMATION_END_MS),
-    ),
-  )
+  await waitForTheAnimationsToEnd(page, isClockHeld)
   // Each frame needs axe of its own, which answers the top frame's questions about it
   await Promise.all(
     page.frames().map(async (frame) =>
@@ -162,7 +149,12 @@ export async function axeResultsOf(page: Page): Promise<AxeResults> {
   )
   await page.mainFrame().addScriptTag({ content: START_SCRIPT })
   const answerElement = page.locator(`script#${ANSWER_ID}`)
-  await expect(answerElement).toBeAttached({ timeout: ANSWER_TIMEOUT_MS })
+  // A held clock stops the timers that axe sets, so the test turns it a millisecond at a time until axe has answered
+  if (isClockHeld) {
+    await turnTheClockUntilAttached(page, answerElement)
+  } else {
+    await expect(answerElement).toBeAttached({ timeout: ANSWER_TIMEOUT_MS })
+  }
   const answer = ANSWER.parse(
     JSON.parse((await answerElement.textContent()) ?? ''),
   )
@@ -178,4 +170,104 @@ export async function axeResultsOf(page: Page): Promise<AxeResults> {
     throw new Error(`axe could not reach the frames ${unreached.join(', ')}`)
   }
   return answer.results
+}
+
+/**
+ * Runs in the page (`frame.evaluate`), so it uses nothing outside itself: waits until every animation of the document that
+ * ends by itself has ended.
+ *
+ * @param limitMs - How long to wait at most, on the page's timers; `null` where they are held, which waits for the
+ *   animations alone (they end on the document's own timeline, which a held clock does not stop).
+ */
+async function endTheFiniteAnimations(limitMs: number | null): Promise<void> {
+  // A page whose timers run is given a moment first, so that a transition that the last change has to start (a popup's,
+  // from its starting style) is running when the animations are asked for (a timer, since a frame that is not drawn
+  // runs no animation frame)
+  if (limitMs !== null) {
+    await new Promise((resolve) => {
+      setTimeout(resolve, 100)
+    })
+  }
+  const ends = Promise.allSettled(
+    document
+      .getAnimations()
+      .filter(
+        (animation) =>
+          // The clock's own: an animation that follows a scroll ends when the reader scrolls, not by itself
+          animation.timeline === document.timeline &&
+          animation.effect?.getComputedTiming().endTime !== Infinity,
+      )
+      .map(async (animation) => animation.finished),
+  )
+  // The limit is a timer, which a held clock would never fire
+  if (limitMs === null) {
+    await ends
+  } else {
+    await Promise.race([
+      ends,
+      new Promise((resolve) => {
+        setTimeout(resolve, limitMs)
+      }),
+    ])
+  }
+}
+
+/**
+ * Waits until every animation of the page that ends by itself has ended, for as long as {@link ANIMATION_END_MS} at the
+ * most, so that axe reads the colours as they are drawn and not half way through a transition (a list's highlighted
+ * item, fading from white to black, read as 1.19 to 1).
+ *
+ * @param page - The page.
+ * @param isClockHeld - Whether the test holds the page's clock: the moment and the limit are then waited here, on the
+ *   machine's own clock, since the page's timers would never fire.
+ */
+async function waitForTheAnimationsToEnd(
+  page: Page,
+  isClockHeld: boolean,
+): Promise<void> {
+  // A colour that is half way through a transition is no state of the page, and axe would judge it as one
+  if (isClockHeld) {
+    await page.waitForTimeout(HELD_CLOCK_SETTLE_MS)
+    await Promise.race([
+      Promise.all(
+        page
+          .frames()
+          .map(async (frame) => frame.evaluate(endTheFiniteAnimations, null)),
+      ),
+      page.waitForTimeout(ANIMATION_END_MS),
+    ])
+    return
+  }
+  await Promise.all(
+    page
+      .frames()
+      .map(async (frame) =>
+        frame.evaluate(endTheFiniteAnimations, ANIMATION_END_MS),
+      ),
+  )
+}
+
+/**
+ * Turns a held clock a millisecond at a time until the element is attached, so that axe's own timers (a millisecond
+ * each) run while the page's timers stand where the test holds them: the clock moves 1 ms in each
+ * {@link HELD_CLOCK_TURN_EVERY_MS} of the machine's time, and axe needs a few turns.
+ *
+ * @param page - The page, whose clock is held.
+ * @param element - The element that axe's answer arrives in.
+ * @throws When the element is not attached within {@link ANSWER_TIMEOUT_MS}.
+ */
+async function turnTheClockUntilAttached(
+  page: Page,
+  element: Locator,
+): Promise<void> {
+  const deadline = Date.now() + ANSWER_TIMEOUT_MS
+  // Each turn lets the timers that axe set run; the answer is there once axe has finished
+  while ((await element.count()) === 0) {
+    // A run that never answers would turn the clock for ever
+    if (Date.now() > deadline) {
+      throw new Error('axe gave no answer on the held clock')
+    }
+    await page.clock.runFor(1)
+    await page.waitForTimeout(HELD_CLOCK_TURN_EVERY_MS)
+  }
 }

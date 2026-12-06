@@ -7,6 +7,8 @@ export interface TransitionLook {
   readonly transform: string
   /** The layout height, which a scale does not change. */
   readonly heightPx: number
+  /** The layout width, which a scale does not change. */
+  readonly widthPx: number
   /** The first number of the computed `scale` property: 1 where the element has none. */
   readonly scale: number
   /** The computed `filter`, `none` where the element has none. */
@@ -91,6 +93,7 @@ export async function filmOfTransitionsWhile(
             opacity: Number(style.opacity),
             transform: style.transform,
             heightPx: element instanceof HTMLElement ? element.offsetHeight : 0,
+            widthPx: element instanceof HTMLElement ? element.offsetWidth : 0,
             scale: Number.parseFloat(style.scale) || 1,
             filter: style.filter,
             active: element.getAttribute('data-active'),

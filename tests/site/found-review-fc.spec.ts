@@ -2,6 +2,7 @@ import { chromium, expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
+import { filmOfTransitionsWhile } from './transition-film.ts'
 
 /**
  * The tests that hold the closing of the findings FC1 to FC12 of the visual review of set F (#213 and #223: the
@@ -131,7 +132,9 @@ test('on a phone every row of the diff shows its new line number, with its plus 
   })
 })
 
-test('with a mouse each plus button of the diff is a target of 40px each way in a row of 40px', async ({
+// A window of the iPhone and of the iPad has a coarse pointer whatever its width, and its plus button is 44px there: the
+// layout for a mouse is read in the desktop projects, and the touch screen's own by the test above
+test('with a mouse each plus button of the diff is a target of 40px each way in a row of 40px @desktop', async ({
   page,
 }) => {
   // Arrange
@@ -413,43 +416,34 @@ test('"Share by message" and "Copy link" each answer with their own sentence, an
 
 // FC8: motion
 
-test('zooming out the trace and folding a chain move the diagram over frames, and under reduced motion at once', async ({
+test('zooming out the trace and folding a chain move the diagram through heights between its two ends, and under reduced motion at once', async ({
   page,
 }) => {
   // Arrange
   await page.setViewportSize({ width: 1280, height: 900 })
   await openSpecimen(page, TRACE_PAGE)
-  /** Presses a button and reads a height on each frame for 400 ms, in the page, so that the test's own round trips do not spoil the frames. */
+  /**
+   * Presses a button and films the transitions it starts, one picture for each 40 ms of their own length, so that a
+   * machine that draws few frames (the iPhone's WebKit on the runner drew two heights between the ends) cannot lose a
+   * height the transition passes through.
+   *
+   * @param button - The start of the pressed button's text.
+   * @param read - Selects the element whose height is read; the first it matches is read.
+   * @returns That element's height in each picture of the film: before the press, along the transition, after it.
+   */
   const heightsAfterPressing = async (
     button: string,
     read: string,
-  ): Promise<number[]> =>
-    page.evaluate(
-      async ([buttonName, readSelector]) =>
-        new Promise<number[]>((resolve) => {
-          const target = [...document.querySelectorAll('button')].find(
-            (candidate) =>
-              (candidate.textContent ?? '').startsWith(buttonName ?? ''),
-          )
-          const measured = document.querySelector(readSelector ?? '')
-          const heights: number[] = []
-          const start = performance.now()
-          target?.click()
-          const sample = (): void => {
-            heights.push(
-              Math.round(measured?.getBoundingClientRect().height ?? 0),
-            )
-            // The frames go on for 400 ms
-            if (performance.now() - start < 400) {
-              requestAnimationFrame(sample)
-            } else {
-              resolve(heights)
-            }
-          }
-          sample()
-        }),
-      [button, read],
-    )
+  ): Promise<number[]> => {
+    const pictures = await filmOfTransitionsWhile(page, read, async () => {
+      await page
+        .locator('button')
+        .filter({ hasText: new RegExp(`^${button}`, 'u') })
+        .first()
+        .click()
+    })
+    return pictures.map((looks) => looks[0]?.heightPx ?? 0)
+  }
 
   // Act
   const zoom = await heightsAfterPressing('Zoom out', '[data-zoom]')
@@ -822,7 +816,8 @@ test("the labels, the key samples and the divider word of the three specimens ar
   expect(new Set(divider)).toEqual(new Set(['Geist Mono']))
 })
 
-test('with a mouse the two buttons of the project dialog are 40px tall each (pr218-mi-3)', async ({
+// The layout for a mouse (40px) is read in the desktop projects, and the one for a finger (44px) by the test after it
+test('with a mouse the two buttons of the project dialog are 40px tall each (pr218-mi-3) @desktop', async ({
   page,
 }) => {
   // Arrange
@@ -843,6 +838,29 @@ test('with a mouse the two buttons of the project dialog are 40px tall each (pr2
   // Assert
   expect(keep?.height).toBe(40)
   expect(confirm?.height).toBe(40)
+})
+
+test('with a finger the two buttons of the project dialog are 44px tall each (pr218-mi-3) @chromium', async ({
+  baseURL,
+}) => {
+  await onTouchScreen(baseURL, PROJECT_PAGE, async (page) => {
+    // Arrange
+    // The dialog of this specimen arrives open, on the question of deleting the project
+    const dialog = page.getByRole('alertdialog')
+    await expect(dialog).toBeVisible()
+
+    // Act
+    const keep = await dialog
+      .getByRole('button', { name: 'Keep project' })
+      .boundingBox()
+    const confirm = await dialog
+      .getByRole('button', { name: 'Delete project' })
+      .boundingBox()
+
+    // Assert
+    expect(keep?.height).toBe(FINGER_PX)
+    expect(confirm?.height).toBe(FINGER_PX)
+  })
 })
 
 // Each of the five applied-filters variants
