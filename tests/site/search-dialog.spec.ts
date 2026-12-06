@@ -1801,7 +1801,15 @@ test.describe(
       )
 
       // Act
-      await pressTab(page)
+      // Firefox stops once on the list's own box, which scrolls, before the first row: the Tab key goes on to a row
+      const isOnARow = (): Promise<boolean> =>
+        page.evaluate(
+          () => document.activeElement?.getAttribute('role') === 'option',
+        )
+      // Press Tab until a row has the focus, at most three times
+      for (let stops = 0; stops < 3 && !(await isOnARow()); stops += 1) {
+        await pressTab(page)
+      }
 
       // Assert
       const current = dialog.locator('[role="option"][aria-selected="true"]')
