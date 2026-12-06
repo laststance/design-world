@@ -21,6 +21,7 @@ function trackWith(geometry: {
 }): HTMLElement {
   const track = document.createElement('ul')
   track.className = 'section-track'
+  // Each number a scroll box reports is written onto the element
   for (const name of ['scrollLeft', 'clientWidth', 'scrollWidth'] as const) {
     Object.defineProperty(track, name, {
       configurable: true,

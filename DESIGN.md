@@ -1923,8 +1923,8 @@ bar's, the page's or the footer's sides.
 A run of text to read stands at most 75 characters to a line, on every kind of page. The width that gives it is one token
 of `theme.css`.
 
-| Token       | Value   | Use                                                                                     |
-| ----------- | ------- | --------------------------------------------------------------------------------------- |
+| Token       | Value   | Use                                                                                          |
+| ----------- | ------- | -------------------------------------------------------------------------------------------- |
 | `--measure` | `512px` | The widest a paragraph, a list, a definition, a row's sentence or a table cell is set (17px) |
 
 Rules, rows, cards and tables go to the column's right edge, which is the edge of the first screen and of the pager; the

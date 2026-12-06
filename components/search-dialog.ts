@@ -4,6 +4,7 @@ import { liveAreas } from '../lib/catalog.ts'
 import type { Catalog } from '../lib/catalog.ts'
 import { countWords } from '../lib/count-words.ts'
 import { SEARCH_PROMPT, SITE_NAME } from '../lib/site.ts'
+
 import { areaTileStyle } from './area-tiles.ts'
 
 /**

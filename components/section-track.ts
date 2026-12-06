@@ -100,6 +100,7 @@ export function installSectionTracks(browserWindow: Window): () => void {
     // The track and each pill in it: the track's own box does not change when a pill does
     for (const track of tracks()) {
       observer.observe(track)
+      // Each pill of the track
       for (const pill of track.children) {
         observer.observe(pill)
       }
@@ -120,7 +121,7 @@ export function installSectionTracks(browserWindow: Window): () => void {
     signal: listeners.signal,
   })
   observeAll()
-  return () => {
+  return (): void => {
     listeners.abort()
     observer.disconnect()
   }

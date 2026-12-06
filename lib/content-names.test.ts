@@ -94,10 +94,12 @@ function sentencesOf(source: string): string[] {
   const collect = (value: unknown, key: string): void => {
     // A list holds more of the same key
     if (Array.isArray(value)) {
+      // Each item of the list
       for (const item of value) {
         collect(item, key)
       }
     } else if (typeof value === 'object' && value !== null) {
+      // Each key of the mapping, with the value under it
       for (const [name, inner] of Object.entries(value)) {
         collect(inner, name)
       }

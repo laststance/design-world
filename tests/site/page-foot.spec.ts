@@ -11,8 +11,13 @@ const PHONE = { width: 390, height: 844 }
 /** The widths the foot is read at. */
 const WIDTHS = [390, 768, 1280] as const
 
-/** The pages that a list of rows ends: the five area indexes the scan named twice over, three more and the Changelog. */
+/**
+ * The pages that a list of rows ends: the five area indexes the scan named twice over, three more, the Changelog, and the
+ * home page and the Atlas index, whose list of decisions ends them above the pager they now carry.
+ */
 const PAGES_ENDED_BY_A_LIST = [
+  '/',
+  '/atlas',
   '/atlas/devices',
   '/atlas/effects',
   '/atlas/interactions',
