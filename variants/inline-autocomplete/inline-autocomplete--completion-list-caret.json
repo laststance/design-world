@@ -1,0 +1,15 @@
+{
+  "id": "inline-autocomplete--completion-list-caret",
+  "entry": "inline-autocomplete",
+  "title": "Completion list under the caret",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "The guess is written into the text with its remainder selected, so the next letter replaces it, and a list of the other candidates hangs under the word with the guess highlighted and following the arrow keys.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "inline-autocomplete/CaretList.tsx",
+  "position": 1,
+  "sourceHash": "6111836d88f8fb1cfa70b7a6f721db73bfd362a5b8556192f41a64136a4fd8c8"
+}

@@ -1,0 +1,30 @@
+- main:
+  - heading "Package upgrade in a terminal" [level=1]
+  - log "Upgrade output": Extracting alder-io (2.0.1) ... Linking alder-io (2.0.1) ... Fetching birch-lib ... Extracting birch-lib (2.1.1) ... Linking birch-lib (2.1.1) ... Fetching cedar-db ... Extracting cedar-db (2.2.1) ... Linking cedar-db (2.2.1) ... Fetching fennel-ui ... Extracting fennel-ui (2.3.1) ... Linking fennel-ui (2.3.1) ... Fetching hazel-net ... Extracting hazel-net (2.4.1) ...
+  - progressbar "Upgrade progress": "Upgrade: [ 73%] [#############################...........]"
+  - button "Play"
+  - button "Restart"
+  - paragraph: "The bar row at the foot is not part of the log: it is redrawn in place while the lines scroll above it."
+  - status: Upgrade at 70 percent.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every look of the terminal above, held still and named.
+    - list:
+      - listitem:
+        - heading "Running" [level=3]
+        - paragraph: Lines scroll up the log while the bar row stays at the foot, redrawn in place with the share of finished steps.
+      - listitem:
+        - heading "Waiting on a slow step" [level=3]
+        - paragraph: The bar counts finished steps, so it stands still at 90 percent while a slow step prints its own lines.
+      - listitem:
+        - heading "Finished, bar erased" [level=3]
+        - paragraph: The bar row is erased, so the saved log holds no bar. The summary prints and the prompt returns with a block cursor.
+      - listitem:
+        - heading "A narrow terminal" [level=3]
+        - paragraph: Under 496 px the bar has sixteen cells instead of forty, so the row never wraps or runs past the box.
+      - listitem:
+        - heading "Paused" [level=3]
+        - paragraph: The lines stop and the bar stands where it was. The control says Play, and it is where a reader who asked for less motion starts.
+      - listitem:
+        - heading "Hover, press and focus on a control" [level=3]
+        - paragraph: A hovering pointer lightens the control, a press darkens it and its words give a little, and the keyboard draws a white ring.
