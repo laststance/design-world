@@ -157,82 +157,62 @@ for (const width of [342, 390, 768, 816, 1280]) {
   })
 }
 
-/** What a read of the opening fold holds: a sample for each frame, and the longest time between two frames. */
-interface FoldReading {
-  readonly samples: {
-    readonly milliseconds: number
-    readonly height: number
-    readonly below: number
-    readonly arrow: string
-  }[]
-  readonly widestGapMs: number
-}
-
-/** The longest time between two frames that a reading of the fold may hold: a stall of the machine is no reading of the page. */
-const MOST_STALL_MS = 50
-
-/** How many times the fold is read before a machine that keeps stalling is said to be too loaded to read it. */
-const FOLD_READINGS = 5
-
 /**
- * Opens the older release and reads its height, the row below it and its arrow on every frame for half a second.
+ * The durations, in milliseconds, that the specimen's own style declares for the fold of an older release: the grid track
+ * of its body (`::details-content`) and the arrow's turn, read from the rules that stand under no-preference.
  *
- * @param page - The page that has the release notes open, with the release closed.
- * @returns The samples, and the widest gap between two of their frames.
+ * It exists because the fold's transition is on no list of the page's animations in any of the three engines (probed in
+ * Chromium, Firefox and WebKit: `document.getAnimations()` holds the arrow's `rotate` and not the track), so it cannot be
+ * held and read on its timeline, and the declaration is the one place that says its length.
+ *
+ * @param page - The page that has the release notes open.
+ * @returns The track's and the arrow's declared durations; `NaN` for one that no rule declares.
  */
-async function readOpeningFold(page: Page): Promise<FoldReading> {
-  return page.evaluate(async () => {
-    const release = document.querySelector('#rn-3-1')
-    const below = document.querySelector('#rn-3-0')
-    const arrow = release?.querySelector('.rn-fold')
-    const summary = release?.querySelector('summary')
-    const samples: {
-      milliseconds: number
-      height: number
-      below: number
-      arrow: string
-    }[] = []
-    // A page without the release has nothing to open
-    if (
-      !(release instanceof HTMLElement) ||
-      !(summary instanceof HTMLElement) ||
-      below === null ||
-      arrow === null ||
-      arrow === undefined
-    ) {
-      return { samples, widestGapMs: 0 }
-    }
-    const start = performance.now()
-    summary.click()
-    await new Promise<void>((resolve) => {
-      const read = (now: number): void => {
-        samples.push({
-          milliseconds: now - start,
-          height: release.getBoundingClientRect().height,
-          below: below.getBoundingClientRect().top,
-          arrow: getComputedStyle(arrow).rotate,
-        })
-        // Frames are read for half a second after the press
-        if (now - start < 500) {
-          requestAnimationFrame(read)
-        } else {
-          resolve()
+async function declaredFoldDurationsOf(
+  page: Page,
+): Promise<{ track: number; arrow: number }> {
+  return page.evaluate(() => {
+    const declared: { selector: string; transition: string }[] = []
+    /** Gathers the style rules of a list of rules, those inside a media rule too. */
+    const gather = (rules: CSSRuleList): void => {
+      // Each rule of the list
+      for (const rule of rules) {
+        // A style rule says its selector and its transition; a media rule holds more rules
+        if (rule instanceof CSSStyleRule) {
+          declared.push({
+            selector: rule.selectorText,
+            transition: rule.style.getPropertyValue('transition'),
+          })
+        } else if (rule instanceof CSSGroupingRule) {
+          gather(rule.cssRules)
         }
       }
-      requestAnimationFrame(read)
-    })
-    const gaps = samples
-      .slice(1)
-      .map(
-        (sample, index) =>
-          sample.milliseconds - (samples[index]?.milliseconds ?? 0),
+    }
+    // Each style sheet of the page
+    for (const sheet of document.styleSheets) {
+      gather(sheet.cssRules)
+    }
+    const lengthOf = (selector: string, property: string): number => {
+      const found = declared.find(
+        (rule) =>
+          rule.selector.includes(selector) &&
+          !rule.selector.includes('[open]') &&
+          rule.transition.includes(property),
       )
-    return { samples, widestGapMs: Math.max(0, ...gaps) }
+      const match = new RegExp(`${property}\\s+([\\d.]+)ms`, 'u').exec(
+        found?.transition ?? '',
+      )
+      return Number(match?.[1] ?? Number.NaN)
+    }
+    return {
+      track: lengthOf('.rn-older::details-content', 'grid-template-rows'),
+      arrow: lengthOf('.rn-fold', 'rotate'),
+    }
   })
 }
 
 // FB6: an older release folds as a transition, over the time its arrow turns
-test('an older release opens over 200 ms: its height rises through more than two frames, the rows below move with it and the arrow turns over the same time', async ({
+test('an older release opens over 200 ms: the track and the arrow declare that one length, and slowed down its height, the rows below it and its arrow stand between their closed and open places', async ({
   page,
 }) => {
   // Arrange
@@ -243,43 +223,51 @@ test('an older release opens over 200 ms: its height rises through more than two
     'no-preference',
   )
   await page.waitForTimeout(300)
+  const declared = await declaredFoldDurationsOf(page)
+  const release = page.locator('#rn-3-1')
+  const below = page.locator('#rn-3-0')
+  const arrow = release.locator('.rn-fold')
+  const readFold = async (): Promise<{
+    height: number
+    below: number
+    arrow: string
+  }> => ({
+    height: (await release.boundingBox())?.height ?? 0,
+    below: (await below.boundingBox())?.y ?? 0,
+    arrow: await arrow.evaluate((element) => getComputedStyle(element).rotate),
+  })
+  const closed = await readFold()
+  // The fold is slowed to 3 s, the track and the arrow alike, so that a machine that stalls for a second around the press
+  // still reads it part way: a fold of 200 ms is over before a loaded runner has drawn its second frame, and a count of the
+  // frames it drew is a count of the stall
+  await page.addStyleTag({
+    content: `@media (prefers-reduced-motion: no-preference) {
+      .rn-older::details-content { transition: grid-template-rows 3s linear, content-visibility 3s allow-discrete !important; }
+      .rn-fold { transition: rotate 3s linear !important; }
+    }`,
+  })
 
   // Act
-  // The fold's own transition is not on the list of the page's animations in any of the three engines, so it cannot be held
-  // and read on its timeline: it is read on the frames the machine draws, and a reading in which the machine itself stalled
-  // (a gap of more than 50 ms between two frames) says nothing of the page, and is made again with the release closed
-  let reading = await readOpeningFold(page)
-  // Another reading, with the release closed again, for as long as the last one has a stall in it
-  for (
-    let attempt = 1;
-    attempt < FOLD_READINGS && reading.widestGapMs > MOST_STALL_MS;
-    attempt += 1
-  ) {
-    await page.evaluate(() => {
-      document.querySelector('#rn-3-1')?.removeAttribute('open')
-    })
-    await page.waitForTimeout(500)
-    reading = await readOpeningFold(page)
-  }
-  const frames = reading.samples
+  await release.locator('summary').click()
+  await page.waitForTimeout(700)
+  const partway = await readFold()
+  await page.waitForTimeout(3_000)
+  const open = await readFold()
 
   // Assert
-  const first = frames[0]
-  const last = frames.at(-1)
-  const between = frames.filter(
-    (frame) =>
-      first !== undefined &&
-      last !== undefined &&
-      frame.height > first.height + 4 &&
-      frame.height < last.height - 4,
-  )
-  expect(first?.height).toBeLessThan(80)
-  expect(last?.height).toBeGreaterThan(150)
-  expect(between.length).toBeGreaterThanOrEqual(3)
-  expect(
-    new Set(between.map((frame) => Math.round(frame.below))).size,
-  ).toBeGreaterThanOrEqual(3)
-  expect(last?.arrow).toBe('90deg')
+  // The specimen declares one length for the track and the arrow, and it is 200 ms
+  expect(declared).toEqual({ track: 200, arrow: 200 })
+  expect(closed.height).toBeLessThan(80)
+  expect(open.height).toBeGreaterThan(150)
+  expect(open.arrow).toBe('90deg')
+  // Part way through, the height, the row below it and the arrow are between their closed and their open places: the fold
+  // is a run of places, not a jump from one to the other
+  expect(partway.height).toBeGreaterThan(closed.height + 4)
+  expect(partway.height).toBeLessThan(open.height - 4)
+  expect(partway.below).toBeGreaterThan(closed.below + 4)
+  expect(partway.below).toBeLessThan(open.below - 4)
+  expect(Number.parseFloat(partway.arrow)).toBeGreaterThan(5)
+  expect(Number.parseFloat(partway.arrow)).toBeLessThan(85)
 })
 
 test('a reader who asked for less motion has an older release open in one step', async ({
